@@ -1,7 +1,9 @@
 name: course
 
-# Checks the Tutors course in course/ with the Tutors rules (tutors validate) and builds it
-# with the Tutors generator, the same two steps course/netlify.toml runs on a deploy.
+# Checks the Tutors course in course/ with the Tutors course rules (tutors validate) and builds it
+# with the published Tutors generator, as a Netlify deploy of course/ does.
+# The rules (@tutors/course-rules) are not on JSR yet, so they run from a pinned
+# tutors-mono-repo commit; move to jsr:@tutors/tutors-create once a release has `validate`.
 on:
   push:
     paths:
@@ -15,17 +17,25 @@ on:
 jobs:
   tutors:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: course
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tutors-sdk/tutors-mono-repo
+          ref: 2b96b69b6e99ffde04cf29a17b7e377e9d9c9510
+          path: .tutors-src
+          sparse-checkout: |
+            deno.json
+            deno.lock
+            packages/jsr
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Tutors rules (errors fail, warnings listed)
-        run: deno run -A jsr:@tutors/tutors-create@^5.4.0 validate
+        working-directory: .tutors-src
+        run: deno run -A packages/jsr/create/main.ts validate "$GITHUB_WORKSPACE/course"
       - name: Tutors generator builds tutors.json
+        working-directory: course
         run: |
-          deno run -A jsr:@tutors/tutors
+          deno run -A jsr:@tutors/tutors@5.3.0
           test -s json/tutors.json

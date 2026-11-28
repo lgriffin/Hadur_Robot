@@ -1,10 +1,9 @@
 # Build & publish this Tutors course straight from Git.
 # In Netlify, connect the repository and set the base directory to "course".
-# The build checks the course first: a course with errors fails to deploy,
-# and the deploy log says what to fix.
+# The course rules run in the repository's "course" workflow on every change.
 
 [build]
-  command = "deno run -A jsr:@tutors/tutors-create@^5.4.0 validate && deno run -A jsr:@tutors/tutors"
+  command = "deno run -A jsr:@tutors/tutors@5.3.0"
   publish = "json"
 
 # The site is read by the tutors.dev reader, which fetches tutors.json

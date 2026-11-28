@@ -454,10 +454,10 @@ https://lgriffin.github.io/Hadur_Robot/ on every push to master. The main design
 
 [course/](course/course.md) is a [Tutors](https://tutors.dev) course, *Building Hadur*, with its lab
 code in [course-labs/](course-labs/README.md). The course root is `course/`, not the repository
-root, so point Tutors at that folder: `cd course && deno run -A jsr:@tutors/tutors-create validate`,
-open `course/` in Tutors Studio, or connect the repository in Netlify with base directory `course`
-(`course/netlify.toml` validates the course, builds it and publishes `json/`). The `course` workflow
-runs the same validate and build on every change to `course/`.
+root, so point Tutors at that folder: open `course/` in Tutors Studio, run `tutors validate` on
+`course/`, or connect the repository in Netlify with base directory `course` (`course/netlify.toml`
+builds it with the Tutors generator and publishes `json/`). The `course` workflow checks `course/`
+against the Tutors course rules and builds it on every change to `course/`.
 
 ## Telemetry
 
