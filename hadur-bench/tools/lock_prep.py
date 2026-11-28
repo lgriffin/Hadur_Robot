@@ -68,7 +68,9 @@ LEVERS = {
     "ky": ("syldlist", ("SHIELD_YIELD",)),  # SHIELD-35 close-range yield
     "or": ("orlist", ("STEADY_ORBIT",)),
     "sp2": ("sdplanlist", ("SHOT_DODGE_PLAN",)),
-    "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
+    "fgp": ("fgaplist", ("FIRE_GAP",)),
+    "gmx": ("gmxlist", ("GUN_MIX",)),  # GUN-30 per-opponent main and anti-surfer gun mix
+    "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
 }
@@ -157,14 +159,27 @@ def _fg_lines(names):
     return [lines[n] for n in names]
 
 
+# MOVE-80: a regime-switch pick carries its regime length ("ticks name") from this file, so rs.list holds whole lines.
+RS_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "regime-switch-lines.txt")
+
+
+def _rs_lines(names):
+    lines = {_dp_name(l): l.strip() for l in open(RS_LINES) if l.strip() and not l.startswith("#")}
+    missing = [n for n in names if n not in lines]
+    if missing:
+        raise SystemExit("lock_prep: no regime-switch line for %s in %s" % (", ".join(missing), RS_LINES))
+    return [lines[n] for n in names]
+
+
 def _list_lines(arm, names):
     return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm == "dn" else _kl_lines(names) if arm == "kl"
-            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else names)
+            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp"
+            else _rs_lines(names) if arm == "rs" else names)
 
 
 def _list_name(arm, line):
     return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm == "dn" else _kl_name(line) if arm == "kl"
-            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm == "fgp" else line.strip())
+            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "rs") else line.strip())
 
 
 def main(pick, panel, base_arms, outdir):
