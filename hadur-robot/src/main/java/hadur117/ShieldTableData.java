@@ -788,6 +788,18 @@ final class ShieldTableData {
     }
 
     /**
+     * SHIELD-38: how far shield mode steps aside on the tick before a shield shot, in px, then
+     * the opponent ({@code "px name"}); the shipped step is 0.1 px. Candidate builds add lines
+     * here (build-ablation.sh ssteplist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] shieldSteps() {
+        return new String[] {
+        };
+    }
+
+    /**
      * SHIELD-35: the opponents shield mode yields the drive to while they are close: inside 150 px
      * the duel drives and fires until the gap passes 250 px. Lines ship from pc-locks; candidate
      * builds add lines here (build-ablation.sh syldlist).

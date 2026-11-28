@@ -160,6 +160,25 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("SHIELD-38")
+    @DisplayName("shield-step lines give an opponent its step aside in px, held to 0.05 to 1.0")
+    void perOpponentShieldStep() {
+        ShieldList l = ShieldList.parse(List.of("shield-step: 1.0 a.B 1.0", "shield-step: 0.5 c.D",
+            "shield-step: 1.5 e.F", "shield-step: 0.01 g.H", "shield-step: x i.J", "shield-step: 0.5"));
+        assertEquals(1.0, l.shieldStepFor("a.B 1.0"), 0);
+        assertEquals(1.0, l.shieldStepFor("a.B 1.1"), 0, "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0.5, l.shieldStepFor("c.D 2.3"), 0, "a bare name matches every version");
+        assertTrue(Double.isNaN(l.shieldStepFor("e.F 1.0")), "over 1.0 px is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor("g.H 1.0")), "under 0.05 px is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor("i.J 1.0")), "a malformed line is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor(null)));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+        assertTrue(Double.isNaN(ShieldList.NONE.shieldStepFor("a.B 1.0")));
+        assertTrue(Double.isNaN(ShieldList.parse(List.of("dist-pin: 500 a.B")).shieldStepFor("a.B 1.0")),
+            "a dist-pin line steps nothing");
+    }
+
+    @Test
     @Tag("POW-18")
     @DisplayName("power-cap lines name the opponents the duel caps its power against, matched as shield entries")
     void perOpponentPowerCap() {

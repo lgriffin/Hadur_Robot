@@ -160,6 +160,16 @@ public final class ShieldList {
     public static final int FIRE_GAP_MIN = 12;
     /** POW-21: the longest gap a line may ask for, in ticks. */
     public static final int FIRE_GAP_MAX = 200;
+    /**
+     * SHIELD-38: a line starting with this sets how far shield mode steps aside on the tick
+     * before a shield shot at an opponent, in px, then the name ({@code "px name"}). Held to
+     * [{@link #SHIELD_STEP_MIN}, {@link #SHIELD_STEP_MAX}].
+     */
+    public static final String SHIELD_STEP_PREFIX = "shield-step:";
+    /** SHIELD-38: the shortest step a line may ask for, in px. */
+    public static final double SHIELD_STEP_MIN = 0.05;
+    /** SHIELD-38: the longest step a line may ask for, in px: one tick's acceleration from a stand. */
+    public static final double SHIELD_STEP_MAX = 1.0;
     /** DIST-4: the closest a pin may ask for, in px. */
     public static final double DIST_PIN_MIN = 150;
     /** DIST-4: the furthest a pin may ask for, in px. */
@@ -247,6 +257,8 @@ public final class ShieldList {
     private Map<String, double[]> powerBands = Collections.emptyMap();
     /** DIST-4: name to its pinned duel distance, in px. */
     private Map<String, Double> distPins = Collections.emptyMap();
+    /** SHIELD-38: name to its shield step aside, in px. */
+    private Map<String, Double> shieldSteps = Collections.emptyMap();
     /** POW-21: name to its least gap between real shots, in ticks. */
     private Map<String, Integer> fireGaps = Collections.emptyMap();
     /** SHIELD-27: the opponents, by name without version, shield mode breaks off a close start against (every int switch bit is taken). */
@@ -285,6 +297,7 @@ public final class ShieldList {
         Map<String, String> copies = new TreeMap<>();
         Map<String, double[]> powerBands = new TreeMap<>();
         Map<String, Double> distPins = new TreeMap<>();
+        Map<String, Double> shieldSteps = new TreeMap<>();
         Map<String, Integer> fireGaps = new TreeMap<>();
         Set<String> closeBreaks = new TreeSet<>();
         Set<String> closeYields = new TreeSet<>();
@@ -357,6 +370,18 @@ public final class ShieldList {
                             if (ticks >= FIRE_GAP_MIN && ticks <= FIRE_GAP_MAX) fireGaps.put(withoutVersion(p[1]), ticks);
                         } catch (NumberFormatException e) {
                             // A malformed fire-gap line is skipped.
+                        }
+                    }
+                    continue;
+                }
+                if (entry.startsWith(SHIELD_STEP_PREFIX)) {
+                    String[] p = entry.substring(SHIELD_STEP_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && shieldSteps.size() < MAX_ENTRIES) {
+                        try {
+                            double px = Double.parseDouble(p[0]);
+                            if (px >= SHIELD_STEP_MIN && px <= SHIELD_STEP_MAX) shieldSteps.put(withoutVersion(p[1]), px);
+                        } catch (NumberFormatException e) {
+                            // A malformed shield-step line is skipped.
                         }
                     }
                     continue;
@@ -465,7 +490,7 @@ public final class ShieldList {
         }
         if (entries.isEmpty() && moves.isEmpty() && aims.isEmpty() && dodges.isEmpty()
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
-            && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
+            && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && roundBails.isEmpty() && freeGuns.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
@@ -476,6 +501,7 @@ public final class ShieldList {
         list.copies = Collections.unmodifiableMap(copies);
         list.powerBands = Collections.unmodifiableMap(powerBands);
         list.distPins = Collections.unmodifiableMap(distPins);
+        list.shieldSteps = Collections.unmodifiableMap(shieldSteps);
         list.fireGaps = Collections.unmodifiableMap(fireGaps);
         list.closeBreaks = Collections.unmodifiableSet(closeBreaks);
         list.closeYields = Collections.unmodifiableSet(closeYields);
@@ -715,6 +741,21 @@ public final class ShieldList {
         if (robotName == null || closeBreaks.isEmpty()) return false;
         String name = robotName.trim().replaceAll("\\s+", " ");
         return closeBreaks.contains(name) || closeBreaks.contains(withoutVersion(name));
+    }
+
+    /**
+     * SHIELD-38: how far shield mode steps aside before a shield shot at {@code robotName}, by the
+     * rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the step in px, or NaN when no line names it
+     */
+    public double shieldStepFor(String robotName) {
+        if (robotName == null || shieldSteps.isEmpty()) return Double.NaN;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Double px = shieldSteps.get(name);
+        if (px == null) px = shieldSteps.get(withoutVersion(name));
+        return px == null ? Double.NaN : px;
     }
 
     /**

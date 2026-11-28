@@ -747,6 +747,7 @@ flowchart LR
 | `closeBreaks()` | `shield-break:` | SHIELD-27 | 4 | A start inside 150 px is fought until the gap opens or tick 60, then shielded |
 | `closeYields()` | `shield-yield:` | SHIELD-35 | 2 | Inside 150 px the duel drives and fires until the gap passes 250 px, then shielded |
 | `roundBails()` | `shield-bail:` | SHIELD-36 | 0 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
+| `shieldSteps()` | `shield-step:` | SHIELD-38 | 0 | The step aside before a shield shot, in px (`"px name"`, 0.05 to 1.0; shipped 0.1) |
 | **Movement** | | | | |
 | `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 58 | Stop-and-go, reverse crawl one or two ticks early |
 | `dodges()`, `dodgePlans()` | `shot-dodge:`, `shot-dodge2:` | DODGE-3, DODGE-4 | 1, 18 | Simple-aim dodge; shot-dodge planner with a shipped expert |

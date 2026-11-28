@@ -310,6 +310,8 @@ public final class ShieldMode {
     private boolean yielded;
     /** SHIELD-36: leave the round after {@link #MAX_UNPREDICTED_HITS} unpredicted hits, with stay on (per-opponent list). */
     private boolean roundBail;
+    /** SHIELD-38: the step aside before a shield shot, in px ({@link #WIGGLE} unless a line names the opponent). */
+    private double step = WIGGLE;
     private boolean listed;
     private boolean battleOff;
     private boolean roundOff;
@@ -567,6 +569,8 @@ public final class ShieldMode {
             closeBreak = list.closeBreak(name);
             closeYield = list.closeYield(name);
             roundBail = onList && list.roundBail(name); // a bail line acts only on a shield-listed opponent, never on one on trial
+            double st = onList ? list.shieldStepFor(name) : Double.NaN; // SHIELD-38, shield-listed opponents only
+            step = Double.isNaN(st) ? WIGGLE : st;
             if (listed) seedAim(list.aimFor(name));
         }
         if (!listed) return;
@@ -1144,7 +1148,7 @@ public final class ShieldMode {
         // SHIELD-20: an enemy that aims a few ticks before it fires sees the step aside, and its
         // next bullet is head-on to where we stood mid-step, which no predictor holds. With the
         // still switch, a plan from where we stand wins whenever there is one.
-        double[] wiggles = still ? new double[] {0, wiggleSide * WIGGLE} : new double[] {wiggleSide * WIGGLE, 0};
+        double[] wiggles = still ? new double[] {0, wiggleSide * step} : new double[] {wiggleSide * step, 0};
         for (double wiggle : wiggles) {
             if (still && best != null) break;
             double x = s.x + Math.sin(s.heading) * wiggle;
@@ -1215,8 +1219,8 @@ public final class ShieldMode {
         double speed = 20 - 3 * lastEnemyPower;
         double heading = ShieldGeometry.bearing(s.enemyX, s.enemyY, s.x, s.y);
         long last = ShieldGeometry.lastTurnBeforeContact(s.enemyX, s.enemyY, waveTime, speed, s.x, s.y);
-        double x = s.x + Math.sin(s.heading) * WIGGLE;
-        double y = s.y + Math.cos(s.heading) * WIGGLE;
+        double x = s.x + Math.sin(s.heading) * step;
+        double y = s.y + Math.cos(s.heading) * step;
         for (long f = last - 1; f > s.time; f--) {
             if (ShieldGeometry.solve(s.enemyX, s.enemyY, waveTime, speed, heading, x, y, f, 19.7,
                     last) != null) {
