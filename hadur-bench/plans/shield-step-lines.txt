@@ -1,0 +1,1 @@
+# SHIELD-38: per-robot shield step aside, "px name" (0.05 to 1.0 px). A lock pick of arm stp takes its line from here.

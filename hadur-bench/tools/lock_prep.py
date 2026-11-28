@@ -71,6 +71,7 @@ LEVERS = {
     "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
+    "stp": ("ssteplist", ("SHIELD_STEP",)),  # SHIELD-38 per-opponent shield step aside (shield-step-lines.txt)
 }
 
 # POW-20: a power-band pick carries its fitted line ("m20 m40 m60 m80 name") from this file, so pb.list
@@ -157,14 +158,27 @@ def _fg_lines(names):
     return [lines[n] for n in names]
 
 
+# SHIELD-38: a shield-step pick carries its step in px ("px name") from this file, so stp.list holds whole lines.
+ST_LINES = os.environ.get("LOCK_ST_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "shield-step-lines.txt")
+
+
+def _st_lines(names):
+    lines = {_dp_name(l): l.strip() for l in open(ST_LINES) if l.strip() and not l.startswith("#")}
+    missing = [n for n in names if n not in lines]
+    if missing:
+        raise SystemExit("lock_prep: no shield-step line for %s in %s" % (", ".join(missing), ST_LINES))
+    return [lines[n] for n in names]
+
+
 def _list_lines(arm, names):
     return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm == "dn" else _kl_lines(names) if arm == "kl"
-            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else names)
+            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp"
+            else _st_lines(names) if arm == "stp" else names)
 
 
 def _list_name(arm, line):
     return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm == "dn" else _kl_name(line) if arm == "kl"
-            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm == "fgp" else line.strip())
+            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "stp") else line.strip())
 
 
 def main(pick, panel, base_arms, outdir):
