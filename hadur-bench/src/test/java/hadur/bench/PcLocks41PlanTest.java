@@ -1,6 +1,7 @@
 package hadur.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -60,9 +61,13 @@ class PcLocks41PlanTest {
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks41.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks41") && queue.contains("open_results_pr.sh claude/pc-locks41-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
-        assertTrue(Files.readString(Path.of("plans/power-band-lines.txt")).contains("0.7 0.7 0.7 0.7 catcat20.atom.Atom 0.51"),
+        // Lines that differ from an earlier card's live in this card's own files, so rerunning round 40 still builds 45 ticks.
+        assertTrue(queue.contains("LOCK_FG_LINES=plans/locks41-fire-gap.txt LOCK_PB_LINES=plans/locks41-power-band.txt python3 tools/lock_prep.py"),
+            "prep reads the card's own fire-gap and power-band lines");
+        assertTrue(Files.readString(Path.of("plans/locks41-power-band.txt")).contains("0.7 0.7 0.7 0.7 catcat20.atom.Atom 0.51"),
             "Atom's pb pick carries its flat bands");
-        assertTrue(Files.readString(Path.of("plans/fire-gap-lines.txt")).contains("100 kc.mega.BeepBoop 2.0"), "BeepBoop's fgp pick carries the longer gap");
+        assertTrue(Files.readString(Path.of("plans/locks41-fire-gap.txt")).contains("100 kc.mega.BeepBoop 2.0"), "BeepBoop's fgp pick carries the longer gap");
+        assertFalse(Files.readString(Path.of("plans/fire-gap-lines.txt")).contains("100 kc.mega.BeepBoop"), "the shared file keeps round 40's 45 ticks");
         String pins = Files.readString(Path.of("plans/dist-pin-lines.txt"));
         assertTrue(pins.contains("500 ags.Midboss 1q.fast") && pins.contains("150 maribo.FollowFire 1.11"), "the dn picks carry their pins");
         assertTrue(Files.readString(Path.of("plans/copy-lines.txt")).contains(" ultra.Defender 1.2"), "Defender's cpl pick carries its genome");

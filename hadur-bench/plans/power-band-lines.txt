@@ -16,4 +16,3 @@
 0.77 0.73 0.41 0.12 rsalesc.mega.Knight 0.6.28
 0.77 0.53 0.71 2.65 voidious.Diamond 1.8.22
 0.74 1.18 0.98 0.95 hope.Identity .pope69
-0.7 0.7 0.7 0.7 catcat20.atom.Atom 0.51
