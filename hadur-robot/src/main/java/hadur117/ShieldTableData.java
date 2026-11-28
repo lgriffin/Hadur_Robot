@@ -780,6 +780,17 @@ final class ShieldTableData {
      *
      * @return a fresh array of names
      */
+    /**
+     * MOVE-78: the chargers whose contact the duel slides out of sideways before the ram escape drives (inside 50 px
+     * until 80 px). Empty on master; candidate builds add lines here (build-ablation.sh cslist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] contactSlides() {
+        return new String[] {
+        };
+    }
+
     static String[] closeYields() {
         return new String[] {
             // pc-locks round 30 (BENCH-253, PR #1066): 24 fresh PC seeds at the live turn time; cloud lock held first

@@ -315,6 +315,19 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-78")
+    @DisplayName("contact-slide lines name the chargers the duel slides out of contact with, every version")
+    void contactSlideLines() {
+        ShieldList l = ShieldList.parse(List.of("contact-slide: a.B 1.0", "contact-slide:"));
+        assertTrue(l.contactSlide("a.B 1.0"));
+        assertTrue(l.contactSlide("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertFalse(l.contactSlide("c.D 1.0"));
+        assertFalse(l.contactSlide(null));
+        assertFalse(ShieldList.NONE.contactSlide("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("DIST-4")
     @DisplayName("dist-pin lines pin one duel distance per opponent, matched as shield entries, held to 150-900 px")
     void perOpponentDistPin() {
