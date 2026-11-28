@@ -344,6 +344,23 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-79")
+    @DisplayName("dist-pin-hard lines pin a distance as dist-pin does and mark it hard; a hard line beats a soft one")
+    void hardDistPinLines() {
+        ShieldList l = ShieldList.parse(List.of("dist-pin-hard: 450 a.B 1.0", "dist-pin: 600 a.B",
+            "dist-pin: 500 c.D", "dist-pin-hard: 100 e.F", "dist-pin-hard:"));
+        assertEquals(450, l.distPinFor("a.B 1.1"), "the hard line is kept over the later soft one");
+        assertTrue(l.distPinHard("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(500, l.distPinFor("c.D 1.0"));
+        assertFalse(l.distPinHard("c.D 1.0"), "a soft pin stays soft");
+        assertTrue(Double.isNaN(l.distPinFor("e.F 1.0")), "a hard pin under 150 px is refused");
+        assertFalse(l.distPinHard("e.F 1.0"));
+        assertFalse(l.distPinHard(null));
+        assertFalse(ShieldList.NONE.distPinHard("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("POW-20")
     @DisplayName("power-band lines carry four energy-band multipliers per opponent, matched as shield entries")
     void perOpponentPowerBand() {

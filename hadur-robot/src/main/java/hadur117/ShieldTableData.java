@@ -1116,6 +1116,18 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-79: per-opponent hard duel distance pins, one line each as {@link #distPins} ("px name"). The surf's danger
+     * and attack angles hold to the pin, not only its attack angles. Ships empty; candidate builds add lines here
+     * (build-ablation.sh hplist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] hardDistPins() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-20: per-opponent power bands, one line each: four multipliers on the duel's chosen power while our energy
      * is 20-40, 40-60, 60-80 and 80 or more, then the name. Each copies BeepBoop's power by its own energy against
      * that robot (from truth logs). Candidate builds add lines here (build-ablation.sh pblist).

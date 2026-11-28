@@ -760,6 +760,7 @@ flowchart LR
 | `distPins()` | `dist-pin:` | DIST-4 | 2 | A pinned desired distance |
 | `fireGaps()` | `fire-gap:` | POW-21 | 0 | A least gap between real duel shots |
 | `contactSlides()` | `contact-slide:` | MOVE-78 | 0 | In contact with a charger, slide out sideways before the ram escape drives |
+| `hardDistPins()` | `dist-pin-hard:` | MOVE-79 | 0 | Hold the duel distance to the pin: the surf's danger and attack angles both pull to it |
 | `mirrorOffs()` | `mirror-off:` | MIR-2 | 3 | No mirror response |
 | `surfKeys()` | `surf-key:` | SKEY-2 | 176 | Fitted weights for the danger views' search key |
 | **Rammers** | | | | |

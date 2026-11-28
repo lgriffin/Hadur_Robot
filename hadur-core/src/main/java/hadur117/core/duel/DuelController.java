@@ -1133,6 +1133,8 @@ public final class DuelController {
     private double[] powerBand;
     /** DIST-4: this duel opponent's pinned surf distance in px, or NaN. */
     private double distPin = Double.NaN;
+    /** MOVE-79: whether {@link #distPin} is a hard pin (dist-pin-hard: line). */
+    private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
     /** POW-17: whether the race picked the last power, for the P record on a change. */
@@ -1696,6 +1698,7 @@ public final class DuelController {
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;
         distPin = enemiesTotal <= 1 ? stackList.distPinFor(name) : Double.NaN;
+        distPinHard = !Double.isNaN(distPin) && stackList.distPinHard(name);
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -1973,6 +1976,8 @@ public final class DuelController {
         // DIST-4: a pinned opponent's surf holds its pinned distance instead of DIST-1's (not while finishing).
         surfMover.setDesiredDistance(!Double.isNaN(distPin) && now != Endgame.State.FINISH
             ? distPin : distance.target(now == Endgame.State.FINISH));
+        // MOVE-79: a hard pin holds the surf's danger and attack angles to it (not while finishing).
+        surfMover.setHardPin(distPinHard && now != Endgame.State.FINISH);
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
         surfMover.setRammerActive(ramActive);
     }

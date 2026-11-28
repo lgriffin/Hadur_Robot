@@ -152,6 +152,11 @@ public final class ShieldList {
      */
     public static final String DIST_PIN_PREFIX = "dist-pin:";
     /**
+     * MOVE-79: as {@link #DIST_PIN_PREFIX} ({@code "px name"}), but the pin is hard: the surf's danger and attack
+     * angles hold to it. A hard line for a name replaces any soft one.
+     */
+    public static final String DIST_PIN_HARD_PREFIX = "dist-pin-hard:";
+    /**
      * POW-21: a line starting with this gives an opponent's least gap between the duel's real shots, in ticks, then the
      * name ({@code "ticks name"}). Held to [{@link #FIRE_GAP_MIN}, {@link #FIRE_GAP_MAX}].
      */
@@ -247,6 +252,8 @@ public final class ShieldList {
     private Map<String, double[]> powerBands = Collections.emptyMap();
     /** DIST-4: name to its pinned duel distance, in px. */
     private Map<String, Double> distPins = Collections.emptyMap();
+    /** MOVE-79: the opponents, by name without version, whose {@link #distPins} entry is hard. */
+    private Set<String> hardPins = Collections.emptySet();
     /** POW-21: name to its least gap between real shots, in ticks. */
     private Map<String, Integer> fireGaps = Collections.emptyMap();
     /** SHIELD-27: the opponents, by name without version, shield mode breaks off a close start against (every int switch bit is taken). */
@@ -285,6 +292,7 @@ public final class ShieldList {
         Map<String, String> copies = new TreeMap<>();
         Map<String, double[]> powerBands = new TreeMap<>();
         Map<String, Double> distPins = new TreeMap<>();
+        Set<String> hardPins = new TreeSet<>();
         Map<String, Integer> fireGaps = new TreeMap<>();
         Set<String> closeBreaks = new TreeSet<>();
         Set<String> closeYields = new TreeSet<>();
@@ -361,12 +369,18 @@ public final class ShieldList {
                     }
                     continue;
                 }
-                if (entry.startsWith(DIST_PIN_PREFIX)) {
-                    String[] p = entry.substring(DIST_PIN_PREFIX.length()).trim().split(" ", 2);
+                boolean hard = entry.startsWith(DIST_PIN_HARD_PREFIX);
+                if (hard || entry.startsWith(DIST_PIN_PREFIX)) {
+                    String prefix = hard ? DIST_PIN_HARD_PREFIX : DIST_PIN_PREFIX;
+                    String[] p = entry.substring(prefix.length()).trim().split(" ", 2);
                     if (p.length == 2 && !p[1].isEmpty() && distPins.size() < MAX_ENTRIES) {
                         try {
                             double px = Double.parseDouble(p[0]);
-                            if (px >= DIST_PIN_MIN && px <= DIST_PIN_MAX) distPins.put(withoutVersion(p[1]), px);
+                            String name = withoutVersion(p[1]);
+                            if (px >= DIST_PIN_MIN && px <= DIST_PIN_MAX && (hard || !hardPins.contains(name))) {
+                                distPins.put(name, px);
+                                if (hard) hardPins.add(name);
+                            }
                         } catch (NumberFormatException e) {
                             // A malformed dist-pin line is skipped.
                         }
@@ -476,6 +490,7 @@ public final class ShieldList {
         list.copies = Collections.unmodifiableMap(copies);
         list.powerBands = Collections.unmodifiableMap(powerBands);
         list.distPins = Collections.unmodifiableMap(distPins);
+        list.hardPins = Collections.unmodifiableSet(hardPins);
         list.fireGaps = Collections.unmodifiableMap(fireGaps);
         list.closeBreaks = Collections.unmodifiableSet(closeBreaks);
         list.closeYields = Collections.unmodifiableSet(closeYields);
@@ -536,6 +551,17 @@ public final class ShieldList {
         Double px = distPins.get(name);
         if (px == null) px = distPins.get(withoutVersion(name));
         return px == null ? Double.NaN : px;
+    }
+
+    /**
+     * MOVE-79: whether {@code robotName}'s pinned duel distance is hard, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean distPinHard(String robotName) {
+        if (robotName == null || hardPins.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return hardPins.contains(name) || hardPins.contains(withoutVersion(name));
     }
 
     /**

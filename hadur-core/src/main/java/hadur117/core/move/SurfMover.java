@@ -61,6 +61,16 @@ public class SurfMover {
     private static final double DISTANCING_DANGER_BASE = 2.5;
     /** The largest attack angle, in radians: 0.45 pi, 81 degrees off perpendicular. */
     private static final double MAX_ATTACK_ANGLE = Math.PI * 0.45;
+    /**
+     * MOVE-79: with a hard pin, the attack angles' gain on the relative distance error, for the
+     * surf and the no-wave orbit alike (the soft pin's are 0.6 and 1.65).
+     */
+    static final double HARD_PIN_GAIN = 3.0;
+    /**
+     * MOVE-79: with a hard pin, the px of change in the error to the pin that scales a wave's
+     * danger by {@link #DISTANCING_DANGER_BASE}: moving this far toward the pin divides it by 2.5.
+     */
+    static final double HARD_PIN_SCALE = 40.0;
 
     private final BattleField battleField;
     private final MovementPredictor predictor;
@@ -164,6 +174,8 @@ public class SurfMover {
 
     /** The distance, in px, the attack angles steer toward. */
     private double desiredDistance = DEFAULT_DISTANCE;
+    /** MOVE-79: whether {@link #desiredDistance} is a hard pin, which the danger and the attack angles hold to. */
+    private boolean hardPin;
     /** The surf mode for the wave being surfed, and the one the next wave starts with (MOVE-2). */
     private Mode mode = Mode.OPTIONS;
     private Mode nextMode = Mode.OPTIONS;
@@ -198,6 +210,17 @@ public class SurfMover {
      */
     public void setDesiredDistance(double desiredDistance) {
         this.desiredDistance = desiredDistance;
+    }
+
+    /**
+     * MOVE-79: whether the desired distance is a hard pin. While it is, each wave's danger is
+     * scaled for the move's change in error to the pin ({@link #hardPinFactor}) in place of the
+     * distancing factor, and the attack angles use {@link #HARD_PIN_GAIN}. Off by default.
+     *
+     * @param hardPin true to hold the desired distance hard
+     */
+    public void setHardPin(boolean hardPin) {
+        this.hardPin = hardPin;
     }
 
     /**
@@ -750,7 +773,8 @@ public class SurfMover {
         danger /= timeToImpact;
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
-        danger *= distancingDanger(start, passed, distancingFrom);
+        danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
+            : distancingDanger(start, passed, distancingFrom);
         double escape = 1.0;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
@@ -1109,6 +1133,25 @@ public class SurfMover {
     }
 
     /**
+     * MOVE-79: how much a move from {@code start} to {@code predicted} scales a wave's danger
+     * under a hard pin at {@code pin} px: {@code 2.5^((|d1 - pin| - |d0 - pin|) / 40)}, where d0
+     * is the distance to {@code enemy} before and d1 after. Holding the error gives 1; closing
+     * 40 px of it divides the danger by 2.5; opening 40 px multiplies it by 2.5.
+     *
+     * @param start where the move starts, in px
+     * @param predicted where it ends, in px
+     * @param enemy the wave's source, in px
+     * @param pin the pinned distance, in px
+     * @return the factor, above 0
+     */
+    static double hardPinFactor(Point2D.Double start, Point2D.Double predicted,
+                                Point2D.Double enemy, double pin) {
+        double before = Math.abs(enemy.distance(start) - pin);
+        double after = Math.abs(enemy.distance(predicted) - pin);
+        return Math.pow(DISTANCING_DANGER_BASE, (after - before) / HARD_PIN_SCALE);
+    }
+
+    /**
      * The surf's attack angle at {@code distance}: 0.6 times the relative error
      * {@code (distance - desired) / desired}, in radians, capped at
      * {@link #MAX_ATTACK_ANGLE} either way. Positive (too far) turns the orbit toward the
@@ -1116,7 +1159,7 @@ public class SurfMover {
      */
     private double surfAttackAngle(double distance) {
         double factor = (distance - desiredDistance) / desiredDistance;
-        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * 0.6, MAX_ATTACK_ANGLE);
+        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 0.6), MAX_ATTACK_ANGLE);
     }
 
     /**
@@ -1125,7 +1168,7 @@ public class SurfMover {
      */
     private double orbitAttackAngle(double distance) {
         double factor = (distance - desiredDistance) / desiredDistance;
-        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * 1.65, MAX_ATTACK_ANGLE);
+        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 1.65), MAX_ATTACK_ANGLE);
     }
 
     /** The three-option surf's choices; {@link #direction} is the orbit sign. */
