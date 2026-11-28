@@ -59,10 +59,12 @@ public final class MeleeEnergyPolicy {
      * or more opponents alive and {@link #OPENING_HARD_ENERGY} or more own energy, a shot that is not
      * a finisher fires {@link #OPENING_HARD_POWER} (or what kills the target) at any distance and
      * without the lead cap. In the crowd the top bots fire heavier bullets than Hadur (Diamond 2.54,
-     * Firestarter 2.72, Glacier 2.90 a shot against Hadur's 2.20) at a similar hit rate.
+     * Firestarter 2.72, Glacier 2.90 a shot against Hadur's 2.20) at a similar hit rate. Cloud
+     * screens, 12 census fields, 120 battles: 7+ alive about +0.14, 5+ alive +0.05, level; the PC
+     * card pc-melee-open (BENCH-300) reads 7+ at the live CPU constant.
      */
     public static final boolean OPENING_HARD = false;
-    static final int OPENING_HARD_OTHERS = 5;
+    static final int OPENING_HARD_OTHERS = 7;
     static final double OPENING_HARD_ENERGY = 50.0;
     static final double OPENING_HARD_POWER = 3.0;
 
