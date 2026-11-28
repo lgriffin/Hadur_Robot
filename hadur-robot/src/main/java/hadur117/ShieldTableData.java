@@ -741,6 +741,8 @@ final class ShieldTableData {
             "nz.jdc.nano.AralR 1.1",               // +3.0
             // pc-locks round 39 (BENCH-253, PR #1116): 48 fresh PC seeds at the live turn time; cloud lock held first
             "ary.Help 1.0",                         // +5.7
+            // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "oog.mini.AlphaDragon 0.1",            // +2.3
         };
     }
 
@@ -770,6 +772,18 @@ final class ShieldTableData {
             "cjm.Che 1.2",                   // +3.5
             "starpkg.StarViewerZ 1.26",      // +2.0
             "PkKillers.PkAssassin 1.0",      // +0.9
+        };
+    }
+
+    /**
+     * SHIELD-36: the opponents shield mode leaves the round against once two of their bullets
+     * hit us that no predictor matched; the duel plays the rest of the round and the next
+     * round shields again. Candidate builds add lines here (build-ablation.sh srblist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] roundBails() {
+        return new String[] {
         };
     }
 
@@ -1090,12 +1104,14 @@ final class ShieldTableData {
     /**
      * POW-21: per-opponent least gap between the duel's real shots, one line each: the gap in ticks, then the name.
      * For opponents that fight a long low-power war in which both hit rates sit under 1/7, so every shot costs its
-     * shooter more energy than it takes. Empty on master; candidate builds add lines here (build-ablation.sh fgaplist).
+     * shooter more energy than it takes. Candidate builds add lines here (build-ablation.sh fgaplist).
      *
      * @return a fresh array of lines
      */
     static String[] fireGaps() {
         return new String[] {
+            // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "45 kc.mega.BeepBoop 2.0",       // +12.2
         };
     }
 
@@ -1142,6 +1158,8 @@ final class ShieldTableData {
             "0.5 0.5 0.5 0.5 dragonbyte.Neutrino 4", // +3.5
             // pc-locks round 37 (BENCH-253, PR #1109): 24 fresh PC seeds at the live turn time; cloud lock held first
             "0.77 0.73 0.41 0.12 rsalesc.mega.Knight 0.6.28", // +8.6 (with its race power)
+            // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "0.74 1.18 0.98 0.95 hope.Identity .pope69", // +1.9
         };
     }
 

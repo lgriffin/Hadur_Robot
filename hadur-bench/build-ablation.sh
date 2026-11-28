@@ -20,6 +20,8 @@
 #   tmconcordp: the gun's pooling alone, power as shipped (cnp).
 #   The brain's shipped parts (TeamConcord): movement and gun on, group radar off, hunt kept.
 #   tmnoconcord (team only) TMODE-34 off: CONCORD on no team, as before it shipped. Suffix ncn.
+#   mhard  MGUN-29: off a team with 7+ opponents alive and 50+ energy, non-finisher shots fire 3 with no
+#          lead cap. Off on master. Suffix hd.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mdmg   MMOVE-22: each opponent's risk weighs by the damage it has done to Hadur this battle x its mean distance (Diamond). Suffix dm. Ships on from 3.21, so on master dm is the robot as it is.
@@ -192,6 +194,16 @@
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
 #         shipped. Suffix ncl.
+#   tmfamily (team only) T7, TMODE-65: a family team in place of five identical members, chosen by $FAMILY.
+#         The build writes thin member classes (no code of their own, Hadur's brain unchanged) and
+#         rewrites the .team file; the shipped jar and the solo robot are untouched.
+#           names   five classes, one brain: hadur117.Hadur (leader), HadurB, HadurC, HadurD, HadurE.
+#                   Suffix fn. An enemy gun that pools what it learns by robot class sees five
+#                   robots instead of one.
+#           droids  two spotters and three gunners: hadur117.Hadur (leader), HadurB, and HadurDroidC,
+#                   HadurDroidD, HadurDroidE, which implement robocode.Droid (no radar, 120 energy
+#                   instead of 100). Suffix fd. The droids aim and dodge on the spotters' shared
+#                   sightings (MGUN-8, WORLD-4).
 #   tmlock (team only) the confirmed table, $TEAM_MODE_LOCKED (default work/team-modes-locked.java,
 #         written by tools/team_modes.py lock). Suffix mk.
 #   mrate (melee and team) fire more often: the controller fires on a scan up to 8 ticks old (was 5;
@@ -277,6 +289,7 @@
 #   sblist the robots named in $SPEED_BAND get MOVE-45's speed band (a random top speed of 7 to 8 each tick against rounded-velocity pattern matchers). Suffix sb.
 #   vjlist the robots named in $VEL_JITTER get MOVE-44's velocity jitter (never exactly 8 or 0 against exact-velocity pattern matchers). Suffix vj.
 #   sbklist the robots named in $SHIELD_BREAK get SHIELD-27's close-start break-off. Suffix kb, or $SHIELD_BREAK_SUFFIX.
+#   srblist the robots named in $SHIELD_BAIL get SHIELD-36's round bail (two unpredicted hits hand the round to the duel). Suffix rb, or $SHIELD_BAIL_SUFFIX.
 #   syldlist the robots named in $SHIELD_YIELD get SHIELD-35's close-range yield (the duel drives inside 150 px until 250 px). Suffix ky.
 #   dplist the lines in $DIST_PIN ("px name") pin DIST-4's per-opponent duel distance. Suffix dn (dp is sdplanlist's), or $DIST_PIN_SUFFIX.
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
@@ -387,6 +400,8 @@ edit_last() {
 base="$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' "$src/hadur-robot/pom.xml")"
 version="$base"
 IFS=, read -ra list <<< "$1"
+# tmfamily: the member classes' properties files, versioned with Hadur.properties below.
+family_props=()
 # The fire seam's turn tolerance, which gtol widens; gwhy reads the same one.
 gtolerance="0.05"
 [[ ",$1," == *,gtol,* ]] && gtolerance="(in.others() >= 3 && core.livingTeammates().isEmpty() ? 2.0 : 0.05)"
@@ -676,6 +691,27 @@ for a in "${list[@]}"; do
             edit "$trisk" "static final double HUNT_CLOSE = 250;" "static final double HUNT_CLOSE = $r;"
             fi
             ;;
+        tmfamily)
+            fam="${FAMILY:-names}"
+            case "$fam" in
+                names)  version="${version}fn"; family=(HadurB HadurC HadurD HadurE); droids=() ;;
+                droids) version="${version}fd"; family=(HadurB); droids=(HadurDroidC HadurDroidD HadurDroidE) ;;
+                *) echo "tmfamily: unknown FAMILY $fam (names, droids)" >&2; exit 2 ;;
+            esac
+            members="$pkg.Hadur $base"
+            for m in "${family[@]}" "${droids[@]}"; do
+                impl=""
+                for d in "${droids[@]}"; do [[ "$m" == "$d" ]] && impl=" implements robocode.Droid"; done
+                printf '%s\n' "package $pkg;" "" \
+                    "/** TMODE-65 family member (bench build only): Hadur under its own class name${impl:+, as a Droid}. */" \
+                    "public class $m extends Hadur${impl} {}" > "$src/hadur-robot/src/main/java/$pkg/$m.java"
+                sed -e "s/^robot.classname=.*/robot.classname=$pkg.$m/" "$src/hadur-robot/src/main/resources/$pkg/Hadur.properties" \
+                    > "$src/hadur-robot/src/main/resources/$pkg/$m.properties"
+                family_props+=("$m.properties")
+                members="$members,$pkg.$m $base"
+            done
+            sed -i "s/^team.members=.*/team.members=$members/" "$src/hadur-robot/src/team/HadurTeam.team"
+            ;;
         tmtab|tmlock)
             if [[ "$a" == tmtab ]]; then table="${TEAM_MODE_TABLE:-$here/work/team-modes-screen.java}"; version="${version}${TEAM_MODE_SUFFIX:-mt}"
             else table="${TEAM_MODE_LOCKED:-$here/work/team-modes-locked.java}"; version="${version}mk"; fi
@@ -873,7 +909,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
                 edit "$movedesign" "static final int STOP_AND_GO_PREFIRE = 1;" "static final int STOP_AND_GO_PREFIRE = 2;"
                 version="${version}ws"
             else version="${version}wp"; fi ;;
-        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|cslist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|syldlist)
+        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|cslist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|srblist|syldlist)
             # Shield part 2 (docs/plan-shield-quality.md): per-opponent opening drive or shipped aims;
             # the mode table's simple-aim dodge (DODGE-3).
             if [[ "$a" == smovelist ]]; then file="${SHIELD_MOVE:-}"; method="moves"; version="${version}mv"
@@ -886,6 +922,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == sx0list ]]; then file="${SHIELD_EXIT0:-}"; method="exitOffs"; version="${version}x0"
             elif [[ "$a" == stinylist ]]; then file="${SHIELD_TINY:-}"; method="tinies"; version="${version}ty"
             elif [[ "$a" == sbklist ]]; then file="${SHIELD_BREAK:-}"; method="closeBreaks"; version="${version}${SHIELD_BREAK_SUFFIX:-kb}"
+            elif [[ "$a" == srblist ]]; then file="${SHIELD_BAIL:-}"; method="roundBails"; version="${version}${SHIELD_BAIL_SUFFIX:-rb}"
             elif [[ "$a" == syldlist ]]; then file="${SHIELD_YIELD:-}"; method="closeYields"; version="${version}ky"
             elif [[ "$a" == szlist ]]; then file="${SHIELD_STILL:-}"; method="stills"; version="${version}zl"
             elif [[ "$a" == sklist ]]; then file="${SURF_KEY:-}"; method="surfKeys"; version="${version}kl"
@@ -922,7 +959,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == rflist ]]; then file="${RAM_FLEE:-}"; method="ramFlees"; version="${version}${RAM_FLEE_SUFFIX:-rf}"
             elif [[ "$a" == orlist ]]; then file="${STEADY_ORBIT:-}"; method="steadyOrbits"; version="${version}or"
             else file="${STOP_GO2:-}"; method="stopGoShifts"; version="${version}wm"; fi
-            [[ -n "$file" && -f "$file" ]] || { echo "$a needs SHIELD_MOVE / SHIELD_AIM / SHOT_DODGE / STOP_GO / STOP_GO2 / HEAT_JIT / GUN_STACK / SHIELD_EXIT4 / SHIELD_EXIT0 / SHIELD_STILL / SURF_KEY / FLAT_ON / MIMIC_ON / FULL_OFF / X5_POWER / RACE_POWER / MIRROR_OFF / VEL_JITTER / SPEED_BAND / DIST_PIN / HARD_PIN / FIRE_GAP / CONTACT_SLIDE / RAM_HEAVY / RAM_FAN / RAM_BEND / PM_MIMIC / PM_MEGAS / AIM_WEIGHT / COPY_LIST / SHIELD_TINY / RAM_WAIT / STEADY_ORBIT=<file>" >&2; exit 2; }
+            [[ -n "$file" && -f "$file" ]] || { echo "$a needs SHIELD_MOVE / SHIELD_AIM / SHOT_DODGE / STOP_GO / STOP_GO2 / HEAT_JIT / GUN_STACK / SHIELD_EXIT4 / SHIELD_EXIT0 / SHIELD_STILL / SURF_KEY / FLAT_ON / MIMIC_ON / FULL_OFF / X5_POWER / RACE_POWER / MIRROR_OFF / VEL_JITTER / SPEED_BAND / DIST_PIN / HARD_PIN / FIRE_GAP / CONTACT_SLIDE / RAM_HEAVY / RAM_FAN / RAM_BEND / PM_MIMIC / PM_MEGAS / AIM_WEIGHT / COPY_LIST / SHIELD_TINY / SHIELD_BAIL / RAM_WAIT / STEADY_ORBIT=<file>" >&2; exit 2; }
             add="$(python3 -c 'import sys,json
 lines=[l.split("\t")[0].strip() for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
 print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines)), end="")' "$file")"
@@ -996,6 +1033,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeController.java" \
                 "public static final boolean MELEE_CROSS = false;" "public static final boolean MELEE_CROSS = true;"
             version="${version}xh" ;;
+        mhard)
+            # MGUN-29 hit harder while the field is full (docs/requirements/melee.md): off a team with
+            # 7+ opponents alive and 50+ own energy, non-finisher shots fire 3 with no lead cap. Off on
+            # master. Duel and team fixtures bit for bit. Suffix hd.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
+                "public static final boolean OPENING_HARD = false;" "public static final boolean OPENING_HARD = true;"
+            version="${version}hd" ;;
         mlane)
             # MMOVE-31 fire lanes (docs/requirements/melee.md): off a team with three or more opponents,
             # the mover pays for standing in a lane from an opponent through the robot it likely aims
@@ -1124,12 +1168,12 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, swall, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist)" >&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmtab, tmlock, tmfamily, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, swall, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist)" >&2; exit 2 ;;
     esac
 done
 
 edit "$src/hadur-robot/pom.xml" "<robot.release>$base</robot.release>" "<robot.release>$version</robot.release>"
-for f in Hadur.properties HadurRecorder.properties; do
+for f in Hadur.properties HadurRecorder.properties "${family_props[@]}"; do
     edit "$src/hadur-robot/src/main/resources/$pkg/$f" "robot.version=$base" "robot.version=$version"
 done
 team="$src/hadur-robot/src/team/HadurTeam.team"

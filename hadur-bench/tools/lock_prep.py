@@ -69,11 +69,13 @@ LEVERS = {
     "or": ("orlist", ("STEADY_ORBIT",)),
     "sp2": ("sdplanlist", ("SHOT_DODGE_PLAN",)),
     "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
+    "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
+    "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
 }
 
 # POW-20: a power-band pick carries its fitted line ("m20 m40 m60 m80 name") from this file, so pb.list
 # holds whole lines rather than names.
-PB_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "power-band-lines.txt")
+PB_LINES = os.environ.get("LOCK_PB_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "power-band-lines.txt")
 
 
 def _pb_name(line):
@@ -90,7 +92,7 @@ def _pb_lines(names):
 
 
 # DIST-4: a distance-pin pick carries its pinned distance ("px name") from this file, so dp.list holds whole lines.
-DP_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "dist-pin-lines.txt")
+DP_LINES = os.environ.get("LOCK_DP_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "dist-pin-lines.txt")
 
 
 def _dp_name(line):
@@ -107,7 +109,7 @@ def _dp_lines(names):
 
 
 # SKEY-2: a surf-key pick carries its fitted key ("m1 ... m9 bw name") from this file, so kl.list holds whole lines.
-KL_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "surf-key-lines.txt")
+KL_LINES = os.environ.get("LOCK_KL_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "surf-key-lines.txt")
 
 
 def _kl_name(line):
@@ -125,7 +127,7 @@ def _kl_lines(names):
 
 # COPY-2: a copy pick carries its bred genome ("genome name", as copy_breed.py --lines writes it) from this file,
 # so cpl.list holds whole lines.
-CPL_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "copy-lines.txt")
+CPL_LINES = os.environ.get("LOCK_CPL_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "copy-lines.txt")
 
 
 def _cpl_name(line):
@@ -141,8 +143,10 @@ def _cpl_lines(names):
     return [lines[n] for n in names]
 
 
+# A card whose line for a robot differs from an earlier card's sets LOCK_<KIND>_LINES to its own file, so rerunning
+# the earlier card still builds the earlier line (the shared files keep one line per robot name).
 # POW-21: a fire-gap pick carries its gap in ticks ("ticks name") from this file, so fgp.list holds whole lines.
-FG_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "fire-gap-lines.txt")
+FG_LINES = os.environ.get("LOCK_FG_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "fire-gap-lines.txt")
 
 
 def _fg_lines(names):
