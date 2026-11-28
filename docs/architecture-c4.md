@@ -760,6 +760,8 @@ flowchart LR
 | `headOnFloors()` | `head-on-floor:` | MOVE-71 | 1 | A danger floor on the fire bearing of a mostly head-on shooter |
 | `distPins()` | `dist-pin:` | DIST-4 | 2 | A pinned desired distance |
 | `fireGaps()` | `fire-gap:` | POW-21 | 1 | A least gap between real duel shots |
+| `contactSlides()` | `contact-slide:` | MOVE-78 | 0 | In contact with a charger, slide out sideways before the ram escape drives |
+| `hardDistPins()` | `dist-pin-hard:` | MOVE-79 | 0 | Hold the duel distance to the pin: the surf's danger and attack angles both pull to it |
 | `gunMixes()` | `gun-mix:` | GUN-30 | 0 | Main and anti-surfer guns mixed per wave on a keyed schedule |
 | `regimeSwitches()` | `regime-switch:` | MOVE-80 | 0 | Flattener views flipped on alternate movement regimes (ticks, 0 for a round) |
 | `mirrorOffs()` | `mirror-off:` | MIR-2 | 3 | No mirror response |
