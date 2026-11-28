@@ -1,0 +1,2 @@
+# Round 41 card lines that differ from an earlier card (LOCK_PB_LINES in pc-locks41.queue)
+0.7 0.7 0.7 0.7 catcat20.atom.Atom 0.51
