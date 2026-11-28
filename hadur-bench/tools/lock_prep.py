@@ -68,9 +68,9 @@ LEVERS = {
     "ky": ("syldlist", ("SHIELD_YIELD",)),  # SHIELD-35 close-range yield
     "or": ("orlist", ("STEADY_ORBIT",)),
     "sp2": ("sdplanlist", ("SHOT_DODGE_PLAN",)),
-    "fgp": ("fgaplist", ("FIRE_GAP",)),
+    "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
     "gmx": ("gmxlist", ("GUN_MIX",)),  # GUN-30 per-opponent main and anti-surfer gun mix
-    "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
+    "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
 }

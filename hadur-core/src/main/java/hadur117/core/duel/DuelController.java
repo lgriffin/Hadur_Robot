@@ -373,6 +373,11 @@ public final class DuelController {
         return speedBandOn;
     }
 
+    /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
+    boolean flattenerOff() {
+        return moveController.flattenerOff();
+    }
+
     /**
      * The movement's live per-opponent modes, for tests: which of the dodger, the dodge
      * planner, stop-and-go, heat-jit and shield mode are on now, comma-separated, "-" for none.
@@ -1978,7 +1983,7 @@ public final class DuelController {
         // not settled on. The first regime is the usual one.
         if (regimeSwitch >= 0) {
             boolean alternate = regimeSwitch == 0 ? (round & 1) == 1 : ((in.time() / regimeSwitch) & 1L) == 1L;
-            moveController.setFlattenerOff(alternate == !flatOn);
+            moveController.setFlattenerOff(alternate == flatOn);
         }
     }
 

@@ -1,6 +1,8 @@
 package hadur117.core.duel;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.HadurCore;
@@ -53,6 +55,41 @@ class RegimeAndGunMixTest {
         String modes = play(List.of("regime-switch: 0 a.B"), 1, 2, 40).liveModes();
         assertTrue(modes.contains("regime"), modes);
         assertFalse(modes.contains("gunmix"), modes);
+    }
+
+    /** The flattener state at the end of each round, a 1-round regime against the same battle with {@code base} only. */
+    private static void assertRoundRegimes(List<String> base) {
+        List<String> listed = new ArrayList<>(base);
+        listed.add("regime-switch: 0 a.B");
+        for (int rounds = 1; rounds <= 2; rounds++) {
+            boolean usual = playLive(base, rounds).flattenerOff();
+            boolean regime = playLive(listed, rounds).flattenerOff();
+            if (rounds == 1) assertEquals(usual, regime, "round 0 keeps the usual regime");
+            else assertNotEquals(usual, regime, "round 1 flips it");
+        }
+    }
+
+    /** Like {@link #play}, but the last round is left running, so its regime is still set. */
+    private static DuelController playLive(List<String> lines, int rounds) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, rounds);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        for (int round = 0; round < rounds; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 40; t++) {
+                core.tick(new BotInput(t, round, 200, 300, 0, 0, 100, 0, 0.1, 0, 0, Math.PI / 2, 1,
+                    List.of(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0))));
+            }
+            if (round < rounds - 1) core.roundEnded(40, "loss", 0, 0);
+        }
+        return core.duel();
+    }
+
+    @Test
+    @Tag("MOVE-80")
+    @DisplayName("the first regime of a battle is the usual one, with or without a flat-on line, and the next is flipped")
+    void firstRegimeIsTheUsualOne() {
+        assertRoundRegimes(List.of("# nobody"));
+        assertRoundRegimes(List.of("flat-on: a.B"));
     }
 
     @Test

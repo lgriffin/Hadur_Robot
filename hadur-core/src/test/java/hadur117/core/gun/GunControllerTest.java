@@ -145,6 +145,17 @@ class GunControllerTest {
         org.junit.jupiter.api.Assertions.assertTrue(swapped > 850 && swapped < 1150, "about half: " + swapped);
         org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.MAIN,
             GunController.mixed(GunController.Opening.ANTI_SURFER, firstSwapped()));
+        long t = firstSwapped();
+        org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.ANTI_SURFER,
+            GunController.mixed(GunController.Opening.HYBRID, t), "a hybrid pick mixes with the anti-surfer gun");
+        org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.ANTI_SURFER,
+            GunController.mixed(GunController.Opening.SAMPLED, t), "a sampled pick mixes with the anti-surfer gun");
+        org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.HYBRID,
+            GunController.mixed(GunController.Opening.HYBRID, t + firstKept(t)), "kept on the other half");
+    }
+
+    private static long firstKept(long from) {
+        for (long d = 1; ; d++) if (GunController.mixed(GunController.Opening.MAIN, from + d) == GunController.Opening.MAIN) return d;
     }
 
     private static long firstSwapped() {

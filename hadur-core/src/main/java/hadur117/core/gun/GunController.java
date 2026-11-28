@@ -181,8 +181,10 @@ public class GunController {
 
     /**
      * GUN-30: the gun a wave fired at {@code fireTime} aims with: {@code use}, or on a keyed half of the
-     * waves the other of the main and anti-surfer guns. The key mixes the fire tick (SplitMix finaliser), so
-     * the choice is fixed per wave and the enemy sees no pattern in its own state.
+     * waves the anti-surfer gun (the main gun when {@code use} is the anti-surfer). A hybrid or sampled pick
+     * is thus mixed with the anti-surfer gun, the one a surfer has not learned. The key mixes the fire tick
+     * (SplitMix finaliser), so the choice is fixed per wave and the enemy sees no pattern in its own state.
+     * The head-on warm-up, with no gun data yet, is not mixed.
      */
     static Opening mixed(Opening use, long fireTime) {
         long z = fireTime + 0x9E3779B97F4A7C15L;
@@ -396,7 +398,9 @@ public class GunController {
         // margin-gated like every other DIAL-1 comparison, through the same liveVerdict this
         // gun uses once an opening is set, so ties and noise-sized gaps no longer flip it.
         Opening live = is1v1 ? liveVerdict(w.botName, light) : null;
-        return fireWith(live != null ? live : Opening.MAIN, w, views, mainView, myNextLocation, currentTime);
+        Opening use = live != null ? live : Opening.MAIN;
+        if (gunMix) use = mixed(use, w.fireTime);
+        return fireWith(use, w, views, mainView, myNextLocation, currentTime);
     }
 
     /** Aims with whichever of the three guns {@code use} names. */
