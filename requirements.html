@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 603 of 603 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 604 of 604 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -893,6 +893,11 @@ traceability check reads. 603 of 603 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">MGUN-25</span><span class="badge">State</span><span class="badge stage">M7</span></div>
 <p>While in melee off a team with three or more opponents alive and 60 energy or more, a shot at a target beyond 300 px that is neither a hold nor a finisher shall have at least <code>FAR_SPARE_POWER</code> (2.5), still capped by what kills the target, by Hadur&#x27;s lead over it and by Hadur&#x27;s own energy, and never lower than the rules before it gave (on from 3.22: pc-melee-far y5 +0.30 ± 0.17, PR #647).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeEnergyPolicy.html" title="hadur117.core.melee.MeleeEnergyPolicy">MeleeEnergyPolicy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeEnergyPolicyTest.java">MeleeEnergyPolicyTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MGUN-29">
+<div class="req-head"><span class="rid">MGUN-29</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>OPENING_HARD</code> switch is on, while in melee off a team with seven or more opponents alive and 50 or more own energy, a shot at a target that is not a finisher shall fire power 3 at any distance, capped by own energy but not by the lead over the target, and shall never fire lighter than the rules before it (off: cloud screens at 7+ alive about +0.14 and at 5+ alive +0.05 over 120 battles, inside noise; arm <code>mhard</code>, read on the <code>pc-melee-open</code> card).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeEnergyPolicy.html" title="hadur117.core.melee.MeleeEnergyPolicy">MeleeEnergyPolicy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/OpeningHardTest.java">OpeningHardTest.java</a></dd></dl>
 </article>
 <h2 id="group-MMEM">Melee memory</h2>
 <article class="req-card" id="MMEM-1">
@@ -1884,8 +1889,8 @@ traceability check reads. 603 of 603 live requirements have a tagged test. The r
 </article>
 <article class="req-card" id="BENCH-300">
 <div class="req-head"><span class="rid">BENCH-300</span><span class="badge">Ubiquitous</span><span class="badge stage">M7</span></div>
-<p>The bench shall carry the <code>pc-melee-open</code> card ([<code>hadur-bench/plans/pc-melee-open.queue</code>](../../hadur-bench/plans/pc-melee-open.queue)): aa, its A/A copy bb and the fire lanes (<code>mlane</code>, <a class="req" href="requirements.html#MMOVE-31">MMOVE-31</a>), each alone on the 46 melee census fields x 6 seeds (3381-3386), read against both baselines with <code>melee_s0.py screen</code>, ending in a results PR on <code>claude/pc-melee-open-results</code>.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/MeleeOpenPlanTest.java">MeleeOpenPlanTest.java</a></dd></dl>
+<p>The bench shall carry the <code>pc-melee-open</code> card ([<code>hadur-bench/plans/pc-melee-open.queue</code>](../../hadur-bench/plans/pc-melee-open.queue)): aa, its A/A copy bb, the fire lanes (<code>mlane</code>, <a class="req" href="requirements.html#MMOVE-31">MMOVE-31</a>) and hitting harder while the field is full (<code>mhard</code>, <a class="req" href="requirements.html#MGUN-29">MGUN-29</a>), each alone on the 46 melee census fields x 6 seeds (3381-3386), read against both baselines with <code>melee_s0.py screen</code>, ending in a results PR on <code>claude/pc-melee-open-results</code>.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeEnergyPolicy.html" title="hadur117.core.melee.MeleeEnergyPolicy">MeleeEnergyPolicy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/MeleeOpenPlanTest.java">MeleeOpenPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-301">
 <div class="req-head"><span class="rid">BENCH-301</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
