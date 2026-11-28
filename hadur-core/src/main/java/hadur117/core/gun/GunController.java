@@ -118,6 +118,8 @@ public class GunController {
     private boolean tripHammer;
     /** GUN-9: the live verdict is the best rating with no margin test (duel only; off by default). */
     private boolean freeGun;
+    /** GUN-30: whether a duel wave's gun is mixed (see {@link #setGunMix}). */
+    private boolean gunMix;
     /** GUN-10: ratings without the 100-shot half-life (duel only; off by default). */
     private boolean undecayed;
     private Consumer<double[]> sampleSink;
@@ -165,6 +167,30 @@ public class GunController {
      */
     public void setFreeGun(boolean on) {
         this.freeGun = on && is1v1;
+    }
+
+    /**
+     * GUN-30: in a duel, each wave aims with the other of the main and anti-surfer guns than the
+     * ratings pick, on a keyed half of the waves, so a surfer that learns our gun learns two.
+     *
+     * @param on whether the guns are mixed
+     */
+    public void setGunMix(boolean on) {
+        this.gunMix = on && is1v1;
+    }
+
+    /**
+     * GUN-30: the gun a wave fired at {@code fireTime} aims with: {@code use}, or on a keyed half of the
+     * waves the other of the main and anti-surfer guns. The key mixes the fire tick (SplitMix finaliser), so
+     * the choice is fixed per wave and the enemy sees no pattern in its own state.
+     */
+    static Opening mixed(Opening use, long fireTime) {
+        long z = fireTime + 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        if ((z & 1L) == 0L) return use;
+        return use == Opening.ANTI_SURFER ? Opening.MAIN : Opening.ANTI_SURFER;
     }
 
     /**
@@ -355,7 +381,9 @@ public class GunController {
             // the seeds are the data, and each gun falls back to head-on by itself while it
             // has none.
             Opening live = liveVerdict(w.botName, light);
-            return fireWith(live != null ? live : opening, w, views, mainView, myNextLocation, currentTime);
+            Opening use = live != null ? live : opening;
+            if (gunMix) use = mixed(use, w.fireTime);
+            return fireWith(use, w, views, mainView, myNextLocation, currentTime);
         }
 
         // Warm-up: too few points to learn from, so fire head-on from our next position.

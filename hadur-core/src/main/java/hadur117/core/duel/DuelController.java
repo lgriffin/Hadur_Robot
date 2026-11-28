@@ -388,6 +388,8 @@ public final class DuelController {
         if (ramWaitOn) on.add("ramwait");
         if (steadyOrbitOn) on.add("orbit");
         if (flatOn) on.add("flat");
+        if (gunMixOn) on.add("gunmix");
+        if (regimeSwitch >= 0) on.add("regime");
         if (mirrorOff) on.add("mirroff");
         if (mimicOn) on.add("mimic");
         if (patternMimic != null) on.add("pm");
@@ -1122,6 +1124,10 @@ public final class DuelController {
     private double distPin = Double.NaN;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
+    /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
+    private boolean gunMixOn;
+    /** MOVE-80: this opponent's movement regime length in ticks, 0 for a round, -1 for none. */
+    private int regimeSwitch = -1;
     /** POW-17: whether the race picked the last power, for the P record on a change. */
     private boolean raceApplied;
     /** POW-17: the energy race, fed every resolved duel bullet whether or not it is on. */
@@ -1504,6 +1510,9 @@ public final class DuelController {
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
         gunController.setUndecayed(GunDesign.UNDECAYED);
+        gunController.setGunMix(false);
+        gunMixOn = false;
+        regimeSwitch = -1;
         shield = null;
     }
 
@@ -1691,6 +1700,11 @@ public final class DuelController {
         }
         // GUN-12: free gun (GUN-9) alone for the opponents the table names (duel only).
         if (duelOnly(stackList.freeGun(name), enemiesTotal)) gunController.setFreeGun(true);
+        // GUN-30: the main and anti-surfer guns mixed per wave for the opponents the table names (duel only).
+        gunMixOn = duelOnly(stackList.gunMix(name), enemiesTotal);
+        gunController.setGunMix(gunMixOn);
+        // MOVE-80: alternating movement regimes for the opponents the table names (duel only).
+        regimeSwitch = enemiesTotal <= 1 ? stackList.regimeSwitchFor(name) : -1;
         // POISON-2: stop-and-go, forced or by the table's entry and its variant.
         int prefire = MoveDesign.STOP_AND_GO ? MoveDesign.STOP_AND_GO_PREFIRE : stackList.stopGo(name);
         stopAndGo = duelOnly(prefire > 0, enemiesTotal) ? new StopAndGo(battleField, prefire) : null;
@@ -1959,6 +1973,13 @@ public final class DuelController {
             ? distPin : distance.target(now == Endgame.State.FINISH));
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
         surfMover.setRammerActive(ramActive);
+        // MOVE-80: against a listed opponent the flattener views flip on alternate regimes (a whole round, or
+        // blocks of the line's ticks), so a gun that learns our movement keeps meeting a distribution it has
+        // not settled on. The first regime is the usual one.
+        if (regimeSwitch >= 0) {
+            boolean alternate = regimeSwitch == 0 ? (round & 1) == 1 : ((in.time() / regimeSwitch) & 1L) == 1L;
+            moveController.setFlattenerOff(alternate == !flatOn);
+        }
     }
 
     /**

@@ -130,4 +130,24 @@ class GunControllerTest {
         }
         assertEquals(GunController.Opening.HYBRID, g.liveVerdict(BOT));
     }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.Tag("GUN-30")
+    @org.junit.jupiter.api.DisplayName("the gun mix swaps main and anti-surfer on about half the waves, fixed per wave")
+    void gunMixSwapsAboutHalfTheWaves() {
+        int swapped = 0;
+        for (long t = 0; t < 2000; t++) {
+            GunController.Opening m = GunController.mixed(GunController.Opening.MAIN, t);
+            org.junit.jupiter.api.Assertions.assertEquals(m, GunController.mixed(GunController.Opening.MAIN, t), "fixed per wave");
+            if (m == GunController.Opening.ANTI_SURFER) swapped++;
+            else org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.MAIN, m);
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(swapped > 850 && swapped < 1150, "about half: " + swapped);
+        org.junit.jupiter.api.Assertions.assertEquals(GunController.Opening.MAIN,
+            GunController.mixed(GunController.Opening.ANTI_SURFER, firstSwapped()));
+    }
+
+    private static long firstSwapped() {
+        for (long t = 0; ; t++) if (GunController.mixed(GunController.Opening.MAIN, t) != GunController.Opening.MAIN) return t;
+    }
 }

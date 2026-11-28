@@ -313,6 +313,37 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("GUN-30")
+    @DisplayName("gun-mix lines name the opponents the duel gun mixes its main and anti-surfer guns against")
+    void perOpponentGunMix() {
+        ShieldList l = ShieldList.parse(List.of("gun-mix: a.B 1.0", "gun-mix: c.D", "gun-mix:"));
+        assertTrue(l.gunMix("a.B 1.0"));
+        assertTrue(l.gunMix("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.gunMix("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.gunMix("e.F 1.0"));
+        assertFalse(l.gunMix(null));
+        assertFalse(ShieldList.NONE.gunMix("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("MOVE-80")
+    @DisplayName("regime-switch lines set one movement regime length per opponent, 0 for a round or 100-5000 ticks")
+    void perOpponentRegimeSwitch() {
+        ShieldList l = ShieldList.parse(List.of("regime-switch: 500 a.B 1.0", "regime-switch: 0 c.D",
+            "regime-switch: 50 e.F", "regime-switch: 9000 i.J", "regime-switch: x g.H", "regime-switch: 500"));
+        assertEquals(500, l.regimeSwitchFor("a.B 1.0"));
+        assertEquals(500, l.regimeSwitchFor("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0, l.regimeSwitchFor("c.D 2.3"), "0 switches each round");
+        assertEquals(-1, l.regimeSwitchFor("e.F 1.0"), "a regime under 100 ticks is refused");
+        assertEquals(-1, l.regimeSwitchFor("i.J 1.0"), "a regime over 5000 ticks is refused");
+        assertEquals(-1, l.regimeSwitchFor("g.H 1.0"), "a malformed line is skipped");
+        assertEquals(-1, l.regimeSwitchFor(null));
+        assertEquals(-1, ShieldList.NONE.regimeSwitchFor("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("POW-21")
     @DisplayName("fire-gap lines set one least gap between real duel shots per opponent, held to 12-200 ticks")
     void perOpponentFireGap() {

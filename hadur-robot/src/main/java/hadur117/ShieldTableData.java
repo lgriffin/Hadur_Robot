@@ -1091,6 +1091,29 @@ final class ShieldTableData {
     }
 
     /**
+     * GUN-30: the opponents the duel gun mixes its main and anti-surfer guns against, per wave on a keyed schedule.
+     * For surfers that learn our gun across the battle. Candidate builds add names here (build-ablation.sh gmxlist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] gunMixes() {
+        return new String[] {
+        };
+    }
+
+    /**
+     * MOVE-80: per-opponent movement regimes, one line each: the regime length in ticks (0 for a whole round), then
+     * the name. The flattener views flip on alternate regimes. For guns that learn our movement and settle on it.
+     * Candidate builds add lines here (build-ablation.sh rslist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] regimeSwitches() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-21: per-opponent least gap between the duel's real shots, one line each: the gap in ticks, then the name.
      * For opponents that fight a long low-power war in which both hit rates sit under 1/7, so every shot costs its
      * shooter more energy than it takes. Candidate builds add lines here (build-ablation.sh fgaplist).
