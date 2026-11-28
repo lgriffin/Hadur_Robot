@@ -1160,3 +1160,30 @@ does not keep Hadur out of the crowd's aim: it still takes the stray fire, but i
 energy back from hits or bullet damage score, so it arrives in the endgame weaker, not stronger.
 This matches MGUN-27 above (-5.7). The `OPENING_LOW` switch, its arms and its test are removed
 (retired.md), and the `pc-melee-open` card (BENCH-300) is trimmed to the fire lanes (MMOVE-31) alone.
+
+## Hit harder while the field is full (MGUN-29, 2026-11-28)
+
+The inverse of the low-power opening. In the crowd Hadur hits as often as the top bots but fires
+lighter bullets (per shot, from the aa screen's bullets.csv on 12 census fields):
+
+| Robot | Crowd shots a round | Power a shot | Hit rate | Crowd damage a round |
+|---|---|---|---|---|
+| Hadur | 27.9 | 2.20 | 36.3% | 115.4 |
+| Diamond | 25.9 | 2.54 | 41.2% | 141.3 |
+| Glacier | 23.2 | 2.90 | 37.5% | 125.4 |
+| Firestarter | 24.5 | 2.72 | 35.0% | 119.5 |
+| field average | 20.3 | 2.22 | 28.4% | 65.8 |
+
+MGUN-29 fires 3 (past the lead cap, which trims a shot to Hadur's energy lead over its target) at
+every non-finisher while enough opponents are alive and Hadur has 50 energy. Cloud screens, the 12
+census fields, 35 rounds, paired with aa:
+
+| Arm | Seeds 29491-92 (24) | 29493-96 (48) | 29497-500 (48) | Pooled (120) |
+|---|---|---|---|---|
+| 7+ alive | +0.31 ± 0.55 | +0.13 ± 0.60 | +0.07 ± 0.74 | about +0.14 |
+| 5+ alive | +0.19 ± 0.69 | +0.13 ± 0.38 | -0.09 ± 0.36 | about +0.05 |
+| 3+ alive | +0.26 ± 0.72 | - | - | - |
+
+Unlike holding fire (-4 to -6), hitting harder costs nothing, but its gain is too small for the cloud
+to resolve. The 7+ version keeps the switch (off) and goes on the `pc-melee-open` card as arm `hd`;
+the 5+ and 3+ arms are dropped.

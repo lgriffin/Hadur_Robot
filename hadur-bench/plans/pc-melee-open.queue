@@ -1,17 +1,22 @@
 # battle: melee
-# Melee: the fire lanes (MMOVE-31), BENCH-300.
+# Melee: the fire lanes (MMOVE-31) and hitting harder while the field is full (MGUN-29), BENCH-300.
 # Against ScalarR in the same crowds Hadur takes about 13 more damage a round from bullets aimed at
 # other robots (44% of its crowd damage against ScalarR's 27%), more than the whole damage gap; a
 # bullet aimed at Hadur hits it no more often than one aimed at ScalarR. ml adds a risk term for
 # standing in a lane from an opponent through the robot it likely aims at.
+# Hit harder: in the crowd the top bots fire heavier bullets than Hadur (Diamond 2.54, Firestarter
+# 2.72, Glacier 2.90 a shot against 2.20) at a similar hit rate. hd fires 3, past the lead cap,
+# while seven or more opponents are alive and Hadur has 50 energy; cloud screens read about +0.14
+# over 120 battles, too small for the cloud to resolve.
 #   aa      the baseline (master)
 #   bb      its A/A copy
 #   ml      mlane, MMOVE-31 on
-# Each build fights the 46 census fields x 6 fresh seeds alone (3381-3386; 276 battles, 828 in
-# all) at the machine's melee width and CPU constant. The read pairs bb with aa (A/A) and ml with
-# the mean of aa and bb (--base2), battle for battle. Melee only: the switch acts off a team with
+#   hd      mhard, MGUN-29 on
+# Each build fights the 46 census fields x 6 fresh seeds alone (3381-3386; 276 battles, 1,104 in
+# all) at the machine's melee width and CPU constant. The read pairs bb with aa (A/A) and ml and hd
+# with the mean of aa and bb (--base2), battle for battle. Melee only: both switches act off a team with
 # three or more opponents, so the 1v1 duel and team play are untouched.
-# Verdict: ml passes at +0.0 or more with the 95% low end above 0, Hadur's share of others
+# Verdict: an arm passes at +0.0 or more with the 95% low end above 0, Hadur's share of others
 # outlived no more than 1 point lower and the 1-30 endgame wins no more than 3 points lower; if its
 # skipped turns a battle rise more than 20% over aa's it fails whatever its APS. The card ends in a
 # results PR on claude/pc-melee-open-results whatever the verdict; the melee thread reads it.
@@ -27,7 +32,7 @@
 
 set OUT = ../docs/bench/local
 
-moprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb ml; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mlane && mkdir -p work && rm -rf work/melee-open-"$V"-aa work/melee-open-"$V"-bb work/melee-open-"$V"-ml && echo "$V" > work/melee-open.version && for a in aa bb ml; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-open.args > work/melee-open-$a.args || exit 1; done && rm -f ${OUT}/melee-open-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+moprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb ml hd; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mlane && bash ./build-ablation.sh mhard && mkdir -p work && rm -rf work/melee-open-"$V"-aa work/melee-open-"$V"-bb work/melee-open-"$V"-ml work/melee-open-"$V"-hd && echo "$V" > work/melee-open.version && for a in aa bb ml hd; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-open.args > work/melee-open-$a.args || exit 1; done && rm -f ${OUT}/melee-open-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
 moaa   | mvn -q exec:java "-Dexec.args=@work/melee-open-aa.args"
   after: moprep
   watch: battles=276
@@ -43,7 +48,12 @@ moml   | mvn -q exec:java "-Dexec.args=@work/melee-open-ml.args"
   watch: battles=276
   stop: fails 20
   stop: stall 30m
-moread | V=$(cat work/melee-open.version) && test -n "$V" && W=work/melee-open-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm ml="$W"-ml --census melee-census-317.txt --seeds 6 --gain 0.0 --survival-slack 1 --out ${OUT}/melee-open-read.md --title "Melee fire lanes on $V" || true; } && test -s ${OUT}/melee-open-read.md
+mohd   | mvn -q exec:java "-Dexec.args=@work/melee-open-hd.args"
   after: moml
-mopr   | bash tools/open_results_pr.sh claude/pc-melee-open-results "Melee fire lanes (MMOVE-31)" ${OUT}/melee-open-read.md $(ls ${OUT}/melee-open-aa.md ${OUT}/melee-open-bb.md ${OUT}/melee-open-ml.md 2>/dev/null)
+  watch: battles=276
+  stop: fails 20
+  stop: stall 30m
+moread | V=$(cat work/melee-open.version) && test -n "$V" && W=work/melee-open-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm ml="$W"-ml --arm hd="$W"-hd --census melee-census-317.txt --seeds 6 --gain 0.0 --survival-slack 1 --out ${OUT}/melee-open-read.md --title "Melee fire lanes and hit harder on $V" || true; } && test -s ${OUT}/melee-open-read.md
+  after: mohd
+mopr   | bash tools/open_results_pr.sh claude/pc-melee-open-results "Melee fire lanes and hit harder (MMOVE-31, MGUN-29)" ${OUT}/melee-open-read.md $(ls ${OUT}/melee-open-aa.md ${OUT}/melee-open-bb.md ${OUT}/melee-open-ml.md ${OUT}/melee-open-hd.md 2>/dev/null)
   after: moread
