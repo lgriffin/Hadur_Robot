@@ -80,8 +80,28 @@ public final class ShotDodgePlanner {
 
     /** As the three-option surf's attack angle: 0.6 times the relative distance error, capped. */
     static double attackAngle(double distance, double desiredDistance) {
+        return attackAngle(distance, desiredDistance, 0.6);
+    }
+
+    /** As {@link #attackAngle(double, double)}, with {@code gain} on the relative distance error. */
+    static double attackAngle(double distance, double desiredDistance, double gain) {
         double factor = (distance - desiredDistance) / desiredDistance;
-        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * 0.6, MAX_ATTACK_ANGLE);
+        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * gain, MAX_ATTACK_ANGLE);
+    }
+
+    /** MOVE-79: whether the desired distance is a hard pin (see {@link SurfMover#setHardPin}). */
+    private boolean hardPin;
+
+    /**
+     * MOVE-79: whether the desired distance is a hard pin. While it is, the orbit points steer with
+     * {@link SurfMover#HARD_PIN_GAIN} and each path's cost is scaled by {@link SurfMover#hardPinFactor}
+     * from where it starts to where it ends. A change drops the current plan.
+     *
+     * @param hardPin true to hold the desired distance hard
+     */
+    void setHardPin(boolean hardPin) {
+        if (this.hardPin != hardPin) reset();
+        this.hardPin = hardPin;
     }
 
     private final BattleField battleField;
@@ -181,6 +201,10 @@ public final class ShotDodgePlanner {
         for (Point2D.Double p : points(myState, source, waves, desiredDistance)) {
             List<RobotState> path = path(myState, p, waves);
             double cost = cost(path, waves, bullets, band, enemy);
+            if (hardPin) {
+                cost *= SurfMover.hardPinFactor(myState.location, path.get(path.size() - 1).location,
+                    enemy == null ? source : enemy.location, desiredDistance);
+            }
             if (cost < best) {
                 best = cost;
                 bestPoint = p;
@@ -213,7 +237,8 @@ public final class ShotDodgePlanner {
             RobotState s = start;
             for (int t = 1, i = 0; t <= last && i < POINT_TICKS.length; t++) {
                 double bearing = DiaUtils.absoluteBearing(source, s.location);
-                double attack = attackAngle(source.distance(s.location), desiredDistance);
+                double attack = attackAngle(source.distance(s.location), desiredDistance,
+                    hardPin ? SurfMover.HARD_PIN_GAIN : 0.6);
                 double goAngle = battleField.wallSmoothing(s.location,
                     bearing + direction * (Math.PI / 2 + attack), direction, WALL_STICK);
                 s = predictor.nextLocation(s, 8.0, goAngle, false);

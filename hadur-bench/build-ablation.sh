@@ -293,7 +293,7 @@
 #   syldlist the robots named in $SHIELD_YIELD get SHIELD-35's close-range yield (the duel drives inside 150 px until 250 px). Suffix ky.
 #   dplist the lines in $DIST_PIN ("px name") pin DIST-4's per-opponent duel distance. Suffix dn (dp is sdplanlist's), or $DIST_PIN_SUFFIX.
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
-#   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix sl.
+#   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix ct (sl is slearn's), or $CONTACT_SLIDE_SUFFIX.
 #   fgaplist the lines in $FIRE_GAP ("ticks name") set POW-21's least gap between real duel shots per opponent. Suffix fgp, or $FIRE_GAP_SUFFIX.
 #   pblist the lines in $POWER_BAND ("m1 m2 m3 m4 name") become POW-20 power bands. Suffix pb.
 #   stinylist the robots named in $SHIELD_TINY get SHIELD-33: shield mode builds waves for their sub-0.1 shots (ShieldTableData.tinies()). Suffix ty.
@@ -935,7 +935,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == dplist ]]; then file="${DIST_PIN:-}"; method="distPins"; version="${version}${DIST_PIN_SUFFIX:-dn}"
             elif [[ "$a" == fgaplist ]]; then file="${FIRE_GAP:-}"; method="fireGaps"; version="${version}${FIRE_GAP_SUFFIX:-fgp}"
             elif [[ "$a" == hplist ]]; then file="${HARD_PIN:-}"; method="hardDistPins"; version="${version}${HARD_PIN_SUFFIX:-hp}"
-            elif [[ "$a" == cslist ]]; then file="${CONTACT_SLIDE:-}"; method="contactSlides"; version="${version}sl"
+            elif [[ "$a" == cslist ]]; then file="${CONTACT_SLIDE:-}"; method="contactSlides"; version="${version}${CONTACT_SLIDE_SUFFIX:-ct}"
             elif [[ "$a" == vjlist ]]; then file="${VEL_JITTER:-}"; method="velocityJitters"; version="${version}vj"
             elif [[ "$a" == sblist ]]; then file="${SPEED_BAND:-}"; method="speedBands"; version="${version}sb"
             elif [[ "$a" == mirofflist ]]; then file="${MIRROR_OFF:-}"; method="mirrorOffs"; version="${version}mo"

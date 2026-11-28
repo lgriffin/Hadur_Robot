@@ -165,6 +165,7 @@ public class SurfMover {
      */
     public void setDodgePlanner(boolean on) {
         this.dodgePlanner = on ? new ShotDodgePlanner(battleField, predictor) : null;
+        if (dodgePlanner != null) dodgePlanner.setHardPin(hardPin);
     }
 
     /** DODGE-6: the enemy's last scanned state for the planner; null when unknown. */
@@ -221,6 +222,7 @@ public class SurfMover {
      */
     public void setHardPin(boolean hardPin) {
         this.hardPin = hardPin;
+        if (dodgePlanner != null) dodgePlanner.setHardPin(hardPin);
     }
 
     /**

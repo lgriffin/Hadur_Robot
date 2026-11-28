@@ -35,4 +35,14 @@ class HardPinTest {
         assertTrue(mover.distancingDanger(at(600), at(560), ENEMY) > 1, "the soft factor punishes closing in");
         assertTrue(SurfMover.hardPinFactor(at(600), at(560), ENEMY, 450) < 1, "the hard pin rewards it");
     }
+
+    @Test
+    @Tag("MOVE-79")
+    @DisplayName("the shot-dodge planner's orbit points steer with the hard gain when asked")
+    void plannerHardGain() {
+        double soft = ShotDodgePlanner.attackAngle(400, 500);
+        double hard = ShotDodgePlanner.attackAngle(400, 500, SurfMover.HARD_PIN_GAIN);
+        assertEquals(-0.12, soft, 1e-9);
+        assertEquals(-0.6, hard, 1e-9);
+    }
 }
