@@ -141,4 +141,25 @@ class ShotDodgePlannerTest {
         assertEquals(BotOrders.builder().build(), b.build());
         assertEquals(0, on.dodgePlanTicks());
     }
+
+    @Test
+    @Tag("MOVE-79")
+    @DisplayName("with a hard pin the planner still dodges, keeps the plan until the mode changes, and works without an enemy")
+    void hardPinPlan() {
+        ShotDodgePlanner p = planner();
+        List<Wave> waves = List.of(wave());
+        List<Double> bullets = List.of(Math.PI);
+        p.setHardPin(true);
+        p.setHardPin(true);
+        p.plan(me(), waves, bullets, 0.005, null, 500);
+        List<RobotState> chosen = p.path(me(), p.planPoint(), waves);
+        assertTrue(p.cost(chosen, waves, bullets, 0.005, null) < ShotDodgePlanner.HIT_COST, "the chosen path misses");
+        RobotState enemy = RobotState.newBuilder().setLocation(new Point2D.Double(400, 300))
+            .setHeading(Math.PI).setVelocity(0).setTime(1).build();
+        p.plan(me(), List.of(), List.of(), 0.005, enemy, 400);
+        assertTrue(p.planPoint().distance(enemy.location) > ME.distance(enemy.location),
+            "backs off toward a 400 px pin: " + p.planPoint());
+        p.setHardPin(false);
+        assertTrue(p.points(me(), SOURCE, waves, 500).size() > ShotDodgePlanner.HEADINGS * 3);
+    }
 }

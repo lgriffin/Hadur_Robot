@@ -48,6 +48,8 @@ LEVERS = {
     "vj": ("vjlist", ("VEL_JITTER",)),
     "sb": ("sblist", ("SPEED_BAND",)),
     "dn": ("dplist", ("DIST_PIN",)),  # dplist builds suffix dn (#891); dp is sdplanlist's
+    "hp": ("hplist", ("HARD_PIN",)),  # MOVE-79 hard distance pin, lines as dn's (dist-pin-lines.txt)
+    "ct": ("cslist", ("CONTACT_SLIDE",)),  # MOVE-78 contact slide
     "kl": ("sklist", ("SURF_KEY",)),
     "rh": ("rhlist", ("RAM_HEAVY",)),
     "rwl": ("rwlist", ("RAM_WAIT",)),
@@ -171,13 +173,13 @@ def _st_lines(names):
 
 
 def _list_lines(arm, names):
-    return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm == "dn" else _kl_lines(names) if arm == "kl"
+    return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm in ("dn", "hp") else _kl_lines(names) if arm == "kl"
             else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp"
             else _st_lines(names) if arm == "stp" else names)
 
 
 def _list_name(arm, line):
-    return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm == "dn" else _kl_name(line) if arm == "kl"
+    return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm in ("dn", "hp") else _kl_name(line) if arm == "kl"
             else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "stp") else line.strip())
 
 

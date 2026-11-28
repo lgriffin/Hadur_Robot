@@ -349,6 +349,19 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-78")
+    @DisplayName("contact-slide lines name the chargers the duel slides out of contact with, every version")
+    void contactSlideLines() {
+        ShieldList l = ShieldList.parse(List.of("contact-slide: a.B 1.0", "contact-slide:"));
+        assertTrue(l.contactSlide("a.B 1.0"));
+        assertTrue(l.contactSlide("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertFalse(l.contactSlide("c.D 1.0"));
+        assertFalse(l.contactSlide(null));
+        assertFalse(ShieldList.NONE.contactSlide("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("DIST-4")
     @DisplayName("dist-pin lines pin one duel distance per opponent, matched as shield entries, held to 150-900 px")
     void perOpponentDistPin() {
@@ -361,6 +374,23 @@ class ShieldListTest {
         assertTrue(Double.isNaN(l.distPinFor("g.H 1.0")), "a malformed line is skipped");
         assertTrue(Double.isNaN(l.distPinFor(null)));
         assertTrue(Double.isNaN(ShieldList.NONE.distPinFor("a.B 1.0")));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("MOVE-79")
+    @DisplayName("dist-pin-hard lines pin a distance as dist-pin does and mark it hard; a hard line beats a soft one")
+    void hardDistPinLines() {
+        ShieldList l = ShieldList.parse(List.of("dist-pin-hard: 450 a.B 1.0", "dist-pin: 600 a.B",
+            "dist-pin: 500 c.D", "dist-pin-hard: 100 e.F", "dist-pin-hard:"));
+        assertEquals(450, l.distPinFor("a.B 1.1"), "the hard line is kept over the later soft one");
+        assertTrue(l.distPinHard("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(500, l.distPinFor("c.D 1.0"));
+        assertFalse(l.distPinHard("c.D 1.0"), "a soft pin stays soft");
+        assertTrue(Double.isNaN(l.distPinFor("e.F 1.0")), "a hard pin under 150 px is refused");
+        assertFalse(l.distPinHard("e.F 1.0"));
+        assertFalse(l.distPinHard(null));
+        assertFalse(ShieldList.NONE.distPinHard("a.B 1.0"));
         assertFalse(l.matches("a.B 1.0"), "not a shield entry");
     }
 

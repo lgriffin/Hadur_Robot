@@ -815,6 +815,17 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-78: the chargers whose contact the duel slides out of sideways before the ram escape drives (inside 50 px
+     * until 80 px). Empty on master; candidate builds add lines here (build-ablation.sh cslist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] contactSlides() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-18: the opponents the duel never fires above 0.2 power at, one name each. Shipped by
      * pc-power-cap (BENCH-236); candidate builds add lines here (build-ablation.sh pcaplist).
      *
@@ -1129,6 +1140,18 @@ final class ShieldTableData {
             "625 az.Ololobot 0.2.4",         // +3.2
             // pc-locks round 6 (BENCH-253, PR #890): 12 fresh PC seeds at the live turn time; 12-seed cloud lock held first
             "600 mc2.enemy.Original 0.9",    // +1.2
+        };
+    }
+
+    /**
+     * MOVE-79: per-opponent hard duel distance pins, one line each as {@link #distPins} ("px name"). The surf's danger
+     * and attack angles hold to the pin, not only its attack angles. Ships empty; candidate builds add lines here
+     * (build-ablation.sh hplist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] hardDistPins() {
+        return new String[] {
         };
     }
 
