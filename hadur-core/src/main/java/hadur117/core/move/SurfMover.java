@@ -1159,7 +1159,7 @@ public class SurfMover {
      * {@link #MAX_ATTACK_ANGLE} either way. Positive (too far) turns the orbit toward the
      * source, negative away.
      */
-    private double surfAttackAngle(double distance) {
+    double surfAttackAngle(double distance) {
         double factor = (distance - desiredDistance) / desiredDistance;
         return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 0.6), MAX_ATTACK_ANGLE);
     }
@@ -1168,7 +1168,7 @@ public class SurfMover {
      * The orbit's attack angle: as {@link #surfAttackAngle}, but 1.65 times the relative
      * error, so with no wave to dodge the distance is corrected faster.
      */
-    private double orbitAttackAngle(double distance) {
+    double orbitAttackAngle(double distance) {
         double factor = (distance - desiredDistance) / desiredDistance;
         return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 1.65), MAX_ATTACK_ANGLE);
     }

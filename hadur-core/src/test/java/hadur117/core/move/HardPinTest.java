@@ -45,4 +45,24 @@ class HardPinTest {
         assertEquals(-0.12, soft, 1e-9);
         assertEquals(-0.6, hard, 1e-9);
     }
+
+    @Test
+    @Tag("MOVE-79")
+    @DisplayName("the surf's and orbit's attack angles use the hard gain only while the pin is hard, planner or not")
+    void moverGains() {
+        hadur117.core.physics.BattleField field = new hadur117.core.physics.BattleField(800, 600);
+        SurfMover mover = new SurfMover(field, new hadur117.core.physics.MovementPredictor(field));
+        mover.setDesiredDistance(500);
+        assertEquals(-0.12, mover.surfAttackAngle(400), 1e-9);
+        assertEquals(-0.33, mover.orbitAttackAngle(400), 1e-9);
+        mover.setHardPin(true);
+        assertEquals(-0.6, mover.surfAttackAngle(400), 1e-9);
+        assertEquals(-0.6, mover.orbitAttackAngle(400), 1e-9);
+        mover.setDodgePlanner(true);
+        mover.setHardPin(false);
+        assertEquals(-0.12, mover.surfAttackAngle(400), 1e-9);
+        mover.setDodgePlanner(false);
+        mover.setHardPin(true);
+        assertEquals(-0.6, mover.orbitAttackAngle(400), 1e-9);
+    }
 }
