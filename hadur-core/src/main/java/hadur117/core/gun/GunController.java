@@ -120,6 +120,8 @@ public class GunController {
     private boolean freeGun;
     /** GUN-30: whether a duel wave's gun is mixed (see {@link #setGunMix}). */
     private boolean gunMix;
+    /** GUN-30: this round's mixed aims by gun ({@link Opening} order), then how many the mix swapped. */
+    private final int[] mixAims = new int[Opening.values().length + 1];
     /** GUN-10: ratings without the 100-shot half-life (duel only; off by default). */
     private boolean undecayed;
     private Consumer<double[]> sampleSink;
@@ -186,6 +188,28 @@ public class GunController {
      * (SplitMix finaliser), so the choice is fixed per wave and the enemy sees no pattern in its own state.
      * The head-on warm-up, with no gun data yet, is not mixed.
      */
+    private Opening mixAim(Opening use, long fireTime) {
+        Opening m = mixed(use, fireTime);
+        mixAims[m.ordinal()]++;
+        if (m != use) mixAims[mixAims.length - 1]++;
+        return m;
+    }
+
+    /**
+     * GUN-30: this round's mixed aims as "main,antiSurfer,hybrid,sampled,swapped", then clears them.
+     *
+     * @return the counts, comma-separated
+     */
+    public String takeMixCounts() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < mixAims.length; i++) {
+            if (i > 0) b.append(',');
+            b.append(mixAims[i]);
+            mixAims[i] = 0;
+        }
+        return b.toString();
+    }
+
     static Opening mixed(Opening use, long fireTime) {
         long z = fireTime + 0x9E3779B97F4A7C15L;
         z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
@@ -384,7 +408,7 @@ public class GunController {
             // has none.
             Opening live = liveVerdict(w.botName, light);
             Opening use = live != null ? live : opening;
-            if (gunMix) use = mixed(use, w.fireTime);
+            if (gunMix) use = mixAim(use, w.fireTime);
             return fireWith(use, w, views, mainView, myNextLocation, currentTime);
         }
 
@@ -399,7 +423,7 @@ public class GunController {
         // gun uses once an opening is set, so ties and noise-sized gaps no longer flip it.
         Opening live = is1v1 ? liveVerdict(w.botName, light) : null;
         Opening use = live != null ? live : Opening.MAIN;
-        if (gunMix) use = mixed(use, w.fireTime);
+        if (gunMix) use = mixAim(use, w.fireTime);
         return fireWith(use, w, views, mainView, myNextLocation, currentTime);
     }
 

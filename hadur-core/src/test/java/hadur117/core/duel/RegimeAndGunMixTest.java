@@ -23,8 +23,12 @@ class RegimeAndGunMixTest {
 
     /** Plays {@code rounds} rounds of {@code ticks} scans of the enemy (and a second robot in melee). */
     private static DuelController play(List<String> lines, int enemies, int rounds, int ticks) {
+        return play(lines, enemies, rounds, ticks, new ArrayList<>());
+    }
+
+    private static DuelController play(List<String> lines, int enemies, int rounds, int ticks, List<String> records) {
         BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, rounds);
-        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        HadurCore core = new HadurCore(facts, records::add, null, null, ShieldList.parse(lines));
         for (int round = 0; round < rounds; round++) {
             core.newRound(round);
             for (long t = 1; t <= ticks; t++) {
@@ -46,6 +50,20 @@ class RegimeAndGunMixTest {
         String modes = play(List.of("gun-mix: a.B", "regime-switch: 100 a.B"), 1, 1, 260).liveModes();
         assertTrue(modes.contains("gunmix"), modes);
         assertTrue(modes.contains("regime"), modes);
+    }
+
+    @Test
+    @Tag("GUN-30")
+    @DisplayName("each round of a gun-mix duel writes a GM record of its mixed aims by gun")
+    void gunMixWritesItsRecord() {
+        List<String> records = new ArrayList<>();
+        play(List.of("gun-mix: a.B"), 1, 2, 400, records);
+        List<String> gm = records.stream().filter(r -> r.startsWith("GM,")).toList();
+        assertEquals(2, gm.size(), records.stream().filter(r -> r.startsWith("GM")).toList().toString());
+        for (String r : gm) assertEquals(8, r.split(",").length, r);
+        List<String> none = new ArrayList<>();
+        play(List.of("# nobody"), 1, 1, 100, none);
+        assertFalse(none.stream().anyMatch(r -> r.startsWith("GM,")), "no record without the line");
     }
 
     @Test

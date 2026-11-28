@@ -1367,6 +1367,8 @@ public final class DuelController {
         // SHIELD-6: the round's record, and the budget is checked once more; the result of the
         // round does not move the budget, only the damage does.
         if (shield != null) shield.onRoundEnded(tick, won);
+        // GUN-30: GM,round,tick,main,antiSurfer,hybrid,sampled,swapped: the round's mixed aims by gun.
+        if (gunMixOn) telemetry.emit("GM," + round + "," + tick + "," + gunController.takeMixCounts());
         // DODGE-2: SD,round,tick,best,bestMatches,read,active, while the dodge is on.
         if (moveController.shotDodger() != null) {
             int best = shotDodger.best();
