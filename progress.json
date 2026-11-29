@@ -1,0 +1,34 @@
+{
+ "plan": "pc-team-family",
+ "updated": 1795932657.9810686,
+ "steps": {
+  "tfprep": {
+   "status": "pending"
+  },
+  "tfpfn": {
+   "status": "pending"
+  },
+  "tfpfd": {
+   "status": "pending"
+  },
+  "tfpilot": {
+   "status": "pending"
+  },
+  "tfbb": {
+   "status": "pending"
+  },
+  "tffn": {
+   "status": "pending"
+  },
+  "tffd": {
+   "status": "pending"
+  },
+  "tfgate": {
+   "status": "pending"
+  },
+  "tfpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
