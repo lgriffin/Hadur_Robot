@@ -13,10 +13,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-253: the round 42 pc-locks card (hard pins, a still shot, a line drop and a shield step) (plans/pc-locks42.queue), its own files beside earlier rounds. */
+/** BENCH-253: the round 42 pc-locks card (hard pins, a still shot, a line drop, a shield step and a hold-flat) (plans/pc-locks42.queue), its own files beside earlier rounds. */
 class PcLocks42PlanTest {
 
-    private static final String[] LEVERS = {"hp", "zl", "td", "stp"};
+    private static final String[] LEVERS = {"hp", "zl", "td", "stp", "hfl"};
 
     private static List<String> names(String file) throws IOException {
         return Files.readAllLines(Path.of(file)).stream()
@@ -25,7 +25,7 @@ class PcLocks42PlanTest {
 
     @Test
     @Tag("BENCH-253")
-    @DisplayName("pc-locks42: own panel, picks and arms; c/aa and four lever arms on 48 fresh seeds after the live-match check; a 0-margin gate; a results PR")
+    @DisplayName("pc-locks42: own panel, picks and arms; c/aa and five lever arms on 48 fresh seeds after the live-match check; a 0-margin gate; a results PR")
     void overnightCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-locks42.queue"));
         String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
@@ -55,7 +55,7 @@ class PcLocks42PlanTest {
             assertTrue(step.contains("  after: " + prev + "\n"), a + " after " + prev);
             prev = "lock-" + a;
         }
-        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-stp\n"), "the gate waits for the last lever arm");
+        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-hfl\n"), "the gate waits for the last lever arm");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks42.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks42") && queue.contains("open_results_pr.sh claude/pc-locks42-results"));
@@ -71,5 +71,7 @@ class PcLocks42PlanTest {
             "the dropped line is still shipped on master");
         assertTrue(Files.readString(Path.of("plans/shield-step-lines.txt")).contains("\n0.05 jbot.Rabbit2 1.1\n"),
             "Rabbit2's stp pick carries its 0.05 px step");
+        assertTrue(Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java")).contains("\"100 kc.mega.BeepBoop 2.0\""),
+            "BeepBoop's hfl pick rides on its shipped fire-gap line");
     }
 }

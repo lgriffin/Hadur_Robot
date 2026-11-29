@@ -1,7 +1,7 @@
-# BENCH-253 pc-locks, round 42 (48 seeds): 13 robots. Five carry a lever read on two fresh 12-seed cloud blocks at the live
+# BENCH-253 pc-locks, round 42 (48 seeds): 13 robots. Six carry a lever read on two fresh 12-seed cloud blocks at the live
 # constant against both c and aa (coverage/shards/locks.tsv): Parakeet and Ares on hp (MOVE-79 hard pins 700, 595);
 # Firebird on zl (SHIELD-21 still shots); serenityFire on td (its stopGoShifts line dropped); Rabbit2 on stp (SHIELD-38
-# shield step 0.05 px). BeepBoop, Saguaro, DrussGT,
+# shield step 0.05 px); BeepBoop on hfl (MOVE-90 hold-flat). Saguaro, DrussGT,
 # ScalarR, JKHydra, Ogi, Diamond and Shadow pad the A/A check on arm aa. name | note | jar
 dummy.mini.Parakeet 2.40 | band90-95 | dummy.mini.Parakeet_2.40.jar
 ms.Ares 0.19 | band90-95 | ms.Ares_0.19.jar

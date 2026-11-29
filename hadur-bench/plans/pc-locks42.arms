@@ -1,9 +1,11 @@
 # pc-locks42 (BENCH-253) round 42: c is master, aa its A/A copy; each lever arm is master with its line on the panel robots
 # picked for it (plans/locks42-pick.tsv); td is master without serenityFire's stopGoShifts line; stp is master
-# with Rabbit2's 0.05 px shield step (plans/shield-step-lines.txt).
+# with Rabbit2's 0.05 px shield step (plans/shield-step-lines.txt); hfl is master with
+# MOVE-90's hold-flat for BeepBoop (it rides on master's fire-gap 100 line).
 c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
 aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
 hp | hadur117.Hadur 3.25.1hp | bisect/hadur117.Hadur_3.25.1hp.jar
 zl | hadur117.Hadur 3.25.1zl | bisect/hadur117.Hadur_3.25.1zl.jar
 td | hadur117.Hadur 3.25.1td | bisect/hadur117.Hadur_3.25.1td.jar
 stp | hadur117.Hadur 3.25.1stp | bisect/hadur117.Hadur_3.25.1stp.jar
+hfl | hadur117.Hadur 3.25.1hfl | bisect/hadur117.Hadur_3.25.1hfl.jar
