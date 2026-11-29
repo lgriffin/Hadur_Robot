@@ -1,10 +1,10 @@
 # Queue pc-melee-open: progress
 
-Updated 2026-11-29 06:06:56 PC time (06:06 UTC), runner pid 95332.
+Updated 2026-11-29 06:10:52 PC time (06:10 UTC), runner pid 95332.
 
 - `moprep` done, exit 0 in 3 min
 - `moaa` done, exit 0 in 26 min
-- `mobb` running
+- `mobb` failed, exit 1 in 36 min
 - `moml` pending
 - `mohd` pending
 - `moread` pending
@@ -24,15 +24,15 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### mobb
 
-**269 of 276 battles** (97%), 0 failed. Running 32 min, 506 battles/h, about 1 min left (ends ~06:07 PC time). Last battle 1 min ago.
-Skipped turns a battle: 32.5 overall, first 100 36.5, last 100 28.6.
+**276 of 276 battles** (100%), 1 failed. Running 36 min, 462 battles/h, about 0 min left (ends ~06:10 PC time). Last battle 0 min ago.
+Skipped turns a battle: 32.2 overall, first 100 36.5, last 100 28.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 269 |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `fails 20` | halt | ok | 1 failed of 276 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 7 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -48,4 +48,6 @@ Stopping now would leave 7 battles unrun (about 1 min); every battle already fou
 05:35:01 start mobb
 05:35:01 watching mobb: 2 stop rule(s)
 05:39:45 progress mobb: 36/276 (13%) battles, 455/h, ETA 32 min, 0 failed, skips 34.9/battle (last 100)
+06:09:57 progress mobb: 275/276 (100%) battles, 472/h, ETA 0 min, 0 failed, skips 28.2/battle (last 100)
+06:10:52 mobb exit=1 in 2151 s
 ```
