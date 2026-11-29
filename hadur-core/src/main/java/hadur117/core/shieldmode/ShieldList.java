@@ -81,6 +81,8 @@ public final class ShieldList {
     public static final String FREE_GUN_PREFIX = "free-gun:";
     /** GUN-30: a line starting with this names an opponent the duel gun aims at with the main and anti-surfer guns mixed. */
     public static final String GUN_MIX_PREFIX = "gun-mix:";
+    /** MOVE-90: a line starting with this names an opponent the duel flattens its movement against only while a POW-21 fire gap holds our shot. */
+    public static final String HOLD_FLAT_PREFIX = "hold-flat:";
     /**
      * MOVE-80: a line starting with this gives an opponent's movement regime length, in ticks (0 for a round),
      * then the name ({@code "ticks name"}). Held to 0 or [{@link #REGIME_MIN}, {@link #REGIME_MAX}].
@@ -281,6 +283,8 @@ public final class ShieldList {
     private Set<String> freeGuns = Collections.emptySet();
     /** GUN-30: the opponents, by name without version, the duel gun mixes its main and anti-surfer guns against. */
     private Set<String> gunMixes = Collections.emptySet();
+    /** MOVE-90: the opponents, by name without version, the duel flattens against while its fire gap holds. */
+    private Set<String> holdFlats = Collections.emptySet();
     /** MOVE-80: name to its movement regime length, in ticks (0 for a round). */
     private Map<String, Integer> regimeSwitches = Collections.emptyMap();
 
@@ -319,6 +323,7 @@ public final class ShieldList {
         Set<String> roundBails = new TreeSet<>();
         Set<String> freeGuns = new TreeSet<>();
         Set<String> gunMixes = new TreeSet<>();
+        Set<String> holdFlats = new TreeSet<>();
         Map<String, Integer> regimeSwitches = new TreeMap<>();
         if (lines != null) {
             for (String line : lines) {
@@ -362,6 +367,11 @@ public final class ShieldList {
                 if (entry.startsWith(GUN_MIX_PREFIX)) {
                     String name = withoutVersion(entry.substring(GUN_MIX_PREFIX.length()).trim());
                     if (!name.isEmpty() && gunMixes.size() < MAX_ENTRIES) gunMixes.add(name);
+                    continue;
+                }
+                if (entry.startsWith(HOLD_FLAT_PREFIX)) {
+                    String name = withoutVersion(entry.substring(HOLD_FLAT_PREFIX.length()).trim());
+                    if (!name.isEmpty() && holdFlats.size() < MAX_ENTRIES) holdFlats.add(name);
                     continue;
                 }
                 if (entry.startsWith(REGIME_SWITCH_PREFIX)) {
@@ -527,7 +537,7 @@ public final class ShieldList {
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
-            && gunMixes.isEmpty() && regimeSwitches.isEmpty()) return NONE;
+            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
@@ -545,6 +555,7 @@ public final class ShieldList {
         list.roundBails = Collections.unmodifiableSet(roundBails);
         list.freeGuns = Collections.unmodifiableSet(freeGuns);
         list.gunMixes = Collections.unmodifiableSet(gunMixes);
+        list.holdFlats = Collections.unmodifiableSet(holdFlats);
         list.regimeSwitches = Collections.unmodifiableMap(regimeSwitches);
         return list;
     }
@@ -851,6 +862,18 @@ public final class ShieldList {
         if (robotName == null || gunMixes.isEmpty()) return false;
         String name = robotName.trim().replaceAll("\\s+", " ");
         return gunMixes.contains(name) || gunMixes.contains(withoutVersion(name));
+    }
+
+    /**
+     * MOVE-90: whether a {@code hold-flat:} line names {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return true when the duel flattens its movement against it only while its fire gap holds a shot
+     */
+    public boolean holdFlat(String robotName) {
+        if (robotName == null || holdFlats.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return holdFlats.contains(name) || holdFlats.contains(withoutVersion(name));
     }
 
     /**

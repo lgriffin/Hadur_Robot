@@ -327,6 +327,20 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-90")
+    @DisplayName("hold-flat lines name opponents, any version, and are not shield entries")
+    void perOpponentHoldFlat() {
+        ShieldList l = ShieldList.parse(List.of("hold-flat: a.B 1.0", "hold-flat: c.D", "hold-flat:"));
+        assertTrue(l.holdFlat("a.B 1.0"));
+        assertTrue(l.holdFlat("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.holdFlat("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.holdFlat("e.F 1.0"));
+        assertFalse(l.holdFlat(null));
+        assertFalse(ShieldList.NONE.holdFlat("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("MOVE-80")
     @DisplayName("regime-switch lines set one movement regime length per opponent, 0 for a round or 100-5000 ticks")
     void perOpponentRegimeSwitch() {

@@ -335,6 +335,7 @@ public class Hadur extends TeamRobot {
         // GUN-12: per-opponent free gun.
         for (String name : ShieldTableData.freeGuns()) lines.add(ShieldList.FREE_GUN_PREFIX + " " + name);
         for (String name : ShieldTableData.gunMixes()) lines.add(ShieldList.GUN_MIX_PREFIX + " " + name);
+        for (String name : ShieldTableData.holdFlats()) lines.add(ShieldList.HOLD_FLAT_PREFIX + " " + name);
         for (String line : ShieldTableData.regimeSwitches()) lines.add(ShieldList.REGIME_SWITCH_PREFIX + " " + line);
         // SKEY-2: per-opponent surf keys.
         for (String key : ShieldTableData.surfKeys()) lines.add(ShieldList.SURF_KEY_PREFIX + " " + key);

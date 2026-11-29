@@ -763,6 +763,7 @@ flowchart LR
 | `contactSlides()` | `contact-slide:` | MOVE-78 | 0 | In contact with a charger, slide out sideways before the ram escape drives |
 | `hardDistPins()` | `dist-pin-hard:` | MOVE-79 | 0 | Hold the duel distance to the pin: the surf's danger and attack angles both pull to it |
 | `gunMixes()` | `gun-mix:` | GUN-30 | 0 | Main and anti-surfer guns mixed per wave on a keyed schedule |
+| `holdFlats()` | `hold-flat:` | MOVE-90 | 0 | Flattener views on only while a POW-21 fire gap holds our shot |
 | `regimeSwitches()` | `regime-switch:` | MOVE-80 | 0 | Flattener views flipped on alternate movement regimes (ticks, 0 for a round) |
 | `mirrorOffs()` | `mirror-off:` | MIR-2 | 3 | No mirror response |
 | `surfKeys()` | `surf-key:` | SKEY-2 | 176 | Fitted weights for the danger views' search key |

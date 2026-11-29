@@ -397,6 +397,7 @@ public final class DuelController {
         if (steadyOrbitOn) on.add("orbit");
         if (flatOn) on.add("flat");
         if (gunMixOn) on.add("gunmix");
+        if (holdFlatOn) on.add("holdflat");
         if (regimeSwitch >= 0) on.add("regime");
         if (mirrorOff) on.add("mirroff");
         if (mimicOn) on.add("mimic");
@@ -1146,6 +1147,8 @@ public final class DuelController {
     private int fireGap;
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
+    /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
+    private boolean holdFlatOn;
     /** MOVE-80: this opponent's movement regime length in ticks, 0 for a round, -1 for none. */
     private int regimeSwitch = -1;
     /** POW-17: whether the race picked the last power, for the P record on a change. */
@@ -1535,6 +1538,7 @@ public final class DuelController {
         gunController.setUndecayed(GunDesign.UNDECAYED);
         gunController.setGunMix(false);
         gunMixOn = false;
+        holdFlatOn = false;
         regimeSwitch = -1;
         shield = null;
     }
@@ -1731,6 +1735,9 @@ public final class DuelController {
         gunController.setGunMix(gunMixOn);
         // MOVE-80: alternating movement regimes for the opponents the table names (duel only).
         regimeSwitch = enemiesTotal <= 1 ? stackList.regimeSwitchFor(name) : -1;
+        // MOVE-90: the flattener only while the fire gap holds our shot, for the opponents the table names (duel
+        // only, and only with a POW-21 fire gap, which makes the hold).
+        holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         // POISON-2: stop-and-go, forced or by the table's entry and its variant.
         int prefire = MoveDesign.STOP_AND_GO ? MoveDesign.STOP_AND_GO_PREFIRE : stackList.stopGo(name);
         stopAndGo = duelOnly(prefire > 0, enemiesTotal) ? new StopAndGo(battleField, prefire) : null;
@@ -2007,6 +2014,12 @@ public final class DuelController {
         if (regimeSwitch >= 0) {
             boolean alternate = regimeSwitch == 0 ? (round & 1) == 1 : ((in.time() / regimeSwitch) & 1L) == 1L;
             moveController.setFlattenerOff(alternate == flatOn);
+        } else if (holdFlatOn) {
+            // MOVE-90: while the fire gap holds our shot (the enemy still alive, not finishing) the movement is
+            // flattened, so a gun that learned the surf we show between our shots meets another one in the hold.
+            boolean hold = lastEnemyEnergy > 0 && lastRealBulletFireTime > 0 && in.time() >= lastRealBulletFireTime
+                && in.time() - lastRealBulletFireTime < fireGap && now != Endgame.State.FINISH;
+            moveController.setFlattenerOff(!hold && !flatOn && MoveDesign.FLATTENER_OFF);
         }
     }
 
