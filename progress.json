@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-family",
- "updated": 1795960754.7026083,
+ "updated": 1795960851.6244848,
  "steps": {
   "tfprep": {
    "status": "done",
@@ -39,14 +39,22 @@
    "end": "2026-11-29T11:34:46"
   },
   "tffd": {
-   "status": "running",
-   "start": "2026-11-29T11:34:46"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8755,
+   "end": "2026-11-29T14:00:42"
   },
   "tfgate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2026-11-29T14:00:43"
   },
   "tfpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-11-29T14:00:51"
   }
  },
  "watched": [
@@ -225,8 +233,8 @@
   {
    "step": "tffd",
    "started": 1795952086.823542,
-   "updated": 1795960754.693466,
-   "elapsed": 8667.869923830032,
+   "updated": 1795960842.814262,
+   "elapsed": 8755.990719795227,
    "expected": 1080,
    "panel": null,
    "field": null,
@@ -234,20 +242,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 1061,
+   "battles": 1080,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 440.66189658649733,
-   "eta": 155.22104481882243,
-   "fraction": 0.9824074074074074,
-   "last_battle_age": 1.8076224327087402,
+   "rate": 444.0388443092054,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 1.9482746124267578,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1061"
+     "detail": "0 failed of 1080"
     },
     {
      "rule": "stall 30m",
@@ -259,11 +267,11 @@
      "rule": "skips 60 over 200",
      "action": "halt",
      "state": "ok",
-     "detail": "10.1 a battle over the last 200 (first 200: 21.9)"
+     "detail": "9.1 a battle over the last 200 (first 200: 21.9)"
     }
    ],
-   "skips_mean": 13.668237511781339,
-   "skips_last100": 3.94
+   "skips_mean": 13.460185185185185,
+   "skips_last100": 3.07
   }
  ]
 }

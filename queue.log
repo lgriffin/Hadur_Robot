@@ -34,3 +34,9 @@
 12:46:44 progress tffd: 502/1080 (46%) battles, 419/h, ETA 1.4 h, 0 failed, skips 18.1/battle (last 100)
 13:16:56 progress tffd: 701/1080 (65%) battles, 412/h, ETA 55 min, 0 failed, skips 7.2/battle (last 100)
 13:47:09 progress tffd: 950/1080 (88%) battles, 431/h, ETA 18 min, 0 failed, skips 16.6/battle (last 100)
+14:00:42 tffd exit=0 in 8755 s
+14:00:42 start tfgate
+14:00:43 tfgate exit=0 in 0 s
+14:00:43 start tfpr
+14:00:51 tfpr exit=0 in 8 s
+14:00:51 ALLDONE
