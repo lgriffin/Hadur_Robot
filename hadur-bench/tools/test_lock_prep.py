@@ -116,6 +116,16 @@ class LockPrepTest(unittest.TestCase):
         self.assertIn("SHIELD_BAIL=", build)
         self.assertIn("SHIELD_EXIT4=", build)
 
+    def test_shield_fire_with_list_exit_and_bail_builds_all_four_lists(self):
+        # SHIELD-40: an sfr pick adds the robot to the shield list with SHIELD-19's 400 exit, SHIELD-36's bail and shield fire.
+        with open(self.arms, "a") as f:
+            f.write("sfr | hadur117.Hadur 3.25sfr | x\n")
+        out = self.run_prep([("c.C 4", "sfr", "5.5")])
+        build = open(os.path.join(out, "build.sh")).read()
+        self.assertIn("bash ./build-ablation.sh slistadd,sx4list,srblist,sfirelist", build)
+        for var in ("SHIELD_ADD=", "SHIELD_EXIT4=", "SHIELD_BAIL=", "SHIELD_FIRE="):
+            self.assertIn(var, build)
+
     def test_no_pick_leaves_an_empty_panel(self):
         for rows in ([], None):
             out = self.run_prep(rows)

@@ -75,6 +75,8 @@ public final class ShieldList {
     public static final String ROUND_BAIL_PREFIX = "shield-bail:";
     /** SHIELD-35: a line starting with this names an opponent shield mode yields the drive to inside 150 px. */
     public static final String CLOSE_YIELD_PREFIX = "shield-yield:";
+    /** SHIELD-40: a line starting with this names an opponent shield mode keeps its attack shots against. */
+    public static final String SHIELD_FIRE_PREFIX = "shield-fire:";
     /** MOVE-78: a line starting with this names a charger whose contact the duel slides out of before the ram escape drives. */
     public static final String CONTACT_SLIDE_PREFIX = "contact-slide:";
     /** GUN-12: a line starting with this names an opponent the duel gun fires against with free gun on (GUN-9). */
@@ -287,6 +289,7 @@ public final class ShieldList {
     private Set<String> closeBreaks = Collections.emptySet();
     /** SHIELD-35: the opponents, by name without version, shield mode yields the drive to while they are close. */
     private Set<String> closeYields = Collections.emptySet();
+    private Set<String> shieldFires = Collections.emptySet();
     /** MOVE-78: the chargers, by name without version, whose contact the duel slides out of first. */
     private Set<String> contactSlides = Collections.emptySet();
     /** SHIELD-36: the opponents, by name without version, shield mode leaves the round against after unpredicted hits. */
@@ -332,6 +335,7 @@ public final class ShieldList {
         Map<String, Integer> fireGaps = new TreeMap<>();
         Set<String> closeBreaks = new TreeSet<>();
         Set<String> closeYields = new TreeSet<>();
+        Set<String> shieldFires = new TreeSet<>();
         Set<String> contactSlides = new TreeSet<>();
         Set<String> roundBails = new TreeSet<>();
         Set<String> freeGuns = new TreeSet<>();
@@ -409,6 +413,11 @@ public final class ShieldList {
                 if (entry.startsWith(CONTACT_SLIDE_PREFIX)) {
                     String name = withoutVersion(entry.substring(CONTACT_SLIDE_PREFIX.length()).trim());
                     if (!name.isEmpty() && contactSlides.size() < MAX_ENTRIES) contactSlides.add(name);
+                    continue;
+                }
+                if (entry.startsWith(SHIELD_FIRE_PREFIX)) {
+                    String name = withoutVersion(entry.substring(SHIELD_FIRE_PREFIX.length()).trim());
+                    if (!name.isEmpty() && shieldFires.size() < MAX_ENTRIES) shieldFires.add(name);
                     continue;
                 }
                 if (entry.startsWith(CLOSE_YIELD_PREFIX)) {
@@ -561,7 +570,7 @@ public final class ShieldList {
         if (entries.isEmpty() && moves.isEmpty() && aims.isEmpty() && dodges.isEmpty()
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
-            && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
+            && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
             && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
@@ -577,6 +586,7 @@ public final class ShieldList {
         list.fireGaps = Collections.unmodifiableMap(fireGaps);
         list.closeBreaks = Collections.unmodifiableSet(closeBreaks);
         list.closeYields = Collections.unmodifiableSet(closeYields);
+        list.shieldFires = Collections.unmodifiableSet(shieldFires);
         list.contactSlides = Collections.unmodifiableSet(contactSlides);
         list.roundBails = Collections.unmodifiableSet(roundBails);
         list.freeGuns = Collections.unmodifiableSet(freeGuns);
@@ -868,6 +878,17 @@ public final class ShieldList {
         if (robotName == null || closeYields.isEmpty()) return false;
         String name = robotName.trim().replaceAll("\\s+", " ");
         return closeYields.contains(name) || closeYields.contains(withoutVersion(name));
+    }
+
+    /**
+     * SHIELD-40: whether shield mode keeps its attack shots (SHIELD-8's hold off) against {@code robotName}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean shieldFire(String robotName) {
+        if (robotName == null || shieldFires.isEmpty()) return false;
+        String name = robotName.trim();
+        return shieldFires.contains(name) || shieldFires.contains(withoutVersion(name));
     }
 
     /**
