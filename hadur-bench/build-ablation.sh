@@ -204,6 +204,8 @@
 #                   HadurDroidD, HadurDroidE, which implement robocode.Droid (no radar, 120 energy
 #                   instead of 100). Suffix fd. The droids aim and dodge on the spotters' shared
 #                   sightings (MGUN-8, WORLD-4).
+#           droids4 one spotter and four gunners: hadur117.Hadur (leader, the only radar) and
+#                   HadurDroidB, C, D, E. Suffix f4. 680 energy against 600.
 #   tmlock (team only) the confirmed table, $TEAM_MODE_LOCKED (default work/team-modes-locked.java,
 #         written by tools/team_modes.py lock). Suffix mk.
 #   mrate (melee and team) fire more often: the controller fires on a scan up to 8 ticks old (was 5;
@@ -709,7 +711,8 @@ for a in "${list[@]}"; do
             case "$fam" in
                 names)  version="${version}fn"; family=(HadurB HadurC HadurD HadurE); droids=() ;;
                 droids) version="${version}fd"; family=(HadurB); droids=(HadurDroidC HadurDroidD HadurDroidE) ;;
-                *) echo "tmfamily: unknown FAMILY $fam (names, droids)" >&2; exit 2 ;;
+                droids4) version="${version}f4"; family=(); droids=(HadurDroidB HadurDroidC HadurDroidD HadurDroidE) ;;
+                *) echo "tmfamily: unknown FAMILY $fam (names, droids, droids4)" >&2; exit 2 ;;
             esac
             members="$pkg.Hadur $base"
             for m in "${family[@]}" "${droids[@]}"; do
