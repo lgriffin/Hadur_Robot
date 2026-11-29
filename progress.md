@@ -1,6 +1,6 @@
 # Queue pc-melee-open: progress
 
-Updated 2026-11-29 05:51:50 PC time (05:51 UTC), runner pid 95332.
+Updated 2026-11-29 06:06:56 PC time (06:06 UTC), runner pid 95332.
 
 - `moprep` done, exit 0 in 3 min
 - `moaa` done, exit 0 in 26 min
@@ -24,15 +24,15 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### mobb
 
-**161 of 276 battles** (58%), 0 failed. Running 17 min, 574 battles/h, about 12 min left (ends ~06:03 PC time). Last battle 0 min ago.
-Skipped turns a battle: 35.0 overall, first 100 36.5, last 100 35.0.
+**269 of 276 battles** (97%), 0 failed. Running 32 min, 506 battles/h, about 1 min left (ends ~06:07 PC time). Last battle 1 min ago.
+Skipped turns a battle: 32.5 overall, first 100 36.5, last 100 28.6.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 161 |
-| `stall 30m` | halt | ok | last battle 0 min ago |
+| `fails 20` | halt | ok | 0 failed of 269 |
+| `stall 30m` | halt | ok | last battle 1 min ago |
 
-Stopping now would leave 115 battles unrun (about 12 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 7 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
