@@ -67,8 +67,6 @@ class PcLocks42PlanTest {
         assertTrue(pins.contains("\n700 dummy.mini.Parakeet 2.40\n") && pins.contains("\n595 ms.Ares 0.19\n"), "the hp picks carry their pins");
         assertTrue(Files.readString(Path.of("plans/locks42-line-drop.txt")).contains("\nstopGoShifts\tserenity.serenityFire 1.29\n"),
             "serenityFire's td pick drops its stopGoShifts line");
-        assertTrue(Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java")).contains("\"serenity.serenityFire 1.29\","),
-            "the dropped line is still shipped on master");
         assertTrue(Files.readString(Path.of("plans/shield-step-lines.txt")).contains("\n0.05 jbot.Rabbit2 1.1\n"),
             "Rabbit2's stp pick carries its 0.05 px step");
         assertTrue(Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java")).contains("\"100 kc.mega.BeepBoop 2.0\""),

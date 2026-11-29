@@ -485,7 +485,6 @@ final class ShieldTableData {
             "marksteam.Phoenix 1.0",
             "mb.Monte 0.1.0",
             "pulsar.PulsarMax 0.8.9",
-            "serenity.serenityFire 1.29",
             "vjik.UnViolation 1.1",
             "voidious.perceptual.RetroGirl 1.0.0",
             "nat.Hikari dev0001",
@@ -745,6 +744,8 @@ final class ShieldTableData {
             "ary.Help 1.0",                         // +5.7
             // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
             "oog.mini.AlphaDragon 0.1",            // +2.3
+            // pc-locks round 42 (BENCH-253, PR #1148): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "davidalves.Firebird 0.25",            // +3.7
         };
     }
 
@@ -798,6 +799,8 @@ final class ShieldTableData {
      */
     static String[] shieldSteps() {
         return new String[] {
+            // pc-locks round 42 (BENCH-253, PR #1148): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "0.05 jbot.Rabbit2 1.1",               // +2.3
         };
     }
 
@@ -1135,6 +1138,8 @@ final class ShieldTableData {
      */
     static String[] holdFlats() {
         return new String[] {
+            // pc-locks round 42 (BENCH-253, PR #1148): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "kc.mega.BeepBoop 2.0",                // +3.8
         };
     }
 
@@ -1192,6 +1197,9 @@ final class ShieldTableData {
      */
     static String[] hardDistPins() {
         return new String[] {
+            // pc-locks round 42 (BENCH-253, PR #1148): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "700 dummy.mini.Parakeet 2.40",        // +3.5
+            "595 ms.Ares 0.19",                    // +0.8
         };
     }
 
