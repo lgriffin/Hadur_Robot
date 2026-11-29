@@ -68,6 +68,11 @@ public final class ShieldList {
      * option's danger a reversal plan must beat ({@code "share name"}, above 0 and at most 1).
      */
     public static final String MID_REVERSE_PREFIX = "mid-reverse:";
+    /**
+     * MOVE-85: a line starting with this gives an opponent the surf's linear and circular price ({@code "price name"},
+     * above 0 and at most 1).
+     */
+    public static final String LIN_CIR_PRICE_PREFIX = "lin-cir-price:";
 
     /** MOVE-28: a line starting with this names an opponent the duel plays MOVE-13's stop-and-start against. */
     public static final String HEAT_JIT_PREFIX = "heat-jit:";
@@ -260,6 +265,8 @@ public final class ShieldList {
     private Map<String, Double> flightEnds = Collections.emptyMap();
     /** MOVE-84: name to the mid-flight reversal's share. */
     private Map<String, Double> midReverses = Collections.emptyMap();
+    /** MOVE-85: name to the linear and circular price. */
+    private Map<String, Double> linCirPrices = Collections.emptyMap();
     /** MOVE-28, GUN-11: name to the per-opponent switches' bits. */
     private Map<String, Integer> switches = Collections.emptyMap();
     /** SKEY-2: name to its surf key (nine weight multipliers, then the kernel width's). */
@@ -309,6 +316,7 @@ public final class ShieldList {
         Map<String, Integer> dodgePlans = new TreeMap<>();
         Map<String, Double> flightEnds = new TreeMap<>();
         Map<String, Double> midReverses = new TreeMap<>();
+        Map<String, Double> linCirPrices = new TreeMap<>();
         Map<String, Integer> switches = new TreeMap<>();
         Map<String, double[]> surfKeys = new TreeMap<>();
         Map<String, String> copies = new TreeMap<>();
@@ -461,6 +469,18 @@ public final class ShieldList {
                     if (!name.isEmpty() && moves.size() < MAX_ENTRIES) moves.add(withoutVersion(name));
                     continue;
                 }
+                if (entry.startsWith(LIN_CIR_PRICE_PREFIX)) {
+                    String[] p = entry.substring(LIN_CIR_PRICE_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && linCirPrices.size() < MAX_ENTRIES) {
+                        try {
+                            double m = Double.parseDouble(p[0]);
+                            if (m > 0 && m <= 1) linCirPrices.put(withoutVersion(p[1]), m);
+                        } catch (NumberFormatException e) {
+                            // A malformed lin-cir-price line is skipped.
+                        }
+                    }
+                    continue;
+                }
                 if (entry.startsWith(MID_REVERSE_PREFIX)) {
                     String[] p = entry.substring(MID_REVERSE_PREFIX.length()).trim().split(" ", 2);
                     if (p.length == 2 && !p[1].isEmpty() && midReverses.size() < MAX_ENTRIES) {
@@ -533,13 +553,14 @@ public final class ShieldList {
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
-            && flightEnds.isEmpty() && midReverses.isEmpty()) return NONE;
+            && flightEnds.isEmpty() && midReverses.isEmpty() && linCirPrices.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
         list.dodgePlans = Collections.unmodifiableMap(dodgePlans);
         list.flightEnds = Collections.unmodifiableMap(flightEnds);
         list.midReverses = Collections.unmodifiableMap(midReverses);
+        list.linCirPrices = Collections.unmodifiableMap(linCirPrices);
         list.switches = Collections.unmodifiableMap(switches);
         list.surfKeys = Collections.unmodifiableMap(surfKeys);
         list.copies = Collections.unmodifiableMap(copies);
@@ -721,6 +742,20 @@ public final class ShieldList {
         Integer v = stopGo.get(name);
         if (v == null) v = stopGo.get(withoutVersion(name));
         return v == null ? 0 : v;
+    }
+
+    /**
+     * MOVE-85: the linear and circular price for {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the price, or NaN when the table gives it none
+     */
+    public double linCirPrice(String robotName) {
+        if (robotName == null || linCirPrices.isEmpty()) return Double.NaN;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Double v = linCirPrices.get(name);
+        if (v == null) v = linCirPrices.get(withoutVersion(name));
+        return v == null ? Double.NaN : v;
     }
 
     /**

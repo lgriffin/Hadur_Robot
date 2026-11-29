@@ -462,6 +462,19 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-85: the surf's linear and circular price, one line each: the price (the robot's linear and circular share
+     * of fire times a weight), then the name ({@code "price name"}). Each wave's danger gains the price times how near
+     * the flight end's hit range lies to those aims. Empty on master; candidate builds add lines here
+     * (build-ablation.sh lclist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] linCirPrices() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POISON-2: the opponents fought with stop-and-go, WavePoisonShift's variant (two ticks early).
      *
      * @return a fresh array of names

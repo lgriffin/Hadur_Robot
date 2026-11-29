@@ -343,6 +343,21 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-85")
+    @DisplayName("lin-cir-price lines give the surf's linear and circular price per opponent, above 0 and at most 1")
+    void perOpponentLinCirPrice() {
+        ShieldList l = ShieldList.parse(List.of("lin-cir-price: 0.35 a.B 1.0", "lin-cir-price: 0.7 c.D",
+            "lin-cir-price: 0 e.F", "lin-cir-price: 1.5 i.J", "lin-cir-price: x g.H"));
+        assertEquals(0.35, l.linCirPrice("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0.7, l.linCirPrice("c.D 2.3"));
+        assertTrue(Double.isNaN(l.linCirPrice("e.F 1.0")), "a zero price is refused");
+        assertTrue(Double.isNaN(l.linCirPrice("i.J 1.0")), "a price over 1 is refused");
+        assertTrue(Double.isNaN(l.linCirPrice("g.H 1.0")), "a malformed line is skipped");
+        assertTrue(Double.isNaN(ShieldList.NONE.linCirPrice("a.B 1.0")));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("MOVE-84")
     @DisplayName("mid-reverse lines give the surf's mid-flight reversal share per opponent, above 0 and at most 1")
     void perOpponentMidReverse() {

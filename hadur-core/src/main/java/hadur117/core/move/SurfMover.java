@@ -166,6 +166,44 @@ public class SurfMover {
 
     /** MOVE-84: the mid-flight reversal's share, NaN when off. */
     private double midReverseShare = Double.NaN;
+
+    /**
+     * MOVE-85: the linear and circular price. Each wave's danger gains {@code price} times how
+     * near the hit range at its flight end lies to the enemy's linear and circular aims
+     * ({@link #linCirNearness}), so a run those aims would follow costs what they would hit.
+     * The price is the robot's linear and circular share of fire times a weight. NaN turns it
+     * off (the default).
+     *
+     * @param price the price, above 0 and at most 1, or NaN
+     */
+    public void setLinCirPrice(double price) {
+        linCirPrice = price;
+    }
+
+    /** MOVE-85: the linear and circular price, NaN when off. */
+    public double linCirPrice() {
+        return linCirPrice;
+    }
+
+    /** MOVE-85: the linear and circular price, NaN when off. */
+    private double linCirPrice = Double.NaN;
+
+    /**
+     * MOVE-85: how near a hit range lies to the nearest linear or circular aim (every lag): 1 when
+     * an aim falls inside it, falling straight to 0 at a full range's width outside it.
+     *
+     * @param angle the hit range's centre, absolute radians
+     * @param bandwidth its half width, radians
+     * @param aims the wave's {@link SimpleAims#angles}, or null
+     * @return the nearness, 0 to 1, or NaN when no aim is known
+     */
+    static double linCirNearness(double angle, double bandwidth, double[] aims) {
+        double clear = aimClearance(new PlanInterval(null, angle - bandwidth, angle + bandwidth, 0), aims);
+        if (Double.isNaN(clear)) return Double.NaN;
+        if (clear <= 0) return 1;
+        double width = Math.max(2 * bandwidth, 1e-6);
+        return Math.max(0, 1 - clear / width);
+    }
     /** MOVE-84: the ticks into the first wave's leg at which a mid-flight reversal plan turns round. */
     static final int[] MID_REVERSE_TICKS = {4, 8, 12, 16, 22};
     /** MOVE-84: the tick of the first wave's leg at which checkDanger's orbit turns round; -1 never. */
@@ -917,6 +955,11 @@ public class SurfMover {
             }
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
+        // MOVE-85: the price of ending the flight where the linear and circular aims send the bullet.
+        if (!Double.isNaN(linCirPrice) && intersection != null) {
+            double near = linCirNearness(intersection.angle, intersection.bandwidth, surfWave.simpleAims());
+            if (!Double.isNaN(near)) danger += linCirPrice * near * (1 - shadowed);
+        }
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.

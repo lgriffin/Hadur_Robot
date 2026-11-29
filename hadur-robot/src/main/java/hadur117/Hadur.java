@@ -268,6 +268,8 @@ public class Hadur extends TeamRobot {
         for (String line : ShieldTableData.flightEnds()) lines.add(ShieldList.FLIGHT_END_PREFIX + " " + line);
         // MOVE-84: per-opponent mid-flight reversal in the surf.
         for (String line : ShieldTableData.midReverses()) lines.add(ShieldList.MID_REVERSE_PREFIX + " " + line);
+        // MOVE-85: per-opponent linear and circular price in the surf's danger.
+        for (String line : ShieldTableData.linCirPrices()) lines.add(ShieldList.LIN_CIR_PRICE_PREFIX + " " + line);
         // MOVE-28, GUN-11: the factorial's per-opponent switches.
         for (String name : ShieldTableData.heatJits()) lines.add(ShieldList.HEAT_JIT_PREFIX + " " + name);
         for (String name : ShieldTableData.gunStacks()) lines.add(ShieldList.GUN_STACK_PREFIX + " " + name);

@@ -791,7 +791,7 @@ public final class DuelController {
         moveWave.setWallDistances();
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
         if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null
-                || !Double.isNaN(surfMover.flightEndMargin())) {
+                || !Double.isNaN(surfMover.flightEndMargin()) || !Double.isNaN(surfMover.linCirPrice())) {
             moveWave.aimStates = aimStates(time, myPos, myHead, myVel, enemyPos, enemyHead);
         }
         // MOVE-56: the mimic aims a shot from this tick with the history and geometry of the scan before;
@@ -1519,6 +1519,7 @@ public final class DuelController {
         surfMover.setSteadyOrbit(false);
         surfMover.setFlightEndMargin(Double.NaN);
         surfMover.setMidReverseShare(Double.NaN);
+        surfMover.setLinCirPrice(Double.NaN);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
@@ -1702,6 +1703,8 @@ public final class DuelController {
         surfMover.setFlightEndMargin(enemiesTotal <= 1 ? stackList.flightEndMargin(name) : Double.NaN);
         // MOVE-84: the surf's mid-flight reversal for the opponents the table names (duel only).
         surfMover.setMidReverseShare(enemiesTotal <= 1 ? stackList.midReverseShare(name) : Double.NaN);
+        // MOVE-85: the surf's linear and circular price for the opponents the table names (duel only).
+        surfMover.setLinCirPrice(enemiesTotal <= 1 ? stackList.linCirPrice(name) : Double.NaN);
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;
         distPin = enemiesTotal <= 1 ? stackList.distPinFor(name) : Double.NaN;
