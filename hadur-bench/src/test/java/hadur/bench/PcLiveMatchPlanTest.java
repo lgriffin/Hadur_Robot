@@ -122,13 +122,16 @@ class PcLiveMatchPlanTest {
      * The BENCH-245 rule for one new PC card. A card is 1v1 unless it declares {@code # battle: melee} or
      * {@code # battle: team}. A 1v1 card runs every bench through bench-top20.sh, each at {@code --cpu-constant live}
      * and nothing else, and every bench step waits, directly or through earlier steps, for a {@code livematch} step
-     * that runs master and BeepBoop and reads them with tools/live_match.py.
+     * that runs master and BeepBoop and reads them with tools/live_match.py. A card that fights no battle at all
+     * (housekeeping, such as pc-branch-cleanup) has nothing to match and is left alone.
      */
     static List<String> violations(String f, String q) {
         List<String> bad = new ArrayList<>();
         if (q.contains("\n# battle: melee") || q.contains("\n# battle: team") || q.startsWith("# battle: melee")
                 || q.startsWith("# battle: team")) return bad;
         Map<String, Step> steps = steps(q);
+        if (steps.values().stream().noneMatch(s -> s.cmd().contains("bench-top20.sh") || s.cmd().contains("exec:java")
+                || s.cmd().contains("hadur.bench.Bench"))) return bad;
         Step gate = steps.get("livematch");
         if (gate == null || !gate.cmd().contains("./bench-top20.sh") || !gate.cmd().contains("plans/livematch.arms")
                 || !gate.cmd().contains("tools/live_match.py")) {
