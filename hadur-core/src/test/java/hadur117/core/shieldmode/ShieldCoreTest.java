@@ -37,8 +37,12 @@ class ShieldCoreTest {
     }
 
     private void start(int rounds) {
+        start(rounds, List.of("list.Target"));
+    }
+
+    private void start(int rounds, List<String> lines) {
         BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, rounds);
-        core = new HadurCore(facts, records::add, null, null, ShieldList.parse(List.of("list.Target")));
+        core = new HadurCore(facts, records::add, null, null, ShieldList.parse(lines));
         core.newRound(0);
         time = 0;
     }
@@ -78,6 +82,21 @@ class ShieldCoreTest {
             // The engine turns the gun by the order; the next tick sees it settled on the aim.
             gun += o.gunTurn();
         }
+    }
+
+    @Test
+    @Tag("SHIELD-40")
+    @DisplayName("a shield-fire line lifts the hold for its opponent: with no threat in flight the gun on the aim fires")
+    void shieldFireLineLetsTheGunFire() {
+        start(0, List.of("list.Target", "shield-fire: list.Target"));
+        double gun = 0;
+        double fired = 0;
+        for (int i = 0; i < 80; i++) {
+            BotOrders o = tick(gun, 100, 400);
+            fired = Math.max(fired, o.firePower());
+            gun += o.gunTurn();
+        }
+        assertTrue(fired > 0, "an idle enemy and a cool gun on the aim: the attack shot goes out");
     }
 
     // ---- SHIELD-6: hits taken after skipped turns count against the budget

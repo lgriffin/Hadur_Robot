@@ -820,6 +820,17 @@ final class ShieldTableData {
     }
 
     /**
+     * SHIELD-40: the opponents shield mode keeps its attack shots against while shielding (SHIELD-8's hold off).
+     * Empty on master; candidate builds add names here.
+     *
+     * @return a fresh array of names
+     */
+    static String[] shieldFires() {
+        return new String[] {
+        };
+    }
+
+    /**
      * MOVE-78: the chargers whose contact the duel slides out of sideways before the ram escape drives (inside 50 px
      * until 80 px). Empty on master; candidate builds add lines here (build-ablation.sh cslist).
      *

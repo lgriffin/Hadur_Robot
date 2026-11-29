@@ -146,6 +146,21 @@ class ShieldTrialTest {
     }
 
     @Test
+    @Tag("SHIELD-40")
+    @DisplayName("a shield-fire line lifts the hold only for a shield-listed opponent, never for one on trial")
+    void fireNeedsTheShieldList() {
+        ShieldMode m = new ShieldMode(ShieldList.parse(List.of("list.Target", "shield-fire: other.Robot")),
+            records::add, 35, ShieldDesign.parse("hold,trial"));
+        scan(m, UNLISTED, 1);
+        assertTrue(m.onTrial());
+        assertFalse(m.fire(), "the trial opponent keeps the hold");
+        ShieldMode l = new ShieldMode(ShieldList.parse(List.of("list.Target", "shield-fire: list.Target")),
+            records::add, 35, ShieldDesign.parse("hold"));
+        scan(l, LISTED, 1);
+        assertTrue(l.fire(), "the listed opponent's hold is lifted");
+    }
+
+    @Test
     @Tag("SHIELD-15")
     @DisplayName("the same hits against a listed opponent leave the trial out")
     void listedIgnoresTrial() {

@@ -77,6 +77,8 @@ LEVERS = {
     "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
+    "sfi": ("sfirelist", ("SHIELD_FIRE",)),  # SHIELD-40 per-opponent shield fire (hold lifted)
+    "sfr": ("slistadd,sx4list,srblist,sfirelist", ("SHIELD_ADD", "SHIELD_EXIT4", "SHIELD_BAIL", "SHIELD_FIRE")),  # shield list, SHIELD-19 exit at 400, SHIELD-36 bail, SHIELD-40 fire
     "stp": ("ssteplist", ("SHIELD_STEP",)),  # SHIELD-38 per-opponent shield step aside (shield-step-lines.txt)
     "td": ("tdrop", ("LINE_DROP",)),  # line audit: the robot's shipped line leaves its table (td-lines file)
 }

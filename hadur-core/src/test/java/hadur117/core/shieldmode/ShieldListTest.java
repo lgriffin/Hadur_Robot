@@ -360,6 +360,20 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("SHIELD-40")
+    @DisplayName("shield-fire lines name opponents, any version, and are not shield entries")
+    void perOpponentShieldFire() {
+        ShieldList l = ShieldList.parse(List.of("shield-fire: a.B 1.0", "shield-fire: c.D", "shield-fire:"));
+        assertTrue(l.shieldFire("a.B 1.0"));
+        assertTrue(l.shieldFire("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.shieldFire("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.shieldFire("e.F 1.0"));
+        assertFalse(l.shieldFire(null));
+        assertFalse(ShieldList.NONE.shieldFire("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("MOVE-80")
     @DisplayName("regime-switch lines set one movement regime length per opponent, 0 for a round or 100-5000 ticks")
     void perOpponentRegimeSwitch() {
