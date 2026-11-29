@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-open",
- "updated": 1795963575.8942816,
+ "updated": 1795964482.2029228,
  "steps": {
   "moprep": {
    "status": "done",
@@ -21,12 +21,14 @@
    "end": "2026-11-29T14:26:31"
   },
   "moml": {
-   "status": "running",
-   "start": "2026-11-29T14:26:31"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1544,
+   "end": "2026-11-29T14:52:15"
   },
   "mohd": {
-   "status": "skipped",
-   "reason": "after moml"
+   "status": "running",
+   "start": "2026-11-29T14:52:15"
   },
   "moread": {
    "status": "skipped",
@@ -78,8 +80,8 @@
   {
    "step": "moml",
    "started": 1795962391.0063467,
-   "updated": 1795963575.8859234,
-   "elapsed": 1184.8795766830444,
+   "updated": 1795963935.4913409,
+   "elapsed": 1544.48499417305,
    "expected": 276,
    "panel": null,
    "field": null,
@@ -87,20 +89,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 204,
+   "battles": 276,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 619.8098224090263,
-   "eta": 418.1927917704862,
-   "fraction": 0.7391304347826086,
-   "last_battle_age": 4.133403778076172,
+   "rate": 643.3212389557689,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 0.39652252197265625,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 204"
+     "detail": "0 failed of 276"
     },
     {
      "rule": "stall 30m",
@@ -109,8 +111,45 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 32.75,
-   "skips_last100": 31.47
+   "skips_mean": 32.518115942028984,
+   "skips_last100": 32.05
+  },
+  {
+   "step": "mohd",
+   "started": 1795963935.5063837,
+   "updated": 1795964482.1949596,
+   "elapsed": 546.6885759830475,
+   "expected": 276,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 100,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 658.5101935826136,
+   "eta": 962.1718937301637,
+   "fraction": 0.36231884057971014,
+   "last_battle_age": 0.03643679618835449,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 100"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 34.82,
+   "skips_last100": 34.82
   }
  ]
 }
