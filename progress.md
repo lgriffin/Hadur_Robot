@@ -1,6 +1,6 @@
 # Queue pc-locks42: progress
 
-Updated 2026-11-29 17:18:49 PC time (17:18 UTC), runner pid 103528.
+Updated 2026-11-29 17:20:44 PC time (17:20 UTC), runner pid 103528.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
@@ -10,9 +10,9 @@ Updated 2026-11-29 17:18:49 PC time (17:18 UTC), runner pid 103528.
 - `lock-zl` done, exit 0 in 1 min
 - `lock-td` done, exit 0 in 1 min
 - `lock-stp` done, exit 0 in 1 min
-- `lock-hfl` running
-- `gate` pending
-- `pr` pending
+- `lock-hfl` done, exit 0 in 14 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -146,34 +146,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock-hfl
 
-**80 of 96 battles** (83%), 0 failed, 48 read back from an earlier run. Running 12 min, 163 battles/h, about 6 min left (ends ~17:24 PC time). Last battle 2 min ago.
-Skipped turns a battle: 10.9 overall, first 32 10.9, last 32 10.9; engine disables 0.
+**96 of 96 battles** (100%), 0 failed, 48 read back from an earlier run. Running 14 min, 212 battles/h, about 0 min left (ends ~17:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.6 overall, first 48 10.6, last 48 10.6; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | c | 48 | 0 | 38.66 | - | - | - | 9.7 |
-| hfl | 32 | 0 | 42.31 | +0.00 (1 robots) | - | - | 10.9 |
+| hfl | 48 | 0 | 42.38 | +0.00 (1 robots) | - | - | 10.6 |
 
 APS = mean difference over the robots read x 1 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 80 |
+| `fails 30` | halt | ok | 0 failed of 96 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 10.5 a battle over the last 24 (first 24: 11.3) |
-| `stall 30m` | halt | ok | last battle 2 min ago |
+| `skips 60 over 24` | halt | ok | 9.8 a battle over the last 24 (first 24: 11.3) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 16 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-17:02:26 stage exit=0 in 4 s
-17:02:26 start lock-hp
-17:02:26 watching lock-hp: 4 stop rule(s)
-17:04:14 lock-hp exit=0 in 108 s
-17:04:14 start lock-zl
-17:04:14 watching lock-zl: 4 stop rule(s)
 17:05:27 lock-zl exit=0 in 73 s
 17:05:27 start lock-td
 17:05:27 watching lock-td: 4 stop rule(s)
@@ -183,4 +177,10 @@ Stopping now would leave 16 battles unrun (about 6 min); every battle already fo
 17:07:01 lock-stp exit=0 in 52 s
 17:07:01 start lock-hfl
 17:07:01 watching lock-hfl: 4 stop rule(s)
+17:20:36 lock-hfl exit=0 in 814 s
+17:20:36 start gate
+17:20:37 gate exit=0 in 1 s
+17:20:37 start pr
+17:20:44 pr exit=0 in 7 s
+17:20:44 ALLDONE
 ```

@@ -28,3 +28,9 @@
 17:07:01 lock-stp exit=0 in 52 s
 17:07:01 start lock-hfl
 17:07:01 watching lock-hfl: 4 stop rule(s)
+17:20:36 lock-hfl exit=0 in 814 s
+17:20:36 start gate
+17:20:37 gate exit=0 in 1 s
+17:20:37 start pr
+17:20:44 pr exit=0 in 7 s
+17:20:44 ALLDONE
