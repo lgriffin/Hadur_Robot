@@ -570,7 +570,7 @@ public final class ShieldMode {
             floor = list.floor(name);
             closeBreak = list.closeBreak(name);
             closeYield = list.closeYield(name);
-            fire = list.shieldFire(name);
+            fire = onList && list.shieldFire(name); // like a bail line, never on an opponent on trial
             roundBail = onList && list.roundBail(name); // a bail line acts only on a shield-listed opponent, never on one on trial
             double st = onList ? list.shieldStepFor(name) : Double.NaN; // SHIELD-38, shield-listed opponents only
             step = Double.isNaN(st) ? WIGGLE : st;
@@ -616,6 +616,11 @@ public final class ShieldMode {
     /** SHIELD-33: whether the duel should pass this opponent's sub-0.1 drops as shots. */
     public boolean tiny() {
         return listed && tiny;
+    }
+
+    /** SHIELD-40: whether shield mode keeps its attack shots (the hold lifted) against this opponent. */
+    public boolean fire() {
+        return listed && fire;
     }
 
     public void onEnemyFired() {
