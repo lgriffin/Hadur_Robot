@@ -1,0 +1,2 @@
+# Round 42 card line drops (LOCK_TD_LINES in pc-locks42.queue): method<TAB>entry, as tdrop reads them
+stopGoShifts	serenity.serenityFire 1.29
