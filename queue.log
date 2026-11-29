@@ -16,3 +16,34 @@
 04:40:53 stage exit=0 in 7 s
 04:40:53 start lock-fgp
 04:40:53 watching lock-fgp: 3 stop rule(s)
+04:54:13 lock-fgp exit=0 in 800 s
+04:54:13 start lock-rbx4
+04:54:13 watching lock-rbx4: 3 stop rule(s)
+04:56:42 lock-rbx4 exit=0 in 148 s
+04:56:42 start lock-dn
+04:56:42 watching lock-dn: 3 stop rule(s)
+04:58:27 lock-dn exit=0 in 105 s
+04:58:27 start lock-pm
+04:58:27 watching lock-pm: 3 stop rule(s)
+04:59:08 lock-pm exit=0 in 40 s
+04:59:08 start lock-pmx
+04:59:08 watching lock-pmx: 3 stop rule(s)
+04:59:43 progress lock-pmx: 134/192 (70%) battles, 3884/h, ETA 1 min, 0 failed, skips 16.0/battle (last 100), pmx +0.01
+05:00:32 lock-pmx exit=0 in 84 s
+05:00:32 start lock-x0
+05:00:32 watching lock-x0: 3 stop rule(s)
+05:01:25 lock-x0 exit=0 in 53 s
+05:01:25 start lock-cpl
+05:01:25 watching lock-cpl: 3 stop rule(s)
+05:02:34 lock-cpl exit=0 in 68 s
+05:02:34 start lock-pb
+05:02:34 watching lock-pb: 3 stop rule(s)
+05:05:42 lock-pb exit=0 in 188 s
+05:05:42 start lock-mt
+05:05:42 watching lock-mt: 3 stop rule(s)
+05:06:20 lock-mt exit=0 in 38 s
+05:06:20 start gate
+05:06:22 gate exit=0 in 1 s
+05:06:22 start pr
+05:06:29 pr exit=0 in 7 s
+05:06:29 ALLDONE
