@@ -1,0 +1,28 @@
+{
+ "plan": "pc-melee-open",
+ "updated": 1795928793.153133,
+ "steps": {
+  "moprep": {
+   "status": "pending"
+  },
+  "moaa": {
+   "status": "pending"
+  },
+  "mobb": {
+   "status": "pending"
+  },
+  "moml": {
+   "status": "pending"
+  },
+  "mohd": {
+   "status": "pending"
+  },
+  "moread": {
+   "status": "pending"
+  },
+  "mopr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
