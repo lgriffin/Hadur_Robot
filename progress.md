@@ -1,12 +1,12 @@
 # Queue pc-locks42: progress
 
-Updated 2026-11-29 16:48:35 PC time (16:48 UTC), runner pid 103528.
+Updated 2026-11-29 17:03:44 PC time (17:03 UTC), runner pid 103528.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
-- `lock` running
-- `stage` pending
-- `lock-hp` pending
+- `lock` done, exit 0 in 1.5 h
+- `stage` done, exit 0 in 0 min
+- `lock-hp` running
 - `lock-zl` pending
 - `lock-td` pending
 - `lock-stp` pending
@@ -40,32 +40,50 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**1099 of 1248 battles** (88%), 0 failed. Running 1.3 h, 812 battles/h, about 11 min left (ends ~16:59 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.4 overall, first 100 13.5, last 100 10.1; engine disables 2.
+**1248 of 1248 battles** (100%), 0 failed. Running 1.5 h, 774 battles/h, about 0 min left (ends ~17:02 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.3 overall, first 100 13.5, last 100 9.9; engine disables 2.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 549 | 0 | 68.68 | - | - | - | 10.4 |
-| aa | 550 | 0 | 68.81 | +0.00 (13 robots) | ±0.00 | -0.00 .. +0.01 | 10.4 |
+| c | 624 | 0 | 68.71 | - | - | - | 10.3 |
+| aa | 624 | 0 | 68.77 | +0.00 (13 robots) | ±0.00 | -0.00 .. +0.01 | 10.3 |
 
 APS = mean difference over the robots read x 13 panel robots / 1217 pairings.
-A/A: aa - c +0.14 pts over 13 robots; 1% band ±0.50 (inside).
+A/A: aa - c +0.06 pts over 13 robots; 1% band ±0.47 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1099 |
+| `fails 30` | halt | ok | 0 failed of 1248 |
 | `dead 8` | halt | ok | every arm scoring |
 | `skips 60 over 24` | halt | ok | 9.4 a battle over the last 24 (first 24: 21.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 149 battles unrun (about 11 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-hp
+
+**161 of 192 battles** (84%), 0 failed, 96 read back from an earlier run. Running 1 min, 3017 battles/h, about 1 min left (ends ~17:04 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.2 overall, first 65 14.2, last 65 14.2; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 96 | 0 | 88.74 | - | - | - | 11.1 |
+| hp | 65 | 0 | 90.90 | +0.00 (2 robots) | ±0.00 | -0.00 .. +0.01 | 14.2 |
+
+APS = mean difference over the robots read x 2 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 161 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 12.8 a battle over the last 24 (first 24: 16.5) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 31 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-15:17:47 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-15:17:47 start prep
-15:17:50 progress pushed to origin claude/pc-locks42-progress (every 15 min)
 15:22:02 prep exit=0 in 254 s
 15:22:02 start livematch
 15:22:02 watching livematch: 3 stop rule(s)
@@ -75,4 +93,10 @@ Stopping now would leave 149 battles unrun (about 11 min); every battle already 
 15:30:00 watching lock: 4 stop rule(s)
 15:53:05 progress lock: 368/1248 (29%) battles, 957/h, ETA 55 min, 0 failed, skips 10.4/battle (last 100), aa +0.00
 16:23:21 progress lock: 743/1248 (60%) battles, 746/h, ETA 41 min, 0 failed, skips 9.7/battle (last 100), aa +0.00
+16:53:38 progress lock: 1157/1248 (93%) battles, 824/h, ETA 7 min, 0 failed, skips 9.6/battle (last 100), aa +0.00
+17:02:22 lock exit=0 in 5541 s
+17:02:22 start stage
+17:02:26 stage exit=0 in 4 s
+17:02:26 start lock-hp
+17:02:26 watching lock-hp: 4 stop rule(s)
 ```
