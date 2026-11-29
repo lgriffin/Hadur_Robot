@@ -1,0 +1,52 @@
+{
+ "plan": "pc-locks41",
+ "updated": 1795920636.8025405,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "lock": {
+   "status": "pending"
+  },
+  "stage": {
+   "status": "pending"
+  },
+  "lock-fgp": {
+   "status": "pending"
+  },
+  "lock-rbx4": {
+   "status": "pending"
+  },
+  "lock-dn": {
+   "status": "pending"
+  },
+  "lock-pm": {
+   "status": "pending"
+  },
+  "lock-pmx": {
+   "status": "pending"
+  },
+  "lock-x0": {
+   "status": "pending"
+  },
+  "lock-cpl": {
+   "status": "pending"
+  },
+  "lock-pb": {
+   "status": "pending"
+  },
+  "lock-mt": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
