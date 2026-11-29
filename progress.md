@@ -1,6 +1,6 @@
 # Queue pc-team-family: progress
 
-Updated 2026-11-29 11:13:04 PC time (11:13 UTC), runner pid 84900.
+Updated 2026-11-29 11:28:10 PC time (11:28 UTC), runner pid 84900.
 
 - `tfprep` done, exit 0 in 3 min
 - `tfpfn` done, exit 0 in 16 min
@@ -53,21 +53,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tffn
 
-**872 of 1080 battles** (81%), 0 failed. Running 2.1 h, 420 battles/h, about 30 min left (ends ~11:42 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.7 overall, first 100 31.4, last 100 9.5.
+**1010 of 1080 battles** (94%), 0 failed. Running 2.3 h, 434 battles/h, about 10 min left (ends ~11:37 PC time). Last battle 0 min ago.
+Skipped turns a battle: 16.5 overall, first 100 31.4, last 100 15.3.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 872 |
+| `fails 10` | halt | ok | 0 failed of 1010 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 10.2 a battle over the last 200 (first 200: 26.5) |
+| `skips 60 over 200` | halt | ok | 13.3 a battle over the last 200 (first 200: 26.5) |
 
-Stopping now would leave 208 battles unrun (about 30 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 70 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-06:45:56 start tfpilot
 06:45:57 tfpilot exit=0 in 0 s
 06:45:57 start tfbb
 06:45:57 watching tfbb: 3 stop rule(s)
@@ -82,4 +81,5 @@ Stopping now would leave 208 battles unrun (about 30 min); every battle already 
 09:45:26 progress tffn: 208/1080 (19%) battles, 339/h, ETA 2.6 h, 0 failed, skips 22.4/battle (last 100)
 10:15:39 progress tffn: 448/1080 (41%) battles, 401/h, ETA 1.6 h, 0 failed, skips 14.7/battle (last 100)
 10:45:52 progress tffn: 684/1080 (63%) battles, 422/h, ETA 56 min, 0 failed, skips 8.4/battle (last 100)
+11:16:05 progress tffn: 902/1080 (84%) battles, 424/h, ETA 25 min, 0 failed, skips 11.1/battle (last 100)
 ```
