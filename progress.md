@@ -1,10 +1,10 @@
 # Queue pc-melee-open: progress
 
-Updated 2026-11-29 05:21:38 PC time (05:21 UTC), runner pid 95332.
+Updated 2026-11-29 05:36:44 PC time (05:36 UTC), runner pid 95332.
 
 - `moprep` done, exit 0 in 3 min
-- `moaa` running
-- `mobb` pending
+- `moaa` done, exit 0 in 26 min
+- `mobb` running
 - `moml` pending
 - `mohd` pending
 - `moread` pending
@@ -12,15 +12,27 @@ Updated 2026-11-29 05:21:38 PC time (05:21 UTC), runner pid 95332.
 
 ### moaa
 
-**125 of 276 battles** (45%), 0 failed. Running 12 min, 617 battles/h, about 15 min left (ends ~05:36 PC time). Last battle 0 min ago.
-Skipped turns a battle: 35.6 overall, first 100 35.7, last 100 35.7.
+**276 of 276 battles** (100%), 0 failed. Running 26 min, 649 battles/h, about 0 min left (ends ~05:35 PC time). Last battle 0 min ago.
+Skipped turns a battle: 33.9 overall, first 100 35.7, last 100 32.9.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 125 |
+| `fails 20` | halt | ok | 0 failed of 276 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 151 battles unrun (about 15 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### mobb
+
+**14 of 276 battles** (5%), 0 failed. Running 2 min, 487 battles/h, about 32 min left (ends ~06:09 PC time). Last battle 0 min ago.
+Skipped turns a battle: 43.1 overall, first 14 43.1, last 14 43.1.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 20` | halt | ok | 0 failed of 14 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 262 battles unrun (about 32 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -32,4 +44,7 @@ Stopping now would leave 151 battles unrun (about 15 min); every battle already 
 05:09:29 start moaa
 05:09:29 watching moaa: 2 stop rule(s)
 05:09:33 progress moaa: 0/276 (0%) battles, 0 failed
+05:35:01 moaa exit=0 in 1531 s
+05:35:01 start mobb
+05:35:01 watching mobb: 2 stop rule(s)
 ```
