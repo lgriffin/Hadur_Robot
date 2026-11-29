@@ -278,6 +278,8 @@ public class Hadur extends TeamRobot {
         // SHIELD-27: per-opponent close-start break-off.
         for (String name : ShieldTableData.closeBreaks()) lines.add(ShieldList.CLOSE_BREAK_PREFIX + " " + name);
         for (String name : ShieldTableData.roundBails()) lines.add(ShieldList.ROUND_BAIL_PREFIX + " " + name);
+        // SHIELD-38: per-opponent shield step aside.
+        for (String step : ShieldTableData.shieldSteps()) lines.add(ShieldList.SHIELD_STEP_PREFIX + " " + step);
         // SHIELD-35: per-opponent close-range yield.
         for (String name : ShieldTableData.closeYields()) lines.add(ShieldList.CLOSE_YIELD_PREFIX + " " + name);
         for (String name : ShieldTableData.contactSlides()) lines.add(ShieldList.CONTACT_SLIDE_PREFIX + " " + name);

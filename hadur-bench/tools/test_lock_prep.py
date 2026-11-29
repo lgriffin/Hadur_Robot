@@ -168,6 +168,30 @@ class LockPrepTest(unittest.TestCase):
         finally:
             lock_prep.FG_LINES = old
 
+    def test_shield_step_picks_carry_their_step_lines(self):
+        # SHIELD-38: an stp pick writes its whole "px name" line, and restrict() reads the name back.
+        lines = os.path.join(self.d, "st.txt")
+        with open(lines, "w") as f:
+            f.write("# steps\n1.0 a.A 1\n0.5 b.B 2\n")
+        with open(self.arms, "a") as f:
+            f.write("stp | hadur117.Hadur 3.25stp | x\n")
+        old, lock_prep.ST_LINES = lock_prep.ST_LINES, lines
+        try:
+            out = self.run_prep([("a.A 1", "stp", "6.0")])
+            self.assertEqual("1.0 a.A 1\n", open(os.path.join(out, "stp.list")).read())
+            self.assertIn("SHIELD_STEP=%s bash ./build-ablation.sh ssteplist" % os.path.join(out, "stp.list").replace(os.sep, "/"),
+                          open(os.path.join(out, "build.sh")).read())
+            arms = os.path.join(self.d, "arms.tsv")
+            with open(arms, "w") as f:
+                f.write("arm\trobot\topponent\nstp\tH\ta.A 1\nstp\tH\tb.B 2\n")
+            picked = os.path.join(self.d, "picked.tsv")
+            lock_prep.restrict(arms, out, picked)
+            self.assertEqual(["stp\tH\ta.A 1\n"], open(picked).readlines()[1:])
+            with self.assertRaises(SystemExit):
+                self.run_prep([("c.C 3", "stp", "5.0")])
+        finally:
+            lock_prep.ST_LINES = old
+
     def test_line_drop_picks_carry_their_drop_lines(self):
         lines = os.path.join(self.d, "td.txt")
         with open(lines, "w") as f:

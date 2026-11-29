@@ -524,6 +524,71 @@ class ShieldDesignTest {
         assertTrue(ShieldList.parse(named).still(ENEMY));
         assertFalse(ShieldList.parse(other).still(ENEMY));
     }
+    // ---- SHIELD-38: a per-opponent step aside
+
+    /** Every command from a shot at tick 10 until the shield bullet leaves, as text, with full precision. */
+    private List<String> shieldCommands(List<String> list, double lead) {
+        mode = new ShieldMode(ShieldList.parse(list), records::add, 35, ShieldDesign.SHIPPED);
+        for (long t = 1; t <= 10; t++) {
+            mode.onScan(ENEMY, t, MY_X - (t < 10 ? lead : 0), MY_Y, Math.PI / 2, 0, 520, ENEMY_Y, Math.PI, 0);
+        }
+        mode.onEnemyShot(10, 1.0);
+        List<String> out = new ArrayList<>();
+        double gun = 0, x = MY_X;
+        for (long t = 11; t < 50; t++) {
+            ShieldMode.Command c = mode.tick(new ShieldMode.Situation(t, x, MY_Y, Math.PI / 2, gun, 0, 0.1,
+                100, 520, ENEMY_Y, 100, 0, 1.9, false, true));
+            if (c == null) break;
+            out.add(Double.doubleToRawLongBits(c.bodyTurn) + "," + Double.doubleToRawLongBits(c.ahead) + ","
+                + Double.doubleToRawLongBits(c.gunTurn) + "," + Double.doubleToRawLongBits(c.firePower) + "," + c.attack);
+            if (c.firePower > 0 && !c.attack) break;
+            gun += c.gunTurn;
+            x += c.ahead;
+        }
+        return out;
+    }
+
+    @Test
+    @Tag("SHIELD-38")
+    @DisplayName("a shield-step line naming another robot leaves every shield command bit for bit as shipped")
+    void stepLineForAnotherRobotChangesNothing() {
+        for (double lead : new double[] {0, 5}) {
+            List<String> shipped = shieldCommands(List.of("list.Target"), lead);
+            assertFalse(shipped.isEmpty());
+            assertEquals(shipped, shieldCommands(List.of("list.Target", ShieldList.SHIELD_STEP_PREFIX + " 1.0 other.Bot"), lead),
+                "lead " + lead);
+            assertEquals(shipped, shieldCommands(List.of("list.Target", ShieldList.SHIELD_STEP_PREFIX + " 0.1 list.Target"), lead),
+                "a 0.1 line is the shipped step, lead " + lead);
+        }
+    }
+
+    @Test
+    @Tag("SHIELD-38")
+    @DisplayName("a shield-step line steps its shield-listed opponent's shots aside by its px; never one on trial")
+    void stepLineSetsTheStep() {
+        List<String> named = List.of("list.Target", ShieldList.SHIELD_STEP_PREFIX + " 1.0 list.Target 1.0");
+        assertEquals(1.0, stepUntilShield("", 520, 0, named), 1e-9, "an exact head-on shot: a 1 px step");
+        assertEquals(1.0, stepUntilShield("", 520, 5, named), 1e-9);
+        assertEquals(ShieldMode.WIGGLE, stepUntilShield("", 520, 0), 1e-9, "unnamed: the shipped 0.1 px");
+        assertEquals(ShieldMode.WIGGLE, stepUntilShield("", 520, 0,
+            List.of("list.Target", ShieldList.SHIELD_STEP_PREFIX + " 1.0 other.Bot")), 1e-9);
+        assertEquals(ShieldMode.WIGGLE, stepUntilShield("trial", 520, 0,
+            List.of(ShieldList.SHIELD_STEP_PREFIX + " 1.0 list.Target")), 1e-9, "on trial, not listed: as shipped");
+    }
+
+    @Test
+    @Tag("SHIELD-38")
+    @DisplayName("a head-on bullet aimed at our centre casts a wider shadow from 1 px aside than from 0.1 px")
+    void widerStepWidensTheShadow() {
+        double ox = 520, oy = ENEMY_Y, speed = 17;
+        double heading = ShieldGeometry.bearing(ox, oy, MY_X, MY_Y);
+        long last = ShieldGeometry.lastTurnBeforeContact(ox, oy, 10, speed, MY_X, MY_Y);
+        ShieldGeometry.Shadow near = ShieldGeometry.solve(ox, oy, 10, speed, heading, MY_X + 0.1, MY_Y, 12, 19.7, last);
+        ShieldGeometry.Shadow far = ShieldGeometry.solve(ox, oy, 10, speed, heading, MY_X + 1.0, MY_Y, 12, 19.7, last);
+        assertNotNull(far);
+        assertTrue(near == null || far.width > 5 * near.width, "0.1 px " + (near == null ? "none" : near.width) + ", 1 px " + far.width);
+    }
+
     // ---- SHIELD-22, SHIELD-23: the crossing power
 
     /** The power of the first shield shot at a 3.0 bullet from a moving enemy, with our and its energy. */

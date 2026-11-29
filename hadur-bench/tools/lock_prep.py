@@ -77,6 +77,7 @@ LEVERS = {
     "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
+    "stp": ("ssteplist", ("SHIELD_STEP",)),  # SHIELD-38 per-opponent shield step aside (shield-step-lines.txt)
     "td": ("tdrop", ("LINE_DROP",)),  # line audit: the robot's shipped line leaves its table (td-lines file)
 }
 
@@ -164,6 +165,19 @@ def _fg_lines(names):
     return [lines[n] for n in names]
 
 
+# SHIELD-38: a shield-step pick carries its step in px ("px name") from this file, so stp.list holds whole lines.
+ST_LINES = os.environ.get("LOCK_ST_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "shield-step-lines.txt")
+
+
+def _st_lines(names):
+    lines = {_dp_name(l): l.strip() for l in open(ST_LINES) if l.strip() and not l.startswith("#")}
+    missing = [n for n in names if n not in lines]
+    if missing:
+        raise SystemExit("lock_prep: no shield-step line for %s in %s" % (", ".join(missing), ST_LINES))
+    return [lines[n] for n in names]
+
+
+
 # MOVE-80: a regime-switch pick carries its regime length ("ticks name") from this file, so rs.list holds whole lines.
 RS_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "regime-switch-lines.txt")
 
@@ -200,12 +214,12 @@ def _td_lines(names):
 def _list_lines(arm, names):
     return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm in ("dn", "hp") else _kl_lines(names) if arm == "kl"
             else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else _td_lines(names) if arm == "td"
-            else _rs_lines(names) if arm == "rs" else names)
+            else _rs_lines(names) if arm == "rs" else _st_lines(names) if arm == "stp" else names)
 
 
 def _list_name(arm, line):
     return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm in ("dn", "hp") else _kl_name(line) if arm == "kl"
-            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "rs") else _td_name(line) if arm == "td"
+            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "rs", "stp") else _td_name(line) if arm == "td"
             else line.strip())
 
 
