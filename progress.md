@@ -1,6 +1,6 @@
 # Queue pc-team-family: progress
 
-Updated 2026-11-29 08:11:46 PC time (08:11 UTC), runner pid 84900.
+Updated 2026-11-29 08:26:52 PC time (08:26 UTC), runner pid 84900.
 
 - `tfprep` done, exit 0 in 3 min
 - `tfpfn` done, exit 0 in 16 min
@@ -40,21 +40,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tfbb
 
-**648 of 1080 battles** (60%), 0 failed. Running 1.4 h, 453 battles/h, about 57 min left (ends ~09:08 PC time). Last battle 0 min ago.
-Skipped turns a battle: 21.0 overall, first 100 36.2, last 100 11.3.
+**705 of 1080 battles** (65%), 0 failed. Running 1.7 h, 419 battles/h, about 54 min left (ends ~09:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 19.9 overall, first 100 36.2, last 100 8.9.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 648 |
+| `fails 10` | halt | ok | 0 failed of 705 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 13.3 a battle over the last 200 (first 200: 29.7) |
+| `skips 60 over 200` | halt | ok | 9.9 a battle over the last 200 (first 200: 29.7) |
 
-Stopping now would leave 432 battles unrun (about 57 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 375 battles unrun (about 54 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-06:13:48 tfprep exit=0 in 170 s
 06:13:48 start tfpfn
 06:13:48 watching tfpfn: 3 stop rule(s)
 06:13:59 progress tfpfn: 0/128 (0%) battles, 0 failed
@@ -69,4 +68,5 @@ Stopping now would leave 432 battles unrun (about 57 min); every battle already 
 06:45:57 watching tfbb: 3 stop rule(s)
 07:14:23 progress tfbb: 158/1080 (15%) battles, 333/h, ETA 2.8 h, 0 failed, skips 29.4/battle (last 100)
 07:44:35 progress tfbb: 407/1080 (38%) battles, 416/h, ETA 1.6 h, 0 failed, skips 15.7/battle (last 100)
+08:14:48 progress tfbb: 669/1080 (62%) battles, 452/h, ETA 55 min, 0 failed, skips 9.6/battle (last 100)
 ```
