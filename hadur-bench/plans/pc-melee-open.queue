@@ -26,6 +26,10 @@
 # moprep reads the version from hadur-robot/pom.xml and fixes the width and version in work/, so a
 # resumed card never mixes host profiles or reads another version's battles. Prep clears the arms'
 # battle folders, since it rebuilds their jars.
+# A battle that fails after its retry (a hung engine is killed after 20 minutes, BENCH-291) makes the
+# bench exit 1; an arm step still passes when its report was written, so one bad battle no longer
+# skips every later arm (the first PC run halted after mobb on 1 failed battle of 276). The read
+# pairs battle for battle and names any missing; the fails 20 stop rule still halts a broken arm.
 # Stop rules (docs/bench/watch.md), halts only, each keeping every battle fought: fails 20 and
 # stall 30m on each arm (a hung battle is killed after 20 minutes, BENCH-291). A halt leaves that
 # arm's remaining battles and every later arm unrun.
@@ -33,22 +37,22 @@
 set OUT = ../docs/bench/local
 
 moprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb ml hd; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mlane && bash ./build-ablation.sh mhard && mkdir -p work && rm -rf work/melee-open-"$V"-aa work/melee-open-"$V"-bb work/melee-open-"$V"-ml work/melee-open-"$V"-hd && echo "$V" > work/melee-open.version && for a in aa bb ml hd; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-open.args > work/melee-open-$a.args || exit 1; done && rm -f ${OUT}/melee-open-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
-moaa   | mvn -q exec:java "-Dexec.args=@work/melee-open-aa.args"
+moaa   | mvn -q exec:java "-Dexec.args=@work/melee-open-aa.args"; test -s ${OUT}/melee-open-aa.md
   after: moprep
   watch: battles=276
   stop: fails 20
   stop: stall 30m
-mobb   | mvn -q exec:java "-Dexec.args=@work/melee-open-bb.args"
+mobb   | mvn -q exec:java "-Dexec.args=@work/melee-open-bb.args"; test -s ${OUT}/melee-open-bb.md
   after: moaa
   watch: battles=276
   stop: fails 20
   stop: stall 30m
-moml   | mvn -q exec:java "-Dexec.args=@work/melee-open-ml.args"
+moml   | mvn -q exec:java "-Dexec.args=@work/melee-open-ml.args"; test -s ${OUT}/melee-open-ml.md
   after: mobb
   watch: battles=276
   stop: fails 20
   stop: stall 30m
-mohd   | mvn -q exec:java "-Dexec.args=@work/melee-open-hd.args"
+mohd   | mvn -q exec:java "-Dexec.args=@work/melee-open-hd.args"; test -s ${OUT}/melee-open-hd.md
   after: moml
   watch: battles=276
   stop: fails 20
