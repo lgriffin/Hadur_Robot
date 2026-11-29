@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-open",
- "updated": 1795965388.3241365,
+ "updated": 1795965461.5776794,
  "steps": {
   "moprep": {
    "status": "done",
@@ -27,16 +27,22 @@
    "end": "2026-11-29T14:52:15"
   },
   "mohd": {
-   "status": "running",
-   "start": "2026-11-29T14:52:15"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1505,
+   "end": "2026-11-29T15:17:20"
   },
   "moread": {
-   "status": "skipped",
-   "reason": "after mohd"
+   "status": "done",
+   "exit": 0,
+   "seconds": 12,
+   "end": "2026-11-29T15:17:33"
   },
   "mopr": {
-   "status": "skipped",
-   "reason": "after moread"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-11-29T15:17:41"
   }
  },
  "watched": [
@@ -117,8 +123,8 @@
   {
    "step": "mohd",
    "started": 1795963935.5063837,
-   "updated": 1795965388.3141327,
-   "elapsed": 1452.8077490329742,
+   "updated": 1795965440.5053513,
+   "elapsed": 1504.9989676475525,
    "expected": 276,
    "panel": null,
    "field": null,
@@ -126,20 +132,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 264,
+   "battles": 276,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 654.1815327131965,
-   "eta": 66.03671586513519,
-   "fraction": 0.9565217391304348,
-   "last_battle_age": 29.59801936149597,
+   "rate": 660.1997884112076,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 0.3967475891113281,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 264"
+     "detail": "0 failed of 276"
     },
     {
      "rule": "stall 30m",
@@ -148,8 +154,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 32.46969696969697,
-   "skips_last100": 30.91
+   "skips_mean": 32.13768115942029,
+   "skips_last100": 30.02
   }
  ]
 }
