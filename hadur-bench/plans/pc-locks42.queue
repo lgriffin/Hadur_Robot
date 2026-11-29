@@ -70,6 +70,7 @@ lock-hp | ./bench-top20.sh ${C} ${P} --set ${W}-prep/hp.panel --seeds 48 --seed-
   watch: field=1217
   stop: fails 30
   stop: dead 8
+  stop: skips 60 over 24
   stop: stall 30m
 
 lock-zl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/zl.panel --seeds 48 --seed-base 132000 --arms ${W}-prep/zl-c.arms --out ${W}-zl --label pc-locks42-zl --shuffle-jobs
@@ -77,6 +78,7 @@ lock-zl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/zl.panel --seeds 48 --seed-
   watch: field=1217
   stop: fails 30
   stop: dead 8
+  stop: skips 60 over 24
   stop: stall 30m
 
 lock-td | ./bench-top20.sh ${C} ${P} --set ${W}-prep/td.panel --seeds 48 --seed-base 132000 --arms ${W}-prep/td-c.arms --out ${W}-td --label pc-locks42-td --shuffle-jobs
@@ -84,6 +86,7 @@ lock-td | ./bench-top20.sh ${C} ${P} --set ${W}-prep/td.panel --seeds 48 --seed-
   watch: field=1217
   stop: fails 30
   stop: dead 8
+  stop: skips 60 over 24
   stop: stall 30m
 
 gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in hp zl td; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks42-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks42-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks42-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms hp zl td --out ${OUT}/$(date +%Y-%m-%d)_pc-locks42-lock-per-robot.md --out-tsv ${OUT}/pc-locks42-lock-per-robot.tsv
