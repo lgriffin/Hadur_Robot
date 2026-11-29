@@ -1,4 +1,4 @@
-# Repo housekeeping, no battles: delete the remote branches listed in plans/pc-branch-cleanup.tsv (name, sha).
+# Repo housekeeping, no battles: delete the 557 remote branches listed in plans/pc-branch-cleanup.tsv (name, sha).
 # Start from master once it has this card:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-branch-cleanup        (or  ./queue.sh run pc-branch-cleanup)
@@ -7,6 +7,7 @@
 # The list: every branch whose last commit was before Sat 28 Nov 2026 00:00 UTC, less master, gh-pages and the
 # branches of PRs still open on 29 Nov, plus the eight pc-*-results branches whose PRs merged that day (#1109,
 # #1113, #1116, #1129, #1138, #1145, #1147; #1025's three result files were carried onto master instead).
+# Seven old branches that other plans or docs still fetch by name are kept (557 listed).
 # A branch is only deleted when it still points at its listed sha, so anything pushed since is kept.
 # Restore one: git push origin <sha>:refs/heads/<name>
 

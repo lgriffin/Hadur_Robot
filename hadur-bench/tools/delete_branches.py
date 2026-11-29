@@ -69,7 +69,11 @@ def main():
             print(r.stderr.strip(), file=sys.stderr)
         print(f"  pushed deletes {i + 1}-{i + len(part)} of {len(doomed)} (exit {r.returncode})")
 
-    left = git("ls-remote", "--heads", a.remote).stdout
+    final = git("ls-remote", "--heads", a.remote)
+    if final.returncode != 0:
+        print(f"could not check the remote afterwards: {final.stderr.strip()}", file=sys.stderr)
+        return 1
+    left = final.stdout
     still = sum(1 for n in doomed if f"\trefs/heads/{n}\n" in left + "\n")
     total = len(left.splitlines())
     print(f"done: {len(doomed) - still} deleted, {still} still present, {total} branches remain on {a.remote}")
