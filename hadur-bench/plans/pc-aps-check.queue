@@ -1,0 +1,52 @@
+# 1v1, APS gain check (BENCH-302): master against the robot live on the rumble, over the live field. Leigh starts it
+# once the PC is free (one card at a time, from master):
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-aps-check        (or  ./queue.sh run pc-aps-check)
+# One bench queue, RoboRumble workers at 0, unpinned, 16 workers, truth log off. Every step resumes; no step needs a
+# decision. 1,212 robots x 3 arms x 2 fresh seeds from 131000 = 7,272 battles, about 7.5 hours.
+#
+# Why it should win (the PC card rule):
+#   - It measures, it ships nothing: the sum of what master banked since the live release, against that release on the
+#     same robots and seeds. Live 1v1 is v3.25 (3.25.1 changed the team only), so c and aa are v3.25 built from its tag
+#     under two names (A/A), and m is master as the next release would ship it.
+#   - Banked since v3.25: pc-locks round 40 (BeepBoop fire gap 45 +12.2, AlphaDragon zl +2.3, Identity pb +1.9 on
+#     48 PC seeds), the pc-clinch bundle on by default in a duel (+0.18 +- 0.12 APS over this field), and pc-locks
+#     round 41 (nine lines, BeepBoop fire gap 100 +6.3 over 45, Partial pm +11.3, FloodHT x0 +3.9, ...).
+#     Expected: about +0.2 to +0.3 APS.
+#   - Risk: lines that held one at a time could interact; this is the first read of them together on every robot.
+# gate: m at +0.0 APS, the arm minus pooled c and aa over the 1,212 robots / 1,217 pairings, 95% low end above 0, A/A
+# inside its band; per-robot differences beside it.
+# Stop rules (docs/bench/watch.md): the census step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its z 3 band after 20%;
+# every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
+
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-check
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh --ref v3.25 aa && bash ./build-ablation.sh --ref v3.25 bb && test -f bisect/hadur117.Hadur_3.25aa.jar && test -f bisect/hadur117.Hadur_3.25bb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set census-live.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-check-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-check-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+census | ./bench-top20.sh ${C} ${P} --set census-live.txt --seeds 2 --seed-base 131000 --arms plans/pc-aps-check.arms --out ${W} --label pc-aps-check --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c aa
+  stop: stall 30m
+  stop: aa after 20%
+
+gate | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check.md && python3 tools/shield_s2.py gate ${W}/arms.tsv --arm m --panel census-live.txt --field 1217 --bar 0.0 --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check-gate.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check-per-robot.md --out-tsv ${OUT}/pc-aps-check-per-robot.tsv
+  after: census
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-check-results "1v1 APS gain check: master against live v3.25 over the live field" ${OUT}/*_pc-aps-check*.md ${OUT}/pc-aps-check-livematch.md ${OUT}/pc-aps-check-per-robot.tsv
+  after: gate

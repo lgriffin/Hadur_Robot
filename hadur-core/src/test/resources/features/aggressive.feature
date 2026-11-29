@@ -22,11 +22,11 @@ Feature: Aggressive
     Then the target distance is below 650
 
   @END-1
-  Scenario: A weak enemy whose gun is hotter than ours is closed on to finish it
+  Scenario: A weak enemy whose gun is hotter than ours is finished from the duel's own distance
     Given a duel against a stranger
     When the enemy, down to 10 energy, fires while Hadur has 80 energy and a gun just short of cool
     Then the endgame is "finish"
-    And the target distance is 150
+    And the target distance is 650
 
   @DIST-1 @DIAL-1
   Scenario: A new opponent starts with nothing learned about the last one
