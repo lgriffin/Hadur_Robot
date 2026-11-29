@@ -16,3 +16,15 @@
 17:02:26 stage exit=0 in 4 s
 17:02:26 start lock-hp
 17:02:26 watching lock-hp: 4 stop rule(s)
+17:04:14 lock-hp exit=0 in 108 s
+17:04:14 start lock-zl
+17:04:14 watching lock-zl: 4 stop rule(s)
+17:05:27 lock-zl exit=0 in 73 s
+17:05:27 start lock-td
+17:05:27 watching lock-td: 4 stop rule(s)
+17:06:09 lock-td exit=0 in 42 s
+17:06:09 start lock-stp
+17:06:09 watching lock-stp: 4 stop rule(s)
+17:07:01 lock-stp exit=0 in 52 s
+17:07:01 start lock-hfl
+17:07:01 watching lock-hfl: 4 stop rule(s)
