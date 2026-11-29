@@ -5,3 +5,6 @@
 06:13:48 start tfpfn
 06:13:48 watching tfpfn: 3 stop rule(s)
 06:13:59 progress tfpfn: 0/128 (0%) battles, 0 failed
+06:29:53 tfpfn exit=0 in 965 s
+06:29:53 start tfpfd
+06:29:53 watching tfpfd: 3 stop rule(s)
