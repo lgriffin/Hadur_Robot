@@ -264,6 +264,8 @@ public class Hadur extends TeamRobot {
         // POISON-2: the mode table's stop-and-go entries, by variant.
         for (String name : ShieldTableData.stopGos()) lines.add(ShieldList.STOP_GO_PREFIX + " " + name);
         for (String name : ShieldTableData.stopGoShifts()) lines.add(ShieldList.STOP_GO_SHIFT_PREFIX + " " + name);
+        // MOVE-83: per-opponent flight-end tie-break in the surf.
+        for (String line : ShieldTableData.flightEnds()) lines.add(ShieldList.FLIGHT_END_PREFIX + " " + line);
         // MOVE-28, GUN-11: the factorial's per-opponent switches.
         for (String name : ShieldTableData.heatJits()) lines.add(ShieldList.HEAT_JIT_PREFIX + " " + name);
         for (String name : ShieldTableData.gunStacks()) lines.add(ShieldList.GUN_STACK_PREFIX + " " + name);

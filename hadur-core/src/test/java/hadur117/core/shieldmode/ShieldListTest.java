@@ -343,6 +343,23 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-83")
+    @DisplayName("flight-end lines give the surf's tie-break margin per opponent, held to 0-1")
+    void perOpponentFlightEnd() {
+        ShieldList l = ShieldList.parse(List.of("flight-end: 0.1 a.B 1.0", "flight-end: 0.25 c.D",
+            "flight-end: 1.5 e.F", "flight-end: -0.1 i.J", "flight-end: x g.H", "flight-end: 0.1"));
+        assertEquals(0.1, l.flightEndMargin("a.B 1.0"));
+        assertEquals(0.1, l.flightEndMargin("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0.25, l.flightEndMargin("c.D 2.3"), "a bare name matches every version");
+        assertTrue(Double.isNaN(l.flightEndMargin("e.F 1.0")), "a margin over 1 is refused");
+        assertTrue(Double.isNaN(l.flightEndMargin("i.J 1.0")), "a negative margin is refused");
+        assertTrue(Double.isNaN(l.flightEndMargin("g.H 1.0")), "a malformed line is skipped");
+        assertTrue(Double.isNaN(l.flightEndMargin(null)));
+        assertTrue(Double.isNaN(ShieldList.NONE.flightEndMargin("a.B 1.0")));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("DIST-4")
     @DisplayName("dist-pin lines pin one duel distance per opponent, matched as shield entries, held to 150-900 px")
     void perOpponentDistPin() {

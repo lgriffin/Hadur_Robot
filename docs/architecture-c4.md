@@ -749,6 +749,7 @@ flowchart LR
 | `roundBails()` | `shield-bail:` | SHIELD-36 | 0 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
 | **Movement** | | | | |
 | `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 58 | Stop-and-go, reverse crawl one or two ticks early |
+| `flightEnds()` | `flight-end:` | MOVE-83 | 0 | The surf's flight-end tie-break away from linear and circular aims |
 | `dodges()`, `dodgePlans()` | `shot-dodge:`, `shot-dodge2:` | DODGE-3, DODGE-4 | 1, 18 | Simple-aim dodge; shot-dodge planner with a shipped expert |
 | `heatJits()` | `heat-jit:` | MOVE-28 | 25 | Stop-and-start surf |
 | `flatOns()` | `flat-on:` | MOVE-32 | 9 | The flattener on |

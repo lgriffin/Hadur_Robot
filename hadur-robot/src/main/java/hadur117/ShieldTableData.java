@@ -436,6 +436,19 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-83: the surf's flight-end tie-break, one line each: the danger margin as a share of the best option's
+     * danger, then the name ({@code "margin name"}). Among the options that close to the best, the surf takes the one
+     * whose first wave ends furthest from the enemy's linear and circular aims. Empty on master; candidate builds add
+     * lines here (build-ablation.sh felist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] flightEnds() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POISON-2: the opponents fought with stop-and-go, WavePoisonShift's variant (two ticks early).
      *
      * @return a fresh array of names

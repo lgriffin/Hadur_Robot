@@ -126,6 +126,81 @@ public class SurfMover {
         steadyOrbit = on;
     }
 
+    /**
+     * MOVE-83: the flight-end tie-break. Among the options whose danger is within {@code margin}
+     * (a share of the least danger) of the best, the surf takes the one whose first wave ends
+     * furthest, in angle from the wave's source, from where the enemy's linear and circular aims
+     * send that wave's bullet. NaN turns it off (the default).
+     *
+     * @param margin the share, 0 to 1, or NaN
+     */
+    public void setFlightEndMargin(double margin) {
+        flightEndMargin = margin;
+    }
+
+    /** MOVE-83: the flight-end tie-break's margin, NaN when off. */
+    public double flightEndMargin() {
+        return flightEndMargin;
+    }
+
+    /** MOVE-83: the flight-end tie-break's margin, NaN when off. */
+    private double flightEndMargin = Double.NaN;
+
+    /**
+     * MOVE-83: how far {@code leg}, the range of firing angles that would hit us at the wave's
+     * flight end, lies from the nearest linear or circular aim (every lag), radians: the angle
+     * from the aim to the range's nearer edge, negative when the aim falls inside it.
+     *
+     * @param leg the first wave's interval for one option, or null
+     * @param aims the wave's {@link SimpleAims#angles}, or null
+     * @return the clearance, or NaN when either is missing or no aim is known
+     */
+    static double aimClearance(PlanInterval leg, double[] aims) {
+        if (leg == null || aims == null || aims.length < SimpleAims.COUNT) return Double.NaN;
+        double centre = (leg.low + leg.high) / 2, half = (leg.high - leg.low) / 2;
+        double least = Double.NaN;
+        for (int lag = 0; lag < SimpleAims.LAGS; lag++) {
+            for (int type : new int[] {SimpleAims.LINEAR, SimpleAims.CIRCULAR}) {
+                double a = aims[lag * SimpleAims.TYPES + type];
+                if (Double.isNaN(a)) continue;
+                double c = Math.abs(Angles.normalRelativeAngle(a - centre)) - half;
+                if (Double.isNaN(least) || c < least) least = c;
+            }
+        }
+        return least;
+    }
+
+    /**
+     * MOVE-83: the option taken once the flight-end tie-break has looked at the options near the
+     * best: those whose danger is at most the least danger times {@code 1 + margin}. Of them, the
+     * one with the greatest clearance; {@code pick} when it is among the greatest, or when any of
+     * them has no clearance.
+     *
+     * @param dangers each option's danger, by ordinal
+     * @param clearances each option's {@link #aimClearance}, by ordinal
+     * @param pick the option the usual rule took
+     * @param margin the share
+     * @return the option taken
+     */
+    static SurfOption flightEndTie(double[] dangers, double[] clearances, SurfOption pick, double margin) {
+        double best = Double.POSITIVE_INFINITY;
+        for (double d : dangers) best = Math.min(best, d);
+        if (!(best >= 0) || Double.isInfinite(best)) return pick;
+        double bar = best * (1 + margin) + 1e-12;
+        SurfOption take = pick;
+        double takeClear = dangers[pick.ordinal()] <= bar ? clearances[pick.ordinal()] : Double.NEGATIVE_INFINITY;
+        for (SurfOption o : SurfOption.values()) {
+            if (dangers[o.ordinal()] > bar) continue;
+            double c = clearances[o.ordinal()];
+            if (Double.isNaN(c)) return pick;
+            if (c > takeClear) {
+                take = o;
+                takeClear = c;
+            }
+        }
+        return take;
+    }
+
     /** MOVE-47: whether the steady orbit is on. */
     public boolean steadyOrbit() {
         return steadyOrbit;
@@ -494,14 +569,31 @@ public class SurfMover {
             captures = new double[SurfOption.values().length][];
             for (int o = 0; o < captures.length; o++) captures[o] = AesRecord.capture(moveCtrl.viewCount());
         }
+        // MOVE-83: the tie-break compares whole totals, so no option is cut off.
+        boolean flightEnd = !Double.isNaN(flightEndMargin);
         updateSurfDangers(myState, moveCtrl, wavesToSurf, goingClockwise,
-            captures != null, captures);
+            captures != null || flightEnd, captures);
 
         double ccwDanger = surfOptionDangers.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0);
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit);
+        if (flightEnd) {
+            SurfOption[] all = SurfOption.values();
+            double[] dangers = new double[all.length];
+            double[] clearances = new double[all.length];
+            double[] aims = surfWave.simpleAims();
+            for (SurfOption o : all) {
+                // The steady orbit (MOVE-47) never stops.
+                dangers[o.ordinal()] = steadyOrbit && o == SurfOption.STOP ? Double.POSITIVE_INFINITY
+                    : surfOptionDangers.getOrDefault(o, 0.0);
+                List<PlanInterval> c = surfOptionChains.getOrDefault(o, List.of());
+                clearances[o.ordinal()] = c.isEmpty() || c.get(0).wave != surfWave ? Double.NaN
+                    : aimClearance(c.get(0), aims);
+            }
+            pick = flightEndTie(dangers, clearances, pick, flightEndMargin);
+        }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 

@@ -56,6 +56,13 @@ public final class ShieldList {
     public static final String STOP_GO_PREFIX = "stop-go:";
     /** POISON-2: the same with the reverse crawl two ticks before the enemy's gun is ready (WavePoisonShift). */
     public static final String STOP_GO_SHIFT_PREFIX = "stop-go2:";
+    /**
+     * MOVE-83: a line starting with this gives an opponent the surf's flight-end tie-break, with its danger margin
+     * as a share of the best option's danger ({@code "margin name"}).
+     */
+    public static final String FLIGHT_END_PREFIX = "flight-end:";
+    /** MOVE-83: the largest margin a flight-end line may give. */
+    public static final double FLIGHT_END_MAX = 1.0;
 
     /** MOVE-28: a line starting with this names an opponent the duel plays MOVE-13's stop-and-start against. */
     public static final String HEAT_JIT_PREFIX = "heat-jit:";
@@ -244,6 +251,8 @@ public final class ShieldList {
     private final Map<String, Integer> stopGo;
     /** DODGE-4: name to the shipped expert, -1 for none. */
     private Map<String, Integer> dodgePlans = Collections.emptyMap();
+    /** MOVE-83: name to the flight-end tie-break's margin. */
+    private Map<String, Double> flightEnds = Collections.emptyMap();
     /** MOVE-28, GUN-11: name to the per-opponent switches' bits. */
     private Map<String, Integer> switches = Collections.emptyMap();
     /** SKEY-2: name to its surf key (nine weight multipliers, then the kernel width's). */
@@ -291,6 +300,7 @@ public final class ShieldList {
         Set<String> dodges = new TreeSet<>();
         Map<String, Integer> stopGo = new TreeMap<>();
         Map<String, Integer> dodgePlans = new TreeMap<>();
+        Map<String, Double> flightEnds = new TreeMap<>();
         Map<String, Integer> switches = new TreeMap<>();
         Map<String, double[]> surfKeys = new TreeMap<>();
         Map<String, String> copies = new TreeMap<>();
@@ -443,6 +453,18 @@ public final class ShieldList {
                     if (!name.isEmpty() && moves.size() < MAX_ENTRIES) moves.add(withoutVersion(name));
                     continue;
                 }
+                if (entry.startsWith(FLIGHT_END_PREFIX)) {
+                    String[] p = entry.substring(FLIGHT_END_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && flightEnds.size() < MAX_ENTRIES) {
+                        try {
+                            double m = Double.parseDouble(p[0]);
+                            if (m >= 0 && m <= FLIGHT_END_MAX) flightEnds.put(withoutVersion(p[1]), m);
+                        } catch (NumberFormatException e) {
+                            // A malformed flight-end line is skipped.
+                        }
+                    }
+                    continue;
+                }
                 // The shift prefix first: "stop-go2:" also starts with "stop-go".
                 if (entry.startsWith(STOP_GO_SHIFT_PREFIX) || entry.startsWith(STOP_GO_PREFIX)) {
                     boolean shift = entry.startsWith(STOP_GO_SHIFT_PREFIX);
@@ -490,11 +512,13 @@ public final class ShieldList {
         if (entries.isEmpty() && moves.isEmpty() && aims.isEmpty() && dodges.isEmpty()
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
-            && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()) return NONE;
+            && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
+            && flightEnds.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
         list.dodgePlans = Collections.unmodifiableMap(dodgePlans);
+        list.flightEnds = Collections.unmodifiableMap(flightEnds);
         list.switches = Collections.unmodifiableMap(switches);
         list.surfKeys = Collections.unmodifiableMap(surfKeys);
         list.copies = Collections.unmodifiableMap(copies);
@@ -676,6 +700,20 @@ public final class ShieldList {
         Integer v = stopGo.get(name);
         if (v == null) v = stopGo.get(withoutVersion(name));
         return v == null ? 0 : v;
+    }
+
+    /**
+     * MOVE-83: the flight-end tie-break's margin for {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the margin, or NaN when the table gives it none
+     */
+    public double flightEndMargin(String robotName) {
+        if (robotName == null || flightEnds.isEmpty()) return Double.NaN;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Double v = flightEnds.get(name);
+        if (v == null) v = flightEnds.get(withoutVersion(name));
+        return v == null ? Double.NaN : v;
     }
 
     /**
