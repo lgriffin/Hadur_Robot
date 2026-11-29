@@ -63,6 +63,11 @@ public final class ShieldList {
     public static final String FLIGHT_END_PREFIX = "flight-end:";
     /** MOVE-83: the largest margin a flight-end line may give. */
     public static final double FLIGHT_END_MAX = 1.0;
+    /**
+     * MOVE-84: a line starting with this gives an opponent the surf's mid-flight reversal, with the share of the best
+     * option's danger a reversal plan must beat ({@code "share name"}, above 0 and at most 1).
+     */
+    public static final String MID_REVERSE_PREFIX = "mid-reverse:";
 
     /** MOVE-28: a line starting with this names an opponent the duel plays MOVE-13's stop-and-start against. */
     public static final String HEAT_JIT_PREFIX = "heat-jit:";
@@ -253,6 +258,8 @@ public final class ShieldList {
     private Map<String, Integer> dodgePlans = Collections.emptyMap();
     /** MOVE-83: name to the flight-end tie-break's margin. */
     private Map<String, Double> flightEnds = Collections.emptyMap();
+    /** MOVE-84: name to the mid-flight reversal's share. */
+    private Map<String, Double> midReverses = Collections.emptyMap();
     /** MOVE-28, GUN-11: name to the per-opponent switches' bits. */
     private Map<String, Integer> switches = Collections.emptyMap();
     /** SKEY-2: name to its surf key (nine weight multipliers, then the kernel width's). */
@@ -301,6 +308,7 @@ public final class ShieldList {
         Map<String, Integer> stopGo = new TreeMap<>();
         Map<String, Integer> dodgePlans = new TreeMap<>();
         Map<String, Double> flightEnds = new TreeMap<>();
+        Map<String, Double> midReverses = new TreeMap<>();
         Map<String, Integer> switches = new TreeMap<>();
         Map<String, double[]> surfKeys = new TreeMap<>();
         Map<String, String> copies = new TreeMap<>();
@@ -453,6 +461,18 @@ public final class ShieldList {
                     if (!name.isEmpty() && moves.size() < MAX_ENTRIES) moves.add(withoutVersion(name));
                     continue;
                 }
+                if (entry.startsWith(MID_REVERSE_PREFIX)) {
+                    String[] p = entry.substring(MID_REVERSE_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && midReverses.size() < MAX_ENTRIES) {
+                        try {
+                            double m = Double.parseDouble(p[0]);
+                            if (m > 0 && m <= 1) midReverses.put(withoutVersion(p[1]), m);
+                        } catch (NumberFormatException e) {
+                            // A malformed mid-reverse line is skipped.
+                        }
+                    }
+                    continue;
+                }
                 if (entry.startsWith(FLIGHT_END_PREFIX)) {
                     String[] p = entry.substring(FLIGHT_END_PREFIX.length()).trim().split(" ", 2);
                     if (p.length == 2 && !p[1].isEmpty() && flightEnds.size() < MAX_ENTRIES) {
@@ -513,12 +533,13 @@ public final class ShieldList {
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
-            && flightEnds.isEmpty()) return NONE;
+            && flightEnds.isEmpty() && midReverses.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
         list.dodgePlans = Collections.unmodifiableMap(dodgePlans);
         list.flightEnds = Collections.unmodifiableMap(flightEnds);
+        list.midReverses = Collections.unmodifiableMap(midReverses);
         list.switches = Collections.unmodifiableMap(switches);
         list.surfKeys = Collections.unmodifiableMap(surfKeys);
         list.copies = Collections.unmodifiableMap(copies);
@@ -700,6 +721,20 @@ public final class ShieldList {
         Integer v = stopGo.get(name);
         if (v == null) v = stopGo.get(withoutVersion(name));
         return v == null ? 0 : v;
+    }
+
+    /**
+     * MOVE-84: the mid-flight reversal's share for {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the share, or NaN when the table gives it none
+     */
+    public double midReverseShare(String robotName) {
+        if (robotName == null || midReverses.isEmpty()) return Double.NaN;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Double v = midReverses.get(name);
+        if (v == null) v = midReverses.get(withoutVersion(name));
+        return v == null ? Double.NaN : v;
     }
 
     /**

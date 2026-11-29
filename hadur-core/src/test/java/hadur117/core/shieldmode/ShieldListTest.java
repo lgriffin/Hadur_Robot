@@ -343,6 +343,22 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-84")
+    @DisplayName("mid-reverse lines give the surf's mid-flight reversal share per opponent, above 0 and at most 1")
+    void perOpponentMidReverse() {
+        ShieldList l = ShieldList.parse(List.of("mid-reverse: 0.8 a.B 1.0", "mid-reverse: 0.6 c.D",
+            "mid-reverse: 0 e.F", "mid-reverse: 1.2 i.J", "mid-reverse: x g.H", "mid-reverse: 0.8"));
+        assertEquals(0.8, l.midReverseShare("a.B 1.0"));
+        assertEquals(0.8, l.midReverseShare("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0.6, l.midReverseShare("c.D 2.3"), "a bare name matches every version");
+        assertTrue(Double.isNaN(l.midReverseShare("e.F 1.0")), "a zero share is refused");
+        assertTrue(Double.isNaN(l.midReverseShare("i.J 1.0")), "a share over 1 is refused");
+        assertTrue(Double.isNaN(l.midReverseShare("g.H 1.0")), "a malformed line is skipped");
+        assertTrue(Double.isNaN(ShieldList.NONE.midReverseShare("a.B 1.0")));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("MOVE-83")
     @DisplayName("flight-end lines give the surf's tie-break margin per opponent, held to 0-1")
     void perOpponentFlightEnd() {

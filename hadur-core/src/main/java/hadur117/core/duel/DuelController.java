@@ -1518,6 +1518,7 @@ public final class DuelController {
         contactSlideOn = false;
         surfMover.setSteadyOrbit(false);
         surfMover.setFlightEndMargin(Double.NaN);
+        surfMover.setMidReverseShare(Double.NaN);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
@@ -1699,6 +1700,8 @@ public final class DuelController {
         surfMover.setSteadyOrbit(steadyOrbitOn);
         // MOVE-83: the surf's flight-end tie-break for the opponents the table names (duel only).
         surfMover.setFlightEndMargin(enemiesTotal <= 1 ? stackList.flightEndMargin(name) : Double.NaN);
+        // MOVE-84: the surf's mid-flight reversal for the opponents the table names (duel only).
+        surfMover.setMidReverseShare(enemiesTotal <= 1 ? stackList.midReverseShare(name) : Double.NaN);
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;
         distPin = enemiesTotal <= 1 ? stackList.distPinFor(name) : Double.NaN;

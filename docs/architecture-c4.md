@@ -750,6 +750,7 @@ flowchart LR
 | **Movement** | | | | |
 | `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 58 | Stop-and-go, reverse crawl one or two ticks early |
 | `flightEnds()` | `flight-end:` | MOVE-83 | 0 | The surf's flight-end tie-break away from linear and circular aims |
+| `midReverses()` | `mid-reverse:` | MOVE-84 | 0 | The surf's mid-flight reversal plan |
 | `dodges()`, `dodgePlans()` | `shot-dodge:`, `shot-dodge2:` | DODGE-3, DODGE-4 | 1, 18 | Simple-aim dodge; shot-dodge planner with a shipped expert |
 | `heatJits()` | `heat-jit:` | MOVE-28 | 25 | Stop-and-start surf |
 | `flatOns()` | `flat-on:` | MOVE-32 | 9 | The flattener on |

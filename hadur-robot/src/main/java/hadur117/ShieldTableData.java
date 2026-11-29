@@ -449,6 +449,19 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-84: the surf's mid-flight reversal, one line each: the share of the best option's danger a plan that turns
+     * round mid-flight must beat, then the name ({@code "share name"}). For closers that hit us with linear and
+     * circular aims in flights where we never reverse. Empty on master; candidate builds add lines here
+     * (build-ablation.sh mrlist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] midReverses() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POISON-2: the opponents fought with stop-and-go, WavePoisonShift's variant (two ticks early).
      *
      * @return a fresh array of names

@@ -147,6 +147,46 @@ public class SurfMover {
     private double flightEndMargin = Double.NaN;
 
     /**
+     * MOVE-84: the mid-flight reversal. Besides the three options, the surf rates going on the
+     * current way round for {@link #MID_REVERSE_TICKS} ticks and then turning round until the
+     * first wave passes; when the best such plan's danger is under {@code share} of the best
+     * option's, it keeps the current way this tick (the plan is rated again next tick, so the
+     * turn comes when the danger says). NaN turns it off (the default).
+     *
+     * @param share the share, above 0 and at most 1, or NaN
+     */
+    public void setMidReverseShare(double share) {
+        midReverseShare = share;
+    }
+
+    /** MOVE-84: the mid-flight reversal's share, NaN when off. */
+    public double midReverseShare() {
+        return midReverseShare;
+    }
+
+    /** MOVE-84: the mid-flight reversal's share, NaN when off. */
+    private double midReverseShare = Double.NaN;
+    /** MOVE-84: the ticks into the first wave's leg at which a mid-flight reversal plan turns round. */
+    static final int[] MID_REVERSE_TICKS = {4, 8, 12, 16, 22};
+    /** MOVE-84: the tick of the first wave's leg at which checkDanger's orbit turns round; -1 never. */
+    private int splitAt = -1;
+    /** MOVE-84: the ticks this round on which the mid-flight reversal plan drove. */
+    private int midReverseTicks;
+
+    /** MOVE-84: the ticks this round the mid-flight reversal plan drove. */
+    public int midReverseTicks() {
+        return midReverseTicks;
+    }
+
+    /**
+     * MOVE-84: whether the best mid-flight reversal plan beats the options: its danger is under
+     * {@code share} times the least of theirs.
+     */
+    static boolean takeMidReverse(double splitBest, double optionsBest, double share) {
+        return splitBest < share * optionsBest;
+    }
+
+    /**
      * MOVE-83: how far {@code leg}, the range of firing angles that would hit us at the wave's
      * flight end, lies from the nearest linear or circular aim (every lag), radians: the angle
      * from the aim to the range's nearer edge, negative when the aim falls inside it.
@@ -424,6 +464,7 @@ public class SurfMover {
         rammerActive = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
+        midReverseTicks = 0;
     }
 
     /**
@@ -579,6 +620,22 @@ public class SurfMover {
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit);
+        // MOVE-84: going on this way and turning round mid-flight, rated at a few turn ticks.
+        if (!Double.isNaN(midReverseShare) && lastSurfOption != SurfOption.STOP) {
+            double optionsBest = Math.min(ccwDanger, Math.min(stopDanger, cwDanger));
+            double splitBest = Double.POSITIVE_INFINITY;
+            for (int k : MID_REVERSE_TICKS) {
+                splitAt = k;
+                double d = checkDanger(myState, moveCtrl, myState, lastSurfOption,
+                    goingClockwise, 0, wavesToSurf, Double.POSITIVE_INFINITY, new RobotStateLog());
+                splitAt = -1;
+                splitBest = Math.min(splitBest, d);
+            }
+            if (takeMidReverse(splitBest, optionsBest, midReverseShare)) {
+                pick = lastSurfOption;
+                midReverseTicks++;
+            }
+        }
         if (flightEnd) {
             SurfOption[] all = SurfOption.values();
             double[] dangers = new double[all.length];
@@ -754,8 +811,16 @@ public class SurfMover {
         RobotState passedState = startState;
         boolean wavePassed = false;
         boolean waveHit = false;
+        // MOVE-84: on the first wave of a mid-flight reversal plan, the orbit turns round after splitAt ticks.
+        int splitTicks = surfWaveIndex == 0 && option != SurfOption.STOP ? splitAt : -1;
+        int ticks = 0;
 
         do {
+            if (ticks++ == splitTicks && !waveHit) {
+                predictClockwise = !predictClockwise;
+                smoothOption = predictClockwise ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+                surfDest = surfDestination(surfWave, surfWaveIndex, predicted, smoothOption);
+            }
             // The first tick the wave will reach our hit box within the tick (capping the test
             // at BREAKING_FRONT makes it answer "reaching us or not"): collect every state
             // from here until the wave is wholly past, predicted as if we brake to a stop
