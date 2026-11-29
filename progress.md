@@ -1,6 +1,6 @@
 # Queue pc-team-family: progress
 
-Updated 2026-11-29 11:43:17 PC time (11:43 UTC), runner pid 84900.
+Updated 2026-11-29 11:58:23 PC time (11:58 UTC), runner pid 84900.
 
 - `tfprep` done, exit 0 in 3 min
 - `tfpfn` done, exit 0 in 16 min
@@ -66,21 +66,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tffd
 
-**28 of 1080 battles** (3%), 0 failed. Running 9 min, 197 battles/h, about 5.3 h left (ends ~17:02 PC time). Last battle 0 min ago.
-Skipped turns a battle: 26.6 overall, first 28 26.6, last 28 26.6.
+**122 of 1080 battles** (11%), 0 failed. Running 24 min, 310 battles/h, about 3.1 h left (ends ~15:03 PC time). Last battle 0 min ago.
+Skipped turns a battle: 26.6 overall, first 100 26.3, last 100 26.7.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 28 |
+| `fails 10` | halt | ok | 0 failed of 122 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 28 of 200 battles to read |
+| `skips 60 over 200` | halt | waiting | 122 of 200 battles to read |
 
-Stopping now would leave 1052 battles unrun (about 5.3 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 958 battles unrun (about 3.1 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-07:14:23 progress tfbb: 158/1080 (15%) battles, 333/h, ETA 2.8 h, 0 failed, skips 29.4/battle (last 100)
 07:44:35 progress tfbb: 407/1080 (38%) battles, 416/h, ETA 1.6 h, 0 failed, skips 15.7/battle (last 100)
 08:14:48 progress tfbb: 669/1080 (62%) battles, 452/h, ETA 55 min, 0 failed, skips 9.6/battle (last 100)
 08:45:00 progress tfbb: 853/1080 (79%) battles, 430/h, ETA 32 min, 0 failed, skips 12.0/battle (last 100)
@@ -95,4 +94,5 @@ Stopping now would leave 1052 battles unrun (about 5.3 h); every battle already 
 11:34:46 tffn exit=0 in 8771 s
 11:34:46 start tffd
 11:34:46 watching tffd: 3 stop rule(s)
+11:46:18 progress tffd: 41/1080 (4%) battles, 213/h, ETA 4.9 h, 0 failed, skips 28.5/battle (last 100)
 ```
