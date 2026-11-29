@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Delete the remote branches named in a list, only where each still points at its listed commit.
+"""Delete the remote branches named in a list, only where each still points at its listed commit
+(checked again at push time with a lease).
 
     python3 tools/delete_branches.py plans/pc-branch-cleanup.tsv [--remote origin] [--dry-run]
 
 The list is one branch per line: name<TAB>sha. A branch is deleted only when the remote still has it
-at exactly that sha, so a branch someone pushed to since the list was made is left alone. The default
+at exactly that sha (and the push itself carries that sha as a lease), so a branch someone pushed to since the list was made is left alone. The default
 branch and gh-pages are never deleted. Deletes go out 50 refs per push. To restore one afterwards:
 
     git push origin <sha>:refs/heads/<name>
@@ -61,7 +62,8 @@ def main():
     failed = 0
     for i in range(0, len(doomed), BATCH):
         part = doomed[i:i + BATCH]
-        r = git("push", a.remote, "--delete", *part)
+        leases = [f"--force-with-lease=refs/heads/{n}:{wanted[n]}" for n in part]
+        r = git("push", a.remote, *leases, *[f":refs/heads/{n}" for n in part])
         if r.returncode != 0:
             failed += 1
             print(r.stderr.strip(), file=sys.stderr)
