@@ -19,6 +19,7 @@ keeps the lock's c and aa rows and, for each lever arm, only the rows of the rob
 no line for it.
 """
 import os
+import re
 import sys
 
 # Lever arm suffix -> (build-ablation flavours, the list variables they read).
@@ -73,6 +74,7 @@ LEVERS = {
     "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
+    "td": ("tdrop", ("LINE_DROP",)),  # line audit: the robot's shipped line leaves its table (td-lines file)
 }
 
 # POW-20: a power-band pick carries its fitted line ("m20 m40 m60 m80 name") from this file, so pb.list
@@ -159,14 +161,37 @@ def _fg_lines(names):
     return [lines[n] for n in names]
 
 
+# Line audit: a drop pick carries the line it removes ("method<TAB>entry", as tdrop reads it) from this file, so
+# td.list holds whole lines; the robot is the entry without its leading numbers.
+TD_LINES = os.environ.get("LOCK_TD_LINES") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "line-drop-lines.txt")
+
+
+def _td_name(line):
+    entry = line.rstrip("\n").split("\t", 1)[-1].strip()
+    return re.sub(r"^(-?[0-9.]+ )+", "", entry)
+
+
+def _td_lines(names):
+    lines = {}
+    for l in open(TD_LINES):
+        if l.strip() and not l.startswith("#"):
+            lines.setdefault(_td_name(l), []).append(l.rstrip("\n"))
+    missing = [n for n in names if n not in lines]
+    if missing:
+        raise SystemExit("lock_prep: no line-drop line for %s in %s" % (", ".join(missing), TD_LINES))
+    return [x for n in names for x in lines[n]]
+
+
 def _list_lines(arm, names):
     return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm in ("dn", "hp") else _kl_lines(names) if arm == "kl"
-            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else names)
+            else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else _td_lines(names) if arm == "td"
+            else names)
 
 
 def _list_name(arm, line):
     return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm in ("dn", "hp") else _kl_name(line) if arm == "kl"
-            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm == "fgp" else line.strip())
+            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm == "fgp" else _td_name(line) if arm == "td"
+            else line.strip())
 
 
 def main(pick, panel, base_arms, outdir):

@@ -168,6 +168,29 @@ class LockPrepTest(unittest.TestCase):
         finally:
             lock_prep.FG_LINES = old
 
+    def test_line_drop_picks_carry_their_drop_lines(self):
+        lines = os.path.join(self.d, "td.txt")
+        with open(lines, "w") as f:
+            f.write("# drops\nstopGoShifts\ta.A 1\naims\t0 0.000000000 b.B 2\n")
+        with open(self.arms, "a") as f:
+            f.write("td | hadur117.Hadur 3.22td | x\n")
+        old, lock_prep.TD_LINES = lock_prep.TD_LINES, lines
+        try:
+            out = self.run_prep([("a.A 1", "td", "2.0"), ("b.B 2", "td", "1.0")])
+            self.assertEqual("stopGoShifts\ta.A 1\naims\t0 0.000000000 b.B 2\n", open(os.path.join(out, "td.list")).read())
+            self.assertIn("LINE_DROP=%s bash ./build-ablation.sh tdrop" % os.path.join(out, "td.list").replace(os.sep, "/"),
+                          open(os.path.join(out, "build.sh")).read())
+            arms = os.path.join(self.d, "arms.tsv")
+            with open(arms, "w") as f:
+                f.write("arm\trobot\topponent\ntd\tH\ta.A 1\ntd\tH\tb.B 2\ntd\tH\tc.C 3\n")
+            picked = os.path.join(self.d, "picked.tsv")
+            lock_prep.restrict(arms, out, picked)
+            self.assertEqual(["td\tH\ta.A 1\n", "td\tH\tb.B 2\n"], open(picked).readlines()[1:])
+            with self.assertRaises(SystemExit):
+                self.run_prep([("c.C 3", "td", "5.0")])
+        finally:
+            lock_prep.TD_LINES = old
+
     def test_race_power_with_bands_builds_both_lists(self):
         lines = os.path.join(self.d, "pb.txt")
         with open(lines, "w") as f:
