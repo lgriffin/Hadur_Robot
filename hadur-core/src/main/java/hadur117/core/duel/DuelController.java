@@ -1687,7 +1687,7 @@ public final class DuelController {
         // MOVE-45: speed-band jitter for the opponents the table names.
         speedBandOn = duelOnly(stackList.speedBand(name), enemiesTotal);
         // MOVE-46: ram a disabled enemy only after its last waves, for the opponents the table names.
-        ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);
+        ramWaitOn = duelOnly(MoveDesign.RAM_WAIT_ALL || stackList.ramWait(name), enemiesTotal);
         // RAM-15: back away from a slow charger, for the opponents the table names.
         ramFleeOn = duelOnly(stackList.ramFlee(name), enemiesTotal);
         // MOVE-47: the steady orbit for the opponents the table names.
@@ -1972,10 +1972,10 @@ public final class DuelController {
         }
         if (now == Endgame.State.FINISH) stats.finishTicks++;
         if (now == Endgame.State.RAM) stats.ramTicks++;
-        // END-1 overrides the controller's target with the finishing distance, 150 px.
+        // END-1 overrides the controller's target with the finishing distance, 150 px, off a duel only (FINISH_KEEP).
         // DIST-4: a pinned opponent's surf holds its pinned distance instead of DIST-1's (not while finishing).
         surfMover.setDesiredDistance(!Double.isNaN(distPin) && now != Endgame.State.FINISH
-            ? distPin : distance.target(now == Endgame.State.FINISH));
+            ? distPin : distance.target(now == Endgame.State.FINISH && !duelOnly(MoveDesign.FINISH_KEEP, enemiesTotal)));
         // MOVE-79: a hard pin holds the surf's danger and attack angles to it (not while finishing).
         surfMover.setHardPin(distPinHard && now != Endgame.State.FINISH);
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
