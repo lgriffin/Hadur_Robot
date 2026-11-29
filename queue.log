@@ -8,3 +8,9 @@
 06:29:53 tfpfn exit=0 in 965 s
 06:29:53 start tfpfd
 06:29:53 watching tfpfd: 3 stop rule(s)
+06:44:11 progress tfpfd: 116/128 (91%) battles, 487/h, ETA 1 min, 0 failed, skips 21.9/battle (last 100)
+06:45:56 tfpfd exit=0 in 962 s
+06:45:56 start tfpilot
+06:45:57 tfpilot exit=0 in 0 s
+06:45:57 start tfbb
+06:45:57 watching tfbb: 3 stop rule(s)
