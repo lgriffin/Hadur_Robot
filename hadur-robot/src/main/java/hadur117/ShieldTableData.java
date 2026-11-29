@@ -814,6 +814,18 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-86: the opponents with a fixed lead gun keyed on our lateral velocity, against whom the surf's danger leans
+     * on its stable views (simple, normal) over the recent ones. Empty on master; candidate builds add lines here
+     * (build-ablation.sh sglist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] staticGuns() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-18: the opponents the duel never fires above 0.2 power at, one name each. Shipped by
      * pc-power-cap (BENCH-236); candidate builds add lines here (build-ablation.sh pcaplist).
      *

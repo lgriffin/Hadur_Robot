@@ -50,6 +50,7 @@ LEVERS = {
     "dn": ("dplist", ("DIST_PIN",)),  # dplist builds suffix dn (#891); dp is sdplanlist's
     "hp": ("hplist", ("HARD_PIN",)),  # MOVE-79 hard distance pin, lines as dn's (dist-pin-lines.txt)
     "ct": ("cslist", ("CONTACT_SLIDE",)),  # MOVE-78 contact slide
+    "sw": ("sglist", ("STATIC_GUN",)),  # MOVE-86 static-gun view weights
     "kl": ("sklist", ("SURF_KEY",)),
     "rh": ("rhlist", ("RAM_HEAVY",)),
     "rwl": ("rwlist", ("RAM_WAIT",)),

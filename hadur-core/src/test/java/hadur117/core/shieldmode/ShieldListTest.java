@@ -330,6 +330,18 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("MOVE-86")
+    @DisplayName("static-gun lines name the fixed lead guns the surf's stable views lead against, every version")
+    void staticGunLines() {
+        ShieldList l = ShieldList.parse(List.of("static-gun: a.B 1.0", "static-gun:"));
+        assertTrue(l.staticGun("a.B 1.0"));
+        assertTrue(l.staticGun("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertFalse(l.staticGun("c.D 1.0"));
+        assertFalse(l.staticGun(null));
+        assertFalse(ShieldList.NONE.staticGun("a.B 1.0"));
+    }
+
+    @Test
     @Tag("MOVE-78")
     @DisplayName("contact-slide lines name the chargers the duel slides out of contact with, every version")
     void contactSlideLines() {

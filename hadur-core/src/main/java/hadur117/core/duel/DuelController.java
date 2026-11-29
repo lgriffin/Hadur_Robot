@@ -1515,6 +1515,7 @@ public final class DuelController {
         ramFleeOn = false;
         steadyOrbitOn = false;
         contactSlideOn = false;
+        moveController.setStaticGun(false);
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
@@ -1694,6 +1695,8 @@ public final class DuelController {
         steadyOrbitOn = duelOnly(stackList.steadyOrbit(name), enemiesTotal);
         // MOVE-78: the duel slides out of contact with the chargers the table names before the ram escape drives.
         contactSlideOn = duelOnly(stackList.contactSlide(name), enemiesTotal);
+        // MOVE-86: the stable danger views lead against the fixed lead guns the table names.
+        moveController.setStaticGun(duelOnly(stackList.staticGun(name), enemiesTotal));
         surfMover.setSteadyOrbit(steadyOrbitOn);
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;

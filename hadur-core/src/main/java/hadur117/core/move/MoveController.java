@@ -79,6 +79,8 @@ public class MoveController {
      */
     private static final double DECAY_RATE = 1.8;
 
+    /** MOVE-86: each danger view's weight as {@link #initSurfViews} sets it, by index, for {@link #setStaticGun}. */
+    private final double[] defaultViewWeights;
     /** The danger views, in the order {@link #initSurfViews} adds them; never changes size. */
     private final List<KnnView<TimestampedGuessFactor>> views = new ArrayList<>();
     private final BattleField battleField;
@@ -125,6 +127,8 @@ public class MoveController {
         this.predictor = predictor;
         this.waveManager = new WaveManager();
         initSurfViews();
+        defaultViewWeights = new double[views.size()];
+        for (int i = 0; i < views.size(); i++) defaultViewWeights[i] = views.get(i).weight;
     }
 
     /**
@@ -160,6 +164,12 @@ public class MoveController {
     /** SKEY-2: the kernel width's multiplier now in force (1 with no surf key). */
     public double keyWidth() {
         return keyWidth;
+    }
+
+    /** MOVE-86: the weight of the view named {@code name}, for tests; NaN when no view has that name. */
+    double viewWeight(String name) {
+        for (KnnView<TimestampedGuessFactor> view : views) if (view.name.equals(name)) return view.weight;
+        return Double.NaN;
     }
 
     /** SKEY-2: view {@code i}'s key weights, for tests. */
@@ -362,6 +372,32 @@ public class MoveController {
      */
     public void setFlattenerOff(boolean flattenerOff) {
         this.flattenerOff = flattenerOff;
+    }
+
+    /** MOVE-86: the stable views' weights against a fixed lead gun: the simple view (lateral velocity) and the normal view. */
+    static final double STATIC_SIMPLE_WEIGHT = 100.0;
+    /** MOVE-86: the normal view's weight against a fixed lead gun. */
+    static final double STATIC_NORMAL_WEIGHT = 200.0;
+    /** MOVE-86: each recent view's weight against a fixed lead gun. */
+    static final double STATIC_RECENT_WEIGHT = 20.0;
+
+    /**
+     * MOVE-86: against an opponent whose gun is a fixed lead keyed on our lateral velocity, the danger
+     * leans on the views that keep every hit (simple, normal) and away from the six recent views, which
+     * chase the last few hits. Offline, on such guns, the stable views place the angle they fire at
+     * higher in our danger than the recent ones. Off restores the defaults. The duel sets it, per battle.
+     *
+     * @param on true for the fixed-gun weights
+     */
+    public void setStaticGun(boolean on) {
+        for (int i = 0; i < views.size(); i++) {
+            KnnView<TimestampedGuessFactor> view = views.get(i);
+            double w = defaultViewWeights[i];
+            if (on && "simple".equals(view.name)) w = STATIC_SIMPLE_WEIGHT;
+            else if (on && "normal".equals(view.name)) w = STATIC_NORMAL_WEIGHT;
+            else if (on && view.name.startsWith("recent")) w = STATIC_RECENT_WEIGHT;
+            view.setWeight(w);
+        }
     }
 
     /** MOVE-24: whether the flatteners are kept off. */

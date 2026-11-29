@@ -281,6 +281,7 @@ public class Hadur extends TeamRobot {
         // SHIELD-35: per-opponent close-range yield.
         for (String name : ShieldTableData.closeYields()) lines.add(ShieldList.CLOSE_YIELD_PREFIX + " " + name);
         for (String name : ShieldTableData.contactSlides()) lines.add(ShieldList.CONTACT_SLIDE_PREFIX + " " + name);
+        for (String name : ShieldTableData.staticGuns()) lines.add(ShieldList.STATIC_GUN_PREFIX + " " + name);
         // POW-18: per-opponent power cap.
         for (String name : ShieldTableData.powerCaps()) lines.add(ShieldList.POWER_CAP_PREFIX + " " + name);
         for (String name : ShieldTableData.powerCapHalves()) lines.add(ShieldList.POWER_CAP5_PREFIX + " " + name);
