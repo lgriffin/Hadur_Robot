@@ -664,6 +664,8 @@ final class ShieldTableData {
             "EH.kms.LightningStorm 0.11B",   // +2.6
             // pc-locks round 36 (BENCH-253, PR #1100): 24 fresh PC seeds at the live turn time; cloud lock held first
             "cjm.Che 1.2",                   // +2.5 (on top of its copy)
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "kawigi.sbf.FloodHT 0.9.2",      // +3.9
         };
     }
 
@@ -1114,6 +1116,41 @@ final class ShieldTableData {
     }
 
     /**
+     * GUN-30: the opponents the duel gun mixes its main and anti-surfer guns against, per wave on a keyed schedule.
+     * For surfers that learn our gun across the battle. Candidate builds add names here (build-ablation.sh gmxlist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] gunMixes() {
+        return new String[] {
+        };
+    }
+
+    /**
+     * MOVE-90: the opponents the duel flattens its movement against only while a POW-21 fire gap holds our shot
+     * (their fire-gap line is needed too). For a gun that learned the surf we show between our shots. Candidate
+     * builds add names here (build-ablation.sh hfllist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] holdFlats() {
+        return new String[] {
+        };
+    }
+
+    /**
+     * MOVE-80: per-opponent movement regimes, one line each: the regime length in ticks (0 for a whole round), then
+     * the name. The flattener views flip on alternate regimes. For guns that learn our movement and settle on it.
+     * Candidate builds add lines here (build-ablation.sh rslist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] regimeSwitches() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-21: per-opponent least gap between the duel's real shots, one line each: the gap in ticks, then the name.
      * For opponents that fight a long low-power war in which both hit rates sit under 1/7, so every shot costs its
      * shooter more energy than it takes. Candidate builds add lines here (build-ablation.sh fgaplist).
@@ -1123,7 +1160,8 @@ final class ShieldTableData {
     static String[] fireGaps() {
         return new String[] {
             // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
-            "45 kc.mega.BeepBoop 2.0",       // +12.2
+            // pc-locks round 41 (BENCH-253, PR #1138): 100 ticks beat 45 on 48 fresh PC seeds at the live turn time
+            "100 kc.mega.BeepBoop 2.0",      // +12.2 at 45, +6.3 more at 100
         };
     }
 
@@ -1140,6 +1178,8 @@ final class ShieldTableData {
             "625 az.Ololobot 0.2.4",         // +3.2
             // pc-locks round 6 (BENCH-253, PR #890): 12 fresh PC seeds at the live turn time; 12-seed cloud lock held first
             "600 mc2.enemy.Original 0.9",    // +1.2
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "150 maribo.FollowFire 1.11",    // +3.1
         };
     }
 
@@ -1172,6 +1212,8 @@ final class ShieldTableData {
             "0.77 0.73 0.41 0.12 rsalesc.mega.Knight 0.6.28", // +8.6 (with its race power)
             // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
             "0.74 1.18 0.98 0.95 hope.Identity .pope69", // +1.9
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "0.7 0.7 0.7 0.7 catcat20.atom.Atom 0.51", // +2.2
         };
     }
 
@@ -1572,6 +1614,8 @@ final class ShieldTableData {
             "nova.Snow 1.0",
             "robar.nano.Assertive 0.3",
             "stf.PanzerGeneral 0.1",
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "dsekercioglu.mini.Partial 0.1.3", // +11.3
         };
     }
 
@@ -1614,6 +1658,8 @@ final class ShieldTableData {
             "knn;cap=500;k=20;lag=1;ticks=0;w_accel=0;w_adv=2;w_dist=2;w_lat=1;w_since=1;w_wall=0.25;width=0.1 mn.Combat 3.25.0", // +2.4
             // pc-locks round 36 (BENCH-253, PR #1100): 24 fresh PC seeds at the live turn time; cloud lock held first
             "knn;cap=500;k=10;lag=1;ticks=0;w_accel=1;w_adv=4;w_dist=2;w_lat=4;w_since=1;w_wall=0;width=0.1 cz.libors.Ogi v1", // +4.3
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "hist;bins=15;d_max=900;lag=1;roll=0.3;s_accel=1;s_dist=3;s_lat=1;s_since=1;s_wall=1;smooth=1;ticks=1 ultra.Defender 1.2", // +1.5
         };
     }
 
@@ -1821,6 +1867,9 @@ final class ShieldTableData {
             "cw.megas.Silhouette 1.1",
             // pc-locks round 19 (BENCH-253, PR #991): 12 fresh PC seeds at the live turn time, +2.6
             "KiraNL.SpaceKees 0.1",
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "simonton.micro.WeeklongObsession 3.4.1", // +4.0
+            "slugzilla.SNGPattern 1.0",      // +4.2
         };
     }
 

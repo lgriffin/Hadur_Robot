@@ -296,6 +296,9 @@
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
 #   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix ct (sl is slearn's), or $CONTACT_SLIDE_SUFFIX.
 #   fgaplist the lines in $FIRE_GAP ("ticks name") set POW-21's least gap between real duel shots per opponent. Suffix fgp, or $FIRE_GAP_SUFFIX.
+#   gmxlist the robots named in $GUN_MIX get GUN-30's main and anti-surfer gun mix in the duel. Suffix gmx, or $GUN_MIX_SUFFIX.
+#   hfllist the robots named in $HOLD_FLAT get MOVE-90's flattener while a POW-21 fire gap holds our shot (they need a fire-gap line too). Suffix hfl, or $HOLD_FLAT_SUFFIX.
+#   rslist the lines in $REGIME_SWITCH ("ticks name", 0 for a round) set MOVE-80's movement regimes per opponent. Suffix rs, or $REGIME_SWITCH_SUFFIX.
 #   pblist the lines in $POWER_BAND ("m1 m2 m3 m4 name") become POW-20 power bands. Suffix pb.
 #   stinylist the robots named in $SHIELD_TINY get SHIELD-33: shield mode builds waves for their sub-0.1 shots (ShieldTableData.tinies()). Suffix ty.
 #   szlist the robots named in $SHIELD_STILL get SHIELD-20's still shot plans (SHIELD-21,
@@ -391,6 +394,13 @@ edit() {
     python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); open(p,"w").write(s.replace(a,b,1))' "$1" "$2" "$3"
 }
 
+# edit_or_on FILE OLD NEW: like edit, but a no-op where NEW is already there (a switch master now ships on, such as
+# MOVE-75's CLINCH_BREAK since PR #1141), so the flavour still builds on master and on older refs.
+edit_or_on() {
+    if [[ "$(grep -cF -- "$3" "$1" || true)" == 1 ]]; then return 0; fi
+    edit "$1" "$2" "$3"
+}
+
 # edit_last FILE OLD NEW: replaces the last occurrence of OLD, for an anchor that closes more than one
 # method (the team mode table is the last map TeamModes builds).
 edit_last() {
@@ -449,26 +459,28 @@ for a in "${list[@]}"; do
             edit "$dist" "return finishing ? FINISH : target;" "return target;"
             version="${version}ne" ;;
         rwall)
-            edit "$duel" "ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);" "ramWaitOn = duelOnly(true, enemiesTotal);"
+            # On master since PR #1141 (MoveDesign.RAM_WAIT_ALL), so a no-op there; older refs take the edit.
+            grep -qF "static final boolean RAM_WAIT_ALL = true;" "$movedesign" \
+                || edit "$duel" "ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);" "ramWaitOn = duelOnly(true, enemiesTotal);"
             version="${version}rwa" ;;
         burn)
             edit "$duel" "        if (end3) bulletPower = killPower;" "        if (end3) bulletPower = killPower;
         if (enemiesTotal <= 1 && e.energy() > 0 && e.energy() < 20) bulletPower = Math.min(bulletPower, 0.1);"
             version="${version}bo" ;;
         clinch)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             version="${version}cb" ;;
         clinch50)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double START = 62.0;" "public static final double START = 50.0;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 90.0;"
             version="${version}cs" ;;
         clinchlong)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 160.0;"
             version="${version}cl" ;;
         clinch100)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double START = 62.0;" "public static final double START = 100.0;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 160.0;"
             version="${version}cc" ;;
@@ -910,7 +922,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
                 edit "$movedesign" "static final int STOP_AND_GO_PREFIRE = 1;" "static final int STOP_AND_GO_PREFIRE = 2;"
                 version="${version}ws"
             else version="${version}wp"; fi ;;
-        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|cslist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|srblist|syldlist|ssteplist)
+        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|gmxlist|hfllist|rslist|cslist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|srblist|syldlist|ssteplist)
             # Shield part 2 (docs/plan-shield-quality.md): per-opponent opening drive or shipped aims;
             # the mode table's simple-aim dodge (DODGE-3).
             if [[ "$a" == smovelist ]]; then file="${SHIELD_MOVE:-}"; method="moves"; version="${version}mv"
@@ -938,6 +950,9 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == fgaplist ]]; then file="${FIRE_GAP:-}"; method="fireGaps"; version="${version}${FIRE_GAP_SUFFIX:-fgp}"
             elif [[ "$a" == hplist ]]; then file="${HARD_PIN:-}"; method="hardDistPins"; version="${version}${HARD_PIN_SUFFIX:-hp}"
             elif [[ "$a" == cslist ]]; then file="${CONTACT_SLIDE:-}"; method="contactSlides"; version="${version}${CONTACT_SLIDE_SUFFIX:-ct}"
+            elif [[ "$a" == gmxlist ]]; then file="${GUN_MIX:-}"; method="gunMixes"; version="${version}${GUN_MIX_SUFFIX:-gmx}"
+            elif [[ "$a" == hfllist ]]; then file="${HOLD_FLAT:-}"; method="holdFlats"; version="${version}${HOLD_FLAT_SUFFIX:-hfl}"
+            elif [[ "$a" == rslist ]]; then file="${REGIME_SWITCH:-}"; method="regimeSwitches"; version="${version}${REGIME_SWITCH_SUFFIX:-rs}"
             elif [[ "$a" == vjlist ]]; then file="${VEL_JITTER:-}"; method="velocityJitters"; version="${version}vj"
             elif [[ "$a" == sblist ]]; then file="${SPEED_BAND:-}"; method="speedBands"; version="${version}sb"
             elif [[ "$a" == mirofflist ]]; then file="${MIRROR_OFF:-}"; method="mirrorOffs"; version="${version}mo"
@@ -1170,7 +1185,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmtab, tmlock, tmfamily, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, swall, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist)" >&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmtab, tmlock, tmfamily, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist)" >\&2; exit 2 ;;
     esac
 done
 

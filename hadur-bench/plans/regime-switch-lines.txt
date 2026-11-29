@@ -1,0 +1,1 @@
+# MOVE-80 movement regimes for pc-locks picks: ticks name (0 = a whole round)

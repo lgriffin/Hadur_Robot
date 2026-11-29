@@ -49,9 +49,22 @@ final class MoveDesign {
     /**
      * MOVE-75: within 62 px of the enemy, centre to centre, the drive is the heading that ends furthest from it,
      * until 110 px (ClinchBreak). Duel only; the rammer escape, the mirror drive and END-2's ram keep their ticks.
-     * Off: the easy-robot dodge study's candidate (docs/bench/easy-dodge-study.md), awaiting its pooled screen.
+     * On since pc-clinch (BENCH-299, PR #1137), as one bundle with FINISH_KEEP and RAM_WAIT_ALL: +0.18 +- 0.12 APS
+     * over the live field on the PC; MOVE-75 alone was level (+0.01 +- 0.12).
      */
-    static final boolean CLINCH_BREAK = false;
+    static final boolean CLINCH_BREAK = true;
+
+    /**
+     * END-1 in a duel: while finishing, the surf keeps the controller's distance instead of closing to 150 px.
+     * Melee keeps END-1's 150 px. On since pc-clinch (BENCH-299, PR #1137), bundled with CLINCH_BREAK.
+     */
+    static final boolean FINISH_KEEP = true;
+
+    /**
+     * MOVE-46's ram wait against every duel opponent, not only the robots ShieldTableData.ramWaits() names.
+     * On since pc-clinch (BENCH-299, PR #1137), bundled with CLINCH_BREAK.
+     */
+    static final boolean RAM_WAIT_ALL = true;
 
     /**
      * MOVE-29 (K1 of the road to king, docs/bench/gun-oracle.md): the three-option surf's danger

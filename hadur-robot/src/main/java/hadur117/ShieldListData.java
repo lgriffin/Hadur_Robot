@@ -388,6 +388,8 @@ final class ShieldListData {
             "dmh.robocode.robot.YellowBird 0.12", // +1.5 (with SHIELD-33 tiny-shot waves)
             // pc-locks round 39 (BENCH-253, PR #1116): 48 fresh PC seeds at the live turn time; cloud lock held first
             "nz.jdc.nano.NeophytePRAL 1.4",       // +1.3
+            // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "sheldor.nano.PointInLineRRAL 1.0.0", // +1.6
         };
     }
 }
