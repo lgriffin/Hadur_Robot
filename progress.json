@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-open",
- "updated": 1795930604.574874,
+ "updated": 1795931510.3828962,
  "steps": {
   "moprep": {
    "status": "done",
@@ -72,8 +72,8 @@
   {
    "step": "mobb",
    "started": 1795930501.0075612,
-   "updated": 1795930604.567235,
-   "elapsed": 103.55967378616333,
+   "updated": 1795931510.374938,
+   "elapsed": 1009.3673768043518,
    "expected": 276,
    "panel": null,
    "field": null,
@@ -81,20 +81,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 14,
+   "battles": 161,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 486.6759246854056,
-   "eta": 1938.045323712485,
-   "fraction": 0.050724637681159424,
-   "last_battle_age": 8.350874185562134,
+   "rate": 574.2210550087407,
+   "eta": 720.9766977173942,
+   "fraction": 0.5833333333333334,
+   "last_battle_age": 5.649613857269287,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 14"
+     "detail": "0 failed of 161"
     },
     {
      "rule": "stall 30m",
@@ -103,8 +103,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 43.07142857142857,
-   "skips_last100": 43.07142857142857
+   "skips_mean": 35.04968944099379,
+   "skips_last100": 35.05
   }
  ]
 }
