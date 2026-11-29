@@ -54,6 +54,8 @@ class MeleeOpenPlanTest {
                 assertTrue(body.contains(rule), step + " " + rule);
             }
             assertFalse(body.contains("stop: dead"), step);
+            String arm = step.substring(2);
+            assertTrue(body.contains("; test -s ${OUT}/melee-open-" + arm + ".md"), step + " passes on a written report");
         }
     }
 
