@@ -1,0 +1,31 @@
+# PC card pc-team-family2 (BENCH-303): the confirm, arm @A@ (bb, the A/A, fd or f4) on the whole field, 12 fresh seeds from 45900, 12 rounds, against master (the aa build). Template: the card's prep writes the work copy with @V@ and @A@.
+--team
+true
+--seeds
+12
+--seed-base
+45900
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+auto
+--set
+team-census46.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@@A@.jar
+--robot
+hadur117.HadurTeam @V@@A@
+--member
+hadur117.Hadur
+--out
+work/team-family2-@V@-@A@
+--report
+../docs/bench/local/team-family2-@A@.md
+--baseline
+bisect/hadur117.HadurTeam_@V@aa.jar
+--baseline-robot
+hadur117.HadurTeam @V@aa
