@@ -392,6 +392,13 @@ edit() {
     python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); open(p,"w").write(s.replace(a,b,1))' "$1" "$2" "$3"
 }
 
+# edit_or_on FILE OLD NEW: like edit, but a no-op where NEW is already there (a switch master now ships on, such as
+# MOVE-75's CLINCH_BREAK since PR #1141), so the flavour still builds on master and on older refs.
+edit_or_on() {
+    if [[ "$(grep -cF -- "$3" "$1" || true)" == 1 ]]; then return 0; fi
+    edit "$1" "$2" "$3"
+}
+
 # edit_last FILE OLD NEW: replaces the last occurrence of OLD, for an anchor that closes more than one
 # method (the team mode table is the last map TeamModes builds).
 edit_last() {
@@ -450,26 +457,28 @@ for a in "${list[@]}"; do
             edit "$dist" "return finishing ? FINISH : target;" "return target;"
             version="${version}ne" ;;
         rwall)
-            edit "$duel" "ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);" "ramWaitOn = duelOnly(true, enemiesTotal);"
+            # On master since PR #1141 (MoveDesign.RAM_WAIT_ALL), so a no-op there; older refs take the edit.
+            grep -qF "static final boolean RAM_WAIT_ALL = true;" "$movedesign" \
+                || edit "$duel" "ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);" "ramWaitOn = duelOnly(true, enemiesTotal);"
             version="${version}rwa" ;;
         burn)
             edit "$duel" "        if (end3) bulletPower = killPower;" "        if (end3) bulletPower = killPower;
         if (enemiesTotal <= 1 && e.energy() > 0 && e.energy() < 20) bulletPower = Math.min(bulletPower, 0.1);"
             version="${version}bo" ;;
         clinch)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             version="${version}cb" ;;
         clinch50)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double START = 62.0;" "public static final double START = 50.0;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 90.0;"
             version="${version}cs" ;;
         clinchlong)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 160.0;"
             version="${version}cl" ;;
         clinch100)
-            edit "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
+            edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double START = 62.0;" "public static final double START = 100.0;"
             edit "$src/hadur-core/src/main/java/$pkg/core/move/ClinchBreak.java" "public static final double RELEASE = 110.0;" "public static final double RELEASE = 160.0;"
             version="${version}cc" ;;
