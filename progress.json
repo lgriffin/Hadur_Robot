@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-family2",
- "updated": 1795999738.243978,
+ "updated": 1796000644.4295332,
  "steps": {
   "tgprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 157,
+   "end": "2026-11-30T00:51:36"
   },
   "tgpf4": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-11-30T00:51:36"
   },
   "tgpilot": {
    "status": "pending"
@@ -27,5 +31,49 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tgpf4",
+   "started": 1795999896.2358506,
+   "updated": 1796000644.4211888,
+   "elapsed": 748.1853382587433,
+   "expected": 128,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 96,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 461.91763234002576,
+   "eta": 249.39511275291446,
+   "fraction": 0.75,
+   "last_battle_age": 36.83174109458923,
+   "rules": [
+    {
+     "rule": "fails 10",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 96"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 1 min ago"
+    },
+    {
+     "rule": "skips 60 over 200",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "96 of 200 battles to read"
+    }
+   ],
+   "skips_mean": 23.447916666666668,
+   "skips_last100": 23.447916666666668
+  }
+ ]
 }
