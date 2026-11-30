@@ -1,6 +1,6 @@
 # Queue pc-sweep45: progress
 
-Updated 2026-11-30 17:00:02 PC time (17:00 UTC), runner pid 15620.
+Updated 2026-11-30 17:15:06 PC time (17:15 UTC), runner pid 15620.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**2479 of 3456 battles** (72%), 0 failed. Running 45 min, 3302 battles/h, about 18 min left (ends ~17:17 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.7 overall, first 100 14.1, last 100 15.8; engine disables 9.
+**3380 of 3456 battles** (98%), 0 failed. Running 1.0 h, 3514 battles/h, about 1 min left (ends ~17:16 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.0 overall, first 100 14.1, last 100 15.2; engine disables 15.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 208 | 0 | 96.80 | - | - | - | 13.5 |
-| aa | 206 | 0 | 96.59 | -0.01 (48 robots) | ±0.02 | -0.04 .. +0.02 | 13.6 |
-| sp2 | 204 | 0 | 96.37 | -0.01 (48 robots) | ±0.02 | -0.04 .. +0.02 | 13.6 |
-| rp | 210 | 0 | 95.99 | -0.03 (48 robots) | ±0.07 | -0.13 .. +0.08 | 13.9 |
-| pm | 208 | 0 | 96.77 | +0.00 (48 robots) | ±0.01 | -0.02 .. +0.02 | 14.6 |
-| pmx | 207 | 0 | 96.86 | +0.01 (48 robots) | ±0.01 | -0.01 .. +0.02 | 14.1 |
-| qw | 208 | 0 | 96.30 | -0.02 (48 robots) | ±0.01 | -0.04 .. +0.01 | 13.4 |
-| hof | 205 | 0 | 96.34 | -0.01 (48 robots) | ±0.02 | -0.05 .. +0.02 | 13.2 |
-| zl | 208 | 0 | 96.59 | -0.00 (48 robots) | ±0.02 | -0.03 .. +0.02 | 13.8 |
-| fq | 207 | 0 | 96.95 | +0.01 (48 robots) | ±0.01 | -0.01 .. +0.03 | 13.6 |
-| vj | 203 | 0 | 93.84 | -0.11 (48 robots) | ±0.10 | -0.27 .. +0.04 | 13.4 |
-| gl | 205 | 0 | 96.67 | -0.00 (48 robots) | ±0.01 | -0.02 .. +0.02 | 13.7 |
+| c | 282 | 0 | 96.90 | - | - | - | 13.9 |
+| aa | 282 | 0 | 96.69 | -0.01 (48 robots) | ±0.02 | -0.03 .. +0.02 | 13.8 |
+| sp2 | 281 | 0 | 96.47 | -0.01 (48 robots) | ±0.02 | -0.04 .. +0.01 | 13.8 |
+| rp | 283 | 0 | 96.02 | -0.03 (48 robots) | ±0.07 | -0.14 .. +0.07 | 13.9 |
+| pm | 282 | 0 | 96.83 | +0.00 (48 robots) | ±0.01 | -0.02 .. +0.02 | 14.7 |
+| pmx | 282 | 0 | 97.00 | +0.01 (48 robots) | ±0.01 | -0.01 .. +0.02 | 14.3 |
+| qw | 282 | 0 | 96.40 | -0.02 (48 robots) | ±0.01 | -0.04 .. +0.00 | 14.3 |
+| hof | 280 | 0 | 96.53 | -0.01 (48 robots) | ±0.02 | -0.04 .. +0.02 | 13.5 |
+| zl | 282 | 0 | 96.78 | -0.00 (48 robots) | ±0.01 | -0.02 .. +0.02 | 13.9 |
+| fq | 281 | 0 | 97.01 | +0.01 (48 robots) | ±0.01 | -0.00 .. +0.02 | 13.9 |
+| vj | 279 | 0 | 93.97 | -0.11 (48 robots) | ±0.10 | -0.26 .. +0.04 | 13.8 |
+| gl | 284 | 0 | 96.78 | -0.00 (48 robots) | ±0.01 | -0.01 .. +0.01 | 13.9 |
 
 APS = mean difference over the robots read x 48 panel robots / 1217 pairings.
-A/A: aa - c -0.21 pts over 48 robots; 1% band ±0.81 (inside).
+A/A: aa - c -0.21 pts over 48 robots; 1% band ±0.70 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 2479 |
+| `fails 30` | halt | ok | 0 failed of 3380 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 17.3 a battle over the last 24 (first 24: 15.8) |
+| `skips 60 over 24` | halt | ok | 16.9 a battle over the last 24 (first 24: 15.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 977 battles unrun (about 18 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 76 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -78,4 +78,5 @@ Stopping now would leave 977 battles unrun (about 18 min); every battle already 
 16:14:50 start screen
 16:14:50 watching screen: 4 stop rule(s)
 16:37:37 progress screen: 1212/3456 (35%) battles, 3193/h, ETA 42 min, 0 failed, skips 13.2/battle (last 100), aa -0.01, sp2 -0.01, rp -0.02, pm -0.01, pmx +0.01, qw +0.00, hof -0.03, zl +0.00, fq +0.01, vj -0.09, gl +0.01
+17:08:05 progress screen: 2961/3456 (86%) battles, 3452/h, ETA 9 min, 0 failed, skips 14.4/battle (last 100), aa -0.00, sp2 -0.01, rp -0.03, pm +0.00, pmx +0.01, qw -0.01, hof -0.02, zl -0.00, fq +0.01, vj -0.11, gl -0.00
 ```
