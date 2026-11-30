@@ -17,7 +17,8 @@
 # Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for Leigh on any stop.
 #   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
 #   screen     panel-sweep45.txt, c / aa and the ten lever arms, 6 fresh seeds from 135000, in work/pc-sweep45-scr
-#   gate       multiarm pooled table and the per-robot table of every lever against the control
+#   gate       checks no arm lost over a tenth of its battles, then the multiarm pooled table and the per-robot table of every
+#              lever against c and against aa separately (so a +2 over both controls can be read off)
 # Leigh starts it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-sweep45
@@ -47,8 +48,8 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-sweep45.txt --seeds 6 --seed-bas
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | mkdir -p ${W} && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-screen.md && python3 tools/per_robot.py ${W}-scr/arms.tsv --arms sp2 rp pm pmx qw hof zl fq vj gl --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-per-robot.md --out-tsv ${OUT}/pc-sweep45-per-robot.tsv
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms sp2 rp pm pmx qw hof zl fq vj gl --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-per-robot-$k.md --out-tsv ${OUT}/pc-sweep45-per-robot-$k.tsv || exit 1; done
   after: screen
 
-pr | bash tools/open_results_pr.sh claude/pc-sweep45-results "1v1 mid-range lever sweep, 48 robots x 10 levers, 6 fresh PC seeds" ${OUT}/pc-sweep45-livematch.md ${OUT}/*_pc-sweep45-*.md ${OUT}/pc-sweep45-per-robot.tsv
+pr | bash tools/open_results_pr.sh claude/pc-sweep45-results "1v1 mid-range lever sweep, 48 robots x 10 levers, 6 fresh PC seeds" ${OUT}/pc-sweep45-livematch.md ${OUT}/*_pc-sweep45-*.md ${OUT}/pc-sweep45-per-robot-vc.tsv ${OUT}/pc-sweep45-per-robot-vaa.tsv
   after: gate

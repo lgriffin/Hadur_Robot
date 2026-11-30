@@ -43,7 +43,8 @@ class PcSweep45PlanTest {
             assertTrue(queue.contains("hadur117.Hadur_${V}" + a + ".jar"), a + " jar is checked in prep");
         }
         assertTrue(queue.contains("--set panel-sweep45.txt --seeds 6 --seed-base 135000 --arms plans/pc-sweep45.arms --out ${W}-scr "));
-        assertTrue(queue.contains("per_robot.py ${W}-scr/arms.tsv --arms sp2 rp pm pmx qw hof zl fq vj gl"), "the per-robot gate");
+        assertTrue(queue.contains("per_robot.py ${W}/arms-$k.tsv --arms sp2 rp pm pmx qw hof zl fq vj gl") && queue.contains("for k in vc vaa"), "the per-robot gate reads each control apart");
+        assertTrue(queue.contains("an arm lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: screen\n"), "the gate waits for the screen");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-sweep45.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-sweep45") && queue.contains("open_results_pr.sh claude/pc-sweep45-results"));
