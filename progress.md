@@ -1,6 +1,6 @@
 # Queue pc-team-family2: progress
 
-Updated 2026-11-30 07:36:54 PC time (07:36 UTC), runner pid 76832.
+Updated 2026-11-30 07:52:00 PC time (07:52 UTC), runner pid 76832.
 
 - `tgprep` done, exit 0 in 3 min
 - `tgpf4` done, exit 0 in 16 min
@@ -52,16 +52,16 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tgf4
 
-**673 of 1080 battles** (62%), 0 failed. Running 1.5 h, 435 battles/h, about 56 min left (ends ~08:33 PC time). Last battle 1 min ago.
-Skipped turns a battle: 14.4 overall, first 100 24.7, last 100 6.3.
+**730 of 1080 battles** (68%), 0 failed. Running 1.8 h, 406 battles/h, about 52 min left (ends ~08:43 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.8 overall, first 100 24.7, last 100 7.0.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 673 |
-| `stall 30m` | halt | ok | last battle 1 min ago |
-| `skips 60 over 200` | halt | ok | 8.4 a battle over the last 200 (first 200: 20.1) |
+| `fails 10` | halt | ok | 0 failed of 730 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 200` | halt | ok | 7.1 a battle over the last 200 (first 200: 20.1) |
 
-Stopping now would leave 407 battles unrun (about 56 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 350 battles unrun (about 52 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
