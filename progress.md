@@ -1,6 +1,6 @@
 # Queue pc-team-family2: progress
 
-Updated 2026-11-30 03:20:01 PC time (03:20 UTC), runner pid 76832.
+Updated 2026-11-30 03:35:07 PC time (03:35 UTC), runner pid 76832.
 
 - `tgprep` done, exit 0 in 3 min
 - `tgpf4` done, exit 0 in 16 min
@@ -26,21 +26,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tgbb
 
-**924 of 1080 battles** (86%), 0 failed. Running 2.2 h, 419 battles/h, about 22 min left (ends ~03:42 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.9 overall, first 100 33.0, last 100 15.0.
+**1062 of 1080 battles** (98%), 0 failed. Running 2.5 h, 432 battles/h, about 2 min left (ends ~03:37 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.7 overall, first 100 33.0, last 100 4.0.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 924 |
+| `fails 10` | halt | ok | 0 failed of 1062 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 12.6 a battle over the last 200 (first 200: 27.4) |
+| `skips 60 over 200` | halt | ok | 11.3 a battle over the last 200 (first 200: 27.4) |
 
-Stopping now would leave 156 battles unrun (about 22 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 18 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-00:48:58 start tgprep
 00:49:00 progress pushed to origin claude/pc-team-family2-progress (every 15 min)
 00:51:36 tgprep exit=0 in 157 s
 00:51:36 start tgpf4
@@ -55,4 +54,5 @@ Stopping now would leave 156 battles unrun (about 22 min); every battle already 
 01:52:24 progress tgbb: 269/1080 (25%) battles, 361/h, ETA 2.2 h, 0 failed, skips 21.0/battle (last 100)
 02:22:37 progress tgbb: 516/1080 (48%) battles, 413/h, ETA 1.4 h, 0 failed, skips 19.6/battle (last 100)
 02:52:49 progress tgbb: 706/1080 (65%) battles, 403/h, ETA 56 min, 0 failed, skips 8.3/battle (last 100)
+03:23:02 progress tgbb: 953/1080 (88%) battles, 423/h, ETA 18 min, 0 failed, skips 18.9/battle (last 100)
 ```
