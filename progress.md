@@ -1,6 +1,6 @@
 # Queue pc-sweep45: progress
 
-Updated 2026-11-30 16:29:31 PC time (16:29 UTC), runner pid 15620.
+Updated 2026-11-30 16:44:43 PC time (16:44 UTC), runner pid 15620.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**803 of 3456 battles** (23%), 0 failed. Running 15 min, 3285 battles/h, about 48 min left (ends ~17:17 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.4 overall, first 100 14.1, last 100 13.8; engine disables 2.
+**1603 of 3456 battles** (46%), 0 failed. Running 30 min, 3219 battles/h, about 35 min left (ends ~17:19 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.4 overall, first 100 14.1, last 100 13.5; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 65 | 0 | 96.46 | - | - | - | 12.9 |
-| aa | 70 | 0 | 96.10 | -0.02 (36 robots) | ±0.03 | -0.07 .. +0.03 | 13.3 |
-| sp2 | 67 | 0 | 97.04 | +0.03 (36 robots) | ±0.03 | -0.01 .. +0.07 | 13.3 |
-| rp | 63 | 0 | 95.78 | -0.01 (36 robots) | ±0.10 | -0.17 .. +0.15 | 13.3 |
-| pm | 68 | 0 | 97.02 | +0.03 (36 robots) | ±0.03 | -0.01 .. +0.08 | 14.0 |
-| pmx | 70 | 0 | 96.73 | +0.01 (36 robots) | ±0.03 | -0.03 .. +0.05 | 13.6 |
-| qw | 67 | 0 | 96.85 | +0.02 (36 robots) | ±0.03 | -0.03 .. +0.07 | 13.3 |
-| hof | 66 | 0 | 96.64 | +0.01 (36 robots) | ±0.03 | -0.04 .. +0.06 | 13.0 |
-| zl | 67 | 0 | 96.61 | +0.02 (36 robots) | ±0.04 | -0.04 .. +0.07 | 12.9 |
-| fq | 71 | 0 | 97.09 | +0.03 (36 robots) | ±0.03 | -0.02 .. +0.08 | 13.8 |
-| vj | 63 | 0 | 95.19 | -0.04 (36 robots) | ±0.09 | -0.18 .. +0.10 | 13.9 |
-| gl | 66 | 0 | 96.92 | +0.03 (36 robots) | ±0.03 | -0.02 .. +0.08 | 13.3 |
+| c | 134 | 0 | 96.88 | - | - | - | 12.9 |
+| aa | 134 | 0 | 96.54 | -0.01 (48 robots) | ±0.01 | -0.04 .. +0.01 | 13.2 |
+| sp2 | 134 | 0 | 96.01 | -0.03 (48 robots) | ±0.04 | -0.10 .. +0.04 | 13.2 |
+| rp | 133 | 0 | 95.90 | -0.03 (48 robots) | ±0.07 | -0.14 .. +0.08 | 13.5 |
+| pm | 136 | 0 | 96.52 | -0.01 (48 robots) | ±0.04 | -0.07 .. +0.05 | 14.0 |
+| pmx | 133 | 0 | 96.77 | +0.00 (48 robots) | ±0.02 | -0.02 .. +0.03 | 13.6 |
+| qw | 133 | 0 | 96.70 | -0.00 (48 robots) | ±0.01 | -0.02 .. +0.02 | 13.0 |
+| hof | 133 | 0 | 96.04 | -0.03 (48 robots) | ±0.05 | -0.10 .. +0.04 | 13.1 |
+| zl | 134 | 0 | 96.75 | +0.00 (48 robots) | ±0.02 | -0.03 .. +0.03 | 13.1 |
+| fq | 134 | 0 | 96.92 | +0.01 (48 robots) | ±0.01 | -0.01 .. +0.03 | 13.5 |
+| vj | 135 | 0 | 93.75 | -0.12 (48 robots) | ±0.10 | -0.27 .. +0.04 | 13.5 |
+| gl | 130 | 0 | 96.77 | +0.00 (48 robots) | ±0.02 | -0.02 .. +0.03 | 13.7 |
 
 APS = mean difference over the robots read x 48 panel robots / 1217 pairings.
-A/A: aa - c -0.45 pts over 36 robots; 1% band ±1.44 (inside).
+A/A: aa - c -0.34 pts over 48 robots; 1% band ±1.01 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 803 |
+| `fails 30` | halt | ok | 0 failed of 1603 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 14.1 a battle over the last 24 (first 24: 15.8) |
+| `skips 60 over 24` | halt | ok | 13.3 a battle over the last 24 (first 24: 15.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2653 battles unrun (about 48 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1853 battles unrun (about 35 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -77,4 +77,5 @@ Stopping now would leave 2653 battles unrun (about 48 min); every battle already
 16:14:50 livematch exit=0 in 473 s
 16:14:50 start screen
 16:14:50 watching screen: 4 stop rule(s)
+16:37:37 progress screen: 1212/3456 (35%) battles, 3193/h, ETA 42 min, 0 failed, skips 13.2/battle (last 100), aa -0.01, sp2 -0.01, rp -0.02, pm -0.01, pmx +0.01, qw +0.00, hof -0.03, zl +0.00, fq +0.01, vj -0.09, gl +0.01
 ```
