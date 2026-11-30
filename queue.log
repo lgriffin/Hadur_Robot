@@ -9,3 +9,26 @@
 08:44:02 start lock
 08:44:02 watching lock: 4 stop rule(s)
 09:06:58 progress lock: 1128/1824 (62%) battles, 2953/h, ETA 14 min, 0 failed, skips 11.1/battle (last 100), aa -0.00
+09:20:51 lock exit=0 in 2208 s
+09:20:51 start stage
+09:20:56 stage exit=0 in 5 s
+09:20:56 start lock-x0
+09:20:56 watching lock-x0: 4 stop rule(s)
+09:22:28 lock-x0 exit=0 in 91 s
+09:22:28 start lock-sfr
+09:22:28 watching lock-sfr: 4 stop rule(s)
+09:22:59 lock-sfr exit=0 in 31 s
+09:22:59 start lock-stp
+09:22:59 watching lock-stp: 4 stop rule(s)
+09:24:31 lock-stp exit=0 in 91 s
+09:24:31 start lock-zl
+09:24:31 watching lock-zl: 4 stop rule(s)
+09:25:48 lock-zl exit=0 in 76 s
+09:25:48 start lock-ty
+09:25:48 watching lock-ty: 4 stop rule(s)
+09:26:56 lock-ty exit=0 in 67 s
+09:26:56 start gate
+09:26:57 gate exit=0 in 1 s
+09:26:57 start pr
+09:27:05 pr exit=0 in 7 s
+09:27:05 ALLDONE
