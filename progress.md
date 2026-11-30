@@ -1,6 +1,6 @@
 # Queue pc-team-family2: progress
 
-Updated 2026-11-30 06:21:23 PC time (06:21 UTC), runner pid 76832.
+Updated 2026-11-30 06:36:29 PC time (06:36 UTC), runner pid 76832.
 
 - `tgprep` done, exit 0 in 3 min
 - `tgpf4` done, exit 0 in 16 min
@@ -52,21 +52,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tgf4
 
-**79 of 1080 battles** (7%), 0 failed. Running 17 min, 273 battles/h, about 3.7 h left (ends ~10:01 PC time). Last battle 0 min ago.
-Skipped turns a battle: 24.0 overall, first 79 24.0, last 79 24.0.
+**168 of 1080 battles** (16%), 0 failed. Running 32 min, 310 battles/h, about 2.9 h left (ends ~09:32 PC time). Last battle 0 min ago.
+Skipped turns a battle: 21.5 overall, first 100 24.7, last 100 19.3.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 79 |
+| `fails 10` | halt | ok | 0 failed of 168 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 79 of 200 battles to read |
+| `skips 60 over 200` | halt | waiting | 168 of 200 battles to read |
 
-Stopping now would leave 1001 battles unrun (about 3.7 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 912 battles unrun (about 2.9 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-01:52:24 progress tgbb: 269/1080 (25%) battles, 361/h, ETA 2.2 h, 0 failed, skips 21.0/battle (last 100)
 02:22:37 progress tgbb: 516/1080 (48%) battles, 413/h, ETA 1.4 h, 0 failed, skips 19.6/battle (last 100)
 02:52:49 progress tgbb: 706/1080 (65%) battles, 403/h, ETA 56 min, 0 failed, skips 8.3/battle (last 100)
 03:23:02 progress tgbb: 953/1080 (88%) battles, 423/h, ETA 18 min, 0 failed, skips 18.9/battle (last 100)
@@ -81,4 +80,5 @@ Stopping now would leave 1001 battles unrun (about 3.7 h); every battle already 
 06:04:01 tgfd exit=0 in 8856 s
 06:04:01 start tgf4
 06:04:01 watching tgf4: 3 stop rule(s)
+06:24:24 progress tgf4: 97/1080 (9%) battles, 286/h, ETA 3.4 h, 0 failed, skips 25.0/battle (last 100)
 ```
