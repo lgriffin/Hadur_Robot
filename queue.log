@@ -30,3 +30,10 @@
 06:54:36 progress tgf4: 326/1080 (30%) battles, 387/h, ETA 1.9 h, 0 failed, skips 13.4/battle (last 100)
 07:24:49 progress tgf4: 585/1080 (54%) battles, 434/h, ETA 1.1 h, 0 failed, skips 9.2/battle (last 100)
 07:55:01 progress tgf4: 753/1080 (70%) battles, 407/h, ETA 48 min, 0 failed, skips 6.2/battle (last 100)
+08:25:14 progress tgf4: 1017/1080 (94%) battles, 432/h, ETA 9 min, 0 failed, skips 9.5/battle (last 100)
+08:31:19 tgf4 exit=0 in 8837 s
+08:31:19 start tggate
+08:31:20 tggate exit=0 in 0 s
+08:31:20 start tgpr
+08:31:28 tgpr exit=0 in 8 s
+08:31:28 ALLDONE
