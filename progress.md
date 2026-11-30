@@ -1,12 +1,12 @@
 # Queue pc-tiny44: progress
 
-Updated 2026-11-30 11:13:27 PC time (11:13 UTC), runner pid 37168.
+Updated 2026-11-30 11:28:35 PC time (11:28 UTC), runner pid 37168.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
-- `lock` running
-- `stage` pending
-- `lock-ty` pending
+- `lock` done, exit 0 in 27 min
+- `stage` done, exit 0 in 0 min
+- `lock-ty` running
 - `gate` pending
 - `pr` pending
 
@@ -36,30 +36,50 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**1426 of 1872 battles** (76%), 0 failed. Running 21 min, 4088 battles/h, about 7 min left (ends ~11:19 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.5 overall, first 100 13.8, last 100 13.7; engine disables 8.
+**1872 of 1872 battles** (100%), 0 failed. Running 27 min, 4134 battles/h, about 0 min left (ends ~11:19 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.5 overall, first 100 13.8, last 100 13.5; engine disables 8.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 712 | 0 | 96.72 | - | - | - | 13.4 |
-| aa | 714 | 0 | 96.75 | +0.00 (78 robots) | ±0.02 | -0.02 .. +0.03 | 13.7 |
+| c | 936 | 0 | 96.71 | - | - | - | 13.4 |
+| aa | 936 | 0 | 96.74 | +0.00 (78 robots) | ±0.01 | -0.02 .. +0.02 | 13.6 |
 
 APS = mean difference over the robots read x 78 panel robots / 1217 pairings.
-A/A: aa - c +0.03 pts over 78 robots; 1% band ±0.44 (inside).
+A/A: aa - c +0.03 pts over 78 robots; 1% band ±0.38 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1426 |
+| `fails 30` | halt | ok | 0 failed of 1872 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 12.7 a battle over the last 24 (first 24: 17.1) |
+| `skips 60 over 24` | halt | ok | 11.9 a battle over the last 24 (first 24: 17.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 446 battles unrun (about 7 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-ty
+
+**1516 of 1872 battles** (81%), 0 failed, 936 read back from an earlier run. Running 9 min, 4009 battles/h, about 5 min left (ends ~11:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.5 overall, first 100 14.6, last 100 12.9; engine disables 2.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 936 | 0 | 96.71 | - | - | - | 13.4 |
+| ty | 580 | 0 | 96.69 | -0.00 (78 robots) | ±0.02 | -0.03 .. +0.03 | 13.5 |
+
+APS = mean difference over the robots read x 78 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 1516 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 12.8 a battle over the last 24 (first 24: 16.5) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 356 battles unrun (about 5 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-10:43:05 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 10:43:05 start prep
 10:43:07 progress pushed to origin claude/pc-tiny44-progress (every 15 min)
 10:44:38 prep exit=0 in 93 s
@@ -69,4 +89,10 @@ Stopping now would leave 446 battles unrun (about 7 min); every battle already f
 10:52:30 livematch exit=0 in 472 s
 10:52:30 start lock
 10:52:30 watching lock: 4 stop rule(s)
+11:15:28 progress lock: 1569/1872 (84%) battles, 4103/h, ETA 4 min, 0 failed, skips 13.3/battle (last 100), aa +0.00
+11:19:41 lock exit=0 in 1630 s
+11:19:41 start stage
+11:19:54 stage exit=0 in 13 s
+11:19:54 start lock-ty
+11:19:54 watching lock-ty: 4 stop rule(s)
 ```
