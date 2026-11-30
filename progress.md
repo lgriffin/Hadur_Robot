@@ -1,6 +1,6 @@
 # Queue pc-sweep46: progress
 
-Updated 2026-11-30 23:18:11 PC time (23:18 UTC), runner pid 70612.
+Updated 2026-11-30 23:33:22 PC time (23:33 UTC), runner pid 70612.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**645 of 9504 battles** (7%), 0 failed. Running 14 min, 2717 battles/h, about 3.3 h left (ends ~02:33 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.6 overall, first 100 19.9, last 100 16.1; engine disables 16.
+**1267 of 9504 battles** (13%), 0 failed. Running 29 min, 2583 battles/h, about 3.2 h left (ends ~02:44 PC time). Last battle 0 min ago.
+Skipped turns a battle: 17.4 overall, first 100 19.9, last 100 18.9; engine disables 31.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 51 | 0 | 86.73 | - | - | - | 15.3 |
-| aa | 52 | 0 | 86.50 | -0.01 (37 robots) | ±0.13 | -0.21 .. +0.19 | 15.4 |
-| sp2 | 53 | 0 | 85.81 | -0.09 (37 robots) | ±0.10 | -0.25 .. +0.07 | 16.1 |
-| rp | 54 | 0 | 86.27 | +0.04 (36 robots) | ±0.09 | -0.11 .. +0.18 | 15.5 |
-| pm | 54 | 0 | 86.48 | -0.05 (37 robots) | ±0.08 | -0.18 .. +0.07 | 19.5 |
-| pmx | 56 | 0 | 86.75 | +0.02 (37 robots) | ±0.06 | -0.07 .. +0.12 | 15.6 |
-| qw | 55 | 0 | 84.83 | -0.09 (37 robots) | ±0.09 | -0.23 .. +0.04 | 16.1 |
-| hof | 51 | 0 | 84.66 | -0.18 (35 robots) | ±0.10 | -0.33 .. -0.02 | 16.9 |
-| zl | 55 | 0 | 86.73 | +0.04 (37 robots) | ±0.08 | -0.08 .. +0.16 | 16.5 |
-| fq | 56 | 0 | 85.45 | -0.03 (37 robots) | ±0.09 | -0.17 .. +0.11 | 18.8 |
-| vj | 54 | 0 | 85.41 | -0.08 (37 robots) | ±0.13 | -0.28 .. +0.12 | 17.8 |
-| gl | 54 | 0 | 86.46 | +0.01 (37 robots) | ±0.10 | -0.13 .. +0.16 | 15.4 |
+| c | 103 | 0 | 85.45 | - | - | - | 16.4 |
+| aa | 109 | 0 | 85.21 | -0.01 (66 robots) | ±0.08 | -0.13 .. +0.10 | 16.3 |
+| sp2 | 106 | 0 | 83.52 | -0.13 (66 robots) | ±0.17 | -0.38 .. +0.13 | 16.5 |
+| rp | 106 | 0 | 86.04 | +0.05 (65 robots) | ±0.08 | -0.07 .. +0.17 | 16.8 |
+| pm | 105 | 0 | 85.74 | +0.01 (65 robots) | ±0.11 | -0.16 .. +0.18 | 20.4 |
+| pmx | 105 | 0 | 85.01 | -0.03 (66 robots) | ±0.10 | -0.18 .. +0.12 | 16.3 |
+| qw | 106 | 0 | 84.26 | -0.09 (66 robots) | ±0.07 | -0.19 .. +0.01 | 17.5 |
+| hof | 105 | 0 | 83.04 | -0.17 (66 robots) | ±0.09 | -0.31 .. -0.03 | 17.0 |
+| zl | 106 | 0 | 85.54 | +0.02 (66 robots) | ±0.06 | -0.08 .. +0.11 | 17.9 |
+| fq | 106 | 0 | 85.20 | -0.01 (66 robots) | ±0.08 | -0.13 .. +0.11 | 18.7 |
+| vj | 106 | 0 | 84.17 | -0.10 (66 robots) | ±0.11 | -0.26 .. +0.07 | 17.7 |
+| gl | 104 | 0 | 86.13 | +0.05 (65 robots) | ±0.11 | -0.12 .. +0.21 | 17.0 |
 
 APS = mean difference over the robots read x 99 panel robots / 1217 pairings.
-A/A: aa - c -0.15 pts over 37 robots; 1% band ±1.65 (inside).
+A/A: aa - c -0.18 pts over 66 robots; 1% band ±1.14 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 645 |
+| `fails 30` | halt | ok | 0 failed of 1267 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 16.3 a battle over the last 24 (first 24: 22.4) |
+| `skips 60 over 24` | halt | ok | 17.9 a battle over the last 24 (first 24: 22.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 8859 battles unrun (about 3.3 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 8237 battles unrun (about 3.2 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -77,4 +77,5 @@ Stopping now would leave 8859 battles unrun (about 3.3 h); every battle already 
 23:03:56 livematch exit=0 in 487 s
 23:03:56 start screen
 23:03:56 watching screen: 4 stop rule(s)
+23:26:17 progress screen: 991/9504 (10%) battles, 2662/h, ETA 3.2 h, 0 failed, skips 17.6/battle (last 100), aa +0.05, sp2 -0.01, rp +0.07, pm +0.05, pmx -0.03, qw -0.09, hof -0.17, zl +0.02, fq +0.02, vj -0.06, gl +0.05
 ```
