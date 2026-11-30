@@ -1,0 +1,4 @@
+# 1v1 mid-range sweep (BENCH-305): ranks 40-217 robots with two or fewer lock lines and room under 95
+jk.mini.CunobelinDC 1.2 | rank42-band2 | jk.mini.CunobelinDC_1.2.jar
+cf.proto.Shiva 2.2 | rank77-band3 | cf.proto.Shiva_2.2.jar
+stelo.PastFuture 2.3.2 | rank87-band3 | stelo.PastFuture_2.3.2.jar
