@@ -5,3 +5,8 @@
 00:51:36 start tgpf4
 00:51:36 watching tgpf4: 3 stop rule(s)
 00:51:59 progress tgpf4: 0/128 (0%) battles, 0 failed
+01:07:43 tgpf4 exit=0 in 967 s
+01:07:43 start tgpilot
+01:07:43 tgpilot exit=0 in 0 s
+01:07:43 start tgbb
+01:07:43 watching tgbb: 3 stop rule(s)
