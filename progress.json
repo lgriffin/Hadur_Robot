@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-family2",
- "updated": 1796014245.6341827,
+ "updated": 1796015152.1390808,
  "steps": {
   "tgprep": {
    "status": "done",
@@ -130,8 +130,8 @@
   {
    "step": "tgfd",
    "started": 1796009785.3018625,
-   "updated": 1796014245.6247368,
-   "elapsed": 4460.322874307632,
+   "updated": 1796015152.1317225,
+   "elapsed": 5366.829859972,
    "expected": 1080,
    "panel": null,
    "field": null,
@@ -139,20 +139,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 524,
+   "battles": 658,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 422.9290240099092,
-   "eta": 4732.709004036343,
-   "fraction": 0.48518518518518516,
-   "last_battle_age": 2.653627395629883,
+   "rate": 441.3778826244286,
+   "eta": 3441.9486335990637,
+   "fraction": 0.6092592592592593,
+   "last_battle_age": 4.599989175796509,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 524"
+     "detail": "0 failed of 658"
     },
     {
      "rule": "stall 30m",
@@ -164,11 +164,11 @@
      "rule": "skips 60 over 200",
      "action": "halt",
      "state": "ok",
-     "detail": "15.0 a battle over the last 200 (first 200: 23.3)"
+     "detail": "11.3 a battle over the last 200 (first 200: 23.3)"
     }
    ],
-   "skips_mean": 19.139312977099237,
-   "skips_last100": 17.31
+   "skips_mean": 17.123100303951368,
+   "skips_last100": 9.24
   }
  ]
 }
