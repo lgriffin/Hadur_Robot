@@ -14,3 +14,9 @@
 11:19:54 stage exit=0 in 13 s
 11:19:54 start lock-ty
 11:19:54 watching lock-ty: 4 stop rule(s)
+11:33:32 lock-ty exit=0 in 817 s
+11:33:32 start gate
+11:33:33 gate exit=0 in 1 s
+11:33:33 start pr
+11:33:40 pr exit=0 in 7 s
+11:33:40 ALLDONE
