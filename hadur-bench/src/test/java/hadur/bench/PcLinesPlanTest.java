@@ -90,6 +90,7 @@ class PcLinesPlanTest {
         later.addAll(names("plans/locks40-shipped.txt")); // pc-locks round 40 (PR #1129) likewise
         later.addAll(names("plans/locks41-shipped.txt")); // pc-locks round 41 (PR #1138) likewise
         later.addAll(names("plans/locks42-shipped.txt")); // pc-locks round 42 (PR #1148) likewise
+        later.addAll(names("plans/locks43-shipped.txt")); // pc-locks round 43 (PR #1156) likewise
         later.addAll(names("plans/move56-shipped.txt")); // MOVE-56 pm-mimic line likewise
         later.addAll(names("plans/shield33-shipped.txt")); // SHIELD-33 shield-tiny lines likewise
         later.addAll(names("plans/move58-shipped.txt")); // MOVE-58 pm-megas lines likewise

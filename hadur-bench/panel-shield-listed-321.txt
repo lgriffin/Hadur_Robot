@@ -306,3 +306,4 @@ tkt.RedShift 1.1.CS.0 | pc-locks13 | tkt.RedShift_1.1.CS.0.jar
 dmh.robocode.robot.YellowBird 0.12 | pc-locks35 | dmh.robocode.robot.YellowBird_0.12.jar
 nz.jdc.nano.NeophytePRAL 1.4 | pc-locks39 | nz.jdc.nano.NeophytePRAL_1.4.jar
 sheldor.nano.PointInLineRRAL 1.0.0 | pc-locks41 | sheldor.nano.PointInLineRRAL_1.0.0.jar
+tobe.calypso.Calypso 4.1 | pc-locks43 | tobe.calypso.Calypso_4.1.jar

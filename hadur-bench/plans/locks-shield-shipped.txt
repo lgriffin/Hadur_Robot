@@ -12,3 +12,5 @@ hadur117.mini.JayLexi 0.6
 kawigi.nano.ThnikkaBot 0.9
 # round 35 (PR #1095)
 dmh.robocode.robot.YellowBird 0.12
+# round 43 (PR #1156)
+tobe.calypso.Calypso 4.1
