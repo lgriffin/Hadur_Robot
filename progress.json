@@ -1,0 +1,31 @@
+{
+ "plan": "pc-team-family2",
+ "updated": 1795999738.243978,
+ "steps": {
+  "tgprep": {
+   "status": "pending"
+  },
+  "tgpf4": {
+   "status": "pending"
+  },
+  "tgpilot": {
+   "status": "pending"
+  },
+  "tgbb": {
+   "status": "pending"
+  },
+  "tgfd": {
+   "status": "pending"
+  },
+  "tgf4": {
+   "status": "pending"
+  },
+  "tggate": {
+   "status": "pending"
+  },
+  "tgpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
