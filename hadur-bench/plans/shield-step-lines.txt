@@ -1,2 +1,4 @@
 # SHIELD-38: per-robot shield step aside, "px name" (0.05 to 1.0 px). A lock pick of arm stp takes its line from here.
 0.05 jbot.Rabbit2 1.1
+0.05 spinnercat.Robovirus 2.718
+0.05 TJ.Exupery 1.39
