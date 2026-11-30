@@ -1,0 +1,56 @@
+# 1v1, mid-range lever sweep (BENCH-305): the ranks 40-217 robots with two or fewer lock lines and room under 95
+# (panel-sweep45.txt, 48 robots), each screened with ten per-opponent levers none or few of them have had:
+# sp2 (DODGE-4 shot-dodge planner), rp (race power), pm and pmx (pattern-matcher mimic), qw (aim weight), hof (head-on
+# floor), zl (still shot plans), fq (flattener on), vj (velocity jitter) and gl (gun stack). Every lever is a per-opponent
+# list that names only the panel's robots; master plays every other robot bit for bit as before.
+#
+# This is a screen, not a lock: 6 fresh seeds from 135000 per robot at the live constant, c and its A/A copy aa beside
+# the ten arms. A lever read that clears +2 over both controls goes to a 12-seed lock; winners ship from a lock round.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: the coverage audit (coverage/shards/dzlane/L/coverage-mid-30nov.tsv) found 39 mid-range robots with no
+#     lock line and 32 with one or two; the cloud screens of the robots that did show a gap went 5 for 0 on locks
+#     (winner's curse), so the sweep needs the PC's volume to find leads worth a lock.
+#   - Scope: per-opponent lists, off for every other robot, team and melee.
+#   - Volume: 48 robots x 12 arms x 6 seeds = 3456 battles, which the cloud box would need about a day for.
+#
+# Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for Leigh on any stop.
+#   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
+#   screen     panel-sweep45.txt, c / aa and the ten lever arms, 6 fresh seeds from 135000, in work/pc-sweep45-scr
+#   gate       checks no arm lost over a tenth of its battles, then the multiarm pooled table and the per-robot table of every
+#              lever against c and against aa separately (so a +2 over both controls can be read off)
+# Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-sweep45
+# zl only acts on shield-listed robots; for the unlisted ones its arm is an extra control and its column is not a lever read.
+# 124 live-match battles + 48 robots x 12 arms x 6 seeds = 3580. Allow about 3 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-sweep45
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && mkdir -p ${W}-prep && grep -v "^#" panel-sweep45.txt | cut -d"|" -f1 | sed -E "s/ +$//" > ${W}-prep/names.txt && SHOT_DODGE_PLAN=${W}-prep/names.txt bash ./build-ablation.sh sdplanlist && test -f bisect/hadur117.Hadur_${V}sp2.jar && RACE_POWER=${W}-prep/names.txt bash ./build-ablation.sh rplist && test -f bisect/hadur117.Hadur_${V}rp.jar && PM_MIMIC=${W}-prep/names.txt bash ./build-ablation.sh pmlist && test -f bisect/hadur117.Hadur_${V}pm.jar && PM_MEGAS=${W}-prep/names.txt bash ./build-ablation.sh pmxlist && test -f bisect/hadur117.Hadur_${V}pmx.jar && AIM_WEIGHT=${W}-prep/names.txt bash ./build-ablation.sh aimwlist && test -f bisect/hadur117.Hadur_${V}qw.jar && HEAD_ON_FLOOR=${W}-prep/names.txt bash ./build-ablation.sh hoflist && test -f bisect/hadur117.Hadur_${V}hof.jar && SHIELD_STILL=${W}-prep/names.txt bash ./build-ablation.sh szlist && test -f bisect/hadur117.Hadur_${V}zl.jar && FLAT_ON=${W}-prep/names.txt bash ./build-ablation.sh fllist && test -f bisect/hadur117.Hadur_${V}fq.jar && VEL_JITTER=${W}-prep/names.txt bash ./build-ablation.sh vjlist && test -f bisect/hadur117.Hadur_${V}vj.jar && GUN_STACK=${W}-prep/names.txt bash ./build-ablation.sh gslist && test -f bisect/hadur117.Hadur_${V}gl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-sweep45.txt && for j in $(grep -hv "^#" panel-sweep45.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-sweep45-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-sweep45-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-sweep45.txt --seeds 6 --seed-base 135000 --arms plans/pc-sweep45.arms --out ${W}-scr --label pc-sweep45 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms sp2 rp pm pmx qw hof zl fq vj gl --out ${OUT}/$(date +%Y-%m-%d)_pc-sweep45-per-robot-$k.md --out-tsv ${OUT}/pc-sweep45-per-robot-$k.tsv || exit 1; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-sweep45-results "1v1 mid-range lever sweep, 48 robots x 10 levers, 6 fresh PC seeds" ${OUT}/pc-sweep45-livematch.md ${OUT}/*_pc-sweep45-*.md ${OUT}/pc-sweep45-per-robot-vc.tsv ${OUT}/pc-sweep45-per-robot-vaa.tsv
+  after: gate
