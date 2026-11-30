@@ -1,15 +1,22 @@
 {
  "plan": "pc-tiny44",
- "updated": 1796035385.2953017,
+ "updated": 1796036293.7637546,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 93,
+   "end": "2026-11-30T10:44:38"
   },
   "livematch": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 472,
+   "end": "2026-11-30T10:52:30"
   },
   "lock": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-11-30T10:52:30"
   },
   "stage": {
    "status": "pending"
@@ -24,5 +31,158 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1796035478.6051168,
+   "updated": 1796035950.8555307,
+   "elapsed": 472.2504138946533,
+   "expected": 124,
+   "panel": 31,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 62,
+     "failed": 0,
+     "level": 68.68758064516129,
+     "skips": 10.32258064516129,
+     "fresh": 62,
+     "scored": 62,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 62,
+     "failed": 0,
+     "level": 84.69629032258065,
+     "skips": 1.1612903225806452,
+     "fresh": 62,
+     "scored": 62,
+     "diff": 16.008709677419358,
+     "n": 31,
+     "ci95": 2.630487032995383,
+     "half_stop": 4.026255662748035,
+     "scale": 0.025472473294987676
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 353 h before this step started: check it is not stale",
+    "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 340 h before this step started: check it is not stale"
+   ],
+   "battles": 124,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 945.261214952752,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 3.796841621398926,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 124"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 5.741935483870968,
+   "skips_last100": 5.86
+  },
+  {
+   "step": "lock",
+   "started": 1796035950.8707416,
+   "updated": 1796036293.3110952,
+   "elapsed": 342.44035363197327,
+   "expected": 1872,
+   "panel": 78,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 181,
+     "failed": 0,
+     "level": 96.69734047619048,
+     "skips": 13.359116022099448,
+     "fresh": 181,
+     "scored": 181,
+     "diff": null
+    },
+    {
+     "arm": "aa",
+     "battles": 186,
+     "failed": 0,
+     "level": 96.5122294973545,
+     "skips": 13.75268817204301,
+     "fresh": 186,
+     "scored": 186,
+     "diff": -0.23433299319727893,
+     "n": 70,
+     "ci95": 0.5734171569795518,
+     "half_stop": 0.8776793219074772,
+     "scale": 0.06409202958093672
+    }
+   ],
+   "aa": {
+    "diff": -0.23433299319727893,
+    "ci": 0.5734171569795518,
+    "n": 70,
+    "band": 0.8643067755478879,
+    "ok": true,
+    "band_stop": 1.0050078785440557
+   },
+   "warnings": [],
+   "battles": 367,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 3,
+   "rate": 3858.190151911586,
+   "eta": 1404.2853738858848,
+   "fraction": 0.19604700854700854,
+   "last_battle_age": 0.37082862854003906,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 367"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24",
+     "action": "halt",
+     "state": "ok",
+     "detail": "12.8 a battle over the last 24 (first 24: 17.1)"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 13.55858310626703,
+   "skips_last100": 12.79
+  }
+ ]
 }
