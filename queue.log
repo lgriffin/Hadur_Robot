@@ -22,3 +22,7 @@
 04:23:32 progress tgfd: 298/1080 (28%) battles, 380/h, ETA 2.1 h, 0 failed, skips 21.3/battle (last 100)
 04:53:47 progress tgfd: 551/1080 (51%) battles, 427/h, ETA 1.2 h, 0 failed, skips 14.2/battle (last 100)
 05:23:59 progress tgfd: 716/1080 (66%) battles, 399/h, ETA 55 min, 0 failed, skips 7.8/battle (last 100)
+05:54:12 progress tgfd: 985/1080 (91%) battles, 429/h, ETA 13 min, 0 failed, skips 14.5/battle (last 100)
+06:04:01 tgfd exit=0 in 8856 s
+06:04:01 start tgf4
+06:04:01 watching tgf4: 3 stop rule(s)
