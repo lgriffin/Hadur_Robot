@@ -607,6 +607,8 @@ final class ShieldTableData {
         return new String[] {
             // pc-shelf (BENCH-180, PR #636): held +3.0 points on 12 fresh seeds
             "stelo.MatchupWS 1.2c",
+            // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "tobe.calypso.Calypso 4.1",     // +5.1
         };
     }
 
@@ -665,6 +667,9 @@ final class ShieldTableData {
             "cjm.Che 1.2",                   // +2.5 (on top of its copy)
             // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
             "kawigi.sbf.FloodHT 0.9.2",      // +3.9
+            // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "florent.XSeries.X2 0.17",        // +4.3
+            "florent.test.Toad 0.14t",        // +4.3
         };
     }
 
@@ -787,6 +792,8 @@ final class ShieldTableData {
      */
     static String[] roundBails() {
         return new String[] {
+            // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "tobe.calypso.Calypso 4.1",      // +5.1
         };
     }
 
@@ -827,6 +834,8 @@ final class ShieldTableData {
      */
     static String[] shieldFires() {
         return new String[] {
+            // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "tobe.calypso.Calypso 4.1",      // +5.1
         };
     }
 

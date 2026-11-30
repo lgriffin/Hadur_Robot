@@ -69,7 +69,5 @@ class PcLocks43PlanTest {
         assertTrue(pickRows.contains("tobe.calypso.Calypso 4.1\tsfr\t0\t0"), "Calypso on sfr");
         assertTrue(pickRows.contains("florent.test.Toad 0.14t\tx0\t0\t0") && pickRows.contains("cw.megas.Blade 0.8\tzl\t0\t0")
             && pickRows.contains("kawigi.nano.FunkyChicken 1.1\tty\t0\t0") && pickRows.contains("TJ.Exupery 1.39\tstp\t0\t0"), "cloud leads");
-        assertTrue(!Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java")).contains("Calypso"),
-            "Calypso is not on master's shield tables, so sfr adds it");
     }
 }

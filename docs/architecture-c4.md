@@ -717,8 +717,8 @@ endgame MEND-1, 2).
 
 The 1v1 table is per opponent, PC-trained and census-gated: only per-opponent picks have shown
 live gains. It ships as two classes in the robot jar, because the sandbox refuses a robot the
-read of its own jar's resources but lets classes load. On master (3.24 plus the banked lines) it holds 1,429
-lines over 44 slots: 307 on the shield list and 1,122 in `ShieldTableData`'s 43 other slots.
+read of its own jar's resources but lets classes load. On master (3.24 plus the banked lines) it holds 1,435
+lines over 44 slots: 308 on the shield list and 1,127 in `ShieldTableData`'s 43 other slots.
 
 ```mermaid
 flowchart LR
@@ -737,17 +737,17 @@ flowchart LR
 | Table slot | Line prefix | Req | Entries | Effect on a matched opponent |
 |---|---|---|---|---|
 | **Shield** | | | | |
-| shield list | (none) | SHIELD-5 | 305 | Each round opens in shield mode; SHIELD-6 leaves it for the battle if the damage would hold our share under 85% |
+| shield list | (none) | SHIELD-5 | 306 | Each round opens in shield mode; SHIELD-6 leaves it for the battle if the damage would hold our share under 85% |
 | `moves()` | `shield-move:` | SHIELD-17 | 63 | Saguaro's moving shield opening drive |
 | `aims()` | `shield-aim:` | SHIELD-18 | 230 | The shield starts with this predictor and offset already learned |
 | `stills()` | `shield-still:` | SHIELD-21 | 53 | Shield shots fired from where Hadur stands whenever one casts a shadow |
-| `exitLates()`, `exitOffs()` | `shield-exit4:`, `shield-exit0:` | SHIELD-19 | 1, 16 | Later or no damage exit from shield mode |
+| `exitLates()`, `exitOffs()` | `shield-exit4:`, `shield-exit0:` | SHIELD-19 | 2, 18 | Later or no damage exit from shield mode |
 | `tinies()` | `shield-tiny:` | SHIELD-33 | 7 | Tiny unexplained energy drops (0.005 to 0.1) reach shield mode as shots |
 | `shieldFloors()` | `shield-floor:` | SHIELD-25 | 1 | No shield shot under 0.4 power |
 | `closeBreaks()` | `shield-break:` | SHIELD-27 | 4 | A start inside 150 px is fought until the gap opens or tick 60, then shielded |
 | `closeYields()` | `shield-yield:` | SHIELD-35 | 2 | Inside 150 px the duel drives and fires until the gap passes 250 px, then shielded |
-| `roundBails()` | `shield-bail:` | SHIELD-36 | 0 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
-| `shieldFires()` | `shield-fire:` | SHIELD-40 | 0 | Attack shots while shielding, when no threat is in flight and the gun cools in time for the next shield |
+| `roundBails()` | `shield-bail:` | SHIELD-36 | 1 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
+| `shieldFires()` | `shield-fire:` | SHIELD-40 | 1 | Attack shots while shielding, when no threat is in flight and the gun cools in time for the next shield |
 | `shieldSteps()` | `shield-step:` | SHIELD-38 | 1 | The step aside before a shield shot, in px (`"px name"`, 0.05 to 1.0; shipped 0.1) |
 | **Movement** | | | | |
 | `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 57 | Stop-and-go, reverse crawl one or two ticks early |
