@@ -1,6 +1,6 @@
 # Queue pc-team-family2: progress
 
-Updated 2026-11-30 07:52:00 PC time (07:52 UTC), runner pid 76832.
+Updated 2026-11-30 08:07:06 PC time (08:07 UTC), runner pid 76832.
 
 - `tgprep` done, exit 0 in 3 min
 - `tgpf4` done, exit 0 in 16 min
@@ -52,21 +52,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tgf4
 
-**730 of 1080 battles** (68%), 0 failed. Running 1.8 h, 406 battles/h, about 52 min left (ends ~08:43 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.8 overall, first 100 24.7, last 100 7.0.
+**861 of 1080 battles** (80%), 0 failed. Running 2.1 h, 420 battles/h, about 31 min left (ends ~08:38 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.9 overall, first 100 24.7, last 100 7.3.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 730 |
+| `fails 10` | halt | ok | 0 failed of 861 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 | `skips 60 over 200` | halt | ok | 7.1 a battle over the last 200 (first 200: 20.1) |
 
-Stopping now would leave 350 battles unrun (about 52 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 219 battles unrun (about 31 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-03:23:02 progress tgbb: 953/1080 (88%) battles, 423/h, ETA 18 min, 0 failed, skips 18.9/battle (last 100)
 03:36:25 tgbb exit=0 in 8921 s
 03:36:25 start tgfd
 03:36:25 watching tgfd: 3 stop rule(s)
@@ -81,4 +80,5 @@ Stopping now would leave 350 battles unrun (about 52 min); every battle already 
 06:24:24 progress tgf4: 97/1080 (9%) battles, 286/h, ETA 3.4 h, 0 failed, skips 25.0/battle (last 100)
 06:54:36 progress tgf4: 326/1080 (30%) battles, 387/h, ETA 1.9 h, 0 failed, skips 13.4/battle (last 100)
 07:24:49 progress tgf4: 585/1080 (54%) battles, 434/h, ETA 1.1 h, 0 failed, skips 9.2/battle (last 100)
+07:55:01 progress tgf4: 753/1080 (70%) battles, 407/h, ETA 48 min, 0 failed, skips 6.2/battle (last 100)
 ```
