@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 614 of 614 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 615 of 615 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1941,6 +1941,11 @@ traceability check reads. 614 of 614 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-304</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-tiny44</code> card ([<code>hadur-bench/plans/pc-tiny44.queue</code>](../../hadur-bench/plans/pc-tiny44.queue)): beside aa its A/A copy, arm ty (<a class="req" href="requirements.html#SHIELD-33">SHIELD-33</a>&#x27;s tiny-shot waves on every robot of <code>panel-tiny44.txt</code>, the 18 tiny-led shield robots and 60 random shield-listed ones), 12 fresh seeds from 134000 at the live turn time after the live-match check, gated by <code>mode_table.py --margin 0</code> with a pooled per-robot table, and a results PR on <code>claude/pc-tiny44-results</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcTiny44PlanTest.java">PcTiny44PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-305">
+<div class="req-head"><span class="rid">BENCH-305</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-sweep45</code> card ([<code>hadur-bench/plans/pc-sweep45.queue</code>](../../hadur-bench/plans/pc-sweep45.queue)): beside aa its A/A copy, ten per-opponent lever arms (<code>sp2</code>, <code>rp</code>, <code>pm</code>, <code>pmx</code>, <code>qw</code>, <code>hof</code>, <code>zl</code>, <code>fq</code>, <code>vj</code>, <code>gl</code>) each naming every robot of <code>panel-sweep45.txt</code> (the mid-range robots with two or fewer lock lines), 6 fresh seeds from 135000 at the live turn time after the live-match check, a per-robot table of every lever against the control (<code>tools/per_robot.py</code>) and a results PR on <code>claude/pc-sweep45-results</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcSweep45PlanTest.java">PcSweep45PlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-COPY">COPY</h2>
 <article class="req-card" id="COPY-1">
