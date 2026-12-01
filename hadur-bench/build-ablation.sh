@@ -194,6 +194,15 @@
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
 #         shipped. Suffix ncl.
+#   tmmoves (team only) T7, TMODE-66: each member of the family team plays its own movement modes, chosen by
+#         its class and by $MOVES. The build writes a bench-only MemberModes class (a delta of modes per member
+#         class on top of what TeamModes picks against the enemy team) and calls it where MeleeController takes
+#         the modes; the shipped team, the solo robot, duel and melee are untouched. Needs the family roster.
+#           styles  same range, five ways to move: Hadur as is, HadurB without DODGE (virtual bullets), HadurDroidC
+#                   without PATH and MOMENTUM, HadurDroidD with CONCORD, HadurDroidE without MATEFIRE. Suffix mv.
+#           range   five places in the fight: Hadur as is, HadurB without HUNT (the free melee movement),
+#                   HadurDroidC with NEAR, HadurDroidD without CLOSE and TIGHT (the 350 px ring, loose),
+#                   HadurDroidE with QUARTERS. Suffix mr.
 #   tmlock (team only) the confirmed table, $TEAM_MODE_LOCKED (default work/team-modes-locked.java,
 #         written by tools/team_modes.py lock). Suffix mk.
 #   mrate (melee and team) fire more often: the controller fires on a scan up to 8 ticks old (was 5;
@@ -695,6 +704,63 @@ for a in "${list[@]}"; do
             edit "$trisk" "static final double HUNT_CLOSE = 250;" "static final double HUNT_CLOSE = $r;"
             fi
             ;;
+        tmmoves)
+            mv="${MOVES:-styles}"
+            case "$mv" in
+                styles) version="${version}mv"
+                    rows='        t.put("HadurB", new Delta(of(Mode.DODGE), of()));
+        t.put("HadurDroidC", new Delta(of(Mode.PATH, Mode.MOMENTUM), of()));
+        t.put("HadurDroidD", new Delta(of(), of(Mode.CONCORD)));
+        t.put("HadurDroidE", new Delta(of(Mode.MATEFIRE), of()));' ;;
+                range) version="${version}mr"
+                    rows='        t.put("HadurB", new Delta(of(Mode.HUNT), of()));
+        t.put("HadurDroidC", new Delta(of(), of(Mode.NEAR)));
+        t.put("HadurDroidD", new Delta(of(Mode.CLOSE, Mode.TIGHT), of()));
+        t.put("HadurDroidE", new Delta(of(), of(Mode.QUARTERS)));' ;;
+                *) echo "tmmoves: unknown MOVES $mv (styles, range)" >&2; exit 2 ;;
+            esac
+            grep -qF "$pkg.HadurDroidC" "$src/hadur-robot/src/team/HadurTeam.team" \
+                || { echo "tmmoves: the team file has no family roster ($src)" >&2; exit 1; }
+            printf '%s\n' "package $pkg.core.melee;" "" \
+                "import java.util.Collections;" "import java.util.EnumSet;" "import java.util.HashMap;" \
+                "import java.util.Map;" "import java.util.Set;" "import $pkg.core.melee.TeamModes.Mode;" "" \
+                "/** TMODE-66 (bench build only): a member class's own modes, on top of the enemy team's. */" \
+                "final class MemberModes {" \
+                "    static final class Delta {" \
+                "        final Set<Mode> off, on;" \
+                "        Delta(Set<Mode> off, Set<Mode> on) { this.off = off; this.on = on; }" \
+                "    }" \
+                "    static final Map<String, Delta> TABLE = table();" \
+                "    private MemberModes() { }" \
+                "    private static Set<Mode> of(Mode... m) {" \
+                "        Set<Mode> s = EnumSet.noneOf(Mode.class);" \
+                "        Collections.addAll(s, m);" \
+                "        return s;" \
+                "    }" \
+                "    private static Map<String, Delta> table() {" \
+                "        Map<String, Delta> t = new HashMap<>();" \
+                "$rows" \
+                "        return t;" \
+                "    }" \
+                "    /** The modes this member plays: {@code base} less its off set, plus its on set. */" \
+                "    static Set<Mode> apply(String own, Set<Mode> base) {" \
+                "        Delta d = own == null ? null : TABLE.get(own.substring(own.lastIndexOf('.') + 1));" \
+                "        if (d == null) return base;" \
+                "        Set<Mode> s = EnumSet.noneOf(Mode.class);" \
+                "        s.addAll(base);" \
+                "        s.removeAll(d.off);" \
+                "        s.addAll(d.on);" \
+                "        return s;" \
+                "    }" \
+                "}" > "$src/hadur-core/src/main/java/$pkg/core/melee/MemberModes.java"
+            edit "$mctl" "    private Set<TeamModes.Mode> modes = TeamModes.NONE;" \
+                "    private Set<TeamModes.Mode> modes = TeamModes.NONE;
+    private String ownClass;"
+            edit "$mctl" "        mover.team(index, name);" "        mover.team(index, name);
+        ownClass = TeamModes.key(name);"
+            edit "$mctl" "modes = onTeam ? TeamModes.against(alive) : TeamModes.NONE;" \
+                "modes = onTeam ? MemberModes.apply(ownClass, TeamModes.against(alive)) : TeamModes.NONE;"
+            ;;
         tmtab|tmlock)
             if [[ "$a" == tmtab ]]; then table="${TEAM_MODE_TABLE:-$here/work/team-modes-screen.java}"; version="${version}${TEAM_MODE_SUFFIX:-mt}"
             else table="${TEAM_MODE_LOCKED:-$here/work/team-modes-locked.java}"; version="${version}mk"; fi
@@ -1157,7 +1223,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist)" >\&2; exit 2 ;;
     esac
 done
 
