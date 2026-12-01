@@ -450,6 +450,15 @@ https://lgriffin.github.io/Hadur_Robot/ on every push to master. The main design
 [docs/strategy-evolution.md](docs/strategy-evolution.md). Follow-ups are tracked as
 [GitHub issues](https://github.com/lgriffin/Hadur_Robot/issues).
 
+### The course
+
+[course/](course/course.md) is a [Tutors](https://tutors.dev) course, *Building Hadur*, with its lab
+code in [course-labs/](course-labs/README.md). The course root is `course/`, not the repository
+root, so point Tutors at that folder: open `course/` in Tutors Studio, run `tutors validate` on
+`course/`, or connect the repository in Netlify with base directory `course` (`course/netlify.toml`
+builds it with the Tutors generator and publishes `json/`). The `course` workflow checks `course/`
+against the Tutors course rules and builds it on every change to `course/`.
+
 ## Telemetry
 
 Hadur prints line records to its console, which the bench collects. Fields are only ever
