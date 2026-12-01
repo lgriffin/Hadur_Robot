@@ -16,7 +16,7 @@ Requirement IDs (ROLE-3, TMODE-34 and so on) are those of [requirements/](requir
 | | 1v1 | Melee | Team |
 |---|---|---|---|
 | Rumble | RoboRumble | MeleeRumble (10 robots) | TeamRumble (5 v 5) |
-| Jar | `hadur117.Hadur_<v>.jar` | the same jar | `hadur117.HadurTeam_<v>.jar`: five `hadur117.Hadur` |
+| Jar | `hadur117.Hadur_<v>.jar` | the same jar | `hadur117.HadurTeam_<v>.jar`: `hadur117.Hadur` and four members of the same code (TMODE-65) |
 | Charter (fixed at tick 0, ROLE-1) | `DUEL` | `MELEE` | `TEAM` |
 | Brains built (ROLE-6) | Duel only | Melee, then Duel | Melee, then Duel (the Team role is not built) |
 | Who drives | `DuelController` every tick | `MeleeController` while 2+ opponents live, then `DuelController` | the same as melee, with `TeamLink` wrapped round both |
@@ -717,8 +717,8 @@ endgame MEND-1, 2).
 
 The 1v1 table is per opponent, PC-trained and census-gated: only per-opponent picks have shown
 live gains. It ships as two classes in the robot jar, because the sandbox refuses a robot the
-read of its own jar's resources but lets classes load. On master (3.24 plus the banked lines) it holds 1,414
-lines over 44 slots: 306 on the shield list and 1,108 in `ShieldTableData`'s 43 other slots.
+read of its own jar's resources but lets classes load. On master (3.24 plus the banked lines) it holds 1,435
+lines over 44 slots: 308 on the shield list and 1,127 in `ShieldTableData`'s 43 other slots.
 
 ```mermaid
 flowchart LR
@@ -737,29 +737,36 @@ flowchart LR
 | Table slot | Line prefix | Req | Entries | Effect on a matched opponent |
 |---|---|---|---|---|
 | **Shield** | | | | |
-| shield list | (none) | SHIELD-5 | 304 | Each round opens in shield mode; SHIELD-6 leaves it for the battle if the damage would hold our share under 85% |
+| shield list | (none) | SHIELD-5 | 306 | Each round opens in shield mode; SHIELD-6 leaves it for the battle if the damage would hold our share under 85% |
 | `moves()` | `shield-move:` | SHIELD-17 | 63 | Saguaro's moving shield opening drive |
 | `aims()` | `shield-aim:` | SHIELD-18 | 230 | The shield starts with this predictor and offset already learned |
-| `stills()` | `shield-still:` | SHIELD-21 | 51 | Shield shots fired from where Hadur stands whenever one casts a shadow |
-| `exitLates()`, `exitOffs()` | `shield-exit4:`, `shield-exit0:` | SHIELD-19 | 1, 15 | Later or no damage exit from shield mode |
+| `stills()` | `shield-still:` | SHIELD-21 | 53 | Shield shots fired from where Hadur stands whenever one casts a shadow |
+| `exitLates()`, `exitOffs()` | `shield-exit4:`, `shield-exit0:` | SHIELD-19 | 2, 18 | Later or no damage exit from shield mode |
 | `tinies()` | `shield-tiny:` | SHIELD-33 | 7 | Tiny unexplained energy drops (0.005 to 0.1) reach shield mode as shots |
 | `shieldFloors()` | `shield-floor:` | SHIELD-25 | 1 | No shield shot under 0.4 power |
 | `closeBreaks()` | `shield-break:` | SHIELD-27 | 4 | A start inside 150 px is fought until the gap opens or tick 60, then shielded |
 | `closeYields()` | `shield-yield:` | SHIELD-35 | 2 | Inside 150 px the duel drives and fires until the gap passes 250 px, then shielded |
-| `roundBails()` | `shield-bail:` | SHIELD-36 | 0 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
+| `roundBails()` | `shield-bail:` | SHIELD-36 | 1 | Two unpredicted hits in a round hand that round to the duel; the next round shields again |
+| `shieldFires()` | `shield-fire:` | SHIELD-40 | 1 | Attack shots while shielding, when no threat is in flight and the gun cools in time for the next shield |
+| `shieldSteps()` | `shield-step:` | SHIELD-38 | 1 | The step aside before a shield shot, in px (`"px name"`, 0.05 to 1.0; shipped 0.1) |
 | **Movement** | | | | |
-| `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 58 | Stop-and-go, reverse crawl one or two ticks early |
+| `stopGos()`, `stopGoShifts()` | `stop-go:`, `stop-go2:` | POISON-2 | 33, 57 | Stop-and-go, reverse crawl one or two ticks early |
 | `dodges()`, `dodgePlans()` | `shot-dodge:`, `shot-dodge2:` | DODGE-3, DODGE-4 | 1, 18 | Simple-aim dodge; shot-dodge planner with a shipped expert |
 | `heatJits()` | `heat-jit:` | MOVE-28 | 25 | Stop-and-start surf |
 | `flatOns()` | `flat-on:` | MOVE-32 | 9 | The flattener on |
 | `mimicOns()` | `mimic-on:` | MOVE-34 | 25 | Learning-gun mimics join the aim members |
-| `patternMimics()`, `patternMegas()` | `pm-mimic:`, `pm-megas:` | MOVE-56, MOVE-58 | 6, 5 | A pattern-matcher mimic (AutoBot's or cw.megas's form) joins the aim members |
+| `patternMimics()`, `patternMegas()` | `pm-mimic:`, `pm-megas:` | MOVE-56, MOVE-58 | 7, 7 | A pattern-matcher mimic (AutoBot's or cw.megas's form) joins the aim members |
 | `aimWeights()` | `aim-weight:` | MOVE-67 | 4 | The simple aims' standing weight at prior 1.0 instead of 0.1 |
 | `velocityJitters()`, `speedBands()` | `velocity-jitter:`, `speed-band:` | MOVE-44, MOVE-45 | 4, 2 | Never exactly full speed or zero; a random top speed of 7 to 8 |
 | `steadyOrbits()` | `steady-orbit:` | MOVE-47 | 4 | No stop option and reversal hysteresis |
 | `headOnFloors()` | `head-on-floor:` | MOVE-71 | 1 | A danger floor on the fire bearing of a mostly head-on shooter |
-| `distPins()` | `dist-pin:` | DIST-4 | 2 | A pinned desired distance |
-| `fireGaps()` | `fire-gap:` | POW-21 | 0 | A least gap between real duel shots |
+| `distPins()` | `dist-pin:` | DIST-4 | 3 | A pinned desired distance |
+| `fireGaps()` | `fire-gap:` | POW-21 | 1 | A least gap between real duel shots |
+| `contactSlides()` | `contact-slide:` | MOVE-78 | 0 | In contact with a charger, slide out sideways before the ram escape drives |
+| `hardDistPins()` | `dist-pin-hard:` | MOVE-79 | 2 | Hold the duel distance to the pin: the surf's danger and attack angles both pull to it |
+| `gunMixes()` | `gun-mix:` | GUN-30 | 0 | Main and anti-surfer guns mixed per wave on a keyed schedule |
+| `holdFlats()` | `hold-flat:` | MOVE-90 | 1 | Flattener views on only while a POW-21 fire gap holds our shot |
+| `regimeSwitches()` | `regime-switch:` | MOVE-80 | 0 | Flattener views flipped on alternate movement regimes (ticks, 0 for a round) |
 | `staticGfs()` | `static-gf:` | GUN-28 | 0 | The static guess-factor gun aims after that many broken firing waves |
 | `mirrorOffs()` | `mirror-off:` | MIR-2 | 3 | No mirror response |
 | `surfKeys()` | `surf-key:` | SKEY-2 | 176 | Fitted weights for the danger views' search key |
@@ -771,11 +778,11 @@ flowchart LR
 | `ramKnowns()` | `ram-known:` | RAM-21 | 36 | The rammer is confirmed at the first scan, so rounds 1 and 2 play the escape instead of waiting for two rammed rounds |
 | **Power and gun** | | | | |
 | `powerCaps()`, `powerCapHalves()` | `power-cap:`, `power-cap5:` | POW-18 | 6, 3 | Cap fire power |
-| `hardFires()`, `powerBands()` | `hard-fire:`, `power-band:` | POW-19, POW-20 | 1, 3 | At least 0.6 power while we have 60+ energy; a power multiplier per energy band |
+| `hardFires()`, `powerBands()` | `hard-fire:`, `power-band:` | POW-19, POW-20 | 1, 5 | At least 0.6 power while we have 60+ energy; a power multiplier per energy band |
 | `fullOffs()`, `x5Powers()`, `racePowers()` | `full-off:`, `x5-power:`, `race-power:` | POW-15, POW-16, POW-17 | 16, 17, 30 | Power policy variants (race power vs strong bots) |
 | `gunStacks()` | `gun-stack:` | GUN-11 | 25 | TripHammer gun stack (never for a shield opponent) |
 | `freeGuns()` | `free-gun:` | GUN-12 | 1 | The duel gun fires with free gun on against this opponent |
-| `copies()` | `copy:` | COPY-2 | 10 | A bred copy of the opponent's learning gun (genome from truth logs) steers the surf's danger |
+| `copies()` | `copy:` | COPY-2 | 11 | A bred copy of the opponent's learning gun (genome from truth logs) steers the surf's danger |
 
 Matching is by name (SHIELD-26): `pkg.Bot 1.2` and `pkg.Bot` both match every version of the robot, and
 the version records the one benched; never a prefix. Lines carry over to a robot's new version by name.

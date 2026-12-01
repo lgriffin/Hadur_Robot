@@ -160,6 +160,25 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("SHIELD-38")
+    @DisplayName("shield-step lines give an opponent its step aside in px, held to 0.05 to 1.0")
+    void perOpponentShieldStep() {
+        ShieldList l = ShieldList.parse(List.of("shield-step: 1.0 a.B 1.0", "shield-step: 0.5 c.D",
+            "shield-step: 1.5 e.F", "shield-step: 0.01 g.H", "shield-step: x i.J", "shield-step: 0.5"));
+        assertEquals(1.0, l.shieldStepFor("a.B 1.0"), 0);
+        assertEquals(1.0, l.shieldStepFor("a.B 1.1"), 0, "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0.5, l.shieldStepFor("c.D 2.3"), 0, "a bare name matches every version");
+        assertTrue(Double.isNaN(l.shieldStepFor("e.F 1.0")), "over 1.0 px is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor("g.H 1.0")), "under 0.05 px is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor("i.J 1.0")), "a malformed line is skipped");
+        assertTrue(Double.isNaN(l.shieldStepFor(null)));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+        assertTrue(Double.isNaN(ShieldList.NONE.shieldStepFor("a.B 1.0")));
+        assertTrue(Double.isNaN(ShieldList.parse(List.of("dist-pin: 500 a.B")).shieldStepFor("a.B 1.0")),
+            "a dist-pin line steps nothing");
+    }
+
+    @Test
     @Tag("POW-18")
     @DisplayName("power-cap lines name the opponents the duel caps its power against, matched as shield entries")
     void perOpponentPowerCap() {
@@ -313,6 +332,65 @@ class ShieldListTest {
     }
 
     @Test
+    @Tag("GUN-30")
+    @DisplayName("gun-mix lines name the opponents the duel gun mixes its main and anti-surfer guns against")
+    void perOpponentGunMix() {
+        ShieldList l = ShieldList.parse(List.of("gun-mix: a.B 1.0", "gun-mix: c.D", "gun-mix:"));
+        assertTrue(l.gunMix("a.B 1.0"));
+        assertTrue(l.gunMix("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.gunMix("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.gunMix("e.F 1.0"));
+        assertFalse(l.gunMix(null));
+        assertFalse(ShieldList.NONE.gunMix("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("MOVE-90")
+    @DisplayName("hold-flat lines name opponents, any version, and are not shield entries")
+    void perOpponentHoldFlat() {
+        ShieldList l = ShieldList.parse(List.of("hold-flat: a.B 1.0", "hold-flat: c.D", "hold-flat:"));
+        assertTrue(l.holdFlat("a.B 1.0"));
+        assertTrue(l.holdFlat("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.holdFlat("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.holdFlat("e.F 1.0"));
+        assertFalse(l.holdFlat(null));
+        assertFalse(ShieldList.NONE.holdFlat("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("SHIELD-40")
+    @DisplayName("shield-fire lines name opponents, any version, and are not shield entries")
+    void perOpponentShieldFire() {
+        ShieldList l = ShieldList.parse(List.of("shield-fire: a.B 1.0", "shield-fire: c.D", "shield-fire:"));
+        assertTrue(l.shieldFire("a.B 1.0"));
+        assertTrue(l.shieldFire("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertTrue(l.shieldFire("c.D 2.3"), "a bare name matches every version");
+        assertFalse(l.shieldFire("e.F 1.0"));
+        assertFalse(l.shieldFire(null));
+        assertFalse(ShieldList.NONE.shieldFire("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("MOVE-80")
+    @DisplayName("regime-switch lines set one movement regime length per opponent, 0 for a round or 100-5000 ticks")
+    void perOpponentRegimeSwitch() {
+        ShieldList l = ShieldList.parse(List.of("regime-switch: 500 a.B 1.0", "regime-switch: 0 c.D",
+            "regime-switch: 50 e.F", "regime-switch: 9000 i.J", "regime-switch: x g.H", "regime-switch: 500"));
+        assertEquals(500, l.regimeSwitchFor("a.B 1.0"));
+        assertEquals(500, l.regimeSwitchFor("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(0, l.regimeSwitchFor("c.D 2.3"), "0 switches each round");
+        assertEquals(-1, l.regimeSwitchFor("e.F 1.0"), "a regime under 100 ticks is refused");
+        assertEquals(-1, l.regimeSwitchFor("i.J 1.0"), "a regime over 5000 ticks is refused");
+        assertEquals(-1, l.regimeSwitchFor("g.H 1.0"), "a malformed line is skipped");
+        assertEquals(-1, l.regimeSwitchFor(null));
+        assertEquals(-1, ShieldList.NONE.regimeSwitchFor("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
     @Tag("POW-21")
     @DisplayName("fire-gap lines set one least gap between real duel shots per opponent, held to 12-200 ticks")
     void perOpponentFireGap() {
@@ -330,19 +408,15 @@ class ShieldListTest {
     }
 
     @Test
-    @Tag("GUN-28")
-    @DisplayName("static-gf lines set one wave count per opponent, matched as shield entries, held to 10-500")
-    void perOpponentStaticGf() {
-        ShieldList l = ShieldList.parse(List.of("static-gf: 40 a.B 1.0", "static-gf: 90 c.D", "static-gf: 5 e.F",
-            "static-gf: 600 i.J", "static-gf: x g.H", "static-gf: 40", "static-gf:"));
-        assertEquals(40, l.staticGfFor("a.B 1.0"));
-        assertEquals(40, l.staticGfFor("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
-        assertEquals(90, l.staticGfFor("c.D 2.3"), "a bare name matches every version");
-        assertEquals(0, l.staticGfFor("e.F 1.0"), "fewer than 10 waves is refused");
-        assertEquals(0, l.staticGfFor("i.J 1.0"), "more than 500 waves is refused");
-        assertEquals(0, l.staticGfFor("g.H 1.0"), "a malformed line is skipped");
-        assertEquals(0, l.staticGfFor(null));
-        assertEquals(0, ShieldList.NONE.staticGfFor("a.B 1.0"));
+    @Tag("MOVE-78")
+    @DisplayName("contact-slide lines name the chargers the duel slides out of contact with, every version")
+    void contactSlideLines() {
+        ShieldList l = ShieldList.parse(List.of("contact-slide: a.B 1.0", "contact-slide:"));
+        assertTrue(l.contactSlide("a.B 1.0"));
+        assertTrue(l.contactSlide("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertFalse(l.contactSlide("c.D 1.0"));
+        assertFalse(l.contactSlide(null));
+        assertFalse(ShieldList.NONE.contactSlide("a.B 1.0"));
         assertFalse(l.matches("a.B 1.0"), "not a shield entry");
     }
 
@@ -359,6 +433,23 @@ class ShieldListTest {
         assertTrue(Double.isNaN(l.distPinFor("g.H 1.0")), "a malformed line is skipped");
         assertTrue(Double.isNaN(l.distPinFor(null)));
         assertTrue(Double.isNaN(ShieldList.NONE.distPinFor("a.B 1.0")));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
+    }
+
+    @Test
+    @Tag("MOVE-79")
+    @DisplayName("dist-pin-hard lines pin a distance as dist-pin does and mark it hard; a hard line beats a soft one")
+    void hardDistPinLines() {
+        ShieldList l = ShieldList.parse(List.of("dist-pin-hard: 450 a.B 1.0", "dist-pin: 600 a.B",
+            "dist-pin: 500 c.D", "dist-pin-hard: 100 e.F", "dist-pin-hard:"));
+        assertEquals(450, l.distPinFor("a.B 1.1"), "the hard line is kept over the later soft one");
+        assertTrue(l.distPinHard("a.B 2.0"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(500, l.distPinFor("c.D 1.0"));
+        assertFalse(l.distPinHard("c.D 1.0"), "a soft pin stays soft");
+        assertTrue(Double.isNaN(l.distPinFor("e.F 1.0")), "a hard pin under 150 px is refused");
+        assertFalse(l.distPinHard("e.F 1.0"));
+        assertFalse(l.distPinHard(null));
+        assertFalse(ShieldList.NONE.distPinHard("a.B 1.0"));
         assertFalse(l.matches("a.B 1.0"), "not a shield entry");
     }
 
@@ -552,5 +643,22 @@ class ShieldListTest {
         assertFalse(l.freeGun(null));
         assertFalse(ShieldList.NONE.freeGun("a.B 1.0"));
         assertEquals(0, l.size(), "no shield entry");
+    }
+
+    @Test
+    @Tag("GUN-28")
+    @DisplayName("static-gf lines set one wave count per opponent, matched as shield entries, held to 10-500")
+    void perOpponentStaticGf() {
+        ShieldList l = ShieldList.parse(List.of("static-gf: 40 a.B 1.0", "static-gf: 90 c.D", "static-gf: 5 e.F",
+            "static-gf: 600 i.J", "static-gf: x g.H", "static-gf: 40", "static-gf:"));
+        assertEquals(40, l.staticGfFor("a.B 1.0"));
+        assertEquals(40, l.staticGfFor("a.B 1.1"), "a line carries over to a new version (SHIELD-26)");
+        assertEquals(90, l.staticGfFor("c.D 2.3"), "a bare name matches every version");
+        assertEquals(0, l.staticGfFor("e.F 1.0"), "fewer than 10 waves is refused");
+        assertEquals(0, l.staticGfFor("i.J 1.0"), "more than 500 waves is refused");
+        assertEquals(0, l.staticGfFor("g.H 1.0"), "a malformed line is skipped");
+        assertEquals(0, l.staticGfFor(null));
+        assertEquals(0, ShieldList.NONE.staticGfFor("a.B 1.0"));
+        assertFalse(l.matches("a.B 1.0"), "not a shield entry");
     }
 }

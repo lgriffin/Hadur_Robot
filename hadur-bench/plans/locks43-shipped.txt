@@ -1,0 +1,4 @@
+# pc-locks round 43 (BENCH-253, PR #1156): robots whose lines shipped on 48 fresh PC seeds at the live turn time (x0 X2 and Toad; sfr Calypso: shield list, exit 400, round bail, shield fire)
+florent.XSeries.X2 0.17
+florent.test.Toad 0.14t
+tobe.calypso.Calypso 4.1

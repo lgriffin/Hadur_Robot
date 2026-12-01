@@ -75,8 +75,25 @@ public final class ShieldList {
     public static final String ROUND_BAIL_PREFIX = "shield-bail:";
     /** SHIELD-35: a line starting with this names an opponent shield mode yields the drive to inside 150 px. */
     public static final String CLOSE_YIELD_PREFIX = "shield-yield:";
+    /** SHIELD-40: a line starting with this names an opponent shield mode keeps its attack shots against. */
+    public static final String SHIELD_FIRE_PREFIX = "shield-fire:";
+    /** MOVE-78: a line starting with this names a charger whose contact the duel slides out of before the ram escape drives. */
+    public static final String CONTACT_SLIDE_PREFIX = "contact-slide:";
     /** GUN-12: a line starting with this names an opponent the duel gun fires against with free gun on (GUN-9). */
     public static final String FREE_GUN_PREFIX = "free-gun:";
+    /** GUN-30: a line starting with this names an opponent the duel gun aims at with the main and anti-surfer guns mixed. */
+    public static final String GUN_MIX_PREFIX = "gun-mix:";
+    /** MOVE-90: a line starting with this names an opponent the duel flattens its movement against only while a POW-21 fire gap holds our shot. */
+    public static final String HOLD_FLAT_PREFIX = "hold-flat:";
+    /**
+     * MOVE-80: a line starting with this gives an opponent's movement regime length, in ticks (0 for a round),
+     * then the name ({@code "ticks name"}). Held to 0 or [{@link #REGIME_MIN}, {@link #REGIME_MAX}].
+     */
+    public static final String REGIME_SWITCH_PREFIX = "regime-switch:";
+    /** MOVE-80: the shortest regime a line may ask for, in ticks. */
+    public static final int REGIME_MIN = 100;
+    /** MOVE-80: the longest regime a line may ask for, in ticks. */
+    public static final int REGIME_MAX = 5000;
     /** MOVE-32: a line starting with this names an opponent the duel surfs with the flattener views on (MOVE-24 undone). */
     public static final String FLAT_ON_PREFIX = "flat-on:";
     /** MOVE-34: a line starting with this names an opponent the duel surfs with the learning-gun mimics as aim members (MOVE-33). */
@@ -152,6 +169,11 @@ public final class ShieldList {
      */
     public static final String DIST_PIN_PREFIX = "dist-pin:";
     /**
+     * MOVE-79: as {@link #DIST_PIN_PREFIX} ({@code "px name"}), but the pin is hard: the surf's danger and attack
+     * angles hold to it. A hard line for a name replaces any soft one.
+     */
+    public static final String DIST_PIN_HARD_PREFIX = "dist-pin-hard:";
+    /**
      * POW-21: a line starting with this gives an opponent's least gap between the duel's real shots, in ticks, then the
      * name ({@code "ticks name"}). Held to [{@link #FIRE_GAP_MIN}, {@link #FIRE_GAP_MAX}].
      */
@@ -170,6 +192,16 @@ public final class ShieldList {
     public static final int STATIC_GF_MIN = 10;
     /** GUN-28: the most broken firing waves a line may ask for before the histogram aims. */
     public static final int STATIC_GF_MAX = 500;
+    /**
+     * SHIELD-38: a line starting with this sets how far shield mode steps aside on the tick
+     * before a shield shot at an opponent, in px, then the name ({@code "px name"}). Held to
+     * [{@link #SHIELD_STEP_MIN}, {@link #SHIELD_STEP_MAX}].
+     */
+    public static final String SHIELD_STEP_PREFIX = "shield-step:";
+    /** SHIELD-38: the shortest step a line may ask for, in px. */
+    public static final double SHIELD_STEP_MIN = 0.05;
+    /** SHIELD-38: the longest step a line may ask for, in px: one tick's acceleration from a stand. */
+    public static final double SHIELD_STEP_MAX = 1.0;
     /** DIST-4: the closest a pin may ask for, in px. */
     public static final double DIST_PIN_MIN = 150;
     /** DIST-4: the furthest a pin may ask for, in px. */
@@ -257,6 +289,10 @@ public final class ShieldList {
     private Map<String, double[]> powerBands = Collections.emptyMap();
     /** DIST-4: name to its pinned duel distance, in px. */
     private Map<String, Double> distPins = Collections.emptyMap();
+    /** SHIELD-38: name to its shield step aside, in px. */
+    private Map<String, Double> shieldSteps = Collections.emptyMap();
+    /** MOVE-79: the opponents, by name without version, whose {@link #distPins} entry is hard. */
+    private Set<String> hardPins = Collections.emptySet();
     /** POW-21: name to its least gap between real shots, in ticks. */
     private Map<String, Integer> fireGaps = Collections.emptyMap();
     /** GUN-28: name to the broken firing waves before the static histogram aims. */
@@ -265,10 +301,19 @@ public final class ShieldList {
     private Set<String> closeBreaks = Collections.emptySet();
     /** SHIELD-35: the opponents, by name without version, shield mode yields the drive to while they are close. */
     private Set<String> closeYields = Collections.emptySet();
+    private Set<String> shieldFires = Collections.emptySet();
+    /** MOVE-78: the chargers, by name without version, whose contact the duel slides out of first. */
+    private Set<String> contactSlides = Collections.emptySet();
     /** SHIELD-36: the opponents, by name without version, shield mode leaves the round against after unpredicted hits. */
     private Set<String> roundBails = Collections.emptySet();
     /** GUN-12: the opponents, by name without version, the duel gun fires against with free gun on. */
     private Set<String> freeGuns = Collections.emptySet();
+    /** GUN-30: the opponents, by name without version, the duel gun mixes its main and anti-surfer guns against. */
+    private Set<String> gunMixes = Collections.emptySet();
+    /** MOVE-90: the opponents, by name without version, the duel flattens against while its fire gap holds. */
+    private Set<String> holdFlats = Collections.emptySet();
+    /** MOVE-80: name to its movement regime length, in ticks (0 for a round). */
+    private Map<String, Integer> regimeSwitches = Collections.emptyMap();
 
     private ShieldList(Set<String> entries, Set<String> moves, Map<String, double[]> aims,
                        Set<String> dodges, Map<String, Integer> stopGo) {
@@ -297,12 +342,19 @@ public final class ShieldList {
         Map<String, String> copies = new TreeMap<>();
         Map<String, double[]> powerBands = new TreeMap<>();
         Map<String, Double> distPins = new TreeMap<>();
+        Map<String, Double> shieldSteps = new TreeMap<>();
+        Set<String> hardPins = new TreeSet<>();
         Map<String, Integer> fireGaps = new TreeMap<>();
         Map<String, Integer> staticGfs = new TreeMap<>();
         Set<String> closeBreaks = new TreeSet<>();
         Set<String> closeYields = new TreeSet<>();
+        Set<String> shieldFires = new TreeSet<>();
+        Set<String> contactSlides = new TreeSet<>();
         Set<String> roundBails = new TreeSet<>();
         Set<String> freeGuns = new TreeSet<>();
+        Set<String> gunMixes = new TreeSet<>();
+        Set<String> holdFlats = new TreeSet<>();
+        Map<String, Integer> regimeSwitches = new TreeMap<>();
         if (lines != null) {
             for (String line : lines) {
                 if (line == null) continue;
@@ -342,9 +394,43 @@ public final class ShieldList {
                     }
                     continue;
                 }
+                if (entry.startsWith(GUN_MIX_PREFIX)) {
+                    String name = withoutVersion(entry.substring(GUN_MIX_PREFIX.length()).trim());
+                    if (!name.isEmpty() && gunMixes.size() < MAX_ENTRIES) gunMixes.add(name);
+                    continue;
+                }
+                if (entry.startsWith(HOLD_FLAT_PREFIX)) {
+                    String name = withoutVersion(entry.substring(HOLD_FLAT_PREFIX.length()).trim());
+                    if (!name.isEmpty() && holdFlats.size() < MAX_ENTRIES) holdFlats.add(name);
+                    continue;
+                }
+                if (entry.startsWith(REGIME_SWITCH_PREFIX)) {
+                    String[] p = entry.substring(REGIME_SWITCH_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && regimeSwitches.size() < MAX_ENTRIES) {
+                        try {
+                            int ticks = Integer.parseInt(p[0]);
+                            if (ticks == 0 || (ticks >= REGIME_MIN && ticks <= REGIME_MAX)) {
+                                regimeSwitches.put(withoutVersion(p[1]), ticks);
+                            }
+                        } catch (NumberFormatException e) {
+                            // A malformed regime-switch line is skipped.
+                        }
+                    }
+                    continue;
+                }
                 if (entry.startsWith(FREE_GUN_PREFIX)) {
                     String name = withoutVersion(entry.substring(FREE_GUN_PREFIX.length()).trim());
                     if (!name.isEmpty() && freeGuns.size() < MAX_ENTRIES) freeGuns.add(name);
+                    continue;
+                }
+                if (entry.startsWith(CONTACT_SLIDE_PREFIX)) {
+                    String name = withoutVersion(entry.substring(CONTACT_SLIDE_PREFIX.length()).trim());
+                    if (!name.isEmpty() && contactSlides.size() < MAX_ENTRIES) contactSlides.add(name);
+                    continue;
+                }
+                if (entry.startsWith(SHIELD_FIRE_PREFIX)) {
+                    String name = withoutVersion(entry.substring(SHIELD_FIRE_PREFIX.length()).trim());
+                    if (!name.isEmpty() && shieldFires.size() < MAX_ENTRIES) shieldFires.add(name);
                     continue;
                 }
                 if (entry.startsWith(CLOSE_YIELD_PREFIX)) {
@@ -386,12 +472,30 @@ public final class ShieldList {
                     }
                     continue;
                 }
-                if (entry.startsWith(DIST_PIN_PREFIX)) {
-                    String[] p = entry.substring(DIST_PIN_PREFIX.length()).trim().split(" ", 2);
+                if (entry.startsWith(SHIELD_STEP_PREFIX)) {
+                    String[] p = entry.substring(SHIELD_STEP_PREFIX.length()).trim().split(" ", 2);
+                    if (p.length == 2 && !p[1].isEmpty() && shieldSteps.size() < MAX_ENTRIES) {
+                        try {
+                            double px = Double.parseDouble(p[0]);
+                            if (px >= SHIELD_STEP_MIN && px <= SHIELD_STEP_MAX) shieldSteps.put(withoutVersion(p[1]), px);
+                        } catch (NumberFormatException e) {
+                            // A malformed shield-step line is skipped.
+                        }
+                    }
+                    continue;
+                }
+                boolean hard = entry.startsWith(DIST_PIN_HARD_PREFIX);
+                if (hard || entry.startsWith(DIST_PIN_PREFIX)) {
+                    String prefix = hard ? DIST_PIN_HARD_PREFIX : DIST_PIN_PREFIX;
+                    String[] p = entry.substring(prefix.length()).trim().split(" ", 2);
                     if (p.length == 2 && !p[1].isEmpty() && distPins.size() < MAX_ENTRIES) {
                         try {
                             double px = Double.parseDouble(p[0]);
-                            if (px >= DIST_PIN_MIN && px <= DIST_PIN_MAX) distPins.put(withoutVersion(p[1]), px);
+                            String name = withoutVersion(p[1]);
+                            if (px >= DIST_PIN_MIN && px <= DIST_PIN_MAX && (hard || !hardPins.contains(name))) {
+                                distPins.put(name, px);
+                                if (hard) hardPins.add(name);
+                            }
                         } catch (NumberFormatException e) {
                             // A malformed dist-pin line is skipped.
                         }
@@ -490,8 +594,9 @@ public final class ShieldList {
         }
         if (entries.isEmpty() && moves.isEmpty() && aims.isEmpty() && dodges.isEmpty()
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
-            && powerBands.isEmpty() && distPins.isEmpty() && fireGaps.isEmpty() && staticGfs.isEmpty() && closeBreaks.isEmpty()
-            && closeYields.isEmpty() && roundBails.isEmpty() && freeGuns.isEmpty()) return NONE;
+            && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && staticGfs.isEmpty() && closeBreaks.isEmpty()
+            && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
+            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
@@ -501,12 +606,19 @@ public final class ShieldList {
         list.copies = Collections.unmodifiableMap(copies);
         list.powerBands = Collections.unmodifiableMap(powerBands);
         list.distPins = Collections.unmodifiableMap(distPins);
+        list.shieldSteps = Collections.unmodifiableMap(shieldSteps);
+        list.hardPins = Collections.unmodifiableSet(hardPins);
         list.fireGaps = Collections.unmodifiableMap(fireGaps);
         list.staticGfs = Collections.unmodifiableMap(staticGfs);
         list.closeBreaks = Collections.unmodifiableSet(closeBreaks);
         list.closeYields = Collections.unmodifiableSet(closeYields);
+        list.shieldFires = Collections.unmodifiableSet(shieldFires);
+        list.contactSlides = Collections.unmodifiableSet(contactSlides);
         list.roundBails = Collections.unmodifiableSet(roundBails);
         list.freeGuns = Collections.unmodifiableSet(freeGuns);
+        list.gunMixes = Collections.unmodifiableSet(gunMixes);
+        list.holdFlats = Collections.unmodifiableSet(holdFlats);
+        list.regimeSwitches = Collections.unmodifiableMap(regimeSwitches);
         return list;
     }
 
@@ -577,6 +689,17 @@ public final class ShieldList {
         Double px = distPins.get(name);
         if (px == null) px = distPins.get(withoutVersion(name));
         return px == null ? Double.NaN : px;
+    }
+
+    /**
+     * MOVE-79: whether {@code robotName}'s pinned duel distance is hard, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean distPinHard(String robotName) {
+        if (robotName == null || hardPins.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return hardPins.contains(name) || hardPins.contains(withoutVersion(name));
     }
 
     /**
@@ -759,6 +882,21 @@ public final class ShieldList {
     }
 
     /**
+     * SHIELD-38: how far shield mode steps aside before a shield shot at {@code robotName}, by the
+     * rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the step in px, or NaN when no line names it
+     */
+    public double shieldStepFor(String robotName) {
+        if (robotName == null || shieldSteps.isEmpty()) return Double.NaN;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Double px = shieldSteps.get(name);
+        if (px == null) px = shieldSteps.get(withoutVersion(name));
+        return px == null ? Double.NaN : px;
+    }
+
+    /**
      * SHIELD-36: whether shield mode leaves the round against {@code robotName} once its
      * unpredicted hits reach {@link ShieldMode#MAX_UNPREDICTED_HITS}, with SHIELD-11 on, by the
      * rule of {@link #matches}.
@@ -784,6 +922,29 @@ public final class ShieldList {
     }
 
     /**
+     * SHIELD-40: whether shield mode keeps its attack shots (SHIELD-8's hold off) against {@code robotName}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean shieldFire(String robotName) {
+        if (robotName == null || shieldFires.isEmpty()) return false;
+        String name = robotName.trim();
+        return shieldFires.contains(name) || shieldFires.contains(withoutVersion(name));
+    }
+
+    /**
+     * MOVE-78: whether the duel slides out of contact with {@code robotName} before the ram escape drives,
+     * by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean contactSlide(String robotName) {
+        if (robotName == null || contactSlides.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return contactSlides.contains(name) || contactSlides.contains(withoutVersion(name));
+    }
+
+    /**
      * GUN-12: whether a {@code free-gun:} line names {@code robotName}, by the rule of {@link #matches}.
      *
      * @param robotName the scanned robot's name, or null
@@ -792,6 +953,44 @@ public final class ShieldList {
         if (robotName == null || freeGuns.isEmpty()) return false;
         String name = robotName.trim().replaceAll("\\s+", " ");
         return freeGuns.contains(name) || freeGuns.contains(withoutVersion(name));
+    }
+
+    /**
+     * GUN-30: whether a {@code gun-mix:} line names {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return true when the duel gun mixes its main and anti-surfer guns against it
+     */
+    public boolean gunMix(String robotName) {
+        if (robotName == null || gunMixes.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return gunMixes.contains(name) || gunMixes.contains(withoutVersion(name));
+    }
+
+    /**
+     * MOVE-90: whether a {@code hold-flat:} line names {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return true when the duel flattens its movement against it only while its fire gap holds a shot
+     */
+    public boolean holdFlat(String robotName) {
+        if (robotName == null || holdFlats.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return holdFlats.contains(name) || holdFlats.contains(withoutVersion(name));
+    }
+
+    /**
+     * MOVE-80: {@code robotName}'s movement regime length, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return the regime in ticks, 0 for a round, or -1 when none is shipped
+     */
+    public int regimeSwitchFor(String robotName) {
+        if (robotName == null || regimeSwitches.isEmpty()) return -1;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        Integer ticks = regimeSwitches.get(name);
+        if (ticks == null) ticks = regimeSwitches.get(withoutVersion(name));
+        return ticks == null ? -1 : ticks;
     }
 
     /**

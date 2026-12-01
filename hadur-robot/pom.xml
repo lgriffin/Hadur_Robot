@@ -139,6 +139,8 @@
                                     <artifact>com.lgriffin:hadur-robot</artifact>
                                     <excludes>
                                         <exclude>hadur117/HadurRecorder*</exclude>
+                                        <exclude>hadur117/HadurB.*</exclude>
+                                        <exclude>hadur117/HadurDroid*</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

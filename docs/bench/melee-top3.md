@@ -1140,3 +1140,50 @@ PC read (`pc-melee-race`, PR #1013, live CPU constant): ez +0.28 ± 0.13 APS, en
 11% to 65%. MEND-6 ships on at ez: the `ENDGAME_RACE` switch, the `mrace`/`mracex` arms and the
 card (BENCH-273) are removed, the three melee replay fixtures re-recorded; duel and team fixtures
 bit for bit.
+
+## Shoot almost nothing until three opponents die (MGUN-28, 2026-11-28)
+
+The question: if Hadur fires only power-0.1 shots (finishers excepted) until three of the round's
+opponents have died, then engages as normal, does it reach the endgame with more energy and win
+more of it? MGUN-28 capped every non-finisher shot at the power set until that many opponents were
+dead, with three or more still alive. Cloud screen: 12 of the census fields x 2 seeds (29491-92),
+35 rounds, each arm paired battle for battle with aa.
+
+| Arm | Dead before engaging | Opening power | APS vs aa | 1-30 endgame wins | Energy into the endgame | Others outlived |
+|---|---|---|---|---|---|---|
+| lo | 3 | 0.1 | -5.66 ± 0.74 | -12.8 points | -9.8 | -5.3 points |
+| lo2 | 2 | 0.1 | -4.30 ± 0.90 | - | - | - |
+| lo5 | 3 | 0.5 | -3.88 ± 0.80 | -5.4 points | -4.5 | -3.3 points |
+
+All three fail, by margins far outside the noise, and the opening at 0.5 fails too. Holding fire
+does not keep Hadur out of the crowd's aim: it still takes the stray fire, but it no longer gains
+energy back from hits or bullet damage score, so it arrives in the endgame weaker, not stronger.
+This matches MGUN-27 above (-5.7). The `OPENING_LOW` switch, its arms and its test are removed
+(retired.md), and the `pc-melee-open` card (BENCH-300) is trimmed to the fire lanes (MMOVE-31) alone.
+
+## Hit harder while the field is full (MGUN-29, 2026-11-28)
+
+The inverse of the low-power opening. In the crowd Hadur hits as often as the top bots but fires
+lighter bullets (per shot, from the aa screen's bullets.csv on 12 census fields):
+
+| Robot | Crowd shots a round | Power a shot | Hit rate | Crowd damage a round |
+|---|---|---|---|---|
+| Hadur | 27.9 | 2.20 | 36.3% | 115.4 |
+| Diamond | 25.9 | 2.54 | 41.2% | 141.3 |
+| Glacier | 23.2 | 2.90 | 37.5% | 125.4 |
+| Firestarter | 24.5 | 2.72 | 35.0% | 119.5 |
+| field average | 20.3 | 2.22 | 28.4% | 65.8 |
+
+MGUN-29 fires 3 (past the lead cap, which trims a shot to Hadur's energy lead over its target) at
+every non-finisher while enough opponents are alive and Hadur has 50 energy. Cloud screens, the 12
+census fields, 35 rounds, paired with aa:
+
+| Arm | Seeds 29491-92 (24) | 29493-96 (48) | 29497-500 (48) | Pooled (120) |
+|---|---|---|---|---|
+| 7+ alive | +0.31 ± 0.55 | +0.13 ± 0.60 | +0.07 ± 0.74 | about +0.14 |
+| 5+ alive | +0.19 ± 0.69 | +0.13 ± 0.38 | -0.09 ± 0.36 | about +0.05 |
+| 3+ alive | +0.26 ± 0.72 | - | - | - |
+
+Unlike holding fire (-4 to -6), hitting harder costs nothing, but its gain is too small for the cloud
+to resolve. The 7+ version keeps the switch (off) and goes on the `pc-melee-open` card as arm `hd`;
+the 5+ and 3+ arms are dropped.

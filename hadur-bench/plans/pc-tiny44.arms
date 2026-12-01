@@ -1,0 +1,6 @@
+# pc-tiny44 (BENCH-304): c is master, aa its A/A copy, ty is master with SHIELD-33's tiny-shot waves on every panel robot
+# (build suffix ty, the panel robots' names in the stinylist). The field-wide switch would give every shield-listed robot
+# what ty gives these; the card reads it on the 18 tiny-led robots and 60 random shield-listed ones.
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+ty | hadur117.Hadur 3.25.1ty | bisect/hadur117.Hadur_3.25.1ty.jar

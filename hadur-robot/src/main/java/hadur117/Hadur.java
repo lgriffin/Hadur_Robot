@@ -278,8 +278,12 @@ public class Hadur extends TeamRobot {
         // SHIELD-27: per-opponent close-start break-off.
         for (String name : ShieldTableData.closeBreaks()) lines.add(ShieldList.CLOSE_BREAK_PREFIX + " " + name);
         for (String name : ShieldTableData.roundBails()) lines.add(ShieldList.ROUND_BAIL_PREFIX + " " + name);
+        // SHIELD-38: per-opponent shield step aside.
+        for (String step : ShieldTableData.shieldSteps()) lines.add(ShieldList.SHIELD_STEP_PREFIX + " " + step);
         // SHIELD-35: per-opponent close-range yield.
         for (String name : ShieldTableData.closeYields()) lines.add(ShieldList.CLOSE_YIELD_PREFIX + " " + name);
+        for (String name : ShieldTableData.shieldFires()) lines.add(ShieldList.SHIELD_FIRE_PREFIX + " " + name);
+        for (String name : ShieldTableData.contactSlides()) lines.add(ShieldList.CONTACT_SLIDE_PREFIX + " " + name);
         // POW-18: per-opponent power cap.
         for (String name : ShieldTableData.powerCaps()) lines.add(ShieldList.POWER_CAP_PREFIX + " " + name);
         for (String name : ShieldTableData.powerCapHalves()) lines.add(ShieldList.POWER_CAP5_PREFIX + " " + name);
@@ -296,6 +300,8 @@ public class Hadur extends TeamRobot {
         for (String name : ShieldTableData.steadyOrbits()) lines.add(ShieldList.STEADY_ORBIT_PREFIX + " " + name);
         // DIST-4: per-opponent pinned duel distance.
         for (String pin : ShieldTableData.distPins()) lines.add(ShieldList.DIST_PIN_PREFIX + " " + pin);
+        // MOVE-79: per-opponent hard distance pins.
+        for (String pin : ShieldTableData.hardDistPins()) lines.add(ShieldList.DIST_PIN_HARD_PREFIX + " " + pin);
         for (String gap : ShieldTableData.fireGaps()) lines.add(ShieldList.FIRE_GAP_PREFIX + " " + gap);
         // GUN-28: per-opponent static guess-factor gun.
         for (String sgf : ShieldTableData.staticGfs()) lines.add(ShieldList.STATIC_GF_PREFIX + " " + sgf);
@@ -333,6 +339,9 @@ public class Hadur extends TeamRobot {
         for (String name : ShieldTableData.headOnFloors()) lines.add(ShieldList.HEAD_ON_FLOOR_PREFIX + " " + name);
         // GUN-12: per-opponent free gun.
         for (String name : ShieldTableData.freeGuns()) lines.add(ShieldList.FREE_GUN_PREFIX + " " + name);
+        for (String name : ShieldTableData.gunMixes()) lines.add(ShieldList.GUN_MIX_PREFIX + " " + name);
+        for (String name : ShieldTableData.holdFlats()) lines.add(ShieldList.HOLD_FLAT_PREFIX + " " + name);
+        for (String line : ShieldTableData.regimeSwitches()) lines.add(ShieldList.REGIME_SWITCH_PREFIX + " " + line);
         // SKEY-2: per-opponent surf keys.
         for (String key : ShieldTableData.surfKeys()) lines.add(ShieldList.SURF_KEY_PREFIX + " " + key);
         // COPY-2: per-opponent bred gun copies.

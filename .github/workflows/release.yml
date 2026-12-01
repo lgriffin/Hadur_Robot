@@ -54,7 +54,11 @@ jobs:
             unzip -p "$team" hadur117/HadurTeam.team | grep -qx "team.version=${version}" \
               || { echo "team.version in $team is not ${version}"; exit 1; }
             unzip -p "$team" hadur117/HadurTeam.team | grep -q "^team.members=hadur117.Hadur ${version}," \
-              || { echo "the members in $team are not hadur117.Hadur ${version}"; exit 1; }
+              || { echo "the members in $team do not start with hadur117.Hadur ${version}"; exit 1; }
+            for m in HadurB HadurDroidC HadurDroidD HadurDroidE; do
+              unzip -p "$team" "hadur117/${m}.properties" | grep -qx "robot.version=${version}" \
+                || { echo "robot.version of ${m} in $team is not ${version}"; exit 1; }
+            done
             unzip -p "$team" hadur117/Hadur.properties | grep -qx "robot.version=${version}" \
               || { echo "robot.version in $team is not ${version}"; exit 1; }
           else

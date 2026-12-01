@@ -57,8 +57,8 @@ class ShieldListResourceTest {
         // pc-shards (PR #840): BlackSwans, Manta, LostLion and AralR.
         // pc-locks round 6 (PR #890): Recrimpo. pc-locks round 8 (PR #905): Omicron, Sobieski and SmallDevil. pc-locks round 9 (PR #913): JayLexi. pc-locks round 10 (PR #922): ThnikkaBot.
         // pc-locks round 13 (PR #951): RedShift. pc-locks round 28 (PR #1057): RainbowBot leaves (surfed, +3.2).
-        // pc-locks round 35 (PR #1095): YellowBird joins with SHIELD-33 tiny-shot waves. pc-locks round 39 (PR #1116): NeophytePRAL.
-        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1, list.size());
+        // pc-locks round 35 (PR #1095): YellowBird joins with SHIELD-33 tiny-shot waves. pc-locks round 39 (PR #1116): NeophytePRAL. pc-locks round 43 (PR #1156): Calypso.
+        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1, list.size());
         for (String name : new String[] {
             "apv.test.Virus 0.6.1", "kcn.unnamed.Unnamed 1.21", "simonton.mega.SniperFrog 1.0.fix2",
             "vic.Locke 0.7.5.5", "cx.micro.Smoke 0.96", "dft.Virgin 1.25", "kid.Gladiator .7.2",
@@ -177,9 +177,10 @@ class ShieldListResourceTest {
         ShieldList list = ShieldList.parse(lines);
         assertEquals(18 + 8 + 1 + 3 + 1 + 2, ShieldTableData.stopGos().length);
         // - 1: the 18 Nov line audit removed AntiRebel (interval wholly below 0 on 12 fresh seeds).
-        assertEquals(35 + 12 + 2 + 2 + 1 + 3 + 4 - 1, ShieldTableData.stopGoShifts().length);
+        // - 1: pc-locks round 42 (PR #1148) dropped serenityFire (line-drop held).
+        assertEquals(35 + 12 + 2 + 2 + 1 + 3 + 4 - 1 - 1, ShieldTableData.stopGoShifts().length);
         assertEquals(18 + 8 + 1 + 3 + 1 + 2, new java.util.HashSet<>(Arrays.asList(ShieldTableData.stopGos())).size(), "no duplicates");
-        assertEquals(35 + 12 + 2 + 2 + 1 + 3 + 4 - 1, new java.util.HashSet<>(Arrays.asList(ShieldTableData.stopGoShifts())).size(), "no duplicates");
+        assertEquals(35 + 12 + 2 + 2 + 1 + 3 + 4 - 1 - 1, new java.util.HashSet<>(Arrays.asList(ShieldTableData.stopGoShifts())).size(), "no duplicates");
         // DuelistMicroMkII (PR #263) and Vanessa03 (PR #276) were on both; pc-rival-confirm (PR #537) measured
         // them off the shield list, so stop-and-go now drives. The set stays as a guard.
         // pc-tailor-field (BENCH-197, PR #686) banked two stop-and-go picks on shielded robots as measured: they act
@@ -237,7 +238,8 @@ class ShieldListResourceTest {
         // pc-ala-shield (PR #733): Ala. pc-shield-rescreen (PR #739): Saturn and OperatorZeze.
         // pc-still-field (PR #746): X2, Che and Aardvark. pc-shield-floor (PR #781): CassiusClay. pc-class-1 (PR #803): Eveimear. pc-class-2 (PR #806): Gouldingi. pc-r31 (PR #817): Musashi.
         // pc-locks (PR #843): GlowBlow, MostlyHarmless, DuelistMicro and Devil. pc-shards (PR #840): BlackSwans, Manta, LostLion, AralR.
-        assertEquals(17 + 9 + 5 - 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 1 + 1 + 4 + 4 + 1, ShieldTableData.stills().length);
+        // pc-locks round 42 (PR #1148): Firebird.
+        assertEquals(17 + 9 + 5 - 1 + 1 + 1 + 1 + 2 + 3 + 1 + 1 + 1 + 1 + 4 + 4 + 1 + 1 + 1, ShieldTableData.stills().length);
         assertTrue(list.matches("lechu.Ala 0.0.4") && list.still("lechu.Ala 0.0.4"));
         assertTrue(list.matches("cx.Princess 1.0") && Arrays.asList(ShieldTableData.exitOffs()).contains("cx.Princess 1.0"));
         for (String n : ShieldTableData.stills()) {

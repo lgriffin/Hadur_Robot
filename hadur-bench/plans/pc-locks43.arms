@@ -1,0 +1,10 @@
+# pc-locks43 (BENCH-253) round 43: c is master, aa its A/A copy; each lever arm is master with its line on the panel robots
+# picked for it (plans/locks43-pick.tsv): x0 gives X2 and Toad SHIELD-19's exit off (exitOffs); stp gives Robovirus and TJ.Exupery SHIELD-38's step aside (0.05 px); zl gives Blade and FlowerBot SHIELD-20's still-shot plans; ty gives FhqwhgadsMicro and FunkyChicken SHIELD-33's tiny-shot waves; sfr puts Calypso on the shield
+# list with SHIELD-19's exit at 400, SHIELD-36's round bail and SHIELD-40's shield fire (build suffix mtx4rbsfi).
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+x0 | hadur117.Hadur 3.25.1x0 | bisect/hadur117.Hadur_3.25.1x0.jar
+sfr | hadur117.Hadur 3.25.1mtx4rbsfi | bisect/hadur117.Hadur_3.25.1mtx4rbsfi.jar
+stp | hadur117.Hadur 3.25.1stp | bisect/hadur117.Hadur_3.25.1stp.jar
+zl | hadur117.Hadur 3.25.1zl | bisect/hadur117.Hadur_3.25.1zl.jar
+ty | hadur117.Hadur 3.25.1ty | bisect/hadur117.Hadur_3.25.1ty.jar

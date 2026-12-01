@@ -1,0 +1,6 @@
+# pc-locks round 42 (BENCH-253, PR #1148): robots whose lines shipped on 48 fresh PC seeds at the live turn time (hp Parakeet 700 and Ares 595, zl Firebird, stp 0.05 Rabbit2, hfl BeepBoop; td drops serenityFire's stopGoShifts line)
+dummy.mini.Parakeet 2.40
+ms.Ares 0.19
+davidalves.Firebird 0.25
+jbot.Rabbit2 1.1
+kc.mega.BeepBoop 2.0

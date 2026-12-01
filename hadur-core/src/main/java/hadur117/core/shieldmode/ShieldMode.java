@@ -298,6 +298,8 @@ public final class ShieldMode {
     /** SHIELD-25: the least power of a shield shot against an enemy on the floor list. */
     public static final double FLOOR_POWER = 0.4;
     private boolean still;
+    /** SHIELD-40: attack shots allowed while shielding against this opponent. */
+    private boolean fire;
     /** SHIELD-25: no shield shot under {@link #FLOOR_POWER} against this enemy. */
     private boolean floor;
     /** SHIELD-27: break off a close start against this enemy (per-opponent list). */
@@ -310,6 +312,8 @@ public final class ShieldMode {
     private boolean yielded;
     /** SHIELD-36: leave the round after {@link #MAX_UNPREDICTED_HITS} unpredicted hits, with stay on (per-opponent list). */
     private boolean roundBail;
+    /** SHIELD-38: the step aside before a shield shot, in px ({@link #WIGGLE} unless a line names the opponent). */
+    private double step = WIGGLE;
     private boolean listed;
     private boolean battleOff;
     private boolean roundOff;
@@ -566,7 +570,10 @@ public final class ShieldMode {
             floor = list.floor(name);
             closeBreak = list.closeBreak(name);
             closeYield = list.closeYield(name);
+            fire = onList && list.shieldFire(name); // like a bail line, never on an opponent on trial
             roundBail = onList && list.roundBail(name); // a bail line acts only on a shield-listed opponent, never on one on trial
+            double st = onList ? list.shieldStepFor(name) : Double.NaN; // SHIELD-38, shield-listed opponents only
+            step = Double.isNaN(st) ? WIGGLE : st;
             if (listed) seedAim(list.aimFor(name));
         }
         if (!listed) return;
@@ -609,6 +616,11 @@ public final class ShieldMode {
     /** SHIELD-33: whether the duel should pass this opponent's sub-0.1 drops as shots. */
     public boolean tiny() {
         return listed && tiny;
+    }
+
+    /** SHIELD-40: whether shield mode keeps its attack shots (the hold lifted) against this opponent. */
+    public boolean fire() {
+        return listed && fire;
     }
 
     public void onEnemyFired() {
@@ -1144,7 +1156,7 @@ public final class ShieldMode {
         // SHIELD-20: an enemy that aims a few ticks before it fires sees the step aside, and its
         // next bullet is head-on to where we stood mid-step, which no predictor holds. With the
         // still switch, a plan from where we stand wins whenever there is one.
-        double[] wiggles = still ? new double[] {0, wiggleSide * WIGGLE} : new double[] {wiggleSide * WIGGLE, 0};
+        double[] wiggles = still ? new double[] {0, wiggleSide * step} : new double[] {wiggleSide * step, 0};
         for (double wiggle : wiggles) {
             if (still && best != null) break;
             double x = s.x + Math.sin(s.heading) * wiggle;
@@ -1195,7 +1207,7 @@ public final class ShieldMode {
      */
     private double attackPower(Situation s) {
         // SHIELD-8: no shot at a living enemy while shielding; a disabled one cannot fire back.
-        if (design.hold && s.enemyEnergy > 0) return 0;
+        if (design.hold && !fire && s.enemyEnergy > 0) return 0;
         if (!s.mayFire || s.gunHeat > 0 || !s.gunOnTarget || s.attackPower < 0.1) return 0;
         double power = Math.min(s.attackPower, s.energy - 1);
         if (power < 0.1) return 0;
@@ -1215,8 +1227,8 @@ public final class ShieldMode {
         double speed = 20 - 3 * lastEnemyPower;
         double heading = ShieldGeometry.bearing(s.enemyX, s.enemyY, s.x, s.y);
         long last = ShieldGeometry.lastTurnBeforeContact(s.enemyX, s.enemyY, waveTime, speed, s.x, s.y);
-        double x = s.x + Math.sin(s.heading) * WIGGLE;
-        double y = s.y + Math.cos(s.heading) * WIGGLE;
+        double x = s.x + Math.sin(s.heading) * step;
+        double y = s.y + Math.cos(s.heading) * step;
         for (long f = last - 1; f > s.time; f--) {
             if (ShieldGeometry.solve(s.enemyX, s.enemyY, waveTime, speed, heading, x, y, f, 19.7,
                     last) != null) {

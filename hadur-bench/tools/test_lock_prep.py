@@ -116,6 +116,16 @@ class LockPrepTest(unittest.TestCase):
         self.assertIn("SHIELD_BAIL=", build)
         self.assertIn("SHIELD_EXIT4=", build)
 
+    def test_shield_fire_with_list_exit_and_bail_builds_all_four_lists(self):
+        # SHIELD-40: an sfr pick adds the robot to the shield list with SHIELD-19's 400 exit, SHIELD-36's bail and shield fire.
+        with open(self.arms, "a") as f:
+            f.write("sfr | hadur117.Hadur 3.25sfr | x\n")
+        out = self.run_prep([("c.C 4", "sfr", "5.5")])
+        build = open(os.path.join(out, "build.sh")).read()
+        self.assertIn("bash ./build-ablation.sh slistadd,sx4list,srblist,sfirelist", build)
+        for var in ("SHIELD_ADD=", "SHIELD_EXIT4=", "SHIELD_BAIL=", "SHIELD_FIRE="):
+            self.assertIn(var, build)
+
     def test_no_pick_leaves_an_empty_panel(self):
         for rows in ([], None):
             out = self.run_prep(rows)
@@ -184,6 +194,53 @@ class LockPrepTest(unittest.TestCase):
                 self.run_prep([("c.C 3", "sgf", "5.0")])
         finally:
             lock_prep.SGF_LINES = old
+
+    def test_shield_step_picks_carry_their_step_lines(self):
+        # SHIELD-38: an stp pick writes its whole "px name" line, and restrict() reads the name back.
+        lines = os.path.join(self.d, "st.txt")
+        with open(lines, "w") as f:
+            f.write("# steps\n1.0 a.A 1\n0.5 b.B 2\n")
+        with open(self.arms, "a") as f:
+            f.write("stp | hadur117.Hadur 3.25stp | x\n")
+        old, lock_prep.ST_LINES = lock_prep.ST_LINES, lines
+        try:
+            out = self.run_prep([("a.A 1", "stp", "6.0")])
+            self.assertEqual("1.0 a.A 1\n", open(os.path.join(out, "stp.list")).read())
+            self.assertIn("SHIELD_STEP=%s bash ./build-ablation.sh ssteplist" % os.path.join(out, "stp.list").replace(os.sep, "/"),
+                          open(os.path.join(out, "build.sh")).read())
+            arms = os.path.join(self.d, "arms.tsv")
+            with open(arms, "w") as f:
+                f.write("arm\trobot\topponent\nstp\tH\ta.A 1\nstp\tH\tb.B 2\n")
+            picked = os.path.join(self.d, "picked.tsv")
+            lock_prep.restrict(arms, out, picked)
+            self.assertEqual(["stp\tH\ta.A 1\n"], open(picked).readlines()[1:])
+            with self.assertRaises(SystemExit):
+                self.run_prep([("c.C 3", "stp", "5.0")])
+        finally:
+            lock_prep.ST_LINES = old
+
+    def test_line_drop_picks_carry_their_drop_lines(self):
+        lines = os.path.join(self.d, "td.txt")
+        with open(lines, "w") as f:
+            f.write("# drops\nstopGoShifts\ta.A 1\naims\t0 0.000000000 b.B 2\n")
+        with open(self.arms, "a") as f:
+            f.write("td | hadur117.Hadur 3.22td | x\n")
+        old, lock_prep.TD_LINES = lock_prep.TD_LINES, lines
+        try:
+            out = self.run_prep([("a.A 1", "td", "2.0"), ("b.B 2", "td", "1.0")])
+            self.assertEqual("stopGoShifts\ta.A 1\naims\t0 0.000000000 b.B 2\n", open(os.path.join(out, "td.list")).read())
+            self.assertIn("LINE_DROP=%s bash ./build-ablation.sh tdrop" % os.path.join(out, "td.list").replace(os.sep, "/"),
+                          open(os.path.join(out, "build.sh")).read())
+            arms = os.path.join(self.d, "arms.tsv")
+            with open(arms, "w") as f:
+                f.write("arm\trobot\topponent\ntd\tH\ta.A 1\ntd\tH\tb.B 2\ntd\tH\tc.C 3\n")
+            picked = os.path.join(self.d, "picked.tsv")
+            lock_prep.restrict(arms, out, picked)
+            self.assertEqual(["td\tH\ta.A 1\n", "td\tH\tb.B 2\n"], open(picked).readlines()[1:])
+            with self.assertRaises(SystemExit):
+                self.run_prep([("c.C 3", "td", "5.0")])
+        finally:
+            lock_prep.TD_LINES = old
 
     def test_race_power_with_bands_builds_both_lists(self):
         lines = os.path.join(self.d, "pb.txt")

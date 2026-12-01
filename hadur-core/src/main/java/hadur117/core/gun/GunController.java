@@ -118,6 +118,10 @@ public class GunController {
     private boolean tripHammer;
     /** GUN-9: the live verdict is the best rating with no margin test (duel only; off by default). */
     private boolean freeGun;
+    /** GUN-30: whether a duel wave's gun is mixed (see {@link #setGunMix}). */
+    private boolean gunMix;
+    /** GUN-30: this round's mixed aims by gun ({@link Opening} order), then how many the mix swapped. */
+    private final int[] mixAims = new int[Opening.values().length + 1];
     /** GUN-10: ratings without the 100-shot half-life (duel only; off by default). */
     private boolean undecayed;
     /** GUN-28: the broken firing waves before the static histogram aims (duel only; 0, off, by default). */
@@ -171,6 +175,54 @@ public class GunController {
      */
     public void setFreeGun(boolean on) {
         this.freeGun = on && is1v1;
+    }
+
+    /**
+     * GUN-30: in a duel, each wave aims with the other of the main and anti-surfer guns than the
+     * ratings pick, on a keyed half of the waves, so a surfer that learns our gun learns two.
+     *
+     * @param on whether the guns are mixed
+     */
+    public void setGunMix(boolean on) {
+        this.gunMix = on && is1v1;
+    }
+
+    /**
+     * GUN-30: the gun a wave fired at {@code fireTime} aims with: {@code use}, or on a keyed half of the
+     * waves the anti-surfer gun (the main gun when {@code use} is the anti-surfer). A hybrid or sampled pick
+     * is thus mixed with the anti-surfer gun, the one a surfer has not learned. The key mixes the fire tick
+     * (SplitMix finaliser), so the choice is fixed per wave and the enemy sees no pattern in its own state.
+     * The head-on warm-up, with no gun data yet, is not mixed.
+     */
+    private Opening mixAim(Opening use, long fireTime) {
+        Opening m = mixed(use, fireTime);
+        mixAims[m.ordinal()]++;
+        if (m != use) mixAims[mixAims.length - 1]++;
+        return m;
+    }
+
+    /**
+     * GUN-30: this round's mixed aims as "main,antiSurfer,hybrid,sampled,swapped", then clears them.
+     *
+     * @return the counts, comma-separated
+     */
+    public String takeMixCounts() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < mixAims.length; i++) {
+            if (i > 0) b.append(',');
+            b.append(mixAims[i]);
+            mixAims[i] = 0;
+        }
+        return b.toString();
+    }
+
+    static Opening mixed(Opening use, long fireTime) {
+        long z = fireTime + 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        if ((z & 1L) == 0L) return use;
+        return use == Opening.ANTI_SURFER ? Opening.MAIN : Opening.ANTI_SURFER;
     }
 
     /**
@@ -381,7 +433,9 @@ public class GunController {
             // the seeds are the data, and each gun falls back to head-on by itself while it
             // has none.
             Opening live = liveVerdict(w.botName, light);
-            return fireWith(live != null ? live : opening, w, views, mainView, myNextLocation, currentTime);
+            Opening use = live != null ? live : opening;
+            if (gunMix) use = mixAim(use, w.fireTime);
+            return fireWith(use, w, views, mainView, myNextLocation, currentTime);
         }
 
         // Warm-up: too few points to learn from, so fire head-on from our next position.
@@ -394,7 +448,9 @@ public class GunController {
         // margin-gated like every other DIAL-1 comparison, through the same liveVerdict this
         // gun uses once an opening is set, so ties and noise-sized gaps no longer flip it.
         Opening live = is1v1 ? liveVerdict(w.botName, light) : null;
-        return fireWith(live != null ? live : Opening.MAIN, w, views, mainView, myNextLocation, currentTime);
+        Opening use = live != null ? live : Opening.MAIN;
+        if (gunMix) use = mixAim(use, w.fireTime);
+        return fireWith(use, w, views, mainView, myNextLocation, currentTime);
     }
 
     /** Aims with whichever of the three guns {@code use} names. */

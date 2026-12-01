@@ -24,6 +24,7 @@ import hadur117.core.move.OurBullet;
 import hadur117.core.move.PlanInterval;
 import hadur117.core.move.MirrorDrive;
 import hadur117.core.move.ClinchBreak;
+import hadur117.core.move.ContactSlide;
 import hadur117.core.move.RamEscape;
 import hadur117.core.move.ShotDodgePlanner;
 import hadur117.core.move.SurfMover;
@@ -225,6 +226,7 @@ public final class DuelController {
     private final RamEscape ramEscape;
     /** MOVE-75: the drive that leaves contact with the enemy; used only while the switch is on. */
     private final ClinchBreak clinchBreak;
+    private final ContactSlide contactSlide;
     /** RAM-2: the enemy as last scanned, for the escape's pursuit model; null before a scan. */
     private RobotState lastEnemyState;
     /** MIR-1: recognising an enemy that drives to the mirror image of our position. */
@@ -335,6 +337,7 @@ public final class DuelController {
         this.shadowAvoidance = new ShadowAvoidance(fieldWidth, fieldHeight);
         this.ramEscape = new RamEscape(battleField, predictor);
         this.clinchBreak = new ClinchBreak(battleField);
+        this.contactSlide = new ContactSlide(battleField);
         this.mirror = new MirrorDetector(fieldWidth, fieldHeight);
         this.mirrorDrive = new MirrorDrive(battleField, predictor);
         this.gunWaveManager = new WaveManager();
@@ -373,6 +376,11 @@ public final class DuelController {
         return speedBandOn;
     }
 
+    /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
+    boolean flattenerOff() {
+        return moveController.flattenerOff();
+    }
+
     /**
      * The movement's live per-opponent modes, for tests: which of the dodger, the dodge
      * planner, stop-and-go, heat-jit and shield mode are on now, comma-separated, "-" for none.
@@ -388,6 +396,9 @@ public final class DuelController {
         if (ramWaitOn) on.add("ramwait");
         if (steadyOrbitOn) on.add("orbit");
         if (flatOn) on.add("flat");
+        if (gunMixOn) on.add("gunmix");
+        if (holdFlatOn) on.add("holdflat");
+        if (regimeSwitch >= 0) on.add("regime");
         if (mirrorOff) on.add("mirroff");
         if (mimicOn) on.add("mimic");
         if (patternMimic != null) on.add("pm");
@@ -452,6 +463,7 @@ public final class DuelController {
         ramEscaping = false;
         ramEscape.initRound();
         clinchBreak.initRound();
+        contactSlide.initRound();
         fleeing = false;
         lastEnemyState = null;
         // MOVE-56: the history spans rounds, but a new round has no scan before its first.
@@ -932,6 +944,9 @@ public final class DuelController {
         // MOVE-75: the latch reads every tick, so a tick another drive takes still releases it.
         boolean clinchOn = duelOnly(MoveDesign.CLINCH_BREAK, enemiesTotal) && lastEnemyLocation != null
             && clinchBreak.update(in.location().distance(lastEnemyLocation));
+        // MOVE-78: against a listed charger the contact slide drives before the ram escape.
+        boolean slideOn = contactSlideOn && lastEnemyLocation != null
+            && contactSlide.update(in.location().distance(lastEnemyLocation));
         if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
@@ -939,6 +954,10 @@ public final class DuelController {
             // comes first: a mirror bot heading for our reflection can read as a charge,
             // but the plan keeps it at least twice the centre margin away.
             mirrorDrive.move(orders, currentState(in));
+        } else if (slideOn) {
+            // MOVE-78: in contact with a listed charger the ram escape holds us against it (still 30% of contact
+            // ticks, episodes past 20 ticks); slide out sideways and hand back once clear.
+            contactSlide.move(orders, currentState(in), lastEnemyLocation);
         } else if (ramEscaping && lastEnemyState != null) {
             // RAM-2: a charging rammer is kept out, not surfed or orbited.
             // DODGE-6: the planner drives first while it has the rammer's gun (it dodges and keeps away
@@ -1037,6 +1056,8 @@ public final class DuelController {
     private boolean velJitterOn;
     /** MOVE-47: the surf's steady orbit is on against this opponent. */
     private boolean steadyOrbitOn;
+    /** MOVE-78: whether the duel slides out of contact with this opponent before the ram escape drives. */
+    private boolean contactSlideOn;
     /** MOVE-45: the table names this opponent for speed-band jitter. */
     private boolean speedBandOn;
     /** MOVE-46: whether the ram on a disabled enemy waits for its last waves this battle. */
@@ -1120,8 +1141,16 @@ public final class DuelController {
     private double[] powerBand;
     /** DIST-4: this duel opponent's pinned surf distance in px, or NaN. */
     private double distPin = Double.NaN;
+    /** MOVE-79: whether {@link #distPin} is a hard pin (dist-pin-hard: line). */
+    private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
+    /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
+    private boolean gunMixOn;
+    /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
+    private boolean holdFlatOn;
+    /** MOVE-80: this opponent's movement regime length in ticks, 0 for a round, -1 for none. */
+    private int regimeSwitch = -1;
     /** POW-17: whether the race picked the last power, for the P record on a change. */
     private boolean raceApplied;
     /** POW-17: the energy race, fed every resolved duel bullet whether or not it is on. */
@@ -1341,6 +1370,8 @@ public final class DuelController {
         // SHIELD-6: the round's record, and the budget is checked once more; the result of the
         // round does not move the budget, only the damage does.
         if (shield != null) shield.onRoundEnded(tick, won);
+        // GUN-30: GM,round,tick,main,antiSurfer,hybrid,sampled,swapped: the round's mixed aims by gun.
+        if (gunMixOn) telemetry.emit("GM," + round + "," + tick + "," + gunController.takeMixCounts());
         // DODGE-2: SD,round,tick,best,bestMatches,read,active, while the dodge is on.
         if (moveController.shotDodger() != null) {
             int best = shotDodger.best();
@@ -1499,11 +1530,16 @@ public final class DuelController {
         ramWaitOn = false;
         ramFleeOn = false;
         steadyOrbitOn = false;
+        contactSlideOn = false;
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
         gunController.setUndecayed(GunDesign.UNDECAYED);
+        gunController.setGunMix(false);
+        gunMixOn = false;
+        holdFlatOn = false;
+        regimeSwitch = -1;
         shield = null;
     }
 
@@ -1671,15 +1707,18 @@ public final class DuelController {
         // MOVE-45: speed-band jitter for the opponents the table names.
         speedBandOn = duelOnly(stackList.speedBand(name), enemiesTotal);
         // MOVE-46: ram a disabled enemy only after its last waves, for the opponents the table names.
-        ramWaitOn = duelOnly(stackList.ramWait(name), enemiesTotal);
+        ramWaitOn = duelOnly(MoveDesign.RAM_WAIT_ALL || stackList.ramWait(name), enemiesTotal);
         // RAM-15: back away from a slow charger, for the opponents the table names.
         ramFleeOn = duelOnly(stackList.ramFlee(name), enemiesTotal);
         // MOVE-47: the steady orbit for the opponents the table names.
         steadyOrbitOn = duelOnly(stackList.steadyOrbit(name), enemiesTotal);
+        // MOVE-78: the duel slides out of contact with the chargers the table names before the ram escape drives.
+        contactSlideOn = duelOnly(stackList.contactSlide(name), enemiesTotal);
         surfMover.setSteadyOrbit(steadyOrbitOn);
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;
         distPin = enemiesTotal <= 1 ? stackList.distPinFor(name) : Double.NaN;
+        distPinHard = !Double.isNaN(distPin) && stackList.distPinHard(name);
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
@@ -1693,6 +1732,14 @@ public final class DuelController {
         }
         // GUN-12: free gun (GUN-9) alone for the opponents the table names (duel only).
         if (duelOnly(stackList.freeGun(name), enemiesTotal)) gunController.setFreeGun(true);
+        // GUN-30: the main and anti-surfer guns mixed per wave for the opponents the table names (duel only).
+        gunMixOn = duelOnly(stackList.gunMix(name), enemiesTotal);
+        gunController.setGunMix(gunMixOn);
+        // MOVE-80: alternating movement regimes for the opponents the table names (duel only).
+        regimeSwitch = enemiesTotal <= 1 ? stackList.regimeSwitchFor(name) : -1;
+        // MOVE-90: the flattener only while the fire gap holds our shot, for the opponents the table names (duel
+        // only, and only with a POW-21 fire gap, which makes the hold).
+        holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         // POISON-2: stop-and-go, forced or by the table's entry and its variant.
         int prefire = MoveDesign.STOP_AND_GO ? MoveDesign.STOP_AND_GO_PREFIRE : stackList.stopGo(name);
         stopAndGo = duelOnly(prefire > 0, enemiesTotal) ? new StopAndGo(battleField, prefire) : null;
@@ -1955,12 +2002,27 @@ public final class DuelController {
         }
         if (now == Endgame.State.FINISH) stats.finishTicks++;
         if (now == Endgame.State.RAM) stats.ramTicks++;
-        // END-1 overrides the controller's target with the finishing distance, 150 px.
+        // END-1 overrides the controller's target with the finishing distance, 150 px, off a duel only (FINISH_KEEP).
         // DIST-4: a pinned opponent's surf holds its pinned distance instead of DIST-1's (not while finishing).
         surfMover.setDesiredDistance(!Double.isNaN(distPin) && now != Endgame.State.FINISH
-            ? distPin : distance.target(now == Endgame.State.FINISH));
+            ? distPin : distance.target(now == Endgame.State.FINISH && !duelOnly(MoveDesign.FINISH_KEEP, enemiesTotal)));
+        // MOVE-79: a hard pin holds the surf's danger and attack angles to it (not while finishing).
+        surfMover.setHardPin(distPinHard && now != Endgame.State.FINISH);
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
         surfMover.setRammerActive(ramActive);
+        // MOVE-80: against a listed opponent the flattener views flip on alternate regimes (a whole round, or
+        // blocks of the line's ticks), so a gun that learns our movement keeps meeting a distribution it has
+        // not settled on. The first regime is the usual one.
+        if (regimeSwitch >= 0) {
+            boolean alternate = regimeSwitch == 0 ? (round & 1) == 1 : ((in.time() / regimeSwitch) & 1L) == 1L;
+            moveController.setFlattenerOff(alternate == flatOn);
+        } else if (holdFlatOn) {
+            // MOVE-90: while the fire gap holds our shot (the enemy still alive, not finishing) the movement is
+            // flattened, so a gun that learned the surf we show between our shots meets another one in the hold.
+            boolean hold = lastEnemyEnergy > 0 && lastRealBulletFireTime > 0 && in.time() >= lastRealBulletFireTime
+                && in.time() - lastRealBulletFireTime < fireGap && now != Endgame.State.FINISH;
+            moveController.setFlattenerOff(!hold && !flatOn && MoveDesign.FLATTENER_OFF);
+        }
     }
 
     /**
