@@ -914,6 +914,8 @@ final class ShieldTableData {
             "nosteel.Welby 0.0.3",           // +2.7
             // pc-locks round 16 (BENCH-253, PR #975): 12 fresh PC seeds at the live turn time; 12-seed cloud lock held first
             "sgp.MadHatter 4.13",            // +2.7
+            // pc-locks round 44 (BENCH-306, PR #1164): 48 fresh PC seeds at the live turn time; 12-seed cloud lock held first
+            "cf.proto.Shiva 2.2",            // +4.0
         };
     }
 
