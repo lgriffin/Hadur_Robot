@@ -1,12 +1,16 @@
 {
  "plan": "pc-locks45",
- "updated": 1796161390.5777473,
+ "updated": 1796161533.8499565,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 106,
+   "end": "2026-12-01T21:44:57"
   },
   "livematch": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-01T21:44:57"
   },
   "lock": {
    "status": "pending"
