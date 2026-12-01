@@ -27,3 +27,12 @@
 15:55:10 progress tvmv: 485/1080 (45%) battles, 369/h, ETA 1.6 h, 0 failed, skips 0.0/battle (last 100)
 16:25:24 progress tvmv: 686/1080 (64%) battles, 377/h, ETA 1.0 h, 0 failed, skips 5.5/battle (last 100)
 16:55:37 progress tvmv: 861/1080 (80%) battles, 371/h, ETA 35 min, 0 failed, skips 5.9/battle (last 100)
+17:22:10 tvmv exit=0 in 9954 s
+17:22:10 start tvmr
+17:22:10 watching tvmr: 3 stop rule(s)
+17:22:10 tvmr exit=0 in 0 s
+17:22:10 start tvgate
+17:22:11 tvgate exit=0 in 0 s
+17:22:11 start tvpr
+17:22:20 tvpr exit=0 in 9 s
+17:22:20 ALLDONE
