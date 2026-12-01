@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 45 (BENCH-308): Star2's velocity jitter on 48 fresh PC seeds, padded with twelve robots for the A/A check
+# 1v1 cloud locks, round 45 (BENCH-309): Star2's velocity jitter on 48 fresh PC seeds, padded with twelve robots for the A/A check
 cf.star.Star2 1.23 | rank158-band3 | cf.star.Star2_1.23.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar

@@ -1,4 +1,4 @@
-# 1v1, cloud locks to the PC (BENCH-308), round 45: 48 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-309), round 45: 48 fresh seeds at the live turn time.
 # Round 45 carries one robot on one lever, read on fresh cloud seeds at the live constant against both c and aa
 # (coverage/shards/locks.tsv): vj (MOVE-44 velocity jitter) on cf.star.Star2 1.23: +4.8 +-3.7 vs c and +5.4 +-3.9 vs aa
 # over 12 fresh cloud seeds (109000-011), after +5.7 and +5.5 on the 8-seed untried-lever sweep (pc-sweep46).
