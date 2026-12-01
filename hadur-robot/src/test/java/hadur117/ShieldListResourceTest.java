@@ -306,11 +306,11 @@ class ShieldListResourceTest {
 
     @Test
     @Tag("POW-18")
-    @DisplayName("the 7 pc-power-cap picks and pc-lines' JKHydra carry power-cap lines (six at 0.2, two at 0.5, plus Saguaro at 0.5 from round 38) and no other robot does")
+    @DisplayName("the 7 pc-power-cap picks and pc-lines' JKHydra carry power-cap lines (six at 0.2, plus IWillFireNoBullet at 0.2 from round 46, two at 0.5, plus Saguaro at 0.5 from round 38) and no other robot does")
     void powerCapPicks() {
         assertEquals(java.util.Set.of("rsalesc.roborio.Roborio 1.2.4", "cb.fire.Firestarter 2.0f", "aw.Gilgalad 1.99.5c",
-            "catcat20.Rabbit 0.001", "cb.Domogled 1.2", "jkong.JKHydra 1.4"), java.util.Set.of(ShieldTableData.powerCaps()),
-            "POW-18 0.2 caps held by pc-power-cap (BENCH-236, PR #784) and pc-lines (BENCH-238, PR #798)");
+            "catcat20.Rabbit 0.001", "cb.Domogled 1.2", "jkong.JKHydra 1.4", "eem.IWillFireNoBullet v2.4"), java.util.Set.of(ShieldTableData.powerCaps()),
+            "POW-18 0.2 caps held by pc-power-cap (BENCH-236, PR #784), pc-lines (BENCH-238, PR #798) and pc-locks round 46 (PR #1173)");
         assertEquals(java.util.Set.of("suh.mega.WaveSurferPG 1.06", "stelo.MatchupAGF 1.1", "oog.mega.saguaro.Saguaro 1.1.4"),
             java.util.Set.of(ShieldTableData.powerCapHalves()), "POW-18 0.5 caps held by pc-power-cap (BENCH-236, PR #784) and pc-locks round 38 (PR #1113)");
     }

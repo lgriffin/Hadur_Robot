@@ -777,7 +777,7 @@ flowchart LR
 | `ramLearns()` | `ram-learn:` | RAM-20 | 50 | The escape dodges the aims learned from the rammer's own bullets (`ShotModel`) in place of RAM-5's fixed pair |
 | `ramKnowns()` | `ram-known:` | RAM-21 | 36 | The rammer is confirmed at the first scan, so rounds 1 and 2 play the escape instead of waiting for two rammed rounds |
 | **Power and gun** | | | | |
-| `powerCaps()`, `powerCapHalves()` | `power-cap:`, `power-cap5:` | POW-18 | 6, 3 | Cap fire power |
+| `powerCaps()`, `powerCapHalves()` | `power-cap:`, `power-cap5:` | POW-18 | 7, 3 | Cap fire power |
 | `hardFires()`, `powerBands()` | `hard-fire:`, `power-band:` | POW-19, POW-20 | 1, 5 | At least 0.6 power while we have 60+ energy; a power multiplier per energy band |
 | `fullOffs()`, `x5Powers()`, `racePowers()` | `full-off:`, `x5-power:`, `race-power:` | POW-15, POW-16, POW-17 | 16, 17, 30 | Power policy variants (race power vs strong bots) |
 | `gunStacks()` | `gun-stack:` | GUN-11 | 25 | TripHammer gun stack (never for a shield opponent) |
