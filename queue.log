@@ -8,3 +8,9 @@
 11:38:11 tvpmv exit=0 in 957 s
 11:38:11 start tvpmr
 11:38:11 watching tvpmr: 3 stop rule(s)
+11:53:28 progress tvpmr: 116/128 (91%) battles, 455/h, ETA 2 min, 0 failed, skips 22.0/battle (last 100)
+11:55:11 tvpmr exit=0 in 1020 s
+11:55:11 start tvpilot
+11:55:12 tvpilot exit=0 in 0 s
+11:55:12 start tvbb
+11:55:12 watching tvbb: 3 stop rule(s)
