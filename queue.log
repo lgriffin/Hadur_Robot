@@ -5,3 +5,6 @@
 11:22:13 start tvpmv
 11:22:13 watching tvpmv: 3 stop rule(s)
 11:23:13 progress tvpmv: 0/128 (0%) battles, 0 failed
+11:38:11 tvpmv exit=0 in 957 s
+11:38:11 start tvpmr
+11:38:11 watching tvpmr: 3 stop rule(s)
