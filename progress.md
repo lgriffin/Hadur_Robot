@@ -1,6 +1,6 @@
 # Queue pc-team-moves: progress
 
-Updated 2026-12-01 13:50:15 PC time (13:50 UTC), runner pid 102592.
+Updated 2026-12-01 14:05:22 PC time (14:05 UTC), runner pid 102592.
 
 - `tvprep` done, exit 0 in 3 min
 - `tvpmv` done, exit 0 in 16 min
@@ -40,21 +40,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tvbb
 
-**715 of 1080 battles** (66%), 0 failed. Running 1.9 h, 373 battles/h, about 59 min left (ends ~14:48 PC time). Last battle 0 min ago.
-Skipped turns a battle: 14.7 overall, first 100 23.4, last 100 7.2.
+**830 of 1080 battles** (77%), 0 failed. Running 2.2 h, 383 battles/h, about 39 min left (ends ~14:44 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.8 overall, first 100 23.4, last 100 8.3.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 715 |
+| `fails 10` | halt | ok | 0 failed of 830 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 | `skips 60 over 200` | halt | ok | 7.8 a battle over the last 200 (first 200: 20.3) |
 
-Stopping now would leave 365 battles unrun (about 59 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 250 battles unrun (about 39 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:22:13 start tvpmv
 11:22:13 watching tvpmv: 3 stop rule(s)
 11:23:13 progress tvpmv: 0/128 (0%) battles, 0 failed
 11:38:11 tvpmv exit=0 in 957 s
@@ -69,4 +68,5 @@ Stopping now would leave 365 battles unrun (about 59 min); every battle already 
 12:23:40 progress tvbb: 148/1080 (14%) battles, 312/h, ETA 3.0 h, 0 failed, skips 18.5/battle (last 100)
 12:53:53 progress tvbb: 366/1080 (34%) battles, 374/h, ETA 1.9 h, 0 failed, skips 11.3/battle (last 100)
 13:24:06 progress tvbb: 605/1080 (56%) battles, 408/h, ETA 1.2 h, 0 failed, skips 8.7/battle (last 100)
+13:54:17 progress tvbb: 746/1080 (69%) battles, 376/h, ETA 53 min, 0 failed, skips 6.8/battle (last 100)
 ```
