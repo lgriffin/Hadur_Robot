@@ -75,6 +75,7 @@ LEVERS = {
     "gmx": ("gmxlist", ("GUN_MIX",)),  # GUN-30 per-opponent main and anti-surfer gun mix
     "hfl": ("hfllist", ("HOLD_FLAT",)),  # MOVE-90 per-opponent flattener while the fire gap holds (needs an fgp line)
     "rs": ("rslist", ("REGIME_SWITCH",)),  # MOVE-80 per-opponent movement regimes (regime-switch-lines.txt)
+    "sgf": ("sgflist", ("STATIC_GF",)),  # GUN-28 per-opponent static guess-factor gun (static-gf-lines.txt)
     "rb": ("srblist", ("SHIELD_BAIL",)),  # SHIELD-36 round bail from the stay
     "rbx4": ("srblist,sx4list", ("SHIELD_BAIL", "SHIELD_EXIT4")),  # SHIELD-36 round bail with SHIELD-19's 400 exit
     "sfi": ("sfirelist", ("SHIELD_FIRE",)),  # SHIELD-40 per-opponent shield fire (hold lifted)
@@ -213,15 +214,27 @@ def _td_lines(names):
     return [x for n in names for x in lines[n]]
 
 
+# GUN-28: a static-gf pick carries its wave count ("waves name") from this file, so sgf.list holds whole lines.
+SGF_LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plans", "static-gf-lines.txt")
+
+
+def _sgf_lines(names):
+    lines = {_dp_name(l): l.strip() for l in open(SGF_LINES) if l.strip() and not l.startswith("#")}
+    missing = [n for n in names if n not in lines]
+    if missing:
+        raise SystemExit("lock_prep: no static-gf line for %s in %s" % (", ".join(missing), SGF_LINES))
+    return [lines[n] for n in names]
+
+
 def _list_lines(arm, names):
     return (_pb_lines(names) if arm == "pb" else _dp_lines(names) if arm in ("dn", "hp") else _kl_lines(names) if arm == "kl"
             else _cpl_lines(names) if arm == "cpl" else _fg_lines(names) if arm == "fgp" else _td_lines(names) if arm == "td"
-            else _rs_lines(names) if arm == "rs" else _st_lines(names) if arm == "stp" else names)
+            else _sgf_lines(names) if arm == "sgf" else _rs_lines(names) if arm == "rs" else _st_lines(names) if arm == "stp" else names)
 
 
 def _list_name(arm, line):
     return (_pb_name(line) if arm == "pb" else _dp_name(line) if arm in ("dn", "hp") else _kl_name(line) if arm == "kl"
-            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "rs", "stp") else _td_name(line) if arm == "td"
+            else _cpl_name(line) if arm == "cpl" else _dp_name(line) if arm in ("fgp", "rs", "stp", "sgf") else _td_name(line) if arm == "td"
             else line.strip())
 
 
