@@ -111,7 +111,6 @@ import java.util.function.Predicate;
  * and the only collection held here, the round's dead robots, stops at 64 names.</p>
  */
 public final class HadurCore {
-
     /** Where the line records go; the core does no I/O itself (RES-6). */
     private final Telemetry telemetry;
     /** RES-8: kept only to write the battle-health record; the core does no other I/O with it. */
@@ -665,11 +664,6 @@ public final class HadurCore {
     /** A5: the World's teammates and count of enemies; null off a team. */
     public Roster roster() {
         return roster;
-    }
-
-    /** Writes and deletes the Archive's gate refused this battle (SHELF-1, SHELF-3). */
-    public int storeGated() {
-        return archive.gated();
     }
 
     /**

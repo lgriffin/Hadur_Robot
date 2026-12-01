@@ -28,7 +28,6 @@ import java.awt.geom.Rectangle2D;
  * give the same prediction (CORE-2).</p>
  */
 public class MovementPredictor {
-
     private static final double HALF_PI = Math.PI / 2;
     private static final double QUARTER_PI = Math.PI / 4;
     /** Passes of the wall-smoothed escape search; each aims at where the last one ended. */
@@ -276,52 +275,6 @@ public class MovementPredictor {
     }
 
     /**
-     * One tick of driving at full speed (8 px/tick) perpendicular to the line from a wave's
-     * source, without wall smoothing.
-     *
-     * @param robotState the robot now
-     * @param absBearing the bearing from the source to the robot, in radians
-     * @param orientation +1 to drive clockwise round the source, -1 counter-clockwise
-     * @param attackAngle how far to tilt the path off perpendicular, in radians: positive
-     *     tilts it toward the source, negative away
-     * @param ignoreWallHits true to let the robot drive through walls
-     * @return the robot one tick on
-     */
-    public RobotState nextPerpendicularLocation(RobotState robotState, double absBearing,
-            int orientation, double attackAngle, boolean ignoreWallHits) {
-        return nextPerpendicularWallSmoothedLocation(robotState, absBearing,
-            8.0, attackAngle, orientation, 0, ignoreWallHits);
-    }
-
-    /**
-     * One tick of driving perpendicular to the line from a wave's source, smoothed along
-     * walls. The desired heading is {@code absBearing + orientation × (π/2 + attackAngle)}:
-     * a quarter turn off the bearing is a pure orbit, and since {@code absBearing} points away
-     * from the source, a positive attack angle turns the heading further round, toward the
-     * source.
-     *
-     * @param robotState the robot now
-     * @param absBearing the bearing from the source to the robot, in radians
-     * @param maxVelocity the speed cap, in px/tick
-     * @param attackAngle how far to tilt the path off perpendicular, in radians: positive
-     *     toward the source, negative away
-     * @param orientation +1 to drive clockwise round the source, -1 counter-clockwise
-     * @param wallStick the wall-smoothing stick length, in px; 0 turns smoothing off
-     * @param ignoreWallHits true to let the robot drive through walls
-     * @return the robot one tick on
-     */
-    public RobotState nextPerpendicularWallSmoothedLocation(RobotState robotState,
-            double absBearing, double maxVelocity, double attackAngle,
-            int orientation, double wallStick, boolean ignoreWallHits) {
-        double goAngle = Angles.normalRelativeAngle(
-            absBearing + orientation * (HALF_PI + attackAngle));
-        if (wallStick != 0) {
-            goAngle = battleField.wallSmoothing(robotState.location, goAngle, orientation, wallStick);
-        }
-        return nextLocation(robotState, maxVelocity, goAngle, ignoreWallHits);
-    }
-
-    /**
      * One tick of driving toward {@code goAngle}, back-as-front: if the heading is more than
      * a quarter turn from it, the robot turns the short way and drives in reverse, as
      * {@link DiaUtils#setBackAsFront} orders it to. The distance is a nominal 1000 px either
@@ -430,7 +383,7 @@ public class MovementPredictor {
     MaxEscapeTarget straightPreciseEscapeAngle(int predictDirection, double absBearing,
             Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
             RobotState startState, double attackAngle) {
-        // TIME-14: stepped in place, as nextPerpendicularLocation would step it (no wall stick: the heading is
+        // TIME-14: stepped in place (no wall stick: the heading is
         // the same every tick).
         double[] st = {startState.location.x, startState.location.y, startState.heading, startState.velocity, 0, 0};
         long time = startState.time;

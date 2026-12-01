@@ -54,7 +54,6 @@ import java.util.List;
  * from.</p>
  */
 public class Wave implements Cloneable {
-
     /**
      * Wall stick, in pixels, for the wall smoothing used when the precise escape angle's
      * straight run hits a wall: how far ahead of the robot a heading is tested against the
@@ -480,18 +479,6 @@ public class Wave implements Cloneable {
         return this;
     }
 
-    /**
-     * Overrides the bearing that is guess factor 0, radians; the orbit direction and
-     * relative heading are not recomputed.
-     *
-     * @param absBearing the new bearing, radians
-     * @return this wave
-     */
-    public Wave setAbsBearing(double absBearing) {
-        this.absBearing = absBearing;
-        return this;
-    }
-
     // Fluent setters for the fire-time snapshot; each sets the field it names and returns
     // this wave. See the fields for meanings and units.
 
@@ -499,8 +486,6 @@ public class Wave implements Cloneable {
     public Wave setAccel(double accel) { this.targetAccel = accel; return this; }
     /** Sets {@link #targetDistance}, pixels. */
     public Wave setDistance(double d) { this.targetDistance = d; return this; }
-    /** Sets {@link #targetDchangeTime}. */
-    public Wave setDchangeTime(long t) { this.targetDchangeTime = t; return this; }
     /** Sets {@link #targetVchangeTime}, scans. */
     public Wave setVchangeTime(long t) { this.targetVchangeTime = t; return this; }
     /** Sets {@link #targetDl8t}, pixels. */
@@ -523,14 +508,8 @@ public class Wave implements Cloneable {
     public Wave setEnemiesAlive(int n) { this.enemiesAlive = n; return this; }
     /** Sets {@link #lastBulletFiredTime}, a tick. */
     public Wave setLastBulletFiredTime(long t) { this.lastBulletFiredTime = t; return this; }
-    /** Sets {@link #altWave}. */
-    public Wave setAltWave(boolean b) { this.altWave = b; return this; }
     /** Sets {@link #firingWave}. */
     public Wave setFiringWave(boolean b) { this.firingWave = b; return this; }
-    /** Sets {@link #hitByBullet}. */
-    public Wave setHitByBullet(boolean b) { this.hitByBullet = b; return this; }
-    /** Sets {@link #bulletHitBullet}. */
-    public Wave setBulletHitBullet(boolean b) { this.bulletHitBullet = b; return this; }
 
     /** The bullet's power, in [0.1, 3.0]. */
     public double bulletPower() { return bulletPower; }
@@ -608,12 +587,6 @@ public class Wave implements Cloneable {
         return absBearing + guessFactor * orbitDirection * maxEscapeAngle;
     }
 
-    /** The absolute bearing from the source to {@code firingTarget}, radians in [0, 2 pi). */
-    public double firingAngleFromTargetLocation(Point2D.Double firingTarget) {
-        return Angles.normalAbsoluteAngle(
-            DiaUtils.absoluteBearing(sourceLocation, firingTarget));
-    }
-
     // Displacement vector: encode enemy's movement relative to orbit direction
 
     /**
@@ -650,15 +623,6 @@ public class Wave implements Cloneable {
     }
 
     // Project a displacement vector to a firing location
-
-    /**
-     * Where {@code dispVector} would take this wave's target if a bullet were fired from the
-     * source at fire time, by the same fixed-point replay as {@link #projectLocationBlind}
-     * with no extra ticks.
-     */
-    public Point2D.Double projectLocationFromDisplacementVector(Point2D.Double dispVector) {
-        return projectLocation(sourceLocation, dispVector, 0);
-    }
 
     /**
      * Where {@code dispVector} would take this wave's target by the time a bullet fired now,

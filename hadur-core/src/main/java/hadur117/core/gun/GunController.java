@@ -52,7 +52,6 @@ import java.util.function.Consumer;
  * Robocode bearings in radians (0 north, clockwise); guess factors are in [-1, 1].</p>
  */
 public class GunController {
-
     /**
      * The gun an opening book asks for until the live virtual guns clearly disagree
      * (ADAPT-1). {@code HYBRID} is never an opening (the opening book only ever reads the
@@ -1000,34 +999,6 @@ public class GunController {
             aHit += r.antiSurfer.lifetimeHit;
         }
         return new double[] {mFired, mHit, aFired, aHit};
-    }
-
-    /**
-     * The label of the gun with the higher live (GUN-1 decayed) virtual rating against
-     * {@code botName}, for the logs; the main gun on a tie and always in melee.
-     *
-     * @param botName the opponent
-     * @return a gun's label
-     */
-    public String bestGunLabel(String botName) {
-        if (!is1v1) return mainGun.getLabel();
-        // GUN-5: the class with more rated shots is the one most shots are fired in.
-        Ratings rest = restRatings.get(botName);
-        Ratings lightTable = lightRatings.get(botName);
-        boolean light = lightTable != null
-            && lightTable.main.lifetimeFired >= (rest == null ? 0 : rest.main.lifetimeFired);
-        Opening best = liveVerdict(botName, light);
-        if (best == Opening.SAMPLED) return sampledGun.getLabel();
-        if (best == Opening.HYBRID) return hybridGun.getLabel();
-        if (best == Opening.ANTI_SURFER) return antiSurferGun.getLabel();
-        if (best == Opening.MAIN) return mainGun.getLabel();
-        // No verdict yet, or the gap is within margin: fall back to the raw ratings, as before.
-        Ratings shown = light ? lightTable : rest;
-        GunStats mStats = shown == null ? null : shown.main;
-        GunStats aStats = shown == null ? null : shown.antiSurfer;
-        double mainRating = mStats != null ? mStats.gunRating() : 0;
-        double asRating = aStats != null ? aStats.gunRating() : 0;
-        return asRating > mainRating ? antiSurferGun.getLabel() : mainGun.getLabel();
     }
 
     /** One real bullet's virtual guns' angles and its power class, until its wave breaks. */

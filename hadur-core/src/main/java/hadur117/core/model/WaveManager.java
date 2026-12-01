@@ -27,7 +27,6 @@ import java.util.*;
  * is cleared each round.</p>
  */
 public class WaveManager {
-
     /**
      * Pixels of slack when matching a bullet to the wave that carried it: a wave matches
      * if the bullet lies within this distance of the wave's front, measured along the line
@@ -190,34 +189,10 @@ public class WaveManager {
         return null;
     }
 
-    /**
-     * The {@code x}-th most recently added wave, 0 being the newest; throws
-     * {@link IndexOutOfBoundsException} when there are not that many.
-     */
-    public Wave getPastWave(int x) {
-        return waves.get(waves.size() - 1 - x);
-    }
-
-    /** The latest fire time of any wave that is not an alternative wave, or -1 without one. */
-    public long getLastFireTime() {
-        long last = -1;
-        for (Wave w : waves) {
-            if (!w.altWave && w.fireTime > last) last = w.fireTime;
-        }
-        return last;
-    }
-
     /** Calls {@code listener} with every wave in flight, oldest first. */
     public void forAllWaves(AllWaveListener listener) {
         for (Wave w : waves) {
             listener.onWave(w);
-        }
-    }
-
-    /** Calls {@code listener} with every wave fired at {@code currentTime}. */
-    public void checkCurrentWaves(long currentTime, CurrentWaveListener listener) {
-        for (Wave w : waves) {
-            if (w.fireTime == currentTime) listener.onCurrentWave(w);
         }
     }
 
@@ -251,15 +226,5 @@ public class WaveManager {
          * @param w the wave
          */
         void onWave(Wave w);
-    }
-
-    /** Receives each wave from {@link #checkCurrentWaves}. */
-    public interface CurrentWaveListener {
-        /**
-         * Called once per wave fired this tick.
-         *
-         * @param w the wave
-         */
-        void onCurrentWave(Wave w);
     }
 }

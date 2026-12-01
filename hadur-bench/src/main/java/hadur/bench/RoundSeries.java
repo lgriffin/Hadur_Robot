@@ -18,7 +18,6 @@ import java.util.stream.Stream;
  * [--baseline <robot>] [--tsv <out.tsv>] [--report <out.md>]}</p>
  */
 public final class RoundSeries {
-
     public static final String HEADER =
         "build\topponent\tseed\tround\twon\tsurvived\tticks\tdamageDealt\tdamageTaken\thitRate\tduressTicks\tskips";
 
@@ -45,11 +44,6 @@ public final class RoundSeries {
             this.skips = skips;
         }
 
-        /** Bullet-damage share of the round, or NaN when neither robot hurt the other. */
-        double damageShare() {
-            double t = damageDealt + damageTaken;
-            return t == 0 ? Double.NaN : damageDealt / t;
-        }
     }
 
     private RoundSeries() {}

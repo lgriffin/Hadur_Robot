@@ -57,7 +57,6 @@ import java.util.function.Consumer;
  * (the ArchUnit rules): every decision from them comes in through the setters here.</p>
  */
 public class MoveController {
-
     /** MOVE-5: the padded hit rate, in percent, at which the flattener views switch on. */
     public static final double FLATTENER_THRESHOLD = 4.5;
 
@@ -93,8 +92,6 @@ public class MoveController {
     private double weighted1v1ShotsHit;
     /** The power of the enemy's last detected shot; 0 before the first one of a round. */
     private double lastBulletPower;
-    /** The fire time, in ticks, of the wave last marked as the enemy's shot. */
-    private long lastBulletFireTime;
     /** The profile's normalised hit rate and margin, in percent; NaN when there is none (ADAPT-2). */
     private double priorHitPercentage = Double.NaN;
     private double priorMarginOfError = Double.NaN;
@@ -793,11 +790,6 @@ public class MoveController {
         return plan;
     }
 
-    /** MOVE-1: our bullets still in flight, as far as the events and the field edge tell. */
-    public int ourBulletsInFlight() {
-        return ourBullets.size();
-    }
-
     /**
      * MOVE-1: forgets bullets that have left the field by {@code time} and computes the
      * shadow our bullets in flight cast on each firing wave. A shadow depends only on the
@@ -872,16 +864,6 @@ public class MoveController {
     /** The enemy waves in flight at us, firing or not. */
     public WaveManager getWaveManager() {
         return waveManager;
-    }
-
-    /** The power of the enemy's last detected shot this round; 0 before the first. */
-    public double getLastBulletPower() {
-        return lastBulletPower;
-    }
-
-    /** The fire time, in ticks, of the wave last marked as the enemy's shot. */
-    public long getLastBulletFireTime() {
-        return lastBulletFireTime;
     }
 
     /**
@@ -1194,7 +1176,6 @@ public class MoveController {
                 // WAVE-4: the wall room is a function of the power's escape angle.
                 w.setWallDistances();
                 lastBulletPower = bulletPower;
-                lastBulletFireTime = fireTime;
                 lastFiringWave = w;
                 return fireTime;
             }
