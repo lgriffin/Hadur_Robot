@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-310: the round 45 pc-locks card (IWillFireNoBullet power cap) (plans/pc-locks46.queue), its own files beside earlier rounds. */
+/** BENCH-310: the round 46 pc-locks card (IWillFireNoBullet power cap) (plans/pc-locks46.queue), its own files beside earlier rounds. */
 class PcLocks46PlanTest {
 
     private static final String[] LEVERS = {"pk"};
@@ -61,6 +61,6 @@ class PcLocks46PlanTest {
         assertTrue(queue.contains("set W = work/pc-locks46") && queue.contains("open_results_pr.sh claude/pc-locks46-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks46-pick.tsv"));
-        assertTrue(pickRows.contains("eem.IWillFireNoBullet v2.4\tpk\t0\t0"), "Star2 on pk");
+        assertTrue(pickRows.contains("eem.IWillFireNoBullet v2.4\tpk\t0\t0"), "IWillFireNoBullet on pk");
     }
 }
