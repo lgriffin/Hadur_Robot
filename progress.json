@@ -1,0 +1,28 @@
+{
+ "plan": "pc-locks46",
+ "updated": 1796163800.064018,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "lock": {
+   "status": "pending"
+  },
+  "stage": {
+   "status": "pending"
+  },
+  "lock-pk": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
