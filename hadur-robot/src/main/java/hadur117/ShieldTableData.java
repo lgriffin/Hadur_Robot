@@ -916,6 +916,8 @@ final class ShieldTableData {
             "sgp.MadHatter 4.13",            // +2.7
             // pc-locks round 44 (BENCH-306, PR #1164): 48 fresh PC seeds at the live turn time; 12-seed cloud lock held first
             "cf.proto.Shiva 2.2",            // +4.0
+            // pc-locks round 45 (BENCH-309, PR #1172): 48 fresh PC seeds at the live turn time; 12-seed cloud lock held first
+            "cf.star.Star2 1.23",            // +2.9
         };
     }
 

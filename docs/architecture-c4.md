@@ -757,7 +757,7 @@ flowchart LR
 | `mimicOns()` | `mimic-on:` | MOVE-34 | 25 | Learning-gun mimics join the aim members |
 | `patternMimics()`, `patternMegas()` | `pm-mimic:`, `pm-megas:` | MOVE-56, MOVE-58 | 7, 7 | A pattern-matcher mimic (AutoBot's or cw.megas's form) joins the aim members |
 | `aimWeights()` | `aim-weight:` | MOVE-67 | 4 | The simple aims' standing weight at prior 1.0 instead of 0.1 |
-| `velocityJitters()`, `speedBands()` | `velocity-jitter:`, `speed-band:` | MOVE-44, MOVE-45 | 5, 2 | Never exactly full speed or zero; a random top speed of 7 to 8 |
+| `velocityJitters()`, `speedBands()` | `velocity-jitter:`, `speed-band:` | MOVE-44, MOVE-45 | 6, 2 | Never exactly full speed or zero; a random top speed of 7 to 8 |
 | `steadyOrbits()` | `steady-orbit:` | MOVE-47 | 4 | No stop option and reversal hysteresis |
 | `headOnFloors()` | `head-on-floor:` | MOVE-71 | 1 | A danger floor on the fire bearing of a mostly head-on shooter |
 | `distPins()` | `dist-pin:` | DIST-4 | 3 | A pinned desired distance |
