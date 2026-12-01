@@ -1,6 +1,6 @@
 # Queue pc-team-moves: progress
 
-Updated 2026-12-01 16:51:35 PC time (16:51 UTC), runner pid 102592.
+Updated 2026-12-01 17:06:42 PC time (17:06 UTC), runner pid 102592.
 
 - `tvprep` done, exit 0 in 3 min
 - `tvpmv` done, exit 0 in 16 min
@@ -53,21 +53,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tvmv
 
-**828 of 1080 battles** (77%), 0 failed. Running 2.3 h, 367 battles/h, about 41 min left (ends ~17:32 PC time). Last battle 0 min ago.
-Skipped turns a battle: 3.4 overall, first 100 0.4, last 100 6.6.
+**948 of 1080 battles** (88%), 0 failed. Running 2.5 h, 378 battles/h, about 21 min left (ends ~17:27 PC time). Last battle 0 min ago.
+Skipped turns a battle: 4.3 overall, first 100 0.4, last 100 11.5.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 828 |
+| `fails 10` | halt | ok | 0 failed of 948 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 6.8 a battle over the last 200 (first 200: 2.9) |
+| `skips 60 over 200` | halt | ok | 9.1 a battle over the last 200 (first 200: 2.9) |
 
-Stopping now would leave 252 battles unrun (about 41 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 132 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:55:12 tvpilot exit=0 in 0 s
 11:55:12 start tvbb
 11:55:12 watching tvbb: 3 stop rule(s)
 12:23:40 progress tvbb: 148/1080 (14%) battles, 312/h, ETA 3.0 h, 0 failed, skips 18.5/battle (last 100)
@@ -82,4 +81,5 @@ Stopping now would leave 252 battles unrun (about 41 min); every battle already 
 15:24:57 progress tvmv: 260/1080 (24%) battles, 320/h, ETA 2.6 h, 0 failed, skips 5.2/battle (last 100)
 15:55:10 progress tvmv: 485/1080 (45%) battles, 369/h, ETA 1.6 h, 0 failed, skips 0.0/battle (last 100)
 16:25:24 progress tvmv: 686/1080 (64%) battles, 377/h, ETA 1.0 h, 0 failed, skips 5.5/battle (last 100)
+16:55:37 progress tvmv: 861/1080 (80%) battles, 371/h, ETA 35 min, 0 failed, skips 5.9/battle (last 100)
 ```
