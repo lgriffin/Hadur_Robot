@@ -1,6 +1,6 @@
 # Queue pc-team-moves: progress
 
-Updated 2026-12-01 13:20:04 PC time (13:20 UTC), runner pid 102592.
+Updated 2026-12-01 13:35:10 PC time (13:35 UTC), runner pid 102592.
 
 - `tvprep` done, exit 0 in 3 min
 - `tvpmv` done, exit 0 in 16 min
@@ -40,21 +40,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tvbb
 
-**574 of 1080 battles** (53%), 0 failed. Running 1.4 h, 406 battles/h, about 1.2 h left (ends ~14:34 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.5 overall, first 100 23.4, last 100 11.1.
+**674 of 1080 battles** (62%), 0 failed. Running 1.7 h, 405 battles/h, about 1.0 h left (ends ~14:35 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.1 overall, first 100 23.4, last 100 6.9.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 574 |
+| `fails 10` | halt | ok | 0 failed of 674 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 14.0 a battle over the last 200 (first 200: 20.3) |
+| `skips 60 over 200` | halt | ok | 9.0 a battle over the last 200 (first 200: 20.3) |
 
-Stopping now would leave 506 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 406 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:22:13 tvprep exit=0 in 181 s
 11:22:13 start tvpmv
 11:22:13 watching tvpmv: 3 stop rule(s)
 11:23:13 progress tvpmv: 0/128 (0%) battles, 0 failed
@@ -69,4 +68,5 @@ Stopping now would leave 506 battles unrun (about 1.2 h); every battle already f
 11:55:12 watching tvbb: 3 stop rule(s)
 12:23:40 progress tvbb: 148/1080 (14%) battles, 312/h, ETA 3.0 h, 0 failed, skips 18.5/battle (last 100)
 12:53:53 progress tvbb: 366/1080 (34%) battles, 374/h, ETA 1.9 h, 0 failed, skips 11.3/battle (last 100)
+13:24:06 progress tvbb: 605/1080 (56%) battles, 408/h, ETA 1.2 h, 0 failed, skips 8.7/battle (last 100)
 ```
