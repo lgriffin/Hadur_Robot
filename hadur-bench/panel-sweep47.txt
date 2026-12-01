@@ -1,4 +1,4 @@
-# 1v1 unswept 90-97 lever sweep (BENCH-311): the 99 robots we score 90-97.5 against, BeepBoop 2+ points ahead on live, outside sweeps 45/46 and the box N step 0, biggest gap first
+# 1v1 unswept 90-97 lever sweep (BENCH-311): the 99 robots we score 90-97.5 against, BeepBoop 2+ points ahead on live, outside sweeps 45/46 and the box N step 0 panels, biggest gap first
 unarmedlad.nano.VirginSteele 2.2 | rank541-band5 | unarmedlad.nano.VirginSteele_2.2.jar
 nz.jdc.nano.NeophytePRAL 1.4 | rank329-band4 | nz.jdc.nano.NeophytePRAL_1.4.jar
 deo.FlowerBot 1.0 | rank223-band4 | deo.FlowerBot_1.0.jar
@@ -20,7 +20,6 @@ stelo.MirrorMicro 1.1 | rank605-band5 | stelo.MirrorMicro_1.1.jar
 slugzilla.SNGPattern 1.0 | rank549-band5 | slugzilla.SNGPattern_1.0.jar
 rz.SmallDevil 1.502 | rank590-band5 | rz.SmallDevil_1.502.jar
 nz.jdc.nano.AralT 1.1 | rank463-band5 | nz.jdc.nano.AralT_1.1.jar
-vft.Valkyrie 1.0 | rank907-band6 | vft.Valkyrie_1.0.jar
 stranger.nano.TestBot 1.0 | rank822-band6 | stranger.nano.TestBot_1.0.jar
 sos.SOS 1.0 | rank265-band4 | sos.SOS_1.0.jar
 scheronimus.AntiRebel 1.1 | rank403-band5 | scheronimus.AntiRebel_1.1.jar
@@ -90,7 +89,6 @@ vort.Chaser 0.0.3 | rank1044-band6 | vort.Chaser_0.0.3.jar
 spinnercat.CopyKat 1.2.3 | rank460-band5 | spinnercat.CopyKat_1.2.3.jar
 slugzilla.OrbitLinear 1.1 | rank839-band6 | slugzilla.OrbitLinear_1.1.jar
 sheldor.melee.nano.TestMelee 0.1 | rank811-band6 | sheldor.melee.nano.TestMelee_0.1.jar
-sgp.ShiningBeetle 1.1 | rank855-band6 | sgp.ShiningBeetle_1.1.jar
 lrem.micro.MoggFanatic 0.2 | rank594-band5 | lrem.micro.MoggFanatic_0.2.jar
 kawigi.mini.Coriantumr 1.1 | rank319-band4 | kawigi.mini.Coriantumr_1.1.jar
 ethdsy.Malacka 2.4 | rank649-band5 | ethdsy.Malacka_2.4.jar
@@ -98,3 +96,5 @@ agrach.MicroDalek 1.0 | rank859-band6 | agrach.MicroDalek_1.0.jar
 urdos.URDOS 1.3 | rank412-band5 | urdos.URDOS_1.3.jar
 jbot.Rabbit2 1.1 | rank306-band4 | jbot.Rabbit2_1.1.jar
 adt.Ar2 1.0 | rank1005-band6 | adt.Ar2_1.0.jar
+KiraNL.Chupacabra 0.5 | rank296-band4 | KiraNL.Chupacabra_0.5.jar
+EBBU.Sim2 1.02 | rank1020-band6 | EBBU.Sim2_1.02.jar

@@ -19,7 +19,6 @@ stelo.MirrorMicro 1.1
 slugzilla.SNGPattern 1.0
 rz.SmallDevil 1.502
 nz.jdc.nano.AralT 1.1
-vft.Valkyrie 1.0
 stranger.nano.TestBot 1.0
 sos.SOS 1.0
 scheronimus.AntiRebel 1.1
@@ -89,7 +88,6 @@ vort.Chaser 0.0.3
 spinnercat.CopyKat 1.2.3
 slugzilla.OrbitLinear 1.1
 sheldor.melee.nano.TestMelee 0.1
-sgp.ShiningBeetle 1.1
 lrem.micro.MoggFanatic 0.2
 kawigi.mini.Coriantumr 1.1
 ethdsy.Malacka 2.4
@@ -97,3 +95,5 @@ agrach.MicroDalek 1.0
 urdos.URDOS 1.3
 jbot.Rabbit2 1.1
 adt.Ar2 1.0
+KiraNL.Chupacabra 0.5
+EBBU.Sim2 1.02
