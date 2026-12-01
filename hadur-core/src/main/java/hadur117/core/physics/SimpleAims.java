@@ -18,7 +18,6 @@ package hadur117.core.physics;
  * randomness.</p>
  */
 public final class SimpleAims {
-
     /** Head-on: straight at where we stood. */
     public static final int HEAD_ON = 0;
     /** Linear: along our heading at our velocity, until the bullet catches us. */
@@ -41,8 +40,6 @@ public final class SimpleAims {
     public static final int TYPES = 8;
     /** Lags: the wave's tick and the two ticks before. */
     public static final int LAGS = 3;
-    /** A state's length. */
-    public static final int STATE = 9;
     /** All the entries, {@code LAGS * TYPES}. */
     public static final int COUNT = LAGS * TYPES;
     /** Ticks a prediction may run; a bullet slower than us never catches us otherwise. */

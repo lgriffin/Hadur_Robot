@@ -29,7 +29,6 @@ import java.util.*;
  *     for the surf
  */
 public class KnnView<T> {
-
     /**
      * This view's weight when several views' neighbours are combined (the anti-surfer gun's
      * density, the surf's danger). 1 unless set.
@@ -338,17 +337,6 @@ public class KnnView<T> {
     /** Forgets the cached neighbour lists (see {@link #cachedNeighbors}). */
     public void clearCache() {
         cachedNeighbors.clear();
-    }
-
-    /**
-     * Whether the view has data and {@link #thresholdsMet(double, double)}.
-     *
-     * @param hitPercentage the enemy's hit percentage, 0 to 100
-     * @param marginOfError its margin of error, in percentage points
-     * @return true when the view should count
-     */
-    public boolean enabled(double hitPercentage, double marginOfError) {
-        return size() > 0 && thresholdsMet(hitPercentage, marginOfError);
     }
 
     /**

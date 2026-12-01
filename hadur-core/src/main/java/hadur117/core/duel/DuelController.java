@@ -73,7 +73,6 @@ import java.util.Map;
  * A2.</p>
  */
 public final class DuelController {
-
     /** The field's walls, shared by every subsystem that predicts movement. */
     private final BattleField battleField;
     /** Robocode's movement rules, run forward for precise prediction. */
@@ -2527,24 +2526,6 @@ public final class DuelController {
             case DEFAULT: return GunController.Stakes.DEFAULT;
             default: return GunController.Stakes.NORMAL;
         }
-    }
-
-    /**
-     * POW-11: our battle-long hit rate over all our resolved duel bullets.
-     *
-     * @return the rate with its margin of error
-     */
-    public Estimate ourBattleHitRate() {
-        return ourRates.estimate();
-    }
-
-    /**
-     * POW-11: their battle-long hit rate over all their resolved bullets.
-     *
-     * @return the rate with its margin of error
-     */
-    public Estimate theirBattleHitRate() {
-        return theirRates.estimate();
     }
 
     /**

@@ -29,7 +29,6 @@ import java.util.List;
  * {@link #addSurfSample} and {@link #dropSeeds}.</p>
  */
 public final class OpponentProfile {
-
     /** Distance bands of 150 px: under 150, 150-300, 300-450, 450-600, 600 and over. */
     public static final int BANDS = 5;
     /** Bullet power bins of width 0.5 from 0.1 to 3.0; the last bin, [2.5, 3.0], also takes 3.0 itself. */
@@ -375,11 +374,6 @@ public final class OpponentProfile {
     /** Their hits over those waves, each weighted by our angular width as seen from the shooter. */
     public double normalisedHits() {
         return normalised[1];
-    }
-
-    /** Their normalised hit rate on us, or NaN before any wave. */
-    public double normalisedHitRate() {
-        return normalised[0] == 0 ? Double.NaN : normalised[1] / normalised[0];
     }
 
     /**

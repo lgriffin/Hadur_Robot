@@ -20,10 +20,6 @@ import hadur117.core.model.Wave;
  * summed, over each view's weight times its summed scan weight.</p>
  */
 public final class OracleRecord {
-
-    /** Fields per view before its neighbours: on, weight, count. */
-    public static final int VIEW_HEAD = 3;
-
     private OracleRecord() { }
 
     /**

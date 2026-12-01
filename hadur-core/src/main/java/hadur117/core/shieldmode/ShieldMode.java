@@ -66,15 +66,8 @@ import java.util.Locale;
  * list is bounded (RES-2).</p>
  */
 public final class ShieldMode {
-
     /** Head-on bases for a bullet's heading; see {@link #onEnemyShot}. */
     public static final int BASES = 4;
-    /**
-     * Heading predictors: each base as is, plus a learned offset, and plus a learned offset
-     * times our lateral direction (a guess-factor gun that has only seen us still still
-     * flips its tiny offset with the way we last moved).
-     */
-    public static final int PREDICTORS = 3 * BASES;
     /** Head-on bases with SHIELD-12's body-turn base. */
     public static final int MAX_BASES = BASES + 1;
     /** How close a predicted heading must be to count as exact. */

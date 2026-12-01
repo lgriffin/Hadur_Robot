@@ -21,7 +21,6 @@ import java.awt.geom.Point2D;
  * (it writes into an order builder).</p>
  */
 public final class DiaUtils {
-
     private DiaUtils() {}
 
     /**
@@ -66,17 +65,6 @@ public final class DiaUtils {
      */
     public static double absoluteBearing(Point2D.Double src, Point2D.Double target) {
         return Math.atan2(target.x - src.x, target.y - src.y);
-    }
-
-    /**
-     * The sign of {@code d}, taking 0 as +1, for a direction that must be one way or the
-     * other. Nothing in the core calls it at present.
-     *
-     * @param d any value
-     * @return -1 if {@code d} is negative, else +1
-     */
-    public static int nonZeroSign(double d) {
-        return d < 0 ? -1 : 1;
     }
 
     /**
@@ -135,19 +123,6 @@ public final class DiaUtils {
      */
     public static int bulletTicksFromSpeed(double distance, double speed) {
         return (int) Math.ceil(distance / speed);
-    }
-
-    /**
-     * {@link #bulletTicksFromSpeed(double, double)} for a bullet of {@code power}, whose
-     * speed is 20 - 3 × power (unlike {@link Rules#getBulletSpeed(double)}, the power is not
-     * clamped).
-     *
-     * @param distance the distance, in px
-     * @param power the bullet's power, in energy
-     * @return the flight time, in ticks
-     */
-    public static int bulletTicksFromPower(double distance, double power) {
-        return (int) Math.ceil(distance / (20.0 - 3.0 * power));
     }
 
     /**

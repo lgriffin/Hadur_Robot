@@ -28,7 +28,6 @@ import java.util.*;
  * positive in the target's orbit direction.</p>
  */
 public class AntiSurferGun {
-
     /** Candidate offsets across the escape angle; odd, so head-on is one of them. */
     private static final int FIRING_ANGLES = 59;
     private static final String[] VIEW_NAMES = {"asView1", "asView2", "asView3", "asView4"};
@@ -167,7 +166,7 @@ public class AntiSurferGun {
      * per ten points, capped at 125, 400, 1,500 and 4,000 points (RES-2), learning from every
      * wave including virtual ones, but not in melee.
      *
-     * @return the views, in the order of {@link #viewNames()}
+     * @return the views, in the order of {@code VIEW_NAMES}
      */
     public List<KnnView<TimestampedFiringAngle>> createViews() {
         AntiSurferFormula formula = new AntiSurferFormula();
@@ -181,11 +180,4 @@ public class AntiSurferGun {
         return views;
     }
 
-    /**
-     * The anti-surfer views' keys in a {@link GunController} view map. The array itself is
-     * returned, not a copy, so callers must not change it.
-     */
-    public static String[] viewNames() {
-        return VIEW_NAMES;
-    }
 }

@@ -25,7 +25,6 @@ import java.awt.geom.Rectangle2D;
  * predictor, the waves, the guns, the surf and the melee brain. It is immutable.</p>
  */
 public class BattleField {
-
     /**
      * Where a robot's centre can be: the field inset by half a robot (18 px) on every side,
      * in px. Note that {@link Rectangle2D#contains(double, double)} treats the top and right
@@ -100,36 +99,6 @@ public class BattleField {
             double testY = sourceLocation.y + Math.cos(testAngle) * distance;
             if (!rectangle.contains(testX, testY)) {
                 wallDistance = (double) x / 100.0;
-                break;
-            }
-        }
-        return wallDistance;
-    }
-
-    /**
-     * How far the target can drive straight along {@code heading}, at full speed, before
-     * its centre leaves the field, as a share of the bullet's flight time: 1.0 means it
-     * would reach the wall just as the bullet arrives. The path is walked a tick (8 px) at a
-     * time for up to two flight times; 2.0 means no wall within that. Nothing in the core
-     * calls it at present.
-     *
-     * @param targetLocation the target's centre
-     * @param distance the bullet's flight distance, in px, which sets its flight time
-     * @param heading the direction the target would drive, in radians
-     * @param bulletPower the bullet's power, which sets its speed
-     * @return ticks to the wall divided by the bullet's flight time in ticks, in [0, 2]
-     */
-    public double directToWallDistance(Point2D.Double targetLocation,
-            double distance, double heading, double bulletPower) {
-        int bulletTicks = DiaUtils.bulletTicksFromPower(distance, bulletPower);
-        double wallDistance = 2.0;
-        double sinH = Math.sin(heading);
-        double cosH = Math.cos(heading);
-        for (int x = 0; x < 2 * bulletTicks; x++) {
-            double testX = targetLocation.x + sinH * 8.0 * x;
-            double testY = targetLocation.y + cosH * 8.0 * x;
-            if (!rectangle.contains(testX, testY)) {
-                wallDistance = (double) x / bulletTicks;
                 break;
             }
         }

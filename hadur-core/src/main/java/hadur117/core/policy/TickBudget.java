@@ -2,7 +2,7 @@ package hadur117.core.policy;
 
 /**
  * The tick budget (TIME-1): how much work the core may do this tick, as a
- * computation level from 0 (everything) to {@link #MAX_LEVEL}. Each level sheds more:
+ * computation level from 0 (everything) to 3. Each level sheds more:
  *
  * <ol>
  * <li>surf only the nearest wave, with the three options (no second wave, no go-to);</li>
@@ -32,11 +32,8 @@ package hadur117.core.policy;
  * which the core copies into the round statistics.</p>
  */
 public final class TickBudget {
-
     /** TIME-1: the share of the allowance past which the next tick sheds a level. */
     public static final double THRESHOLD = 0.70;
-    /** The deepest level: everything that can be shed is shed. Levels are capped here. */
-    public static final int MAX_LEVEL = 3;
 
     /** Whether the last measured tick went over the threshold: one more level (TIME-1). */
     private boolean slow;
