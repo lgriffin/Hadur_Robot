@@ -1,0 +1,4 @@
+# pc-locks46 (BENCH-310) round 46: c is master, aa its A/A copy; pk is master with POW-18 power cap on for eem.IWillFireNoBullet v2.4 alone (plans/locks46-pick.tsv).
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+pk | hadur117.Hadur 3.25.1pk | bisect/hadur117.Hadur_3.25.1pk.jar

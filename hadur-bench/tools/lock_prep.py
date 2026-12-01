@@ -46,6 +46,7 @@ LEVERS = {
     "mtty": ("slistadd,stinylist", ("SHIELD_ADD", "SHIELD_TINY")),  # shield list plus SHIELD-33 tiny-shot waves
     "mv": ("smovelist", ("SHIELD_MOVE",)),
     "md": ("slistdrop", ("SHIELD_DROP",)),
+    "pk": ("pcaplist", ("POWER_CAP",)),  # POW-18 0.2 duel power cap
     "vj": ("vjlist", ("VEL_JITTER",)),
     "sb": ("sblist", ("SPEED_BAND",)),
     "dn": ("dplist", ("DIST_PIN",)),  # dplist builds suffix dn (#891); dp is sdplanlist's

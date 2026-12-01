@@ -1,0 +1,14 @@
+# 1v1 cloud locks, round 46 (BENCH-310): IWillFireNoBullet power cap on 48 fresh PC seeds, padded with twelve robots for the A/A check
+eem.IWillFireNoBullet v2.4 | rank821-band6 | eem.IWillFireNoBullet_v2.4.jar
+zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
+ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
+bvh.mini.Wodan 0.50 | rank315-band4 | bvh.mini.Wodan_0.50.jar
+dsekercioglu.mega.WhiteFang 2.8.1 | rank19-band2 | dsekercioglu.mega.WhiteFang_2.8.1.jar
+sheldor.micro.Continuation 1.1 | rank98-band3 | sheldor.micro.Continuation_1.1.jar
+rdt.Wraith.Wraith 0.3 | rank149-band3 | rdt.Wraith.Wraith_0.3.jar
+fromHell.BlackBox 0.0.2 | rank29-band2 | fromHell.BlackBox_0.0.2.jar
+dmh.robocode.robot.PinkPanther 1.1 | rank385-band4 | dmh.robocode.robot.PinkPanther_1.1.jar
+shu.nitro.LENIN .T34 | rank578-band5 | shu.nitro.LENIN_.T34.jar
+fromHell.C4H10O 1.5.1 | rank193-band3 | fromHell.C4H10O_1.5.1.jar
+cw.megas.Blade 0.8 | rank388-band4 | cw.megas.Blade_0.8.jar
+deo.FlowerBot 1.0 | rank226-band4 | deo.FlowerBot_1.0.jar
