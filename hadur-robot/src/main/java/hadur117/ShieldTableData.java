@@ -914,6 +914,8 @@ final class ShieldTableData {
             "nosteel.Welby 0.0.3",           // +2.7
             // pc-locks round 16 (BENCH-253, PR #975): 12 fresh PC seeds at the live turn time; 12-seed cloud lock held first
             "sgp.MadHatter 4.13",            // +2.7
+            // pc-locks round 44 (BENCH-306, PR #1164): 48 fresh PC seeds at the live turn time; 12-seed cloud lock held first
+            "cf.proto.Shiva 2.2",            // +4.0
         };
     }
 
@@ -1187,6 +1189,18 @@ final class ShieldTableData {
             // pc-locks round 40 (BENCH-253, PR #1129): 48 fresh PC seeds at the live turn time; cloud lock held first
             // pc-locks round 41 (BENCH-253, PR #1138): 100 ticks beat 45 on 48 fresh PC seeds at the live turn time
             "100 kc.mega.BeepBoop 2.0",      // +12.2 at 45, +6.3 more at 100
+        };
+    }
+
+    /**
+     * GUN-28: per-opponent static guess-factor gun, one line each: the broken firing waves before it aims, then the
+     * name. For opponents whose movement leaves one all-history guess-factor peak that our segmented, decaying guns
+     * miss. Empty on master; candidate builds add lines here (build-ablation.sh sgflist).
+     *
+     * @return a fresh array of lines
+     */
+    static String[] staticGfs() {
+        return new String[] {
         };
     }
 
