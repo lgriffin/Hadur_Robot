@@ -1,6 +1,6 @@
 # Queue pc-team-moves: progress
 
-Updated 2026-12-01 16:21:22 PC time (16:21 UTC), runner pid 102592.
+Updated 2026-12-01 16:36:29 PC time (16:36 UTC), runner pid 102592.
 
 - `tvprep` done, exit 0 in 3 min
 - `tvpmv` done, exit 0 in 16 min
@@ -53,21 +53,20 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tvmv
 
-**674 of 1080 battles** (62%), 0 failed. Running 1.8 h, 385 battles/h, about 1.1 h left (ends ~17:24 PC time). Last battle 1 min ago.
-Skipped turns a battle: 2.6 overall, first 100 0.4, last 100 5.7.
+**713 of 1080 battles** (66%), 0 failed. Running 2.0 h, 356 battles/h, about 1.0 h left (ends ~17:38 PC time). Last battle 1 min ago.
+Skipped turns a battle: 2.8 overall, first 100 0.4, last 100 6.4.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 674 |
+| `fails 10` | halt | ok | 0 failed of 713 |
 | `stall 30m` | halt | ok | last battle 1 min ago |
-| `skips 60 over 200` | halt | ok | 5.8 a battle over the last 200 (first 200: 2.9) |
+| `skips 60 over 200` | halt | ok | 6.5 a battle over the last 200 (first 200: 2.9) |
 
-Stopping now would leave 406 battles unrun (about 1.1 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 367 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:55:11 start tvpilot
 11:55:12 tvpilot exit=0 in 0 s
 11:55:12 start tvbb
 11:55:12 watching tvbb: 3 stop rule(s)
@@ -82,4 +81,5 @@ Stopping now would leave 406 battles unrun (about 1.1 h); every battle already f
 14:54:43 progress tvmv: 68/1080 (6%) battles, 221/h, ETA 4.6 h, 0 failed, skips 0.1/battle (last 100)
 15:24:57 progress tvmv: 260/1080 (24%) battles, 320/h, ETA 2.6 h, 0 failed, skips 5.2/battle (last 100)
 15:55:10 progress tvmv: 485/1080 (45%) battles, 369/h, ETA 1.6 h, 0 failed, skips 0.0/battle (last 100)
+16:25:24 progress tvmv: 686/1080 (64%) battles, 377/h, ETA 1.0 h, 0 failed, skips 5.5/battle (last 100)
 ```
