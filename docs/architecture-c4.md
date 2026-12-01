@@ -16,7 +16,7 @@ Requirement IDs (ROLE-3, TMODE-34 and so on) are those of [requirements/](requir
 | | 1v1 | Melee | Team |
 |---|---|---|---|
 | Rumble | RoboRumble | MeleeRumble (10 robots) | TeamRumble (5 v 5) |
-| Jar | `hadur117.Hadur_<v>.jar` | the same jar | `hadur117.HadurTeam_<v>.jar`: five `hadur117.Hadur` |
+| Jar | `hadur117.Hadur_<v>.jar` | the same jar | `hadur117.HadurTeam_<v>.jar`: `hadur117.Hadur` and four members of the same code (TMODE-65) |
 | Charter (fixed at tick 0, ROLE-1) | `DUEL` | `MELEE` | `TEAM` |
 | Brains built (ROLE-6) | Duel only | Melee, then Duel | Melee, then Duel (the Team role is not built) |
 | Who drives | `DuelController` every tick | `MeleeController` while 2+ opponents live, then `DuelController` | the same as melee, with `TeamLink` wrapped round both |

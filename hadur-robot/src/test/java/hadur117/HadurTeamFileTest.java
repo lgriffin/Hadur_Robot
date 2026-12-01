@@ -9,18 +9,19 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** A5: the team jar's team file names five of the solo robot, at the solo robot's version. */
+/** A5, TMODE-65: the team jar's team file names the leader and four family members, at the solo robot's version. */
 class HadurTeamFileTest {
 
     @Test
-    @DisplayName("the team is five hadur117.Hadur at the robot's version, and carries that version")
+    @Tag("TMODE-65")
+    @DisplayName("the team is the leader, one radar member and three Droids, all at the robot's version, which the team carries")
     void teamMatchesTheRobot() throws IOException {
         Properties robot = new Properties();
         try (InputStream in = Hadur.class.getResourceAsStream("/hadur117/Hadur.properties")) {
@@ -32,8 +33,32 @@ class HadurTeamFileTest {
             team.load(in);
         }
         assertEquals(version, team.getProperty("team.version"));
-        assertEquals(String.join(",", Collections.nCopies(5, "hadur117.Hadur " + version)),
+        assertEquals(String.join(",", "hadur117.Hadur " + version, "hadur117.HadurB " + version,
+            "hadur117.HadurDroidC " + version, "hadur117.HadurDroidD " + version, "hadur117.HadurDroidE " + version),
             team.getProperty("team.members"));
+    }
+
+    @Test
+    @Tag("TMODE-65")
+    @DisplayName("each member class has its properties at the robot's version, the Droids implement Droid, and the leader is first")
+    void membersMatchTheRobot() throws Exception {
+        Properties robot = new Properties();
+        try (InputStream in = Hadur.class.getResourceAsStream("/hadur117/Hadur.properties")) {
+            robot.load(in);
+        }
+        for (String m : new String[] {"HadurB", "HadurDroidC", "HadurDroidD", "HadurDroidE"}) {
+            Properties p = new Properties();
+            try (InputStream in = Hadur.class.getResourceAsStream("/hadur117/" + m + ".properties")) {
+                assertTrue(in != null, m + ".properties");
+                p.load(in);
+            }
+            assertEquals("hadur117." + m, p.getProperty("robot.classname"));
+            assertEquals(robot.getProperty("robot.version"), p.getProperty("robot.version"), m);
+            Class<?> c = Class.forName("hadur117." + m);
+            assertEquals(Hadur.class, c.getSuperclass(), m);
+            assertEquals(m.startsWith("HadurDroid"), robocode.Droid.class.isAssignableFrom(c), m);
+        }
+        assertTrue(!robocode.Droid.class.isAssignableFrom(Hadur.class), "the leader keeps its radar");
     }
 
     @Test

@@ -34,7 +34,7 @@ class PackageNameTest {
             team.load(in);
         }
         for (String member : team.getProperty("team.members").split(",")) {
-            assertTrue(member.startsWith("hadur117.Hadur "), member);
+            assertTrue(member.startsWith("hadur117.Hadur"), member);
         }
     }
 }
