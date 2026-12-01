@@ -16,3 +16,10 @@
 01:57:35 progress screen: 6772/9504 (71%) battles, 2208/h, ETA 1.2 h, 0 failed, skips 15.9/battle (last 100), aa -0.01, sp2 -0.10, rp +0.03, pm +0.02, pmx -0.01, qw -0.05, hof -0.15, zl +0.01, fq -0.00, vj -0.08, gl -0.00
 02:27:46 progress screen: 7943/9504 (84%) battles, 2334/h, ETA 40 min, 0 failed, skips 19.2/battle (last 100), aa -0.01, sp2 -0.11, rp +0.02, pm +0.02, pmx -0.01, qw -0.04, hof -0.14, zl +0.01, fq +0.00, vj -0.09, gl -0.00
 02:58:00 progress screen: 9007/9504 (95%) battles, 2110/h, ETA 14 min, 0 failed, skips 14.1/battle (last 100), aa -0.01, sp2 -0.13, rp +0.02, pm +0.01, pmx -0.01, qw -0.04, hof -0.15, zl +0.01, fq +0.00, vj -0.08, gl -0.00
+03:28:08 progress screen: 9502/9504 (100%) battles, 980/h, ETA 0 min, 0 failed, skips 13.4/battle (last 100), aa -0.01, sp2 -0.12, rp +0.02, pm +0.01, pmx -0.01, qw -0.05, hof -0.15, zl +0.01, fq +0.00, vj -0.08, gl -0.01
+03:31:53 screen exit=0 in 16077 s
+03:31:53 start gate
+03:31:54 gate exit=0 in 1 s
+03:31:54 start pr
+03:32:03 pr exit=0 in 8 s
+03:32:03 ALLDONE
