@@ -152,6 +152,55 @@ public class SurfMover {
         return way;
     }
 
+    /**
+     * MOVE-95: with a margin above 0, the three options within that share of the best danger are
+     * a near-tie, and the surf picks one at random, once per wave (not per tick), instead of
+     * the least danger. Off at 0.
+     */
+    private double mixMargin;
+    private final java.util.Random mixRandom = new java.util.Random(95);
+    private Wave mixWave;
+    private SurfOption mixChoice;
+
+    /**
+     * MOVE-96: the danger of a leg that ends the look-ahead (no further wave) is scaled by 1 plus
+     * these weights times the end state's penalties: wall room under 100 px, and having just reversed.
+     */
+    private double terminalWall;
+    private double terminalRev;
+
+    /** MOVE-95 and MOVE-96, both off at 0. */
+    public void setPathMix(double margin, double wall, double rev) {
+        this.mixMargin = margin;
+        this.terminalWall = wall;
+        this.terminalRev = rev;
+    }
+
+    private SurfOption mixPick(Wave wave, SurfOption pick, double ccw, double stop, double cw) {
+        double best = Math.min(ccw, Math.min(stop, cw));
+        if (best <= 0) return pick;
+        double limit = best * (1 + mixMargin);
+        if (wave != mixWave) {
+            mixWave = wave;
+            java.util.List<SurfOption> near = new java.util.ArrayList<>();
+            if (ccw <= limit) near.add(SurfOption.COUNTER_CLOCKWISE);
+            if (stop <= limit) near.add(SurfOption.STOP);
+            if (cw <= limit) near.add(SurfOption.CLOCKWISE);
+            mixChoice = near.get(mixRandom.nextInt(near.size()));
+        }
+        double d = mixChoice == SurfOption.STOP ? stop : mixChoice == SurfOption.CLOCKWISE ? cw : ccw;
+        return d <= limit ? mixChoice : pick;
+    }
+
+    private double terminalPenalty(RobotState end, SurfOption option, boolean prevClockwise) {
+        double w = battleField.width, h = battleField.height;
+        double d = Math.min(Math.min(end.location.x, w - end.location.x),
+            Math.min(end.location.y, h - end.location.y));
+        double wall = Math.max(0, Math.min(1, (100 - d) / 100));
+        boolean reversed = option != SurfOption.STOP && (option == SurfOption.CLOCKWISE) != prevClockwise;
+        return terminalWall * wall + (reversed ? terminalRev : 0);
+    }
+
     /** MOVE-47: the other way round must be under this share of the current way's danger to reverse. */
     static final double ORBIT_REVERSE_SHARE = 0.5;
     private boolean steadyOrbit;
@@ -502,6 +551,7 @@ public class SurfMover {
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit);
+        if (mixMargin > 0) pick = mixPick(surfWave, pick, ccwDanger, stopDanger, cwDanger);
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
@@ -697,6 +747,11 @@ public class SurfMover {
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
         // the log, so the options do not see each other's states.
         List<PlanInterval> nextChain = List.of();
+        if ((terminalWall > 0 || terminalRev > 0) && danger > 0 && danger < cutoff
+                && (surfWaveIndex + 1 >= numWaves
+                    || moveCtrl.findSurfableWave(surfWaveIndex + 1, myState) == null)) {
+            danger *= 1 + terminalPenalty(passedState, option, prevClockwise);
+        }
         if (surfWaveIndex + 1 < numWaves && danger < cutoff) {
             double nextCcw = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.COUNTER_CLOCKWISE, predictClockwise, surfWaveIndex + 1,

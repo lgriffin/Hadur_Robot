@@ -418,6 +418,22 @@ gtolerance="0.05"
 [[ ",$1," == *,gtol,* ]] && gtolerance="(in.others() >= 3 && core.livingTeammates().isEmpty() ? 2.0 : 0.05)"
 for a in "${list[@]}"; do
     case "$a" in
+        pathmix)
+            edit "$movedesign" "static final double PATH_MIX = 0;" "static final double PATH_MIX = 0.15;"
+            version="${version}mxa" ;;
+        pathmix30)
+            edit "$movedesign" "static final double PATH_MIX = 0;" "static final double PATH_MIX = 0.30;"
+            version="${version}mxb" ;;
+        termwall)
+            edit "$movedesign" "static final double TERM_WALL = 0;" "static final double TERM_WALL = 0.5;"
+            version="${version}tqw" ;;
+        termrev)
+            edit "$movedesign" "static final double TERM_REV = 0;" "static final double TERM_REV = 0.3;"
+            version="${version}tqr" ;;
+        termboth)
+            edit "$movedesign" "static final double TERM_WALL = 0;" "static final double TERM_WALL = 0.5;"
+            edit "$movedesign" "static final double TERM_REV = 0;" "static final double TERM_REV = 0.3;"
+            version="${version}tqb" ;;
         aa)
             version="${version}aa" ;;
         bb)

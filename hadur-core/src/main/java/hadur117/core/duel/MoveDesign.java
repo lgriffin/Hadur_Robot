@@ -106,6 +106,13 @@ final class MoveDesign {
      */
     static final boolean KEEP_SHADOWS = true;
 
+    /** MOVE-95: share of the best danger within which the surf picks a path at random, once per wave. Off at 0. */
+    static final double PATH_MIX = 0;
+    /** MOVE-96: weight of the wall-room penalty at the end of the look-ahead. Off at 0. */
+    static final double TERM_WALL = 0;
+    /** MOVE-96: weight of the just-reversed penalty at the end of the look-ahead. Off at 0. */
+    static final double TERM_REV = 0;
+
     private MoveDesign() { }
 
     /**

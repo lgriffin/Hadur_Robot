@@ -331,6 +331,9 @@ public final class DuelController {
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
+        if (enemiesTotal == 1) {
+            this.surfMover.setPathMix(MoveDesign.PATH_MIX, MoveDesign.TERM_WALL, MoveDesign.TERM_REV);
+        }
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
         this.surfMover.setSurfKeyRecord(MoveDesign.SURF_KEY_RECORD);
         this.shadowAvoidance = new ShadowAvoidance(fieldWidth, fieldHeight);
