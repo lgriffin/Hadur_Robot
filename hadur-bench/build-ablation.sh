@@ -50,6 +50,9 @@
 #         charge, score, and hand it energy back.
 #   burn  an enemy under 20 energy is shot at power 0.1 only, so it runs itself dry by firing. Suffix bo.
 #         Screened with fin,rwall as the "let it burn out" endgame of the easy-robot dodge study.
+#   slock  MOVE-91 on: once 40% of 3+ enemy bullets read match a simple aim, the simple aim members take
+#         aim prior 4 (each aim 2/3 of the views' weight) for the rest of the battle, once our bullet damage leads 3:1 (150+). Suffix sk. The easy-robot dodge study, round 2: linear
+#         guns at power 3 hit us 3x BeepBoop's rate, and the members learn a simple gun only from hits.
 #   clinch  MOVE-75 on: within 62 px of the enemy the drive leaves on the heading that ends furthest from it,
 #         until 110 px. Suffix cb. The easy-robot dodge study: we sit touching the enemy near walls.
 #   clinch100  the same from 100 px until 160 px. Suffix cc.
@@ -467,6 +470,9 @@ for a in "${list[@]}"; do
             edit "$duel" "        if (end3) bulletPower = killPower;" "        if (end3) bulletPower = killPower;
         if (enemiesTotal <= 1 && e.energy() > 0 && e.energy() < 20) bulletPower = Math.min(bulletPower, 0.1);"
             version="${version}bo" ;;
+        slock)
+            edit "$movedesign" "static final boolean SIMPLE_LOCK = false;" "static final boolean SIMPLE_LOCK = true;"
+            version="${version}sk" ;;
         clinch)
             edit_or_on "$movedesign" "static final boolean CLINCH_BREAK = false;" "static final boolean CLINCH_BREAK = true;"
             version="${version}cb" ;;
@@ -1223,7 +1229,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist)" >\&2; exit 2 ;;
     esac
 done
 
