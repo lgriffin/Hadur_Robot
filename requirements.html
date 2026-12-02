@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 621 of 621 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 622 of 622 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1961,6 +1961,11 @@ traceability check reads. 621 of 621 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-311</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-sweep47</code> card ([<code>hadur-bench/plans/pc-sweep47.queue</code>](../../hadur-bench/plans/pc-sweep47.queue)): beside aa its A/A copy, ten per-opponent lever arms (rp, pm, pmx, zl, fq, vj, gl, pk, x0, sb) on 99 robots we score 90-97.5 against, 8 fresh PC seeds, gated per robot against c and against aa apart, with a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcSweep47PlanTest.java">PcSweep47PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-312">
+<div class="req-head"><span class="rid">BENCH-312</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks47</code> card ([<code>hadur-bench/plans/pc-locks47.queue</code>](../../hadur-bench/plans/pc-locks47.queue)): a round 47 lock of <a class="req" href="requirements.html#MOVE-58">MOVE-58</a>&#x27;s pattern-matcher mimic on <code>suh.micro.WallPM 1.00</code> and <a class="req" href="requirements.html#SHIELD-20">SHIELD-20</a>&#x27;s still shot plans on <code>myl.micro.NekoNinja 1.30</code>, read on 48 fresh PC seeds beside c, aa and twelve padding robots, gated at margin 0 with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks47PlanTest.java">PcLocks47PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-308">
 <div class="req-head"><span class="rid">BENCH-308</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
