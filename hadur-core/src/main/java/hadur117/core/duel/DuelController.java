@@ -752,6 +752,11 @@ public final class DuelController {
             double scaled = Math.max(0.1, Math.min(3.0, bulletPower * m));
             if (scaled > bulletPower && !Double.isNaN(killPower)) scaled = Math.max(bulletPower, Math.min(scaled, killPower));
             bulletPower = Double.isNaN(powerCap) ? scaled : Math.min(scaled, powerCap); // a POW-18 cap still holds
+            // CONF-2: a config's floor stands over the band as over every older line: the band may raise the shot but
+            // never takes it under the floor (which applyConfig holds at or under a cap, so the cap still holds).
+            if (config.has(Knob.POW_FLOOR) && e0 >= hardEnergy) {
+                bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
+            }
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
@@ -1812,6 +1817,8 @@ public final class DuelController {
         if (c.isEmpty()) return;
         powerCap = c.get(Knob.POW_CAP, powerCap);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
+        // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
+        if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);

@@ -33,6 +33,12 @@ class ConfigDuelTest {
             for (BotOrders o : orders) if (!Double.isNaN(o.firePower())) most = Math.max(most, o.firePower());
             return most;
         }
+
+        double leastFired() {
+            double least = Double.POSITIVE_INFINITY;
+            for (BotOrders o : orders) if (o.firePower() > 0) least = Math.min(least, o.firePower());
+            return least;
+        }
     }
 
     private static Seen play(List<String> lines, int enemies) {
@@ -68,6 +74,28 @@ class ConfigDuelTest {
         Seen capped = play(List.of("config: pow.cap=0.3 a.B"), 1);
         assertTrue(plain.mostFired() > 0.3, "the round fires above the cap without the line: " + plain.mostFired());
         assertTrue(capped.mostFired() > 0 && capped.mostFired() <= 0.3, "and never with it: " + capped.mostFired());
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
+    void capStandsOverTheFloor() {
+        Seen s = play(List.of("config: pow.cap=0.3,pow.floor=1.5,pow.floor-energy=0 a.B"), 1);
+        assertEquals(0.3, s.values()[1], "the floor is held at the cap");
+        assertTrue(s.mostFired() > 0 && s.mostFired() <= 0.3, "no shot above the cap: " + s.mostFired());
+        Seen older = play(List.of("power-cap: a.B", "config: pow.floor=1.5 a.B"), 1);
+        assertEquals(DuelController.CAP_POWER, older.values()[1], "an older cap line holds a config floor too");
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("a config's floor stands over an older power band that would scale the shot under it")
+    void floorStandsOverABand() {
+        List<String> band = List.of("power-band: 0.2 0.2 0.2 0.2 a.B");
+        Seen banded = play(band, 1);
+        assertTrue(banded.leastFired() < 1.0, "the band alone fires light: " + banded.leastFired());
+        Seen floored = play(List.of(band.get(0), "config: pow.floor=1.0,pow.floor-energy=0 a.B"), 1);
+        assertTrue(floored.leastFired() >= 1.0, "with the floor no shot is under it: " + floored.leastFired());
     }
 
     @Test

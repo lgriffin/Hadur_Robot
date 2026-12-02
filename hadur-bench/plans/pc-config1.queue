@@ -6,7 +6,8 @@
 #             kd30 mov.dist=300, kd45 mov.dist=450 (DIST-4 at two closer distances)
 #   power     kc10 pow.cap=1.0, kc15 pow.cap=1.5 (POW-18 between the shipped 0.5 and no cap)
 #             kf15 pow.floor=1.5 from 40 energy, kf25 pow.floor=2.5 from 30 energy (POW-19 above the shipped 0.6 from 60)
-#   gun       kgt  gun.trip=1 (GUN-8 alone, without the rest of the gun stack), kgu gun.undecayed=1 (GUN-10 alone)
+#   gun       kgt  gun.trip=1,gun.free=0,gun.undecayed=0 (GUN-8 alone), kgu gun.undecayed=1,gun.trip=0,gun.free=0 (GUN-10 alone);
+#             each sets the other two parts off, so the panel's five gun-stack robots are read on the one part as well
 #   radar     kr15 rad.lock=1.5 (the radar lock turns 1.5 times the angle to the enemy, not twice)
 # Every knob list names every panel robot, and a config value stands over the robot's older lines; master plays every other
 # robot, team and melee bit for bit as before (CONF-2: no line, no change; never off a duel).
@@ -28,7 +29,7 @@
 # Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for Leigh on any stop.
 #   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
 #   screen     panel-config1.txt, c / aa and the ten knob arms, 8 fresh seeds from 307000, in work/pc-config1-scr
-#   gate       checks no arm lost over a tenth of its battles, then the multiarm pooled table and the per-robot tables of every
+#   gate       checks every one of the twelve arms is there and none lost over a tenth of its battles, then the multiarm pooled table and the per-robot tables of every
 #              knob against c and against aa separately
 # Leigh starts it once the PC is free:
 #   git checkout master && git pull
@@ -60,7 +61,7 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-config1.txt --seeds 8 --seed-bas
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kdt kc10 kc15 kf15 kf25 kd30 kd45 kgt kgu kr15 --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-per-robot-$k.md --out-tsv ${OUT}/pc-config1-per-robot-$k.tsv || exit 1; done
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-config1.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if len(n) == 12 and min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kdt kc10 kc15 kf15 kf25 kd30 kd45 kgt kgu kr15 --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-per-robot-$k.md --out-tsv ${OUT}/pc-config1-per-robot-$k.tsv || exit 1; done
   after: screen
 
 pr | bash tools/open_results_pr.sh claude/pc-config1-results "1v1 config-line knob sweep, 100 robots, ten knob settings, 8 fresh PC seeds" ${OUT}/pc-config1-livematch.md ${OUT}/*_pc-config1-*.md ${OUT}/pc-config1-per-robot-vc.tsv ${OUT}/pc-config1-per-robot-vaa.tsv

@@ -45,6 +45,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 - Table: `ShieldTableData.configs()` in the robot, **empty until a PC lock banks a line**.
 - A line is taken whole or skipped whole. Lines for one robot add up; a later value wins.
 - A config value stands over the robot's older lines. A knob that is not set changes nothing.
+- A floor is held at or under the cap, and stands over an older power band.
+- To read one part of a bundled older line alone, set the other parts off in the same line
+  (`gun.trip=1,gun.free=0,gun.undecayed=0`): a knob only changes what it names.
 - Duel only. No config line ever acts in melee or team, and a robot no line names plays tick for tick as before
   (13 replay fixtures, 26,144 ticks, no difference with this PR).
 - Bench arm: `CONFIG=<file> CONFIG_SUFFIX=<suffix> bash ./build-ablation.sh cfglist`, where the file holds
