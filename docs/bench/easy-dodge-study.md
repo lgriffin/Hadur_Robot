@@ -87,9 +87,9 @@ only from its hits, and each simple aim starts at 1/60 of the views' weight. A r
 surf's three options have escaped it, and did the enemy's earlier hits already explain it?) puts about 17 of the 40
 damage a battle in that class.
 
-MOVE-91 (`MoveDesign.SIMPLE_LOCK`, off by default) reads each enemy bullet that reaches us against its wave's simple
+MOVE-91 (`MoveDesign.SIMPLE_LOCK`, off by default) reads each enemy bullet that reaches us (or that one of ours destroys, other than a shield catch) against its wave's simple
 aims. Once 3 or more are read and 40% match, and while our bullet damage this battle leads the enemy's 3 to 1, the
-simple aim members stand at 4 times the views' weight. The lead held in 1% of battles against the top 40 robots and in
+simple aim members take a standing weight of 4 in aim-prior units (each of the 18 at 2/3 of the views' weight, 12 times it together). The lead held in 1% of battles against the top 40 robots and in
 every battle against the 24.
 
 | Panel | Arm | Seeds | vs c | vs aa |

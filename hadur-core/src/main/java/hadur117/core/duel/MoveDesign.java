@@ -62,7 +62,7 @@ final class MoveDesign {
 
     /**
      * MOVE-91: in a duel, once 3 or more of the enemy's bullets that reached us (or met ours) are read and 40% of them
-     * match one of their wave's simple aims, the simple aim members stand at 4 times the views' weight for the rest
+     * match one of their wave's simple aims, the simple aim members take a standing weight of 4 in aim-prior units (each of the 18 at 2/3 of the views' weight, 12 times it together) for the rest
      * of the battle (SimpleAimLock). Off: the easy-robot dodge study's candidate, awaiting its screen.
      */
     static final boolean SIMPLE_LOCK = false;

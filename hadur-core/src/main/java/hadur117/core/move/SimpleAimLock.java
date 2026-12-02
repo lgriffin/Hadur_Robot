@@ -19,7 +19,7 @@ public final class SimpleAimLock {
     public static final int MIN_HITS = 3;
     /** The share of bullets read that must match a simple aim. */
     public static final double SHARE = 0.4;
-    /** The simple aim members' standing weight once locked, against the views' 1. */
+    /** The aims' standing weight once locked, in AimMembers' aim-prior units (3 narrow aims' total, so each of the 18 wide aims stands at 2/3 of the views' 1). */
     public static final double LOCK_PRIOR = 4.0;
     /** The lead in bullet damage, ours over theirs this battle, the lock needs before it acts. */
     public static final double DOMINANCE = 3.0;

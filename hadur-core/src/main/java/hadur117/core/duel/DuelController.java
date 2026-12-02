@@ -1336,7 +1336,8 @@ public final class DuelController {
                 stats.interceptsShadowed++;
             }
             hitWave.bulletHitBullet = true;
-            readSimpleAims(hitWave, e.enemyHeading());
+            // MOVE-91: a shield catch was picked by our own prediction, so it is no evidence of their aim.
+            if (!shieldShot) readSimpleAims(hitWave, e.enemyHeading());
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.enemyHeading(), dodgeEscape(hitWave));
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.enemyHeading());
             // MOVE-30: the bullet's angle scores the aim members, where the switch is on.
