@@ -141,6 +141,17 @@ class LockPrepTest(unittest.TestCase):
         lock_prep.restrict(arms, out, picked)
         self.assertEqual(2, len(open(picked).readlines()))
 
+    def test_restrict_ignores_a_leftover_list_of_an_arm_no_longer_picked(self):
+        out = self.run_prep([("a.A 1", "mtzl", "6.1")])
+        with open(os.path.join(out, "gl.list"), "w") as f:  # left by an earlier prep in the same folder
+            f.write("b.B 2\n")
+        arms = os.path.join(self.d, "arms.tsv")
+        with open(arms, "w") as f:
+            f.write("arm\trobot\topponent\n" + "".join("%s\tH\t%s\n" % r for r in [("mtzl", "a.A 1"), ("gl", "b.B 2")]))
+        picked = os.path.join(self.d, "picked.tsv")
+        lock_prep.restrict(arms, out, picked)
+        self.assertEqual(2, len(open(picked).readlines()))
+
     def test_no_pick_leaves_an_empty_panel(self):
         for rows in ([], None):
             out = self.run_prep(rows)

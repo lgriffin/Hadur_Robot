@@ -289,8 +289,9 @@ def main(pick, panel, base_arms, outdir):
 
 def restrict(arms_tsv, outdir, out):
     lists = {}
+    current = {l.split("|")[0].strip() for l in open(os.path.join(outdir, "lock.arms")) if l.strip() and not l.startswith("#")}
     for fn in sorted(os.listdir(outdir)):
-        if not fn.endswith(".list") or fn.endswith("-pb.list"):
+        if not fn.endswith(".list") or fn.endswith("-pb.list") or fn[:-5] not in current:
             continue
         arm = fn[:-5]
         path = os.path.join(outdir, fn)
