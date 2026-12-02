@@ -27,7 +27,7 @@ class PcApsCheck2PlanTest {
         assertTrue(arms.contains("\naa | hadur117.Hadur 3.25bb | bisect/hadur117.Hadur_3.25bb.jar\n"));
         assertTrue(arms.contains("\nm | hadur117.Hadur " + version + " | bisect/hadur117.Hadur_" + version + ".jar\n"));
         assertTrue(queue.contains("bash ./build-ablation.sh --ref v3.25 aa &&") && queue.contains("bash ./build-ablation.sh --ref v3.25 bb &&"));
-        assertTrue(queue.contains("--set census-live.txt --seeds 2 --seed-base 132000 --arms plans/pc-aps-check2.arms --out ${W} "));
+        assertTrue(queue.contains("--set census-live.txt --seeds 2 --seed-base 150000 --arms plans/pc-aps-check2.arms --out ${W} "));
         assertTrue(queue.contains("--shuffle-jobs\n  after: livematch\n"), "the field waits for the live-match check");
         for (String r : List.of("stop: fails 30", "stop: dead 8", "stop: stall 30m", "stop: aa after 20%")) {
             assertTrue(queue.contains("  " + r + "\n"), r);
