@@ -751,6 +751,8 @@ final class ShieldTableData {
             "oog.mini.AlphaDragon 0.1",            // +2.3
             // pc-locks round 42 (BENCH-253, PR #1148): 48 fresh PC seeds at the live turn time; cloud lock held first
             "davidalves.Firebird 0.25",            // +3.7
+            // pc-locks round 47 (BENCH-312, PR #1181): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "myl.micro.NekoNinja 1.30",            // +2.2 (+2.1 v c, +2.2 v aa)
         };
     }
 
@@ -1916,6 +1918,8 @@ final class ShieldTableData {
             // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
             "simonton.micro.WeeklongObsession 3.4.1", // +4.0
             "slugzilla.SNGPattern 1.0",      // +4.2
+            // pc-locks round 47 (BENCH-312, PR #1181): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "suh.micro.WallPM 1.00",         // +11.7 (+11.2 v c, +12.2 v aa)
         };
     }
 

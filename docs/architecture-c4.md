@@ -740,7 +740,7 @@ flowchart LR
 | shield list | (none) | SHIELD-5 | 306 | Each round opens in shield mode; SHIELD-6 leaves it for the battle if the damage would hold our share under 85% |
 | `moves()` | `shield-move:` | SHIELD-17 | 63 | Saguaro's moving shield opening drive |
 | `aims()` | `shield-aim:` | SHIELD-18 | 230 | The shield starts with this predictor and offset already learned |
-| `stills()` | `shield-still:` | SHIELD-21 | 53 | Shield shots fired from where Hadur stands whenever one casts a shadow |
+| `stills()` | `shield-still:` | SHIELD-21 | 54 | Shield shots fired from where Hadur stands whenever one casts a shadow |
 | `exitLates()`, `exitOffs()` | `shield-exit4:`, `shield-exit0:` | SHIELD-19 | 2, 18 | Later or no damage exit from shield mode |
 | `tinies()` | `shield-tiny:` | SHIELD-33 | 7 | Tiny unexplained energy drops (0.005 to 0.1) reach shield mode as shots |
 | `shieldFloors()` | `shield-floor:` | SHIELD-25 | 1 | No shield shot under 0.4 power |
@@ -755,7 +755,7 @@ flowchart LR
 | `heatJits()` | `heat-jit:` | MOVE-28 | 25 | Stop-and-start surf |
 | `flatOns()` | `flat-on:` | MOVE-32 | 9 | The flattener on |
 | `mimicOns()` | `mimic-on:` | MOVE-34 | 25 | Learning-gun mimics join the aim members |
-| `patternMimics()`, `patternMegas()` | `pm-mimic:`, `pm-megas:` | MOVE-56, MOVE-58 | 7, 7 | A pattern-matcher mimic (AutoBot's or cw.megas's form) joins the aim members |
+| `patternMimics()`, `patternMegas()` | `pm-mimic:`, `pm-megas:` | MOVE-56, MOVE-58 | 7, 8 | A pattern-matcher mimic (AutoBot's or cw.megas's form) joins the aim members |
 | `aimWeights()` | `aim-weight:` | MOVE-67 | 4 | The simple aims' standing weight at prior 1.0 instead of 0.1 |
 | `velocityJitters()`, `speedBands()` | `velocity-jitter:`, `speed-band:` | MOVE-44, MOVE-45 | 6, 2 | Never exactly full speed or zero; a random top speed of 7 to 8 |
 | `steadyOrbits()` | `steady-orbit:` | MOVE-47 | 4 | No stop option and reversal hysteresis |
