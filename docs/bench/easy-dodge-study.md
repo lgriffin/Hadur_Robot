@@ -67,3 +67,39 @@ END-1 and MOVE-46 for all, each alone, read level; power 0.1 against an enemy un
 staying back (longer rounds, more shots taken); adding four mostly head-on robots to the shield list cost 3.3.
 
 The live-field card is `hadur-bench/plans/pc-clinch.queue`.
+
+## Round 2: what master still takes (MOVE-91)
+
+With the contact break and the endgame switches on, master's bullet damage taken on the 70-robot panel fell from 46.6 to
+37.1 a battle (BeepBoop 26.4). Most of what remains of the gap sits on about 100 robots where Hadur scores 85-97 and
+BeepBoop 98+. On the 54 of them with the biggest gap, master takes 94 bullet damage a battle and BeepBoop 39.
+
+| Group (our mode / BeepBoop's) | Robots | Our hit % | BeepBoop's hit % | Gap, damage a battle |
+|---|---|---|---|---|
+| both shield | 20 | 1.02 | 0.14 | 9.5 |
+| we shield, BeepBoop surfs | 8 | 1.07 | 0.23 | 1.6 |
+| we surf, BeepBoop shields | 2 | 3.69 | 0.18 | 9.9 |
+| both surf | 24 | 2.98 | 1.16 | 39.6 |
+
+Where both surf, our hit rate is 2.5 times BeepBoop's at every distance, guess factor, wall distance and round. It is
+worst against linear and circular aims: 2.7% against 0.55%, and 5.1% against 0.9%. The aim members learn a simple gun
+only from its hits, and each simple aim starts at 1/60 of the views' weight. A replay of each hit (would one of the
+surf's three options have escaped it, and did the enemy's earlier hits already explain it?) puts about 17 of the 40
+damage a battle in that class.
+
+MOVE-91 (`MoveDesign.SIMPLE_LOCK`, off by default) reads each enemy bullet that reaches us against its wave's simple
+aims. Once 3 or more are read and 40% match, and while our bullet damage this battle leads the enemy's 3 to 1, the
+simple aim members stand at 4 times the views' weight. The lead held in 1% of battles against the top 40 robots and in
+every battle against the 24.
+
+| Panel | Arm | Seeds | vs c | vs aa |
+|---|---|---|---|---|
+| 24 both-surf robots | lock, no lead gate | 6 | +0.28 +- 0.29 | +0.20 +- 0.28 |
+| 24 both-surf robots | lock, no lead gate | 12 more | +0.29 +- 0.19 | +0.33 +- 0.19 |
+| 24 both-surf robots | lock with lead gate | 6 more | +0.31 +- 0.27 | +0.25 +- 0.24 |
+| top 40 | lock, no lead gate | 4 | -0.87 +- 1.16 | -0.63 +- 1.19 |
+| 70 random easy robots | lock with lead gate | 4 | -0.04 +- 0.15 | -0.01 +- 0.17 |
+
+These ideas were tried and dropped: the first lock (4 hits at 60%, members at weight 1) was level on the 54
+(+0.00 +- 0.45). Shielding the two robots BeepBoop shields and we surf cut their bullet damage, but it cut our own score
+more. The live-field card is `hadur-bench/plans/pc-simplelock.queue`.
