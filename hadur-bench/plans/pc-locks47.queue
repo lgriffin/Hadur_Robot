@@ -4,7 +4,7 @@
 # +12.32 +-1.91 vs aa (both 95% low ends above +8), after +13.4 and +10.6 on the 8-seed screen; and SHIELD-20 zl (still shot plans)
 # on myl.micro.NekoNinja 1.30: +3.08 +-2.94 vs c and +3.54 +-3.20 vs aa (low ends +0.15 and +0.34), after +3.9 and +5.7 on the
 # 8-seed pc-sweep47 read. Twelve robots (Mirage, RougeDC, Wodan, WhiteFang, Continuation, Wraith, BlackBox, PinkPanther, LENIN,
-# C4H10O, Blade, FlowerBot) pad the A/A check on arm aa. The PC reads 48 fresh seeds from 139200 and a line ships only on the PC's own read.
+# C4H10O, Blade, FlowerBot) pad the A/A check on arm aa. The PC reads 48 fresh seeds from 139300 and a line ships only on the PC's own read.
 #
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: each line names one robot; every other robot, team and melee play bit for bit as master.
@@ -17,15 +17,18 @@
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
 # scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Rerun of 2 Dec: the first run (seeds 139200, work/pc-locks47) fought every battle but its A/A read +0.49 +-0.34 over 14 robots, just
+# outside the +-0.45 band, so the gate voided it (WallPM pmx read +11.9, NekoNinja zl +2.5 in the void run). This run is a clean reread
+# on fresh seeds 139300 in a new work folder (work/pc-locks47b); nothing from the first run is reused.
 # Leigh starts it once the PC is free:
 #   git checkout master && git pull
-#   .\queue.ps1 run pc-locks47
+#   .\queue.ps1 run pc-locks47 --fresh
 # 124 live-match battles and 14 robots x 2 arms x 48 = 1344 lock battles, plus WallPM on pmx and NekoNinja on zl (96): 1564. Allow 2.5 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
-set W = work/pc-locks47
+set W = work/pc-locks47b
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
@@ -38,7 +41,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-lock | ./bench-top20.sh ${C} ${P} --set panel-locks47.txt --seeds 48 --seed-base 139200 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks47 --shuffle-jobs
+lock | ./bench-top20.sh ${C} ${P} --set panel-locks47.txt --seeds 48 --seed-base 139300 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks47 --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 30
@@ -49,7 +52,7 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-locks47.txt --seeds 48 --seed-base
 stage | for a in pmx zl; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
   after: lock
 
-lock-pmx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pmx.panel --seeds 48 --seed-base 139200 --arms ${W}-prep/pmx-c.arms --out ${W}-pmx --label pc-locks47-pmx --shuffle-jobs
+lock-pmx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pmx.panel --seeds 48 --seed-base 139300 --arms ${W}-prep/pmx-c.arms --out ${W}-pmx --label pc-locks47-pmx --shuffle-jobs
   after: stage
   watch: field=1217
   stop: fails 30
@@ -57,7 +60,7 @@ lock-pmx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pmx.panel --seeds 48 --see
   stop: skips 60 over 24
   stop: stall 30m
 
-lock-zl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/zl.panel --seeds 48 --seed-base 139200 --arms ${W}-prep/zl-c.arms --out ${W}-zl --label pc-locks47-zl --shuffle-jobs
+lock-zl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/zl.panel --seeds 48 --seed-base 139300 --arms ${W}-prep/zl-c.arms --out ${W}-zl --label pc-locks47-zl --shuffle-jobs
   after: lock-pmx
   watch: field=1217
   stop: fails 30
