@@ -242,10 +242,15 @@ def _list_name(arm, line):
 def main(pick, panel, base_arms, outdir):
     os.makedirs(outdir, exist_ok=True)
     picks = {}
+    cfgs = {}
     for line in (open(pick) if os.path.exists(pick) else []):
         p = line.rstrip("\n").split("\t")
         if len(p) >= 2 and p[0].strip() and not line.startswith("#") and p[1] in LEVERS:
             picks.setdefault(p[1], []).append(p[0].strip())
+        elif len(p) >= 3 and p[0].strip() and not line.startswith("#") and p[1].strip() and "=" in p[2]:
+            # a config arm (CONF-1): column 3 holds the robot's settings, e.g. mov.dist=300
+            picks.setdefault(p[1].strip(), []).append(p[0].strip())
+            cfgs.setdefault(p[1].strip(), []).append("%s %s" % (p[2].strip(), p[0].strip()))
     picked = {n for ns in picks.values() for n in ns}
     rows = [l for l in open(panel) if not l.startswith("#") and l.split("|")[0].strip() in picked]
     with open(os.path.join(outdir, "picks-panel.txt"), "w") as f:
@@ -261,6 +266,12 @@ def main(pick, panel, base_arms, outdir):
             path = os.path.join(outdir, arm + ".list")
             with open(path, "w") as g:
                 g.write("".join(n + "\n" for n in _list_lines(arm, picks[arm])))
+            if arm in cfgs:
+                cpath = os.path.join(outdir, arm + ".cfg")
+                with open(cpath, "w") as g:
+                    g.write("".join(c + "\n" for c in cfgs[arm]))
+                f.write("CONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh cfglist\n" % (cpath.replace(os.sep, "/"), arm))
+                continue
             flavours, envs = LEVERS[arm]
             paths = {}
             for e in envs:
@@ -278,9 +289,12 @@ def main(pick, panel, base_arms, outdir):
 
 def restrict(arms_tsv, outdir, out):
     lists = {}
-    for arm in LEVERS:
-        path = os.path.join(outdir, arm + ".list")
-        if os.path.exists(path):
+    for fn in sorted(os.listdir(outdir)):
+        if not fn.endswith(".list") or fn.endswith("-pb.list"):
+            continue
+        arm = fn[:-5]
+        path = os.path.join(outdir, fn)
+        if True:
             lists[arm] = {_list_name(arm, l) for l in open(path) if l.strip()}
     kept = 0
     with open(arms_tsv) as f, open(out, "w") as g:

@@ -126,6 +126,21 @@ class LockPrepTest(unittest.TestCase):
         for var in ("SHIELD_ADD=", "SHIELD_EXIT4=", "SHIELD_BAIL=", "SHIELD_FIRE="):
             self.assertIn(var, build)
 
+    def test_config_picks_build_one_cfglist_arm_and_restrict_to_it(self):
+        with open(self.arms, "a") as f:
+            f.write("kdt | hadur117.Hadur 3.22kdt | x\n")
+        out = self.run_prep([("a.A 1", "kdt", "mov.drive-through=1"), ("c.C 3", "kdt", "mov.drive-through=1")])
+        self.assertEqual("a.A 1\nc.C 3\n", open(os.path.join(out, "kdt.list")).read())
+        self.assertEqual("mov.drive-through=1 a.A 1\nmov.drive-through=1 c.C 3\n", open(os.path.join(out, "kdt.cfg")).read())
+        build = open(os.path.join(out, "build.sh")).read()
+        self.assertIn("CONFIG=%s CONFIG_SUFFIX=kdt bash ./build-ablation.sh cfglist" % os.path.join(out, "kdt.cfg").replace(os.sep, "/"), build)
+        arms = os.path.join(self.d, "arms.tsv")
+        with open(arms, "w") as f:
+            f.write("arm\trobot\topponent\n" + "".join("%s\tH\t%s\n" % r for r in [("kdt", "a.A 1"), ("kdt", "b.B 2")]))
+        picked = os.path.join(self.d, "picked.tsv")
+        lock_prep.restrict(arms, out, picked)
+        self.assertEqual(2, len(open(picked).readlines()))
+
     def test_no_pick_leaves_an_empty_panel(self):
         for rows in ([], None):
             out = self.run_prep(rows)
