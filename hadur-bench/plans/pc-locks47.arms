@@ -1,0 +1,5 @@
+# pc-locks47 (BENCH-312) round 47: c is master, aa its A/A copy; pmx is master with MOVE-58 on for suh.micro.WallPM 1.00 alone and zl is master with SHIELD-20 still shot plans on for myl.micro.NekoNinja 1.30 alone (plans/locks47-pick.tsv).
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+pmx | hadur117.Hadur 3.25.1pmx | bisect/hadur117.Hadur_3.25.1pmx.jar
+zl | hadur117.Hadur 3.25.1zl | bisect/hadur117.Hadur_3.25.1zl.jar
