@@ -15,6 +15,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.SimpleAimLock;
 import hadur117.core.move.GunMimics;
 import hadur117.core.move.StopAndGo;
 import hadur117.core.physics.ShotDodger;
@@ -1090,6 +1091,8 @@ public final class DuelController {
     };
     /** MOVE-67: whether the table put the simple aim members at weight 1.0 for this opponent. */
     private boolean aimWeightOn;
+    /** MOVE-91: the simple-gun detector, for the battle; null with the switch off. */
+    private final SimpleAimLock simpleAimLock = MoveDesign.SIMPLE_LOCK ? new SimpleAimLock() : null;
     /**
      * MOVE-71: the head-on floor's share against the opponents the table names: about the share of
      * their shots that the five head-on shooters of the B1 forensic fire head-on (44-53%).
@@ -1228,6 +1231,7 @@ public final class DuelController {
             // RAM-20: and teaches the escape's shot model, where the switch is on.
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.heading());
             moveController.logBulletHit(hitWave, bulletLoc, round, in.time());
+            readSimpleAims(hitWave, e.heading());
         }
         if (folder != null && driving) {
             // File the hit under the distance and movement at the wave's fire time when known.
@@ -1327,6 +1331,7 @@ public final class DuelController {
                 stats.interceptsShadowed++;
             }
             hitWave.bulletHitBullet = true;
+            readSimpleAims(hitWave, e.enemyHeading());
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.enemyHeading(), dodgeEscape(hitWave));
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.enemyHeading());
             // MOVE-30: the bullet's angle scores the aim members, where the switch is on.
@@ -1419,6 +1424,19 @@ public final class DuelController {
     /** The duel opponent's energy at its last scan, for the R record. */
     public double lastEnemyEnergy() {
         return lastEnemyEnergy;
+    }
+
+    /**
+     * MOVE-91: reads one enemy bullet into the simple-gun detector; when it locks, the simple aim members take
+     * MOVE-67's weight for the rest of the battle, their scores kept. Duel only; a table's aim-weight line is left as is.
+     */
+    private void readSimpleAims(Wave wave, double bulletHeading) {
+        if (simpleAimLock == null || enemiesTotal > 1 || simpleAimLock.locked()) return;
+        simpleAimLock.observe(wave.simpleAims(), bulletHeading, wave.targetDistance);
+        if (!simpleAimLock.locked() || aimWeightOn) return;
+        AimMembers members = moveController.aimMembers();
+        if (members != null) moveController.setAimMembers(members.keepingScoresWithAimPrior(AimMembers.AIM_WEIGHT_PRIOR));
+        aimWeightOn = true;
     }
 
     /** MEM-2: the round's observations join the profile. A failure here is counted, never thrown. */
