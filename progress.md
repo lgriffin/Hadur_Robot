@@ -1,6 +1,6 @@
 # Queue pc-sweep47: progress
 
-Updated 2026-12-02 07:29:40 PC time (07:29 UTC), runner pid 117592.
+Updated 2026-12-02 07:44:42 PC time (07:44 UTC), runner pid 117592.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**1165 of 9504 battles** (12%), 0 failed. Running 14 min, 5035 battles/h, about 1.7 h left (ends ~09:09 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.2 overall, first 100 16.5, last 100 15.9; engine disables 5.
+**2350 of 9504 battles** (25%), 0 failed. Running 29 min, 4875 battles/h, about 1.5 h left (ends ~09:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.9 overall, first 100 16.5, last 100 14.4; engine disables 8.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 94 | 0 | 96.32 | - | - | - | 16.8 |
-| aa | 99 | 0 | 96.16 | -0.01 (63 robots) | ±0.04 | -0.08 .. +0.06 | 16.6 |
-| rp | 97 | 0 | 96.91 | +0.05 (63 robots) | ±0.05 | -0.02 .. +0.13 | 15.8 |
-| pm | 98 | 0 | 96.38 | +0.03 (63 robots) | ±0.05 | -0.05 .. +0.11 | 16.1 |
-| pmx | 99 | 0 | 95.91 | -0.02 (63 robots) | ±0.04 | -0.07 .. +0.04 | 16.1 |
-| zl | 97 | 0 | 96.11 | -0.01 (63 robots) | ±0.06 | -0.10 .. +0.09 | 16.6 |
-| fq | 101 | 0 | 96.74 | +0.05 (62 robots) | ±0.04 | -0.02 .. +0.12 | 15.9 |
-| vj | 96 | 0 | 96.39 | +0.02 (62 robots) | ±0.05 | -0.06 .. +0.10 | 16.1 |
-| gl | 94 | 0 | 96.13 | -0.01 (61 robots) | ±0.03 | -0.06 .. +0.04 | 15.8 |
-| pk | 99 | 0 | 90.67 | -0.44 (63 robots) | ±0.18 | -0.72 .. -0.16 | 16.4 |
-| x0 | 92 | 0 | 96.39 | +0.01 (62 robots) | ±0.05 | -0.06 .. +0.09 | 16.1 |
-| sb | 99 | 0 | 94.57 | -0.13 (63 robots) | ±0.21 | -0.45 .. +0.18 | 15.8 |
+| c | 195 | 0 | 96.42 | - | - | - | 16.2 |
+| aa | 195 | 0 | 96.10 | -0.02 (91 robots) | ±0.03 | -0.07 .. +0.03 | 15.8 |
+| rp | 197 | 0 | 96.66 | +0.03 (91 robots) | ±0.03 | -0.01 .. +0.07 | 15.6 |
+| pm | 194 | 0 | 96.24 | +0.00 (91 robots) | ±0.03 | -0.04 .. +0.05 | 15.8 |
+| pmx | 195 | 0 | 96.09 | -0.02 (91 robots) | ±0.03 | -0.05 .. +0.02 | 16.1 |
+| zl | 197 | 0 | 96.10 | -0.02 (91 robots) | ±0.04 | -0.08 .. +0.05 | 16.2 |
+| fq | 195 | 0 | 96.58 | +0.03 (91 robots) | ±0.02 | -0.01 .. +0.06 | 16.0 |
+| vj | 195 | 0 | 96.36 | +0.01 (91 robots) | ±0.04 | -0.06 .. +0.07 | 15.7 |
+| gl | 196 | 0 | 96.07 | -0.01 (91 robots) | ±0.02 | -0.04 .. +0.02 | 15.9 |
+| pk | 198 | 0 | 89.66 | -0.53 (91 robots) | ±0.17 | -0.79 .. -0.27 | 15.9 |
+| x0 | 196 | 0 | 96.35 | +0.00 (91 robots) | ±0.03 | -0.04 .. +0.05 | 15.8 |
+| sb | 197 | 0 | 95.15 | -0.09 (91 robots) | ±0.14 | -0.30 .. +0.12 | 15.5 |
 
 APS = mean difference over the robots read x 99 panel robots / 1217 pairings.
-A/A: aa - c -0.14 pts over 63 robots; 1% band ±1.19 (inside).
+A/A: aa - c -0.28 pts over 91 robots; 1% band ±0.84 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1165 |
+| `fails 30` | halt | ok | 0 failed of 2350 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 16.0 a battle over the last 24 (first 24: 16.6) |
+| `skips 60 over 24` | halt | ok | 14.9 a battle over the last 24 (first 24: 16.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 8339 battles unrun (about 1.7 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 7154 battles unrun (about 1.5 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -77,4 +77,5 @@ Stopping now would leave 8339 battles unrun (about 1.7 h); every battle already 
 07:15:46 livematch exit=0 in 471 s
 07:15:46 start screen
 07:15:46 watching screen: 4 stop rule(s)
+07:38:41 progress screen: 1870/9504 (20%) battles, 4899/h, ETA 1.6 h, 0 failed, skips 16.4/battle (last 100), aa -0.02, rp +0.04, pm +0.01, pmx -0.00, zl -0.00, fq +0.05, vj +0.01, gl -0.01, pk -0.49, x0 +0.02, sb -0.11
 ```
