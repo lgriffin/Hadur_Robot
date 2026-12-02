@@ -865,6 +865,8 @@ final class ShieldTableData {
             "cb.Domogled 1.2",
             // pc-lines (BENCH-238, PR #798): JKHydra +8.6 +- 5.5 on 8 fresh PC seeds (cloud +10.6 on 8 more)
             "jkong.JKHydra 1.4",
+            // pc-locks round 46 (BENCH-310, PR #1173): 48 fresh PC seeds at the live turn time; 12-seed cloud lock held first
+            "eem.IWillFireNoBullet v2.4",    // +2.3 (+1.5 v c, +3.2 v aa)
         };
     }
 
