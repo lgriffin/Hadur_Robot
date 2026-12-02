@@ -33,15 +33,17 @@ class SimpleAimLockTest {
 
     @Test
     @Tag("MOVE-91")
-    @DisplayName("the lock closes once 60% of 4 or more bullets match, and then holds")
+    @DisplayName("the lock closes once 40% of 3 or more bullets match, and then holds")
     void locks() {
         SimpleAimLock lock = new SimpleAimLock();
         lock.observe(aims(1.0), 1.0, 300);
         lock.observe(aims(1.0), 2.0, 300);
+        assertFalse(lock.locked(), "two read");
+        lock.observe(aims(1.0), 2.0, 300);
+        assertFalse(lock.locked(), "1 of 3");
         lock.observe(aims(1.0), 1.0, 300);
-        assertFalse(lock.locked(), "three read");
-        lock.observe(aims(1.0), 1.0, 300);
-        assertTrue(lock.locked(), "3 of 4");
+        lock.observe(aims(1.0), 2.0, 300);
+        assertTrue(lock.locked(), "2 of 5");
         lock.observe(aims(1.0), 2.0, 300);
         assertTrue(lock.locked(), "holds");
     }
@@ -51,9 +53,19 @@ class SimpleAimLockTest {
     @DisplayName("a learning gun's bullets, mostly off the simple aims, never lock")
     void learner() {
         SimpleAimLock lock = new SimpleAimLock();
-        for (int i = 0; i < 40; i++) lock.observe(aims(1.0), i % 3 == 0 ? 1.0 : 1.5, 300);
+        for (int i = 0; i < 40; i++) lock.observe(aims(1.0), i % 5 == 4 ? 1.0 : 1.5, 300);
         assertFalse(lock.locked());
         lock.observe(null, 1.0, 300);
         assertTrue(lock.read() == 40);
+    }
+
+    @Test
+    @Tag("MOVE-91")
+    @DisplayName("the lock acts only against an opponent we lead threefold in bullet damage")
+    void dominance() {
+        assertTrue(SimpleAimLock.dominant(300, 100));
+        assertFalse(SimpleAimLock.dominant(299, 100));
+        assertFalse(SimpleAimLock.dominant(300, 0));
+        assertFalse(SimpleAimLock.dominant(120, 10), "too early to tell");
     }
 }

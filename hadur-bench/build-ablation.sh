@@ -50,8 +50,8 @@
 #         charge, score, and hand it energy back.
 #   burn  an enemy under 20 energy is shot at power 0.1 only, so it runs itself dry by firing. Suffix bo.
 #         Screened with fin,rwall as the "let it burn out" endgame of the easy-robot dodge study.
-#   slock  MOVE-91 on: once 60% of 4+ enemy bullets read match a simple aim, the simple aim members take
-#         MOVE-67's weight for the rest of the battle. Suffix sk. The easy-robot dodge study, round 2: linear
+#   slock  MOVE-91 on: once 40% of 3+ enemy bullets read match a simple aim, the simple aim members take
+#         4x the views' weight for the rest of the battle, once our bullet damage leads 3:1 (150+). Suffix sk. The easy-robot dodge study, round 2: linear
 #         guns at power 3 hit us 3x BeepBoop's rate, and the members learn a simple gun only from hits.
 #   clinch  MOVE-75 on: within 62 px of the enemy the drive leaves on the heading that ends furthest from it,
 #         until 110 px. Suffix cb. The easy-robot dodge study: we sit touching the enemy near walls.

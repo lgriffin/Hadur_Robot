@@ -1093,6 +1093,9 @@ public final class DuelController {
     private boolean aimWeightOn;
     /** MOVE-91: the simple-gun detector, for the battle; null with the switch off. */
     private final SimpleAimLock simpleAimLock = MoveDesign.SIMPLE_LOCK ? new SimpleAimLock() : null;
+    /** MOVE-91: bullet damage we dealt and took this battle, for the lock's dominance gate. */
+    private double lockDealt;
+    private double lockTaken;
     /**
      * MOVE-71: the head-on floor's share against the opponents the table names: about the share of
      * their shots that the five head-on shooters of the B1 forensic fire head-on (44-53%).
@@ -1196,6 +1199,7 @@ public final class DuelController {
             countOurs(e.power(), true);
         }
         if (foreign) return;
+        lockDealt += Rules.getBulletDamage(e.power());
         if (shield != null) shield.onOurBulletHit(e.power());
         if (folder != null && driving) folder.ourHit(lastEnemyDistance, Rules.getBulletDamage(e.power()));
         ledger.ourBulletHit(e.power());
@@ -1213,6 +1217,7 @@ public final class DuelController {
         // A dead robot's bullet: it explains none of the survivor's energy (MMEM-2).
         if (enemiesTotal >= 2 && driving && shooterDead) return;
         ledger.enemyBulletHitUs(e.power());
+        lockTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
         // while the Duel drives, as checkDistance's counts were.
@@ -1428,14 +1433,15 @@ public final class DuelController {
 
     /**
      * MOVE-91: reads one enemy bullet into the simple-gun detector; when it locks, the simple aim members take
-     * MOVE-67's weight for the rest of the battle, their scores kept. Duel only; a table's aim-weight line is left as is.
+     * SimpleAimLock.LOCK_PRIOR for the rest of the battle, their scores kept, once we lead the battle's bullet damage
+     * by SimpleAimLock.DOMINANCE (an opponent we already beat). Duel only; a table's aim-weight line is left as is.
      */
     private void readSimpleAims(Wave wave, double bulletHeading) {
-        if (simpleAimLock == null || enemiesTotal > 1 || simpleAimLock.locked()) return;
+        if (simpleAimLock == null || enemiesTotal > 1 || aimWeightOn) return;
         simpleAimLock.observe(wave.simpleAims(), bulletHeading, wave.targetDistance);
-        if (!simpleAimLock.locked() || aimWeightOn) return;
+        if (!simpleAimLock.locked() || !SimpleAimLock.dominant(lockDealt, lockTaken)) return;
         AimMembers members = moveController.aimMembers();
-        if (members != null) moveController.setAimMembers(members.keepingScoresWithAimPrior(AimMembers.AIM_WEIGHT_PRIOR));
+        if (members != null) moveController.setAimMembers(members.keepingScoresWithAimPrior(SimpleAimLock.LOCK_PRIOR));
         aimWeightOn = true;
     }
 

@@ -8,16 +8,23 @@ import hadur117.core.physics.SimpleAims;
  * circular and their variants, at each lag): it matches when one of them points within a robot's
  * half width of the bullet's heading at the wave's distance. Once {@link #MIN_HITS} bullets are
  * read and at least {@link #SHARE} of them matched, the lock holds for the rest of the battle and the
- * surf gives the simple aim members their full standing weight (MOVE-67's, for every opponent the
- * detector picks out). A learning gun's bullets rarely match, so against one the lock stays off.
+ * surf gives the simple aim members {@link #LOCK_PRIOR} times the views' standing weight. A learning gun's
+ * bullets rarely match, so against one the lock stays off; and it acts only while our bullet damage this battle
+ * is at least {@link #DOMINANCE} times the enemy's, so it touches only opponents we already beat.
  *
  * <p>Pure: no engine types, no clock, no randomness.</p>
  */
 public final class SimpleAimLock {
     /** Bullets read before the lock may close. */
-    public static final int MIN_HITS = 4;
+    public static final int MIN_HITS = 3;
     /** The share of bullets read that must match a simple aim. */
-    public static final double SHARE = 0.6;
+    public static final double SHARE = 0.4;
+    /** The simple aim members' standing weight once locked, against the views' 1. */
+    public static final double LOCK_PRIOR = 4.0;
+    /** The lead in bullet damage, ours over theirs this battle, the lock needs before it acts. */
+    public static final double DOMINANCE = 3.0;
+    /** Our bullet damage this battle before the dominance gate reads at all, energy points. */
+    public static final double DOMINANCE_MIN = 150.0;
     /** A robot's half width, px: the miss a match allows at the wave's distance. */
     static final double HALF = 18.0;
     /** The smallest angle a match allows, radians. */
@@ -53,6 +60,15 @@ public final class SimpleAimLock {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether we beat this opponent clearly enough for the lock to act: our bullet damage this battle at least
+     * {@link #DOMINANCE} times theirs, theirs above zero and ours at least {@link #DOMINANCE_MIN} (no evidence yet
+     * otherwise).
+     */
+    public static boolean dominant(double dealt, double taken) {
+        return taken > 0 && dealt >= DOMINANCE_MIN && dealt >= DOMINANCE * taken;
     }
 
     /** Whether the lock has closed. */
