@@ -268,6 +268,25 @@ class ShieldDesignTest {
     }
 
     @Test
+    @Tag("CONF-2")
+    @DisplayName("a config line's shd.stay sets the damage stay leaves at, over an exit line, for that opponent only")
+    void configSetsTheStayDamage() {
+        // Power 3.0 does 16 damage: four hits are 64, five are 80.
+        mode = new ShieldMode(ShieldList.parse(List.of("list.Target", "shield-exit0: list.Target",
+            "config: shd.stay=70 list.Target")), records::add, 35, ShieldDesign.parse("stay"));
+        scan(1);
+        for (int i = 0; i < 4; i++) mode.onHitByBullet(10 + i, 3.0, MY_X, MY_Y, Math.PI);
+        assertFalse(mode.battleOff(), "64 damage is under the config's 70");
+        mode.onHitByBullet(20, 3.0, MY_X, MY_Y, Math.PI);
+        assertTrue(mode.battleOff(), "80 is over it, though the exit line alone would stay");
+        mode = new ShieldMode(ShieldList.parse(List.of("list.Target", "config: shd.stay=70 other.Bot")),
+            records::add, 35, ShieldDesign.parse("stay"));
+        scan(1);
+        for (int i = 0; i < 9; i++) mode.onHitByBullet(10 + i, 3.0, MY_X, MY_Y, Math.PI);
+        assertFalse(mode.battleOff(), "another opponent's config leaves the 150 exit: 144 damage stays");
+    }
+
+    @Test
     @Tag("SHIELD-11")
     @DisplayName("3.12 keeps shielding to its 370 budget; stay's 150 does not apply")
     void noStayNo150() {
