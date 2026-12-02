@@ -1,0 +1,6 @@
+# pc-aps-check2 (BENCH-312): c and aa are the 1v1 robot live on the rumble (v3.25, built from its tag under two names),
+# m is master with every line and switch banked since (pc-locks rounds 40 and 41, MOVE-75 with END-1's duel distance and
+# MOVE-46's ram wait for every duel opponent).
+c | hadur117.Hadur 3.25aa | bisect/hadur117.Hadur_3.25aa.jar
+aa | hadur117.Hadur 3.25bb | bisect/hadur117.Hadur_3.25bb.jar
+m | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
