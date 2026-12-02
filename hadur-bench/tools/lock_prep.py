@@ -294,8 +294,7 @@ def restrict(arms_tsv, outdir, out):
             continue
         arm = fn[:-5]
         path = os.path.join(outdir, fn)
-        if True:
-            lists[arm] = {_list_name(arm, l) for l in open(path) if l.strip()}
+        lists[arm] = {_list_name(arm, l) for l in open(path) if l.strip()}
     kept = 0
     with open(arms_tsv) as f, open(out, "w") as g:
         head = f.readline()
