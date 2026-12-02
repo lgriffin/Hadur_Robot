@@ -1,0 +1,13 @@
+# pc-sweep47 (BENCH-311): c is master, aa its A/A copy; each lever arm is master with the lever on for every panel robot
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+rp | hadur117.Hadur 3.25.1rp | bisect/hadur117.Hadur_3.25.1rp.jar
+pm | hadur117.Hadur 3.25.1pm | bisect/hadur117.Hadur_3.25.1pm.jar
+pmx | hadur117.Hadur 3.25.1pmx | bisect/hadur117.Hadur_3.25.1pmx.jar
+zl | hadur117.Hadur 3.25.1zl | bisect/hadur117.Hadur_3.25.1zl.jar
+fq | hadur117.Hadur 3.25.1fq | bisect/hadur117.Hadur_3.25.1fq.jar
+vj | hadur117.Hadur 3.25.1vj | bisect/hadur117.Hadur_3.25.1vj.jar
+gl | hadur117.Hadur 3.25.1gl | bisect/hadur117.Hadur_3.25.1gl.jar
+pk | hadur117.Hadur 3.25.1pk | bisect/hadur117.Hadur_3.25.1pk.jar
+x0 | hadur117.Hadur 3.25.1x0 | bisect/hadur117.Hadur_3.25.1x0.jar
+sb | hadur117.Hadur 3.25.1sb | bisect/hadur117.Hadur_3.25.1sb.jar
