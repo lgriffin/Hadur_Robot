@@ -1,0 +1,93 @@
+package hadur117.core.shieldmode;
+
+/**
+ * CONF-1: the settings a {@code config:} line can give one opponent a value for. Each knob has a
+ * key, written {@code area.name}, and the range a value must lie in; a knob marked whole takes
+ * whole numbers only, and a switch is a whole knob held to 0 or 1.
+ *
+ * <p>The area is the part of the robot the knob belongs to: {@code pow} the bullet power and its
+ * timing, {@code mov} the movement, {@code gun} the aim, {@code shd} shield mode and {@code rad}
+ * the radar. Adding a knob is one constant here, one read where the duel sets its per-opponent
+ * state, a row in {@code docs/plan-config-lines.md} and a test (CONF-2).</p>
+ */
+public enum Knob {
+
+    /** POW-18 at any value: the most the main gun fires. */
+    POW_CAP("pow.cap", 0.1, 3.0, false),
+    /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */
+    POW_FLOOR("pow.floor", 0.1, 3.0, false),
+    /** POW-19's energy threshold (60 when not set). */
+    POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
+    /** POW-21: the least gap between real shots, in ticks. */
+    POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
+
+    /** DIST-4: the pinned duel distance, in px. */
+    MOV_DIST("mov.dist", ShieldList.DIST_PIN_MIN, ShieldList.DIST_PIN_MAX, false),
+    /** MOVE-79: whether the pinned distance is hard. Acts only where a distance is pinned. */
+    MOV_DIST_HARD("mov.dist-hard", 0, 1, true),
+    /** MOVE-71 at any share: the danger floor on the fire bearing. */
+    MOV_HEAD_ON("mov.head-on", 0, 1, false),
+    /** RAM-15 at any range: back away from a charger inside this distance, in px. Setting it turns the flee on. */
+    MOV_FLEE_START("mov.flee-start", 100, 500, false),
+    /** RAM-15's closing speed that starts the flee, in px a tick (2 when not set). */
+    MOV_FLEE_RATE("mov.flee-rate", 0, 8, false),
+    /** RAM-15's distance that ends the flee, in px (300 when not set; never under the start). */
+    MOV_FLEE_RELEASE("mov.flee-release", 150, 800, false),
+    /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
+    MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
+
+    /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
+    GUN_TRIP("gun.trip", 0, 1, true),
+    /** GUN-9 alone: the highest-rated gun fires with no margin test. */
+    GUN_FREE("gun.free", 0, 1, true),
+    /** GUN-10 alone: the gun ratings do not decay. */
+    GUN_UNDECAYED("gun.undecayed", 0, 1, true),
+    /** GUN-30: the main and anti-surfer guns mixed per wave. */
+    GUN_MIX("gun.mix", 0, 1, true),
+    /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
+    GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
+
+    /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
+    SHD_STAY("shd.stay", 50, 2000, false),
+
+    /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
+    RAD_LOCK("rad.lock", 1.0, 3.0, false);
+
+    /** The key a line names the knob by. */
+    public final String key;
+    /** The least value a line may give. */
+    public final double min;
+    /** The greatest value a line may give. */
+    public final double max;
+    /** Whether the value must be a whole number. */
+    public final boolean whole;
+
+    Knob(String key, double min, double max, boolean whole) {
+        this.key = key;
+        this.min = min;
+        this.max = max;
+        this.whole = whole;
+    }
+
+    /**
+     * The knob a key names.
+     *
+     * @param key the key as a line writes it
+     * @return the knob, or null when no knob has that key
+     */
+    public static Knob of(String key) {
+        for (Knob k : values()) if (k.key.equals(key)) return k;
+        return null;
+    }
+
+    /**
+     * Whether a value is one this knob takes: inside its range, and whole where it must be.
+     *
+     * @param value the value a line gives
+     * @return whether the knob accepts it
+     */
+    public boolean accepts(double value) {
+        if (Double.isNaN(value) || value < min || value > max) return false;
+        return !whole || value == Math.rint(value);
+    }
+}

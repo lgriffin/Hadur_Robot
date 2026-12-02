@@ -54,6 +54,7 @@ and in [strategy-evolution.md](strategy-evolution.md).
 | [plan-3.11-census.md](plan-3.11-census.md), [plan-3.12.md](plan-3.12.md) | 3.11 field census and 3.12 |
 | [plan-90.md](plan-90.md), [plan-midrange.md](plan-midrange.md), [plan-top5.md](plan-top5.md), [plan-top3.md](plan-top3.md), [top5-pc-cards.html](top5-pc-cards.html) | The 1v1 climb from 87.7 APS toward the top 3 |
 | [plan-mode-table.md](plan-mode-table.md), [plan-shield-quality.md](plan-shield-quality.md), [plan-aes.md](plan-aes.md) | Per-opponent mode table, SHIELD-16, the AES assessment |
+| [plan-config-lines.md](plan-config-lines.md) | Config lines: a per-opponent value for knobs in every part of the robot (CONF-1, CONF-2, MOVE-92), and the staged plan to screen, lock and bank them |
 | [top3-movement-study.md](top3-movement-study.md) | How the best movers move |
 | [plan-melee-top5.md](plan-melee-top5.md) | Melee to the top 5 |
 | [plan-team-top5.md](plan-team-top5.md) | HadurTeam to the top 5 |

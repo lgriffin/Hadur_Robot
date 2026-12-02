@@ -131,6 +131,25 @@ public class SurfMover {
         return steadyOrbit;
     }
 
+    /** MOVE-92: whether the three-option surf scores a wave on the states that drive on through it. */
+    private boolean driveThrough;
+
+    /**
+     * MOVE-92: the drive-through scoring. With it on, the states a wave is scored at keep the option's own
+     * drive (full speed for an orbit) from the tick the wave first touches us, so they lie on the same
+     * path as the state the next wave's leg starts from. Off, they brake from that tick, as before.
+     *
+     * @param on true against an opponent whose config line sets {@code mov.drive-through=1}
+     */
+    public void setDriveThrough(boolean on) {
+        driveThrough = on;
+    }
+
+    /** MOVE-92: whether the drive-through scoring is on. */
+    public boolean driveThrough() {
+        return driveThrough;
+    }
+
     /**
      * MOVE-47: the choice between the three options' dangers, with the steady orbit's rule when
      * {@code steady}: no stop, and a reversal only when the other way round is under
@@ -668,12 +687,15 @@ public class SurfMover {
             // at BREAKING_FRONT makes it answer "reaching us or not"): collect every state
             // from here until the wave is wholly past, predicted as if we brake to a stop
             // from this tick. Those states give the intersection the wave is scored at.
+            // MOVE-92: with the drive-through on they keep the option's own drive instead, the path the
+            // next wave's leg starts from (a stop's drive is the brake, so a stop is scored the same).
             if (!waveHit && surfWave.checkWavePosition(predicted,
                     Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
+                double crossVelocity = driveThrough ? maxVelocity : 0;
                 RobotState ds = predicted;
                 do {
                     dangerStates.add(ds);
-                    ds = predictSurfLocation(ds, surfDest, 0, smoothOption);
+                    ds = predictSurfLocation(ds, surfDest, crossVelocity, smoothOption);
                 } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
                 waveHit = true;
             }

@@ -1,0 +1,67 @@
+# 1v1, config-line knob sweep (BENCH-314): the first screen of CONF-1's config lines (docs/plan-config-lines.md, stage S1).
+# The 100 robots we trail the median of eight rivals by most on both live readings (panel-config1.txt, biggest gap first, 10.2 down
+# to 1.7 points, mean 3.5; closing each to the median is +0.29 APS), each screened with ten knob settings that no older line can
+# express, one from every part of the robot that has a duel knob:
+#   movement  kdt  mov.drive-through=1 (MOVE-92: orbit options scored driving on through the wave, the path-consistent surf scorer)
+#             kd30 mov.dist=300, kd45 mov.dist=450 (DIST-4 at two closer distances)
+#   power     kc10 pow.cap=1.0, kc15 pow.cap=1.5 (POW-18 between the shipped 0.5 and no cap)
+#             kf15 pow.floor=1.5 from 40 energy, kf25 pow.floor=2.5 from 30 energy (POW-19 above the shipped 0.6 from 60)
+#   gun       kgt  gun.trip=1 (GUN-8 alone, without the rest of the gun stack), kgu gun.undecayed=1 (GUN-10 alone)
+#   radar     kr15 rad.lock=1.5 (the radar lock turns 1.5 times the angle to the enemy, not twice)
+# Every knob list names every panel robot, and a config value stands over the robot's older lines; master plays every other
+# robot, team and melee bit for bit as before (CONF-2: no line, no change; never off a duel).
+#
+# This is a screen, not a lock: 8 fresh seeds from 307000 per robot at the live constant, c and its A/A copy aa beside the ten
+# arms. A knob read that clears +2 over both controls goes to a 12-seed cloud lock, then a PC lock round; nothing ships from here.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: sweeps 45 to 47 re-read the same ten on/off levers and found them spent (every arm within +-0.03 APS of zero),
+#     while the lines that banked in rounds 43 to 47 were each a setting the robot's play called for. These ten are values and
+#     parts of levers the old lists could not name (a cap of 1.0, a floor of 2.5, TripHammer without free gun), on the robots
+#     where eight rivals' median says points are open.
+#   - MOVE-92 has a mechanism: the three-option surf scores an orbit as braking where the wave first touches us but starts the
+#     next wave's leg from the full-speed path; scored on the path it drives, an orbit's interval is 4 to 39% wider (cloud
+#     read, power 0.5 to 3 at 250 to 500 px), so today's orbits are scored safer than they are.
+#   - Scope: per-opponent lists, off for every other robot, team and melee.
+#   - Volume: 100 robots x 12 arms x 8 seeds = 9600 battles, which the cloud box would need days for.
+#
+# Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for Leigh on any stop.
+#   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
+#   screen     panel-config1.txt, c / aa and the ten knob arms, 8 fresh seeds from 307000, in work/pc-config1-scr
+#   gate       checks no arm lost over a tenth of its battles, then the multiarm pooled table and the per-robot tables of every
+#              knob against c and against aa separately
+# Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-config1
+# 124 live-match battles + 100 robots x 12 arms x 8 seeds = 9724. Allow about 7 hours.
+#
+#
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-config1
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/config1-kdt.txt CONFIG_SUFFIX=kdt bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kdt.jar && CONFIG=plans/config1-kc10.txt CONFIG_SUFFIX=kc10 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kc10.jar && CONFIG=plans/config1-kc15.txt CONFIG_SUFFIX=kc15 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kc15.jar && CONFIG=plans/config1-kf15.txt CONFIG_SUFFIX=kf15 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kf15.jar && CONFIG=plans/config1-kf25.txt CONFIG_SUFFIX=kf25 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kf25.jar && CONFIG=plans/config1-kd30.txt CONFIG_SUFFIX=kd30 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kd30.jar && CONFIG=plans/config1-kd45.txt CONFIG_SUFFIX=kd45 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kd45.jar && CONFIG=plans/config1-kgt.txt CONFIG_SUFFIX=kgt bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kgt.jar && CONFIG=plans/config1-kgu.txt CONFIG_SUFFIX=kgu bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kgu.jar && CONFIG=plans/config1-kr15.txt CONFIG_SUFFIX=kr15 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kr15.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-config1.txt && for j in $(grep -hv "^#" panel-config1.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-config1-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-config1-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-config1.txt --seeds 8 --seed-base 307000 --arms plans/pc-config1.arms --out ${W}-scr --label pc-config1 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kdt kc10 kc15 kf15 kf25 kd30 kd45 kgt kgu kr15 --out ${OUT}/$(date +%Y-%m-%d)_pc-config1-per-robot-$k.md --out-tsv ${OUT}/pc-config1-per-robot-$k.tsv || exit 1; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-config1-results "1v1 config-line knob sweep, 100 robots, ten knob settings, 8 fresh PC seeds" ${OUT}/pc-config1-livematch.md ${OUT}/*_pc-config1-*.md ${OUT}/pc-config1-per-robot-vc.tsv ${OUT}/pc-config1-per-robot-vaa.tsv
+  after: gate

@@ -47,6 +47,8 @@ import hadur117.core.policy.TickBudget;
 import hadur117.core.shield.AimJitter;
 import hadur117.core.shield.EnemyStillness;
 import hadur117.core.shield.ShieldDetector;
+import hadur117.core.shieldmode.Knob;
+import hadur117.core.shieldmode.OpponentConfig;
 import hadur117.core.shieldmode.ShieldList;
 import hadur117.core.shieldmode.ShieldMode;
 import java.awt.geom.Point2D;
@@ -413,6 +415,7 @@ public final class DuelController {
         if (ramLearn) on.add("ramlearn");
         if (ramKnown) on.add("ramknown");
         if (!Double.isNaN(powerCap)) on.add("cap");
+        if (!config.isEmpty()) on.add("config" + config.size());
         if (shield != null && shield.active()) on.add("shield");
         return on.isEmpty() ? "-" : String.join(",", on);
     }
@@ -713,8 +716,8 @@ public final class DuelController {
         // confirmed) is backed away from at full speed while it closes in, by the same escape; the power stays RAM-1's.
         boolean escapeByPolicy = ramEscaping;
         if (ramFleeOn) {
-            if (e.distance() < FLEE_START && enemyClosingSpeed >= FLEE_RATE) fleeing = true;
-            else if (e.distance() > FLEE_RELEASE) fleeing = false;
+            if (e.distance() < fleeStart && enemyClosingSpeed >= fleeRate) fleeing = true;
+            else if (e.distance() > fleeRelease) fleeing = false;
             ramEscaping = ramEscaping || fleeing;
         }
         if (ramEscaping != wasEscaping) {
@@ -737,7 +740,7 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && enemiesTotal <= 1) bulletPower = Math.min(bulletPower, powerCap);
         // POW-19: against an opponent the table names, while our energy is high, never under its hard power (never
         // past the least power that kills): BeepBoop fires hard while its energy is high, light once it is low.
-        if (!Double.isNaN(hardPower) && enemiesTotal <= 1 && in.energy() >= HARD_ENERGY) {
+        if (!Double.isNaN(hardPower) && enemiesTotal <= 1 && in.energy() >= hardEnergy) {
             bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
         }
         // POW-20: against an opponent the table names, while our energy is 20 or more, the power is scaled by its band's
@@ -886,7 +889,7 @@ public final class DuelController {
 
         // The radar lock: turn twice the angle to the enemy, so the radar overshoots and its
         // sweep crosses the enemy again next tick wherever it has moved.
-        radarLock = Angles.normalRelativeAngle(absBearing - in.radarHeading()) * 2.0;
+        radarLock = Angles.normalRelativeAngle(absBearing - in.radarHeading()) * radarGain;
 
         prevEnemyVelocity = enemyVel;
         prevMyVelocity = myVel;
@@ -1142,6 +1145,18 @@ public final class DuelController {
     public static final double HARD_POWER = 0.6;
     public static final double HARD_ENERGY = 60.0;
     private double hardPower = Double.NaN;
+    /** CONF-2: the energy POW-19's floor needs against this opponent ({@link #HARD_ENERGY} unless its config sets it). */
+    private double hardEnergy = HARD_ENERGY;
+    /** CONF-1: this duel opponent's config line; {@link OpponentConfig#NONE} for none, and always off a duel. */
+    private OpponentConfig config = OpponentConfig.NONE;
+    /** CONF-2: how many times the angle to the enemy the radar lock turns ({@link #RADAR_LOCK} unless the config sets it). */
+    private double radarGain = RADAR_LOCK;
+    /** The radar lock's turn, in angles to the enemy: twice, so the sweep crosses it again next tick wherever it moved. */
+    static final double RADAR_LOCK = 2.0;
+    /** CONF-2: RAM-15's three numbers against this opponent (the constants unless its config sets them). */
+    private double fleeStart = FLEE_START;
+    private double fleeRate = FLEE_RATE;
+    private double fleeRelease = FLEE_RELEASE;
     /** POW-20: the power-band multipliers for this opponent, or null. */
     private double[] powerBand;
     /** DIST-4: this duel opponent's pinned surf distance in px, or NaN. */
@@ -1767,6 +1782,51 @@ public final class DuelController {
         // POISON-2: stop-and-go, forced or by the table's entry and its variant.
         int prefire = MoveDesign.STOP_AND_GO ? MoveDesign.STOP_AND_GO_PREFIRE : stackList.stopGo(name);
         stopAndGo = duelOnly(prefire > 0, enemiesTotal) ? new StopAndGo(battleField, prefire) : null;
+        // CONF-2: the opponent's config line, read last so its values stand over the lines above (duel only).
+        config = enemiesTotal <= 1 ? stackList.configFor(name) : OpponentConfig.NONE;
+        applyConfig(name);
+    }
+
+    /**
+     * CONF-2, for tests: the per-opponent values a config can set in the duel, as they stand now: power cap, power
+     * floor, the floor's energy, fire gap, distance pin, hard pin, flee on, flee start, rate and release, drive-through,
+     * gun mix and radar lock (switches as 0 or 1, an unset cap, floor or pin as NaN).
+     */
+    double[] configValues() {
+        return new double[] {powerCap, hardPower, hardEnergy, fireGap, distPin, distPinHard ? 1 : 0, ramFleeOn ? 1 : 0,
+            fleeStart, fleeRate, fleeRelease, surfMover.driveThrough() ? 1 : 0, gunMixOn ? 1 : 0, radarGain};
+    }
+
+    /**
+     * CONF-2: lays the opponent's config over the per-opponent state {@link #duelModes} has just set. A knob the
+     * config does not set leaves that state alone, so an opponent with no config line plays exactly as before.
+     */
+    private void applyConfig(String name) {
+        OpponentConfig c = config;
+        hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
+        radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
+        fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
+        fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
+        fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
+        surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
+        if (c.isEmpty()) return;
+        powerCap = c.get(Knob.POW_CAP, powerCap);
+        hardPower = c.get(Knob.POW_FLOOR, hardPower);
+        fireGap = (int) c.get(Knob.POW_GAP, fireGap);
+        holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
+        distPin = c.get(Knob.MOV_DIST, distPin);
+        distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
+        if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
+        if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
+        // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
+        if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
+        if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
+        if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
+        if (c.has(Knob.GUN_MIX)) {
+            gunMixOn = c.on(Knob.GUN_MIX, false);
+            gunController.setGunMix(gunMixOn);
+        }
+        if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
     }
 
     /**

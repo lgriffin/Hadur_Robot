@@ -1966,4 +1966,17 @@ final class ShieldTableData {
             "acid.Bl4ck 1.0",                // +1.1
         };
     }
+
+    /**
+     * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
+     * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
+     * and radar), laid over whatever the lists above set for that robot. Empty until a PC lock banks a line
+     * (docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
+     *
+     * @return a fresh array of lines
+     */
+    static String[] configs() {
+        return new String[] {
+        };
+    }
 }

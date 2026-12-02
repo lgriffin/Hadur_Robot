@@ -768,6 +768,7 @@ flowchart LR
 | `holdFlats()` | `hold-flat:` | MOVE-90 | 1 | Flattener views on only while a POW-21 fire gap holds our shot |
 | `regimeSwitches()` | `regime-switch:` | MOVE-80 | 0 | Flattener views flipped on alternate movement regimes (ticks, 0 for a round) |
 | `staticGfs()` | `static-gf:` | GUN-28 | 0 | The static guess-factor gun aims after that many broken firing waves |
+| `configs()` | `config:` | CONF-1, CONF-2 | 0 | One opponent's values for any knobs of `Knob.java` (power, movement, gun, shield mode, radar), laid over its other lines |
 | `mirrorOffs()` | `mirror-off:` | MIR-2 | 3 | No mirror response |
 | `surfKeys()` | `surf-key:` | SKEY-2 | 176 | Fitted weights for the danger views' search key |
 | **Rammers** | | | | |
