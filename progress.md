@@ -1,6 +1,6 @@
 # Queue pc-simplelock: progress
 
-Updated 2026-12-02 23:53:32 PC time (23:53 UTC), runner pid 56952.
+Updated 2026-12-03 00:08:45 PC time (00:08 UTC), runner pid 56952.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -34,28 +34,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### census
 
-**1350 of 7272 battles** (19%), 0 failed. Running 1.1 h, 1192 battles/h, about 5.0 h left (ends ~04:51 PC time). Last battle 0 min ago.
-Skipped turns a battle: 35.9 overall, first 100 36.1, last 100 35.7; engine disables 476.
+**1642 of 7272 battles** (23%), 0 failed. Running 1.3 h, 1186 battles/h, about 4.7 h left (ends ~04:53 PC time). Last battle 0 min ago.
+Skipped turns a battle: 35.8 overall, first 100 36.1, last 100 40.4; engine disables 571.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 453 | 0 | 93.49 | - | - | - | 36.1 |
-| aa | 447 | 0 | 93.62 | +0.16 (411 robots) | ±0.28 | -0.27 .. +0.59 | 35.3 |
-| sk | 450 | 0 | 93.21 | -0.31 (409 robots) | ±0.32 | -0.80 .. +0.17 | 36.2 |
+| c | 546 | 0 | 93.62 | - | - | - | 36.4 |
+| aa | 547 | 0 | 93.63 | +0.01 (485 robots) | ±0.29 | -0.44 .. +0.45 | 34.7 |
+| sk | 549 | 0 | 93.40 | -0.23 (485 robots) | ±0.27 | -0.65 .. +0.19 | 36.4 |
 
 APS = mean difference over the robots read x 1212 panel robots / 1217 pairings.
-A/A: aa - c +0.16 pts over 411 robots; 1% band ±0.55 (inside).
+A/A: aa - c +0.01 pts over 485 robots; 1% band ±0.50 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1350 |
+| `fails 30` | halt | ok | 0 failed of 1642 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c aa` | halt | ok | 35.7 a battle over the last 200 (first 200: 35.7) |
+| `skips 60 over 200 arms c aa` | halt | ok | 35.4 a battle over the last 200 (first 200: 35.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `aa after 20%` | halt | waiting | checks from 20% of the battles (now 19%) |
-| `futility sk below 0.02 after 30%` | finish | waiting | checks from 30% of the battles (now 19%) |
+| `aa after 20%` | halt | ok | aa - c +0.01 pts over 485 robots, stop band ±0.58 |
+| `futility sk below 0.02 after 30%` | finish | waiting | checks from 30% of the battles (now 23%) |
 
-Stopping now would leave 5922 battles unrun (about 5.0 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 5630 battles unrun (about 4.7 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
