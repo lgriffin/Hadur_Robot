@@ -68,6 +68,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flee-rate` | 0 to 8 | closing speed that starts it (2) | none |
 | Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
 | Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
+| Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |
+| Movement | `mov.decay` | 1 to 5 | decay divisor of the surf's decaying views (1.8) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
