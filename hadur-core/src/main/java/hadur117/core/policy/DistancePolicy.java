@@ -62,6 +62,9 @@ public final class DistancePolicy {
     private final double opening;
     /** The controller's own target, in px, in [FLOOR, CEILING]. */
     private double target;
+    /** CONF-2: the band this controller keeps its target in ({@link #FLOOR} to {@link #CEILING} unless a config sets it). */
+    private double floor = FLOOR;
+    private double ceiling = CEILING;
 
     /**
      * A controller starting at the opening's distance.
@@ -91,12 +94,12 @@ public final class DistancePolicy {
     public Step onWave(Estimate ours, Estimate theirs) {
         if (Double.isNaN(ours.value()) || Double.isNaN(theirs.value())) return Step.HOLD;
         double gap = ours.value() - theirs.value();
-        if (gap >= GAP && certainLead(ours, theirs) && target > FLOOR) {
-            target = Math.max(FLOOR, target - STEP);
+        if (gap >= GAP && certainLead(ours, theirs) && target > floor) {
+            target = Math.max(floor, target - STEP);
             return Step.IN;
         }
-        if (gap <= -GAP && target < CEILING) {
-            target = Math.min(CEILING, target + STEP);
+        if (gap <= -GAP && target < ceiling) {
+            target = Math.min(ceiling, target + STEP);
             return Step.OUT;
         }
         return Step.HOLD;
@@ -119,6 +122,19 @@ public final class DistancePolicy {
     }
 
     /**
+     * CONF-2: keeps the target in {@code [min, max]} from now on (a max under the min is raised to it), and pulls
+     * the target into the band.
+     *
+     * @param min the closest the controller goes, in px
+     * @param max the furthest the controller goes, in px
+     */
+    public void setBand(double min, double max) {
+        floor = min;
+        ceiling = Math.max(min, max);
+        target = Math.max(floor, Math.min(ceiling, target));
+    }
+
+    /**
      * MOVE-2: moves the band out by {@code px}, not past {@link #CEILING}; returns the new target.
      * DIST-1 keeps stepping from the new target on later waves.
      *
@@ -126,7 +142,7 @@ public final class DistancePolicy {
      * @return the controller's new target, in px
      */
     public double shiftOut(double px) {
-        target = Math.min(CEILING, target + px);
+        target = Math.min(ceiling, target + px);
         return target;
     }
 
