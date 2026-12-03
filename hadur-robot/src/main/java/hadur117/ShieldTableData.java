@@ -753,6 +753,8 @@ final class ShieldTableData {
             "davidalves.Firebird 0.25",            // +3.7
             // pc-locks round 47 (BENCH-312, PR #1181): 48 fresh PC seeds at the live turn time; cloud lock held first
             "myl.micro.NekoNinja 1.30",            // +2.2 (+2.1 v c, +2.2 v aa)
+            // pc-locks round 48 (BENCH-315, PR #1193): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "pez.frankie.Frankie 0.9.6.1",            // +4.2 (+4.2 v c, +4.3 v aa)
         };
     }
 
