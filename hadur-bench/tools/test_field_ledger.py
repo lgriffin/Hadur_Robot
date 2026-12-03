@@ -87,6 +87,20 @@ class FieldLedgerTest(unittest.TestCase):
         self.assertEqual(("screened-none pc-config1", "not-screened"), (rows["b.Tried 1"], rows["c.New 1"]))
         self.assertTrue(rows["a.Banked 1"].startswith("banked"), "a banked line wins over an old card")
 
+    def test_versions_and_rebuild(self):
+        names = self.write("names.tsv", HEAD + names_row("a.Banked 2.0", 80.0, 90.0) + names_row("b.Tried 1", 85.0, 90.0))
+        tables = self.write("T.java", 'class T {\n    static String[] configs() {\n        return new String[] {\n'
+                            '            "pow.far-cap=1.2 a.Banked 1.0",\n        };\n    }\n}\n')
+        shield = self.write("S.java", "class S {}\n")
+        trace = self.write("trace.md", "## Per opponent, x\n\n| opponent | band | seeds | h | h | d | a | a | d | d |\n|---|---|---|---|---|---|---|---|---|---|\n"
+                           "| a.Banked_2.0 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n| b.Tried_1 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n")
+        out = self.write("out.tsv", "name\tconfig\nb.Tried 1\tscreened-none pc-config1\n")
+        field_ledger.main(["--names", names, "--trace", trace, "--tables", tables, "--shield", shield, "--out", out])
+        with open(out, encoding="utf-8") as f:
+            rows = {r["name"]: r["config"] for r in csv.DictReader(f, delimiter="\t")}
+        self.assertTrue(rows["a.Banked 2.0"].startswith("banked pow.far-cap=1.2"), "a line for 1.0 holds for 2.0")
+        self.assertEqual("screened-none pc-config1", rows["b.Tried 1"], "a rebuild keeps the card the old ledger holds")
+
 
 if __name__ == "__main__":
     unittest.main()

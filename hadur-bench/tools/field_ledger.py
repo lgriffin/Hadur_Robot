@@ -104,12 +104,18 @@ def route(gap, cls):
     return {"close": "R2 chaser", "mid": "R3 keys"}.get(cls, "R4 portfolio")
 
 
+def base_name(name):
+    """A robot's name without its version, as the runtime keys a config line (a name holds no space)."""
+    return name.split(" ", 1)[0]
+
+
 def config_state(name, hadur, lines, screened):
     """The config-lines column (docs/plan-config-lines.md): the banked line, or 'screened-none <card>' when a card
     found no knob that holds, 'at-ceiling' for a robot Hadur already scores 99 or more against, else 'not-screened'.
     A banked line wins over everything; the card comes from the optional screened file ({name: card})."""
-    if lines.get(name):
-        return "banked " + "; ".join(lines[name])
+    banked = lines.get(base_name(name))
+    if banked:
+        return "banked " + "; ".join(banked)
     if name in screened:
         return "screened-none " + screened[name]
     return "at-ceiling" if hadur >= CEILING else "not-screened"
@@ -119,7 +125,10 @@ def config_lines(tables_java, shield_java):
     """{robot: [its config: lines]} from ShieldTableData.configs()."""
     names_by_line = {}
     for line in tables(tables_java, shield_java).get("configs", []):
-        names_by_line.setdefault(line.split(" ", 1)[1] if " " in line else line, []).append(line.split(" ", 1)[0])
+        if " " not in line:
+            continue
+        settings, robot = line.split(" ", 1)
+        names_by_line.setdefault(base_name(robot), []).append(settings)
     return names_by_line
 
 
@@ -130,13 +139,22 @@ def read_screened(path):
     return {r[0]: r[1] for r in csv.reader(open(path, encoding="utf-8"), delimiter="\t") if len(r) >= 2}
 
 
+def kept_cards(ledger_tsv):
+    """{robot: card} for the 'screened-none <card>' values an existing ledger already records (empty if it has none)."""
+    try:
+        rows = list(csv.DictReader(open(ledger_tsv, encoding="utf-8"), delimiter="\t"))
+    except OSError:
+        return {}
+    return {r["name"]: r["config"].split(" ", 1)[1] for r in rows if r.get("config", "").startswith("screened-none ")}
+
+
 def annotate(ledger_tsv, tables_java, shield_java, screened=None, out=None):
     """Add or refresh the config column of an existing ledger without touching its other columns.
     A recorded 'screened-none <card>' stays unless the screened file names the robot again or a line is banked."""
     rows = list(csv.DictReader(open(ledger_tsv, encoding="utf-8"), delimiter="\t"))
     lines = config_lines(tables_java, shield_java)
+    kept = kept_cards(ledger_tsv)
     for r in rows:
-        kept = {r["name"]: r["config"].split(" ", 1)[1]} if r.get("config", "").startswith("screened-none ") else {}
         r["config"] = config_state(r["name"], float(r["hadur"]), lines, {**kept, **(screened or {})})
     cols = [c for c in COLUMNS if c != "config"] + ["config"]
     with open(out or ledger_tsv, "w", newline="", encoding="utf-8") as f:
@@ -205,6 +223,7 @@ def main(argv=None):
         return
     if not (a.names and a.trace and a.out):
         ap.error("--names, --trace and --out are required unless --annotate is given")
+    screened = {**kept_cards(a.out), **screened}  # a rebuild keeps the cards the ledger it replaces records
     rows = build(a.names, a.trace, a.tables, a.shield, a.min_cover, screened)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
