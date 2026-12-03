@@ -68,9 +68,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.their-rate` | 0.05 to 0.4 | POW-2: the hit rate theirs must stay under (0.10) | none |
 | Power | `pow.close-range` | 100 to 300 | inside this, px, the close power is fired (150) | none |
 | Power | `pow.close-power` | 1 to 3 | the power fired inside it (2.95) | none |
-| Gun | `gun.k` | 20 to 250 | main gun's most neighbours (100) | none |
-| Gun | `gun.k-div` | 5 to 20 | points in its view per neighbour (10) | none |
-| Gun | `gun.data-min` | 3 to 30 | points the main view needs before the gun aims by it (9) | none |
+| Gun | `gun.k` | 20 to 250, whole | main gun's most neighbours (100) | none |
+| Gun | `gun.k-div` | 5 to 20, whole | points in its view per neighbour (10) | none |
+| Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
