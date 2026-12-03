@@ -1,0 +1,15 @@
+# 1v1 config-line DrussGT-derived lines (BENCH-317), derived panel: the 14 robots a line was derived for from DrussGT's own distance and power against them, then pad robots (earlier cards' A/A pads) until the A/A check has 14; a robot a list names no line for plays master in that arm
+krzysiek.robbo2.Robbo 1.0.0 | rank455-band5 | krzysiek.robbo2.Robbo_1.0.0.jar
+benhorner.PureAggression 0.2.6 | rank564-band5 | benhorner.PureAggression_0.2.6.jar
+da.NewBGank 1.4 | rank138-band3 | da.NewBGank_1.4.jar
+ers.nano.meroka.Meroka 1.8a | rank332-band4 | ers.nano.meroka.Meroka_1.8a.jar
+kenran.mega.Pantheist 1.1 | rank146-band3 | kenran.mega.Pantheist_1.1.jar
+lrem.micro.FalseProphet Alpha | rank434-band5 | lrem.micro.FalseProphet_Alpha.jar
+doka.Test 1.0 | rank969-band6 | doka.Test_1.0.jar
+cjm.Che 1.2 | rank256-band4 | cjm.Che_1.2.jar
+dmh.robocode.robot.PinkPanther 1.1 | rank385-band4 | dmh.robocode.robot.PinkPanther_1.1.jar
+justin.DemonicRage 3.20 | rank69-band3 | justin.DemonicRage_3.20.jar
+kawigi.sbf.FloodSonnet 0.9 | rank329-band4 | kawigi.sbf.FloodSonnet_0.9.jar
+rh.Intra 2.1DomoKN | rank73-band3 | rh.Intra_2.1DomoKN.jar
+stelo.MatchupWS 1.2c | rank111-band3 | stelo.MatchupWS_1.2c.jar
+ultra.Defender 1.2 | rank471-band5 | ultra.Defender_1.2.jar

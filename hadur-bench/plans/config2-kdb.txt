@@ -1,0 +1,6 @@
+# pc-config2 (BENCH-317) arm kdb: both derived knobs together, on the robots a line was derived both for. One config line a derived-panel robot: settings, then the name. From DrussGT's own distance and power against the robot (mov.dist when it sits 12% off ours; pow.floor when it fires 15% above ours; pow.cap when 15% below).
+mov.dist=230,pow.floor=2.9 benhorner.PureAggression 0.2.6
+mov.dist=190,pow.cap=0.9 da.NewBGank 1.4
+mov.dist=240,pow.floor=1.4 ers.nano.meroka.Meroka 1.8a
+mov.dist=360,pow.floor=1.9 kenran.mega.Pantheist 1.1
+mov.dist=210,pow.cap=1.4 lrem.micro.FalseProphet Alpha

@@ -1,0 +1,13 @@
+# pc-config2 (BENCH-317) arm kdp: the derived pow.cap or pow.floor alone. One config line a derived-panel robot: settings, then the name. From DrussGT's own distance and power against the robot (mov.dist when it sits 12% off ours; pow.floor when it fires 15% above ours; pow.cap when 15% below).
+pow.floor=2.9 benhorner.PureAggression 0.2.6
+pow.floor=1.1 cjm.Che 1.2
+pow.cap=0.9 da.NewBGank 1.4
+pow.floor=1.5 dmh.robocode.robot.PinkPanther 1.1
+pow.floor=1.4 ers.nano.meroka.Meroka 1.8a
+pow.floor=1.4 justin.DemonicRage 3.20
+pow.floor=1.7 kawigi.sbf.FloodSonnet 0.9
+pow.floor=1.9 kenran.mega.Pantheist 1.1
+pow.cap=1.4 lrem.micro.FalseProphet Alpha
+pow.floor=1.0 rh.Intra 2.1DomoKN
+pow.floor=1.4 stelo.MatchupWS 1.2c
+pow.cap=1.0 ultra.Defender 1.2
