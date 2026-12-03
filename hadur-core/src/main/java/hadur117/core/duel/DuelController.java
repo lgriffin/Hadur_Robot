@@ -671,11 +671,11 @@ public final class DuelController {
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
         }
         if (raceOn) bulletPower = racePick;
-        else bulletPower = PowerPolicy.capPower(opening.gunTier(), e.distance(), bulletPower);
+        else bulletPower = PowerPolicy.capPower(opening.gunTier(), e.distance(), bulletPower, farRange, farCap);
         // POW-1, POW-2, POW-3, POW-4: full power where the profile, the range or this
         // battle's rates say it pays.
         PowerPolicy.Reason why = PowerPolicy.reason(opening.gunTier(), e.energy(), in.energy(),
-            e.distance(), bulletPower, ourWindow.estimate(), theirWindow.estimate());
+            e.distance(), bulletPower, ourWindow.estimate(), theirWindow.estimate(), fullRange);
         // POW-15: the table keeps the gun's own power against the opponents it names.
         if (fullOff || raceOn) why = PowerPolicy.Reason.GUN;
         if (why != powerReason) {
@@ -1156,6 +1156,10 @@ public final class DuelController {
     private OpponentConfig config = OpponentConfig.NONE;
     /** CONF-2: how many times the angle to the enemy the radar lock turns ({@link #RADAR_LOCK} unless the config sets it). */
     private double radarGain = RADAR_LOCK;
+    /** CONF-2: POW-5's range and cap and POW-3's range for this opponent (the policy's own values unless a config sets them). */
+    private double farRange = PowerPolicy.POW_5_RANGE;
+    private double farCap = PowerPolicy.POW_5_CAP;
+    private double fullRange = PowerPolicy.POW_3_RANGE;
     /** The radar lock's turn, in angles to the enemy: twice, so the sweep crosses it again next tick wherever it moved. */
     static final double RADAR_LOCK = 2.0;
     /** CONF-2: RAM-15's three numbers against this opponent (the constants unless its config sets them). */
@@ -1795,11 +1799,12 @@ public final class DuelController {
     /**
      * CONF-2, for tests: the per-opponent values a config can set in the duel, as they stand now: power cap, power
      * floor, the floor's energy, fire gap, distance pin, hard pin, flee on, flee start, rate and release, drive-through,
-     * gun mix and radar lock (switches as 0 or 1, an unset cap, floor or pin as NaN).
+     * gun mix, radar lock, POW-5's range and cap and POW-3's range (switches as 0 or 1, an unset cap, floor or pin as NaN).
      */
     double[] configValues() {
         return new double[] {powerCap, hardPower, hardEnergy, fireGap, distPin, distPinHard ? 1 : 0, ramFleeOn ? 1 : 0,
             fleeStart, fleeRate, fleeRelease, surfMover.driveThrough() ? 1 : 0, gunMixOn ? 1 : 0, radarGain,
+            farRange, farCap, fullRange,
             moveController.flattenerThreshold(), moveController.decay()};
     }
 
@@ -1811,6 +1816,9 @@ public final class DuelController {
         OpponentConfig c = config;
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
+        farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
+        farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
+        fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));

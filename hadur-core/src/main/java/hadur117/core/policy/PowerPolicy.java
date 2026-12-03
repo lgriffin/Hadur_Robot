@@ -173,9 +173,21 @@ public final class PowerPolicy {
      */
     public static Reason reason(Tiers.Gun gunTier, double enemyEnergy, double ourEnergy,
                                 double enemyDistance, double gunPower, Estimate ours, Estimate theirs) {
+        return reason(gunTier, enemyEnergy, ourEnergy, enemyDistance, gunPower, ours, theirs, POW_3_RANGE);
+    }
+
+    /**
+     * {@link #reason(Tiers.Gun, double, double, double, double, Estimate, Estimate)} with POW-3's range set by a
+     * config line (CONF-2, {@code pow.full-range}) in place of {@link #POW_3_RANGE}.
+     *
+     * @param pow3Range POW-3's distance gate, in px
+     */
+    public static Reason reason(Tiers.Gun gunTier, double enemyEnergy, double ourEnergy,
+                                double enemyDistance, double gunPower, Estimate ours, Estimate theirs,
+                                double pow3Range) {
         if (!(ourEnergy > MIN_OUR_ENERGY)) return Reason.GUN;
         if (gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;
-        if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= POW_3_RANGE) {
+        if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {
             return Reason.POW_3;
         }
         if (!Double.isNaN(ours.value()) && !Double.isNaN(theirs.value())
@@ -378,8 +390,19 @@ public final class PowerPolicy {
      * @return {@code gunPower}, or {@link #POW_5_CAP} if that is lower and the gate is met
      */
     public static double capPower(Tiers.Gun gunTier, double distance, double gunPower) {
-        if (gunTier == Tiers.Gun.T3 && distance > POW_5_RANGE) {
-            return Math.min(gunPower, POW_5_CAP);
+        return capPower(gunTier, distance, gunPower, POW_5_RANGE, POW_5_CAP);
+    }
+
+    /**
+     * {@link #capPower(Tiers.Gun, double, double)} with POW-5's range and cap set by a config line (CONF-2,
+     * {@code pow.far-range} and {@code pow.far-cap}) in place of {@link #POW_5_RANGE} and {@link #POW_5_CAP}.
+     *
+     * @param range the distance in px beyond which the cap applies
+     * @param cap the power the shot is capped at
+     */
+    public static double capPower(Tiers.Gun gunTier, double distance, double gunPower, double range, double cap) {
+        if (gunTier == Tiers.Gun.T3 && distance > range) {
+            return Math.min(gunPower, cap);
         }
         return gunPower;
     }
