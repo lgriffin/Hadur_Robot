@@ -885,8 +885,8 @@ for a in "${list[@]}"; do
             pp="$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java"
             edit "$pp" "if (gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;" \
                 "if (false && gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;"
-            edit "$pp" "if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= POW_3_RANGE) {" \
-                "if (false && gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= POW_3_RANGE) {"
+            edit "$pp" "if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {" \
+                "if (false && gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {"
             version="${version}nt" ;;
         lukewarm)
             # Warm study (docs/bench/k3-warm.md): the stored tier opens the battle, then this battle's evidence decides.
@@ -895,8 +895,8 @@ for a in "${list[@]}"; do
             pp="$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java"
             edit "$pp" "if (gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;" \
                 "boolean liveSaysNo = !Double.isNaN(ours.value()) && ours.within(POW_4_MARGIN) && !(expectedValue(ours.value(), FULL_POWER) > expectedValue(ours.value(), gunPower)); if (!liveSaysNo && gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;"
-            edit "$pp" "if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= POW_3_RANGE) {" \
-                "if (!liveSaysNo && gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= POW_3_RANGE) {"
+            edit "$pp" "if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {" \
+                "if (!liveSaysNo && gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {"
             version="${version}lw" ;;
         seedall)
             # K3 ceiling (docs/bench/k3-warm.md): every opponent's seeds are kept after one battle, whatever its
