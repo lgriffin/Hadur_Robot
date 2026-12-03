@@ -56,7 +56,7 @@ public enum Knob {
     MOV_FLEE_RELEASE("mov.flee-release", 150, 800, false),
     /** CONF-3: the hit percentage, less its margin, that turns the surf's flattener views on (4.5 when not set). */
     MOV_FLAT_AT("mov.flat-at", 1, 15, false),
-    /** CONF-4: ticks ahead the surf and the orbit take the enemy to be, along its heading at its speed (0 when not set). */
+    /** CONF-4: ticks ahead the no-wave orbit takes the enemy to be, along its heading at its speed (0 when not set). */
     MOV_ORBIT_LEAD("mov.orbit-lead", 0, 30, false),
     /** CONF-3: the decay divisor per step back in time of the surf's decaying views (1.8 when not set). */
     MOV_DECAY("mov.decay", 1, 5, false),

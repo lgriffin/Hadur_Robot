@@ -1,6 +1,7 @@
 # 1v1, orbit-lead screen (BENCH-318): eight strong learners, c, aa and two settings of the new mov.orbit-lead knob, 48 fresh PC seeds a robot.
-#   mov.orbit-lead=N (CONF-2): the surf and the orbit take the enemy to be where it will be N ticks on, along its heading at its speed,
-#   not where it was last scanned. Off unless a config line sets it; master plays every other robot, team and melee bit for bit as before.
+#   mov.orbit-lead=N (CONF-2): the orbit that runs while no wave is in the air takes the enemy to be where it will be N ticks on, along its
+#   heading at its speed, not where it was last scanned. A wave in the air is surfed from its own firing position, as before, so this reads
+#   the no-wave path only: the first read of the idea, not the whole of the top surfers' predicted-enemy planning. Off unless a config line sets it; master plays every other robot, team and melee bit for bit as before.
 #   Arms: kol8 (8 ticks) and kol20 (20 ticks) on every panel robot (panel-orbitlead.txt: DrussGT 3.1.16, Knight, Wavelet, Nene, GresSuffurd,
 #   Neuromancer, Tomcat, ScalarR noshield). 48 seeds from 345000.
 #

@@ -2721,7 +2721,7 @@ public final class DuelController {
     }
 
     /**
-     * CONF-4: where the surf and the orbit take the enemy to be: its last scanned position carried
+     * CONF-4: where the no-wave orbit takes the enemy to be (a wave in the air is surfed from its own firing position): its last scanned position carried
      * {@link #orbitLead} ticks along its heading at its speed, kept inside the field a robot can reach.
      */
     private Point2D.Double orbitCentre() {
