@@ -294,6 +294,7 @@
 #   syldlist the robots named in $SHIELD_YIELD get SHIELD-35's close-range yield (the duel drives inside 150 px until 250 px). Suffix ky.
 #   dplist the lines in $DIST_PIN ("px name") pin DIST-4's per-opponent duel distance. Suffix dn (dp is sdplanlist's), or $DIST_PIN_SUFFIX.
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
+#   wplist the robots named in $WALL_PIN get MOVE-79: held against a wall by a close enemy (lateral speed under 3), leave on the clinch-break heading. Suffix wp.
 #   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix ct (sl is slearn's), or $CONTACT_SLIDE_SUFFIX.
 #   fgaplist the lines in $FIRE_GAP ("ticks name") set POW-21's least gap between real duel shots per opponent. Suffix fgp, or $FIRE_GAP_SUFFIX.
 #   sgflist the lines in $STATIC_GF ("waves name") turn on GUN-28's static guess-factor gun per opponent after that many
@@ -958,7 +959,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
                 edit "$movedesign" "static final int STOP_AND_GO_PREFIRE = 1;" "static final int STOP_AND_GO_PREFIRE = 2;"
                 version="${version}ws"
             else version="${version}wp"; fi ;;
-        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|sgflist|gmxlist|hfllist|rslist|cslist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|srblist|syldlist|ssteplist|sfirelist)
+        smovelist|saimlist|sdodgelist|sgolist|sgo2list|hjlist|gslist|sx4list|sx0list|szlist|sklist|fllist|mmlist|fplist|x5list|rplist|rclist|mirofflist|sfloorlist|pcaplist|pcap5list|hflist|pblist|vjlist|sblist|dplist|hplist|fgaplist|sgflist|gmxlist|hfllist|rslist|cslist|wplist|rhlist|rwlist|orlist|rflist|rfanlist|rbendlist|rlearnlist|rknownlist|pmlist|pmxlist|aimwlist|hoflist|fglist|copylist|stinylist|sbklist|srblist|syldlist|ssteplist|sfirelist)
             # Shield part 2 (docs/plan-shield-quality.md): per-opponent opening drive or shipped aims;
             # the mode table's simple-aim dodge (DODGE-3).
             if [[ "$a" == smovelist ]]; then file="${SHIELD_MOVE:-}"; method="moves"; version="${version}mv"
