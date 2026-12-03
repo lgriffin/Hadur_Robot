@@ -1810,7 +1810,8 @@ public final class DuelController {
             fleeStart, fleeRate, fleeRelease, surfMover.driveThrough() ? 1 : 0, gunMixOn ? 1 : 0, radarGain,
             farRange, farCap, fullRange,
             moveController.flattenerThreshold(), moveController.decay(),
-            ourRate, theirRate, closeRange, closePower};
+            ourRate, theirRate, closeRange, closePower,
+            surfMover.wallStick(), surfMover.closeBase(), surfMover.reverseShare()};
     }
 
     /**
@@ -1844,6 +1845,9 @@ public final class DuelController {
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
         if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
+        if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
+        if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
+        if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.

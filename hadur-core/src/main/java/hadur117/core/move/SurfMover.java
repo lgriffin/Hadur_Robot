@@ -133,6 +133,42 @@ public class SurfMover {
 
     /** MOVE-92: whether the three-option surf scores a wave on the states that drive on through it. */
     private boolean driveThrough;
+    /** CONF-3: wall smoothing's reach for the surf's and the orbit's heading, px ({@link #WALL_STICK} unless set). */
+    private double wallStick = WALL_STICK;
+    /** CONF-3: the base of the distancing factor ({@link #DISTANCING_DANGER_BASE} unless set). */
+    private double closeBase = DISTANCING_DANGER_BASE;
+    /** CONF-3: the steady orbit's reversal share ({@link #ORBIT_REVERSE_SHARE} unless set). */
+    private double reverseShare = ORBIT_REVERSE_SHARE;
+
+    /** CONF-3: sets wall smoothing's reach for the surf's heading, in px. */
+    public void setWallStick(double px) {
+        wallStick = px;
+    }
+
+    /** CONF-3: the wall smoothing reach in force. */
+    public double wallStick() {
+        return wallStick;
+    }
+
+    /** CONF-3: sets the base of the distancing factor. */
+    public void setCloseBase(double base) {
+        closeBase = base;
+    }
+
+    /** CONF-3: the distancing base in force. */
+    public double closeBase() {
+        return closeBase;
+    }
+
+    /** CONF-3: sets the steady orbit's reversal share. */
+    public void setReverseShare(double share) {
+        reverseShare = share;
+    }
+
+    /** CONF-3: the reversal share in force. */
+    public double reverseShare() {
+        return reverseShare;
+    }
 
     /**
      * MOVE-92: the drive-through scoring. With it on, the states a wave is scored at keep the option's own
@@ -158,6 +194,11 @@ public class SurfMover {
      * @return the option taken
      */
     static SurfOption choose(double ccw, double stop, double cw, SurfOption current, boolean steady) {
+        return choose(ccw, stop, cw, current, steady, ORBIT_REVERSE_SHARE);
+    }
+
+    /** CONF-3: {@link #choose(double, double, double, SurfOption, boolean)} with the steady orbit's reversal share given. */
+    static SurfOption choose(double ccw, double stop, double cw, SurfOption current, boolean steady, double reverseShare) {
         if (!steady) {
             if (stop <= ccw && stop <= cw) return SurfOption.STOP;
             return cw < ccw ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
@@ -165,7 +206,7 @@ public class SurfMover {
         SurfOption way = current == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         double here = way == SurfOption.CLOCKWISE ? cw : ccw;
         double there = way == SurfOption.CLOCKWISE ? ccw : cw;
-        if (there < ORBIT_REVERSE_SHARE * here) {
+        if (there < reverseShare * here) {
             return way == SurfOption.CLOCKWISE ? SurfOption.COUNTER_CLOCKWISE : SurfOption.CLOCKWISE;
         }
         return way;
@@ -468,12 +509,12 @@ public class SurfMover {
         double ccwAngle = orbitAbsBearing + SurfOption.COUNTER_CLOCKWISE.direction
             * (Math.PI / 2 + retreatAngle);
         ccwAngle = battleField.wallSmoothing(myLocation, ccwAngle,
-            SurfOption.COUNTER_CLOCKWISE.direction, WALL_STICK);
+            SurfOption.COUNTER_CLOCKWISE.direction, wallStick);
 
         double cwAngle = orbitAbsBearing + SurfOption.CLOCKWISE.direction
             * (Math.PI / 2 + retreatAngle);
         cwAngle = battleField.wallSmoothing(myLocation, cwAngle,
-            SurfOption.CLOCKWISE.direction, WALL_STICK);
+            SurfOption.CLOCKWISE.direction, wallStick);
 
         // Take the side whose heading, after wall smoothing, stays closer to straight away
         // from the enemy (a wall bends a heading toward it); ties go counter-clockwise.
@@ -520,7 +561,7 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit);
+        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare);
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
@@ -582,7 +623,7 @@ public class SurfMover {
         // the orbit's side, reversing rather than turning more than 90 degrees.
         double goAngle = DiaUtils.absoluteBearing(myState.location, surfDest);
         goAngle = battleField.wallSmoothing(myState.location, goAngle,
-            lastSurfOption.direction, WALL_STICK);
+            lastSurfOption.direction, wallStick);
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
@@ -1132,7 +1173,7 @@ public class SurfMover {
                                     double maxVelocity, SurfOption smoothOption) {
         double goAngle = battleField.wallSmoothing(state.location,
             DiaUtils.absoluteBearing(state.location, surfDest),
-            smoothOption.direction, WALL_STICK);
+            smoothOption.direction, wallStick);
         return predictor.nextLocation(state, maxVelocity, goAngle, false);
     }
 
@@ -1153,7 +1194,7 @@ public class SurfMover {
         double distToEnemy = enemy.distance(start);
         double predictedDist = enemy.distance(predicted);
         double quotient = distToEnemy / predictedDist;
-        return Math.pow(DISTANCING_DANGER_BASE, quotient) / DISTANCING_DANGER_BASE;
+        return Math.pow(closeBase, quotient) / closeBase;
     }
 
     /**

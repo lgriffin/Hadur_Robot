@@ -52,6 +52,12 @@ public enum Knob {
     MOV_FLAT_AT("mov.flat-at", 1, 15, false),
     /** CONF-3: the decay divisor per step back in time of the surf's decaying views (1.8 when not set). */
     MOV_DECAY("mov.decay", 1, 5, false),
+    /** CONF-3: wall smoothing's reach for the surf's heading, in px (160 when not set). */
+    MOV_WALL_STICK("mov.wall-stick", 100, 220, false),
+    /** CONF-3: the base of the surf's distancing factor; higher punishes closing in harder (2.5 when not set). */
+    MOV_CLOSE_COST("mov.close-cost", 1.5, 4.0, false),
+    /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */
+    MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
 
