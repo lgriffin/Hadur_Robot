@@ -1,6 +1,6 @@
 {
  "plan": "pc-simplelock",
- "updated": 1796276537.9231455,
+ "updated": 1796277220.5773377,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,14 +15,22 @@
    "end": "2026-12-02T22:48:12"
   },
   "census": {
-   "status": "running",
-   "start": "2026-12-02T22:48:12"
+   "status": "done",
+   "exit": 0,
+   "seconds": 25518,
+   "end": "2026-12-03T05:53:31"
   },
   "gate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1,
+   "end": "2026-12-03T05:53:32"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-03T05:53:40"
   }
  },
  "watched": [
@@ -100,8 +108,8 @@
   {
    "step": "census",
    "started": 1796251692.7446265,
-   "updated": 1796276537.0862222,
-   "elapsed": 24844.34159564972,
+   "updated": 1796277211.0824406,
+   "elapsed": 25518.337814092636,
    "expected": 7272,
    "panel": 1212,
    "field": 1217,
@@ -109,66 +117,66 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 2365,
+     "battles": 2424,
      "failed": 0,
-     "level": 93.92258663366337,
-     "skips": 36.989429175475685,
-     "fresh": 2365,
-     "scored": 2365,
+     "level": 93.90086221122112,
+     "skips": 37.00247524752475,
+     "fresh": 2424,
+     "scored": 2424,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 2365,
+     "battles": 2424,
      "failed": 0,
-     "level": 93.98526402640265,
-     "skips": 35.64397463002114,
-     "fresh": 2365,
-     "scored": 2365,
-     "diff": 0.06267739273927411,
+     "level": 93.97605198019802,
+     "skips": 35.64315181518152,
+     "fresh": 2424,
+     "scored": 2424,
+     "diff": 0.07518976897689787,
      "n": 1212,
-     "ci95": 0.13474816399710535,
-     "half_stop": 0.20624718979148773,
+     "ci95": 0.1326541761234852,
+     "half_stop": 0.20304210631145694,
      "scale": 0.9958915365653246
     },
     {
      "arm": "sk",
-     "battles": 2363,
+     "battles": 2424,
      "failed": 0,
-     "level": 93.8193110561056,
-     "skips": 35.91917054591621,
-     "fresh": 2363,
-     "scored": 2363,
-     "diff": -0.13417216721672148,
+     "level": 93.81958745874587,
+     "skips": 35.912541254125415,
+     "fresh": 2424,
+     "scored": 2424,
+     "diff": -0.11886963696369615,
      "n": 1212,
-     "ci95": 0.13203156014775008,
-     "half_stop": 0.2020891226751277,
+     "ci95": 0.12997381380120848,
+     "half_stop": 0.19893951092021708,
      "scale": 0.9958915365653246
     }
    ],
    "aa": {
-    "diff": 0.06267739273927411,
-    "ci": 0.13474816399710535,
+    "diff": 0.07518976897689787,
+    "ci": 0.1326541761234852,
     "n": 1212,
-    "band": 0.24008725686527163,
+    "band": 0.23714740371572468,
     "ok": true,
-    "band_stop": 0.27917122891310653
+    "band_stop": 0.27575279501828454
    },
    "warnings": [],
-   "battles": 7093,
+   "battles": 7272,
    "resumed": 0,
    "failed": 0,
-   "disables": 2569,
-   "rate": 896.0,
-   "eta": 719.1964285714287,
-   "fraction": 0.9753850385038504,
-   "last_battle_age": 0.44143104553222656,
+   "disables": 2633,
+   "rate": 938.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 27.056005001068115,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 7093"
+     "detail": "0 failed of 7272"
     },
     {
      "rule": "dead 8",
@@ -180,7 +188,7 @@
      "rule": "skips 60 over 200 arms c aa",
      "action": "halt",
      "state": "ok",
-     "detail": "33.9 a battle over the last 200 (first 200: 35.7)"
+     "detail": "34.6 a battle over the last 200 (first 200: 35.7)"
     },
     {
      "rule": "stall 30m",
@@ -192,17 +200,17 @@
      "rule": "aa after 20%",
      "action": "halt",
      "state": "ok",
-     "detail": "aa - c +0.06 pts over 1212 robots, stop band \u00b10.28"
+     "detail": "aa - c +0.08 pts over 1212 robots, stop band \u00b10.28"
     },
     {
      "rule": "futility sk below 0.02 after 30%",
      "action": "finish",
      "state": "ok",
-     "detail": "sk -0.13, best case +0.07 APS vs bar +0.02"
+     "detail": "sk -0.12, best case +0.08 APS vs bar +0.02"
     }
    ],
-   "skips_mean": 36.18426617792189,
-   "skips_last100": 35.36
+   "skips_mean": 36.18605610561056,
+   "skips_last100": 32.04
   }
  ]
 }
