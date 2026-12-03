@@ -63,6 +63,30 @@ class FieldLedgerTest(unittest.TestCase):
         self.assertEqual(["a.Ram 1.0", "b.Mid x 2", "f.NoTrace 1", "c.Low 1", "d.Level 1", "e.Ahead 1"], [r["name"] for r in written],
                          "largest gap to BeepBoop first")
 
+    def test_config_column(self):
+        names = self.write("names.tsv", HEAD + names_row("a.Banked 1", 80.0, 90.0) + names_row("b.Tried 1", 85.0, 90.0)
+                           + names_row("c.Top 1", 99.4, 99.5) + names_row("d.Open 1", 90.0, 91.0))
+        tables = self.write("T.java", 'class T {\n    static String[] configs() {\n        return new String[] {\n'
+                            '            "pow.far-cap=1.2 a.Banked 1",\n        };\n    }\n}\n')
+        shield = self.write("S.java", "class S {}\n")
+        screened = self.write("scr.tsv", "b.Tried 1\tpc-config1\n")
+        trace = self.write("trace.md", "## Per opponent, x\n\n| opponent | band | seeds | h | h | d | a | a | d | d |\n|---|---|---|---|---|---|---|---|---|---|\n"
+                           "| a.Banked_1 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n| b.Tried_1 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n"
+                           "| c.Top_1 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n| d.Open_1 | 5 | 1 | 0.1 | 0.1 | 0 | 1 | 1 | 1 | 1 |\n")
+        rows = {r["name"]: r["config"] for r in field_ledger.build(names, trace, tables, shield, screened=field_ledger.read_screened(screened))}
+        self.assertEqual(("banked", "screened-none pc-config1", "at-ceiling", "not-screened"),
+                         (rows["a.Banked 1"].split(" ")[0], rows["b.Tried 1"], rows["c.Top 1"], rows["d.Open 1"]))
+
+    def test_annotate_keeps_screened_decisions(self):
+        led = self.write("led.tsv", "name\thadur\tconfig\nb.Tried 1\t85.0\tscreened-none pc-config1\na.Banked 1\t80.0\tscreened-none old\n"
+                         "c.New 1\t90.0\t\n")
+        tables = self.write("T.java", 'class T {\n    static String[] configs() {\n        return new String[] {\n'
+                            '            "pow.far-cap=1.2 a.Banked 1",\n        };\n    }\n}\n')
+        shield = self.write("S.java", "class S {}\n")
+        rows = {r["name"]: r["config"] for r in field_ledger.annotate(led, tables, shield)}
+        self.assertEqual(("screened-none pc-config1", "not-screened"), (rows["b.Tried 1"], rows["c.New 1"]))
+        self.assertTrue(rows["a.Banked 1"].startswith("banked"), "a banked line wins over an old card")
+
 
 if __name__ == "__main__":
     unittest.main()
