@@ -232,6 +232,8 @@ public final class DuelController {
     private final ContactSlide contactSlide;
     /** RAM-2: the enemy as last scanned, for the escape's pursuit model; null before a scan. */
     private RobotState lastEnemyState;
+    /** CONF-4: ticks ahead the orbit takes the enemy to be; 0 orbits where it was last seen. */
+    private double orbitLead;
     /** MIR-1: recognising an enemy that drives to the mirror image of our position. */
     private final MirrorDetector mirror;
     /** MIR-1: the planned path that makes a mirror bot predictable. */
@@ -994,7 +996,7 @@ public final class DuelController {
             moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn)
                 && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
-            surfMover.move(orders, currentState(in), moveController, lastEnemyLocation,
+            surfMover.move(orders, currentState(in), moveController, orbitCentre(),
                 TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
@@ -1843,6 +1845,7 @@ public final class DuelController {
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
+        orbitLead = 0;
         if (c.isEmpty()) return;
         powerCap = c.get(Knob.POW_CAP, powerCap);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
@@ -1854,6 +1857,7 @@ public final class DuelController {
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
         if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
+        orbitLead = c.get(Knob.MOV_ORBIT_LEAD, 0.0);
         if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
@@ -2714,6 +2718,19 @@ public final class DuelController {
     /** Ticks until a gun at {@code gunHeat} can fire, at the battle's cooling rate. */
     private static long ticksUntilGunCool(double gunHeat, BotInput in) {
         return Math.round(Math.ceil(gunHeat / in.gunCoolingRate()));
+    }
+
+    /**
+     * CONF-4: where the surf and the orbit take the enemy to be: its last scanned position carried
+     * {@link #orbitLead} ticks along its heading at its speed, kept inside the field a robot can reach.
+     */
+    private Point2D.Double orbitCentre() {
+        if (orbitLead <= 0 || lastEnemyState == null || lastEnemyLocation == null) return lastEnemyLocation;
+        double d = lastEnemyState.velocity * orbitLead;
+        double x = lastEnemyLocation.x + Math.sin(lastEnemyState.heading) * d;
+        double y = lastEnemyLocation.y + Math.cos(lastEnemyState.heading) * d;
+        return new Point2D.Double(Math.max(18, Math.min(fieldWidth - 18, x)),
+            Math.max(18, Math.min(fieldHeight - 18, y)));
     }
 
     /** Our state now, as the predictor and the surf take it. */
