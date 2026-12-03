@@ -1,0 +1,9 @@
+# pc-orbitlead (BENCH-318) arm kol8: mov.orbit-lead=8 on every panel robot. One config line a robot: settings, then the name.
+mov.orbit-lead=8 aaa.r.ScalarR 0.005h.053-noshield
+mov.orbit-lead=8 cs.Nene 1.1.0
+mov.orbit-lead=8 gh.GresSuffurd 0.4.13
+mov.orbit-lead=8 jk.mega.DrussGT 3.1.16
+mov.orbit-lead=8 jk.melee.Neuromancer 7.12
+mov.orbit-lead=8 lxx.Tomcat 3.68
+mov.orbit-lead=8 pc.Wavelet 1.5
+mov.orbit-lead=8 rsalesc.mega.Knight 0.6.28
