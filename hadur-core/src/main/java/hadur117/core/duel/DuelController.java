@@ -1808,7 +1808,9 @@ public final class DuelController {
     double[] configValues() {
         return new double[] {powerCap, hardPower, hardEnergy, fireGap, distPin, distPinHard ? 1 : 0, ramFleeOn ? 1 : 0,
             fleeStart, fleeRate, fleeRelease, surfMover.driveThrough() ? 1 : 0, gunMixOn ? 1 : 0, radarGain,
-            farRange, farCap, fullRange, ourRate, theirRate, closeRange, closePower};
+            farRange, farCap, fullRange,
+            moveController.flattenerThreshold(), moveController.decay(),
+            ourRate, theirRate, closeRange, closePower};
     }
 
     /**
@@ -1841,6 +1843,8 @@ public final class DuelController {
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
+        if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
+        if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
