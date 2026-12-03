@@ -35,6 +35,18 @@ public enum Knob {
     POW_CLOSE_RANGE("pow.close-range", 100, 300, false),
     /** POW-13 at any value: the close-range power (2.95 when not set). */
     POW_CLOSE_POWER("pow.close-power", 1.0, 3.0, false),
+    /** END-1 at any value: FINISH starts under this enemy energy (16 when not set). */
+    POW_FINISH_AT("pow.finish-at", 5, 40, false),
+    /** END-1 at any value: FINISH needs more than this energy of ours (40 when not set). */
+    POW_FINISH_NEED("pow.finish-need", 10, 80, false),
+    /** POW-20 at any value: the power multiplier at our energy under 40 (1 where no band line is set). */
+    POW_B0("pow.b0", 0.3, 2.0, false),
+    /** POW-20 at any value: the multiplier at our energy 40 to 60. */
+    POW_B1("pow.b1", 0.3, 2.0, false),
+    /** POW-20 at any value: the multiplier at our energy 60 to 80. */
+    POW_B2("pow.b2", 0.3, 2.0, false),
+    /** POW-20 at any value: the multiplier at our energy 80 and over. */
+    POW_B3("pow.b3", 0.3, 2.0, false),
     /** The main gun's most neighbours one aim uses (100 when not set). */
     GUN_K("gun.k", 20, 250, true),
     /** The main gun's points in its view per neighbour (10 when not set). */

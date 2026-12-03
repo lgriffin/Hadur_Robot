@@ -68,6 +68,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.their-rate` | 0.05 to 0.4 | POW-2: the hit rate theirs must stay under (0.10) | none |
 | Power | `pow.close-range` | 100 to 300 | inside this, px, the close power is fired (150) | none |
 | Power | `pow.close-power` | 1 to 3 | the power fired inside it (2.95) | none |
+| Power | `pow.finish-at` | 5 to 40 | END-1: FINISH starts under this enemy energy (16) | none |
+| Power | `pow.finish-need` | 10 to 80 | END-1: FINISH needs more of our energy than this (40) | none |
+| Power | `pow.b0` to `pow.b3` | 0.3 to 2 | POW-20 multiplier by our energy: under 40, 40 to 60, 60 to 80, 80 up (1) | `power-band:` |
 | Gun | `gun.k` | 20 to 250, whole | main gun's most neighbours (100) | none |
 | Gun | `gun.k-div` | 5 to 20, whole | points in its view per neighbour (10) | none |
 | Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |

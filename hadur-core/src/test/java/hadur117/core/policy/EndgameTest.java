@@ -45,4 +45,13 @@ class EndgameTest {
         assertEquals(3.0, h.at(0), 1e-12);
         assertThrows(IllegalArgumentException.class, () -> new EnemyGunHeat(0));
     }
+
+    @Test
+    @Tag("CONF-2")
+    void finishThresholdsCanBeSet() {
+        assertEquals(Endgame.State.NONE, Endgame.of(20, 60, 2, 1));
+        assertEquals(Endgame.State.FINISH, Endgame.of(20, 60, 2, 1, 24, 55));
+        assertEquals(Endgame.State.NONE, Endgame.of(10, 50, 2, 1, 24, 55), "ours must clear the set need");
+        assertEquals(Endgame.State.RAM, Endgame.of(0, 1, 0, 0, 24, 55));
+    }
 }

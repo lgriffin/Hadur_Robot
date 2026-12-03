@@ -50,6 +50,9 @@ class OpponentConfigTest {
         assertNull(OpponentConfig.parse("gun.k=60.5"), "a fraction for gun.k");
         assertNull(OpponentConfig.parse("gun.k-div=7.9"), "a fraction for gun.k-div");
         assertNull(OpponentConfig.parse("gun.data-min=9.5"), "a fraction for gun.data-min");
+        assertNotNull(OpponentConfig.parse("pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b3=1.2"), "finish and band knobs in range");
+        assertNull(OpponentConfig.parse("pow.b1=2.5"), "above the band multiplier range");
+        assertNull(OpponentConfig.parse("pow.finish-at=2"), "below pow.finish-at's range");
         assertNull(OpponentConfig.parse("gun.free=2"), "a switch is 0 or 1");
         assertNull(OpponentConfig.parse("pow.cap=1.0,pow.cap=2.0"), "a key named twice");
         assertNull(OpponentConfig.parse("pow.cap=1.0,"), "a trailing comma");
@@ -66,7 +69,7 @@ class OpponentConfigTest {
         Set<String> keys = new HashSet<>();
         for (Knob k : Knob.values()) {
             assertTrue(keys.add(k.key), k.key + " twice");
-            assertTrue(k.key.matches("(pow|mov|gun|shd|rad)\\.[a-z][a-z-]*"), k.key);
+            assertTrue(k.key.matches("(pow|mov|gun|shd|rad)\\.[a-z][a-z0-9-]*"), k.key);
             assertTrue(k.min < k.max, k.key);
             assertTrue(k.accepts(k.min) && k.accepts(k.max), k.key);
             assertFalse(k.accepts(k.min - 1) || k.accepts(k.max + 1) || k.accepts(Double.NaN), k.key);
