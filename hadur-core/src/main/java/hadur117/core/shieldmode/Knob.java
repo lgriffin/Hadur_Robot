@@ -40,6 +40,10 @@ public enum Knob {
     MOV_FLEE_RATE("mov.flee-rate", 0, 8, false),
     /** RAM-15's distance that ends the flee, in px (300 when not set; never under the start). */
     MOV_FLEE_RELEASE("mov.flee-release", 150, 800, false),
+    /** CONF-3: the hit percentage, less its margin, that turns the surf's flattener views on (4.5 when not set). */
+    MOV_FLAT_AT("mov.flat-at", 1, 15, false),
+    /** CONF-3: the decay divisor per step back in time of the surf's decaying views (1.8 when not set). */
+    MOV_DECAY("mov.decay", 1, 5, false),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
 
