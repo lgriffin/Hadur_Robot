@@ -1,11 +1,11 @@
 # Queue pc-config2: progress
 
-Updated 2026-12-03 20:26:05 PC time (20:26 UTC), runner pid 57160.
+Updated 2026-12-03 20:41:16 PC time (20:41 UTC), runner pid 57160.
 
 - `prep` done, exit 0 in 6 min
 - `livematch` done, exit 0 in 8 min
-- `derived` running
-- `gun` pending
+- `derived` done, exit 0 in 1.1 h
+- `gun` running
 - `gate` pending
 - `pr` pending
 
@@ -35,28 +35,53 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### derived
 
-**3311 of 3360 battles** (99%), 0 failed. Running 1.0 h, 2776 battles/h, about 1 min left (ends ~20:27 PC time). Last battle 0 min ago.
-Skipped turns a battle: 8.2 overall, first 100 12.6, last 100 5.6; engine disables 1.
+**3360 of 3360 battles** (100%), 0 failed. Running 1.1 h, 2544 battles/h, about 0 min left (ends ~20:29 PC time). Last battle 0 min ago.
+Skipped turns a battle: 8.2 overall, first 100 12.6, last 100 5.3; engine disables 1.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 663 | 0 | 86.88 | - | - | - | 8.2 |
-| aa | 660 | 0 | 87.10 | +0.00 (14 robots) | ±0.00 | -0.00 .. +0.01 | 8.1 |
-| kdd | 662 | 0 | 87.20 | +0.00 (14 robots) | ±0.01 | -0.01 .. +0.01 | 8.3 |
-| kdp | 664 | 0 | 86.17 | -0.01 (14 robots) | ±0.01 | -0.02 .. +0.00 | 8.2 |
-| kdb | 662 | 0 | 86.14 | -0.01 (14 robots) | ±0.02 | -0.03 .. +0.01 | 8.2 |
+| c | 672 | 0 | 86.88 | - | - | - | 8.1 |
+| aa | 672 | 0 | 87.07 | +0.00 (14 robots) | ±0.00 | -0.00 .. +0.01 | 8.1 |
+| kdd | 672 | 0 | 87.18 | +0.00 (14 robots) | ±0.01 | -0.01 .. +0.01 | 8.2 |
+| kdp | 672 | 0 | 86.16 | -0.01 (14 robots) | ±0.01 | -0.02 .. +0.00 | 8.1 |
+| kdb | 672 | 0 | 86.16 | -0.01 (14 robots) | ±0.02 | -0.03 .. +0.01 | 8.2 |
 
 APS = mean difference over the robots read x 14 panel robots / 1217 pairings.
-A/A: aa - c +0.22 pts over 14 robots; 1% band ±0.45 (inside).
+A/A: aa - c +0.19 pts over 14 robots; 1% band ±0.45 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3311 |
+| `fails 30` | halt | ok | 0 failed of 3360 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 5.1 a battle over the last 24 (first 24: 14.1) |
+| `skips 60 over 24` | halt | ok | 5.0 a battle over the last 24 (first 24: 14.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 49 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### gun
+
+**518 of 24000 battles** (2%), 0 failed. Running 12 min, 2649 battles/h, about 8.9 h left (ends ~05:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 3.3 overall, first 100 2.6, last 100 3.7; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 103 | 0 | 87.27 | - | - | - | 3.2 |
+| aa | 105 | 0 | 86.82 | -0.04 (64 robots) | ±0.08 | -0.16 .. +0.08 | 3.4 |
+| kgk4 | 101 | 0 | 87.18 | -0.00 (61 robots) | ±0.07 | -0.11 .. +0.10 | 3.3 |
+| kgk2 | 105 | 0 | 86.56 | -0.04 (62 robots) | ±0.05 | -0.12 .. +0.05 | 3.5 |
+| kgdm | 104 | 0 | 87.09 | +0.01 (62 robots) | ±0.06 | -0.08 .. +0.10 | 3.2 |
+
+APS = mean difference over the robots read x 100 panel robots / 1217 pairings.
+A/A: aa - c -0.48 pts over 64 robots; 1% band ±1.15 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 518 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 4.5 a battle over the last 24 (first 24: 3.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 23482 battles unrun (about 8.9 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -73,4 +98,7 @@ Stopping now would leave 49 battles unrun (about 1 min); every battle already fo
 19:23:40 watching derived: 4 stop rule(s)
 19:46:35 progress derived: 1373/3360 (41%) battles, 3595/h, ETA 33 min, 0 failed, skips 11.5/battle (last 100), aa +0.00, kdd +0.00, kdp -0.00, kdb -0.01
 20:17:00 progress derived: 2858/3360 (85%) battles, 2914/h, ETA 10 min, 0 failed, skips 5.8/battle (last 100), aa +0.00, kdd +0.00, kdp -0.01, kdb -0.01
+20:29:31 derived exit=0 in 3951 s
+20:29:31 start gun
+20:29:31 watching gun: 4 stop rule(s)
 ```
