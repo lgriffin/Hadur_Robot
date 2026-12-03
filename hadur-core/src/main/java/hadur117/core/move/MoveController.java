@@ -203,6 +203,36 @@ public class MoveController {
      */
     private double headOnFloor;
 
+    /**
+     * CONF-3: the hit percentage, less its margin, that turns the flattener and flattener2 views on (4.5 unless set).
+     */
+    public void setFlattenerThreshold(double percent) {
+        flattener.setPaddedHitThreshold(percent);
+        flattener2.setPaddedHitThreshold(percent);
+    }
+
+    /**
+     * CONF-3: the decay divisor per step back in time of the four decaying hit views (recent3 to recent6) and
+     * flattener2 (1.8 unless set).
+     */
+    public void setDecay(double divisor) {
+        for (KnnView<TimestampedGuessFactor> v : views) {
+            String n = v.name;
+            if (n.equals("recent3") || n.equals("recent4") || n.equals("recent5") || n.equals("recent6")) v.setDecayRate(divisor);
+        }
+        flattener2.setDecayRate(divisor);
+    }
+
+    /** CONF-3: the flattener's padded threshold now in force. */
+    public double flattenerThreshold() {
+        return flattener.paddedHitThreshold;
+    }
+
+    /** CONF-3: flattener2's decay divisor now in force. */
+    public double decay() {
+        return flattener2.decayRate;
+    }
+
     /** MOVE-71: sets the head-on floor's share; 0 turns it off. */
     public void setHeadOnFloor(double share) {
         this.headOnFloor = Math.max(0.0, Math.min(1.0, share));

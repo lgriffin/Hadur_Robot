@@ -10,6 +10,7 @@ import hadur117.core.model.BattleFacts;
 import hadur117.core.model.BotEvent;
 import hadur117.core.model.BotInput;
 import hadur117.core.model.BotOrders;
+import hadur117.core.policy.PowerPolicy;
 import hadur117.core.shieldmode.ShieldList;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,7 @@ class ConfigDuelTest {
     /** Every knob the duel itself reads, at a value that is not the robot's own. */
     private static final String ALL = "config: pow.cap=0.3,pow.floor=0.25,pow.floor-energy=30,pow.gap=40,mov.dist=450,"
         + "mov.dist-hard=1,mov.head-on=0.4,mov.flee-start=260,mov.flee-rate=1,mov.flee-release=420,mov.drive-through=1,"
-        + "gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5 a.B";
+        + "mov.flat-at=8,mov.decay=3,gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5,pow.far-cap=1.2,pow.far-range=600,pow.full-range=300 a.B";
 
     /** One round's orders, and the duel's state at its end. */
     private record Seen(List<BotOrders> orders, String modes, double[] values) {
@@ -61,8 +62,8 @@ class ConfigDuelTest {
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {
         Seen s = play(List.of(ALL), 1);
-        assertTrue(s.modes().contains("config17"), s.modes());
-        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5}, s.values(), 0.0);
+        assertTrue(s.modes().contains("config22"), s.modes());
+        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5, 600, 1.2, 300, 8, 3}, s.values(), 0.0);
         assertTrue(s.modes().contains("gunmix"), s.modes());
     }
 
@@ -120,8 +121,11 @@ class ConfigDuelTest {
         double[] v = other.values();
         assertTrue(Double.isNaN(v[0]) && Double.isNaN(v[1]) && Double.isNaN(v[4]), "no cap, floor or pin");
         assertArrayEquals(new double[] {DuelController.HARD_ENERGY, 0, 0, 0, DuelController.FLEE_START,
-            DuelController.FLEE_RATE, DuelController.FLEE_RELEASE, 0, 0, DuelController.RADAR_LOCK},
-            new double[] {v[2], v[3], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12]}, 0.0);
+            DuelController.FLEE_RATE, DuelController.FLEE_RELEASE, 0, 0, DuelController.RADAR_LOCK,
+            PowerPolicy.POW_5_RANGE, PowerPolicy.POW_5_CAP, PowerPolicy.POW_3_RANGE},
+            new double[] {v[2], v[3], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15]}, 0.0);
+        assertEquals(4.5, v[16], "the flattener threshold is master's");
+        assertEquals(1.8, v[17], "the decay is master's");
     }
 
     @Test

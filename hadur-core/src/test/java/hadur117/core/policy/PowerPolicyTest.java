@@ -242,4 +242,18 @@ class PowerPolicyTest {
         assertEquals(0.1, PowerPolicy.x5(0.1, 50.0), 0.0, "below 0.15 the power stands");
         assertEquals(2.45, PowerPolicy.x5(2.45, 2.0), 0.0, "no x.x5 power our energy can pay for: the shot keeps its own");
     }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("POW-5's range and cap and POW-3's range can be set per call, and the plain calls keep the policy's own")
+    void rangesAndCapCanBeSet() {
+        assertEquals(1.7, PowerPolicy.capPower(Tiers.Gun.T3, 600, 3.0), 1e-12);
+        assertEquals(1.2, PowerPolicy.capPower(Tiers.Gun.T3, 600, 3.0, 400, 1.2), 1e-12);
+        assertEquals(3.0, PowerPolicy.capPower(Tiers.Gun.T3, 600, 3.0, 650, 1.2), 1e-12, "inside the range, no cap");
+        assertEquals(3.0, PowerPolicy.capPower(Tiers.Gun.T2, 900, 3.0, 400, 1.2), 1e-12, "only a T3 gun is capped");
+        Estimate none = Estimate.NONE;
+        assertEquals(PowerPolicy.Reason.GUN, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 500, 1.9, none, none));
+        assertEquals(PowerPolicy.Reason.POW_3, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 500, 1.9, none, none, 550));
+        assertEquals(PowerPolicy.Reason.POW_3, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 400, 1.9, none, none));
+    }
 }
