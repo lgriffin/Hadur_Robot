@@ -287,6 +287,25 @@ class ShieldDesignTest {
     }
 
     @Test
+    @Tag("CONF-2")
+    @DisplayName("a config line's shd.bail-hits sets the unpredicted hits that end the round, for that opponent only")
+    void configSetsTheBailHits() {
+        mode = new ShieldMode(ShieldList.parse(List.of("list.Target", "config: shd.bail-hits=3 list.Target")),
+            records::add, 35, ShieldDesign.parse("stay"));
+        scan(1);
+        mode.onHitByBullet(260, 0.5, MY_X, MY_Y + 18, Math.PI / 2);
+        mode.onHitByBullet(270, 0.5, MY_X, MY_Y + 18, Math.PI / 2);
+        assertTrue(mode.active(), "two unpredicted hits are under the config's three");
+        mode.onHitByBullet(280, 0.5, MY_X, MY_Y + 18, Math.PI / 2);
+        assertFalse(mode.active(), "the third ends the round");
+        mode = new ShieldMode(ShieldList.parse(List.of("list.Target", "config: shd.bail-hits=1 other.Bot")),
+            records::add, 35, ShieldDesign.parse("stay"));
+        scan(1);
+        for (int i = 0; i < 4; i++) mode.onHitByBullet(260 + 10 * i, 0.5, MY_X, MY_Y + 18, Math.PI / 2);
+        assertTrue(mode.active(), "another opponent's config leaves the stay as it was");
+    }
+
+    @Test
     @Tag("SHIELD-11")
     @DisplayName("3.12 keeps shielding to its 370 budget; stay's 150 does not apply")
     void noStayNo150() {

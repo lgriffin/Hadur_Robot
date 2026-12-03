@@ -80,6 +80,12 @@ public enum Knob {
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
+    /** SHIELD-25 at any value: shield mode fires no shot under this power, and the line turns the floor on (0.4 on a floor line). */
+    SHD_FLOOR("shd.floor", 0.1, 1.0, false),
+    /** SHIELD-38 at any value: the step aside before a shield shot, in px (0.1 unless a step line names the opponent). */
+    SHD_STEP("shd.step", 0.02, 0.5, false),
+    /** SHIELD-36 at any value: the unpredicted hits that make shield mode leave the round (2 when not set; the line also turns the round bail on for a shield-listed opponent). */
+    SHD_BAIL_HITS("shd.bail-hits", 1, 5, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
