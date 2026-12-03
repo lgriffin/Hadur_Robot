@@ -284,6 +284,7 @@ public class Hadur extends TeamRobot {
         for (String name : ShieldTableData.closeYields()) lines.add(ShieldList.CLOSE_YIELD_PREFIX + " " + name);
         for (String name : ShieldTableData.shieldFires()) lines.add(ShieldList.SHIELD_FIRE_PREFIX + " " + name);
         for (String name : ShieldTableData.contactSlides()) lines.add(ShieldList.CONTACT_SLIDE_PREFIX + " " + name);
+        for (String name : ShieldTableData.wallPins()) lines.add(ShieldList.WALL_PIN_PREFIX + " " + name);
         // POW-18: per-opponent power cap.
         for (String name : ShieldTableData.powerCaps()) lines.add(ShieldList.POWER_CAP_PREFIX + " " + name);
         for (String name : ShieldTableData.powerCapHalves()) lines.add(ShieldList.POWER_CAP5_PREFIX + " " + name);

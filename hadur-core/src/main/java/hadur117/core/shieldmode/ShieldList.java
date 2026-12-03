@@ -79,6 +79,8 @@ public final class ShieldList {
     public static final String SHIELD_FIRE_PREFIX = "shield-fire:";
     /** MOVE-78: a line starting with this names a charger whose contact the duel slides out of before the ram escape drives. */
     public static final String CONTACT_SLIDE_PREFIX = "contact-slide:";
+    /** MOVE-79: a line starting with this names a close-range opponent whose wall pin the duel breaks out of. */
+    public static final String WALL_PIN_PREFIX = "wall-pin:";
     /** GUN-12: a line starting with this names an opponent the duel gun fires against with free gun on (GUN-9). */
     public static final String FREE_GUN_PREFIX = "free-gun:";
     /** GUN-30: a line starting with this names an opponent the duel gun aims at with the main and anti-surfer guns mixed. */
@@ -304,6 +306,7 @@ public final class ShieldList {
     private Set<String> shieldFires = Collections.emptySet();
     /** MOVE-78: the chargers, by name without version, whose contact the duel slides out of first. */
     private Set<String> contactSlides = Collections.emptySet();
+    private Set<String> wallPins = Collections.emptySet();
     /** SHIELD-36: the opponents, by name without version, shield mode leaves the round against after unpredicted hits. */
     private Set<String> roundBails = Collections.emptySet();
     /** GUN-12: the opponents, by name without version, the duel gun fires against with free gun on. */
@@ -350,6 +353,7 @@ public final class ShieldList {
         Set<String> closeYields = new TreeSet<>();
         Set<String> shieldFires = new TreeSet<>();
         Set<String> contactSlides = new TreeSet<>();
+        Set<String> wallPins = new TreeSet<>();
         Set<String> roundBails = new TreeSet<>();
         Set<String> freeGuns = new TreeSet<>();
         Set<String> gunMixes = new TreeSet<>();
@@ -421,6 +425,11 @@ public final class ShieldList {
                 if (entry.startsWith(FREE_GUN_PREFIX)) {
                     String name = withoutVersion(entry.substring(FREE_GUN_PREFIX.length()).trim());
                     if (!name.isEmpty() && freeGuns.size() < MAX_ENTRIES) freeGuns.add(name);
+                    continue;
+                }
+                if (entry.startsWith(WALL_PIN_PREFIX)) {
+                    String name = withoutVersion(entry.substring(WALL_PIN_PREFIX.length()).trim());
+                    if (!name.isEmpty() && wallPins.size() < MAX_ENTRIES) wallPins.add(name);
                     continue;
                 }
                 if (entry.startsWith(CONTACT_SLIDE_PREFIX)) {
@@ -595,7 +604,7 @@ public final class ShieldList {
         if (entries.isEmpty() && moves.isEmpty() && aims.isEmpty() && dodges.isEmpty()
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && staticGfs.isEmpty() && closeBreaks.isEmpty()
-            && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
+            && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && wallPins.isEmpty() && freeGuns.isEmpty()
             && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
@@ -614,6 +623,7 @@ public final class ShieldList {
         list.closeYields = Collections.unmodifiableSet(closeYields);
         list.shieldFires = Collections.unmodifiableSet(shieldFires);
         list.contactSlides = Collections.unmodifiableSet(contactSlides);
+        list.wallPins = Collections.unmodifiableSet(wallPins);
         list.roundBails = Collections.unmodifiableSet(roundBails);
         list.freeGuns = Collections.unmodifiableSet(freeGuns);
         list.gunMixes = Collections.unmodifiableSet(gunMixes);
@@ -930,6 +940,17 @@ public final class ShieldList {
         if (robotName == null || shieldFires.isEmpty()) return false;
         String name = robotName.trim();
         return shieldFires.contains(name) || shieldFires.contains(withoutVersion(name));
+    }
+
+    /**
+     * MOVE-79: whether the duel breaks out of a wall pin against {@code robotName}, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     */
+    public boolean wallPin(String robotName) {
+        if (robotName == null || wallPins.isEmpty()) return false;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        return wallPins.contains(name) || wallPins.contains(withoutVersion(name));
     }
 
     /**

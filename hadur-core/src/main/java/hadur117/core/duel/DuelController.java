@@ -25,6 +25,7 @@ import hadur117.core.move.PlanInterval;
 import hadur117.core.move.MirrorDrive;
 import hadur117.core.move.ClinchBreak;
 import hadur117.core.move.ContactSlide;
+import hadur117.core.move.WallPin;
 import hadur117.core.move.RamEscape;
 import hadur117.core.move.ShotDodgePlanner;
 import hadur117.core.move.SurfMover;
@@ -226,6 +227,7 @@ public final class DuelController {
     /** MOVE-75: the drive that leaves contact with the enemy; used only while the switch is on. */
     private final ClinchBreak clinchBreak;
     private final ContactSlide contactSlide;
+    private final WallPin wallPin;
     /** RAM-2: the enemy as last scanned, for the escape's pursuit model; null before a scan. */
     private RobotState lastEnemyState;
     /** MIR-1: recognising an enemy that drives to the mirror image of our position. */
@@ -337,6 +339,7 @@ public final class DuelController {
         this.ramEscape = new RamEscape(battleField, predictor);
         this.clinchBreak = new ClinchBreak(battleField);
         this.contactSlide = new ContactSlide(battleField);
+        this.wallPin = new WallPin(battleField);
         this.mirror = new MirrorDetector(fieldWidth, fieldHeight);
         this.mirrorDrive = new MirrorDrive(battleField, predictor);
         this.gunWaveManager = new WaveManager();
@@ -463,6 +466,7 @@ public final class DuelController {
         ramEscape.initRound();
         clinchBreak.initRound();
         contactSlide.initRound();
+        wallPin.initRound();
         fleeing = false;
         lastEnemyState = null;
         // MOVE-56: the history spans rounds, but a new round has no scan before its first.
@@ -946,6 +950,8 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
+        // MOVE-79: the latch reads every tick, so a tick another drive takes still releases it.
+        boolean pinOn = wallPinOn && lastEnemyLocation != null && wallPin.update(currentState(in), lastEnemyLocation);
         if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
@@ -977,6 +983,9 @@ public final class DuelController {
             // POISON-1: stop while the enemy's gun cools, go once it has fired; the waves still teach the views.
             stopAndGo.move(orders, currentState(in), lastEnemyLocation, enemyGunHeat(in).at(in.time()),
                 in.gunCoolingRate(), roundEnemyShot);
+        } else if (pinOn) {
+            // MOVE-79: held against a wall by a close enemy; leave on the heading that ends furthest from it.
+            wallPin.move(orders, currentState(in), lastEnemyLocation);
         } else {
             // MOVE-11: the enemy's gun is cool by now or next tick, and the wave it will leave is surfed too.
             // MOVE-28: an opponent the table names gets heatjit (the gun-heat wave, no hold).
@@ -1057,6 +1066,8 @@ public final class DuelController {
     private boolean steadyOrbitOn;
     /** MOVE-78: whether the duel slides out of contact with this opponent before the ram escape drives. */
     private boolean contactSlideOn;
+    /** MOVE-79: whether the duel breaks out of a wall pin against this opponent. */
+    private boolean wallPinOn;
     /** MOVE-45: the table names this opponent for speed-band jitter. */
     private boolean speedBandOn;
     /** MOVE-46: whether the ram on a disabled enemy waits for its last waves this battle. */
@@ -1530,6 +1541,7 @@ public final class DuelController {
         ramFleeOn = false;
         steadyOrbitOn = false;
         contactSlideOn = false;
+        wallPinOn = false;
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
@@ -1713,6 +1725,8 @@ public final class DuelController {
         steadyOrbitOn = duelOnly(stackList.steadyOrbit(name), enemiesTotal);
         // MOVE-78: the duel slides out of contact with the chargers the table names before the ram escape drives.
         contactSlideOn = duelOnly(stackList.contactSlide(name), enemiesTotal);
+        // MOVE-79: the wall pin break for the opponents the table names.
+        wallPinOn = duelOnly(stackList.wallPin(name), enemiesTotal);
         surfMover.setSteadyOrbit(steadyOrbitOn);
         // POW-20: the power bands for the opponents the table names.
         powerBand = enemiesTotal <= 1 ? stackList.powerBandFor(name) : null;

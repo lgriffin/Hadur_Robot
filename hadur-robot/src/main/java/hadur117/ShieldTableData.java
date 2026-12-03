@@ -851,6 +851,17 @@ final class ShieldTableData {
     }
 
     /**
+     * MOVE-79: the opponents whose wall pin the duel breaks out of (centre within 80 px of a wall, enemy within 300 px,
+     * lateral speed under 3). Empty on master; candidate builds add lines here (build-ablation.sh wplist).
+     *
+     * @return a fresh array of names
+     */
+    static String[] wallPins() {
+        return new String[] {
+        };
+    }
+
+    /**
      * POW-18: the opponents the duel never fires above 0.2 power at, one name each. Shipped by
      * pc-power-cap (BENCH-236); candidate builds add lines here (build-ablation.sh pcaplist).
      *
