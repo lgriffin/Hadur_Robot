@@ -1176,6 +1176,9 @@ public final class DuelController {
     private double fleeRelease = FLEE_RELEASE;
     /** POW-20: the power-band multipliers for this opponent, or null. */
     private double[] powerBand;
+    /** CONF-2: END-1's enemy-energy ceiling and our-energy floor for this opponent. */
+    private double finishAt = Endgame.FINISH_ENEMY_ENERGY;
+    private double finishNeed = Endgame.FINISH_OUR_ENERGY;
     /** DIST-4: this duel opponent's pinned surf distance in px, or NaN. */
     private double distPin = Double.NaN;
     /** MOVE-79: whether {@link #distPin} is a hard pin (dist-pin-hard: line). */
@@ -1816,7 +1819,10 @@ public final class DuelController {
             moveController.flattenerThreshold(), moveController.decay(),
             ourRate, theirRate, closeRange, closePower,
             surfMover.wallStick(), surfMover.closeBase(), surfMover.reverseShare(),
-            gunK, gunKDiv, gunDataMin};
+            gunK, gunKDiv, gunDataMin,
+            finishAt, finishNeed,
+            powerBand == null ? 1 : powerBand[0], powerBand == null ? 1 : powerBand[1],
+            powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3]};
     }
 
     /**
@@ -1843,7 +1849,18 @@ public final class DuelController {
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
+        finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
+        finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
         if (c.isEmpty()) return;
+        // POW-20 by number: a band knob sets its multiplier over the older band line (or over 1.0 where there is none).
+        Knob[] bands = {Knob.POW_B0, Knob.POW_B1, Knob.POW_B2, Knob.POW_B3};
+        boolean anyBand = false;
+        for (Knob b : bands) anyBand |= c.has(b);
+        if (anyBand) {
+            double[] merged = powerBand == null ? new double[] {1, 1, 1, 1} : powerBand.clone();
+            for (int i = 0; i < bands.length; i++) merged[i] = c.get(bands[i], merged[i]);
+            powerBand = merged;
+        }
         powerCap = c.get(Knob.POW_CAP, powerCap);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
@@ -2119,7 +2136,7 @@ public final class DuelController {
 
         // Our heat counts a shot fired this tick: that gun can't answer before theirs.
         Endgame.State now = Endgame.of(lastEnemyEnergy, in.energy(),
-            enemyGunHeat(in).at(in.time()), gunHeat);
+            enemyGunHeat(in).at(in.time()), gunHeat, finishAt, finishNeed);
         if (now != endgame) {
             endgame = now;
             emitPolicy(round, in.time(), "endgame", lastEnemyEnergy, Double.NaN,
