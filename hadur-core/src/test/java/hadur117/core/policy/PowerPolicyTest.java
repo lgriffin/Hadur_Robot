@@ -1,6 +1,7 @@
 package hadur117.core.policy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.memory.Estimate;
@@ -255,5 +256,18 @@ class PowerPolicyTest {
         assertEquals(PowerPolicy.Reason.GUN, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 500, 1.9, none, none));
         assertEquals(PowerPolicy.Reason.POW_3, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 500, 1.9, none, none, 550));
         assertEquals(PowerPolicy.Reason.POW_3, PowerPolicy.reason(Tiers.Gun.T1, 50, 50, 400, 1.9, none, none));
+    }
+
+    @Test
+    @Tag("POW-2")
+    @DisplayName("POW-2's two rates can be set: a stricter one withholds full power, a looser one grants it")
+    void ratesCanBeSet() {
+        double any = ANY_DISTANCE;
+        assertEquals(PowerPolicy.Reason.POW_2, PowerPolicy.reason(Tiers.Gun.UNKNOWN, 80, 80, any, 1.9,
+            Estimate.of(40, 100), Estimate.of(3, 100), PowerPolicy.POW_3_RANGE, PowerPolicy.OUR_RATE, PowerPolicy.THEIR_RATE));
+        assertNotEquals(PowerPolicy.Reason.POW_2, PowerPolicy.reason(Tiers.Gun.UNKNOWN, 80, 80, any, 1.9,
+            Estimate.of(40, 100), Estimate.of(3, 100), PowerPolicy.POW_3_RANGE, 0.45, PowerPolicy.THEIR_RATE));
+        assertNotEquals(PowerPolicy.Reason.POW_2, PowerPolicy.reason(Tiers.Gun.UNKNOWN, 80, 80, any, 1.9,
+            Estimate.of(40, 100), Estimate.of(3, 100), PowerPolicy.POW_3_RANGE, PowerPolicy.OUR_RATE, 0.03));
     }
 }

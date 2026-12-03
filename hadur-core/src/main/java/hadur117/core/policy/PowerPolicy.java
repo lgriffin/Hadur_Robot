@@ -185,14 +185,28 @@ public final class PowerPolicy {
     public static Reason reason(Tiers.Gun gunTier, double enemyEnergy, double ourEnergy,
                                 double enemyDistance, double gunPower, Estimate ours, Estimate theirs,
                                 double pow3Range) {
+        return reason(gunTier, enemyEnergy, ourEnergy, enemyDistance, gunPower, ours, theirs, pow3Range,
+            OUR_RATE, THEIR_RATE);
+    }
+
+    /**
+     * The full form of {@link #reason}: POW-3's range and POW-2's two rates set by a config line (CONF-2,
+     * {@code pow.full-range}, {@code pow.our-rate}, {@code pow.their-rate}).
+     *
+     * @param ourRate the hit rate ours must clear for POW-2
+     * @param theirRate the hit rate theirs must stay under for POW-2
+     */
+    public static Reason reason(Tiers.Gun gunTier, double enemyEnergy, double ourEnergy,
+                                double enemyDistance, double gunPower, Estimate ours, Estimate theirs,
+                                double pow3Range, double ourRate, double theirRate) {
         if (!(ourEnergy > MIN_OUR_ENERGY)) return Reason.GUN;
         if (gunTier == Tiers.Gun.T0 && enemyEnergy > MIN_ENEMY_ENERGY) return Reason.POW_1;
         if (gunTier == Tiers.Gun.T1 && enemyEnergy > MIN_ENEMY_ENERGY && enemyDistance <= pow3Range) {
             return Reason.POW_3;
         }
         if (!Double.isNaN(ours.value()) && !Double.isNaN(theirs.value())
-                && ours.center() - ours.margin() > OUR_RATE
-                && theirs.center() + theirs.margin() < THEIR_RATE) {
+                && ours.center() - ours.margin() > ourRate
+                && theirs.center() + theirs.margin() < theirRate) {
             return Reason.POW_2;
         }
         if (!Double.isNaN(ours.value()) && ours.within(POW_4_MARGIN) && theirs.within(POW_4_MARGIN)
