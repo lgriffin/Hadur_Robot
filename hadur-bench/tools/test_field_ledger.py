@@ -77,6 +77,16 @@ class FieldLedgerTest(unittest.TestCase):
         self.assertEqual(("banked", "screened-none pc-config1", "at-ceiling", "not-screened"),
                          (rows["a.Banked 1"].split(" ")[0], rows["b.Tried 1"], rows["c.Top 1"], rows["d.Open 1"]))
 
+    def test_annotate_keeps_screened_decisions(self):
+        led = self.write("led.tsv", "name\thadur\tconfig\nb.Tried 1\t85.0\tscreened-none pc-config1\na.Banked 1\t80.0\tscreened-none old\n"
+                         "c.New 1\t90.0\t\n")
+        tables = self.write("T.java", 'class T {\n    static String[] configs() {\n        return new String[] {\n'
+                            '            "pow.far-cap=1.2 a.Banked 1",\n        };\n    }\n}\n')
+        shield = self.write("S.java", "class S {}\n")
+        rows = {r["name"]: r["config"] for r in field_ledger.annotate(led, tables, shield)}
+        self.assertEqual(("screened-none pc-config1", "not-screened"), (rows["b.Tried 1"], rows["c.New 1"]))
+        self.assertTrue(rows["a.Banked 1"].startswith("banked"), "a banked line wins over an old card")
+
 
 if __name__ == "__main__":
     unittest.main()

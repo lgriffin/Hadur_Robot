@@ -131,11 +131,13 @@ def read_screened(path):
 
 
 def annotate(ledger_tsv, tables_java, shield_java, screened=None, out=None):
-    """Add or refresh the config column of an existing ledger without touching its other columns."""
+    """Add or refresh the config column of an existing ledger without touching its other columns.
+    A recorded 'screened-none <card>' stays unless the screened file names the robot again or a line is banked."""
     rows = list(csv.DictReader(open(ledger_tsv, encoding="utf-8"), delimiter="\t"))
     lines = config_lines(tables_java, shield_java)
     for r in rows:
-        r["config"] = config_state(r["name"], float(r["hadur"]), lines, screened or {})
+        kept = {r["name"]: r["config"].split(" ", 1)[1]} if r.get("config", "").startswith("screened-none ") else {}
+        r["config"] = config_state(r["name"], float(r["hadur"]), lines, {**kept, **(screened or {})})
     cols = [c for c in COLUMNS if c != "config"] + ["config"]
     with open(out or ledger_tsv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, delimiter="\t", lineterminator="\n")
