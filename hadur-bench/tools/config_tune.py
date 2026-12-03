@@ -108,7 +108,12 @@ T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.
 
 def tcrit(n):
     """Critical value for a mean of n paired differences."""
-    return T95[n - 2] if 2 <= n <= 31 else 1.96
+    if n < 2:
+        return float("inf")
+    if n <= 31:
+        return T95[n - 2]
+    df = n - 1
+    return 1.96 + (1.96 ** 3 + 1.96) / (4 * df)    # Cornish-Fisher, within 0.2% of the exact value from df 30
 
 
 def lead(d, robot, arm, ctrl):
@@ -179,12 +184,12 @@ def main():
         rows = []
         for i, g in enumerate(grid):
             arm = "ka%02d" % i
-            m1, _, _ = lead(d1, n, arm, "c")
-            m2, _, _ = lead(d1, n, arm, "aa")
-            rows.append((min(m1, m2), g))
+            m1, _, k1 = lead(d1, n, arm, "c")
+            m2, _, k2 = lead(d1, n, arm, "aa")
+            rows.append((min(m1, m2), g, min(k1, k2)))
         rows.sort(reverse=True)
         keep = max(1, math.ceil(len(grid) / 3))
-        picks[n] = [(v, g) for v, g in rows[:keep] if v >= lead_min][:3]
+        picks[n] = [(v, g, k) for v, g, k in rows[:keep] if v >= lead_min and k >= 2][:3]
     st["picks1"] = {n: p for n, p in picks.items() if p}
     save()
     if not st["picks1"]:
@@ -211,11 +216,14 @@ def main():
     best = {}
     for n, p in st["picks1"].items():
         cand = []
-        for j, (v1, g) in enumerate(p):
+        for j, (v1, g, k1) in enumerate(p):
             arm = "kr%d" % (j + 1)
             m1, _, n1 = lead(d2, n, arm, "c")
             m2, _, n2 = lead(d2, n, arm, "aa")
-            pooled = (v1 * a.seeds1 + min(m1, m2) * a.seeds2) / (a.seeds1 + a.seeds2)
+            k2 = min(n1, n2)    # paired seeds that really ran, each weighting its own mean
+            if k1 + k2 == 0:
+                continue
+            pooled = (v1 * k1 + min(m1, m2) * k2) / (k1 + k2)
             cand.append((pooled, g))
         cand.sort(reverse=True)
         if cand and cand[0][0] >= lead_min:
