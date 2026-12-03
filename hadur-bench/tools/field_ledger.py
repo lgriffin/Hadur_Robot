@@ -112,13 +112,14 @@ def base_name(name):
 def config_state(name, hadur, lines, screened):
     """The config-lines column (docs/plan-config-lines.md): the banked line, or 'screened-none <card>' when a card
     found no knob that holds, 'at-ceiling' for a robot Hadur already scores 99 or more against, else 'not-screened'.
-    A banked line wins over everything; the card comes from the optional screened file ({name: card})."""
+    A banked line wins over everything, then the ceiling; cards are keyed by name without version, as lines are."""
     banked = lines.get(base_name(name))
     if banked:
         return "banked " + "; ".join(banked)
-    if name in screened:
-        return "screened-none " + screened[name]
-    return "at-ceiling" if hadur >= CEILING else "not-screened"
+    if hadur >= CEILING:
+        return "at-ceiling"
+    card = screened.get(base_name(name))
+    return "screened-none " + card if card else "not-screened"
 
 
 def config_lines(tables_java, shield_java):
@@ -136,7 +137,7 @@ def read_screened(path):
     """{robot: card} from a two-column TSV (name, card); empty when no file is given."""
     if not path:
         return {}
-    return {r[0]: r[1] for r in csv.reader(open(path, encoding="utf-8"), delimiter="\t") if len(r) >= 2}
+    return {base_name(r[0]): r[1] for r in csv.reader(open(path, encoding="utf-8"), delimiter="\t") if len(r) >= 2}
 
 
 def kept_cards(ledger_tsv):
@@ -145,7 +146,7 @@ def kept_cards(ledger_tsv):
         rows = list(csv.DictReader(open(ledger_tsv, encoding="utf-8"), delimiter="\t"))
     except OSError:
         return {}
-    return {r["name"]: r["config"].split(" ", 1)[1] for r in rows if r.get("config", "").startswith("screened-none ")}
+    return {base_name(r["name"]): r["config"].split(" ", 1)[1] for r in rows if r.get("config", "").startswith("screened-none ")}
 
 
 def annotate(ledger_tsv, tables_java, shield_java, screened=None, out=None):
