@@ -35,6 +35,12 @@ public enum Knob {
     POW_CLOSE_RANGE("pow.close-range", 100, 300, false),
     /** POW-13 at any value: the close-range power (2.95 when not set). */
     POW_CLOSE_POWER("pow.close-power", 1.0, 3.0, false),
+    /** The main gun's most neighbours one aim uses (100 when not set). */
+    GUN_K("gun.k", 20, 250, false),
+    /** The main gun's points in its view per neighbour (10 when not set). */
+    GUN_K_DIV("gun.k-div", 5, 20, false),
+    /** The effective points the main view needs before the gun aims by it instead of head-on (9 when not set). */
+    GUN_DATA_MIN("gun.data-min", 3, 30, false),
 
     /** DIST-4: the pinned duel distance, in px. */
     MOV_DIST("mov.dist", ShieldList.DIST_PIN_MIN, ShieldList.DIST_PIN_MAX, false),
