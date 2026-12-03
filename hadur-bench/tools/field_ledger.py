@@ -24,6 +24,11 @@ The command that built the file in the repo (Hadur 3.21, traced 2026-11-10):
       --tables ../hadur-robot/src/main/java/hadur117/ShieldTableData.java \\
       --shield ../hadur-robot/src/main/java/hadur117/ShieldListData.java --out field-ledger.tsv
 
+The config column says where the config-lines plan stands for each robot: a banked line, 'screened-none <card>'
+(from --screened), 'at-ceiling' (Hadur scores 99 or more) or 'not-screened'. To refresh only that column:
+
+  python3 tools/field_ledger.py --annotate field-ledger.tsv --tables ... --shield ... [--screened screened.tsv]
+
 Standard library only.
 """
 import argparse
@@ -34,7 +39,8 @@ from collections import Counter, defaultdict
 
 RIVALS = ("bb", "ds", "sg", "sr", "ns", "dm", "jh", "og")
 COLUMNS = ["name", "route", "status", "levers", "cls", "band", "battles", "hadur", "bb", "best", "best_rival", "median8",
-           "gap_bb", "gap_best", "gap_median", "aps_bb", "hit_us", "hit_bb", "dmg_us", "dmg_bb"]
+           "gap_bb", "gap_best", "gap_median", "aps_bb", "hit_us", "hit_bb", "dmg_us", "dmg_bb", "config"]
+CEILING = 99.0
 
 
 def tables(tables_java, shield_java):
@@ -98,7 +104,47 @@ def route(gap, cls):
     return {"close": "R2 chaser", "mid": "R3 keys"}.get(cls, "R4 portfolio")
 
 
-def build(names_tsv, trace_md, tables_java, shield_java, min_cover=0.5):
+def config_state(name, hadur, lines, screened):
+    """The config-lines column (docs/plan-config-lines.md): the banked line, or 'screened-none <card>' when a card
+    found no knob that holds, 'at-ceiling' for a robot Hadur already scores 99 or more against, else 'not-screened'.
+    A banked line wins over everything; the card comes from the optional screened file ({name: card})."""
+    if lines.get(name):
+        return "banked " + "; ".join(lines[name])
+    if name in screened:
+        return "screened-none " + screened[name]
+    return "at-ceiling" if hadur >= CEILING else "not-screened"
+
+
+def config_lines(tables_java, shield_java):
+    """{robot: [its config: lines]} from ShieldTableData.configs()."""
+    names_by_line = {}
+    for line in tables(tables_java, shield_java).get("configs", []):
+        names_by_line.setdefault(line.split(" ", 1)[1] if " " in line else line, []).append(line.split(" ", 1)[0])
+    return names_by_line
+
+
+def read_screened(path):
+    """{robot: card} from a two-column TSV (name, card); empty when no file is given."""
+    if not path:
+        return {}
+    return {r[0]: r[1] for r in csv.reader(open(path, encoding="utf-8"), delimiter="\t") if len(r) >= 2}
+
+
+def annotate(ledger_tsv, tables_java, shield_java, screened=None, out=None):
+    """Add or refresh the config column of an existing ledger without touching its other columns."""
+    rows = list(csv.DictReader(open(ledger_tsv, encoding="utf-8"), delimiter="\t"))
+    lines = config_lines(tables_java, shield_java)
+    for r in rows:
+        r["config"] = config_state(r["name"], float(r["hadur"]), lines, screened or {})
+    cols = [c for c in COLUMNS if c != "config"] + ["config"]
+    with open(out or ledger_tsv, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols, delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
+def build(names_tsv, trace_md, tables_java, shield_java, min_cover=0.5, screened=None):
     led = list(csv.DictReader(open(names_tsv, encoding="utf-8"), delimiter="\t"))
     names = {r["name"] for r in led}
     carried = defaultdict(list)
@@ -108,6 +154,7 @@ def build(names_tsv, trace_md, tables_java, shield_java, min_cover=0.5):
             if n:
                 carried[n].append(table)
     tr = trace(trace_md)
+    cfg = config_lines(tables_java, shield_java)
     found = sum(1 for r in led if slug(r["name"]) in tr)
     if found < min_cover * len(led):
         sys.exit("field_ledger.py: %s has a trace row for %d of %d robots (under %.0f%%): not a per-opponent trace "
@@ -131,22 +178,32 @@ def build(names_tsv, trace_md, tables_java, shield_java, min_cover=0.5):
             "median8": round(median, 1), "gap_bb": gap, "gap_best": round(best - hadur, 1),
             "gap_median": round(median - hadur, 1), "aps_bb": round(gap / len(led), 4),
             "hit_us": t["hit_us"] if t else "", "hit_bb": t["hit_bb"] if t else "",
-            "dmg_us": t["dmg_us"] if t else "", "dmg_bb": t["dmg_bb"] if t else ""})
+            "dmg_us": t["dmg_us"] if t else "", "dmg_bb": t["dmg_bb"] if t else "",
+            "config": config_state(name, hadur, cfg, screened or {})})
     rows.sort(key=lambda r: -r["gap_bb"])
     return rows
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--names", required=True, help="name-ledger.tsv")
-    ap.add_argument("--trace", required=True, help="the whole-field trace read (learn_trace.py), markdown")
+    ap.add_argument("--names", help="name-ledger.tsv")
+    ap.add_argument("--trace", help="the whole-field trace read (learn_trace.py), markdown")
     ap.add_argument("--tables", required=True, help="ShieldTableData.java")
     ap.add_argument("--shield", required=True, help="ShieldListData.java")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--screened", help="TSV of robots a config card screened with no line held: name, card")
+    ap.add_argument("--annotate", help="an existing field-ledger.tsv: only add or refresh its config column")
+    ap.add_argument("--out")
     ap.add_argument("--min-cover", type=float, default=0.5,
                     help="stop unless the trace has a row for this share of the ledger's robots")
     a = ap.parse_args(argv)
-    rows = build(a.names, a.trace, a.tables, a.shield, a.min_cover)
+    screened = read_screened(a.screened)
+    if a.annotate:
+        rows = annotate(a.annotate, a.tables, a.shield, screened, a.out)
+        print("%d robots; config: %s" % (len(rows), dict(Counter(r["config"].split(" ")[0] for r in rows))), file=sys.stderr)
+        return
+    if not (a.names and a.trace and a.out):
+        ap.error("--names, --trace and --out are required unless --annotate is given")
+    rows = build(a.names, a.trace, a.tables, a.shield, a.min_cover, screened)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
         w.writeheader()
