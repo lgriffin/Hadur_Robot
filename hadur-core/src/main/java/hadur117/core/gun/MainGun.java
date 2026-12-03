@@ -34,9 +34,24 @@ public class MainGun {
 
     private static final String VIEW_NAME = "Main";
     /** The most neighbours one aim uses. */
-    private static final int K_SIZE = 100;
+    public static final int K_SIZE = 100;
     /** One neighbour per ten points in the view, up to {@link #K_SIZE}. */
-    private static final int K_DIVISOR = 10;
+    public static final int K_DIVISOR = 10;
+
+    private int kSize = K_SIZE;
+    private int kDivisor = K_DIVISOR;
+
+    /**
+     * CONF-2: the neighbours one aim uses ({@code gun.k}) and the points per neighbour ({@code gun.k-div}), for
+     * views made after the call.
+     *
+     * @param k the most neighbours
+     * @param divisor the points in the view per neighbour
+     */
+    public void setNeighbours(int k, int divisor) {
+        this.kSize = k;
+        this.kDivisor = divisor;
+    }
 
     /** For the field test on projected points (the rectangle is inset 18 px, half a robot). */
     private final BattleField battleField;
@@ -212,7 +227,7 @@ public class MainGun {
      */
     public KnnView<TimestampedFiringAngle> createView(int enemiesTotal) {
         return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal))
-            .setK(K_SIZE).setKDivisor(K_DIVISOR)
+            .setK(kSize).setKDivisor(kDivisor)
             .visitsOn().virtualWavesOn().meleeOn()
             .setName(VIEW_NAME);
     }

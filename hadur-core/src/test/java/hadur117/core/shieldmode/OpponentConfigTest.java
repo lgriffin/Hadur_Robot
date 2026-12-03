@@ -44,6 +44,9 @@ class OpponentConfigTest {
         assertNull(OpponentConfig.parse("pow.cap=0.05"), "below the knob's range");
         assertNull(OpponentConfig.parse("pow.cap=NaN"), "not a value");
         assertNull(OpponentConfig.parse("pow.gap=40.5"), "a fraction for a whole knob");
+        assertNull(OpponentConfig.parse("gun.k=60.5"), "a fraction for gun.k");
+        assertNull(OpponentConfig.parse("gun.k-div=7.9"), "a fraction for gun.k-div");
+        assertNull(OpponentConfig.parse("gun.data-min=9.5"), "a fraction for gun.data-min");
         assertNull(OpponentConfig.parse("gun.free=2"), "a switch is 0 or 1");
         assertNull(OpponentConfig.parse("pow.cap=1.0,pow.cap=2.0"), "a key named twice");
         assertNull(OpponentConfig.parse("pow.cap=1.0,"), "a trailing comma");

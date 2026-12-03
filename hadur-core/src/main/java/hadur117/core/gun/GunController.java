@@ -82,7 +82,8 @@ public class GunController {
     public static final int SAMPLE_WIDTH = 13;
 
     /** Points the main view must hold (that still count) before the learned guns aim. */
-    private static final int DATA_THRESHOLD = 9;
+    public static final int DATA_THRESHOLD = 9;
+    private int dataThreshold = DATA_THRESHOLD;
 
     private final MainGun mainGun;
     private final AntiSurferGun antiSurferGun;
@@ -439,7 +440,7 @@ public class GunController {
 
         // Warm-up: too few points to learn from, so fire head-on from our next position.
         // effectiveSize, not size: a seed that has faded to nothing is no data (RES-4).
-        if (mainView.effectiveSize() < DATA_THRESHOLD) {
+        if (mainView.effectiveSize() < dataThreshold) {
             return DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
         }
 
@@ -913,6 +914,19 @@ public class GunController {
 
     private double closeRange = CLOSE_RANGE;
     private double closePower = CLOSE_POWER;
+
+    /**
+     * CONF-2: the main gun's k ({@code gun.k}), points per neighbour ({@code gun.k-div}) and the points it needs
+     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them.
+     *
+     * @param k the most neighbours one aim uses
+     * @param kDivisor the points in the view per neighbour
+     * @param dataMin the effective points the main view needs to aim by
+     */
+    public void setMainGun(int k, int kDivisor, int dataMin) {
+        mainGun.setNeighbours(k, kDivisor);
+        this.dataThreshold = dataMin;
+    }
 
     /**
      * CONF-2: the close-range band of the duel's power ({@code pow.close-range}, {@code pow.close-power}).
