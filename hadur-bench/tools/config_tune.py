@@ -81,8 +81,8 @@ def run_bench(work, panel, arms, seeds, seed_base, label):
            % (panel, af, seeds, seed_base - 1, "tune-" + label, out))
     rc, txt = sh(cmd)
     tsv = os.path.join(out, "arms.tsv")
-    if not os.path.exists(tsv):
-        sys.exit("bench %s produced no arms.tsv:\n%s" % (label, txt[-800:]))
+    if rc != 0 or not os.path.exists(tsv):
+        sys.exit("bench %s failed (exit %d); rerun to resume it:\n%s" % (label, rc, txt[-800:]))
     return tsv
 
 
@@ -90,8 +90,25 @@ def read_arms(tsv):
     """{robot: {arm: {seed: share*100}}}"""
     d = defaultdict(lambda: defaultdict(dict))
     for r in csv.DictReader(open(tsv), delimiter="\t"):
-        d[r["opponent"]][r["arm"]][r["seed"]] = float(r["score_share"]) * 100
+        if r.get("ok") != "true":
+            continue
+        try:
+            v = float(r["score_share"]) * 100
+        except ValueError:
+            continue
+        if math.isfinite(v):
+            d[r["opponent"]][r["arm"]][r["seed"]] = v
     return d
+
+
+# two-sided 95% Student-t critical values, df 1..30
+T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131,
+       2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
+
+
+def tcrit(n):
+    """Critical value for a mean of n paired differences."""
+    return T95[n - 2] if 2 <= n <= 31 else 1.96
 
 
 def lead(d, robot, arm, ctrl):
@@ -131,6 +148,13 @@ def main():
     state_f = os.path.join(a.work, "state.json")
     st = json.load(open(state_f)) if os.path.exists(state_f) else {}
     save = lambda: json.dump(st, open(state_f, "w"), indent=1)
+    fp = {"panel": open(a.panel).read(), "grid": grid, "lead": a.lead, "seeds": [a.seeds1, a.seeds2, a.seeds3],
+          "seed_base": a.seed_base}
+    if "fp" in st and st["fp"] != fp:
+        sys.exit("%s was started with other inputs (panel, grid, lead, seeds or seed base); "
+                 "use a new --work folder" % a.work)
+    st["fp"] = fp
+    save()
 
     # controls: two A/A copies of this checkout
     if "c" not in st:
@@ -218,9 +242,9 @@ def main():
     out = []
     for n, (pooled, g) in best.items():
         m1, s1, k = lead(d3, n, "kw", "c")
-        m2, s2, _ = lead(d3, n, "kw", "aa")
-        low = min(m1 - 1.96 * s1, m2 - 1.96 * s2)
-        ok = low > 0
+        m2, s2, k2 = lead(d3, n, "kw", "aa")
+        low = min(m1 - tcrit(k) * s1, m2 - tcrit(k2) * s2)
+        ok = k >= 6 and k2 >= 6 and low > 0
         print("%-40s %-28s lock v c %+.1f+-%.1f v aa %+.1f+-%.1f n%d %s"
               % (n, g, m1, s1, m2, s2, k, "CANDIDATE" if ok else "failed"))
         if ok:
