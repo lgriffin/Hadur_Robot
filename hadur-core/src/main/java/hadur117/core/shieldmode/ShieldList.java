@@ -90,6 +90,12 @@ public final class ShieldList {
      * then the name ({@code "ticks name"}). Held to 0 or [{@link #REGIME_MIN}, {@link #REGIME_MAX}].
      */
     public static final String REGIME_SWITCH_PREFIX = "regime-switch:";
+    /**
+     * CONF-1: a line starting with this gives an opponent's settings, then the name
+     * ({@code "key=value,key=value name"}); {@link Knob} lists the keys and {@link OpponentConfig} the form.
+     * Lines for one opponent add up, a later line's value winning where two set one knob.
+     */
+    public static final String CONFIG_PREFIX = "config:";
     /** MOVE-80: the shortest regime a line may ask for, in ticks. */
     public static final int REGIME_MIN = 100;
     /** MOVE-80: the longest regime a line may ask for, in ticks. */
@@ -314,6 +320,8 @@ public final class ShieldList {
     private Set<String> holdFlats = Collections.emptySet();
     /** MOVE-80: name to its movement regime length, in ticks (0 for a round). */
     private Map<String, Integer> regimeSwitches = Collections.emptyMap();
+    /** CONF-1: name without version to its settings. */
+    private Map<String, OpponentConfig> configs = Collections.emptyMap();
 
     private ShieldList(Set<String> entries, Set<String> moves, Map<String, double[]> aims,
                        Set<String> dodges, Map<String, Integer> stopGo) {
@@ -355,6 +363,7 @@ public final class ShieldList {
         Set<String> gunMixes = new TreeSet<>();
         Set<String> holdFlats = new TreeSet<>();
         Map<String, Integer> regimeSwitches = new TreeMap<>();
+        Map<String, OpponentConfig> configs = new TreeMap<>();
         if (lines != null) {
             for (String line : lines) {
                 if (line == null) continue;
@@ -446,6 +455,18 @@ public final class ShieldList {
                 if (entry.startsWith(CLOSE_BREAK_PREFIX)) {
                     String name = withoutVersion(entry.substring(CLOSE_BREAK_PREFIX.length()).trim());
                     if (!name.isEmpty() && closeBreaks.size() < MAX_ENTRIES) closeBreaks.add(name);
+                    continue;
+                }
+                if (entry.startsWith(CONFIG_PREFIX)) {
+                    String[] p = entry.substring(CONFIG_PREFIX.length()).trim().split(" ", 2);
+                    // A malformed config line is skipped whole (OpponentConfig.parse answers null).
+                    OpponentConfig c = p.length == 2 && !p[1].isEmpty() ? OpponentConfig.parse(p[0]) : null;
+                    if (c != null) {
+                        String name = withoutVersion(p[1]);
+                        OpponentConfig had = configs.get(name);
+                        if (had != null) configs.put(name, had.with(c));
+                        else if (configs.size() < MAX_ENTRIES) configs.put(name, c);
+                    }
                     continue;
                 }
                 if (entry.startsWith(STATIC_GF_PREFIX)) {
@@ -596,7 +617,7 @@ public final class ShieldList {
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && staticGfs.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
-            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty()) return NONE;
+            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty() && configs.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
@@ -619,6 +640,7 @@ public final class ShieldList {
         list.gunMixes = Collections.unmodifiableSet(gunMixes);
         list.holdFlats = Collections.unmodifiableSet(holdFlats);
         list.regimeSwitches = Collections.unmodifiableMap(regimeSwitches);
+        list.configs = Collections.unmodifiableMap(configs);
         return list;
     }
 
@@ -660,6 +682,20 @@ public final class ShieldList {
         Integer ticks = fireGaps.get(name);
         if (ticks == null) ticks = fireGaps.get(withoutVersion(name));
         return ticks == null ? 0 : ticks;
+    }
+
+    /**
+     * CONF-1: {@code robotName}'s settings from the {@code config:} lines, by the rule of {@link #matches}.
+     *
+     * @param robotName the scanned robot's name, or null
+     * @return its config; {@link OpponentConfig#NONE} when no line names it
+     */
+    public OpponentConfig configFor(String robotName) {
+        if (robotName == null || configs.isEmpty()) return OpponentConfig.NONE;
+        String name = robotName.trim().replaceAll("\\s+", " ");
+        OpponentConfig c = configs.get(name);
+        if (c == null) c = configs.get(withoutVersion(name));
+        return c == null ? OpponentConfig.NONE : c;
     }
 
     /**

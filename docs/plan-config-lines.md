@@ -1,0 +1,268 @@
+# Config lines: a lever on every part of the robot, per opponent
+
+Status: stage S0 built (this document's PR). Owner: Leigh. Written 2026-12-02 for the agents that carry it on.
+
+This plan is written to be followed step by step by an agent with no memory of the conversation it came
+from. Read sections 1 to 4 once, then work the first stage in section 5 that is not done.
+
+## 1. Why
+
+The 1v1 lines approach is what took Hadur up the ladder: scan the name, play the line benched for that
+robot. It has not run out. What ran out is the menu.
+
+| Fact (master, 2 Dec 2026) | Figure |
+|---|---|
+| Line kinds in `ShieldTableData` | 54, nearly all on/off name lists |
+| Field robots with at least one line | 782 of 1,213 (431 with none) |
+| Numeric settings fixed for the whole field | about 375 (move 124, shield mode 93, policy 63, gun 33, the rest shared) |
+| Radar settings a line could change | 0 |
+| Sweeps 45 to 47: ten existing levers on 246 fresh robots | every arm within ±0.03 APS of zero |
+| Rounds 43 to 47: what banked | settings the named robot's own play called for (WallPM mimic +11.7, IWillFireNoBullet cap +2.3, Star2 and Shiva jitter) |
+| Hadur 3.25 live, 27 Nov | 93.93 APS |
+| Behind the best of eight rivals, summed over the names where we trail | about 2.2 APS, an upper bound (best-of-eight on a few battles each flatters the rivals) |
+| The same, robots 3 to 20 points behind | 293 robots, about 1.6 APS |
+
+So the sweeps were right about the ten levers and wrong as a verdict on the approach. An on/off list can say
+"cap the power at 0.2" but not "cap it at 1.1"; it can say "gun stack" but not "TripHammer without the
+free gun". The gains now sit in values the lists cannot name, on robots that each give a little.
+
+One arithmetic fact shapes everything below: **one point on one robot is 1/1217 = 0.0008 APS**. A +11.7 on
+WallPM is +0.01 APS. First place needs hundreds of robots to move, so every step here is built to run on
+many robots at once, by machine, and to be judged robot by robot.
+
+## 2. What a config line is
+
+A config line gives one opponent a value for any number of knobs:
+
+```
+config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
+```
+
+- Requirements: CONF-1 (the line), CONF-2 (what each knob does), MOVE-92 (drive-through), in
+  [`requirements/duel.md`](requirements/duel.md).
+- Code: `core/shieldmode/Knob.java` (the knobs), `OpponentConfig.java` (one opponent's values),
+  `ShieldList.CONFIG_PREFIX` and `configFor`, `DuelController.applyConfig`, `ShieldMode` (shd.stay).
+- Table: `ShieldTableData.configs()` in the robot, **empty until a PC lock banks a line**.
+- A line is taken whole or skipped whole. Lines for one robot add up; a later value wins.
+- A config value stands over the robot's older lines. A knob that is not set changes nothing.
+- A floor is held at or under the cap, and stands over an older power band.
+- To read one part of a bundled older line alone, set the other parts off in the same line
+  (`gun.trip=1,gun.free=0,gun.undecayed=0`): a knob only changes what it names.
+- Duel only. No config line ever acts in melee or team, and a robot no line names plays tick for tick as before
+  (13 replay fixtures, 26,144 ticks, no difference with this PR).
+- Bench arm: `CONFIG=<file> CONFIG_SUFFIX=<suffix> bash ./build-ablation.sh cfglist`, where the file holds
+  `settings name` lines.
+
+### The knobs in S0
+
+| Area | Key | Range | What it sets | Older line it generalises |
+|---|---|---|---|---|
+| Power | `pow.cap` | 0.1 to 3 | most the main gun fires | `power-cap:` 0.2, `power-cap5:` 0.5 |
+| Power | `pow.floor` | 0.1 to 3 | least it fires while energy is high | `hard-fire:` 0.6 |
+| Power | `pow.floor-energy` | 0 to 100 | the energy that floor needs (60) | none |
+| Power | `pow.gap` | 12 to 200, whole | least ticks between real shots | `fire-gap:` |
+| Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
+| Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
+| Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
+| Movement | `mov.flee-start` | 100 to 500 | flee a charger inside this, px (turns the flee on) | `ram-flee:` 200 |
+| Movement | `mov.flee-rate` | 0 to 8 | closing speed that starts it (2) | none |
+| Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
+| Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
+| Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
+| Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
+| Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
+| Gun | `gun.mix` | 0 or 1 | main and anti-surfer mixed (GUN-30) | `gun-mix:` |
+| Gun | `gun.static` | 10 to 500, whole | static guess-factor gun after N waves | `static-gf:` |
+| Shield mode | `shd.stay` | 50 to 2000 | damage the stay leaves at (150) | `shield-exit4:` 400, `shield-exit0:` |
+| Radar | `rad.lock` | 1 to 3 | multiple of the angle the lock turns (2) | none |
+
+## 3. Ground rules
+
+These hold for every stage. An agent that cannot keep one stops and says so in its PR.
+
+1. **Nothing ships without a PC lock.** A line enters `ShieldTableData.configs()` only in a bank PR that cites
+   the PC results PR it rests on. Cloud reads and screens pick candidates; they never ship.
+2. **No line, no change.** A knob's unset value must reproduce today's play exactly. The replay fixtures and
+   `ConfigDuelTest.othersPlayAsBefore` are the proof; both stay green.
+3. **Per opponent, duel only.** Never a field-wide switch from this plan. If a knob looks good for everyone,
+   say so in the results PR and leave the field-wide decision to Leigh.
+4. **Robot by robot.** Judge each robot on its own read against both controls (c and aa). A pooled gain is a
+   reason to look, never a reason to ship.
+5. **Price it in APS.** Every claim carries points on N robots and the APS that is (points x robots / 1217).
+6. **Check before starting.** List open and recently merged PRs first (`gh api
+   "repos/lgriffin/Hadur_Robot/pulls?state=all&per_page=40&sort=updated&direction=desc"`). Take the next free
+   requirement and BENCH numbers from master at the time you branch, and re-check before merge.
+7. **We learn from the leaders, we do not copy their code.**
+8. **One step, one PR**, with its tests, its requirement rows and its pins. CI green before asking for a merge.
+9. **Say what is measured and what is modelled.** A cloud or model figure is labelled as one.
+
+## 4. The loop
+
+Every lever goes through the same four gates. The first three are the existing sweep and lock machinery.
+
+| Gate | Where | Size | Passes when | Tooling |
+|---|---|---|---|---|
+| Screen | PC card | 8 fresh seeds a robot, c + aa + arms | a robot's read clears +2 points over c **and** over aa | `pc-config1` as the template; `tools/per_robot.py` |
+| Cloud lock | cloud bench | 12 fresh seeds at the live constant | the 95% low end is above 0 against c and against aa | the cloud lock of rounds 40 to 47 (header of `plans/pc-locks47.queue`) |
+| PC lock | PC card | 48 fresh seeds, margin 0, A/A inside its band | the pick holds on the PC's own read | `tools/lock_prep.py`, `pc-locks47` as the template |
+| Bank | PR | n/a | the line goes into `configs()` with its PR number and gain as a comment | `ShieldListResourceTest` gets a count test |
+
+Picking the best of ten arms on eight seeds flatters the winner. That is expected and is what the two lock
+gates are for; never skip from screen to bank.
+
+## 5. Stages
+
+### S0. The mechanism and the first card (done in this PR)
+
+- CONF-1, CONF-2, MOVE-92 with tests; 18 knobs across five areas; `cfglist`; the empty table.
+- `pc-config1` (BENCH-314): 100 robots x (c, aa, 10 knob arms) x 8 seeds, about 7 hours.
+
+### S1. Read pc-config1 and lock its leads
+
+When the results PR opens (`claude/pc-config1-results`):
+
+1. Read `pc-config1-per-robot-vc.tsv` and `-vaa.tsv`. A lead is a robot and arm at +2 or more on both.
+2. Post the verdict on the results PR: leads by arm, the pooled table, and each arm's count of robots at -2 or
+   worse (a knob that hurts many robots is information for S3 too).
+3. For the drive-through arm (`kdt`) also report pooled bullet damage taken if truth logs are on, and apply
+   section 6's rule.
+4. Cloud-lock every lead (12 fresh seeds). Carry the survivors to a PC lock card `pc-locks48` built as
+   `pc-locks47` was, with twelve padding robots on aa.
+5. Bank what holds.
+
+Done when: every lead has a recorded outcome (banked, failed cloud lock, failed PC lock) in the results PR.
+
+### S2. Lock tooling for config arms
+
+`tools/lock_prep.py` rebuilds each picked arm with only its own robots, from a name list. A config pick needs
+the whole line, as a power-band pick does.
+
+1. Add a `plans/config-lines.txt` convention: one `settings name` line per candidate, with a comment naming the
+   screen it came from.
+2. In `lock_prep.py`, let any arm whose suffix starts with `k` map to `cfglist` with `CONFIG` set to a file
+   written from the picked robots' lines and `CONFIG_SUFFIX` set to the arm, following the `PB_LINES` code path.
+3. Tests in `tools/test_lock_prep.py`, tagged with the new BENCH id's `@Tag` comment.
+
+Done when: a pick TSV with two config arms produces a `build.sh` that builds both, and the test proves it.
+
+### S3. More knobs, area by area
+
+Each knob is one small PR using the checklist in section 7. Take them in this order; the order is by how
+directly the constant bears on damage taken or dealt. Names are the constants as they stand on master.
+
+| Area | Constant | File | Knob to add | Start range |
+|---|---|---|---|---|
+| Movement | `FLATTENER_THRESHOLD` 4.5 | `move/MoveController` | `mov.flat-at` (hit % that turns the flattener on) | 2 to 12 |
+| Movement | `WALL_STICK` 160 | `move/SurfMover` | `mov.wall-stick` | 100 to 220 |
+| Movement | `DISTANCING_DANGER_BASE` 2.5 | `move/SurfMover` | `mov.close-cost` | 1.5 to 4 |
+| Movement | `DECAY_RATE` 1.8 | `move/MoveController` | `mov.decay` | 1 to 4 |
+| Movement | `ORBIT_REVERSE_SHARE` 0.5 | `move/SurfMover` | `mov.reverse-share` (with steady orbit) | 0.3 to 0.9 |
+| Movement | `FLOOR` 400, `CEILING` 650, `STEP` 25 | `policy/DistancePolicy` | `mov.dist-min`, `mov.dist-max` (a band, not a pin) | 200 to 800 |
+| Movement | stop-and-go prefire 1 or 2 | `move/StopAndGo` | `mov.stop-go` | 1 to 4 |
+| Power | `OUR_RATE` 0.20, `THEIR_RATE` 0.10 | `policy/PowerPolicy` | `pow.our-rate`, `pow.their-rate` | 0.05 to 0.4 |
+| Power | `POW_5_CAP` 1.7, `POW_5_RANGE` 500 | `policy/PowerPolicy` | `pow.far-cap`, `pow.far-range` | 0.5 to 3; 300 to 700 |
+| Power | `POW_3_RANGE` 450 | `policy/PowerPolicy` | `pow.full-range` | 150 to 600 |
+| Power | `CLOSE_RANGE` 150, `CLOSE_POWER` 2.95 | `gun/GunController` | `pow.close-range`, `pow.close-power` | 100 to 300; 1 to 3 |
+| Power | `FINISH_ENEMY_ENERGY` 16, `FINISH_OUR_ENERGY` 40 | `policy/Endgame` | `pow.finish-at`, `pow.finish-need` | 5 to 40; 10 to 80 |
+| Power | power bands (four multipliers) | `power-band:` line | `pow.b0` to `pow.b3` | as POW-20 |
+| Gun | `K_SIZE` 100, `K_DIVISOR` 10 | `gun/MainGun` | `gun.k`, `gun.k-div` | 20 to 250; 5 to 20 |
+| Gun | `DATA_THRESHOLD` 9 | `gun/GunController` | `gun.data-min` | 3 to 30 |
+| Gun | opening gun (main, anti-surfer, live) | `adapt/OpeningBook` | `gun.open` (0 live, 1 main, 2 anti-surfer) | 0 to 2 |
+| Shield mode | `FLOOR_POWER` 0.4 | `shieldmode/ShieldMode` | `shd.floor` | 0.1 to 1 |
+| Shield mode | `WIGGLE` 0.1 (step) | `shieldmode/ShieldMode` | `shd.step` | as SHIELD-38 |
+| Shield mode | `MAX_UNPREDICTED_HITS` 2 | `shieldmode/ShieldMode` | `shd.bail-hits` | 1 to 6 |
+| Radar | lock after a missed scan | `duel/DuelController` (RADAR-1) | `rad.reacquire` (ticks before the full sweep) | 1 to 4 |
+
+Notes for whoever builds these:
+
+- A constant read in a static method or shared by melee needs the value passed in, not a static changed. If
+  that touches more than the duel's own call path, stop and write the options in the PR.
+- Radar: in a duel the lock already scans every tick, so expect nothing from `rad.*`. `pc-config1` carries one
+  radar arm to settle it with data; if it reads zero, stop adding radar knobs and record why here.
+- After every five knobs, a new sweep card (`pc-config2`, ...) screens them on the robots S5's ledger says are
+  still open.
+
+Done when: every row above is either a knob with a screen read, or struck out here with the reason.
+
+### S4. The per-robot tuner
+
+Sweeps test one value for everyone. The tuner searches values for one robot.
+
+1. `hadur-bench/tools/config_tune.py`: for a robot and a list of knobs with ranges, run successive halving on
+   the cloud bench: 4 seeds on a coarse grid, keep the best third, 8 more seeds, keep the best, compare with c
+   and aa on 12 fresh seeds. Output one `settings name` line or nothing.
+2. Combine only knobs that each showed a lead alone; then test the pair against the better single, since two
+   gains rarely add.
+3. Run it first on the 293 robots that are 3 to 20 points behind the best rival, biggest gap first.
+4. Its output is a candidate file for a PC lock card. The tuner never ships a line.
+
+Done when: the tuner has a recorded outcome for each of the 293.
+
+### S5. Every robot has a decision
+
+Extend `hadur-bench/field-ledger.tsv` (tool `tools/field_ledger.py`) with a `config` column: the banked line,
+or `screened-none` with the card, or `not-screened`. The 431 robots with no line of any kind are the first to
+clear from `not-screened`. A robot we already score 99 or more against is `at-ceiling` and is left alone.
+
+Done when: no robot reads `not-screened`.
+
+## 6. MOVE-92: the drive-through scorer
+
+Source: a review of `SurfMover.checkDanger` (2 Dec 2026). The three-option surf scores a wave on states that
+brake from the tick it first touches our box, but starts the next wave's leg from the state the full-speed
+drive reaches. One option's total therefore joins two different paths. Go-to surfing (`goToDanger`) already
+scores the path it drives.
+
+Measured on the cloud (one geometry, a clockwise orbit): the interval an orbit is scored on is 4 to 39% wider
+when it drives through (1.6 to 13 px at 250 to 500 px, power 0.5 to 3). So the braking score understates an
+orbit's exposure relative to a stop. Whether that costs hits, and against whom, is not measured.
+
+`mov.drive-through=1` turns the consistent scoring on for one opponent. Rule after `pc-config1`:
+
+| `kdt` read | Next step |
+|---|---|
+| Leads on some robots, flat pooled | Lock those robots; it is a per-robot line like any other |
+| Pooled gain of +0.5 points or more, few robots hurt | Report to Leigh as a candidate field-wide change; build the replay proof below before any field card |
+| Flat everywhere | Record it here and close the angle |
+| Pooled loss | Build the second form (brake, and start the next leg from the braked state) as `mov.drive-through=2` and screen it once |
+
+The replay proof, when called for (no battles; `data/tools`, from truth logs):
+
+- For each first-wave decision, score the options three ways: as today, driving through, and braking with the
+  braked state handed on.
+- Go on only if the winning option changes on at least 3% of decisions, the changes are at least twice as
+  common in the ten ticks after a reversal as elsewhere (or explain a fifth of the extra hits there), and on
+  bullets that were really fired the consistent choice is hit less.
+- Under 1%, or no link to hits: stop.
+
+## 7. Checklist: adding a knob
+
+1. One constant in `Knob.java`: key `area.name`, range, whole or not, a one-line doc naming the requirement.
+2. One read where the duel sets per-opponent state: `DuelController.applyConfig` (or `ShieldMode`'s decide
+   block for `shd.*`). Unset must give today's value exactly.
+3. Add it to CONF-2's row in `requirements/duel.md` and to the table in section 2.
+4. Tests: add the knob to `ConfigDuelTest` (value reaches the duel; another robot plays as before) and, where
+   the knob changes an order, one test that reads the order.
+5. Re-pin: `mvn -q test -Dhadur.pin=duel -Dhadur.duel.snapshot=write -pl hadur-core`, then check the diff of
+   `pins/duel.sha256` and `duel-sources.sha256` names only the files you edited.
+6. `mvn -B verify` green. The replay fixtures must not change.
+
+## 8. Checklist: building a sweep card
+
+1. Copy `plans/pc-config1.queue`, `.arms` and `PcConfig1PlanTest`; rename; new seed base (next thousand after
+   the highest `--seed-base` in `plans/`); new work folder.
+2. Panel: `name | role | jar` lines from `census-live.txt`, no robot from the engine's broken list.
+3. One `plans/<card>-<arm>.txt` per arm: `settings name`, one line a panel robot. An arm's suffix starts with
+   `k` and is unique in the card.
+4. The header says why it should win, in numbers, and what happens to a lead.
+5. A BENCH row in `requirements/bench.md`, tagged by the plan test.
+6. `python3 benchqueue.py status <card>` lists the steps; the plan test and `PcLiveMatchPlanTest` pass.
+
+## 9. Limits to keep in view
+
+- The 2.2 APS is an upper bound from few-battle live pages. Expect the real open ground to be smaller.
+- Most single lines are worth 0.002 to 0.01 APS. The plan pays only if the loop runs wide and cheap.
+- Each added knob multiplies what a search can overfit. The lock gates are the defence; do not weaken them
+  to bank more lines.
+- Config lines pin a robot's play to one opponent version's behaviour. A line carries over to a new version
+  (SHIELD-26); the live watch catches a line that turns bad, as Mjolnir's did in 3.21.

@@ -1,0 +1,13 @@
+# pc-config1 (BENCH-314): c is master, aa its A/A copy; each knob arm is master with one config line a panel robot (plans/config1-<arm>.txt)
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+kdt | hadur117.Hadur 3.25.1kdt | bisect/hadur117.Hadur_3.25.1kdt.jar
+kc10 | hadur117.Hadur 3.25.1kc10 | bisect/hadur117.Hadur_3.25.1kc10.jar
+kc15 | hadur117.Hadur 3.25.1kc15 | bisect/hadur117.Hadur_3.25.1kc15.jar
+kf15 | hadur117.Hadur 3.25.1kf15 | bisect/hadur117.Hadur_3.25.1kf15.jar
+kf25 | hadur117.Hadur 3.25.1kf25 | bisect/hadur117.Hadur_3.25.1kf25.jar
+kd30 | hadur117.Hadur 3.25.1kd30 | bisect/hadur117.Hadur_3.25.1kd30.jar
+kd45 | hadur117.Hadur 3.25.1kd45 | bisect/hadur117.Hadur_3.25.1kd45.jar
+kgt | hadur117.Hadur 3.25.1kgt | bisect/hadur117.Hadur_3.25.1kgt.jar
+kgu | hadur117.Hadur 3.25.1kgu | bisect/hadur117.Hadur_3.25.1kgu.jar
+kr15 | hadur117.Hadur 3.25.1kr15 | bisect/hadur117.Hadur_3.25.1kr15.jar

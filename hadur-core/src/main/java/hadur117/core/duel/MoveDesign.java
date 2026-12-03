@@ -61,6 +61,13 @@ final class MoveDesign {
     static final boolean FINISH_KEEP = true;
 
     /**
+     * MOVE-91: in a duel, once 3 or more of the enemy's bullets that reached us (or met ours) are read and 40% of them
+     * match one of their wave's simple aims, the simple aim members take a standing weight of 4 in aim-prior units (each of the 18 at 2/3 of the views' weight, 12 times it together) for the rest
+     * of the battle (SimpleAimLock). Off: the easy-robot dodge study's candidate, awaiting its screen.
+     */
+    static final boolean SIMPLE_LOCK = false;
+
+    /**
      * MOVE-46's ram wait against every duel opponent, not only the robots ShieldTableData.ramWaits() names.
      * On since pc-clinch (BENCH-299, PR #1137), bundled with CLINCH_BREAK.
      */
@@ -105,13 +112,6 @@ final class MoveDesign {
      * 3.1.18 made). On since 2026-11-14: +0.27 +- 0.14 APS over the whole 1v1 field (pc-shadow, PR #814).
      */
     static final boolean KEEP_SHADOWS = true;
-
-    /** MOVE-95: share of the best danger within which the surf picks a path at random, once per wave. Off at 0. */
-    static final double PATH_MIX = 0;
-    /** MOVE-96: weight of the wall-room penalty at the end of the look-ahead. Off at 0. */
-    static final double TERM_WALL = 0;
-    /** MOVE-96: weight of the just-reversed penalty at the end of the look-ahead. Off at 0. */
-    static final double TERM_REV = 0;
 
     private MoveDesign() { }
 

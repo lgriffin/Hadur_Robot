@@ -131,6 +131,25 @@ public class SurfMover {
         return steadyOrbit;
     }
 
+    /** MOVE-92: whether the three-option surf scores a wave on the states that drive on through it. */
+    private boolean driveThrough;
+
+    /**
+     * MOVE-92: the drive-through scoring. With it on, the states a wave is scored at keep the option's own
+     * drive (full speed for an orbit) from the tick the wave first touches us, so they lie on the same
+     * path as the state the next wave's leg starts from. Off, they brake from that tick, as before.
+     *
+     * @param on true against an opponent whose config line sets {@code mov.drive-through=1}
+     */
+    public void setDriveThrough(boolean on) {
+        driveThrough = on;
+    }
+
+    /** MOVE-92: whether the drive-through scoring is on. */
+    public boolean driveThrough() {
+        return driveThrough;
+    }
+
     /**
      * MOVE-47: the choice between the three options' dangers, with the steady orbit's rule when
      * {@code steady}: no stop, and a reversal only when the other way round is under
@@ -150,55 +169,6 @@ public class SurfMover {
             return way == SurfOption.CLOCKWISE ? SurfOption.COUNTER_CLOCKWISE : SurfOption.CLOCKWISE;
         }
         return way;
-    }
-
-    /**
-     * MOVE-95: with a margin above 0, the three options within that share of the best danger are
-     * a near-tie, and the surf picks one at random, once per wave (not per tick), instead of
-     * the least danger. Off at 0.
-     */
-    private double mixMargin;
-    private final java.util.Random mixRandom = new java.util.Random(95);
-    private Wave mixWave;
-    private SurfOption mixChoice;
-
-    /**
-     * MOVE-96: the danger of a leg that ends the look-ahead (no further wave) is scaled by 1 plus
-     * these weights times the end state's penalties: wall room under 100 px, and having just reversed.
-     */
-    private double terminalWall;
-    private double terminalRev;
-
-    /** MOVE-95 and MOVE-96, both off at 0. */
-    public void setPathMix(double margin, double wall, double rev) {
-        this.mixMargin = margin;
-        this.terminalWall = wall;
-        this.terminalRev = rev;
-    }
-
-    private SurfOption mixPick(Wave wave, SurfOption pick, double ccw, double stop, double cw) {
-        double best = Math.min(ccw, Math.min(stop, cw));
-        if (best <= 0) return pick;
-        double limit = best * (1 + mixMargin);
-        if (wave != mixWave) {
-            mixWave = wave;
-            java.util.List<SurfOption> near = new java.util.ArrayList<>();
-            if (ccw <= limit) near.add(SurfOption.COUNTER_CLOCKWISE);
-            if (stop <= limit) near.add(SurfOption.STOP);
-            if (cw <= limit) near.add(SurfOption.CLOCKWISE);
-            mixChoice = near.get(mixRandom.nextInt(near.size()));
-        }
-        double d = mixChoice == SurfOption.STOP ? stop : mixChoice == SurfOption.CLOCKWISE ? cw : ccw;
-        return d <= limit ? mixChoice : pick;
-    }
-
-    private double terminalPenalty(RobotState end, SurfOption option, boolean prevClockwise) {
-        double w = battleField.width, h = battleField.height;
-        double d = Math.min(Math.min(end.location.x, w - end.location.x),
-            Math.min(end.location.y, h - end.location.y));
-        double wall = Math.max(0, Math.min(1, (100 - d) / 100));
-        boolean reversed = option != SurfOption.STOP && (option == SurfOption.CLOCKWISE) != prevClockwise;
-        return terminalWall * wall + (reversed ? terminalRev : 0);
     }
 
     /** MOVE-47: the other way round must be under this share of the current way's danger to reverse. */
@@ -551,7 +521,6 @@ public class SurfMover {
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit);
-        if (mixMargin > 0) pick = mixPick(surfWave, pick, ccwDanger, stopDanger, cwDanger);
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
@@ -718,12 +687,15 @@ public class SurfMover {
             // at BREAKING_FRONT makes it answer "reaching us or not"): collect every state
             // from here until the wave is wholly past, predicted as if we brake to a stop
             // from this tick. Those states give the intersection the wave is scored at.
+            // MOVE-92: with the drive-through on they keep the option's own drive instead, the path the
+            // next wave's leg starts from (a stop's drive is the brake, so a stop is scored the same).
             if (!waveHit && surfWave.checkWavePosition(predicted,
                     Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
+                double crossVelocity = driveThrough ? maxVelocity : 0;
                 RobotState ds = predicted;
                 do {
                     dangerStates.add(ds);
-                    ds = predictSurfLocation(ds, surfDest, 0, smoothOption);
+                    ds = predictSurfLocation(ds, surfDest, crossVelocity, smoothOption);
                 } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
                 waveHit = true;
             }
@@ -747,11 +719,6 @@ public class SurfMover {
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
         // the log, so the options do not see each other's states.
         List<PlanInterval> nextChain = List.of();
-        if ((terminalWall > 0 || terminalRev > 0) && danger > 0 && danger < cutoff
-                && (surfWaveIndex + 1 >= numWaves
-                    || moveCtrl.findSurfableWave(surfWaveIndex + 1, myState) == null)) {
-            danger *= 1 + terminalPenalty(passedState, option, prevClockwise);
-        }
         if (surfWaveIndex + 1 < numWaves && danger < cutoff) {
             double nextCcw = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.COUNTER_CLOCKWISE, predictClockwise, surfWaveIndex + 1,

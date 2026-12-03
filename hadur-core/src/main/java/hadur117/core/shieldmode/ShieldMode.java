@@ -557,7 +557,8 @@ public final class ShieldMode {
             onTrial = design.trial && !onList;
             listed = onList || onTrial;
             opening = listed && (design.move || list.moves(name));
-            stayDamage = list.stayDamage(name, ShieldDesign.STAY_DAMAGE);
+            // CONF-2: a config line's shd.stay stands over the exit lines.
+            stayDamage = list.configFor(name).get(Knob.SHD_STAY, list.stayDamage(name, ShieldDesign.STAY_DAMAGE));
             still = design.still || list.still(name);
             tiny = list.tiny(name);
             floor = list.floor(name);
