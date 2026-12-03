@@ -1,6 +1,6 @@
 # Queue pc-config1: progress
 
-Updated 2026-12-03 06:24:16 PC time (06:24 UTC), runner pid 116884.
+Updated 2026-12-03 06:39:27 PC time (06:39 UTC), runner pid 116884.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**841 of 9600 battles** (9%), 0 failed. Running 14 min, 3682 battles/h, about 2.4 h left (ends ~08:46 PC time). Last battle -0 min ago.
-Skipped turns a battle: 15.4 overall, first 100 16.7, last 100 15.7; engine disables 0.
+**1819 of 9600 battles** (19%), 0 failed. Running 29 min, 3779 battles/h, about 2.1 h left (ends ~08:42 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.5 overall, first 100 16.7, last 100 14.9; engine disables 5.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 69 | 0 | 86.52 | - | - | - | 15.7 |
-| aa | 72 | 0 | 86.07 | -0.04 (48 robots) | ±0.10 | -0.19 .. +0.12 | 15.5 |
-| kdt | 69 | 0 | 86.05 | -0.02 (47 robots) | ±0.10 | -0.18 .. +0.13 | 15.3 |
-| kc10 | 67 | 0 | 81.62 | -0.42 (47 robots) | ±0.30 | -0.88 .. +0.03 | 15.5 |
-| kc15 | 69 | 0 | 85.41 | -0.13 (47 robots) | ±0.16 | -0.37 .. +0.12 | 15.6 |
-| kf15 | 72 | 0 | 87.26 | +0.06 (48 robots) | ±0.11 | -0.11 .. +0.23 | 15.8 |
-| kf25 | 71 | 0 | 86.34 | -0.05 (47 robots) | ±0.10 | -0.21 .. +0.10 | 15.5 |
-| kd30 | 71 | 0 | 84.93 | -0.09 (47 robots) | ±0.12 | -0.28 .. +0.10 | 14.8 |
-| kd45 | 71 | 0 | 87.71 | +0.12 (48 robots) | ±0.07 | +0.00 .. +0.23 | 15.0 |
-| kgt | 68 | 0 | 85.86 | -0.02 (46 robots) | ±0.13 | -0.21 .. +0.18 | 15.3 |
-| kgu | 69 | 0 | 87.35 | +0.05 (47 robots) | ±0.09 | -0.09 .. +0.19 | 15.6 |
-| kr15 | 73 | 0 | 86.89 | +0.02 (47 robots) | ±0.10 | -0.13 .. +0.18 | 15.8 |
+| c | 153 | 0 | 86.53 | - | - | - | 15.6 |
+| aa | 153 | 0 | 86.72 | -0.01 (77 robots) | ±0.06 | -0.10 .. +0.07 | 15.3 |
+| kdt | 152 | 0 | 85.92 | -0.04 (77 robots) | ±0.06 | -0.14 .. +0.06 | 15.4 |
+| kc10 | 153 | 0 | 80.63 | -0.49 (77 robots) | ±0.24 | -0.86 .. -0.13 | 15.3 |
+| kc15 | 148 | 0 | 84.05 | -0.21 (77 robots) | ±0.14 | -0.43 .. +0.00 | 15.5 |
+| kf15 | 152 | 0 | 86.85 | +0.04 (77 robots) | ±0.07 | -0.07 .. +0.14 | 15.5 |
+| kf25 | 149 | 0 | 86.28 | -0.04 (76 robots) | ±0.08 | -0.16 .. +0.08 | 15.3 |
+| kd30 | 153 | 0 | 85.36 | -0.09 (77 robots) | ±0.08 | -0.21 .. +0.03 | 15.2 |
+| kd45 | 153 | 0 | 86.85 | +0.02 (77 robots) | ±0.05 | -0.05 .. +0.09 | 16.3 |
+| kgt | 152 | 0 | 86.55 | -0.01 (77 robots) | ±0.07 | -0.12 .. +0.11 | 15.8 |
+| kgu | 150 | 0 | 86.48 | +0.00 (77 robots) | ±0.06 | -0.09 .. +0.10 | 15.6 |
+| kr15 | 151 | 0 | 86.65 | +0.02 (77 robots) | ±0.07 | -0.08 .. +0.12 | 15.6 |
 
 APS = mean difference over the robots read x 100 panel robots / 1217 pairings.
-A/A: aa - c -0.46 pts over 48 robots; 1% band ±1.39 (inside).
+A/A: aa - c -0.15 pts over 77 robots; 1% band ±0.95 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 841 |
+| `fails 30` | halt | ok | 0 failed of 1819 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 15.5 a battle over the last 24 (first 24: 17.9) |
-| `stall 30m` | halt | ok | last battle -0 min ago |
+| `skips 60 over 24` | halt | ok | 14.5 a battle over the last 24 (first 24: 17.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 8759 battles unrun (about 2.4 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 7781 battles unrun (about 2.1 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -77,4 +77,5 @@ Stopping now would leave 8759 battles unrun (about 2.4 h); every battle already 
 06:10:33 livematch exit=0 in 495 s
 06:10:33 start screen
 06:10:33 watching screen: 4 stop rule(s)
+06:33:22 progress screen: 1480/9600 (15%) battles, 3894/h, ETA 2.1 h, 0 failed, skips 15.9/battle (last 100), aa +0.01, kdt -0.04, kc10 -0.45, kc15 -0.18, kf15 +0.04, kf25 -0.05, kd30 -0.10, kd45 +0.04, kgt -0.00, kgu -0.02, kr15 +0.01
 ```
