@@ -21,6 +21,13 @@ public enum Knob {
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
 
+    /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
+    POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
+    /** POW-5 at any value: the distance in px beyond which a T3 gun's shot is capped (500 when not set). */
+    POW_FAR_RANGE("pow.far-range", 300, 700, false),
+    /** POW-3 at any value: a T1 gun inside this distance in px is shot at full power (450 when not set). */
+    POW_FULL_RANGE("pow.full-range", 150, 600, false),
+
     /** DIST-4: the pinned duel distance, in px. */
     MOV_DIST("mov.dist", ShieldList.DIST_PIN_MIN, ShieldList.DIST_PIN_MAX, false),
     /** MOVE-79: whether the pinned distance is hard. Acts only where a distance is pinned. */
