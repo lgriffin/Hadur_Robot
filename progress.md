@@ -1,6 +1,6 @@
 # Queue pc-config2: progress
 
-Updated 2026-12-03 20:41:16 PC time (20:41 UTC), runner pid 57160.
+Updated 2026-12-03 20:56:28 PC time (20:56 UTC), runner pid 57160.
 
 - `prep` done, exit 0 in 6 min
 - `livematch` done, exit 0 in 8 min
@@ -60,33 +60,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### gun
 
-**518 of 24000 battles** (2%), 0 failed. Running 12 min, 2649 battles/h, about 8.9 h left (ends ~05:33 PC time). Last battle 0 min ago.
-Skipped turns a battle: 3.3 overall, first 100 2.6, last 100 3.7; engine disables 0.
+**1237 of 24000 battles** (5%), 0 failed. Running 27 min, 2755 battles/h, about 8.3 h left (ends ~05:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 3.2 overall, first 100 2.6, last 100 1.9; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 103 | 0 | 87.27 | - | - | - | 3.2 |
-| aa | 105 | 0 | 86.82 | -0.04 (64 robots) | ±0.08 | -0.16 .. +0.08 | 3.4 |
-| kgk4 | 101 | 0 | 87.18 | -0.00 (61 robots) | ±0.07 | -0.11 .. +0.10 | 3.3 |
-| kgk2 | 105 | 0 | 86.56 | -0.04 (62 robots) | ±0.05 | -0.12 .. +0.05 | 3.5 |
-| kgdm | 104 | 0 | 87.09 | +0.01 (62 robots) | ±0.06 | -0.08 .. +0.10 | 3.2 |
+| c | 249 | 0 | 87.88 | - | - | - | 3.1 |
+| aa | 248 | 0 | 87.60 | -0.02 (92 robots) | ±0.04 | -0.09 .. +0.04 | 3.1 |
+| kgk4 | 248 | 0 | 87.87 | +0.01 (92 robots) | ±0.04 | -0.05 .. +0.08 | 3.2 |
+| kgk2 | 245 | 0 | 87.22 | -0.04 (92 robots) | ±0.04 | -0.10 .. +0.02 | 3.3 |
+| kgdm | 247 | 0 | 87.24 | -0.04 (92 robots) | ±0.04 | -0.11 .. +0.03 | 3.1 |
 
 APS = mean difference over the robots read x 100 panel robots / 1217 pairings.
-A/A: aa - c -0.48 pts over 64 robots; 1% band ±1.15 (inside).
+A/A: aa - c -0.28 pts over 92 robots; 1% band ±0.74 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 518 |
+| `fails 30` | halt | ok | 0 failed of 1237 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 4.5 a battle over the last 24 (first 24: 3.0) |
+| `skips 60 over 24` | halt | ok | 2.1 a battle over the last 24 (first 24: 3.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 23482 battles unrun (about 8.9 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 22763 battles unrun (about 8.3 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-19:10:10 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 19:10:10 start prep
 19:10:12 progress pushed to origin claude/pc-config2-progress (every 15 min)
 19:15:52 prep exit=0 in 342 s
@@ -101,4 +100,5 @@ Stopping now would leave 23482 battles unrun (about 8.9 h); every battle already
 20:29:31 derived exit=0 in 3951 s
 20:29:31 start gun
 20:29:31 watching gun: 4 stop rule(s)
+20:47:20 progress gun: 791/24000 (3%) battles, 2665/h, ETA 8.7 h, 0 failed, skips 3.3/battle (last 100), aa -0.06, kgk4 -0.01, kgk2 -0.05, kgdm -0.03
 ```
