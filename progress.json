@@ -1,0 +1,25 @@
+{
+ "plan": "pc-config2",
+ "updated": 1796325010.0552797,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "derived": {
+   "status": "pending"
+  },
+  "gun": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
