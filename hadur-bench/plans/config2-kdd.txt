@@ -1,0 +1,8 @@
+# pc-config2 (BENCH-317) arm kdd: the derived mov.dist (DIST-4) alone. One config line a derived-panel robot: settings, then the name. From DrussGT's own distance and power against the robot (mov.dist when it sits 12% off ours; pow.floor when it fires 15% above ours; pow.cap when 15% below).
+mov.dist=260 krzysiek.robbo2.Robbo 1.0.0
+mov.dist=230 benhorner.PureAggression 0.2.6
+mov.dist=190 da.NewBGank 1.4
+mov.dist=240 ers.nano.meroka.Meroka 1.8a
+mov.dist=360 kenran.mega.Pantheist 1.1
+mov.dist=210 lrem.micro.FalseProphet Alpha
+mov.dist=300 doka.Test 1.0
