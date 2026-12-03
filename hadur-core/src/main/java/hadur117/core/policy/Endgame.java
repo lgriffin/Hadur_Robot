@@ -46,9 +46,20 @@ public final class Endgame {
      * @return the state for this tick
      */
     public static State of(double enemyEnergy, double ourEnergy, double enemyGunHeat, double ourGunHeat) {
+        return of(enemyEnergy, ourEnergy, enemyGunHeat, ourGunHeat, FINISH_ENEMY_ENERGY, FINISH_OUR_ENERGY);
+    }
+
+    /**
+     * {@link #of(double, double, double, double)} with the two END-1 thresholds given (CONF-2: pow.finish-at and
+     * pow.finish-need).
+     *
+     * @param finishAt the enemy energy under which FINISH can start (16)
+     * @param finishNeed the energy of ours over which FINISH can start (40)
+     */
+    public static State of(double enemyEnergy, double ourEnergy, double enemyGunHeat, double ourGunHeat,
+                           double finishAt, double finishNeed) {
         if (enemyEnergy == 0) return State.RAM;
-        if (enemyEnergy < FINISH_ENEMY_ENERGY && ourEnergy > FINISH_OUR_ENERGY
-                && enemyGunHeat > ourGunHeat) {
+        if (enemyEnergy < finishAt && ourEnergy > finishNeed && enemyGunHeat > ourGunHeat) {
             return State.FINISH;
         }
         return State.NONE;
