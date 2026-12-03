@@ -61,6 +61,13 @@ final class MoveDesign {
     static final boolean FINISH_KEEP = true;
 
     /**
+     * MOVE-91: in a duel, once 3 or more of the enemy's bullets that reached us (or met ours) are read and 40% of them
+     * match one of their wave's simple aims, the simple aim members take a standing weight of 4 in aim-prior units (each of the 18 at 2/3 of the views' weight, 12 times it together) for the rest
+     * of the battle (SimpleAimLock). Off: the easy-robot dodge study's candidate, awaiting its screen.
+     */
+    static final boolean SIMPLE_LOCK = false;
+
+    /**
      * MOVE-46's ram wait against every duel opponent, not only the robots ShieldTableData.ramWaits() names.
      * On since pc-clinch (BENCH-299, PR #1137), bundled with CLINCH_BREAK.
      */

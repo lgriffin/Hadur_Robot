@@ -1,0 +1,147 @@
+package hadur117.core.duel;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import hadur117.core.HadurCore;
+import hadur117.core.model.BattleFacts;
+import hadur117.core.model.BotEvent;
+import hadur117.core.model.BotInput;
+import hadur117.core.model.BotOrders;
+import hadur117.core.shieldmode.ShieldList;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** CONF-2: a config line's values reach the duel's power, movement, gun and radar against its opponent only. */
+class ConfigDuelTest {
+
+    private static final String ENEMY = "a.B 1.0";
+    /** Every knob the duel itself reads, at a value that is not the robot's own. */
+    private static final String ALL = "config: pow.cap=0.3,pow.floor=0.25,pow.floor-energy=30,pow.gap=40,mov.dist=450,"
+        + "mov.dist-hard=1,mov.head-on=0.4,mov.flee-start=260,mov.flee-rate=1,mov.flee-release=420,mov.drive-through=1,"
+        + "gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5 a.B";
+
+    /** One round's orders, and the duel's state at its end. */
+    private record Seen(List<BotOrders> orders, String modes, double[] values) {
+        double mostFired() {
+            double most = 0;
+            for (BotOrders o : orders) if (!Double.isNaN(o.firePower())) most = Math.max(most, o.firePower());
+            return most;
+        }
+
+        double leastFired() {
+            double least = Double.POSITIVE_INFINITY;
+            for (BotOrders o : orders) if (o.firePower() > 0) least = Math.min(least, o.firePower());
+            return least;
+        }
+    }
+
+    private static Seen play(List<String> lines, int enemies) {
+        BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        List<BotOrders> orders = new ArrayList<>();
+        core.newRound(0);
+        for (long t = 1; t <= 300; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+            if (enemies > 1) events.add(new BotEvent.Scan("c.D 1.0", -Math.PI / 2, 300, 100, 0, 0));
+            // The gun is hot for the first 20 ticks and cool after, so the round fires; the radar points north.
+            orders.add(core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, enemies, events)));
+        }
+        return new Seen(orders, core.duel().liveModes(), core.duel().configValues());
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
+    void knobsReachTheDuel() {
+        Seen s = play(List.of(ALL), 1);
+        assertTrue(s.modes().contains("config17"), s.modes());
+        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5}, s.values(), 0.0);
+        assertTrue(s.modes().contains("gunmix"), s.modes());
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("a power cap from a config line holds every shot of the round under it")
+    void capHoldsThePower() {
+        Seen plain = play(List.of(), 1);
+        Seen capped = play(List.of("config: pow.cap=0.3 a.B"), 1);
+        assertTrue(plain.mostFired() > 0.3, "the round fires above the cap without the line: " + plain.mostFired());
+        assertTrue(capped.mostFired() > 0 && capped.mostFired() <= 0.3, "and never with it: " + capped.mostFired());
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
+    void capStandsOverTheFloor() {
+        Seen s = play(List.of("config: pow.cap=0.3,pow.floor=1.5,pow.floor-energy=0 a.B"), 1);
+        assertEquals(0.3, s.values()[1], "the floor is held at the cap");
+        assertTrue(s.mostFired() > 0 && s.mostFired() <= 0.3, "no shot above the cap: " + s.mostFired());
+        Seen older = play(List.of("power-cap: a.B", "config: pow.floor=1.5 a.B"), 1);
+        assertEquals(DuelController.CAP_POWER, older.values()[1], "an older cap line holds a config floor too");
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("a config's floor stands over an older power band that would scale the shot under it")
+    void floorStandsOverABand() {
+        List<String> band = List.of("power-band: 0.2 0.2 0.2 0.2 a.B");
+        Seen banded = play(band, 1);
+        assertTrue(banded.leastFired() < 1.0, "the band alone fires light: " + banded.leastFired());
+        Seen floored = play(List.of(band.get(0), "config: pow.floor=1.0,pow.floor-energy=0 a.B"), 1);
+        assertTrue(floored.leastFired() >= 1.0, "with the floor no shot is under it: " + floored.leastFired());
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("the radar lock turns by the config's multiple of the angle to the enemy")
+    void radarLockTakesItsGain() {
+        Seen plain = play(List.of(), 1);
+        Seen tuned = play(List.of("config: rad.lock=1.5 a.B"), 1);
+        // The enemy is scanned due east of a radar pointing north: a quarter turn away.
+        assertEquals(Math.PI, plain.orders().get(0).radarTurn(), 1e-9);
+        assertEquals(0.75 * Math.PI, tuned.orders().get(0).radarTurn(), 1e-9);
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("an opponent no config line names is played exactly as with no config lines at all")
+    void othersPlayAsBefore() {
+        Seen plain = play(List.of(), 1);
+        Seen other = play(List.of(ALL.replace(" a.B", " x.Y")), 1);
+        assertEquals(plain.orders(), other.orders(), "tick for tick");
+        assertFalse(other.modes().contains("config"), other.modes());
+        double[] v = other.values();
+        assertTrue(Double.isNaN(v[0]) && Double.isNaN(v[1]) && Double.isNaN(v[4]), "no cap, floor or pin");
+        assertArrayEquals(new double[] {DuelController.HARD_ENERGY, 0, 0, 0, DuelController.FLEE_START,
+            DuelController.FLEE_RATE, DuelController.FLEE_RELEASE, 0, 0, DuelController.RADAR_LOCK},
+            new double[] {v[2], v[3], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12]}, 0.0);
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("a config line never acts in melee, even against the opponent it names")
+    void notInMelee() {
+        Seen melee = play(List.of(ALL), 2);
+        Seen plain = play(List.of(), 2);
+        assertFalse(melee.modes().contains("config"), melee.modes());
+        assertEquals(plain.orders(), melee.orders(), "tick for tick");
+    }
+
+    @Test
+    @Tag("CONF-2")
+    @DisplayName("a flee release under the flee start is raised to it, and a hard pin needs a pinned distance")
+    void valuesAreKeptSane() {
+        Seen s = play(List.of("config: mov.flee-start=400,mov.flee-release=200,mov.dist-hard=1 a.B"), 1);
+        double[] v = s.values();
+        assertEquals(400, v[7]);
+        assertEquals(400, v[9], "the release never sits inside the start");
+        assertEquals(0, v[5], "no distance is pinned, so nothing is hard");
+    }
+}

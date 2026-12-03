@@ -108,6 +108,14 @@ public final class AimMembers {
         this.prior = aimPrior == AIM_PRIOR ? PRIOR : aimPrior * PRIOR / AIM_PRIOR;
     }
 
+    /** MOVE-91: the same members, scores and bullets kept, with the aims' standing weight at {@code aimPrior}. */
+    public AimMembers keepingScoresWithAimPrior(double aimPrior) {
+        AimMembers out = new AimMembers(mimics, pattern, aimPrior);
+        System.arraycopy(score, 0, out.score, 0, score.length);
+        out.bullets = bullets;
+        return out;
+    }
+
     /** MOVE-67: a fresh set of the same members with the aims' standing weight at {@code aimPrior}. */
     public AimMembers withAimPrior(double aimPrior) {
         return new AimMembers(mimics, pattern, aimPrior);
