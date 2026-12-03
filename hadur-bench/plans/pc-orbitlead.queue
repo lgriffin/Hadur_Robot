@@ -1,0 +1,51 @@
+# 1v1, orbit-lead screen (BENCH-318): eight strong learners, c, aa and two settings of the new mov.orbit-lead knob, 48 fresh PC seeds a robot.
+#   mov.orbit-lead=N (CONF-2): the surf and the orbit take the enemy to be where it will be N ticks on, along its heading at its speed,
+#   not where it was last scanned. Off unless a config line sets it; master plays every other robot, team and melee bit for bit as before.
+#   Arms: kol8 (8 ticks) and kol20 (20 ticks) on every panel robot (panel-orbitlead.txt: DrussGT 3.1.16, Knight, Wavelet, Nene, GresSuffurd,
+#   Neuromancer, Tomcat, ScalarR noshield). 48 seeds from 345000.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: the strong learners hit us 1.2x what they hit the best surfers, from round 0, on every action, wall distance and range, and no
+#     danger-model, planner or timing switch has moved it. The top surfers (DrussGT, BeepBoop) plan and orbit around where the enemy will be,
+#     from a played-forward path of its past states; ours orbits the last scan. This is the one such difference with no closing result.
+#   - Honest prior: about 0 +/- 0.3 APS by the closed neighbours; the cloud box read 75 of 160 stage-1 battles, level inside the A/A band.
+#     The card is the cheapest way to close it with evidence: 1,536 battles.
+#   - Scope: the eight robots only, off for every other robot, team and melee.
+#
+# A lead is read per robot against c and against aa apart, 95% low end above 0 on both, before any lock or bank.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24
+# or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-orbitlead --fresh
+# 124 live-match battles + 1536 screen battles (8 x 4 x 48) = 1660. Allow about 3 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-orbitlead
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/orbitlead-kol8.txt CONFIG_SUFFIX=kol8 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kol8.jar && CONFIG=plans/orbitlead-kol20.txt CONFIG_SUFFIX=kol20 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kol20.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-orbitlead.txt && for j in $(grep -hv "^#" panel-orbitlead.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-orbitlead-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-orbitlead-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-orbitlead.txt --seeds 48 --seed-base 345000 --arms plans/pc-orbitlead.arms --out ${W}-screen --label pc-orbitlead-screen --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-orbitlead.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-screen/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if len(n) == 4 and min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-orbitlead-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-screen/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-screen/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kol8 kol20 --out ${OUT}/$(date +%Y-%m-%d)_pc-orbitlead-per-robot-$k.md --out-tsv ${OUT}/pc-orbitlead-per-robot-$k.tsv || exit 1; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-orbitlead-results "1v1 orbit-lead screen on eight strong learners, 48 fresh PC seeds" ${OUT}/pc-orbitlead-livematch.md ${OUT}/*_pc-orbitlead-*.md ${OUT}/pc-orbitlead-per-robot-vc.tsv ${OUT}/pc-orbitlead-per-robot-vaa.tsv
+  after: gate
