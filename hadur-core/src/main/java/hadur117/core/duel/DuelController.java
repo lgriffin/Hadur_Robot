@@ -675,7 +675,7 @@ public final class DuelController {
         // POW-1, POW-2, POW-3, POW-4: full power where the profile, the range or this
         // battle's rates say it pays.
         PowerPolicy.Reason why = PowerPolicy.reason(opening.gunTier(), e.energy(), in.energy(),
-            e.distance(), bulletPower, ourWindow.estimate(), theirWindow.estimate(), fullRange);
+            e.distance(), bulletPower, ourWindow.estimate(), theirWindow.estimate(), fullRange, ourRate, theirRate);
         // POW-15: the table keeps the gun's own power against the opponents it names.
         if (fullOff || raceOn) why = PowerPolicy.Reason.GUN;
         if (why != powerReason) {
@@ -1160,6 +1160,10 @@ public final class DuelController {
     private double farRange = PowerPolicy.POW_5_RANGE;
     private double farCap = PowerPolicy.POW_5_CAP;
     private double fullRange = PowerPolicy.POW_3_RANGE;
+    private double ourRate = PowerPolicy.OUR_RATE;
+    private double theirRate = PowerPolicy.THEIR_RATE;
+    private double closeRange = GunController.CLOSE_RANGE;
+    private double closePower = GunController.CLOSE_POWER;
     /** The radar lock's turn, in angles to the enemy: twice, so the sweep crosses it again next tick wherever it moved. */
     static final double RADAR_LOCK = 2.0;
     /** CONF-2: RAM-15's three numbers against this opponent (the constants unless its config sets them). */
@@ -1804,7 +1808,7 @@ public final class DuelController {
     double[] configValues() {
         return new double[] {powerCap, hardPower, hardEnergy, fireGap, distPin, distPinHard ? 1 : 0, ramFleeOn ? 1 : 0,
             fleeStart, fleeRate, fleeRelease, surfMover.driveThrough() ? 1 : 0, gunMixOn ? 1 : 0, radarGain,
-            farRange, farCap, fullRange};
+            farRange, farCap, fullRange, ourRate, theirRate, closeRange, closePower};
     }
 
     /**
@@ -1818,6 +1822,11 @@ public final class DuelController {
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
+        ourRate = c.get(Knob.POW_OUR_RATE, PowerPolicy.OUR_RATE);
+        theirRate = c.get(Knob.POW_THEIR_RATE, PowerPolicy.THEIR_RATE);
+        closeRange = c.get(Knob.POW_CLOSE_RANGE, GunController.CLOSE_RANGE);
+        closePower = c.get(Knob.POW_CLOSE_POWER, GunController.CLOSE_POWER);
+        gunController.setCloseBand(closeRange, closePower);
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));

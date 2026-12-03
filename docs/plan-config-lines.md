@@ -64,6 +64,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.far-cap` | 0.5 to 3 | POW-5 cap against a T3 gun (1.7) | none |
 | Power | `pow.far-range` | 300 to 700 | beyond this, px, POW-5 caps (500) | none |
 | Power | `pow.full-range` | 150 to 600 | POW-3 fires full power at a T1 gun inside this, px (450) | none |
+| Power | `pow.our-rate` | 0.05 to 0.4 | POW-2: the hit rate ours must clear (0.20) | none |
+| Power | `pow.their-rate` | 0.05 to 0.4 | POW-2: the hit rate theirs must stay under (0.10) | none |
+| Power | `pow.close-range` | 100 to 300 | inside this, px, the close power is fired (150) | none |
+| Power | `pow.close-power` | 1 to 3 | the power fired inside it (2.95) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |

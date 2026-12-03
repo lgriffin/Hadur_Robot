@@ -906,10 +906,24 @@ public class GunController {
     }
 
     /** The duel's close-range power band: 2.95 inside 150 px. */
-    static final double CLOSE_RANGE = 150.0;
+    public static final double CLOSE_RANGE = 150.0;
 
     /** POW-13: the power fired inside {@link #CLOSE_RANGE}. */
-    static final double CLOSE_POWER = 2.95;
+    public static final double CLOSE_POWER = 2.95;
+
+    private double closeRange = CLOSE_RANGE;
+    private double closePower = CLOSE_POWER;
+
+    /**
+     * CONF-2: the close-range band of the duel's power ({@code pow.close-range}, {@code pow.close-power}).
+     *
+     * @param range the distance inside which the close power is fired, in px
+     * @param power the close power, in energy
+     */
+    public void setCloseBand(double range, double power) {
+        this.closeRange = range;
+        this.closePower = power;
+    }
 
     /**
      * 1.20's duel power: 1.95, or 2.95 inside 150 px; beyond 325 px, cut while our energy
@@ -922,8 +936,8 @@ public class GunController {
     private double calculate1v1BulletPower(double distance, double myEnergy,
                                             double enemyEnergy, Stakes stakes) {
         double bulletPower = 1.95;
-        if (distance < CLOSE_RANGE) {
-            bulletPower = CLOSE_POWER;
+        if (distance < closeRange) {
+            bulletPower = closePower;
         }
         if (stakes == Stakes.CHAFF) {
             bulletPower = Rules.MIN_BULLET_POWER;

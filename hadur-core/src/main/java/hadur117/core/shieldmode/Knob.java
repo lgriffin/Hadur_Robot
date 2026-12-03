@@ -27,6 +27,14 @@ public enum Knob {
     POW_FAR_RANGE("pow.far-range", 300, 700, false),
     /** POW-3 at any value: a T1 gun inside this distance in px is shot at full power (450 when not set). */
     POW_FULL_RANGE("pow.full-range", 150, 600, false),
+    /** POW-2 at any value: the hit rate ours must clear (0.20 when not set). */
+    POW_OUR_RATE("pow.our-rate", 0.05, 0.4, false),
+    /** POW-2 at any value: the hit rate theirs must stay under (0.10 when not set). */
+    POW_THEIR_RATE("pow.their-rate", 0.05, 0.4, false),
+    /** POW-13 at any value: the distance inside which the close power is fired (150 px when not set). */
+    POW_CLOSE_RANGE("pow.close-range", 100, 300, false),
+    /** POW-13 at any value: the close-range power (2.95 when not set). */
+    POW_CLOSE_POWER("pow.close-power", 1.0, 3.0, false),
 
     /** DIST-4: the pinned duel distance, in px. */
     MOV_DIST("mov.dist", ShieldList.DIST_PIN_MIN, ShieldList.DIST_PIN_MAX, false),
