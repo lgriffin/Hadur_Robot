@@ -1,6 +1,6 @@
 # Queue pc-config1: progress
 
-Updated 2026-12-03 07:39:49 PC time (07:39 UTC), runner pid 116884.
+Updated 2026-12-03 07:54:54 PC time (07:54 UTC), runner pid 116884.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,35 +34,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**5360 of 9600 battles** (56%), 0 failed. Running 1.5 h, 3550 battles/h, about 1.2 h left (ends ~08:51 PC time). Last battle 0 min ago.
-Skipped turns a battle: 15.3 overall, first 100 16.7, last 100 14.1; engine disables 12.
+**6198 of 9600 battles** (65%), 0 failed. Running 1.7 h, 3260 battles/h, about 1.0 h left (ends ~08:57 PC time). Last battle -0 min ago.
+Skipped turns a battle: 15.3 overall, first 100 16.7, last 100 16.3; engine disables 14.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 447 | 0 | 86.60 | - | - | - | 15.4 |
-| aa | 446 | 0 | 86.87 | +0.02 (100 robots) | ±0.04 | -0.03 .. +0.08 | 15.3 |
-| kdt | 448 | 0 | 86.19 | -0.04 (100 robots) | ±0.03 | -0.09 .. +0.01 | 15.4 |
-| kc10 | 448 | 0 | 79.38 | -0.60 (100 robots) | ±0.23 | -0.95 .. -0.26 | 15.1 |
-| kc15 | 447 | 0 | 83.97 | -0.23 (100 robots) | ±0.12 | -0.42 .. -0.04 | 15.2 |
-| kf15 | 447 | 0 | 86.72 | -0.00 (100 robots) | ±0.04 | -0.06 .. +0.06 | 15.3 |
-| kf25 | 448 | 0 | 86.48 | -0.02 (100 robots) | ±0.04 | -0.08 .. +0.04 | 15.3 |
-| kd30 | 444 | 0 | 85.60 | -0.09 (100 robots) | ±0.05 | -0.16 .. -0.02 | 15.2 |
-| kd45 | 447 | 0 | 86.74 | +0.00 (100 robots) | ±0.03 | -0.04 .. +0.04 | 15.9 |
-| kgt | 449 | 0 | 86.62 | -0.01 (100 robots) | ±0.04 | -0.07 .. +0.05 | 15.4 |
-| kgu | 445 | 0 | 86.65 | -0.01 (100 robots) | ±0.03 | -0.05 .. +0.04 | 15.3 |
-| kr15 | 444 | 0 | 86.84 | +0.01 (100 robots) | ±0.03 | -0.04 .. +0.06 | 15.3 |
+| c | 518 | 0 | 86.59 | - | - | - | 15.3 |
+| aa | 516 | 0 | 86.84 | +0.02 (100 robots) | ±0.03 | -0.03 .. +0.07 | 15.3 |
+| kdt | 515 | 0 | 86.23 | -0.04 (100 robots) | ±0.03 | -0.09 .. +0.01 | 15.3 |
+| kc10 | 514 | 0 | 79.39 | -0.60 (100 robots) | ±0.23 | -0.95 .. -0.25 | 15.0 |
+| kc15 | 515 | 0 | 83.89 | -0.23 (100 robots) | ±0.13 | -0.42 .. -0.04 | 15.1 |
+| kf15 | 515 | 0 | 86.80 | +0.01 (100 robots) | ±0.03 | -0.04 .. +0.06 | 15.3 |
+| kf25 | 520 | 0 | 86.47 | -0.02 (100 robots) | ±0.04 | -0.08 .. +0.04 | 15.2 |
+| kd30 | 518 | 0 | 85.64 | -0.09 (100 robots) | ±0.05 | -0.16 .. -0.02 | 15.2 |
+| kd45 | 519 | 0 | 86.81 | +0.01 (100 robots) | ±0.03 | -0.03 .. +0.05 | 15.7 |
+| kgt | 517 | 0 | 86.74 | +0.00 (100 robots) | ±0.04 | -0.06 .. +0.06 | 15.4 |
+| kgu | 516 | 0 | 86.66 | -0.00 (100 robots) | ±0.03 | -0.05 .. +0.04 | 15.3 |
+| kr15 | 515 | 0 | 86.82 | +0.01 (100 robots) | ±0.03 | -0.04 .. +0.06 | 15.3 |
 
 APS = mean difference over the robots read x 100 panel robots / 1217 pairings.
-A/A: aa - c +0.27 pts over 100 robots; 1% band ±0.55 (inside).
+A/A: aa - c +0.25 pts over 100 robots; 1% band ±0.51 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 5360 |
+| `fails 30` | halt | ok | 0 failed of 6198 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 14.5 a battle over the last 24 (first 24: 17.9) |
-| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 24` | halt | ok | 16.0 a battle over the last 24 (first 24: 17.9) |
+| `stall 30m` | halt | ok | last battle -0 min ago |
 
-Stopping now would leave 4240 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 3402 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
