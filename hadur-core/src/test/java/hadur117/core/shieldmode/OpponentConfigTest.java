@@ -44,6 +44,9 @@ class OpponentConfigTest {
         assertNull(OpponentConfig.parse("pow.cap=0.05"), "below the knob's range");
         assertNull(OpponentConfig.parse("pow.cap=NaN"), "not a value");
         assertNull(OpponentConfig.parse("pow.gap=40.5"), "a fraction for a whole knob");
+        assertNotNull(OpponentConfig.parse("shd.floor=0.3,shd.step=0.2,shd.bail-hits=3"), "the shield-mode knobs in range");
+        assertNull(OpponentConfig.parse("shd.bail-hits=2.5"), "a fraction for shd.bail-hits");
+        assertNull(OpponentConfig.parse("shd.floor=0.05"), "below shd.floor's range");
         assertNull(OpponentConfig.parse("gun.k=60.5"), "a fraction for gun.k");
         assertNull(OpponentConfig.parse("gun.k-div=7.9"), "a fraction for gun.k-div");
         assertNull(OpponentConfig.parse("gun.data-min=9.5"), "a fraction for gun.data-min");

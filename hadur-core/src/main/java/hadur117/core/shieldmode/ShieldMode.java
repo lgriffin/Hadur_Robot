@@ -307,6 +307,9 @@ public final class ShieldMode {
     private boolean roundBail;
     /** SHIELD-38: the step aside before a shield shot, in px ({@link #WIGGLE} unless a line names the opponent). */
     private double step = WIGGLE;
+    /** CONF-2: SHIELD-25's floor power and SHIELD-36's hit count for this opponent ({@link #FLOOR_POWER} and {@link #MAX_UNPREDICTED_HITS} unless a config sets them). */
+    private double floorPower = FLOOR_POWER;
+    private int bailHits = MAX_UNPREDICTED_HITS;
     private boolean listed;
     private boolean battleOff;
     private boolean roundOff;
@@ -568,6 +571,13 @@ public final class ShieldMode {
             roundBail = onList && list.roundBail(name); // a bail line acts only on a shield-listed opponent, never on one on trial
             double st = onList ? list.shieldStepFor(name) : Double.NaN; // SHIELD-38, shield-listed opponents only
             step = Double.isNaN(st) ? WIGGLE : st;
+            // CONF-2: a config line's shd.floor, shd.step and shd.bail-hits stand over the lists.
+            OpponentConfig cfg = list.configFor(name);
+            floorPower = cfg.get(Knob.SHD_FLOOR, FLOOR_POWER);
+            if (cfg.has(Knob.SHD_FLOOR)) floor = true;
+            step = cfg.get(Knob.SHD_STEP, step);
+            bailHits = (int) cfg.get(Knob.SHD_BAIL_HITS, MAX_UNPREDICTED_HITS);
+            if (cfg.has(Knob.SHD_BAIL_HITS) && onList) roundBail = true;
             if (listed) seedAim(list.aimFor(name));
         }
         if (!listed) return;
@@ -738,12 +748,12 @@ public final class ShieldMode {
         if (design.stay) {
             hitsThisRound++;
             if (!predicted) unpredictedThisRound++;
-            if (roundBail && unpredictedThisRound >= MAX_UNPREDICTED_HITS) leaveRound(time, "unpredicted");
+            if (roundBail && unpredictedThisRound >= bailHits) leaveRound(time, "unpredicted");
             return;
         }
         hitsThisRound++;
         if (!predicted) unpredictedThisRound++;
-        if (unpredictedThisRound >= MAX_UNPREDICTED_HITS) {
+        if (unpredictedThisRound >= bailHits) {
             leaveRound(time, "unpredicted");
         } else if (hitsThisRound >= MIN_HITS_TO_JUDGE && hitsThisRound > interceptsThisRound) {
             leaveRound(time, "outhit");
@@ -1138,9 +1148,9 @@ public final class ShieldMode {
         // cheapest bullets back at a 0.1 shield; at the floor it keeps firing its own, dearer ones.
         double minPower = 0.1;
         if (floor) {
-            maxPower = Math.max(maxPower, Math.min(FLOOR_POWER, s.energy - 0.1));
-            minPower = FLOOR_POWER;
-            if (maxPower < FLOOR_POWER) return null;
+            maxPower = Math.max(maxPower, Math.min(floorPower, s.energy - 0.1));
+            minPower = floorPower;
+            if (maxPower < floorPower) return null;
         }
         if (maxPower < 0.1) return null;
         Plan best = null;
