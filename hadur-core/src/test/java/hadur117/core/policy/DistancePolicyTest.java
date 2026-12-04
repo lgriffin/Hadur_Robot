@@ -83,4 +83,15 @@ class DistancePolicyTest {
         assertThrows(IllegalArgumentException.class, () -> new DistancePolicy(700));
         assertThrows(IllegalArgumentException.class, () -> new DistancePolicy(Double.NaN));
     }
+
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.Tag("CONF-2")
+    void bandCanBeSet() {
+        DistancePolicy d = new DistancePolicy(DistancePolicy.CEILING);
+        d.setBand(300, 500);
+        assertEquals(500, d.controllerTarget(), "pulled into the band");
+        assertEquals(550, d.shiftOut(100) + 50, "shiftOut holds at the ceiling");
+        d.setBand(600, 450);
+        assertEquals(600, d.controllerTarget(), "a max under the min is raised to it");
+    }
 }

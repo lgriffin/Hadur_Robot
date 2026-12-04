@@ -25,7 +25,7 @@ class ConfigDuelTest {
     /** Every knob the duel itself reads, at a value that is not the robot's own. */
     private static final String ALL = "config: pow.cap=0.3,pow.floor=0.25,pow.floor-energy=30,pow.gap=40,mov.dist=450,"
         + "mov.dist-hard=1,mov.head-on=0.4,mov.flee-start=260,mov.flee-rate=1,mov.flee-release=420,mov.drive-through=1,"
-        + "mov.flat-at=8,mov.decay=3,mov.wall-stick=130,mov.orbit-lead=8,mov.close-cost=3.5,mov.reverse-share=0.7,gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5,pow.far-cap=1.2,pow.far-range=600,pow.full-range=300,pow.our-rate=0.3,pow.their-rate=0.05,pow.close-range=200,pow.close-power=2.5,gun.k=60,gun.k-div=8,gun.data-min=12,pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b1=0.9,pow.b2=1.1,pow.b3=1.2 a.B";
+        + "mov.flat-at=8,mov.decay=3,mov.wall-stick=130,mov.orbit-lead=8,mov.close-cost=3.5,mov.reverse-share=0.7,gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5,pow.far-cap=1.2,pow.far-range=600,pow.full-range=300,pow.our-rate=0.3,pow.their-rate=0.05,pow.close-range=200,pow.close-power=2.5,gun.k=60,gun.k-div=8,gun.data-min=12,pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b1=0.9,pow.b2=1.1,pow.b3=1.2,mov.dist-min=300,mov.dist-max=500,mov.stop-go=2,gun.open=2,rad.reacquire=3 a.B";
 
     /** One round's orders, and the duel's state at its end. */
     private record Seen(List<BotOrders> orders, String modes, double[] values) {
@@ -66,8 +66,8 @@ class ConfigDuelTest {
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {
         Seen s = play(List.of(ALL), 1);
-        assertTrue(s.modes().contains("config39"), s.modes());
-        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5, 600, 1.2, 300, 8, 3, 0.3, 0.05, 200, 2.5, 130, 3.5, 0.7, 60, 8, 12, 24, 55, 0.8, 0.9, 1.1, 1.2}, s.values(), 0.0);
+        assertTrue(s.modes().contains("config44"), s.modes());
+        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5, 600, 1.2, 300, 8, 3, 0.3, 0.05, 200, 2.5, 130, 3.5, 0.7, 60, 8, 12, 24, 55, 0.8, 0.9, 1.1, 1.2, 300, 500, 2, 3, 2}, s.values(), 0.0);
         assertTrue(s.modes().contains("gunmix"), s.modes());
     }
 
@@ -159,6 +159,8 @@ class ConfigDuelTest {
         assertArrayEquals(new double[] {100, 10, 9}, new double[] {v[25], v[26], v[27]}, 0.0, "the main gun's k, divisor and warm-up are the gun's own");
         assertArrayEquals(new double[] {16, 40, 1, 1, 1, 1}, new double[] {v[28], v[29], v[30], v[31], v[32], v[33]}, 0.0,
             "the finish thresholds are END-1's own and no band scales the shot");
+        assertArrayEquals(new double[] {400, 650, 0, 1, 0}, new double[] {v[34], v[35], v[36], v[37], v[38]}, 0.0,
+            "the distance band, stop-and-go, radar re-acquire and opening gun are master's");
     }
 
     @Test

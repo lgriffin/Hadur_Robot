@@ -35,6 +35,16 @@ public enum Knob {
     POW_CLOSE_RANGE("pow.close-range", 100, 300, false),
     /** POW-13 at any value: the close-range power (2.95 when not set). */
     POW_CLOSE_POWER("pow.close-power", 1.0, 3.0, false),
+    /** DIST-1 at any value: the closest the distance controller goes, px (400 when not set). */
+    MOV_DIST_MIN("mov.dist-min", 150, 800, false),
+    /** DIST-1 at any value: the furthest the distance controller goes, px (650 when not set; held at the min or over). */
+    MOV_DIST_MAX("mov.dist-max", 200, 900, false),
+    /** POISON-2 at any value: the ticks before the enemy's gun is ready that stop-and-go reverses (0 turns it off). */
+    MOV_STOP_GO("mov.stop-go", 0, 4, true),
+    /** ADAPT-1 at any value: the opening gun, 0 live, 1 main, 2 anti-surfer. */
+    GUN_OPEN("gun.open", 0, 2, true),
+    /** RADAR-1 at any value: the scans missed before the radar sweeps to find the enemy (1 when not set). */
+    RAD_REACQUIRE("rad.reacquire", 1, 4, true),
     /** END-1 at any value: FINISH starts under this enemy energy (16 when not set). */
     POW_FINISH_AT("pow.finish-at", 5, 40, false),
     /** END-1 at any value: FINISH needs more than this energy of ours (40 when not set). */
