@@ -170,10 +170,16 @@ def main():
 
     # stage 1
     if "s1" not in st:
-        arms = dict(ctrl)
-        for i, g in enumerate(grid):
-            tag = "ka%02d" % i
-            arms[tag] = build(a.work, tag, "cfglist", ["%s %s\n" % (g, n) for n in names], tag)
+        # Arm jars are kept in the state file: a rebuild changes the jar bytes, and the bench then refights
+        # every battle it had finished, so a run cut short by a time limit could never get further.
+        arms = {k: tuple(v) for k, v in st.get("s1arms", {}).items()}
+        if not arms:
+            arms = dict(ctrl)
+            for i, g in enumerate(grid):
+                tag = "ka%02d" % i
+                arms[tag] = build(a.work, tag, "cfglist", ["%s %s\n" % (g, n) for n in names], tag)
+            st["s1arms"] = {k: list(v) for k, v in arms.items()}
+            save()
         tsv = run_bench(a.work, a.panel, arms, a.seeds1, a.seed_base, "s1")
         st["s1"] = tsv
         save()
@@ -198,11 +204,15 @@ def main():
 
     # stage 2: three jars, each holding every robot's j-th pick
     if "s2" not in st:
-        arms = dict(ctrl)
-        for j in range(3):
-            lines = ["%s %s\n" % (p[j][1], n) for n, p in st["picks1"].items() if len(p) > j]
-            if lines:
-                arms["kr%d" % (j + 1)] = build(a.work, "kr%d" % (j + 1), "cfglist", lines, "kr%d" % (j + 1))
+        arms = {k: tuple(v) for k, v in st.get("s2arms", {}).items()}
+        if not arms:
+            arms = dict(ctrl)
+            for j in range(3):
+                lines = ["%s %s\n" % (p[j][1], n) for n, p in st["picks1"].items() if len(p) > j]
+                if lines:
+                    arms["kr%d" % (j + 1)] = build(a.work, "kr%d" % (j + 1), "cfglist", lines, "kr%d" % (j + 1))
+            st["s2arms"] = {k: list(v) for k, v in arms.items()}
+            save()
         sub = os.path.join(a.work, "panel-s2.txt")
         with open(sub, "w") as fh:
             for l in open(a.panel):
@@ -236,8 +246,12 @@ def main():
 
     # stage 3: one jar of the winners on fresh seeds
     if "s3" not in st:
-        arms = dict(ctrl)
-        arms["kw"] = build(a.work, "kw", "cfglist", ["%s %s\n" % (v[1], n) for n, v in best.items()], "kw")
+        arms = {k: tuple(v) for k, v in st.get("s3arms", {}).items()}
+        if not arms:
+            arms = dict(ctrl)
+            arms["kw"] = build(a.work, "kw", "cfglist", ["%s %s\n" % (v[1], n) for n, v in best.items()], "kw")
+            st["s3arms"] = {k: list(v) for k, v in arms.items()}
+            save()
         sub = os.path.join(a.work, "panel-s3.txt")
         with open(sub, "w") as fh:
             for l in open(a.panel):
