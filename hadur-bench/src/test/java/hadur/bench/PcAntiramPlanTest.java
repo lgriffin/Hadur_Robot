@@ -42,6 +42,7 @@ class PcAntiramPlanTest {
         assertTrue(queue.contains("--set panel-antiram.txt --seeds 10 --seed-base 170000 --arms plans/pc-antiram.arms --out ${W}-scr "));
         assertTrue(!queue.contains("--no-truth-log --set panel-antiram"), "the screen keeps its truth logs");
         assertTrue(queue.contains("python3 tools/antiram_diag.py ${W}-scr ${OUT}/pc-antiram-diag.tsv"), "the summary table is written on the PC");
+        assertTrue(queue.contains("--set defenders-antiram.txt") && queue.contains("the diagnostic table is incomplete"), "the defender jars are fetched and the table is checked whole");
         assertTrue(queue.contains("a defender lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ndiag | ")).contains("  after: screen\n"), "the table waits for the screen");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-antiram.queue", queue), "BENCH-245 timing rule");

@@ -48,7 +48,7 @@ def ticks_stats(path):
                     s['ncon'] += 1
             if w < 40 and d < 100:
                 s['pinned'] += 1
-        s['first'] += first if first is not None else tk[-1][0]
+        s['first'] += first if first is not None else tk[-1][0] + 1
     return s
 
 
@@ -80,7 +80,13 @@ def main():
     acc = defaultdict(lambda: dict(t=defaultdict(float), b=dict(n=0, close=0, hit=0, d=[[0, 0] for _ in range(4)], w=[[0, 0] for _ in range(4)])))
     for name in sorted(os.listdir(bd)):
         p = os.path.join(bd, name, 'truth.log.gz')
-        if not os.path.exists(os.path.join(bd, name, 'result.csv')) or not os.path.exists(p):
+        rc = os.path.join(bd, name, 'result.csv')
+        if not os.path.exists(rc) or not os.path.exists(p):
+            continue
+        with open(rc) as rf:
+            ok = next(csv.DictReader(rf), {}).get('ok') == 'true'
+        if not ok:
+            sys.stderr.write('%s: battle failed, left out\n' % name)
             continue
         m = re.match(r'(.*)-(\d+)-(\w+)$', name)
         if not m:
