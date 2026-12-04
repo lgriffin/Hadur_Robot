@@ -1919,6 +1919,13 @@ public final class DuelController {
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
     }
 
+    /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
+    private String openingGunName() {
+        if (!config.has(Knob.GUN_OPEN)) return opening.gun().name().toLowerCase(Locale.ROOT);
+        int g = (int) config.get(Knob.GUN_OPEN, 0);
+        return g == 0 ? "live" : g == 1 ? "main" : "anti_surfer";
+    }
+
     /** CONF-2: the config's opening gun (0 live, 1 main, 2 anti-surfer) over the opening book's, where it sets one. */
     private void applyOpeningGun() {
         if (!config.has(Knob.GUN_OPEN)) return;
@@ -1936,7 +1943,7 @@ public final class DuelController {
         // S5: a known gun tier starts closer than a stranger's 650 px.
         distance = newDistance(opening.distance());
         emitPolicy(round, time, "distance", Double.NaN, Double.NaN,
-            opening.gunTier() + ":" + Math.round(opening.distance()));
+            opening.gunTier() + ":" + Math.round(distance.controllerTarget()));
         // ADAPT-5: the profile's verdict applies from the first shot, until this battle's rates contradict it.
         leadVerdict = opening.leadAware();
         // SHIELD-3: a profile that records a shielder starts the battle treating the enemy as one.
@@ -1965,7 +1972,7 @@ public final class DuelController {
         flavour = new MoveFlavour(p.theirShots() > 0
             ? Estimate.of(p.theirHitRate() * p.theirShots(), p.theirShots()) : Estimate.NONE);
         emitPolicy(round, time, "opening-gun", Double.NaN, Double.NaN,
-            opening.moveTier() + ":" + opening.gun().name().toLowerCase(Locale.ROOT));
+            opening.moveTier() + ":" + openingGunName());
         emitPolicy(round, time, "surf-prior", prior.value(), prior.margin(),
             opening.gunTier() + ":" + (opening.flattenerFirst() ? "flattener" : Double.isNaN(prior.value()) ? "live" : "profile"));
         // Without a seed the weights start at 0; the trusts still watch the opening's evidence.
