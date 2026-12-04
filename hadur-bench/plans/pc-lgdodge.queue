@@ -1,4 +1,4 @@
-# 1v1 diagnostic (BENCH-320): how strong surfers dodge the learning guns that hit us hardest. No lever, no gate.
+# 1v1 diagnostic (BENCH-321): how strong surfers dodge the learning guns that hit us hardest. No lever, no gate.
 # The 85-97 band root causes (docs/bench/rca-85-97-batch1.md to batch3.md) found the learning guns of 24 robots hit
 # master 1.2-2.8 times as hard as they hit DrussGT, spread over the whole fight. This card runs master and eight strong
 # surfers (BeepBoop, Diamond, Shadow, Saguaro, Gilgalad, Wavelet, Dookious, DrussGT) against those 24 robots on the same

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-320: the learning-gun dodge diagnostic card (plans/pc-lgdodge.queue): master and eight surfers, truth logs. */
+/** BENCH-321: the learning-gun dodge diagnostic card (plans/pc-lgdodge.queue): master and eight surfers, truth logs. */
 class PcLgDodgePlanTest {
 
     private static List<String> rows(String file) throws IOException {
@@ -21,7 +21,7 @@ class PcLgDodgePlanTest {
     }
 
     @Test
-    @Tag("BENCH-320")
+    @Tag("BENCH-321")
     @DisplayName("pc-lgdodge: 24 learning-gun robots, master and eight surfers on 3 fresh seeds with truth logs after the live-match check, read by lg_dodge.py, a results PR")
     void diagnosticCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lgdodge.queue"));

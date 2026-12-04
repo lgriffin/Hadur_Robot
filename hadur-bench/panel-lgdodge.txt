@@ -1,4 +1,4 @@
-# BENCH-320 pc-lgdodge: the 24 learning-gun robots that hit master hardest against DrussGT (docs/bench/rca-85-97-batch1..3.md)
+# BENCH-321 pc-lgdodge: the 24 learning-gun robots that hit master hardest against DrussGT (docs/bench/rca-85-97-batch1..3.md)
 sam.ChipmunkDuelist 1.0 | rank661-band5 | sam.ChipmunkDuelist_1.0.jar
 ary.nano.ColorNanoP 1.1 | rank470-band5 | ary.nano.ColorNanoP_1.1.jar
 cre.Karolos 0.32 | rank465-band5 | cre.Karolos_0.32.jar
