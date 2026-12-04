@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Movement profile of a hand-driven (or any) 1v1 battle recording.
 
-    python3 manual_profile.py RECORDING [RECORDING ...] [--vs BENCH_WORK_DIR] [--json OUT.json]
+    python3 manual_profile.py RECORDING [RECORDING ...] [--vs BENCH_WORK_DIR [--opponent NAME]] [--json OUT.json]
 
 RECORDING is a folder with truth.log.gz (what ManualPlay writes, and what every bench battle
 writes) or the log itself. Per enemy shot it takes the rows bullet_rows.py builds, and reduces
@@ -10,7 +10,7 @@ passed us (guess factor), how far we stood, how long after our last reversal eac
 often we reversed or stood still while a shot was in the air, and how close to a wall we were.
 
 --vs BENCH_WORK_DIR adds the same profile for the bench battles in that work folder
-(BENCH_WORK_DIR/battles/*/truth.log.gz) so a human run reads against Hadur's play on the same
+(BENCH_WORK_DIR/battles/*/truth.log.gz; --opponent keeps only battle folders whose name starts with NAME, and without it every battle in the folder is pooled, so point it at a one-opponent run) so a human run reads against Hadur's play on the same
 opponent. The K lines in hadur.log (the keys) add the human's own reversal rhythm.
 """
 import gzip, io, json, os, re, statistics, sys
@@ -26,8 +26,8 @@ def rows_of(path, label):
 
 def key_rhythm(path):
     """Ticks between direction changes taken from the K lines: A/D taps in car mode, or W/S."""
-    log = os.path.join(path, 'hadur.log') if os.path.isdir(path) else None
-    if not log or not os.path.exists(log): return None
+    log = os.path.join(path if os.path.isdir(path) else os.path.dirname(path) or '.', 'hadur.log')
+    if not os.path.exists(log): return None
     last, gaps, prev = {}, [], None
     with open(log) as f:
         for line in f:
@@ -39,8 +39,10 @@ def key_rhythm(path):
             for axis, v in (('turn', side), ('drive', fwd)):
                 if v is None: continue
                 k = (rnd, axis)
-                if k in last and last[k][0] != v: gaps.append(tick - last[k][1])
-                last[k] = (v, tick)
+                if k not in last: last[k] = (v, tick)
+                elif last[k][0] != v:
+                    gaps.append(tick - last[k][1])
+                    last[k] = (v, tick)
     return statistics.median(gaps) if gaps else None
 
 def fl(r, k): return float(r[k])
@@ -65,22 +67,26 @@ def profile(rows):
         'gf_mid_pct': pct(sum(1 for g in gfs if abs(g) < 0.2) / len(gfs)) if gfs else None,
         'since_reversal_median': statistics.median(sr),
         'reversed_in_flight_pct': pct(sum(1 for r in rows if int(r['revs']) > 0) / n),
-        'stopped_in_flight_pct': pct(statistics.mean(fl(r, 'stopfrac') for r in rows)),
+        'stopped_in_flight_pct': pct(sum(1 for r in rows if fl(r, 'stopfrac') > 0) / n),
+        'stationary_time_pct': pct(statistics.mean(fl(r, 'stopfrac') for r in rows)),
     }
 
 def quantiles(xs):
     return xs[int(0.1 * (len(xs) - 1))], xs[int(0.9 * (len(xs) - 1))]
 
-def bench_battles(work):
+def bench_battles(work, opponent=None):
+    """Battle folders with a truth log; with opponent, only those whose name starts with it."""
     d = os.path.join(work, 'battles')
-    return [os.path.join(d, n) for n in sorted(os.listdir(d)) if os.path.exists(os.path.join(d, n, 'truth.log.gz'))]
+    return [os.path.join(d, n) for n in sorted(os.listdir(d))
+            if os.path.exists(os.path.join(d, n, 'truth.log.gz')) and (not opponent or n.startswith(opponent))]
 
 def main(argv):
-    vs = None; jout = None; recs = []
+    vs = None; jout = None; opponent = None; recs = []
     it = iter(argv)
     for a in it:
         if a == '--vs': vs = next(it)
         elif a == '--json': jout = next(it)
+        elif a == '--opponent': opponent = next(it)
         else: recs.append(a)
     if not recs:
         sys.exit(__doc__)
@@ -91,7 +97,7 @@ def main(argv):
         out[rec] = p
     if vs:
         rows = []
-        for b in bench_battles(vs):
+        for b in bench_battles(vs, opponent):
             rows += rows_of(b, 'hadur')
         out['bench:' + vs] = profile(rows)
     names = list(out)

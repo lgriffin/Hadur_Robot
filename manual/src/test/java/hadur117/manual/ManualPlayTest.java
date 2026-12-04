@@ -33,6 +33,13 @@ class ManualPlayTest {
     }
 
     @Test
+    void anExactJarNameBeatsALongerPrefixMatch(@TempDir Path dir) throws IOException {
+        Files.createFile(dir.resolve("abc.Shadow_3.83c.jar"));
+        Files.createFile(dir.resolve("abc.Shadow_3.83cX.jar"));
+        assertEquals("abc.Shadow_3.83c.jar", ManualPlay.findOpponent("abc.Shadow_3.83c", dir).getFileName().toString());
+    }
+
+    @Test
     void aMissingOpponentIsAnError(@TempDir Path dir) {
         assertThrows(IOException.class, () -> ManualPlay.findOpponent("nobody.Here", dir));
     }

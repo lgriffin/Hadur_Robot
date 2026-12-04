@@ -33,7 +33,6 @@ import robocode.control.events.BattleCompletedEvent;
  * --out DIR                where the recording goes (default manual-recordings/STAMP-opponent)
  * --rounds N               rounds (default 10)
  * --tps N                  turns per second the window starts at (default 20, the engine's own is 30)
- * --width/--height PX      field size (default 800x600)
  * </pre>
  */
 public final class ManualPlay {
@@ -45,20 +44,22 @@ public final class ManualPlay {
         String opponent = a.get("opponent");
         if (opponent == null) {
             System.err.println("usage: ManualPlay --opponent NAME_OR_JAR [--jars DIR] [--rounds N] [--tps N]"
-                + " [--out DIR] [--manual-jar JAR] [--width PX] [--height PX]");
+                + " [--out DIR] [--manual-jar JAR]");
             System.exit(2);
         }
         Path jars = Path.of(a.getOrDefault("jars", "hadur-bench/opponents"));
         Path oppJar = findOpponent(opponent, jars);
         Path manualJar = a.containsKey("manual-jar") ? Path.of(a.get("manual-jar")) : newestManualJar();
-        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"));
         String oppName = oppJar.getFileName().toString().replaceFirst("\\.jar$", "");
         Path out = Path.of(a.getOrDefault("out", "manual-recordings/" + stamp + "-" + oppName));
         int rounds = Integer.parseInt(a.getOrDefault("rounds", "10"));
         int tps = Integer.parseInt(a.getOrDefault("tps", "20"));
-        int width = Integer.parseInt(a.getOrDefault("width", "800"));
-        int height = Integer.parseInt(a.getOrDefault("height", "600"));
 
+        if (Files.exists(out.resolve("home"))) {
+            System.err.println(out + " already holds a recording; pick another --out");
+            System.exit(2);
+        }
         Path home = out.resolve("home");
         Files.createDirectories(home.resolve("robots"));
         Files.createDirectories(home.resolve("config"));
@@ -74,7 +75,7 @@ public final class ManualPlay {
         RobotSpecification manual = null, theirs = null;
         for (RobotSpecification s : engine.getLocalRepository()) {
             if (s.getName().startsWith("hadur117.Manual")) manual = s;
-            else if (theirs == null) theirs = s;
+            else if (theirs == null) theirs = s; // the home holds only these two jars
         }
         if (manual == null || theirs == null) {
             System.err.println("could not load both robots (manual=" + manual + ", opponent=" + theirs + ")");
@@ -94,7 +95,7 @@ public final class ManualPlay {
         System.out.println("Driving " + manual.getNameAndVersion() + " against " + theirs.getNameAndVersion()
             + " for " + rounds + " rounds. Click the battlefield, then use W A S D, space, 1 2 3 (M switches"
             + " between car and screen steering). Recording to " + out.toAbsolutePath());
-        engine.runBattle(new BattleSpecification(rounds, new BattlefieldSpecification(width, height),
+        engine.runBattle(new BattleSpecification(rounds, new BattlefieldSpecification(800, 600),
             new RobotSpecification[] {manual, theirs}), true);
         harvester.awaitDrain(5000, 250);
         harvester.close();
@@ -119,6 +120,7 @@ public final class ManualPlay {
         Path direct = Path.of(opponent);
         if (Files.isRegularFile(direct)) return direct;
         String stem = opponent.replaceFirst("\\.jar$", "");
+        if (Files.isRegularFile(jars.resolve(stem + ".jar"))) return jars.resolve(stem + ".jar");
         List<Path> hits = new ArrayList<>();
         if (Files.isDirectory(jars)) {
             try (Stream<Path> s = Files.list(jars)) {

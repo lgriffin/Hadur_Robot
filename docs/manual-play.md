@@ -41,7 +41,7 @@ the physics, gun heat and bullet rules are the live ones.
 1. **Profile** a recording and, if wanted, set it beside Hadur on the same opponent:
 
    ```sh
-   python3 hadur-bench/tools/manual_profile.py manual-recordings/<run> --vs <bench work dir>
+   python3 hadur-bench/tools/manual_profile.py manual-recordings/<run> --vs <bench work dir> --opponent <name>
    ```
 
    It gives shots faced, hit rate, how shots passed us (mean absolute guess factor, share that passed
