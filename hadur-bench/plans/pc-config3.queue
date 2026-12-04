@@ -1,19 +1,29 @@
-# 1v1, config-line movement screen of the not-screened top half (BENCH-318): the overnight card for the robots no config screen has read (docs/plan-config-lines.md).
-# The 446 robots with no config screen that carry the most points (panel-config3.txt), c, aa and three movement settings set on every
-# panel robot, 10 fresh seeds from 160000 at the live constant:
-#   kw2  mov.wall-stick=220   wall smoothing reaches farther (160 shipped): the surf turns off a wall earlier
-#   kw1  mov.wall-stick=100   the other way, to read the direction
-#   kdt  mov.drive-through=1  MOVE-92: orbit options scored driving on through the wave
+# 1v1, config-line close-contact screen (BENCH-320): an overnight-sized card for the robots we are hit by at point-blank range (docs/plan-config-lines.md).
+# The 43 robots of panel-config3.txt, c, aa and four close-contact settings set on every panel robot, 48 fresh seeds from 160000 at the live constant:
+#   kfa  mov.flee-start=260,mov.flee-release=380   RAM-15's flee starts at 260 px and ends at 380 (200 and 300 shipped): the robot backs away earlier
+#   kfr  mov.flee-start=200,mov.flee-rate=1        RAM-15's flee also against a slow charger (enemy closing at 1 px a tick, not 2)
+#   kcc4 mov.close-cost=4                          the distancing factor's base at its top (2.5 shipped): orbits that close the distance cost more
+#   kcc3 mov.close-cost=3.2                        the same, part of the way
 # Master plays every other robot, team and melee bit for bit as before (CONF-2: no line, no change; never off a duel).
 #
-# Why it should win (the PC card rule of 2026-11-03):
-#   - Root cause (box N, 3 Dec, rca-notscreened-b1.md and b2): benched against DrussGT on the first 80 of these robots, against the 50 mid
-#     robots among them (we score under 92 and move) we sit 29 px farther out than it does and spend 15 points more of our turns within
-#     60 px of a wall; both gaps held in both batches. They follow the score gap only weakly (r = 0.25 and 0.16 over the 50; batch 1 alone
-#     read 0.49 and 0.48, batch 2 read -0.1 and -0.05), so the card is the test: a robot pressed to the wall has fewer escapes, and
-#     mov.wall-stick sets how early the surf turns off a wall; kdt scores the orbit on the path it drives.
-#   - Scope: per-opponent lists, off for every other robot, team and melee. A screen, not a lock: a lead at a 95% low end above 0 against both
-#     controls goes to a 12-seed cloud lock, then a PC lock round; nothing ships from here.
+# Why it should win, arm by arm (the PC card rule of 2026-11-03):
+#   - Diagnosis (box N, 3 Dec, 120 robots benched against DrussGT 3.1.20, 3 seeds each, 1.29 million enemy bullets from the truth logs):
+#     on the 76 mid robots we are hit 8.8% of the bullets fired at us and DrussGT 8.3%; the whole of that excess is bullets fired from
+#     inside 200 px (we are hit 34% of those, DrussGT 15%; 2,165 excess hits against 2,070 all told). Beyond 300 px we are level with
+#     DrussGT (within 7%); wall band and time since reversal show no cost of ours either (the heavy bullets we are hit more by are the same point-blank ones), and the wall and distance averages do not follow the
+#     score gap (r = 0.11 and 0.19). The close-range excess sits on 14 robots that charge us (Caligula, PureAggression, Sunderer, Impact,
+#     SledgeHammer, NanoDeath, Sabreuse, Sanguijuela, Bicephal, MaxRisk, RammingC, nanoPri, Galaxy03, xbots), 23 to 107 excess hits each, hit
+#     rate in contact 25 to 50% against DrussGT's 16 to 35%; four of them (Caligula, SledgeHammer, Sabreuse, xbots) already carry a RAM-15 flee line and are still hit more in contact
+#     than DrussGT is. Mjolnir (49% against 24%) and WaveRammer (33% against 22%) read the same. Batches 4 to 7 add Kowari (hit 51% in
+#     contact against DrussGT's 17%), UbaRamLT, Sabreur (40% against 22%), FollowFire (31% against 19%) and, from batches 8 to 10,
+#     RamRod (52% against 24%) and FalseProphet (18% against 1%: DrussGT sits in contact and is almost never hit; we are hit there far more).
+#   - kfa and kfr widen the flee that already locked on 56 robots (RAM-15, +0.9 to +7.2): earlier, and against slower closers, because
+#     the robots still hit in contact either start the flee late or never confirm as chargers.
+#   - kcc4 and kcc3 raise the cost of orbits that close the distance, so the robot is in contact less often. Two values to read the direction.
+#   - The 37 close-class robots no screen has read are held to the same arms; nothing else in the top half has a diagnosed cause,
+#     so nothing else is on this card.
+#   - Scope: per-opponent lists, off for every other robot, team and melee. A screen, not a lock: a lead at a 95% low end above 0
+#     against both controls goes to a 12-seed cloud lock, then a PC lock round; nothing ships from here.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
@@ -21,7 +31,7 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-config3 --fresh
-# 124 live-match battles + 22300 screen battles (446 x 5 x 10) = 22424. Allow about 6 hours.
+# 124 live-match battles + 12384 screen battles (43 x 6 x 48) = 12508. Allow about 4 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
@@ -30,7 +40,7 @@ set W = work/pc-config3
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/config3-kw2.txt CONFIG_SUFFIX=kw2 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kw2.jar && CONFIG=plans/config3-kw1.txt CONFIG_SUFFIX=kw1 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kw1.jar && CONFIG=plans/config3-kdt.txt CONFIG_SUFFIX=kdt bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kdt.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-config3.txt && for j in $(grep -hv "^#" panel-config3.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/config3-kfa.txt CONFIG_SUFFIX=kfa bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kfa.jar && CONFIG=plans/config3-kfr.txt CONFIG_SUFFIX=kfr bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kfr.jar && CONFIG=plans/config3-kcc4.txt CONFIG_SUFFIX=kcc4 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kcc4.jar && CONFIG=plans/config3-kcc3.txt CONFIG_SUFFIX=kcc3 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}kcc3.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-config3.txt && for j in $(grep -hv "^#" panel-config3.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-config3-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-config3-livematch.md
   after: prep
@@ -39,7 +49,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-screen | ./bench-top20.sh ${C} ${P} --set panel-config3.txt --seeds 10 --seed-base 160000 --arms plans/pc-config3.arms --out ${W}-scr --label pc-config3 --shuffle-jobs
+screen | ./bench-top20.sh ${C} ${P} --set panel-config3.txt --seeds 48 --seed-base 160000 --arms plans/pc-config3.arms --out ${W}-scr --label pc-config3 --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 30
@@ -47,8 +57,8 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-config3.txt --seeds 10 --seed-ba
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-config3.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if len(n) == 5 and min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-config3-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kw2 kw1 kdt --out ${OUT}/$(date +%Y-%m-%d)_pc-config3-per-robot-$k.md --out-tsv ${OUT}/pc-config3-per-robot-$k.tsv || exit 1; done
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-config3.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if len(n) == 6 and min(n.values()) >= 0.9*max(n.values()) else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-config3-screen.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kfa kfr kcc4 kcc3 --out ${OUT}/$(date +%Y-%m-%d)_pc-config3-per-robot-$k.md --out-tsv ${OUT}/pc-config3-per-robot-$k.tsv || exit 1; done
   after: screen
 
-pr | bash tools/open_results_pr.sh claude/pc-config3-results "1v1 movement config screen of the not-screened top half, wall-stick and drive-through, 10 fresh PC seeds" ${OUT}/pc-config3-livematch.md ${OUT}/*_pc-config3-*.md ${OUT}/pc-config3-per-robot-vc.tsv ${OUT}/pc-config3-per-robot-vaa.tsv
+pr | bash tools/open_results_pr.sh claude/pc-config3-results "1v1 close-contact config screen, flee and close-cost arms, 48 fresh PC seeds" ${OUT}/pc-config3-livematch.md ${OUT}/*_pc-config3-*.md ${OUT}/pc-config3-per-robot-vc.tsv ${OUT}/pc-config3-per-robot-vaa.tsv
   after: gate
