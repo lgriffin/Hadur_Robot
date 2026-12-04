@@ -6,7 +6,7 @@
 #   kcc3 mov.close-cost=3.2                        the same, part of the way
 # Master plays every other robot, team and melee bit for bit as before (CONF-2: no line, no change; never off a duel).
 #
-# Why each arm should win (the PC card rule of 2026-11-03):
+# Why it should win, arm by arm (the PC card rule of 2026-11-03):
 #   - Diagnosis (box N, 3 Dec, 120 robots benched against DrussGT 3.1.20, 3 seeds each, 1.29 million enemy bullets from the truth logs):
 #     on the 76 mid robots we are hit 8.8% of the bullets fired at us and DrussGT 8.3%; the whole of that excess is bullets fired from
 #     inside 200 px (we are hit 34% of those, DrussGT 15%; 2,165 excess hits against 2,070 all told). Beyond 300 px we are level with
