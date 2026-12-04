@@ -140,6 +140,43 @@ public class SurfMover {
     /** CONF-3: the steady orbit's reversal share ({@link #ORBIT_REVERSE_SHARE} unless set). */
     private double reverseShare = ORBIT_REVERSE_SHARE;
 
+    /** MOVE-93: the extra danger share a reversal carries inside {@link #commitRange}, 0 off. */
+    private double commitReverse;
+    /** MOVE-93: the extra danger share a stop carries inside {@link #commitRange}, 0 off. */
+    private double commitStop;
+    /** MOVE-93: the range inside which the commitment terms act, px. */
+    private double commitRange = 150.0;
+    /** MOVE-93: the factor on the first wave's danger inside {@link #commitRange}, 1 off. */
+    private double closeFirst = 1.0;
+
+    /**
+     * MOVE-93: values the surf's commitment at close range. An option that turns round on the
+     * orbit, or stops, inside {@code range} px of the wave's source has its danger multiplied
+     * by 1 + the matching share, and the first wave's danger by {@code first}; so the surf gives
+     * up speed and direction only for a clearly safer path, as the field's leaders do.
+     *
+     * @param reverse the share a reversal adds, 0 off
+     * @param stop the share a stop adds, 0 off
+     * @param range the range inside which the terms act, px
+     * @param first the factor on the first wave's danger, 1 off
+     */
+    public void setCommit(double reverse, double stop, double range, double first) {
+        commitReverse = reverse;
+        commitStop = stop;
+        commitRange = range;
+        closeFirst = first;
+    }
+
+    /** MOVE-93: the factor on an option's total danger for what it gives up, 1 when nothing. */
+    double commitFactor(RobotState myState, SurfOption option, Point2D.Double source) {
+        if (commitReverse <= 0 && commitStop <= 0) return 1.0;
+        if (source == null || source.distance(myState.location) >= commitRange) return 1.0;
+        if (option == SurfOption.STOP) return 1.0 + commitStop;
+        boolean reverses = (lastSurfOption == SurfOption.CLOCKWISE || lastSurfOption == SurfOption.COUNTER_CLOCKWISE)
+            && option != lastSurfOption;
+        return reverses ? 1.0 + commitReverse : 1.0;
+    }
+
     /** CONF-3: sets wall smoothing's reach for the surf's heading, in px. */
     public void setWallStick(double px) {
         wallStick = px;
@@ -644,6 +681,8 @@ public class SurfMover {
             double danger = checkDanger(myState, moveCtrl, myState, option,
                 goingClockwise, 0, wavesToSurf, bestDanger, new RobotStateLog());
             aesCapture = null;
+            Wave first = moveCtrl.findSurfableWave(0, myState);
+            danger *= commitFactor(myState, option, first == null ? null : first.sourceLocation);
             surfOptionDangers.put(option, danger);
             surfOptionChains.put(option, lastChain);
             if (!complete) bestDanger = Math.min(bestDanger, danger);
@@ -823,6 +862,10 @@ public class SurfMover {
             }
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
+        if (surfWaveIndex == 0 && closeFirst != 1.0
+                && surfWave.sourceLocation.distance(myState.location) < commitRange) {
+            danger *= closeFirst;
+        }
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.

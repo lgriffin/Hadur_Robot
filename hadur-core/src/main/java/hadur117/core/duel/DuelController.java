@@ -1899,6 +1899,10 @@ public final class DuelController {
         orbitLead = c.get(Knob.MOV_ORBIT_LEAD, 0.0);
         if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
+        if (c.has(Knob.MOV_COMMIT) || c.has(Knob.MOV_COMMIT_STOP) || c.has(Knob.MOV_CLOSE_FIRST)) {
+            surfMover.setCommit(c.get(Knob.MOV_COMMIT, 0.0), c.get(Knob.MOV_COMMIT_STOP, 0.0),
+                c.get(Knob.MOV_COMMIT_RANGE, 150.0), c.get(Knob.MOV_CLOSE_FIRST, 1.0));
+        }
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;

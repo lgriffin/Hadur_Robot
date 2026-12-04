@@ -94,6 +94,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.orbit-lead` | 0 to 30 | ticks ahead the orbit that runs while no wave is in the air takes the enemy to be, along its heading at its speed (0, the last scan) | none |
 | Movement | `mov.close-cost` | 1.5 to 4 | base of the distancing factor (2.5) | none |
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
+| Movement | `mov.commit` | 0 to 4 | extra danger share an option that turns round on the orbit carries inside `mov.commit-range` (0) | none |
+| Movement | `mov.commit-stop` | 0 to 4 | extra danger share a stop carries inside `mov.commit-range` (0) | none |
+| Movement | `mov.commit-range` | 80 to 300 | range the commitment terms act inside, px (150) | none |
+| Movement | `mov.close-first` | 1 to 4 | factor on the first wave's danger inside `mov.commit-range` (1) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
