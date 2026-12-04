@@ -1,0 +1,20 @@
+# pc-antiram (BENCH-322): defenders, each run as 'us' against the same chargers. c is master, aa its A/A copy; the rest are the live field's strongest movers
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+dg | jk.mega.DrussGT 3.1.20 | opponents/jk.mega.DrussGT_3.1.20.jar
+bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar
+shd | abc.Shadow 3.83c | opponents/abc.Shadow_3.83c.jar
+gil | aw.Gilgalad 1.99.5c | opponents/aw.Gilgalad_1.99.5c.jar
+gaff | darkcanuck.Gaff 1.50 | opponents/darkcanuck.Gaff_1.50.jar
+phx | davidalves.PhoenixOS 1.1 | opponents/davidalves.PhoenixOS_1.1.jar
+tom | lxx.Tomcat 3.68 | opponents/lxx.Tomcat_3.68.jar
+knt | rsalesc.mega.Knight 0.6.28 | opponents/rsalesc.mega.Knight_0.6.28.jar
+wav | pc.Wavelet 1.5 | opponents/pc.Wavelet_1.5.jar
+dia | jab.DiamondStealer 5 | opponents/jab.DiamondStealer_5.jar
+rav | dsekercioglu.mega.Raven 3.56j8 | opponents/dsekercioglu.mega.Raven_3.56j8.jar
+gnr | bts.mega.Gnarly 1.4 | opponents/bts.mega.Gnarly_1.4.jar
+ser | kc.serpent.WaveSerpent 2.11 | opponents/kc.serpent.WaveSerpent_2.11.jar
+dook | voidious.Dookious 1.573c | opponents/voidious.Dookious_1.573c.jar
+tar | spinnercat.mega.Tardis 1.2 | opponents/spinnercat.mega.Tardis_1.2.jar
+psy | krillr.mega.Psyche 0.0.3 | opponents/krillr.mega.Psyche_0.0.3.jar
+wsp | suh.mega.WaveSurferPG 1.06 | opponents/suh.mega.WaveSurferPG_1.06.jar
