@@ -40,3 +40,5 @@ mov.close-cost=3.2 bts.mega.Gnarly 1.4
 mov.close-cost=3.2 qohnil.blot.BlotBot 3.61
 mov.close-cost=3.2 sheldor.nano.Sabreur 1.1.2
 mov.close-cost=3.2 bayen.UbaRamLT 1.0
+mov.close-cost=3.2 lrem.micro.FalseProphet Alpha
+mov.close-cost=3.2 radnor.RamRod 1.0

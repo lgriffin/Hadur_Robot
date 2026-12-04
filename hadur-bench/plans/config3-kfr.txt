@@ -40,3 +40,5 @@ mov.flee-start=200,mov.flee-rate=1 bts.mega.Gnarly 1.4
 mov.flee-start=200,mov.flee-rate=1 qohnil.blot.BlotBot 3.61
 mov.flee-start=200,mov.flee-rate=1 sheldor.nano.Sabreur 1.1.2
 mov.flee-start=200,mov.flee-rate=1 bayen.UbaRamLT 1.0
+mov.flee-start=200,mov.flee-rate=1 lrem.micro.FalseProphet Alpha
+mov.flee-start=200,mov.flee-rate=1 radnor.RamRod 1.0
