@@ -43,6 +43,7 @@ public class Manual extends AdvancedRobot {
         setAdjustRadarForGunTurn(true);
         setAdjustRadarForRobotTurn(true);
         enemySeen = false;
+        keys = 0; // a key held across the round break has no new press event to count
         lastRecorded = "";
         record();
         while (true) {
