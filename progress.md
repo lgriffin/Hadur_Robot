@@ -1,6 +1,6 @@
 # Queue pc-config2: progress
 
-Updated 2026-12-04 03:14:47 PC time (03:14 UTC), runner pid 57160.
+Updated 2026-12-04 03:29:54 PC time (03:29 UTC), runner pid 57160.
 
 - `prep` done, exit 0 in 6 min
 - `livematch` done, exit 0 in 8 min
@@ -60,33 +60,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### gun
 
-**18442 of 24000 battles** (77%), 0 failed. Running 6.8 h, 2938 battles/h, about 1.9 h left (ends ~05:08 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.2 overall, first 100 2.6, last 100 15.9; engine disables 29.
+**19143 of 24000 battles** (80%), 0 failed. Running 7.0 h, 2784 battles/h, about 1.7 h left (ends ~05:14 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.4 overall, first 100 2.6, last 100 13.3; engine disables 30.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 3689 | 0 | 86.99 | - | - | - | 11.2 |
-| aa | 3691 | 0 | 87.04 | +0.00 (100 robots) | ±0.01 | -0.01 .. +0.02 | 11.1 |
-| kgk4 | 3688 | 0 | 87.13 | +0.01 (100 robots) | ±0.01 | -0.01 .. +0.03 | 11.3 |
-| kgk2 | 3686 | 0 | 86.88 | -0.01 (100 robots) | ±0.02 | -0.03 .. +0.01 | 11.2 |
-| kgdm | 3688 | 0 | 86.98 | -0.00 (100 robots) | ±0.01 | -0.02 .. +0.01 | 11.3 |
+| c | 3827 | 0 | 86.98 | - | - | - | 11.3 |
+| aa | 3831 | 0 | 87.03 | +0.00 (100 robots) | ±0.01 | -0.01 .. +0.02 | 11.3 |
+| kgk4 | 3829 | 0 | 87.13 | +0.01 (100 robots) | ±0.01 | -0.01 .. +0.03 | 11.4 |
+| kgk2 | 3828 | 0 | 86.90 | -0.01 (100 robots) | ±0.02 | -0.03 .. +0.01 | 11.4 |
+| kgdm | 3828 | 0 | 86.96 | -0.00 (100 robots) | ±0.01 | -0.02 .. +0.01 | 11.4 |
 
 APS = mean difference over the robots read x 100 panel robots / 1217 pairings.
 A/A: aa - c +0.05 pts over 100 robots; 1% band ±0.19 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 18442 |
+| `fails 30` | halt | ok | 0 failed of 19143 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 16.5 a battle over the last 24 (first 24: 3.0) |
+| `skips 60 over 24` | halt | ok | 13.1 a battle over the last 24 (first 24: 3.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 5558 battles unrun (about 1.9 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 4857 battles unrun (about 1.7 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-20:29:31 start gun
 20:29:31 watching gun: 4 stop rule(s)
 20:47:20 progress gun: 791/24000 (3%) battles, 2665/h, ETA 8.7 h, 0 failed, skips 3.3/battle (last 100), aa -0.06, kgk4 -0.01, kgk2 -0.05, kgdm -0.03
 21:17:46 progress gun: 2095/24000 (9%) battles, 2568/h, ETA 8.5 h, 0 failed, skips 3.7/battle (last 100), aa +0.00, kgk4 +0.04, kgk2 -0.00, kgdm -0.02
@@ -101,4 +100,5 @@ Stopping now would leave 5558 battles unrun (about 1.9 h); every battle already 
 01:50:15 progress gun: 14545/24000 (61%) battles, 2724/h, ETA 3.5 h, 0 failed, skips 13.0/battle (last 100), aa +0.00, kgk4 +0.01, kgk2 -0.01, kgdm -0.00
 02:20:32 progress gun: 15854/24000 (66%) battles, 2596/h, ETA 3.1 h, 0 failed, skips 14.4/battle (last 100), aa +0.00, kgk4 +0.01, kgk2 -0.01, kgdm -0.00
 02:50:40 progress gun: 17298/24000 (72%) battles, 2876/h, ETA 2.3 h, 0 failed, skips 12.8/battle (last 100), aa +0.00, kgk4 +0.01, kgk2 -0.01, kgdm -0.00
+03:20:49 progress gun: 18724/24000 (78%) battles, 2840/h, ETA 1.9 h, 0 failed, skips 15.9/battle (last 100), aa +0.00, kgk4 +0.01, kgk2 -0.01, kgdm -0.00
 ```
