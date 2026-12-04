@@ -8,3 +8,9 @@
 09:15:48 livematch exit=0 in 483 s
 09:15:48 start screen
 09:15:48 watching screen: 4 stop rule(s)
+09:37:30 screen exit=0 in 1301 s
+09:37:30 start diag
+09:44:19 diag exit=0 in 408 s
+09:44:19 start pr
+09:44:27 pr exit=0 in 8 s
+09:44:27 ALLDONE

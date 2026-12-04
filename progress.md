@@ -1,12 +1,12 @@
 # Queue pc-antiram: progress
 
-Updated 2026-12-04 09:36:55 PC time (09:36 UTC), runner pid 121428.
+Updated 2026-12-04 09:44:27 PC time (09:44 UTC), runner pid 121428.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 8 min
-- `screen` running
-- `diag` pending
-- `pr` pending
+- `screen` done, exit 0 in 22 min
+- `diag` done, exit 0 in 7 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,42 +34,42 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**3958 of 3990 battles** (99%), 0 failed. Running 21 min, 11261 battles/h, about 0 min left (ends ~09:37 PC time). Last battle 0 min ago.
-Skipped turns a battle: 1.8 overall, first 100 2.6, last 100 1.0; engine disables 11.
+**3990 of 3990 battles** (100%), 0 failed. Running 22 min, 11041 battles/h, about 0 min left (ends ~09:37 PC time). Last battle 0 min ago.
+Skipped turns a battle: 1.8 overall, first 100 2.6, last 100 1.3; engine disables 12.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 207 | 0 | 84.21 | - | - | - | 14.7 |
-| aa | 208 | 0 | 84.22 | +0.00 (21 robots) | ±0.00 | -0.01 .. +0.01 | 15.0 |
-| dg | 209 | 0 | 85.87 | +0.03 (21 robots) | ±0.02 | -0.00 .. +0.06 | 0.0 |
-| bb | 208 | 0 | 88.70 | +0.08 (21 robots) | ±0.02 | +0.05 .. +0.11 | 0.7 |
+| c | 210 | 0 | 84.21 | - | - | - | 14.6 |
+| aa | 210 | 0 | 84.22 | +0.00 (21 robots) | ±0.00 | -0.01 .. +0.01 | 14.9 |
+| dg | 210 | 0 | 85.88 | +0.03 (21 robots) | ±0.02 | -0.00 .. +0.06 | 0.0 |
+| bb | 210 | 0 | 88.71 | +0.08 (21 robots) | ±0.02 | +0.05 .. +0.11 | 0.7 |
 | shd | 210 | 0 | 69.90 | -0.25 (21 robots) | ±0.03 | -0.29 .. -0.20 | 0.0 |
 | gil | 210 | 0 | 74.99 | -0.16 (21 robots) | ±0.03 | -0.20 .. -0.12 | 0.0 |
-| gaff | 208 | 0 | 72.10 | -0.21 (21 robots) | ±0.03 | -0.26 .. -0.16 | 0.3 |
-| phx | 208 | 0 | 73.48 | -0.19 (21 robots) | ±0.03 | -0.23 .. -0.14 | 0.0 |
-| tom | 207 | 0 | 74.02 | -0.18 (21 robots) | ±0.02 | -0.21 .. -0.14 | 0.0 |
-| knt | 209 | 0 | 80.40 | -0.07 (21 robots) | ±0.02 | -0.10 .. -0.04 | 0.0 |
-| wav | 208 | 0 | 69.74 | -0.25 (21 robots) | ±0.03 | -0.29 .. -0.21 | 2.0 |
-| dia | 206 | 0 | 60.19 | -0.41 (21 robots) | ±0.05 | -0.49 .. -0.34 | 0.0 |
-| rav | 209 | 0 | 80.11 | -0.07 (21 robots) | ±0.02 | -0.10 .. -0.04 | 0.0 |
-| gnr | 209 | 0 | 50.34 | -0.58 (21 robots) | ±0.04 | -0.65 .. -0.52 | 0.0 |
-| ser | 209 | 0 | 77.93 | -0.11 (21 robots) | ±0.03 | -0.15 .. -0.07 | 0.3 |
-| dook | 208 | 0 | 74.09 | -0.17 (21 robots) | ±0.03 | -0.22 .. -0.13 | 1.5 |
-| tar | 208 | 0 | 52.65 | -0.54 (21 robots) | ±0.04 | -0.60 .. -0.49 | 0.0 |
-| psy | 209 | 0 | 46.60 | -0.65 (21 robots) | ±0.16 | -0.89 .. -0.41 | 0.0 |
-| wsp | 208 | 0 | 56.66 | -0.48 (21 robots) | ±0.04 | -0.53 .. -0.42 | 0.0 |
+| gaff | 210 | 0 | 72.09 | -0.21 (21 robots) | ±0.03 | -0.26 .. -0.16 | 0.3 |
+| phx | 210 | 0 | 73.47 | -0.19 (21 robots) | ±0.03 | -0.23 .. -0.14 | 0.0 |
+| tom | 210 | 0 | 74.02 | -0.18 (21 robots) | ±0.02 | -0.21 .. -0.14 | 0.0 |
+| knt | 210 | 0 | 80.39 | -0.07 (21 robots) | ±0.02 | -0.10 .. -0.04 | 0.0 |
+| wav | 210 | 0 | 69.75 | -0.25 (21 robots) | ±0.03 | -0.29 .. -0.21 | 2.0 |
+| dia | 210 | 0 | 60.26 | -0.41 (21 robots) | ±0.05 | -0.49 .. -0.34 | 0.0 |
+| rav | 210 | 0 | 80.13 | -0.07 (21 robots) | ±0.02 | -0.10 .. -0.04 | 0.0 |
+| gnr | 210 | 0 | 50.35 | -0.58 (21 robots) | ±0.04 | -0.65 .. -0.52 | 0.0 |
+| ser | 210 | 0 | 77.95 | -0.11 (21 robots) | ±0.03 | -0.15 .. -0.07 | 0.3 |
+| dook | 210 | 0 | 74.10 | -0.17 (21 robots) | ±0.03 | -0.22 .. -0.13 | 1.5 |
+| tar | 210 | 0 | 52.65 | -0.54 (21 robots) | ±0.04 | -0.60 .. -0.49 | 0.0 |
+| psy | 210 | 0 | 46.57 | -0.65 (21 robots) | ±0.16 | -0.89 .. -0.41 | 0.0 |
+| wsp | 210 | 0 | 56.67 | -0.48 (21 robots) | ±0.04 | -0.53 .. -0.42 | 0.0 |
 
 APS = mean difference over the robots read x 21 panel robots / 1217 pairings.
-A/A: aa - c +0.02 pts over 21 robots; 1% band ±0.81 (inside).
+A/A: aa - c +0.01 pts over 21 robots; 1% band ±0.81 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3958 |
+| `fails 30` | halt | ok | 0 failed of 3990 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 1.3 a battle over the last 24 (first 24: 4.6) |
+| `skips 60 over 24` | halt | ok | 1.1 a battle over the last 24 (first 24: 4.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 32 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm dg's jar opponents/jk.mega.DrussGT_3.1.20.jar was built 254 h before this step started: check it is not stale
 
@@ -108,7 +108,6 @@ Stopping now would leave 32 battles unrun (about 0 min); every battle already fo
 ### Queue log (last lines)
 
 ```
-09:06:38 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 09:06:38 start prep
 09:06:41 progress pushed to origin claude/pc-antiram-progress (every 15 min)
 09:07:45 prep exit=0 in 66 s
@@ -118,4 +117,10 @@ Stopping now would leave 32 battles unrun (about 0 min); every battle already fo
 09:15:48 livematch exit=0 in 483 s
 09:15:48 start screen
 09:15:48 watching screen: 4 stop rule(s)
+09:37:30 screen exit=0 in 1301 s
+09:37:30 start diag
+09:44:19 diag exit=0 in 408 s
+09:44:19 start pr
+09:44:27 pr exit=0 in 8 s
+09:44:27 ALLDONE
 ```
