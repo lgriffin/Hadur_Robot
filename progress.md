@@ -1,10 +1,10 @@
 # Queue pc-lgdodge: progress
 
-Updated 2026-12-04 17:02:23 PC time (17:02 UTC), runner pid 106256.
+Updated 2026-12-04 17:05:26 PC time (17:05 UTC), runner pid 106256.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
-- `study` running
+- `study` halted, exit 75 in 10 min, HALTED by skips 60 over 24: 155.7 a battle over the last 24 (first 24: 9.5)
 - `read` pending
 - `pr` pending
 
@@ -34,31 +34,31 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### study
 
-**503 of 648 battles** (78%), 0 failed. Running 7 min, 4395 battles/h, about 2 min left (ends ~17:04 PC time). Last battle 0 min ago.
-Skipped turns a battle: 8.3 overall, first 100 8.5, last 100 9.7; engine disables 27.
+**637 of 648 battles** (98%), 0 failed. Running 10 min, 3855 battles/h, about 0 min left (ends ~17:05 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.3 overall, first 100 8.5, last 100 40.9; engine disables 29.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 54 | 0 | 93.50 | - | - | - | 28.7 |
-| beep | 58 | 0 | 95.39 | +0.04 (23 robots) | ±0.02 | +0.01 .. +0.07 | 0.9 |
-| diam | 56 | 0 | 93.09 | -0.01 (23 robots) | ±0.02 | -0.03 .. +0.02 | 0.1 |
-| shad | 55 | 0 | 89.38 | -0.08 (23 robots) | ±0.04 | -0.14 .. -0.02 | 0.8 |
-| sagu | 58 | 0 | 93.99 | +0.01 (23 robots) | ±0.03 | -0.03 .. +0.06 | 27.3 |
-| gilg | 55 | 0 | 91.72 | -0.03 (23 robots) | ±0.02 | -0.06 .. -0.00 | 0.0 |
-| wave | 55 | 0 | 92.51 | -0.02 (23 robots) | ±0.02 | -0.05 .. +0.01 | 6.5 |
-| dook | 55 | 0 | 91.84 | -0.03 (23 robots) | ±0.03 | -0.07 .. +0.01 | 10.7 |
-| drus | 57 | 0 | 95.15 | +0.03 (23 robots) | ±0.02 | +0.01 .. +0.06 | 0.0 |
+| c | 71 | 0 | 93.46 | - | - | - | 25.6 |
+| beep | 71 | 0 | 95.32 | +0.04 (24 robots) | ±0.02 | +0.01 .. +0.07 | 0.9 |
+| diam | 70 | 0 | 93.07 | -0.01 (24 robots) | ±0.02 | -0.03 .. +0.02 | 0.0 |
+| shad | 71 | 0 | 89.35 | -0.08 (24 robots) | ±0.04 | -0.14 .. -0.03 | 0.6 |
+| sagu | 71 | 0 | 93.95 | +0.01 (24 robots) | ±0.03 | -0.04 .. +0.05 | 24.1 |
+| gilg | 70 | 0 | 91.56 | -0.04 (24 robots) | ±0.02 | -0.07 .. -0.00 | 0.0 |
+| wave | 72 | 0 | 92.46 | -0.02 (24 robots) | ±0.02 | -0.05 .. +0.01 | 56.7 |
+| dook | 70 | 0 | 90.99 | -0.05 (24 robots) | ±0.05 | -0.12 .. +0.02 | 10.5 |
+| drus | 71 | 0 | 95.30 | +0.04 (24 robots) | ±0.02 | +0.01 .. +0.06 | 0.0 |
 
 APS = mean difference over the robots read x 24 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 503 |
+| `fails 30` | halt | ok | 0 failed of 637 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 13.4 a battle over the last 24 (first 24: 9.5) |
+| `skips 60 over 24` | halt | TRIPPED | 155.7 a battle over the last 24 (first 24: 9.5) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 145 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 11 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm beep's jar opponents/kc.mega.BeepBoop_2.0.jar was built 442 h before this step started: check it is not stale
 
@@ -89,4 +89,6 @@ Stopping now would leave 145 battles unrun (about 2 min); every battle already f
 16:55:31 livematch exit=0 in 481 s
 16:55:31 start study
 16:55:31 watching study: 4 stop rule(s)
+17:05:25 STOP study by rule skips 60 over 24: 155.7 a battle over the last 24 (first 24: 9.5); 637 battles fought and kept, 11 battles left unrun (about 0 min)
+17:05:26 study exit=75 in 594 s (halted, skips 60 over 24)
 ```
