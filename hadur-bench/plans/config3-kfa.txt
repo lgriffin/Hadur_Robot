@@ -38,3 +38,5 @@ mov.flee-start=260,mov.flee-release=380 kurios.DOSexe .9a
 mov.flee-start=260,mov.flee-release=380 PSW.Relentless 0.1
 mov.flee-start=260,mov.flee-release=380 bts.mega.Gnarly 1.4
 mov.flee-start=260,mov.flee-release=380 qohnil.blot.BlotBot 3.61
+mov.flee-start=260,mov.flee-release=380 sheldor.nano.Sabreur 1.1.2
+mov.flee-start=260,mov.flee-release=380 bayen.UbaRamLT 1.0

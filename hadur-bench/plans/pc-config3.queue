@@ -1,5 +1,5 @@
 # 1v1, config-line close-contact screen (BENCH-320): an overnight-sized card for the robots we are hit by at point-blank range (docs/plan-config-lines.md).
-# The 39 robots of panel-config3.txt, c, aa and four close-contact settings set on every panel robot, 48 fresh seeds from 160000 at the live constant:
+# The 41 robots of panel-config3.txt, c, aa and four close-contact settings set on every panel robot, 48 fresh seeds from 160000 at the live constant:
 #   kfa  mov.flee-start=260,mov.flee-release=380   RAM-15's flee starts at 260 px and ends at 380 (200 and 300 shipped): the robot backs away earlier
 #   kfr  mov.flee-start=200,mov.flee-rate=1        RAM-15's flee also against a slow charger (enemy closing at 1 px a tick, not 2)
 #   kcc4 mov.close-cost=4                          the distancing factor's base at its top (2.5 shipped): orbits that close the distance cost more
@@ -14,7 +14,8 @@
 #     score gap (r = 0.11 and 0.19). The close-range excess sits on 14 robots that charge us (Caligula, PureAggression, Sunderer, Impact,
 #     SledgeHammer, NanoDeath, Sabreuse, Sanguijuela, Bicephal, MaxRisk, RammingC, nanoPri, Galaxy03, xbots), 23 to 107 excess hits each, hit
 #     rate in contact 25 to 50% against DrussGT's 16 to 35%; four of them (Caligula, SledgeHammer, Sabreuse, xbots) already carry a RAM-15 flee line and are still hit more in contact
-#     than DrussGT is. Mjolnir (49% against 24%) and WaveRammer (33% against 22%) read the same.
+#     than DrussGT is. Mjolnir (49% against 24%) and WaveRammer (33% against 22%) read the same. Batches 4 to 7 add Kowari (hit 51% in
+#     contact against DrussGT's 17%), UbaRamLT, Sabreur (40% against 22%) and FollowFire (31% against 19%).
 #   - kfa and kfr widen the flee that already locked on 56 robots (RAM-15, +0.9 to +7.2): earlier, and against slower closers, because
 #     the robots still hit in contact either start the flee late or never confirm as chargers.
 #   - kcc4 and kcc3 raise the cost of orbits that close the distance, so the robot is in contact less often. Two values to read the direction.
@@ -29,7 +30,7 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-config3 --fresh
-# 124 live-match battles + 11232 screen battles (39 x 6 x 48) = 11356. Allow about 3 hours.
+# 124 live-match battles + 11808 screen battles (41 x 6 x 48) = 11932. Allow about 3 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
