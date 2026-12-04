@@ -32,6 +32,7 @@ import robocode.control.events.BattleCompletedEvent;
  * --manual-jar JAR         the Manual robot jar (default: the newest manual/target/hadur117.Manual_*-robot.jar)
  * --out DIR                where the recording goes (default manual-recordings/STAMP-opponent)
  * --rounds N               rounds (default 10)
+ * --pilot true            let a scripted pilot press the keys (never fires) instead of a person
  * --tps N                  turns per second the window starts at (default 20, the engine's own is 30)
  * </pre>
  */
@@ -91,6 +92,9 @@ public final class ManualPlay {
                 System.arraycopy(r, 0, results, 0, Math.min(2, r.length));
             }
         });
+        if ("true".equals(a.get("pilot"))) {
+            engine.addBattleListener(new Pilot(manual.getName()));
+        }
         engine.setVisible(true);
         System.out.println("Driving " + manual.getNameAndVersion() + " against " + theirs.getNameAndVersion()
             + " for " + rounds + " rounds. Click the battlefield, then use W A S D, space, 1 2 3 (M switches"
