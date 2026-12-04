@@ -49,7 +49,7 @@ def summarise(rows):
     hits = sum(1 for r in flown if r['why'] == 'hit')
     return dict(
         n=len(shot),
-        hit=100.0 * hits / max(1, len(flown)),
+        hit=100.0 * hits / len(flown) if flown else float('nan'),
         down=100.0 * sum(1 for r in shot if r['why'] == 'bhb') / max(1, len(shot)),
         dist=mean([f(r['dist']) for r in shot]),
         far=100.0 * sum(1 for r in shot if f(r['dist']) > 500) / max(1, len(shot)),
@@ -76,12 +76,13 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--out-tsv')
     a = ap.parse_args()
-    rows = [r for r in csv.DictReader(open(a.bullets), delimiter='\t') if r['cls'] == 'oth']
-    # Only the opponent and seed pairs every arm played, so each arm meets the same guns.
-    arms = sorted({r['arm'] for r in rows})
+    every = list(csv.DictReader(open(a.bullets), delimiter='\t'))
+    # Arms and battles come from every bullet, so an arm that met no learning-gun bullet still shows.
+    arms = sorted({r['arm'] for r in every})
     have = collections.defaultdict(set)
-    for r in rows:
+    for r in every:
         have[(r['opp'], r['seed'])].add(r['arm'])
+    rows = [r for r in every if r['cls'] == 'oth']
     keep = {k for k, v in have.items() if len(v) == len(arms)}
     rows = [r for r in rows if (r['opp'], r['seed']) in keep]
     by_arm = collections.defaultdict(list)
@@ -89,12 +90,17 @@ def main():
     for r in rows:
         by_arm[r['arm']].append(r)
         by_pair[(r['arm'], r['opp'])].append(r)
-    stats = {arm: summarise(rs) for arm, rs in by_arm.items()}
-    order = sorted(stats, key=lambda arm: stats[arm]['hit'])
+    stats = {arm: summarise(by_arm[arm]) for arm in arms}
+    # An arm with no measured hit rate sorts last, never first.
+    order = sorted(stats, key=lambda arm: (math.isnan(stats[arm]['hit']), stats[arm]['hit']))
     opps = sorted({r['opp'] for r in rows})
     with open(a.out, 'w') as out:
         out.write('# Learning-gun dodge by arm\n\n')
         out.write('%d opponent-seed pairs played by all %d arms; learning-gun bullets only.\n\n' % (len(keep), len(arms)))
+        dropped = sorted(k for k, v in have.items() if len(v) != len(arms))
+        if dropped:
+            out.write('Left out, not played by every arm: %s.\n\n' % ', '.join('%s seed %s (%s)' % (o, s, ', '.join(sorted(have[(o, s)])))
+                                                                      for o, s in dropped))
         out.write('| arm | ' + ' | '.join(c[2] for c in COLS) + ' |\n|' + '---|' * (len(COLS) + 1) + '\n')
         for arm in order:
             out.write('| %s | ' % arm + ' | '.join(fmt % stats[arm][k] for k, fmt, _ in COLS) + ' |\n')

@@ -98,9 +98,10 @@ def run(path, arm, opp, seed, out):
                     # bullet ended between t-1 and t
                     q = (px, py)
                     why = 'gone'
+                    # The robot may have moved between the snapshots, so the step is tested against
+                    # its box at both ends of the tick.
                     pme = ticks[i - 1][1]
-                    drop = pme[4] - me[4]
-                    if seg_box(b.pos, q, (pme[0], pme[1]), 18.0): why = 'hit'
+                    if seg_box(b.pos, q, (pme[0], pme[1]), 18.0) or seg_box(b.pos, q, (me[0], me[1]), 18.0): why = 'hit'
                     elif px <= 3 or px >= W - 3 or py <= 3 or py >= H - 3: why = 'wall'
                     elif t >= endt - 1: why = 'end'
                     else: why = 'bhb'
@@ -113,6 +114,7 @@ def run(path, arm, opp, seed, out):
         for b in live: done.append((b, 'end', endt))
         for b, why, tend in done:
             i0 = idx[b.t0]
+            # The aim fits need three earlier snapshots; no gun is cool that early (it starts at heat 3.0).
             if i0 < 4: continue
             vb = 20 - 3 * b.p
             _, me1, en1, bl1 = ticks[i0 - 2]
