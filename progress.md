@@ -1,6 +1,6 @@
 # Queue pc-lgdodge: progress
 
-Updated 2026-12-04 17:05:26 PC time (17:05 UTC), runner pid 106256.
+Updated 2026-12-04 17:05:31 PC time (17:05 UTC), runner pid 106256.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
@@ -91,4 +91,6 @@ Stopping now would leave 11 battles unrun (about 0 min); every battle already fo
 16:55:31 watching study: 4 stop rule(s)
 17:05:25 STOP study by rule skips 60 over 24: 155.7 a battle over the last 24 (first 24: 9.5); 637 battles fought and kept, 11 battles left unrun (about 0 min)
 17:05:26 study exit=75 in 594 s (halted, skips 60 over 24)
+17:05:31 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1215
+17:05:31 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 ```
