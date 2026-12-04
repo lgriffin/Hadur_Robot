@@ -2,6 +2,7 @@ package hadur117.core.duel;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,13 +48,17 @@ class ConfigDuelTest {
     }
 
     private static Seen play(List<String> lines, int enemies, double enemySpeed) {
+        return play(lines, enemies, enemySpeed, 400);
+    }
+
+    private static Seen play(List<String> lines, int enemies, double enemySpeed, double enemyDistance) {
         BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, 1);
         HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
         List<BotOrders> orders = new ArrayList<>();
         core.newRound(0);
         for (long t = 1; t <= 300; t++) {
             List<BotEvent> events = new ArrayList<>();
-            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, enemySpeed));
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, enemyDistance, 100, 8, enemySpeed));
             if (enemies > 1) events.add(new BotEvent.Scan("c.D 1.0", -Math.PI / 2, 300, 100, 0, 0));
             // The gun is hot for the first 20 ticks and cool after, so the round fires; the radar points north.
             orders.add(core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, enemies, events)));
@@ -182,5 +187,18 @@ class ConfigDuelTest {
         assertEquals(400, v[7]);
         assertEquals(400, v[9], "the release never sits inside the start");
         assertEquals(0, v[5], "no distance is pinned, so nothing is hard");
+    }
+
+    @Test
+    @Tag("RAM-26")
+    @DisplayName("mov.ram-run takes the drive from a charger inside its distance and leaves one outside it, for the named opponent only")
+    void ramRunDrivesInside() {
+        Seen plain = play(List.of(), 1, 0, 150);
+        Seen run = play(List.of("config: mov.ram-run=300 a.B"), 1, 0, 150);
+        Seen far = play(List.of("config: mov.ram-run=300 a.B"), 1, 0, 400);
+        Seen other = play(List.of("config: mov.ram-run=300 x.Y"), 1, 0, 150);
+        assertNotEquals(plain.orders(), run.orders(), "inside the distance the run drives");
+        assertEquals(play(List.of(), 1, 0, 400).orders(), far.orders(), "outside it nothing changes");
+        assertEquals(plain.orders(), other.orders(), "another opponent is untouched");
     }
 }

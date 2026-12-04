@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.RamRun;
 import hadur117.core.move.SimpleAimLock;
 import hadur117.core.move.GunMimics;
 import hadur117.core.move.StopAndGo;
@@ -230,6 +231,7 @@ public final class DuelController {
     /** MOVE-75: the drive that leaves contact with the enemy; used only while the switch is on. */
     private final ClinchBreak clinchBreak;
     private final ContactSlide contactSlide;
+    private final RamRun ramRun;
     /** RAM-2: the enemy as last scanned, for the escape's pursuit model; null before a scan. */
     private RobotState lastEnemyState;
     /** CONF-4: ticks ahead the orbit takes the enemy to be; 0 orbits where it was last seen. */
@@ -343,6 +345,7 @@ public final class DuelController {
         this.ramEscape = new RamEscape(battleField, predictor);
         this.clinchBreak = new ClinchBreak(battleField);
         this.contactSlide = new ContactSlide(battleField);
+        this.ramRun = new RamRun(battleField);
         this.mirror = new MirrorDetector(fieldWidth, fieldHeight);
         this.mirrorDrive = new MirrorDrive(battleField, predictor);
         this.gunWaveManager = new WaveManager();
@@ -470,6 +473,7 @@ public final class DuelController {
         ramEscape.initRound();
         clinchBreak.initRound();
         contactSlide.initRound();
+        ramRun.initRound();
         fleeing = false;
         lastEnemyState = null;
         // MOVE-56: the history spans rounds, but a new round has no scan before its first.
@@ -969,6 +973,9 @@ public final class DuelController {
             // MOVE-78: in contact with a listed charger the ram escape holds us against it (still 30% of contact
             // ticks, episodes past 20 ticks); slide out sideways and hand back once clear.
             contactSlide.move(orders, currentState(in), lastEnemyLocation);
+        } else if (ramRunOn && lastEnemyLocation != null && ramRun.update(in.location().distance(lastEnemyLocation))) {
+            // RAM-26: a charger inside the start distance is run from on a committed lap, never reversing.
+            ramRun.move(orders, currentState(in), lastEnemyLocation);
         } else if (ramEscaping && lastEnemyState != null) {
             // RAM-2: a charging rammer is kept out, not surfed or orbited.
             // DODGE-6: the planner drives first while it has the rammer's gun (it dodges and keeps away
@@ -1069,6 +1076,8 @@ public final class DuelController {
     private boolean steadyOrbitOn;
     /** MOVE-78: whether the duel slides out of contact with this opponent before the ram escape drives. */
     private boolean contactSlideOn;
+    /** RAM-26: the committed lap away from a charger, on for the opponents a config line names. */
+    private boolean ramRunOn;
     /** MOVE-45: the table names this opponent for speed-band jitter. */
     private boolean speedBandOn;
     /** MOVE-46: whether the ram on a disabled enemy waits for its last waves this battle. */
@@ -1607,6 +1616,7 @@ public final class DuelController {
         ramFleeOn = false;
         steadyOrbitOn = false;
         contactSlideOn = false;
+        ramRunOn = false;
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
@@ -1902,6 +1912,10 @@ public final class DuelController {
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
+        if (c.has(Knob.MOV_RAM_RUN)) {
+            ramRunOn = true;
+            ramRun.configure(c.get(Knob.MOV_RAM_RUN, RamRun.START), c.get(Knob.MOV_RAM_RUN_INSET, RamRun.INSET));
+        }
         if (c.has(Knob.MOV_STOP_GO)) {
             int pre = (int) c.get(Knob.MOV_STOP_GO, 0);
             stopAndGo = pre > 0 ? new StopAndGo(battleField, pre) : null;
