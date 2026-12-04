@@ -78,8 +78,8 @@ public enum Knob {
     MOV_FLEE_RELEASE("mov.flee-release", 150, 800, false),
     /** RAM-26 at any range: run a committed lap from a charger inside this distance, in px. Setting it turns the run on. */
     MOV_RAM_RUN("mov.ram-run", 100, 400, false),
-    /** RAM-26's inset of the lap from the walls, in px (90 when not set). */
-    MOV_RAM_RUN_INSET("mov.ram-run-inset", 50, 200, false),
+    /** RAM-26's share of the most the car can turn at its speed (0.92 when not set; 1 is the tightest circle). */
+    MOV_RAM_RUN_TURN("mov.ram-run-turn", 0.5, 1.0, false),
     /** CONF-3: the hit percentage, less its margin, that turns the surf's flattener views on (4.5 when not set). */
     MOV_FLAT_AT("mov.flat-at", 1, 15, false),
     /** CONF-4: ticks ahead the no-wave orbit takes the enemy to be, along its heading at its speed (0 when not set). */

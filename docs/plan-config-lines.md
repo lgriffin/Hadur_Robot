@@ -86,8 +86,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
 | Movement | `mov.flee-start` | 100 to 500 | flee a charger inside this, px (turns the flee on) | `ram-flee:` 200 |
 | Movement | `mov.flee-rate` | 0 to 8 | closing speed that starts it (2) | none |
-| Movement | `mov.ram-run` | 100 to 400 | run a committed lap from a charger inside this, px (turns the run on; RAM-26) | none |
-| Movement | `mov.ram-run-inset` | 50 to 200 | the lap's inset from the walls, px (90) | none |
+| Movement | `mov.ram-run` | 100 to 400 | hold a full-speed circle against a charger inside this, px (turns the run on; RAM-26) | none |
+| Movement | `mov.ram-run-turn` | 0.5 to 1 | share of the most the car can turn at its speed while running (0.92) | none |
 | Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
 | Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
 | Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |

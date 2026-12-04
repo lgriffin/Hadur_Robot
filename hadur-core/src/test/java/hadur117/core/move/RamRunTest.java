@@ -22,61 +22,51 @@ class RamRunTest {
         assertTrue(r.update(190));
         assertTrue(r.update(250));
         assertFalse(r.update(265));
-        r.configure(300, 90);
+        r.configure(300, 0.92);
         assertTrue(r.update(290));
     }
 
     @Test
     @Tag("RAM-26")
-    @DisplayName("lap coordinates round-trip, grow clockwise, and the lap lies inside the walls by the inset")
-    void lap() {
+    @DisplayName("the circle at full speed with 92% of the turn is about 125 px, and tighter with more turn")
+    void radius() {
         RamRun r = new RamRun(FIELD);
-        assertEquals(2080.0, r.perimeter(), 1e-9);
-        for (double s = 0; s < 2080; s += 37) {
-            Point2D.Double p = r.at(s);
-            assertTrue(p.x >= 90 - 1e-9 && p.x <= 710 + 1e-9 && p.y >= 90 - 1e-9 && p.y <= 510 + 1e-9, "inside at " + s);
-            assertEquals(s, r.project(p), 1e-6, "round trip at " + s);
-        }
-        assertEquals(r.at(0).x, r.at(2080).x, 1e-9, "wraps");
-        assertEquals(510.0, r.at(420 + 100).y, 1e-9, "top edge after the left side");
-        assertEquals(710.0, r.at(420 + 620 + 50).x, 1e-9, "right edge after the top");
+        assertEquals(8.0 / (Math.toRadians(4.0) * 0.92), r.radius(), 1e-9);
+        assertTrue(r.radius() > 120 && r.radius() < 130);
+        r.configure(200, 1.0);
+        assertTrue(r.radius() < 115);
     }
 
     @Test
     @Tag("RAM-26")
-    @DisplayName("on entry it takes the way whose point is farther from the charger, and keeps it")
-    void directionChosenAndKept() {
+    @DisplayName("on entry the way is the circle that fits the field; on a tie the one keeping the charger outside")
+    void entry() {
         RamRun r = new RamRun(FIELD);
         r.initRound();
-        // On the bottom edge at x=400, the charger to the west: east (counter-clockwise: bottom edge runs west to east) is away.
-        Point2D.Double me = new Point2D.Double(400, 90);
-        Point2D.Double west = new Point2D.Double(300, 90);
-        Point2D.Double t = r.target(me, west);
-        assertTrue(t.x > 400, "runs east, away from a charger in the west: " + t);
-        // The charger moves round to the east side but is still behind-ish: no flip while it is not cornering us.
-        Point2D.Double t2 = r.target(new Point2D.Double(450, 90), new Point2D.Double(340, 90));
-        assertTrue(t2.x > 450, "keeps the way");
+        // Heading north near the right wall: a right turn puts the centre in the wall, so it turns left.
+        assertEquals(-1, r.choose(new Point2D.Double(700, 300), 0.0, new Point2D.Double(700, 200)));
+        r.initRound();
+        assertEquals(1, r.choose(new Point2D.Double(100, 300), 0.0, new Point2D.Double(100, 200)));
+        r.initRound();
+        // Mid-field both circles fit: the centre farther from the charger wins (charger to the east: turn left, centre west).
+        assertEquals(-1, r.choose(new Point2D.Double(400, 300), 0.0, new Point2D.Double(450, 300)));
     }
 
     @Test
     @Tag("RAM-26")
-    @DisplayName("it turns round only when the charger is nearer the point ahead, inside 160 px, and not twice within 30 ticks")
-    void flipsOnlyWhenCornered() {
+    @DisplayName("the way turns over only when its circle leaves the field and the other fits better, and not twice within 20 ticks")
+    void turnsOverOnlyAtAWall() {
         RamRun r = new RamRun(FIELD);
         r.initRound();
-        Point2D.Double me = new Point2D.Double(400, 90);
-        r.target(me, new Point2D.Double(300, 90));
-        // Charger now ahead of us on the east side, 100 px away, nearer the point ahead than we are; hold has not run out.
-        Point2D.Double ahead = new Point2D.Double(500, 90);
-        Point2D.Double t = r.target(me, ahead);
-        assertTrue(t.x > 400, "still the same way inside the hold");
-        for (int i = 0; i < 30; i++) r.target(me, new Point2D.Double(300, 90));
-        t = r.target(me, ahead);
-        assertTrue(t.x < 400, "turned round once the hold ran out: " + t);
-        // A far charger never turns it.
-        r.initRound();
-        r.target(me, new Point2D.Double(300, 90));
-        for (int i = 0; i < 40; i++) r.target(me, new Point2D.Double(700, 500));
-        assertTrue(r.target(me, new Point2D.Double(700, 500)).x > 400);
+        Point2D.Double enemy = new Point2D.Double(400, 300);
+        assertEquals(1, r.choose(new Point2D.Double(100, 300), 0.0, enemy));
+        // Mid-field the same way stays however the heading is.
+        for (int i = 0; i < 40; i++) assertEquals(1, r.choose(new Point2D.Double(400, 300), 1.0 + i * 0.1, enemy));
+        // Heading north at the left wall the right circle (centre east) fits, so no turn over; heading south it does not fit and the left does not either.
+        assertEquals(1, r.choose(new Point2D.Double(100, 300), 0.0, enemy));
+        // Heading north at the right wall: right circle leaves the field, left fits.
+        assertEquals(-1, r.choose(new Point2D.Double(720, 300), 0.0, enemy));
+        // Held for 20 ticks, even where the new circle would leave the field.
+        assertEquals(-1, r.choose(new Point2D.Double(100, 300), Math.PI, enemy));
     }
 }

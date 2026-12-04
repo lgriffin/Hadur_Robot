@@ -2,65 +2,61 @@ package hadur117.core.move;
 
 import hadur117.core.model.BotOrders;
 import hadur117.core.model.RobotState;
-import hadur117.core.physics.Angles;
 import hadur117.core.physics.BattleField;
-import hadur117.core.physics.DiaUtils;
 
 import java.awt.geom.Point2D;
 
 /**
- * RAM-26: running from a charger on a committed lap, without reversing.
+ * RAM-26: holding a continuous circle against a charger, at full speed.
  *
- * <p>Bench truth logs of the field against 18 chargers (4 Dec 2026): inside 150 px the chargers hit us on 48% of
- * their shots, and BeepBoop, ScalarR and JKHydra on 28-31%. We reverse direction on 10.6% of the ticks a charger is
- * inside 150 px; those three on 0.2-0.6%, holding one run (BeepBoop and ScalarR drive away at full speed on 65-70%
- * of those ticks). We are also shot at 72 px from a wall, against 92-130 px for them. Every reversal of the surf or of the
- * ram escape is a stop the charger closes on, and a wall behind a straight run ends it.</p>
+ * <p>Bench truth logs of the field against 13 chargers (4 Dec 2026): nobody breaks contact (20 ticks after a charger
+ * gets inside 100 px none of BeepBoop, ScalarR, JKHydra, DrussGT or master is past 200 px again), so the contact is
+ * fought at 64-80 px. What separates the defenders hit on 28-31% of close shots from master (48%) is the path:
+ * BeepBoop turns at 94% of the car's maximum turn rate for its speed, a continuous circle at full speed, and ScalarR,
+ * JKHydra and DrussGT at 80-84%; master is at 52%, with 44% of its near ticks nearly straight, stands still on 11% of
+ * them (95% of the shots fired then hit), and flips its acceleration 12.5 times in 100 ticks against 1.7-4.1. A
+ * committed straight lap lost 12 points on the same chargers: linear aims hit it on 64% of shots.</p>
  *
- * <p>While the charger is inside {@link #start} px, the drive is a lap of a rectangle {@link #inset} px inside the
- * walls: the point {@link #LOOK} px along the lap from where we are, in the direction chosen on entry (the one whose
- * point is farther from the charger). The direction is kept; it flips only when the charger stands nearer to that point
- * than to us, inside {@value #CORNERED} px, and not twice within {@value #HOLD} ticks. It ends once the charger is past
- * {@code start + } {@value #RELEASE_MARGIN} px.</p>
+ * <p>While the charger is inside {@link #start} px, the drive is full speed with a turn of {@link #turnShare} of the
+ * most the car can turn at its speed, the same way every tick: a circle of about 125 px radius at full speed. The way
+ * (right or left) is chosen on entry as the one whose circle fits the field and keeps the charger outside it; it turns
+ * over only when its circle would leave the field and the other fits better, and not twice within {@value #HOLD}
+ * ticks. It ends once the charger is past {@code start + } {@value #RELEASE_MARGIN} px.</p>
  */
 public final class RamRun {
 
-    /** Look-ahead along the lap, px. */
-    static final double LOOK = 150.0;
-    /** The charger is this much nearer to the look-ahead point than we are, px, before the lap turns round. */
-    static final double NEARER = 20.0;
-    /** The lap turns round only with the charger inside this, px. */
-    static final double CORNERED = 160.0;
-    /** Ticks a direction is kept after a flip. */
-    static final int HOLD = 30;
     /** The run ends this far past its start distance, px. */
     static final double RELEASE_MARGIN = 60.0;
+    /** Ticks a way is kept after it turns over. */
+    static final int HOLD = 20;
+    /** The circle may touch within this of the robot-centre limit before it counts as leaving the field, px. */
+    static final double SLACK = 10.0;
     /** Default start distance, px. */
     public static final double START = 200.0;
-    /** Default inset of the lap from the walls, px. */
-    public static final double INSET = 90.0;
+    /** Default share of the most the car can turn at its speed. */
+    public static final double TURN = 0.92;
 
     private final BattleField battleField;
     private double start = START;
-    private double inset = INSET;
+    private double turnShare = TURN;
     private boolean active;
-    private int dir;
+    private int way;
     private int sinceFlip;
 
     public RamRun(BattleField battleField) {
         this.battleField = battleField;
     }
 
-    /** The start distance and the inset of the lap, px. */
-    public void configure(double start, double inset) {
+    /** The start distance, px, and the share of the most the car can turn. */
+    public void configure(double start, double turnShare) {
         this.start = start;
-        this.inset = inset;
+        this.turnShare = turnShare;
     }
 
     /** A new round: not running. */
     public void initRound() {
         active = false;
-        dir = 0;
+        way = 0;
         sinceFlip = HOLD;
     }
 
@@ -72,93 +68,77 @@ public final class RamRun {
         if (distance < start) active = true;
         else if (distance > start + RELEASE_MARGIN) {
             active = false;
-            dir = 0;
+            way = 0;
         }
         return active;
     }
 
-    private double x0() { return inset; }
-    private double y0() { return inset; }
-    private double x1() { return battleField.width - inset; }
-    private double y1() { return battleField.height - inset; }
-
-    /** The length of the lap, px. */
-    double perimeter() {
-        return 2.0 * ((x1() - x0()) + (y1() - y0()));
+    /** The most the car turns in one tick at speed {@code v}, radians (Robocode: 10 - 0.75 |v| degrees). */
+    static double maxTurn(double v) {
+        return Math.toRadians(10.0 - 0.75 * Math.min(8.0, Math.abs(v)));
     }
 
-    /** The lap coordinate of the lap point nearest {@code p}; it grows clockwise (up the left side, along the top). */
-    double project(Point2D.Double p) {
-        double x = Math.max(x0(), Math.min(x1(), p.x));
-        double y = Math.max(y0(), Math.min(y1(), p.y));
-        double w = x1() - x0();
-        double h = y1() - y0();
-        double dl = x - x0();
-        double dr = x1() - x;
-        double db = y - y0();
-        double dt = y1() - y;
-        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
-        if (m == dl) return y - y0();
-        if (m == dt) return h + (x - x0());
-        if (m == dr) return h + w + (y1() - y);
-        return 2 * h + w + (x1() - x);
+    /** The radius, px, of the circle at full speed with this share of the most the car can turn. */
+    double radius() {
+        return 8.0 / (maxTurn(8.0) * turnShare);
     }
 
-    /** The lap point at coordinate {@code s} (wrapped). */
-    Point2D.Double at(double s) {
-        double w = x1() - x0();
-        double h = y1() - y0();
-        double p = perimeter();
-        s = ((s % p) + p) % p;
-        if (s < h) return new Point2D.Double(x0(), y0() + s);
-        s -= h;
-        if (s < w) return new Point2D.Double(x0() + s, y1());
-        s -= w;
-        if (s < h) return new Point2D.Double(x1(), y1() - s);
-        s -= h;
-        return new Point2D.Double(x1() - s, y0());
+    /** The centre of the circle driven from {@code me} on {@code heading}, turning {@code way} (+1 right, -1 left). */
+    Point2D.Double centre(Point2D.Double me, double heading, int way) {
+        double r = radius();
+        double a = heading + way * Math.PI / 2;
+        return new Point2D.Double(me.x + Math.sin(a) * r, me.y + Math.cos(a) * r);
+    }
+
+    /** How far, px, the circle round {@code c} leaves the field the centre of a robot may be in; 0 when it fits. */
+    double overshoot(Point2D.Double c) {
+        double r = radius();
+        double over = 0;
+        over = Math.max(over, 18.0 + r - SLACK - c.x);
+        over = Math.max(over, c.x + r + 18.0 - SLACK - battleField.width);
+        over = Math.max(over, 18.0 + r - SLACK - c.y);
+        over = Math.max(over, c.y + r + 18.0 - SLACK - battleField.height);
+        return over;
     }
 
     /**
-     * The point to drive to, choosing and keeping the direction round the lap.
+     * Chooses and keeps the way round: on entry the circle that fits the field best, then the charger outside it; later
+     * it turns over only when the circle it is on leaves the field and the other fits better.
      *
-     * @param me our centre, px
-     * @param enemy the charger's centre, px
+     * @return +1 to turn right, -1 to turn left
      */
-    public Point2D.Double target(Point2D.Double me, Point2D.Double enemy) {
-        double s = project(me);
-        Point2D.Double cw = at(s + LOOK);
-        Point2D.Double ccw = at(s - LOOK);
+    int choose(Point2D.Double me, double heading, Point2D.Double enemy) {
         sinceFlip++;
-        if (dir == 0) {
-            dir = cw.distance(enemy) >= ccw.distance(enemy) ? 1 : -1;
+        Point2D.Double right = centre(me, heading, 1);
+        Point2D.Double left = centre(me, heading, -1);
+        double or = overshoot(right);
+        double ol = overshoot(left);
+        if (way == 0) {
+            if (Math.abs(or - ol) > 1e-9) way = or < ol ? 1 : -1;
+            else way = right.distance(enemy) >= left.distance(enemy) ? 1 : -1;
             sinceFlip = 0;
         } else {
-            Point2D.Double ahead = dir == 1 ? cw : ccw;
-            double here = me.distance(enemy);
-            if (here < CORNERED && ahead.distance(enemy) < here - NEARER && sinceFlip >= HOLD) {
-                dir = -dir;
+            double on = way == 1 ? or : ol;
+            double other = way == 1 ? ol : or;
+            if (on > 0 && other < on && sinceFlip >= HOLD) {
+                way = -way;
                 sinceFlip = 0;
             }
         }
-        return dir == 1 ? cw : ccw;
+        return way;
     }
 
     /**
-     * Writes this tick's drive: full speed toward the look-ahead point, the end needing less turn leading.
+     * Writes this tick's drive: full speed, forward, turning the same way by the set share of the most the car can.
      *
      * @param orders the orders to write the drive into
      * @param me our state this tick
      * @param enemy the charger's centre, px
      */
     public void move(BotOrders.Builder orders, RobotState me, Point2D.Double enemy) {
-        Point2D.Double t = target(me.location, enemy);
-        double go = DiaUtils.absoluteBearing(me.location, t);
-        double frontTurn = Angles.normalRelativeAngle(go - me.heading);
-        double backTurn = Angles.normalRelativeAngle(go - me.heading - Math.PI);
-        boolean front = Math.abs(frontTurn) <= Math.abs(backTurn);
+        int w = choose(me.location, me.heading, enemy);
         orders.maxVelocity(8.0);
-        orders.turnRight(front ? frontTurn : backTurn);
-        orders.ahead(front ? 100.0 : -100.0);
+        orders.turnRight(w * maxTurn(me.velocity) * turnShare);
+        orders.ahead(100.0);
     }
 }

@@ -1914,7 +1914,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         if (c.has(Knob.MOV_RAM_RUN)) {
             ramRunOn = true;
-            ramRun.configure(c.get(Knob.MOV_RAM_RUN, RamRun.START), c.get(Knob.MOV_RAM_RUN_INSET, RamRun.INSET));
+            ramRun.configure(c.get(Knob.MOV_RAM_RUN, RamRun.START), c.get(Knob.MOV_RAM_RUN_TURN, RamRun.TURN));
         }
         if (c.has(Knob.MOV_STOP_GO)) {
             int pre = (int) c.get(Knob.MOV_STOP_GO, 0);
