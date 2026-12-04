@@ -7,10 +7,11 @@
 # Master plays every other robot, team and melee bit for bit as before (CONF-2: no line, no change; never off a duel).
 #
 # Why it should win (the PC card rule of 2026-11-03):
-#   - Root cause (box N, 3 Dec, rca-notscreened-b1.md): benched against DrussGT on the first 40 of these robots, we sit 23 px farther out than
-#     it does and spend 8.4 points more of our turns within 60 px of a wall against the 26 mid robots among them; both gaps follow the score
-#     gap (r = 0.48 and 0.49). A robot pressed to the wall has fewer escapes, so it is hit more. mov.wall-stick is the knob that sets how
-#     early the surf turns off a wall; kdt scores the orbit on the path it drives.
+#   - Root cause (box N, 3 Dec, rca-notscreened-b1.md and b2): benched against DrussGT on the first 80 of these robots, against the 50 mid
+#     robots among them (we score under 92 and move) we sit 29 px farther out than it does and spend 15 points more of our turns within
+#     60 px of a wall; both gaps held in both batches. They follow the score gap only weakly (r = 0.25 and 0.16 over the 50; batch 1 alone
+#     read 0.49 and 0.48, batch 2 read -0.1 and -0.05), so the card is the test: a robot pressed to the wall has fewer escapes, and
+#     mov.wall-stick sets how early the surf turns off a wall; kdt scores the orbit on the path it drives.
 #   - Scope: per-opponent lists, off for every other robot, team and melee. A screen, not a lock: a lead at a 95% low end above 0 against both
 #     controls goes to a 12-seed cloud lock, then a PC lock round; nothing ships from here.
 #
