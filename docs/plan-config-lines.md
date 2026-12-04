@@ -71,6 +71,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.finish-at` | 5 to 40 | END-1: FINISH starts under this enemy energy (16) | none |
 | Power | `pow.finish-need` | 10 to 80 | END-1: FINISH needs more of our energy than this (40) | none |
 | Power | `pow.b0` to `pow.b3` | 0.3 to 2 | POW-20 multiplier by our energy: under 40, 40 to 60, 60 to 80, 80 up (1) | `power-band:` |
+| Movement | `mov.dist-min`, `mov.dist-max` | 150 to 800; 200 to 900 | the band DIST-1's target stays in (400, 650) | none |
+| Movement | `mov.stop-go` | 0 to 4, whole | stop-and-go prefire ticks, 0 off | `stop-go:` |
+| Gun | `gun.open` | 0 to 2, whole | opening gun: 0 live, 1 main, 2 anti-surfer | none |
+| Radar | `rad.reacquire` | 1 to 4, whole | missed scans before the radar sweeps (1) | none |
 | Gun | `gun.k` | 20 to 250, whole | main gun's most neighbours (100) | none |
 | Gun | `gun.k-div` | 5 to 20, whole | points in its view per neighbour (10) | none |
 | Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |

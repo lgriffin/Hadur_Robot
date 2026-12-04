@@ -1014,7 +1014,7 @@ public final class DuelController {
         // GUN-7: the next aim may read this plan, one tick on, if the surf published one.
         if (!moveController.planIntervals().isEmpty()) planTime = in.time();
         // RADAR-1: no scan this tick or the one before, so the lock has lost it.
-        if (in.time() - lastScanTime > 1) reacquire(in, orders);
+        if (in.time() - lastScanTime > reacquireAfter) reacquire(in, orders);
     }
 
     /**
@@ -1157,6 +1157,21 @@ public final class DuelController {
     private double hardEnergy = HARD_ENERGY;
     /** CONF-1: this duel opponent's config line; {@link OpponentConfig#NONE} for none, and always off a duel. */
     private OpponentConfig config = OpponentConfig.NONE;
+    /** CONF-2: the scans missed before the radar sweeps to find the enemy (1 unless the config sets it). */
+    private int reacquireAfter = 1;
+    /** CONF-2: the stop-and-go prefire in force, 0 for none (for tests). */
+    private int stopGoTicks;
+    /** CONF-2: the distance controller's band (DistancePolicy's own unless the config sets it). */
+    private double distMin = DistancePolicy.FLOOR;
+    private double distMax = DistancePolicy.CEILING;
+
+    /** A distance controller from the opening's distance, held in the config's band. */
+    private DistancePolicy newDistance(double start) {
+        DistancePolicy d = new DistancePolicy(start);
+        d.setBand(distMin, distMax);
+        return d;
+    }
+
     /** CONF-2: how many times the angle to the enemy the radar lock turns ({@link #RADAR_LOCK} unless the config sets it). */
     private double radarGain = RADAR_LOCK;
     /** CONF-2: POW-5's range and cap and POW-3's range for this opponent (the policy's own values unless a config sets them). */
@@ -1804,6 +1819,7 @@ public final class DuelController {
         // POISON-2: stop-and-go, forced or by the table's entry and its variant.
         int prefire = MoveDesign.STOP_AND_GO ? MoveDesign.STOP_AND_GO_PREFIRE : stackList.stopGo(name);
         stopAndGo = duelOnly(prefire > 0, enemiesTotal) ? new StopAndGo(battleField, prefire) : null;
+        stopGoTicks = stopAndGo == null ? 0 : prefire;
         // CONF-2: the opponent's config line, read last so its values stand over the lines above (duel only).
         config = enemiesTotal <= 1 ? stackList.configFor(name) : OpponentConfig.NONE;
         applyConfig(name);
@@ -1824,7 +1840,9 @@ public final class DuelController {
             gunK, gunKDiv, gunDataMin,
             finishAt, finishNeed,
             powerBand == null ? 1 : powerBand[0], powerBand == null ? 1 : powerBand[1],
-            powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3]};
+            powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3],
+            distMin, distMax, stopGoTicks, reacquireAfter,
+            gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2};
     }
 
     /**
@@ -1852,6 +1870,10 @@ public final class DuelController {
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
         orbitLead = 0;
+        reacquireAfter = (int) c.get(Knob.RAD_REACQUIRE, 1);
+        distMin = c.get(Knob.MOV_DIST_MIN, DistancePolicy.FLOOR);
+        distMax = c.get(Knob.MOV_DIST_MAX, DistancePolicy.CEILING);
+        distance.setBand(distMin, distMax);
         finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
         finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
         if (c.isEmpty()) return;
@@ -1880,6 +1902,12 @@ public final class DuelController {
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
+        if (c.has(Knob.MOV_STOP_GO)) {
+            int pre = (int) c.get(Knob.MOV_STOP_GO, 0);
+            stopAndGo = pre > 0 ? new StopAndGo(battleField, pre) : null;
+            stopGoTicks = pre;
+        }
+        applyOpeningGun();
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
@@ -1891,6 +1919,20 @@ public final class DuelController {
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
     }
 
+    /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
+    private String openingGunName() {
+        if (!config.has(Knob.GUN_OPEN)) return opening.gun().name().toLowerCase(Locale.ROOT);
+        int g = (int) config.get(Knob.GUN_OPEN, 0);
+        return g == 0 ? "live" : g == 1 ? "main" : "anti_surfer";
+    }
+
+    /** CONF-2: the config's opening gun (0 live, 1 main, 2 anti-surfer) over the opening book's, where it sets one. */
+    private void applyOpeningGun() {
+        if (!config.has(Knob.GUN_OPEN)) return;
+        int g = (int) config.get(Knob.GUN_OPEN, 0);
+        gunController.setOpening(g == 0 ? null : g == 1 ? GunController.Opening.MAIN : GunController.Opening.ANTI_SURFER);
+    }
+
     /**
      * S4: the opening book reads the profile once, and its decisions go to the gun and the
      * surf through their own setters. P records say what it chose and on what evidence:
@@ -1899,9 +1941,9 @@ public final class DuelController {
     private void open(int round, long time, String name) {
         opening = OpeningBook.read(folder.profile());
         // S5: a known gun tier starts closer than a stranger's 650 px.
-        distance = new DistancePolicy(opening.distance());
+        distance = newDistance(opening.distance());
         emitPolicy(round, time, "distance", Double.NaN, Double.NaN,
-            opening.gunTier() + ":" + Math.round(opening.distance()));
+            opening.gunTier() + ":" + Math.round(distance.controllerTarget()));
         // ADAPT-5: the profile's verdict applies from the first shot, until this battle's rates contradict it.
         leadVerdict = opening.leadAware();
         // SHIELD-3: a profile that records a shielder starts the battle treating the enemy as one.
@@ -1919,6 +1961,7 @@ public final class DuelController {
             gunController.setOpening(opening.gun() == Opening.Gun.ANTI_SURFER
                 ? GunController.Opening.ANTI_SURFER : GunController.Opening.MAIN);
         }
+        applyOpeningGun();
         // ADAPT-2: the profile's hit rate stands in for the live one while it is more certain,
         // and a T3 gun turns the flattener on from the first surfable wave.
         Estimate prior = opening.surfPrior();
@@ -1929,7 +1972,7 @@ public final class DuelController {
         flavour = new MoveFlavour(p.theirShots() > 0
             ? Estimate.of(p.theirHitRate() * p.theirShots(), p.theirShots()) : Estimate.NONE);
         emitPolicy(round, time, "opening-gun", Double.NaN, Double.NaN,
-            opening.moveTier() + ":" + opening.gun().name().toLowerCase(Locale.ROOT));
+            opening.moveTier() + ":" + openingGunName());
         emitPolicy(round, time, "surf-prior", prior.value(), prior.margin(),
             opening.gunTier() + ":" + (opening.flattenerFirst() ? "flattener" : Double.isNaN(prior.value()) ? "live" : "profile"));
         // Without a seed the weights start at 0; the trusts still watch the opening's evidence.
@@ -1976,7 +2019,7 @@ public final class DuelController {
             shieldAnnounced = true;
             emitPolicy(round, time, "shield", Double.NaN, Double.NaN, "shield_3_profile");
         }
-        distance = new DistancePolicy(opening.distance());
+        distance = newDistance(opening.distance());
         moveController.clearPrior();
         Estimate prior = opening.surfPrior();
         if (!Double.isNaN(prior.value())) moveController.setPrior(prior.value(), prior.margin());
@@ -2195,7 +2238,7 @@ public final class DuelController {
         rammer.forget();
         escapeTrial.forget();
         mirror.forget();
-        distance = new DistancePolicy(opening.distance());
+        distance = newDistance(opening.distance());
         flavour = MoveFlavour.stranger();
         surfMover.setMode(SurfMover.Mode.OPTIONS);
     }
@@ -2392,7 +2435,7 @@ public final class DuelController {
         aimedBulletPower = lastGunWave.bulletPower();
         moveController.checkWaves(in.time(), me);
         drainShieldWaveOutcomes();
-        if (in.time() - lastScanTime > 1) reacquire(in, orders);
+        if (in.time() - lastScanTime > reacquireAfter) reacquire(in, orders);
         return true;
     }
 

@@ -51,6 +51,9 @@ class OpponentConfigTest {
         assertNull(OpponentConfig.parse("gun.k-div=7.9"), "a fraction for gun.k-div");
         assertNull(OpponentConfig.parse("gun.data-min=9.5"), "a fraction for gun.data-min");
         assertNotNull(OpponentConfig.parse("pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b3=1.2"), "finish and band knobs in range");
+        assertNotNull(OpponentConfig.parse("mov.dist-min=300,mov.dist-max=500,mov.stop-go=2,gun.open=1,rad.reacquire=3"), "the batch-4 knobs in range");
+        assertNull(OpponentConfig.parse("gun.open=3"), "above gun.open's range");
+        assertNull(OpponentConfig.parse("rad.reacquire=1.5"), "a fraction for rad.reacquire");
         assertNull(OpponentConfig.parse("pow.b1=2.5"), "above the band multiplier range");
         assertNull(OpponentConfig.parse("pow.finish-at=2"), "below pow.finish-at's range");
         assertNull(OpponentConfig.parse("gun.free=2"), "a switch is 0 or 1");
