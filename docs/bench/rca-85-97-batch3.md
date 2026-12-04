@@ -22,10 +22,20 @@ Pooled, master scores 95.63 and DrussGT 95.38.
 
 ### The surfing group
 
-Across the six robots we take 2,104 bullet damage a battle against DrussGT's 1,365. Two situations hold most of the
-gap: hits within 60 px of a wall (483 against 218) and hits within 12 ticks of our own reversal (467 against 319).
-These are the two weak spots the dodge studies found field-wide before (wall-ended runs, and running just after our
-own reversal). ChipmunkDuelist is the plainest case: 116 of our reversal damage against DrussGT's 25.
+Across the six robots we take 2,104 bullet damage a battle against DrussGT's 1,365. The extra is spread over every
+situation: split by wall distance (under 60 px) and time since our last reversal (under 12 ticks), their hit rate on
+us is 1.3-1.6 times their hit rate on DrussGT in each of the four cells.
+
+| Situation | Our share of their shots | Hit rate on us | On DrussGT | Damage a battle, us / DrussGT |
+|---|---|---|---|---|
+| Open field, no recent reversal | 59% | 5.2% | 3.6% | 235 / 165 |
+| Just after our reversal | 21% | 4.2% | 3.3% | 60 / 45 |
+| Near a wall | 15% (DrussGT 13%) | 5.4% | 3.9% | 63 / 28 |
+| Near a wall, just after a reversal | 5% | 5.0% | 3.4% | 18 / 8 |
+
+The wall cell is the largest excess for its size (we also spend a little more of the fight there), but the open field
+holds most of the gap. 60-93% of the damage comes from learning-gun bullets: this is the diffuse learnability gap
+seen on strong learners before, not one situation a per-robot knob can switch off.
 
 ### The shield group
 
@@ -93,8 +103,9 @@ stays at 95.4 against DrussGT's 97.3; the gap is about 1 lost round a battle and
 ## What batch 3 adds to the field-wide list
 
 1. **The live ledger overstates the band again**: 26 of 48 reproduce at 96 or more (batch 1: 18, batch 2: 21).
-2. **Wall and after-reversal hits** are most of the surfing group's gap, the same two weak spots as before; the
-   per-robot knobs (`mov.wall-stick`, `mov.reverse-share`, `mov.flat-at`) do not reach them on 6 seeds.
+2. **The surfing group's gap is diffuse**: learning guns hit us 1.3-1.6 times as often as DrussGT in every situation,
+   a little more near walls; the per-robot knobs (`mov.wall-stick`, `mov.reverse-share`, `mov.flat-at`) do not reach it
+   on 6 seeds.
 3. **Close-start shield death** needs a different fix: the break-off makes it worse on 11 robots.
 
 ## Robot by robot
