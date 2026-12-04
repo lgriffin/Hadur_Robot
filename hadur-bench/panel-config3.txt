@@ -1,4 +1,4 @@
-# 1v1 config-line movement screen on the not-screened top half (BENCH-319): the 346 robots with no config screen yet that carry the most points (field-ledger.tsv gap to the median of eight rivals, biggest first; ranks in not-screened-tophalf.tsv); roles from census-live.txt (the 100 robots of panel-config1.txt, already read on those knobs, are left out)
+# 1v1 config-line movement screen on the not-screened top half (BENCH-320): the 346 robots with no config screen yet that carry the most points (field-ledger.tsv gap to the median of eight rivals, biggest first; ranks in not-screened-tophalf.tsv); roles from census-live.txt (the 100 robots of panel-config1.txt, already read on those knobs, are left out)
 slugzilla.Basilite 0.13 | rank126-band3 | slugzilla.Basilite_0.13.jar
 ary.SMG 1.01 | rank83-band3 | ary.SMG_1.01.jar
 kenran.mega.Pantheist 1.1 | rank146-band3 | kenran.mega.Pantheist_1.1.jar

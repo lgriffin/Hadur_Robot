@@ -1,4 +1,4 @@
-# pc-config3 (BENCH-319) arm kw2: mov.wall-stick=220 on every panel robot (panel-config3.txt). One config line a robot: settings, then the name.
+# pc-config3 (BENCH-320) arm kw2: mov.wall-stick=220 on every panel robot (panel-config3.txt). One config line a robot: settings, then the name.
 mov.wall-stick=220 slugzilla.Basilite 0.13
 mov.wall-stick=220 ary.SMG 1.01
 mov.wall-stick=220 kenran.mega.Pantheist 1.1

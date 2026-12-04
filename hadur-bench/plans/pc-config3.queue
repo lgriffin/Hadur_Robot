@@ -1,4 +1,4 @@
-# 1v1, config-line movement screen of the not-screened top half (BENCH-319): the overnight card for the robots no config screen has read (docs/plan-config-lines.md).
+# 1v1, config-line movement screen of the not-screened top half (BENCH-320): the overnight card for the robots no config screen has read (docs/plan-config-lines.md).
 # The 346 robots with no config screen that carry the most points (panel-config3.txt), c, aa and three movement settings set on every
 # panel robot, 10 fresh seeds from 160000 at the live constant:
 #   kw2  mov.wall-stick=220   wall smoothing reaches farther (160 shipped): the surf turns off a wall earlier
