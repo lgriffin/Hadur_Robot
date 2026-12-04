@@ -15,3 +15,13 @@
 18:25:43 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 18:25:43 skip prep (already exit=0)
 18:25:43 skip livematch (already exit=0)
+18:25:43 start study
+18:25:43 watching study: 4 stop rule(s), shown only
+18:25:45 progress pushed to origin claude/pc-lgdodge-progress (every 15 min)
+18:26:43 progress study: 641/648 (99%) battles, 238/h, ETA 2 min, 0 failed, skips 2.2/battle (last 100), beep +0.04, diam -0.01, shad -0.08, sagu +0.01, gilg -0.04, wave -0.02, dook -0.05, drus +0.04
+18:30:05 study exit=0 in 262 s
+18:30:05 start read
+18:32:28 read exit=0 in 143 s
+18:32:28 start pr
+18:32:37 pr exit=0 in 9 s
+18:32:37 ALLDONE

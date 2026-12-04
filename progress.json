@@ -1,6 +1,6 @@
 {
  "plan": "pc-lgdodge",
- "updated": 1796408743.0931795,
+ "updated": 1796409157.6799877,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,18 +15,205 @@
    "end": "2026-12-04T16:55:31"
   },
   "study": {
-   "status": "halted",
-   "exit": 75,
-   "seconds": 594,
-   "end": "2026-12-04T17:05:26",
-   "halted_by": "skips 60 over 24: 155.7 a battle over the last 24 (first 24: 9.5)"
+   "status": "done",
+   "exit": 0,
+   "seconds": 262,
+   "end": "2026-12-04T18:30:05"
   },
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 143,
+   "end": "2026-12-04T18:32:28"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 9,
+   "end": "2026-12-04T18:32:37"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "study",
+   "started": 1796408743.0985935,
+   "updated": 1796409005.092145,
+   "elapsed": 261.99355149269104,
+   "expected": 648,
+   "panel": 24,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 72,
+     "failed": 0,
+     "level": 93.44166666666666,
+     "skips": 25.36111111111111,
+     "fresh": 1,
+     "scored": 1,
+     "diff": null
+    },
+    {
+     "arm": "beep",
+     "battles": 72,
+     "failed": 0,
+     "level": 95.32736111111112,
+     "skips": 0.875,
+     "fresh": 1,
+     "scored": 1,
+     "diff": 1.885694444444446,
+     "n": 24,
+     "ci95": 1.001562767011009,
+     "half_stop": 1.533004235220932,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "diam",
+     "battles": 72,
+     "failed": 0,
+     "level": 92.98833333333333,
+     "skips": 0.041666666666666664,
+     "fresh": 2,
+     "scored": 2,
+     "diff": -0.45333333333333375,
+     "n": 24,
+     "ci95": 0.9472902339021435,
+     "half_stop": 1.4499340314828728,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "shad",
+     "battles": 72,
+     "failed": 0,
+     "level": 89.31986111111111,
+     "skips": 0.6111111111111112,
+     "fresh": 1,
+     "scored": 1,
+     "diff": -4.121805555555555,
+     "n": 24,
+     "ci95": 1.8517037914327419,
+     "half_stop": 2.834240497090932,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "sagu",
+     "battles": 72,
+     "failed": 0,
+     "level": 93.96861111111112,
+     "skips": 23.833333333333332,
+     "fresh": 1,
+     "scored": 1,
+     "diff": 0.5269444444444442,
+     "n": 24,
+     "ci95": 1.4590419630850038,
+     "half_stop": 2.233227494517863,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "gilg",
+     "battles": 72,
+     "failed": 0,
+     "level": 91.50861111111111,
+     "skips": 0.013888888888888888,
+     "fresh": 2,
+     "scored": 2,
+     "diff": -1.9330555555555555,
+     "n": 24,
+     "ci95": 1.177150129905281,
+     "half_stop": 1.8017604029162466,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "wave",
+     "battles": 72,
+     "failed": 0,
+     "level": 92.45680555555556,
+     "skips": 56.69444444444444,
+     "fresh": 0,
+     "scored": 0,
+     "diff": -0.9848611111111089,
+     "n": 24,
+     "ci95": 1.0394152007798343,
+     "half_stop": 1.590941633846685,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "dook",
+     "battles": 72,
+     "failed": 0,
+     "level": 90.99902777777778,
+     "skips": 10.208333333333334,
+     "fresh": 2,
+     "scored": 2,
+     "diff": -2.442638888888889,
+     "n": 24,
+     "ci95": 2.24662820135049,
+     "half_stop": 3.438716634720138,
+     "scale": 0.01972062448644207
+    },
+    {
+     "arm": "drus",
+     "battles": 72,
+     "failed": 0,
+     "level": 95.28944444444444,
+     "skips": 0.041666666666666664,
+     "fresh": 1,
+     "scored": 1,
+     "diff": 1.8477777777777806,
+     "n": 24,
+     "ci95": 0.7913978158762497,
+     "half_stop": 1.211323187565688,
+     "scale": 0.01972062448644207
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm beep's jar opponents/kc.mega.BeepBoop_2.0.jar was built 444 h before this step started: check it is not stale",
+    "arm diam's jar opponents/voidious.Diamond_1.8.22.jar was built 444 h before this step started: check it is not stale",
+    "arm shad's jar opponents/abc.Shadow_3.83c.jar was built 444 h before this step started: check it is not stale",
+    "arm sagu's jar opponents/oog.mega.saguaro.Saguaro_1.1.4.jar was built 319 h before this step started: check it is not stale",
+    "arm gilg's jar opponents/aw.Gilgalad_1.99.5c.jar was built 444 h before this step started: check it is not stale",
+    "arm wave's jar opponents/pc.Wavelet_1.5.jar was built 355 h before this step started: check it is not stale",
+    "arm dook's jar opponents/voidious.Dookious_1.573c.jar was built 355 h before this step started: check it is not stale",
+    "arm drus's jar opponents/jk.mega.DrussGT_3.1.20.jar was built 263 h before this step started: check it is not stale"
+   ],
+   "battles": 648,
+   "resumed": 637,
+   "failed": 0,
+   "disables": 0,
+   "rate": 151.1487583353926,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 5.399731159210205,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 648"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "11 of 24 battles to read"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 1.2727272727272727,
+   "skips_last100": 1.2727272727272727
+  }
+ ]
 }
