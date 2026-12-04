@@ -1,0 +1,6 @@
+ary.nano.ColorNanoP 1.1 | rank470-band5 | ary.nano.ColorNanoP_1.1.jar
+ultra.Defender 1.2 | rank471-band5 | ultra.Defender_1.2.jar
+mcb.Audace 1.3 | rank574-band5 | mcb.Audace_1.3.jar
+apc.botM 3.0 | rank600-band5 | apc.botM_3.0.jar
+hamilton.Hamilton 1.0 | rank687-band5 | hamilton.Hamilton_1.0.jar
+stelo.MoojukNano 1.2 | rank794-band6 | stelo.MoojukNano_1.2.jar

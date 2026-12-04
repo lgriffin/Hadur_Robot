@@ -1,0 +1,2 @@
+hamilton.Hamilton 1.0 | rank687-band5 | hamilton.Hamilton_1.0.jar
+stelo.MoojukNano 1.2 | rank794-band6 | stelo.MoojukNano_1.2.jar

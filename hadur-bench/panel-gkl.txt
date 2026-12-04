@@ -1,0 +1,3 @@
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar
+darkcanuck.Holden 1.13a | rank54-band3 | darkcanuck.Holden_1.13a.jar
+oog.micro.MagicD3 0.41 | rank240-band4 | oog.micro.MagicD3_0.41.jar

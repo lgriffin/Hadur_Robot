@@ -1,0 +1,12 @@
+pow.b0=0.6,pow.b1=0.8 slugzilla.Basilite 0.13
+pow.b0=0.6,pow.b1=0.8 suh.mega.WaveSurferPG 1.06
+pow.b0=0.6,pow.b1=0.8 ary.SMG 1.01
+pow.b0=0.6,pow.b1=0.8 kenran.mega.Pantheist 1.1
+pow.b0=0.6,pow.b1=0.8 rc.yoda.Yoda 1.0.6c.fix
+pow.b0=0.6,pow.b1=0.8 zen.Mirage 0.9.5
+pow.b0=0.6,pow.b1=0.8 damij.mega.Boque aaah
+pow.b0=0.6,pow.b1=0.8 catcat20.Rabbit 0.001
+pow.b0=0.6,pow.b1=0.8 cs.s2.Seraphim 2.4.0
+pow.b0=0.6,pow.b1=0.8 cb.Domogled 1.2
+pow.b0=0.6,pow.b1=0.8 stelo.PastFuture 2.3.2
+pow.b0=0.6,pow.b1=0.8 pl.Patton.GeneralPatton 1.54
