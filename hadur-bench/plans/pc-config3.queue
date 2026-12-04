@@ -1,5 +1,5 @@
-# 1v1, config-line movement screen of the not-screened top half (BENCH-318): the overnight card for the robots no config screen has read (docs/plan-config-lines.md).
-# The 446 robots with no config screen that carry the most points (panel-config3.txt), c, aa and three movement settings set on every
+# 1v1, config-line movement screen of the not-screened top half (BENCH-319): the overnight card for the robots no config screen has read (docs/plan-config-lines.md).
+# The 346 robots with no config screen that carry the most points (panel-config3.txt), c, aa and three movement settings set on every
 # panel robot, 10 fresh seeds from 160000 at the live constant:
 #   kw2  mov.wall-stick=220   wall smoothing reaches farther (160 shipped): the surf turns off a wall earlier
 #   kw1  mov.wall-stick=100   the other way, to read the direction
@@ -21,7 +21,7 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-config3 --fresh
-# 124 live-match battles + 22300 screen battles (446 x 5 x 10) = 22424. Allow about 6 hours.
+# 124 live-match battles + 17300 screen battles (346 x 5 x 10) = 17424. Allow about 5 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-318: the config-line knob sweep (plans/pc-config3.queue): c/aa and ten per-opponent knob arms on 100 robots, 8 fresh seeds. */
+/** BENCH-319: the config-line knob sweep (plans/pc-config3.queue): c/aa and ten per-opponent knob arms on 100 robots, 8 fresh seeds. */
 class PcConfig3PlanTest {
 
     private static final String[] LEVERS = {"kw2", "kw1", "kdt"};
@@ -26,7 +26,7 @@ class PcConfig3PlanTest {
     }
 
     @Test
-    @Tag("BENCH-318")
+    @Tag("BENCH-319")
     @DisplayName("pc-config3: own panel and arms; c/aa and three movement arms on 8 fresh seeds after the live-match check; a per-robot gate; a results PR")
     void sweepCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-config3.queue"));
@@ -36,6 +36,7 @@ class PcConfig3PlanTest {
         List<String> panel = names("panel-config3.txt");
         assertEquals(panel.size(), new HashSet<>(panel).size(), "no robot twice");
         assertTrue(panel.size() >= 12, "12+ robots for the A/A check");
+        for (String n : names("panel-config1.txt")) assertTrue(!panel.contains(n), n + " was read on pc-config1's knobs already");
         Set<String> broken = Broken.names(Path.of(Broken.FILE));
         for (String n : panel) assertTrue(!broken.contains(n), n + " loads on the bench engine (BENCH-267)");
         String arms = Files.readString(Path.of("plans/pc-config3.arms"));

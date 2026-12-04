@@ -1,4 +1,4 @@
-# pc-config3 (BENCH-318): c is master, aa its A/A copy; each arm is master with one movement config line on every panel robot (plans/config3-<arm>.txt)
+# pc-config3 (BENCH-319): c is master, aa its A/A copy; each arm is master with one movement config line on every panel robot (plans/config3-<arm>.txt)
 c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
 aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
 kw2 | hadur117.Hadur 3.25.1kw2 | bisect/hadur117.Hadur_3.25.1kw2.jar
