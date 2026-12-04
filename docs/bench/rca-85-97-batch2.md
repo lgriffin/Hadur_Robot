@@ -25,8 +25,9 @@ The new class in this batch. What the truth logs show, robot by robot:
 
 - **Ares**: in the rounds we lose we take only 5 to 14 bullet damage and deal 25 to 68. We run out of energy: in one
   lost round our energy falls from 100 to 56 in the first 250 ticks while Ares is still at 97, and we are at 0 by tick
-  2,250. We fire at a robot that dodges and fires little, and lose the energy race over rounds of 1,600 to 4,500
-  ticks. Capping our power (1.5 and 1.0) did not fix it on 6 seeds (+0.6 and +0.8 over c).
+  2,250. Ares fires about as often as we do, but at 0.2 to 0.3 power, and we lose the energy race over rounds of 1,600
+  to 4,500 ticks. Capping our power (1.5 and 1.0) did not fix it on 6 seeds (+0.6 and +0.8 over c). Batch 3 tests
+  the distance, the fire gap and a rule for the race ([batch 3](rca-85-97-batch3.md)); none of them fixes it.
 - **Musketeer and Meroka** (both shield-listed): each lost one whole round in under 300 ticks, taking 100 damage
   and dealing none. Both rounds started with the robots 49 px apart. Shield mode never moved and never fired back:
   every shot at that range hit, and we were disabled by tick 140. This is the close-start shield death found on
@@ -105,8 +106,8 @@ damage from learning-gun bullets.
 ## What batch 2 adds to the field-wide list
 
 1. **The live ledger overstates the band again**: 21 of 48 reproduce at 96 or more (batch 1: 18 of 48).
-2. **Energy-race losses against dodgers that fire little** (Ares). Our power choice drains us; a flat power cap does
-   not fix it, so it needs a rule that reads the enemy's fire rate and our hit rate, not a cap.
+2. **Energy-race losses against a cheap, steady fire** (Ares). Our firing drains us; a flat power cap does not fix
+   it. Batch 3 built and tested a rule that reads the enemy's fire rate and both hit rates: it did not help.
 3. **Close-start shield death** (Musketeer, Meroka): known, and SHIELD-27 is only per robot. The field-wide version
    was costed at up to 0.07 APS on 16 Nov; its first build lost 1.5 points across the field through the shield's stay
    budget, and that cascade was fixed in the second build.

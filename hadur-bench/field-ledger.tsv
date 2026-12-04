@@ -183,7 +183,7 @@ starpkg.StarViewerZ 1.26	R4 portfolio	shield	aims	low	5	1	91.9	98.6	98.6	ns	94.9
 tobe.Fusion 1.0	R3 keys	surfkey	surfKeys	mid	5	1	81.2	87.8	90.2	ns	84.8	6.6	9.0	3.6	0.0055	0.069	0.048	11.5	11.1	not-screened
 pedersen.Ugluk 1.0	R3 keys	untouched		mid	3	2	76.3	82.9	84.2	ns	78.0	6.6	7.9	1.8	0.0055	0.074	0.056	24.5	19.2	not-screened
 infovk.s_schwarzm16.silverbird 1.0	R3 keys	untouched		mid	4	2	82.1	88.7	88.7	bb	84.7	6.6	6.6	2.6	0.0055	0.069	0.053	20.3	16.7	not-screened
-SHAM.WOW 1.4	R4 portfolio	shield	moves,aims	low	4	6	89.1	95.7	95.7	bb	91.4	6.6	6.6	2.3	0.0055	0.034	0.081	10.5	7.9	not-screened
+SHAM.WOW 1.4	R4 portfolio	shield	moves,aims	low	4	6	89.1	95.7	95.7	bb	91.4	6.6	6.6	2.3	0.0055	0.034	0.081	10.5	7.9	screened-none rca-b3-6seed
 synnalagma.test.MiniNeural 1.1	R4 portfolio	untouched		low	5	1	89.2	95.7	95.8	ns	93.4	6.5	6.6	4.2	0.0055	0.042	0.022	13.5	6.0	not-screened
 tad.Dalek98 0.98	R4 portfolio	untouched		low	4	2	84.0	90.5	90.5	bb	87.9	6.5	6.5	3.9	0.0055	0.044	0.032	15.7	9.8	not-screened
 suh.micro.MirrorPM 1.00	R4 portfolio	shield	moves	low	4	4	86.2	92.6	95.7	sg	91.4	6.4	9.5	5.2	0.0054	0.035	0.07	8.6	12.1	screened-none rca-b1-4seed
@@ -203,7 +203,7 @@ whind.StrengthBee 0.6.4	R3 keys	lever	mimicOns,surfKeys	mid	3	2	75.5	81.5	81.6	n
 nanoskank.NanoSkank 1.0	R4 portfolio	untouched		low	6	1	88.5	94.4	96.9	jh	95.0	5.9	8.4	6.5	0.005	0.038	0.025	8.2	5.1	screened-none rca-b1-4seed
 sadoner.killer 0.2	R3 keys	untouched		mid	5	2	86.1	92.0	94.4	sr	91.5	5.9	8.3	5.4	0.005	0.063	0.05	13.9	7.6	screened-none rca-b1-4seed
 oog.PricklyPear 1.0.6	R3 keys	surfkey	surfKeys	mid	3	2	77.3	83.2	85.2	ns	78.7	5.9	7.9	1.4	0.005	0.082	0.072	25.0	18.3	not-screened
-fushi.PvP1.PvP1 2004-02-16	R3 keys	lever	fullOffs,surfKeys	mid	5	4	85.3	91.2	92.2	ns	88.8	5.9	6.9	3.5	0.005	0.079	0.061	14.9	13.2	screened-none rca-b2-6seed
+fushi.PvP1.PvP1 2004-02-16	R3 keys	lever	fullOffs,surfKeys	mid	5	4	85.3	91.2	92.2	ns	88.8	5.9	6.9	3.5	0.005	0.079	0.061	14.9	13.2	screened-none rca-b3-6seed
 deo.FlowerBot 1.0	R4 portfolio	shield	moves,aims	low	4	1	90.6	96.5	96.5	bb	91.4	5.9	5.9	0.8	0.005	0.019	0.044	9.3	5.0	not-screened
 robar.micro.Topaz 0.25	R3 keys	surfkey	surfKeys	mid	4	3	76.8	82.6	85.2	sg	81.1	5.8	8.4	4.3	0.0049	0.082	0.091	26.3	16.3	not-screened
 supersample.SuperSpinBot 1.0	R4 portfolio	untouched		low	6	4	92.0	97.8	97.8	bb	96.2	5.8	5.8	4.2	0.0049	0.039	0.01	7.8	2.8	not-screened
@@ -251,7 +251,7 @@ bvh.mini.Wodan 0.50	R3 keys	lever	heatJits,surfKeys	mid	4	3	80.1	85.1	85.4	ns	79
 robar.nano.Assertive 0.3	R3 keys	untouched		mid	5	7	84.3	89.3	89.3	bb	83.8	5.0	5.0	-0.5	0.0042	0.095	0.047	20.5	11.1	not-screened
 eem.EvBot v4.6.4	R3 keys	untouched		mid	4	3	87.1	92.1	92.1	bb	87.3	5.0	5.0	0.2	0.0042	0.067	0.046	15.1	10.6	not-screened
 theo.simple.Lucid 1.0	R4 portfolio	shield	aims,stills,mimicOns	low	3	5	87.5	92.4	99.0	og	90.3	4.9	11.5	2.8	0.0041	0.0	0.003	0.0	1.3	not-screened
-test.Podgy 4.0	R4 portfolio	lever	heatJits	low	6	3	86.3	91.2	92.4	ns	89.1	4.9	6.1	2.8	0.0041	0.048	0.034	14.6	10.1	not-screened
+test.Podgy 4.0	R4 portfolio	lever	heatJits	low	6	3	86.3	91.2	92.4	ns	89.1	4.9	6.1	2.8	0.0041	0.048	0.034	14.6	10.1	screened-none rca-b3-6seed
 ncj.MoxieBot 1.0	R2 chaser	surfkey	surfKeys	close	6	3	94.3	99.2	99.9	dm	99.5	4.9	5.6	5.2	0.0041	0.125	0.058	0.2	0.3	not-screened
 krillr.mega.Psyche 0.0.3	R4 portfolio	untouched		low	6	4	94.8	99.7	99.8	sr	99.1	4.9	5.0	4.3	0.0041	0.023	0.003	5.8	0.0	not-screened
 elloco.Flower 0.1r1	R4 portfolio	lever	heatJits,surfKeys	low	5	6	94.5	99.4	99.4	bb	98.3	4.9	4.9	3.8	0.0041	0.026	0.005	4.6	0.9	not-screened
@@ -278,10 +278,10 @@ stf.PanzerGeneral 0.1	R3 keys	lever	heatJits,surfKeys	mid	5	4	88.7	93.1	93.1	bb	
 ers.nano.meroka.Meroka 1.8a	R4 portfolio	shield	moves,aims	low	4	2	85.0	89.3	96.9	sg	88.4	4.3	11.9	3.4	0.0036	0.009	0.094	3.5	21.2	screened-none rca-b2-6seed
 rz.SmallDevil 1.502	R4 portfolio	untouched		low	5	3	95.1	99.4	99.4	bb	98.4	4.3	4.3	3.3	0.0036	0.026	0.001	6.2	0.5	not-screened
 slugzilla.SNGPattern 1.0	R3 keys	untouched		mid	5	6	94.6	98.9	98.9	bb	95.7	4.3	4.3	1.1	0.0036	0.087	0.002	9.4	0.9	not-screened
-nz.jdc.nano.AralT 1.1	R3 keys	untouched		mid	5	3	91.3	95.6	95.6	bb	93.8	4.3	4.3	2.5	0.0036	0.066	0.035	15.3	7.3	not-screened
+nz.jdc.nano.AralT 1.1	R3 keys	untouched		mid	5	3	91.3	95.6	95.6	bb	93.8	4.3	4.3	2.5	0.0036	0.066	0.035	15.3	7.3	screened-none rca-b3-6seed
 stelo.MirrorMicro 1.1	R3 keys	untouched		mid	5	2	91.6	95.9	95.9	bb	92.2	4.3	4.3	0.6	0.0036	0.082	0.028	14.8	5.8	not-screened
 de.erdega.robocode.Polyphemos 0.4	R4 portfolio	shield	aims	low	5	3	94.4	98.6	100.0	jh	98.0	4.2	5.6	3.6	0.0035	0.026	0.001	0.1	0.5	not-screened
-sos.SOS 1.0	R3 keys	untouched		mid	4	3	92.4	96.6	97.3	ns	94.8	4.2	4.9	2.4	0.0035	0.065	0.048	13.9	5.2	not-screened
+sos.SOS 1.0	R3 keys	untouched		mid	4	3	92.4	96.6	97.3	ns	94.8	4.2	4.9	2.4	0.0035	0.065	0.048	13.9	5.2	screened-none rca-b3-6seed
 stranger.nano.TestBot 1.0	R3 keys	lever	heatJits,surfKeys	mid	6	7	93.4	97.6	98.2	sg	97.1	4.2	4.8	3.7	0.0035	0.069	0.014	11.3	2.0	not-screened
 vft.Valkyrie 1.0	R3 keys	untouched		mid	6	6	90.6	94.8	94.8	bb	91.4	4.2	4.2	0.8	0.0035	0.06	0.029	15.2	8.2	not-screened
 scheronimus.AntiRebel 1.1	R4 portfolio	lever	stopGoShifts	low	5	5	95.4	99.6	99.6	bb	97.5	4.2	4.2	2.0	0.0035	0.018	0.003	4.2	0.6	not-screened
@@ -318,7 +318,7 @@ ahf.Acero 1.0	R4 portfolio	untouched		low	5	3	95.2	98.7	99.8	sr	98.5	3.5	4.6	3.2
 ary.micro.Weak 1.2	R3 keys	surfkey	surfKeys	mid	3	1	81.7	85.2	86.1	ns	81.1	3.5	4.4	-0.6	0.0029	0.071	0.053	25.5	19.4	not-screened
 oog.nano.MagicD2 2.4	R3 keys	untouched		mid	5	5	91.4	94.9	95.6	ns	94.8	3.5	4.2	3.3	0.0029	0.075	0.051	13.3	10.0	not-screened
 qohnil.blot.BlotBot 3.61	R2 chaser	untouched		close	4	4	85.0	88.5	88.7	ns	86.2	3.5	3.7	1.2	0.0029	0.132	0.095	25.7	19.0	not-screened
-sam.ChipmunkDuelist 1.0	R3 keys	surfkey	surfKeys	mid	5	1	92.6	96.1	96.2	ns	95.6	3.5	3.6	3.0	0.0029	0.056	0.03	9.8	5.2	not-screened
+sam.ChipmunkDuelist 1.0	R3 keys	surfkey	surfKeys	mid	5	1	92.6	96.1	96.2	ns	95.6	3.5	3.6	3.0	0.0029	0.056	0.03	9.8	5.2	screened-none rca-b3-6seed
 lorneswork.Predator 1.0	R3 keys	lever	stopGos	mid	6	4	96.0	99.5	99.5	bb	98.0	3.5	3.5	2.0	0.0029	0.054	0.004	7.1	0.7	not-screened
 populations.TrainStoopidbot 0.01	R3 keys	lever	stopGoShifts	mid	6	2	95.4	98.9	98.9	bb	98.3	3.5	3.5	2.9	0.0029	0.052	0.022	4.9	2.3	not-screened
 EH.Pegasus 0.113	R4 portfolio	untouched		low	6	3	95.8	99.3	99.3	bb	97.4	3.5	3.5	1.6	0.0029	0.03	0.01	4.3	1.2	not-screened
@@ -340,10 +340,10 @@ qwaker00.Gandhi 1.2	R4 portfolio	untouched		low	5	3	94.9	98.2	98.2	bb	97.6	3.3	3
 nosteel.Welby 0.0.3	R3 keys	untouched		mid	6	4	96.1	99.3	99.4	ns	96.7	3.2	3.3	0.6	0.0027	0.059	0.004	8.7	0.7	not-screened
 jcz.linio.Linio 2.0.H	R2 chaser	untouched		close	5	4	92.0	95.2	95.2	bb	93.4	3.2	3.2	1.4	0.0027	0.121	0.1	14.0	7.7	not-screened
 doka.Shinigami 2.2	R4 portfolio	surfkey	surfKeys	low	4	5	90.2	93.4	93.4	bb	91.2	3.2	3.2	1.0	0.0027	0.035	0.031	10.0	9.5	not-screened
-kawigi.mini.Fhqwhgads 1.1	R3 keys	shield	aims	mid	4	2	92.4	95.5	99.5	og	94.8	3.1	7.1	2.3	0.0026	0.071	0.004	0.8	2.7	not-screened
+kawigi.mini.Fhqwhgads 1.1	R3 keys	shield	aims	mid	4	2	92.4	95.5	99.5	og	94.8	3.1	7.1	2.3	0.0026	0.071	0.004	0.8	2.7	screened-none rca-b3-6seed
 ry.LightningBug 1.0	R4 portfolio	lever	stopGoShifts	low	4	2	94.0	97.1	99.3	og	94.2	3.1	5.3	0.2	0.0026	0.042	0.002	7.9	0.8	not-screened
 pmc.SniperBot 1.0	R2 chaser	untouched		close	6	2	93.7	96.8	98.6	sr	96.5	3.1	4.9	2.8	0.0026	0.113	0.066	11.3	5.6	not-screened
-kawigi.robot.Girl 1.2	R4 portfolio	untouched		low	6	3	92.5	95.6	95.9	ns	95.2	3.1	3.4	2.7	0.0026	0.046	0.018	8.5	3.9	not-screened
+kawigi.robot.Girl 1.2	R4 portfolio	untouched		low	6	3	92.5	95.6	95.9	ns	95.2	3.1	3.4	2.7	0.0026	0.046	0.018	8.5	3.9	screened-none rca-b3-6seed
 squidM.SquidmanNano 1.0	R3 keys	untouched		mid	6	4	96.1	99.2	99.3	ns	98.6	3.1	3.2	2.5	0.0026	0.09	0.006	11.6	0.7	not-screened
 kawigi.nano.FunkyChicken 1.1	R3 keys	shield	aims	mid	5	2	91.4	94.5	94.5	bb	89.5	3.1	3.1	-1.9	0.0026	0.066	0.001	3.8	0.5	not-screened
 romz.robot.guessfactor.TeasingFox 0.2	R2 chaser	untouched		close	6	3	88.8	91.9	91.9	bb	89.3	3.1	3.1	0.5	0.0026	0.102	0.079	16.9	13.2	not-screened
@@ -354,7 +354,7 @@ jab.DiamondStealer 5	R3 keys	surfkey	surfKeys	mid	5	5	87.8	90.9	90.9	bb	86.6	3.1
 ender.EnderRobot 1.1	R4 portfolio	lever	stopGos	low	6	2	95.6	98.7	98.7	bb	96.8	3.1	3.1	1.2	0.0026	0.044	0.007	8.8	1.7	not-screened
 dft.Krazy 1.5	R3 keys	untouched		mid	6	6	90.9	94.0	94.0	bb	92.7	3.1	3.1	1.8	0.0026	0.055	0.047	11.6	11.2	not-screened
 dft.Freddie 1.32	R4 portfolio	lever	stopGos	low	5	2	92.6	95.6	97.6	sg	95.0	3.0	5.0	2.4	0.0025	0.008	0.022	1.4	5.8	not-screened
-robar.haiku.Spike 1.0	R4 portfolio	untouched		low	6	2	92.9	95.9	97.7	sr	95.4	3.0	4.8	2.5	0.0025	0.043	0.039	8.1	8.6	not-screened
+robar.haiku.Spike 1.0	R4 portfolio	untouched		low	6	2	92.9	95.9	97.7	sr	95.4	3.0	4.8	2.5	0.0025	0.043	0.039	8.1	8.6	screened-none rca-b3-6seed
 Grystrion.TrackerWO 1.0	R3 keys	surfkey	surfKeys	mid	6	2	93.3	96.3	97.6	jh	96.8	3.0	4.3	3.5	0.0025	0.087	0.032	11.3	3.7	not-screened
 casey.Flump 1.0	R3 keys	lever	stopGoShifts	mid	5	2	88.9	91.9	92.6	ns	89.5	3.0	3.7	0.5	0.0025	0.081	0.029	18.3	8.0	not-screened
 ntc.Lasers.Lasers 0.9	R3 keys	untouched		mid	5	3	90.0	93.0	93.2	ds	92.0	3.0	3.2	2.0	0.0025	0.085	0.062	12.7	11.1	not-screened
@@ -373,7 +373,7 @@ oog.nano.SavantWS 0.1	R4 portfolio	surfkey	surfKeys	low	6	3	95.8	98.7	99.1	sr	98
 rus.vv.Snezhok 1.1	R4 portfolio	surfkey	surfKeys	low	6	4	95.4	98.3	98.7	dm	98.1	2.9	3.3	2.7	0.0024	0.025	0.009	4.5	1.6	not-screened
 mz.Movement 1.8	R4 portfolio	untouched		low	6	2	96.5	99.4	99.4	bb	98.1	2.9	2.9	1.6	0.0024	0.017	0.001	3.5	0.3	not-screened
 nic.Nicator 2.4	R4 portfolio	untouched		low	5	1	95.4	98.3	98.3	bb	96.0	2.9	2.9	0.6	0.0024	0.031	0.008	5.2	1.1	not-screened
-sgp.ShiningBeetle 1.1	R3 keys	surfkey	surfKeys	mid	6	3	92.2	95.0	99.3	sg	95.1	2.8	7.1	2.9	0.0024	0.072	0.023	15.1	5.1	not-screened
+sgp.ShiningBeetle 1.1	R3 keys	surfkey	surfKeys	mid	6	3	92.2	95.0	99.3	sg	95.1	2.8	7.1	2.9	0.0024	0.072	0.023	15.1	5.1	screened-none rca-b3-6seed
 spinnercat.CopyKat 1.2.3	R3 keys	shield	aims	mid	5	1	90.0	92.8	94.5	sg	89.1	2.8	4.5	-0.9	0.0024	0.058	0.039	20.1	14.9	not-screened
 ethdsy.Malacka 2.4	R3 keys	surfkey	surfKeys	mid	5	3	93.9	96.7	97.9	jh	96.0	2.8	4.0	2.0	0.0024	0.087	0.037	9.2	4.0	not-screened
 vort.Chaser 0.0.3	R2 chaser	untouched		close	6	3	96.5	99.3	99.8	sr	99.1	2.8	3.3	2.6	0.0024	0.129	0.03	4.3	1.8	not-screened
@@ -412,7 +412,7 @@ tkt.RedShift 1.1.CS.0	R3 keys	untouched		mid	5	2	97.3	99.8	99.9	ns	99.2	2.5	2.6	
 jcs.Seth 1.8	R4 portfolio	untouched		low	6	3	97.0	99.5	99.5	bb	98.7	2.5	2.5	1.7	0.0021	0.034	0.006	1.8	0.6	not-screened
 EH.nano.NightBird M	R4 portfolio	untouched		low	6	1	97.2	99.7	99.7	bb	99.2	2.5	2.5	2.0	0.0021	0.006	0.003	1.1	0.6	not-screened
 wilson.Chameleon 0.91	R4 portfolio	shield	aims	low	3	3	94.1	96.5	98.8	sg	90.9	2.4	4.7	-3.2	0.002	0.04	0.001	15.3	0.9	not-screened
-elloco.Kabuto 0.2r	R3 keys	surfkey	surfKeys	mid	6	2	90.1	92.5	94.6	jh	92.5	2.4	4.5	2.5	0.002	0.061	0.066	11.6	14.9	not-screened
+elloco.Kabuto 0.2r	R3 keys	surfkey	surfKeys	mid	6	2	90.1	92.5	94.6	jh	92.5	2.4	4.5	2.5	0.002	0.061	0.066	11.6	14.9	screened-none rca-b3-6seed
 ar.TheoryOfEverything 1.2.1	R4 portfolio	lever	stopGoShifts	low	5	3	93.0	95.4	97.0	ns	90.2	2.4	4.0	-2.8	0.002	0.046	0.019	13.1	5.9	not-screened
 lj.Dapps 0.2	R3 keys	untouched		mid	4	5	86.1	88.5	89.3	ns	86.5	2.4	3.2	0.5	0.002	0.073	0.055	23.2	17.1	not-screened
 gg.Squaraus 0.6	R4 portfolio	untouched		low	6	1	95.9	98.3	98.9	jh	98.5	2.4	3.0	2.6	0.002	0.037	0.02	4.4	2.1	not-screened
@@ -445,7 +445,7 @@ uccc.Scrapple 1.0	R4 portfolio	untouched		low	6	4	97.7	100.0	100.0	ds	100.0	2.3	
 nat.nano.OcnirpSNG 1.0b	R4 portfolio	shield	aims	low	4	1	97.1	99.4	99.4	bb	91.7	2.3	2.3	-5.4	0.0019	0.002	0.005	0.7	2.2	not-screened
 amc.ROBv301 1.1	R3 keys	untouched		mid	6	4	97.4	99.7	99.7	bb	99.2	2.3	2.3	1.8	0.0019	0.064	0.01	6.3	0.9	not-screened
 rz.GlowBlowMelee 1.4	R4 portfolio	shield	stills	low	4	1	87.0	89.2	92.5	og	89.0	2.2	5.5	2.0	0.0018	0.03	0.014	14.1	7.3	not-screened
-pez.gloom.GloomyDark 0.9.2	R4 portfolio	shield	aims	low	4	4	94.7	96.9	99.7	og	97.8	2.2	5.0	3.1	0.0018	0.003	0.0	2.3	0.0	not-screened
+pez.gloom.GloomyDark 0.9.2	R4 portfolio	shield	aims	low	4	4	94.7	96.9	99.7	og	97.8	2.2	5.0	3.1	0.0018	0.003	0.0	2.3	0.0	screened-none rca-b3-6seed
 m3thos.mini.Eva01 0.5.5	R3 keys	surfkey	surfKeys	mid	6	3	95.2	97.4	99.3	sg	97.2	2.2	4.1	2.0	0.0018	0.071	0.001	10.5	0.3	not-screened
 cw.megas.Polar 3.2	R3 keys	untouched		mid	5	2	84.2	86.4	88.0	ns	80.7	2.2	3.8	-3.5	0.0018	0.08	0.061	22.9	18.0	not-screened
 nexus.Prototype 1.0	R4 portfolio	untouched		low	6	4	94.5	96.7	97.8	sr	96.8	2.2	3.3	2.3	0.0018	0.032	0.024	4.5	3.3	not-screened
