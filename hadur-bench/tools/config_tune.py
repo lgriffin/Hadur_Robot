@@ -21,7 +21,7 @@ low end above 0 against c and against aa. Each stage resumes from its work folde
 
 Read a result as a candidate only: pooled leads across robots are a reason to look, never to ship.
 """
-import argparse, csv, json, math, os, re, subprocess, sys
+import argparse, csv, json, math, os, re, shutil, subprocess, sys
 from collections import defaultdict
 
 LEAD = 2.0
@@ -66,7 +66,16 @@ def build(work, tag, ablation, config_lines=None, suffix=None):
     m = re.search(r'built (\S+)\s+--robot "([^"]+)"', out)
     if rc != 0 or not m:
         sys.exit("build %s failed:\n%s" % (tag, out[-800:]))
-    return m.group(1), m.group(2)
+    # The build writes a jar named only by its tag, which another work folder would overwrite; keep this run's copy.
+    jars = os.path.join(a_work_abs(work), "jars")
+    os.makedirs(jars, exist_ok=True)
+    keep = os.path.join(jars, os.path.basename(m.group(1)))
+    shutil.copyfile(m.group(1), keep)
+    return keep, m.group(2)
+
+
+def a_work_abs(work):
+    return os.path.abspath(work)
 
 
 def run_bench(work, panel, arms, seeds, seed_base, label):
