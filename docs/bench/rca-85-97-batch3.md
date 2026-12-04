@@ -40,7 +40,9 @@ seen on strong learners before, not one situation a per-robot knob can switch of
 ### The shield group
 
 - **SHAM.WOW**: we shield (stand still 79% of the time, shoot down 76%) and deal 394 a battle. DrussGT stands still
-  34%, shoots down 37%, and deals 2,523. The shield costs us the damage points and 1.2 lost rounds a battle.
+  34%, shoots down 37%, and deals 2,523. The shield costs us the damage points and 1.2 lost rounds a battle. Taking
+  SHAM.WOW, Robovirus and Squirrel (the starved robots of batches 1-3) off the shield list so that we surf them cost
+  9.5, 6.0 and 5.9 points against master on 10 seeds (370000+): the shield is still the better of our two modes there.
 - **GloomyDark and Fhqwhgads**: both sides shield and shoot down 94-99%, but the bullets that get through hit us
   more often (Fhqwhgads: 5.6% of its shots against DrussGT's 0.35%), almost all of them head-on.
 
