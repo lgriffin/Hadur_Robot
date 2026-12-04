@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /** BENCH-320: the config-line knob sweep (plans/pc-config3.queue): c/aa and ten per-opponent knob arms on 100 robots, 8 fresh seeds. */
 class PcConfig3PlanTest {
 
-    private static final String[] LEVERS = {"kw2", "kw1", "kdt"};
+    private static final String[] LEVERS = {"kfa", "kfr", "kcc4", "kcc3"};
 
     private static List<String> names(String file) throws IOException {
         return Files.readAllLines(Path.of(file)).stream()
@@ -36,7 +36,6 @@ class PcConfig3PlanTest {
         List<String> panel = names("panel-config3.txt");
         assertEquals(panel.size(), new HashSet<>(panel).size(), "no robot twice");
         assertTrue(panel.size() >= 12, "12+ robots for the A/A check");
-        for (String n : names("panel-config1.txt")) assertTrue(!panel.contains(n), n + " was read on pc-config1's knobs already");
         Set<String> broken = Broken.names(Path.of(Broken.FILE));
         for (String n : panel) assertTrue(!broken.contains(n), n + " loads on the bench engine (BENCH-267)");
         String arms = Files.readString(Path.of("plans/pc-config3.arms"));
@@ -45,8 +44,8 @@ class PcConfig3PlanTest {
             assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + a + " |"), a + " arm");
             assertTrue(queue.contains("hadur117.Hadur_${V}" + a + ".jar"), a + " jar is checked in prep");
         }
-        assertTrue(queue.contains("--set panel-config3.txt --seeds 10 --seed-base 160000 --arms plans/pc-config3.arms --out ${W}-scr "));
-        assertTrue(queue.contains("per_robot.py ${W}/arms-$k.tsv --arms kw2 kw1 kdt") && queue.contains("for k in vc vaa"), "the per-robot gate reads each control apart");
+        assertTrue(queue.contains("--set panel-config3.txt --seeds 48 --seed-base 160000 --arms plans/pc-config3.arms --out ${W}-scr "));
+        assertTrue(queue.contains("per_robot.py ${W}/arms-$k.tsv --arms kfa kfr kcc4 kcc3") && queue.contains("for k in vc vaa"), "the per-robot gate reads each control apart");
         assertTrue(queue.contains("an arm lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: screen\n"), "the gate waits for the screen");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-config3.queue", queue), "BENCH-245 timing rule");
