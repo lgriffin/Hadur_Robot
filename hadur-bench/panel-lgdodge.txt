@@ -1,0 +1,25 @@
+# BENCH-320 pc-lgdodge: the 24 learning-gun robots that hit master hardest against DrussGT (docs/bench/rca-85-97-batch1..3.md)
+sam.ChipmunkDuelist 1.0 | rank661-band5 | sam.ChipmunkDuelist_1.0.jar
+ary.nano.ColorNanoP 1.1 | rank470-band5 | ary.nano.ColorNanoP_1.1.jar
+cre.Karolos 0.32 | rank465-band5 | cre.Karolos_0.32.jar
+sgp.SleepingGoat 1.1 | rank837-band6 | sgp.SleepingGoat_1.1.jar
+apc.botM 3.0 | rank600-band5 | apc.botM_3.0.jar
+hamilton.Hamilton 1.0 | rank687-band5 | hamilton.Hamilton_1.0.jar
+nz.jdc.nano.AralT 1.1 | rank464-band5 | nz.jdc.nano.AralT_1.1.jar
+sgp.ShiningBeetle 1.1 | rank854-band6 | sgp.ShiningBeetle_1.1.jar
+ntc.Knowledge 1.1 | rank639-band5 | ntc.Knowledge_1.1.jar
+ultra.Defender 1.2 | rank471-band5 | ultra.Defender_1.2.jar
+robar.haiku.Spike 1.0 | rank899-band6 | robar.haiku.Spike_1.0.jar
+stelo.MoojukNano 1.2 | rank794-band6 | stelo.MoojukNano_1.2.jar
+ntw.Sighup 1.5 | rank1021-band6 | ntw.Sighup_1.5.jar
+nanoskank.NanoSkank 1.0 | rank884-band6 | nanoskank.NanoSkank_1.0.jar
+sos.SOS 1.0 | rank267-band4 | sos.SOS_1.0.jar
+shrub.Vapour v159 | rank458-band5 | shrub.Vapour_v159.jar
+genprog.Zafaran 1.0 | rank1084-band6 | genprog.Zafaran_1.0.jar
+genprog.Gajeel 1.0 | rank1070-band6 | genprog.Gajeel_1.0.jar
+kawigi.robot.Girl 1.2 | rank822-band6 | kawigi.robot.Girl_1.2.jar
+krzysiek.robbo2.Robbo 1.0.0 | rank455-band5 | krzysiek.robbo2.Robbo_1.0.0.jar
+sadoner.killer 0.2 | rank656-band5 | sadoner.killer_0.2.jar
+dcs.Eater_of_Worlds 1.1.3-A | rank1055-band6 | dcs.Eater_of_Worlds_1.1.3-A.jar
+test.Podgy 4.0 | rank1020-band6 | test.Podgy_4.0.jar
+ncj.MoxieBot 1.0 | rank1180-band6 | ncj.MoxieBot_1.0.jar

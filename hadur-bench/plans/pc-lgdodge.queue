@@ -1,0 +1,48 @@
+# 1v1 diagnostic (BENCH-320): how strong surfers dodge the learning guns that hit us hardest. No lever, no gate.
+# The 85-97 band root causes (docs/bench/rca-85-97-batch1.md to batch3.md) found the learning guns of 24 robots hit
+# master 1.2-2.8 times as hard as they hit DrussGT, spread over the whole fight. This card runs master and eight strong
+# surfers (BeepBoop, Diamond, Shadow, Saguaro, Gilgalad, Wavelet, Dookious, DrussGT) against those 24 robots on the same
+# 3 seeds with truth logs, then ranks the arms by learning-gun hit rate and sets their movement beside ours
+# (tools/lg_dodge.py over tools/enemy_bullets.py): distance, lateral speed, stops, reversals, wall time, approach and
+# how flat each arm's visited guess factors are. The movement change for master is designed from that table.
+#
+# Why it should win (the PC card rule of 2026-11-03): it is a diagnostic, run on the PC because it is free for
+# diagnostics today; 648 battles would take the cloud box most of a day.
+#
+# Stop rules (docs/bench/watch.md): the bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-lgdodge --fresh
+# 124 live-match battles and 24 robots x 9 arms x 3 seeds = 648 study battles: 772. Allow 2 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lgdodge
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-lgdodge.txt && ./fetch-opponents.sh --set plans/lgdodge-surfers.txt && for j in $(grep -hv "^#" panel-lgdodge.txt plans/lgdodge-surfers.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-lgdodge-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lgdodge-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+study | ./bench-top20.sh ${C} ${P} --set panel-lgdodge.txt --seeds 3 --seed-base 139700 --arms plans/pc-lgdodge.arms --out ${W} --label pc-lgdodge --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | python3 tools/enemy_bullets.py ${W} ${W}/bullets.tsv && python3 tools/lg_dodge.py ${W}/bullets.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-lgdodge.md --out-tsv ${OUT}/pc-lgdodge-arm-robot.tsv && (python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-lgdodge-scores.md || true)
+  after: study
+
+pr | bash tools/open_results_pr.sh claude/pc-lgdodge-results "Learning-gun dodge diagnostic: master and eight strong surfers against 24 learning guns" ${OUT}/pc-lgdodge-livematch.md ${OUT}/*_pc-lgdodge*.md ${OUT}/pc-lgdodge-arm-robot.tsv
+  after: read

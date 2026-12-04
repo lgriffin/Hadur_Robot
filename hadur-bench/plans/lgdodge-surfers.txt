@@ -1,0 +1,9 @@
+# BENCH-320 pc-lgdodge: the surfers that play the learning-gun panel beside master (fetched as opponents, run as arms)
+kc.mega.BeepBoop 2.0 | rank1-band1 | kc.mega.BeepBoop_2.0.jar
+voidious.Diamond 1.8.22 | rank8-band1 | voidious.Diamond_1.8.22.jar
+abc.Shadow 3.83c | rank27-band2 | abc.Shadow_3.83c.jar
+oog.mega.saguaro.Saguaro 1.1.4 | rank2-band1 | oog.mega.saguaro.Saguaro_1.1.4.jar
+aw.Gilgalad 1.99.5c | rank14-band2 | aw.Gilgalad_1.99.5c.jar
+pc.Wavelet 1.5 | rank16-band2 | pc.Wavelet_1.5.jar
+voidious.Dookious 1.573c | rank21-band2 | voidious.Dookious_1.573c.jar
+jk.mega.DrussGT 3.1.20 | rank4-band1 | jk.mega.DrussGT_3.1.20.jar
