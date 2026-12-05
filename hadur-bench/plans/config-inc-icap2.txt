@@ -1,0 +1,1 @@
+pow.cap=0.2 frst.Incognito 1.1

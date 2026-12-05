@@ -1,0 +1,10 @@
+# pc-incognito (BENCH-318): c is master, aa its A/A copy; every other arm is master with one config line for the one robot (plans/config-inc-<arm>.txt)
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+ib25 | hadur117.Hadur 3.25.1ib25 | bisect/hadur117.Hadur_3.25.1ib25.jar
+ib40 | hadur117.Hadur 3.25.1ib40 | bisect/hadur117.Hadur_3.25.1ib40.jar
+icap2 | hadur117.Hadur 3.25.1icap2 | bisect/hadur117.Hadur_3.25.1icap2.jar
+ig20 | hadur117.Hadur 3.25.1ig20 | bisect/hadur117.Hadur_3.25.1ig20.jar
+ig30 | hadur117.Hadur 3.25.1ig30 | bisect/hadur117.Hadur_3.25.1ig30.jar
+ig45 | hadur117.Hadur 3.25.1ig45 | bisect/hadur117.Hadur_3.25.1ig45.jar
+ig60 | hadur117.Hadur 3.25.1ig60 | bisect/hadur117.Hadur_3.25.1ig60.jar
