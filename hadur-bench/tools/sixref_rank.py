@@ -76,7 +76,7 @@ def main():
         ranked = sorted(gaps.items(), key=lambda kv: kv[1][0], reverse=True)
         best, (bg, bse) = ranked[0]
         row["best"], row["gap_best"] = best, bg
-        row["se"] = 0.0 if math.isnan(bse) else bse
+        row["se"] = 10.0 if math.isnan(bse) else bse  # one seed: no spread to read, so shrink hard
         row["gap_second"] = ranked[1][1][0] if len(ranked) > 1 else float("nan")
         row["n_beat"] = sum(1 for _, (g, _) in ranked if g > 0)
         row["key"] = max(0.0, bg - row["se"])

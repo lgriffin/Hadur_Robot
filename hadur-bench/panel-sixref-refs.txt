@@ -1,6 +1,5 @@
-# BENCH-323 pc-sixref: the references as opponents, for the head-to-head step. Nullstride has no archive jar: prep copies it. prep adds the removed rival (placed by hand) in work/pc-sixref-h2h.txt.
+# BENCH-323 pc-sixref: the four archive jars the reference arms play from (fetch list only; the card never lists them as opponents).
 kc.mega.BeepBoop 2.0 | rank1-band1 | kc.mega.BeepBoop_2.0.jar
 jk.mega.DrussGT 3.1.20 | rank3-band1 | jk.mega.DrussGT_3.1.20.jar
 oog.mega.saguaro.Saguaro 1.1.4 | rank4-band1 | oog.mega.saguaro.Saguaro_1.1.4.jar
 frst.Incognito 1.1 | rank5-band1 | frst.Incognito_1.1.jar
-jd.Nullstride 2.3.3 | removed-band1 | jd.Nullstride_2.3.3.jar

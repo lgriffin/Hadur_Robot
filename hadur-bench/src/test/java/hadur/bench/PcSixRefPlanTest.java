@@ -38,7 +38,6 @@ class PcSixRefPlanTest {
         for (String ref : List.of("kc.mega.BeepBoop", "jk.mega.DrussGT", "oog.mega.saguaro.Saguaro", "frst.Incognito")) {
             assertTrue(field.stream().noneMatch(n -> n.startsWith(ref)), ref + " is an arm, not a field opponent");
         }
-        assertEquals(5, rows("panel-sixref-h2h.txt").size());
         assertTrue(!queue.contains("Umbra") && !Files.readString(Path.of("plans/sixref.arms")).contains("Umbra"), "the removed rival is not named");
         assertTrue(queue.contains("--set panel-sixref.txt --seeds 2 --seed-base 420000 --arms work/pc-sixref.arms"));
         assertTrue(queue.contains("--no-truth-log --set panel-sixref.txt"), "the scan runs without truth logs");
