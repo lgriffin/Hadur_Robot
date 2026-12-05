@@ -1,0 +1,18 @@
+# BENCH-322: the jars the pc-antiram defenders run as, in fetch-opponents set form (name | role | jar)
+jk.mega.DrussGT 3.1.20 | defender | jk.mega.DrussGT_3.1.20.jar
+kc.mega.BeepBoop 2.0 | defender | kc.mega.BeepBoop_2.0.jar
+abc.Shadow 3.83c | defender | abc.Shadow_3.83c.jar
+aw.Gilgalad 1.99.5c | defender | aw.Gilgalad_1.99.5c.jar
+darkcanuck.Gaff 1.50 | defender | darkcanuck.Gaff_1.50.jar
+davidalves.PhoenixOS 1.1 | defender | davidalves.PhoenixOS_1.1.jar
+lxx.Tomcat 3.68 | defender | lxx.Tomcat_3.68.jar
+rsalesc.mega.Knight 0.6.28 | defender | rsalesc.mega.Knight_0.6.28.jar
+pc.Wavelet 1.5 | defender | pc.Wavelet_1.5.jar
+jab.DiamondStealer 5 | defender | jab.DiamondStealer_5.jar
+dsekercioglu.mega.Raven 3.56j8 | defender | dsekercioglu.mega.Raven_3.56j8.jar
+bts.mega.Gnarly 1.4 | defender | bts.mega.Gnarly_1.4.jar
+kc.serpent.WaveSerpent 2.11 | defender | kc.serpent.WaveSerpent_2.11.jar
+voidious.Dookious 1.573c | defender | voidious.Dookious_1.573c.jar
+spinnercat.mega.Tardis 1.2 | defender | spinnercat.mega.Tardis_1.2.jar
+krillr.mega.Psyche 0.0.3 | defender | krillr.mega.Psyche_0.0.3.jar
+suh.mega.WaveSurferPG 1.06 | defender | suh.mega.WaveSurferPG_1.06.jar
