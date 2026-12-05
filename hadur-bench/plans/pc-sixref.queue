@@ -17,10 +17,22 @@
 # Nullstride and the rival have no archive jar. prep copies Nullstride from the RoboRumble client folders, needs the rival's jar placed by hand as
 # opponents/rival.jar, reads its robot name from the jar (tools/jar_robot.py) and adds the ru armin work/; it stops with a
 # clear message when either jar is missing.
-# Start it once the PC is free:
-#   git checkout master && git pull
-#   .\queue.ps1 run pc-sixref --fresh
-# 124 live-match battles + 16,926 scan (1,209 x 7 x 2) + 1,120 top-40 (40 x 7 x 4) = 18,170. Allow about 6 hours.
+# Steps for the PC session (the card needs every one):
+#   1. Jars. All are read from hadur-bench\opponents\ and none is committed to the repo:
+#        - BeepBoop, DrussGT, Saguaro, Incognito and the whole field: prep downloads them (fetch-opponents.sh).
+#        - Nullstride 2.3.3 has no archive copy: prep copies jd.Nullstride_2.3.3.jar from opponents\ or from the RoboRumble client folders
+#          (C:\RoboRumbleWorkers\rr01..rr06\robots). If neither has it, prep stops and says so.
+#        - The removed rival has no archive copy either: its jar must be placed BY HAND as opponents\rival.jar before the run. Prep reads the robot
+#          name from the jar itself and stops with "missing opponents/rival.jar" when the file is absent. The jar is kept with the project files.
+#   2. Start it once the PC is free (a second card on the same checkout collides on git checkout):
+#        git checkout master && git pull
+#        cd hadur-bench
+#        .\queue.ps1 run pc-sixref --fresh
+#   3. Watch it as on every card (docs/bench/pc-session.md): progress about every 30 minutes, a stop means a report to the owner and no restart without a go.
+#   4. When it ends the card opens the results PR claude/pc-sixref-results with the rank report (docs/bench/local/*_pc-sixref-rank.md, the per-robot
+#      table pc-sixref-rank.tsv, the scan rows pc-sixref-scan-arms.tsv) and the top-40 movement tables. Read the rank report and comment on the PR with
+#      the total gap of each reference to master (APS), the top 15 opponents by APS at stake and the opponents where two or more references beat master.
+#   Nothing is uploaded live and no robot changes.
 #
 set V = 3.25.1
 set P = --parallel 16 --failed-ok
