@@ -1,6 +1,7 @@
 package hadur117;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.shieldmode.ShieldList;
@@ -337,6 +338,19 @@ class ShieldListResourceTest {
         ShieldList list = ShieldList.parse(lines);
         for (String n : ShieldTableData.ramCircs()) assertTrue(list.ramCirc(n), n);
         assertTrue(!list.ramCirc("EH.Bolt 0.1"), "a robot with no ram-circ line");
+    }
+
+    @Test
+    @Tag("CONF-1")
+    @DisplayName("CONF-1: the shipped config table holds the three lines pc-locks rounds 49 and 50 locked")
+    void shippedConfigs() {
+        assertEquals(2 + 1, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo");
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (String c : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
+        ShieldList list = ShieldList.parse(lines);
+        assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("doka.Test 1.0"), "doka.Test line parses whole");
+        assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("krzysiek.robbo2.Robbo 1.0.0"), "Robbo line parses whole");
+        assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("tango.Recrimpo 2.51"), "Recrimpo line parses whole");
     }
 
     @Test
