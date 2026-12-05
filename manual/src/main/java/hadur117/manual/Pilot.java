@@ -39,6 +39,7 @@ final class Pilot extends BattleAdaptor {
     private final String us;
     private final boolean fire;
     private boolean trigger;
+    private volatile boolean done;
     /** Plan against the head-on line of each shot, as a robot that cannot see bullets must, instead of the bullet's true heading. */
     private final boolean blind;
     private final java.util.Map<Integer, Double> headOn = new java.util.HashMap<>();
@@ -94,6 +95,12 @@ final class Pilot extends BattleAdaptor {
     /** No key stays held once the battle is over. */
     @Override
     public void onBattleCompleted(robocode.control.events.BattleCompletedEvent e) {
+        release();
+    }
+
+    /** Lets go of every key for good; a turn that ends after this presses nothing. */
+    synchronized void release() {
+        done = true;
         set(false, false, false, false);
         hands.keyRelease(KeyEvent.VK_SPACE);
         trigger = false;
@@ -106,7 +113,7 @@ final class Pilot extends BattleAdaptor {
         for (IRobotSnapshot r : snap.getRobots()) {
             if (r.getName().startsWith(us)) me = r; else en = r;
         }
-        if (me == null || en == null || me.getState() == RobotState.DEAD) return;
+        if (done || me == null || en == null || me.getState() == RobotState.DEAD) return;
         if (fire) {
             // Hold the trigger only while we are not behind on energy, as Hadur's own fire rule does.
             boolean want = me.getEnergy() > en.getEnergy() - 2 || en.getEnergy() < 4;

@@ -94,8 +94,10 @@ public final class ManualPlay {
                 System.arraycopy(r, 0, results, 0, Math.min(2, r.length));
             }
         });
+        Pilot pilot = null;
         if ("true".equals(a.get("pilot"))) {
-            engine.addBattleListener(new Pilot(manual.getName(), "true".equals(a.get("fire")), "true".equals(a.get("blind"))));
+            pilot = new Pilot(manual.getName(), "true".equals(a.get("fire")), "true".equals(a.get("blind")));
+            engine.addBattleListener(pilot);
         }
         engine.setVisible(true);
         System.out.println("Driving " + manual.getNameAndVersion() + " against " + theirs.getNameAndVersion()
@@ -103,6 +105,7 @@ public final class ManualPlay {
             + " between car and screen steering). Recording to " + out.toAbsolutePath());
         engine.runBattle(new BattleSpecification(rounds, new BattlefieldSpecification(800, 600),
             new RobotSpecification[] {manual, theirs}), true);
+        if (pilot != null) pilot.release();
         harvester.awaitDrain(5000, 250);
         harvester.close();
         for (BattleResults r : results) {
