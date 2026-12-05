@@ -20,10 +20,11 @@ import robocode.control.snapshot.RobotState;
 /**
  * A stand-in for a person's hands: watches the battle through the engine's snapshots and presses
  * W A S D on the real window with {@link java.awt.Robot}, so {@link hadur117.Manual} sees the same
- * key events a person would send. It never fires. Each turn it tries nine moves (eight directions
+ * key events a person would send. Each turn it tries nine moves (eight directions
  * and standing still), rolls our body forward under each with the engine's acceleration and turn
  * rules, and presses the move whose path stays furthest from the enemy bullets in the air,
- * away from the walls and inside a comfortable range of the enemy.
+ * away from the walls and inside a comfortable range of the enemy. It fires only when told to, by holding
+ * space, which has {@link hadur117.Manual} fire its automatic gun whenever the gun is cool.
  */
 final class Pilot extends BattleAdaptor {
 
@@ -36,14 +37,16 @@ final class Pilot extends BattleAdaptor {
 
     private final Robot hands;
     private final String us;
+    private final boolean fire;
     private final Random rnd = new Random(7);
     private boolean w, a, s, d;
     private boolean armed;
     private int current;
     private int hold;
 
-    Pilot(String us) throws java.awt.AWTException {
+    Pilot(String us, boolean fire) throws java.awt.AWTException {
         this.us = us;
+        this.fire = fire;
         this.hands = new Robot();
     }
 
@@ -51,6 +54,8 @@ final class Pilot extends BattleAdaptor {
     public void onRoundStarted(RoundStartedEvent e) {
         // The robot clears its keys at a round start, so the keys must be pressed afresh.
         set(false, false, false, false);
+        hands.keyRelease(KeyEvent.VK_SPACE);
+        if (fire) hands.keyPress(KeyEvent.VK_SPACE);
         current = 0;
         hold = 0;
         if (!armed) {
@@ -139,7 +144,10 @@ final class Pilot extends BattleAdaptor {
             if (v * side >= 0) v += side; else v += side * 2;
             v = Math.max(-8, Math.min(8, v));
         }
-        return new double[] {x + Math.sin(h) * v, y + Math.cos(h) * v, h, v};
+        double nx = Math.max(18, Math.min(W - 18, x + Math.sin(h) * v));
+        double ny = Math.max(18, Math.min(H - 18, y + Math.cos(h) * v));
+        if (nx != x + Math.sin(h) * v || ny != y + Math.cos(h) * v) v = 0; // the engine stops a body at a wall
+        return new double[] {nx, ny, h, v};
     }
 
     private static double norm(double a) {

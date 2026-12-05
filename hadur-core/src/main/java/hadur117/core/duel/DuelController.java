@@ -18,6 +18,7 @@ import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
 import hadur117.core.move.SimpleAimLock;
 import hadur117.core.move.GunMimics;
+import hadur117.core.move.ShuffleDodge;
 import hadur117.core.move.StopAndGo;
 import hadur117.core.physics.ShotDodger;
 import hadur117.core.move.HitForensics;
@@ -395,6 +396,7 @@ public final class DuelController {
         if (moveController.shotDodger() != null) on.add("dodger");
         if (dodgePlanOn) on.add("plan");
         if (stopAndGo != null) on.add("stopgo");
+        if (shuffle != null) on.add("shuffle");
         if (heatJitOn) on.add("heatjit");
         if (velJitterOn) on.add("veljit");
         if (speedBandOn) on.add("speedband");
@@ -436,6 +438,8 @@ public final class DuelController {
         aimVelocityCount = 0;
         roundEnemyShot = Long.MIN_VALUE;
         if (stopAndGo != null) stopAndGo.initRound();
+        if (shuffle != null) shuffle.initRound();
+        shuffleDrained = false;
         if (shield != null) shield.newRound(round);
         recover();
         // The history of the enemy's movement starts with the round; recover() marked it unknown.
@@ -985,6 +989,15 @@ public final class DuelController {
         } else if (clinchOn) {
             // MOVE-75: touching the enemy, nothing can be dodged; leave on the heading that ends furthest from it.
             clinchBreak.move(orders, currentState(in), lastEnemyLocation);
+        } else if (shuffle != null && !shuffleEngaged(in)) {
+            // MOVE-97: stand, and sidestep late out of each shot's head-on line; the waves still teach the views.
+            List<Wave> shots = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                Wave w = moveController.findSurfableWave(i, currentState(in));
+                if (w == null) break;
+                shots.add(w);
+            }
+            shuffle.move(orders, currentState(in), lastEnemyLocation, shots, in.time());
         } else if (stopAndGo != null) {
             // POISON-1: stop while the enemy's gun cools, go once it has fired; the waves still teach the views.
             stopAndGo.move(orders, currentState(in), lastEnemyLocation, enemyGunHeat(in).at(in.time()),
@@ -1015,6 +1028,26 @@ public final class DuelController {
         if (!moveController.planIntervals().isEmpty()) planTime = in.time();
         // RADAR-1: no scan this tick or the one before, so the lock has lost it.
         if (in.time() - lastScanTime > reacquireAfter) reacquire(in, orders);
+    }
+
+    /**
+     * MOVE-97 variant 2: whether the shuffle has handed back to the surf and the gun. It does once the enemy is
+     * under {@link #SHUFFLE_ENGAGE_BELOW} energy, or when no shot of its has come for {@link #SHUFFLE_QUIET} ticks
+     * (nothing is draining it); the hand-back lasts the round. Variant 1 never holds back: it is always engaged
+     * as far as the gun goes, and it never hands the movement back.
+     */
+    private boolean shuffleEngaged(BotInput in) {
+        if (!shuffleDrain) return false;
+        if (!shuffleDrained && lastEnemyEnergy > 0 && lastEnemyEnergy < SHUFFLE_ENGAGE_BELOW
+                || !shuffleDrained && in.time() - Math.max(0, roundEnemyShot) > SHUFFLE_QUIET) {
+            shuffleDrained = true;
+        }
+        return shuffleDrained;
+    }
+
+    /** MOVE-97 variant 2: our shots wait while the enemy drains itself. */
+    private boolean shuffleHoldsFire(BotInput in) {
+        return shuffle != null && shuffleDrain && !shuffleEngaged(in);
     }
 
     /**
@@ -1227,6 +1260,16 @@ public final class DuelController {
     private int aimVelocityCount;
     /** POISON-2: stop-and-go against this opponent, or null when it is not played. */
     private StopAndGo stopAndGo;
+    /** MOVE-97: the shuffle dodge, null unless the opponent's config line turns it on. */
+    private ShuffleDodge shuffle;
+    /** MOVE-97 variant 2: the enemy energy under which the shuffle hands back. */
+    static final double SHUFFLE_ENGAGE_BELOW = 40.0;
+    /** MOVE-97 variant 2: ticks without an enemy shot after which the shuffle hands back. */
+    static final int SHUFFLE_QUIET = 250;
+    /** MOVE-97 variant 2: hold our fire and shuffle until the enemy is drained, then play as usual. */
+    private boolean shuffleDrain;
+    /** MOVE-97 variant 2: the drain is over for this round. */
+    private boolean shuffleDrained;
     /** POISON-1: the fire tick of the enemy's last shot detected this round. */
     private long roundEnemyShot = Long.MIN_VALUE;
     /** DODGE-1: ticks the averaged linear aim averages our velocity over. */
@@ -1609,6 +1652,8 @@ public final class DuelController {
         contactSlideOn = false;
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
+        shuffle = null;
+        shuffleDrain = false;
         gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
         gunController.setUndecayed(GunDesign.UNDECAYED);
@@ -1907,6 +1952,9 @@ public final class DuelController {
             stopAndGo = pre > 0 ? new StopAndGo(battleField, pre) : null;
             stopGoTicks = pre;
         }
+        int shuffleKind = (int) c.get(Knob.MOV_SHUFFLE, 0);
+        shuffle = shuffleKind > 0 ? new ShuffleDodge(battleField) : null;
+        shuffleDrain = shuffleKind == 2;
         applyOpeningGun();
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
@@ -2516,7 +2564,7 @@ public final class DuelController {
             && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
-                && mayFire && !end4 && !gapHold) {
+                && mayFire && !end4 && !gapHold && !shuffleHoldsFire(in)) {
             orders.fire(firePower);
             lastFiredPower = firePower;
             lastGunWave.firingWave = true;

@@ -62,15 +62,15 @@ bench to confirm before anything is merged.
 ## A scripted pilot
 
 `--pilot true` has `ManualPlay` press the keys itself, through `java.awt.Robot` on the real window, so
-`Manual` sees the same key events a person sends. The pilot never fires. Each turn it rolls the body
+`Manual` sees the same key events a person sends. The pilot fires only with `--fire true`, which holds space so the robot fires its automatic gun whenever it is cool. Each turn it rolls the body
 forward under nine moves (eight directions and standing still) with the engine's acceleration and turn
 rules and presses the one whose path stays furthest from the enemy bullets in the air, off the walls and
 inside 250 to 650 px of the enemy. It reads the bullets from the engine's snapshots, so it sees them
 exactly, and acts two turns after it decides. It is a way to run movement trials without a person, not a
 copy of a person's play.
 
-A robot that never fires changes the opponent: a shooter that misses spends its energy and can disable
-itself, so rounds end by the opponent running dry. Compare hits per real shot, not rounds won.
+A pilot that does not fire changes the opponent: a shooter that misses spends its energy and can disable
+itself, so rounds end by the opponent running dry. Compare hits per real shot, not rounds won, or let the pilot fire back.
 
 `hadur-bench/tools/manual_paths.py RECORDING OUT.png` plots our path and the enemy's per round, with the
 hits marked.

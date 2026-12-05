@@ -88,6 +88,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flee-rate` | 0 to 8 | closing speed that starts it (2) | none |
 | Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
 | Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
+| Movement | `mov.shuffle` | 0 or 1 | MOVE-97: stand in a tight patch and sidestep late out of each shot's head-on line, instead of the surf | none |
 | Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |
 | Movement | `mov.decay` | 1 to 5 | decay divisor of the surf's decaying views (1.8) | none |
 | Movement | `mov.wall-stick` | 100 to 220 | wall smoothing reach for the surf's heading, px (160) | none |
