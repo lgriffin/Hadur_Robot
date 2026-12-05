@@ -1,0 +1,1 @@
+pow.b0=0.25,pow.b1=0.25,pow.b2=0.25,pow.b3=0.25 frst.Incognito 1.1

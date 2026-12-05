@@ -18,6 +18,12 @@ import org.junit.jupiter.api.Test;
 class OpponentConfigTest {
 
     @Test
+    void aQuarterPowerBandParsesAndOneUnderTheFloorDoesNot() {
+        assertNotNull(OpponentConfig.parse("pow.b0=0.25,pow.b1=0.25,pow.b2=0.25,pow.b3=0.25"), "0.25 band is in range");
+        assertNull(OpponentConfig.parse("pow.b0=0.05"), "0.05 band is under the floor");
+    }
+
+    @Test
     @Tag("CONF-1")
     @DisplayName("a config holds a value for each knob its settings name and nothing for the rest")
     void settingsParse() {

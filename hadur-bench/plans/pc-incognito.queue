@@ -1,0 +1,62 @@
+# 1v1, energy-spend lines against the one robot that now beats us 75 to 25 live (BENCH-318): a pilot, then the main read.
+# Arms: c master, aa its A/A copy, and seven lines for frst.Incognito 1.1 alone (plans/config-inc-<arm>.txt):
+#   ib25 / ib40  pow.b0..b3 = 0.25 / 0.4: the gun's power scaled by that factor in every energy band (the finishing rules stay free)
+#   icap2        pow.cap = 0.2: no shot over 0.2
+#   ig20..ig60   pow.gap = 20, 30, 45, 60: the least ticks between real shots (POW-21), lower than the 90 that lost on the cloud
+# Pilot: 12 seeds from 370000. Main: 36 seeds from 370013; read the two pooled (48 fresh seeds) against c and aa.
+# Master plays every other robot, team and melee bit for bit as before (config line: no line, no change; never off a duel).
+#
+# Why it should win (the PC card rule):
+#   - Diagnosis: in 8 truth-logged battles each, its shots land on Hadur 8.5% and on DrussGT 8.6% (distance, wall, speed and flight
+#     time all alike), so dodging is not where we lose. We fire 117 shots a round at mean power 0.76 and spend 0.056 energy a tick;
+#     DrussGT fires 337 at 0.18 and spends 0.015 a tick, and scores 53.5 against it where we score 32.0 (cloud, 8 seeds each).
+#     We reach 0 energy first in 84% of rounds with it at 5 to 35 energy left.
+#   - Cloud pre-screen (6 and 12 seeds, one robot): a 0.1 cap and the simulated power pick were flat, a 90-tick gap lost 16.8: a cap
+#     also blocks the finishing shot, and a long gap starves the gun. These arms scale the power while leaving the finish free, and
+#     try gaps below 90.
+#   - Scope: one robot name, duel only; every other robot, team and melee play as master.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a
+# battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-incognito --fresh
+# 124 live-match battles + 9 arms x (12 + 36) seeds = 432 battles. Allow about 1.5 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-incognito
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work opponents && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/config-inc-ib25.txt CONFIG_SUFFIX=ib25 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ib25.jar && CONFIG=plans/config-inc-ib40.txt CONFIG_SUFFIX=ib40 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ib40.jar && CONFIG=plans/config-inc-icap2.txt CONFIG_SUFFIX=icap2 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}icap2.jar && CONFIG=plans/config-inc-ig20.txt CONFIG_SUFFIX=ig20 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ig20.jar && CONFIG=plans/config-inc-ig30.txt CONFIG_SUFFIX=ig30 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ig30.jar && CONFIG=plans/config-inc-ig45.txt CONFIG_SUFFIX=ig45 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ig45.jar && CONFIG=plans/config-inc-ig60.txt CONFIG_SUFFIX=ig60 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ig60.jar && bash tools/fetch_live_jar.sh && curl -sfL -o opponents/frst.Incognito_1.1.jar https://raw.githubusercontent.com/DylanBruner/Incognito/main/frst.Incognito_1.1.jar && test -s opponents/frst.Incognito_1.1.jar && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-incognito-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-incognito-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 12 --seed-base 370000 --arms plans/pc-incognito.arms --out ${W}-pilot --label pc-incognito-pilot --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+main | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 36 --seed-base 370012 --arms plans/pc-incognito.arms --out ${W}-main --label pc-incognito-main --shuffle-jobs
+  after: pilot
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+pool | python3 ../data/tools/multiarm.py ${W}-pilot/arms.tsv ${W}-main/arms.tsv --control c --aa aa --out ${OUT}/pc-incognito-pooled.md
+  after: main
+
+pr | bash tools/open_results_pr.sh claude/pc-incognito-results "1v1 energy-spend lines against one opponent, 48 fresh PC seeds" ${OUT}/pc-incognito-livematch.md ${OUT}/pc-incognito-pooled.md ${OUT}/*_pc-incognito-*.md
+  after: pool
