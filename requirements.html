@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 636 of 636 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 637 of 637 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2026,6 +2026,11 @@ traceability check reads. 636 of 636 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-322</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-antiram</code> card ([<code>hadur-bench/plans/pc-antiram.queue</code>](../../hadur-bench/plans/pc-antiram.queue)): a diagnostic, not a tweak screen, of how 19 defenders (master, its A/A copy and 17 of the field&#x27;s strongest movers, each run as the robot under test) fare against the 21 chargers and rammers of <code>panel-antiram.txt</code>, 10 fresh PC seeds with truth logs after the live-match check, a per-defender battle-count gate, and <code>tools/antiram_diag.py</code> writing one row for each defender and charger (contact share and start, wall distance, pinning, speed, close-range hit rate by distance and wall distance) into the results PR. No robot changes.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcAntiramPlanTest.java">PcAntiramPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-323">
+<div class="req-head"><span class="rid">BENCH-323</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-sixref</code> card ([<code>hadur-bench/plans/pc-sixref.queue</code>](../../hadur-bench/plans/pc-sixref.queue)): a measurement run, no robot change, in which master and the six robots above 92 APS (<code>plans/sixref.arms</code>: BeepBoop, DrussGT, Saguaro, Incognito, and the two removed from the rumble) each play the live field of <code>panel-sixref.txt</code> on 2 fresh PC seeds from 420000, <code>tools/sixref_rank.py</code> ranks the opponents by the APS at stake (best reference lead shrunk by one standard error, with the second-best lead as the robust read), the top 40 are replayed on 4 seeds from 421000 with truth logs with stop rules on every battle step and a results PR on <code>claude/pc-sixref-results</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcSixRefPlanTest.java">PcSixRefPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-308">
 <div class="req-head"><span class="rid">BENCH-308</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
