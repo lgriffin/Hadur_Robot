@@ -1,6 +1,6 @@
 {
  "plan": "pc-sixref",
- "updated": 1796488167.0287313,
+ "updated": 1796488202.523955,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,8 +15,10 @@
    "end": "2026-12-05T14:21:39"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-05T14:21:39"
+   "status": "interrupted",
+   "exit": 130,
+   "seconds": 7703,
+   "end": "2026-12-05T16:30:02"
   },
   "rank": {
    "status": "pending"
@@ -106,8 +108,8 @@
   {
    "step": "scan",
    "started": 1796480499.421906,
-   "updated": 1796488166.826311,
-   "elapsed": 7667.404405117035,
+   "updated": 1796488202.3714967,
+   "elapsed": 7702.949590682983,
    "expected": 16926,
    "panel": 1209,
    "field": 1209,
@@ -115,26 +117,26 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 224,
+     "battles": 225,
      "failed": 0,
-     "level": 94.30002369668246,
-     "skips": 41.205357142857146,
-     "fresh": 224,
-     "scored": 224,
+     "level": 94.15224056603773,
+     "skips": 41.102222222222224,
+     "fresh": 225,
+     "scored": 225,
      "diff": null
     },
     {
      "arm": "bb",
-     "battles": 222,
+     "battles": 223,
      "failed": 0,
-     "level": 95.01747619047619,
-     "skips": 1.1441441441441442,
-     "fresh": 222,
-     "scored": 222,
-     "diff": 0.7801196172248805,
+     "level": 95.02421428571428,
+     "skips": 1.147982062780269,
+     "fresh": 223,
+     "scored": 223,
+     "diff": 0.7868899521531103,
      "n": 209,
-     "ci95": 0.5950339282147865,
-     "half_stop": 0.9107662166552855,
+     "ci95": 0.5946816213760909,
+     "half_stop": 0.9102269714940168,
      "scale": 1.0
     },
     {
@@ -153,30 +155,30 @@
     },
     {
      "arm": "sg",
-     "battles": 227,
+     "battles": 230,
      "failed": 0,
-     "level": 93.53798122065727,
-     "skips": 19.154185022026432,
-     "fresh": 227,
-     "scored": 227,
-     "diff": -0.6358333333333329,
+     "level": 93.60655813953488,
+     "skips": 19.030434782608694,
+     "fresh": 230,
+     "scored": 230,
+     "diff": -0.6183571428571424,
      "n": 210,
-     "ci95": 0.696472875932835,
-     "half_stop": 1.0660299121420942,
+     "ci95": 0.6958601497688767,
+     "half_stop": 1.0650920659727705,
      "scale": 1.0
     },
     {
      "arm": "ic",
-     "battles": 226,
+     "battles": 227,
      "failed": 0,
-     "level": 92.89341121495328,
-     "skips": 0.995575221238938,
-     "fresh": 226,
-     "scored": 226,
-     "diff": -1.3750238095238099,
-     "n": 210,
-     "ci95": 0.7375821863210206,
-     "half_stop": 1.1289523260015621,
+     "level": 92.90637209302325,
+     "skips": 0.9955947136563876,
+     "fresh": 227,
+     "scored": 227,
+     "diff": -1.3842890995260666,
+     "n": 211,
+     "ci95": 0.7343028036426041,
+     "half_stop": 1.1239328627182716,
      "scale": 1.0
     },
     {
@@ -195,12 +197,12 @@
     },
     {
      "arm": "ru",
-     "battles": 224,
+     "battles": 228,
      "failed": 0,
-     "level": 93.91054245283019,
-     "skips": 0.022321428571428572,
-     "fresh": 224,
-     "scored": 224,
+     "level": 93.80048611111111,
+     "skips": 0.021929824561403508,
+     "fresh": 228,
+     "scored": 228,
      "diff": -0.36714285714285666,
      "n": 210,
      "ci95": 0.6243822891044943,
@@ -215,20 +217,20 @@
     "arm sg's jar opponents/oog.mega.saguaro.Saguaro_1.1.4.jar was built 339 h before this step started: check it is not stale",
     "arm ns's jar opponents/jd.Nullstride_2.3.3.jar was built 1441 h before this step started: check it is not stale"
    ],
-   "battles": 1570,
+   "battles": 1580,
    "resumed": 0,
    "failed": 0,
    "disables": 117,
-   "rate": 704.0,
-   "eta": 78525.0,
-   "fraction": 0.09275670565993147,
-   "last_battle_age": 2.5451862812042236,
+   "rate": 714.0,
+   "eta": 77374.78991596638,
+   "fraction": 0.0933475127023514,
+   "last_battle_age": 5.181537866592407,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1570"
+     "detail": "0 failed of 1580"
     },
     {
      "rule": "dead 8",
@@ -249,8 +251,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 9.026114649681528,
-   "skips_last100": 7.39
+   "skips_mean": 9.000632911392405,
+   "skips_last100": 6.53
   }
  ]
 }
