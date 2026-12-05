@@ -62,18 +62,56 @@ bench to confirm before anything is merged.
 ## A scripted pilot
 
 `--pilot true` has `ManualPlay` press the keys itself, through `java.awt.Robot` on the real window, so
-`Manual` sees the same key events a person sends. The pilot never fires. Each turn it rolls the body
+`Manual` sees the same key events a person sends. The pilot fires only with `--fire true`, which holds space so the robot fires its automatic gun whenever it is cool. Each turn it rolls the body
 forward under nine moves (eight directions and standing still) with the engine's acceleration and turn
 rules and presses the one whose path stays furthest from the enemy bullets in the air, off the walls and
 inside 250 to 650 px of the enemy. It reads the bullets from the engine's snapshots, so it sees them
 exactly, and acts two turns after it decides. It is a way to run movement trials without a person, not a
 copy of a person's play.
 
-A robot that never fires changes the opponent: a shooter that misses spends its energy and can disable
-itself, so rounds end by the opponent running dry. Compare hits per real shot, not rounds won.
+A pilot that does not fire changes the opponent: a shooter that misses spends its energy and can disable
+itself, so rounds end by the opponent running dry. Compare hits per real shot, not rounds won, or let the pilot fire back.
 
 `hadur-bench/tools/manual_paths.py RECORDING OUT.png` plots our path and the enemy's per round, with the
 hits marked.
+
+## What the pilot showed about a shuffle dodge
+
+A low-motion "stand, then sidestep once a shot is in flight" movement looked good from the pilot: against
+BeepBoop it was hit on 1.5% of real shots (power 0.5 and up) against 9.6% for Hadur, and against DrussGT,
+with the pilot firing back at power 1, on 0.2% of 2,320 real shots, with no rise over 35 rounds.
+
+The pilot reads each bullet's true heading from the engine. A robot sees only the enemy's energy drop, so it
+knows the line to where it stood, not the line the learned gun chose. The same pilot limited to that
+head-on line (`--blind true`) was hit on 41.9% of 1,971 real shots against BeepBoop. A per-opponent shuffle
+built in Hadur on the head-on line was hit on 48% (BeepBoop) and 40% to 43% (DrussGT) of real shots, against
+8% for Hadur's surf, and its score share fell from 44% to 1% and 55% to 0 to 7%. Holding fire until the enemy
+fell below 40 energy did no better. The shuffle was removed; what the pilot's numbers measure is the value of
+knowing where the bullets are going, not the value of standing still.
+
+Two follow-ups on the same two opponents, each a per-opponent line tried against master and its A/A copy and
+not kept:
+
+- Hold fire until the enemy is under 40 energy, surfing as usual: score share 25% against BeepBoop (master
+  44%) and 12% against DrussGT (master 49%). The enemy does not run dry: each hit on us returns three times
+  the bullet's power, so we are at 40 to 50 energy when it reaches 40, and the damage we did not deal is lost.
+- Bait and switch (N enemy shots met with the sidestep, then M surfed, repeating; 2/20, 3/12, 5/5): the
+  surfed shots were hit at master's rate (7.8% to 9.9% against 7.5% to 9.3%), so the bait does not mislead
+  the gun, and the baited shots were hit on 11% to 30%. Score share fell with the share of bait: against
+  DrussGT 48%, 37%, 15% (master 49%); against BeepBoop 30%, 5%, 2% (master 44%).
+
+The sidestep alone was also tried on four opponents whose guns the census reads as head-on and whose bullets
+still reach the surf (4 seeds of 35 rounds, against master and its A/A copy), and not kept:
+
+| Opponent | Score share, master / A/A | Score share, sidestep | Hit on us, master / sidestep |
+|---|---|---|---|
+| supersample.SuperCorners 1.0 | 96.0% / 95.4% | 86.6% | 5.0% / 11.9% |
+| kawigi.spare.SpareParts 0.7.6nosnd | 96.0% / 95.8% | 68.9% | 4.0% / 19.6% |
+| agd.Mooserwirt2 2.7 | 98.7% / 98.7% | 84.4% | 1.3% / 13.1% |
+| Fenix.FenixTrack 1.0 | 98.0% / 98.1% | 92.9% | 1.3% / 6.7% |
+
+Six to eight in ten of these guns' shots are head-on by the census; the rest lead the target, and a robot
+that barely moves is what a leading shot hits.
 
 ## Limits
 

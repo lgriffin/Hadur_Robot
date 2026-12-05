@@ -4,6 +4,7 @@
 .EXAMPLE
   .\manual\play.ps1 -Opponent abc.Shadow_3.83c
   .\manual\play.ps1 -Opponent C:\jars\some.Bot_1.0.jar -Rounds 20 -Tps 15
+  .\manual\play.ps1 -Opponent abc.Shadow_3.83c -Pilot -Fire
 .NOTES
   Build first, from the repo root:  mvn -pl manual -am package -DskipTests
 #>
@@ -12,7 +13,10 @@ param(
     [string]$Jars = "hadur-bench/opponents",
     [int]$Rounds = 10,
     [int]$Tps = 20,
-    [string]$Out = ""
+    [string]$Out = "",
+    [switch]$Pilot,
+    [switch]$Fire,
+    [switch]$Blind
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -27,4 +31,7 @@ $flags = @(
     "-Djava.security.manager=allow")
 $args2 = @("--opponent", $Opponent, "--jars", $Jars, "--rounds", $Rounds, "--tps", $Tps)
 if ($Out) { $args2 += @("--out", $Out) }
+if ($Pilot) { $args2 += @("--pilot", "true") }
+if ($Fire) { $args2 += @("--fire", "true") }
+if ($Blind) { $args2 += @("--blind", "true") }
 & java @flags -cp $cp hadur117.manual.ManualPlay @args2

@@ -20,10 +20,11 @@ import robocode.control.snapshot.RobotState;
 /**
  * A stand-in for a person's hands: watches the battle through the engine's snapshots and presses
  * W A S D on the real window with {@link java.awt.Robot}, so {@link hadur117.Manual} sees the same
- * key events a person would send. It never fires. Each turn it tries nine moves (eight directions
+ * key events a person would send. Each turn it tries nine moves (eight directions
  * and standing still), rolls our body forward under each with the engine's acceleration and turn
  * rules, and presses the move whose path stays furthest from the enemy bullets in the air,
- * away from the walls and inside a comfortable range of the enemy.
+ * away from the walls and inside a comfortable range of the enemy. It fires only when told to, by holding
+ * space, which has {@link hadur117.Manual} fire its automatic gun whenever the gun is cool.
  */
 final class Pilot extends BattleAdaptor {
 
@@ -36,14 +37,22 @@ final class Pilot extends BattleAdaptor {
 
     private final Robot hands;
     private final String us;
+    private final boolean fire;
+    private boolean trigger;
+    private volatile boolean done;
+    /** Plan against the head-on line of each shot, as a robot that cannot see bullets must, instead of the bullet's true heading. */
+    private final boolean blind;
+    private final java.util.Map<Integer, Double> headOn = new java.util.HashMap<>();
     private final Random rnd = new Random(7);
     private boolean w, a, s, d;
     private boolean armed;
     private int current;
     private int hold;
 
-    Pilot(String us) throws java.awt.AWTException {
+    Pilot(String us, boolean fire, boolean blind) throws java.awt.AWTException {
         this.us = us;
+        this.fire = fire;
+        this.blind = blind;
         this.hands = new Robot();
     }
 
@@ -51,18 +60,50 @@ final class Pilot extends BattleAdaptor {
     public void onRoundStarted(RoundStartedEvent e) {
         // The robot clears its keys at a round start, so the keys must be pressed afresh.
         set(false, false, false, false);
+        hands.keyRelease(KeyEvent.VK_SPACE);
+        trigger = false;
+        if (fire) tap(KeyEvent.VK_1); // power 1, a sensible price per shot
         current = 0;
         hold = 0;
         if (!armed) {
             armed = true;
-            Dimension sz = Toolkit.getDefaultToolkit().getScreenSize();
-            hands.mouseMove(sz.width / 2, sz.height / 2 - 40);
+            java.awt.Point at = battleView();
+            hands.mouseMove(at.x, at.y);
             hands.delay(200);
             hands.mousePress(InputEvent.BUTTON1_DOWN_MASK);
             hands.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
             hands.delay(200);
             tap(KeyEvent.VK_M); // screen steering
         }
+    }
+
+    /** The middle of the largest showing window of this JVM (the battle window), else of the screen. */
+    private static java.awt.Point battleView() {
+        java.awt.Window best = null;
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (!w.isShowing()) continue;
+            if (best == null || w.getWidth() * w.getHeight() > best.getWidth() * best.getHeight()) best = w;
+        }
+        if (best != null) {
+            java.awt.Point p = best.getLocationOnScreen();
+            return new java.awt.Point(p.x + best.getWidth() / 2, p.y + best.getHeight() / 2);
+        }
+        Dimension sz = Toolkit.getDefaultToolkit().getScreenSize();
+        return new java.awt.Point(sz.width / 2, sz.height / 2 - 40);
+    }
+
+    /** No key stays held once the battle is over. */
+    @Override
+    public void onBattleCompleted(robocode.control.events.BattleCompletedEvent e) {
+        release();
+    }
+
+    /** Lets go of every key for good; a turn that ends after this presses nothing. */
+    synchronized void release() {
+        done = true;
+        set(false, false, false, false);
+        hands.keyRelease(KeyEvent.VK_SPACE);
+        trigger = false;
     }
 
     @Override
@@ -72,12 +113,23 @@ final class Pilot extends BattleAdaptor {
         for (IRobotSnapshot r : snap.getRobots()) {
             if (r.getName().startsWith(us)) me = r; else en = r;
         }
-        if (me == null || en == null || me.getState() == RobotState.DEAD) return;
+        if (done || me == null || en == null || me.getState() == RobotState.DEAD) return;
+        if (fire) {
+            // Hold the trigger only while we are not behind on energy, as Hadur's own fire rule does.
+            boolean want = me.getEnergy() > en.getEnergy() - 2 || en.getEnergy() < 4;
+            if (want != trigger) { key(KeyEvent.VK_SPACE, want); trigger = want; }
+        }
         List<double[]> bullets = new ArrayList<>(); // x, y, heading, speed
         for (IBulletSnapshot b : snap.getBullets()) {
             if (b.getOwnerIndex() == me.getRobotIndex()) continue;
             if (b.getState() != BulletState.FIRED && b.getState() != BulletState.MOVING) continue;
-            bullets.add(new double[] {b.getX(), b.getY(), b.getHeading(), 20 - 3 * b.getPower()});
+            double heading = b.getHeading();
+            if (blind) {
+                // The first sighting fixes the line: from the bullet's place back to where we stood.
+                final double mx = me.getX(), my = me.getY(), bx = b.getX(), by = b.getY();
+                heading = headOn.computeIfAbsent(b.getBulletId(), id -> Math.atan2(mx - bx, my - by));
+            }
+            bullets.add(new double[] {b.getX(), b.getY(), heading, 20 - 3 * b.getPower()});
         }
         hold--;
         double best = Double.MAX_VALUE;
@@ -139,7 +191,10 @@ final class Pilot extends BattleAdaptor {
             if (v * side >= 0) v += side; else v += side * 2;
             v = Math.max(-8, Math.min(8, v));
         }
-        return new double[] {x + Math.sin(h) * v, y + Math.cos(h) * v, h, v};
+        double nx = Math.max(18, Math.min(W - 18, x + Math.sin(h) * v));
+        double ny = Math.max(18, Math.min(H - 18, y + Math.cos(h) * v));
+        if (nx != x + Math.sin(h) * v || ny != y + Math.cos(h) * v) v = 0; // the engine stops a body at a wall
+        return new double[] {nx, ny, h, v};
     }
 
     private static double norm(double a) {

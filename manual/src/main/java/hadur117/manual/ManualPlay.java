@@ -32,7 +32,9 @@ import robocode.control.events.BattleCompletedEvent;
  * --manual-jar JAR         the Manual robot jar (default: the newest manual/target/hadur117.Manual_*-robot.jar)
  * --out DIR                where the recording goes (default manual-recordings/STAMP-opponent)
  * --rounds N               rounds (default 10)
- * --pilot true            let a scripted pilot press the keys (never fires) instead of a person
+ * --pilot true            let a scripted pilot press the keys instead of a person
+ * --fire true             with --pilot, hold space so the robot fires back at its set power (default off)
+ * --blind true            with --pilot, plan against each shot's head-on line, not its true heading
  * --tps N                  turns per second the window starts at (default 20, the engine's own is 30)
  * </pre>
  */
@@ -92,8 +94,10 @@ public final class ManualPlay {
                 System.arraycopy(r, 0, results, 0, Math.min(2, r.length));
             }
         });
+        Pilot pilot = null;
         if ("true".equals(a.get("pilot"))) {
-            engine.addBattleListener(new Pilot(manual.getName()));
+            pilot = new Pilot(manual.getName(), "true".equals(a.get("fire")), "true".equals(a.get("blind")));
+            engine.addBattleListener(pilot);
         }
         engine.setVisible(true);
         System.out.println("Driving " + manual.getNameAndVersion() + " against " + theirs.getNameAndVersion()
@@ -101,6 +105,7 @@ public final class ManualPlay {
             + " between car and screen steering). Recording to " + out.toAbsolutePath());
         engine.runBattle(new BattleSpecification(rounds, new BattlefieldSpecification(800, 600),
             new RobotSpecification[] {manual, theirs}), true);
+        if (pilot != null) pilot.release();
         harvester.awaitDrain(5000, 250);
         harvester.close();
         for (BattleResults r : results) {
