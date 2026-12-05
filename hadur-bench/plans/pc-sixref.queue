@@ -1,6 +1,6 @@
 # pc-sixref (BENCH-323): the six reference robots above 92 APS as the robots under test, across the whole live field. Measurement run: no robot changes.
 # Arms (work/pc-sixref.arms): c master 3.25.1, bb BeepBoop 2.0, dg DrussGT 3.1.20, sg Saguaro 1.1.4, ic frst.Incognito 1.1, ns jd.Nullstride 2.3.3 and
-# ru the removed rival, each played against the live field (panel-sixref.txt, 1,209 robots; the four references that are arms are left out of it),
+# ru the removed rival, each played against the live field (panel-sixref.txt: the opponents where master's live score is under 97 or unknown, which hold 92% of the lead in the old ledger; panel-sixref-full.txt is the whole field of 1,209; the four references that are arms are left out of both),
 # the same two seeds from 420000, 35 rounds, no truth logs. Then the 40 opponents with the most APS at stake (tools/sixref_rank.py) are replayed
 # with truth logs on 4 more seeds from 421000 so the cloud boxes can read, robot by robot, what the best reference does that master does not.
 # The head to head of master against the six runs on the cloud (an arm cannot meet its own jar under one name).
@@ -52,7 +52,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
 
 scan | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-sixref.txt --seeds 2 --seed-base 420000 --arms work/pc-sixref.arms --out ${W}-scan --label pc-sixref-scan --shuffle-jobs
   after: livematch
-  watch: field=1209
+  watch: field=681
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 200 arms c
