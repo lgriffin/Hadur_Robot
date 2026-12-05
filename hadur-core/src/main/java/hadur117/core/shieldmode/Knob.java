@@ -90,8 +90,6 @@ public enum Knob {
     MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
-    /** MOVE-97: 1 replaces the surf with the shuffle dodge (stand in a tight patch, sidestep late out of each shot's head-on line); 2 also holds our fire until the enemy is under 40 energy, then plays the surf and the gun as usual. */
-    MOV_SHUFFLE("mov.shuffle", 0, 2, true),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),

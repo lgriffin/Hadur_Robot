@@ -85,34 +85,6 @@ class ConfigDuelTest {
     }
 
     @Test
-    @Tag("MOVE-97")
-    @DisplayName("mov.shuffle=1 turns the shuffle dodge on against the opponent the line names and leaves others alone")
-    void shuffleKnob() {
-        assertTrue(play(List.of("config: mov.shuffle=1 a.B"), 1).modes().contains("shuffle"));
-        assertFalse(play(List.of("config: mov.shuffle=1 a.C"), 1).modes().contains("shuffle"));
-        assertFalse(play(List.of("config: mov.shuffle=0 a.B"), 1).modes().contains("shuffle"));
-        assertFalse(play(List.of("config: mov.shuffle=1 a.B"), 2).modes().contains("shuffle"));
-    }
-
-    @Test
-    @Tag("MOVE-97")
-    @DisplayName("mov.shuffle=2 holds our fire while the enemy has not drained, and fires once nothing has shot for a while")
-    void drainVariantHoldsFire() {
-        Seen one = play(List.of("config: mov.shuffle=1 a.B"), 1);
-        Seen two = play(List.of("config: mov.shuffle=2 a.B"), 1);
-        int firedOne = 0, firedTwoEarly = 0, firedTwoLate = 0;
-        for (int i = 0; i < one.orders().size(); i++) {
-            if (one.orders().get(i).firePower() > 0) firedOne++;
-            if (two.orders().get(i).firePower() > 0) {
-                if (i < 240) firedTwoEarly++; else firedTwoLate++;
-            }
-        }
-        assertTrue(firedOne > 0, "variant 1 fires as usual");
-        assertEquals(0, firedTwoEarly, "variant 2 holds");
-        assertTrue(firedTwoLate > 0, "and hands the gun back once the enemy is quiet");
-    }
-
-    @Test
     @Tag("CONF-2")
     @DisplayName("a power cap from a config line holds every shot of the round under it")
     void capHoldsThePower() {

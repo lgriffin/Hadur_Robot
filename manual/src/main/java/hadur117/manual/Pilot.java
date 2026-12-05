@@ -38,15 +38,20 @@ final class Pilot extends BattleAdaptor {
     private final Robot hands;
     private final String us;
     private final boolean fire;
+    private boolean trigger;
+    /** Plan against the head-on line of each shot, as a robot that cannot see bullets must, instead of the bullet's true heading. */
+    private final boolean blind;
+    private final java.util.Map<Integer, Double> headOn = new java.util.HashMap<>();
     private final Random rnd = new Random(7);
     private boolean w, a, s, d;
     private boolean armed;
     private int current;
     private int hold;
 
-    Pilot(String us, boolean fire) throws java.awt.AWTException {
+    Pilot(String us, boolean fire, boolean blind) throws java.awt.AWTException {
         this.us = us;
         this.fire = fire;
+        this.blind = blind;
         this.hands = new Robot();
     }
 
@@ -55,7 +60,8 @@ final class Pilot extends BattleAdaptor {
         // The robot clears its keys at a round start, so the keys must be pressed afresh.
         set(false, false, false, false);
         hands.keyRelease(KeyEvent.VK_SPACE);
-        if (fire) hands.keyPress(KeyEvent.VK_SPACE);
+        trigger = false;
+        if (fire) tap(KeyEvent.VK_1); // power 1, a sensible price per shot
         current = 0;
         hold = 0;
         if (!armed) {
@@ -78,11 +84,22 @@ final class Pilot extends BattleAdaptor {
             if (r.getName().startsWith(us)) me = r; else en = r;
         }
         if (me == null || en == null || me.getState() == RobotState.DEAD) return;
+        if (fire) {
+            // Hold the trigger only while we are not behind on energy, as Hadur's own fire rule does.
+            boolean want = me.getEnergy() > en.getEnergy() - 2 || en.getEnergy() < 4;
+            if (want != trigger) { key(KeyEvent.VK_SPACE, want); trigger = want; }
+        }
         List<double[]> bullets = new ArrayList<>(); // x, y, heading, speed
         for (IBulletSnapshot b : snap.getBullets()) {
             if (b.getOwnerIndex() == me.getRobotIndex()) continue;
             if (b.getState() != BulletState.FIRED && b.getState() != BulletState.MOVING) continue;
-            bullets.add(new double[] {b.getX(), b.getY(), b.getHeading(), 20 - 3 * b.getPower()});
+            double heading = b.getHeading();
+            if (blind) {
+                // The first sighting fixes the line: from the bullet's place back to where we stood.
+                final double mx = me.getX(), my = me.getY(), bx = b.getX(), by = b.getY();
+                heading = headOn.computeIfAbsent(b.getBulletId(), id -> Math.atan2(mx - bx, my - by));
+            }
+            bullets.add(new double[] {b.getX(), b.getY(), heading, 20 - 3 * b.getPower()});
         }
         hold--;
         double best = Double.MAX_VALUE;

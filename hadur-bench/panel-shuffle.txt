@@ -1,2 +1,0 @@
-# shuffle dodge screen: BeepBoop
-kc.mega.BeepBoop 2.0 | rumble-1 | kc.mega.BeepBoop_2.0.jar

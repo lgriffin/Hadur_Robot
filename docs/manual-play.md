@@ -75,6 +75,20 @@ itself, so rounds end by the opponent running dry. Compare hits per real shot, n
 `hadur-bench/tools/manual_paths.py RECORDING OUT.png` plots our path and the enemy's per round, with the
 hits marked.
 
+## What the pilot showed about a shuffle dodge
+
+A low-motion "stand, then sidestep once a shot is in flight" movement looked good from the pilot: against
+BeepBoop it was hit on 1.5% of real shots (power 0.5 and up) against 9.6% for Hadur, and against DrussGT,
+with the pilot firing back at power 1, on 0.2% of 2,320 real shots, with no rise over 35 rounds.
+
+The pilot reads each bullet's true heading from the engine. A robot sees only the enemy's energy drop, so it
+knows the line to where it stood, not the line the learned gun chose. The same pilot limited to that
+head-on line (`--blind true`) was hit on 41.9% of 1,971 real shots against BeepBoop. A per-opponent shuffle
+built in Hadur on the head-on line was hit on 48% (BeepBoop) and 40% to 43% (DrussGT) of real shots, against
+8% for Hadur's surf, and its score share fell from 44% to 1% and 55% to 0 to 7%. Holding fire until the enemy
+fell below 40 energy did no better. The shuffle was removed; what the pilot's numbers measure is the value of
+knowing where the bullets are going, not the value of standing still.
+
 ## Limits
 
 - Human reaction time at 20 turns per second is about 4 to 6 turns, so the recording shows habits and

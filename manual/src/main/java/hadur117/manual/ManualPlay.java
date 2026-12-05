@@ -34,6 +34,7 @@ import robocode.control.events.BattleCompletedEvent;
  * --rounds N               rounds (default 10)
  * --pilot true            let a scripted pilot press the keys instead of a person
  * --fire true             with --pilot, hold space so the robot fires back at its set power (default off)
+ * --blind true            with --pilot, plan against each shot's head-on line, not its true heading
  * --tps N                  turns per second the window starts at (default 20, the engine's own is 30)
  * </pre>
  */
@@ -94,7 +95,7 @@ public final class ManualPlay {
             }
         });
         if ("true".equals(a.get("pilot"))) {
-            engine.addBattleListener(new Pilot(manual.getName(), "true".equals(a.get("fire"))));
+            engine.addBattleListener(new Pilot(manual.getName(), "true".equals(a.get("fire")), "true".equals(a.get("blind"))));
         }
         engine.setVisible(true);
         System.out.println("Driving " + manual.getNameAndVersion() + " against " + theirs.getNameAndVersion()
