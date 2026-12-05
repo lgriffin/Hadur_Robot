@@ -1,0 +1,28 @@
+{
+ "plan": "pc-sixref",
+ "updated": 1796479993.3297157,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scan": {
+   "status": "pending"
+  },
+  "rank": {
+   "status": "pending"
+  },
+  "top": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
