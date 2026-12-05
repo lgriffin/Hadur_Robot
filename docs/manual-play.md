@@ -89,6 +89,17 @@ built in Hadur on the head-on line was hit on 48% (BeepBoop) and 40% to 43% (Dru
 fell below 40 energy did no better. The shuffle was removed; what the pilot's numbers measure is the value of
 knowing where the bullets are going, not the value of standing still.
 
+Two follow-ups on the same two opponents, each a per-opponent line tried against master and its A/A copy and
+not kept:
+
+- Hold fire until the enemy is under 40 energy, surfing as usual: score share 25% against BeepBoop (master
+  44%) and 12% against DrussGT (master 49%). The enemy does not run dry: each hit on us returns three times
+  the bullet's power, so we are at 40 to 50 energy when it reaches 40, and the damage we did not deal is lost.
+- Bait and switch (N enemy shots met with the sidestep, then M surfed, repeating; 2/20, 3/12, 5/5): the
+  surfed shots were hit at master's rate (7.8% to 9.9% against 7.5% to 9.3%), so the bait does not mislead
+  the gun, and the baited shots were hit on 11% to 30%. Score share fell with the share of bait: against
+  DrussGT 48%, 37%, 15% (master 49%); against BeepBoop 30%, 5%, 2% (master 44%).
+
 ## Limits
 
 - Human reaction time at 20 turns per second is about 4 to 6 turns, so the recording shows habits and
