@@ -1,6 +1,6 @@
 # Queue pc-sixref: progress
 
-Updated 2026-12-05 17:31:25 PC time (17:31 UTC), runner pid 121652.
+Updated 2026-12-05 17:46:25 PC time (17:46 UTC), runner pid 121652.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 0 min
@@ -35,29 +35,29 @@ Stopping now would leave 0 battles unrun; every battle already fought is kept an
 
 ### scan
 
-**2173 of 9534 battles** (23%), 0 failed, 1446 read back from an earlier run. Running 1.0 h, 750 battles/h, about 9.8 h left (ends ~03:20 PC time). Last battle -0 min ago.
-Skipped turns a battle: 8.1 overall, first 100 7.6, last 100 9.8; engine disables 52.
+**2350 of 9534 battles** (25%), 0 failed, 1446 read back from an earlier run. Running 1.3 h, 728 battles/h, about 9.9 h left (ends ~03:38 PC time). Last battle 0 min ago.
+Skipped turns a battle: 8.5 overall, first 100 7.6, last 100 11.2; engine disables 69.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 210 | 0 | 94.09 | - | - | - | 36.3 |
-| bb | 328 | 0 | 93.89 | +0.56 (200 robots) | ±0.64 | -0.42 .. +1.54 | 1.3 |
-| dg | 330 | 0 | 92.45 | -1.01 (201 robots) | ±0.73 | -2.12 .. +0.11 | 0.1 |
-| sg | 331 | 0 | 92.38 | -1.29 (198 robots) | ±0.76 | -2.46 .. -0.12 | 18.0 |
-| ic | 323 | 0 | 91.59 | -1.87 (194 robots) | ±0.79 | -3.08 .. -0.66 | 1.0 |
-| ns | 326 | 0 | 94.10 | +0.38 (199 robots) | ±0.72 | -0.72 .. +1.47 | 0.5 |
-| ru | 325 | 0 | 92.85 | -0.38 (196 robots) | ±0.53 | -1.19 .. +0.43 | 0.0 |
+| c | 235 | 0 | 94.03 | - | - | - | 37.7 |
+| bb | 351 | 0 | 93.93 | +0.65 (219 robots) | ±0.61 | -0.29 .. +1.59 | 1.3 |
+| dg | 350 | 0 | 92.38 | -1.01 (221 robots) | ±0.67 | -2.05 .. +0.02 | 0.1 |
+| sg | 358 | 0 | 92.12 | -1.35 (221 robots) | ±0.73 | -2.48 .. -0.23 | 17.8 |
+| ic | 354 | 0 | 91.51 | -1.68 (222 robots) | ±0.75 | -2.83 .. -0.53 | 1.0 |
+| ns | 346 | 0 | 94.02 | +0.43 (219 robots) | ±0.68 | -0.61 .. +1.47 | 0.5 |
+| ru | 356 | 0 | 92.71 | -0.36 (223 robots) | ±0.55 | -1.20 .. +0.48 | 0.0 |
 
 APS = mean difference over the robots read x 681 panel robots / 681 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 2173 |
+| `fails 30` | halt | ok | 0 failed of 2350 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | waiting | 119 of 200 battles to read |
-| `stall 30m` | halt | ok | last battle -0 min ago |
+| `skips 60 over 200 arms c` | halt | waiting | 144 of 200 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 7361 battles unrun (about 9.8 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 7184 battles unrun (about 9.9 h); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 466 h before this step started: check it is not stale
 
@@ -70,7 +70,6 @@ Stopping now would leave 7361 battles unrun (about 9.8 h); every battle already 
 ### Queue log (last lines)
 
 ```
-15:45:05 progress scan: 1049/16926 (6%) battles, 688/h, ETA 23.1 h, 0 failed, skips 10.7/battle (last 100), bb +0.99, dg -0.71, sg -0.78, ic -1.29, ns +1.31, ru -0.35
 16:15:20 progress scan: 1394/16926 (8%) battles, 680/h, ETA 22.8 h, 0 failed, skips 8.1/battle (last 100), bb +0.92, dg -0.57, sg -0.62, ic -1.35, ns +1.19, ru -0.40
 16:30:02 scan exit=130 in 7703 s (stopped)
 16:30:02 stopped; rerun to resume from the interrupted steps
@@ -85,4 +84,5 @@ Stopping now would leave 7361 battles unrun (about 9.8 h); every battle already 
 16:31:04 watching scan: 4 stop rule(s)
 16:31:35 progress scan: 1446/9534 (15%) battles, 0 failed, bb -0.15, dg -0.92, sg -0.37, ic -0.91, ns +0.08, ru -0.21
 17:01:53 progress scan: 1808/9534 (19%) battles, 724/h, ETA 10.7 h, 0 failed, skips 10.1/battle (last 100), bb +0.46, dg -1.20, sg -0.82, ic -1.69, ns +0.28, ru -0.33
+17:32:16 progress scan: 2181/9534 (23%) battles, 746/h, ETA 9.9 h, 0 failed, skips 9.7/battle (last 100), bb +0.56, dg -1.01, sg -1.31, ic -1.78, ns +0.38, ru -0.42
 ```
