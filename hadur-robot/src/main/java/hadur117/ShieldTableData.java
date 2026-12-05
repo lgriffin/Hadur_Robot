@@ -1972,7 +1972,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Two lines banked (PC round 49;
+     * and radar), laid over whatever the lists above set for that robot. Three lines banked (PC rounds 49 and 50;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -1981,6 +1981,7 @@ final class ShieldTableData {
         return new String[] {
             "mov.dist=300 doka.Test 1.0", // +2.3 vs c, +2.9 vs aa (PC, 48 seeds)
             "mov.dist=260 krzysiek.robbo2.Robbo 1.0.0", // +1.95 vs c and aa (PC, 48 seeds)
+            "shd.stay=50 tango.Recrimpo 2.51", // +3.26 vs c, +2.81 vs aa (PC round 50, 48 seeds)
         };
     }
 }
