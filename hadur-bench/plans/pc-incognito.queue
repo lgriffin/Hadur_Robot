@@ -3,7 +3,7 @@
 #   ib25 / ib40  pow.b0..b3 = 0.25 / 0.4: the gun's power scaled by that factor in every energy band (the finishing rules stay free)
 #   icap2        pow.cap = 0.2: no shot over 0.2
 #   ig20..ig60   pow.gap = 20, 30, 45, 60: the least ticks between real shots (POW-21), lower than the 90 that lost on the cloud
-# Pilot: 12 seeds from 370000. Main: 36 seeds from 371000; read the two pooled (48 fresh seeds) against c and aa.
+# Pilot: 12 seeds from 370000. Main: 36 seeds from 370013; read the two pooled (48 fresh seeds) against c and aa.
 # Master plays every other robot, team and melee bit for bit as before (config line: no line, no change; never off a duel).
 #
 # Why it should win (the PC card rule):
@@ -47,7 +47,7 @@ pilot | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 12 --seed-b
   stop: skips 60 over 24
   stop: stall 30m
 
-main | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 36 --seed-base 371000 --arms plans/pc-incognito.arms --out ${W}-main --label pc-incognito-main --shuffle-jobs
+main | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 36 --seed-base 370012 --arms plans/pc-incognito.arms --out ${W}-main --label pc-incognito-main --shuffle-jobs
   after: pilot
   watch: field=1217
   stop: fails 30
@@ -55,5 +55,8 @@ main | ./bench-top20.sh ${C} ${P} --set panel-incognito.txt --seeds 36 --seed-ba
   stop: skips 60 over 24
   stop: stall 30m
 
-pr | bash tools/open_results_pr.sh claude/pc-incognito-results "1v1 energy-spend lines against one opponent, 48 fresh PC seeds" ${OUT}/pc-incognito-livematch.md ${OUT}/*_pc-incognito-*.md
+pool | python3 ../data/tools/multiarm.py ${W}-pilot/arms.tsv ${W}-main/arms.tsv --control c --aa aa --out ${OUT}/pc-incognito-pooled.md
   after: main
+
+pr | bash tools/open_results_pr.sh claude/pc-incognito-results "1v1 energy-spend lines against one opponent, 48 fresh PC seeds" ${OUT}/pc-incognito-livematch.md ${OUT}/pc-incognito-pooled.md ${OUT}/*_pc-incognito-*.md
+  after: pool
