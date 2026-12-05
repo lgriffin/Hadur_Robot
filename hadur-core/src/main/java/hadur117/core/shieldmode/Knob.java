@@ -20,6 +20,10 @@ public enum Knob {
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
+    /** POW-22: hold every shot until our energy leads the enemy's by this much in the round; every scan still makes its wave. */
+    POW_LEAD("pow.lead", 5, 100, false),
+    /** POW-22: the tick of the round at which the lead hold ends whether or not the lead came (600 when not set). */
+    POW_LEAD_TICKS("pow.lead-ticks", 100, 1500, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),

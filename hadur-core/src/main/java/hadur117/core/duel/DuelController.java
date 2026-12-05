@@ -484,6 +484,7 @@ public final class DuelController {
         // What the enemy did before this is not known: neither SHIELD-3 nor SHIELD-4 may guess.
         stillness.forget();
         end4Holding = false;
+        leadReached = false;
         myStateLog.clear();
         enemyStateLog.clear();
         lastGunWave = null;
@@ -1202,6 +1203,12 @@ public final class DuelController {
     private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
+    /** POW-22: the energy lead a round waits for before it fires; 0 for no hold. */
+    private double leadNeed;
+    /** POW-22: the tick of the round at which the lead hold ends without the lead. */
+    private int leadTicks = 600;
+    /** POW-22: whether this round has had the lead (the hold is over for the rest of the round). */
+    private boolean leadReached;
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
     /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
@@ -1870,6 +1877,8 @@ public final class DuelController {
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
         orbitLead = 0;
+        leadNeed = c.get(Knob.POW_LEAD, 0.0);
+        leadTicks = (int) c.get(Knob.POW_LEAD_TICKS, 600);
         reacquireAfter = (int) c.get(Knob.RAD_REACQUIRE, 1);
         distMin = c.get(Knob.MOV_DIST_MIN, DistancePolicy.FLOOR);
         distMax = c.get(Knob.MOV_DIST_MAX, DistancePolicy.CEILING);
@@ -2514,9 +2523,16 @@ public final class DuelController {
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
             && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
+        // POW-22: against an opponent a config names, no shot leaves until our energy leads theirs by the line's lead
+        // (or its tick limit passes); the lead, once had, stays for the round. The waves are still made.
+        if (leadNeed > 0 && !leadReached && lastEnemyEnergy > 0
+                && (in.energy() - lastEnemyEnergy >= leadNeed || in.time() >= leadTicks)) {
+            leadReached = true;
+        }
+        boolean leadHold = leadNeed > 0 && !leadReached && lastEnemyEnergy > 0;
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
-                && mayFire && !end4 && !gapHold) {
+                && mayFire && !end4 && !gapHold && !leadHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
             lastGunWave.firingWave = true;
