@@ -66,14 +66,37 @@ final class Pilot extends BattleAdaptor {
         hold = 0;
         if (!armed) {
             armed = true;
-            Dimension sz = Toolkit.getDefaultToolkit().getScreenSize();
-            hands.mouseMove(sz.width / 2, sz.height / 2 - 40);
+            java.awt.Point at = battleView();
+            hands.mouseMove(at.x, at.y);
             hands.delay(200);
             hands.mousePress(InputEvent.BUTTON1_DOWN_MASK);
             hands.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
             hands.delay(200);
             tap(KeyEvent.VK_M); // screen steering
         }
+    }
+
+    /** The middle of the largest showing window of this JVM (the battle window), else of the screen. */
+    private static java.awt.Point battleView() {
+        java.awt.Window best = null;
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (!w.isShowing()) continue;
+            if (best == null || w.getWidth() * w.getHeight() > best.getWidth() * best.getHeight()) best = w;
+        }
+        if (best != null) {
+            java.awt.Point p = best.getLocationOnScreen();
+            return new java.awt.Point(p.x + best.getWidth() / 2, p.y + best.getHeight() / 2);
+        }
+        Dimension sz = Toolkit.getDefaultToolkit().getScreenSize();
+        return new java.awt.Point(sz.width / 2, sz.height / 2 - 40);
+    }
+
+    /** No key stays held once the battle is over. */
+    @Override
+    public void onBattleCompleted(robocode.control.events.BattleCompletedEvent e) {
+        set(false, false, false, false);
+        hands.keyRelease(KeyEvent.VK_SPACE);
+        trigger = false;
     }
 
     @Override
