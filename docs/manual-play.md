@@ -100,6 +100,19 @@ not kept:
   the gun, and the baited shots were hit on 11% to 30%. Score share fell with the share of bait: against
   DrussGT 48%, 37%, 15% (master 49%); against BeepBoop 30%, 5%, 2% (master 44%).
 
+The sidestep alone was also tried on four opponents whose guns the census reads as head-on and whose bullets
+still reach the surf (4 seeds of 35 rounds, against master and its A/A copy), and not kept:
+
+| Opponent | Score share, master / A/A | Score share, sidestep | Hit on us, master / sidestep |
+|---|---|---|---|
+| supersample.SuperCorners 1.0 | 96.0% / 95.4% | 86.6% | 5.0% / 11.9% |
+| kawigi.spare.SpareParts 0.7.6nosnd | 96.0% / 95.8% | 68.9% | 4.0% / 19.6% |
+| agd.Mooserwirt2 2.7 | 98.7% / 98.7% | 84.4% | 1.3% / 13.1% |
+| Fenix.FenixTrack 1.0 | 98.0% / 98.1% | 92.9% | 1.3% / 6.7% |
+
+Six to eight in ten of these guns' shots are head-on by the census; the rest lead the target, and a robot
+that barely moves is what a leading shot hits.
+
 ## Limits
 
 - Human reaction time at 20 turns per second is about 4 to 6 turns, so the recording shows habits and
