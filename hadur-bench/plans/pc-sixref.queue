@@ -57,7 +57,7 @@ top | ./bench-top20.sh ${C} ${P} --set ${W}-top.txt --seeds 4 --seed-base 421000
   stop: skips 60 over 100 arms c
   stop: stall 30m
 
-read | python3 tools/enemy_bullets.py ${W}-top ${W}-top/bullets.tsv && python3 tools/lg_dodge.py ${W}-top/bullets.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sixref-top-moves.md --out-tsv ${OUT}/pc-sixref-top-arm-robot.tsv; (python3 ../data/tools/multiarm.py ${W}-top/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sixref-top-scores.md || true)_pc-sixref-h2h-scores.md || true); cp ${W}-scan/arms.tsv ${OUT}/pc-sixref-scan-arms.tsv; true
+read | python3 tools/enemy_bullets.py ${W}-top ${W}-top/bullets.tsv && python3 tools/lg_dodge.py ${W}-top/bullets.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sixref-top-moves.md --out-tsv ${OUT}/pc-sixref-top-arm-robot.tsv && python3 ../data/tools/multiarm.py ${W}-top/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-sixref-top-scores.md && cp ${W}-scan/arms.tsv ${OUT}/pc-sixref-scan-arms.tsv
   after: top
 
 pr | bash tools/open_results_pr.sh claude/pc-sixref-results "Six reference robots across the live field: who beats master where, and what is at stake" ${OUT}/pc-sixref-livematch.md ${OUT}/*_pc-sixref-*.md ${OUT}/pc-sixref-rank.tsv ${OUT}/pc-sixref-scan-arms.tsv ${OUT}/pc-sixref-top-arm-robot.tsv
