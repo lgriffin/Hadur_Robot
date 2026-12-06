@@ -9,3 +9,12 @@
 19:48:13 skip pr (after read, which has not finished exit=0)
 19:48:13 ALLDONE
 23:03:58 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+23:03:58 start prep
+23:04:01 progress pushed to origin claude/pc-transplant-progress (every 15 min)
+23:05:01 prep exit=0 in 62 s
+23:05:01 start livematch
+23:05:01 watching livematch: 3 stop rule(s)
+23:05:59 progress livematch: 31/124 (25%) battles, 1911/h, ETA 3 min, 0 failed, skips 5.3/battle (last 100), bb +0.16
+23:12:55 livematch exit=0 in 474 s
+23:12:55 start pilot
+23:12:55 watching pilot: 3 stop rule(s)
