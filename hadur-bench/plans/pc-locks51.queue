@@ -24,7 +24,7 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-locks51 --fresh
-# 124 live-match battles and 20 robots x 2 arms x 48 = 1920 lock battles, plus six robots on ty (288), AHEB on kb (48) and Squirrel on ky (48): 2300. Allow 4 hours.
+# 124 live-match battles and 20 robots x 2 arms x 48 = 1920 lock battles, plus six robots on ty (288), AHEB on kb (48) and Squirrel on ky (48): 124 + 1920 + 384 = 2428. Allow 5 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
