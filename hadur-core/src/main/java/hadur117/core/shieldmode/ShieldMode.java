@@ -287,6 +287,12 @@ public final class ShieldMode {
     private double stayDamage = ShieldDesign.STAY_DAMAGE;
     /** SHIELD-33: waves for this opponent's sub-0.1 shots. */
     private boolean tiny;
+    /** SHIELD-41: the sub-0.1 bullets that have hit us this battle, which switch the tiny-shot waves on by themselves. */
+    private int tinyHits;
+    /** SHIELD-41: the least sub-0.1 hits that switch the tiny-shot waves on against an opponent no line names. */
+    static final int TINY_AUTO_HITS = 3;
+    /** SHIELD-41: a bullet under this power is a tiny shot (the ledger's smallest real shot). */
+    private static final double TINY_POWER = 0.1 - 1e-6;
     /** SHIELD-20, SHIELD-21: whether shot plans from where we stand come first against this opponent. */
     /** SHIELD-25: the least power of a shield shot against an enemy on the floor list. */
     public static final double FLOOR_POWER = 0.4;
@@ -564,6 +570,7 @@ public final class ShieldMode {
             stayDamage = list.configFor(name).get(Knob.SHD_STAY, list.stayDamage(name, ShieldDesign.STAY_DAMAGE));
             still = design.still || list.still(name);
             tiny = list.tiny(name);
+            tinyHits = 0;
             floor = list.floor(name);
             closeBreak = list.closeBreak(name);
             closeYield = list.closeYield(name);
@@ -619,7 +626,7 @@ public final class ShieldMode {
      */
     /** SHIELD-33: whether the duel should pass this opponent's sub-0.1 drops as shots. */
     public boolean tiny() {
-        return listed && tiny;
+        return listed && (tiny || tinyHits >= TINY_AUTO_HITS);
     }
 
     /** SHIELD-40: whether shield mode keeps its attack shots (the hold lifted) against this opponent. */
@@ -714,6 +721,8 @@ public final class ShieldMode {
      */
     public void onHitByBullet(long time, double power, double x, double y, double heading) {
         if (!listed) return;
+        // SHIELD-41: tiny shots that get through switch the tiny-shot waves on, for an opponent no line names too.
+        if (power < TINY_POWER) tinyHits++;
         now = time;
         boolean wasActive = active();
         EnemyWave w = findWave(time, power, x, y);

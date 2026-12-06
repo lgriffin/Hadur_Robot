@@ -121,7 +121,7 @@ class ConfigDuelTest {
     @DisplayName("a band knob sets its multiplier over an older band line and leaves the other three alone")
     void bandKnobsMergeOverAnOlderBand() {
         Seen s = play(List.of("power-band: 0.5 0.6 0.7 0.8 a.B", "config: pow.b2=1.5 a.B"), 1);
-        assertArrayEquals(new double[] {0.5, 0.6, 1.5, 0.8}, new double[] {s.values()[30], s.values()[31], s.values()[32], s.values()[33]}, 0.0);
+        assertArrayEquals(new double[] {0.5, 0.6, 1.5, 0.8}, new double[] {s.values()[31], s.values()[32], s.values()[33], s.values()[34]}, 0.0);
     }
 
     @Test
@@ -156,10 +156,11 @@ class ConfigDuelTest {
         assertEquals(0.5, v[24], "the reversal share is master's");
         assertArrayEquals(new double[] {PowerPolicy.OUR_RATE, PowerPolicy.THEIR_RATE, 150.0, 2.95},
             new double[] {v[18], v[19], v[20], v[21]}, 0.0);
-        assertArrayEquals(new double[] {100, 10, 9}, new double[] {v[25], v[26], v[27]}, 0.0, "the main gun's k, divisor and warm-up are the gun's own");
-        assertArrayEquals(new double[] {16, 40, 1, 1, 1, 1}, new double[] {v[28], v[29], v[30], v[31], v[32], v[33]}, 0.0,
+        assertEquals(1.0, v[25], "the flip bias is neutral");
+        assertArrayEquals(new double[] {100, 10, 9}, new double[] {v[26], v[27], v[28]}, 0.0, "the main gun's k, divisor and warm-up are the gun's own");
+        assertArrayEquals(new double[] {16, 40, 1, 1, 1, 1}, new double[] {v[29], v[30], v[31], v[32], v[33], v[34]}, 0.0,
             "the finish thresholds are END-1's own and no band scales the shot");
-        assertArrayEquals(new double[] {400, 650, 0, 1, 0}, new double[] {v[34], v[35], v[36], v[37], v[38]}, 0.0,
+        assertArrayEquals(new double[] {400, 650, 0, 1, 0}, new double[] {v[35], v[36], v[37], v[38], v[39]}, 0.0,
             "the distance band, stop-and-go, radar re-acquire and opening gun are master's");
     }
 
