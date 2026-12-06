@@ -635,6 +635,9 @@ final class ShieldTableData {
             "dummy.micro.Sparrow 2.5",       // +1.4
             // pc-locks round 35 (BENCH-253, PR #1095): 24 fresh PC seeds at the live turn time; cloud lock held first
             "dmh.robocode.robot.YellowBird 0.12", // +1.5 (with the shield list)
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "kawigi.sbf.FloodMini 1.4",      // +1.9
+            "jcs.Decepticon 2.5.3",          // +0.8
         };
     }
 
@@ -784,6 +787,13 @@ final class ShieldTableData {
             "cjm.Che 1.2",                   // +3.5
             "starpkg.StarViewerZ 1.26",      // +2.0
             "PkKillers.PkAssassin 1.0",      // +0.9
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mnt.AHEB 0.6a",                 // +7.0
+            // pc-locks round 52 (BENCH-325, PR #1238): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "nkn.mini.Jskr0 0.1",            // +1.9
+            "ph.musketeer.Musketeer 0.6",    // +1.1
+            "theo.Tungsten 1.0a",            // +2.6
+            "rz.Apollon 0.23",               // +2.8
         };
     }
 
@@ -827,6 +837,8 @@ final class ShieldTableData {
             // pc-locks round 30 (BENCH-253, PR #1066): 24 fresh PC seeds at the live turn time; cloud lock held first
             "kawigi.mini.Fhqwhgads 1.1",     // +4.0
             "simonton.micro.GFMicro 1.0",    // +6.6
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "bayen.nut.Squirrel 1.621",      // +3.9
         };
     }
 
@@ -1972,13 +1984,16 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Empty until a PC lock banks a line
-     * (docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
+     * and radar), laid over whatever the lists above set for that robot. Three lines banked (PC rounds 49 and 50;
+     * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
      */
     static String[] configs() {
         return new String[] {
+            "mov.dist=300 doka.Test 1.0", // +2.3 vs c, +2.9 vs aa (PC, 48 seeds)
+            "mov.dist=260 krzysiek.robbo2.Robbo 1.0.0", // +1.95 vs c and aa (PC, 48 seeds)
+            "shd.stay=50 tango.Recrimpo 2.51", // +3.26 vs c, +2.81 vs aa (PC round 50, 48 seeds)
         };
     }
 }

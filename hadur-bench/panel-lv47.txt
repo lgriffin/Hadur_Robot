@@ -1,0 +1,8 @@
+rz.Artist 0.2 | druss | rz.Artist_0.2.jar
+theo.real.Ahab 1.0 | rank97-band3 | theo.real.Ahab_1.0.jar
+apv.LauLectrik 1.2 | beep-gap 1.50 | apv.LauLectrik_1.2.jar
+ary.Help 1.0 | rank71-band3 | ary.Help_1.0.jar
+kawigi.sbf.FloodHT 0.9.2 | gun bench 16.4 | kawigi.sbf.FloodHT_0.9.2.jar
+jw.Booring 1.11 | rank411-band5 | jw.Booring_1.11.jar
+mue.Hyperion 0.8 | rank112-band3 | mue.Hyperion_0.8.jar
+cx.mini.BlackSwans 0.60 | both | cx.mini.BlackSwans_0.60.jar

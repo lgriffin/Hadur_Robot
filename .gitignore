@@ -16,3 +16,6 @@ course/html/
 
 # live_client.py watch: raw page snapshots stay on the PC (about 400 KB each)
 data/live/**/pages/
+
+# Manual play recordings stay on the PC
+manual-recordings/

@@ -1,0 +1,10 @@
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar
+darkcanuck.Holden 1.13a | rank54-band3 | darkcanuck.Holden_1.13a.jar
+tw.Exterminator 1.0 | rank361-band4 | tw.Exterminator_1.0.jar
+oog.micro.MagicD3 0.41 | rank240-band4 | oog.micro.MagicD3_0.41.jar
+pez.mini.Gouldingi 1.5 | rank495-band5 | pez.mini.Gouldingi_1.5.jar
+SHAM.WOW 1.4 | rank260-band4 | SHAM.WOW_1.4.jar
+suh.micro.MirrorPM 1.00 | rank394-band4 | suh.micro.MirrorPM_1.00.jar
+supersample.SuperSpinBot 1.0 | rank805-band6 | supersample.SuperSpinBot_1.0.jar
+spinnercat.haiku.Refrigerator 1.1 | rank972-band6 | spinnercat.haiku.Refrigerator_1.1.jar
+strider.Festis 1.2.1 | rank716-band6 | strider.Festis_1.2.1.jar

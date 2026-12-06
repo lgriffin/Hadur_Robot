@@ -1,0 +1,3 @@
+mov.flat-at=2.5
+mov.flat-at=8
+mov.decay=3
