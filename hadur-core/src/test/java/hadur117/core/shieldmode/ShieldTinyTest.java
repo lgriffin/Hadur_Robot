@@ -45,6 +45,7 @@ class ShieldTinyTest {
     @DisplayName("three sub-0.1 hits switch the tiny-shot waves on for a shield-listed opponent no line names, and real shots do not")
     void tinyHitsSwitchItOn() {
         ShieldMode m = mode(List.of("list.Target"), "list.Target 1.0");
+        m.tinyAuto(true);
         assertFalse(m.tiny());
         for (int i = 0; i < ShieldMode.TINY_AUTO_HITS - 1; i++) m.onHitByBullet(10 + i, 0.08, MY_X, MY_Y, 0);
         assertFalse(m.tiny(), "two are not enough");
@@ -60,6 +61,7 @@ class ShieldTinyTest {
     @DisplayName("the count starts again against a new opponent, and an opponent off the shield list is never switched on")
     void countIsPerOpponentAndListed() {
         ShieldMode m = mode(List.of("list.Target"), "list.Target 1.0");
+        m.tinyAuto(true);
         for (int i = 0; i < 3; i++) m.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
         assertTrue(m.tiny());
         m.onScan("list.Target 2.0", 50, MY_X, MY_Y, 0, 0, MY_X, MY_Y + 400, Math.PI, 0);
@@ -67,7 +69,17 @@ class ShieldTinyTest {
         m.onScan("other.Bot 1.0", 60, MY_X, MY_Y, 0, 0, MY_X, MY_Y + 400, Math.PI, 0);
         assertFalse(m.tiny(), "a robot off the list has no shield mode to wave for");
         ShieldMode off = mode(List.of("list.Target"), "other.Bot 1.0");
+        off.tinyAuto(true);
         for (int i = 0; i < 5; i++) off.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
         assertFalse(off.tiny());
+    }
+
+    @Test
+    @Tag("SHIELD-41")
+    @DisplayName("the hit-count rule is off by default")
+    void autoSwitchIsOffByDefault() {
+        ShieldMode m = mode(List.of("list.Target"), "list.Target 1.0");
+        for (int i = 0; i < 6; i++) m.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
+        assertFalse(m.tiny());
     }
 }
