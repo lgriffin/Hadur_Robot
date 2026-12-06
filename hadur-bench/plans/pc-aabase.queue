@@ -1,0 +1,50 @@
+# pc-aabase (BENCH-329): the A/A noise of master on every robot of the 85-97 live band's lower half, the guard panel for the movement rebuild's Stage 2 screens.
+# Measurement run: no robot changes, nothing shipped, nothing uploaded.
+# Arms (plans/pc-aabase.arms): c master 3.25.1, aa its A/A copy (the same code under another version, so every difference is noise).
+# Opponents: panel-aabase.txt, the 465 robots the 85-97 root-cause batches covered (85 to 97 on the field ledger).
+#
+# Why it should win (the PC card rule of 2026-11-03): it is not a candidate line but the yardstick the rebuild needs. Stage 2 screens the new planner robot by robot on
+# this band; a per-robot gain is real only when it clears that robot's own seed-to-seed A/A spread, which 1 to 3 cloud seeds cannot give. Six PC seeds a robot measure it
+# for all 465 in about an hour and a half, where the cloud box needs about 70 hours.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, too many skips on arm c, or no battle in 30 minutes.
+#
+# Steps for the PC session:
+#   1. Start it once the PC is free (pc-transplant first; a second card on the same checkout collides on git checkout):
+#        git checkout master && git pull
+#        cd hadur-bench
+#        .\queue.ps1 run pc-aabase --fresh
+#   2. Estimate: the live-match check, then 5,580 battles (465 opponents x 2 arms x 6 seeds), about 1.5 hours at the live turn time.
+#   3. Watch as on every card (docs/bench/pc-session.md). When it ends the card opens the results PR claude/pc-aabase-results with the read in docs/bench/local:
+#      pooled A/A, the per-robot spread and a TSV of every robot.
+#   Nothing is uploaded live and no robot changes.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
+set W = work/pc-aabase
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-aabase.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-aabase-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aabase-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-aabase.txt --seeds 6 --seed-base 530000 --arms plans/pc-aabase.arms --out ${W}-scan --label pc-aabase-scan --shuffle-jobs
+  after: livematch
+  watch: field=465
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/aabase_read.py ${W}-scan/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aabase-read.md --tsv ${OUT}/pc-aabase-per-robot.tsv && cp ${W}-scan/arms.tsv ${OUT}/pc-aabase-scan-arms.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-aabase-results "A/A baseline on the 85-97 lower half (Stage 2 guard panel)" ${OUT}/pc-aabase-livematch.md ${OUT}/*_pc-aabase-read.md ${OUT}/pc-aabase-per-robot.tsv ${OUT}/pc-aabase-scan-arms.tsv
+  after: read
