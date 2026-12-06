@@ -1,6 +1,6 @@
 # Queue pc-aabase: progress
 
-Updated 2026-12-06 22:01:07 PC time (22:01 UTC), runner pid 117856.
+Updated 2026-12-06 22:16:12 PC time (22:16 UTC), runner pid 117856.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 8 min
@@ -34,25 +34,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**3131 of 5580 battles** (56%), 0 failed. Running 1.1 h, 2656 battles/h, about 55 min left (ends ~22:56 PC time). Last battle 0 min ago.
-Skipped turns a battle: 31.9 overall, first 100 27.7, last 100 28.0; engine disables 798.
+**3758 of 5580 battles** (67%), 0 failed. Running 1.4 h, 2502 battles/h, about 44 min left (ends ~22:59 PC time). Last battle 0 min ago.
+Skipped turns a battle: 31.9 overall, first 100 27.7, last 100 31.0; engine disables 971.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1566 | 0 | 94.89 | - | - | - | 31.5 |
-| aa | 1565 | 0 | 94.98 | +0.09 (461 robots) | ±0.15 | -0.14 .. +0.32 | 32.3 |
+| c | 1880 | 0 | 94.90 | - | - | - | 31.8 |
+| aa | 1878 | 0 | 94.99 | +0.09 (465 robots) | ±0.14 | -0.12 .. +0.30 | 31.9 |
 
 APS = mean difference over the robots read x 465 panel robots / 465 pairings.
-A/A: aa - c +0.09 pts over 461 robots; 1% band ±0.30 (inside).
+A/A: aa - c +0.09 pts over 465 robots; 1% band ±0.27 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3131 |
+| `fails 30` | halt | ok | 0 failed of 3758 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 30.4 a battle over the last 200 (first 200: 31.4) |
+| `skips 60 over 200 arms c` | halt | ok | 31.8 a battle over the last 200 (first 200: 31.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2449 battles unrun (about 55 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1822 battles unrun (about 44 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
