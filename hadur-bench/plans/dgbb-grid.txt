@@ -1,0 +1,8 @@
+mov.decay=1
+mov.decay=3
+mov.decay=4.5
+gun.k=200
+gun.k=50
+gun.k-div=5
+gun.k-div=20
+mov.wall-stick=200

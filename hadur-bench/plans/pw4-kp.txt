@@ -1,0 +1,12 @@
+pow.finish-at=24,pow.finish-need=30 slugzilla.Basilite 0.13
+pow.finish-at=24,pow.finish-need=30 suh.mega.WaveSurferPG 1.06
+pow.finish-at=24,pow.finish-need=30 ary.SMG 1.01
+pow.finish-at=24,pow.finish-need=30 kenran.mega.Pantheist 1.1
+pow.finish-at=24,pow.finish-need=30 rc.yoda.Yoda 1.0.6c.fix
+pow.finish-at=24,pow.finish-need=30 zen.Mirage 0.9.5
+pow.finish-at=24,pow.finish-need=30 damij.mega.Boque aaah
+pow.finish-at=24,pow.finish-need=30 catcat20.Rabbit 0.001
+pow.finish-at=24,pow.finish-need=30 cs.s2.Seraphim 2.4.0
+pow.finish-at=24,pow.finish-need=30 cb.Domogled 1.2
+pow.finish-at=24,pow.finish-need=30 stelo.PastFuture 2.3.2
+pow.finish-at=24,pow.finish-need=30 pl.Patton.GeneralPatton 1.54

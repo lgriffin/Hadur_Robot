@@ -1,0 +1,8 @@
+aaa.r.ScalarR 0.005h.053-noshield | null | aaa.r.ScalarR_0.005h.053-noshield.jar
+jk.mega.DrussGT 3.1.16 | rank3-band1 | jk.mega.DrussGT_3.1.16.jar
+pc.Wavelet 1.5 | rank13-band2 | pc.Wavelet_1.5.jar
+jkong.JKHydra 1.4 | rank6-band1 | jkong.JKHydra_1.4.jar
+rsalesc.mega.Knight 0.6.28 | rank11-band2 | rsalesc.mega.Knight_0.6.28.jar
+cs.Nene 1.0.5 | gun bench 19.7 | cs.Nene_1.0.5.jar
+jk.melee.Neuromancer 7.12 | cap bench 19.3 | jk.melee.Neuromancer_7.12.jar
+gh.GresSuffurd 0.4.13 | rank14-band2 | gh.GresSuffurd_0.4.13.jar

@@ -1,0 +1,1 @@
+shd.stay=1500 stelo.MatchupMini 1.1

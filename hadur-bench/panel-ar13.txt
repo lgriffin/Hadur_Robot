@@ -1,0 +1,13 @@
+oog.nano.Caligula 1.15 | rank277-band4 | oog.nano.Caligula_1.15.jar
+ers.nano.sunderer.Sunderer 1.23a | rank280-band4 | ers.nano.sunderer.Sunderer_1.23a.jar
+wompi.Kowari 1.6 | rank323-band4 | wompi.Kowari_1.6.jar
+sheldor.nano.SabreuseNano 1.1 | rank324-band4 | sheldor.nano.SabreuseNano_1.1.jar
+sul.Bicephal 1.2 | rank479-band5 | sul.Bicephal_1.2.jar
+kc.micro.rammer.MaxRisk 0.6 | rank480-band5 | kc.micro.rammer.MaxRisk_0.6.jar
+bvh.mini.Mjolnir 0.3 | rank483-band5 | bvh.mini.Mjolnir_0.3.jar
+jab.micro.Sanguijuela 0.8 | rank501-band5 | jab.micro.Sanguijuela_0.8.jar
+mn.nano.perceptual.Impact 1.3.0 | rank502-band5 | mn.nano.perceptual.Impact_1.3.0.jar
+mz.NanoDeath 2.56 | rank513-band5 | mz.NanoDeath_2.56.jar
+demetrix.nano.SledgeHammer 0.22 | rank524-band5 | demetrix.nano.SledgeHammer_0.22.jar
+benhorner.PureAggression 0.2.6 | rank564-band5 | benhorner.PureAggression_0.2.6.jar
+radnor.RamRod 1.0 | rank573-band5 | radnor.RamRod_1.0.jar

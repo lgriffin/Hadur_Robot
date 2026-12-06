@@ -1,0 +1,2 @@
+stelo.MatchupMini 1.1 | rank286-band4 | stelo.MatchupMini_1.1.jar
+cx.mini.Cigaret 1.31 | rank186-band3 | cx.mini.Cigaret_1.31.jar

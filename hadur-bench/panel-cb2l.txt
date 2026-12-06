@@ -1,0 +1,2 @@
+dz.OthoMicro 0.12 | rank503-band5 | dz.OthoMicro_0.12.jar
+arthord.MannyPacquiao Delta2 | rank721-band6 | arthord.MannyPacquiao_Delta2.jar

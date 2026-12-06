@@ -1,0 +1,2 @@
+nz.jdc.nano.NeophytePRAL 1.4 | rank329-band4 | nz.jdc.nano.NeophytePRAL_1.4.jar
+seed.Anastasia 1.0 | rank1001-band6 | seed.Anastasia_1.0.jar
