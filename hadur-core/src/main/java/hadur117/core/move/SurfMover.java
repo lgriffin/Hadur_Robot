@@ -917,11 +917,8 @@ public class SurfMover {
     public static final int PLAN_TWO_FLIPS = 64;
     /** The family holds the two steady plans only, no reversal (an ablation: the plan surf's own base). */
     public static final int PLAN_STEADY_ONLY = 128;
-<<<<<<< HEAD
     /** MOVE-93: the three-option surf's stop is rated beside the plans and taken when it is no worse. */
     public static final int PLAN_STOP = 256;
-=======
->>>>>>> origin/master
 
     /** MOVE-93: how much less danger than the incumbent's an alternative plan needs to replace it. */
     public void setPlanMargin(double margin) {
@@ -981,7 +978,6 @@ public class SurfMover {
         plan = chosen;
         planChain = chosenChain;
 
-<<<<<<< HEAD
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
@@ -1000,8 +996,6 @@ public class SurfMover {
             }
         }
 
-=======
->>>>>>> origin/master
         int side = plan.sideAt(myState.time);
         SurfOption option = side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         Point2D.Double dest = side > 0 ? destCw : destCcw;
