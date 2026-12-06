@@ -1,343 +1,350 @@
-name	hit_pct	gun	h150	hfar	contact_pct	still_pct	cause	knob_screen
-DM.mega.Regicide 2.0rrr	6.5	oth	0.0	5.9	0.3	12.8	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-DTF.Kludgy 1.2b	9.4	oth	0.0	9.3	0.1	11.4	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-EBBU.Sim2 1.02	3.4	oth	6.7	2.5	2.7	8.1	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-EFD.AdvancedEFD 0.4.5a	11.9	oth	66.7	12.6	0.2	11.5	hit at long range too (13% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-EH.Fusion 0.32	12.2	lin	46.9	0.0	9.6	10.6	charger: 10% of ticks in contact, hit 47% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-EH.Pegasus 0.113	1.4	lin	3.4	3.1	1.3	12.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-EH.kms.LightningStorm 0.11B	1.0	hot	2.9	0.9	0.0	97.6	plain hot aim takes 58% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-Ex.Survival 3.7	0.5	oth	33.3	0.4	7.5	13.5	charger: 7% of ticks in contact, hit 33% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-Fenix.FenixTrack 1.0	1.1	hot	14.5	0.0	4.7	17.1	hit mostly close (14% inside 150 px against 1% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-GarmBox.Oranges 1.0.1	4.0	lin	23.0	1.8	2.6	13.7	hit mostly close (23% inside 150 px against 4% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-Grystrion.RandomTrackerNOREV 1.0	6.6	oth	40.0	5.1	2.8	10.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-Grystrion.TrackerWO 1.0	7.7	lin	36.0	6.5	3.1	11.0	plain lin aim takes 50% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-Krabb.fe4r.Fe4r 0.4	1.4	oth	0.0	1.8	6.9	7.4	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-Legend.X FireFly_1.3	1.1	oth	25.0	0.4	5.9	9.9	charger: 6% of ticks in contact, hit 25% inside 150 px	none: no knob matches the cause
-Polkwane.Piyane 0.7b	1.1	lin	0.0	1.0	7.7	14.1	charger: 8% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-abc.Shadow 3.83c	8.2	oth	nan	6.7	0.2	9.9	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-acid.Bl4ck 1.0	2.6	oth	26.3	0.0	0.0	11.1	hit mostly close (26% inside 150 px against 3% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-adt.Ar2 1.0	3.1	oth	21.4	5.6	0.1	9.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-agrach.MicroDalek 1.0	0.9	lin	0.0	0.3	2.0	9.4	plain lin aim takes 94% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-ags.Glacier 0.3.2	9.5	oth	nan	9.3	1.8	11.5	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ags.Midboss 1q.fast	9.7	oth	0.0	8.2	1.3	11.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ags.rougedc.RougeDC willow	10.6	oth	nan	8.8	1.9	9.9	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ahf.Acero 1.0	0.4	hot	40.0	0.2	5.8	7.1	charger: 6% of ticks in contact, hit 40% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-ajs.Solveit 1.3	7.3	oth	33.3	6.8	0.7	9.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-alk.lap.LoudAndProud 2.23	5.0	oth	nan	3.9	5.4	12.9	charger: 5% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-amarok.Rookie 1.1	1.4	oth	nan	2.7	3.8	9.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-amk.ChumbaMini 0.2	1.7	oth	13.0	2.7	1.2	83.4	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-apc.Colossus2 0.12	7.1	cir	5.9	nan	1.1	8.6	learning gun (cir 48% of hits, 7% overall): surf-side, no single lever	none: no knob matches the cause
-apc.LeeroyJenkins2 1.0	8.2	oth	nan	7.0	0.0	12.9	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-apollokidd.ApolloKidd 0.9	3.0	lin	17.2	3.7	2.8	11.6	plain lin aim takes 50% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-apv.NanoLauLectrikTheCannibal 1.1	7.6	hot	17.9	5.3	0.8	65.5	plain hot aim takes 70% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-ar.QuantumChromodynamics 1.2.1	0.6	lin	0.0	0.0	7.0	9.5	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-ara.Shera 0.88	7.7	oth	nan	6.6	0.4	11.7	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-arthord.NanoSatan Mu	1.3	oth	0.0	1.6	7.1	14.9	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-arthord.NanoSatanMelee Beta	4.0	oth	10.0	5.1	4.9	5.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ary.Crisis 1.0	7.3	oth	28.6	5.4	1.4	12.3	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ary.SMG 1.01	0.5	hot	5.7	0.0	0.0	98.1	plain hot aim takes 93% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-as.xbots 1.0	17.0	lin	33.1	0.0	6.3	9.4	charger: 6% of ticks in contact, hit 33% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-asm.Statistas 0.1	0.4	hot	13.8	0.0	0.1	98.0	plain hot aim takes 89% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-aw.Gilgalad 1.99.5c	9.5	oth	nan	8.7	0.4	11.4	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-axeBots.HataMoto 3.09	6.8	oth	11.1	6.5	0.1	12.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-axeBots.Okami 1.04	8.6	oth	nan	8.8	0.4	12.3	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-axeBots.SilverSurfer 2.53.33fix	7.5	oth	nan	6.8	0.9	12.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-barontrozo.BaronTrozo 1.7.6	8.1	oth	nan	5.0	0.0	12.5	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-bayen.UbaRamLT 1.0	29.7	lin	38.6	nan	5.4	9.5	charger: 5% of ticks in contact, hit 39% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-benhorner.PureAggression 0.2.6	42.6	lin	57.0	nan	10.1	9.6	charger: 10% of ticks in contact, hit 57% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-blir.nano.Bruce R1.0.0	19.1	lin	32.6	0.0	6.9	9.9	charger: 7% of ticks in contact, hit 33% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-bts.mega.Gnarly 1.4	13.3	oth	6.7	4.5	0.0	12.2	learning gun (oth 79% of hits, 13% overall): surf-side, no single lever	none: no knob matches the cause
-bts.wiki.RipCurl 0.9b	6.3	oth	nan	5.8	1.4	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-buba.Archivist 0.1	0.0	hot	0.7	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-bvh.fry.Freya 0.82	6.1	oth	nan	5.6	0.0	12.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-bvh.hdr.Hodur 0.4	2.6	oth	0.0	2.5	1.2	7.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-bvh.mini.Mjolnir 0.3	25.5	oth	53.7	9.1	2.9	7.7	hit mostly close (54% inside 150 px against 25% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-bvh.tyr.Tyr 1.74	7.8	cir	50.0	2.2	0.1	12.3	hit mostly close (50% inside 150 px against 8% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-bwbaugh.nano.Tirunculus 0.0.0a	79.6	lin	79.6	nan	1.6	7.9	plain lin aim takes 99% of its hits (80% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-bzdp.BoxCar 2.0	5.8	hot	30.7	2.3	4.1	18.2	hit mostly close (31% inside 150 px against 6% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-casey.Flump 1.0	6.2	oth	5.6	3.7	8.8	9.1	charger: 9% of ticks in contact, hit 6% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-catcat20.Rabbit 0.001	7.8	oth	nan	7.8	0.6	10.1	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-catcat20.atom.Atom 0.51	7.3	oth	9.1	7.0	0.5	9.6	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-catcat20.helios.Helios 1.5	8.0	oth	0.0	7.7	1.9	11.5	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cb.fire.Firestarter 2.0f	8.7	oth	nan	8.4	0.0	11.0	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cb.mega.RandomBot 1.0	6.7	oth	42.9	4.0	0.0	5.5	hit mostly close (43% inside 150 px against 7% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-cb.nano.Insomnia 1.0	2.9	oth	9.1	2.6	0.0	23.6	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cbot.cbot.CBot 0.8	6.5	oth	8.3	5.3	0.2	12.2	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cf.OldMan.OldManXP 0.1	7.9	oth	0.0	7.6	1.0	10.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cjm.Che 1.2	1.2	hot	nan	1.9	0.0	99.9	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-com.arsenic.NewTest 1.0	3.0	lin	18.1	0.0	7.1	13.0	charger: 7% of ticks in contact, hit 18% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-com.syncleus.robocode.Dreadnaught 0.1	4.3	cir	5.5	0.0	1.1	8.6	learning gun (cir 42% of hits, 4% overall): surf-side, no single lever	none: no knob matches the cause
-conscience.Bulldozer 1.0a	34.8	lin	42.3	nan	1.8	8.2	plain lin aim takes 64% of its hits (35% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-cs.Nene 1.1.0	7.5	oth	nan	6.4	0.0	11.6	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cs.PumpkinPie 1.0	6.4	oth	nan	5.9	5.0	11.9	charger: 5% of ticks in contact, hit nan% inside 150 px	none: no knob matches the cause
-cs.s2.Seraphim 2.4.0	8.0	oth	nan	5.4	0.1	12.0	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cuoq.Kakera 1.0	0.6	oth	0.0	5.3	0.0	98.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cw.megas.Gridd 0.4	3.5	oth	25.0	3.3	3.4	13.5	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cw.megas.Silhouette 1.1	1.5	oth	30.4	2.2	6.1	11.1	charger: 6% of ticks in contact, hit 30% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-cx.BlestPain 1.41	5.4	oth	nan	5.0	0.1	12.8	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cx.CigaretBH 1.03	6.7	oth	nan	6.6	0.6	13.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cx.micro.Smoke 0.96	0.8	hot	0.0	0.7	0.0	98.0	plain hot aim takes 84% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-cx.mini.BlackSwans 0.60	3.0	oth	42.9	1.9	0.0	86.1	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cx.mini.Cigaret 1.31	5.4	oth	nan	4.5	1.0	15.1	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-cx.nano.Smog 2.6	2.0	hot	4.3	0.5	7.5	8.0	charger: 8% of ticks in contact, hit 4% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-da.NewBGank 1.4	4.8	oth	25.0	11.0	1.0	6.4	hit at long range too (11% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dam.MogBot 2.9	8.9	oth	0.0	8.1	2.9	11.4	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-damij.mega.Boque aaah	7.9	oth	nan	7.3	0.2	11.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-darkcanuck.Gaff 1.50	7.8	oth	50.0	6.3	2.3	12.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-darkcanuck.Holden 1.13a	1.6	hot	0.0	0.0	0.0	100.0	plain hot aim takes 99% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-davidalves.Firebird 0.25	0.1	hot	0.0	0.0	0.0	100.0	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-davidalves.PhoenixOS 1.1	7.8	oth	50.0	7.6	0.9	12.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-davidalves.net.DuelistMicro 1.22	3.1	oth	16.7	3.8	0.1	59.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-davidalves.net.DuelistNano 1.0	1.6	oth	0.0	1.9	4.9	5.6	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dcs.Eater of_Worlds_1.1.3_A	2.8	oth	14.3	5.4	2.7	9.7	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dcs.PM.Eater of_Worlds_PM_1.2	5.5	oth	0.0	6.0	5.4	11.2	charger: 5% of ticks in contact, hit 0% inside 150 px	none: no knob matches the cause
-de.erdega.robocode.Polyphemos 0.4	2.7	hot	15.4	0.0	0.1	100.0	plain hot aim takes 100% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-demetrix.ForceMajeure 0.75	9.0	oth	nan	8.5	0.5	12.6	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-demetrix.nano.SledgeHammer 0.22	31.0	lin	45.1	0.0	10.5	9.0	charger: 10% of ticks in contact, hit 45% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-deo.FlowerBot 1.0	2.7	oth	12.8	7.2	1.5	77.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dft.Cardigan 1.09	6.8	oth	nan	5.1	2.7	13.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dft.Freddie 1.32	2.4	oth	10.9	0.0	0.6	8.4	hit mostly close (11% inside 150 px against 2% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-dft.Immortal 1.40	6.7	oth	nan	5.1	0.7	12.5	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dft.Krazy 1.5	4.9	oth	50.0	3.2	0.1	16.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-divineomega.PatrollerBot 1.0	5.5	oth	0.0	5.6	2.2	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-divineomega.TrialBot 0.003	10.0	oth	41.8	8.4	0.8	11.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dk.stable.Gorgatron 1.1	7.1	oth	23.4	3.0	4.4	13.0	hit mostly close (23% inside 150 px against 7% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-dmh.robocode.robot.BlueBerry 0.5	4.0	oth	9.4	2.3	0.6	11.1	hit mostly close (9% inside 150 px against 4% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-dmh.robocode.robot.PinkPanther 1.1	5.8	oth	nan	6.0	2.7	14.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dmh.robocode.robot.YellowBird 0.12	0.2	hot	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-doka.KillerRabbit 1.0	5.7	oth	nan	4.5	7.2	11.3	charger: 7% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-doka.Test 1.0	6.5	oth	nan	6.4	4.6	13.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dragonbyte.Neutrino 4	0.2	hot	8.3	0.2	0.3	1.9	plain hot aim takes 67% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-drm.CobraBora 1.12	7.9	oth	0.0	7.2	1.8	11.9	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ds.Versatile RB1.0.1	6.9	oth	nan	7.0	0.7	11.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dsekercioglu.mini.Partial 0.1.3	1.8	oth	33.3	1.9	2.0	12.2	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dummy.mini.Parakeet 2.40	8.5	oth	50.0	8.4	1.5	15.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dz.Caedo 1.4	0.3	hot	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-dz.GalbaMicro 0.11	5.5	oth	nan	4.4	0.2	11.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-dz.GalbaMini 0.121	8.2	oth	0.0	6.7	0.0	11.7	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ebo.Sparse 0.02	7.2	oth	24.1	5.9	5.1	11.5	charger: 5% of ticks in contact, hit 24% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-eem.EvBotNG v12.8	9.1	oth	nan	8.5	0.0	10.4	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-eld.Hmm 1.0	6.3	oth	nan	6.9	1.4	8.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-elloco.Flower 0.1r1	1.7	lin	2.4	0.0	0.4	11.0	plain lin aim takes 86% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-emp.Yngwie 1.11	8.3	oth	nan	7.4	0.4	10.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-erdnis.Rover 0.3	2.9	oth	nan	2.6	4.0	12.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ers.nano.sunderer.Sunderer 1.23a	18.9	lin	37.4	0.0	4.7	8.8	plain lin aim takes 83% of its hits (19% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-ethdsy.Malacka 2.4	11.7	oth	23.5	6.1	1.8	9.8	hit mostly close (24% inside 150 px against 12% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-evd.X1 0.01	0.7	oth	9.4	0.0	4.5	13.0	hit mostly close (9% inside 150 px against 1% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-exauge.Leopard 1.1.019	29.3	lin	40.0	0.0	1.9	9.0	learning gun (lin 43% of hits, 29% overall): surf-side, no single lever	none: no knob matches the cause
-florent.FloatingTadpole 1.2.6	5.8	oth	nan	5.8	0.2	12.3	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-fromHell.BlackBox 0.0.2	8.5	oth	0.0	6.7	0.0	13.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-fromHell.C4H10O 1.5.1	5.0	oth	0.0	5.7	6.0	11.1	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-fromHell.CHCl3 1.4.2	7.7	oth	nan	7.5	0.1	11.9	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-fw.Number1 1.0b	3.1	oth	0.0	1.8	0.8	7.2	learning gun (oth 60% of hits, 3% overall): surf-side, no single lever	none: no knob matches the cause
-gadsky.Gadsky 1.01	7.0	oth	30.0	6.0	0.1	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-genprog.Gajeel 1.0	0.4	oth	0.0	0.0	4.1	10.1	learning gun (oth 50% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
-genprog.Rinmorikazu 1.0	1.9	oth	14.3	0.5	4.1	11.8	hit mostly close (14% inside 150 px against 2% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-genprog.Zafaran 1.0	1.5	oth	11.8	0.8	5.3	11.1	charger: 5% of ticks in contact, hit 12% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-gg.Squaraus 0.6	2.5	oth	2.4	3.0	0.7	9.2	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-gh.GresSuffurd 0.4.13	8.9	oth	nan	8.3	0.2	11.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-gh.micro.GrubbmThree 1.01	39.5	lin	50.3	nan	9.2	10.5	charger: 9% of ticks in contact, hit 50% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-gio.RealGioBot 1.0	0.7	hot	6.8	0.0	6.3	8.7	charger: 6% of ticks in contact, hit 7% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-gre.svman4.Morfeas 1.4.3	6.9	oth	12.5	5.8	0.3	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-hapiel.Spiral 0.1	4.8	oth	nan	3.5	1.2	11.8	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-hirataatsushi.Trinity 0.003	7.9	oth	23.1	5.3	0.9	8.8	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-hp.Athena 0.1	2.8	lin	25.0	0.8	6.3	10.1	charger: 6% of ticks in contact, hit 25% inside 150 px	none: no knob matches the cause
-infovk.s schwarzm16.silverbird_1.0	2.1	oth	33.3	2.5	1.3	11.3	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jaara.LambdaBot 1.1	2.9	oth	nan	2.3	0.0	13.1	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jab.DiamondStealer 5	8.4	oth	nan	28.6	3.9	13.6	hit at long range too (29% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jab.micro.Sanguijuela 0.8	33.3	lin	42.6	nan	11.9	9.7	charger: 12% of ticks in contact, hit 43% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-jam.RaikoMX 0.32	5.7	oth	0.0	6.3	1.3	4.4	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-janm.Jammy 1.0	0.1	cir	12.5	0.0	1.7	8.8	hit mostly close (12% inside 150 px against 0% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-jcs.AutoBot 4.2.1	3.4	oth	49.1	2.6	0.7	13.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jekl.Jekyl .70	0.2	hot	9.5	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-jep.nano.Hawkwing 0.4.1	0.5	hot	16.7	0.0	7.5	10.6	charger: 8% of ticks in contact, hit 17% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-jeremyreeder.Bully 1	2.9	hot	5.9	0.0	4.6	9.2	plain hot aim takes 83% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-jgap.JGAP6139 1.0	4.0	oth	nan	4.4	7.1	15.0	charger: 7% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-jk.melee.Neuromancer 7.12	9.2	oth	nan	8.7	0.3	10.6	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jk.nano.Machete 2.0	23.1	lin	37.3	0.0	10.1	9.3	charger: 10% of ticks in contact, hit 37% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-jk.precise.Wintermute 0.8	9.0	oth	nan	7.5	0.0	12.4	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-jmcd.BeoWulf 2.8	7.6	oth	nan	5.9	0.2	11.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-js.PinBall 1.6	2.0	oth	18.8	3.0	4.4	11.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-justin.DemonicRage 3.20	7.1	oth	nan	7.2	0.1	11.5	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kano.gamma.KanoGamma 1.8	6.0	oth	23.3	12.1	1.1	6.7	hit at long range too (12% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kawigi.mini.Coriantumr 1.1	0.1	hot	0.0	0.1	0.0	100.0	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-kawigi.nano.ThnikkaBot 0.9	0.3	hot	0.0	0.4	0.0	97.3	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-kawigi.sbf.FloodHT 0.9.2	3.5	hot	29.4	3.0	0.0	97.7	plain hot aim takes 79% of its hits (4% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-kawigi.sbf.FloodSonnet 0.9	0.8	hot	13.8	0.0	0.1	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-kawigi.sbf.Teancum 1.3	8.9	oth	nan	7.3	0.3	11.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kc.micro.Needle 0.101	6.1	oth	100.0	5.5	0.0	10.0	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kc.nano.Splinter 1.2	5.4	oth	0.0	0.0	7.3	11.2	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-kc.serpent.WaveSerpent 2.11	8.0	oth	nan	7.4	0.1	12.1	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kenran.mega.Pantheist 1.1	8.8	oth	48.5	7.7	4.2	29.7	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-kinsen.nano.Senticous 1.0	7.2	oth	50.0	6.3	5.6	13.2	charger: 6% of ticks in contact, hit 50% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-kjc.etc.Dharok 1.0	2.0	oth	0.0	0.8	4.8	8.5	learning gun (oth 45% of hits, 2% overall): surf-side, no single lever	none: no knob matches the cause
-knackibot.KnackOnOne 0.8.1	0.4	hot	0.0	0.2	4.7	6.4	plain hot aim takes 75% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-kneels.ToNoone 0.2	2.8	hot	32.4	0.5	6.6	13.9	charger: 7% of ticks in contact, hit 32% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-krillr.mega.Psyche 0.0.3	0.9	hot	37.5	0.2	7.6	8.5	charger: 8% of ticks in contact, hit 38% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-krzysiek.robbo2.Robbo 1.0.0	5.9	oth	10.3	0.0	4.9	9.0	hit mostly close (10% inside 150 px against 6% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-kvk.HebusLeTroll 0.41	5.7	oth	nan	5.3	0.0	12.3	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lancel.Lynx 1.09	6.7	oth	0.0	6.4	1.7	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lazarecki.mega.PinkerStinker 0.7	7.1	oth	nan	6.3	0.4	11.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-leb.ShootAnArrow 0.1	3.1	oth	25.0	2.7	3.0	9.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lechu.Ala 0.0.4	0.3	oth	0.0	0.2	0.0	100.0	learning gun (oth 59% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
-lion.Kresnanano 1.0	2.4	oth	0.0	2.4	4.3	12.8	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lj.Dapps 0.2	7.1	oth	nan	5.7	2.1	11.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lk.nano.Avesnar 1.1	1.0	oth	nan	2.8	8.2	9.7	charger: 8% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-lorneswork.Predator 1.0	2.4	lin	7.4	0.0	0.0	8.7	hit mostly close (7% inside 150 px against 2% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-lrem.Spectre 0.4.4	6.1	oth	0.0	5.2	0.2	13.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-lrem.micro.FalseProphet Alpha	11.6	oth	47.4	4.8	5.7	11.2	charger: 6% of ticks in contact, hit 47% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-lrem.quickhack.QuickHack 1.0	0.0	hot	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-lucasslf.HariSeldon 0.2.1	0.8	hot	0.0	0.5	0.0	100.0	plain hot aim takes 96% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-lxx.Tomcat 3.68	8.1	oth	nan	8.1	0.1	10.4	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-m3thos.mini.Eva01 0.5.5	4.2	oth	100.0	5.7	0.6	10.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-mahrgell.mahrram 1.3	27.6	lin	44.5	0.0	3.5	9.5	plain lin aim takes 76% of its hits (28% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-marcinek.TopGun 1.3	1.0	lin	0.0	1.1	4.6	12.2	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-maribo.FollowFire 1.11	31.8	lin	38.3	nan	6.3	8.5	charger: 6% of ticks in contact, hit 38% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-maribo.Omicron 1.0	1.6	hot	0.0	0.0	0.0	98.0	plain hot aim takes 100% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-mbro.BelajarBot 0.0.3	1.1	hot	9.1	0.5	2.8	8.0	plain hot aim takes 79% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-mladjo.AIR 0.7	1.2	oth	9.1	1.0	5.3	5.9	charger: 5% of ticks in contact, hit 9% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-mladjo.iRobot 0.3	2.1	oth	21.4	1.7	2.6	6.5	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-mme.NikeEnhanced 2.0	2.0	hot	14.0	0.0	1.0	8.9	plain hot aim takes 53% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-mn.Combat 3.25.0	7.7	oth	0.0	6.7	0.0	11.5	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-mn.nano.perceptual.Impact 1.3.0	28.8	lin	43.2	nan	9.8	10.0	charger: 10% of ticks in contact, hit 43% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-mue.Ascendant 1.2.27	8.4	oth	nan	4.9	0.0	11.5	learning gun (oth 81% of hits, 8% overall): surf-side, no single lever	none: no knob matches the cause
-myl.micro.NekoNinja 1.30	0.1	hot	5.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-myl.nano.Kakuru 1.20	6.1	oth	0.0	5.8	6.4	13.8	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-mz.Movement 1.8	0.5	oth	nan	1.4	7.0	13.9	charger: 7% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-mz.NanoDeath 2.56	23.1	lin	36.0	0.0	9.9	10.4	charger: 10% of ticks in contact, hit 36% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-nan.Ihivatar Mk_1_1.0	0.9	lin	0.0	2.1	8.4	14.2	charger: 8% of ticks in contact, hit 0% inside 150 px	none: no knob matches the cause
-nat.Samekh 0.4	6.6	oth	nan	6.8	2.7	11.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ncj.MoxieBot 1.0	8.1	oth	45.0	8.4	0.4	11.4	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ne.Chimera 1.2	7.8	oth	33.3	4.6	0.0	12.4	hit mostly close (33% inside 150 px against 8% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-nexus.Prototype 1.0	1.1	hot	1.6	0.0	5.0	9.3	learning gun (hot 43% of hits, 1% overall): surf-side, no single lever	none: no knob matches the cause
-nkn.mini.Jskr0 0.1	0.1	oth	0.0	0.0	0.0	100.0	learning gun (oth 67% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
-nova.Snow 1.0	6.6	oth	0.0	4.2	4.8	11.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ntc.Knowledge 1.1	3.4	oth	0.0	3.6	0.9	9.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ntc.Lasers.Lasers 0.9	9.1	oth	44.4	9.7	0.4	13.0	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-nz.jdc.nano.AralR 1.1	0.6	hot	0.0	0.0	0.0	100.0	plain hot aim takes 79% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-nz.jdc.nano.NeophyteSRAL 1.3	0.8	oth	nan	0.0	4.1	9.6	learning gun (oth 38% of hits, 1% overall): surf-side, no single lever	none: no knob matches the cause
-nz.jdc.nano.PralDeGuerre 1.2	2.1	hot	16.7	0.0	0.1	100.0	plain hot aim takes 59% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-omens.CannonfodderMicro 1.4	2.2	oth	10.0	2.6	2.6	11.1	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-oog.PricklyPear 1.0.6	8.5	oth	nan	5.6	0.5	11.2	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-oog.micro.MagicD3 0.41	0.7	hot	nan	0.0	0.0	97.5	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-oog.micro.Maui 1.2	2.2	oth	11.1	4.5	4.5	10.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-oog.nano.Caligula 1.15	18.5	lin	39.5	0.0	9.8	10.9	charger: 10% of ticks in contact, hit 40% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-oog.nano.MagicD2 2.4	5.3	oth	39.1	12.1	5.9	11.3	charger: 6% of ticks in contact, hit 39% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-oog.nano.SavantWS 0.1	0.7	oth	0.0	0.3	6.6	8.8	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pa3k.Viper 5.03	7.6	oth	66.7	6.2	0.2	12.6	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-paulk.PaulV3 1.7	8.0	oth	100.0	6.9	2.3	12.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-pe.SandboxDT 3.02	6.5	oth	0.0	5.4	0.0	11.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-pedersen.Ugluk 1.0	6.9	oth	0.0	5.8	0.0	13.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-pez.frankie.Frankie 0.9.6.1	0.2	hot	28.0	0.0	0.0	97.2	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-pez.mini.ChironexFleckeri 0.5	11.0	oth	51.6	6.5	0.6	5.9	hit mostly close (52% inside 150 px against 11% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pez.mini.Gouldingi 1.5	0.8	hot	13.5	0.2	0.0	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-pez.mini.VertiLeach 0.4.0	5.2	oth	17.6	0.0	0.0	7.1	hit mostly close (18% inside 150 px against 5% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pez.rumble.CassiusClay 2rho.02no	0.1	hot	nan	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-ph.Thinker 0.2.5	2.4	oth	58.3	1.0	5.2	8.4	charger: 5% of ticks in contact, hit 58% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pi.Dark 10	5.6	oth	0.0	6.3	0.4	11.8	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-pl.Drum 0.1	16.3	oth	22.0	21.4	1.8	9.8	hit at long range too (21% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-pl.Patton.GeneralPatton 1.54	8.0	oth	21.7	8.4	8.4	12.3	charger: 8% of ticks in contact, hit 22% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pmc.SniperBot 1.0	11.9	hot	19.8	0.0	9.1	10.5	charger: 9% of ticks in contact, hit 20% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-populations.TrainStoopidbot 0.01	1.6	lin	7.3	1.3	7.1	9.1	charger: 7% of ticks in contact, hit 7% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-projectx.ProjectNano 2.0	2.2	lin	7.1	2.2	5.5	9.2	charger: 5% of ticks in contact, hit 7% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-pulsar.PulsarMax 0.8.9	5.2	oth	0.0	5.8	0.2	3.4	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-qohnil.blot.BlotBot 3.61	12.0	oth	18.2	14.8	0.0	11.3	hit at long range too (15% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-qwaker00.Gandhi 1.2	1.9	oth	35.0	nan	7.4	12.7	charger: 7% of ticks in contact, hit 35% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-racso.Crono 1.0	0.0	hot	0.0	0.0	0.0	97.9	hit at long range too (0% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-radnor.RamRod 1.0	40.1	lin	55.4	100.0	3.6	10.0	plain lin aim takes 54% of its hits (40% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-rampancy.Durandal 2.2d	11.1	oth	44.4	2.4	4.8	11.2	hit mostly close (44% inside 150 px against 11% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-rc.yoda.Yoda 1.0.6c.fix	3.1	oth	17.5	7.7	1.5	68.8	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-rcp.Kuramatron 1.0	16.6	lin	29.3	0.0	0.7	8.6	plain lin aim takes 95% of its hits (17% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-rh.Intra 2.1DomoKN	7.0	oth	nan	6.4	0.2	12.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-robar.micro.Topaz 0.25	7.8	oth	0.0	9.6	2.0	11.3	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-robar.nano.Assertive 0.3	5.7	oth	0.0	8.0	6.2	11.7	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-robin.SCALPBot 1.0	2.4	oth	6.7	2.6	4.0	10.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-rsalesc.roborio.Roborio 1.2.4	9.1	oth	nan	8.4	0.0	10.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-rtk.Tachikoma 1.0	0.4	hot	13.7	0.3	0.1	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-rus.vv.Snezhok 1.1	2.4	oth	4.8	0.9	0.5	6.5	hit mostly close (5% inside 150 px against 2% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-rz.Artist 0.2	0.4	hot	0.0	0.6	0.0	98.1	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-rz.GlowBlow 2.31	3.6	hot	0.0	2.2	0.3	90.1	plain hot aim takes 69% of its hits (4% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-rz.GlowBlowMelee 1.4	1.8	oth	nan	1.9	0.0	86.2	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-rz.SmallDevil 1.502	6.7	hot	2.5	1.8	0.0	100.0	plain hot aim takes 100% of its hits (7% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-sL300.Mozart life	0.3	hot	68.8	0.0	0.3	100.0	plain hot aim takes 93% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-scheronimus.AntiRebel 1.1	0.7	oth	100.0	0.0	0.0	10.4	hit mostly close (100% inside 150 px against 1% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-seed.Anastasia 1.0	5.7	oth	28.6	4.5	0.2	11.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sgp.JollyNinja 3.53	4.1	oth	nan	2.8	0.2	11.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sheldor.melee.nano.TestMelee 0.1	3.8	oth	0.0	4.2	1.4	11.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sheldor.micro.Continuation 1.1	7.8	oth	nan	7.2	3.9	12.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sheldor.mini.Foilist 1.3.1	8.4	oth	nan	8.4	0.0	12.6	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sheldor.mini.FoilistMC 1.0	5.7	oth	nan	5.5	1.3	10.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-sheldor.nano.Sabreur 1.1.2	23.6	lin	41.8	nan	6.4	9.4	charger: 6% of ticks in contact, hit 42% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-sheldor.nano.SabreuseNano 1.1	31.0	lin	49.1	3.2	6.0	9.4	charger: 6% of ticks in contact, hit 49% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-shinh.Entangled 0.3	0.5	hot	0.0	0.6	0.0	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-simonton.micro.WeeklongObsession 3.4.1	8.1	oth	nan	7.2	1.6	11.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-slugzilla.Basilite 0.13	1.2	hot	3.0	0.7	0.0	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-slugzilla.OrbitLinear 1.1	0.0	hot	0.0	0.1	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-slugzilla.Parallax 0.1	4.3	oth	nan	4.4	0.0	13.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-slugzilla.SNGGF 1.0	2.4	hot	52.6	0.9	6.2	9.7	charger: 6% of ticks in contact, hit 53% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-slugzilla.SNGPattern 1.0	0.9	oth	nan	0.6	5.0	12.8	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-slugzilla.SquirmyToad 3.9	2.4	hot	30.2	1.1	1.7	78.8	hit mostly close (30% inside 150 px against 2% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-spinnercat.CopyKat 1.2.3	3.7	oth	20.2	3.6	2.4	65.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-spinnercat.haiku.Refrigerator 1.1	3.8	oth	0.0	2.7	6.6	14.4	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-spinnercat.mega.Tardis 1.2	0.3	hot	5.9	0.0	0.0	96.9	plain hot aim takes 83% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-squidM.SquidmanNano 1.0	1.5	lin	0.0	0.8	6.4	8.9	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-starpkg.StarViewerZ 1.26	0.2	hot	2.8	0.1	0.0	99.8	plain hot aim takes 82% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-staticline.whiskey.Whiskey 0.6	6.0	oth	nan	5.0	5.1	11.3	charger: 5% of ticks in contact, hit nan% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-stelo.Lifestealer 1.0	11.5	oth	18.2	16.7	2.8	10.0	hit at long range too (17% beyond 500 px): reading of our path, a flattener or distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-stelo.MatchupAGF 1.1	11.0	oth	57.1	10.1	0.2	9.0	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-stelo.MatchupMicro 1.2	6.9	oth	33.3	7.1	0.0	11.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-stelo.MatchupMini 1.1	8.5	oth	75.0	8.1	4.9	10.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-stelo.MatchupWS 1.2c	1.2	hot	36.8	1.6	0.2	97.5	plain hot aim takes 78% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-stelo.PastFuture 2.3.2	4.1	oth	21.4	5.8	0.4	5.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-stelo.SteloTestNano 1.0	0.3	hot	3.5	0.0	0.4	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-step.nanoPri 1.0	15.0	lin	25.4	0.0	6.9	9.7	charger: 7% of ticks in contact, hit 25% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-stf.PanzerGeneral 0.1	5.7	oth	21.4	3.3	0.6	11.5	hit mostly close (21% inside 150 px against 6% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-stranger.nano.TestBot 1.0	1.1	oth	17.6	1.2	5.5	11.6	charger: 6% of ticks in contact, hit 18% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-strider.Festis 1.2.1	1.9	oth	29.4	1.4	6.0	12.2	charger: 6% of ticks in contact, hit 29% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-stuff.Vlad 0.1	7.1	oth	0.0	nan	2.3	10.9	learning gun (oth 80% of hits, 7% overall): surf-side, no single lever	none: no knob matches the cause
-suh.micro.WallPM 1.00	1.2	oth	22.2	1.2	0.7	12.1	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-suh.nano.CornerRL 1.00	4.7	oth	16.7	5.0	0.3	12.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-suh.nano.MirrorH 1.01	0.1	lin	100.0	0.0	3.1	6.7	plain lin aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-suh.nano.MirrorL 1.00	0.0	lin	0.0	0.0	2.8	11.4	hit at long range too (0% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-suh.nano.RammingC 1.00	17.4	lin	26.1	nan	3.7	9.2	plain lin aim takes 68% of its hits (17% hit rate): a simple-aim dodge or a stop-go reading	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-sul.Bicephal 1.2	22.5	lin	34.0	0.0	13.1	10.9	charger: 13% of ticks in contact, hit 34% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-supersample.SuperRamFire 1.0	2.3	oth	0.0	0.0	8.2	11.5	charger: 8% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-supersample.SuperSpinBot 1.0	2.9	oth	30.4	2.7	1.1	13.1	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-supersample.SuperTracker 1.0	0.8	oth	1.6	1.8	7.4	19.4	charger: 7% of ticks in contact, hit 2% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-suzushin7.nano.Galaxy03 1.01	27.3	lin	43.5	0.0	7.7	9.5	charger: 8% of ticks in contact, hit 44% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-synapse.Geomancy 15	6.9	oth	nan	20.0	0.3	5.0	hit at long range too (20% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-synnalagma.test.MiniNeural 1.1	2.7	oth	nan	2.9	4.4	7.5	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tad.Dalek98 0.98	4.3	oth	nan	3.7	0.0	12.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tango.Recrimpo 2.51	1.4	hot	19.4	0.9	1.7	80.4	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-test.Fuzzer 1.0.1	4.2	oth	0.0	2.2	2.3	11.8	learning gun (oth 78% of hits, 4% overall): surf-side, no single lever	none: no knob matches the cause
-theo.Tungsten 1.0a	0.2	hot	23.8	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-theo.simple.Lucid 1.0	0.1	hot	0.0	0.0	0.0	98.3	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-timmit.micro.TimXJ 0.22	1.9	oth	0.0	0.9	0.0	53.2	learning gun (oth 89% of hits, 2% overall): surf-side, no single lever	none: no knob matches the cause
-tm.Yuugao 1.0	7.1	oth	nan	6.9	0.0	13.1	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tobe.Fusion 1.0	7.4	oth	nan	8.4	1.3	11.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tobe.Relativity 3.9	3.4	oth	0.0	7.7	5.3	9.0	charger: 5% of ticks in contact, hit 0% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-tobe.Saturn lambda	1.7	oth	8.0	3.9	1.5	76.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tobe.calypso.Calypso 4.1	5.9	oth	57.1	2.7	5.6	37.3	charger: 6% of ticks in contact, hit 57% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-tornyil.Lajcsi2.Lajcsi2sm 1.0	9.0	oth	42.6	5.6	3.7	11.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tornyil.bottomup.BottomUp 1.05	4.2	oth	25.0	3.8	4.2	12.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-tw.Exterminator 1.0	1.7	oth	25.8	3.4	0.2	85.2	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-ur4n0.UR4NO 1.0	7.6	oth	28.6	7.9	0.0	10.5	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-urdos.URDOS 1.3	3.3	oth	9.1	4.3	0.0	6.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-vft.Valkyrie 1.0	4.3	oth	23.1	4.4	6.2	15.2	charger: 6% of ticks in contact, hit 23% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-voidious.Dookious 1.573c	6.3	oth	nan	5.8	4.6	12.3	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-vort.Chaser 0.0.3	7.9	hot	7.9	nan	2.9	8.4	plain hot aim takes 100% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-wcsv.Stampede 1.3.3	5.5	oth	nan	6.4	2.9	13.3	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-whind.Wisdom 0.5.1	6.1	oth	8.0	4.8	8.1	6.6	charger: 8% of ticks in contact, hit 8% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-wiki.WaveRammer 1.0	18.8	oth	35.8	12.0	1.6	11.7	hit at long range too (12% beyond 500 px): reading of our path, a flattener or distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-wiki.mako.MakoHT 1.2.2.1	0.1	hot	4.5	0.0	0.0	97.5	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
-wiki.mini.GouldingiHT 1.0	0.9	oth	0.0	1.8	0.0	10.6	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-wiki.nano.Flick 1.0	0.7	oth	nan	0.8	0.6	8.8	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-wompi.Kowari 1.6	30.1	lin	61.7	0.0	11.2	11.7	charger: 11% of ticks in contact, hit 62% inside 150 px	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-xander.cat.Mikey 1.2	9.5	oth	nan	6.2	0.0	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-xander.cat.XanderCat 12.9	9.5	oth	20.0	7.5	0.6	3.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-yk.JahMicro 1.0	5.0	oth	15.5	3.1	0.3	12.3	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-yk.JahRoslav 1.1	5.1	oth	16.7	3.4	0.5	10.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-zen.Mirage 0.9.5	9.8	oth	nan	7.1	0.1	10.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-zen.Ronin 1.0.0	8.2	oth	57.1	6.4	0.0	11.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
-zyx.mega.YersiniaPestis 3.0	7.7	oth	27.3	4.4	1.0	11.7	hit mostly close (27% inside 150 px against 8% overall): a distance line	close-range knob screen (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
-zyx.nano.RedBull 1.0	3.2	hot	5.0	nan	2.6	8.7	plain hot aim takes 57% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+name	battles	bullets	hit_pct	gun	gun_hit_share	h150	h300	h500	hfar	contact_pct	still_pct	cause	knob_screen
+DM.mega.Regicide 2.0rrr	2	4536	6.5	oth	81	0.0	14.7	8.6	5.9	0.3	12.8	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+DTF.Kludgy 1.2b	2	3099	9.4	oth	79	0.0	12.4	9.3	9.3	0.1	11.4	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+EBBU.Sim2 1.02	2	1106	3.4	oth	50	6.7	4.1	3.3	2.5	2.7	8.1	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+EFD.AdvancedEFD 0.4.5a	2	3586	11.9	oth	79	66.7	15.6	11.2	12.6	0.2	11.5	hit at long range too (13% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+EH.Fusion 0.32	2	558	12.2	lin	74	46.9	1.8	2.4	0.0	9.6	10.6	charger: 10% of ticks in contact, hit 47% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+EH.Pegasus 0.113	2	1519	1.4	lin	48	3.4	1.5	1.1	3.1	1.3	12.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+EH.kms.LightningStorm 0.11B	2	3576	1.0	hot	58	2.9	0.5	1.2	0.9	0.0	97.6	plain hot aim takes 58% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+Ex.Survival 3.7	2	1516	0.5	oth	62	33.3	0.8	0.4	0.4	7.5	13.5	charger: 7% of ticks in contact, hit 33% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+Fenix.FenixTrack 1.0	2	916	1.1	hot	40	14.5	0.0	0.0	0.0	4.7	17.1	hit mostly close (14% inside 150 px against 1% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+GarmBox.Oranges 1.0.1	2	1141	4.0	lin	39	23.0	3.2	3.4	1.8	2.6	13.7	hit mostly close (23% inside 150 px against 4% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+Grystrion.RandomTrackerNOREV 1.0	2	543	6.6	oth	44	40.0	10.4	4.9	5.1	2.8	10.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+Grystrion.TrackerWO 1.0	2	418	7.7	lin	50	36.0	6.3	5.0	6.5	3.1	11.0	plain lin aim takes 50% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+Krabb.fe4r.Fe4r 0.4	2	2047	1.4	oth	89	0.0	0.0	1.2	1.8	6.9	7.4	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+Legend.X FireFly_1.3	2	1820	1.1	oth	50	25.0	4.6	0.8	0.4	5.9	9.9	charger: 6% of ticks in contact, hit 25% inside 150 px	close-range, NOT screened yet
+Polkwane.Piyane 0.7b	2	1614	1.1	lin	72	0.0	1.0	1.2	1.0	7.7	14.1	charger: 8% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+abc.Shadow 3.83c	3	6416	8.5	oth	82	nan	12.8	9.4	6.8	0.2	11.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+acid.Bl4ck 1.0	2	1403	2.6	oth	56	26.3	2.7	1.7	0.0	0.0	11.1	hit mostly close (26% inside 150 px against 3% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+adt.Ar2 1.0	2	876	3.1	oth	78	21.4	3.1	0.6	5.6	0.1	9.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+agrach.MicroDalek 1.0	2	1721	0.9	lin	94	0.0	0.0	1.4	0.3	2.0	9.4	plain lin aim takes 94% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+ags.Glacier 0.3.2	2	3737	9.5	oth	81	nan	0.0	9.6	9.3	1.8	11.5	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ags.Midboss 1q.fast	2	3964	9.7	oth	80	0.0	15.9	9.6	8.2	1.3	11.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ags.rougedc.RougeDC willow	2	7031	10.6	oth	76	nan	8.5	10.7	8.8	1.9	9.9	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ahf.Acero 1.0	2	2068	0.4	hot	88	40.0	0.0	0.0	0.2	5.8	7.1	charger: 6% of ticks in contact, hit 40% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+ajs.Solveit 1.3	2	2213	7.3	oth	73	33.3	8.7	6.6	6.8	0.7	9.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+alk.lap.LoudAndProud 2.23	2	1714	5.0	oth	84	nan	6.7	6.1	3.9	5.4	12.9	charger: 5% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+amarok.Rookie 1.1	2	1660	1.4	oth	57	nan	3.0	1.1	2.7	3.8	9.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+amk.ChumbaMini 0.2	2	2286	1.7	oth	47	13.0	1.1	1.0	2.7	1.2	83.4	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+apc.Colossus2 0.12	2	463	7.1	cir	48	5.9	8.1	nan	nan	1.1	8.6	learning gun (cir 48% of hits, 7% overall): surf-side, no single lever	none: no knob matches the cause
+apc.LeeroyJenkins2 1.0	2	2708	8.2	oth	80	nan	3.7	9.1	7.0	0.0	12.9	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+apollokidd.ApolloKidd 0.9	2	875	3.0	lin	50	17.2	1.6	2.5	3.7	2.8	11.6	plain lin aim takes 50% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+apv.AspidReloaded 0.6	3	2160	0.1	oth	100	0.0	0.0	0.1	0.0	0.0	8.3	learning gun (oth 100% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
+apv.NanoLauLectrikTheCannibal 1.1	2	2515	7.6	hot	70	17.9	9.5	4.3	5.3	0.8	65.5	plain hot aim takes 70% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+ar.QuantumChromodynamics 1.2.1	2	1336	0.6	lin	50	0.0	0.0	0.7	0.0	7.0	9.5	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+ara.Shera 0.88	2	1843	7.7	oth	64	nan	11.6	7.5	6.6	0.4	11.7	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+arthord.NanoSatan Mu	2	1193	1.3	oth	87	0.0	0.0	1.3	1.6	7.1	14.9	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+arthord.NanoSatanMelee Beta	2	1286	4.0	oth	88	10.0	3.9	3.1	5.1	4.9	5.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ary.Crisis 1.0	2	1765	7.3	oth	83	28.6	13.0	5.8	5.4	1.4	12.3	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ary.SMG 1.01	3	7565	0.4	hot	94	4.8	0.0	0.1	0.0	0.0	98.1	plain hot aim takes 94% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+as.xbots 1.0	2	659	17.0	lin	87	33.1	3.4	1.0	0.0	6.3	9.4	charger: 6% of ticks in contact, hit 33% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+asm.Statistas 0.1	2	2318	0.4	hot	89	13.8	0.0	0.0	0.0	0.1	98.0	plain hot aim takes 89% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+aw.Gilgalad 1.99.5c	3	19965	9.6	oth	80	33.3	19.9	10.2	8.5	0.3	11.0	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+axeBots.HataMoto 3.09	2	1812	6.8	oth	72	11.1	14.3	6.3	6.5	0.1	12.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+axeBots.Okami 1.04	2	3005	8.6	oth	79	nan	13.3	8.0	8.8	0.4	12.3	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+axeBots.SilverSurfer 2.53.33fix	3	4496	7.5	oth	82	nan	10.4	8.2	6.4	0.9	12.4	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+barontrozo.BaronTrozo 1.7.6	2	2216	8.1	oth	79	nan	11.0	7.9	5.0	0.0	12.5	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+bayen.UbaRamLT 1.0	2	340	29.7	lin	84	38.6	8.1	nan	nan	5.4	9.5	charger: 5% of ticks in contact, hit 39% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+benhorner.PureAggression 0.2.6	2	547	42.6	lin	94	57.0	10.8	10.0	nan	10.1	9.6	charger: 10% of ticks in contact, hit 57% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+blir.nano.Bruce R1.0.0	2	460	19.1	lin	93	32.6	2.7	0.0	0.0	6.9	9.9	charger: 7% of ticks in contact, hit 33% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+bts.mega.Gnarly 1.4	2	1576	13.3	oth	79	6.7	17.9	12.6	4.5	0.0	12.2	learning gun (oth 79% of hits, 13% overall): surf-side, no single lever	none: no knob matches the cause
+bts.wiki.RipCurl 0.9b	2	1646	6.3	oth	83	nan	12.5	7.1	5.8	1.4	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+buba.Archivist 0.1	2	2620	0.0	hot	100	0.7	0.0	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+bvh.fry.Freya 0.82	2	2391	6.1	oth	80	nan	8.1	6.9	5.6	0.0	12.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+bvh.hdr.Hodur 0.4	2	1395	2.6	oth	78	0.0	2.3	2.8	2.5	1.2	7.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+bvh.mini.Mjolnir 0.3	3	1026	25.0	oth	48	50.1	14.3	6.4	7.7	2.5	8.3	hit mostly close (50% inside 150 px against 25% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+bvh.tyr.Tyr 1.74	2	1274	7.8	cir	37	50.0	12.3	5.7	2.2	0.1	12.3	hit mostly close (50% inside 150 px against 8% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+bwbaugh.nano.Tirunculus 0.0.0a	2	343	79.6	lin	99	79.6	nan	nan	nan	1.6	7.9	plain lin aim takes 99% of its hits (80% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+bzdp.BoxCar 2.0	2	861	5.8	hot	34	30.7	3.5	2.9	2.3	4.1	18.2	hit mostly close (31% inside 150 px against 6% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+casey.Flump 1.0	2	1091	6.2	oth	84	5.6	6.6	6.8	3.7	8.8	9.1	charger: 9% of ticks in contact, hit 6% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+catcat20.Rabbit 0.001	2	11059	7.8	oth	86	nan	21.6	7.8	7.8	0.6	10.1	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+catcat20.atom.Atom 0.51	2	6153	7.3	oth	79	9.1	0.0	8.1	7.0	0.5	9.6	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+catcat20.helios.Helios 1.5	2	3809	8.0	oth	82	0.0	13.6	8.1	7.7	1.9	11.5	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cb.Domogled 1.2	3	29497	7.7	oth	82	100.0	18.1	9.6	6.9	0.2	11.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cb.fire.Firestarter 2.0f	3	38019	8.9	oth	82	0.0	11.1	10.6	8.6	0.1	10.9	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cb.mega.RandomBot 1.0	2	2554	6.7	oth	71	42.9	11.8	5.8	4.0	0.0	5.5	hit mostly close (43% inside 150 px against 7% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+cb.nano.Insomnia 1.0	2	978	2.9	oth	86	9.1	7.4	2.5	2.6	0.0	23.6	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cbot.cbot.CBot 0.8	2	1533	6.5	oth	84	8.3	9.8	6.3	5.3	0.2	12.2	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cf.OldMan.OldManXP 0.1	2	1105	7.9	oth	89	0.0	9.7	8.3	7.6	1.0	10.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cjm.Che 1.2	2	4514	1.2	hot	100	nan	1.1	1.0	1.9	0.0	99.9	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+com.arsenic.NewTest 1.0	2	1181	3.0	lin	53	18.1	3.2	1.9	0.0	7.1	13.0	charger: 7% of ticks in contact, hit 18% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+com.syncleus.robocode.Dreadnaught 0.1	2	611	4.3	cir	42	5.5	5.2	0.7	0.0	1.1	8.6	learning gun (cir 42% of hits, 4% overall): surf-side, no single lever	none: no knob matches the cause
+conscience.Bulldozer 1.0a	2	351	34.8	lin	64	42.3	4.4	0.0	nan	1.8	8.2	plain lin aim takes 64% of its hits (35% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+cs.Nene 1.1.0	3	5752	7.2	oth	83	nan	15.6	7.6	6.6	0.0	12.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cs.PumpkinPie 1.0	2	2622	6.4	oth	76	nan	16.7	7.4	5.9	5.0	11.9	charger: 5% of ticks in contact, no bullets inside 150 px	close-range, NOT screened yet
+cs.s2.Seraphim 2.4.0	3	5223	8.1	oth	83	nan	18.4	9.2	6.5	0.2	12.7	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cuoq.Kakera 1.0	2	3132	0.6	oth	67	0.0	0.6	0.2	5.3	0.0	98.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cw.megas.Gridd 0.4	2	1655	3.5	oth	83	25.0	2.5	3.4	3.3	3.4	13.5	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cw.megas.Silhouette 1.1	2	1839	1.5	oth	57	30.4	1.0	1.0	2.2	6.1	11.1	charger: 6% of ticks in contact, hit 30% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+cx.BlestPain 1.41	2	2208	5.4	oth	88	nan	17.6	5.7	5.0	0.1	12.8	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cx.CigaretBH 1.03	2	2392	6.7	oth	89	nan	4.4	7.0	6.6	0.6	13.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cx.Princess 1.0	3	4069	5.0	oth	57	34.3	3.1	4.9	3.6	0.3	75.7	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cx.micro.Smoke 0.96	2	2366	0.8	hot	84	0.0	1.6	0.6	0.7	0.0	98.0	plain hot aim takes 84% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+cx.mini.BlackSwans 0.60	3	3037	5.1	oth	79	40.0	4.2	5.2	5.0	0.2	54.7	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cx.mini.Cigaret 1.31	2	1828	5.4	oth	90	nan	8.3	6.3	4.5	1.0	15.1	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+cx.nano.Smog 2.6	2	1051	2.0	hot	76	4.3	1.8	2.8	0.5	7.5	8.0	charger: 8% of ticks in contact, hit 4% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+da.NewBGank 1.4	2	1836	4.8	oth	75	25.0	3.9	2.2	11.0	1.0	6.4	hit at long range too (11% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dam.MogBot 2.9	2	2547	8.9	oth	77	0.0	13.1	8.9	8.1	2.9	11.4	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+damij.mega.Boque aaah	3	7767	8.0	oth	82	nan	19.4	8.2	7.6	0.1	11.0	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+darkcanuck.Gaff 1.50	2	2628	7.8	oth	83	50.0	14.0	7.6	6.3	2.3	12.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+darkcanuck.Holden 1.13a	2	4075	1.6	hot	99	0.0	4.8	0.9	0.0	0.0	100.0	plain hot aim takes 99% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+darkcanuck.Pris 0.92	3	4562	7.2	oth	82	nan	17.3	7.1	5.3	2.5	12.8	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+davidalves.Firebird 0.25	2	3834	0.1	hot	50	0.0	0.4	0.0	0.0	0.0	100.0	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+davidalves.PhoenixOS 1.1	2	3308	7.8	oth	78	50.0	9.9	7.7	7.6	0.9	12.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+davidalves.net.DuelistMicro 1.22	2	2293	3.1	oth	48	16.7	3.0	2.0	3.8	0.1	59.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+davidalves.net.DuelistNano 1.0	2	1431	1.6	oth	87	0.0	2.6	1.3	1.9	4.9	5.6	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dcs.Eater of_Worlds_1.1.3_A	2	1077	2.8	oth	80	14.3	1.5	2.2	5.4	2.7	9.7	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dcs.PM.Eater of_Worlds_PM_1.2	2	2436	5.5	oth	78	0.0	5.9	4.9	6.0	5.4	11.2	charger: 5% of ticks in contact, hit 0% inside 150 px	close-range, NOT screened yet
+de.erdega.robocode.Polyphemos 0.4	2	2717	2.7	hot	100	15.4	1.1	2.7	0.0	0.1	100.0	plain hot aim takes 100% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+demetrix.ForceMajeure 0.75	2	3390	9.0	oth	80	nan	12.5	9.2	8.5	0.5	12.6	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+demetrix.nano.SledgeHammer 0.22	2	523	31.0	lin	94	45.1	0.9	0.0	0.0	10.5	9.0	charger: 10% of ticks in contact, hit 45% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+deo.FlowerBot 1.0	2	2429	2.7	oth	66	12.8	0.9	3.5	7.2	1.5	77.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dft.Cardigan 1.09	2	3547	6.8	oth	80	nan	8.4	8.9	5.1	2.7	13.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dft.Freddie 1.32	2	983	2.4	oth	50	10.9	2.2	1.0	0.0	0.6	8.4	hit mostly close (11% inside 150 px against 2% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+dft.Immortal 1.40	2	2968	6.7	oth	86	nan	11.8	8.5	5.1	0.7	12.5	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dft.Krazy 1.5	2	1190	4.9	oth	84	50.0	5.6	6.1	3.2	0.1	16.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+divineomega.PatrollerBot 1.0	2	2438	5.5	oth	84	0.0	9.0	5.1	5.6	2.2	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+divineomega.TrialBot 0.003	2	1525	10.0	oth	66	41.8	12.5	7.8	8.4	0.8	11.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dk.stable.Gorgatron 1.1	2	1060	7.1	oth	60	23.4	8.3	6.6	3.0	4.4	13.0	hit mostly close (23% inside 150 px against 7% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+dmh.robocode.robot.BlueBerry 0.5	2	997	4.0	oth	60	9.4	7.8	2.8	2.3	0.6	11.1	hit mostly close (9% inside 150 px against 4% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+dmh.robocode.robot.PinkPanther 1.1	2	3112	5.8	oth	88	nan	0.0	3.4	6.0	2.7	14.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dmh.robocode.robot.YellowBird 0.12	2	3250	0.2	hot	100	0.0	0.1	0.3	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+doka.KillerRabbit 1.0	2	1848	5.7	oth	86	nan	5.4	6.1	4.5	7.2	11.3	charger: 7% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+doka.Test 1.0	2	1959	6.5	oth	90	nan	5.3	6.8	6.4	4.6	13.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dragonbyte.Neutrino 4	3	17615	0.3	hot	67	7.1	1.4	0.1	0.2	0.4	2.0	plain hot aim takes 67% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+drm.CobraBora 1.12	2	2311	7.9	oth	77	0.0	11.2	7.8	7.2	1.8	11.9	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ds.Versatile RB1.0.1	2	3920	6.9	oth	82	nan	15.4	6.6	7.0	0.7	11.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dsekercioglu.mini.Partial 0.1.3	2	2338	1.8	oth	76	33.3	4.0	1.4	1.9	2.0	12.2	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dummy.mini.Parakeet 2.40	2	3842	8.5	oth	89	50.0	3.8	12.7	8.4	1.5	15.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dz.Caedo 1.4	2	3637	0.3	hot	100	0.0	0.3	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+dz.GalbaMicro 0.11	2	2191	5.5	oth	79	nan	5.8	5.6	4.4	0.2	11.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+dz.GalbaMini 0.121	2	2838	8.2	oth	88	0.0	10.5	8.8	6.7	0.0	11.7	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ebo.Sparse 0.02	2	1244	7.2	oth	80	24.1	7.5	6.8	5.9	5.1	11.5	charger: 5% of ticks in contact, hit 24% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+eem.EvBotNG v12.8	3	11354	9.1	oth	73	nan	13.8	9.4	8.6	0.0	11.2	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+eld.Hmm 1.0	2	5252	6.3	oth	70	nan	10.1	6.0	6.9	1.4	8.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+elloco.Flower 0.1r1	2	807	1.7	lin	86	2.4	0.8	4.9	0.0	0.4	11.0	plain lin aim takes 86% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+emp.Yngwie 1.11	2	3057	8.3	oth	78	nan	11.5	8.5	7.4	0.4	10.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+erdnis.Rover 0.3	2	1291	2.9	oth	84	nan	5.9	2.6	2.6	4.0	12.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ers.nano.sunderer.Sunderer 1.23a	2	634	18.9	lin	83	37.4	3.4	3.6	0.0	4.7	8.8	plain lin aim takes 83% of its hits (19% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+ethdsy.Malacka 2.4	2	769	11.7	oth	46	23.5	10.6	9.3	6.1	1.8	9.8	hit mostly close (24% inside 150 px against 12% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+evd.X1 0.01	2	840	0.7	oth	83	9.4	0.3	0.0	0.0	4.5	13.0	hit mostly close (9% inside 150 px against 1% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+exauge.Leopard 1.1.019	2	491	29.3	lin	43	40.0	22.2	12.0	0.0	1.9	9.0	learning gun (lin 43% of hits, 29% overall): surf-side, no single lever	none: no knob matches the cause
+florent.FloatingTadpole 1.2.6	2	2510	5.8	oth	83	nan	10.7	5.5	5.8	0.2	12.3	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+fromHell.BlackBox 0.0.2	2	3487	8.5	oth	85	0.0	17.5	8.5	6.7	0.0	13.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+fromHell.C4H10O 1.5.1	2	2833	5.0	oth	78	0.0	0.0	4.9	5.7	6.0	11.1	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+fromHell.CHCl3 1.4.2	2	3159	7.7	oth	86	nan	12.3	7.6	7.5	0.1	11.9	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+fw.Number1 1.0b	2	976	3.1	oth	60	0.0	6.0	0.2	1.8	0.8	7.2	learning gun (oth 60% of hits, 3% overall): surf-side, no single lever	none: no knob matches the cause
+gadsky.Gadsky 1.01	2	2794	7.0	oth	84	30.0	12.3	8.1	6.0	0.1	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+genprog.Gajeel 1.0	2	1034	0.4	oth	50	0.0	1.2	0.4	0.0	4.1	10.1	learning gun (oth 50% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
+genprog.Rinmorikazu 1.0	2	1119	1.9	oth	67	14.3	2.3	1.9	0.5	4.1	11.8	hit mostly close (14% inside 150 px against 2% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+genprog.Zafaran 1.0	2	1112	1.5	oth	65	11.8	3.1	1.2	0.8	5.3	11.1	charger: 5% of ticks in contact, hit 12% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+gg.Squaraus 0.6	2	1373	2.5	oth	74	2.4	2.6	2.3	3.0	0.7	9.2	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+gh.GresSuffurd 0.4.13	3	7370	8.0	oth	85	nan	16.6	8.2	6.8	0.3	12.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+gh.micro.GrubbmThree 1.01	2	514	39.5	lin	57	50.3	13.8	3.0	nan	9.2	10.5	charger: 9% of ticks in contact, hit 50% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+gio.RealGioBot 1.0	2	990	0.7	hot	57	6.8	0.4	0.6	0.0	6.3	8.7	charger: 6% of ticks in contact, hit 7% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+gre.svman4.Morfeas 1.4.3	2	2522	6.9	oth	83	12.5	6.6	7.2	5.8	0.3	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+hapiel.Spiral 0.1	2	2210	4.8	oth	60	nan	7.0	4.5	3.5	1.2	11.8	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+hirataatsushi.Trinity 0.003	2	959	7.9	oth	68	23.1	9.2	3.8	5.3	0.9	8.8	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+hp.Athena 0.1	2	836	2.8	lin	52	25.0	1.1	3.0	0.8	6.3	10.1	charger: 6% of ticks in contact, hit 25% inside 150 px	close-range, NOT screened yet
+infovk.s schwarzm16.silverbird_1.0	2	3092	2.1	oth	70	33.3	1.6	1.4	2.5	1.3	11.3	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jaara.LambdaBot 1.1	2	1939	2.9	oth	79	nan	0.0	3.2	2.3	0.0	13.1	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jab.DiamondStealer 5	2	1083	8.4	oth	67	nan	8.7	7.9	28.6	3.9	13.6	hit at long range too (29% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jab.micro.Sanguijuela 0.8	2	466	33.3	lin	92	42.6	7.4	12.1	nan	11.9	9.7	charger: 12% of ticks in contact, hit 43% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+jam.RaikoMX 0.32	2	2614	5.7	oth	97	0.0	16.3	3.9	6.3	1.3	4.4	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+janm.Jammy 1.0	2	763	0.1	cir	100	12.5	0.0	0.0	0.0	1.7	8.8	hit mostly close (12% inside 150 px against 0% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+jcs.AutoBot 4.2.1	3	2574	3.3	oth	50	49.3	1.9	1.8	2.6	1.0	12.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jekl.Jekyl .70	2	3463	0.2	hot	100	9.5	0.0	0.1	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+jep.nano.Hawkwing 0.4.1	2	986	0.5	hot	60	16.7	2.6	0.0	0.0	7.5	10.6	charger: 8% of ticks in contact, hit 17% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+jeremyreeder.Bully 1	2	415	2.9	hot	83	5.9	0.0	0.0	0.0	4.6	9.2	plain hot aim takes 83% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+jgap.JGAP6139 1.0	2	1317	4.0	oth	89	nan	9.1	3.5	4.4	7.1	15.0	charger: 7% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+jk.melee.Neuromancer 7.12	3	18289	9.1	oth	82	nan	16.3	10.1	8.6	0.2	10.5	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jk.nano.Machete 2.0	2	563	23.1	lin	89	37.3	2.1	3.5	0.0	10.1	9.3	charger: 10% of ticks in contact, hit 37% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+jk.precise.Wintermute 0.8	2	3624	9.0	oth	82	nan	24.6	9.2	7.5	0.0	12.4	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jmcd.BeoWulf 2.8	2	2919	7.6	oth	82	nan	2.5	8.0	5.9	0.2	11.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+js.PinBall 1.6	2	1423	2.0	oth	50	18.8	0.0	1.8	3.0	4.4	11.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+justin.DemonicRage 3.20	2	3535	7.1	oth	85	nan	0.0	7.1	7.2	0.1	11.5	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+jw.Booring 1.11	3	3601	1.1	oth	56	14.3	0.0	1.1	2.9	0.2	11.0	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kano.gamma.KanoGamma 1.8	2	1649	6.0	oth	53	23.3	9.0	3.2	12.1	1.1	6.7	hit at long range too (12% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kawigi.mini.Coriantumr 1.1	2	2707	0.1	hot	50	0.0	0.0	0.1	0.1	0.0	100.0	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+kawigi.nano.ThnikkaBot 0.9	2	2375	0.3	hot	100	0.0	0.0	0.4	0.4	0.0	97.3	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+kawigi.sbf.FloodHT 0.9.2	2	3979	3.5	hot	79	29.4	9.4	3.3	3.0	0.0	97.7	plain hot aim takes 79% of its hits (4% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+kawigi.sbf.FloodSonnet 0.9	2	3282	0.8	hot	100	13.8	0.1	0.2	0.0	0.1	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+kawigi.sbf.Teancum 1.3	2	2276	8.9	oth	80	nan	9.3	9.7	7.3	0.3	11.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kc.micro.Needle 0.101	2	2724	6.1	oth	72	100.0	9.1	6.0	5.5	0.0	10.0	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kc.micro.rammer.MaxRisk 0.6	3	821	30.1	lin	77	43.1	4.4	7.2	0.0	17.1	11.6	charger: 17% of ticks in contact, hit 43% inside 150 px	close-range, NOT screened yet
+kc.nano.Splinter 1.2	2	1771	5.4	oth	75	0.0	5.1	5.5	0.0	7.3	11.2	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+kc.serpent.WaveSerpent 2.11	2	3934	8.0	oth	84	nan	19.2	8.1	7.4	0.1	12.1	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kenran.mega.Pantheist 1.1	3	4300	2.7	oth	58	21.1	1.0	4.0	6.0	1.0	80.2	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+kinsen.nano.Senticous 1.0	2	1952	7.2	oth	80	50.0	11.8	7.1	6.3	5.6	13.2	charger: 6% of ticks in contact, hit 50% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+kjc.etc.Dharok 1.0	2	1882	2.0	oth	45	0.0	7.8	1.7	0.8	4.8	8.5	learning gun (oth 45% of hits, 2% overall): surf-side, no single lever	none: no knob matches the cause
+knackibot.KnackOnOne 0.8.1	2	1937	0.4	hot	75	0.0	2.1	0.2	0.2	4.7	6.4	plain hot aim takes 75% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+kneels.ToNoone 0.2	2	895	2.8	hot	72	32.4	0.0	0.0	0.5	6.6	13.9	charger: 7% of ticks in contact, hit 32% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+krillr.mega.Psyche 0.0.3	2	1580	0.9	hot	43	37.5	0.7	0.3	0.2	7.6	8.5	charger: 8% of ticks in contact, hit 38% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+krzysiek.robbo2.Robbo 1.0.0	2	1156	5.9	oth	72	10.3	5.8	5.7	0.0	4.9	9.0	hit mostly close (10% inside 150 px against 6% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+kvk.HebusLeTroll 0.41	2	1930	5.7	oth	82	nan	4.3	5.8	5.3	0.0	12.3	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lancel.Lynx 1.09	2	3139	6.7	oth	80	0.0	15.4	6.7	6.4	1.7	12.1	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lazarecki.mega.PinkerStinker 0.7	2	2739	7.1	oth	74	nan	0.0	7.2	6.3	0.4	11.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+leb.ShootAnArrow 0.1	2	834	3.1	oth	73	25.0	2.4	2.4	2.7	3.0	9.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lechu.Ala 0.0.4	2	5573	0.3	oth	59	0.0	0.0	0.4	0.2	0.0	100.0	learning gun (oth 59% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
+lion.Kresnanano 1.0	2	1109	2.4	oth	78	0.0	1.5	2.6	2.4	4.3	12.8	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lj.Dapps 0.2	2	3278	7.1	oth	83	nan	15.9	7.0	5.7	2.1	11.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lk.nano.Avesnar 1.1	2	1229	1.0	oth	67	nan	0.0	1.1	2.8	8.2	9.7	charger: 8% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+lorneswork.Predator 1.0	2	911	2.4	lin	45	7.4	2.2	2.2	0.0	0.0	8.7	hit mostly close (7% inside 150 px against 2% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+lrem.Spectre 0.4.4	2	2048	6.1	oth	89	0.0	10.0	6.6	5.2	0.2	13.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+lrem.micro.FalseProphet Alpha	2	1449	11.6	oth	73	47.4	12.7	9.7	4.8	5.7	11.2	charger: 6% of ticks in contact, hit 47% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+lrem.quickhack.QuickHack 1.0	2	5033	0.0	hot	100	0.0	0.0	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+lucasslf.HariSeldon 0.2.1	2	6900	0.8	hot	96	0.0	0.6	0.9	0.5	0.0	100.0	plain hot aim takes 96% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+lxx.Tomcat 3.68	3	17197	8.3	oth	83	0.0	8.6	8.4	8.3	0.2	10.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+m3thos.mini.Eva01 0.5.5	2	1133	4.2	oth	77	100.0	2.1	5.1	5.7	0.6	10.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+mahrgell.mahrram 1.3	2	584	27.6	lin	76	44.5	11.6	6.6	0.0	3.5	9.5	plain lin aim takes 76% of its hits (28% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+marcinek.TopGun 1.3	2	1455	1.0	lin	43	0.0	1.4	0.8	1.1	4.6	12.2	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+maribo.FollowFire 1.11	2	519	31.8	lin	75	38.3	0.0	0.0	nan	6.3	8.5	charger: 6% of ticks in contact, hit 38% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+maribo.Omicron 1.0	2	3845	1.6	hot	100	0.0	1.6	0.0	0.0	0.0	98.0	plain hot aim takes 100% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+mbro.BelajarBot 0.0.3	2	1714	1.1	hot	79	9.1	3.6	0.4	0.5	2.8	8.0	plain hot aim takes 79% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+mladjo.AIR 0.7	2	1890	1.2	oth	86	9.1	0.5	1.4	1.0	5.3	5.9	charger: 5% of ticks in contact, hit 9% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+mladjo.iRobot 0.3	2	1579	2.1	oth	61	21.4	1.4	1.3	1.7	2.6	6.5	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+mme.NikeEnhanced 2.0	2	748	2.0	hot	53	14.0	2.0	0.3	0.0	1.0	8.9	plain hot aim takes 53% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+mn.Combat 3.25.0	3	11150	8.0	oth	82	50.0	16.6	8.4	7.3	0.1	12.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+mn.nano.perceptual.Impact 1.3.0	2	572	28.8	lin	89	43.2	0.0	1.8	nan	9.8	10.0	charger: 10% of ticks in contact, hit 43% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+mue.Ascendant 1.2.27	2	3105	8.4	oth	81	nan	23.5	8.5	4.9	0.0	11.5	learning gun (oth 81% of hits, 8% overall): surf-side, no single lever	none: no knob matches the cause
+myl.micro.NekoNinja 1.30	2	4259	0.1	hot	100	5.0	0.4	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+myl.nano.Kakuru 1.20	2	1562	6.1	oth	82	0.0	8.9	6.2	5.8	6.4	13.8	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+mz.Movement 1.8	2	1916	0.5	oth	70	nan	0.0	0.3	1.4	7.0	13.9	charger: 7% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+mz.NanoDeath 2.56	2	497	23.1	lin	81	36.0	2.4	1.6	0.0	9.9	10.4	charger: 10% of ticks in contact, hit 36% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+nan.Ihivatar Mk_1_1.0	2	1538	0.9	lin	71	0.0	0.8	0.7	2.1	8.4	14.2	charger: 8% of ticks in contact, hit 0% inside 150 px	close-range, NOT screened yet
+nat.Samekh 0.4	2	3374	6.6	oth	82	nan	0.0	6.5	6.8	2.7	11.3	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ncj.MoxieBot 1.0	2	7105	8.1	oth	80	45.0	12.0	7.1	8.4	0.4	11.4	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ne.Chimera 1.2	2	1478	7.8	oth	69	33.3	10.2	6.9	4.6	0.0	12.4	hit mostly close (33% inside 150 px against 8% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+nexus.Prototype 1.0	2	648	1.1	hot	43	1.6	1.5	0.0	0.0	5.0	9.3	learning gun (hot 43% of hits, 1% overall): surf-side, no single lever	none: no knob matches the cause
+nkn.mini.Jskr0 0.1	2	3503	0.1	oth	67	0.0	0.0	0.1	0.0	0.0	100.0	learning gun (oth 67% of hits, 0% overall): surf-side, no single lever	none: no knob matches the cause
+nova.Snow 1.0	2	2893	6.6	oth	80	0.0	2.7	7.4	4.2	4.8	11.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ntc.Knowledge 1.1	2	1101	3.4	oth	70	0.0	6.1	2.7	3.6	0.9	9.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ntc.Lasers.Lasers 0.9	2	854	9.1	oth	85	44.4	10.0	7.0	9.7	0.4	13.0	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+nz.jdc.nano.AralR 1.1	2	3415	0.6	hot	79	0.0	0.5	2.0	0.0	0.0	100.0	plain hot aim takes 79% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+nz.jdc.nano.NeophyteSRAL 1.3	2	1715	0.8	oth	38	nan	0.5	0.9	0.0	4.1	9.6	learning gun (oth 38% of hits, 1% overall): surf-side, no single lever	none: no knob matches the cause
+nz.jdc.nano.PralDeGuerre 1.2	2	2744	2.1	hot	59	16.7	2.1	0.6	0.0	0.1	100.0	plain hot aim takes 59% of its hits (2% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+omens.CannonfodderMicro 1.4	2	2026	2.2	oth	68	10.0	1.6	2.1	2.6	2.6	11.1	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+oog.PricklyPear 1.0.6	2	3118	8.5	oth	74	nan	8.5	8.8	5.6	0.5	11.2	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+oog.micro.MagicD3 0.41	2	3567	0.7	hot	100	nan	0.5	0.9	0.0	0.0	97.5	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+oog.micro.Maui 1.2	2	1612	2.2	oth	71	11.1	2.5	2.0	4.5	4.5	10.6	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+oog.nano.Caligula 1.15	2	632	18.5	lin	86	39.5	0.4	1.1	0.0	9.8	10.9	charger: 10% of ticks in contact, hit 40% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+oog.nano.MagicD2 2.4	2	1074	5.3	oth	60	39.1	2.7	3.6	12.1	5.9	11.3	charger: 6% of ticks in contact, hit 39% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+oog.nano.SavantWS 0.1	2	1265	0.7	oth	89	0.0	0.0	1.0	0.3	6.6	8.8	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pa3k.Viper 5.03	2	2327	7.6	oth	82	66.7	6.8	8.0	6.2	0.2	12.6	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+paulk.PaulV3 1.7	2	2787	8.0	oth	78	100.0	9.3	8.1	6.9	2.3	12.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+pe.SandboxDT 3.02	2	2786	6.5	oth	81	0.0	9.8	7.0	5.4	0.0	11.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+pedersen.Ugluk 1.0	2	2110	6.9	oth	87	0.0	11.2	7.2	5.8	0.0	13.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+pez.frankie.Frankie 0.9.6.1	2	2935	0.2	hot	100	28.0	0.0	0.0	0.0	0.0	97.2	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+pez.mini.ChironexFleckeri 0.5	2	1793	11.0	oth	91	51.6	13.5	10.5	6.5	0.6	5.9	hit mostly close (52% inside 150 px against 11% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pez.mini.Gouldingi 1.5	2	2852	0.8	hot	100	13.5	0.0	0.2	0.2	0.0	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+pez.mini.VertiLeach 0.4.0	2	1474	5.2	oth	47	17.6	6.8	3.7	0.0	0.0	7.1	hit mostly close (18% inside 150 px against 5% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pez.rumble.CassiusClay 2rho.02no	3	6758	0.3	hot	100	nan	1.6	0.2	1.1	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+ph.Thinker 0.2.5	2	1901	2.4	oth	60	58.3	2.7	1.9	1.0	5.2	8.4	charger: 5% of ticks in contact, hit 58% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pi.Dark 10	2	1606	5.6	oth	89	0.0	7.7	5.3	6.3	0.4	11.8	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+pl.Drum 0.1	2	900	16.3	oth	75	22.0	12.8	15.3	21.4	1.8	9.8	hit at long range too (21% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+pl.Patton.GeneralPatton 1.54	2	1173	8.0	oth	60	21.7	9.2	6.4	8.4	8.4	12.3	charger: 8% of ticks in contact, hit 22% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pmc.SniperBot 1.0	2	487	11.9	hot	50	19.8	2.1	5.7	0.0	9.1	10.5	charger: 9% of ticks in contact, hit 20% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+populations.TrainStoopidbot 0.01	2	958	1.6	lin	47	7.3	1.1	1.4	1.3	7.1	9.1	charger: 7% of ticks in contact, hit 7% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+projectx.ProjectNano 2.0	2	801	2.2	lin	78	7.1	1.9	2.4	2.2	5.5	9.2	charger: 5% of ticks in contact, hit 7% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+pulsar.PulsarMax 0.8.9	2	3347	5.2	oth	97	0.0	3.8	5.2	5.8	0.2	3.4	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+qohnil.blot.BlotBot 3.61	2	1849	12.0	oth	71	18.2	15.3	10.0	14.8	0.0	11.3	hit at long range too (15% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+qwaker00.Gandhi 1.2	2	857	1.9	oth	62	35.0	0.8	1.7	nan	7.4	12.7	charger: 7% of ticks in contact, hit 35% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+racso.Crono 1.0	2	2385	0.0	hot	0	0.0	0.0	0.0	0.0	0.0	97.9	no hits: 2385 bullets, none landed	none: no knob matches the cause
+radnor.RamRod 1.0	2	534	40.1	lin	54	55.4	15.9	11.0	100.0	3.6	10.0	plain lin aim takes 54% of its hits (40% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+rampancy.Durandal 2.2d	3	1605	10.0	oth	76	37.5	13.5	7.7	8.7	5.6	12.1	charger: 6% of ticks in contact, hit 38% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+rc.yoda.Yoda 1.0.6c.fix	2	4340	3.1	oth	76	17.5	0.1	2.9	7.7	1.5	68.8	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+rcp.Kuramatron 1.0	2	469	16.6	lin	95	29.3	6.2	0.0	0.0	0.7	8.6	plain lin aim takes 95% of its hits (17% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+rh.Intra 2.1DomoKN	2	4784	7.0	oth	83	nan	17.6	8.4	6.4	0.2	12.0	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+robar.micro.Topaz 0.25	2	1816	7.8	oth	82	0.0	10.1	7.0	9.6	2.0	11.3	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+robar.nano.Assertive 0.3	2	1289	5.7	oth	84	0.0	7.6	4.8	8.0	6.2	11.7	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+robin.SCALPBot 1.0	2	581	2.4	oth	71	6.7	3.3	1.3	2.6	4.0	10.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+rsalesc.roborio.Roborio 1.2.4	3	43416	9.1	oth	82	nan	11.6	9.9	8.4	0.0	10.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+rtk.Tachikoma 1.0	2	4519	0.4	hot	100	13.7	0.2	0.2	0.3	0.1	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+rus.vv.Snezhok 1.1	2	1967	2.4	oth	68	4.8	6.3	1.9	0.9	0.5	6.5	hit mostly close (5% inside 150 px against 2% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+rz.Artist 0.2	2	2871	0.4	hot	50	0.0	0.0	0.5	0.6	0.0	98.1	plain hot aim takes 50% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+rz.GlowBlow 2.31	3	4129	5.4	oth	59	0.0	4.8	5.8	5.0	0.6	61.7	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+rz.GlowBlowMelee 1.4	2	3169	1.8	oth	66	nan	0.0	1.8	1.9	0.0	86.2	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+rz.SmallDevil 1.502	2	3889	6.7	hot	100	2.5	14.8	2.0	1.8	0.0	100.0	plain hot aim takes 100% of its hits (7% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+sL300.Mozart life	2	5005	0.3	hot	93	68.8	4.2	0.1	0.0	0.3	100.0	plain hot aim takes 93% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+scheronimus.AntiRebel 1.1	2	2229	0.7	oth	53	100.0	0.0	0.8	0.0	0.0	10.4	hit mostly close (100% inside 150 px against 1% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+seed.Anastasia 1.0	2	2609	5.7	oth	84	28.6	9.1	6.0	4.5	0.2	11.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sgp.JollyNinja 3.53	2	1422	4.1	oth	84	nan	13.5	4.7	2.8	0.2	11.9	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sheldor.melee.nano.TestMelee 0.1	2	1212	3.8	oth	83	0.0	4.0	3.5	4.2	1.4	11.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sheldor.micro.Continuation 1.1	2	4756	7.8	oth	85	nan	8.1	9.3	7.2	3.9	12.0	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sheldor.mini.Foilist 1.3.1	3	8543	8.4	oth	84	nan	0.0	8.2	8.5	0.0	12.7	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sheldor.mini.FoilistMC 1.0	2	5110	5.7	oth	81	nan	0.0	7.5	5.5	1.3	10.9	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+sheldor.nano.Sabreur 1.1.2	2	580	23.6	lin	88	41.8	1.8	5.4	nan	6.4	9.4	charger: 6% of ticks in contact, hit 42% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+sheldor.nano.SabreuseNano 1.1	2	583	31.0	lin	84	49.1	7.5	3.6	3.2	6.0	9.4	charger: 6% of ticks in contact, hit 49% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+shinh.Entangled 0.3	2	6701	0.5	hot	100	0.0	0.5	0.4	0.6	0.0	100.0	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+simonton.micro.WeeklongObsession 3.4.1	2	4304	8.1	oth	83	nan	17.3	8.8	7.2	1.6	11.2	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+slugzilla.Basilite 0.13	3	13524	1.4	hot	99	10.3	4.1	1.0	0.5	0.0	100.0	plain hot aim takes 99% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+slugzilla.OrbitLinear 1.1	2	3502	0.0	hot	100	0.0	0.0	0.0	0.1	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+slugzilla.Parallax 0.1	2	2629	4.3	oth	89	nan	0.0	4.0	4.4	0.0	13.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+slugzilla.SNGGF 1.0	2	709	2.4	hot	41	52.6	1.5	0.6	0.9	6.2	9.7	charger: 6% of ticks in contact, hit 53% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+slugzilla.SNGPattern 1.0	2	747	0.9	oth	57	nan	0.0	1.1	0.6	5.0	12.8	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+slugzilla.SquirmyToad 3.9	2	2154	2.4	hot	48	30.2	0.3	2.3	1.1	1.7	78.8	hit mostly close (30% inside 150 px against 2% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+spinnercat.CopyKat 1.2.3	2	2216	3.7	oth	61	20.2	0.5	4.3	3.6	2.4	65.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+spinnercat.haiku.Refrigerator 1.1	2	1408	3.8	oth	87	0.0	13.3	4.2	2.7	6.6	14.4	charger: 7% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+spinnercat.mega.Tardis 1.2	2	2326	0.3	hot	83	5.9	0.0	0.0	0.0	0.0	96.9	plain hot aim takes 83% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+squidM.SquidmanNano 1.0	2	757	1.5	lin	45	0.0	1.8	1.5	0.8	6.4	8.9	charger: 6% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+starpkg.StarViewerZ 1.26	2	8815	0.2	hot	82	2.8	0.8	0.0	0.1	0.0	99.8	plain hot aim takes 82% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+staticline.whiskey.Whiskey 0.6	2	3146	6.0	oth	81	nan	9.8	6.1	5.0	5.1	11.3	charger: 5% of ticks in contact, no bullets inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+stelo.Lifestealer 1.0	2	495	11.5	oth	40	18.2	9.1	1.4	16.7	2.8	10.0	hit at long range too (17% beyond 500 px): reading of our path, a flattener or distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+stelo.MatchupAGF 1.1	2	9466	11.0	oth	75	57.1	16.1	10.5	10.1	0.2	9.0	hit at long range too (10% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+stelo.MatchupMicro 1.2	2	1976	6.9	oth	90	33.3	8.7	6.6	7.1	0.0	11.8	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+stelo.MatchupMini 1.1	2	2726	8.5	oth	73	75.0	8.0	8.5	8.1	4.9	10.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+stelo.MatchupWS 1.2c	2	3773	1.2	hot	78	36.8	1.4	0.9	1.6	0.2	97.5	plain hot aim takes 78% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+stelo.PastFuture 2.3.2	3	3368	3.6	oth	85	16.3	2.6	4.2	4.2	0.5	5.6	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+stelo.SteloTestNano 1.0	2	2363	0.3	hot	100	3.5	0.0	0.0	0.0	0.4	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+step.nanoPri 1.0	2	439	15.0	lin	64	25.4	3.5	4.6	0.0	6.9	9.7	charger: 7% of ticks in contact, hit 25% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+stf.PanzerGeneral 0.1	2	1052	5.7	oth	73	21.4	6.6	4.9	3.3	0.6	11.5	hit mostly close (21% inside 150 px against 6% overall): a distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+stranger.nano.TestBot 1.0	2	1144	1.1	oth	62	17.6	0.0	0.8	1.2	5.5	11.6	charger: 6% of ticks in contact, hit 18% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+strider.Festis 1.2.1	2	1240	1.9	oth	71	29.4	2.3	1.4	1.4	6.0	12.2	charger: 6% of ticks in contact, hit 29% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+stuff.Vlad 0.1	2	1241	7.1	oth	80	0.0	8.4	6.5	nan	2.3	10.9	learning gun (oth 80% of hits, 7% overall): surf-side, no single lever	none: no knob matches the cause
+suh.mega.WaveSurferPG 1.06	3	15908	8.1	oth	74	20.0	12.6	8.0	6.4	0.9	9.8	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+suh.micro.WallPM 1.00	2	1918	1.2	oth	87	22.2	0.7	1.1	1.2	0.7	12.1	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+suh.nano.CornerRL 1.00	2	1376	4.7	oth	66	16.7	1.9	4.6	5.0	0.3	12.1	hit at long range too (5% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+suh.nano.MirrorH 1.01	2	1351	0.1	lin	100	100.0	0.0	0.0	0.0	3.1	6.7	plain lin aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+suh.nano.MirrorL 1.00	2	2313	0.0	lin	0	0.0	0.0	0.0	0.0	2.8	11.4	no hits: 2313 bullets, none landed	none: no knob matches the cause
+suh.nano.RammingC 1.00	2	448	17.4	lin	68	26.1	7.5	3.3	nan	3.7	9.2	plain lin aim takes 68% of its hits (17% hit rate): a simple-aim dodge or a stop-go reading	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+sul.Bicephal 1.2	2	475	22.5	lin	86	34.0	1.0	1.8	0.0	13.1	10.9	charger: 13% of ticks in contact, hit 34% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+supersample.SuperRamFire 1.0	2	710	2.3	oth	75	0.0	3.0	0.9	0.0	8.2	11.5	charger: 8% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+supersample.SuperSpinBot 1.0	2	1500	2.9	oth	68	30.4	3.1	2.2	2.7	1.1	13.1	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+supersample.SuperTracker 1.0	2	751	0.8	oth	67	1.6	0.5	0.5	1.8	7.4	19.4	charger: 7% of ticks in contact, hit 2% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+suzushin7.nano.Galaxy03 1.01	2	477	27.3	lin	62	43.5	7.4	7.7	0.0	7.7	9.5	charger: 8% of ticks in contact, hit 44% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+synapse.Geomancy 15	2	2754	6.9	oth	99	nan	12.2	6.0	20.0	0.3	5.0	hit at long range too (20% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+synnalagma.test.MiniNeural 1.1	2	2077	2.7	oth	67	nan	5.7	2.4	2.9	4.4	7.5	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tad.Dalek98 0.98	2	1880	4.3	oth	88	nan	5.8	5.0	3.7	0.0	12.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tango.Recrimpo 2.51	2	1870	1.4	hot	100	19.4	0.0	0.5	0.9	1.7	80.4	plain hot aim takes 100% of its hits (1% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+test.Fuzzer 1.0.1	2	1187	4.2	oth	78	0.0	2.6	5.0	2.2	2.3	11.8	learning gun (oth 78% of hits, 4% overall): surf-side, no single lever	none: no knob matches the cause
+theo.Tungsten 1.0a	2	3512	0.2	hot	100	23.8	0.4	0.0	0.0	0.0	100.0	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+theo.simple.Lucid 1.0	2	3849	0.1	hot	100	0.0	0.4	0.1	0.0	0.0	98.3	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+timmit.micro.TimXJ 0.22	2	1852	1.9	oth	89	0.0	1.3	2.6	0.9	0.0	53.2	learning gun (oth 89% of hits, 2% overall): surf-side, no single lever	none: no knob matches the cause
+tm.Yuugao 1.0	2	2229	7.1	oth	82	nan	5.3	7.4	6.9	0.0	13.1	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tobe.Fusion 1.0	2	2554	7.4	oth	83	nan	6.9	6.1	8.4	1.3	11.2	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tobe.Relativity 3.9	2	1277	3.4	oth	74	0.0	3.2	3.4	7.7	5.3	9.0	charger: 5% of ticks in contact, hit 0% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+tobe.Saturn lambda	2	2005	1.7	oth	56	8.0	0.1	2.7	3.9	1.5	76.9	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tobe.calypso.Calypso 4.1	2	1423	5.9	oth	94	57.1	12.5	6.5	2.7	5.6	37.3	charger: 6% of ticks in contact, hit 57% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+tornyil.Lajcsi2.Lajcsi2sm 1.0	2	1143	9.0	oth	75	42.6	11.3	7.5	5.6	3.7	11.9	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tornyil.bottomup.BottomUp 1.05	2	2726	4.2	oth	81	25.0	8.8	4.3	3.8	4.2	12.0	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+tw.Exterminator 1.0	2	9559	1.7	oth	50	25.8	0.8	0.9	3.4	0.2	85.2	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+ur4n0.UR4NO 1.0	2	3112	7.6	oth	82	28.6	9.1	7.5	7.9	0.0	10.5	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+urdos.URDOS 1.3	2	1831	3.3	oth	84	9.1	4.9	1.3	4.3	0.0	6.3	hit at long range too (4% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+vft.Valkyrie 1.0	2	1220	4.3	oth	87	23.1	10.8	3.1	4.4	6.2	15.2	charger: 6% of ticks in contact, hit 23% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+voidious.Dookious 1.573c	3	5677	6.5	oth	83	nan	14.3	6.9	6.0	4.4	12.2	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+vort.Chaser 0.0.3	2	177	7.9	hot	100	7.9	nan	nan	nan	2.9	8.4	plain hot aim takes 100% of its hits (8% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+wcsv.Stampede 1.3.3	2	1750	5.5	oth	88	nan	6.7	4.8	6.4	2.9	13.3	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+whind.Wisdom 0.5.1	2	1374	6.1	oth	77	8.0	7.0	5.5	4.8	8.1	6.6	charger: 8% of ticks in contact, hit 8% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+wiki.WaveRammer 1.0	2	1246	18.8	oth	57	35.8	15.9	13.2	12.0	1.6	11.7	hit at long range too (12% beyond 500 px): reading of our path, a flattener or distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+wiki.mako.MakoHT 1.2.2.1	2	3435	0.1	hot	100	4.5	0.1	0.0	0.0	0.0	97.5	plain hot aim takes 100% of its hits (0% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
+wiki.mini.GouldingiHT 1.0	2	1737	0.9	oth	81	0.0	0.0	0.4	1.8	0.0	10.6	hit at long range too (2% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+wiki.nano.Flick 1.0	2	7036	0.7	oth	79	nan	1.1	0.6	0.8	0.6	8.8	hit at long range too (1% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+wompi.Kowari 1.6	2	665	30.1	lin	86	61.7	2.0	2.0	0.0	11.2	11.7	charger: 11% of ticks in contact, hit 62% inside 150 px	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+xander.cat.Mikey 1.2	2	1686	9.5	oth	86	nan	26.7	10.0	6.2	0.0	13.7	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+xander.cat.XanderCat 12.9	2	2947	9.5	oth	94	20.0	11.1	9.5	7.5	0.6	3.3	hit at long range too (8% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+yk.JahMicro 1.0	2	1207	5.0	oth	75	15.5	6.0	4.6	3.1	0.3	12.3	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+yk.JahRoslav 1.1	2	1285	5.1	oth	70	16.7	5.8	5.4	3.4	0.5	10.8	hit at long range too (3% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+zen.Mirage 0.9.5	3	13731	9.8	oth	80	53.8	11.4	9.9	8.9	0.0	10.2	hit at long range too (9% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+zen.Ronin 1.0.0	2	3636	8.2	oth	82	57.1	10.4	8.1	6.4	0.0	11.5	hit at long range too (6% beyond 500 px): reading of our path, a flattener or distance line	none: no knob matches the cause
+zyx.mega.YersiniaPestis 3.0	3	4961	8.3	oth	82	27.3	9.6	8.7	7.3	0.5	11.6	hit at long range too (7% beyond 500 px): reading of our path, a flattener or distance line	close-range screen run (mov.commit, mov.commit-stop, mov.dist 350/550, mov.close-cost): null
+zyx.nano.RedBull 1.0	2	442	3.2	hot	57	5.0	1.3	0.0	nan	2.6	8.7	plain hot aim takes 57% of its hits (3% hit rate): a simple-aim dodge or a stop-go reading	none: no knob matches the cause
