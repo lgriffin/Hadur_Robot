@@ -981,7 +981,7 @@ public class SurfMover {
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
-                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, planned, new RobotStateLog());
+                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
             if (stopDanger <= planned && (stopDestination != null || held != null)) {
