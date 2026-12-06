@@ -633,7 +633,7 @@ public final class ShieldMode {
 
     /** SHIELD-33: whether the duel should pass this opponent's sub-0.1 drops as shots. */
     public boolean tiny() {
-        return listed && (tiny || tinyAuto && tinyHits >= TINY_AUTO_HITS);
+        return listed && (tiny || tinyAuto && !onTrial && tinyHits >= TINY_AUTO_HITS);
     }
 
     /** SHIELD-40: whether shield mode keeps its attack shots (the hold lifted) against this opponent. */

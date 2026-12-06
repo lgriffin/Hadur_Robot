@@ -8,7 +8,7 @@
 #     of those bullets hit us, and each hit refunds the shooter three times the power. BeepBoop shoots them all down. Per-robot tiny lines held
 #     on cloud locks (round 51). The rule gives every shield-listed opponent the same blocking after its third tiny hit, and the field-wide read of
 #     pc-tiny44 (#1159, always on) did not use a hit count, so a clean read here is the first for this form.
-#   - Stop rule on the result: a line ships only if ta beats both c and aa with the 95% low end above 0 on the pooled panel, and no robot loses
+#   - Read rule (applied by hand on the results PR; the gate checks completion only): the switch ships only if ta beats both c and aa with the 95% low end above 0 on the pooled panel, and no robot loses
 #     more than its A/A swing; a pooled loss ends it.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
