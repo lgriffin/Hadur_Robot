@@ -1,0 +1,71 @@
+# pc-plan-screen (BENCH-330): the committed-plan surf (MOVE-93, off by default on master since #1247) switched on for every opponent, against master and its A/A copy, on the strong
+# learners and a sample of the field. A screen of the movement rebuild: nothing ships, nothing is uploaded, no robot changes (the arms are master with config lines).
+# Arms (plans/pc-plan-screen.arms): c master 3.25.1, aa its A/A copy, pla mov.plan=1 margin 0.1, plb mov.plan=1 margin 0.25, plc mov.plan=65 margin 0.1, pld mov.plan=65 margin 0.25
+# (65 adds the two-reversal family). Opponents: panel-planscreen-learn.txt, 24 strong learning-gun robots (the cloud baseline's panel, seeds 445000, where master hits 7.8% of the
+# time), and panel-planscreen-field.txt, 219 robots, every third of panel-sixref.txt less the learners.
+#
+# Why it should win (the PC card rule of 2026-11-03): the transplant card (pc-transplant) measures whether the leaders' dodging sits in their movement code; this card asks the
+# direct question the rebuild is for, whether driving a kept plan with timed reversals takes fewer hits than the three-option surf, on the robots that learn our movement (where
+# the leaders' flights hold 2+ reversals 34-42% of the time against 22% for ours) and on a field sample. The cloud takes about 80 battles an hour, so this reads in about 3 hours what
+# the cloud reads in 4 days. Against 24 A/A seeds the interval on the learners is about +-0.4 share points, tight enough to see +0.5.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, too many skips on arm c, or no battle in 30 minutes. The pilot (24
+# learners, 4 seeds, 576 battles) also halts the whole card with exit 3 when every plan arm is more than 3 share points under master or an arm lost over 10% of its battles
+# (tools/plan_read.py --pilot): a plan that loses that much on the pilot is not worth the hours, and the read goes to the owner with no restart without a go. The learner step keeps
+# truth logs (about 8 GB under ${W}-learn, 2.3 MB a battle); the field step does not.
+#
+# Steps for the PC session:
+#   1. Start it once the PC is free (pc-transplant first; a second card on the same checkout collides on git checkout):
+#        git checkout master && git pull
+#        cd hadur-bench
+#        .\queue.ps1 run pc-plan-screen --fresh
+#   2. Estimate: the live-match check, the pilot 576 battles, the learner step 3,456 (24 x 6 arms x 24 seeds), the field step 7,884 (219 x 6 x 6): about 3 hours at the live turn time.
+#   3. Watch as on every card (docs/bench/pc-session.md). When it ends the card opens the results PR claude/pc-plan-screen-results with the reads in docs/bench/local:
+#      per knob arm, against master and the A/A copy, the score share, the bullet damage taken and dealt, and a per-robot TSV.
+#   Nothing is uploaded live and no robot changes.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-plan-screen
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W}-cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pla:1:0.1 plb:1:0.25 plc:65:0.1 pld:65:0.25; do IFS=: read s m g <<< "$a"; grep -hv '^#' panel-planscreen-learn.txt panel-planscreen-field.txt | awk -F' [|] ' -v k="mov.plan=$m,mov.plan-margin=$g" 'NF {print k " " $1}' > ${W}-cfg/$s.txt && CONFIG=${W}-cfg/$s.txt CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-planscreen-learn.txt && ./fetch-opponents.sh --set panel-planscreen-field.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-plan-screen-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-plan-screen-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.txt --seeds 4 --seed-base 540000 --arms plans/pc-plan-screen.arms --out ${W}-pilot --label pc-plan-screen-pilot --shuffle-jobs && python3 tools/plan_read.py ${W}-pilot/arms.tsv --pilot --label "pc-plan-screen pilot (24 learners, 4 seeds)" --out ${OUT}/pc-plan-screen-pilot.md
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+learner | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 24 --seed-base 541000 --arms plans/pc-plan-screen.arms --out ${W}-learn --label pc-plan-screen-learner --shuffle-jobs
+  after: pilot
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+field | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-field.txt --seeds 6 --seed-base 542000 --arms plans/pc-plan-screen.arms --out ${W}-field --label pc-plan-screen-field --shuffle-jobs
+  after: learner
+  watch: field=219
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/plan_read.py ${W}-learn/arms.tsv --label "pc-plan-screen, 24 strong learners, 24 seeds" --out ${OUT}/$(date +%Y-%m-%d)_pc-plan-screen-learner.md --tsv ${OUT}/pc-plan-screen-learner-per-robot.tsv && python3 tools/plan_read.py ${W}-field/arms.tsv --label "pc-plan-screen, field sample of 219, 6 seeds" --out ${OUT}/$(date +%Y-%m-%d)_pc-plan-screen-field.md --tsv ${OUT}/pc-plan-screen-field-per-robot.tsv && for k in pla plb plc pld; do python3 -I ../data/tools/learn_trace.py ${W}-learn --base c --other $k --set panel-planscreen-learn.txt --out ${OUT}/$(date +%Y-%m-%d)_pc-plan-screen-trace-$k.md || echo "trace read $k failed"; done
+  after: field
+
+pr | bash tools/open_results_pr.sh claude/pc-plan-screen-results "Plan surf screen: committed plans against master on 24 learners and a field sample" ${OUT}/pc-plan-screen-livematch.md ${OUT}/pc-plan-screen-pilot.md ${OUT}/*_pc-plan-screen-*.md ${OUT}/pc-plan-screen-learner-per-robot.tsv ${OUT}/pc-plan-screen-field-per-robot.tsv
+  after: read
