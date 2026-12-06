@@ -40,7 +40,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 520000 --arms plans/transplant.arms --out ${W}-pilot --label pc-transplant-pilot --shuffle-jobs && python3 tools/transplant_read.py ${W}-pilot/arms.tsv --validate --out ${OUT}/pc-transplant-pilot.md
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 520000 --arms plans/transplant.arms --out ${W}-pilot --label pc-transplant-pilot --shuffle-jobs && python3 tools/transplant_read.py ${W}-pilot/arms.tsv --validate --expect-opps 40 --expect-seeds 2 --out ${OUT}/pc-transplant-pilot.md
   after: livematch
   watch: field=40
   stop: fails 30

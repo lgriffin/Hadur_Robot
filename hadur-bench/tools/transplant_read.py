@@ -30,7 +30,7 @@ from collections import defaultdict
 
 
 def load(path):
-    per = defaultdict(lambda: defaultdict(list))  # arm -> opp -> rows
+    per = defaultdict(lambda: defaultdict(dict))  # arm -> opp -> seed -> row
     with open(path, newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r.get("ok") != "true":
@@ -46,10 +46,23 @@ def load(path):
                 )
             except (KeyError, ValueError, ZeroDivisionError):
                 continue
-            per[r["arm"]][r["opponent"]].append(row)
+            per[r["arm"]][r["opponent"]][r["seed"]] = row
+    # Only (opponent, seed) battles every arm finished are compared, so the arms are paired battle for battle.
+    arms = list(per)
+    keys = None
+    for arm in arms:
+        k = {(o, sd) for o, seeds in per[arm].items() for sd in seeds}
+        keys = k if keys is None else keys & k
+    keys = keys or set()
+    total = sum(len(seeds) for seeds in per[arms[0]].values()) if arms else 0
     out = {}
-    for arm, opps in per.items():
-        out[arm] = {o: {k: sum(x[k] for x in rows) / len(rows) for k in rows[0]} for o, rows in opps.items()}
+    for arm in arms:
+        by = defaultdict(list)
+        for o, sd in keys:
+            by[o].append(per[arm][o][sd])
+        out[arm] = {o: {k2: sum(x[k2] for x in rows) / len(rows) for k2 in rows[0]} for o, rows in by.items()}
+    out["_paired"] = len(keys)
+    out["_dropped"] = max(0, max((sum(len(s2) for s2 in per[a].values()) for a in arms), default=0) - len(keys))
     return out
 
 
@@ -86,10 +99,14 @@ def main():
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--hp-tol", type=float, default=2.5)
     ap.add_argument("--floor", type=float, default=0.5)
+    ap.add_argument("--expect-opps", type=int, default=40)
+    ap.add_argument("--expect-seeds", type=int, default=2)
+    ap.add_argument("--coverage", type=float, default=0.9)
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args()
 
     data = load(a.arms)
+    paired, dropped = data.pop("_paired", 0), data.pop("_dropped", 0)
     need = ["c", "hp", "bm", "mb", a.ref]
     missing = [x for x in need if x not in data or not data[x]]
     if missing:
@@ -100,7 +117,8 @@ def main():
     if not opps:
         print("no opponent finished by every arm", file=sys.stderr)
         return 2
-    lines = [f"# Transplant read: {len(opps)} opponents, arms {', '.join(arms)}", ""]
+    lines = [f"# Transplant read: {len(opps)} opponents, {paired} battles paired across arms ({dropped} finished battles left out), arms {', '.join(arms)}", "",
+             "Damage is bullet damage (ram damage is not in arms.tsv); opponents that ram read low on both sides.", ""]
     lines += ["| arm | score share | damage taken/rd | damage dealt/rd | survival share | skipped turns/battle |",
               "|---|---:|---:|---:|---:|---:|"]
     for x in arms:
@@ -112,7 +130,13 @@ def main():
     hp_gap = mean(data["hp"][o]["share"] for o in opps) - c_share
     ok = True
     if a.validate:
+        need_n = int(a.expect_opps * a.expect_seeds * a.coverage)
         lines += ["", "## Validation", "",
+                  "paired battles %d against %d required (%d opponents x %d seeds x %.0f%%)" % (paired, need_n, a.expect_opps, a.expect_seeds, 100 * a.coverage)]
+        if paired < need_n:
+            ok = False
+            lines.append("FAIL: too few paired battles finished for the pilot to say anything.")
+        lines += ["",
                   "hp minus c score share: %+.2f (tolerance +-%.1f)" % (hp_gap, a.hp_tol)]
         if abs(hp_gap) > a.hp_tol:
             ok = False
