@@ -13,10 +13,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-324: the round 51 pc-locks card (Nullstride kfr) (plans/pc-locks51.queue), its own files beside earlier rounds. */
+/** BENCH-324: the round 51 pc-locks card (Nullstride kfr, tiny-shot ty) (plans/pc-locks51.queue), its own files beside earlier rounds. */
 class PcLocks51PlanTest {
 
-    private static final String[] LEVERS = {"kfr"};
+    private static final String[] LEVERS = {"kfr", "ty"};
 
     private static List<String> names(String file) throws IOException {
         return Files.readAllLines(Path.of(file)).stream()
@@ -42,6 +42,7 @@ class PcLocks51PlanTest {
         String arms = Files.readString(Path.of("plans/pc-locks51.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |"));
         assertTrue(arms.contains("\nkfr | hadur117.Hadur " + version + "kfr |"), "kfr");
+        assertTrue(arms.contains("\nty | hadur117.Hadur " + version + "ty |"), "ty");
         assertTrue(queue.contains("lock_prep.py plans/locks51-pick.tsv panel-locks51.txt plans/pc-locks51.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
@@ -55,12 +56,14 @@ class PcLocks51PlanTest {
             assertTrue(step.contains("  after: " + prev + "\n"), a + " after " + prev);
             prev = "lock-" + a;
         }
-        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-kfr\n"), "the gate waits for the last lever arm");
+        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-ty\n"), "the gate waits for the last lever arm");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks51.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks51") && queue.contains("open_results_pr.sh claude/pc-locks51-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks51-pick.tsv"));
         assertTrue(pickRows.contains("jd.Nullstride 2.3.3\tkfr\tgun.free=1"), "Nullstride on kfr");
+        for (String n : List.of("kawigi.f.FhqwhgadsMicro 1.0", "kawigi.sbf.FloodMini 1.4", "rdt199.Warlord 0.73", "simonton.micro.GFMicro 1.0"))
+            assertTrue(pickRows.contains(n + "\tty\t0\t0"), n + " on ty");
     }
 }
