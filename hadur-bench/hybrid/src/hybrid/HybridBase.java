@@ -43,8 +43,12 @@ public abstract class HybridBase extends Hadur {
     private static Aimer aimer;
     private static Shielder shielder;
 
-    /** Whether BeepBoop's code is the caller of the setters right now. */
-    private boolean inBeep;
+    /**
+     * Whether BeepBoop's code is the caller of the setters right now. Static: BeepBoop's subsystems
+     * keep the first round's robot object (they are built once), so their orders arrive on that old
+     * instance, whose own flag would never be set.
+     */
+    private static boolean inBeep;
     private boolean hasWon;
     private boolean hasDied;
     private ScannedRobotEvent lastScanEvent;
@@ -145,7 +149,7 @@ public abstract class HybridBase extends Hadur {
     }
 
     /** Hybrid 1: Hadur's shot of this tick, waiting for BeepBoop's turn. */
-    private double[] pendingShot;
+    private static double[] pendingShot;
 
     private void registerShot(double[] shot) {
         double heading = shot[3], fired = shot[4];

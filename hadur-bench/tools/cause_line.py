@@ -68,9 +68,12 @@ def main():
             still = 100.0 * a['t']['still'] / tk
             pc = lambda x: 100.0 * x[1] / x[0] if x[0] else float('nan')
             hr = [pc(x) for x in a['dist']]
-            if contact >= 5:
-                cause = 'charger: %.0f%% of ticks in contact, hit %.0f%% inside 150 px' % (contact, hr[0])
-            elif hits and gh / hits >= 0.5 and gun in ('hot', 'lin'):
+            if not hits:
+                cause = 'no hits: %d bullets, none landed' % n
+            elif contact >= 5:
+                close = 'hit %.0f%% inside 150 px' % hr[0] if hr[0] == hr[0] else 'no bullets inside 150 px'
+                cause = 'charger: %.0f%% of ticks in contact, %s' % (contact, close)
+            elif gh / hits >= 0.5 and gun in ('hot', 'lin'):
                 cause = 'plain %s aim takes %.0f%% of its hits (%.0f%% hit rate): a simple-aim dodge or a stop-go reading' % (
                     gun, 100.0 * gh / hits, 100.0 * hits / n)
             elif hr[3] == hr[3] and hr[3] >= 0.6 * (100.0 * hits / n):
