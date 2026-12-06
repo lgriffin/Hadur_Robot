@@ -980,14 +980,15 @@ public class SurfMover {
 
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
-            updateSurfDangers(myState, moveCtrl, wavesToSurf, lastSurfOption == SurfOption.CLOCKWISE, false, null);
-            double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, Double.POSITIVE_INFINITY);
-            Point2D.Double held = surfOptionDestinations.get(lastSurfOption);
+            double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
+                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, planned, new RobotStateLog());
+            List<PlanInterval> stopChain = lastChain;
+            Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
             if (stopDanger <= planned && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
-                moveCtrl.publishPlan(surfOptionChains.getOrDefault(SurfOption.STOP, List.of()));
+                moveCtrl.publishPlan(stopChain);
                 double stopAngle = DiaUtils.absoluteBearing(myState.location, stopDestination);
                 stopAngle = battleField.wallSmoothing(myState.location, stopAngle, lastSurfOption.direction, wallStick);
                 DiaUtils.setBackAsFront(orders, myState.heading, stopAngle);
