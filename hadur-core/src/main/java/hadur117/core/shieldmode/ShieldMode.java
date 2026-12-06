@@ -291,8 +291,8 @@ public final class ShieldMode {
     private int tinyHits;
     /** SHIELD-41: the least sub-0.1 hits that switch the tiny-shot waves on against an opponent no line names. */
     static final int TINY_AUTO_HITS = 3;
-    /** SHIELD-41: whether the hit count switches the waves on at all. Off until the PC card holds; the tinyauto bench arm turns it on. */
-    private boolean tinyAuto = false;
+    /** SHIELD-41: whether the hit count switches the waves on at all. On since the PC reads of rounds 53 and 54; the notinyauto bench arm turns it off. */
+    private boolean tinyAuto = true;
     /** SHIELD-41: a bullet under this power is a tiny shot (the ledger's smallest real shot). */
     private static final double TINY_POWER = 0.1 - 1e-6;
     /** SHIELD-20, SHIELD-21: whether shot plans from where we stand come first against this opponent. */

@@ -145,8 +145,6 @@ public class SurfMover {
     private int planMode;
     /** MOVE-93: the incumbent plan, kept until a re-plan trigger and a better plan replace it. */
     private CommittedPlan plan;
-    /** MOVE-93: a hit or an intercepted bullet asks for a fresh choice of plan. */
-    private boolean replanRequested;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
     private double planMargin = 0.1;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
@@ -452,7 +450,6 @@ public class SurfMover {
         stopDestination = null;
         lastWaveSurfed = null;
         plan = null;
-        replanRequested = false;
         goToPoint = null;
         rammerActive = false;
         if (dodgePlanner != null) dodgePlanner.reset();
@@ -931,20 +928,16 @@ public class SurfMover {
         return planMargin;
     }
 
-    /** MOVE-93: asks for a fresh choice of plan at the next tick (a hit, an intercepted bullet). */
-    public void requestReplan() {
-        replanRequested = true;
-    }
-
     /**
-     * The committed-plan surf: the incumbent plan is rated each tick and kept; a new wave, a hit or an
-     * intercepted bullet makes it rated against the whole family, and a plan replaces it only by beating
-     * it by the margin. The danger model, the predictor and the drive are the three-option surf's own.
+     * The committed-plan surf: each tick the incumbent plan is rated beside the whole family, and a plan
+     * replaces it only by undercutting its danger by the margin, so a plan holds while it is nearly as good
+     * as any other (a plan fixed until a trigger lost 29 points on the first bench: nothing could turn it
+     * round when the wave's danger moved). The danger model, the predictor and the drive are the
+     * three-option surf's own.
      */
     private void planSurf(BotOrders.Builder orders, RobotState myState,
                           MoveController moveCtrl, Wave surfWave, int wavesToSurf) {
-        boolean newWave = surfWave != lastWaveSurfed;
-        if (newWave) {
+        if (surfWave != lastWaveSurfed) {
             moveCtrl.clearNeighborCache();
             lastWaveSurfed = surfWave;
             lastSurfDestination = null;
@@ -953,8 +946,7 @@ public class SurfMover {
         Point2D.Double destCw = planDestination(surfWave, myState, SurfOption.CLOCKWISE);
         Point2D.Double destCcw = planDestination(surfWave, myState, SurfOption.COUNTER_CLOCKWISE);
 
-        boolean fresh = plan == null || newWave || replanRequested || (planMode & PLAN_NO_COMMIT) != 0;
-        replanRequested = false;
+        boolean noCommit = (planMode & PLAN_NO_COMMIT) != 0;
         CommittedPlan chosen = plan;
         double chosenDanger = Double.NaN;
         List<PlanInterval> chosenChain = List.of();
@@ -962,27 +954,23 @@ public class SurfMover {
             chosenDanger = planDanger(myState, moveCtrl, surfWave, plan, destCw, destCcw, wavesToSurf);
             chosenChain = lastChain;
         }
-        if (fresh) {
-            int horizon = planHorizon(myState, surfWave, destCw);
-            boolean noCommit = (planMode & PLAN_NO_COMMIT) != 0;
-            double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : chosenDanger * (1 - planMargin);
-            double best = Double.POSITIVE_INFINITY;
-            CommittedPlan bestPlan = null;
-            List<PlanInterval> bestChain = List.of();
-            for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
-                if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
-                double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
-                if (d < best) {
-                    best = d;
-                    bestPlan = candidate;
-                    bestChain = lastChain;
-                }
+        int horizon = planHorizon(myState, surfWave, destCw);
+        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : chosenDanger * (1 - planMargin);
+        double best = Double.POSITIVE_INFINITY;
+        CommittedPlan bestPlan = null;
+        List<PlanInterval> bestChain = List.of();
+        for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
+            if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
+            double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
+            if (d < best) {
+                best = d;
+                bestPlan = candidate;
+                bestChain = lastChain;
             }
-            if (plan == null || noCommit ? bestPlan != null : best < bar) {
-                chosen = bestPlan;
-                chosenDanger = best;
-                chosenChain = bestChain;
-            }
+        }
+        if (plan == null || noCommit ? bestPlan != null : best < bar) {
+            chosen = bestPlan;
+            chosenChain = bestChain;
         }
         plan = chosen;
         planChain = chosenChain;

@@ -1269,8 +1269,6 @@ public final class DuelController {
         // A dead robot's bullet: it explains none of the survivor's energy (MMEM-2).
         if (enemiesTotal >= 2 && driving && shooterDead) return;
         ledger.enemyBulletHitUs(e.power());
-        // MOVE-93: a hit makes the committed-plan surf choose its plan afresh (no effect with it off).
-        surfMover.requestReplan();
         lockTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
@@ -1355,8 +1353,6 @@ public final class DuelController {
      * @param ownOutcome WORLD-5: the outcome is a Duel bullet's
      */
     public void bulletHitBullet(BotInput in, BotEvent.BulletHitBullet e, boolean ownOutcome) {
-        // MOVE-93: an intercepted bullet makes the committed-plan surf choose its plan afresh (no effect with it off).
-        surfMover.requestReplan();
         // SHIELD-5: our own shield bullets are meant to meet theirs; that is not SHIELD-1's
         // evidence of an enemy shield, nor a miss, nor a bullet the shadows know of.
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
