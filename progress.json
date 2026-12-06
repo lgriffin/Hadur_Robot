@@ -1,36 +1,33 @@
 {
  "plan": "pc-locks51",
- "updated": 1796544488.8168411,
+ "updated": 1796546904.0260577,
  "steps": {
   "prep": {
-   "status": "failed",
-   "exit": 1,
-   "seconds": 56,
-   "end": "2026-12-06T08:08:08"
+   "status": "pending"
   },
   "livematch": {
-   "status": "skipped",
-   "reason": "after prep"
+   "status": "pending"
   },
   "lock": {
-   "status": "skipped",
-   "reason": "after livematch"
+   "status": "pending"
   },
   "stage": {
-   "status": "skipped",
-   "reason": "after lock"
+   "status": "pending"
   },
   "lock-ty": {
-   "status": "skipped",
-   "reason": "after stage"
+   "status": "pending"
+  },
+  "lock-kb": {
+   "status": "pending"
+  },
+  "lock-ky": {
+   "status": "pending"
   },
   "gate": {
-   "status": "skipped",
-   "reason": "after lock-ty"
+   "status": "pending"
   },
   "pr": {
-   "status": "skipped",
-   "reason": "after gate"
+   "status": "pending"
   }
  },
  "watched": []

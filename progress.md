@@ -1,14 +1,16 @@
 # Queue pc-locks51: progress
 
-Updated 2026-12-06 08:08:08 PC time (08:08 UTC), runner pid 94776.
+Updated 2026-12-06 08:48:24 PC time (08:48 UTC), runner pid 127980.
 
-- `prep` failed, exit 1 in 1 min
-- `livematch` skipped
-- `lock` skipped
-- `stage` skipped
-- `lock-ty` skipped
-- `gate` skipped
-- `pr` skipped
+- `prep` pending
+- `livematch` pending
+- `lock` pending
+- `stage` pending
+- `lock-ty` pending
+- `lock-kb` pending
+- `lock-ky` pending
+- `gate` pending
+- `pr` pending
 
 ### Queue log (last lines)
 
@@ -24,4 +26,5 @@ Updated 2026-12-06 08:08:08 PC time (08:08 UTC), runner pid 94776.
 08:08:08 skip gate (after lock-ty, which has not finished exit=0)
 08:08:08 skip pr (after gate, which has not finished exit=0)
 08:08:08 ALLDONE
+08:48:24 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 ```
