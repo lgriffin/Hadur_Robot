@@ -121,6 +121,8 @@ def main(argv=None):
               "a screen read, the next step is a bigger card): " +
               (", ".join(k for k in knobs if verdict[k]) or "none"), ""]
 
+    lines += ["Skipped turns a battle (mean over opponents; the two-reversal family is the costly one): " +
+              ", ".join("%s %.1f" % (k, mean(data[k][o]["skips"] for o in opps)) for k in ["c", "aa"] + knobs), ""]
     spread = [data["aa"][o]["share"] - data["c"][o]["share"] for o in opps]
     sd = statistics.pstdev(spread) if len(spread) > 1 else float("nan")
     lines += ["A/A spread of the per-robot share (aa minus c): mean %+.2f, sd %.2f points over %d robots." %
