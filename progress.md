@@ -1,13 +1,13 @@
 # Queue pc-transplant: progress
 
-Updated 2026-12-06 19:48:13 PC time (19:48 UTC), runner pid 36508.
+Updated 2026-12-06 23:03:58 PC time (23:03 UTC), runner pid 110688.
 
-- `prep` failed, exit 11 in 1 min
-- `livematch` skipped
-- `pilot` skipped
-- `scan` skipped
-- `read` skipped
-- `pr` skipped
+- `prep` pending
+- `livematch` pending
+- `pilot` pending
+- `scan` pending
+- `read` pending
+- `pr` pending
 
 ### Queue log (last lines)
 
@@ -22,4 +22,5 @@ Updated 2026-12-06 19:48:13 PC time (19:48 UTC), runner pid 36508.
 19:48:13 skip read (after scan, which has not finished exit=0)
 19:48:13 skip pr (after read, which has not finished exit=0)
 19:48:13 ALLDONE
+23:03:58 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 ```

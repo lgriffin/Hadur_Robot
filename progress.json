@@ -1,32 +1,24 @@
 {
  "plan": "pc-transplant",
- "updated": 1796586493.563982,
+ "updated": 1796598238.8615773,
  "steps": {
   "prep": {
-   "status": "failed",
-   "exit": 11,
-   "seconds": 63,
-   "end": "2026-12-06T19:48:13"
+   "status": "pending"
   },
   "livematch": {
-   "status": "skipped",
-   "reason": "after prep"
+   "status": "pending"
   },
   "pilot": {
-   "status": "skipped",
-   "reason": "after livematch"
+   "status": "pending"
   },
   "scan": {
-   "status": "skipped",
-   "reason": "after pilot"
+   "status": "pending"
   },
   "read": {
-   "status": "skipped",
-   "reason": "after scan"
+   "status": "pending"
   },
   "pr": {
-   "status": "skipped",
-   "reason": "after read"
+   "status": "pending"
   }
  },
  "watched": []
