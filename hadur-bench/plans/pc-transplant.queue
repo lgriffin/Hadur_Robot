@@ -1,0 +1,62 @@
+# pc-transplant (BENCH-325): how much of the best 1v1 robot's dodging sits in its movement code. Measurement run: no robot changes, nothing shipped, nothing uploaded.
+# Arms (plans/transplant.arms): c master 3.25.1, aa its A/A copy, hp Hadur built the hybrids' way (control), bm BeepBoop 2.0's movement with Hadur's gun, power and radar,
+# mb Hadur's movement with BeepBoop's gun and power, bb BeepBoop played whole. The hybrids (hadur-bench/hybrid) are bench-only measuring sticks: prep builds them on this
+# machine from BeepBoop's own rumble jar into bisect\ (git-ignored); no robot of anyone else is committed to the repository, and they are never released, uploaded or entered.
+# Opponents: panel-sixref.txt, the 681 opponents where master's live pairing score is under 97 or unknown (the field minus the references, which hold 92% of the lead).
+#
+# Why it should win (the PC card rule of 2026-11-03): the 1v1 movement rebuild plan (committed-plan surfing) is worth building only if the gap to the leaders is in movement
+# code. pc-sixref measured the leaders' lead (BeepBoop +0.73 APS over master, 72% of the damage gap is dodging, 28% gun). Putting BeepBoop's movement into our body, with our
+# own gun, power, radar and shield-free play, reads directly how much of the damage-taken gap its movement recovers: at 0.60 or more the gap is movement code and the rebuild goes
+# on; under 0.30 it lies in how we play around the movement (power, radar, shield, positioning) and the rebuild is re-planned. mb reads the same for the gun.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. The hybrids and BeepBoop skip many turns
+# by design, so the skips rule watches arm c only. The pilot step (40 opponents, 2 seeds) halts the whole card with exit 3 when a hybrid is unsound: hp more than 2.5 score-share
+# points from c, or bm under half of c's score share (mb only warns) (tools/transplant_read.py --validate). A pilot stop means a report to the owner and no restart without a go.
+# The first smoke of the hybrids (6 Dec, cloud) found and fixed a flaw that froze BeepBoop's movement from round 2 on; the pilot guards against another.
+#
+# Steps for the PC session:
+#   1. Start it once the PC is free (pc-locks54 first; a second card on the same checkout collides on git checkout):
+#        git checkout master && git pull
+#        cd hadur-bench
+#        .\queue.ps1 run pc-transplant --fresh
+#   2. Estimate: the pilot about 10 minutes (480 battles), the scan 12,300 battles (681 opponents x 6 arms x 3 seeds), about 3 to 4 hours at the live turn time.
+#   3. Watch as on every card (docs/bench/pc-session.md). When it ends the card opens the results PR claude/pc-transplant-results with the read in docs/bench/local.
+#      Comment on the PR with the movement recovery on damage taken and its interval, the gun recovery, and whether hp matched c.
+#   Nothing is uploaded live and no robot changes.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
+set W = work/pc-transplant
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-sixref.txt && bash hybrid/build-hybrid.sh && test -f bisect/hybrid.BeepMoveHadurGun_1.0.jar && test -f bisect/hybrid.HadurMoveBeepGun_1.0.jar && test -f bisect/hybrid.HadurPlain_1.0.jar && mkdir -p ${W}-prep && sed -n '2,41p' panel-sixref.txt > ${W}-pilot.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-transplant-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-transplant-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 520000 --arms plans/transplant.arms --out ${W}-pilot --label pc-transplant-pilot --shuffle-jobs && python3 tools/transplant_read.py ${W}-pilot/arms.tsv --validate --out ${OUT}/pc-transplant-pilot.md
+  after: livematch
+  watch: field=40
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-sixref.txt --seeds 3 --seed-base 521000 --arms plans/transplant.arms --out ${W}-scan --label pc-transplant-scan --shuffle-jobs
+  after: pilot
+  watch: field=681
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/transplant_read.py ${W}-scan/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-transplant-read.md && cp ${W}-scan/arms.tsv ${OUT}/pc-transplant-scan-arms.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-transplant-results "Transplant: how much of the leader's dodging is its movement code" ${OUT}/pc-transplant-livematch.md ${OUT}/pc-transplant-pilot.md ${OUT}/*_pc-transplant-read.md ${OUT}/pc-transplant-scan-arms.tsv
+  after: read
