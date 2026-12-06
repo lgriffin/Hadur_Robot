@@ -635,6 +635,9 @@ final class ShieldTableData {
             "dummy.micro.Sparrow 2.5",       // +1.4
             // pc-locks round 35 (BENCH-253, PR #1095): 24 fresh PC seeds at the live turn time; cloud lock held first
             "dmh.robocode.robot.YellowBird 0.12", // +1.5 (with the shield list)
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "kawigi.sbf.FloodMini 1.4",      // +1.9
+            "jcs.Decepticon 2.5.3",          // +0.8
         };
     }
 
@@ -784,6 +787,13 @@ final class ShieldTableData {
             "cjm.Che 1.2",                   // +3.5
             "starpkg.StarViewerZ 1.26",      // +2.0
             "PkKillers.PkAssassin 1.0",      // +0.9
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mnt.AHEB 0.6a",                 // +7.0
+            // pc-locks round 52 (BENCH-325, PR #1238): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "nkn.mini.Jskr0 0.1",            // +1.9
+            "ph.musketeer.Musketeer 0.6",    // +1.1
+            "theo.Tungsten 1.0a",            // +2.6
+            "rz.Apollon 0.23",               // +2.8
         };
     }
 
@@ -827,6 +837,8 @@ final class ShieldTableData {
             // pc-locks round 30 (BENCH-253, PR #1066): 24 fresh PC seeds at the live turn time; cloud lock held first
             "kawigi.mini.Fhqwhgads 1.1",     // +4.0
             "simonton.micro.GFMicro 1.0",    // +6.6
+            // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "bayen.nut.Squirrel 1.621",      // +3.9
         };
     }
 
