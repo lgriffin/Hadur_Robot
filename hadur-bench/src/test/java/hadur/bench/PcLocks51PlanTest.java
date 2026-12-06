@@ -63,7 +63,7 @@ class PcLocks51PlanTest {
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks51-pick.tsv"));
         assertTrue(pickRows.contains("jd.Nullstride 2.3.3\tkfr\tgun.free=1"), "Nullstride on kfr");
-        for (String n : List.of("kawigi.f.FhqwhgadsMicro 1.0", "kawigi.sbf.FloodMini 1.4", "rdt199.Warlord 0.73", "simonton.micro.GFMicro 1.0"))
+        for (String n : List.of("kawigi.f.FhqwhgadsMicro 1.0", "kawigi.sbf.FloodMini 1.4", "rdt199.Warlord 0.73", "simonton.micro.GFMicro 1.0", "jcs.Decepticon 2.5.3", "ph.musketeer.Musketeer 0.6"))
             assertTrue(pickRows.contains(n + "\tty\t0\t0"), n + " on ty");
     }
 }

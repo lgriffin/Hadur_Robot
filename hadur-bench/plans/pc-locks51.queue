@@ -1,8 +1,9 @@
 # 1v1, cloud locks to the PC (BENCH-324), round 51: 48 fresh seeds at the live turn time.
-# Round 51 carries two levers. Arm ty is SHIELD-33 tiny-shot wave lines on four shield robots from the 85-97 band root cause
+# Round 51 carries two levers. Arm ty is SHIELD-33 tiny-shot wave lines on six shield robots from the 85-97 band root cause
 # (batches 4-8; /mnt/project-files/dodge-study/shield-leak-6dec.md), each held on a 16-seed cloud lock (seeds 470001-470016) against c and aa:
 #   kawigi.f.FhqwhgadsMicro 1.0 +2.60 +- 1.04 vs c, +4.12 vs aa; kawigi.sbf.FloodMini 1.4 +2.38 +- 0.92 vs c, +1.99 vs aa;
-#   rdt199.Warlord 0.73 +1.27 +- 0.29 vs c, +1.12 vs aa; simonton.micro.GFMicro 1.0 +1.26 +- 0.57 vs c, +0.90 vs aa.
+#   rdt199.Warlord 0.73 +1.27 +- 0.29 vs c, +1.12 vs aa; simonton.micro.GFMicro 1.0 +1.26 +- 0.57 vs c, +0.90 vs aa;
+#   (second block, seeds 470101-470116) jcs.Decepticon 2.5.3 +1.21 vs c (low +0.75), +1.41 vs aa; ph.musketeer.Musketeer 0.6 +2.74 vs c (low +1.08), +1.56 vs aa.
 #   Cause: in shield rounds these robots fire their last energy as sub-0.1 bullets; shield mode builds no wave for a drop under 0.1,
 #   so 70-86% of those bullets hit us; SHIELD-33 builds the waves. Field-wide the switch read flat (pc-tiny44, #1159), so it ships per robot.
 # Arm kfr is one config line (CONF-1) from the six-reference study: `gun.free=1` on
@@ -25,8 +26,8 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-locks51 --fresh
-# 124 live-match battles and 17 robots x 2 arms x 48 = 1632 lock battles, plus Nullstride on kfr (48) and four robots on ty (192): 1872. Nullstride rounds
-# last 7,500 ticks, so allow 3 hours.
+# 124 live-match battles and 19 robots x 2 arms x 48 = 1824 lock battles, plus Nullstride on kfr (48) and six robots on ty (288): 2160. Nullstride rounds
+# last 7,500 ticks, so allow 4 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
@@ -72,7 +73,7 @@ lock-ty | ./bench-top20.sh ${C} ${P} --set ${W}-prep/ty.panel --seeds 48 --seed-
   stop: stall 30m
 
 
-gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in kfr ty; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); sys.exit(0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks51-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms kfr ty --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-per-robot.md --out-tsv ${OUT}/pc-locks51-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kfr ty --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks51-lock-per-robot-$k.tsv || exit 1; done
+gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in kfr ty; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); sys.exit('arm ty has %d finished battles, 273 of 288 needed' % k['ty'] if k['ty'] < 273 else 'arm kfr has %d finished battles, 46 of 48 needed' % k['kfr'] if k['kfr'] < 46 else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks51-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms kfr ty --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-per-robot.md --out-tsv ${OUT}/pc-locks51-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kfr ty --out ${OUT}/$(date +%Y-%m-%d)_pc-locks51-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks51-lock-per-robot-$k.tsv || exit 1; done
   after: lock-ty
 
 pr | bash tools/open_results_pr.sh claude/pc-locks51-results "1v1 cloud locks, round 51 (Nullstride gun.free line), 48 fresh PC seeds" ${OUT}/pc-locks51-livematch.md ${OUT}/*_pc-locks51-*.md ${OUT}/pc-locks51-lock-per-robot.tsv ${OUT}/pc-locks51-lock-per-robot-vc.tsv ${OUT}/pc-locks51-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-locks51-lock-pick.tsv' -size +0c)
