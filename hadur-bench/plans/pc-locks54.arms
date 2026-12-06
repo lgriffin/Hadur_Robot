@@ -1,3 +1,4 @@
+# Ran before SHIELD-41 was banked on (#1247). A rerun from master needs c and aa built with the notinyauto ablation, or all three arms play the rule.
 # pc-locks54 (BENCH-327) round 54: c is master, aa its A/A copy; ta is master with SHIELD-41 on (three sub-0.1 hits switch the tiny-shot waves on against a shield-listed opponent).
 c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
 aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar

@@ -143,7 +143,7 @@ public class SurfMover {
     private double flipBias = 1.0;
     /** MOVE-93: the committed-plan surf's bit mask, 0 for the three-option surf as before. */
     private int planMode;
-    /** MOVE-93: the incumbent plan, kept until a re-plan trigger and a better plan replace it. */
+    /** MOVE-93: the incumbent plan: kept from tick to tick unless a plan undercuts it by the margin, cleared on a new wave and each round. */
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
     private double planMargin = 0.1;
@@ -514,7 +514,7 @@ public class SurfMover {
         }
         // The mode changes only between waves, never under a wave half-dodged (MOVE-2).
         if (surfWave != lastWaveSurfed) mode = nextMode;
-        if ((planMode & PLAN_ON) != 0 && mode != Mode.GO_TO) {
+        if ((planMode & PLAN_ON) != 0 && mode != Mode.GO_TO && goToAllowed) {
             planSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         } else if (mode == Mode.GO_TO && goToAllowed) {
             goToSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
@@ -942,6 +942,7 @@ public class SurfMover {
             lastWaveSurfed = surfWave;
             lastSurfDestination = null;
             stopDestination = null;
+            plan = null;
         }
         Point2D.Double destCw = planDestination(surfWave, myState, SurfOption.CLOCKWISE);
         Point2D.Double destCcw = planDestination(surfWave, myState, SurfOption.COUNTER_CLOCKWISE);
