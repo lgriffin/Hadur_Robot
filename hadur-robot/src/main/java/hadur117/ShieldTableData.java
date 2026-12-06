@@ -789,6 +789,11 @@ final class ShieldTableData {
             "PkKillers.PkAssassin 1.0",      // +0.9
             // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
             "mnt.AHEB 0.6a",                 // +7.0
+            // pc-locks round 52 (BENCH-325, PR #1238): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "nkn.mini.Jskr0 0.1",            // +1.9
+            "ph.musketeer.Musketeer 0.6",    // +1.1
+            "theo.Tungsten 1.0a",            // +2.6
+            "rz.Apollon 0.23",               // +2.8
         };
     }
 
