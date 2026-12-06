@@ -48,7 +48,7 @@ class PlanReadTest(unittest.TestCase):
     def test_pilot_stops_when_disjoint_failures_leave_too_few_pairs(self):
         r = rows(0.80, 700)
         # each knob/control row for a different (opponent, seed) is missing: 8 pairs planned, 4 survive
-        keep = [x for x in r if not (x[0] == "k" and x[1] in ("x.A 1", "x.B 1")) and not (x[0] == "c" and x[1] in ("x.C 1", "x.D 1"))]
+        keep = [x for x in r if not (x[0] == "k" and x[1] in ("x.A 1", "x.B 1") and x[2] == 1) and not (x[0] == "c" and x[1] in ("x.C 1", "x.D 1") and x[2] == 2)]
         d, tsv = write(keep)
         self.assertEqual(3, plan_read.main([tsv, "--pilot", "--expect-opps", "4", "--expect-seeds", "2", "--boot", "50"]))
 
