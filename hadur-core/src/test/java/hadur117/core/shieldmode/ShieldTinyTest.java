@@ -76,10 +76,14 @@ class ShieldTinyTest {
 
     @Test
     @Tag("SHIELD-41")
-    @DisplayName("the hit-count rule is off by default")
-    void autoSwitchIsOffByDefault() {
+    @DisplayName("the hit-count rule is on by default and can be switched off")
+    void autoSwitchIsOnByDefault() {
         ShieldMode m = mode(List.of("list.Target"), "list.Target 1.0");
-        for (int i = 0; i < 6; i++) m.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
-        assertFalse(m.tiny());
+        for (int i = 0; i < 3; i++) m.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
+        assertTrue(m.tiny());
+        ShieldMode off = mode(List.of("list.Target"), "list.Target 1.0");
+        off.tinyAuto(false);
+        for (int i = 0; i < 6; i++) off.onHitByBullet(10 + i, 0.05, MY_X, MY_Y, 0);
+        assertFalse(off.tiny());
     }
 }

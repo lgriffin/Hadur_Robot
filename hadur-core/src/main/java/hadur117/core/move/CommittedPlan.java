@@ -1,0 +1,82 @@
+package hadur117.core.move;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * MOVE-93: one committed plan of the plan surf: a way round the wave's source and up to two
+ * reversals placed at chosen ticks, which the surf keeps until a re-plan trigger or a better
+ * plan replaces it. A plan is judged and followed by the clock, so the same plan stays the
+ * same plan from tick to tick.
+ */
+final class CommittedPlan {
+
+    /** The reversals are placed on this grid of ticks after the plan starts. */
+    static final int GRID = 4;
+    /** Two reversals of one plan are at least this many ticks apart. */
+    static final int MIN_GAP = 8;
+
+    private final int firstSide;
+    private final int[] flips;
+    private final long origin;
+
+    /**
+     * @param firstSide +1 for clockwise, -1 for counter-clockwise, the way the plan opens
+     * @param flips the ticks after {@code origin} at which the way turns round, ascending
+     * @param origin the game time the plan starts
+     */
+    CommittedPlan(int firstSide, int[] flips, long origin) {
+        this.firstSide = firstSide;
+        this.flips = flips.clone();
+        this.origin = origin;
+    }
+
+    /** The way the plan drives at {@code time}: +1 clockwise, -1 counter-clockwise. */
+    int sideAt(long time) {
+        long k = time - origin;
+        int side = firstSide;
+        for (int f : flips) if (k >= f) side = -side;
+        return side;
+    }
+
+    /** How many reversals the plan holds. */
+    int flipCount() {
+        return flips.length;
+    }
+
+    /** The way the plan opens. */
+    int firstSide() {
+        return firstSide;
+    }
+
+    /** The ticks the plan reverses at, after its origin. */
+    int[] flips() {
+        return flips.clone();
+    }
+
+    /**
+     * The family of plans from {@code origin}: each way, with no reversal, with one, and (when asked)
+     * with two, the reversals on the {@link #GRID} and at least {@link #MIN_GAP} apart, none within
+     * a grid step of the end of the horizon.
+     *
+     * @param horizon ticks until the wave reaches us
+     * @param twoFlips whether plans with two reversals are in the family
+     * @param origin the game time the plans start
+     * @return the plans, steady ones first
+     */
+    static List<CommittedPlan> family(int horizon, boolean twoFlips, long origin) {
+        List<CommittedPlan> plans = new ArrayList<>();
+        for (int side : new int[] {-1, 1}) plans.add(new CommittedPlan(side, new int[0], origin));
+        int last = horizon - GRID;
+        for (int side : new int[] {-1, 1}) {
+            for (int a = GRID; a <= last; a += GRID) {
+                plans.add(new CommittedPlan(side, new int[] {a}, origin));
+                if (!twoFlips) continue;
+                for (int b = a + MIN_GAP; b <= last; b += GRID) {
+                    plans.add(new CommittedPlan(side, new int[] {a, b}, origin));
+                }
+            }
+        }
+        return plans;
+    }
+}

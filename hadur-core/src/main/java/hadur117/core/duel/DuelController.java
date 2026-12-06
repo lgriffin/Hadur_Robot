@@ -1842,7 +1842,8 @@ public final class DuelController {
             powerBand == null ? 1 : powerBand[0], powerBand == null ? 1 : powerBand[1],
             powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3],
             distMin, distMax, stopGoTicks, reacquireAfter,
-            gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2};
+            gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2,
+            surfMover.planMode(), surfMover.planMargin()};
     }
 
     /**
@@ -1901,6 +1902,8 @@ public final class DuelController {
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
+        if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
+        if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         if (c.has(Knob.MOV_STOP_GO)) {

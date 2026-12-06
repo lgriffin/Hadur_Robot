@@ -141,6 +141,14 @@ public class SurfMover {
     private double reverseShare = ORBIT_REVERSE_SHARE;
     /** CONF-3: the multiplier on the current way's danger when the three-option surf picks between the ways (1 unless set). */
     private double flipBias = 1.0;
+    /** MOVE-93: the committed-plan surf's bit mask, 0 for the three-option surf as before. */
+    private int planMode;
+    /** MOVE-93: the incumbent plan: kept from tick to tick unless a plan undercuts it by the margin, cleared on a new wave and each round. */
+    private CommittedPlan plan;
+    /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
+    private double planMargin = 0.1;
+    /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
+    private List<PlanInterval> planChain = List.of();
 
     /** CONF-3: sets wall smoothing's reach for the surf's heading, in px. */
     public void setWallStick(double px) {
@@ -183,6 +191,16 @@ public class SurfMover {
     /** CONF-3: the flip bias in force. */
     public double flipBias() {
         return flipBias;
+    }
+
+    /** MOVE-93: sets the committed-plan surf's bit mask; 0 leaves the three-option surf as it was. */
+    public void setPlanMode(int mode) {
+        planMode = mode;
+    }
+
+    /** MOVE-93: the committed-plan surf's bit mask in force, 0 when it is off. */
+    public int planMode() {
+        return planMode;
     }
 
     /**
@@ -431,6 +449,7 @@ public class SurfMover {
         lastSurfDestination = null;
         stopDestination = null;
         lastWaveSurfed = null;
+        plan = null;
         goToPoint = null;
         rammerActive = false;
         if (dodgePlanner != null) dodgePlanner.reset();
@@ -495,7 +514,9 @@ public class SurfMover {
         }
         // The mode changes only between waves, never under a wave half-dodged (MOVE-2).
         if (surfWave != lastWaveSurfed) mode = nextMode;
-        if (mode == Mode.GO_TO && goToAllowed) {
+        if ((planMode & PLAN_ON) != 0 && mode != Mode.GO_TO && goToAllowed) {
+            planSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
+        } else if (mode == Mode.GO_TO && goToAllowed) {
             goToSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         } else {
             surf(orders, myState, moveCtrl, surfWave, wavesToSurf);
@@ -861,7 +882,7 @@ public class SurfMover {
         double currentDist = myState.location.distance(surfWave.sourceLocation);
         double currentWaveDist = currentDist - surfWave.distanceTraveled(myState.time);
         double timeToImpact = Math.max(1.0, currentWaveDist / surfWave.bulletSpeed());
-        danger /= timeToImpact;
+        if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
@@ -882,6 +903,167 @@ public class SurfMover {
             System.arraycopy(parts, 0, cap, AesRecord.FIXED, parts.length);
         }
         return danger;
+    }
+
+    // MOVE-93: the committed-plan surf.
+
+    /** The plan surf is on; the other bits switch its parts. */
+    public static final int PLAN_ON = 1;
+    /** Waves are scored without the 1 / time-to-impact weight. */
+    public static final int PLAN_NO_TIME_WEIGHT = 2;
+    /** The plan is chosen again every tick, with no commitment (an ablation). */
+    public static final int PLAN_NO_COMMIT = 32;
+    /** The family holds plans with two reversals as well as one. */
+    public static final int PLAN_TWO_FLIPS = 64;
+    /** The family holds the two steady plans only, no reversal (an ablation: the plan surf's own base). */
+    public static final int PLAN_STEADY_ONLY = 128;
+
+    /** MOVE-93: how much less danger than the incumbent's an alternative plan needs to replace it. */
+    public void setPlanMargin(double margin) {
+        planMargin = margin;
+    }
+
+    /** MOVE-93: the margin in force. */
+    public double planMargin() {
+        return planMargin;
+    }
+
+    /**
+     * The committed-plan surf: each tick the incumbent plan is rated beside the whole family, and a plan
+     * replaces it only by undercutting its danger by the margin, so a plan holds while it is nearly as good
+     * as any other (a plan fixed until a trigger lost 29 points on the first bench: nothing could turn it
+     * round when the wave's danger moved). The danger model, the predictor and the drive are the
+     * three-option surf's own.
+     */
+    private void planSurf(BotOrders.Builder orders, RobotState myState,
+                          MoveController moveCtrl, Wave surfWave, int wavesToSurf) {
+        if (surfWave != lastWaveSurfed) {
+            moveCtrl.clearNeighborCache();
+            lastWaveSurfed = surfWave;
+            lastSurfDestination = null;
+            stopDestination = null;
+            plan = null;
+        }
+        Point2D.Double destCw = planDestination(surfWave, myState, SurfOption.CLOCKWISE);
+        Point2D.Double destCcw = planDestination(surfWave, myState, SurfOption.COUNTER_CLOCKWISE);
+
+        boolean noCommit = (planMode & PLAN_NO_COMMIT) != 0;
+        CommittedPlan chosen = plan;
+        double chosenDanger = Double.NaN;
+        List<PlanInterval> chosenChain = List.of();
+        if (plan != null) {
+            chosenDanger = planDanger(myState, moveCtrl, surfWave, plan, destCw, destCcw, wavesToSurf);
+            chosenChain = lastChain;
+        }
+        int horizon = planHorizon(myState, surfWave, destCw);
+        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : chosenDanger * (1 - planMargin);
+        double best = Double.POSITIVE_INFINITY;
+        CommittedPlan bestPlan = null;
+        List<PlanInterval> bestChain = List.of();
+        for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
+            if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
+            double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
+            if (d < best) {
+                best = d;
+                bestPlan = candidate;
+                bestChain = lastChain;
+            }
+        }
+        if (plan == null || noCommit ? bestPlan != null : best < bar) {
+            chosen = bestPlan;
+            chosenChain = bestChain;
+        }
+        plan = chosen;
+        planChain = chosenChain;
+
+        int side = plan.sideAt(myState.time);
+        SurfOption option = side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        Point2D.Double dest = side > 0 ? destCw : destCcw;
+        orders.maxVelocity(8.0);
+        lastSurfOption = option;
+        lastSurfDestination = dest;
+        stopDestination = null;
+        moveCtrl.publishPlan(planChain);
+        double goAngle = DiaUtils.absoluteBearing(myState.location, dest);
+        goAngle = battleField.wallSmoothing(myState.location, goAngle, option.direction, wallStick);
+        DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
+    }
+
+    /** The escape point on {@code option}'s side of the wave from where we stand. */
+    private Point2D.Double planDestination(Wave surfWave, RobotState myState, SurfOption option) {
+        double attackAngle = surfAttackAngle(surfWave.sourceLocation.distance(myState.location));
+        return predictor.preciseEscapeAngle(option.direction, surfWave.sourceLocation, surfWave.fireTime,
+            surfWave.bulletSpeed(), myState, attackAngle, MEA_WALL_STICK).location;
+    }
+
+    /** Ticks until the wave reaches our centre if we drive clockwise at full speed, at least 1. */
+    private int planHorizon(RobotState myState, Wave surfWave, Point2D.Double dest) {
+        RobotState state = myState;
+        for (int t = 0; t < MAX_PREDICTION; t++) {
+            Wave.WavePosition pos = surfWave.checkWavePosition(state, true);
+            if (pos == Wave.WavePosition.BREAKING_CENTER || pos == Wave.WavePosition.GONE) return Math.max(1, t);
+            state = predictSurfLocation(state, dest, 8.0, SurfOption.CLOCKWISE);
+        }
+        return MAX_PREDICTION;
+    }
+
+    /**
+     * The danger of driving {@code candidate} against the first wave, with the three options' least danger
+     * against the next wave from where it leaves us. The states the wave crosses keep the plan's own drive
+     * (MOVE-92's drive-through); the plan's chain of intervals is left in {@code lastChain}.
+     */
+    private double planDanger(RobotState myState, MoveController moveCtrl, Wave surfWave,
+                              CommittedPlan candidate, Point2D.Double destCw, Point2D.Double destCcw,
+                              int wavesToSurf) {
+        RobotStateLog log = new RobotStateLog();
+        List<RobotState> dangerStates = new ArrayList<>();
+        RobotState predicted = myState;
+        RobotState passed = myState;
+        boolean waveHit = false;
+        for (int t = 0; t < MAX_PREDICTION; t++) {
+            if (!waveHit && surfWave.checkWavePosition(predicted,
+                    Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
+                RobotState ds = predicted;
+                for (int u = 0; u < MAX_PREDICTION
+                        && surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE; u++) {
+                    dangerStates.add(ds);
+                    ds = planStep(ds, candidate, destCw, destCcw);
+                }
+                waveHit = true;
+            }
+            Wave.WavePosition pos = surfWave.checkWavePosition(predicted, true);
+            passed = predicted;
+            if (pos == Wave.WavePosition.BREAKING_CENTER || pos == Wave.WavePosition.GONE) break;
+            log.addState(predicted);
+            predicted = planStep(predicted, candidate, destCw, destCcw);
+        }
+        double danger = waveDanger(myState, moveCtrl, surfWave, 0, dangerStates, myState.location, passed.location);
+        PlanInterval own = lastLeg;
+        List<PlanInterval> nextChain = List.of();
+        if (wavesToSurf > 1) {
+            boolean clockwise = candidate.sideAt(passed.time) > 0;
+            double nextCcw = checkDanger(myState, moveCtrl, passed, SurfOption.COUNTER_CLOCKWISE, clockwise,
+                1, wavesToSurf, Double.POSITIVE_INFINITY, (RobotStateLog) log.clone());
+            List<PlanInterval> chainCcw = lastChain;
+            double nextStop = checkDanger(myState, moveCtrl, passed, SurfOption.STOP, clockwise,
+                1, wavesToSurf, Double.POSITIVE_INFINITY, (RobotStateLog) log.clone());
+            List<PlanInterval> chainStop = lastChain;
+            double nextCw = checkDanger(myState, moveCtrl, passed, SurfOption.CLOCKWISE, clockwise,
+                1, wavesToSurf, Double.POSITIVE_INFINITY, (RobotStateLog) log.clone());
+            double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
+            danger += nextMin;
+            nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
+        }
+        lastChain = chain(own, nextChain);
+        return danger;
+    }
+
+    /** One tick of {@code candidate}'s drive from {@code state}. */
+    private RobotState planStep(RobotState state, CommittedPlan candidate,
+                                Point2D.Double destCw, Point2D.Double destCcw) {
+        int side = candidate.sideAt(state.time);
+        return predictSurfLocation(state, side > 0 ? destCw : destCcw, 8.0,
+            side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE);
     }
 
     // Go-to surfing (S6's A/B against the three options).
