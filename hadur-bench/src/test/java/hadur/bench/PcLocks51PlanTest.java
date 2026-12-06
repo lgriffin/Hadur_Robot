@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** BENCH-324: the round 51 pc-locks card (tiny-shot ty) (plans/pc-locks51.queue), its own files beside earlier rounds. */
 class PcLocks51PlanTest {
 
-    private static final String[] LEVERS = {"ty"};
+    private static final String[] LEVERS = {"ty", "kb", "ky"};
 
     private static List<String> names(String file) throws IOException {
         return Files.readAllLines(Path.of(file)).stream()
@@ -42,6 +42,8 @@ class PcLocks51PlanTest {
         String arms = Files.readString(Path.of("plans/pc-locks51.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |"));
         assertTrue(arms.contains("\nty | hadur117.Hadur " + version + "ty |"), "ty");
+        assertTrue(arms.contains("\nkb | hadur117.Hadur " + version + "kb |"), "kb");
+        assertTrue(arms.contains("\nky | hadur117.Hadur " + version + "ky |"), "ky");
         assertTrue(queue.contains("lock_prep.py plans/locks51-pick.tsv panel-locks51.txt plans/pc-locks51.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
@@ -55,7 +57,7 @@ class PcLocks51PlanTest {
             assertTrue(step.contains("  after: " + prev + "\n"), a + " after " + prev);
             prev = "lock-" + a;
         }
-        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-ty\n"), "the gate waits for the last lever arm");
+        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-ky\n"), "the gate waits for the last lever arm");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks51.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks51") && queue.contains("open_results_pr.sh claude/pc-locks51-results"));
@@ -63,5 +65,7 @@ class PcLocks51PlanTest {
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks51-pick.tsv"));
         for (String n : List.of("kawigi.f.FhqwhgadsMicro 1.0", "kawigi.sbf.FloodMini 1.4", "rdt199.Warlord 0.73", "simonton.micro.GFMicro 1.0", "jcs.Decepticon 2.5.3", "ph.musketeer.Musketeer 0.6"))
             assertTrue(pickRows.contains(n + "\tty\t0\t0"), n + " on ty");
+        assertTrue(pickRows.contains("mnt.AHEB 0.6a\tkb\t0\t0"), "AHEB on kb");
+        assertTrue(pickRows.contains("bayen.nut.Squirrel 1.621\tky\t0\t0"), "Squirrel on ky");
     }
 }

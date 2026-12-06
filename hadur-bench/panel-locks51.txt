@@ -4,6 +4,8 @@ rdt199.Warlord 0.73 | rca-band5 | rdt199.Warlord_0.73.jar
 simonton.micro.GFMicro 1.0 | rca-band3 | simonton.micro.GFMicro_1.0.jar
 jcs.Decepticon 2.5.3 | rank87-band3 | jcs.Decepticon_2.5.3.jar
 ph.musketeer.Musketeer 0.6 | rank214-band4 | ph.musketeer.Musketeer_0.6.jar
+mnt.AHEB 0.6a | rank353-band4 | mnt.AHEB_0.6a.jar
+bayen.nut.Squirrel 1.621 | rank176-band3 | bayen.nut.Squirrel_1.621.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
 bvh.mini.Wodan 0.50 | rank315-band4 | bvh.mini.Wodan_0.50.jar
