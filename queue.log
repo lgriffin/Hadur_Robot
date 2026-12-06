@@ -55,3 +55,9 @@
 05:17:06 start top
 05:17:06 watching top: 4 stop rule(s)
 05:38:03 progress top: 642/1120 (57%) battles, 1840/h, ETA 16 min, 0 failed, skips 3.8/battle (last 100), bb +10.11, dg +3.54, sg -0.40, ic +4.63, ns +10.36, ru +4.13
+06:03:30 top exit=0 in 2784 s
+06:03:30 start read
+06:13:16 read exit=0 in 585 s
+06:13:16 start pr
+06:13:24 pr exit=0 in 7 s
+06:13:24 ALLDONE

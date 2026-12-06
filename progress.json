@@ -1,6 +1,6 @@
 {
  "plan": "pc-sixref",
- "updated": 1796536817.0091245,
+ "updated": 1796537604.355211,
  "steps": {
   "prep": {
    "status": "done",
@@ -27,14 +27,22 @@
    "end": "2026-12-06T05:17:06"
   },
   "top": {
-   "status": "running",
-   "start": "2026-12-06T05:17:06"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2784,
+   "end": "2026-12-06T06:03:30"
   },
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 585,
+   "end": "2026-12-06T06:13:16"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-06T06:13:24"
   }
  },
  "watched": [
@@ -261,8 +269,8 @@
   {
    "step": "top",
    "started": 1796534226.5425985,
-   "updated": 1796536816.9226103,
-   "elapsed": 2590.3800117969513,
+   "updated": 1796537010.8576186,
+   "elapsed": 2784.315020084381,
    "expected": 1120,
    "panel": 40,
    "field": 40,
@@ -280,44 +288,44 @@
     },
     {
      "arm": "bb",
-     "battles": 159,
+     "battles": 160,
      "failed": 0,
-     "level": 83.112375,
-     "skips": 1.4968553459119496,
-     "fresh": 159,
-     "scored": 159,
-     "diff": 9.909375,
+     "level": 83.0826875,
+     "skips": 1.5,
+     "fresh": 160,
+     "scored": 160,
+     "diff": 9.879687500000001,
      "n": 40,
-     "ci95": 1.7808810072248593,
-     "half_stop": 2.7258382763645805,
+     "ci95": 1.7671179945736482,
+     "half_stop": 2.704772440673951,
      "scale": 1.0
     },
     {
      "arm": "dg",
-     "battles": 158,
+     "battles": 160,
      "failed": 0,
-     "level": 77.27010416666667,
-     "skips": 0.13291139240506328,
-     "fresh": 158,
-     "scored": 158,
-     "diff": 4.067104166666668,
+     "level": 77.3746875,
+     "skips": 0.13125,
+     "fresh": 160,
+     "scored": 160,
+     "diff": 4.171687500000001,
      "n": 40,
-     "ci95": 1.3357982343080887,
-     "half_stop": 2.0445891341450335,
+     "ci95": 1.3179028174376495,
+     "half_stop": 2.0171981899555864,
      "scale": 1.0
     },
     {
      "arm": "sg",
-     "battles": 159,
+     "battles": 160,
      "failed": 0,
-     "level": 72.914,
-     "skips": 13.962264150943396,
-     "fresh": 159,
-     "scored": 159,
-     "diff": -0.2889999999999985,
+     "level": 72.8945625,
+     "skips": 13.9125,
+     "fresh": 160,
+     "scored": 160,
+     "diff": -0.30843749999999853,
      "n": 40,
-     "ci95": 3.295452162819745,
-     "half_stop": 5.044059432887365,
+     "ci95": 3.294907452473861,
+     "half_stop": 5.043225692562032,
      "scale": 1.0
     },
     {
@@ -350,16 +358,16 @@
     },
     {
      "arm": "ru",
-     "battles": 158,
+     "battles": 160,
      "failed": 0,
-     "level": 77.016125,
-     "skips": 0.0379746835443038,
-     "fresh": 158,
-     "scored": 158,
-     "diff": 3.813125,
+     "level": 77.08375,
+     "skips": 0.0375,
+     "fresh": 160,
+     "scored": 160,
+     "diff": 3.8807499999999995,
      "n": 40,
-     "ci95": 2.3924152929476605,
-     "half_stop": 3.661860142266827,
+     "ci95": 2.375571598301429,
+     "half_stop": 3.6360789769919837,
      "scale": 1.0
     }
    ],
@@ -373,20 +381,20 @@
     "arm ns's jar opponents/jd.Nullstride_2.3.3.jar was built 1456 h before this step started: check it is not stale",
     "arm ru's jar opponents/rival.jar was built 15 h before this step started: check it is not stale"
    ],
-   "battles": 1114,
+   "battles": 1120,
    "resumed": 0,
    "failed": 0,
    "disables": 3,
-   "rate": 1372.0,
-   "eta": 15.743440233236152,
-   "fraction": 0.9946428571428572,
-   "last_battle_age": 1.2104856967926025,
+   "rate": 1234.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 6.879953622817993,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1114"
+     "detail": "0 failed of 1120"
     },
     {
      "rule": "dead 8",
@@ -407,8 +415,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 4.166068222621185,
-   "skips_last100": 4.06
+   "skips_mean": 4.150892857142857,
+   "skips_last100": 4
   }
  ]
 }
