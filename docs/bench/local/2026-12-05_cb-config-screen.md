@@ -9,3 +9,9 @@ Cloud lock (12 seeds from 432000, vs c and aa): MannyPacquiao -1.38 +-3.49 vs c,
 
 ## Second slice: 105 more robots of the bottom half (2 seeds from 433000, master vs DrussGT 3.1.20, truth logs)
 Master 96.16, DrussGT 94.76 (-1.40 +-0.67): master leads. DrussGT is ahead by 3 or more on 3 robots (AngularMirrorC +5.3, Minerva +4.7, Constitution +3.6) and behind by 3 or more on 17. AngularMirrorC is a charger (31% hit inside 150 px, charger knobs flat in the chargers screen); Constitution's gun hits 1% and its aim is plain hot; Minerva reads our path at long range (7.3% hit against 5.5%), the flattener cause, with 2 seeds. No screen was started on this slice because no robot has a measured gap bigger than the 2-seed noise.
+
+## Third slice: the last 307 bottom-half robots (2 seeds from 436000, master vs DrussGT 3.1.20)
+Master 97.3-98.4 against DrussGT 93.3-97.1 over the three batches; pooled DrussGT -2.2 behind. DrussGT is ahead by 3 or more on 5 robots, master on 70.
+Minerva and AngularMirrorC (12 seeds from 434000): flat-at 2.5 +1.2 on Minerva against c (A/A +0.8), flee-start 250 and 350 cost AngularMirrorC 8 and 10 points; the DrussGT recheck on 6 seeds put DrussGT only 1.7 ahead on AngularMirrorC.
+Quest: the 2-seed read had DrussGT 13 points ahead; on 12 seeds master is 89.9 and DrussGT 90.5, so it was noise. A shield-list add held +0.23 +-1.36 against c and +1.47 +-2.41 against the A/A copy: no line.
+Every bottom-half robot now has a read against DrussGT, and none holds a lever.

@@ -1,0 +1,2 @@
+boe.Minerva 0.80 | rank453-band5 | boe.Minerva_0.80.jar
+suh.nano.AngularMirrorC 1.00 | rank875-band6 | suh.nano.AngularMirrorC_1.00.jar
