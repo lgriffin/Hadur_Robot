@@ -43,7 +43,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-aabase.txt --seeds 6 --seed-base 5
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | python3 tools/aabase_read.py ${W}-scan/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aabase-read.md --tsv ${OUT}/pc-aabase-per-robot.tsv && cp ${W}-scan/arms.tsv ${OUT}/pc-aabase-scan-arms.tsv
+read | python3 tools/aabase_read.py ${W}-scan/arms.tsv --panel panel-aabase.txt --out ${OUT}/$(date +%Y-%m-%d)_pc-aabase-read.md --tsv ${OUT}/pc-aabase-per-robot.tsv && cp ${W}-scan/arms.tsv ${OUT}/pc-aabase-scan-arms.tsv
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-aabase-results "A/A baseline on the 85-97 lower half (Stage 2 guard panel)" ${OUT}/pc-aabase-livematch.md ${OUT}/*_pc-aabase-read.md ${OUT}/pc-aabase-per-robot.tsv ${OUT}/pc-aabase-scan-arms.tsv
