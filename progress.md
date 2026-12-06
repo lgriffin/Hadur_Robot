@@ -1,14 +1,14 @@
 # Queue pc-locks53: progress
 
-Updated 2026-12-06 17:26:06 PC time (17:26 UTC), runner pid 19952.
+Updated 2026-12-06 17:37:34 PC time (17:37 UTC), runner pid 19952.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
-- `lock` running
-- `stage` pending
-- `lock-ta` pending
-- `gate` pending
-- `pr` pending
+- `lock` done, exit 0 in 11 min
+- `stage` done, exit 0 in 0 min
+- `lock-ta` done, exit 0 in 6 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -36,37 +36,63 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**453 of 912 battles** (50%), 0 failed. Running 6 min, 4857 battles/h, about 6 min left (ends ~17:31 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.2 overall, first 100 14.0, last 100 13.3; engine disables 0.
+**912 of 912 battles** (100%), 0 failed. Running 11 min, 4885 battles/h, about 0 min left (ends ~17:31 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.0 overall, first 100 14.0, last 100 12.2; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 229 | 0 | 97.34 | - | - | - | 13.3 |
-| aa | 224 | 0 | 97.67 | +0.01 (19 robots) | ±0.01 | -0.01 .. +0.02 | 13.1 |
+| c | 456 | 0 | 97.58 | - | - | - | 13.1 |
+| aa | 456 | 0 | 97.62 | +0.00 (19 robots) | ±0.00 | -0.01 .. +0.01 | 12.9 |
 
 APS = mean difference over the robots read x 19 panel robots / 1217 pairings.
-A/A: aa - c +0.32 pts over 19 robots; 1% band ±0.78 (inside).
+A/A: aa - c +0.03 pts over 19 robots; 1% band ±0.55 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 453 |
+| `fails 30` | halt | ok | 0 failed of 912 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 13.0 a battle over the last 24 (first 24: 18.1) |
+| `skips 60 over 24` | halt | ok | 11.1 a battle over the last 24 (first 24: 18.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 459 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-ta
+
+**912 of 912 battles** (100%), 0 failed, 456 read back from an earlier run. Running 6 min, 4868 battles/h, about 0 min left (ends ~17:37 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.0 overall, first 100 13.9, last 100 12.6; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 456 | 0 | 97.58 | - | - | - | 13.1 |
+| ta | 456 | 0 | 98.00 | +0.01 (19 robots) | ±0.00 | -0.00 .. +0.01 | 13.0 |
+
+APS = mean difference over the robots read x 19 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 912 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 11.8 a battle over the last 24 (first 24: 17.7) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-17:10:56 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-17:10:56 start prep
-17:10:59 progress pushed to origin claude/pc-locks53-progress (every 15 min)
-17:12:42 prep exit=0 in 106 s
-17:12:42 start livematch
-17:12:43 watching livematch: 3 stop rule(s)
 17:12:58 progress livematch: 2/124 (2%) battles, 477/h, ETA 15 min, 0 failed, skips 1.0/battle (last 100)
 17:20:30 livematch exit=0 in 467 s
 17:20:30 start lock
 17:20:30 watching lock: 4 stop rule(s)
+17:31:42 lock exit=0 in 672 s
+17:31:42 start stage
+17:31:48 stage exit=0 in 6 s
+17:31:48 start lock-ta
+17:31:48 watching lock-ta: 4 stop rule(s)
+17:37:26 lock-ta exit=0 in 337 s
+17:37:26 start gate
+17:37:27 gate exit=0 in 1 s
+17:37:27 start pr
+17:37:34 pr exit=0 in 7 s
+17:37:34 ALLDONE
 ```
