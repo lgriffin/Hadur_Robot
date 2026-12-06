@@ -14,3 +14,9 @@
 18:55:29 stage exit=0 in 11 s
 18:55:29 start lock-ta
 18:55:29 watching lock-ta: 4 stop rule(s)
+19:07:34 lock-ta exit=0 in 724 s
+19:07:34 start gate
+19:07:36 gate exit=0 in 1 s
+19:07:36 start pr
+19:07:42 pr exit=0 in 6 s
+19:07:42 ALLDONE
