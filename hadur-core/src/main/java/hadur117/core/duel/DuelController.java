@@ -1269,6 +1269,8 @@ public final class DuelController {
         // A dead robot's bullet: it explains none of the survivor's energy (MMEM-2).
         if (enemiesTotal >= 2 && driving && shooterDead) return;
         ledger.enemyBulletHitUs(e.power());
+        // MOVE-93: a hit makes the committed-plan surf choose its plan afresh (no effect with it off).
+        surfMover.requestReplan();
         lockTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
@@ -1353,6 +1355,8 @@ public final class DuelController {
      * @param ownOutcome WORLD-5: the outcome is a Duel bullet's
      */
     public void bulletHitBullet(BotInput in, BotEvent.BulletHitBullet e, boolean ownOutcome) {
+        // MOVE-93: an intercepted bullet makes the committed-plan surf choose its plan afresh (no effect with it off).
+        surfMover.requestReplan();
         // SHIELD-5: our own shield bullets are meant to meet theirs; that is not SHIELD-1's
         // evidence of an enemy shield, nor a miss, nor a bullet the shadows know of.
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
@@ -1842,7 +1846,8 @@ public final class DuelController {
             powerBand == null ? 1 : powerBand[0], powerBand == null ? 1 : powerBand[1],
             powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3],
             distMin, distMax, stopGoTicks, reacquireAfter,
-            gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2};
+            gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2,
+            surfMover.planMode(), surfMover.planMargin()};
     }
 
     /**
@@ -1901,6 +1906,8 @@ public final class DuelController {
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
+        if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
+        if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         if (c.has(Knob.MOV_STOP_GO)) {
