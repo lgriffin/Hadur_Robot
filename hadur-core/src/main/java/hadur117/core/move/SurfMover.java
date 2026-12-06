@@ -918,6 +918,8 @@ public class SurfMover {
     public static final int PLAN_NO_COMMIT = 32;
     /** The family holds plans with two reversals as well as one. */
     public static final int PLAN_TWO_FLIPS = 64;
+    /** The family holds the two steady plans only, no reversal (an ablation: the plan surf's own base). */
+    public static final int PLAN_STEADY_ONLY = 128;
 
     /** MOVE-93: how much less danger than the incumbent's an alternative plan needs to replace it. */
     public void setPlanMargin(double margin) {
@@ -968,6 +970,7 @@ public class SurfMover {
             CommittedPlan bestPlan = null;
             List<PlanInterval> bestChain = List.of();
             for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
+                if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
                 double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
                 if (d < best) {
                     best = d;
