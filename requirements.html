@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 642 of 642 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 643 of 643 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2056,6 +2056,11 @@ traceability check reads. 642 of 642 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-328</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-transplant</code> card ([<code>hadur-bench/plans/pc-transplant.queue</code>](../../hadur-bench/plans/pc-transplant.queue)): a measurement run, no robot change, in which the bench-only hybrids of <code>hadur-bench/hybrid</code> (a leader&#x27;s movement with our gun and radar, and the reverse, built on the PC from the leader&#x27;s own rumble jar and never committed) meet the 681 opponents of <code>panel-sixref.txt</code> beside master, its A/A copy, a control hybrid and the leader whole (<code>plans/transplant.arms</code>, 3 seeds from 521000), after a 40-opponent pilot that stops the card if a hybrid is unsound; <code>tools/transplant_read.py</code> reports how much of the leader&#x27;s damage-taken advantage its movement recovers, and a results PR follows.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcTransplantPlanTest.java">PcTransplantPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-329">
+<div class="req-head"><span class="rid">BENCH-329</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-aabase</code> card ([<code>hadur-bench/plans/pc-aabase.queue</code>](../../hadur-bench/plans/pc-aabase.queue)): a measurement run, no robot change, in which master and its A/A copy (<code>plans/pc-aabase.arms</code>) meet the 465 robots of <code>panel-aabase.txt</code> (the 85-97 live band&#x27;s lower half that the root-cause batches covered) on 6 seeds from 530000 after the live-match check; <code>tools/aabase_read.py</code> reports each robot&#x27;s seed-to-seed A/A spread, the guard a later per-robot screen on that panel must clear, and a results PR follows.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcAaBasePlanTest.java">PcAaBasePlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-308">
 <div class="req-head"><span class="rid">BENCH-308</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
