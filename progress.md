@@ -1,6 +1,6 @@
 # Queue pc-sixref: progress
 
-Updated 2026-12-06 05:45:07 PC time (05:45 UTC), runner pid 121652.
+Updated 2026-12-06 06:00:17 PC time (06:00 UTC), runner pid 121652.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 0 min
@@ -69,29 +69,29 @@ Stopping now would leave -639 battles unrun (about -58 min); every battle alread
 
 ### top
 
-**797 of 1120 battles** (71%), 0 failed. Running 28 min, 1707 battles/h, about 11 min left (ends ~05:56 PC time). Last battle 0 min ago.
-Skipped turns a battle: 4.1 overall, first 100 4.7, last 100 4.1; engine disables 2.
+**1114 of 1120 battles** (99%), 0 failed. Running 43 min, 1372 battles/h, about 0 min left (ends ~06:00 PC time). Last battle 0 min ago.
+Skipped turns a battle: 4.2 overall, first 100 4.7, last 100 4.1; engine disables 3.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 114 | 0 | 73.91 | - | - | - | 12.3 |
-| bb | 114 | 0 | 83.13 | +9.97 (39 robots) | ±1.72 | +7.35 .. +12.60 | 1.6 |
-| dg | 115 | 0 | 77.15 | +4.13 (39 robots) | ±1.58 | +1.70 .. +6.55 | 0.1 |
-| sg | 111 | 0 | 72.84 | -0.16 (39 robots) | ±3.66 | -5.76 .. +5.45 | 13.9 |
-| ic | 115 | 0 | 77.71 | +4.79 (39 robots) | ±2.37 | +1.17 .. +8.42 | 0.6 |
-| ns | 112 | 0 | 84.19 | +10.28 (39 robots) | ±1.75 | +7.60 .. +12.96 | 0.4 |
-| ru | 116 | 0 | 77.20 | +4.27 (39 robots) | ±2.70 | +0.14 .. +8.41 | 0.0 |
+| c | 160 | 0 | 73.20 | - | - | - | 12.2 |
+| bb | 159 | 0 | 83.11 | +9.91 (40 robots) | ±1.78 | +7.18 .. +12.64 | 1.5 |
+| dg | 158 | 0 | 77.27 | +4.07 (40 robots) | ±1.34 | +2.02 .. +6.11 | 0.1 |
+| sg | 159 | 0 | 72.91 | -0.29 (40 robots) | ±3.30 | -5.33 .. +4.76 | 14.0 |
+| ic | 160 | 0 | 77.31 | +4.10 (40 robots) | ±1.75 | +1.43 .. +6.78 | 0.6 |
+| ns | 160 | 0 | 83.25 | +10.04 (40 robots) | ±1.71 | +7.43 .. +12.66 | 0.6 |
+| ru | 158 | 0 | 77.02 | +3.81 (40 robots) | ±2.39 | +0.15 .. +7.47 | 0.0 |
 
 APS = mean difference over the robots read x 40 panel robots / 40 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 797 |
+| `fails 30` | halt | ok | 0 failed of 1114 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms c` | halt | ok | 12.1 a battle over the last 100 (first 100: 12.6) |
+| `skips 60 over 100 arms c` | halt | ok | 11.4 a battle over the last 100 (first 100: 12.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 323 battles unrun (about 11 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 6 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm c's jar bisect/hadur117.Hadur_3.25.1.jar was built 13 h before this step started: check it is not stale
 
