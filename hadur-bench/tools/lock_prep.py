@@ -68,6 +68,7 @@ LEVERS = {
     "fgl": ("fglist", ("FREE_GUN_LIST",)),  # GUN-12 per-opponent free gun
     "cpl": ("copylist", ("COPY_LIST",)),  # COPY-2 per-opponent bred gun copy
     "ty": ("stinylist", ("SHIELD_TINY",)),  # SHIELD-33 tiny-shot shield waves
+    "ta": ("tinyauto", ()),  # SHIELD-41 tiny-shot waves after three sub-0.1 hits, field-wide
     "kb": ("sbklist", ("SHIELD_BREAK",)),  # SHIELD-27 close-start break-off
     "ky": ("syldlist", ("SHIELD_YIELD",)),  # SHIELD-35 close-range yield
     "or": ("orlist", ("STEADY_ORBIT",)),

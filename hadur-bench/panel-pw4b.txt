@@ -1,0 +1,8 @@
+slugzilla.Basilite 0.13 | rank126-band3 | slugzilla.Basilite_0.13.jar
+suh.mega.WaveSurferPG 1.06 | rank200-band3 | suh.mega.WaveSurferPG_1.06.jar
+ary.SMG 1.01 | rank83-band3 | ary.SMG_1.01.jar
+kenran.mega.Pantheist 1.1 | rank146-band3 | kenran.mega.Pantheist_1.1.jar
+rc.yoda.Yoda 1.0.6c.fix | rank127-band3 | rc.yoda.Yoda_1.0.6c.fix.jar
+zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
+damij.mega.Boque aaah | rank60-band3 | damij.mega.Boque_aaah.jar
+catcat20.Rabbit 0.001 | rank209-band4 | catcat20.Rabbit_0.001.jar

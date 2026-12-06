@@ -139,6 +139,8 @@ public class SurfMover {
     private double closeBase = DISTANCING_DANGER_BASE;
     /** CONF-3: the steady orbit's reversal share ({@link #ORBIT_REVERSE_SHARE} unless set). */
     private double reverseShare = ORBIT_REVERSE_SHARE;
+    /** CONF-3: the multiplier on the current way's danger when the three-option surf picks between the ways (1 unless set). */
+    private double flipBias = 1.0;
 
     /** CONF-3: sets wall smoothing's reach for the surf's heading, in px. */
     public void setWallStick(double px) {
@@ -171,6 +173,19 @@ public class SurfMover {
     }
 
     /**
+     * CONF-3: sets the multiplier on the danger of the way the surf is going when it weighs the two ways:
+     * over 1 the surf turns round sooner, under 1 it holds its way longer.
+     */
+    public void setFlipBias(double bias) {
+        flipBias = bias;
+    }
+
+    /** CONF-3: the flip bias in force. */
+    public double flipBias() {
+        return flipBias;
+    }
+
+    /**
      * MOVE-92: the drive-through scoring. With it on, the states a wave is scored at keep the option's own
      * drive (full speed for an orbit) from the tick the wave first touches us, so they lie on the same
      * path as the state the next wave's leg starts from. Off, they brake from that tick, as before.
@@ -199,9 +214,20 @@ public class SurfMover {
 
     /** CONF-3: {@link #choose(double, double, double, SurfOption, boolean)} with the steady orbit's reversal share given. */
     static SurfOption choose(double ccw, double stop, double cw, SurfOption current, boolean steady, double reverseShare) {
+        return choose(ccw, stop, cw, current, steady, reverseShare, 1.0);
+    }
+
+    /**
+     * CONF-3: {@link #choose(double, double, double, SurfOption, boolean, double)} with the multiplier on the
+     * current way's danger given; with {@code flipBias} 1 it picks as before.
+     */
+    static SurfOption choose(double ccw, double stop, double cw, SurfOption current, boolean steady,
+                             double reverseShare, double flipBias) {
         if (!steady) {
             if (stop <= ccw && stop <= cw) return SurfOption.STOP;
-            return cw < ccw ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+            double ccwWeighed = current == SurfOption.COUNTER_CLOCKWISE ? ccw * flipBias : ccw;
+            double cwWeighed = current == SurfOption.CLOCKWISE ? cw * flipBias : cw;
+            return cwWeighed < ccwWeighed ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         }
         SurfOption way = current == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         double here = way == SurfOption.CLOCKWISE ? cw : ccw;
@@ -561,7 +587,7 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare);
+        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 

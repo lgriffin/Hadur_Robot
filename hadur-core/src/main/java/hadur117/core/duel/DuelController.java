@@ -1836,7 +1836,7 @@ public final class DuelController {
             farRange, farCap, fullRange,
             moveController.flattenerThreshold(), moveController.decay(),
             ourRate, theirRate, closeRange, closePower,
-            surfMover.wallStick(), surfMover.closeBase(), surfMover.reverseShare(),
+            surfMover.wallStick(), surfMover.closeBase(), surfMover.reverseShare(), surfMover.flipBias(),
             gunK, gunKDiv, gunDataMin,
             finishAt, finishNeed,
             powerBand == null ? 1 : powerBand[0], powerBand == null ? 1 : powerBand[1],
@@ -1900,6 +1900,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
+        if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         if (c.has(Knob.MOV_STOP_GO)) {

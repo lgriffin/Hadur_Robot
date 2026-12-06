@@ -1,0 +1,7 @@
+mov.flat-at=2.5
+mov.flat-at=8
+mov.decay=3
+mov.close-cost=3.5
+mov.dist=550
+mov.wall-stick=200
+mov.reverse-share=0.7

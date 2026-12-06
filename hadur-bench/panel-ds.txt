@@ -1,0 +1,8 @@
+ntw.Sighup 1.5 | rank1021-band6 | ntw.Sighup_1.5.jar
+sgp.SleepingGoat 1.1 | rank837-band6 | sgp.SleepingGoat_1.1.jar
+nanoskank.NanoSkank 1.0 | rank884-band6 | nanoskank.NanoSkank_1.0.jar
+shrub.Vapour v159 | rank458-band5 | shrub.Vapour_v159.jar
+tobe.calypso.Calypso 4.1 | rank833-band6 | tobe.calypso.Calypso_4.1.jar
+spinnercat.haiku.Refrigerator 1.1 | rank972-band6 | spinnercat.haiku.Refrigerator_1.1.jar
+synnalagma.test.MiniNeural 1.1 | rank614-band5 | synnalagma.test.MiniNeural_1.1.jar
+seed.Anastasia 1.0 | rank999-band6 | seed.Anastasia_1.0.jar

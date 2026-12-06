@@ -1,0 +1,15 @@
+wiki.mini.BlackDestroyer 0.9.0 | rank244-band4 | wiki.mini.BlackDestroyer_0.9.0.jar
+kneels.nano.Derp 0.2 | rank499-band5 | kneels.nano.Derp_0.2.jar
+rsim.mini.BulletCatcher 0.4 | rank245-band4 | rsim.mini.BulletCatcher_0.4.jar
+oog.mini.AlphaDragon 0.1 | rank175-band3 | oog.mini.AlphaDragon_0.1.jar
+trab.nano.AinippeNano 1.3 | rank557-band5 | trab.nano.AinippeNano_1.3.jar
+wcsv.Engineer.Engineer 0.5.4 | rank56-band3 | wcsv.Engineer.Engineer_0.5.4.jar
+ph.mini.Archer 0.6.6 | rank203-band4 | ph.mini.Archer_0.6.6.jar
+wcsv.PowerHouse.PowerHouse 1.7e3 | rank48-band2 | wcsv.PowerHouse.PowerHouse_1.7e3.jar
+wiki.nano.RaikoNano 1.1 | rank496-band5 | wiki.nano.RaikoNano_1.1.jar
+dft.Cyanide 1.90 | rank55-band3 | dft.Cyanide_1.90.jar
+maribo.Omicron 1.0 | rank559-band5 | maribo.Omicron_1.0.jar
+oog.micro.Claudius 1.11 | rank150-band3 | oog.micro.Claudius_1.11.jar
+robar.micro.Kirbyi 1.0 | rank345-band4 | robar.micro.Kirbyi_1.0.jar
+exauge.LemonDrop 1.6.130 | rank353-band4 | exauge.LemonDrop_1.6.130.jar
+pez.mako.Mako 1.5 | rank373-band4 | pez.mako.Mako_1.5.jar

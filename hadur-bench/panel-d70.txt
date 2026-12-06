@@ -1,0 +1,10 @@
+barontrozo.BaronTrozo 1.7.6 | rank169-band3 | barontrozo.BaronTrozo_1.7.6.jar
+muf.CrazyKitten 0.9 | rank400-band4 | muf.CrazyKitten_0.9.jar
+apv.ScruchiPu 1.0 | ret | apv.ScruchiPu_1.0.jar
+synnalagma.NeuralPremier 0.51 | ret | synnalagma.NeuralPremier_0.51.jar
+ph.mini.Archer 0.6.6 | rank200-band3 | ph.mini.Archer_0.6.6.jar
+reaper.Reaper 1.1 | rank292-band4 | reaper.Reaper_1.1.jar
+cw.megas.Blade 0.8 | rank388-band4 | cw.megas.Blade_0.8.jar
+catcat20.helios.Helios 1.5 | rank150-band3 | catcat20.helios.Helios_1.5.jar
+jmcd.BeoWulf 2.8 | rank441-band5 | jmcd.BeoWulf_2.8.jar
+jab.DiamondStealer 5 | rank522-band5 | jab.DiamondStealer_5.jar
