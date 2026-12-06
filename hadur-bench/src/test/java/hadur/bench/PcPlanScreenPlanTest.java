@@ -26,7 +26,7 @@ class PcPlanScreenPlanTest {
             .filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(List.of("c", "aa", "pla", "plb", "plc", "pld", "ple"), arms.stream().map(l -> l.split(" \\| ")[0]).toList());
         assertEquals(24, Files.readAllLines(Path.of("panel-planscreen-learn.txt")).stream().filter(l -> !l.startsWith("#") && !l.isBlank()).count());
-        assertTrue(queue.contains("tools/plan_read.py ${W}-pilot/arms.tsv --pilot"), "the pilot stops the card when no plan arm is worth the hours");
+        assertTrue(queue.contains("tools/plan_read.py ${W}-pilot/arms.tsv --pilot --expect-opps 24 --expect-seeds 4"), "the pilot stops the card when no plan arm is worth the hours");
         assertTrue(queue.contains("\nlearner |") && queue.contains("  after: pilot") && queue.contains("\nfield |") && queue.contains("  after: learner"));
         assertTrue(queue.contains("--set panel-planscreen-learn.txt --seeds 24 --seed-base 541000"));
         assertTrue(queue.contains("--set panel-planscreen-field.txt --seeds 6 --seed-base 542000"));

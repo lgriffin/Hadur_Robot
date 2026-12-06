@@ -40,7 +40,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.txt --seeds 4 --seed-base 540000 --arms plans/pc-plan-screen.arms --out ${W}-pilot --label pc-plan-screen-pilot --shuffle-jobs && python3 tools/plan_read.py ${W}-pilot/arms.tsv --pilot --label "pc-plan-screen pilot (24 learners, 4 seeds)" --out ${OUT}/pc-plan-screen-pilot.md
+pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.txt --seeds 4 --seed-base 540000 --arms plans/pc-plan-screen.arms --out ${W}-pilot --label pc-plan-screen-pilot --shuffle-jobs && python3 tools/plan_read.py ${W}-pilot/arms.tsv --pilot --expect-opps 24 --expect-seeds 4 --label "pc-plan-screen pilot (24 learners, 4 seeds)" --out ${OUT}/pc-plan-screen-pilot.md
   after: livematch
   watch: field=24
   stop: fails 30

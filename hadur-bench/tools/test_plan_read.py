@@ -45,6 +45,21 @@ class PlanReadTest(unittest.TestCase):
         d, tsv = write(rows(0.79, 700))
         self.assertEqual(0, plan_read.main([tsv, "--pilot", "--boot", "50"]))
 
+    def test_pilot_stops_when_disjoint_failures_leave_too_few_pairs(self):
+        r = rows(0.80, 700)
+        # each knob/control row for a different (opponent, seed) is missing: 8 pairs planned, 4 survive
+        keep = [x for x in r if not (x[0] == "k" and x[1] in ("x.A 1", "x.B 1")) and not (x[0] == "c" and x[1] in ("x.C 1", "x.D 1"))]
+        d, tsv = write(keep)
+        self.assertEqual(3, plan_read.main([tsv, "--pilot", "--expect-opps", "4", "--expect-seeds", "2", "--boot", "50"]))
+
+    def test_per_robot_tsv_has_damage_columns_against_both_controls(self):
+        d, tsv = write(rows(0.85, 600))
+        out = os.path.join(d, "r.tsv")
+        plan_read.main([tsv, "--tsv", out, "--boot", "50"])
+        head = open(out, encoding="utf-8").readline().split("\t")
+        for col in ("k_vs_c_dealt_pct", "k_vs_aa_taken_pct"):
+            self.assertIn(col, head)
+
 
 if __name__ == "__main__":
     unittest.main()

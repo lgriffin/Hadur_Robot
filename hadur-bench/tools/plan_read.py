@@ -13,7 +13,8 @@ seeds are averaged, then the arms are compared on the opponents. For each knob a
 The 95% interval is a bootstrap over opponents (paired). A per-robot TSV lists every opponent with the arm minus
 each control, and the robot's own A/A spread (aa minus c), which a per-robot gain must clear.
 
-  --pilot   exits 3 when no knob arm is within --tol score-share points of c (the screen is not worth its hours),
+  --pilot   (with --expect-opps and --expect-seeds) exits 3 when fewer than --coverage of the planned battles are paired
+            across every arm, or when no knob arm is within --tol score-share points of c (the screen is not worth its hours),
             or when an arm finished under --coverage of the best arm's battles (a dead or failing arm).
 
 Decision rule printed in the report (the next step, not an automatic gate): an arm goes forward only when its
@@ -78,6 +79,8 @@ def main(argv=None):
     ap.add_argument("--label", default="")
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--tol", type=float, default=3.0)
+    ap.add_argument("--expect-opps", type=int, default=0)
+    ap.add_argument("--expect-seeds", type=int, default=0)
     ap.add_argument("--coverage", type=float, default=0.9)
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
@@ -130,14 +133,19 @@ def main(argv=None):
 
     if a.tsv:
         with open(a.tsv, "w", encoding="utf-8") as f:
-            f.write("opponent\taa_minus_c_share\t" + "\t".join("%s_vs_c_share\t%s_vs_aa_share\t%s_vs_c_taken_pct" % (k, k, k) for k in knobs) + "\n")
+            cols = []
+            for k in knobs:
+                for ref in CONTROLS:
+                    cols += ["%s_vs_%s_share" % (k, ref), "%s_vs_%s_taken_pct" % (k, ref), "%s_vs_%s_dealt_pct" % (k, ref)]
+            f.write("opponent\taa_minus_c_share\t" + "\t".join(cols) + "\n")
             for o in opps:
                 row = [o, "%.2f" % (data["aa"][o]["share"] - data["c"][o]["share"])]
                 for k in knobs:
-                    t = data["c"][o]["taken"]
-                    row += ["%.2f" % (data[k][o]["share"] - data["c"][o]["share"]),
-                            "%.2f" % (data[k][o]["share"] - data["aa"][o]["share"]),
-                            "%.2f" % (100.0 * (data[k][o]["taken"] / t - 1.0) if t else float("nan"))]
+                    for ref in CONTROLS:
+                        t, d = data[ref][o]["taken"], data[ref][o]["dealt"]
+                        row += ["%.2f" % (data[k][o]["share"] - data[ref][o]["share"]),
+                                "%.2f" % (100.0 * (data[k][o]["taken"] / t - 1.0) if t else float("nan")),
+                                "%.2f" % (100.0 * (data[k][o]["dealt"] / d - 1.0) if d else float("nan"))]
                 f.write("\t".join(row) + "\n")
     report = "\n".join(lines) + "\n"
     if a.out:
@@ -150,6 +158,9 @@ def main(argv=None):
         short = [k for k in fought if fought[k] < a.coverage * best]
         if short:
             print("STOP: arm(s) %s finished under %.0f%% of the best arm's battles" % (", ".join(short), 100 * a.coverage))
+            return 3
+        if a.expect_opps and a.expect_seeds and paired < a.expect_opps * a.expect_seeds * a.coverage:
+            print("STOP: only %d battles paired across every arm, of %d planned" % (paired, a.expect_opps * a.expect_seeds))
             return 3
         gaps = [stat(data, opps, k, "c", "share") for k in knobs]
         if max(gaps) < -a.tol:
