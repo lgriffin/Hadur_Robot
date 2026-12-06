@@ -15,3 +15,7 @@ Master 97.3-98.4 against DrussGT 93.3-97.1 over the three batches; pooled DrussG
 Minerva and AngularMirrorC (12 seeds from 434000): flat-at 2.5 +1.2 on Minerva against c (A/A +0.8), flee-start 250 and 350 cost AngularMirrorC 8 and 10 points; the DrussGT recheck on 6 seeds put DrussGT only 1.7 ahead on AngularMirrorC.
 Quest: the 2-seed read had DrussGT 13 points ahead; on 12 seeds master is 89.9 and DrussGT 90.5, so it was noise. A shield-list add held +0.23 +-1.36 against c and +1.47 +-2.41 against the A/A copy: no line.
 Every bottom-half robot now has a read against DrussGT, and none holds a lever.
+
+## DrussGT 3.1.20 and BeepBoop 2.0 (master 3.25.1 vs both, truth logs, 8 seeds from 480000; knob screen 8 seeds from 481000)
+Causes: DrussGT: our energy lead falls to -5 by tick 500 and holds, we win 34% of rounds; its hit rate on us is 9-10% whatever the cut (84% of its shots are under 0.15 power; standing still, lateral speed, wall distance, recent reversal move it by under 3 points). BeepBoop: lead level (+1), rounds won 61%, bullet damage share 2.3%; its hit rate is 12.5% everywhere, 94% of its shots from 500-700 px.
+Screen (change against c, points; A/A in the first column): mov.decay=1 -4.5/-3.5, =3 -3.1/-4.4, =4.5 -0.4/-3.0, gun.k=200 +0.1/+0.4, gun.k=50 -1.1/-0.1, gun.k-div=5 -2.6/-2.1, =20 -4.8/-5.3, mov.wall-stick=200 -3.8/-6.9 (DrussGT/BeepBoop). Nothing leads both controls; the tuner stopped at stage 1.
