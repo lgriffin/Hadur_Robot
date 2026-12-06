@@ -34,6 +34,11 @@ fi
 API=$(find "$HOME/.m2/repository/net/sf/robocode/robocode.api" -name 'robocode.api-1.12.0.jar' | head -1)
 [ -n "$API" ] || { echo "robocode.api 1.12.0 not in ~/.m2: run mvn package once" >&2; exit 1; }
 
+# Native tools (javac, jar, python) on Windows want Windows paths and ';' in a classpath, while the
+# shell's paths look like /tmp/... or /d/...; cygpath (Git Bash) converts, and is absent elsewhere.
+wp() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PS=";" ;; *) PS=":" ;; esac
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/src" "$WORK/beep" "$WORK/classes"
@@ -43,19 +48,31 @@ cp -r "$ROOT/hadur-core/src/main/java/." "$WORK/src/"
 cp -r "$ROOT/hadur-robot/src/main/java/." "$WORK/src/"
 rm -f "$WORK/src/hadur117/HadurRecorder.java"
 cp "$HERE/patch/HybridHooks.java" "$WORK/src/hadur117/core/"
-python3 "$HERE/patch/patch-core.py" "$WORK/src/hadur117/core/duel/DuelController.java"
+(cd "$WORK" && python3 "$(wp "$HERE")/patch/patch-core.py" src/hadur117/core/duel/DuelController.java)
 
 # BeepBoop: its own source files, from its jar, unchanged; Rednaxela's KdTree (ags.utils), which
 # BeepBoop ships compiled only, goes in as BeepBoop's class files.
-(cd "$WORK/beep" && unzip -q "$BEEP_JAR" '*.java')
+# Python's zipfile does the unpacking: the unzip of the PC's shell rejected the '*.java' filter.
+(cd "$WORK" && python3 - "$(wp "$BEEP_JAR")" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for n in z.namelist():
+    if n.endswith("/"):
+        continue
+    if n.endswith(".java"):
+        z.extract(n, "beep")
+    elif n.startswith("ags/"):
+        z.extract(n, "classes")
+PY
+)
 cp -r "$WORK/beep/." "$WORK/src/"
-(cd "$WORK/classes" && unzip -q "$BEEP_JAR" 'ags/*')
 
 cp -r "$HERE/src/." "$WORK/src/"
 
-find "$WORK/src" -name '*.java' > "$WORK/sources.txt"
+# Relative paths from $WORK, so no path crosses between the shell and the native javac.
+(cd "$WORK" && find src -name '*.java' > sources.txt)
 JAVAC_OK=0
-javac -nowarn --release 11 -encoding UTF-8 -cp "$API:$WORK/classes" -d "$WORK/classes" @"$WORK/sources.txt" > "$WORK/javac.log" 2>&1 || JAVAC_OK=$?
+(cd "$WORK" && javac -nowarn --release 11 -encoding UTF-8 -cp "$(wp "$API")${PS}classes" -d classes @sources.txt > javac.log 2>&1) || JAVAC_OK=$?
 grep -v '^Note:' "$WORK/javac.log" || true
 [ "$JAVAC_OK" -eq 0 ] || { echo "javac failed" >&2; exit 1; }
 [ -f "$WORK/classes/hybrid/BeepMoveHadurGun.class" ] || { echo "compile failed" >&2; exit 1; }
@@ -81,6 +98,6 @@ EOF
     cp "$HERE/README.md" "$STAGE/hybrid/README.md"
     JAR="$OUT/hybrid.${NAME}_${VERSION}.jar"
     rm -f "$JAR"
-    (cd "$STAGE" && jar cf "$JAR" .)
+    (cd "$STAGE" && jar cf "$(wp "$JAR")" .)
     echo "built $JAR"
 done
