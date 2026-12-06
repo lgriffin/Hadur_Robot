@@ -1,6 +1,6 @@
 # Queue pc-sixref: progress
 
-Updated 2026-12-06 03:43:04 PC time (03:43 UTC), runner pid 121652.
+Updated 2026-12-06 03:58:15 PC time (03:58 UTC), runner pid 121652.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 0 min
@@ -35,29 +35,29 @@ Stopping now would leave 0 battles unrun; every battle already fought is kept an
 
 ### scan
 
-**9130 of 9534 battles** (96%), 1 failed, 1446 read back from an earlier run. Running 11.2 h, 640 battles/h, about 38 min left (ends ~04:20 PC time). Last battle 0 min ago.
-Skipped turns a battle: 9.1 overall, first 100 7.6, last 100 10.5; engine disables 594.
+**9303 of 9534 battles** (98%), 1 failed, 1446 read back from an earlier run. Running 11.5 h, 658 battles/h, about 21 min left (ends ~04:19 PC time). Last battle 0 min ago.
+Skipped turns a battle: 9.1 overall, first 100 7.6, last 100 11.9; engine disables 609.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1290 | 0 | 91.70 | - | - | - | 39.8 |
-| bb | 1307 | 1 | 92.78 | +1.09 (758 robots) | ±0.37 | +0.52 .. +1.66 | 1.4 |
-| dg | 1304 | 0 | 90.80 | -0.95 (761 robots) | ±0.37 | -1.52 .. -0.38 | 0.1 |
-| sg | 1307 | 0 | 90.21 | -1.52 (760 robots) | ±0.43 | -2.19 .. -0.86 | 17.5 |
-| ic | 1309 | 0 | 90.15 | -1.58 (761 robots) | ±0.42 | -2.22 .. -0.94 | 1.0 |
-| ns | 1306 | 0 | 92.95 | +1.24 (760 robots) | ±0.37 | +0.66 .. +1.81 | 0.5 |
-| ru | 1307 | 0 | 91.25 | -0.48 (761 robots) | ±0.34 | -1.01 .. +0.05 | 0.0 |
+| c | 1316 | 0 | 91.68 | - | - | - | 39.9 |
+| bb | 1325 | 1 | 92.77 | +1.11 (760 robots) | ±0.37 | +0.55 .. +1.68 | 1.4 |
+| dg | 1331 | 0 | 90.81 | -0.89 (763 robots) | ±0.37 | -1.45 .. -0.33 | 0.1 |
+| sg | 1335 | 0 | 90.18 | -1.51 (762 robots) | ±0.43 | -2.18 .. -0.85 | 17.5 |
+| ic | 1333 | 0 | 90.13 | -1.56 (763 robots) | ±0.42 | -2.20 .. -0.93 | 1.0 |
+| ns | 1330 | 0 | 92.97 | +1.29 (762 robots) | ±0.37 | +0.73 .. +1.86 | 0.5 |
+| ru | 1333 | 0 | 91.23 | -0.46 (763 robots) | ±0.34 | -0.99 .. +0.07 | 0.0 |
 
 APS = mean difference over the robots read x 681 panel robots / 681 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 1 failed of 9130 |
+| `fails 30` | halt | ok | 1 failed of 9303 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 40.3 a battle over the last 200 (first 200: 36.8) |
+| `skips 60 over 200 arms c` | halt | ok | 39.7 a battle over the last 200 (first 200: 36.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 404 battles unrun (about 38 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 231 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 466 h before this step started: check it is not stale
 
