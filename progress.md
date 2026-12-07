@@ -1,6 +1,6 @@
 # Queue pc-transplant: progress
 
-Updated 2026-12-07 08:25:08 PC time (08:25 UTC), runner pid 47456.
+Updated 2026-12-07 08:40:13 PC time (08:40 UTC), runner pid 47456.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 8 min
@@ -35,7 +35,7 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### pilot
 
-**476 of 480 battles** (99%), 0 failed. Running 36 min, 678 battles/h, about 0 min left (ends ~08:25 PC time). Last battle 1 min ago.
+**477 of 480 battles** (99%), 0 failed. Running 51 min, 228 battles/h, about 1 min left (ends ~08:41 PC time). Last battle 8 min ago.
 Skipped turns a battle: 13.9 overall, first 100 13.9, last 100 13.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
@@ -43,7 +43,7 @@ Skipped turns a battle: 13.9 overall, first 100 13.9, last 100 13.4; engine disa
 | c | 80 | 0 | 71.98 | - | - | - | 13.4 |
 | aa | 80 | 0 | 72.45 | +0.47 (40 robots) | ±1.11 | -1.23 .. +2.18 | 13.7 |
 | hp | 80 | 0 | 71.75 | -0.47 (40 robots) | ±1.31 | -2.47 .. +1.54 | 15.1 |
-| bm | 78 | 0 | 66.12 | -6.18 (39 robots) | ±4.01 | -12.32 .. -0.05 | 23.8 |
+| bm | 79 | 0 | 66.31 | -5.91 (40 robots) | ±3.94 | -11.94 .. +0.13 | 23.7 |
 | mb | 79 | 0 | 62.35 | -9.87 (40 robots) | ±2.30 | -13.38 .. -6.35 | 12.8 |
 | bb | 79 | 0 | 79.66 | +7.44 (40 robots) | ±2.43 | +3.73 .. +11.16 | 4.8 |
 
@@ -52,11 +52,11 @@ A/A: aa - c +0.47 pts over 40 robots; 1% band ±1.31 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 476 |
+| `fails 30` | halt | ok | 0 failed of 477 |
 | `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `stall 30m` | halt | ok | last battle 8 min ago |
 
-Stopping now would leave 4 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 3 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 505 h before this step started: check it is not stale
 

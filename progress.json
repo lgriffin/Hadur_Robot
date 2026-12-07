@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant",
- "updated": 1796631908.1333668,
+ "updated": 1796632813.9043891,
  "steps": {
   "prep": {
    "status": "done",
@@ -103,8 +103,8 @@
   {
    "step": "pilot",
    "started": 1796629724.6626978,
-   "updated": 1796631908.1066182,
-   "elapsed": 2183.4439203739166,
+   "updated": 1796632813.8714423,
+   "elapsed": 3089.2087445259094,
    "expected": 480,
    "panel": 40,
    "field": 40,
@@ -150,16 +150,16 @@
     },
     {
      "arm": "bm",
-     "battles": 78,
+     "battles": 79,
      "failed": 0,
-     "level": 66.12410256410256,
-     "skips": 23.794871794871796,
-     "fresh": 78,
-     "scored": 78,
-     "diff": -6.1826923076923075,
-     "n": 39,
-     "ci95": 4.007830353171626,
-     "half_stop": 6.134434214038204,
+     "level": 66.30675,
+     "skips": 23.670886075949365,
+     "fresh": 79,
+     "scored": 79,
+     "diff": -5.90775,
+     "n": 40,
+     "ci95": 3.943344779330983,
+     "half_stop": 6.035731805098443,
      "scale": 1.0
     },
     {
@@ -203,20 +203,20 @@
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 505 h before this step started: check it is not stale"
    ],
-   "battles": 476,
+   "battles": 477,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 678.0,
-   "eta": 21.238938053097346,
-   "fraction": 0.9916666666666667,
-   "last_battle_age": 87.09580445289612,
+   "rate": 228.00000000000003,
+   "eta": 47.36842105263157,
+   "fraction": 0.99375,
+   "last_battle_age": 507.2419476509094,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 476"
+     "detail": "0 failed of 477"
     },
     {
      "rule": "dead 8",
@@ -228,11 +228,11 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 1 min ago"
+     "detail": "last battle 8 min ago"
     }
    ],
-   "skips_mean": 13.903361344537815,
-   "skips_last100": 13.38
+   "skips_mean": 13.90356394129979,
+   "skips_last100": 13.43
   }
  ]
 }
