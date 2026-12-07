@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant",
- "updated": 1796670035.0541492,
+ "updated": 1796670096.9265673,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,8 +21,11 @@
    "end": "2026-12-07T08:56:18"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-07T08:56:18"
+   "status": "halted",
+   "exit": 75,
+   "seconds": 36317,
+   "end": "2026-12-07T19:01:36",
+   "halted_by": "stall 30m: last battle 30 min ago"
   },
   "read": {
    "status": "pending"
@@ -240,8 +243,8 @@
   {
    "step": "scan",
    "started": 1796633778.9786644,
-   "updated": 1796670034.2128484,
-   "elapsed": 36255.23418402672,
+   "updated": 1796670096.159561,
+   "elapsed": 36317.180896520615,
    "expected": 12258,
    "panel": 681,
    "field": 681,
@@ -343,10 +346,10 @@
    "resumed": 0,
    "failed": 9,
    "disables": 2412,
-   "rate": 4.0,
-   "eta": 4500.0,
+   "rate": 1214.5986805992989,
+   "eta": 14.81970982474521,
    "fraction": 0.9995921031163322,
-   "last_battle_age": 1748.1446661949158,
+   "last_battle_age": 1810.0913786888123,
    "rules": [
     {
      "rule": "fails 30",
@@ -369,8 +372,8 @@
     {
      "rule": "stall 30m",
      "action": "halt",
-     "state": "ok",
-     "detail": "last battle 29 min ago"
+     "state": "TRIPPED",
+     "detail": "last battle 30 min ago"
     }
    ],
    "skips_mean": 24.00122508983992,
