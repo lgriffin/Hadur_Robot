@@ -213,6 +213,33 @@ Notes for whoever builds these:
 
 Done when: every row above is either a knob with a screen read, or struck out here with the reason.
 
+### S4a. Root cause first, for every robot that costs APS
+
+Searching knob values on a robot we have not diagnosed is guessing, and the tuner's batches show what guessing
+returns (stage-1 leads that vanish on fresh seeds). So the robots are ranked by what they cost and each is
+diagnosed before any line is tried.
+
+1. **Rank.** `hadur-bench/field-ledger.tsv`, by `gap_best` (our share against the robot, to the best share any
+   robot gets on it), divided by the number of robots: the APS at stake. Published as
+   `ranked-aps-at-stake.tsv` with a running total. The top half (about 600 robots, 95% of the stake) gets an RCA;
+   the bottom half goes to the easy-robot dodge lane. A gap to the best share is a ceiling, not a target: the
+   best rival may have a matchup we cannot copy, so the RCA also says how much of it is reachable.
+2. **Read the battles, not the ledger.** For each robot, `c` against it and the mid-strong reference (DrussGT)
+   against it on the same seeds, truth logs on, then `data/tools/diagnose_field.py`. The RCA is
+   evidence for each of these: who hits whom and how often (hit rate, damage taken and dealt), when (first
+   ten rounds or all, after our reversal or in a stable orbit, near a wall), at what distance and energy, and
+   whether the points go to the gun, the dodge or the power exchange.
+3. **Write the cause in one paragraph per robot** (`docs/rca/`, batches of ten to twenty): the cause, the evidence
+   with its numbers, and the reach (points of the gap this cause can explain).
+4. **Pick the remedy.** A knob that expresses the cause, with the value the evidence suggests; or, when no knob
+   fits, the movement or gun change needed, named with its requirement-row idea. A cause that shows on many
+   robots is flagged as a field-wide candidate and reported before anything is built.
+5. **Ledger.** Every robot reads one of `rca:<cause>` with its remedy and `config` status, or `at-ceiling`,
+   so the 898 robots never screened are cleared by diagnosis first and screening second.
+6. Only then S4's tuner runs, seeded with the robot's own remedy, not a blind grid.
+
+Done when: every robot in the top half has an RCA and a ledger outcome.
+
 ### S4. The per-robot tuner
 
 Sweeps test one value for everyone. The tuner searches values for one robot.
