@@ -77,22 +77,43 @@ def step(x, y, h, v, sx, sy, want_lat):
     tr = math.radians(10.0 - 0.75 * abs(v))
     d = norm(target_h - h)
     h += max(-tr, min(tr, d))
-    # velocity
+    # velocity: Robocode's limits. Speeding up adds 1 a tick, braking removes 2; reversing brakes to zero and the
+    # time left over in the tick is spent accelerating the other way.
     if desired > v:
-        v += 1.0 if v >= 0 else 2.0
-        v = min(v, desired) if desired > 0 else min(v, desired)
-        if v > desired:
-            v = desired
+        if v >= 0:
+            v = min(desired, v + 1.0)
+        else:
+            if v + 2.0 <= 0:
+                v += 2.0
+            else:
+                t = -v / 2.0
+                v = min(desired, 1.0 * (1.0 - t))
     elif desired < v:
-        v -= 1.0 if v <= 0 else 2.0
-        if v < desired:
-            v = desired
-    x += v * math.sin(h)
-    y += v * math.cos(h)
-    if not (MARGIN <= x <= W - MARGIN and MARGIN <= y <= H - MARGIN):
-        x = min(W - MARGIN, max(MARGIN, x))
-        y = min(H - MARGIN, max(MARGIN, y))
+        if v <= 0:
+            v = max(desired, v - 1.0)
+        else:
+            if v - 2.0 >= 0:
+                v = max(desired, v - 2.0)
+            else:
+                t = v / 2.0
+                v = max(desired, -1.0 * (1.0 - t))
+    nx = x + v * math.sin(h)
+    ny = y + v * math.cos(h)
+    if not (MARGIN <= nx <= W - MARGIN and MARGIN <= ny <= H - MARGIN):
+        # stop where the heading meets the wall, as the movement predictor does
+        f = 1.0
+        if v * math.sin(h) > 0 and nx > W - MARGIN:
+            f = min(f, (W - MARGIN - x) / (nx - x))
+        if v * math.sin(h) < 0 and nx < MARGIN:
+            f = min(f, (MARGIN - x) / (nx - x))
+        if v * math.cos(h) > 0 and ny > H - MARGIN:
+            f = min(f, (H - MARGIN - y) / (ny - y))
+        if v * math.cos(h) < 0 and ny < MARGIN:
+            f = min(f, (MARGIN - y) / (ny - y))
+        f = max(0.0, f)
+        nx, ny = x + (nx - x) * f, y + (ny - y) * f
         v = 0.0
+    x, y = nx, ny
     return x, y, h, v
 
 

@@ -221,7 +221,8 @@ diagnosed before any line is tried.
 
 1. **Rank.** `hadur-bench/field-ledger.tsv`, by `gap_best` (our share against the robot, to the best share any
    robot gets on it), divided by the number of robots: the APS at stake. Published as
-   `ranked-aps-at-stake.tsv` with a running total. The top half (about 600 robots, 95% of the stake) gets an RCA;
+   `ranked-aps-at-stake.tsv` with a running total. The ledger is first rebuilt for the current master and live
+   field (`tools/field_ledger.py`), and the ranking records the build and field size it used. The top half (about 600 robots, 95% of the stake) gets an RCA;
    the bottom half goes to the easy-robot dodge lane. A gap to the best share is a ceiling, not a target: the
    best rival may have a matchup we cannot copy, so the RCA also says how much of it is reachable.
 2. **Read the battles, not the ledger.** For each robot, `c` against it and the mid-strong reference (DrussGT)

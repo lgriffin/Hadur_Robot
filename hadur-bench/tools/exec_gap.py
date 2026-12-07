@@ -71,7 +71,7 @@ def wave_gap(rec, heading, power, track):
         if pos is None:
             return None
         d = math.hypot(pos[0] - sx, pos[1] - sy)
-        if k * speed >= d - 18:
+        if (k + 1) * speed >= d - 18:
             ang = math.atan2(pos[0] - sx, pos[1] - sy)
             mid = 0.5 * (lo + hi)
             half = 0.5 * (hi - lo)
