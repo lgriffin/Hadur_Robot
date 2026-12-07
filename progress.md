@@ -1,14 +1,14 @@
 # Queue pc-plan-screen: progress
 
-Updated 2026-12-07 00:59:44 PC time (00:59 UTC), runner pid 127428.
+Updated 2026-12-07 00:59:46 PC time (00:59 UTC), runner pid 127428.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
 - `pilot` failed, exit 3 in 24 min
-- `learner` pending
-- `field` pending
-- `read` pending
-- `pr` pending
+- `learner` skipped
+- `field` skipped
+- `read` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -64,9 +64,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-00:23:49 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-00:23:49 start prep
-00:23:51 progress pushed to origin claude/pc-plan-screen-progress (every 15 min)
 00:28:11 prep exit=0 in 262 s
 00:28:11 start livematch
 00:28:11 watching livematch: 3 stop rule(s)
@@ -76,4 +73,10 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 00:36:07 watching pilot: 4 stop rule(s)
 00:59:08 progress pilot: 671/672 (100%) battles, 1748/h, ETA 0 min, 0 failed, skips 10.7/battle (last 100), aa +0.55, pla -4.03, plb -5.11, plc -4.65, pld -4.05, ple -3.58
 00:59:44 pilot exit=3 in 1417 s
+00:59:46 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1255
+00:59:46 skip learner (after pilot, which has not finished exit=0)
+00:59:46 skip field (after learner, which has not finished exit=0)
+00:59:46 skip read (after field, which has not finished exit=0)
+00:59:46 skip pr (after read, which has not finished exit=0)
+00:59:46 ALLDONE
 ```

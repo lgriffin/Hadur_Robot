@@ -1,6 +1,6 @@
 {
  "plan": "pc-plan-screen",
- "updated": 1796605184.5833747,
+ "updated": 1796605186.6415844,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,16 +21,20 @@
    "end": "2026-12-07T00:59:44"
   },
   "learner": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after pilot"
   },
   "field": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after learner"
   },
   "read": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after field"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after read"
   }
  },
  "watched": [
