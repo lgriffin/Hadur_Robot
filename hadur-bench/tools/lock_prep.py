@@ -71,6 +71,7 @@ LEVERS = {
     "ta": ("tinyauto", ()),  # SHIELD-41 tiny-shot waves after three sub-0.1 hits, field-wide
     "kb": ("sbklist", ("SHIELD_BREAK",)),  # SHIELD-27 close-start break-off
     "ky": ("syldlist", ("SHIELD_YIELD",)),  # SHIELD-35 close-range yield
+    "mtky": ("slistadd,syldlist", ("SHIELD_ADD", "SHIELD_YIELD")),  # shield list add plus SHIELD-35 close-range yield
     "or": ("orlist", ("STEADY_ORBIT",)),
     "sp2": ("sdplanlist", ("SHOT_DODGE_PLAN",)),
     "fgp": ("fgaplist", ("FIRE_GAP",)),  # POW-21 per-opponent least gap between real shots (fire-gap-lines.txt)
