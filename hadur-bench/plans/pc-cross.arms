@@ -1,0 +1,4 @@
+# pc-cross (BENCH-332): c is master, aa its A/A copy; cx is master with every panel robot on the shield list and a shd.cross=1 config line (SHIELD-42's aim picker, crossing-shot planner and exits).
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+cx | hadur117.Hadur 3.25.1mtcx | bisect/hadur117.Hadur_3.25.1mtcx.jar
