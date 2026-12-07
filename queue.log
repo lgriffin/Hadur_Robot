@@ -26,3 +26,12 @@
 19:10:39 livematch exit=130 in 350 s (stopped)
 19:10:39 stopped; rerun to resume from the interrupted steps
 23:09:11 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+23:09:11 start prep
+23:09:14 progress pushed to origin claude/pc-plan-screen-progress (every 15 min)
+23:12:15 prep exit=0 in 183 s
+23:12:15 start livematch
+23:12:15 watching livematch: 3 stop rule(s)
+23:13:13 progress livematch: 118/124 (95%) battles, 63/h, ETA 6 min, 0 failed, skips 11.0/battle (last 100), bb +0.37
+23:16:18 livematch exit=0 in 242 s
+23:16:18 start pilot
+23:16:18 watching pilot: 4 stop rule(s)
