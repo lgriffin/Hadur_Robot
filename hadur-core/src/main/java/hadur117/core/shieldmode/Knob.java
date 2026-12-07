@@ -116,6 +116,8 @@ public enum Knob {
     SHD_STEP("shd.step", 0.02, 0.5, false),
     /** SHIELD-36 at any value: the unpredicted hits that make shield mode leave the round (2 when not set; the line also turns the round bail on for a shield-listed opponent). */
     SHD_BAIL_HITS("shd.bail-hits", 1, 5, true),
+    /** SHIELD-42 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
+    SHD_CROSS("shd.cross", 0, 1, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
