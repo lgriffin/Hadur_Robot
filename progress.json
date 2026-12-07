@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant",
- "updated": 1796669130.8448732,
+ "updated": 1796670035.0541492,
  "steps": {
   "prep": {
    "status": "done",
@@ -240,8 +240,8 @@
   {
    "step": "scan",
    "started": 1796633778.9786644,
-   "updated": 1796669129.8526504,
-   "elapsed": 35350.87398600578,
+   "updated": 1796670034.2128484,
+   "elapsed": 36255.23418402672,
    "expected": 12258,
    "panel": 681,
    "field": 681,
@@ -343,10 +343,10 @@
    "resumed": 0,
    "failed": 9,
    "disables": 2412,
-   "rate": 505.99999999999994,
-   "eta": 35.57312252964427,
+   "rate": 4.0,
+   "eta": 4500.0,
    "fraction": 0.9995921031163322,
-   "last_battle_age": 843.7844681739807,
+   "last_battle_age": 1748.1446661949158,
    "rules": [
     {
      "rule": "fails 30",
@@ -370,7 +370,7 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 14 min ago"
+     "detail": "last battle 29 min ago"
     }
    ],
    "skips_mean": 24.00122508983992,
