@@ -16,8 +16,8 @@
 #     turns; SHIELD-42 plans the crossing itself, over every fire tick and meeting turn, slows the bullet until its reach covers 8 px of
 #     the enemy's path, and fires only when the paths cross. (3) Robots that
 #     park inside 80 px (bvh.mini.Mjolnir, lrem.micro.FalseProphet), where no interception flies in time; SHIELD-42 hands over inside 110 px.
-#   - Cloud smoke (1 seed, 578001, so a direction only): aw.Gilgalad 79.0% against master's 53.6% (four early rounds left on wild hits, then
-#     31 rounds won with 0-2 damage taken in most), lrem.micro.FalseProphet 93.8% against 86.7%, bvh.mini.Mjolnir 92.1% against 86.5%.
+#   - Cloud smoke (a direction only): aw.Gilgalad 84.8% against master's 57.6% on 1 seed (early rounds left on wild hits, then nearly every
+#     round won with 0-2 damage taken); bvh.mini.Mjolnir 88.4% against 83.9% and lrem.micro.FalseProphet 88.0% against 87.9% on 4 seeds each.
 #   - Size: the scan's raw lead of the rival on these 53 is +0.43 APS (2 seeds, so about half after shrinkage); 37 of the 53 are not on master's shield list.
 #   - Read rule (applied by hand on the results PR): a robot is a lock candidate for cx when it beats the pooled controls by more than the
 #     robot's c to aa swing, and beats the better of sv and svk; candidates go to a fresh-seed lock card. Nothing ships from this card.
