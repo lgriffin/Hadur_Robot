@@ -24,3 +24,4 @@
 00:23:34 pilot exit=75 in 4238 s (halted, stall 30m)
 00:23:36 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1254
 00:23:36 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
+07:39:45 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
