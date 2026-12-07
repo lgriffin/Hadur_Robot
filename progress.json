@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant",
- "updated": 1796600960.8910074,
+ "updated": 1796601866.6812465,
  "steps": {
   "prep": {
    "status": "done",
@@ -103,8 +103,8 @@
   {
    "step": "pilot",
    "started": 1796598775.9758706,
-   "updated": 1796600960.8591287,
-   "elapsed": 2184.8832581043243,
+   "updated": 1796601866.6488569,
+   "elapsed": 3090.672986268997,
    "expected": 480,
    "panel": 40,
    "field": 40,
@@ -112,12 +112,12 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 78,
+     "battles": 79,
      "failed": 0,
-     "level": 72.043,
-     "skips": 12.58974358974359,
-     "fresh": 78,
-     "scored": 78,
+     "level": 72.0575,
+     "skips": 12.556962025316455,
+     "fresh": 79,
+     "scored": 79,
      "diff": null
     },
     {
@@ -128,10 +128,10 @@
      "skips": 12.9625,
      "fresh": 80,
      "scored": 80,
-     "diff": 0.30337500000000156,
+     "diff": 0.2888750000000016,
      "n": 40,
-     "ci95": 1.8876363790076747,
-     "half_stop": 2.889239355623992,
+     "ci95": 1.8911826053406238,
+     "half_stop": 2.894667253072383,
      "scale": 1.0
     },
     {
@@ -142,10 +142,10 @@
      "skips": 15.734177215189874,
      "fresh": 79,
      "scored": 79,
-     "diff": -0.5311249999999994,
+     "diff": -0.555479166666666,
      "n": 40,
-     "ci95": 1.1923193543247401,
-     "half_stop": 1.8249786035582758,
+     "ci95": 1.179661290794879,
+     "half_stop": 1.805604016522774,
      "scale": 1.0
     },
     {
@@ -156,10 +156,10 @@
      "skips": 22.487179487179485,
      "fresh": 78,
      "scored": 78,
-     "diff": -23.52777777777778,
+     "diff": -23.55275641025641,
      "n": 39,
-     "ci95": 4.347519348136953,
-     "half_stop": 6.654366349189214,
+     "ci95": 4.362864255501929,
+     "half_stop": 6.677853452298871,
      "scale": 1.0
     },
     {
@@ -170,53 +170,53 @@
      "skips": 13.49367088607595,
      "fresh": 79,
      "scored": 79,
-     "diff": -9.724250000000001,
+     "diff": -9.748604166666667,
      "n": 40,
-     "ci95": 2.296765111581393,
-     "half_stop": 3.5154568034409075,
+     "ci95": 2.3001509301644014,
+     "half_stop": 3.5206391788230635,
      "scale": 1.0
     },
     {
      "arm": "bb",
-     "battles": 78,
+     "battles": 79,
      "failed": 0,
-     "level": 79.798375,
-     "skips": 1.6666666666666667,
-     "fresh": 78,
-     "scored": 78,
-     "diff": 7.617499999999999,
+     "level": 79.790375,
+     "skips": 1.7215189873417722,
+     "fresh": 79,
+     "scored": 79,
+     "diff": 7.585145833333332,
      "n": 40,
-     "ci95": 2.5814106153960097,
-     "half_stop": 3.951138697034709,
+     "ci95": 2.569483820338775,
+     "half_stop": 3.932883398477717,
      "scale": 1.0
     }
    ],
    "aa": {
-    "diff": 0.30337500000000156,
-    "ci": 1.8876363790076747,
+    "diff": 0.2888750000000016,
+    "ci": 1.8911826053406238,
     "n": 40,
-    "band": 1.3137294417625898,
+    "band": 1.3095126777410584,
     "ok": true,
-    "band_stop": 2.889239355623992,
+    "band_stop": 2.894667253072383,
     "band_from": "observed spread"
    },
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 497 h before this step started: check it is not stale"
    ],
-   "battles": 472,
+   "battles": 474,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 618.0,
-   "eta": 46.601941747572816,
-   "fraction": 0.9833333333333333,
-   "last_battle_age": 165.78299593925476,
+   "rate": 126.00000000000001,
+   "eta": 171.42857142857142,
+   "fraction": 0.9875,
+   "last_battle_age": 668.0994927883148,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 472"
+     "detail": "0 failed of 474"
     },
     {
      "rule": "dead 8",
@@ -228,11 +228,11 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 3 min ago"
+     "detail": "last battle 11 min ago"
     }
    ],
-   "skips_mean": 13.161016949152541,
-   "skips_last100": 13.19
+   "skips_mean": 13.139240506329115,
+   "skips_last100": 13.06
   }
  ]
 }
