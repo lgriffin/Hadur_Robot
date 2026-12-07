@@ -91,7 +91,7 @@ public enum Knob {
     /** CONF-3: the multiplier on the current way's danger when the surf weighs the two ways; over 1 it turns round sooner, under 1 it holds its way (1 when not set). */
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** MOVE-93: the committed-plan surf, a bit mask: 1 switches it on, the other bits are its parts (SurfMover.PLAN_*). */
-    MOV_PLAN("mov.plan", 0, 255, true),
+    MOV_PLAN("mov.plan", 0, 511, true),
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */

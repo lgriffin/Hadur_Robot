@@ -917,6 +917,8 @@ public class SurfMover {
     public static final int PLAN_TWO_FLIPS = 64;
     /** The family holds the two steady plans only, no reversal (an ablation: the plan surf's own base). */
     public static final int PLAN_STEADY_ONLY = 128;
+    /** MOVE-93: the three-option surf's stop is rated beside the plans and taken when it is no worse. */
+    public static final int PLAN_STOP = 256;
 
     /** MOVE-93: how much less danger than the incumbent's an alternative plan needs to replace it. */
     public void setPlanMargin(double margin) {
@@ -975,6 +977,24 @@ public class SurfMover {
         }
         plan = chosen;
         planChain = chosenChain;
+
+        if ((planMode & PLAN_STOP) != 0) {
+            double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
+            double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
+                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
+            List<PlanInterval> stopChain = lastChain;
+            Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
+            if (stopDanger <= planned && (stopDestination != null || held != null)) {
+                if (stopDestination == null) stopDestination = held;
+                orders.maxVelocity(0.0);
+                lastSurfDestination = null;
+                moveCtrl.publishPlan(stopChain);
+                double stopAngle = DiaUtils.absoluteBearing(myState.location, stopDestination);
+                stopAngle = battleField.wallSmoothing(myState.location, stopAngle, lastSurfOption.direction, wallStick);
+                DiaUtils.setBackAsFront(orders, myState.heading, stopAngle);
+                return;
+            }
+        }
 
         int side = plan.sideAt(myState.time);
         SurfOption option = side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
