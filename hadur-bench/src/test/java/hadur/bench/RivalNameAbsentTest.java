@@ -1,6 +1,7 @@
 package hadur.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -17,12 +18,13 @@ class RivalNameAbsentTest {
     void noTrackedFileNamesTheRival() throws Exception {
         String needle = ("um" + "bra").toLowerCase();
         Path root = Path.of("..").toAbsolutePath().normalize();
-        Process p = new ProcessBuilder("git", "ls-files", "-z").directory(root.toFile()).redirectErrorStream(true).start();
+        Process p = new ProcessBuilder("git", "ls-files", "-z").directory(root.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).start();
         byte[] out;
         try (InputStream in = p.getInputStream()) {
             out = in.readAllBytes();
         }
-        p.waitFor();
+        assertEquals(0, p.waitFor(), "git ls-files failed in " + root);
+        assertTrue(out.length > 0, "no tracked files listed in " + root);
         List<String> hits = new ArrayList<>();
         for (String name : new String(out, StandardCharsets.UTF_8).split("\0")) {
             if (name.isEmpty()) {
