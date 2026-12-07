@@ -260,6 +260,8 @@ public final class ShieldMode {
         final double[] headings = new double[MAX_BASES];
         /** SHIELD-42: the crossing shield's head-on guesses. */
         final double[] guesses = new double[CrossAim.CANDIDATES];
+        /** SHIELD-42: the heading the wave's shot was last planned against; NaN before any plan. */
+        double planned = Double.NaN;
         double direction = 1;
         boolean shieldTried;
         boolean shieldFired;
@@ -802,7 +804,7 @@ public final class ShieldMode {
         boolean predicted = false;
         // SHIELD-42: how far the bullet flew from the heading the shot was planned against, before it teaches anything.
         double aimError = w == null ? Double.POSITIVE_INFINITY
-            : Math.abs(Angles.normalRelativeAngle(heading - aimHeading(w)));
+            : Math.abs(Angles.normalRelativeAngle(heading - (cross && !Double.isNaN(w.planned) ? w.planned : aimHeading(w))));
         if (w != null) {
             w.resolved = true;
             predicted = learn(w, heading);
@@ -1164,6 +1166,8 @@ public final class ShieldMode {
             }
             // No shot: still step back to where the enemy is aiming.
             back = -p.wiggle;
+            // SHIELD-42: a crossing that failed on its tick is planned again while there is time.
+            if (cross) p.wave.shieldTried = false;
         } else if (plan != null && s.time > plan.fireTime) {
             plan.wave.shieldTried = true;
             plan = null;
@@ -1232,8 +1236,14 @@ public final class ShieldMode {
     }
 
     private void prune(Situation s) {
-        waves.removeIf(w -> w.speed * (s.time - w.time)
-            > Math.hypot(s.x - w.ox, s.y - w.oy) + ShieldGeometry.BODY_HALF_DIAGONAL + 2 * w.speed);
+        for (int i = waves.size() - 1; i >= 0; i--) {
+            EnemyWave w = waves.get(i);
+            if (w.speed * (s.time - w.time)
+                    <= Math.hypot(s.x - w.ox, s.y - w.oy) + ShieldGeometry.BODY_HALF_DIAGONAL + 2 * w.speed) continue;
+            // SHIELD-42: a bullet that passed us without a hit or a meeting is one of the round's last bullets too.
+            if (cross && !w.resolved && active()) crossBullet(false);
+            waves.remove(i);
+        }
         if (plan != null && !waves.contains(plan.wave)) plan = null;
     }
 
@@ -1285,6 +1295,7 @@ public final class ShieldMode {
         // The enemy's next bullet is seen the tick after it leaves, and a shot at it goes the tick after that.
         lim.coolBy = enemyNextFire + 2;
         CrossShot.Flight b = flight(w);
+        w.planned = aimHeading(w);
         CrossShot.Shot pick = CrossShot.best(b, s.x, s.y, lim);
         double wiggle = 0;
         if (pick == null || pick.forgiven < CrossShot.FORGIVEN_ENOUGH) {

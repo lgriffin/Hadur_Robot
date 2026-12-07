@@ -261,4 +261,41 @@ class ShieldCrossTest {
         assertTrue(CrossShot.crosses(b, MY_X, MY_Y, firedAt, gun, fired.firePower, last),
             "the shot crosses the offset bullet's true path");
     }
+
+    @Test
+    @Tag("SHIELD-42")
+    @DisplayName("a hit is judged against the heading its shot was planned on, though the fit has moved since")
+    void hitJudgedAgainstThePlannedHeading() {
+        cross();
+        scan(1);
+        shot(30, 2.0);
+        assertNotNull(mode.tick(situation(31, 0, 0, 100, ENEMY_Y, 100)), "planned on the first guess, head-on");
+        // Weak bullets teach an offset while the first is in the air.
+        for (int i = 0; i < 3; i++) {
+            shot(32 + i, 0.5);
+            mode.onIntercepted(40 + i, 0.5, ENEMY_X, ENEMY_Y - 18.5 * (8), Math.PI + 0.004);
+        }
+        for (int i = 0; i < 3; i++) {
+            mode.onHitByBullet(50, 2.0, ENEMY_X, ENEMY_Y - 14 * 20, Math.PI);
+            if (i < 2) {
+                shot(60 + 30 * i, 2.0);
+                mode.tick(situation(61 + 30 * i, 0, 0, 100, ENEMY_Y, 100));
+            }
+        }
+        assertTrue(mode.active(), "the first hit flew where its shot was planned, so three wild hits were not reached");
+    }
+
+    @Test
+    @Tag("SHIELD-42")
+    @DisplayName("a bullet that passes us without a hit counts among the round's last six")
+    void passedBulletsCount() {
+        cross();
+        scan(1);
+        hit(30, 50, 2.0, Math.PI + 0.01);
+        hit(60, 80, 2.0, Math.PI - 0.02);
+        for (int i = 0; i < 5; i++) shot(100 + i, 2.0);
+        assertNotNull(mode.tick(situation(200, 0, 5, 100, ENEMY_Y, 100)), "five bullets have long passed");
+        hit(300, 320, 2.0, Math.PI + 0.03);
+        assertTrue(mode.active(), "the two early wild hits are older than the last six bullets");
+    }
 }

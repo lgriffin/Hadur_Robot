@@ -83,4 +83,23 @@ class CrossAimTest {
         assertEquals(0, aim.pick());
         assertEquals(0, aim.offset());
     }
+
+    @Test
+    @Tag("SHIELD-42")
+    @DisplayName("a bunch is no wider than 4e-5 rad from end to end, and of equal bunches off zero the tighter is taken")
+    void bunchWidthAndTightness() {
+        CrossAim aim = new CrossAim();
+        double[] g = {1.0, 5.0, 5.0, 5.0};
+        aim.add(g, 1.01000);
+        aim.add(g, 1.01003);
+        aim.add(g, 1.01006);
+        assertEquals(2, aim.bunch(), "the ends are 6e-5 apart: two of the three bunch");
+        aim = new CrossAim();
+        aim.add(g, 1.01000);
+        aim.add(g, 1.01003);
+        aim.add(g, 1.02000);
+        aim.add(g, 1.02001);
+        assertEquals(2, aim.bunch());
+        assertEquals(0.020005, aim.offset(), 1e-9, "the later, tighter pair");
+    }
 }
