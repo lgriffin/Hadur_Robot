@@ -1,10 +1,10 @@
 # Queue pc-transplant: progress
 
-Updated 2026-12-07 00:19:32 PC time (00:19 UTC), runner pid 110688.
+Updated 2026-12-07 00:23:34 PC time (00:23 UTC), runner pid 110688.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 8 min
-- `pilot` running
+- `pilot` halted, exit 75 in 1.2 h, HALTED by stall 30m: last battle 30 min ago
 - `scan` pending
 - `read` pending
 - `pr` pending
@@ -35,7 +35,7 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### pilot
 
-**474 of 480 battles** (99%), 0 failed. Running 1.1 h, 4 battles/h, about 1.5 h left (ends ~01:49 PC time). Last battle 26 min ago.
+**474 of 480 battles** (99%), 0 failed. Running 1.2 h, 403 battles/h, about 1 min left (ends ~00:24 PC time). Last battle 30 min ago.
 Skipped turns a battle: 13.1 overall, first 100 12.7, last 100 13.1; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
@@ -54,17 +54,15 @@ A/A: aa - c +0.29 pts over 40 robots; 1% band ±1.31 (inside).
 |---|---|---|---|
 | `fails 30` | halt | ok | 0 failed of 474 |
 | `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 26 min ago |
+| `stall 30m` | halt | TRIPPED | last battle 30 min ago |
 
-Stopping now would leave 6 battles unrun (about 1.5 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 6 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 497 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-19:48:13 skip read (after scan, which has not finished exit=0)
-19:48:13 skip pr (after read, which has not finished exit=0)
 19:48:13 ALLDONE
 23:03:58 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 23:03:58 start prep
@@ -78,4 +76,6 @@ Stopping now would leave 6 battles unrun (about 1.5 h); every battle already fou
 23:12:55 watching pilot: 3 stop rule(s)
 23:36:15 progress pilot: 433/480 (90%) battles, 1114/h, ETA 3 min, 0 failed, skips 15.0/battle (last 100), aa +0.25, hp -0.50, bm -22.74, mb -9.06, bb +7.45
 00:06:27 progress pilot: 474/480 (99%) battles, 76/h, ETA 5 min, 0 failed, skips 13.1/battle (last 100), aa +0.29, hp -0.56, bm -23.55, mb -9.75, bb +7.59
+00:23:33 STOP pilot by rule stall 30m: last battle 30 min ago; 474 battles fought and kept, 6 battles left unrun (about 1 min)
+00:23:34 pilot exit=75 in 4238 s (halted, stall 30m)
 ```

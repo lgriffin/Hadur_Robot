@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant",
- "updated": 1796602772.4723897,
+ "updated": 1796603014.5397127,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,8 +15,11 @@
    "end": "2026-12-06T23:12:55"
   },
   "pilot": {
-   "status": "running",
-   "start": "2026-12-06T23:12:55"
+   "status": "halted",
+   "exit": 75,
+   "seconds": 4238,
+   "end": "2026-12-07T00:23:34",
+   "halted_by": "stall 30m: last battle 30 min ago"
   },
   "scan": {
    "status": "pending"
@@ -103,8 +106,8 @@
   {
    "step": "pilot",
    "started": 1796598775.9758706,
-   "updated": 1796602772.437695,
-   "elapsed": 3996.4618244171143,
+   "updated": 1796603014.5109022,
+   "elapsed": 4238.535031557083,
    "expected": 480,
    "panel": 40,
    "field": 40,
@@ -207,10 +210,10 @@
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 4.0,
-   "eta": 5400.0,
+   "rate": 402.59193030029786,
+   "eta": 53.652342171608645,
    "fraction": 0.9875,
-   "last_battle_age": 1573.8883309364319,
+   "last_battle_age": 1815.9615380764008,
    "rules": [
     {
      "rule": "fails 30",
@@ -227,8 +230,8 @@
     {
      "rule": "stall 30m",
      "action": "halt",
-     "state": "ok",
-     "detail": "last battle 26 min ago"
+     "state": "TRIPPED",
+     "detail": "last battle 30 min ago"
     }
    ],
    "skips_mean": 13.139240506329115,
