@@ -1,6 +1,6 @@
 # Queue pc-transplant: progress
 
-Updated 2026-12-07 00:23:34 PC time (00:23 UTC), runner pid 110688.
+Updated 2026-12-07 00:23:36 PC time (00:23 UTC), runner pid 110688.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 8 min
@@ -63,8 +63,6 @@ Stopping now would leave 6 battles unrun (about 1 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-19:48:13 ALLDONE
-23:03:58 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 23:03:58 start prep
 23:04:01 progress pushed to origin claude/pc-transplant-progress (every 15 min)
 23:05:01 prep exit=0 in 62 s
@@ -78,4 +76,6 @@ Stopping now would leave 6 battles unrun (about 1 min); every battle already fou
 00:06:27 progress pilot: 474/480 (99%) battles, 76/h, ETA 5 min, 0 failed, skips 13.1/battle (last 100), aa +0.29, hp -0.56, bm -23.55, mb -9.75, bb +7.59
 00:23:33 STOP pilot by rule stall 30m: last battle 30 min ago; 474 battles fought and kept, 6 battles left unrun (about 1 min)
 00:23:34 pilot exit=75 in 4238 s (halted, stall 30m)
+00:23:36 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1254
+00:23:36 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 ```
