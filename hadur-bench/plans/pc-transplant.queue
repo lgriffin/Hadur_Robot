@@ -11,8 +11,10 @@
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. The hybrids and BeepBoop skip many turns
 # by design, so the skips rule watches arm c only. The pilot step (40 opponents, 2 seeds) halts the whole card with exit 3 when a hybrid is unsound: hp more than 2.5 score-share
-# points from c, or bm under half of c's score share (mb only warns) (tools/transplant_read.py --validate). A pilot stop means a report to the owner and no restart without a go.
-# The first smoke of the hybrids (6 Dec, cloud) found and fixed a flaw that froze BeepBoop's movement from round 2 on; the pilot guards against another.
+# points from c, or bm or mb under 75% of c's score share (tools/transplant_read.py --validate). A pilot stop means a report to the owner and no restart without a go.
+# The first smoke of the hybrids (6 Dec, cloud) found and fixed a flaw that froze BeepBoop's movement from round 2 on; the pilot guards against another. The first PC pilot (7 Dec)
+# found a second: Hadur's shots take our energy when fired, so BeepBoop's state counted each shot twice and read the gap as an enemy shot; fixed in HybridBase. This run is a rerun with
+# a new work directory (work/pc-transplant-2) and new seeds, so nothing of the first run's battles is read back.
 #
 # Steps for the PC session:
 #   1. Start it once the PC is free (pc-locks54 first; a second card on the same checkout collides on git checkout):
@@ -27,7 +29,7 @@
 set V = 3.25.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
-set W = work/pc-transplant
+set W = work/pc-transplant-2
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
@@ -40,14 +42,14 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 520000 --arms plans/transplant.arms --out ${W}-pilot --label pc-transplant-pilot --shuffle-jobs && python3 tools/transplant_read.py ${W}-pilot/arms.tsv --validate --expect-opps 40 --expect-seeds 2 --out ${OUT}/pc-transplant-pilot.md
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 522000 --arms plans/transplant.arms --out ${W}-pilot --label pc-transplant-pilot --shuffle-jobs && python3 tools/transplant_read.py ${W}-pilot/arms.tsv --validate --expect-opps 40 --expect-seeds 2 --out ${OUT}/pc-transplant-pilot.md
   after: livematch
   watch: field=40
   stop: fails 30
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-sixref.txt --seeds 3 --seed-base 521000 --arms plans/transplant.arms --out ${W}-scan --label pc-transplant-scan --shuffle-jobs
+scan | ./bench-top20.sh ${C} ${P} --set panel-sixref.txt --seeds 3 --seed-base 523000 --arms plans/transplant.arms --out ${W}-scan --label pc-transplant-scan --shuffle-jobs
   after: pilot
   watch: field=681
   stop: fails 30

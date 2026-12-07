@@ -28,9 +28,9 @@ class PcTransplantPlanTest {
         assertTrue(queue.contains("bash hybrid/build-hybrid.sh"), "the hybrids are built on the machine, from BeepBoop's own jar");
         assertTrue(queue.contains("tools/transplant_read.py ${W}-pilot/arms.tsv --validate"), "the pilot validates the hybrids");
         assertTrue(queue.contains("\nscan |") && queue.contains("  after: pilot"), "the scan waits for the pilot");
-        assertTrue(queue.contains("--set panel-sixref.txt --seeds 3 --seed-base 521000 --arms plans/transplant.arms"));
+        assertTrue(queue.contains("--set panel-sixref.txt --seeds 3 --seed-base 523000 --arms plans/transplant.arms"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-transplant.queue", queue), "BENCH-245 timing rule");
-        assertTrue(queue.contains("set W = work/pc-transplant") && queue.contains("open_results_pr.sh claude/pc-transplant-results"));
+        assertTrue(queue.contains("set W = work/pc-transplant-2") && queue.contains("open_results_pr.sh claude/pc-transplant-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(!queue.contains("Umbra"), "the removed rival is not named");
     }

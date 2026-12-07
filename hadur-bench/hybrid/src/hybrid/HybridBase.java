@@ -140,7 +140,7 @@ public abstract class HybridBase extends Hadur {
         if (b == null) return;
         double[] shot = {getTime(), x, y, heading, b.getPower()};
         if (inBeep) {
-            registerShot(shot);
+            registerShot(shot, false);
         } else {
             // Hadur fired from its orders, before BeepBoop's state took this tick's scan:
             // registered in BeepBoop's turn, after the update, as BeepBoop's Aimer would.
@@ -151,10 +151,17 @@ public abstract class HybridBase extends Hadur {
     /** Hybrid 1: Hadur's shot of this tick, waiting for BeepBoop's turn. */
     private static double[] pendingShot;
 
-    private void registerShot(double[] shot) {
+    /**
+     * @param energyCounted true for Hadur's own shot: setFire takes the energy at once, so BeepBoop's state of
+     *        this tick, read after it, already shows the shot; BeepBoop's own setFire comes after its state
+     *        update and has not. Without the correction the shot is deducted twice and the next tick reads
+     *        the gap as an enemy shot (a phantom wave, and a real shot of that tick hidden).
+     */
+    private void registerShot(double[] shot, boolean energyCounted) {
         double heading = shot[3], fired = shot[4];
         if (gs == null) return;
         gs.onFire(fired);
+        if (energyCounted) gs.myState.energy += fired;
         boolean shieldShot = beepMoves() ? strategy.shield : HybridHooks.shieldDriving;
         if (shieldShot) return;
         // BeepBoop's own setFire: the bullet's shadows on the enemy waves in the air.
@@ -211,7 +218,7 @@ public abstract class HybridBase extends Hadur {
                     mover.move();
                     // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
                     waveManager.aimWaves.update(gs.enemyState);
-                    if (pendingShot != null) registerShot(pendingShot);
+                    if (pendingShot != null) registerShot(pendingShot, true);
                 }
             } else if (!HybridHooks.shieldDriving) {
                 aimer.aim();
