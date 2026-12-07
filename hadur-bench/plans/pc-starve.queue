@@ -29,9 +29,6 @@
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-starve --fresh
-# If the read step failed (it did on the card as first merged: its `after:` line sat on the command's own line), the battles are kept.
-# After a `git pull`, finish the read and the results PR with no battle fought again (no --fresh, which would start over):
-#   .\queue.ps1 run pc-starve --only read,pr
 # 124 live-match battles, a pilot of 8 x 4 x 2 = 64 and the screen of 53 x 5 x 6 = 1590: about 1,780 battles. Allow 1 hour.
 #
 set V = 3.25.1
