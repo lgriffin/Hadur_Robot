@@ -31,6 +31,10 @@
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cross --fresh
+# The whole of tonight's order on the PC, once pc-starve's screen has stopped (its read step fails on the card as first merged):
+#   git checkout master; git pull; cd hadur-bench
+#   .\queue.ps1 run pc-starve --only read,pr      (no --fresh: the fought battles are kept, only the read and the results PR run)
+#   .\queue.ps1 run pc-cross --fresh
 # 124 live-match battles, a pilot of 8 x 5 x 2 = 80 and the screen of 53 x 6 x 12 = 3816: about 4,020 battles. Allow 1.5 hours.
 #
 set V = 3.25.1
