@@ -62,7 +62,8 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-starve.txt --seeds 6 --seed-base
   stop: skips 60 over 100 arms c
   stop: stall 30m
 
-read | python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-starve-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms sv svk ru --out ${OUT}/$(date +%Y-%m-%d)_pc-starve-per-robot.md --out-tsv ${OUT}/pc-starve-per-robot.tsv  after: screen
+read | python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-starve-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms sv svk ru --out ${OUT}/$(date +%Y-%m-%d)_pc-starve-per-robot.md --out-tsv ${OUT}/pc-starve-per-robot.tsv
+  after: screen
 
 pr | bash tools/open_results_pr.sh claude/pc-starve-results "Shield mode as a starving strategy on 53 robots: round bail, no battle exit and a close-range yield beside master and the removed rival" ${OUT}/pc-starve-livematch.md ${OUT}/*_pc-starve-*.md ${OUT}/pc-starve-per-robot.tsv
   after: read

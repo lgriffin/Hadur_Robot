@@ -1,0 +1,75 @@
+# pc-cross (BENCH-332): SHIELD-42's crossing shield on the 53 robots of pc-starve (panel-starve.txt), beside master's own shield policy arms
+# and the removed rival. A screen: no robot change. Arms (plans/pc-cross.arms):
+#   c    master, aa its A/A copy
+#   sv   pc-starve's arm: every panel robot on the shield list, SHIELD-36's round bail and SHIELD-11's battle exit off
+#   svk  sv plus SHIELD-35's close-range yield
+#   cx   master with every panel robot on the shield list and a shd.cross=1 config line each (plans/cross-lines.txt; build slistadd,cfglist):
+#        SHIELD-42 trusts the head-on guess the enemy's recent bullets fit most tightly, fires the cheapest shot that truly crosses the
+#        bullet's path, hands the drive to the duel inside 110 px, and leaves a round after three wild hits but never the battle
+#   ru   the removed rival itself on the same seeds, the reference for what a shield can reach on each robot
+# 12 seeds from 576000 (the first 6 are pc-starve's, so the two cards pair), 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Cause, read from truth logs on the cloud: master's shield loses these robots in three ways. (1) Guns that are a little off head-on for
+#     the first rounds and exact later (aw.Gilgalad): master stands through the bad rounds and then leaves for the battle. (2) Bullets that
+#     pass a pixel or so beside us run almost parallel to any shot fired back along them, and the two can step over each other between
+#     turns; SHIELD-42 plans the crossing itself, over every fire tick and meeting turn, slows the bullet until its reach covers 8 px of
+#     the enemy's path, and fires only when the paths cross. (3) Robots that
+#     park inside 80 px (bvh.mini.Mjolnir, lrem.micro.FalseProphet), where no interception flies in time; SHIELD-42 hands over inside 110 px.
+#   - Cloud smoke (a direction only): aw.Gilgalad 84.8% against master's 57.6% on 1 seed (early rounds left on wild hits, then nearly every
+#     round won with 0-2 damage taken); bvh.mini.Mjolnir 88.4% against 83.9% and lrem.micro.FalseProphet 88.0% against 87.9% on 4 seeds each.
+#   - Size: the scan's raw lead of the rival on these 53 is +0.43 APS (2 seeds, so about half after shrinkage); 37 of the 53 are not on master's shield list.
+#   - Read rule (applied by hand on the results PR): a robot is a lock candidate for cx when it beats the pooled controls by more than the
+#     robot's c to aa swing, and beats the better of sv and svk; candidates go to a fresh-seed lock card. Nothing ships from this card.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over
+# master's last 100 battles, or no battle in 30 minutes. The reference jar skips turns by design (issue #657), so the skips rule watches arm c only.
+# The pilot (the first 8 panel robots, 2 seeds) stops the card when cx is more than 5 share points under master.
+# The live-match step stops the card if the PC no longer scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue on any stop.
+# The removed rival has no archive jar: it must be placed by hand as opponents\rival.jar (as for pc-sixref); prep stops with a clear message when it is missing.
+# Start it once the PC is free (after pc-starve):
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-cross --fresh
+# With pc-starve not yet run, the order on the PC is pc-starve first, then this card:
+#   git checkout master; git pull; cd hadur-bench
+#   .\queue.ps1 run pc-starve --fresh
+#   .\queue.ps1 run pc-cross --fresh
+# 124 live-match battles, a pilot of 8 x 5 x 2 = 80 and the screen of 53 x 6 x 12 = 3816: about 4,020 battles. Allow 1.5 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-cross
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work opponents && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && SHIELD_ADD=plans/starve-names.txt SHIELD_BAIL=plans/starve-names.txt SHIELD_EXIT0=plans/starve-names.txt bash ./build-ablation.sh slistadd,srblist,sx0list && SHIELD_ADD=plans/starve-names.txt SHIELD_YIELD=plans/starve-names.txt SHIELD_BAIL=plans/starve-names.txt SHIELD_EXIT0=plans/starve-names.txt bash ./build-ablation.sh slistadd,syldlist,srblist,sx0list && SHIELD_ADD=plans/starve-names.txt CONFIG=plans/cross-lines.txt CONFIG_SUFFIX=cx bash ./build-ablation.sh slistadd,cfglist && test -f bisect/hadur117.Hadur_${V}mtrbx0.jar && test -f bisect/hadur117.Hadur_${V}mtkyrbx0.jar && test -f bisect/hadur117.Hadur_${V}mtcx.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-starve.txt && for j in $(grep -hv "^#" panel-starve.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done; test -s opponents/rival.jar || { echo 'missing opponents/rival.jar: place the removed rival jar there by hand'; exit 1; }; R=$(python3 tools/jar_robot.py opponents/rival.jar) && cp plans/pc-cross.arms work/pc-cross.arms && echo "ru | $R | opponents/rival.jar" >> work/pc-cross.arms && grep -v "^ru [|]" work/pc-cross.arms > work/pc-cross-pilot.arms && grep -v "^#" panel-starve.txt | head -8 > work/pc-cross-pilot.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-cross-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-cross-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set work/pc-cross-pilot.txt --seeds 2 --seed-base 575900 --arms work/pc-cross-pilot.arms --out ${W}-pilot --label pc-cross-pilot --shuffle-jobs && python3 -c "import csv,sys,collections; s=collections.defaultdict(list); [s[r['arm']].append(100*float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; m={a:sum(v)/len(v) for a,v in s.items()}; print(m); sys.exit('pilot: cx is over 5 share points under master' if m['cx'] < m['c']-5 else 0)"
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-starve.txt --seeds 12 --seed-base 576000 --arms work/pc-cross.arms --out ${W}-screen --label pc-cross --shuffle-jobs
+  after: pilot
+  watch: field=53
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms c
+  stop: stall 30m
+
+read | python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-cross-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms cx sv svk ru --out ${OUT}/$(date +%Y-%m-%d)_pc-cross-per-robot.md --out-tsv ${OUT}/pc-cross-per-robot.tsv
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-cross-results "The crossing shield (SHIELD-42) on 53 robots beside master, its shield policy arms and the removed rival" ${OUT}/pc-cross-livematch.md ${OUT}/*_pc-cross-*.md ${OUT}/pc-cross-per-robot.tsv
+  after: read
