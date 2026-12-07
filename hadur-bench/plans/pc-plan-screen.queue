@@ -23,11 +23,13 @@
 #   3. Watch as on every card (docs/bench/pc-session.md). When it ends the card opens the results PR claude/pc-plan-screen-results with the reads in docs/bench/local:
 #      per knob arm, against master and the A/A copy, the score share, the bullet damage taken and dealt, and a per-robot TSV.
 #   Nothing is uploaded live and no robot changes.
+# This is the rerun after the first pilot (7 Dec, issue 1255) stopped the old arms (plan 1, 65, 129 without the stop option); it has a new work directory and new seeds so none of
+# the first run's battles, which carry the same arm names under other builds, are read back.
 #
 set V = 3.25.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
-set W = work/pc-plan-screen
+set W = work/pc-plan-screen-2
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
@@ -40,7 +42,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.txt --seeds 4 --seed-base 540000 --arms plans/pc-plan-screen.arms --out ${W}-pilot --label pc-plan-screen-pilot --shuffle-jobs && python3 tools/plan_read.py ${W}-pilot/arms.tsv --pilot --expect-opps 24 --expect-seeds 4 --label "pc-plan-screen pilot (24 learners, 4 seeds)" --out ${OUT}/pc-plan-screen-pilot.md
+pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.txt --seeds 4 --seed-base 544000 --arms plans/pc-plan-screen.arms --out ${W}-pilot --label pc-plan-screen-pilot --shuffle-jobs && python3 tools/plan_read.py ${W}-pilot/arms.tsv --pilot --expect-opps 24 --expect-seeds 4 --label "pc-plan-screen pilot (24 learners, 4 seeds)" --out ${OUT}/pc-plan-screen-pilot.md
   after: livematch
   watch: field=24
   stop: fails 30
@@ -48,7 +50,7 @@ pilot | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-learn.t
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-learner | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 24 --seed-base 541000 --arms plans/pc-plan-screen.arms --out ${W}-learn --label pc-plan-screen-learner --shuffle-jobs
+learner | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 24 --seed-base 545000 --arms plans/pc-plan-screen.arms --out ${W}-learn --label pc-plan-screen-learner --shuffle-jobs
   after: pilot
   watch: field=24
   stop: fails 30
@@ -56,7 +58,7 @@ learner | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 24
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-field | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-field.txt --seeds 6 --seed-base 542000 --arms plans/pc-plan-screen.arms --out ${W}-field --label pc-plan-screen-field --shuffle-jobs
+field | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-planscreen-field.txt --seeds 6 --seed-base 546000 --arms plans/pc-plan-screen.arms --out ${W}-field --label pc-plan-screen-field --shuffle-jobs
   after: learner
   watch: field=219
   stop: fails 30
