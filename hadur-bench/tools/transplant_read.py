@@ -16,7 +16,7 @@ The same on score share, and the gun's recovery (mb - c) / (bb - c) on damage de
 is a bootstrap over opponents (paired).
 
   --validate  checks the hybrids are sound before the long run, and exits 3 when they are not:
-              hp within --hp-tol score-share points of c and bm above --floor of c's score share (mb only warns).
+              hp within --hp-tol score-share points of c and both bm and mb above --floor of c's score share.
   gate        exit 0 always in the read; the plan's gate is in the report: recovery >= 0.6 means the gap is
               movement code, < 0.3 means it lies elsewhere (power, radar, shield, how we play).
 
@@ -91,19 +91,19 @@ def boot(data, opps, arm, ref, key, sign, n, rng):
     return vals[int(0.025 * len(vals))], vals[int(0.975 * len(vals)) - 1]
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("arms")
     ap.add_argument("--out")
     ap.add_argument("--ref", default="bb")
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--hp-tol", type=float, default=2.5)
-    ap.add_argument("--floor", type=float, default=0.5)
+    ap.add_argument("--floor", type=float, default=0.75)
     ap.add_argument("--expect-opps", type=int, default=40)
     ap.add_argument("--expect-seeds", type=int, default=2)
     ap.add_argument("--coverage", type=float, default=0.9)
     ap.add_argument("--boot", type=int, default=2000)
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     data = load(a.arms)
     paired, dropped = data.pop("_paired", 0), data.pop("_dropped", 0)
@@ -145,11 +145,8 @@ def main():
             sh = mean(data[x][o]["share"] for o in opps)
             lines.append("%s score share %.2f against floor %.2f (%.0f%% of c)" % (x, sh, a.floor * c_share, 100 * a.floor))
             if sh < a.floor * c_share:
-                if x == "bm":
-                    ok = False
-                    lines.append("FAIL: bm is far below master; the hybrid is probably broken, not a verdict on movement.")
-                else:
-                    lines.append("WARNING: mb is far below master; read its gun recovery as unsound (the movement read does not use it).")
+                ok = False
+                lines.append("FAIL: %s is far below master; the hybrid is probably broken, not a verdict on %s." % (x, "movement" if x == "bm" else "the gun"))
         lines.append("PASS" if ok else "STOP")
     else:
         rng = random.Random(12345)
