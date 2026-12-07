@@ -28,10 +28,10 @@ class PcPlanScreenPlanTest {
         assertEquals(24, Files.readAllLines(Path.of("panel-planscreen-learn.txt")).stream().filter(l -> !l.startsWith("#") && !l.isBlank()).count());
         assertTrue(queue.contains("tools/plan_read.py ${W}-pilot/arms.tsv --pilot --expect-opps 24 --expect-seeds 4"), "the pilot stops the card when no plan arm is worth the hours");
         assertTrue(queue.contains("\nlearner |") && queue.contains("  after: pilot") && queue.contains("\nfield |") && queue.contains("  after: learner"));
-        assertTrue(queue.contains("--set panel-planscreen-learn.txt --seeds 24 --seed-base 541000"));
-        assertTrue(queue.contains("--set panel-planscreen-field.txt --seeds 6 --seed-base 542000"));
+        assertTrue(queue.contains("--set panel-planscreen-learn.txt --seeds 24 --seed-base 545000"));
+        assertTrue(queue.contains("--set panel-planscreen-field.txt --seeds 6 --seed-base 546000"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-plan-screen.queue", queue), "BENCH-245 timing rule");
-        assertTrue(queue.contains("set W = work/pc-plan-screen") && queue.contains("open_results_pr.sh claude/pc-plan-screen-results"));
+        assertTrue(queue.contains("set W = work/pc-plan-screen-2") && queue.contains("open_results_pr.sh claude/pc-plan-screen-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(!queue.contains("Umbra"), "the removed rival is not named");
     }
