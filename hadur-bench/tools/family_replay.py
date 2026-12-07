@@ -96,7 +96,7 @@ def step(x, y, h, v, sx, sy, want_lat):
     return x, y, h, v
 
 
-def plan_end(state, src, speed, lat_of_tick):
+def plan_end(state, src, speed, lat_of_tick, elapsed=0):
     """Ending (angle from source, distance) of a plan on a bullet of the given speed."""
     x, y, h, v = state
     sx, sy = src
@@ -104,7 +104,7 @@ def plan_end(state, src, speed, lat_of_tick):
     for k in range(1, 100):
         x, y, h, v = step(x, y, h, v, sx, sy, lat_of_tick(k))
         d = math.hypot(x - sx, y - sy)
-        if k * speed >= d - 18:
+        if (k + elapsed) * speed >= d - 18:
             return math.atan2(x - sx, y - sy), d, k
     return math.atan2(x - sx, y - sy), math.hypot(x - sx, y - sy), 99
 
@@ -159,7 +159,7 @@ def work(args):
             opts, plans = family(max(8, int(d0 / speed)))
             res = []
             for name, fn in opts + [("fam", p) for p in plans]:
-                ang, d, k = plan_end(st[:4], (sx, sy), speed, fn)
+                ang, d, k = plan_end(st[:4], (sx, sy), speed, fn, max(0, rec["tick"] - rec["fire"]))
                 off = norm(ang - base)
                 gf = max(-1.5, min(1.5, off / mea * dirn))
                 hit = abs(norm(heading - ang)) * d <= HALF_BOT

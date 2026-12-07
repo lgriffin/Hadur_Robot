@@ -29,7 +29,7 @@ surf first rated, median gap 0 px, 8 to 11% on every robot. Between the plan's 8
 ## Stage 0c: family replay (`hadur-bench/tools/family_replay.py`)
 
 34,039 sampled waves, same robots. Plan-hit rate (the real bullet within half a bot width of the plan's end): three
-options 4.5%, the 60-plan family 4.6%, a +1% change (gate: a 10% cut; under 5% do not build). Limits: a
+options 10.9%, the 60-plan family 10.9%, no change (gate: a 10% cut; under 5% do not build). The plan clock starts at the wave's fire time, so the rate now sits at the real hit rate of about 10%. Limits: a
 single-view kernel scorer, the enemy's aim held fixed, walls clip and are not smoothed, one wave scored at a time.
 So timed reversals alone do not beat the three options under a plain density scorer; a gain would have to come
 from scoring, commitment or the quiet orbit.

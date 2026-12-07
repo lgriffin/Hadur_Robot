@@ -234,8 +234,10 @@ diagnosed before any line is tried.
 4. **Pick the remedy.** A knob that expresses the cause, with the value the evidence suggests; or, when no knob
    fits, the movement or gun change needed, named with its requirement-row idea. A cause that shows on many
    robots is flagged as a field-wide candidate and reported before anything is built.
-5. **Ledger.** Every robot reads one of `rca:<cause>` with its remedy and `config` status, or `at-ceiling`,
-   so the 898 robots never screened are cleared by diagnosis first and screening second.
+5. **Ledger.** The outcome of every diagnosis is kept in its own file, `hadur-bench/rca-outcomes.tsv` (robot,
+   cause, remedy, lead or none, batch), which `field_ledger.py` does not regenerate; the ledger's `config` column
+   still comes from banked lines and screened cards. A robot is cleared from `not-screened` when it has a row there
+   or reads `at-ceiling`, so the 898 robots never screened are cleared by diagnosis first and screening second.
 6. Only then S4's tuner runs, seeded with the robot's own remedy, not a blind grid.
 
 Done when: every robot in the top half has an RCA and a ledger outcome.
