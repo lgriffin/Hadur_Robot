@@ -1,11 +1,11 @@
 # Queue pc-plan-screen: progress
 
-Updated 2026-12-07 23:24:20 PC time (23:24 UTC), runner pid 134216.
+Updated 2026-12-07 23:39:29 PC time (23:39 UTC), runner pid 134216.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 4 min
-- `pilot` running
-- `learner` pending
+- `pilot` done, exit 0 in 17 min
+- `learner` running
 - `field` pending
 - `read` pending
 - `pr` pending
@@ -36,35 +36,57 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### pilot
 
-**396 of 480 battles** (82%), 0 failed. Running 8 min, 2960 battles/h, about 2 min left (ends ~23:26 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.7 overall, first 100 12.4, last 100 11.1; engine disables 0.
+**480 of 480 battles** (100%), 0 failed. Running 17 min, 1647 battles/h, about 0 min left (ends ~23:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.5 overall, first 100 12.4, last 100 10.5; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 82 | 0 | 84.42 | - | - | - | 11.9 |
-| aa | 78 | 0 | 84.51 | +0.09 (24 robots) | ±1.55 | -2.29 .. +2.46 | 11.5 |
-| pla | 77 | 0 | 85.01 | -0.13 (23 robots) | ±0.47 | -0.84 .. +0.59 | 12.0 |
-| plb | 80 | 0 | 84.15 | -0.33 (24 robots) | ±0.68 | -1.36 .. +0.71 | 11.6 |
-| plc | 79 | 0 | 83.79 | -1.35 (23 robots) | ±0.64 | -2.33 .. -0.37 | 11.7 |
+| c | 96 | 0 | 84.62 | - | - | - | 11.6 |
+| aa | 96 | 0 | 84.57 | -0.04 (24 robots) | ±1.32 | -2.06 .. +1.98 | 11.2 |
+| pla | 96 | 0 | 84.41 | -0.19 (24 robots) | ±0.44 | -0.86 .. +0.49 | 11.9 |
+| plb | 96 | 0 | 84.16 | -0.44 (24 robots) | ±0.61 | -1.37 .. +0.49 | 11.4 |
+| plc | 96 | 0 | 83.38 | -1.22 (24 robots) | ±0.60 | -2.14 .. -0.30 | 11.4 |
 
 APS = mean difference over the robots read x 24 panel robots / 24 pairings.
-A/A: aa - c +0.09 pts over 24 robots; 1% band ±1.31 (inside).
+A/A: aa - c -0.04 pts over 24 robots; 1% band ±1.19 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 396 |
+| `fails 30` | halt | ok | 0 failed of 480 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | waiting | 82 of 200 battles to read |
+| `skips 60 over 200 arms c` | halt | waiting | 96 of 200 battles to read |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 84 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### learner
+
+**295 of 2880 battles** (10%), 0 failed. Running 6 min, 3113 battles/h, about 50 min left (ends ~00:29 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.3 overall, first 100 12.6, last 100 12.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 59 | 0 | 85.54 | - | - | - | 11.8 |
+| aa | 61 | 0 | 85.42 | -0.12 (23 robots) | ±1.23 | -2.00 .. +1.77 | 12.4 |
+| pla | 59 | 0 | 85.25 | -0.24 (23 robots) | ±1.61 | -2.70 .. +2.21 | 12.3 |
+| plb | 58 | 0 | 83.47 | -1.52 (23 robots) | ±1.33 | -3.56 .. +0.53 | 12.0 |
+| plc | 58 | 0 | 82.98 | -2.51 (23 robots) | ±1.88 | -5.38 .. +0.37 | 13.1 |
+
+APS = mean difference over the robots read x 24 panel robots / 24 pairings.
+A/A: aa - c -0.12 pts over 23 robots; 1% band ±1.51 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 295 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 200 arms c` | halt | waiting | 59 of 200 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 2585 battles unrun (about 50 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-19:04:49 start livematch
-19:04:49 watching livematch: 3 stop rule(s)
-19:05:46 progress livematch: 29/124 (23%) battles, 1819/h, ETA 3 min, 0 failed, skips 6.2/battle (last 100), bb +0.25
 19:10:39 livematch exit=130 in 350 s (stopped)
 19:10:39 stopped; rerun to resume from the interrupted steps
 23:09:11 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
@@ -77,4 +99,7 @@ Stopping now would leave 84 battles unrun (about 2 min); every battle already fo
 23:16:18 livematch exit=0 in 242 s
 23:16:18 start pilot
 23:16:18 watching pilot: 4 stop rule(s)
+23:33:47 pilot exit=0 in 1049 s
+23:33:47 start learner
+23:33:47 watching learner: 4 stop rule(s)
 ```

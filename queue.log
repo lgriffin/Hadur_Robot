@@ -35,3 +35,6 @@
 23:16:18 livematch exit=0 in 242 s
 23:16:18 start pilot
 23:16:18 watching pilot: 4 stop rule(s)
+23:33:47 pilot exit=0 in 1049 s
+23:33:47 start learner
+23:33:47 watching learner: 4 stop rule(s)
