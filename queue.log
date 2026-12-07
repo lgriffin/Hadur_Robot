@@ -61,3 +61,5 @@
 18:47:31 progress scan: 12253/12258 (100%) battles, 442/h, ETA 1 min, 9 failed, skips 18.1/battle (last 100), aa +0.14, hp -0.02, bm -1.30, mb -1.72, bb +1.34
 19:01:35 STOP scan by rule stall 30m: last battle 30 min ago; 12253 battles fought and kept, 5 battles left unrun (about 0 min)
 19:01:36 scan exit=75 in 36317 s (halted, stall 30m)
+19:01:40 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1259
+19:01:40 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
