@@ -3,9 +3,9 @@
 What was read, what was screened, what came out. Every figure is a cloud bench read (35 rounds, truth logs, the
 live constant), labelled as measured. Each line was screened on 12 fresh seeds against master (`c`) and its A/A copy.
 
-## Root causes, 191 robots against DrussGT 3.1.20
+## Root causes, 157 robots against DrussGT 3.1.20 (this thread) on top of ranks 1-400 (#1210)
 
-Batches: ranks 401-446 (46 robots), then 48 + 48 + 15 further top-half robots by APS at stake (from
+Batches: ranks 401-446 (46 robots), then 48 + 48 + 15 further top-half robots by APS at stake (157 in all; with the 400 robots of #1210 that is 557 of the 595 in the top half, the remaining 38 were claimed by other boxes) (from
 `dodge-study/ranked-aps-at-stake.tsv`), 3 seeds each. Tables: `rca-notscreened-b11` to `b14` in the shared folder.
 
 - 2 to 8 robots a batch are 2 or more points behind DrussGT; the rest are at par or ahead of it. The robots that
