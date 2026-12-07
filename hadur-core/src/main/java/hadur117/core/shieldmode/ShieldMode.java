@@ -62,6 +62,17 @@ import java.util.Locale;
  * fired) or {@code unshielded} (no shield fired at a later bullet); {@code ordinal} counts the
  * round's enemy bullets from 0 and {@code predicted} is 1 when a predictor was exact.</p>
  *
+ * <p><b>The crossing shield (SHIELD-42).</b> For a shield-listed opponent whose config line sets
+ * {@code shd.cross=1}, the heading of each enemy bullet is the head-on guess its recent bullets
+ * fit most tightly ({@link CrossAim}), the shot is the cheapest one whose path truly crosses the
+ * bullet's ({@link CrossShot}), and the exits are the round's: inside {@link #CROSS_NEAR} px the
+ * duel drives until {@link #CROSS_BACK} px; {@link #CROSS_WILD_HITS} wild hits among the last
+ * {@link #CROSS_RECENT} enemy bullets ({@code wild}), {@link #CROSS_QUIET_TICKS} ticks with no
+ * enemy shot while it is not behind on energy ({@code quiet}) or our energy under
+ * {@link #CROSS_SPENT} ({@code spent}) hand the rest of the round to the duel. The battle is
+ * left only after {@link #CROSS_STAY_DAMAGE} damage taken while shielding. Off for every
+ * opponent no such line names.</p>
+ *
  * <p>Plain Java and the engine's physics only; deterministic (CORE-2, RES-6), and every
  * list is bounded (RES-2).</p>
  */
@@ -92,6 +103,24 @@ public final class ShieldMode {
     public static final double YIELD_BACK = 250;
     /** Ticks without an enemy shot after which we fire at it anyway. */
     public static final int IDLE_TICKS = 32;
+    /** SHIELD-42: inside this gap, px, the crossing shield hands the drive to the duel. */
+    public static final double CROSS_NEAR = 110;
+    /** SHIELD-42: the gap, px, past which the crossing shield takes the drive back. */
+    public static final double CROSS_BACK = 160;
+    /** SHIELD-42: the wild hits among the last {@link #CROSS_RECENT} enemy bullets that end the round's shielding. */
+    public static final int CROSS_WILD_HITS = 3;
+    /** SHIELD-42: the enemy bullets a wild hit is counted over. */
+    public static final int CROSS_RECENT = 6;
+    /** SHIELD-42: a hit is wild at this power or more, off the planned heading by more than {@link #CROSS_WILD_ERROR}. */
+    public static final double CROSS_WILD_POWER = 1.0;
+    /** SHIELD-42: the aim error, radians, past which a hit is wild. */
+    public static final double CROSS_WILD_ERROR = 1e-3;
+    /** SHIELD-42: ticks without an enemy shot after which the round's shielding ends, unless the enemy is behind on energy. */
+    public static final int CROSS_QUIET_TICKS = 250;
+    /** SHIELD-42: under this energy of ours the round's shielding ends. */
+    public static final double CROSS_SPENT = 0.3;
+    /** SHIELD-42: the damage taken while shielding after which the crossing shield is off for the battle. */
+    public static final double CROSS_STAY_DAMAGE = 800;
 
     /** SHIELD-17: the enemy's weight against one wall's in the opening drive's anti-gravity. */
     static final double MOVE_ENEMY_WEIGHT = 3;
@@ -229,6 +258,8 @@ public final class ShieldMode {
         double power;
         double speed;
         final double[] headings = new double[MAX_BASES];
+        /** SHIELD-42: the crossing shield's head-on guesses. */
+        final double[] guesses = new double[CrossAim.CANDIDATES];
         double direction = 1;
         boolean shieldTried;
         boolean shieldFired;
@@ -318,6 +349,17 @@ public final class ShieldMode {
     /** CONF-2: SHIELD-25's floor power and SHIELD-36's hit count for this opponent ({@link #FLOOR_POWER} and {@link #MAX_UNPREDICTED_HITS} unless a config sets them). */
     private double floorPower = FLOOR_POWER;
     private int bailHits = MAX_UNPREDICTED_HITS;
+    /** SHIELD-42: the crossing shield plays against this opponent (a config line's {@code shd.cross=1} on a shield-listed opponent). */
+    private boolean cross;
+    /** SHIELD-42: which head-on guess this opponent's bullets follow. */
+    private final CrossAim crossAim = new CrossAim();
+    /** SHIELD-42: the wild hits that end a round's shielding ({@link #CROSS_WILD_HITS} unless a config sets {@code shd.bail-hits}). */
+    private int crossWildHits = CROSS_WILD_HITS;
+    /** SHIELD-42: the bullet damage taken while the crossing shield was on, this battle. */
+    private double crossTaken;
+    /** SHIELD-42: whether each of the round's last enemy bullets was a wild hit, and how many are kept. */
+    private final boolean[] crossWild = new boolean[CROSS_RECENT];
+    private int crossSeen;
     private boolean listed;
     private boolean battleOff;
     private boolean roundOff;
@@ -432,6 +474,17 @@ public final class ShieldMode {
         enemyShotsThisRound = 0;
         enemyFiredThisRound = false;
         openingTicks = 0;
+        crossSeen = 0;
+        java.util.Arrays.fill(crossWild, false);
+    }
+
+    /**
+     * SHIELD-42: whether the crossing shield plays against this battle's opponent.
+     *
+     * @return true for a shield-listed opponent whose config line sets {@code shd.cross=1}
+     */
+    public boolean cross() {
+        return cross;
     }
 
     /**
@@ -587,6 +640,12 @@ public final class ShieldMode {
             step = cfg.get(Knob.SHD_STEP, step);
             bailHits = (int) cfg.get(Knob.SHD_BAIL_HITS, MAX_UNPREDICTED_HITS);
             if (cfg.has(Knob.SHD_BAIL_HITS) && onList) roundBail = true;
+            // SHIELD-42: the crossing shield, for a shield-listed opponent only; its own battle exit and wild-hit count.
+            cross = onList && cfg.on(Knob.SHD_CROSS, false);
+            if (cross) {
+                stayDamage = cfg.get(Knob.SHD_STAY, CROSS_STAY_DAMAGE);
+                crossWildHits = (int) cfg.get(Knob.SHD_BAIL_HITS, CROSS_WILD_HITS);
+            }
             if (listed) seedAim(list.aimFor(name));
         }
         if (!listed) return;
@@ -710,6 +769,13 @@ public final class ShieldMode {
         // SHIELD-16: Saguaro's, the base from the tick before turned the same way.
         w.headings[4] = Angles.normalAbsoluteAngle(w.headings[design.prior ? 0 : 1]
             + Angles.normalRelativeAngle(at[4] - before[4]));
+        // SHIELD-42: all head-on at where we stood on the tick before: from the enemy's spot that tick,
+        // the same turned by its body turn on the firing tick, from its firing point, and from where
+        // its velocity was taking it.
+        w.guesses[0] = w.headings[0];
+        w.guesses[1] = Angles.normalAbsoluteAngle(w.headings[0] + Angles.normalRelativeAngle(at[4] - before[4]));
+        w.guesses[2] = w.headings[1];
+        w.guesses[3] = w.headings[2];
         w.direction = before[6];
         w.ordinal = enemyShotsThisRound++;
         if (waves.size() >= MAX_WAVES) waves.remove(0);
@@ -734,6 +800,9 @@ public final class ShieldMode {
         boolean wasActive = active();
         EnemyWave w = findWave(time, power, x, y);
         boolean predicted = false;
+        // SHIELD-42: how far the bullet flew from the heading the shot was planned against, before it teaches anything.
+        double aimError = w == null ? Double.POSITIVE_INFINITY
+            : Math.abs(Angles.normalRelativeAngle(heading - aimHeading(w)));
         if (w != null) {
             w.resolved = true;
             predicted = learn(w, heading);
@@ -745,6 +814,10 @@ public final class ShieldMode {
         // SHIELD-35: so is a hit taken while the drive is yielded.
         if (yielded) return;
         budget.damageTaken(power);
+        if (cross) {
+            crossHit(time, power, predicted, aimError);
+            return;
+        }
         if (onTrial && !battleOff) {
             trialDamage += Rules.getBulletDamage(power);
             trialHits++;
@@ -774,6 +847,37 @@ public final class ShieldMode {
         } else if (hitsThisRound >= MIN_HITS_TO_JUDGE && hitsThisRound > interceptsThisRound) {
             leaveRound(time, "outhit");
         }
+    }
+
+    /**
+     * SHIELD-42: a hit while the crossing shield plays. Only a hit taken while shielding counts.
+     * The battle is left once such hits have done more than the stay damage, never on SHIELD-6's
+     * budget; the round is left once {@link #crossWildHits} of the last {@link #CROSS_RECENT}
+     * enemy bullets were wild hits, and the next round shields again.
+     */
+    private void crossHit(long time, double power, boolean predicted, double aimError) {
+        if (!active()) return;
+        hitsThisRound++;
+        if (!predicted) unpredictedThisRound++;
+        crossTaken += Rules.getBulletDamage(power);
+        if (crossTaken > stayDamage) {
+            leaveBattle(time, "damage");
+            return;
+        }
+        crossBullet(power >= CROSS_WILD_POWER && aimError > CROSS_WILD_ERROR);
+        int wild = 0;
+        for (int i = 0; i < Math.min(crossSeen, CROSS_RECENT); i++) if (crossWild[i]) wild++;
+        if (wild >= crossWildHits) leaveRound(time, "wild");
+    }
+
+    /** SHIELD-42: one more of the round's enemy bullets has ended, as a wild hit or not. */
+    private void crossBullet(boolean wild) {
+        crossWild[crossSeen++ % CROSS_RECENT] = wild;
+    }
+
+    /** SHIELD-42: the heading a wave's bullet is planned against: the trusted guess, or the best predictor's. */
+    private double aimHeading(EnemyWave w) {
+        return cross ? crossAim.heading(w.guesses) : predicted(w, bestPredictor());
     }
 
     /** Why a bullet that hit us got through, for its {@code SB} record. */
@@ -812,6 +916,7 @@ public final class ShieldMode {
             }
         }
         offsetSamples++;
+        if (cross) crossAim.add(w.guesses, heading);
         return predicted;
     }
 
@@ -856,6 +961,7 @@ public final class ShieldMode {
             if (design.learn && !Double.isNaN(enemyHeading)) learn(w, enemyHeading);
         }
         if (active()) interceptsThisRound++;
+        if (cross && active()) crossBullet(false);
         if (onTrial && !battleOff) {
             trialDown++;
             trialFailed(time);
@@ -914,7 +1020,7 @@ public final class ShieldMode {
             telemetry.emit(String.format(Locale.ROOT, "SP,%d,%d,%d,%d,%.9f,%d,%d,%d",
                 round, tick, bases, k, offsetOf(k), exactHits[k], offsetSamples, openingTicks));
         }
-        if (!battleOff && budget.exceeded()) leaveBattle(tick, "budget");
+        if (!battleOff && !cross && budget.exceeded()) leaveBattle(tick, "budget");
     }
 
     /**
@@ -1008,7 +1114,17 @@ public final class ShieldMode {
         if (breaking(s)) return null;
         // SHIELD-11: no exit inside the round; an enemy that has not fired by tick 300 ends
         // the mode for the battle. Checked before a SHIELD-35 yield so a yield never defers it.
-        if (design.stay && !enemyFiredThisRound && s.time >= ShieldDesign.SILENT_TICKS) {
+        if (cross) {
+            // SHIELD-42: the round's exits; the battle is never left for a silent enemy.
+            if (s.energy < CROSS_SPENT) {
+                leaveRound(s.time, "spent");
+                return null;
+            }
+            if (s.time - lastEnemyShot >= CROSS_QUIET_TICKS && s.enemyEnergy >= s.energy) {
+                leaveRound(s.time, "quiet");
+                return null;
+            }
+        } else if (design.stay && !enemyFiredThisRound && s.time >= ShieldDesign.SILENT_TICKS) {
             leaveBattle(s.time, "silent");
             return null;
         }
@@ -1091,15 +1207,21 @@ public final class ShieldMode {
      * passes {@link #YIELD_BACK} px. At that range no interception flies in time.
      */
     private boolean yielding(Situation s) {
-        if (!closeYield) return yielded = false;
+        if (!closeYield && !cross) return yielded = false;
         double gap = Math.hypot(s.enemyX - s.x, s.enemyY - s.y);
-        if (gap < BREAK_RANGE) yielded = true;
-        else if (gap > YIELD_BACK) yielded = false;
+        // SHIELD-42: the crossing shield hands over later and takes the drive back sooner.
+        if (gap < (cross ? CROSS_NEAR : BREAK_RANGE)) yielded = true;
+        else if (gap > (cross ? CROSS_BACK : YIELD_BACK)) yielded = false;
         return yielded;
     }
 
     private boolean canFire(Plan p, Situation s) {
         if (!s.mayFire || s.gunHeat > 0 || s.energy <= p.power) return false;
+        if (cross) {
+            // SHIELD-42: fire only when the bullet, from here at this gun heading, truly crosses.
+            long last = ShieldGeometry.lastTurnBeforeContact(p.wave.ox, p.wave.oy, p.wave.time, p.wave.speed, s.x, s.y);
+            return CrossShot.crosses(flight(p.wave), s.x, s.y, s.time, s.gunHeading, p.power, last);
+        }
         if (Math.hypot(s.x - p.x, s.y - p.y) < 1e-6) {
             return Math.abs(Angles.normalRelativeAngle(s.gunHeading - p.angle)) <= p.width / 2;
         }
@@ -1121,7 +1243,7 @@ public final class ShieldMode {
         for (EnemyWave w : waves) {
             if (w.resolved || w.shieldTried) continue;
             if (w.speed * (s.time - w.time) > Math.hypot(s.x - w.ox, s.y - w.oy)) continue;
-            if (crossesBody(w.ox, w.oy, predicted(w, k), s.x, s.y)) return w;
+            if (crossesBody(w.ox, w.oy, cross ? aimHeading(w) : predicted(w, k), s.x, s.y)) return w;
         }
         return null;
     }
@@ -1134,11 +1256,63 @@ public final class ShieldMode {
 
     private ShieldGeometry.Shadow shadow(EnemyWave w, double x, double y, long fireTime, double power) {
         long last = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, x, y);
-        return ShieldGeometry.solve(w.ox, w.oy, w.time, w.speed, predicted(w, bestPredictor()),
+        return ShieldGeometry.solve(w.ox, w.oy, w.time, w.speed, aimHeading(w),
             x, y, fireTime, 20 - 3 * power, last);
     }
 
+    /** SHIELD-42: a wave's bullet along the heading it is planned against. */
+    private CrossShot.Flight flight(EnemyWave w) {
+        return new CrossShot.Flight(w.ox, w.oy, w.time, w.speed, aimHeading(w));
+    }
+
+    /**
+     * SHIELD-42: the crossing shield's plan for a wave: the best-scoring shot from where we stand
+     * over the ticks the gun could fire in. The step aside is tried only when no shot from here
+     * forgives {@link CrossShot#FORGIVEN_ENOUGH} of aim error, kept clear of the ticks the enemy
+     * aims its next shot from, and taken only when it scores higher.
+     */
+    private Plan crossPlan(EnemyWave w, Situation s) {
+        CrossShot.Limits lim = new CrossShot.Limits();
+        lim.minPower = floor ? floorPower : 0.1;
+        lim.maxPower = Math.min(3.0, s.energy - 0.1);
+        if (lim.maxPower < lim.minPower) return null;
+        lim.now = s.time;
+        lim.earliest = s.time + Math.max(1, ticksUntilCool(s.gunHeat, s.coolingRate));
+        lim.lastTurn = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, s.x, s.y);
+        lim.gunHeading = s.gunHeading;
+        lim.affordable = Math.max(0.1, w.power * s.energy / Math.max(s.enemyEnergy, 0.1));
+        lim.coolingRate = s.coolingRate;
+        // The enemy's next bullet is seen the tick after it leaves, and a shot at it goes the tick after that.
+        lim.coolBy = enemyNextFire + 2;
+        CrossShot.Flight b = flight(w);
+        CrossShot.Shot pick = CrossShot.best(b, s.x, s.y, lim);
+        double wiggle = 0;
+        if (pick == null || pick.forgiven < CrossShot.FORGIVEN_ENOUGH) {
+            double side = wiggleSide * step;
+            lim.blockedFrom = enemyNextFire - 3;
+            lim.blockedTo = enemyNextFire;
+            CrossShot.Shot aside = CrossShot.best(b, s.x + Math.sin(s.heading) * side,
+                s.y + Math.cos(s.heading) * side, lim);
+            if (aside != null && (pick == null || aside.score > pick.score)) {
+                pick = aside;
+                wiggle = side;
+            }
+        }
+        if (pick == null) return null;
+        Plan p = new Plan();
+        p.wave = w;
+        p.fireTime = pick.fireTime;
+        p.x = pick.x;
+        p.y = pick.y;
+        p.wiggle = wiggle;
+        p.angle = pick.angle;
+        p.width = 2 * pick.forgiven;
+        p.power = pick.power;
+        return p;
+    }
+
     private Plan buildPlan(EnemyWave w, Situation s) {
+        if (cross) return crossPlan(w, s);
         long earliest = s.time + Math.max(1, ticksUntilCool(s.gunHeat, s.coolingRate));
         long last = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, s.x, s.y);
         for (long fireTime = earliest; fireTime < last; fireTime++) {
