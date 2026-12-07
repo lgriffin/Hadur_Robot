@@ -1,0 +1,6 @@
+# pc-cross (BENCH-332): c is master, aa its A/A copy; sv and svk are pc-starve's shield policy arms (the panel on the shield list, SHIELD-36's round bail, SHIELD-11's battle exit off; svk adds SHIELD-35's close-range yield); cx is master with the panel on the shield list and SHIELD-42's crossing shield on for each. prep adds ru, the removed rival, whose jar is placed by hand.
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+sv | hadur117.Hadur 3.25.1mtrbx0 | bisect/hadur117.Hadur_3.25.1mtrbx0.jar
+svk | hadur117.Hadur 3.25.1mtkyrbx0 | bisect/hadur117.Hadur_3.25.1mtkyrbx0.jar
+cx | hadur117.Hadur 3.25.1mtcx | bisect/hadur117.Hadur_3.25.1mtcx.jar
