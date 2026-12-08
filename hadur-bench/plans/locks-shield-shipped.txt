@@ -14,3 +14,8 @@ kawigi.nano.ThnikkaBot 0.9
 dmh.robocode.robot.YellowBird 0.12
 # round 43 (PR #1156)
 tobe.calypso.Calypso 4.1
+# round 55 (PR #1270)
+mcb.Audace 1.3
+stelo.MatchupMicro 1.2
+ry.LightningBug 1.0
+bvh.mini.Mjolnir 0.3
