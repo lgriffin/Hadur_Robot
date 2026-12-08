@@ -1,0 +1,25 @@
+{
+ "plan": "pc-starve",
+ "updated": 1796701177.7479925,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "pilot": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
