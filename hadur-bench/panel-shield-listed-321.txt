@@ -311,3 +311,7 @@ mcb.Audace 1.3 | pc-locks55 | mcb.Audace_1.3.jar
 stelo.MatchupMicro 1.2 | pc-locks55 | stelo.MatchupMicro_1.2.jar
 ry.LightningBug 1.0 | pc-locks55 | ry.LightningBug_1.0.jar
 bvh.mini.Mjolnir 0.3 | pc-locks55 | bvh.mini.Mjolnir_0.3.jar
+aw.Gilgalad 1.99.5c | pc-locks56 | aw.Gilgalad_1.99.5c.jar
+stelo.MatchupMini 1.1 | pc-locks56 | stelo.MatchupMini_1.1.jar
+stelo.MatchupAGF 1.1 | pc-locks56 | stelo.MatchupAGF_1.1.jar
+tm.Yuugao 1.0 | pc-locks56 | tm.Yuugao_1.0.jar

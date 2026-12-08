@@ -19,3 +19,8 @@ mcb.Audace 1.3
 stelo.MatchupMicro 1.2
 ry.LightningBug 1.0
 bvh.mini.Mjolnir 0.3
+# round 56 (PR #1271)
+aw.Gilgalad 1.99.5c
+stelo.MatchupMini 1.1
+stelo.MatchupAGF 1.1
+tm.Yuugao 1.0
