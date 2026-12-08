@@ -1,5 +1,7 @@
 mcb.Audace 1.3	mtky	0	0
 nova.Snow 1.0	pl	mov.plan=257,mov.plan-margin=0.1
+stelo.MatchupMicro 1.2	cx	shd.cross=1
+ry.LightningBug 1.0	cx	shd.cross=1
 zen.Mirage 0.9.5	aa	0	0
 ags.rougedc.RougeDC willow	aa	0	0
 bvh.mini.Wodan 0.50	aa	0	0

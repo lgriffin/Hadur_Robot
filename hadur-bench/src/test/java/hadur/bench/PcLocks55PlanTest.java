@@ -13,10 +13,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-331: the round 55 pc-locks card (Audace mtky, Snow pl) (plans/pc-locks55.queue), its own files beside earlier rounds. */
+/** BENCH-333: the round 55 pc-locks card (Audace mtky, Snow pl, MatchupMicro and LightningBug cx) (plans/pc-locks55.queue), its own files beside earlier rounds. */
 class PcLocks55PlanTest {
 
-    private static final String[] LEVERS = {"mtky", "pl"};
+    private static final String[] LEVERS = {"mtky", "pl", "cx"};
 
     private static List<String> names(String file) throws IOException {
         return Files.readAllLines(Path.of(file)).stream()
@@ -24,7 +24,7 @@ class PcLocks55PlanTest {
     }
 
     @Test
-    @Tag("BENCH-331")
+    @Tag("BENCH-333")
     @DisplayName("pc-locks55: own panel, picks and arms; c/aa and one lever arm on 48 fresh seeds after the live-match check; a 0-margin gate; a results PR")
     void overnightCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-locks55.queue"));
@@ -41,7 +41,8 @@ class PcLocks55PlanTest {
         for (String n : panel) assertTrue(!broken.contains(n), n + " loads on the bench engine (BENCH-267)");
         String arms = Files.readString(Path.of("plans/pc-locks55.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |"));
-        assertTrue(arms.contains("\nmtky | hadur117.Hadur " + version + "mtky |") && arms.contains("\npl | hadur117.Hadur " + version + "pl |"), "arms");
+        assertTrue(arms.contains("\nmtky | hadur117.Hadur " + version + "mtky |") && arms.contains("\npl | hadur117.Hadur " + version + "pl |")
+            && arms.contains("\ncx | hadur117.Hadur " + version + "mtcx |"), "arms");
         assertTrue(queue.contains("lock_prep.py plans/locks55-pick.tsv panel-locks55.txt plans/pc-locks55.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
@@ -55,7 +56,7 @@ class PcLocks55PlanTest {
             assertTrue(step.contains("  after: " + prev + "\n"), a + " after " + prev);
             prev = "lock-" + a;
         }
-        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-pl\n"), "the gate waits for the last lever arm");
+        assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-cx\n"), "the gate waits for the last lever arm");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks55.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks55") && queue.contains("open_results_pr.sh claude/pc-locks55-results"));
@@ -63,5 +64,6 @@ class PcLocks55PlanTest {
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks55-pick.tsv"));
         assertTrue(pickRows.contains("mcb.Audace 1.3\tmtky\t0\t0"), "Audace on mtky");
         assertTrue(pickRows.contains("nova.Snow 1.0\tpl\tmov.plan=257,mov.plan-margin=0.1"), "Snow on pl");
+        assertTrue(pickRows.contains("stelo.MatchupMicro 1.2\tcx\tshd.cross=1") && pickRows.contains("ry.LightningBug 1.0\tcx\tshd.cross=1"), "the crossing shield on two robots");
     }
 }

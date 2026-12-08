@@ -272,7 +272,9 @@ def main(pick, panel, base_arms, outdir):
                 cpath = os.path.join(outdir, arm + ".cfg")
                 with open(cpath, "w") as g:
                     g.write("".join(c + "\n" for c in cfgs[arm]))
-                f.write("CONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh cfglist\n" % (cpath.replace(os.sep, "/"), arm))
+                # cx (SHIELD-42): the robot joins the shield list and takes a shd.cross=1 line, so the build is slistadd,cfglist
+                add = "SHIELD_ADD=%s " % path.replace(os.sep, "/") if arm == "cx" else ""
+                f.write("%sCONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh %s\n" % (add, cpath.replace(os.sep, "/"), arm, "slistadd,cfglist" if add else "cfglist"))
                 continue
             flavours, envs = LEVERS[arm]
             paths = {}
