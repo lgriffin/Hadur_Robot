@@ -1,0 +1,19 @@
+# Build & publish this Tutors course straight from Git.
+# In Netlify, connect the repository and set the base directory to "course".
+# The course rules run in the repository's "course" workflow on every change.
+
+[build]
+  command = "deno run -A jsr:@tutors/tutors@5.3.0"
+  publish = "json"
+
+# The site is read by the tutors.dev reader, which fetches tutors.json
+# cross-origin - allow that, and bounce direct visits to the reader.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
