@@ -1,0 +1,35 @@
+# pc-path-compare (BENCH-341): where each arm's path puts us when the enemy fires, and how much of the hit-rate gap to master that explains, read from truth logs the PC already holds. A read of existing logs: no battle runs, no robot changes, nothing ships.
+#
+# Why it should win (the PC card rule of 2026-11-03): the plan surf takes more damage than master at the same hit rate on us, and its plans are driven as drawn, so the loss is in the plan choice; the leaders' edge on the learners is not their reversal count.
+# A 20-robot read on the cloud box (master, BeepBoop, Nullstride, 8 seeds, tools/path_compare.py) found the leaders stand 25-60 px nearer the walls, but that where a bullet's firer found us (wall distance, distance, reversals in the flight,
+# ticks since the last reversal) explains under a fifth of their lead: they are hit 1-3 points less often in the SAME wall, distance and reversal bin. This card says, robot by robot, which robots the leaders' edge IS a different stand
+# (a per-robot distance or wall line can reach it) and which it is not (the danger prices must change), for 539 robots against BeepBoop and DrussGT, for the 40 robots with the most APS at stake against the rival and the other references, and for
+# the 24 learners against the plan surf. The cloud reads 80 battles an hour; this card reads about 8,000 logs, under an hour on the PC.
+#
+# Needs the truth logs of three earlier cards under work/ on the PC that ran them: pc-leader-trace-scan (539 robots, c bb dg), pc-sixref-top (40 robots, c bb dg sg ic ns ru) and, when it has run, pc-plan-price-scan (24 learners, ctr plt).
+# A read whose work directory is missing says so and is skipped. Nothing here needs new seeds.
+#
+# Stop rule: no output for 60 minutes. ALERT opens an issue on any stop.
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-path-compare --fresh
+# The card then opens the results PR claude/pc-path-compare-results.
+#
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+leaders | test -d work/pc-leader-trace-scan/battles && python3 tools/path_compare.py work/pc-leader-trace-scan c ${OUT}/pc-path-compare-leaders.tsv --arms c bb dg --jobs 16 || echo "work/pc-leader-trace-scan is missing: leaders read skipped"
+  stop: stall 60m
+
+sixref | test -d work/pc-sixref-top/battles && python3 tools/path_compare.py work/pc-sixref-top c ${OUT}/pc-path-compare-sixref.tsv --jobs 16 || echo "work/pc-sixref-top is missing: sixref read skipped"
+  after: leaders
+  stop: stall 60m
+
+plan | test -d work/pc-plan-price-scan/battles && python3 tools/path_compare.py work/pc-plan-price-scan ctr ${OUT}/pc-path-compare-plan.tsv --jobs 16 || echo "work/pc-plan-price-scan is missing: plan read skipped"
+  after: sixref
+  stop: stall 60m
+
+pr | bash tools/open_results_pr.sh claude/pc-path-compare-results "Where each arm's path puts us when the enemy fires: leaders, the rival and the plan surf against master, from the PC's truth logs" $(ls ${OUT}/pc-path-compare-*.md ${OUT}/pc-path-compare-*.tsv 2>/dev/null)
+  after: plan
