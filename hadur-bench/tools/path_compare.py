@@ -259,7 +259,7 @@ def write_md(path, counts, arms, ctrl):
             lines.append("| %s | %s |" % (label(edges, b), " | ".join(cells)))
         lines.append("| all | " + " | ".join("-" if a not in p else "%.2f" % (100 * p[a][2]) for a in arms) + " |")
         lines.append("")
-    lines += ["## Shot down by our bullets (share of the enemy bullets fired at us, every opponent weighs the same)", "",
+    lines += ["## Shot down by our bullets, INFERRED (bullet vanished with no hit, wall or pass seen; share of enemy bullets with a resolved outcome, every opponent weighs the same)", "",
               "| arm | shot down % |", "|---|---:|"]
     for a in arms:
         v = [counts[(o, a, "shotdown", 0)] for o in opps if (o, a, "shotdown", 0) in counts]
@@ -328,8 +328,10 @@ def main():
         arms = [a.control] + arms
     counts = work_counts(a.work, arms, a.min_power, a.jobs)
     arms = arms or sorted({k[1] for k in counts})
-    have = {k[1] for k in counts}
-    if a.control not in have or len(have) < 2:
+    have = {k[1] for k in counts if k[2] != "shotdown"}
+    usable = any(a.control != arm and rates(counts, o, arm, "wall") is not None and rates(counts, o, a.control, "wall") is not None
+                 for o in {k[0] for k in counts} for arm in have)
+    if a.control not in have or len(have) < 2 or not usable:
         sys.exit("no bullets for control %s or for any other arm in %s (arms seen: %s)" % (
             a.control, a.work, ", ".join(sorted(have)) or "none"))
     with open(a.out, "w", encoding="utf-8") as f:
