@@ -1,6 +1,5 @@
-# 1v1 cloud locks, round 58 (BENCH-344): POISON-3 stop-and-go timing on BaronTrozo and Crisis, 48 fresh PC seeds, padded with eleven robots for the A/A check
-barontrozo.BaronTrozo 1.7.6 | rank173-band3 | barontrozo.BaronTrozo_1.7.6.jar
-ary.Crisis 1.0 | rank378-band4 | ary.Crisis_1.0.jar
+# 1v1 cloud locks, round 58 (BENCH-345): the movement distance 560 on gf.Centaur.Centaur 0.6.7, 48 fresh PC seeds, padded with eleven robots for the A/A check
+gf.Centaur.Centaur 0.6.7 | rank192-band3 | gf.Centaur.Centaur_0.6.7.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
 bvh.mini.Wodan 0.50 | rank315-band4 | bvh.mini.Wodan_0.50.jar

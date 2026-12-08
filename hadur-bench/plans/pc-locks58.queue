@@ -1,18 +1,15 @@
-# 1v1, cloud locks to the PC (BENCH-344), round 58: 48 fresh seeds at the live turn time.
-# Round 58 carries one lever, POISON-3 (arm pg: a config line `mov.stop-go=N,mov.stop-go-adapt=1`), on two robots. The reverse crawl of stop-and-go
-# is timed from the gaps the enemy's gun has actually left after shots of the same heat, not the heat model alone. Both robots were screened on
-# 12 fresh cloud seeds (607001+, c and its A/A copy aa as controls) and kept a 95% low end above zero against both:
-#   barontrozo.BaronTrozo 1.7.6   +22.0 (low end +19.1) vs c, +21.3 (+19.0) vs aa   (mov.stop-go=2)
-#   ary.Crisis 1.0                +6.2 (+4.8) vs c, +5.0 (+4.1) vs aa               (mov.stop-go=1)
-# The same timing on the other 57 names of the rival's stop-and-go list was flat or lost (mean -2.2 over 59, 4 seeds), and Fuatisha, ChumbaMini and Yoda
-# failed their 12-seed locks, so only these two are carried. Eleven padding robots (round 57's) feed the A/A check on arm aa.
+# 1v1, cloud locks to the PC (BENCH-345), round 58: 48 fresh seeds at the live turn time.
+# Round 58 carries one lever, a movement distance of 560 px (config line mov.dist=560, arm kd56), on gf.Centaur.Centaur 0.6.7. Truth logs of master
+# against BeepBoop show BeepBoop fights Centaur about 55 px farther out (73% of the enemy's bullets fired from beyond 500 px against master's 43%),
+# and master's extra hits come at 300 to 500 px. A 16-seed cloud lock (seeds 600501+, c and its A/A copy aa as controls) held:
+#   gf.Centaur.Centaur 0.6.7   +2.87 (95% low end +0.29) vs c, +1.63 (+0.05) vs aa; master scores 84.2
+# The A/A low end is borderline, so the PC read decides. The same line failed on Dapps and Swim and stays off them.
+# Eleven padding robots (round 57's) feed the A/A check on arm aa.
 # The PC reads 48 fresh seeds from 195000 and a line ships only on the PC's own read.
 #
 # Why it should win (the PC card rule of 2026-11-03):
-#   - Per-opponent tailoring: the lines name two robots; every other robot, team and melee play bit for bit as master.
-#   - Cause, from cloud truth logs: both opponents aim at our state on the tick they fire. Master's reverse crawl lands one tick before that shot in
-#     only 32 to 66% of shots (the gun fires a tick or two off the heat model); POISON-3 learns the gap and lands it 1 tick before in about 98%,
-#     which is where the rival's play on the same robots puts it (hit 0.2% v master's 8 to 9%).
+#   - Per-opponent tailoring: one line names one robot; every other robot, team and melee play bit for bit as master.
+#   - Cause, from truth logs: master fights Centaur closer than BeepBoop does, and the extra hits are at 300 to 500 px; 560 px keeps the gap near BeepBoop's.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
@@ -20,7 +17,7 @@
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-locks58 --fresh
-# 124 live-match battles and 13 robots x 2 arms x 48 = 1248 lock battles, plus two robots on pg (96): 124 + 1248 + 96 = 1468. Allow 3 hours.
+# 124 live-match battles and 12 robots x 2 arms x 48 = 1152 lock battles, plus one robot on kd56 (48): 124 + 1152 + 48 = 1324. Allow 3 hours.
 #
 set V = 3.25.1
 set P = --parallel 16 --no-truth-log --failed-ok
@@ -29,7 +26,7 @@ set W = work/pc-locks58
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && python3 tools/lock_prep.py plans/locks58-pick.tsv panel-locks58.txt plans/pc-locks58.arms ${W}-prep && bash ${W}-prep/build.sh && test -f bisect/hadur117.Hadur_${V}pg.jar && for a in pg; do awk -F"\t" -v a=$a '$2 == a {print $1 " |"}' plans/locks58-pick.tsv > ${W}-prep/$a.names && grep -F -f ${W}-prep/$a.names panel-locks58.txt > ${W}-prep/$a.panel && grep "^$a |" ${W}-prep/lock.arms > ${W}-prep/$a.arms || exit 1; done && grep -E "^(c|aa) [|]" ${W}-prep/lock.arms > ${W}-prep/ctl.arms && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-locks58.txt && for j in $(grep -hv "^#" panel-locks58.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && python3 tools/lock_prep.py plans/locks58-pick.tsv panel-locks58.txt plans/pc-locks58.arms ${W}-prep && bash ${W}-prep/build.sh && test -f bisect/hadur117.Hadur_${V}kd56.jar && for a in kd56; do awk -F"\t" -v a=$a '$2 == a {print $1 " |"}' plans/locks58-pick.tsv > ${W}-prep/$a.names && grep -F -f ${W}-prep/$a.names panel-locks58.txt > ${W}-prep/$a.panel && grep "^$a |" ${W}-prep/lock.arms > ${W}-prep/$a.arms || exit 1; done && grep -E "^(c|aa) [|]" ${W}-prep/lock.arms > ${W}-prep/ctl.arms && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-locks58.txt && for j in $(grep -hv "^#" panel-locks58.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-locks58-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-locks58-livematch.md
   after: prep
@@ -46,10 +43,10 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-locks58.txt --seeds 48 --seed-base
   stop: skips 60 over 24
   stop: stall 30m
 
-stage | for a in pg; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
+stage | for a in kd56; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
   after: lock
 
-lock-pg | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pg.panel --seeds 48 --seed-base 195000 --arms ${W}-prep/pg-c.arms --out ${W}-pg --label pc-locks58-pl --shuffle-jobs
+lock-kd56 | ./bench-top20.sh ${C} ${P} --set ${W}-prep/kd56.panel --seeds 48 --seed-base 195000 --arms ${W}-prep/kd56-c.arms --out ${W}-kd56 --label pc-locks58-pl --shuffle-jobs
   after: stage
   watch: field=1217
   stop: fails 30
@@ -58,8 +55,8 @@ lock-pg | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pg.panel --seeds 48 --seed-
   stop: stall 30m
 
 
-gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in pg; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); rows=list(csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')); o=collections.Counter((r['arm'],r['opponent']) for r in rows if r.get('ok')=='true'); need={'pg':['barontrozo.BaronTrozo 1.7.6','ary.Crisis 1.0']}; bad=[(x,n,o[(x,n)]) for a,ns in need.items() for n in ([ns] if isinstance(ns,str) else ns) for x in (a,'c','aa') if o[(x,n)] < 44]; sys.exit('a target robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks58-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms pg --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-per-robot.md --out-tsv ${OUT}/pc-locks58-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms pg --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks58-lock-per-robot-$k.tsv || exit 1; done
-  after: lock-pg
+gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in kd56; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); rows=list(csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')); o=collections.Counter((r['arm'],r['opponent']) for r in rows if r.get('ok')=='true'); need={'kd56':['gf.Centaur.Centaur 0.6.7']}; bad=[(x,n,o[(x,n)]) for a,ns in need.items() for n in ([ns] if isinstance(ns,str) else ns) for x in (a,'c','aa') if o[(x,n)] < 44]; sys.exit('a target robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks58-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms kd56 --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-per-robot.md --out-tsv ${OUT}/pc-locks58-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms kd56 --out ${OUT}/$(date +%Y-%m-%d)_pc-locks58-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks58-lock-per-robot-$k.tsv || exit 1; done
+  after: lock-kd56
 
-pr | bash tools/open_results_pr.sh claude/pc-locks58-results "1v1 cloud locks, round 58 (POISON-3 stop-and-go timing on two robots), 48 fresh PC seeds" ${OUT}/pc-locks58-livematch.md ${OUT}/*_pc-locks58-*.md ${OUT}/pc-locks58-lock-per-robot.tsv ${OUT}/pc-locks58-lock-per-robot-vc.tsv ${OUT}/pc-locks58-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-locks58-lock-pick.tsv' -size +0c)
+pr | bash tools/open_results_pr.sh claude/pc-locks58-results "1v1 cloud locks, round 58 (movement distance 560 on Centaur), 48 fresh PC seeds" ${OUT}/pc-locks58-livematch.md ${OUT}/*_pc-locks58-*.md ${OUT}/pc-locks58-lock-per-robot.tsv ${OUT}/pc-locks58-lock-per-robot-vc.tsv ${OUT}/pc-locks58-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-locks58-lock-pick.tsv' -size +0c)
   after: gate
