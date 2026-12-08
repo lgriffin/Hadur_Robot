@@ -99,7 +99,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
 | Movement | `mov.plan` | 0 to 511 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans (0) | none |
 | Movement | `mov.plan-margin` | 0 to 0.5 | share of the incumbent plan's danger an alternative must undercut to replace it (0.1) | none |
-| Movement | `dbg.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
+| Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |

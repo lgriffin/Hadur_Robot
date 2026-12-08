@@ -1,0 +1,47 @@
+# pc-plan-exec (BENCH-337): the execution gap of the committed-plan surf (stage 0b of the movement rebuild), read on the 24 strong learners. A measurement: no robot change, nothing ships.
+# Arms (plans/pc-plan-exec.arms): c master 3.25.1 and plt, master with mov.plan=257 margin 0.1 and mov.plan-trace=1 (one PLN record per tick the plan surf drives, off by default).
+# 12 seeds from 548000, 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03): the plan-screen card (#1265) found the plan surf takes 3.7% MORE damage than master with the same hit rate on us. The second box's smoke run
+# on 4 robots found only 57.5% of planned reversals followed by an actual reversal within 20 ticks, and 0.28 unplanned reversals a plan: the plan's danger estimate assumes its reversals land
+# on time. This card reads the per-flight gap (tools/plan_exec.py) on all 24 learners with 12 seeds, split by flights we were hit on and flights we dodged, to say whether the extra damage
+# comes from plans not being executed. That decides whether the rebuild fixes the executor (stage 1) or the plan. The cloud reads 80 battles an hour; this card is 576 battles, under 30 minutes on the PC.
+#
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-plan-exec --fresh
+# 124 live-match battles and 24 x 2 x 12 = 576 scan battles; the truth logs take about 1.5 GB under ${W}.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-plan-exec
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W}-cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && grep -hv '^#' panel-planscreen-learn.txt | awk -F' [|] ' 'NF {print "mov.plan=257,mov.plan-margin=0.1,mov.plan-trace=1 " $1}' > ${W}-cfg/plt.txt && CONFIG=${W}-cfg/plt.txt CONFIG_SUFFIX=plt bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}plt.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-planscreen-learn.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-plan-exec-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-plan-exec-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --seed-base 548000 --arms plans/pc-plan-exec.arms --out ${W}-scan --label pc-plan-exec --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/plan_exec.py ${W}-scan plt ${OUT}/pc-plan-exec-per-robot.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-plan-exec-results "Plan surf execution gap: planned reversals against the path driven on 24 learners" ${OUT}/pc-plan-exec-livematch.md ${OUT}/pc-plan-exec-per-robot.tsv
+  after: read

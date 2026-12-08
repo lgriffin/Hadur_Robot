@@ -4,7 +4,7 @@
   python3 tools/plan_exec.py WORK ARM OUT.tsv [--lag-window 20]
 
 WORK is a bench out dir whose battles hold hadur.log and truth.log.gz; ARM is the arm suffix of the battle
-directories (name-<seed>-<arm>). The arm must be built with the config line dbg.plan-trace=1 beside mov.plan,
+directories (name-<seed>-<arm>). The arm must be built with the config line mov.plan-trace=1 beside mov.plan,
 so hadur.log carries one PLN record per tick the plan surf drives:
   round,turn,PLN,time,waveFireTime,origin,horizon,firstSide,flips,sideNow,destX,destY
 
