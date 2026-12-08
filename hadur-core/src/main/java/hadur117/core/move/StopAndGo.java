@@ -43,6 +43,10 @@ public final class StopAndGo {
     /** POISON-3: the earliest and latest lateness kept, ticks past the heat model's ready tick. */
     static final int LATE_MIN = -2;
     static final int LATE_MAX = 8;
+    /** POISON-3: the longest gap kept, ticks. */
+    static final int GAP_MAX = 200;
+    /** POISON-3: gaps of one heat needed before their most common value stands in for the model. */
+    static final int GAP_NEEDED = 3;
     /** POISON-3: shots needed before a lateness is trusted. */
     static final int LATE_NEEDED = 3;
 
@@ -59,6 +63,8 @@ public final class StopAndGo {
     private double prevHeat;
     /** POISON-3: how many shots came {@code index - LATE_MIN} ticks after the heat model said the gun was ready. */
     private final int[] lateCounts = new int[LATE_MAX - LATE_MIN + 1];
+    /** POISON-3: for each shot heat (in tenths) the gaps seen after a shot of that heat, tick by tick. */
+    private final java.util.Map<Integer, int[]> gapCounts = new java.util.HashMap<>();
 
     /**
      * @param battleField the field, for wall smoothing
@@ -102,6 +108,10 @@ public final class StopAndGo {
     /** POISON-3: notes the shot just found at {@code shot}, with the heat the model gives now, and learns the gap's lateness. */
     private void learn(long shot, double heatNow, double coolingRate, long now) {
         double heatAfter = heatNow + coolingRate * Math.max(0, now - shot);
+        if (prevShot != Long.MIN_VALUE) {
+            long gap = shot - prevShot;
+            if (gap > 0 && gap < GAP_MAX) gapCounts.computeIfAbsent((int) Math.round(prevHeat * 10), k -> new int[GAP_MAX])[(int) gap]++;
+        }
         if (prevShot != Long.MIN_VALUE && coolingRate > 0) {
             long late = (shot - prevShot) - (long) Math.ceil(prevHeat / coolingRate - 1e-9);
             if (late >= LATE_MIN && late <= LATE_MAX) lateCounts[(int) late - LATE_MIN]++;
@@ -142,6 +152,17 @@ public final class StopAndGo {
         if (adaptive && prevShot != Long.MIN_VALUE && coolingRate > 0 && prevShot == lastShot) {
             // POISON-3: the heat model's ready tick, moved by how late this gun has been.
             long readyAt = prevShot + (long) Math.ceil(prevHeat / coolingRate - 1e-9) + lateness();
+            int[] gaps = gapCounts.get((int) Math.round(prevHeat * 10));
+            int modal = 0;
+            int seen = 0;
+            if (gaps != null) {
+                for (int g = 1; g < GAP_MAX; g++) {
+                    seen += gaps[g];
+                    if (gaps[g] > gaps[modal]) modal = g;
+                }
+            }
+            // The gap this heat has most often left, once seen enough; the lateness is the fall-back.
+            if (seen >= GAP_NEEDED && modal > 0) readyAt = prevShot + modal;
             ready = (int) Math.max(0, readyAt - me.time);
         }
         int braking = Math.max(2, (int) Math.ceil(Math.abs(me.velocity) / 2.0) + 1);
