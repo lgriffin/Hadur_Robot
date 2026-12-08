@@ -98,6 +98,8 @@ public enum Knob {
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
+    /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
+    MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),

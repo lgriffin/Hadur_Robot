@@ -103,4 +103,34 @@ class StopAndGoTest {
         assertEquals(0, list.stopGo("c.Other 1.0"));
         assertEquals(0, ShieldList.NONE.stopGo("a.Surfer 1.0"));
     }
+
+    @Test
+    @Tag("POISON-3")
+    @DisplayName("adaptive timing: a gun that fires two ticks after it is cool moves the reverse crawl two ticks later")
+    void adaptiveTiming() {
+        StopAndGo s = new StopAndGo(FIELD, StopAndGo.PREFIRE_TICKS);
+        s.setAdaptive(true);
+        s.initRound();
+        // Shots at 0, 18, 36, 54: heat 1.6 at power 3 cools in 16 ticks, so each came 2 ticks late.
+        long t = 0;
+        for (int shot = 0; shot < 4; shot++) {
+            RobotState me = RobotState.newBuilder().setLocation(new Point2D.Double(400, 100))
+                .setHeading(Math.PI / 2).setVelocity(0).setTime(t + 1).build();
+            s.move(BotOrders.builder(), me, ENEMY, 1.6 - 0.1, 0.1, t);
+            t += 18;
+        }
+        assertEquals(2, s.lateness(), "two ticks past the heat model's ready tick");
+        // Last shot at 54, heat 1.6: the model is ready at tick 70, the gun at 72. One tick before 72 is tick 71.
+        RobotState at70 = RobotState.newBuilder().setLocation(new Point2D.Double(400, 100))
+            .setHeading(Math.PI / 2).setVelocity(0).setTime(70).build();
+        assertEquals(StopAndGo.Phase.STOP, s.move(BotOrders.builder(), at70, ENEMY, 0.0, 0.1, 54),
+            "model says ready, the gun is late: still crawling");
+        RobotState at71 = RobotState.newBuilder().setLocation(new Point2D.Double(400, 100))
+            .setHeading(Math.PI / 2).setVelocity(0).setTime(71).build();
+        assertEquals(StopAndGo.Phase.REVERSE, s.move(BotOrders.builder(), at71, ENEMY, 0.0, 0.1, 54),
+            "one tick before the late gun fires");
+        StopAndGo plain = new StopAndGo(FIELD, StopAndGo.PREFIRE_TICKS);
+        plain.initRound();
+        assertEquals(0, plain.lateness());
+    }
 }
