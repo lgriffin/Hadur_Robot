@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Per-robot leader trace: master v the leaders from truth-log bullet rows.
+
+    python3 tools/leader_trace.py WORK_DIR OUT.tsv [CONTROL] [LEADER ...]
+
+WORK_DIR is a multi-arm bench run (arms.tsv, battles/*/truth.log.gz). One row per opponent: each arm's
+mean score share and damage taken (opponent bullet damage), then for the control and each leader the hit
+rate on it (bullets of power 0.5 or more), the mean reversals per bullet flight, the share of flights with
+0-1 reversals and the hit rate on those and on flights with 2 or more reversals.
+"""
+import csv, collections, os, statistics as st, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def main():
+    work, out = sys.argv[1], sys.argv[2]
+    control = sys.argv[3] if len(sys.argv) > 3 else 'c'
+    leaders = sys.argv[4:] or ['bb', 'dg']
+    arms = [control] + leaders
+    tmpdir = tempfile.mkdtemp()
+    bul = os.path.join(tmpdir, 'bul.tsv')
+    subprocess.check_call([sys.executable, os.path.join(HERE, 'bullet_rows.py'), work, bul])
+    sc = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in csv.DictReader(open(os.path.join(work, 'arms.tsv')), delimiter='\t'):
+        if r['ok'] == 'true' and r['arm'] in arms:
+            sc[r['opponent'].replace(' ', '_')][r['arm']].append((float(r['score_share']) * 100, float(r['theirBulletDamage'])))
+    agg = collections.defaultdict(lambda: [0, 0, 0.0, 0, 0, 0, 0])
+    for r in csv.DictReader(open(bul), delimiter='\t'):
+        if r['arm'] not in arms or r['why'] not in ('hit', 'wall', 'bhb') or float(r['pow']) < 0.5:
+            continue
+        a = agg[(r['opp'].replace(' ', '_'), r['arm'])]
+        hit = r['why'] == 'hit'
+        low = float(r['revs']) <= 1
+        a[0] += 1; a[1] += hit; a[2] += float(r['revs'])
+        if low: a[3] += 1; a[4] += hit
+        else: a[5] += 1; a[6] += hit
+    for f in os.listdir(tmpdir): os.unlink(os.path.join(tmpdir, f))
+    os.rmdir(tmpdir)
+    cols = ['opp']
+    for a in arms: cols += ['score_' + a, 'dmg_taken_' + a, 'hit_pct_' + a, 'revs_per_flight_' + a,
+                            'low_rev_share_' + a, 'hit_pct_low_rev_' + a, 'hit_pct_2plus_rev_' + a]
+    for l in leaders: cols.append('lead_' + l)
+    with open(out, 'w') as f:
+        w = csv.writer(f, delimiter='\t'); w.writerow(cols)
+        for o in sorted(sc):
+            row = [o]; m = {}
+            for a in arms:
+                v = sc[o].get(a)
+                s = st.mean(x[0] for x in v) if v else float('nan')
+                d = st.mean(x[1] for x in v) if v else float('nan')
+                g = agg.get((o, a))
+                n = g[0] if g else 0
+                row += ['%.1f' % s, '%.0f' % d,
+                        '%.2f' % (100 * g[1] / n) if n else '', '%.2f' % (g[2] / n) if n else '',
+                        '%.2f' % (g[3] / n) if n else '',
+                        '%.2f' % (100 * g[4] / g[3]) if n and g[3] else '',
+                        '%.2f' % (100 * g[6] / g[5]) if n and g[5] else '']
+                m[a] = s
+            row += ['%.1f' % (m[l] - m[control]) for l in leaders]
+            w.writerow(row)
+
+
+if __name__ == '__main__':
+    main()
