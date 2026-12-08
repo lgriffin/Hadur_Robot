@@ -187,7 +187,7 @@ class ShieldListResourceTest {
         // pc-tailor-field (BENCH-197, PR #686) banked two stop-and-go picks on shielded robots as measured: they act
         // whenever the shield is not driving (Shiva +7.2 on the fresh-seed confirm).
         java.util.Set<String> tailored = java.util.Set.of("cf.proto.Shiva 2.2", "wompi.Numbat 1.9", "bvh.mini.Mjolnir 0.3", "ry.LightningBug 1.0",
-            "aw.Gilgalad 1.99.5c", "stelo.MatchupMini 1.1", "stelo.MatchupAGF 1.1", "tm.Yuugao 1.0");
+            "aw.Gilgalad 1.99.5c", "stelo.MatchupMini 1.1", "stelo.MatchupAGF 1.1");
         java.util.Set<String> both = java.util.Set.of("davidalves.net.DuelistMicroMkII 1.1", "rcb.Vanessa03 0");
         for (String name : ShieldTableData.stopGos()) {
             assertEquals(1, list.stopGo(name), name);
