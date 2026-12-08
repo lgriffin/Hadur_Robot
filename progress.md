@@ -1,14 +1,14 @@
 # Queue pc-locks55: progress
 
-Updated 2026-12-08 08:36:34 PC time (08:36 UTC), runner pid 136260.
+Updated 2026-12-08 08:51:44 PC time (08:51 UTC), runner pid 136260.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
-- `lock` running
-- `stage` pending
-- `lock-mtky` pending
-- `lock-pl` pending
-- `lock-cx` pending
+- `lock` done, exit 0 in 33 min
+- `stage` done, exit 0 in 0 min
+- `lock-mtky` done, exit 0 in 1 min
+- `lock-pl` done, exit 0 in 1 min
+- `lock-cx` running
 - `gate` pending
 - `pr` pending
 
@@ -38,37 +38,104 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**1023 of 1632 battles** (63%), 0 failed. Running 19 min, 3206 battles/h, about 11 min left (ends ~08:47 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.6 overall, first 100 12.7, last 100 11.6; engine disables 0.
+**1632 of 1632 battles** (100%), 0 failed. Running 33 min, 2956 battles/h, about 0 min left (ends ~08:50 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.5 overall, first 100 12.7, last 100 11.0; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 511 | 0 | 82.30 | - | - | - | 11.6 |
-| aa | 512 | 0 | 82.31 | +0.00 (17 robots) | ±0.01 | -0.01 .. +0.01 | 11.7 |
+| c | 816 | 0 | 82.23 | - | - | - | 11.4 |
+| aa | 816 | 0 | 82.18 | -0.00 (17 robots) | ±0.01 | -0.01 .. +0.01 | 11.6 |
 
 APS = mean difference over the robots read x 17 panel robots / 1217 pairings.
-A/A: aa - c +0.00 pts over 17 robots; 1% band ±0.52 (inside).
+A/A: aa - c -0.06 pts over 17 robots; 1% band ±0.41 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1023 |
+| `fails 30` | halt | ok | 0 failed of 1632 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 10.9 a battle over the last 24 (first 24: 15.0) |
+| `skips 60 over 24` | halt | ok | 10.5 a battle over the last 24 (first 24: 15.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 609 battles unrun (about 11 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-mtky
+
+**96 of 96 battles** (100%), 0 failed, 48 read back from an earlier run. Running 1 min, 3682 battles/h, about 0 min left (ends ~08:50 PC time). Last battle 0 min ago.
+Skipped turns a battle: 18.0 overall, first 48 18.0, last 48 18.0; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 94.70 | - | - | - | 11.8 |
+| mtky | 48 | 0 | 97.95 | +0.00 (1 robots) | - | - | 18.0 |
+
+APS = mean difference over the robots read x 1 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 96 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 16.9 a battle over the last 24 (first 24: 19.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-pl
+
+**96 of 96 battles** (100%), 0 failed, 48 read back from an earlier run. Running 1 min, 3571 battles/h, about 0 min left (ends ~08:51 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.1 overall, first 48 15.1, last 48 15.1; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 89.64 | - | - | - | 11.5 |
+| pl | 48 | 0 | 91.06 | +0.00 (1 robots) | - | - | 15.1 |
+
+APS = mean difference over the robots read x 1 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 96 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 12.3 a battle over the last 24 (first 24: 18.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-cx
+
+**144 of 288 battles** (50%), 0 failed, 144 read back from an earlier run. Running 0 min. Last battle 0 min ago.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 144 | 0 | 89.13 | - | - | - | 11.7 |
+| cx | 0 | 0 | - | - | - | - | - |
+
+APS = mean difference over the robots read x 3 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 144 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 144 battles unrun; every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-08:06:13 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-08:06:13 start prep
-08:06:16 progress pushed to origin claude/pc-locks55-progress (every 15 min)
-08:09:21 prep exit=0 in 187 s
-08:09:21 start livematch
-08:09:21 watching livematch: 3 stop rule(s)
-08:10:15 progress livematch: 26/124 (21%) battles, 1722/h, ETA 3 min, 0 failed, skips 5.8/battle (last 100), bb +0.20
 08:17:24 livematch exit=0 in 483 s
 08:17:24 start lock
 08:17:24 watching lock: 4 stop rule(s)
+08:40:37 progress lock: 1234/1632 (76%) battles, 3191/h, ETA 7 min, 0 failed, skips 11.5/battle (last 100), aa +0.00
+08:50:03 lock exit=0 in 1959 s
+08:50:03 start stage
+08:50:07 stage exit=0 in 3 s
+08:50:07 start lock-mtky
+08:50:07 watching lock-mtky: 4 stop rule(s)
+08:50:54 lock-mtky exit=0 in 46 s
+08:50:54 start lock-pl
+08:50:54 watching lock-pl: 4 stop rule(s)
+08:51:43 lock-pl exit=0 in 48 s
+08:51:43 start lock-cx
+08:51:43 watching lock-cx: 4 stop rule(s)
 ```
