@@ -1,0 +1,25 @@
+{
+ "plan": "pc-crossv",
+ "updated": 1796737362.3223019,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "pilot": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
