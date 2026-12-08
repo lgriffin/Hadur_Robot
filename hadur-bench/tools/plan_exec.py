@@ -56,7 +56,7 @@ def read_plans(path):
     with open(path, errors="replace") as f:
         for line in f:
             p = line.rstrip("\n").split(",")
-            if len(p) < 13 or p[2] != "PLN":
+            if len(p) < 12 or p[2] != "PLN":
                 continue
             try:
                 rnd = int(p[0])
