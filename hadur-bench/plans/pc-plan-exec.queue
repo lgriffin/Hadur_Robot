@@ -3,9 +3,9 @@
 # 12 seeds from 548000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): the plan-screen card (#1265) found the plan surf takes 3.7% MORE damage than master with the same hit rate on us. The second box's smoke run
-# on 4 robots found only 57.5% of planned reversals followed by an actual reversal within 20 ticks, and 0.28 unplanned reversals a plan: the plan's danger estimate assumes its reversals land
-# on time. This card reads the per-flight gap (tools/plan_exec.py) on all 24 learners with 12 seeds, split by flights we were hit on and flights we dodged, to say whether the extra damage
-# comes from plans not being executed. That decides whether the rebuild fixes the executor (stage 1) or the plan. The cloud reads 80 battles an hour; this card is 576 battles, under 30 minutes on the PC.
+# on 4 robots, read with the fixed tool, found plans executed well (94% of ticks on the planned side, 64% of planned reversals on time, 14% late, 15% the wrong way, 7% missed), so this
+# card tests it on all 24 learners with 12 seeds, split by flights we were hit on and flights we dodged (tools/plan_exec.py), to say whether the extra damage comes from plans not being executed. That
+# decides whether the rebuild fixes the executor (stage 1) or the plan. The cloud reads 80 battles an hour; this card is 576 battles, under 30 minutes on the PC.
 #
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
@@ -43,5 +43,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --
 read | python3 tools/plan_exec.py ${W}-scan plt ${OUT}/pc-plan-exec-per-robot.tsv
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-plan-exec-results "Plan surf execution gap: planned reversals against the path driven on 24 learners" ${OUT}/pc-plan-exec-livematch.md ${OUT}/pc-plan-exec-per-robot.tsv
+pr | bash tools/open_results_pr.sh claude/pc-plan-exec-results "Plan surf execution gap: planned reversals against the path driven on 24 learners" ${OUT}/pc-plan-exec-livematch.md ${OUT}/pc-plan-exec-per-robot.tsv ${OUT}/pc-plan-exec-per-robot.arms.tsv
   after: read
