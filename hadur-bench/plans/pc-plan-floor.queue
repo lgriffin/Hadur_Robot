@@ -1,4 +1,4 @@
-# pc-plan-floor (BENCH-343): does a price floor stop the plan surf choosing paths that only look free? Stage 1 of the movement rebuild, read on the 24 strong learners.
+# pc-plan-floor (BENCH-349): does a price floor stop the plan surf choosing paths that only look free? Stage 1 of the movement rebuild, read on the 24 strong learners.
 # Arms (plans/pc-plan-floor.arms), every one with the per-tick record on (mov.plan-trace=1, off by default, changes nothing it drives): c master 3.25.1, aa its A/A copy, pla the plan surf
 # (mov.plan=257, margin 0.1), pf5 pla plus mov.plan-floor=0.05 and pf10 pla plus mov.plan-floor=0.10 (a path scores the larger of its price and the floor, a tie goes to the steady plan; the knob is off when 0).
 # 12 seeds from 491000, 35 rounds, truth logs on.
