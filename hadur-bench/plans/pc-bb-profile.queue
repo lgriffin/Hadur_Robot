@@ -1,0 +1,21 @@
+# pc-bb-profile (BENCH-340): where BeepBoop plays against each robot compared with master: distance to the enemy, distance to the nearest wall, share of ticks within 100 px of a wall and speed, per robot, from the truth logs the pc-leader-trace card left under work/pc-leader-trace-scan (539 robots, 4 seeds, arms c, bb and dg). A read of existing logs: no battle runs, no robot changes, nothing ships.
+#
+# Why it should win (the PC card rule of 2026-11-03): the leader trace found BeepBoop's edge on 53 robots is not the reversal count. The 16-robot read on the cloud box found it plays about as far from the enemy and as fast as master but 30 to 70 px nearer the walls (50 to 60 px against 80 to 100). This card gives that profile for all 539 robots, so per-robot movement settings can be set from measured values, not guessed, and the 8-seed screens that follow are aimed at the robots where the profiles differ.
+#
+# Needs work/pc-leader-trace-scan with its truth logs (about 15 GB): run it on the PC that ran pc-leader-trace.
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-bb-profile --fresh
+# Reading the logs takes about 20 minutes; the card then opens the results PR claude/pc-bb-profile-results.
+#
+set W = work/pc-leader-trace
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+read | python3 tools/bb_profile.py ${W}-scan ${OUT}/pc-bb-profile-per-robot.tsv c bb dg
+  stop: stall 60m
+
+pr | bash tools/open_results_pr.sh claude/pc-bb-profile-results "BeepBoop's distance, wall distance and speed against master, per robot, from the leader-trace logs" ${OUT}/pc-bb-profile-per-robot.tsv
+  after: read
