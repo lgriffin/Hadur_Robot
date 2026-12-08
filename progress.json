@@ -1,6 +1,6 @@
 {
  "plan": "pc-plan-exec",
- "updated": 1796750131.5336812,
+ "updated": 1796750229.2303083,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,11 +21,16 @@
    "end": "2026-12-08T17:12:48"
   },
   "read": {
-   "status": "running",
-   "start": "2026-12-08T17:12:48"
+   "status": "done",
+   "exit": 0,
+   "seconds": 253,
+   "end": "2026-12-08T17:17:01"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-08T17:17:09"
   }
  },
  "watched": [
