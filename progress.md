@@ -1,6 +1,6 @@
 # Queue pc-leader-trace: progress
 
-Updated 2026-12-08 10:42:57 PC time (10:42 UTC), runner pid 47716.
+Updated 2026-12-08 10:58:05 PC time (10:58 UTC), runner pid 47716.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
@@ -34,25 +34,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**2886 of 6468 battles** (45%), 1 failed. Running 1.6 h, 1494 battles/h, about 2.4 h left (ends ~13:06 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.3 overall, first 100 7.9, last 100 11.3; engine disables 213.
+**3243 of 6468 battles** (50%), 1 failed. Running 1.9 h, 1448 battles/h, about 2.2 h left (ends ~13:11 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.2 overall, first 100 7.9, last 100 9.8; engine disables 237.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 964 | 0 | 93.33 | - | - | - | 29.6 |
-| bb | 960 | 1 | 93.67 | +0.39 (491 robots) | ±0.41 | -0.24 .. +1.03 | 1.1 |
-| dg | 962 | 0 | 91.76 | -1.53 (493 robots) | ±0.44 | -2.21 .. -0.85 | 0.1 |
+| c | 1082 | 0 | 93.12 | - | - | - | 29.5 |
+| bb | 1081 | 1 | 93.65 | +0.54 (507 robots) | ±0.40 | -0.07 .. +1.16 | 1.1 |
+| dg | 1080 | 0 | 91.70 | -1.41 (508 robots) | ±0.42 | -2.06 .. -0.77 | 0.1 |
 
 APS = mean difference over the robots read x 539 panel robots / 539 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 1 failed of 2886 |
+| `fails 30` | halt | ok | 1 failed of 3243 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 33.2 a battle over the last 200 (first 200: 25.6) |
+| `skips 60 over 200 arms c` | halt | ok | 30.4 a battle over the last 200 (first 200: 25.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 3582 battles unrun (about 2.4 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 3225 battles unrun (about 2.2 h); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 530 h before this step started: check it is not stale
 
