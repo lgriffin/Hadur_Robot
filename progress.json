@@ -1,0 +1,25 @@
+{
+ "plan": "pc-cross",
+ "updated": 1796704267.0801435,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "pilot": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
