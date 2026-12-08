@@ -118,6 +118,10 @@ public enum Knob {
     SHD_STEP("shd.step", 0.02, 0.5, false),
     /** SHIELD-36 at any value: the unpredicted hits that make shield mode leave the round (2 when not set; the line also turns the round bail on for a shield-listed opponent). */
     SHD_BAIL_HITS("shd.bail-hits", 1, 5, true),
+    /** SHIELD-17 at any value: the ticks before the enemy's first shot at which the opening drive stops (5 when not set). */
+    SHD_OPEN_STOP("shd.open-stop", 0, 40, true),
+    /** SHIELD-17 at any value: the enemy's weight against one wall's in the opening drive (3 when not set). */
+    SHD_OPEN_WEIGHT("shd.open-weight", 0, 20, false),
     /** SHIELD-42: the crossing shield (the tightest head-on guess, the cheapest truly crossing shot, round exits) for a shield-listed opponent. */
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */

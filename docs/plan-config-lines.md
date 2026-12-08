@@ -80,6 +80,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
+| Shield mode | `shd.open-stop` | 0 to 40 (whole) | ticks before the enemy's first shot at which the opening drive stops (5) | |
+| Shield mode | `shd.open-weight` | 0 to 20 | the enemy's weight against one wall's in the opening drive (3) | |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
 | Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |

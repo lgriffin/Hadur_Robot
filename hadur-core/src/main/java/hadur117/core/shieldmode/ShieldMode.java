@@ -368,6 +368,10 @@ public final class ShieldMode {
     private int burst;
     /** SHIELD-38: the step aside before a shield shot, in px ({@link #WIGGLE} unless a line names the opponent). */
     private double step = WIGGLE;
+    /** SHIELD-17: the ticks before the enemy's next shot at which the opening drive stops. */
+    private int openStop = ShieldDesign.MOVE_STOP_TICKS;
+    /** SHIELD-17: the enemy's weight in the opening drive. */
+    private double openWeight = MOVE_ENEMY_WEIGHT;
     /** CONF-2: SHIELD-25's floor power and SHIELD-36's hit count for this opponent ({@link #FLOOR_POWER} and {@link #MAX_UNPREDICTED_HITS} unless a config sets them). */
     private double floorPower = FLOOR_POWER;
     private int bailHits = MAX_UNPREDICTED_HITS;
@@ -661,6 +665,8 @@ public final class ShieldMode {
             floorPower = cfg.get(Knob.SHD_FLOOR, FLOOR_POWER);
             if (cfg.has(Knob.SHD_FLOOR)) floor = true;
             step = cfg.get(Knob.SHD_STEP, step);
+            openStop = (int) cfg.get(Knob.SHD_OPEN_STOP, ShieldDesign.MOVE_STOP_TICKS);
+            openWeight = cfg.get(Knob.SHD_OPEN_WEIGHT, MOVE_ENEMY_WEIGHT);
             bailHits = (int) cfg.get(Knob.SHD_BAIL_HITS, MAX_UNPREDICTED_HITS);
             if (cfg.has(Knob.SHD_BAIL_HITS) && onList) roundBail = true;
             // SHIELD-42: the crossing shield, for a shield-listed opponent only; its own battle exit and wild-hit count.
@@ -1203,11 +1209,11 @@ public final class ShieldMode {
         }
         prune(s);
         if (opening && !enemyFiredThisRound && plan == null && waves.isEmpty()
-                && s.time < enemyNextFire - ShieldDesign.MOVE_STOP_TICKS
+                && s.time < enemyNextFire - openStop
                 && !Double.isNaN(s.fieldWidth) && !Double.isNaN(s.fieldHeight)) {
             // SHIELD-17: Saguaro's moving shield, the opening drive while the enemy's gun cools.
             openingTicks++;
-            return openingDrive(s);
+            return openingDrive(s, openWeight);
         }
         double back = 0;
 
@@ -1558,6 +1564,11 @@ public final class ShieldMode {
      * back, whichever needs the smaller body turn. The gun turns to the main gun's aim and holds.
      */
     static Command openingDrive(Situation s) {
+        return openingDrive(s, MOVE_ENEMY_WEIGHT);
+    }
+
+    /** SHIELD-17: the opening drive with the enemy's weight against a wall's set by {@code shd.open-weight}. */
+    static Command openingDrive(Situation s, double enemyWeight) {
         double fx = 0, fy = 0;
         double left = Math.max(1, s.x), right = Math.max(1, s.fieldWidth - s.x);
         double bottom = Math.max(1, s.y), top = Math.max(1, s.fieldHeight - s.y);
@@ -1566,8 +1577,8 @@ public final class ShieldMode {
         double dx = s.x - s.enemyX, dy = s.y - s.enemyY;
         double d2 = Math.max(1, dx * dx + dy * dy);
         double d = Math.sqrt(d2);
-        fx += MOVE_ENEMY_WEIGHT * dx / (d * d2);
-        fy += MOVE_ENEMY_WEIGHT * dy / (d * d2);
+        fx += enemyWeight * dx / (d * d2);
+        fy += enemyWeight * dy / (d * d2);
         double gunTurn = Angles.normalRelativeAngle(s.attackAngle - s.gunHeading);
         if (fx == 0 && fy == 0) return new Command(0, 0, gunTurn, 0, false);
         double turn = Angles.normalRelativeAngle(Math.atan2(fx, fy) - s.heading);
