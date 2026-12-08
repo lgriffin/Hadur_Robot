@@ -190,10 +190,11 @@ def rates(counts, opp, arm, feature):
 
 
 def split(counts, opp, arm, ctrl, feature):
-    """(position effect, within-bin effect, unsupported share) of arm against ctrl on one feature, in hit-rate points.
+    """(position effect, within-bin effect, arm unsupported share, control unsupported share) of arm against ctrl on one feature, in hit-rate points.
 
     Only bins both arms have bullets in are compared, each arm's shares renormalised over them; the share of the
-    arm's bullets in other bins is returned as the third part (0-1)."""
+    arm's and the control's bullets in other bins are returned as the third and fourth parts (0-1). The two effects add
+    up to the gap between the conditional hit rates on the shared bins, not to the full gap."""
     a = rates(counts, opp, arm, feature)
     c = rates(counts, opp, ctrl, feature)
     if a is None or c is None:
@@ -208,7 +209,7 @@ def split(counts, opp, arm, ctrl, feature):
         xa, xc = a[0][i] / sa, c[0][i] / sc
         pos += (xa - xc) * c[1][i]
         within += xa * (a[1][i] - c[1][i])
-    return 100 * pos, 100 * within, 1 - sa
+    return 100 * pos, 100 * within, 1 - sa, 1 - sc
 
 
 def pooled(counts, arms, feature):
@@ -265,7 +266,7 @@ def write_md(path, counts, arms, ctrl):
         if v:
             lines.append("| %s | %.2f |" % (a, 100 * sum(x[1] / x[0] for x in v) / len(v)))
     lines += ["", "## Per opponent: hit-rate points of each arm over %s, and what each stand feature explains "
-              "(position / in-bin; the share of the arm's bullets in bins the control lacks is dropped, in brackets)" % ctrl, "",
+              "(position / in-bin; the two effects add up to the gap on the bins both have; the share of the arm's and of the control's bullets in the other bins is dropped, in brackets)" % ctrl, "",
               "| opponent | arm | hit % | arm - ctrl | " + " | ".join(
                   "%s pos / in-bin" % f for f in STAND) + " |",
               "|---|---|---:|---:|" + "---:|" * len(STAND)]
@@ -280,7 +281,7 @@ def write_md(path, counts, arms, ctrl):
             cells = []
             for f in STAND:
                 s = split(counts, o, a, ctrl, f)
-                cells.append("-" if s is None else "%+.2f / %+.2f (%.0f%%)" % (s[0], s[1], 100 * s[2]))
+                cells.append("-" if s is None else "%+.2f / %+.2f (%.0f%%, %.0f%%)" % (s[0], s[1], 100 * s[2], 100 * s[3]))
             lines.append("| %s | %s | %.2f | %+.2f | %s |" % (o, a, 100 * r[2], 100 * (r[2] - c[2]), " | ".join(cells)))
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -293,7 +294,7 @@ def write_per_robot(path, counts, arms, ctrl):
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         head = ["opp", "arm", "hit_ctrl", "hit_arm", "gap"]
         for feat in STAND:
-            head += [feat + "_pos", feat + "_within", feat + "_unsupported"]
+            head += [feat + "_pos", feat + "_within", feat + "_unsupported_arm", feat + "_unsupported_ctrl"]
         head.append("largest_pos")
         w.writerow(head)
         for o in opps:
@@ -306,7 +307,7 @@ def write_per_robot(path, counts, arms, ctrl):
                 best = ("", 0.0)
                 for feat in STAND:
                     sp = split(counts, o, a, ctrl, feat)
-                    row += ["", "", ""] if sp is None else ["%.3f" % sp[0], "%.3f" % sp[1], "%.3f" % sp[2]]
+                    row += ["", "", "", ""] if sp is None else ["%.3f" % sp[0], "%.3f" % sp[1], "%.3f" % sp[2], "%.3f" % sp[3]]
                     if sp is not None and abs(sp[0]) > abs(best[1]):
                         best = (feat, sp[0])
                 row.append(best[0])

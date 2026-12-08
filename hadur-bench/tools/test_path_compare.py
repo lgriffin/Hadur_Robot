@@ -39,8 +39,9 @@ class PathCompareTest(unittest.TestCase):
 
     def test_split_is_position_not_within_bin(self):
         counts = pc.count(rows(), 0.5)
-        pos, within, unsup = pc.split(counts, "x.A_1", "a", "c", "wall")
+        pos, within, unsup, cunsup = pc.split(counts, "x.A_1", "a", "c", "wall")
         self.assertAlmostEqual(unsup, 0.0, places=6)
+        self.assertAlmostEqual(cunsup, 0.5, places=6)
         # the control is hit 25 % at the wall and 25 % mid-board, so where the arm stands changes nothing (position 0)
         # and the whole gap (12.5 % against 25 %) is within the bin
         self.assertAlmostEqual(pos, 0.0, places=6)
@@ -52,8 +53,9 @@ class PathCompareTest(unittest.TestCase):
         counts = pc.count(rs, 0.5)
         self.assertEqual(counts[("x.A_1", "c", "wall", 0)], [2, 1])
         self.assertEqual(counts[("x.A_1", "c", "shotdown", 0)], [3, 1])
-        pos, within, unsup = pc.split(counts, "x.A_1", "a", "c", "wall")
+        pos, within, unsup, cunsup = pc.split(counts, "x.A_1", "a", "c", "wall")
         self.assertAlmostEqual(unsup, 0.5, places=6)
+        self.assertAlmostEqual(cunsup, 0.0, places=6)
 
     def test_per_robot_rows(self):
         counts = pc.count(rows(), 0.5)
