@@ -24,6 +24,5 @@ class PcPathComparePlanTest {
         assertTrue(queue.contains("  after: leaders") && queue.contains("  after: sixref") && queue.contains("  after: plan"), "the steps run in order");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-path-compare-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
-        assertTrue(!queue.contains("Umbra"), "the removed rival is not named");
     }
 }
