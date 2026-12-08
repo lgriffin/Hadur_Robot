@@ -1,13 +1,51 @@
 {
  "plan": "pc-bb-profile",
- "updated": 1796764856.206074,
+ "updated": 1796765150.0855355,
  "steps": {
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 287,
+   "end": "2026-12-08T21:25:43"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-08T21:25:50"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "read",
+   "started": 1796764856.2114146,
+   "updated": 1796765143.9579718,
+   "elapsed": 287.7465572357178,
+   "expected": null,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 287.7465572357178,
+   "rules": [
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 5 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
+  }
+ ]
 }
