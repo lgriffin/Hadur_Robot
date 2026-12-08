@@ -48,3 +48,6 @@
 01:45:02 progress field: 2252/6570 (34%) battles, 2828/h, ETA 1.5 h, 0 failed, skips 22.7/battle (last 100), aa -0.00, pla -0.08, plb -0.08, plc -0.27
 02:15:16 progress field: 3648/6570 (56%) battles, 2770/h, ETA 1.1 h, 0 failed, skips 24.4/battle (last 100), aa -0.10, pla -0.16, plb -0.36, plc -0.44
 02:45:24 progress field: 5019/6570 (76%) battles, 2728/h, ETA 34 min, 0 failed, skips 24.6/battle (last 100), aa -0.16, pla -0.09, plb -0.40, plc -0.49
+03:15:32 progress field: 6283/6570 (96%) battles, 2510/h, ETA 7 min, 0 failed, skips 19.6/battle (last 100), aa +0.04, pla -0.10, plb -0.32, plc -0.48
+03:24:27 field exit=0 in 8716 s
+03:24:27 start read

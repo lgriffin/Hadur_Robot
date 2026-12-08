@@ -1,13 +1,13 @@
 # Queue pc-plan-screen: progress
 
-Updated 2026-12-08 03:11:30 PC time (03:11 UTC), runner pid 134216.
+Updated 2026-12-08 03:26:36 PC time (03:26 UTC), runner pid 134216.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 4 min
 - `pilot` done, exit 0 in 17 min
 - `learner` done, exit 0 in 1.4 h
-- `field` running
-- `read` pending
+- `field` done, exit 0 in 2.4 h
+- `read` running
 - `pr` pending
 
 ### livematch
@@ -86,35 +86,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### field
 
-**6116 of 6570 battles** (93%), 0 failed. Running 2.2 h, 2536 battles/h, about 11 min left (ends ~03:22 PC time). Last battle 0 min ago.
-Skipped turns a battle: 26.1 overall, first 100 31.5, last 100 21.8; engine disables 971.
+**6570 of 6570 battles** (100%), 0 failed. Running 2.4 h, 2344 battles/h, about 0 min left (ends ~03:24 PC time). Last battle 0 min ago.
+Skipped turns a battle: 25.9 overall, first 100 31.5, last 100 23.9; engine disables 1023.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1222 | 0 | 91.13 | - | - | - | 25.9 |
-| aa | 1222 | 0 | 91.15 | +0.03 (219 robots) | ±0.21 | -0.30 .. +0.35 | 26.2 |
-| pla | 1226 | 0 | 91.04 | -0.10 (219 robots) | ±0.18 | -0.37 .. +0.17 | 26.0 |
-| plb | 1223 | 0 | 90.82 | -0.32 (219 robots) | ±0.21 | -0.65 .. +0.00 | 26.8 |
-| plc | 1223 | 0 | 90.66 | -0.48 (219 robots) | ±0.19 | -0.77 .. -0.18 | 25.7 |
+| c | 1314 | 0 | 91.15 | - | - | - | 25.7 |
+| aa | 1314 | 0 | 91.17 | +0.02 (219 robots) | ±0.20 | -0.29 .. +0.33 | 26.0 |
+| pla | 1314 | 0 | 91.05 | -0.10 (219 robots) | ±0.18 | -0.38 .. +0.17 | 25.9 |
+| plb | 1314 | 0 | 90.82 | -0.34 (219 robots) | ±0.21 | -0.66 .. -0.02 | 26.7 |
+| plc | 1314 | 0 | 90.67 | -0.49 (219 robots) | ±0.19 | -0.79 .. -0.20 | 25.3 |
 
 APS = mean difference over the robots read x 219 panel robots / 219 pairings.
-A/A: aa - c +0.03 pts over 219 robots; 1% band ±0.33 (inside).
+A/A: aa - c +0.02 pts over 219 robots; 1% band ±0.32 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 6116 |
+| `fails 30` | halt | ok | 0 failed of 6570 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 25.5 a battle over the last 200 (first 200: 27.2) |
+| `skips 60 over 200 arms c` | halt | ok | 22.7 a battle over the last 200 (first 200: 27.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 454 battles unrun (about 11 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-23:16:18 start pilot
-23:16:18 watching pilot: 4 stop rule(s)
-23:33:47 pilot exit=0 in 1049 s
 23:33:47 start learner
 23:33:47 watching learner: 4 stop rule(s)
 23:43:31 progress learner: 486/2880 (17%) battles, 2996/h, ETA 48 min, 0 failed, skips 11.9/battle (last 100), aa +0.52, pla -0.34, plb -0.82, plc -1.77
@@ -127,4 +124,7 @@ Stopping now would leave 454 battles unrun (about 11 min); every battle already 
 01:45:02 progress field: 2252/6570 (34%) battles, 2828/h, ETA 1.5 h, 0 failed, skips 22.7/battle (last 100), aa -0.00, pla -0.08, plb -0.08, plc -0.27
 02:15:16 progress field: 3648/6570 (56%) battles, 2770/h, ETA 1.1 h, 0 failed, skips 24.4/battle (last 100), aa -0.10, pla -0.16, plb -0.36, plc -0.44
 02:45:24 progress field: 5019/6570 (76%) battles, 2728/h, ETA 34 min, 0 failed, skips 24.6/battle (last 100), aa -0.16, pla -0.09, plb -0.40, plc -0.49
+03:15:32 progress field: 6283/6570 (96%) battles, 2510/h, ETA 7 min, 0 failed, skips 19.6/battle (last 100), aa +0.04, pla -0.10, plb -0.32, plc -0.48
+03:24:27 field exit=0 in 8716 s
+03:24:27 start read
 ```
