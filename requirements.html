@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 665 of 665 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 666 of 666 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2145,7 +2145,7 @@ traceability check reads. 665 of 665 live requirements have a tagged test. The r
 <article class="req-card" id="BENCH-342">
 <div class="req-head"><span class="rid">BENCH-342</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-locks57</code> card ([<code>hadur-bench/plans/pc-locks57.queue</code>](../../hadur-bench/plans/pc-locks57.queue)): a round 57 lock of the crossing shield (arm <code>cx</code>, the shield-list add plus <code>shd.cross=1</code>) on <code>ad.Quest 0.10</code>, <code>apc.botM 3.0</code>, <code>cw.megas.Blade 0.8</code>, <code>stelo.MoojukNano 1.2</code> and <code>cx.micro.Spark 0.6</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks57PlanTest.java">PcLocks57PlanTest.java</a></dd></dl>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldListData.html" title="hadur117.ShieldListData">ShieldListData</a>, <a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks57PlanTest.java">PcLocks57PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-343">
 <div class="req-head"><span class="rid">BENCH-343</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
@@ -2161,6 +2161,11 @@ traceability check reads. 665 of 665 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-346</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-locks59</code> card ([<code>hadur-bench/plans/pc-locks59.queue</code>](../../hadur-bench/plans/pc-locks59.queue)): a round 59 lock of the movement distance 560 (arm <code>kd56</code>, the config line <code>mov.dist=560</code>) on <code>gf.Centaur.Centaur 0.6.7</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks59PlanTest.java">PcLocks59PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-350">
+<div class="req-head"><span class="rid">BENCH-350</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks60</code> card ([<code>hadur-bench/plans/pc-locks60.queue</code>](../../hadur-bench/plans/pc-locks60.queue)): a round 60 lock of the crossing shield&#x27;s second aim picker (arm <code>cv</code>, the config line <code>shd.crossv=1</code>) on <code>oog.micro.MagicD3 0.41</code> and of the movement distance 540 (arm <code>kd54</code>, the config line <code>mov.dist=540</code>) on <code>kjc.MailManX 2.0</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks60PlanTest.java">PcLocks60PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-308">
 <div class="req-head"><span class="rid">BENCH-308</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
