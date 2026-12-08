@@ -661,6 +661,7 @@ public final class ShieldMode {
             floorPower = cfg.get(Knob.SHD_FLOOR, FLOOR_POWER);
             if (cfg.has(Knob.SHD_FLOOR)) floor = true;
             step = cfg.get(Knob.SHD_STEP, step);
+            if (cfg.has(Knob.SHD_OPEN) && listed) opening = cfg.on(Knob.SHD_OPEN, false);
             bailHits = (int) cfg.get(Knob.SHD_BAIL_HITS, MAX_UNPREDICTED_HITS);
             if (cfg.has(Knob.SHD_BAIL_HITS) && onList) roundBail = true;
             // SHIELD-42: the crossing shield, for a shield-listed opponent only; its own battle exit and wild-hit count.
