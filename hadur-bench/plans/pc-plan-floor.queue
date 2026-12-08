@@ -40,7 +40,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-floor, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-floor-share.md --tsv ${OUT}/pc-plan-floor-per-robot.tsv && for k in pla pf5 pf10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-floor-price-$k.md; done
+read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-floor, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-floor-share.md --tsv ${OUT}/pc-plan-floor-per-robot.tsv && for k in pla pf5 pf10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-floor-price-$k.md || exit 1; done
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-plan-floor-results "Plan surf price floor: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-floor-livematch.md ${OUT}/pc-plan-floor-share.md ${OUT}/pc-plan-floor-price-pla.md ${OUT}/pc-plan-floor-price-pf5.md ${OUT}/pc-plan-floor-price-pf10.md
