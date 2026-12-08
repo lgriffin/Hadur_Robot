@@ -1,0 +1,47 @@
+# pc-plan-floor (BENCH-349): does a price floor stop the plan surf choosing paths that only look free? Stage 1 of the movement rebuild, read on the 24 strong learners.
+# Arms (plans/pc-plan-floor.arms), every one with the per-tick record on (mov.plan-trace=1, off by default, changes nothing it drives): c master 3.25.1, aa its A/A copy, pla the plan surf
+# (mov.plan=257, margin 0.1), pf5 pla plus mov.plan-floor=0.05 and pf10 pla plus mov.plan-floor=0.10 (a path scores the larger of its price and the floor, a tie goes to the steady plan; the knob is off when 0).
+# 12 seeds from 491000, 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03): pc-plan-price (#1288) found the plan surf mispriced only at the bottom of the scale. In the pooled price deciles the plan arm's two cheapest (mean prices 2.4% and 4.5%, 24% of its flights against master's 16% in its own two)
+# were hit 6.7% and 9.4% of the time, while master's cheapest decile is hit 1.6% at 2.3%. The planner takes the minimum over a large family and wins on density it has not
+# learned. Above price 0.1 both surfs' hit rate is flat at 6-10%, and the middle deciles are calibrated; reversal plans are not the problem (6.6% hit against 8.3% for steady plans). A floor removes the sub-floor
+# noise from the choice. tools/plan_price.py reads the hit rate of the cheapest bins for each plan arm against master (it should fall toward 2-4%) and tools/plan_read.py reads share and damage taken against c and aa.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-plan-floor --fresh
+# 124 live-match battles and 24 x 5 x 12 = 1,440 scan battles; the truth logs take about 3.5 GB under ${W}.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-plan-floor
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W}-cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for a in c:0:0 aa:0:0 pla:257:0 pf5:257:0.05 pf10:257:0.1; do IFS=: read s m f <<< "$a"; if [ "$m" = 0 ]; then k="mov.plan-trace=1"; elif [ "$f" = 0 ]; then k="mov.plan=257,mov.plan-margin=0.1,mov.plan-trace=1"; else k="mov.plan=257,mov.plan-margin=0.1,mov.plan-floor=$f,mov.plan-trace=1"; fi; grep -hv '^#' panel-planscreen-learn.txt | awk -F' [|] ' -v k="$k" 'NF {print k " " $1}' > ${W}-cfg/$s.txt && CONFIG=${W}-cfg/$s.txt CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done  && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-planscreen-learn.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-plan-floor-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-plan-floor-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --seed-base 491000 --arms plans/pc-plan-floor.arms --out ${W}-scan --label pc-plan-floor --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-floor, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-floor-share.md --tsv ${OUT}/pc-plan-floor-per-robot.tsv && for k in pla pf5 pf10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-floor-price-$k.md || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-plan-floor-results "Plan surf price floor: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-floor-livematch.md ${OUT}/pc-plan-floor-share.md ${OUT}/pc-plan-floor-price-pla.md ${OUT}/pc-plan-floor-price-pf5.md ${OUT}/pc-plan-floor-price-pf10.md
+  after: read

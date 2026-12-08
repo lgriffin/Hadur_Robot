@@ -109,6 +109,9 @@ def main():
                     flights.append((arm, price, steady, b["hit"], b["dist"], b["wall"], b["pow"]))
     if not flights:
         sys.exit("plan_price: no flight carried a price: check mov.plan-trace=1 on both arms and the truth logs")
+    for arm in (a.ctrl, a.plan):
+        if not any(f[0] == arm for f in flights):
+            sys.exit("plan_price: arm %s carried no priced flight: check mov.plan-trace=1 and that it finished" % arm)
     allp = sorted(f[1] for f in flights)
     cuts = [allp[int(len(allp) * q / 10)] for q in range(1, 10)]
     out = ["# Plan price calibration (%s v %s)\n" % (a.ctrl, a.plan),
@@ -126,6 +129,7 @@ def main():
                 out.append("| %s | %s | %d | %.4f | %.4f | %.2f |" % (lab, arm, len(fs), mp, hr, hr / mp if mp > 0 else float("nan")))
 
     table("By price decile (pooled cuts)", lambda f: bands(f[1], cuts), ["d%d" % (i + 1) for i in range(10)])
+    table("By price (fixed bands, the same for every arm)", lambda f: bands(f[1], [0.03, 0.05, 0.1]), ["<0.03", "0.03-0.05", "0.05-0.1", ">=0.1"])
     table("By distance at fire", lambda f: bands(f[4], [300, 500]), ["<300 px", "300-500 px", ">500 px"])
     table("By our wall distance at fire", lambda f: bands(f[5], [100, 200]), ["<100 px", "100-200 px", ">200 px"])
     out.append("\n## Plan arm: reversal plans priced under the best steady plan against flights where the steady plan stood\n")
