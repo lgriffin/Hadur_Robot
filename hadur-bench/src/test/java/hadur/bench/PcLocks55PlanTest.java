@@ -64,6 +64,6 @@ class PcLocks55PlanTest {
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks55-pick.tsv"));
         assertTrue(pickRows.contains("mcb.Audace 1.3\tmtky\t0\t0"), "Audace on mtky");
         assertTrue(pickRows.contains("nova.Snow 1.0\tpl\tmov.plan=257,mov.plan-margin=0.1"), "Snow on pl");
-        assertTrue(pickRows.contains("stelo.MatchupMicro 1.2\tcx\tshd.cross=1") && pickRows.contains("ry.LightningBug 1.0\tcx\tshd.cross=1"), "the crossing shield on two robots");
+        assertTrue(pickRows.contains("stelo.MatchupMicro 1.2\tcx\tshd.cross=1") && pickRows.contains("ry.LightningBug 1.0\tcx\tshd.cross=1") && pickRows.contains("bvh.mini.Mjolnir 0.3\tcx\tshd.cross=1"), "the crossing shield on three robots");
     }
 }
