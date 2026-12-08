@@ -94,6 +94,8 @@ public enum Knob {
     MOV_PLAN("mov.plan", 0, 511, true),
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
+    /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives (0 when not set). */
+    DBG_PLAN_TRACE("dbg.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
 
