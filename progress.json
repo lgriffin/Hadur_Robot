@@ -1,6 +1,6 @@
 {
  "plan": "pc-plan-price",
- "updated": 1796764704.1713746,
+ "updated": 1796764851.4693801,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,11 +21,16 @@
    "end": "2026-12-08T21:16:38"
   },
   "read": {
-   "status": "running",
-   "start": "2026-12-08T21:16:38"
+   "status": "done",
+   "exit": 0,
+   "seconds": 246,
+   "end": "2026-12-08T21:20:44"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-08T21:20:51"
   }
  },
  "watched": [

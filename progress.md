@@ -1,12 +1,12 @@
 # Queue pc-plan-price: progress
 
-Updated 2026-12-08 21:18:24 PC time (21:18 UTC), runner pid 89404.
+Updated 2026-12-08 21:20:51 PC time (21:20 UTC), runner pid 89404.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
 - `scan` done, exit 0 in 18 min
-- `read` running
-- `pr` pending
+- `read` done, exit 0 in 4 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -56,7 +56,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-20:48:06 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 20:48:06 start prep
 20:48:09 progress pushed to origin claude/pc-plan-price-progress (every 15 min)
 20:49:53 prep exit=0 in 107 s
@@ -68,4 +67,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 20:58:15 watching scan: 4 stop rule(s)
 21:16:38 scan exit=0 in 1103 s
 21:16:38 start read
+21:20:44 read exit=0 in 246 s
+21:20:44 start pr
+21:20:51 pr exit=0 in 6 s
+21:20:51 ALLDONE
 ```
