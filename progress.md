@@ -1,11 +1,11 @@
 # Queue pc-crossv: progress
 
-Updated 2026-12-08 13:57:50 PC time (13:57 UTC), runner pid 112432.
+Updated 2026-12-08 14:13:02 PC time (14:13 UTC), runner pid 112432.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 10 min
-- `pilot` running
-- `screen` pending
+- `pilot` done, exit 0 in 4 min
+- `screen` running
 - `read` pending
 - `pr` pending
 
@@ -35,26 +35,53 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### pilot
 
-**49 of 64 battles** (77%), 0 failed. Running 2 min, 1285 battles/h, about 1 min left (ends ~13:58 PC time). Last battle 0 min ago.
-Skipped turns a battle: 7.6 overall, first 49 7.6, last 49 7.6; engine disables 0.
+**64 of 64 battles** (100%), 0 failed. Running 4 min, 974 battles/h, about 0 min left (ends ~13:59 PC time). Last battle 0 min ago.
+Skipped turns a battle: 6.5 overall, first 64 6.5, last 64 6.5; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 13 | 0 | 79.43 | - | - | - | 7.9 |
-| aa | 13 | 0 | 76.83 | -4.27 (6 robots) | ±4.04 | -10.45 .. +1.91 | 4.3 |
-| cx | 11 | 0 | 86.47 | +4.21 (5 robots) | ±9.50 | -10.34 .. +18.76 | 7.4 |
-| cv | 12 | 0 | 79.56 | -3.32 (6 robots) | ±11.09 | -20.30 .. +13.66 | 11.0 |
+| c | 16 | 0 | 78.52 | - | - | - | 7.2 |
+| aa | 16 | 0 | 75.61 | -2.91 (8 robots) | ±3.72 | -8.61 .. +2.79 | 3.8 |
+| cx | 16 | 0 | 83.03 | +5.97 (8 robots) | ±13.10 | -14.08 .. +26.01 | 6.2 |
+| cv | 16 | 0 | 80.95 | +3.89 (8 robots) | ±13.44 | -16.69 .. +24.46 | 8.9 |
 
 APS = mean difference over the robots read x 8 panel robots / 8 pairings.
-A/A: aa - c -4.27 pts over 6 robots; 1% band ±3.45 (OUTSIDE: comparisons void).
+A/A: aa - c -2.91 pts over 8 robots; 1% band ±2.92 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 49 |
+| `fails 30` | halt | ok | 0 failed of 64 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 15 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### screen
+
+**708 of 3180 battles** (22%), 0 failed. Running 14 min, 3137 battles/h, about 47 min left (ends ~15:00 PC time). Last battle 0 min ago.
+Skipped turns a battle: 6.4 overall, first 100 3.8, last 100 10.2; engine disables 1.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 142 | 0 | 84.85 | - | - | - | 7.9 |
+| aa | 144 | 0 | 84.60 | -0.24 (51 robots) | ±0.92 | -1.66 .. +1.17 | 7.9 |
+| cx | 141 | 0 | 79.32 | -5.42 (51 robots) | ±3.70 | -11.09 .. +0.25 | 8.3 |
+| cv | 141 | 0 | 77.70 | -7.03 (51 robots) | ±3.93 | -13.05 .. -1.01 | 7.7 |
+| ru | 140 | 0 | 90.17 | +5.43 (51 robots) | ±1.93 | +2.48 .. +8.38 | 0.0 |
+
+APS = mean difference over the robots read x 53 panel robots / 53 pairings.
+A/A: aa - c -0.24 pts over 51 robots; 1% band ±0.98 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 708 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 100 arms c` | halt | ok | 8.8 a battle over the last 100 (first 100: 6.2) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 2472 battles unrun (about 47 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: arm ru's jar opponents/rival.jar was built 72 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
@@ -69,4 +96,7 @@ Stopping now would leave 15 battles unrun (about 1 min); every battle already fo
 13:55:32 livematch exit=0 in 598 s
 13:55:32 start pilot
 13:55:32 watching pilot: 3 stop rule(s)
+13:59:29 pilot exit=0 in 236 s
+13:59:29 start screen
+13:59:29 watching screen: 4 stop rule(s)
 ```
