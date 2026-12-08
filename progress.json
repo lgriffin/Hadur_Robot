@@ -1,6 +1,6 @@
 {
  "plan": "pc-locks55",
- "updated": 1796718082.02739,
+ "updated": 1796718994.0584743,
  "steps": {
   "prep": {
    "status": "done",
@@ -112,8 +112,8 @@
   {
    "step": "lock",
    "started": 1796717844.910778,
-   "updated": 1796718081.68351,
-   "elapsed": 236.77273201942444,
+   "updated": 1796718993.672461,
+   "elapsed": 1148.7616829872131,
    "expected": 1632,
    "panel": 17,
    "field": 1217,
@@ -121,53 +121,53 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 113,
+     "battles": 511,
      "failed": 0,
-     "level": 82.11143370681606,
-     "skips": 12.053097345132743,
-     "fresh": 113,
-     "scored": 113,
+     "level": 82.30439006363136,
+     "skips": 11.626223091976517,
+     "fresh": 511,
+     "scored": 511,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 113,
+     "battles": 512,
      "failed": 0,
-     "level": 82.45323155929039,
-     "skips": 12.141592920353983,
-     "fresh": 113,
-     "scored": 113,
-     "diff": 0.3417978524743224,
+     "level": 82.30730521108961,
+     "skips": 11.671875,
+     "fresh": 512,
+     "scored": 512,
+     "diff": 0.0029151474582416836,
      "n": 17,
-     "ci95": 1.4883650998284752,
-     "half_stop": 2.2781098466762373,
+     "ci95": 0.4054196415644751,
+     "half_stop": 0.6205402677007272,
      "scale": 0.013968775677896467
     }
    ],
    "aa": {
-    "diff": 0.3417978524743224,
-    "ci": 1.4883650998284752,
+    "diff": 0.0029151474582416836,
+    "ci": 0.4054196415644751,
     "n": 17,
-    "band": 1.098361901768555,
+    "band": 0.516252384461166,
     "ok": true,
-    "band_stop": 2.2781098466762373,
+    "band_stop": 0.6205402677007272,
     "band_from": "observed spread"
    },
    "warnings": [],
-   "battles": 226,
+   "battles": 1023,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 3436.206496672318,
-   "eta": 1473.0197399084548,
-   "fraction": 0.13848039215686275,
-   "last_battle_age": 1.2715716361999512,
+   "rate": 3205.8868732662922,
+   "eta": 683.8669256492793,
+   "fraction": 0.6268382352941176,
+   "last_battle_age": 1.4080445766448975,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 226"
+     "detail": "0 failed of 1023"
     },
     {
      "rule": "dead 8",
@@ -179,7 +179,7 @@
      "rule": "skips 60 over 24",
      "action": "halt",
      "state": "ok",
-     "detail": "11.6 a battle over the last 24 (first 24: 15.0)"
+     "detail": "10.9 a battle over the last 24 (first 24: 15.0)"
     },
     {
      "rule": "stall 30m",
@@ -188,7 +188,7 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 12.097345132743364,
+   "skips_mean": 11.649071358748778,
    "skips_last100": 11.55
   }
  ]
