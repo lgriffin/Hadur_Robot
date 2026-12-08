@@ -13,3 +13,10 @@
 04:45:42 watching screen: 4 stop rule(s)
 05:04:28 progress screen: 920/3816 (24%) battles, 2941/h, ETA 59 min, 0 failed, skips 9.7/battle (last 100), aa -0.49, sv -3.58, svk -1.66, cx -7.35, ru +4.67
 05:34:52 progress screen: 2143/3816 (56%) battles, 2424/h, ETA 41 min, 0 failed, skips 9.6/battle (last 100), aa -0.31, sv -4.19, svk -1.69, cx -6.59, ru +5.04
+06:05:13 progress screen: 3556/3816 (93%) battles, 2792/h, ETA 6 min, 0 failed, skips 10.5/battle (last 100), aa -0.34, sv -4.13, svk -1.53, cx -6.62, ru +5.21
+06:16:44 screen exit=0 in 5462 s
+06:16:44 start read
+06:16:45 read exit=0 in 1 s
+06:16:45 start pr
+06:16:52 pr exit=0 in 7 s
+06:16:52 ALLDONE

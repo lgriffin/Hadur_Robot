@@ -1,13 +1,13 @@
 # Queue pc-cross: progress
 
-Updated 2026-12-08 06:02:13 PC time (06:02 UTC), runner pid 132772.
+Updated 2026-12-08 06:16:52 PC time (06:16 UTC), runner pid 132772.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
 - `pilot` done, exit 0 in 4 min
-- `screen` running
-- `read` pending
-- `pr` pending
+- `screen` done, exit 0 in 1.5 h
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -59,42 +59,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**3412 of 3816 battles** (89%), 0 failed. Running 1.3 h, 2746 battles/h, about 9 min left (ends ~06:11 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.2 overall, first 100 11.6, last 100 10.7; engine disables 7.
+**3816 of 3816 battles** (100%), 0 failed. Running 1.5 h, 2280 battles/h, about 0 min left (ends ~06:16 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.2 overall, first 100 11.6, last 100 10.2; engine disables 9.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 569 | 0 | 84.87 | - | - | - | 12.2 |
-| aa | 570 | 0 | 84.43 | -0.43 (53 robots) | ±0.41 | -1.07 .. +0.20 | 12.0 |
-| sv | 568 | 0 | 80.41 | -4.24 (53 robots) | ±2.22 | -7.63 .. -0.84 | 12.4 |
-| svk | 566 | 0 | 83.09 | -1.56 (53 robots) | ±2.03 | -4.68 .. +1.55 | 12.3 |
-| cx | 567 | 0 | 78.03 | -6.62 (53 robots) | ±3.65 | -12.20 .. -1.04 | 12.2 |
-| ru | 572 | 0 | 89.81 | +5.15 (53 robots) | ±1.79 | +2.42 .. +7.89 | 0.0 |
+| c | 636 | 0 | 84.80 | - | - | - | 12.2 |
+| aa | 636 | 0 | 84.45 | -0.35 (53 robots) | ±0.40 | -0.96 .. +0.26 | 12.1 |
+| sv | 636 | 0 | 80.50 | -4.13 (53 robots) | ±2.16 | -7.44 .. -0.81 | 12.4 |
+| svk | 636 | 0 | 83.10 | -1.53 (53 robots) | ±2.02 | -4.62 .. +1.57 | 12.3 |
+| cx | 636 | 0 | 78.03 | -6.60 (53 robots) | ±3.67 | -12.21 .. -0.99 | 12.3 |
+| ru | 636 | 0 | 89.81 | +5.19 (53 robots) | ±1.79 | +2.45 .. +7.93 | 0.0 |
 
 APS = mean difference over the robots read x 53 panel robots / 53 pairings.
-A/A: aa - c -0.43 pts over 53 robots; 1% band ±0.49 (inside).
+A/A: aa - c -0.35 pts over 53 robots; 1% band ±0.46 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3412 |
+| `fails 30` | halt | ok | 0 failed of 3816 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms c` | halt | ok | 12.6 a battle over the last 100 (first 100: 12.6) |
+| `skips 60 over 100 arms c` | halt | ok | 12.3 a battle over the last 100 (first 100: 12.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 404 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm ru's jar opponents/rival.jar was built 63 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-04:31:07 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-04:31:07 start prep
-04:31:09 progress pushed to origin claude/pc-cross-progress (every 15 min)
-04:34:07 prep exit=0 in 180 s
-04:34:07 start livematch
-04:34:07 watching livematch: 3 stop rule(s)
-04:34:08 progress livematch: 0/124 (0%) battles, 0 failed
 04:42:01 livematch exit=0 in 474 s
 04:42:01 start pilot
 04:42:01 watching pilot: 3 stop rule(s)
@@ -103,4 +96,11 @@ Stopping now would leave 404 battles unrun (about 9 min); every battle already f
 04:45:42 watching screen: 4 stop rule(s)
 05:04:28 progress screen: 920/3816 (24%) battles, 2941/h, ETA 59 min, 0 failed, skips 9.7/battle (last 100), aa -0.49, sv -3.58, svk -1.66, cx -7.35, ru +4.67
 05:34:52 progress screen: 2143/3816 (56%) battles, 2424/h, ETA 41 min, 0 failed, skips 9.6/battle (last 100), aa -0.31, sv -4.19, svk -1.69, cx -6.59, ru +5.04
+06:05:13 progress screen: 3556/3816 (93%) battles, 2792/h, ETA 6 min, 0 failed, skips 10.5/battle (last 100), aa -0.34, sv -4.13, svk -1.53, cx -6.62, ru +5.21
+06:16:44 screen exit=0 in 5462 s
+06:16:44 start read
+06:16:45 read exit=0 in 1 s
+06:16:45 start pr
+06:16:52 pr exit=0 in 7 s
+06:16:52 ALLDONE
 ```
