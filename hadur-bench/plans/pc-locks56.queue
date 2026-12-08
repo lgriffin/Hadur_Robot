@@ -7,7 +7,7 @@
 #   stelo.MatchupAGF 1.1   +9.8 (+8.0) vs c, +8.4 (+6.9) vs aa
 #   tm.Yuugao 1.0          +7.5 (+5.4) vs c, +9.7 (+6.4) vs aa
 # cx.CigaretBH 1.03 (pc-cross +21.2) did not hold on the cloud (-21.8) and stays off. Twelve padding robots (the round 55 set) feed the A/A check on arm aa.
-# The PC reads 48 fresh seeds from 142000 and a line ships only on the PC's own read.
+# The PC reads 48 fresh seeds from 143000 and a line ships only on the PC's own read.
 #
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: the lines name four robots; every other robot, team and melee play bit for bit as master.
@@ -38,7 +38,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-lock | ./bench-top20.sh ${C} ${P} --set panel-locks56.txt --seeds 48 --seed-base 142000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks56 --shuffle-jobs
+lock | ./bench-top20.sh ${C} ${P} --set panel-locks56.txt --seeds 48 --seed-base 143000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks56 --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 30
@@ -49,7 +49,7 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-locks56.txt --seeds 48 --seed-base
 stage | for a in cx; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
   after: lock
 
-lock-cx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/cx.panel --seeds 48 --seed-base 142000 --arms ${W}-prep/cx-c.arms --out ${W}-cx --label pc-locks56-pl --shuffle-jobs
+lock-cx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/cx.panel --seeds 48 --seed-base 143000 --arms ${W}-prep/cx-c.arms --out ${W}-cx --label pc-locks56-pl --shuffle-jobs
   after: stage
   watch: field=1217
   stop: fails 30
