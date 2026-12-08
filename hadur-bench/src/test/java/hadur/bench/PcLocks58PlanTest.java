@@ -56,6 +56,7 @@ class PcLocks58PlanTest {
             prev = "lock-" + a;
         }
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-pg\n"), "the gate waits for the last lever arm");
+        assertTrue(queue.contains("need={'pg':['barontrozo.BaronTrozo 1.7.6','ary.Crisis 1.0']}"), "the gate counts the card's own robots");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks58.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks58") && queue.contains("open_results_pr.sh claude/pc-locks58-results"));

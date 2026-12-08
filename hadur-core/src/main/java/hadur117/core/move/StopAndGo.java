@@ -63,7 +63,7 @@ public final class StopAndGo {
     private double prevHeat;
     /** POISON-3: how many shots came {@code index - LATE_MIN} ticks after the heat model said the gun was ready. */
     private final int[] lateCounts = new int[LATE_MAX - LATE_MIN + 1];
-    /** POISON-3: for each shot heat (in tenths) the gaps seen after a shot of that heat, tick by tick. */
+    /** POISON-3: for each shot heat (in hundredths) the gaps seen after a shot of that heat, tick by tick. */
     private final java.util.Map<Integer, int[]> gapCounts = new java.util.HashMap<>();
 
     /**
@@ -110,7 +110,11 @@ public final class StopAndGo {
         double heatAfter = heatNow + coolingRate * Math.max(0, now - shot);
         if (prevShot != Long.MIN_VALUE) {
             long gap = shot - prevShot;
-            if (gap > 0 && gap < GAP_MAX) gapCounts.computeIfAbsent((int) Math.round(prevHeat * 10), k -> new int[GAP_MAX])[(int) gap]++;
+            long cool = coolingRate > 0 ? (long) Math.ceil(prevHeat / coolingRate - 1e-9) : 0;
+            // A gap that spans a shot we did not see (another drive held the tick) is not one of the gun's own.
+            if (gap > 0 && gap < GAP_MAX && gap - cool >= LATE_MIN && gap - cool <= LATE_MAX) {
+                gapCounts.computeIfAbsent((int) Math.round(prevHeat * 100), k -> new int[GAP_MAX])[(int) gap]++;
+            }
         }
         if (prevShot != Long.MIN_VALUE && coolingRate > 0) {
             long late = (shot - prevShot) - (long) Math.ceil(prevHeat / coolingRate - 1e-9);
@@ -152,7 +156,7 @@ public final class StopAndGo {
         if (adaptive && prevShot != Long.MIN_VALUE && coolingRate > 0 && prevShot == lastShot) {
             // POISON-3: the heat model's ready tick, moved by how late this gun has been.
             long readyAt = prevShot + (long) Math.ceil(prevHeat / coolingRate - 1e-9) + lateness();
-            int[] gaps = gapCounts.get((int) Math.round(prevHeat * 10));
+            int[] gaps = gapCounts.get((int) Math.round(prevHeat * 100));
             int modal = 0;
             int seen = 0;
             if (gaps != null) {
