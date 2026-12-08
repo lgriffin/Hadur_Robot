@@ -59,7 +59,7 @@ class ShieldListResourceTest {
         // pc-locks round 6 (PR #890): Recrimpo. pc-locks round 8 (PR #905): Omicron, Sobieski and SmallDevil. pc-locks round 9 (PR #913): JayLexi. pc-locks round 10 (PR #922): ThnikkaBot.
         // pc-locks round 13 (PR #951): RedShift. pc-locks round 28 (PR #1057): RainbowBot leaves (surfed, +3.2).
         // pc-locks round 35 (PR #1095): YellowBird joins with SHIELD-33 tiny-shot waves. pc-locks round 39 (PR #1116): NeophytePRAL. pc-locks round 43 (PR #1156): Calypso.
-        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4, list.size());
+        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4 + 4, list.size());
         for (String name : new String[] {
             "apv.test.Virus 0.6.1", "kcn.unnamed.Unnamed 1.21", "simonton.mega.SniperFrog 1.0.fix2",
             "vic.Locke 0.7.5.5", "cx.micro.Smoke 0.96", "dft.Virgin 1.25", "kid.Gladiator .7.2",
@@ -186,7 +186,8 @@ class ShieldListResourceTest {
         // them off the shield list, so stop-and-go now drives. The set stays as a guard.
         // pc-tailor-field (BENCH-197, PR #686) banked two stop-and-go picks on shielded robots as measured: they act
         // whenever the shield is not driving (Shiva +7.2 on the fresh-seed confirm).
-        java.util.Set<String> tailored = java.util.Set.of("cf.proto.Shiva 2.2", "wompi.Numbat 1.9", "bvh.mini.Mjolnir 0.3", "ry.LightningBug 1.0");
+        java.util.Set<String> tailored = java.util.Set.of("cf.proto.Shiva 2.2", "wompi.Numbat 1.9", "bvh.mini.Mjolnir 0.3", "ry.LightningBug 1.0",
+            "aw.Gilgalad 1.99.5c", "stelo.MatchupMini 1.1", "stelo.MatchupAGF 1.1");
         java.util.Set<String> both = java.util.Set.of("davidalves.net.DuelistMicroMkII 1.1", "rcb.Vanessa03 0");
         for (String name : ShieldTableData.stopGos()) {
             assertEquals(1, list.stopGo(name), name);
@@ -342,9 +343,9 @@ class ShieldListResourceTest {
 
     @Test
     @Tag("CONF-1")
-    @DisplayName("CONF-1: the shipped config table holds the seven lines pc-locks rounds 49, 50 and 55 locked")
+    @DisplayName("CONF-1: the shipped config table holds the eleven lines pc-locks rounds 49, 50, 55 and 56 locked")
     void shippedConfigs() {
-        assertEquals(2 + 1 + 4, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow");
+        assertEquals(2 + 1 + 4 + 4, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow; round 56 (BENCH-336, PR #1271): Gilgalad, MatchupMini, MatchupAGF and Yuugao");
         java.util.List<String> lines = new java.util.ArrayList<>();
         for (String c : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
         ShieldList list = ShieldList.parse(lines);

@@ -1,0 +1,3 @@
+# pc-plan-price (BENCH-339) arms: ctr master 3.25.1 with the per-tick surf record on (mov.plan-trace=1), plt master with the committed-plan surf on (mov.plan=257, margin 0.1) and the same record.
+ctr | hadur117.Hadur 3.25.1ctr | bisect/hadur117.Hadur_3.25.1ctr.jar
+plt | hadur117.Hadur 3.25.1plt | bisect/hadur117.Hadur_3.25.1plt.jar
