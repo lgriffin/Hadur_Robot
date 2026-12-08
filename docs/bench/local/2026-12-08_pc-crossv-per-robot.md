@@ -1,0 +1,59 @@
+# Per robot: cx, cv, ru minus control
+
+Every opponent, wins and losses, sorted by cx. Points of score share.
+
+| Opponent | Control | cx | cv | ru |
+|---|---:|---:|---:|---:|
+| aw.Gilgalad 1.99.5c | 61.9 | +26.7 | +27.5 | +22.7 |
+| cx.CigaretBH 1.03 | 75.1 | +21.2 | +20.2 | +18.5 |
+| stelo.MatchupMini 1.1 | 77.8 | +15.6 | +17.5 | +17.3 |
+| stelo.MatchupAGF 1.1 | 78.9 | +13.4 | +12.8 | +14.9 |
+| tm.Yuugao 1.0 | 78.6 | +10.1 | +10.1 | +8.9 |
+| cx.mini.Cigaret 1.31 | 75.5 | +6.8 | +9.9 | +8.1 |
+| ad.Quest 0.10 | 88.6 | +6.5 | +5.3 | +4.7 |
+| stelo.MoojukNano 1.2 | 88.5 | +6.1 | +4.5 | +3.4 |
+| cw.megas.Blade 0.8 | 83.9 | +5.7 | +6.1 | +6.7 |
+| apc.botM 3.0 | 93.4 | +4.4 | +3.7 | +3.9 |
+| pi.Dark 10 | 83.4 | +3.4 | -2.6 | +1.8 |
+| cx.micro.Spark 0.6 | 92.1 | +3.0 | +1.6 | +2.7 |
+| ers.micro.speusippus.Speusippus 0.3 | 95.6 | +2.5 | +3.5 | +3.5 |
+| spinnercat.CopyKat 1.2.3 | 95.5 | +2.3 | +2.0 | +3.6 |
+| hamilton.Hamilton 1.0 | 88.9 | +2.2 | -1.2 | +3.2 |
+| kawigi.f.FhqwhgadsMicro 1.0 | 97.1 | +2.0 | +1.7 | +1.8 |
+| rz.SmallDevil 1.502 | 98.0 | +1.9 | +1.8 | +1.4 |
+| slugzilla.SquirmyToad 3.9 | 93.5 | +1.7 | -2.7 | +5.8 |
+| stelo.Chord 1.0 | 98.3 | +1.7 | +1.5 | +1.2 |
+| mcb.Audace 1.3 | 98.5 | +0.7 | +0.1 | -0.4 |
+| tobe.Saturn lambda | 92.9 | +0.4 | +4.9 | +3.4 |
+| ary.Crisis 1.0 | 92.0 | +0.3 | -0.0 | +7.4 |
+| bayen.nut.Squirrel 1.621 | 96.5 | +0.1 | -0.6 | -0.4 |
+| stelo.MatchupWS 1.2c | 89.3 | -0.3 | +0.4 | +8.3 |
+| ers.nano.meroka.Meroka 1.8a | 92.6 | -1.0 | -0.9 | +5.3 |
+| suh.micro.MirrorPM 1.00 | 90.4 | -1.0 | -1.2 | +6.7 |
+| apv.ScruchiPu 1.0 | 81.2 | -1.6 | +1.8 | +4.0 |
+| oog.micro.MagicD3 0.41 | 92.5 | -3.6 | +6.8 | +7.3 |
+| cuoq.Kakera 1.0 | 91.2 | -5.6 | -5.8 | +5.4 |
+| barontrozo.BaronTrozo 1.7.6 | 70.6 | -6.7 | -12.2 | +28.9 |
+| myl.nano.Kakuru 1.20 | 81.6 | -9.6 | -17.0 | +2.1 |
+| kvk.HebusLeTroll 0.41 | 86.0 | -10.3 | -10.0 | +3.0 |
+| stelo.MirrorMicro 1.1 | 93.1 | -13.0 | -37.2 | +3.3 |
+| non.mega.NaN 0.1 | 91.7 | -13.6 | -14.9 | +7.4 |
+| dft.Cardigan 1.09 | 72.7 | -14.8 | -19.6 | -0.7 |
+| cf.OldMan.OldManXP 0.1 | 87.6 | -15.2 | -16.2 | +8.6 |
+| non.mega.NoName 0.0 | 86.4 | -17.0 | -16.4 | +2.0 |
+| wcsv.Stampede 1.3.3 | 87.6 | -17.8 | -19.7 | -0.6 |
+| synapse.Geomancy 15 | 76.8 | -17.9 | -16.1 | +9.0 |
+| ara.Shera 0.88 | 82.3 | -18.1 | -20.3 | +3.0 |
+| cre.Karolos 0.32 | 95.0 | -18.8 | -17.4 | -0.2 |
+| kinsen.melee.Angsaichmophobia 1.8c | 92.1 | -19.1 | -20.4 | +0.8 |
+| zyx.mega.YersiniaPestis 3.0 | 62.0 | -19.8 | -19.6 | +0.2 |
+| apv.TheBrainPi 0.5fix | 81.0 | -19.9 | -17.3 | +4.9 |
+| cs.s2.Seraphim 2.4.0 | 63.7 | -20.9 | -18.1 | +2.0 |
+| rh.Intra 2.1DomoKN | 74.6 | -21.2 | -24.7 | +17.6 |
+| shrub.Vapour v159 | 88.6 | -23.5 | -24.8 | +3.2 |
+| axeBots.SilverSurfer 2.53.33fix | 72.6 | -24.1 | -22.6 | -0.8 |
+| xander.cat.Mikey 1.2 | 89.2 | -25.8 | -24.6 | +3.7 |
+| jk.precise.Wintermute 0.8 | 71.0 | -26.6 | -25.5 | -1.7 |
+| jk.melee.Neuromancer 7.12 | 65.0 | -27.4 | -26.2 | -0.1 |
+| synnalagma.NeuralPremier 0.51 | 83.8 | -28.3 | -25.5 | +4.8 |
+| pc.Wavelet 1.5 | 66.6 | -29.6 | -27.6 | -10.2 |
