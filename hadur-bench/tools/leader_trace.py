@@ -6,7 +6,10 @@
 WORK_DIR is a multi-arm bench run (arms.tsv, battles/*/truth.log.gz). One row per opponent: each arm's
 mean score share and damage taken (opponent bullet damage), then for the control and each leader the hit
 rate on it (bullets of power 0.5 or more), the mean reversals per bullet flight, the share of flights with
-0-1 reversals and the hit rate on those and on flights with 2 or more reversals.
+0-1 reversals and the hit rate on those and on flights with 2 or more reversals. A flight counts reversals
+from the tick the enemy fires, and hit rates are over resolved bullets (hit, wall or bullet-hit-bullet), so bullets
+still in the air at the round's end are left out. Only battles arms.tsv lists as ok feed any column, and each
+lead_ column is the mean over the seeds both arms finished of the leader's score less the control's.
 """
 import csv, collections, os, shutil, statistics as st, subprocess, sys, tempfile
 
@@ -28,15 +31,21 @@ def main():
 def run(work, out, control, leaders, arms, tmpdir):
     bul = os.path.join(tmpdir, 'bul.tsv')
     subprocess.check_call([sys.executable, os.path.join(HERE, 'bullet_rows.py'), work, bul])
-    sc = collections.defaultdict(lambda: collections.defaultdict(list))
+    sc = collections.defaultdict(lambda: collections.defaultdict(dict))
+    ok = set()
     for r in csv.DictReader(open(os.path.join(work, 'arms.tsv')), delimiter='\t'):
         if r['ok'] == 'true' and r['arm'] in arms:
-            sc[r['opponent'].replace(' ', '_').replace('-', '_')][r['arm']].append((float(r['score_share']) * 100, float(r['theirBulletDamage'])))
+            o = r['opponent'].replace(' ', '_').replace('-', '_')
+            sc[o][r['arm']][r['seed']] = (float(r['score_share']) * 100, float(r['theirBulletDamage']))
+            ok.add((o, r['arm'], r['seed']))
     agg = collections.defaultdict(lambda: [0, 0, 0.0, 0, 0, 0, 0])
     for r in csv.DictReader(open(bul), delimiter='\t'):
         if r['arm'] not in arms or r['why'] not in ('hit', 'wall', 'bhb') or float(r['pow']) < 0.5:
             continue
-        a = agg[(r['opp'].replace(' ', '_').replace('-', '_'), r['arm'])]
+        o = r['opp'].replace(' ', '_').replace('-', '_')
+        if (o, r['arm'], r['seed']) not in ok:
+            continue
+        a = agg[(o, r['arm'])]
         hit = r['why'] == 'hit'
         low = float(r['revs']) <= 1
         a[0] += 1; a[1] += hit; a[2] += float(r['revs'])
@@ -51,9 +60,9 @@ def run(work, out, control, leaders, arms, tmpdir):
     with open(out, 'w') as f:
         w = csv.writer(f, delimiter='\t'); w.writerow(cols)
         for o in sorted(sc):
-            row = [o]; m = {}
+            row = [o]
             for a in arms:
-                v = sc[o].get(a)
+                v = list(sc[o].get(a, {}).values())
                 s = st.mean(x[0] for x in v) if v else float('nan')
                 d = st.mean(x[1] for x in v) if v else float('nan')
                 g = agg.get((o, a))
@@ -63,8 +72,9 @@ def run(work, out, control, leaders, arms, tmpdir):
                         '%.2f' % (g[3] / n) if n else '',
                         '%.2f' % (100 * g[4] / g[3]) if n and g[3] else '',
                         '%.2f' % (100 * g[6] / g[5]) if n and g[5] else '']
-                m[a] = s
-            row += ['%.1f' % (m[l] - m[control]) for l in leaders]
+            for l in leaders:
+                both = set(sc[o].get(l, {})) & set(sc[o].get(control, {}))
+                row.append('%.1f' % st.mean(sc[o][l][k][0] - sc[o][control][k][0] for k in both) if both else '')
             w.writerow(row)
 
 
