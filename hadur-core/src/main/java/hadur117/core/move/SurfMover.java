@@ -149,6 +149,8 @@ public class SurfMover {
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
     private double planMargin = 0.1;
+    /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie and the steady plan wins the tie (0 is off). */
+    private double planFloor;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
 
@@ -937,6 +939,16 @@ public class SurfMover {
         planMargin = margin;
     }
 
+    /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
+    public void setPlanFloor(double floor) {
+        planFloor = floor;
+    }
+
+    /** MOVE-93: the price floor in force. */
+    public double planFloor() {
+        return planFloor;
+    }
+
     /** MOVE-93: the margin in force. */
     public double planMargin() {
         return planMargin;
@@ -970,22 +982,25 @@ public class SurfMover {
             chosenChain = lastChain;
         }
         int horizon = planHorizon(myState, surfWave, destCw);
-        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : chosenDanger * (1 - planMargin);
+        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : Math.max(chosenDanger, planFloor) * (1 - planMargin);
         double best = Double.POSITIVE_INFINITY;
         CommittedPlan bestPlan = null;
         List<PlanInterval> bestChain = List.of();
         double bestSteady = Double.POSITIVE_INFINITY;
+        double bestScore = Double.POSITIVE_INFINITY;
         for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
-            if (d < best) {
+            double score = planFloor > 0 ? Math.max(d, planFloor) + (candidate.flipCount() > 0 ? 1e-9 : 0) : d;
+            if (score < bestScore) {
+                bestScore = score;
                 best = d;
                 bestPlan = candidate;
                 bestChain = lastChain;
             }
         }
-        if (plan == null || noCommit ? bestPlan != null : best < bar) {
+        if (plan == null || noCommit ? bestPlan != null : bestScore < bar) {
             chosen = bestPlan;
             chosenChain = bestChain;
         }
