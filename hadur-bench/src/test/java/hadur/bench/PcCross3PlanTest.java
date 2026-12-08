@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-343: the crossing-shield screen on the shield-listed robots no earlier card read (plans/pc-cross3.queue). */
+/** BENCH-343: the crossing-shield screen on the shield-listed robots pc-cross did not read (plans/pc-cross3.queue). */
 class PcCross3PlanTest {
 
     private static List<String> names(String file) throws IOException {
@@ -22,7 +22,7 @@ class PcCross3PlanTest {
 
     @Test
     @Tag("BENCH-343")
-    @DisplayName("pc-cross3: c, aa and the crossing shield on the shield-listed robots no earlier card read, 6 seeds, after the live-match check and a pilot; a results PR")
+    @DisplayName("pc-cross3: c, aa and the crossing shield on the shield-listed robots pc-cross did not read, 6 seeds, after the live-match check and a pilot; a results PR")
     void screenCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-cross3.queue"));
         String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
@@ -43,7 +43,7 @@ class PcCross3PlanTest {
         assertTrue(queue.contains("SHIELD_ADD=plans/cross3-names.txt CONFIG=plans/cross3-lines.txt CONFIG_SUFFIX=cx bash ./build-ablation.sh slistadd,cfglist"));
         assertTrue(queue.contains("--set panel-cross3.txt --seeds 6 --seed-base 631000 --arms plans/pc-cross3.arms --out ${W}-screen "));
         assertTrue(queue.substring(queue.indexOf("\nscreen | ")).contains("  after: pilot\n"), "the screen waits for the pilot");
-        assertTrue(queue.contains("if m['cx'] < m['c']-5"), "the pilot's stop rule reads the crossing shield");
+        assertTrue(queue.contains("if m < -5") && queue.contains("v['cx']-v['c']"), "the pilot's stop rule reads the crossing shield");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-cross3.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-cross3") && queue.contains("open_results_pr.sh claude/pc-cross3-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));

@@ -1,4 +1,4 @@
-# pc-cross3 (BENCH-343): SHIELD-42's crossing shield on the 291 shield-listed robots that no earlier card read. A screen: no robot change.
+# pc-cross3 (BENCH-343): SHIELD-42's crossing shield on the 291 shield-listed robots that pc-cross did not read. A screen: no robot change.
 # Arms (plans/pc-cross3.arms): c master, aa its A/A copy, cx master with a shd.cross=1 config line for every panel robot (plans/cross3-lines.txt).
 # Panel (panel-cross3.txt): the shield list less pc-starve's 53 (read by pc-cross), the seven banked, the five of pc-locks57, Gilgalad's round, the
 # three robots the cloud screen sent away (Cigaret, CigaretBH, Speusippus), Audace, and the ten robots the rival-profile work owns.
@@ -37,7 +37,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set work/pc-cross3-pilot.txt --seeds 2 --seed-base 630900 --arms plans/pc-cross3.arms --out ${W}-pilot --label pc-cross3-pilot --shuffle-jobs && python3 -c "import csv,sys,collections; s=collections.defaultdict(list); [s[r['arm']].append(100*float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; m={a:sum(v)/len(v) for a,v in s.items()}; print(m); sys.exit('pilot: cx is over 5 share points under master' if m['cx'] < m['c']-5 else 0)"
+pilot | ./bench-top20.sh ${C} ${P} --set work/pc-cross3-pilot.txt --seeds 2 --seed-base 630900 --arms plans/pc-cross3.arms --out ${W}-pilot --label pc-cross3-pilot --shuffle-jobs && python3 -c "import csv,sys; d={}; [d.setdefault((r['opponent'],r['seed']),{}).__setitem__(r['arm'],100*float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; p=[v['cx']-v['c'] for v in d.values() if 'c' in v and 'cx' in v]; m=sum(p)/max(len(p),1); print(len(p),'pairs, cx minus c',m); sys.exit('pilot: under 12 of 16 cx and c pairs finished' if len(p) < 12 else 'pilot: cx is over 5 share points under master' if m < -5 else 0)"
   after: livematch
   watch: field=8
   stop: fails 30
@@ -52,8 +52,8 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-cross3.txt --seeds 6 --seed-base
   stop: skips 60 over 100 arms c
   stop: stall 30m
 
-read | python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-cross3-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms cx --out ${OUT}/$(date +%Y-%m-%d)_pc-cross3-per-robot.md --out-tsv ${OUT}/pc-cross3-per-robot.tsv
+read | mkdir -p ${W} && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/pc-cross3-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms cx --out ${OUT}/pc-cross3-per-robot.md --out-tsv ${OUT}/pc-cross3-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-screen/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-screen/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms cx --out ${OUT}/pc-cross3-per-robot-$k.md --out-tsv ${OUT}/pc-cross3-per-robot-$k.tsv || exit 1; done
   after: screen
 
-pr | bash tools/open_results_pr.sh claude/pc-cross3-results "The crossing shield (SHIELD-42) on 291 more shield-listed robots beside master" ${OUT}/pc-cross3-livematch.md ${OUT}/*_pc-cross3-*.md ${OUT}/pc-cross3-per-robot.tsv
+pr | bash tools/open_results_pr.sh claude/pc-cross3-results "The crossing shield (SHIELD-42) on 291 more shield-listed robots beside master" ${OUT}/pc-cross3-livematch.md ${OUT}/pc-cross3-scores.md ${OUT}/pc-cross3-per-robot.md ${OUT}/pc-cross3-per-robot.tsv ${OUT}/pc-cross3-per-robot-vc.md ${OUT}/pc-cross3-per-robot-vc.tsv ${OUT}/pc-cross3-per-robot-vaa.md ${OUT}/pc-cross3-per-robot-vaa.tsv
   after: read
