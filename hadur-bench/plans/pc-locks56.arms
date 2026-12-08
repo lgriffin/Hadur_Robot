@@ -1,0 +1,4 @@
+# pc-locks56 (BENCH-335) round 56: c is master, aa its A/A copy; cx adds the shield list and shd.cross=1 for Gilgalad, MatchupMini, MatchupAGF and Yuugao.
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+cx | hadur117.Hadur 3.25.1mtcx | bisect/hadur117.Hadur_3.25.1mtcx.jar
