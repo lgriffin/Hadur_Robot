@@ -1,6 +1,6 @@
 {
  "plan": "pc-leader-trace",
- "updated": 1796735645.8894372,
+ "updated": 1796736550.5287728,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,11 +15,14 @@
    "end": "2026-12-08T09:05:06"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-08T09:05:06"
+   "status": "done",
+   "exit": 0,
+   "seconds": 14944,
+   "end": "2026-12-08T13:14:11"
   },
   "read": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-08T13:14:11"
   },
   "pr": {
    "status": "pending"
@@ -100,8 +103,8 @@
   {
    "step": "scan",
    "started": 1796720706.3787496,
-   "updated": 1796735645.487652,
-   "elapsed": 14939.108902454376,
+   "updated": 1796735650.8894033,
+   "elapsed": 14944.510653734207,
    "expected": 6468,
    "panel": 539,
    "field": 539,
@@ -155,10 +158,10 @@
    "resumed": 0,
    "failed": 4,
    "disables": 491,
-   "rate": 1410.0,
+   "rate": 1408.0,
    "eta": 0.0,
    "fraction": 1.0,
-   "last_battle_age": 22.309771060943604,
+   "last_battle_age": 27.711522340774536,
    "rules": [
     {
      "rule": "fails 30",
