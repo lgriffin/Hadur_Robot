@@ -9,3 +9,14 @@
 15:26:11 start lock
 15:26:11 watching lock: 4 stop rule(s)
 15:48:12 progress lock: 820/1536 (53%) battles, 2235/h, ETA 19 min, 0 failed, skips 4.9/battle (last 100), aa +0.00
+16:10:08 lock exit=0 in 2636 s
+16:10:08 start stage
+16:10:12 stage exit=0 in 3 s
+16:10:12 start lock-cx
+16:10:12 watching lock-cx: 4 stop rule(s)
+16:15:51 lock-cx exit=0 in 339 s
+16:15:51 start gate
+16:15:53 gate exit=0 in 2 s
+16:15:53 start pr
+16:16:01 pr exit=0 in 7 s
+16:16:01 ALLDONE
