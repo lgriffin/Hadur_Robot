@@ -98,6 +98,8 @@ public enum Knob {
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
+    /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
+    MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),
@@ -118,6 +120,8 @@ public enum Knob {
     SHD_STEP("shd.step", 0.02, 0.5, false),
     /** SHIELD-36 at any value: the unpredicted hits that make shield mode leave the round (2 when not set; the line also turns the round bail on for a shield-listed opponent). */
     SHD_BAIL_HITS("shd.bail-hits", 1, 5, true),
+    /** SHIELD-17: 0 turns the opening drive off, 1 on, for a shield-listed opponent whatever the move lists say. */
+    SHD_OPEN("shd.open", 0, 1, true),
     /** SHIELD-42: the crossing shield (the tightest head-on guess, the cheapest truly crossing shot, round exits) for a shield-listed opponent. */
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */

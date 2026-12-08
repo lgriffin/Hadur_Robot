@@ -1912,6 +1912,7 @@ public final class DuelController {
             stopAndGo = pre > 0 ? new StopAndGo(battleField, pre) : null;
             stopGoTicks = pre;
         }
+        if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
         applyOpeningGun();
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));

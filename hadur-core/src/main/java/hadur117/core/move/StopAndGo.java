@@ -40,12 +40,31 @@ public final class StopAndGo {
     /** A smoothed heading nearer the enemy's bearing than this turns the orbit round, radians. */
     static final double MIN_WALL_OFFSET = Math.toRadians(45.0);
 
+    /** POISON-3: the earliest and latest lateness kept, ticks past the heat model's ready tick. */
+    static final int LATE_MIN = -2;
+    static final int LATE_MAX = 8;
+    /** POISON-3: the longest gap kept, ticks. */
+    static final int GAP_MAX = 200;
+    /** POISON-3: gaps of one heat needed before their most common value stands in for the model. */
+    static final int GAP_NEEDED = 3;
+    /** POISON-3: shots needed before a lateness is trusted. */
+    static final int LATE_NEEDED = 3;
+
     private final BattleField battleField;
     private final int prefireTicks;
     private int direction;
     private long lastShot = Long.MIN_VALUE;
     private boolean moving;
     private final int[] phaseTicks = new int[Phase.values().length];
+    /** POISON-3: whether the ready tick is the enemy's own measured lateness added to the heat model's. */
+    private boolean adaptive;
+    /** POISON-3: the fire tick and the heat just after the shot before the last one, this round. */
+    private long prevShot = Long.MIN_VALUE;
+    private double prevHeat;
+    /** POISON-3: how many shots came {@code index - LATE_MIN} ticks after the heat model said the gun was ready. */
+    private final int[] lateCounts = new int[LATE_MAX - LATE_MIN + 1];
+    /** POISON-3: for each shot heat (in hundredths) the gaps seen after a shot of that heat, tick by tick. */
+    private final java.util.Map<Integer, int[]> gapCounts = new java.util.HashMap<>();
 
     /**
      * @param battleField the field, for wall smoothing
@@ -61,7 +80,48 @@ public final class StopAndGo {
         direction = 0;
         lastShot = Long.MIN_VALUE;
         moving = false;
+        prevShot = Long.MIN_VALUE;
         java.util.Arrays.fill(phaseTicks, 0);
+    }
+
+    /**
+     * POISON-3: time the reverse crawl from the enemy's measured lateness, not the heat model alone. Some guns
+     * fire a tick or two after they are cool; the shot-to-shot gaps show it, and the crawl follows.
+     *
+     * @param on whether the ready tick adds the mode of the lateness seen this battle
+     */
+    public void setAdaptive(boolean on) {
+        adaptive = on;
+    }
+
+    /** POISON-3: the lateness in force, ticks past the heat model's ready tick (0 until {@link #LATE_NEEDED} shots). */
+    public int lateness() {
+        int total = 0;
+        int best = 0;
+        for (int i = 0; i < lateCounts.length; i++) {
+            total += lateCounts[i];
+            if (lateCounts[i] > lateCounts[best]) best = i;
+        }
+        return total < LATE_NEEDED ? 0 : best + LATE_MIN;
+    }
+
+    /** POISON-3: notes the shot just found at {@code shot}, with the heat the model gives now, and learns the gap's lateness. */
+    private void learn(long shot, double heatNow, double coolingRate, long now) {
+        double heatAfter = heatNow + coolingRate * Math.max(0, now - shot);
+        if (prevShot != Long.MIN_VALUE) {
+            long gap = shot - prevShot;
+            long cool = coolingRate > 0 ? (long) Math.ceil(prevHeat / coolingRate - 1e-9) : 0;
+            // A gap that spans a shot we did not see (another drive held the tick) is not one of the gun's own.
+            if (gap > 0 && gap < GAP_MAX && gap - cool >= LATE_MIN && gap - cool <= LATE_MAX) {
+                gapCounts.computeIfAbsent((int) Math.round(prevHeat * 100), k -> new int[GAP_MAX])[(int) gap]++;
+            }
+        }
+        if (prevShot != Long.MIN_VALUE && coolingRate > 0) {
+            long late = (shot - prevShot) - (long) Math.ceil(prevHeat / coolingRate - 1e-9);
+            if (late >= LATE_MIN && late <= LATE_MAX) lateCounts[(int) late - LATE_MIN]++;
+        }
+        prevShot = shot;
+        prevHeat = heatAfter;
     }
 
     /** Ticks this round spent in {@code phase}, for the round's {@code WP} record. */
@@ -85,6 +145,7 @@ public final class StopAndGo {
     public Phase move(BotOrders.Builder orders, RobotState me, Point2D.Double enemy, double enemyGunHeat,
                       double coolingRate, long lastEnemyShot) {
         if (lastEnemyShot > lastShot) {
+            if (adaptive) learn(lastEnemyShot, enemyGunHeat, coolingRate, me.time);
             lastShot = lastEnemyShot;
             moving = true;
         }
@@ -92,6 +153,22 @@ public final class StopAndGo {
         if (tooSharp(me.location, enemy, direction) && !tooSharp(me.location, enemy, -direction)) direction = -direction;
         double heading = smoothed(me.location, enemy, direction);
         int ready = enemyGunHeat <= 0 || coolingRate <= 0 ? 0 : (int) Math.ceil(enemyGunHeat / coolingRate - 1e-9);
+        if (adaptive && prevShot != Long.MIN_VALUE && coolingRate > 0 && prevShot == lastShot) {
+            // POISON-3: the heat model's ready tick, moved by how late this gun has been.
+            long readyAt = prevShot + (long) Math.ceil(prevHeat / coolingRate - 1e-9) + lateness();
+            int[] gaps = gapCounts.get((int) Math.round(prevHeat * 100));
+            int modal = 0;
+            int seen = 0;
+            if (gaps != null) {
+                for (int g = 1; g < GAP_MAX; g++) {
+                    seen += gaps[g];
+                    if (gaps[g] > gaps[modal]) modal = g;
+                }
+            }
+            // The gap this heat has most often left, once seen enough; the lateness is the fall-back.
+            if (seen >= GAP_NEEDED && modal > 0) readyAt = prevShot + modal;
+            ready = (int) Math.max(0, readyAt - me.time);
+        }
         int braking = Math.max(2, (int) Math.ceil(Math.abs(me.velocity) / 2.0) + 1);
         if (ready == prefireTicks) {
             // The crawl turned round: the gun reads a robot backing the other way.
