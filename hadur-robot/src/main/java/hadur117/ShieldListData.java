@@ -397,6 +397,11 @@ final class ShieldListData {
             "stelo.MatchupMicro 1.2",             // +6.82 (with the crossing shield)
             "ry.LightningBug 1.0",                // +2.78 (with the crossing shield)
             "bvh.mini.Mjolnir 0.3",               // +3.14 (with the crossing shield)
+            // pc-locks round 56 (BENCH-336, PR #1271): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "aw.Gilgalad 1.99.5c",                // +28.1 (with the crossing shield)
+            "stelo.MatchupMini 1.1",              // +16.3 (with the crossing shield)
+            "stelo.MatchupAGF 1.1",               // +14.1 (with the crossing shield)
+            "tm.Yuugao 1.0",                      // +10.2 (with the crossing shield)
         };
     }
 }
