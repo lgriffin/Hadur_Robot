@@ -21,7 +21,7 @@ class PcCrossvPlanTest {
 
     @Test
     @Tag("BENCH-335")
-    @DisplayName("pc-crossv: pc-cross's 53 robots on 12 fresh seeds with c/aa, the crossing shield, a second hand-placed build of it and the removed rival, after the live-match check and a pilot; a results PR")
+    @DisplayName("pc-crossv: pc-cross's 53 robots on 12 fresh seeds with c/aa, the crossing shield, SHIELD-43's second build of it and the removed rival, after the live-match check and a pilot; a results PR")
     void crossvCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-crossv.queue"));
         String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
@@ -35,8 +35,9 @@ class PcCrossvPlanTest {
         assertTrue(arms.contains("\ncv | hadur117.Hadur " + version + "mtcv | bisect/hadur117.Hadur_" + version + "mtcv.jar"));
         assertEquals(4, names("plans/pc-crossv.arms").size(), "prep adds the fifth arm from the jar placed by hand");
         assertTrue(queue.contains("SHIELD_ADD=plans/starve-names.txt CONFIG=plans/cross-lines.txt CONFIG_SUFFIX=cx bash ./build-ablation.sh slistadd,cfglist"));
-        assertTrue(queue.contains("test -s bisect/hadur117.Hadur_${V}mtcv.jar || { echo 'missing"), "the second build is placed by hand, never built here");
-        assertTrue(!queue.contains("CONFIG_SUFFIX=cv"));
+        assertTrue(queue.contains("SHIELD_ADD=plans/starve-names.txt CONFIG=plans/crossv-lines.txt CONFIG_SUFFIX=cv bash ./build-ablation.sh slistadd,cfglist"));
+        assertEquals(names("panel-starve.txt").stream().map(n -> "shd.crossv=1 " + n).toList(), names("plans/crossv-lines.txt"),
+            "every panel robot gets the second build, and only it");
         assertTrue(queue.contains("--set panel-starve.txt --seeds 12 --seed-base 579000 --arms work/pc-crossv.arms --out ${W}-screen "));
         assertTrue(Files.readString(Path.of("plans/pc-cross.queue")).contains("--seeds 12 --seed-base 576000 "), "fresh seeds");
         assertTrue(queue.contains("\npilot | ") && queue.substring(queue.indexOf("\nscreen | ")).contains("  after: pilot\n"),
