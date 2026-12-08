@@ -1,12 +1,12 @@
 # Queue pc-leader-trace: progress
 
-Updated 2026-12-08 13:29:10 PC time (13:29 UTC), runner pid 47716.
+Updated 2026-12-08 13:42:28 PC time (13:42 UTC), runner pid 47716.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
 - `scan` done, exit 0 in 4.2 h
-- `read` running
-- `pr` pending
+- `read` done, exit 0 in 28 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -61,10 +61,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-08:57:04 watching livematch: 3 stop rule(s)
-08:57:43 progress livematch: 16/124 (13%) battles, 1505/h, ETA 4 min, 0 failed, skips 5.6/battle (last 100), bb +0.23
-09:05:06 livematch exit=0 in 481 s
-09:05:06 start scan
 09:05:06 watching scan: 4 stop rule(s)
 09:28:03 progress scan: 864/6468 (13%) battles, 2261/h, ETA 2.5 h, 0 failed, skips 11.4/battle (last 100), bb +0.02, dg -1.36
 09:58:23 progress scan: 1749/6468 (27%) battles, 1748/h, ETA 2.7 h, 0 failed, skips 8.6/battle (last 100), bb +0.13, dg -1.59
@@ -76,4 +72,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 13:00:02 progress scan: 6134/6468 (95%) battles, 1396/h, ETA 14 min, 4 failed, skips 15.6/battle (last 100), bb +0.46, dg -1.32
 13:14:11 scan exit=0 in 14944 s
 13:14:11 start read
+13:42:21 read exit=0 in 1689 s
+13:42:21 start pr
+13:42:28 pr exit=0 in 7 s
+13:42:28 ALLDONE
 ```

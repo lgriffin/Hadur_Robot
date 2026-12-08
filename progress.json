@@ -1,6 +1,6 @@
 {
  "plan": "pc-leader-trace",
- "updated": 1796736550.5287728,
+ "updated": 1796737348.9599097,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,11 +21,16 @@
    "end": "2026-12-08T13:14:11"
   },
   "read": {
-   "status": "running",
-   "start": "2026-12-08T13:14:11"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1689,
+   "end": "2026-12-08T13:42:21"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-08T13:42:28"
   }
  },
  "watched": [
