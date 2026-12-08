@@ -149,7 +149,7 @@ public class SurfMover {
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
     private double planMargin = 0.1;
-    /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie and the steady plan wins the tie (0 is off). */
+    /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie, the steady plan (first in the family) wins a tie among challengers and the incumbent keeps one (0 is off). */
     private double planFloor;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
@@ -992,7 +992,7 @@ public class SurfMover {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
-            double score = planFloor > 0 ? Math.max(d, planFloor) + (candidate.flipCount() > 0 ? 1e-9 : 0) : d;
+            double score = Math.max(d, planFloor);
             if (score < bestScore) {
                 bestScore = score;
                 best = d;
@@ -1009,11 +1009,13 @@ public class SurfMover {
 
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
+            // the floor prices the stop as it prices the plans: both under it tie, and the stop is taken
+            planned = Math.max(planned, planFloor);
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
                 lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            if (stopDanger <= planned && (stopDestination != null || held != null)) {
+            if (Math.max(stopDanger, planFloor) <= planned && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
