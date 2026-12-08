@@ -82,6 +82,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
+| Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
