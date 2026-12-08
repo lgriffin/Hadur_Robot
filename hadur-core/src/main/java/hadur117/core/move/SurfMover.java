@@ -611,6 +611,11 @@ public class SurfMover {
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
+        if (planTrace != null) {
+            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick
+            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + "," + String.format("%.5f", ccwDanger) + ","
+                + String.format("%.5f", stopDanger) + "," + String.format("%.5f", cwDanger) + "," + pick.name());
+        }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
@@ -969,9 +974,11 @@ public class SurfMover {
         double best = Double.POSITIVE_INFINITY;
         CommittedPlan bestPlan = null;
         List<PlanInterval> bestChain = List.of();
+        double bestSteady = Double.POSITIVE_INFINITY;
         for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
+            if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
             if (d < best) {
                 best = d;
                 bestPlan = candidate;
@@ -1010,9 +1017,11 @@ public class SurfMover {
             // PLN,time,waveFireTime,origin,horizon,firstSide,flips(;),sideNow,destX,destY
             StringBuilder fl = new StringBuilder();
             for (int f : plan.flips()) fl.append(fl.length() == 0 ? "" : ";").append(f);
+            double price = chosen == bestPlan ? best : chosenDanger;
             planTrace.accept("PLN," + myState.time + "," + surfWave.fireTime + "," + plan.origin() + "," + horizon + ","
                 + plan.firstSide() + "," + (fl.length() == 0 ? "-" : fl) + "," + side + ","
-                + Math.round(dest.x) + "," + Math.round(dest.y));
+                + Math.round(dest.x) + "," + Math.round(dest.y) + "," + String.format("%.5f", price) + ","
+                + String.format("%.5f", bestSteady));
         }
         orders.maxVelocity(8.0);
         lastSurfOption = option;
