@@ -1,5 +1,5 @@
 # BENCH-321 pc-lgdodge arms: master and eight strong surfers on the same learning-gun opponents and seeds.
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
 beep | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar
 diam | voidious.Diamond 1.8.22 | opponents/voidious.Diamond_1.8.22.jar
 shad | abc.Shadow 3.83c | opponents/abc.Shadow_3.83c.jar

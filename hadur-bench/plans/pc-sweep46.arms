@@ -1,13 +1,13 @@
 # pc-sweep46 (BENCH-307): c is master, aa its A/A copy; each lever arm is master with the lever on for every panel robot
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
-aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
-sp2 | hadur117.Hadur 3.25.1sp2 | bisect/hadur117.Hadur_3.25.1sp2.jar
-rp | hadur117.Hadur 3.25.1rp | bisect/hadur117.Hadur_3.25.1rp.jar
-pm | hadur117.Hadur 3.25.1pm | bisect/hadur117.Hadur_3.25.1pm.jar
-pmx | hadur117.Hadur 3.25.1pmx | bisect/hadur117.Hadur_3.25.1pmx.jar
-qw | hadur117.Hadur 3.25.1qw | bisect/hadur117.Hadur_3.25.1qw.jar
-hof | hadur117.Hadur 3.25.1hof | bisect/hadur117.Hadur_3.25.1hof.jar
-zl | hadur117.Hadur 3.25.1zl | bisect/hadur117.Hadur_3.25.1zl.jar
-fq | hadur117.Hadur 3.25.1fq | bisect/hadur117.Hadur_3.25.1fq.jar
-vj | hadur117.Hadur 3.25.1vj | bisect/hadur117.Hadur_3.25.1vj.jar
-gl | hadur117.Hadur 3.25.1gl | bisect/hadur117.Hadur_3.25.1gl.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+sp2 | hadur117.Hadur 3.26sp2 | bisect/hadur117.Hadur_3.26sp2.jar
+rp | hadur117.Hadur 3.26rp | bisect/hadur117.Hadur_3.26rp.jar
+pm | hadur117.Hadur 3.26pm | bisect/hadur117.Hadur_3.26pm.jar
+pmx | hadur117.Hadur 3.26pmx | bisect/hadur117.Hadur_3.26pmx.jar
+qw | hadur117.Hadur 3.26qw | bisect/hadur117.Hadur_3.26qw.jar
+hof | hadur117.Hadur 3.26hof | bisect/hadur117.Hadur_3.26hof.jar
+zl | hadur117.Hadur 3.26zl | bisect/hadur117.Hadur_3.26zl.jar
+fq | hadur117.Hadur 3.26fq | bisect/hadur117.Hadur_3.26fq.jar
+vj | hadur117.Hadur 3.26vj | bisect/hadur117.Hadur_3.26vj.jar
+gl | hadur117.Hadur 3.26gl | bisect/hadur117.Hadur_3.26gl.jar

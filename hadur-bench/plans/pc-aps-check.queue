@@ -7,7 +7,7 @@
 #
 # Why it should win (the PC card rule):
 #   - It measures, it ships nothing: the sum of what master banked since the live release, against that release on the
-#     same robots and seeds. Live 1v1 is v3.25 (3.25.1 changed the team only), so c and aa are v3.25 built from its tag
+#     same robots and seeds. Live 1v1 is v3.25 (3.26 changed the team only), so c and aa are v3.25 built from its tag
 #     under two names (A/A), and m is master as the next release would ship it.
 #   - Banked since v3.25: pc-locks round 40 (BeepBoop fire gap 45 +12.2, AlphaDragon zl +2.3, Identity pb +1.9 on
 #     48 PC seeds), the pc-clinch bundle on by default in a duel (+0.18 +- 0.12 APS over this field), and pc-locks
@@ -20,7 +20,7 @@
 # turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its z 3 band after 20%;
 # every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
 
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-aps-check
