@@ -1,14 +1,14 @@
 # Queue pc-plan-screen: progress
 
-Updated 2026-12-08 03:26:36 PC time (03:26 UTC), runner pid 134216.
+Updated 2026-12-08 03:39:33 PC time (03:39 UTC), runner pid 134216.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 4 min
 - `pilot` done, exit 0 in 17 min
 - `learner` done, exit 0 in 1.4 h
 - `field` done, exit 0 in 2.4 h
-- `read` running
-- `pr` pending
+- `read` done, exit 0 in 15 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -112,10 +112,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-23:33:47 start learner
-23:33:47 watching learner: 4 stop rule(s)
-23:43:31 progress learner: 486/2880 (17%) battles, 2996/h, ETA 48 min, 0 failed, skips 11.9/battle (last 100), aa +0.52, pla -0.34, plb -0.82, plc -1.77
-00:13:54 progress learner: 1728/2880 (60%) battles, 2454/h, ETA 28 min, 0 failed, skips 11.2/battle (last 100), aa -0.26, pla -0.17, plb -0.94, plc -1.32
 00:44:17 progress learner: 2766/2880 (96%) battles, 2058/h, ETA 3 min, 0 failed, skips 10.8/battle (last 100), aa -0.31, pla -0.20, plb -0.87, plc -1.35
 00:59:11 learner exit=0 in 5123 s
 00:59:11 start field
@@ -127,4 +123,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 03:15:32 progress field: 6283/6570 (96%) battles, 2510/h, ETA 7 min, 0 failed, skips 19.6/battle (last 100), aa +0.04, pla -0.10, plb -0.32, plc -0.48
 03:24:27 field exit=0 in 8716 s
 03:24:27 start read
+03:39:25 read exit=0 in 898 s
+03:39:25 start pr
+03:39:33 pr exit=0 in 7 s
+03:39:33 ALLDONE
 ```
