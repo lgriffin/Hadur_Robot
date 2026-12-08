@@ -143,6 +143,8 @@ public class SurfMover {
     private double flipBias = 1.0;
     /** MOVE-93: the committed-plan surf's bit mask, 0 for the three-option surf as before. */
     private int planMode;
+    /** MOVE-93 bench read: where the per-tick PLN record goes, null for none. */
+    private java.util.function.Consumer<String> planTrace;
     /** MOVE-93: the incumbent plan: kept from tick to tick unless a plan undercuts it by the margin, cleared on a new wave and each round. */
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
@@ -920,6 +922,11 @@ public class SurfMover {
     /** MOVE-93: the three-option surf's stop is rated beside the plans and taken when it is no worse. */
     public static final int PLAN_STOP = 256;
 
+    /** MOVE-93 bench read: sends a PLN record each tick the plan surf drives (null stops it). */
+    public void setPlanTrace(java.util.function.Consumer<String> sink) {
+        planTrace = sink;
+    }
+
     /** MOVE-93: how much less danger than the incumbent's an alternative plan needs to replace it. */
     public void setPlanMargin(double margin) {
         planMargin = margin;
@@ -999,6 +1006,14 @@ public class SurfMover {
         int side = plan.sideAt(myState.time);
         SurfOption option = side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         Point2D.Double dest = side > 0 ? destCw : destCcw;
+        if (planTrace != null) {
+            // PLN,time,waveFireTime,origin,horizon,firstSide,flips(;),sideNow,destX,destY
+            StringBuilder fl = new StringBuilder();
+            for (int f : plan.flips()) fl.append(fl.length() == 0 ? "" : ";").append(f);
+            planTrace.accept("PLN," + myState.time + "," + surfWave.fireTime + "," + plan.origin() + "," + horizon + ","
+                + plan.firstSide() + "," + (fl.length() == 0 ? "-" : fl) + "," + side + ","
+                + Math.round(dest.x) + "," + Math.round(dest.y));
+        }
         orders.maxVelocity(8.0);
         lastSurfOption = option;
         lastSurfDestination = dest;

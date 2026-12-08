@@ -39,6 +39,11 @@ final class CommittedPlan {
         return side;
     }
 
+    /** The game time the plan starts. */
+    long origin() {
+        return origin;
+    }
+
     /** How many reversals the plan holds. */
     int flipCount() {
         return flips.length;
