@@ -839,6 +839,8 @@ final class ShieldTableData {
             "simonton.micro.GFMicro 1.0",    // +6.6
             // pc-locks round 51 (BENCH-324, PR #1234): 48 fresh PC seeds at the live turn time; cloud lock held first
             "bayen.nut.Squirrel 1.621",      // +3.9
+            // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mcb.Audace 1.3",                // +3.15
         };
     }
 
@@ -1984,7 +1986,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Three lines banked (PC rounds 49 and 50;
+     * and radar), laid over whatever the lists above set for that robot. Seven lines banked (PC rounds 49, 50 and 55;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -1994,6 +1996,11 @@ final class ShieldTableData {
             "mov.dist=300 doka.Test 1.0", // +2.3 vs c, +2.9 vs aa (PC, 48 seeds)
             "mov.dist=260 krzysiek.robbo2.Robbo 1.0.0", // +1.95 vs c and aa (PC, 48 seeds)
             "shd.stay=50 tango.Recrimpo 2.51", // +3.26 vs c, +2.81 vs aa (PC round 50, 48 seeds)
+            // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.cross=1 stelo.MatchupMicro 1.2", // +6.82
+            "shd.cross=1 ry.LightningBug 1.0", // +2.78
+            "shd.cross=1 bvh.mini.Mjolnir 0.3", // +3.14
+            "mov.plan=257,mov.plan-margin=0.1 nova.Snow 1.0", // +1.38
         };
     }
 }

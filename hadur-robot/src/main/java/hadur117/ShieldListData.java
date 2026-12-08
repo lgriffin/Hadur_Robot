@@ -392,6 +392,11 @@ final class ShieldListData {
             "sheldor.nano.PointInLineRRAL 1.0.0", // +1.6
             // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
             "tobe.calypso.Calypso 4.1",           // +5.1 (with its late exit, round bail and shield fire)
+            // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mcb.Audace 1.3",                     // +3.15 (with the close-range yield)
+            "stelo.MatchupMicro 1.2",             // +6.82 (with the crossing shield)
+            "ry.LightningBug 1.0",                // +2.78 (with the crossing shield)
+            "bvh.mini.Mjolnir 0.3",               // +3.14 (with the crossing shield)
         };
     }
 }

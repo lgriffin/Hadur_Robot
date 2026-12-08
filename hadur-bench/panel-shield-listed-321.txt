@@ -307,3 +307,7 @@ dmh.robocode.robot.YellowBird 0.12 | pc-locks35 | dmh.robocode.robot.YellowBird_
 nz.jdc.nano.NeophytePRAL 1.4 | pc-locks39 | nz.jdc.nano.NeophytePRAL_1.4.jar
 sheldor.nano.PointInLineRRAL 1.0.0 | pc-locks41 | sheldor.nano.PointInLineRRAL_1.0.0.jar
 tobe.calypso.Calypso 4.1 | pc-locks43 | tobe.calypso.Calypso_4.1.jar
+mcb.Audace 1.3 | pc-locks55 | mcb.Audace_1.3.jar
+stelo.MatchupMicro 1.2 | pc-locks55 | stelo.MatchupMicro_1.2.jar
+ry.LightningBug 1.0 | pc-locks55 | ry.LightningBug_1.0.jar
+bvh.mini.Mjolnir 0.3 | pc-locks55 | bvh.mini.Mjolnir_0.3.jar
