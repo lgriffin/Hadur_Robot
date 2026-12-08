@@ -1,0 +1,48 @@
+# pc-leader-trace (BENCH-333): the leader trace (stage 0d of the movement rebuild) on the full long-range and plain-aim classes, 539 robots. A measurement: no robot
+# changes, nothing ships. Arms (plans/pc-leader-trace.arms): c master 3.25.1, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, each on every robot of panel-leadertrace.txt
+# (the second box's class list, 539 robots) for 4 seeds from 484000, 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03): the committed-plan surf needs to know, robot by robot, which leader to copy and what its flights look like. On 16 long-range
+# robots the cloud read BeepBoop ahead of master by +7.2 +- 2.0 points and DrussGT by +1.2 +- 1.7, with reversals per flight 1.5 against our 1.2-1.3; forcing reversals alone
+# was flat or collapsed the robot, so the count is a symptom. This card makes that read for all 539 robots in about 1.3 hours where the cloud (80 battles an hour) would take 3 days.
+# The per-robot TSV (tools/leader_trace.py) gives each arm's score, damage taken, hit rate on us, reversals per flight, the share of flights with 0-1 reversals and the hit rate
+# on low and high reversal flights, plus lead_bb and lead_dg: the planner's per-robot targets. The truth logs take about 15 GB under ${W} (2.3 MB a battle).
+#
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in
+# 30 minutes. The leaders skip turns by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-leader-trace --fresh
+# 124 live-match battles and 539 x 3 x 4 = 6,468 scan battles: about 1.5 hours. When it ends the card opens the results PR claude/pc-leader-trace-results.
+#
+set V = 3.25.1
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-leader-trace
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set leadertrace-refs.txt && ./fetch-opponents.sh --set panel-leadertrace.txt && test -f opponents/jk.mega.DrussGT_3.1.20.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-leader-trace-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-leader-trace-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-leadertrace.txt --seeds 4 --seed-base 484000 --arms plans/pc-leader-trace.arms --out ${W}-scan --label pc-leader-trace --shuffle-jobs
+  after: livematch
+  watch: field=539
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/leader_trace.py ${W}-scan ${OUT}/pc-leader-trace-per-robot.tsv c bb dg
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-leader-trace-results "Leader trace: master against BeepBoop and DrussGT on 539 long-range and plain-aim robots" ${OUT}/pc-leader-trace-livematch.md ${OUT}/pc-leader-trace-per-robot.tsv
+  after: read

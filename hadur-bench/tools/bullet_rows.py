@@ -152,7 +152,7 @@ def run(path, arm, opp, seed, out):
             # flight
             i1 = idx.get(tend, len(ticks) - 1)
             revs = 0; stopped = 0; ps = 0; n = 0
-            for k in range(i0 - 1, i1 + 1):
+            for k in range(i0, i1 + 1):
                 m = ticks[k][1]; n += 1
                 s = 1 if m[3] > 0.01 else -1 if m[3] < -0.01 else 0
                 if s != 0 and ps != 0 and s != ps: revs += 1
