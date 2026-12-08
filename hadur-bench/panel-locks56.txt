@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 56 (BENCH-335): the crossing shield on Gilgalad, MatchupMini, MatchupAGF and Yuugao, 48 fresh PC seeds, padded with twelve robots for the A/A check
+# 1v1 cloud locks, round 56 (BENCH-336): the crossing shield on Gilgalad, MatchupMini, MatchupAGF and Yuugao, 48 fresh PC seeds, padded with twelve robots for the A/A check
 aw.Gilgalad 1.99.5c | rank14-band2 | aw.Gilgalad_1.99.5c.jar
 stelo.MatchupMini 1.1 | rank286-band4 | stelo.MatchupMini_1.1.jar
 stelo.MatchupAGF 1.1 | rank215-band4 | stelo.MatchupAGF_1.1.jar
