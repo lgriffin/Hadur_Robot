@@ -26,6 +26,7 @@ class PcLeaderTracePlanTest {
             .filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(List.of("c", "bb", "dg"), arms.stream().map(l -> l.split(" \\| ")[0]).toList());
         assertEquals(539, Files.readAllLines(Path.of("panel-leadertrace.txt")).stream().filter(l -> !l.startsWith("#") && !l.isBlank()).count());
+        assertTrue(Files.readString(Path.of("panel-leadertrace.txt")).contains("dcs.Eater_of_Worlds 1.1.3-A | trace | dcs.Eater_of_Worlds_1.1.3-A.jar"), "the panel keeps the registered name and jar");
         assertTrue(queue.contains("--set panel-leadertrace.txt --seeds 4 --seed-base 484000") && !queue.contains("--no-truth-log --set panel-leadertrace"), "truth logs stay on");
         assertTrue(queue.contains("tools/leader_trace.py ${W}-scan") && queue.contains("  after: scan"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-leader-trace.queue", queue), "BENCH-245 timing rule");

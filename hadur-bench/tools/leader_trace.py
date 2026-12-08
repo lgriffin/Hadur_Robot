@@ -8,7 +8,7 @@ mean score share and damage taken (opponent bullet damage), then for the control
 rate on it (bullets of power 0.5 or more), the mean reversals per bullet flight, the share of flights with
 0-1 reversals and the hit rate on those and on flights with 2 or more reversals.
 """
-import csv, collections, os, statistics as st, subprocess, sys, tempfile
+import csv, collections, os, shutil, statistics as st, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -19,24 +19,31 @@ def main():
     leaders = sys.argv[4:] or ['bb', 'dg']
     arms = [control] + leaders
     tmpdir = tempfile.mkdtemp()
+    try:
+        run(work, out, control, leaders, arms, tmpdir)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def run(work, out, control, leaders, arms, tmpdir):
     bul = os.path.join(tmpdir, 'bul.tsv')
     subprocess.check_call([sys.executable, os.path.join(HERE, 'bullet_rows.py'), work, bul])
     sc = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in csv.DictReader(open(os.path.join(work, 'arms.tsv')), delimiter='\t'):
         if r['ok'] == 'true' and r['arm'] in arms:
-            sc[r['opponent'].replace(' ', '_')][r['arm']].append((float(r['score_share']) * 100, float(r['theirBulletDamage'])))
+            sc[r['opponent'].replace(' ', '_').replace('-', '_')][r['arm']].append((float(r['score_share']) * 100, float(r['theirBulletDamage'])))
     agg = collections.defaultdict(lambda: [0, 0, 0.0, 0, 0, 0, 0])
     for r in csv.DictReader(open(bul), delimiter='\t'):
         if r['arm'] not in arms or r['why'] not in ('hit', 'wall', 'bhb') or float(r['pow']) < 0.5:
             continue
-        a = agg[(r['opp'].replace(' ', '_'), r['arm'])]
+        a = agg[(r['opp'].replace(' ', '_').replace('-', '_'), r['arm'])]
         hit = r['why'] == 'hit'
         low = float(r['revs']) <= 1
         a[0] += 1; a[1] += hit; a[2] += float(r['revs'])
         if low: a[3] += 1; a[4] += hit
         else: a[5] += 1; a[6] += hit
-    for f in os.listdir(tmpdir): os.unlink(os.path.join(tmpdir, f))
-    os.rmdir(tmpdir)
+    missing = [(o, a) for o in sc for a in arms if a not in sc[o] or not agg.get((o, a))]
+    print('leader_trace: %d opponents, %d arm cells without a score or flight rows' % (len(sc), len(missing)), file=sys.stderr)
     cols = ['opp']
     for a in arms: cols += ['score_' + a, 'dmg_taken_' + a, 'hit_pct_' + a, 'revs_per_flight_' + a,
                             'low_rev_share_' + a, 'hit_pct_low_rev_' + a, 'hit_pct_2plus_rev_' + a]

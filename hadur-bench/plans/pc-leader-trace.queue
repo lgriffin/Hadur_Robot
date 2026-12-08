@@ -8,8 +8,8 @@
 # The per-robot TSV (tools/leader_trace.py) gives each arm's score, damage taken, hit rate on us, reversals per flight, the share of flights with 0-1 reversals and the hit rate
 # on low and high reversal flights, plus lead_bb and lead_dg: the planner's per-robot targets. The truth logs take about 15 GB under ${W} (2.3 MB a battle).
 #
-# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over master's last 100 battles, or no battle in
-# 30 minutes. The leaders skip turns by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds.
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in
+# 30 minutes. The leaders skip turns by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:
 #   git checkout master && git pull
