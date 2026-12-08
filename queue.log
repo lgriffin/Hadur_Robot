@@ -20,3 +20,9 @@
 08:51:43 lock-pl exit=0 in 48 s
 08:51:43 start lock-cx
 08:51:43 watching lock-cx: 4 stop rule(s)
+08:56:28 lock-cx exit=0 in 285 s
+08:56:28 start gate
+08:56:30 gate exit=0 in 1 s
+08:56:30 start pr
+08:56:37 pr exit=0 in 7 s
+08:56:37 ALLDONE
