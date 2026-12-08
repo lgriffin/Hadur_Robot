@@ -1,6 +1,6 @@
 {
  "plan": "pc-leader-trace",
- "updated": 1796733836.9133086,
+ "updated": 1796734742.2192485,
  "steps": {
   "prep": {
    "status": "done",
@@ -100,8 +100,8 @@
   {
    "step": "scan",
    "started": 1796720706.3787496,
-   "updated": 1796733836.2540343,
-   "elapsed": 13129.875284671783,
+   "updated": 1796734741.5706055,
+   "elapsed": 14035.19185590744,
    "expected": 6468,
    "panel": 539,
    "field": 539,
@@ -109,40 +109,40 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 1922,
+     "battles": 2034,
      "failed": 0,
-     "level": 93.1109817563389,
-     "skips": 29.446930280957336,
-     "fresh": 1922,
-     "scored": 1922,
+     "level": 93.0970423623995,
+     "skips": 29.648475909537858,
+     "fresh": 2034,
+     "scored": 2034,
      "diff": null
     },
     {
      "arm": "bb",
-     "battles": 1916,
+     "battles": 2038,
      "failed": 4,
-     "level": 93.56283085961657,
-     "skips": 1.020397489539749,
-     "fresh": 1916,
-     "scored": 1912,
-     "diff": 0.4518491032776744,
+     "level": 93.5509384662956,
+     "skips": 1.0186823992133727,
+     "fresh": 2038,
+     "scored": 2034,
+     "diff": 0.4538961038961038,
      "n": 539,
-     "ci95": 0.36038608931591637,
-     "half_stop": 0.5516113611978312,
+     "ci95": 0.35770248751595524,
+     "half_stop": 0.5475038074223805,
      "scale": 1.0
     },
     {
      "arm": "dg",
-     "battles": 1922,
+     "battles": 2035,
      "failed": 0,
-     "level": 91.79491341991341,
-     "skips": 0.07440166493236212,
-     "fresh": 1922,
-     "scored": 1922,
-     "diff": -1.316068336425479,
+     "level": 91.79012368583797,
+     "skips": 0.07616707616707617,
+     "fresh": 2035,
+     "scored": 2035,
+     "diff": -1.306918676561533,
      "n": 539,
-     "ci95": 0.378404088476713,
-     "half_stop": 0.5791899313419077,
+     "ci95": 0.37091876250486105,
+     "half_stop": 0.5677327997523384,
      "scale": 1.0
     }
    ],
@@ -151,20 +151,20 @@
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 530 h before this step started: check it is not stale",
     "arm dg's jar opponents/jk.mega.DrussGT_3.1.20.jar was built 350 h before this step started: check it is not stale"
    ],
-   "battles": 5760,
+   "battles": 6107,
    "resumed": 0,
    "failed": 4,
-   "disables": 424,
-   "rate": 1396.0,
-   "eta": 1825.7879656160458,
-   "fraction": 0.8905380333951762,
-   "last_battle_age": 0.04732322692871094,
+   "disables": 457,
+   "rate": 1392.0,
+   "eta": 933.6206896551724,
+   "fraction": 0.9441867656153371,
+   "last_battle_age": 6.887938499450684,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "4 failed of 5760"
+     "detail": "4 failed of 6107"
     },
     {
      "rule": "dead 8",
@@ -176,7 +176,7 @@
      "rule": "skips 60 over 200 arms c",
      "action": "halt",
      "state": "ok",
-     "detail": "31.3 a battle over the last 200 (first 200: 25.6)"
+     "detail": "31.9 a battle over the last 200 (first 200: 25.6)"
     },
     {
      "rule": "stall 30m",
@@ -185,8 +185,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 10.19649061848506,
-   "skips_last100": 10.45
+   "skips_mean": 10.24610847124365,
+   "skips_last100": 14.96
   }
  ]
 }
