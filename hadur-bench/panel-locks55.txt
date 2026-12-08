@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 55 (BENCH-333): Audace shield add with yield, Snow plan surf, 48 fresh PC seeds, padded with twelve robots for the A/A check
+# 1v1 cloud locks, round 55 (BENCH-334): Audace shield add with yield, Snow plan surf, 48 fresh PC seeds, padded with twelve robots for the A/A check
 mcb.Audace 1.3 | rca-band5 | mcb.Audace_1.3.jar
 nova.Snow 1.0 | rca-band5 | nova.Snow_1.0.jar
 stelo.MatchupMicro 1.2 | rca-band5 | stelo.MatchupMicro_1.2.jar
