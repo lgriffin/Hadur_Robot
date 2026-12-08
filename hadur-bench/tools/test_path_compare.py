@@ -9,7 +9,7 @@ import path_compare as pc  # noqa: E402
 
 
 def row(arm, hit, wall, dist=400, gf=0.2, revs=1, since=12, power=2.0, opp="x.A_1"):
-    return {"arm": arm, "opp": opp, "why": "hit" if hit else "bhb", "pow": str(power), "wall": str(wall),
+    return {"arm": arm, "opp": opp, "why": "hit" if hit else "wall", "pow": str(power), "wall": str(wall),
             "dist": str(dist), "gfme": str(gf), "revs": str(revs), "sincerev": str(since), "habit": "0.08", "aimden": "0.08"}
 
 
@@ -39,11 +39,23 @@ class PathCompareTest(unittest.TestCase):
 
     def test_split_is_position_not_within_bin(self):
         counts = pc.count(rows(), 0.5)
-        pos, within = pc.split(counts, "x.A_1", "a", "c", "wall")
+        pos, within, unsup, cunsup = pc.split(counts, "x.A_1", "a", "c", "wall")
+        self.assertAlmostEqual(unsup, 0.0, places=6)
+        self.assertAlmostEqual(cunsup, 0.5, places=6)
         # the control is hit 25 % at the wall and 25 % mid-board, so where the arm stands changes nothing (position 0)
         # and the whole gap (12.5 % against 25 %) is within the bin
         self.assertAlmostEqual(pos, 0.0, places=6)
         self.assertAlmostEqual(pos + within, -12.5, places=6)
+
+    def test_shot_down_is_not_a_miss_and_unsupported_share(self):
+        rs = [row("c", True, 20), row("c", False, 20), {**row("c", False, 20), "why": "bhb"},
+              row("a", False, 20), row("a", False, 100)]
+        counts = pc.count(rs, 0.5)
+        self.assertEqual(counts[("x.A_1", "c", "wall", 0)], [2, 1])
+        self.assertEqual(counts[("x.A_1", "c", "shotdown", 0)], [3, 1])
+        pos, within, unsup, cunsup = pc.split(counts, "x.A_1", "a", "c", "wall")
+        self.assertAlmostEqual(unsup, 0.5, places=6)
+        self.assertAlmostEqual(cunsup, 0.0, places=6)
 
     def test_per_robot_rows(self):
         counts = pc.count(rows(), 0.5)
@@ -59,7 +71,7 @@ class PathCompareTest(unittest.TestCase):
 
     def test_densities(self):
         batch = [{"round": "0", "t0": str(i), "gfme": "0.5" if i % 2 else "-0.5", "gf": "0.5", "pow": "2.0",
-                  "dist": "400"} for i in range(40)]
+                  "dist": "400", "flight": "0"} for i in range(40)]
         pc.add_densities(batch)
         self.assertEqual(batch[19]["habit"], "")
         # from the 21st wave on, half of the history stood on the same side, and every aimed shot was there

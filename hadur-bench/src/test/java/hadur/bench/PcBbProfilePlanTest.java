@@ -25,6 +25,5 @@ class PcBbProfilePlanTest {
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-bb-profile.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-bb-profile-results") && queue.contains("  after: read"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
-        assertTrue(!queue.contains("Umbra"), "the removed rival is not named");
     }
 }

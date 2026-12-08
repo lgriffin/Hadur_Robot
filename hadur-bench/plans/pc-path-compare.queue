@@ -20,14 +20,14 @@
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-leaders | test -d work/pc-leader-trace-scan/battles && python3 tools/path_compare.py work/pc-leader-trace-scan c ${OUT}/pc-path-compare-leaders.tsv --arms c bb dg --jobs 16 || echo "work/pc-leader-trace-scan is missing: leaders read skipped"
+leaders | if test -d work/pc-leader-trace-scan/battles; then python3 tools/path_compare.py work/pc-leader-trace-scan c ${OUT}/pc-path-compare-leaders.tsv --arms c bb dg --jobs 16; else echo "work/pc-leader-trace-scan is missing: leaders read skipped"; fi
   stop: stall 60m
 
-sixref | test -d work/pc-sixref-top/battles && python3 tools/path_compare.py work/pc-sixref-top c ${OUT}/pc-path-compare-sixref.tsv --jobs 16 || echo "work/pc-sixref-top is missing: sixref read skipped"
+sixref | if test -d work/pc-sixref-top/battles; then python3 tools/path_compare.py work/pc-sixref-top c ${OUT}/pc-path-compare-sixref.tsv --jobs 16; else echo "work/pc-sixref-top is missing: sixref read skipped"; fi
   after: leaders
   stop: stall 60m
 
-plan | test -d work/pc-plan-price-scan/battles && python3 tools/path_compare.py work/pc-plan-price-scan ctr ${OUT}/pc-path-compare-plan.tsv --jobs 16 || echo "work/pc-plan-price-scan is missing: plan read skipped"
+plan | if test -d work/pc-plan-price-scan/battles; then python3 tools/path_compare.py work/pc-plan-price-scan ctr ${OUT}/pc-path-compare-plan.tsv --jobs 16; else echo "work/pc-plan-price-scan is missing: plan read skipped"; fi
   after: sixref
   stop: stall 60m
 
