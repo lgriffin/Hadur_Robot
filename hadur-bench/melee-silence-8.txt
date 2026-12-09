@@ -1,0 +1,13 @@
+# Melee silence probe (BENCH-366, MEND-8 and MEND-9): the eight fields of the melee census
+# (melee-census-317.txt) that hold the other nine robots of the MeleeRumble top ten: F01 Diamond,
+# F04 ScalarR, F05 Firestarter and DemonicRage, F09 Portia, F13 Glacier, F31 Shadow, F35 Ogi and
+# F43 Neuromancer. Field names and sets are the census's own, so a battle here pairs with the
+# census battle of the same field and seed.
+F01 | --set melee-census-317/f01.txt --melee true --field 1000x1000
+F04 | --set melee-census-317/f04.txt --melee true --field 1000x1000
+F05 | --set melee-census-317/f05.txt --melee true --field 1000x1000
+F09 | --set melee-census-317/f09.txt --melee true --field 1000x1000
+F13 | --set melee-census-317/f13.txt --melee true --field 1000x1000
+F31 | --set melee-census-317/f31.txt --melee true --field 1000x1000
+F35 | --set melee-census-317/f35.txt --melee true --field 1000x1000
+F43 | --set melee-census-317/f43.txt --melee true --field 1000x1000

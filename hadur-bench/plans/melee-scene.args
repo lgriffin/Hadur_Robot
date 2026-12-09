@@ -1,0 +1,25 @@
+# PC card pc-melee-scene-read (BENCH-362): master on today's whole melee field with the melee trace on, 46 fields x 2 seeds (3395-3396), 35 rounds, no baseline: the card reads the traces, it compares no builds. Template: msrprep writes work/melee-scene.args with @V@ = the robot.release in hadur-robot/pom.xml, @C@ = the host's melee width and @K@ = the CPU constant (auto, or what pc-melee-cpu decided).
+--suite
+melee-census-317.txt
+--seeds
+2
+--seed-base
+3394
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+@K@
+--melee-trace
+true
+--robot-jar
+bisect/hadur117.Hadur_@V@aa.jar
+--robot
+hadur117.Hadur @V@aa
+--out
+work/melee-scene-@V@
+--report
+../docs/bench/local/melee-scene-census.md

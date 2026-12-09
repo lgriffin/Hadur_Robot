@@ -1,0 +1,63 @@
+# battle: melee
+# Melee: the silence probe, hold fire in the final duel (MEND-8, MEND-9), BENCH-366.
+# In 1v1 against DrussGT a Hadur that fired only at a still or disabled robot won 41 of 70 rounds
+# (59%) and took 24.6% of the score (docs/druss-route-plan.md, 5 October): holding fire wins rounds
+# and gives up the damage. A melee's last duel pays its winner 140 for the round where a 1v1 round
+# pays 60, and Hadur wins under half of its final duels against a top-ten survivor (pc-melee-open:
+# ScalarR 30% of 269, Neuromancer 35% of 165, Ogi 43% of 183, Diamond 64% of 264). No card has held
+# fire there. In the probe DrussGT closed from about 500 px to 393 once Hadur stopped firing and its
+# hit rate rose from 9.7% to 15.9%, so the second arm holds the range as well.
+#   aa      the baseline (master)
+#   bb      its A/A copy
+#   qh      mquiet, MEND-8 on: in a melee's final duel only a shot that kills is fired
+#   qr      mquietfar, MEND-8 and MEND-9 on: the same, at 750 px pinned hard with the flattener on
+# Each build fights the eight census fields that hold the other nine of the MeleeRumble top ten
+# (melee-silence-8.txt: F01 Diamond, F04 ScalarR, F05 Firestarter and DemonicRage, F09 Portia, F13
+# Glacier, F31 Shadow, F35 Ogi, F43 Neuromancer) x 12 fresh seeds alone (3401-3412; 96 battles, 384
+# in all) at the machine's melee width and CPU constant. Melee only: both switches act off a team
+# with one opponent left after the hand-off, so a 1v1 battle and team play are untouched.
+# A probe, not a gate. The read pairs bb with aa (A/A) and qh and qr with the mean of aa and bb
+# (--base2), battle for battle, and melee_silence.py lists the final duels by survivor and build
+# from the four reports: duels, duels won, and the field's APS and score share. A survival line is
+# built for a survivor only where its field's score share rises along with the duels won; an arm
+# whose skipped turns a battle rise more than 20% over aa's is not read. The card ends in a results
+# PR on claude/pc-melee-silence-results whatever it shows; the melee thread reads it.
+#   ./queue.sh run pc-melee-silence        (or  .\queue.ps1 run pc-melee-silence)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+# slprep reads the version from hadur-robot/pom.xml and fixes the width and version in work/, so a
+# resumed card never mixes host profiles or reads another version's battles. Prep clears the arms'
+# battle folders, since it rebuilds their jars.
+# A battle that fails after its retry (a hung engine is killed after 20 minutes, BENCH-291) makes the
+# bench exit 1; an arm step still passes when its report was written, so one bad battle does not skip
+# every later arm. The read pairs battle for battle and names any missing.
+# Stop rules (docs/bench/watch.md), halts only, each keeping every battle fought: fails 20 and
+# stall 30m on each arm. A halt leaves that arm's remaining battles and every later arm unrun.
+
+set OUT = ../docs/bench/local
+
+slprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb qh qr; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mquiet && bash ./build-ablation.sh mquietfar && mkdir -p work && rm -rf work/melee-silence-"$V"-aa work/melee-silence-"$V"-bb work/melee-silence-"$V"-qh work/melee-silence-"$V"-qr && echo "$V" > work/melee-silence.version && for a in aa bb qh qr; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-silence.args > work/melee-silence-$a.args || exit 1; done && rm -f ${OUT}/melee-silence-*.md && for f in f01 f04 f05 f09 f13 f31 f35 f43; do ./fetch-opponents.sh --set melee-census-317/"$f".txt || exit 1; done && mvn -q compile
+slaa   | mvn -q exec:java "-Dexec.args=@work/melee-silence-aa.args"; test -s ${OUT}/melee-silence-aa.md
+  after: slprep
+  watch: battles=96
+  stop: fails 20
+  stop: stall 30m
+slbb   | mvn -q exec:java "-Dexec.args=@work/melee-silence-bb.args"; test -s ${OUT}/melee-silence-bb.md
+  after: slaa
+  watch: battles=96
+  stop: fails 20
+  stop: stall 30m
+slqh   | mvn -q exec:java "-Dexec.args=@work/melee-silence-qh.args"; test -s ${OUT}/melee-silence-qh.md
+  after: slbb
+  watch: battles=96
+  stop: fails 20
+  stop: stall 30m
+slqr   | mvn -q exec:java "-Dexec.args=@work/melee-silence-qr.args"; test -s ${OUT}/melee-silence-qr.md
+  after: slqh
+  watch: battles=96
+  stop: fails 20
+  stop: stall 30m
+slread | V=$(cat work/melee-silence.version) && test -n "$V" && W=work/melee-silence-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm qh="$W"-qh --arm qr="$W"-qr --census melee-silence-8.txt --seeds 12 --gain 0.0 --survival-slack 1 --out ${OUT}/melee-silence-read.md --title "Melee silence probe on $V" || true; } && test -s ${OUT}/melee-silence-read.md && python3 tools/melee_silence.py --arm aa=${OUT}/melee-silence-aa.md --arm bb=${OUT}/melee-silence-bb.md --arm qh=${OUT}/melee-silence-qh.md --arm qr=${OUT}/melee-silence-qr.md --survivors aaa.r.ScalarR,cb.fire.Firestarter,jk.melee.Neuromancer,cz.libors.Ogi,voidious.Diamond,justin.DemonicRage,positive.Portia,abc.Shadow,ags.Glacier --out ${OUT}/melee-silence-duels.md --title "Melee silence probe on $V: final duels by survivor"
+  after: slqr
+slpr   | bash tools/open_results_pr.sh claude/pc-melee-silence-results "Melee silence probe: hold fire in the final duel (MEND-8, MEND-9)" ${OUT}/melee-silence-read.md ${OUT}/melee-silence-duels.md $(ls ${OUT}/melee-silence-aa.md ${OUT}/melee-silence-bb.md ${OUT}/melee-silence-qh.md ${OUT}/melee-silence-qr.md 2>/dev/null)
+  after: slread
