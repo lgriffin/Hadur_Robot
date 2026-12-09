@@ -1,0 +1,6 @@
+# BENCH-357: master's power cap 0.5 on the five shield-class robots (CONF-1 lines, name last)
+pow.cap=0.5 cuoq.Kakera 1.0
+pow.cap=0.5 ers.nano.meroka.Meroka 1.8a
+pow.cap=0.5 oog.micro.MagicD3 0.41
+pow.cap=0.5 stelo.MatchupWS 1.2c
+pow.cap=0.5 suh.micro.MirrorPM 1.00
