@@ -5,3 +5,6 @@
 22:57:12 start tcpc
 22:57:12 watching tcpc: 2 stop rule(s)
 22:57:43 progress tcpc: 0/144 (0%) battles, 0 failed
+23:11:56 tcpc exit=0 in 883 s
+23:11:56 start tcbb
+23:11:56 watching tcbb: 2 stop rule(s)
