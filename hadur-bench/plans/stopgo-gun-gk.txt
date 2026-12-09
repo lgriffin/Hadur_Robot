@@ -1,0 +1,3 @@
+# BENCH-358: master with gun.k=30 on the two stop-and-go robots (CONF-1 lines, name last)
+gun.k=30 cf.OldMan.OldManXP 0.1
+gun.k=30 non.mega.NaN 0.1
