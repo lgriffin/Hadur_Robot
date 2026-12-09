@@ -105,7 +105,7 @@ public final class EnergyRace {
      * @param prize the terminal value for the side left alive, above 0
      */
     public void swing(double prize) {
-        if (!(prize > 0) || prize == swing) return;
+        if (!(prize > 0) || Double.isInfinite(prize) || prize == swing) return;
         swing = prize;
         solved = false;
         dirty = true;

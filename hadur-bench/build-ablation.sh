@@ -22,7 +22,7 @@
 #   tmnoconcord (team only) TMODE-34 off: CONCORD on no team, as before it shipped. Suffix ncn.
 #   mhard  MGUN-29: off a team with 7+ opponents alive and 50+ energy, non-finisher shots fire 3 with no
 #          lead cap. Off on master. Suffix hd.
-#   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix sw.
+#   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mdmg   MMOVE-22: each opponent's risk weighs by the damage it has done to Hadur this battle x its mean distance (Diamond). Suffix dm. Ships on from 3.21, so on master dm is the robot as it is.
@@ -1117,10 +1117,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
-            # Duel and team fixtures bit for bit. Suffix sw.
+            # Duel and team fixtures bit for bit. Suffix mz.
             edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
                 "public static final double ENDGAME_RACE_SWING = 80.0;" "public static final double ENDGAME_RACE_SWING = 150.0;"
-            version="${version}sw" ;;
+            version="${version}mz" ;;
         mlane)
             # MMOVE-31 fire lanes (docs/requirements/melee.md): off a team with three or more opponents,
             # the mover pays for standing in a lane from an opponent through the robot it likely aims
