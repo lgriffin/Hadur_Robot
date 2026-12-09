@@ -1920,6 +1920,9 @@ public final class DuelController {
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
         if (c.has(Knob.MOV_REV_PRIOR)) surfMover.setReversalPrior(c.get(Knob.MOV_REV_PRIOR, 0.0));
         if (c.has(Knob.MOV_REV_AUTO)) surfMover.setReversalAuto(c.get(Knob.MOV_REV_AUTO, 0.0));
+        if (c.has(Knob.MOV_FEATURE_AIM) && surfMover.featureAim() == null) {
+            surfMover.setFeatureAim(c.get(Knob.MOV_FEATURE_AIM, 0.0), (int) c.get(Knob.MOV_FEATURE_AIM_KEY, 1));
+        }
         if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
         if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));
@@ -2793,6 +2796,8 @@ public final class DuelController {
      * change in whether the gun counts as reversal-timed is logged as policy {@code revtiming}.
      */
     private void learnReversalTiming(long time, Wave wave, double heading) {
+        // MOVE-99: the feature-keyed aim learns from the same bullets.
+        if (surfMover.featureAim() != null) surfMover.featureAim().observe(wave, wave.guessFactor(heading));
         if (!surfMover.reversalAutoLearning()) return;
         ReversalTiming timing = surfMover.reversalTiming();
         boolean was = timing.keyed();
