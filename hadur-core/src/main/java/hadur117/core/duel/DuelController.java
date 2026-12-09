@@ -280,6 +280,10 @@ public final class DuelController {
      * speed change over 0.5 px/tick, not only a direction change.
      */
     private long enemyTicksSinceReversal;
+    /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
+    private long myTicksSinceReversal;
+    /** MOVE-97: whether we have moved yet this round, so the first way we drive is not counted as a reversal. */
+    private boolean myMoved;
     /**
      * GUN-2: the enemy's orbit direction (+1 or -1, as {@link hadur117.core.model.Wave#orbitDirection}
      * computes it) at each of the last 40 scans, oldest first, for counting direction
@@ -491,6 +495,8 @@ public final class DuelController {
         enemyVelocitySign = 1;
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
+        myTicksSinceReversal = 0;
+        myMoved = false;
         enemyOrbitHistory.clear();
         prevEnemyVelocity = 0;
         prevMyVelocity = 0;
@@ -606,8 +612,13 @@ public final class DuelController {
 
         // A stopped robot keeps the direction it had, so its guess factors keep their side.
         int prevEnemySign = enemyVelocitySign;
+        int prevMySign = myVelocitySign;
         if (enemyVel != 0) enemyVelocitySign = enemyVel > 0 ? 1 : -1;
         if (myVel != 0) myVelocitySign = myVel > 0 ? 1 : -1;
+        // MOVE-97: the same count for us, which the reversal-timed prior reads off the enemy's waves.
+        if (myVelocitySign != prevMySign && myMoved) myTicksSinceReversal = 0;
+        else myTicksSinceReversal++;
+        if (myVel != 0) myMoved = true;
 
         // GUN-2: a reversal is the sign itself flipping, not merely a speed change.
         if (enemyVelocitySign != prevEnemySign) enemyTicksSinceReversal = 0;
@@ -807,6 +818,8 @@ public final class DuelController {
             .setDistanceLast40Ticks(mDl40)
             .setTargetEnergy(in.energy())
             .setSourceEnergy(e.energy());
+        // MOVE-97: only where the reversal-timed prior is on, so every other battle's waves stay as they were.
+        if (surfMover.reversalPrior() > 0) moveWave.setTicksSinceReversal(myTicksSinceReversal);
         moveWave.setWallDistances();
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
         if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null) {
@@ -1902,6 +1915,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
+        if (c.has(Knob.MOV_REV_PRIOR)) surfMover.setReversalPrior(c.get(Knob.MOV_REV_PRIOR, 0.0));
         if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
         if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));

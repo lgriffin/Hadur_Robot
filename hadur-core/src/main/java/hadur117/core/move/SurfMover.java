@@ -192,6 +192,33 @@ public class SurfMover {
         flipBias = bias;
     }
 
+    /**
+     * MOVE-97: the reversal-timed aim prior. Some guns aim by how long ago we last reversed: just after
+     * a reversal they fire behind us (guess factor about -0.3), after a long run ahead (about +0.6).
+     * Each enemy wave's danger is raised by up to this weight times a bell round the guess factor such
+     * a gun would fire at, read off our scans since reversal when the wave left. 0 is off.
+     *
+     * @param weight the prior's weight, 0 off
+     */
+    public void setReversalPrior(double weight) {
+        reversalPrior = weight;
+    }
+
+    /** MOVE-97: the reversal-timed prior's weight, 0 off. */
+    public double reversalPrior() {
+        return reversalPrior;
+    }
+
+    private double reversalPrior;
+
+    /** MOVE-97: the guess factor a reversal-timed gun fires at, {@code ticks} scans after our reversal. */
+    static double reversalAimFactor(long ticks) {
+        return -0.3 + 0.9 * (1 - Math.exp(-ticks / 18.0));
+    }
+
+    /** MOVE-97: the prior's spread, in guess factor. */
+    static final double REV_PRIOR_SPREAD = 0.2;
+
     /** CONF-3: the flip bias in force. */
     public double flipBias() {
         return flipBias;
@@ -881,6 +908,14 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
+        // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
+        // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
+        if (reversalPrior > 0 && intersection != null) {
+            double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
+            double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
+            double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+            danger *= 1 + reversalPrior * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+        }
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
         // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
