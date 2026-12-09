@@ -17,7 +17,7 @@
 # 124 live-match battles and 36 robots x 2 arms x 24 = 1728 control battles, plus 36 robots on ta (864): 124 + 1728 + 864 = 2716. Allow 1 hour.
 #
 
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks54

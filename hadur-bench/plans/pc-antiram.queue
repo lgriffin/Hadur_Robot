@@ -10,7 +10,7 @@
 # 57 to 90 px; our hits come 44% of the time within 40 px of a wall and 11% beyond 130 px. What the table must show: for each defender, when
 # contact begins, how long it lasts, where on the field it happens, how the defender leaves it and how often a close shot hits, so the new
 # anti-ram movement mode copies what the least-rammed defenders do.
-#   - Scope: no robot changes. Defenders are the unmodified jars; master and aa are the 3.25.1 build.
+#   - Scope: no robot changes. Defenders are the unmodified jars; master and aa are the 3.26 build.
 #
 # Stop rules (docs/bench/watch.md): the bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over
 # the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer scores us and BeepBoop 2.0 as live does
@@ -20,7 +20,7 @@
 #   .\queue.ps1 run pc-antiram --fresh
 # 124 live-match battles + 3990 truth-log battles (19 defenders x 21 chargers x 10 seeds) = 4114. Allow about 1.5 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-antiram

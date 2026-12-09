@@ -1,0 +1,12 @@
+abc.Shadow 3.83c | rank27-band2 | abc.Shadow_3.83c.jar
+abc.tron3.Tron 3.11 | rank102-band3 | abc.tron3.Tron_3.11.jar
+damij.mega.Boque aaah | rank60-band3 | damij.mega.Boque_aaah.jar
+jk.precise.Wintermute 0.8 | rank30-band2 | jk.precise.Wintermute_0.8.jar
+jkong.JKHydra 1.4 | rank6-band1 | jkong.JKHydra_1.4.jar
+gh.GresSuffurd 0.4.13 | rank17-band2 | gh.GresSuffurd_0.4.13.jar
+davidalves.PhoenixOS 1.1 | rank59-band3 | davidalves.PhoenixOS_1.1.jar
+ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
+mue.Ascendant 1.2.27 | rank25-band2 | mue.Ascendant_1.2.27.jar
+dsekercioglu.mega.Raven 3.56j8 | rank10-band1 | dsekercioglu.mega.Raven_3.56j8.jar
+rsalesc.mega.Knight 0.6.28 | rank11-band2 | rsalesc.mega.Knight_0.6.28.jar
+cs.Nene 1.1.0 | rank15-band2 | cs.Nene_1.1.0.jar

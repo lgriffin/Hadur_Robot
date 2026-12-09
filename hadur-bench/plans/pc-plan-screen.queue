@@ -1,6 +1,6 @@
 # pc-plan-screen (BENCH-330): the committed-plan surf (MOVE-93, off by default on master since #1247) switched on for every opponent, against master and its A/A copy, on the strong
 # learners and a sample of the field. A screen of the movement rebuild: nothing ships, nothing is uploaded, no robot changes (the arms are master with config lines).
-# Arms (plans/pc-plan-screen.arms): c master 3.25.1, aa its A/A copy, pla mov.plan=257 margin 0.1 (the plan family with the three-option stop rated beside it, MOVE-93 bit 256), plb mov.plan=257
+# Arms (plans/pc-plan-screen.arms): c master 3.26, aa its A/A copy, pla mov.plan=257 margin 0.1 (the plan family with the three-option stop rated beside it, MOVE-93 bit 256), plb mov.plan=257
 # margin 0.25, plc mov.plan=385 margin 0.1 (steady plans only, the stop kept, to read what the reversals add). The research box's 8-seed read on 6 learners: 257 +3.49 +- 1.77 over master. Opponents: panel-planscreen-learn.txt, 24 strong learning-gun robots (the cloud baseline's panel, seeds 445000, where master hits 7.8% of the
 # time), and panel-planscreen-field.txt, 219 robots, every third of panel-sixref.txt less the learners.
 #
@@ -26,7 +26,7 @@
 # This is the rerun after the first pilot (7 Dec, issue 1255) stopped the old arms (plan 1, 65, 129 without the stop option); it has a new work directory and new seeds so none of
 # the first run's battles, which carry the same arm names under other builds, are read back.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-screen-2

@@ -1,6 +1,6 @@
 # pc-aabase (BENCH-329): the A/A noise of master on every robot of the 85-97 live band's lower half, the guard panel for the movement rebuild's Stage 2 screens.
 # Measurement run: no robot changes, nothing shipped, nothing uploaded.
-# Arms (plans/pc-aabase.arms): c master 3.25.1, aa its A/A copy (the same code under another version, so every difference is noise).
+# Arms (plans/pc-aabase.arms): c master 3.26, aa its A/A copy (the same code under another version, so every difference is noise).
 # Opponents: panel-aabase.txt, the 465 robots the 85-97 root-cause batches covered (85 to 97 on the field ledger).
 #
 # Why it should win (the PC card rule of 2026-11-03): it is not a candidate line but the yardstick the rebuild needs. Stage 2 screens the new planner robot by robot on
@@ -19,7 +19,7 @@
 #      pooled A/A, the per-robot spread and a TSV of every robot.
 #   Nothing is uploaded live and no robot changes.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
 set W = work/pc-aabase

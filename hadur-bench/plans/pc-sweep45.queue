@@ -25,7 +25,7 @@
 # zl only acts on shield-listed robots; for the unlisted ones its arm is an extra control and its column is not a lever read.
 # 124 live-match battles + 48 robots x 12 arms x 6 seeds = 3580. Allow about 3 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sweep45

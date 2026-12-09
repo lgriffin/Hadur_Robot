@@ -1,5 +1,5 @@
 # pc-transplant (BENCH-325): how much of the best 1v1 robot's dodging sits in its movement code. Measurement run: no robot changes, nothing shipped, nothing uploaded.
-# Arms (plans/transplant.arms): c master 3.25.1, aa its A/A copy, hp Hadur built the hybrids' way (control), bm BeepBoop 2.0's movement with Hadur's gun, power and radar,
+# Arms (plans/transplant.arms): c master 3.26, aa its A/A copy, hp Hadur built the hybrids' way (control), bm BeepBoop 2.0's movement with Hadur's gun, power and radar,
 # mb Hadur's movement with BeepBoop's gun and power, bb BeepBoop played whole. The hybrids (hadur-bench/hybrid) are bench-only measuring sticks: prep builds them on this
 # machine from BeepBoop's own rumble jar into bisect\ (git-ignored); no robot of anyone else is committed to the repository, and they are never released, uploaded or entered.
 # Opponents: panel-sixref.txt, the 681 opponents where master's live pairing score is under 97 or unknown (the field minus the references, which hold 92% of the lead).
@@ -26,7 +26,7 @@
 #      Comment on the PR with the movement recovery on damage taken and its interval, the gun recovery, and whether hp matched c.
 #   Nothing is uploaded live and no robot changes.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
 set W = work/pc-transplant-2

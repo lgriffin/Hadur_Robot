@@ -25,7 +25,7 @@
 #   .\queue.ps1 run pc-locks47 --fresh
 # 124 live-match battles and 14 robots x 2 arms x 48 = 1344 lock battles, plus WallPM on pmx and NekoNinja on zl (96): 1564. Allow 2.5 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks47b

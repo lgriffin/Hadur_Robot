@@ -27,7 +27,7 @@
 #   .\queue.ps1 run pc-crossv --fresh
 # 124 live-match battles, a pilot of 8 x 4 x 2 = 64 and the screen of 53 x 5 x 12 = 3180: about 3,370 battles. Allow 1.5 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-crossv

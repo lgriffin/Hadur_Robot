@@ -39,7 +39,7 @@
 # long (~7,500 ticks), so allow 3 to 4 hours.
 # The prep step stops if any panel robot's jar is missing.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks40

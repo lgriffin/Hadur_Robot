@@ -32,7 +32,7 @@
 # and the results PR says it stopped early. ALERT opens an issue for Leigh on any stop.
 # Nothing here ships: on a pass a PR turns the switch on for the next release; the release rule stands.
 
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-simplelock

@@ -3,4 +3,4 @@
 # MOVE-46's ram wait for every duel opponent).
 c | hadur117.Hadur 3.25aa | bisect/hadur117.Hadur_3.25aa.jar
 aa | hadur117.Hadur 3.25bb | bisect/hadur117.Hadur_3.25bb.jar
-m | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+m | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar

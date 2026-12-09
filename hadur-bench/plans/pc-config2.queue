@@ -28,7 +28,7 @@
 #   .\queue.ps1 run pc-config2 --fresh
 # 124 live-match battles + 24000 gun battles (100 x 5 x 48) + 3360 derived battles (14 x 5 x 48) = 27484. Allow about 8 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-config2

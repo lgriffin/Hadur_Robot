@@ -1,6 +1,6 @@
 # pc-antiram (BENCH-322): defenders, each run as 'us' against the same chargers. c is master, aa its A/A copy; the rest are the live field's strongest movers
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
-aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
 dg | jk.mega.DrussGT 3.1.20 | opponents/jk.mega.DrussGT_3.1.20.jar
 bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar
 shd | abc.Shadow 3.83c | opponents/abc.Shadow_3.83c.jar

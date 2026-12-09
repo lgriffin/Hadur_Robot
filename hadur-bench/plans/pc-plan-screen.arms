@@ -1,8 +1,8 @@
-# pc-plan-screen (BENCH-330) arms: c master 3.25.1, aa its A/A copy, and three builds of master that switch MOVE-93's committed-plan surf on for every opponent of the two panels
+# pc-plan-screen (BENCH-330) arms: c master 3.26, aa its A/A copy, and three builds of master that switch MOVE-93's committed-plan surf on for every opponent of the two panels
 # (one config line a robot, written in prep from the panels, never committed): pla mov.plan=257 (plan family with the three-option stop rated beside it) margin 0.1, plb mov.plan=257
 # margin 0.25, plc mov.plan=385 (steady plans only, the stop kept) margin 0.1, to read what the reversals add.
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
-aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
-pla | hadur117.Hadur 3.25.1pla | bisect/hadur117.Hadur_3.25.1pla.jar
-plb | hadur117.Hadur 3.25.1plb | bisect/hadur117.Hadur_3.25.1plb.jar
-plc | hadur117.Hadur 3.25.1plc | bisect/hadur117.Hadur_3.25.1plc.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+pla | hadur117.Hadur 3.26pla | bisect/hadur117.Hadur_3.26pla.jar
+plb | hadur117.Hadur 3.26plb | bisect/hadur117.Hadur_3.26plb.jar
+plc | hadur117.Hadur 3.26plc | bisect/hadur117.Hadur_3.26plc.jar

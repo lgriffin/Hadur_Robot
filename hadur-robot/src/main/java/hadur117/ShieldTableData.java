@@ -2024,6 +2024,23 @@ final class ShieldTableData {
             "shd.stay=2000 spinnercat.CopyKat 1.2.3", // +2.7
             "shd.stay=2000 ers.micro.speusippus.Speusippus 0.3", // +1.8
             "pow.cap=0.5 rsalesc.mega.Knight 0.6.28", // +3.4
+            // pc-locks round 62 (BENCH-352, PR #1312): reversal-timed aim prior, 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mov.rev-prior=8 codemojo.nano.Woot 1.0", // +1.7
+            "mov.rev-prior=8 cx.micro.Blur 0.2", // +5.9
+            "mov.rev-prior=8 dft.Guppy 1.0", // +1.9
+            "mov.rev-prior=8 dmp.nano.Eve 3.41", // +2.0
+            "mov.rev-prior=8 m3thos.mini.Eva01 0.5.5", // +2.4
+            "mov.rev-prior=8 nz.jdc.nano.AralT 1.1", // +2.5
+            "mov.rev-prior=8 pulsar.Nanis 0.3", // +1.8
+            "mov.rev-prior=8 ratosh.nano.Debo 1.36", // +5.3
+            "mov.rev-prior=8 sgp.ShiningBeetle 1.1", // +2.4
+            "mov.rev-prior=8 sgp.SleepingGoat 1.1", // +2.3
+            "mov.rev-prior=8 shrub.Vapour v159", // +3.9
+            "mov.rev-prior=8 slugzilla.Parallax 0.1", // +6.3
+            "mov.rev-prior=8 stelo.FretNano 1.1", // +2.1
+            "mov.rev-prior=8 takeBot.SpiralCrash 1.0", // +1.0
+            "mov.rev-prior=8 ultra.Defender 1.2", // +3.7
+            "mov.rev-prior=8 unarmedlad.nano.VirginSteele 2.2", // +3.6
         };
     }
 }

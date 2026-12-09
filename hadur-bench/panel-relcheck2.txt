@@ -1,0 +1,3 @@
+stelo.MatchupMini 1.1 | rank286-band4 | stelo.MatchupMini_1.1.jar
+bvh.mini.Mjolnir 0.3 | rank483-band5 | bvh.mini.Mjolnir_0.3.jar
+nova.Snow 1.0 | rank482-band5 | nova.Snow_1.0.jar

@@ -24,7 +24,7 @@
 #   on fresh seeds: MatchupMicro +5.26 (low +3.74) vs c, +5.00 (low +3.32) vs aa; LightningBug +2.02 (+1.13) vs c, +1.87 (+0.99) vs aa; Mjolnir +6.56 (+3.92) vs c, +5.76 (+3.36) vs aa (16 seeds from 484600).
 # 124 live-match battles and 17 robots x 2 arms x 48 = 1632 lock battles, plus Audace on mtky (48), Snow on pl (48) and three robots on cx (144): 124 + 1632 + 240 = 1996. Allow 4.5 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks55
