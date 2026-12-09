@@ -53,12 +53,23 @@ foreach ($f in $files) {
     }
 }
 
+# BENCH-363: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place is not kept,
+# and one left in the directory by an earlier run is fetched again.
+function Test-Zip([string]$path) {
+    $b = [System.IO.File]::ReadAllBytes($path)
+    return ($b.Length -ge 2 -and $b[0] -eq 0x50 -and $b[1] -eq 0x4B)
+}
+
 $downloaded = 0; $present = 0; $failed = 0
 foreach ($jar in $jars) {
     $target = Join-Path $Dir $jar
     if ((Test-Path -LiteralPath $target -PathType Leaf) -and (Get-Item -LiteralPath $target).Length -gt 0) {
-        $present++
-        continue
+        if (Test-Zip $target) {
+            $present++
+            continue
+        }
+        [Console]::Error.WriteLine("replacing  $jar (not a jar)")
+        Remove-Item -LiteralPath $target -Force
     }
     $part = "$target.part"
     # BENCH-267: a jar the archive lacks takes its URL from opponent-urls.txt (the participants list's).
@@ -72,6 +83,7 @@ foreach ($jar in $jars) {
     }
     try {
         Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $part -ErrorAction Stop
+        if (-not (Test-Zip $part)) { throw "not a jar" }
         Move-Item -LiteralPath $part -Destination $target -Force -ErrorAction Stop
         $downloaded++
         Write-Host "downloaded $jar"
