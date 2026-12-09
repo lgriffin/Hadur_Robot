@@ -36,10 +36,10 @@ FEATURES = ["fire", "mean", "full", "stopped", "brake", "rev", "first5", "first5
 def features(v, t0, flight):
     """Feature dict for a flight from the speed series v (tick -> signed velocity), or None without the ticks."""
     ticks = [t for t in range(t0, t0 + max(1, flight) + 1) if t in v]
-    if len(ticks) < 3 or t0 not in v:
+    if len(ticks) < 2 or t0 not in v:
         return None
     sp = [abs(v[t]) for t in ticks]
-    first = ticks[:6]
+    first = ticks[:6]  # the fire tick and the five after it
     pre = [abs(v[t]) for t in range(t0 - PRE, t0) if t in v]
     br = sum(1 for a, b in zip(ticks, ticks[1:]) if abs(v[b]) <= abs(v[a]) - 0.5)
     rev, last = 0, 0
@@ -48,8 +48,8 @@ def features(v, t0, flight):
             if last and v[t] * last < 0:
                 rev += 1
             last = v[t]
-    f5 = [abs(v[t]) for t in first]
-    change = any(abs(v[b]) <= abs(v[a]) - 0.5 or v[a] * v[b] < 0 for a, b in zip(first, first[1:]))
+    f5 = [abs(v[t]) for t in first[1:]] or [sp[0]]
+    change = any(abs(abs(v[b]) - abs(v[a])) >= 0.5 or v[a] * v[b] < 0 for a, b in zip(first, first[1:]))
     n = len(ticks)
     return {"fire": sp[0], "mean": sum(sp) / n, "full": sum(1 for s in sp if s >= 7.5) / n,
             "stopped": sum(1 for s in sp if s < 1) / n, "brake": br / (n - 1), "rev": float(rev),
@@ -83,12 +83,17 @@ def battle_features(job):
     buf.seek(0)
     out = []
     for r in csv.DictReader(buf, delimiter="\t"):
-        if r["why"] not in ("hit", "wall") or float(r["pow"]) < min_power:
+        if r["why"] == "gone" or float(r["pow"]) < min_power:
             continue
-        f = features(speeds.get(int(r["round"]), {}), int(r["t0"]), int(float(r["flight"])))
+        # t0 is the tick the bullet was first seen; it was fired the tick before
+        f = features(speeds.get(int(r["round"]), {}), int(r["t0"]) - 1, int(float(r["flight"])) + 1)
         if f is not None:
             out.append((opp, arm, r["why"] == "hit", f))
     return out
+
+
+def norm(name):
+    return re.sub(r"[^A-Za-z0-9.]+", "_", name)  # as Opponent.slug()
 
 
 def failed(work):
@@ -97,7 +102,7 @@ def failed(work):
         with open(os.path.join(work, "arms.tsv"), encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter="\t"):
                 if r.get("ok") != "true":
-                    bad.add((r["opponent"].replace(" ", "_"), r["seed"], r["arm"]))
+                    bad.add((norm(r["opponent"]), r["seed"], r["arm"]))
     except OSError:
         pass
     return bad
@@ -110,7 +115,7 @@ def work_features(work, arms, min_power, jobs):
     for name in sorted(os.listdir(bd)):
         m = re.match(r"(.*)-(\d+)-(\w+)$", name)
         path = os.path.join(bd, name, "truth.log.gz")
-        if not m or (arms and m.group(3) not in arms) or (m.group(1), m.group(2), m.group(3)) in bad:
+        if not m or (arms and m.group(3) not in arms) or (norm(m.group(1)), m.group(2), m.group(3)) in bad:
             continue
         if not os.path.exists(os.path.join(bd, name, "result.csv")) or not os.path.exists(path):
             continue
@@ -129,9 +134,12 @@ def work_features(work, arms, min_power, jobs):
     return acc
 
 
-def means(acc, arm, outcome, feature, opps):
+def means(acc, arm, outcome, feature, opps, ctrl=None):
+    """Mean over the opponents with data; with ctrl, only those where the control has data too (paired)."""
+    def has(a, o):
+        return acc.get((o, a, outcome, feature), [0])[0]
     v = [acc[(o, arm, outcome, feature)][1] / acc[(o, arm, outcome, feature)][0]
-         for o in opps if acc.get((o, arm, outcome, feature), [0])[0]]
+         for o in opps if has(arm, o) and (ctrl is None or has(ctrl, o))]
     return sum(v) / len(v) if v else None
 
 
@@ -140,7 +148,7 @@ def write_md(path, acc, ctrl):
     by_arm = {a: {k[0] for k in acc if k[1] == a and k[3] == "fire" and k[2] == "all"} for a in arms}
     opps = sorted(set.intersection(*by_arm.values())) if arms else []
     lines = ["# Speed and stops while an enemy bullet is in the air", "",
-             "Control %s. Mean over the %d opponents every arm has (each weighs the same); speeds in px/tick, shares and "
+             "Control %s. Mean over the %d opponents every arm has (each weighs the same; hit and miss columns use only the opponents where both the arm and the control have such bullets); speeds in px/tick, shares and "
              "rates per flight." % (ctrl, len(opps)), ""]
     for outcome in ("all", "hit", "miss"):
         head = ["feature"] + [a if a == ctrl else "%s | %s - %s" % (a, a, ctrl) for a in arms]
@@ -150,7 +158,9 @@ def write_md(path, acc, ctrl):
             base = means(acc, ctrl, outcome, feat, opps)
             cells = []
             for a in arms:
-                m = means(acc, a, outcome, feat, opps)
+                m = means(acc, a, outcome, feat, opps, None if a == ctrl else ctrl)
+                if a != ctrl:
+                    base = means(acc, ctrl, outcome, feat, opps, a)
                 if m is None:
                     cells.append("-" if a == ctrl else "- | -")
                 elif a == ctrl:
@@ -177,9 +187,10 @@ def main():
         arms = [a.control] + arms
     acc = work_features(a.work, arms, a.min_power, a.jobs)
     have = {k[1] for k in acc}
-    if a.control not in have or len(have) < 2:
-        sys.exit("no bullets for control %s or for any other arm in %s (arms seen: %s)" % (
-            a.control, a.work, ", ".join(sorted(have)) or "none"))
+    missing = [x for x in (arms or []) if x not in have]
+    if missing or a.control not in have or len(have) < 2:
+        sys.exit("no bullets for control %s or for requested arm(s) %s in %s (arms seen: %s)" % (
+            a.control, ", ".join(missing) or "any", a.work, ", ".join(sorted(have)) or "none"))
     write_md(a.out, acc, a.control)
 
 

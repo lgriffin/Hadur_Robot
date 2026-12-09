@@ -25,6 +25,23 @@ class SpeedProfileTest(unittest.TestCase):
         f = sp.features(v, 10, 12)
         self.assertEqual((f["rev"], f["first5_change"], f["brake"], f["full"]), (0.0, 0.0, 0.0, 1.0))
 
+    def test_acceleration_and_two_samples(self):
+        v = {t: x for t, x in enumerate([0, 0, 2, 4, 6, 8, 8, 8])}
+        self.assertEqual(sp.features(v, 1, 6)["first5_change"], 1.0)
+        self.assertIsNotNone(sp.features({4: 8.0, 5: 8.0}, 4, 1))
+
+    def test_first5_excludes_fire_tick(self):
+        v = {t: x for t, x in enumerate([8, 0, 0, 0, 0, 0, 0, 0])}
+        f = sp.features(v, 0, 7)
+        self.assertEqual(f["first5"], 0.0)
+        self.assertEqual(f["fire"], 8)
+
+    def test_paired_means(self):
+        acc = {("a", "c", "hit", "mean"): [1, 1.0], ("b", "c", "hit", "mean"): [1, 9.0],
+               ("a", "bb", "hit", "mean"): [1, 3.0]}
+        self.assertEqual(sp.means(acc, "bb", "hit", "mean", ["a", "b"], "c"), 3.0)
+        self.assertEqual(sp.means(acc, "c", "hit", "mean", ["a", "b"], "bb"), 1.0)
+
     def test_missing_ticks(self):
         self.assertIsNone(sp.features({0: 8.0}, 0, 5))
 

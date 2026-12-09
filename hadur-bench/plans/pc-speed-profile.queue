@@ -18,12 +18,12 @@
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-leaders | if test -d work/pc-leader-trace-scan/battles; then python3 tools/speed_profile.py work/pc-leader-trace-scan c ${OUT}/pc-speed-profile-leaders.md --arms c bb dg --jobs 16; else echo "work/pc-leader-trace-scan is missing: leaders read skipped"; fi
+leaders | rm -f ${OUT}/pc-speed-profile-*.md; if test -d work/pc-leader-trace-scan/battles; then python3 tools/speed_profile.py work/pc-leader-trace-scan c ${OUT}/pc-speed-profile-leaders.md --arms c bb dg --jobs 16; else echo "work/pc-leader-trace-scan is missing: leaders read skipped"; fi
   stop: stall 60m
 
 sixref | if test -d work/pc-sixref-top/battles; then python3 tools/speed_profile.py work/pc-sixref-top c ${OUT}/pc-speed-profile-sixref.md --jobs 16; else echo "work/pc-sixref-top is missing: sixref read skipped"; fi
   after: leaders
   stop: stall 60m
 
-pr | bash tools/open_results_pr.sh claude/pc-speed-profile-results "How the leaders drive while an enemy bullet is in the air: speed, stops, braking and reversals against master, from the PC's truth logs" $(ls ${OUT}/pc-speed-profile-*.md 2>/dev/null)
+pr | if ls ${OUT}/pc-speed-profile-*.md >/dev/null 2>&1; then bash tools/open_results_pr.sh claude/pc-speed-profile-results "How the leaders drive while an enemy bullet is in the air: speed, stops, braking and reversals against master, from the PC's truth logs" $(ls ${OUT}/pc-speed-profile-*.md); else echo "no report was written (both work dirs missing): nothing to publish"; fi
   after: sixref
