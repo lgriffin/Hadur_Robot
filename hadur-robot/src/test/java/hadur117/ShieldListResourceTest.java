@@ -343,9 +343,9 @@ class ShieldListResourceTest {
 
     @Test
     @Tag("CONF-1")
-    @DisplayName("CONF-1: the shipped config table holds the twenty lines pc-locks rounds 49, 50, 55, 56, 57 and 58 to 60 locked")
+    @DisplayName("CONF-1: the shipped config table holds the twenty-three lines pc-locks rounds 49, 50, 55, 56, 57 and 58 to 61 locked")
     void shippedConfigs() {
-        assertEquals(2 + 1 + 4 + 4 + 5 + 4, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow; round 56 (BENCH-336, PR #1271): Gilgalad, MatchupMini, MatchupAGF and Yuugao; round 57 (BENCH-342, PR #1285): Quest, Blade, MoojukNano, botM and Spark; rounds 58 to 60 (BENCH-344, 346, 350; PRs #1299, #1300, #1302): BaronTrozo, Crisis, Centaur and MagicD3");
+        assertEquals(2 + 1 + 4 + 4 + 5 + 4 + 3, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow; round 56 (BENCH-336, PR #1271): Gilgalad, MatchupMini, MatchupAGF and Yuugao; round 57 (BENCH-342, PR #1285): Quest, Blade, MoojukNano, botM and Spark; rounds 58 to 60 (BENCH-344, 346, 350; PRs #1299, #1300, #1302): BaronTrozo, Crisis, Centaur and MagicD3; round 61 (BENCH-351, PR #1310): CopyKat, Speusippus and Knight");
         java.util.List<String> lines = new java.util.ArrayList<>();
         for (String c : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
         ShieldList list = ShieldList.parse(lines);
