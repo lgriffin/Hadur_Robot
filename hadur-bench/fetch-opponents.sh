@@ -43,7 +43,7 @@ JARS=$(for f in "$@"; do cat "$f"; echo; done | tr -d '\r' | awk -F'|' '
     /^[ \t]*#/ { next }
     NF >= 3 { j = $3; gsub(/^[ \t]+|[ \t]+$/, "", j); if (j ~ /\.jar$/) print j }' | sort -u)
 
-# BENCH-363: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place (a "reload in
+# BENCH-367: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place (a "reload in
 # 5 seconds" check page, a 404 body) is not kept, and one left in the directory by an earlier run is fetched again.
 is_zip() { [ "$(head -c 2 "$1" 2>/dev/null)" = "PK" ]; }
 

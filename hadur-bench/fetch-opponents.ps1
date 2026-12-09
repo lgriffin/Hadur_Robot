@@ -53,7 +53,7 @@ foreach ($f in $files) {
     }
 }
 
-# BENCH-363: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place is not kept,
+# BENCH-367: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place is not kept,
 # and one left in the directory by an earlier run is fetched again.
 function Test-Zip([string]$path) {
     $full = (Resolve-Path -LiteralPath $path).ProviderPath

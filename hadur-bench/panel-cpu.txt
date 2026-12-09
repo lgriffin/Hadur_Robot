@@ -1,0 +1,11 @@
+darkcanuck.Holden 1.13a | cpu | darkcanuck.Holden_1.13a.jar
+gh.GresSuffurd 0.4.13 | cpu | gh.GresSuffurd_0.4.13.jar
+rz.GlowBlowMelee 1.4 | cpu | rz.GlowBlowMelee_1.4.jar
+eem.zapper v6.03 | cpu | eem.zapper_v6.03.jar
+kc.nano.Splinter 1.2 | cpu | kc.nano.Splinter_1.2.jar
+robar.micro.Topaz 0.25 | cpu | robar.micro.Topaz_0.25.jar
+TJ.Exupery 1.39 | cpu | TJ.Exupery_1.39.jar
+zen.Lindada 0.2 | cpu | zen.Lindada_0.2.jar
+deo.FlowerBot 1.0 | cpu | deo.FlowerBot_1.0.jar
+kawigi.sbf.FloodSonnet 0.9 | cpu | kawigi.sbf.FloodSonnet_0.9.jar
+kawigi.nano.FunkyChicken 1.1 | cpu | kawigi.nano.FunkyChicken_1.1.jar

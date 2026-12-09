@@ -1,0 +1,16 @@
+lazarecki.mega.PinkerStinker 0.7 | reg2 | lazarecki.mega.PinkerStinker_0.7.jar
+tornyil.Lajcsi2.Lajcsi2sm 1.0 | reg2 | tornyil.Lajcsi2.Lajcsi2sm_1.0.jar
+cs.s2.Seraphim 2.4.0 | reg2 | cs.s2.Seraphim_2.4.0.jar
+fromHell.BlackBox 0.0.2 | reg2 | fromHell.BlackBox_0.0.2.jar
+lechu.Ala 0.0.4 | reg2 | lechu.Ala_0.0.4.jar
+eem.zapper v6.03 | reg2 | eem.zapper_v6.03.jar
+cb.mega.RandomBot 1.0 | reg2 | cb.mega.RandomBot_1.0.jar
+apv.ScruchiPu 1.0 | reg2 | apv.ScruchiPu_1.0.jar
+hope.mad.HadMatter .varBullSF | reg2 | hope.mad.HadMatter_.varBullSF.jar
+kvk.HebusLeTroll 0.41 | reg2 | kvk.HebusLeTroll_0.41.jar
+darkcanuck.Holden 1.13a | reg2 | darkcanuck.Holden_1.13a.jar
+mn.nano.perceptual.Impact 1.3.0 | reg2 | mn.nano.perceptual.Impact_1.3.0.jar
+stelo.PastFuture 2.3.2 | reg2 | stelo.PastFuture_2.3.2.jar
+sheldor.micro.Continuation 1.1 | reg2 | sheldor.micro.Continuation_1.1.jar
+intruder.PrairieWolf 2.61 | reg2 | intruder.PrairieWolf_2.61.jar
+dft.Cardigan 1.09 | reg2 | dft.Cardigan_1.09.jar

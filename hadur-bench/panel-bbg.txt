@@ -1,0 +1,10 @@
+sheldor.micro.Continuation 1.1 | bbg | sheldor.micro.Continuation_1.1.jar
+nat.Samekh 0.4 | bbg | nat.Samekh_0.4.jar
+ur4n0.UR4NO 1.0 | bbg | ur4n0.UR4NO_1.0.jar
+DM.mega.Regicide 2.0rrr | bbg | DM.mega.Regicide_2.0rrr.jar
+bvh.mini.Wodan 0.50 | bbg | bvh.mini.Wodan_0.50.jar
+ebo.Tahoe 1.1.79 | bbg | ebo.Tahoe_1.1.79.jar
+positive.Portia 1.26e | bbg | positive.Portia_1.26e.jar
+dmh.robocode.robot.PinkPanther 1.1 | bbg | dmh.robocode.robot.PinkPanther_1.1.jar
+emp.Yngwie 1.11 | bbg | emp.Yngwie_1.11.jar
+dft.Immortal 1.40 | bbg | dft.Immortal_1.40.jar

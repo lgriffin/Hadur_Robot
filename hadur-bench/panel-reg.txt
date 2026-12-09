@@ -1,0 +1,16 @@
+slugzilla.SquirmyToad 3.9 | reg | slugzilla.SquirmyToad_3.9.jar
+djc.Aardvark 0.3.6 | reg | djc.Aardvark_0.3.6.jar
+tornyil.Lajcsi2.Lajcsi2sm 1.0 | reg | tornyil.Lajcsi2.Lajcsi2sm_1.0.jar
+kawigi.nano.FunkyChicken 1.1 | reg | kawigi.nano.FunkyChicken_1.1.jar
+jk.mega.DrussGT 3.1.20 | reg | jk.mega.DrussGT_3.1.20.jar
+jekl.mini.BlackPearl .91 | reg | jekl.mini.BlackPearl_.91.jar
+intruder.PrairieWolf 2.61 | reg | intruder.PrairieWolf_2.61.jar
+slugzilla.ButtHead 2.0 | reg | slugzilla.ButtHead_2.0.jar
+bts.wiki.RipCurl 0.9b | reg | bts.wiki.RipCurl_0.9b.jar
+amk.ChumbaWumba 0.3 | reg | amk.ChumbaWumba_0.3.jar
+pez.mako.Mako 1.5 | reg | pez.mako.Mako_1.5.jar
+jam.RaikoMX 0.32 | reg | jam.RaikoMX_0.32.jar
+DTF.Kludgy 1.2b | reg | DTF.Kludgy_1.2b.jar
+cs.PumpkinPie 1.0 | reg | cs.PumpkinPie_1.0.jar
+fromHell.C22H30N2O2S 2.2 | reg | fromHell.C22H30N2O2S_2.2.jar
+dz.OthoMini 0.15 | reg | dz.OthoMini_0.15.jar

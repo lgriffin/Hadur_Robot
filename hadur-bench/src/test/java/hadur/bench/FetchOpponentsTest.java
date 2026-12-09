@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** BENCH-363: the opponent fetch keeps only real jars and replaces a page left where a jar should be. */
+/** BENCH-367: the opponent fetch keeps only real jars and replaces a page left where a jar should be. */
 class FetchOpponentsTest {
 
     private static int fetch(Path work, Path mirror, Path out) throws IOException, InterruptedException {
@@ -32,7 +32,7 @@ class FetchOpponentsTest {
     }
 
     @Test
-    @Tag("BENCH-363")
+    @Tag("BENCH-367")
     @DisplayName("a downloaded page is not kept as a jar, a jar left as a page is fetched again, and a real jar stays")
     void onlyRealJarsAreKept(@TempDir Path work) throws Exception {
         try {
