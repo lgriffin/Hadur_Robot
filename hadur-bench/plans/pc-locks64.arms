@@ -1,0 +1,4 @@
+# pc-locks64 (BENCH-357) round 64: c is master, aa its A/A copy; rv8 adds mov.rev-prior=8 (MOVE-97) for stelo.RamTrackSurfer 1.2.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+rv8 | hadur117.Hadur 3.26rv8 | bisect/hadur117.Hadur_3.26rv8.jar
