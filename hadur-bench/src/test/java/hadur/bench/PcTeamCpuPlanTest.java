@@ -16,18 +16,18 @@ class PcTeamCpuPlanTest {
 
     @Test
     @Tag("BENCH-363")
-    @DisplayName("master fights twelve teams at auto, live and 2641119 ns and OgiTeam at auto and live on the same 12 seeds from 47000, team_cpu.py reads them, and the read goes out as a results PR")
+    @DisplayName("master and its A/A copy fight twelve teams at auto, then master at live and 2660000 ns and OgiTeam at auto and live on the same 12 seeds from 47000, team_cpu.py reads them, and the read goes out as a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-team-cpu.queue"));
         assertTrue(queue.startsWith("# battle: team\n"), "a team card, outside the 1v1 live-match rule");
-        String[] steps = {"tcprep", "tcpc", "tclive", "tcclient", "tcogipc", "tcogilive", "tcread", "tcpr"};
+        String[] steps = {"tcprep", "tcpc", "tcbb", "tclive", "tcclient", "tcogipc", "tcogilive", "tcread", "tcpr"};
         for (int i = 1; i < steps.length; i++) {
             int at = queue.indexOf("\n" + steps[i] + " ");
             assertTrue(at >= 0, steps[i]);
             int next = queue.indexOf("\ntc", at + 1);
             String body = queue.substring(at, next < 0 ? queue.length() : next);
             assertTrue(body.contains("after: " + steps[i - 1]), steps[i]);
-            if (i >= 1 && i <= 5) {
+            if (i >= 1 && i <= 6) {
                 assertTrue(body.contains("watch: battles=") && body.contains(".args\" || test $? -eq 1"), steps[i]);
                 assertTrue(body.contains("stop: fails 20") && body.contains("stop: stall 30m"), steps[i]);
                 assertFalse(body.contains("stop: skips"), steps[i] + ": the skips are the measurement");
@@ -38,8 +38,8 @@ class PcTeamCpuPlanTest {
         assertTrue(queue.contains("tools/team_cpu.py --arm pc=") && queue.contains("--ref pc") && queue.contains("--ref ogipc"));
         assertTrue(queue.contains("open_results_pr.sh claude/pc-team-cpu-results") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("What the result decides"));
-        String[][] arms = {{"pc", "auto", "plans/team-cpu-set.txt"}, {"live", "live", "plans/team-cpu-set.txt"},
-            {"client", "2641119", "plans/team-cpu-set.txt"}, {"ogipc", "auto", "plans/team-cpu-set-ogi.txt"},
+        String[][] arms = {{"pc", "auto", "plans/team-cpu-set.txt"}, {"bb", "auto", "plans/team-cpu-set.txt"}, {"live", "live", "plans/team-cpu-set.txt"},
+            {"client", "2660000", "plans/team-cpu-set.txt"}, {"ogipc", "auto", "plans/team-cpu-set-ogi.txt"},
             {"ogilive", "live", "plans/team-cpu-set-ogi.txt"}};
         for (String[] a : arms) {
             String args = Files.readString(Path.of("plans/team-cpu-" + a[0] + ".args"));

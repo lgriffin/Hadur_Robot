@@ -8,11 +8,12 @@
 # ladder's (2.12), the direction a tight constant that costs the other team more would give. Nothing has measured it.
 #   pc      master, --cpu-constant auto (what every team card runs today)
 #   live    master, --cpu-constant live (3272413, the 1v1 live match)
-#   client  master, --cpu-constant 2641119 (the team rumble client's own calibration, from the 28 Nov check)
+#   client  master, --cpu-constant 2660000 (the live rumble client, as the melee card uses)
+#   bb      master's A/A copy at auto: the noise band every other difference is read against
 #   ogipc, ogilive   OgiTeam as the subject at auto and at live, on the same teams without itself
-# Twelve teams over the families, 12 seeds from 47000, 12 rounds, no baseline: 3 x 144 + 2 x 132 = 696 battles,
-# about 1.7 h at the team rate. Every step resumes where it stopped.
-# What the result decides: tools/team_cpu.py gives each team's share and skips at each constant and the mean change over
+# Twelve teams over the families, 12 seeds from 47000, 12 rounds, no baseline: 4 x 144 + 2 x 132 = 840 battles,
+# about 2.1 h at the team rate. Every step resumes where it stopped.
+# What the result decides: tools/team_cpu.py gives (bb against pc is the A/A band, and a constant counts only where it moves share beyond that band) each team's share and skips at each constant and the mean change over
 # teams with its 95% interval. If the shares move by more than the interval, every team card from here runs at the
 # constant that matches the ladder and the standing 0.91 APS gap is restated; if they do not, the card closes and the
 # team cards stay as they are. OgiTeam's own pair says whether the constant costs it more than it costs us.
@@ -28,14 +29,19 @@
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-tcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && rm -f bisect/hadur117.HadurTeam_"$V"aa.jar && rm -f ${OUT}/team-cpu*.md && mkdir -p work && for a in pc live client ogipc ogilive; do rm -rf work/team-cpu-"$V"-$a; done && rm -f work/team-cpu-*.args && ./fetch-opponents.sh --set plans/team-cpu-set.txt && ./fetch-opponents.sh --set team-census46.txt && bash ./build-ablation.sh aa && for a in pc live client ogipc ogilive; do sed "s/@V@/$V/g" plans/team-cpu-$a.args > work/team-cpu-$a.args || exit 1; done && test -f bisect/hadur117.HadurTeam_"$V"aa.jar && test -f opponents/cz.libors.OgiTeam_v1.jar && mvn -q compile
+tcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for x in aa bb; do rm -f bisect/hadur117.HadurTeam_"$V"$x.jar; done && rm -f ${OUT}/team-cpu*.md && mkdir -p work && for a in pc bb live client ogipc ogilive; do rm -rf work/team-cpu-"$V"-$a; done && rm -f work/team-cpu-*.args && ./fetch-opponents.sh --set plans/team-cpu-set.txt && ./fetch-opponents.sh --set team-census46.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && for a in pc bb live client ogipc ogilive; do sed "s/@V@/$V/g" plans/team-cpu-$a.args > work/team-cpu-$a.args || exit 1; done && test -f bisect/hadur117.HadurTeam_"$V"aa.jar && test -f bisect/hadur117.HadurTeam_"$V"bb.jar && test -f opponents/cz.libors.OgiTeam_v1.jar && mvn -q compile
 tcpc | mvn -q exec:java "-Dexec.args=@work/team-cpu-pc.args" || test $? -eq 1
   after: tcprep
   watch: battles=144
   stop: fails 20
   stop: stall 30m
-tclive | mvn -q exec:java "-Dexec.args=@work/team-cpu-live.args" || test $? -eq 1
+tcbb | mvn -q exec:java "-Dexec.args=@work/team-cpu-bb.args" || test $? -eq 1
   after: tcpc
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tclive | mvn -q exec:java "-Dexec.args=@work/team-cpu-live.args" || test $? -eq 1
+  after: tcbb
   watch: battles=144
   stop: fails 20
   stop: stall 30m
@@ -54,7 +60,7 @@ tcogilive | mvn -q exec:java "-Dexec.args=@work/team-cpu-ogilive.args" || test $
   watch: battles=132
   stop: fails 20
   stop: stall 30m
-tcread | python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm live=${OUT}/team-cpu-live.md --arm client=${OUT}/team-cpu-client.md --ref pc --out-md ${OUT}/team-cpu.md && python3 tools/team_cpu.py --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref ogipc --out-md ${OUT}/team-cpu-ogi.md
+tcread | python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm bb=${OUT}/team-cpu-bb.md --arm live=${OUT}/team-cpu-live.md --arm client=${OUT}/team-cpu-client.md --ref pc --out-md ${OUT}/team-cpu.md && python3 tools/team_cpu.py --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref ogipc --out-md ${OUT}/team-cpu-ogi.md
   after: tcogilive
-tcpr   | bash tools/open_results_pr.sh claude/pc-team-cpu-results "Team: the bench's turn time against the ladder's" ${OUT}/team-cpu.md ${OUT}/team-cpu-ogi.md ${OUT}/team-cpu-pc.md ${OUT}/team-cpu-live.md ${OUT}/team-cpu-client.md ${OUT}/team-cpu-ogipc.md ${OUT}/team-cpu-ogilive.md
+tcpr   | bash tools/open_results_pr.sh claude/pc-team-cpu-results "Team: the bench's turn time against the ladder's" ${OUT}/team-cpu.md ${OUT}/team-cpu-ogi.md ${OUT}/team-cpu-pc.md ${OUT}/team-cpu-bb.md ${OUT}/team-cpu-live.md ${OUT}/team-cpu-client.md ${OUT}/team-cpu-ogipc.md ${OUT}/team-cpu-ogilive.md
   after: tcread
