@@ -1122,6 +1122,7 @@ public class SurfMover {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
             // the floor prices the stop as it prices the plans: both under it tie, and the stop is taken
             boolean tie = (planMode & PLAN_TIE) != 0;
+            if (tie) planned = Math.min(planned, best);
             if (!tie) planned = Math.max(planned, planFloor);
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
                 lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
