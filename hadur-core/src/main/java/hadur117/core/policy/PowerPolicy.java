@@ -136,21 +136,21 @@ public final class PowerPolicy {
     /** END-4: the energy our side must keep above the enemy's once it can no longer fire. */
     public static final double END_4_MARGIN = 0.3;
     /**
-     * MEND-7 (off): hold fire in a melee's final duel. With it on, off a team with one opponent left
+     * MEND-8 (off): hold fire in a melee's final duel. With it on, off a team with one opponent left
      * after the hand-off, only a shot that kills on a hit is fired and every other shot is held, so the
      * survivor spends its own energy against our surf and the round goes to whoever has more left. The
      * 1v1 probe of 5 October (docs/druss-route-plan.md) won 59% of rounds against DrussGT this way and
      * lost on score; a melee's last duel pays 140 for the round against a duel's 60. Bench arm
-     * {@code mquiet} of the pc-melee-silence card (BENCH-361).
+     * {@code mquiet} of the pc-melee-silence card (BENCH-366).
      */
     public static final boolean FINAL_DUEL_HOLD = false;
     /**
-     * MEND-8 (off): with MEND-7, the held final duel stands at {@link #FINAL_DUEL_HOLD_RANGE} px, pinned
+     * MEND-9 (off): with MEND-8, the held final duel stands at {@link #FINAL_DUEL_HOLD_RANGE} px, pinned
      * hard, with the flattener views on. In the 1v1 probe a silent Hadur let DrussGT close from about
      * 500 px to 393, and its hit rate rose from 9.7% to 15.9%. Bench arm {@code mquietfar}.
      */
     public static final boolean FINAL_DUEL_HOLD_FAR = false;
-    /** MEND-8: the distance the held final duel is pinned at, px. */
+    /** MEND-9: the distance the held final duel is pinned at, px. */
     public static final double FINAL_DUEL_HOLD_RANGE = 750.0;
 
     /**
@@ -337,7 +337,7 @@ public final class PowerPolicy {
     }
 
     /**
-     * MEND-7: whether a shot is held in a melee's final duel. With the hold on and the duel the last
+     * MEND-8: whether a shot is held in a melee's final duel. With the hold on and the duel the last
      * two robots of a melee, a shot is held unless a hit with it kills: the damage of {@code firePower}
      * is at least the enemy's energy (a disabled enemy, at 0, is killed by any shot). The duel raises
      * the shot to END-3's least power that kills where one shot can, so the finisher goes and every
@@ -356,7 +356,7 @@ public final class PowerPolicy {
     }
 
     /**
-     * MEND-7: the power a held final duel aims its shot at. Where one shot can kill, that is END-3's
+     * MEND-8: the power a held final duel aims its shot at. Where one shot can kill, that is END-3's
      * least power that kills, also when the race or the gun chose less; otherwise the power is left
      * as it was, and {@link #holdsFinalDuelShot} holds the shot.
      *
@@ -369,6 +369,44 @@ public final class PowerPolicy {
     public static double finalDuelHoldPower(boolean on, boolean finalDuel, double bulletPower,
                                             double killPower) {
         return on && finalDuel && !Double.isNaN(killPower) ? killPower : bulletPower;
+    }
+
+    /**
+     * MEND-8: whether the duel is a melee's final duel after the hand-off: the conductor has chartered
+     * the duel for a melee, the battle began with more than one opponent, and one is left. A 1v1 battle
+     * and a team never are.
+     *
+     * @param meleeCharter whether the duel plays under the melee charter
+     * @param enemiesTotal the opponents the battle began with
+     * @param others the opponents alive now
+     * @return whether this is a melee's final duel
+     */
+    public static boolean finalDuel(boolean meleeCharter, int enemiesTotal, int others) {
+        return meleeCharter && enemiesTotal > 1 && others == 1;
+    }
+
+    /**
+     * MEND-9: whether a melee's final duel is held far this tick: the far hold applies to the duel and
+     * END-1 is not finishing, since a finisher closes in as it always does.
+     *
+     * @param heldFarDuel whether the far hold applies to this duel (both switches on, a melee's final duel)
+     * @param now the endgame state this tick
+     * @return whether the surf holds the far range now
+     */
+    public static boolean finalDuelHeldFar(boolean heldFarDuel, Endgame.State now) {
+        return heldFarDuel && now != Endgame.State.FINISH;
+    }
+
+    /**
+     * MEND-9: the surf's desired distance: {@link #FINAL_DUEL_HOLD_RANGE} while the final duel is held
+     * far, and otherwise the distance already chosen.
+     *
+     * @param heldFar whether the final duel is held far this tick ({@link #finalDuelHeldFar})
+     * @param distance the distance chosen without the hold, px
+     * @return the distance to hold, px
+     */
+    public static double finalDuelHoldDistance(boolean heldFar, double distance) {
+        return heldFar ? FINAL_DUEL_HOLD_RANGE : distance;
     }
 
     /**

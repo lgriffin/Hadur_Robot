@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read of the pc-melee-silence probe (BENCH-361): a melee's final duels by survivor and build.
+"""Read of the pc-melee-silence probe (BENCH-366): a melee's final duels by survivor and build.
 
 Each arm's melee report (the MeleeRunner markdown, one section a field) lists the rounds that ended
 as a duel with how many Hadur won, by last opponent, beside the field's APS and score share. This

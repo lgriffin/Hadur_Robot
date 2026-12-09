@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-361: the pc-melee-silence probe (MEND-7, MEND-8) is complete before it reaches the PC. */
+/** BENCH-366: the pc-melee-silence probe (MEND-8, MEND-9) is complete before it reaches the PC. */
 class MeleeSilencePlanTest {
 
     private static final Path QUEUE = Path.of("plans/pc-melee-silence.queue");
@@ -21,7 +21,7 @@ class MeleeSilencePlanTest {
         "abc.Shadow", "ags.Glacier");
 
     @Test
-    @Tag("BENCH-361")
+    @Tag("BENCH-366")
     @DisplayName("the steps chain from prep through every arm to a results PR, on the version the pom names")
     void stepsChain() throws IOException {
         String queue = Files.readString(QUEUE);
@@ -45,7 +45,7 @@ class MeleeSilencePlanTest {
     }
 
     @Test
-    @Tag("BENCH-361")
+    @Tag("BENCH-366")
     @DisplayName("every arm step declares its stop rules")
     void stopRules() throws IOException {
         String queue = Files.readString(QUEUE);
@@ -63,7 +63,7 @@ class MeleeSilencePlanTest {
     }
 
     @Test
-    @Tag("BENCH-361")
+    @Tag("BENCH-366")
     @DisplayName("every arm runs alone on the eight fields at 12 fresh seeds, the host's width and CPU constant")
     void args() throws IOException {
         String args = Files.readString(Path.of("plans/melee-silence.args"));
@@ -74,7 +74,7 @@ class MeleeSilencePlanTest {
     }
 
     @Test
-    @Tag("BENCH-361")
+    @Tag("BENCH-366")
     @DisplayName("the eight fields are census fields, and between them they hold the other nine of the top ten")
     void fields() throws IOException {
         List<String> census = Files.readAllLines(Path.of("melee-census-317.txt"));
@@ -95,7 +95,7 @@ class MeleeSilencePlanTest {
     }
 
     @Test
-    @Tag("BENCH-361")
+    @Tag("BENCH-366")
     @DisplayName("the read pairs the arms on the eight fields and lists the final duels by survivor and build")
     void read() throws IOException {
         String queue = Files.readString(QUEUE);
@@ -109,8 +109,8 @@ class MeleeSilencePlanTest {
     }
 
     @Test
-    @Tag("BENCH-361")
-    @DisplayName("the qh and qr arms switch on MEND-7 and MEND-8, both off on master")
+    @Tag("BENCH-366")
+    @DisplayName("the qh and qr arms switch on MEND-8 and MEND-9, both off on master")
     void ablation() throws IOException {
         String script = Files.readString(Path.of("build-ablation.sh"));
         String hold = "\"public static final boolean FINAL_DUEL_HOLD = false;\" \"public static final boolean FINAL_DUEL_HOLD = true;\"";

@@ -1,4 +1,4 @@
-"""Tests for melee_silence.py: a melee's final duels by survivor and build, read from the arms' reports (BENCH-361)."""
+"""Tests for melee_silence.py: a melee's final duels by survivor and build, read from the arms' reports (BENCH-366)."""
 
 import os
 import tempfile
