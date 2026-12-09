@@ -1,16 +1,90 @@
 {
  "plan": "pc-speed-profile",
- "updated": 1796842994.5952976,
+ "updated": 1796843245.0272977,
  "steps": {
   "leaders": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 179,
+   "end": "2026-12-09T19:06:14"
   },
   "sixref": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 63,
+   "end": "2026-12-09T19:07:18"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-09T19:07:25"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "leaders",
+   "started": 1796842994.6010447,
+   "updated": 1796843174.5569417,
+   "elapsed": 179.9558970928192,
+   "expected": null,
+   "panel": null,
+   "field": null,
+   "multiarm": true,
+   "arms": [],
+   "aa": null,
+   "warnings": [
+    "jobs are in set order (no --shuffle-jobs): running means read the set's first robots"
+   ],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 179.9558970928192,
+   "rules": [
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 3 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
+  },
+  {
+   "step": "sixref",
+   "started": 1796843174.5635676,
+   "updated": 1796843238.4158697,
+   "elapsed": 63.85230207443237,
+   "expected": null,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 63.85230207443237,
+   "rules": [
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 1 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
+  }
+ ]
 }
