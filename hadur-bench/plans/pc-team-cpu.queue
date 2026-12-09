@@ -1,0 +1,60 @@
+# battle: team
+# Team: does the bench's turn time decide the team answer (BENCH-363). A read that ships nothing and changes no robot code.
+# Why it should find something: the 1v1 cards moved from the PC's own pin (1488498 ns, 12 to 16 battles at once) to the
+# live-matched 3272413 ns on 14 Nov, because the tight pin handicapped the heavy leader twice as much as us and showed
+# half the real gap (docs/bench/live-match.md). Team cards were left out of that rule ("# battle: team") and still run
+# --cpu-constant auto, which on the PC wrote 1488498 and 1544834 in every team report since October. A team of five heavy
+# robots a side is the most CPU-bound battle the bench plays, and the bench gap to OgiTeam (0.91 APS) is smaller than the
+# ladder's (2.12), the direction a tight constant that costs the other team more would give. Nothing has measured it.
+#   pc      master, --cpu-constant auto (what every team card runs today)
+#   live    master, --cpu-constant live (3272413, the 1v1 live match)
+#   client  master, --cpu-constant 2641119 (the team rumble client's own calibration, from the 28 Nov check)
+#   ogipc, ogilive   OgiTeam as the subject at auto and at live, on the same teams without itself
+# Twelve teams over the families, 12 seeds from 47000, 12 rounds, no baseline: 3 x 144 + 2 x 132 = 696 battles,
+# about 1.7 h at the team rate. Every step resumes where it stopped.
+# What the result decides: tools/team_cpu.py gives each team's share and skips at each constant and the mean change over
+# teams with its 95% interval. If the shares move by more than the interval, every team card from here runs at the
+# constant that matches the ladder and the standing 0.91 APS gap is restated; if they do not, the card closes and the
+# team cards stay as they are. OgiTeam's own pair says whether the constant costs it more than it costs us.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 20 failed battles or no
+# battle in 30 minutes. There is no skips rule: the skipped turns at the tight constant are the measurement, as on
+# pc-livematch. A battle step's exit 1 (some battles failed)
+# lets the card go on: the read uses the teams every arm finished.
+# The team thread reads claude/pc-team-cpu-results.
+#   ./queue.sh run pc-team-cpu        (or  .\queue.ps1 run pc-team-cpu)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+tcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && rm -f bisect/hadur117.HadurTeam_"$V"aa.jar && rm -f ${OUT}/team-cpu*.md && mkdir -p work && for a in pc live client ogipc ogilive; do rm -rf work/team-cpu-"$V"-$a; done && rm -f work/team-cpu-*.args && ./fetch-opponents.sh --set plans/team-cpu-set.txt && ./fetch-opponents.sh --set team-census46.txt && bash ./build-ablation.sh aa && for a in pc live client ogipc ogilive; do sed "s/@V@/$V/g" plans/team-cpu-$a.args > work/team-cpu-$a.args || exit 1; done && test -f bisect/hadur117.HadurTeam_"$V"aa.jar && test -f opponents/cz.libors.OgiTeam_v1.jar && mvn -q compile
+tcpc | mvn -q exec:java "-Dexec.args=@work/team-cpu-pc.args" || test $? -eq 1
+  after: tcprep
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tclive | mvn -q exec:java "-Dexec.args=@work/team-cpu-live.args" || test $? -eq 1
+  after: tcpc
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tcclient | mvn -q exec:java "-Dexec.args=@work/team-cpu-client.args" || test $? -eq 1
+  after: tclive
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tcogipc | mvn -q exec:java "-Dexec.args=@work/team-cpu-ogipc.args" || test $? -eq 1
+  after: tcclient
+  watch: battles=132
+  stop: fails 20
+  stop: stall 30m
+tcogilive | mvn -q exec:java "-Dexec.args=@work/team-cpu-ogilive.args" || test $? -eq 1
+  after: tcogipc
+  watch: battles=132
+  stop: fails 20
+  stop: stall 30m
+tcread | python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm live=${OUT}/team-cpu-live.md --arm client=${OUT}/team-cpu-client.md --ref pc --out-md ${OUT}/team-cpu.md && python3 tools/team_cpu.py --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref ogipc --out-md ${OUT}/team-cpu-ogi.md
+  after: tcogilive
+tcpr   | bash tools/open_results_pr.sh claude/pc-team-cpu-results "Team: the bench's turn time against the ladder's" ${OUT}/team-cpu.md ${OUT}/team-cpu-ogi.md ${OUT}/team-cpu-pc.md ${OUT}/team-cpu-live.md ${OUT}/team-cpu-client.md ${OUT}/team-cpu-ogipc.md ${OUT}/team-cpu-ogilive.md
+  after: tcread

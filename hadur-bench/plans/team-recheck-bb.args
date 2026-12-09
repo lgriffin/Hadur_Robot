@@ -1,0 +1,31 @@
+# PC card pc-team-recheck (BENCH-364): the screen, arm bb on the 18 teams the shipped lines name, 24 seeds from 47500, 12 rounds, against master (the aa build), at the live turn time. Template: the card's prep writes the work copy with @V@.
+--team
+true
+--seeds
+24
+--seed-base
+47500
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+live
+--set
+plans/team-recheck-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@bb.jar
+--robot
+hadur117.HadurTeam @V@bb
+--member
+hadur117.Hadur
+--out
+work/team-recheck-@V@-bb
+--report
+../docs/bench/local/team-recheck-bb.md
+--baseline
+bisect/hadur117.HadurTeam_@V@aa.jar
+--baseline-robot
+hadur117.HadurTeam @V@aa
