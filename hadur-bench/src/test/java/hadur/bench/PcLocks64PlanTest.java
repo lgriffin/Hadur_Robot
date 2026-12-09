@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-357: the round 64 pc-locks card (RamTrackSurfer on the MOVE-97 reversal prior, arm rv8) (plans/pc-locks64.queue), its own files beside earlier rounds. */
+/** BENCH-359: the round 64 pc-locks card (RamTrackSurfer on the MOVE-97 reversal prior, arm rv8) (plans/pc-locks64.queue), its own files beside earlier rounds. */
 class PcLocks64PlanTest {
 
     private static final String[] LEVERS = {"rv8"};
@@ -24,7 +24,7 @@ class PcLocks64PlanTest {
     }
 
     @Test
-    @Tag("BENCH-357")
+    @Tag("BENCH-359")
     @DisplayName("pc-locks64: own panel, picks and arms; c/aa and one lever arm on 48 fresh seeds after the live-match check; a 0-margin gate; a results PR")
     void overnightCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-locks64.queue"));

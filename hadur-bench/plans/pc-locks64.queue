@@ -1,4 +1,4 @@
-# 1v1, cloud locks to the PC (BENCH-357), round 64: 48 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-359), round 64: 48 fresh seeds at the live turn time.
 # Round 64 carries one lever, the reversal-timed prior (MOVE-97, config line mov.rev-prior=8, arm rv8), on stelo.RamTrackSurfer 1.2.
 # The prior weights our danger by how long ago we reversed. 16 of 19 screened robots held in a first lock round, so RamTrackSurfer is its own small card. A 16-seed cloud lock (seeds 604200+, c and
 # its A/A copy aa as controls) held:
