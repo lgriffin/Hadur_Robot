@@ -146,8 +146,10 @@ public final class PowerPolicy {
     public static final boolean FINAL_DUEL_HOLD = false;
     /**
      * MEND-9 (off): with MEND-8, the held final duel stands at {@link #FINAL_DUEL_HOLD_RANGE} px, pinned
-     * hard, with the flattener views on. In the 1v1 probe a silent Hadur let DrussGT close from about
-     * 500 px to 393, and its hit rate rose from 9.7% to 15.9%. Bench arm {@code mquietfar}.
+     * hard. The flattener is left as every melee endgame has it: MOVE-24's veto is a duel-only switch,
+     * so the views already come on by their own thresholds. In the 1v1 probe a silent Hadur let DrussGT
+     * close from about 500 px to 393, and its hit rate rose from 9.7% to 15.9%. Bench arm
+     * {@code mquietfar}.
      */
     public static final boolean FINAL_DUEL_HOLD_FAR = false;
     /** MEND-9: the distance the held final duel is pinned at, px. */
@@ -338,10 +340,12 @@ public final class PowerPolicy {
 
     /**
      * MEND-8: whether a shot is held in a melee's final duel. With the hold on and the duel the last
-     * two robots of a melee, a shot is held unless a hit with it kills: the damage of {@code firePower}
-     * is at least the enemy's energy (a disabled enemy, at 0, is killed by any shot). The duel raises
-     * the shot to END-3's least power that kills where one shot can, so the finisher goes and every
-     * other shot waits.
+     * two robots of a melee, a shot is held unless a hit with it kills: {@code firePower} is at least
+     * END-3's least power that kills at the enemy's energy (a disabled enemy, at 0, is killed by any
+     * shot). The finisher is aimed at that same power, so the two always agree. Comparing the shot's
+     * damage with the energy instead does not: between 4 and 16 energy the damage of the least power
+     * comes out one rounding step under the energy about one time in eleven, and that finisher would
+     * be held for as long as the energy stood there.
      *
      * @param on whether the hold is switched on ({@link #FINAL_DUEL_HOLD})
      * @param finalDuel whether this is a melee's final duel after the hand-off
@@ -352,13 +356,13 @@ public final class PowerPolicy {
     public static boolean holdsFinalDuelShot(boolean on, boolean finalDuel, double firePower,
                                              double enemyEnergy) {
         if (!on || !finalDuel) return false;
-        return !(Rules.getBulletDamage(firePower) >= enemyEnergy);
+        return !(firePower >= leastPowerThatKills(enemyEnergy));
     }
 
     /**
      * MEND-8: the power a held final duel aims its shot at. Where one shot can kill, that is END-3's
-     * least power that kills, also when the race or the gun chose less; otherwise the power is left
-     * as it was, and {@link #holdsFinalDuelShot} holds the shot.
+     * least power that kills, also when the race or the gun chose less or RAM-1 chose more; otherwise
+     * the power is left as it was, and {@link #holdsFinalDuelShot} holds the shot.
      *
      * @param on whether the hold is switched on ({@link #FINAL_DUEL_HOLD})
      * @param finalDuel whether this is a melee's final duel after the hand-off

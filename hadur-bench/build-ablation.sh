@@ -1131,8 +1131,8 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
                 "public static final boolean FINAL_DUEL_HOLD = false;" "public static final boolean FINAL_DUEL_HOLD = true;"
             version="${version}qh" ;;
         mquietfar)
-            # MEND-8 with MEND-9: the held final duel stands at 750 px, pinned hard, with the flattener
-            # views on. Both off on master. Suffix qr.
+            # MEND-8 with MEND-9: the held final duel stands at 750 px, pinned hard. Both off on master.
+            # Suffix qr.
             edit "$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java" \
                 "public static final boolean FINAL_DUEL_HOLD = false;" "public static final boolean FINAL_DUEL_HOLD = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java" \
