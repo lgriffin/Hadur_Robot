@@ -16,7 +16,7 @@
 # What the result decides: tools/team_cpu.py gives (bb against pc is the A/A band, and a constant counts only where it moves share beyond that band) each team's share and skips at each constant and the mean change over
 # teams with its 95% interval. If the shares move by more than the interval, every team card from here runs at the
 # constant that matches the ladder and the standing 0.91 APS gap is restated; if they do not, the card closes and the
-# team cards stay as they are. OgiTeam's own pair says whether the constant costs it more than it costs us.
+# team cards stay as they are. OgiTeam's own pair, read against ours on the same eleven teams (team-cpu-effect.md), says whether the constant costs it more than it costs us.
 # Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 20 failed battles or no
 # battle in 30 minutes. There is no skips rule: the skipped turns at the tight constant are the measurement, as on
 # pc-livematch. A battle step's exit 1 (some battles failed)
@@ -60,7 +60,7 @@ tcogilive | mvn -q exec:java "-Dexec.args=@work/team-cpu-ogilive.args" || test $
   watch: battles=132
   stop: fails 20
   stop: stall 30m
-tcread | python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm bb=${OUT}/team-cpu-bb.md --arm live=${OUT}/team-cpu-live.md --arm client=${OUT}/team-cpu-client.md --ref pc --out-md ${OUT}/team-cpu.md && python3 tools/team_cpu.py --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref ogipc --out-md ${OUT}/team-cpu-ogi.md
+tcread | python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm bb=${OUT}/team-cpu-bb.md --arm live=${OUT}/team-cpu-live.md --arm client=${OUT}/team-cpu-client.md --ref pc --out-md ${OUT}/team-cpu.md && python3 tools/team_cpu.py --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref ogipc --out-md ${OUT}/team-cpu-ogi.md && python3 tools/team_cpu.py --arm pc=${OUT}/team-cpu-pc.md --arm live=${OUT}/team-cpu-live.md --arm ogipc=${OUT}/team-cpu-ogipc.md --arm ogilive=${OUT}/team-cpu-ogilive.md --ref pc --effect had=pc,live --effect ogi=ogipc,ogilive --out-md ${OUT}/team-cpu-effect.md
   after: tcogilive
-tcpr   | bash tools/open_results_pr.sh claude/pc-team-cpu-results "Team: the bench's turn time against the ladder's" ${OUT}/team-cpu.md ${OUT}/team-cpu-ogi.md ${OUT}/team-cpu-pc.md ${OUT}/team-cpu-bb.md ${OUT}/team-cpu-live.md ${OUT}/team-cpu-client.md ${OUT}/team-cpu-ogipc.md ${OUT}/team-cpu-ogilive.md
+tcpr   | bash tools/open_results_pr.sh claude/pc-team-cpu-results "Team: the bench's turn time against the ladder's" ${OUT}/team-cpu.md ${OUT}/team-cpu-ogi.md ${OUT}/team-cpu-effect.md ${OUT}/team-cpu-pc.md ${OUT}/team-cpu-bb.md ${OUT}/team-cpu-live.md ${OUT}/team-cpu-client.md ${OUT}/team-cpu-ogipc.md ${OUT}/team-cpu-ogilive.md
   after: tcread

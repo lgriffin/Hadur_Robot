@@ -28,7 +28,7 @@ class PcTeamRecheckPlanTest {
             String body = queue.substring(at, next < 0 ? queue.length() : next);
             assertTrue(body.contains("after: " + steps[i - 1]), steps[i]);
             if (steps[i].equals("trbb") || steps[i].equals("trnt")) {
-                assertTrue(body.contains("watch: battles=432"), steps[i]);
+                assertTrue(body.contains("watch: battles=864"), steps[i]);
                 for (String rule : List.of("stop: fails 10", "stop: stall 30m", "stop: skips 60 over 200")) {
                     assertTrue(body.contains(rule), steps[i] + " declares " + rule);
                 }

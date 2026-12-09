@@ -17,6 +17,10 @@
 # What the result decides: the anchor values of every family line (range, full-power rate, aim fit) and the size of
 # each family's gap on one setting. If the STANDOFF gap leaves 0.87 APS by more than its interval, the line plan's
 # size is restated before any line is built.
+# The gun and phase readers print one block per opposing team, so each team is read on its own battles; the extra OgiTeam
+# matchup of HadurTeam shows as its own row (and in HadurTeam's totals), which the line plan's family gaps leave out. The
+# family gaps come from the two bench reports in the results PR (team-anatomy-hadur.md, team-anatomy-ogi.md), summed by
+# family as the plan defines them.
 # Stop rules on both battle steps (halt; every battle fought is kept and a rerun resumes): 20 failed battles, no
 # battle in 30 minutes, or 60+ skipped turns a battle over the last 200. A battle step's exit 1 (some battles failed)
 # lets the card go on: the readers use only battles both subjects finished.

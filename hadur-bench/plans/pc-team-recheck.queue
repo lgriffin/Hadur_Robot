@@ -11,7 +11,7 @@
 # teams on the old roster (the tight pack, near place, close quarters, the dodge classes) and the eight fitted aims +0.32
 # +- 0.10 APS pooled.
 # Both builds fight the 18 teams at 24 fresh seeds from 47500, 12 rounds, at the live turn time (--cpu-constant live,
-# 3272413 ns), paired with aa, each run carrying its own aa battles: 2 x 432 = 864 battles, about 2.2 h at the team
+# 3272413 ns), paired with aa, each run carrying its own aa battles: 2 x 864 = 1,728 battles (every pair is a candidate and a master battle), about 4.3 h at the team
 # rate. Every step resumes where it stopped.
 # Read: tools/team_modes.py gate, nt against aa less half the A/A, per team and summed over the 47 pairings. A POSITIVE
 # change means the lines cost on this roster; the verdict's PASS/FAIL line is the card's own bar (+0.0 APS with the
@@ -31,13 +31,13 @@ set T = python3 tools/team_modes.py
 trprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in aa bb nt; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-recheck-*.md && mkdir -p work && rm -rf work/team-recheck-"$V"-* && rm -f work/team-recheck-*.args && ./fetch-opponents.sh --set plans/team-recheck-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmnotable && for a in bb nt; do sed -e "s/@V@/$V/g" plans/team-recheck-$a.args > work/team-recheck-$a.args || exit 1; done && for a in aa bb nt; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
 trbb | mvn -q exec:java "-Dexec.args=@work/team-recheck-bb.args"
   after: trprep
-  watch: battles=432
+  watch: battles=864
   stop: fails 10
   stop: stall 30m
   stop: skips 60 over 200
 trnt | mvn -q exec:java "-Dexec.args=@work/team-recheck-nt.args"
   after: trbb
-  watch: battles=432
+  watch: battles=864
   stop: fails 10
   stop: stall 30m
   stop: skips 60 over 200
