@@ -24,7 +24,7 @@
 set OUT = ../docs/bench/local
 
 msrprep  | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && rm -f bisect/hadur117.Hadur_"$V"aa.jar && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_"$V"aa.jar && mkdir -p work && rm -rf work/melee-scene-"$V" && sed -e "s/@V@/$V/g" -e "s/@C@/${MELEE_WORKERS}/g" -e "s/@K@/auto/g" plans/melee-scene.args > work/melee-scene.args && rm -f ${OUT}/melee-scene-census.md ${OUT}/melee-scene-read.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
-msrtrace | mvn -q exec:java "-Dexec.args=@work/melee-scene.args"
+msrtrace | mvn -q exec:java "-Dexec.args=@work/melee-scene.args"; test -s ${OUT}/melee-scene-census.md
   after: msrprep
   watch:
   stop: fails 10

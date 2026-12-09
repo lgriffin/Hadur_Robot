@@ -59,6 +59,20 @@ class MeleeSceneTest(unittest.TestCase):
         st["dmg2"] = 11.0
         self.assertIn("**NOT MET**", melee_scene.report(st, 1, "hadur117.Hadur"))
 
+    def test_zero_narrow_damage_is_still_a_verdict(self):
+        import collections
+        st = collections.Counter({"rounds": 10, "ticks0": 1000, "dmg0": 0.0, "ticks2": 1000, "dmg2": 20.0})
+        self.assertIn("**MET**", melee_scene.report(st, 1, "hadur117.Hadur"))
+        st["dmg2"] = 0.0
+        self.assertIn("no signal", melee_scene.report(st, 1, "hadur117.Hadur"))
+
+    def test_a_round_that_ends_with_others_alive_is_its_own_fate(self):
+        lines = [rec(1, 1, [(US, 100, 100, 0, 0, 80, True), (A, 300, 100, 0, 0, 50, True)]),
+                 rec(1, 2, [(US, 100, 100, 0, 0, 80, True), (A, 300, 100, 0, 0, 50, True)])]
+        st = run(lines)
+        self.assertEqual(1, st["ended_alive"])
+        self.assertEqual(0, st["won"])
+
 
 if __name__ == "__main__":
     unittest.main()

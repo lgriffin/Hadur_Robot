@@ -55,6 +55,7 @@ def battle(path, ours, top, st):
         energy_then = {x[0]: x[5] for x in then}
         alive_then = {x[0] for x in then if x[6]}
         seen = set()
+        fall_left = energy_then.get(me[0], me[5]) - me[5]
         for b in bullets:
             key = (b[0], round(b[3], 3), b[4])
             speed = 20.0 - 3.0 * b[4]
@@ -86,10 +87,11 @@ def battle(path, ours, top, st):
             speed = 20.0 - 3.0 * power
             for sx, sy in gone:
                 nx, ny = sx + speed * math.sin(heading), sy + speed * math.cos(heading)
-                fell = energy_then.get(me[0], me[5]) - me[5]
-                if math.hypot(me[1] - nx, me[2] - ny) <= HIT_PX and fell >= ms.damage(power) - 0.05:
-                    r.setdefault("hits", []).append((turn, ms.base(owner), ms.damage(power),
-                                                     len(alive_then) - 1))
+                # A lethal hit takes only the energy Hadur had left; two bullets ending together share one fall.
+                need = min(ms.damage(power), energy_then.get(me[0], me[5]))
+                if math.hypot(me[1] - nx, me[2] - ny) <= HIT_PX and fall_left >= need - 0.05:
+                    fall_left -= need
+                    r.setdefault("hits", []).append((turn, ms.base(owner), need, len(alive_then) - 1))
         prev = robots
     for rnd, r in rounds.items():
         score(r, ours, top, st)
@@ -110,7 +112,8 @@ def score(r, ours, top, st):
     if died is None:
         others = [x for x in ticks[-1][1] if not x[0].startswith(ours) and x[6]]
         if others:
-            return  # the trace ended with others alive (cut round): not counted
+            st["ended_alive"] += 1  # a cut recording or an inactivity ending: the trace cannot tell which
+            return
         st["won"] += 1
         fate = None
     else:
@@ -129,20 +132,22 @@ def score(r, ours, top, st):
                 st["crowd_killed_known"] += 1
                 if top is not None:
                     st["crowd_top" if owner in top else "crowd_other"] += 1
-    # Two left, with Hadur alive: the angle between the enemies tick by tick.
+    # Two left: the pre-turn state of each turn gives its one tick of exposure and its incoming damage, so a hit on the
+    # tick Hadur or another robot dies is counted in the band it was fired into.
     hit_by_tick = collections.defaultdict(float)
     for turn, _o, dmg, nleft in hits:
         if nleft == 2:
             hit_by_tick[turn] += dmg
-    for i, (turn, robots) in enumerate(ticks):
-        if died is not None and i >= died:
+    for i in range(1, len(ticks)):
+        if died is not None and i > died:
             break
+        _t, robots = ticks[i - 1]
         me = next(x for x in robots if x[0].startswith(ours))
         en = [x for x in robots if x[6] and not x[0].startswith(ours)]
         if len(en) == 2 and me[6]:
             b = band_of(angle_between(me, en[0], en[1]))
             st["ticks%d" % b] += 1
-            st["dmg%d" % b] += hit_by_tick.get(turn, 0.0)
+            st["dmg%d" % b] += hit_by_tick.get(ticks[i][0], 0.0)
     # The duel hand-off: the first tick with one enemy left and Hadur alive.
     for i, (turn, robots) in enumerate(ticks):
         me = next(x for x in robots if x[0].startswith(ours))
@@ -164,7 +169,8 @@ def report(st, traces, ours):
           "fell by the bullet's damage). The trace has no scan ages or gun data." % (traces, st["rounds"], HIT_PX), "",
           "## Fate of the round", "", "| Fate | Rounds | Share |", "|---|---:|---:|"]
     for key, label in (("won", "won"), ("lost_crowd", "died with 3+ opponents left"),
-                       ("lost_three", "died with 2 left"), ("lost_duel", "lost the final duel")):
+                       ("lost_three", "died with 2 left"), ("lost_duel", "lost the final duel"),
+                       ("ended_alive", "ended with Hadur and others alive (inactivity limit or a cut recording)")):
         md.append("| %s | %d | %.1f%% |" % (label, st[key], 100.0 * st[key] / n))
     md += ["", "## Two left: the angle between the enemies", "",
            "| Angle between the two enemies | Ticks | Damage taken | Damage a tick |", "|---|---:|---:|---:|"]
@@ -173,16 +179,20 @@ def report(st, traces, ours):
         t, d = st["ticks%d" % i], st["dmg%d" % i]
         rates.append(d / t if t >= 200 else None)
         md.append("| %s | %d | %.0f | %s |" % (lab, t, d, "%.4f" % rates[-1] if rates[-1] is not None else "-"))
-    if rates[0] and rates[2] is not None:
-        ratio = rates[2] / rates[0]
-        md += ["", "Premise for the line-up (damage a tick over 90 degrees at least %.1f times under 45): **%s** (ratio %.2f)."
-               % (PREMISE, "MET" if ratio >= PREMISE else "NOT MET", ratio)]
+    if rates[0] is not None and rates[2] is not None:
+        if rates[0] == 0:
+            md += ["", "Premise for the line-up: %s (no damage at all under 45 degrees)."
+                   % ("**MET**, wide-angle damage with none at narrow angles" if rates[2] > 0 else "no signal, no damage in either band")]
+        else:
+            ratio = rates[2] / rates[0]
+            md += ["", "Premise for the line-up (damage a tick over 90 degrees at least %.1f times under 45): **%s** (ratio %.2f)."
+                   % (PREMISE, "MET" if ratio >= PREMISE else "NOT MET", ratio)]
     else:
         md += ["", "Premise for the line-up: not readable (a band holds under 200 ticks)."]
-    md += ["", "## Crowd deaths: who landed the last %d ticks of damage" % WINDOW, "",
+    md += ["", "## Crowd deaths: the robot that landed most of the last %d ticks of damage (a plurality, not necessarily the last hitter)" % WINDOW, "",
            "Crowd deaths with a hit in the window: %d of %d." % (st["crowd_killed_known"], st["lost_crowd"])]
     if st["crowd_top"] + st["crowd_other"]:
-        md.append("Top-30 robot landed most of it: %d of %d (%.0f%%)."
+        md.append("Top-30 robot was the leading shooter: %d of %d (%.0f%%)."
                   % (st["crowd_top"], st["crowd_top"] + st["crowd_other"],
                      100.0 * st["crowd_top"] / (st["crowd_top"] + st["crowd_other"])))
     killers = sorted(((k[len("crowd_killer_"):], v) for k, v in st.items() if k.startswith("crowd_killer_")),
@@ -210,16 +220,24 @@ def main(argv=None):
     if a.top:
         with open(a.top, encoding="utf-8") as f:
             top = {ln.strip() for ln in f if ln.strip() and not ln.startswith("#")}
-    st, traces = collections.Counter(), 0
+    st, traces, skipped = collections.Counter(), 0, []
     for run in a.runs:
         for root, _d, files in os.walk(run):
             if "trace.log.gz" in files:
-                battle(os.path.join(root, "trace.log.gz"), a.ours, top, st)
+                local = collections.Counter()
+                try:
+                    battle(os.path.join(root, "trace.log.gz"), a.ours, top, local)
+                except (EOFError, OSError, ValueError) as e:
+                    skipped.append("%s (%s)" % (root, type(e).__name__))
+                    continue
+                st.update(local)
                 traces += 1
     if not traces:
         sys.exit("melee_scene.py: no trace.log.gz under " + ", ".join(a.runs) + " (run the bench with --melee-trace true)")
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(report(st, traces, a.ours))
+        if skipped:
+            f.write("\n%d traces unreadable (cut short) and left out: %s\n" % (len(skipped), "; ".join(skipped)))
     print("%d traces, %d rounds" % (traces, st["rounds"]))
 
 
