@@ -947,7 +947,7 @@ public class SurfMover {
         Wave.Intersection footprint = surfWave.preciseIntersection(dangerStates);
         // MOVE-93: a plan priced on a gap between data points looks free; pricing it on a wider footprint
         // takes in the data either side of the gap. The published leg keeps the true footprint.
-        Wave.Intersection intersection = footprint != null && scorePad > 0
+        Wave.Intersection intersection = footprint != null && scorePad > 0 && surfWaveIndex == 0
             ? new Wave.Intersection(footprint.angle, footprint.bandwidth + scorePad * surfWave.maxEscapeAngle()) : footprint;
         // The enemy's normalised hit rate is added to the views' score, so every wave from a
         // gun that hits us often weighs more, even where the views see no danger.
@@ -1174,8 +1174,15 @@ public class SurfMover {
             boolean tie = (planMode & PLAN_TIE) != 0;
             if (tie) planned = Math.min(planned, best);
             if (!tie) planned = Math.max(planned, planFloor);
-            double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
-                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
+            // The stop is priced on the same widened footprint as the plans, for the wave being surfed.
+            scorePad = planPad;
+            double stopDanger;
+            try {
+                stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
+                    lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
+            } finally {
+                scorePad = 0;
+            }
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
             boolean stopWins = tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned;
