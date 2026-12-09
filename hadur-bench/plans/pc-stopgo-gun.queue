@@ -1,0 +1,46 @@
+# pc-stopgo-gun (BENCH-358): does one of master's gun knobs close the hit-rate gap to the rival on the two stop-and-go robots where the rival's gun is better? A per-robot test (CONF-1 gun lines for OldMan and NaN, master elsewhere), nothing ships.
+# Arms (plans/pc-stopgo-gun.arms): c master 3.26, aa its A/A copy, gt gun.trip=1, gf gun.free=1, gm gun.mix=1, gk gun.k=30, each on OldMan and NaN only.
+# 24 seeds from 667000, 35 rounds: 124 live-match battles and 2 robots x 6 arms x 24 = 288 scan battles.
+#
+# Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on the four stop-and-go robots (4 seeds each, 35 rounds) the gun gap is on OldMan and NaN only (raw hit rates over all shots, not matched by power) (BaronTrozo and Crisis: hit rates 16.3 v 16.8 and 30.6 v 28.2, no gap there, their loss is movement).
+# On OldMan and NaN both guns fire a shot every 16 ticks, the rival more of them at full power (85-87% of its shots at 3.0, master 64-68%), and the rival's bullets hit 35% (OldMan) and 44% (NaN) in the first 250 ticks against master's 26% and 34%.
+# The enemy is down to 8 and 1 energy at tick 250 against master's 19 and 3, and master then fires 680 and 350 more bullets at 6% and 2% into an enemy it cannot finish (the rival fires 121 and 8). The gap is aim, with some power: the card tries master's own aim knobs one at a time on those two robots.
+# Odds are open: neither robot has a gun line today, and the knobs are master's existing views, not the rival's.
+# tools/arm_cause.py pairs the battles by opponent and seed and tabulates score share, rounds won, damage dealt and taken beside c's; multiarm.py and per_robot.py read score share against c and against A/A separately.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, a mean of 60+ skipped turns a battle over arm c's last 40, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-stopgo-gun --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-stopgo-gun
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for k in gt gf gm gk; do CONFIG=plans/stopgo-gun-$k.txt CONFIG_SUFFIX=$k bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$k.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-stopgo-gun2.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-stopgo-gun-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-stopgo-gun-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-stopgo-gun2.txt --seeds 24 --seed-base 667000 --arms plans/pc-stopgo-gun.arms --out ${W} --label pc-stopgo-gun --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 40 arms c
+  stop: stall 30m
+
+read | python3 tools/arm_cause.py ${W}/arms.tsv ${OUT}/pc-stopgo-gun-cause.md --paired-out ${W}/arms-paired.tsv && python3 ../data/tools/multiarm.py ${W}/arms-paired.tsv --out ${OUT}/pc-stopgo-gun.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-paired.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-paired.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 ../data/tools/multiarm.py ${W}/arms-$k.tsv --out ${OUT}/pc-stopgo-gun-$k.md && python3 tools/per_robot.py ${W}/arms-$k.tsv --arms gt gf gm gk --out ${OUT}/pc-stopgo-gun-per-robot-$k.md --out-tsv ${OUT}/pc-stopgo-gun-per-robot-$k.tsv || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-stopgo-gun-results "Master gun knobs against the rival's hit rate on OldMan and NaN: score share per arm and per robot" ${OUT}/pc-stopgo-gun-livematch.md ${OUT}/pc-stopgo-gun.md ${OUT}/pc-stopgo-gun-vc.md ${OUT}/pc-stopgo-gun-vaa.md ${OUT}/pc-stopgo-gun-cause.md ${OUT}/pc-stopgo-gun-per-robot-vc.md ${OUT}/pc-stopgo-gun-per-robot-vaa.md ${OUT}/pc-stopgo-gun-per-robot-vc.tsv ${OUT}/pc-stopgo-gun-per-robot-vaa.tsv
+  after: read

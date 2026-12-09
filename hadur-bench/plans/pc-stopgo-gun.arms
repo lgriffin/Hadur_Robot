@@ -1,0 +1,7 @@
+# pc-stopgo-gun (BENCH-358): c is master, aa its A/A copy; gt, gf, gm and gk are master with one gun knob each on OldMan and NaN only (plans/stopgo-gun-<arm>.txt): gun.trip=1, gun.free=1, gun.mix=1, gun.k=30.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+gt | hadur117.Hadur 3.26gt | bisect/hadur117.Hadur_3.26gt.jar
+gf | hadur117.Hadur 3.26gf | bisect/hadur117.Hadur_3.26gf.jar
+gm | hadur117.Hadur 3.26gm | bisect/hadur117.Hadur_3.26gm.jar
+gk | hadur117.Hadur 3.26gk | bisect/hadur117.Hadur_3.26gk.jar

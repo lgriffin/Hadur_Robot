@@ -1,0 +1,3 @@
+# BENCH-358: master with gun.mix=1 on the two stop-and-go robots (CONF-1 lines, name last)
+gun.mix=1 cf.OldMan.OldManXP 0.1
+gun.mix=1 non.mega.NaN 0.1
