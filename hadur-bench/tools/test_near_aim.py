@@ -1,4 +1,4 @@
-"""BENCH-354: tools/near_aim.py counts bullets that pass near the aimed guess factor."""
+"""BENCH-355: tools/near_aim.py counts bullets that pass near the aimed guess factor."""
 import os
 import sys
 import tempfile

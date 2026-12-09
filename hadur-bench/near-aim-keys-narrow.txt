@@ -1,4 +1,4 @@
-# BENCH-354 surf keys for pc-near-aim: neutral weights, danger-kernel width x0.6 (SKEY-2: nine weights, width, name). SURF_KEY for sklist.
+# BENCH-355 surf keys for pc-near-aim: neutral weights, danger-kernel width x0.6 (SKEY-2: nine weights, width, name). SURF_KEY for sklist.
 1 1 1 1 1 1 1 1 1 0.6 cz.libors.Ogi v1
 1 1 1 1 1 1 1 1 1 0.6 zyx.mega.YersiniaPestis 3.0
 1 1 1 1 1 1 1 1 1 0.6 abc.tron3.Tron 3.11

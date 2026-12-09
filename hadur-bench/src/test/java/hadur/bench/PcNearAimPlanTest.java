@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-354: the danger-kernel width screen on the six robots with the largest near-aim deficit (plans/pc-near-aim.queue). */
+/** BENCH-355: the danger-kernel width screen on the six robots with the largest near-aim deficit (plans/pc-near-aim.queue). */
 class PcNearAimPlanTest {
 
     @Test
-    @Tag("BENCH-354")
+    @Tag("BENCH-355")
     @DisplayName("pc-near-aim: four arms on six robots, kernel keys for those robots only, truth logs on, near_aim and multiarm reads, a results PR")
     void nearAimCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-near-aim.queue"));
