@@ -530,7 +530,10 @@ public final class DuelController {
      */
     public void meleeCharter(boolean on) {
         meleeCharter = on;
-        if (on) race.minShots(0);
+        if (on) {
+            race.minShots(0);
+            race.swing(ENDGAME_RACE_SWING);
+        }
     }
 
     /**
@@ -1144,6 +1147,13 @@ public final class DuelController {
      * hand-off) takes its power from the energy race, deciding from the race's priors at once.
      * A duel and a team never set it.
      */
+    /**
+     * MEND-7 (off): the score the melee final duel's energy race plays for. 80 is POW-17's own prize and what ships;
+     * a melee's last duel pays about 140 for the round, so the arm mswing sets 150. Melee only: a 1v1 battle and a
+     * team never reach {@link #meleeCharter}.
+     */
+    public static final double ENDGAME_RACE_SWING = 80.0;
+
     private boolean meleeCharter;
     /** RAM-11: whether this opponent has a {@code ram-circ:} line. */
     private boolean ramCirc;
