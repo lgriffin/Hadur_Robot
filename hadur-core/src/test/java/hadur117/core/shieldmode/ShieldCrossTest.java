@@ -78,6 +78,34 @@ class ShieldCrossTest {
         assertNull(OpponentConfig.parse("shd.cross=0.5"));
     }
 
+    /** The tick a shield shot is ordered for a bullet fired at tick 30, with the turn of {@code skipped} not run (0: none). */
+    private long shieldShotTick(long skipped) {
+        mode = new ShieldMode(ShieldList.parse(List.of("list.Target")), records::add, 35);
+        shot(30, 2.0);
+        double gun = 0;
+        double x = MY_X;
+        for (long t = 31; t < 60; t++) {
+            if (t == skipped) continue;
+            ShieldMode.Command c = mode.tick(new ShieldMode.Situation(t, x, MY_Y, Math.PI / 2, gun, 0, 0.1, 100,
+                ENEMY_X, ENEMY_Y, 100, 0, 1.9, true, true));
+            if (c == null) return -1;
+            if (c.firePower > 0 && !c.attack) return t;
+            x += c.ahead;
+            gun += c.gunTurn;
+        }
+        return -1;
+    }
+
+    @Test
+    @Tag("SHIELD-44")
+    @DisplayName("a turn skipped on the tick a shield shot was planned for does not give the bullet up: it is planned again")
+    void skippedFireTickIsPlannedAgain() {
+        long planned = shieldShotTick(0);
+        assertTrue(planned > 31, "the bullet is shielded when no turn is skipped: " + planned);
+        long again = shieldShotTick(planned);
+        assertTrue(again > planned, "the skipped tick's bullet still gets a shield shot, later: " + again);
+    }
+
     @Test
     @Tag("SHIELD-42")
     @DisplayName("a head-on bullet is met: the plan steps 0.1 px aside, fires the least power on its tick and the shot truly crosses")
