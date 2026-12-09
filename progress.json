@@ -1,6 +1,6 @@
 {
  "plan": "pc-plan-tie",
- "updated": 1796854346.5362787,
+ "updated": 1796855253.1371179,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,10 +21,8 @@
    "end": "2026-12-09T20:35:45"
   },
   "read": {
-   "status": "failed",
-   "exit": 2,
-   "seconds": 1,
-   "end": "2026-12-09T20:35:46"
+   "status": "running",
+   "start": "2026-12-09T22:12:26"
   },
   "pr": {
    "status": "skipped",
