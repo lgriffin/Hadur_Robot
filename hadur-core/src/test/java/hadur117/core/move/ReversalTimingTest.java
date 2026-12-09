@@ -49,4 +49,24 @@ class ReversalTimingTest {
         for (int i = 0; i < 30; i++) mover.reversalTiming().observe(i * 3, SurfMover.reversalAimFactor(i * 3));
         assertEquals(8.0, mover.reversalPrior());
     }
+
+    @Test
+    @Tag("MOVE-98")
+    @DisplayName("a set mov.rev-prior, 0 included, stands over the detector, which then does not learn")
+    void fixedPriorStands() {
+        SurfMover off = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        off.setReversalAuto(8);
+        off.setReversalPrior(0);
+        assertFalse(off.reversalAutoLearning());
+        assertFalse(off.reversalTimingOn());
+        for (int i = 0; i < 30; i++) off.reversalTiming().observe(i * 3, SurfMover.reversalAimFactor(i * 3));
+        assertEquals(0.0, off.reversalPrior(), "explicit 0 keeps it off");
+
+        SurfMover fixed = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        fixed.setReversalPrior(5);
+        fixed.setReversalAuto(8);
+        assertFalse(fixed.reversalAutoLearning());
+        assertTrue(fixed.reversalTimingOn());
+        assertEquals(5.0, fixed.reversalPrior());
+    }
 }
