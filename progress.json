@@ -1,0 +1,34 @@
+{
+ "plan": "pc-team-cpu",
+ "updated": 1796856942.0302718,
+ "steps": {
+  "tcprep": {
+   "status": "pending"
+  },
+  "tcpc": {
+   "status": "pending"
+  },
+  "tcbb": {
+   "status": "pending"
+  },
+  "tclive": {
+   "status": "pending"
+  },
+  "tcclient": {
+   "status": "pending"
+  },
+  "tcogipc": {
+   "status": "pending"
+  },
+  "tcogilive": {
+   "status": "pending"
+  },
+  "tcread": {
+   "status": "pending"
+  },
+  "tcpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
