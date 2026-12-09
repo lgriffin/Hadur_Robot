@@ -14,3 +14,10 @@
 22:50:15 progress screen: 1013/5238 (19%) battles, 2924/h, ETA 1.4 h, 0 failed, skips 26.0/battle (last 100), aa -0.13, cx -1.37
 23:20:37 progress screen: 2454/5238 (47%) battles, 2842/h, ETA 59 min, 0 failed, skips 23.7/battle (last 100), aa -0.15, cx -1.40
 23:50:43 progress screen: 3789/5238 (72%) battles, 2666/h, ETA 33 min, 0 failed, skips 29.0/battle (last 100), aa -0.12, cx -1.35
+00:20:49 progress screen: 5125/5238 (98%) battles, 2658/h, ETA 3 min, 0 failed, skips 32.5/battle (last 100), aa -0.07, cx -1.36
+00:24:01 screen exit=0 in 6873 s
+00:24:01 start read
+00:24:02 read exit=0 in 1 s
+00:24:02 start pr
+00:24:10 pr exit=0 in 7 s
+00:24:10 ALLDONE
