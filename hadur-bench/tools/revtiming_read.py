@@ -9,7 +9,6 @@ usage: revtiming_read.py WORKDIR ARMS.tsv --out OUT.tsv
 """
 import argparse
 import csv
-import glob
 import os
 import re
 import statistics
@@ -37,18 +36,15 @@ def main():
     for r in csv.DictReader(open(a.arms), delimiter="\t"):
         if r.get("ok") == "true":
             share[r["opponent"]][r["arm"]][r["seed"]] = float(r["score_share"])
-    battles = defaultdict(list)
-    for d in glob.glob(os.path.join(a.workdir, "battles", "*-ra")):
-        log = os.path.join(d, "hadur.log")
-        if not os.path.exists(log):
-            continue
-        key = re.sub(r"-\d+-ra$", "", os.path.basename(d))
-        battles[key].append(on_rounds(log))
     with open(a.out, "w") as out:
         out.write("robot\tbattles\ton_battles\tfirst_round_median\tra_minus_c\tra_minus_aa\n")
         for robot in sorted(share):
             key = re.sub(r"[^A-Za-z0-9.]+", "_", robot.strip())
-            firsts = battles.get(key, [])
+            firsts = []
+            for seed in sorted(share[robot].get("ra", {})):
+                log = os.path.join(a.workdir, "battles", "%s-%s-ra" % (key, seed), "hadur.log")
+                if os.path.exists(log):
+                    firsts.append(on_rounds(log))
             on = [x for x in firsts if x is not None]
 
             def delta(ctl):

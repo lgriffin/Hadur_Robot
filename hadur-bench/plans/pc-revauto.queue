@@ -28,7 +28,7 @@ set W = work/pc-revauto
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work ${W}-prep && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && grep -v "^#" panel-sixref.txt | cut -d"|" -f1 | sed -E "s/^ +| +$//g" | grep . | sed "s/^/mov.rev-auto=8 /" > ${W}-prep/ra.txt && CONFIG=${W}-prep/ra.txt CONFIG_SUFFIX=ra8 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ra8.jar && head -40 panel-sixref.txt | grep -v "^#" > ${W}-prep/pilot.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-sixref.txt && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work ${W}-prep && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && grep -v "^#" panel-sixref.txt | cut -d"|" -f1 | sed -E "s/^ +| +$//g" | grep . | sed "s/^/mov.rev-auto=8 /" > ${W}-prep/ra.txt && CONFIG=${W}-prep/ra.txt CONFIG_SUFFIX=ra8 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}ra8.jar && grep -v "^#" panel-sixref.txt | grep . | head -40 > ${W}-prep/pilot.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-sixref.txt && mvn -q compile
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-revauto-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-revauto-livematch.md
   after: prep
@@ -37,7 +37,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pilot.txt --seeds 1 --seed-base 640900 --arms plans/pc-revauto.arms --out ${W}-pilot --label pc-revauto-pilot --shuffle-jobs && python3 -c "import csv,collections,sys; s=collections.defaultdict(dict); [s[r['opponent']].__setitem__(r['arm'], float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; d=[v['ra']-v['c'] for v in s.values() if 'ra' in v and 'c' in v]; m=100*sum(d)/max(1,len(d)); print('pilot ra-c %.2f on %d robots' % (m, len(d))); sys.exit('pilot ra - c under -0.5: stop' if m < -0.5 else 0)"
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-prep/pilot.txt --seeds 1 --seed-base 640900 --arms plans/pc-revauto.arms --out ${W}-pilot --label pc-revauto-pilot --shuffle-jobs && python3 -c "import csv,collections,sys; s=collections.defaultdict(dict); [s[r['opponent']].__setitem__(r['arm'], float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; d=[v['ra']-v['c'] for v in s.values() if 'ra' in v and 'c' in v]; m=100*sum(d)/max(1,len(d)); print('pilot ra-c %.2f on %d robots' % (m, len(d))); sys.exit('pilot ra - c under -0.5: stop' if m < -0.5 else 'pilot has %d of 40 pairs: stop' % len(d) if len(d) < 36 else 0)"
   after: livematch
   watch: field=40
   stop: fails 30
@@ -55,5 +55,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-sixref.txt --seeds 3 --seed-base 6
 read | python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-revauto-read.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms ra --out ${OUT}/$(date +%Y-%m-%d)_pc-revauto-per-robot.md --out-tsv ${OUT}/pc-revauto-per-robot.tsv && python3 tools/revtiming_read.py ${W}-scan ${W}-scan/arms.tsv --out ${OUT}/pc-revauto-detector.tsv
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-revauto-results "MOVE-98 reversal-timing detector on the whole field (read only)" ${OUT}/pc-revauto-livematch.md ${OUT}/*_pc-revauto-*.md ${OUT}/pc-revauto-per-robot.tsv ${OUT}/pc-revauto-detector.tsv
+pr | bash tools/open_results_pr.sh claude/pc-revauto-results "MOVE-98 reversal-timing detector on the whole field (read only)" ${OUT}/pc-revauto-livematch.md ${OUT}/$(date +%Y-%m-%d)_pc-revauto-read.md ${OUT}/$(date +%Y-%m-%d)_pc-revauto-per-robot.md ${OUT}/pc-revauto-per-robot.tsv ${OUT}/pc-revauto-detector.tsv
   after: read
