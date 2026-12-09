@@ -1,15 +1,15 @@
 # Queue pc-locks61: progress
 
-Updated 2026-12-09 12:22:11 PC time (12:22 UTC), runner pid 130976.
+Updated 2026-12-09 12:27:31 PC time (12:27 UTC), runner pid 130976.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
 - `lock` done, exit 0 in 1.1 h
 - `stage` done, exit 0 in 0 min
 - `lock-kykz` done, exit 0 in 1 min
-- `lock-kc5` running
-- `gate` pending
-- `pr` pending
+- `lock-kc5` done, exit 0 in 18 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -80,35 +80,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock-kc5
 
-**80 of 96 battles** (83%), 0 failed, 48 read back from an earlier run. Running 13 min, 152 battles/h, about 6 min left (ends ~12:28 PC time). Last battle 1 min ago.
-Skipped turns a battle: 13.1 overall, first 32 13.1, last 32 13.1; engine disables 0.
+**96 of 96 battles** (100%), 0 failed, 48 read back from an earlier run. Running 18 min, 162 battles/h, about 0 min left (ends ~12:27 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.4 overall, first 48 12.4, last 48 12.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | c | 48 | 0 | 66.40 | - | - | - | 10.3 |
-| kc5 | 32 | 0 | 69.21 | +0.00 (1 robots) | - | - | 13.1 |
+| kc5 | 48 | 0 | 69.07 | +0.00 (1 robots) | - | - | 12.4 |
 
 APS = mean difference over the robots read x 1 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 80 |
+| `fails 30` | halt | ok | 0 failed of 96 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 13.0 a battle over the last 24 (first 24: 13.6) |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `skips 60 over 24` | halt | ok | 11.2 a battle over the last 24 (first 24: 13.6) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 16 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-10:53:46 watching livematch: 3 stop rule(s)
-10:54:08 progress livematch: 5/124 (4%) battles, 811/h, ETA 9 min, 0 failed, skips 4.6/battle (last 100), bb +0.07
-11:02:07 livematch exit=0 in 500 s
-11:02:07 start lock
-11:02:07 watching lock: 4 stop rule(s)
-11:24:30 progress lock: 460/1152 (40%) battles, 1233/h, ETA 34 min, 0 failed, skips 9.5/battle (last 100), aa +0.00
-11:54:53 progress lock: 975/1152 (85%) battles, 1010/h, ETA 11 min, 0 failed, skips 10.2/battle (last 100), aa -0.00
 12:08:19 lock exit=0 in 3972 s
 12:08:19 start stage
 12:08:22 stage exit=0 in 2 s
@@ -117,4 +110,11 @@ Stopping now would leave 16 battles unrun (about 6 min); every battle already fo
 12:09:33 lock-kykz exit=0 in 70 s
 12:09:33 start lock-kc5
 12:09:33 watching lock-kc5: 4 stop rule(s)
+12:25:13 progress lock-kc5: 80/96 (83%) battles, 123/h, ETA 8 min, 0 failed, skips 13.1/battle (last 100), kc5 +0.00
+12:27:21 lock-kc5 exit=0 in 1067 s
+12:27:21 start gate
+12:27:23 gate exit=0 in 2 s
+12:27:23 start pr
+12:27:31 pr exit=0 in 8 s
+12:27:31 ALLDONE
 ```

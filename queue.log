@@ -18,3 +18,10 @@
 12:09:33 lock-kykz exit=0 in 70 s
 12:09:33 start lock-kc5
 12:09:33 watching lock-kc5: 4 stop rule(s)
+12:25:13 progress lock-kc5: 80/96 (83%) battles, 123/h, ETA 8 min, 0 failed, skips 13.1/battle (last 100), kc5 +0.00
+12:27:21 lock-kc5 exit=0 in 1067 s
+12:27:21 start gate
+12:27:23 gate exit=0 in 2 s
+12:27:23 start pr
+12:27:31 pr exit=0 in 8 s
+12:27:31 ALLDONE
