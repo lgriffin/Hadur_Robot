@@ -13,7 +13,7 @@ public final class ReversalTiming {
     /** Scans since reversal above which a run counts as long; the aim has levelled off by then. */
     static final int CAP = 90;
     /** Pairs needed before the gun can count as reversal-timed. */
-    static final int MIN_SAMPLES = 15;
+    static final int MIN_SAMPLES = 25;
     /** The correlation at or above which the gun counts as reversal-timed. */
     static final double KEYED = 0.4;
 
