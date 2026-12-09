@@ -202,14 +202,48 @@ public class SurfMover {
      */
     public void setReversalPrior(double weight) {
         reversalPrior = weight;
+        reversalPriorSet = true;
     }
 
-    /** MOVE-97: the reversal-timed prior's weight, 0 off. */
+    /**
+     * MOVE-97: the reversal-timed prior's weight in force, 0 off. A set {@code mov.rev-prior}, 0
+     * included, stands; otherwise MOVE-98's learned weight once its gun keys.
+     */
     public double reversalPrior() {
-        return reversalPrior;
+        if (reversalPriorSet) return reversalPrior;
+        return reversalAutoLearning() && reversalTiming.keyed() ? reversalAuto : 0;
     }
+
+    /** MOVE-98: whether the detector decides the prior, i.e. it is set and no fixed prior stands over it. */
+    public boolean reversalAutoLearning() {
+        return reversalAuto > 0 && !reversalPriorSet;
+    }
+
+    /**
+     * MOVE-98: the weight the reversal-timed prior takes once {@link ReversalTiming} finds the
+     * enemy's gun keys on our reversals; 0 off. A set {@code mov.rev-prior} stands over it.
+     *
+     * @param weight the prior's weight when keyed, 0 off
+     */
+    public void setReversalAuto(double weight) {
+        reversalAuto = weight;
+    }
+
+    /** MOVE-97 and MOVE-98: whether enemy waves need our scans since reversal. */
+    public boolean reversalTimingOn() {
+        return reversalPrior > 0 || reversalAutoLearning();
+    }
+
+    /** MOVE-98: what the in-battle detector has learned of the enemy's gun. */
+    public ReversalTiming reversalTiming() {
+        return reversalTiming;
+    }
+
+    private double reversalAuto;
+    private final ReversalTiming reversalTiming = new ReversalTiming();
 
     private double reversalPrior;
+    private boolean reversalPriorSet;
 
     /** MOVE-97: the guess factor a reversal-timed gun fires at, {@code ticks} scans after our reversal. */
     static double reversalAimFactor(long ticks) {
@@ -910,11 +944,12 @@ public class SurfMover {
         lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
-        if (reversalPrior > 0 && intersection != null) {
+        double revWeight = reversalPrior();
+        if (revWeight > 0 && intersection != null) {
             double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
             double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
             double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
-            danger *= 1 + reversalPrior * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+            danger *= 1 + revWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
         }
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
