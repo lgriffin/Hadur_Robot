@@ -1,18 +1,21 @@
 # battle: melee
-# Melee: what a live-like CPU constant does to master's melee, BENCH-361. No robot change.
-# Why: the bench pins the PC's looser CPU constant (3,272,413 ns, `--cpu-constant auto`); the live rumble runs about
-# 2.66M, and 1v1 reads over-read live for that reason (the 9 Dec live 3.26 check). A ten-robot melee is the most CPU-hungry
-# battle we fight: master already skips 33.9 turns a battle on the PC (pc-melee-open). Live it skips more. Every melee gain
-# so far (surfer, damage memory, far power, the energy race) was judged at the loose constant, and the 20% skip bar is
-# relative, so it cannot see this. This card fights master at both constants and reads what moves.
-#   aa  master, auto (the PC's constant)             bb  its A/A copy, auto
-#   la  master, 2,660,000 ns                         lb  its A/A copy, 2,660,000 ns
+# Melee: what the CPU constant does to master's melee, BENCH-361. No robot change.
+# Why: the 1v1 cards pin 3,272,413 ns and the live rumble runs about 2.66M, and 1v1 reads over-read live for that reason
+# (the 9 Dec live 3.26 check). The melee cards are different: they pass `--cpu-constant auto`, which on the PC pinned
+# 1,544,834 ns in the last melee card (docs/bench/local/melee-open-aa.md), tighter than live, and master skipped 36.7 turns
+# a battle there. So melee on the PC may under-read live, the opposite of 1v1, and nobody has measured by how much. A
+# ten-robot melee is also the most CPU-hungry battle we fight. Every melee gain so far (surfer, damage memory, far power,
+# the energy race) was judged at that one constant, and the 20% skip bar is relative, so it cannot see this. This card
+# fights master at three constants and reads what moves.
+#   aa  master, auto (the PC's own, 1,544,834 ns on the last card)   bb  its A/A copy, auto
+#   la  master, 2,660,000 ns (live-like)                             ha  master, 3,272,413 ns (the 1v1 cards' pin)
 # Each build fights the 46 census fields x 4 fresh seeds (3391-3394; 184 battles, 736 in all) alone, 35 rounds, at the
-# machine's melee width. The read pairs bb with aa (A/A) and la, lb with the mean of aa and bb, battle for battle
-# (tools/melee_s0.py screen --base2). The gate columns in it are the card's own bars and decide nothing here.
-# What the result decides: if la reads more than 0.3 APS under aa, or skips rise by half, the melee cards that follow
-# (scene lines, silence, hybrid) fight at 2,660,000 and the 63% rounds-won baseline is restated at that constant; if la
-# reads level with aa, the melee ledger stands as it is. lb against la must read clean within +-0.25.
+# machine's melee width. The read pairs bb with aa (A/A) and la, ha with the mean of aa and bb, battle for battle
+# (tools/melee_s0.py screen --base2). The gate columns in it are the card's own bars and decide nothing here. The report
+# of each arm names the constant it pinned; the read is void if aa's is not what the card text says.
+# What the result decides: if la or ha reads more than 0.3 APS away from aa, or skips move by a third, the melee cards that
+# follow (scene lines, silence, hybrid) fight at 2,660,000 and the 63% rounds-won baseline is restated at that constant;
+# if they read level with aa, the melee ledger stands as it is. bb against aa must read clean within +-0.25.
 # Stop rules (docs/bench/watch.md), halts only, each keeping every battle fought: fails 20 and stall 30m on each arm
 # (a hung battle is killed after 20 minutes, BENCH-291). A halt leaves that arm's remaining battles and every later arm
 # unrun. The card ends in a results PR on claude/pc-melee-cpu-results whatever the verdict.
@@ -22,7 +25,7 @@
 
 set OUT = ../docs/bench/local
 
-mcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && mkdir -p work && rm -rf work/melee-cpu-"$V"-aa work/melee-cpu-"$V"-bb work/melee-cpu-"$V"-la work/melee-cpu-"$V"-lb && echo "$V" > work/melee-cpu.version && for spec in aa:aa:auto bb:bb:auto la:aa:2660000 lb:bb:2660000; do a=${spec%%:*}; r=${spec#*:}; j=${r%%:*}; k=${r#*:}; test -f bisect/hadur117.Hadur_"$V"$j.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@J@/$j/g" -e "s/@K@/$k/g" -e "s/@C@/$C/g" plans/melee-cpu.args > work/melee-cpu-$a.args || exit 1; done && rm -f ${OUT}/melee-cpu-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+mcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && mkdir -p work && rm -rf work/melee-cpu-"$V"-aa work/melee-cpu-"$V"-bb work/melee-cpu-"$V"-la work/melee-cpu-"$V"-ha && echo "$V" > work/melee-cpu.version && for spec in aa:aa:auto bb:bb:auto la:aa:2660000 ha:aa:3272413; do a=${spec%%:*}; r=${spec#*:}; j=${r%%:*}; k=${r#*:}; test -f bisect/hadur117.Hadur_"$V"$j.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@J@/$j/g" -e "s/@K@/$k/g" -e "s/@C@/$C/g" plans/melee-cpu.args > work/melee-cpu-$a.args || exit 1; done && rm -f ${OUT}/melee-cpu-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
 mcaa   | mvn -q exec:java "-Dexec.args=@work/melee-cpu-aa.args"; test -s ${OUT}/melee-cpu-aa.md
   after: mcprep
   watch: battles=184
@@ -38,12 +41,12 @@ mcla   | mvn -q exec:java "-Dexec.args=@work/melee-cpu-la.args"; test -s ${OUT}/
   watch: battles=184
   stop: fails 20
   stop: stall 30m
-mclb   | mvn -q exec:java "-Dexec.args=@work/melee-cpu-lb.args"; test -s ${OUT}/melee-cpu-lb.md
+mcha   | mvn -q exec:java "-Dexec.args=@work/melee-cpu-ha.args"; test -s ${OUT}/melee-cpu-ha.md
   after: mcla
   watch: battles=184
   stop: fails 20
   stop: stall 30m
-mcread | V=$(cat work/melee-cpu.version) && test -n "$V" && W=work/melee-cpu-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm la="$W"-la --arm lb="$W"-lb --census melee-census-317.txt --seeds 4 --gain 0.0 --survival-slack 1 --out ${OUT}/melee-cpu-read.md --title "Melee at the PC constant and at 2,660,000 ns on $V" || true; } && test -s ${OUT}/melee-cpu-read.md
-  after: mclb
-mcpr   | bash tools/open_results_pr.sh claude/pc-melee-cpu-results "Melee: master at the PC's CPU constant and a live-like one" ${OUT}/melee-cpu-read.md $(ls ${OUT}/melee-cpu-aa.md ${OUT}/melee-cpu-bb.md ${OUT}/melee-cpu-la.md ${OUT}/melee-cpu-lb.md 2>/dev/null)
+mcread | V=$(cat work/melee-cpu.version) && test -n "$V" && W=work/melee-cpu-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm la="$W"-la --arm ha="$W"-ha --census melee-census-317.txt --seeds 4 --gain 0.0 --survival-slack 1 --out ${OUT}/melee-cpu-read.md --title "Melee at the PC constant, 2,660,000 ns and 3,272,413 ns on $V" || true; } && test -s ${OUT}/melee-cpu-read.md
+  after: mcha
+mcpr   | bash tools/open_results_pr.sh claude/pc-melee-cpu-results "Melee: master at three CPU constants" ${OUT}/melee-cpu-read.md $(ls ${OUT}/melee-cpu-aa.md ${OUT}/melee-cpu-bb.md ${OUT}/melee-cpu-la.md ${OUT}/melee-cpu-ha.md 2>/dev/null)
   after: mcread

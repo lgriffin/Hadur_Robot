@@ -24,14 +24,14 @@ class PcMeleeCpuPlanTest {
 
     @Test
     @Tag("BENCH-361")
-    @DisplayName("master and its A/A copy fight the 46 census fields at the PC's CPU constant and at 2,660,000 ns on the same seeds, are read paired, and the read goes out as a results PR")
+    @DisplayName("master and its A/A copy fight the 46 census fields at the PC's CPU constant, at 2,660,000 ns and at 3,272,413 ns on the same seeds, are read paired, and the read goes out as a results PR")
     void cpuCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-melee-cpu.queue"));
-        chain(queue, "mc", "mcprep", "mcaa", "mcbb", "mcla", "mclb", "mcread", "mcpr");
+        chain(queue, "mc", "mcprep", "mcaa", "mcbb", "mcla", "mcha", "mcread", "mcpr");
         assertTrue(queue.contains("<robot.release>") && !queue.matches("(?s).*Hadur_3\\.\\d.*"), "the version comes from the pom");
-        assertTrue(queue.contains("aa:aa:auto bb:bb:auto la:aa:2660000 lb:bb:2660000"), "two constants, each with its copy");
+        assertTrue(queue.contains("aa:aa:auto bb:bb:auto la:aa:2660000 ha:aa:3272413"), "the PC auto constant with its copy, a live-like one and the 1v1 pin");
         assertTrue(queue.contains("stop: fails 20") && queue.contains("stop: stall 30m") && queue.contains("watch: battles=184"));
-        assertTrue(queue.contains("melee_s0.py screen \"$W\"-aa --base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm la=\"$W\"-la --arm lb=\"$W\"-lb"));
+        assertTrue(queue.contains("melee_s0.py screen \"$W\"-aa --base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm la=\"$W\"-la --arm ha=\"$W\"-ha"));
         assertTrue(queue.contains("open_results_pr.sh claude/pc-melee-cpu-results") && queue.contains("What the result decides"));
         String args = Files.readString(Path.of("plans/melee-cpu.args"));
         assertTrue(args.contains("--seeds\n4\n") && args.contains("--seed-base\n3390\n") && args.contains("--rounds\n35\n")
