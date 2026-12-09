@@ -1028,6 +1028,8 @@ public class SurfMover {
     public static final int PLAN_STEADY_ONLY = 128;
     /** MOVE-93: the three-option surf's stop is rated beside the plans and taken when it is no worse. */
     public static final int PLAN_STOP = 256;
+    /** Floor ties go to the plan on the current side with the fewest flips, and the stop must win strictly. */
+    public static final int PLAN_TIE = 512;
 
     /** MOVE-93 bench read: sends a PLN record each tick the plan surf drives (null stops it). */
     public void setPlanTrace(java.util.function.Consumer<String> sink) {
@@ -1045,6 +1047,13 @@ public class SurfMover {
     }
 
     /** MOVE-93: the price floor in force. */
+    /** Lower is preferred: plans on the side we are driving now, then fewer flips. */
+    private int tieRank(CommittedPlan p, long time) {
+        int side = p.sideAt(time);
+        boolean sameSide = lastSurfOption != null && side == lastSurfOption.direction;
+        return (sameSide ? 0 : 10) + p.flipCount();
+    }
+
     public double planFloor() {
         return planFloor;
     }
@@ -1093,7 +1102,9 @@ public class SurfMover {
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
             double score = Math.max(d, planFloor);
-            if (score < bestScore) {
+            boolean tieWin = (planMode & PLAN_TIE) != 0 && bestPlan != null && score == bestScore
+                && tieRank(candidate, myState.time) < tieRank(bestPlan, myState.time);
+            if (score < bestScore || tieWin) {
                 bestScore = score;
                 best = d;
                 bestPlan = candidate;
@@ -1110,12 +1121,14 @@ public class SurfMover {
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
             // the floor prices the stop as it prices the plans: both under it tie, and the stop is taken
-            planned = Math.max(planned, planFloor);
+            boolean tie = (planMode & PLAN_TIE) != 0;
+            if (!tie) planned = Math.max(planned, planFloor);
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
                 lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            if (Math.max(stopDanger, planFloor) <= planned && (stopDestination != null || held != null)) {
+            boolean stopWins = tie ? stopDanger < planned : Math.max(stopDanger, planFloor) <= planned;
+            if (stopWins && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
