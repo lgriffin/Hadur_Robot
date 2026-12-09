@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
 import hadur117.core.move.GunMimics;
 import hadur117.core.move.StopAndGo;
@@ -819,7 +820,7 @@ public final class DuelController {
             .setTargetEnergy(in.energy())
             .setSourceEnergy(e.energy());
         // MOVE-97: only where the reversal-timed prior is on, so every other battle's waves stay as they were.
-        if (surfMover.reversalPrior() > 0) moveWave.setTicksSinceReversal(myTicksSinceReversal);
+        if (surfMover.reversalTimingOn()) moveWave.setTicksSinceReversal(myTicksSinceReversal);
         moveWave.setWallDistances();
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
         if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null) {
@@ -1302,6 +1303,7 @@ public final class DuelController {
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.heading());
             moveController.logBulletHit(hitWave, bulletLoc, round, in.time());
             readSimpleAims(hitWave, e.heading());
+            learnReversalTiming(in.time(), hitWave, e.heading());
         }
         if (folder != null && driving) {
             // File the hit under the distance and movement at the wave's fire time when known.
@@ -1390,6 +1392,7 @@ public final class DuelController {
         // No name: the event does not say whose bullet ours met, so the firing wave of that
         // power whose front is closest to the point is taken.
         Wave hitWave = moveController.findBulletWave(hitLoc, in.time(), null, e.enemyPower());
+        if (hitWave != null) learnReversalTiming(in.time(), hitWave, e.enemyHeading());
         if (hitWave != null) {
             // POW-11: the shot never reached us, hit or miss: it cost the enemy its energy and
             // returned nothing, so it counts as a bullet that did not hit. Counted only when its
@@ -1916,6 +1919,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
         if (c.has(Knob.MOV_REV_PRIOR)) surfMover.setReversalPrior(c.get(Knob.MOV_REV_PRIOR, 0.0));
+        if (c.has(Knob.MOV_REV_AUTO)) surfMover.setReversalAuto(c.get(Knob.MOV_REV_AUTO, 0.0));
         if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
         if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));
@@ -2782,6 +2786,20 @@ public final class DuelController {
      */
     public boolean matchWon() {
         return matchWon;
+    }
+
+    /**
+     * MOVE-98: an enemy bullet's heading teaches the reversal-timing detector, where it is on; a
+     * change in whether the gun counts as reversal-timed is logged as policy {@code revtiming}.
+     */
+    private void learnReversalTiming(long time, Wave wave, double heading) {
+        if (!surfMover.reversalTimingOn()) return;
+        ReversalTiming timing = surfMover.reversalTiming();
+        boolean was = timing.keyed();
+        timing.observe(wave.targetTicksSinceReversal, wave.guessFactor(heading));
+        if (timing.keyed() != was) {
+            emitPolicy(round, time, "revtiming", timing.correlation(), timing.samples(), timing.keyed() ? "on" : "off");
+        }
     }
 
     private void emitPolicy(int round, long time, String policy, double value, double margin,
