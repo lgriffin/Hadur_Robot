@@ -1,20 +1,16 @@
 # Queue pc-plan-tie: progress
 
-Updated 2026-12-09 22:42:39 PC time (22:42 UTC), runner pid 147884.
+Updated 2026-12-09 22:51:27 PC time (22:51 UTC), runner pid 147884.
 
 - `prep` done, exit 0 in 5 min
 - `livematch` done, exit 0 in 8 min
 - `scan` done, exit 0 in 51 min
-- `read` running
-- `pr` skipped
+- `read` done, exit 0 in 39 min
+- `pr` done, exit 0 in 0 min
 
 ### Queue log (last lines)
 
 ```
-19:44:16 livematch exit=0 in 480 s
-19:44:16 start scan
-19:44:16 watching scan: 4 stop rule(s)
-20:07:08 progress scan: 953/1728 (55%) battles, 2500/h, ETA 19 min, 0 failed, skips 11.1/battle (last 100), aa +0.67, pla -0.72, pt0 -0.92, pt5 -1.18, pt10 -3.29
 20:35:45 scan exit=0 in 3088 s
 20:35:45 start read
 20:35:46 read exit=2 in 1 s
@@ -26,4 +22,8 @@ Updated 2026-12-09 22:42:39 PC time (22:42 UTC), runner pid 147884.
 22:12:26 skip scan (already exit=0)
 22:12:26 start read
 22:12:29 progress pushed to origin claude/pc-plan-tie-progress (every 15 min)
+22:51:20 read exit=0 in 2333 s
+22:51:20 start pr
+22:51:27 pr exit=0 in 7 s
+22:51:27 ALLDONE
 ```
