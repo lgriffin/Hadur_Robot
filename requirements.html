@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 679 of 679 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 682 of 682 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2166,6 +2166,21 @@ traceability check reads. 679 of 679 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-360</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-plan-tie</code> card ([<code>hadur-bench/plans/pc-plan-tie.queue</code>](../../hadur-bench/plans/pc-plan-tie.queue)): master (<code>c</code>), its A/A copy (<code>aa</code>), the committed-plan surf (<code>pla</code>, <code>mov.plan=257</code>, margin 0.1), the plan surf with the tie-break and strict stop (<code>pt0</code>, <code>mov.plan=769</code>) and with a price floor of 0.05 and 0.10 (<code>pt5</code>, <code>pt10</code>), every arm with the per-tick record on, meet the 24 learners of <code>panel-planscreen-learn.txt</code> on 12 seeds from 691000 with truth logs on, after the live-match check; <code>tools/plan_read.py</code> reads share and damage taken and <code>tools/plan_price.py</code> the hit rate of the cheapest paths for each plan arm against <code>c</code>, and a results PR follows.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPlanTiePlanTest.java">PcPlanTiePlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-363">
+<div class="req-head"><span class="rid">BENCH-363</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-team-cpu</code> card as [<code>hadur-bench/plans/pc-team-cpu.md</code>](../../hadur-bench/plans/pc-team-cpu.md) specifies.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcTeamCpuPlanTest.java">PcTeamCpuPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-364">
+<div class="req-head"><span class="rid">BENCH-364</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-team-recheck</code> card and the <code>tmnotable</code> ablation as [<code>hadur-bench/plans/pc-team-recheck.md</code>](../../hadur-bench/plans/pc-team-recheck.md) specifies.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcTeamRecheckPlanTest.java">PcTeamRecheckPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-365">
+<div class="req-head"><span class="rid">BENCH-365</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-team-anatomy</code> card as [<code>hadur-bench/plans/pc-team-anatomy.md</code>](../../hadur-bench/plans/pc-team-anatomy.md) specifies.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcTeamAnatomyPlanTest.java">PcTeamAnatomyPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-349">
 <div class="req-head"><span class="rid">BENCH-349</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
