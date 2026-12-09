@@ -4,7 +4,7 @@
 # the final duel. The plan for the next melee cards builds a line-up for the last three (both enemies on one side, inside
 # one radar arc), a keep-out against the hard robots in the crowd, and a duel line per survivor. Each rests on a premise
 # no trace has checked: that damage per tick with the two enemies more than 90 degrees apart is at least 1.3 times that
-# with them under 45; that the top-30 robots, and not the crowd at large, land the last damage before a crowd death; and
+# with them under 45; that a few robots, and not the crowd at large, land the last damage before a crowd death; and
 # which survivors Hadur meets at what energy. This card fights the census once with the trace on and reads those.
 #   msrprep  build aa (master under another name), fetch the fields
 #   msrtrace master on the 46 census fields, 2 seeds (3395-3396), 35 rounds, --melee-trace true: 92 battles, about 0.2 h
@@ -12,8 +12,8 @@
 #   msrpr    the results PR
 # The CPU constant is auto (the PC's). If pc-melee-cpu has read first and moved the melee constant, the sed of @K@ in
 # msrprep is changed to 2660000 in a follow-up PR before this card runs, never edited on the PC.
-# What the result decides: M3 (the last-three line) is built only if the premise reads MET; M4's keep-out only if top
-# robots land most of the last 120 ticks before crowd deaths; the duel table names the survivors to read in M5.
+# What the result decides: M3 (the last-three line) is built only if the premise reads MET; M4's keep-out only if the
+# killers table shows a few robots landing most of the last 120 ticks before crowd deaths (ranked against the ladder's top 30 by hand); the duel table names the survivors to read in M5.
 # Not read here: scan ages and the gun's landing share, which the trace does not carry; the bench's own logs hold those.
 # Stop rules: 10 failed battles or no battle in 30 minutes. Every step resumes.
 # The melee thread reads claude/pc-melee-scene-read-results.
