@@ -74,7 +74,8 @@ class MeleeSilencePlanTest {
         // Prep fixes the CPU constant for all four arms, so a card resumed under another host profile
         // cannot fight its later arms at another turn time.
         String queue = Files.readString(QUEUE);
-        assertTrue(queue.contains("K=$HADUR_BENCH_CPU_CONSTANT && { test -n \"$K\" || K=auto; }"));
+        assertTrue(queue.contains("K=$HADUR_BENCH_CPU_CONSTANT && { test -n \"$K\" || { echo \"no CPU constant in the host profile"));
+        assertFalse(queue.contains("K=auto"), "an arm left to calibrate would settle its own constant");
         assertTrue(queue.contains("-e \"s/@C@/$C/g\" -e \"s/@K@/$K/g\" plans/melee-silence.args"));
         assertFalse(queue.contains("${HADUR_BENCH_CPU_CONSTANT}"), "the plan reader refuses a ${...} it does not offer");
     }

@@ -8,11 +8,12 @@ given) and writes one row a survivor and arm: the field that holds it, the battl
 finished, its final duels, the share Hadur won, and that field's APS and score share. A last table
 pools each arm over the named survivors. It reads the reports only, so it needs no battle folder.
 
-The arms are pooled, not paired: each arm's duels are counted over the battles that arm finished. A
+The arms are pooled, not paired: each arm's duels are counted over the rounds its report holds. A
 report says how many battles a field was asked and how many failed, so where an arm or the first arm
 finished fewer than asked on a named survivor's field, or the two finished different numbers, the
-arm's difference is marked and a note names the field. The paired screen (melee_s0.py) names the
-seeds dropped.
+arm's difference is marked and a note names the field. A failed battle's rounds that were saved
+before it failed are still in its report's duel table, which is one more reason a marked difference
+is not battle for battle. The paired screen (melee_s0.py) names the seeds dropped.
 
 The reports print duels won as a whole percentage, so the pooled wins are rebuilt from it and can
 be off by half a point of a survivor's duels.
@@ -126,13 +127,24 @@ def rows(reports, survivors):
 
 
 def battles(reports, survivors):
-    """{arm: {field: (finished, asked)}} over the fields that hold a named survivor in that arm's report."""
-    out = {arm: {} for arm in reports}
-    for arm, fields in reports.items():
-        for survivor in survivors:
+    """{arm: {field: (finished, asked)}} over the fields that hold a named survivor.
+
+    A survivor's field is the one any arm met it in a final duel on, so an arm that never reached a duel with it
+    there is still counted on that field, and an arm whose report has no section for the field finished none of the
+    battles the others were asked."""
+    held = []
+    for survivor in survivors:
+        for fields in reports.values():
             hit = find(fields, survivor)
             if hit is not None:
-                out[arm][hit[0]] = finished(fields[hit[0]])
+                if hit[0] not in held:
+                    held.append(hit[0])
+                break
+    asked = {field: max([finished(r[field])[1] or 0 for r in reports.values() if field in r] or [0]) for field in held}
+    out = {arm: {} for arm in reports}
+    for arm, fields in reports.items():
+        for field in held:
+            out[arm][field] = finished(fields[field]) if field in fields else (0, asked[field]) if asked[field] else (None, None)
     return out
 
 
@@ -197,9 +209,9 @@ def render(title, reports, survivors):
         said = []
         for arm in arms:
             said += [why for why in notes.get(arm, []) if why not in said]
-        lines += ["", "\\* Not battle for battle: %s. The arms are pooled over the battles each finished, so a "
-                  "marked difference is over unequal battles; the paired screen names the seeds dropped."
-                  % "; ".join(said)]
+        lines += ["", "\\* Not battle for battle: %s. The arms are pooled over the rounds each report holds, so a "
+                  "marked difference is over unequal battles, and a failed battle's saved rounds still count in its "
+                  "arm's duels; the paired screen names the seeds dropped." % "; ".join(said)]
     lines += ["", "Duels won are rebuilt from the reports' whole percentages. Holding fire scores no damage in "
               "the duel, so a survivor is worth a survival line only where the field's score share rises "
               "along with the duels won."]

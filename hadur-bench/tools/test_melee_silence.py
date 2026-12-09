@@ -124,6 +124,21 @@ class MeleeSilenceTest(unittest.TestCase):
         self.assertIn("| qh | 12 | 200 | 45.0% | +15.0 * |", text)
         self.assertIn("| qr | 11 | 180 | 50.0% | +20.0 * |", text)
 
+    def test_an_arm_with_no_duel_on_a_field_is_still_counted_there(self):
+        aa = self.write("aa", [("F04", 69.5, 18.6, [("aaa.r.ScalarR 0.005g.047", 200, 30)])])
+        # qh lost battles on F04 and never reached a duel with the survivor there; qr has no F04 section at all
+        qh = self.write("qh", [("F04", 60.0, 15.0, [("mz.Other 1", 9, 89)], 5)])
+        qr = self.write("qr", [("F01", 69.0, 18.5, [("voidious.Diamond 1.8.28", 100, 60)])])
+        reports = {arm: melee_silence.read_report(path) for arm, path in (("aa", aa), ("qh", qh), ("qr", qr))}
+        fought = melee_silence.battles(reports, ["aaa.r.ScalarR"])
+        self.assertEqual(fought, {"aa": {"F04": (12, 12)}, "qh": {"F04": (7, 12)}, "qr": {"F04": (0, 12)}})
+        notes = melee_silence.uneven(fought, "aa")
+        self.assertEqual(notes["qh"], ["qh finished 7 of 12 on F04"])
+        self.assertEqual(notes["qr"], ["qr finished 0 of 12 on F04"])
+        text = melee_silence.render("T", reports, ["aaa.r.ScalarR"])
+        self.assertIn("| qh | 7 | 0 | - | - |", text)
+        self.assertIn("a failed battle's saved rounds still count in its arm's duels", text)
+
     def test_unequal_battles_asked_are_named_too(self):
         aa = self.write("aa", [("F04", 69.5, 18.6, [("aaa.r.ScalarR 0.005g.047", 200, 30)])])
         qh = self.write("qh", [("F04", 70.5, 18.1, [("aaa.r.ScalarR 0.005g.047", 100, 45)], 0, 6)])
