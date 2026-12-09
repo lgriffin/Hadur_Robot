@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-cpu",
- "updated": 1796856942.0302718,
+ "updated": 1796857850.6475172,
  "steps": {
   "tcprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 90,
+   "end": "2026-12-09T22:57:12"
   },
   "tcpc": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-09T22:57:12"
   },
   "tcbb": {
    "status": "pending"
@@ -30,5 +34,43 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tcpc",
+   "started": 1796857032.9789028,
+   "updated": 1796857850.6406398,
+   "elapsed": 817.6617369651794,
+   "expected": 144,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 128,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 563.5582285044891,
+   "eta": 102.20771712064742,
+   "fraction": 0.8888888888888888,
+   "last_battle_age": 1.691502332687378,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 128"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 18.40625,
+   "skips_last100": 15.75
+  }
+ ]
 }
