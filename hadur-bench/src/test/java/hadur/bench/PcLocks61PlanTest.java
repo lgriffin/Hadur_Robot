@@ -61,7 +61,7 @@ class PcLocks61PlanTest {
         assertTrue(queue.contains("set W = work/pc-locks61") && queue.contains("open_results_pr.sh claude/pc-locks61-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks61-pick.tsv"));
-        for (String n : List.of("spinnercat.CopyKat 1.2.3"))
+        for (String n : List.of("spinnercat.CopyKat 1.2.3", "ers.micro.speusippus.Speusippus 0.3"))
             assertTrue(pickRows.contains(n + "\tkykz\tshd.stay=2000"), n + " on kykz");
     }
 }
