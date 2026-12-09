@@ -13,3 +13,9 @@
 12:52:36 stage exit=0 in 8 s
 12:52:36 start lock-rv8
 12:52:36 watching lock-rv8: 4 stop rule(s)
+12:59:34 lock-rv8 exit=0 in 418 s
+12:59:34 start gate
+12:59:36 gate exit=0 in 2 s
+12:59:36 start pr
+12:59:44 pr exit=0 in 7 s
+12:59:44 ALLDONE
