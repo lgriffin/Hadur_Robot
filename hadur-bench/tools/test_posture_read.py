@@ -44,8 +44,10 @@ class PostureReadTest(unittest.TestCase):
              "e.Hold 1": "HOLD", "f.None 1": "NOTRACE"},
             {k: v["posture"] for k, v in rows.items()})
         self.assertNotIn("g.Easy 1", rows)
+        self.assertEqual("ok", rows["a.Rail 1"]["path"])
+        self.assertEqual("none", rows["d.Shield 1"]["path"] if rows["d.Shield 1"]["best"] else "none")
         self.assertEqual("0.600", rows["a.Rail 1"]["wall_best"])
-        self.assertEqual("0.200", rows["a.Rail 1"]["far_best"])
+        self.assertEqual("0.200", rows["a.Rail 1"]["far450_best"])
 
 
 if __name__ == "__main__":

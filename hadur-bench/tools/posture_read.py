@@ -9,8 +9,8 @@ Reads existing tables only; no battle runs. The group is every opponent whose co
 is under --below. For each, from the leader trace (master c, BeepBoop bb, DrussGT dg, one row an opponent) it takes
 score share and bullet damage taken by arm, from the path comparison the hit-rate gap of each leader to master split
 into the part that is where we stand (wall and distance bins, 'place') and the part that is being hit less in the
-same place ('in place'), and from the bin table each arm's share of bullets met within 60 px of a wall and from 500 px
-or more (the anchor a line copies). The posture follows the rules of the plan, first match wins:
+same place ('in place'), and from the bin table each arm's share of bullets met within 60 px of a wall and from 450 px
+or more (path_compare's bins cannot resolve 500; the anchor a line copies, so read it as a floor). The posture follows the rules of the plan, first match wins:
 
   SHIELD    the robot's name is on the shield list: the shield stays and the posture is its fall-back
   KEEP-OUT  the field ledger classes it close
@@ -25,6 +25,7 @@ with spaces, dashes and underscores folded together.
 import argparse
 import collections
 import csv
+import math
 import re
 import sys
 
@@ -40,9 +41,10 @@ def read_tsv(path):
 
 def num(x, default=None):
     try:
-        return float(x)
+        v = float(x)
     except (TypeError, ValueError):
         return default
+    return v if math.isfinite(v) else default
 
 
 def shield_names(path):
@@ -52,7 +54,12 @@ def shield_names(path):
         return out
     for m in re.finditer(r'^\s*"([^"]+)"', open(path).read(), re.M):
         out.add(fold(m.group(1)))
+        out.add(fold(m.group(1).rsplit(" ", 1)[0]))  # the list matches with or without the version
     return out
+
+
+def is_shield(shield, name):
+    return fold(name) in shield or fold(name.rsplit(" ", 1)[0]) in shield
 
 
 def anchors(rows):
@@ -68,7 +75,7 @@ def anchors(rows):
                 wall[(o, a)]["near"][0] += n
         elif r["feature"] == "dist":
             dist[(o, a)]["all"][0] += n
-            if b in ("450-550", ">=550"):
+            if b in ("450-550", ">=550"):  # path_compare's bins start at 450 and 550: 450 px is the finest cut it holds
                 dist[(o, a)]["far"][0] += n
     out = collections.defaultdict(dict)
     for (o, a), d in wall.items():
@@ -109,11 +116,12 @@ def build(args):
     path = collections.defaultdict(dict)
     for p in args.path:
         for r in read_tsv(p):
-            path[fold(r["opp"])][r["arm"]] = r
+            path[fold(r["opp"])].setdefault(r["arm"], r)  # the first file to name a robot and arm wins
     anc = {}
     for p in args.bins:
         for o, d in anchors(read_tsv(p)).items():
-            anc.setdefault(o, {}).update(d)
+            for arm, v in d.items():
+                anc.setdefault(o, {}).setdefault(arm, v)  # first file wins, as for the path rows
     out = []
     for key, r in check.items():
         c = num(r["control"])
@@ -121,9 +129,9 @@ def build(args):
             continue
         t = trace.get(key)
         rec = {"opp": r["opponent"], "score_check": c, "cls": (ledger.get(key) or {}).get("cls", ""),
-               "shield": key in shield, "dmg_c": None, "score_c": None, "dmg_bb": None, "dmg_dg": None,
-               "score_bb": None, "score_dg": None, "best": "", "gap_best": None, "place_share": None,
-               "place_part": None, "wall_c": None, "wall_best": None, "far_c": None, "far_best": None}
+               "shield": is_shield(shield, r["opponent"]), "dmg_c": None, "score_c": None, "dmg_bb": None, "dmg_dg": None,
+               "score_bb": None, "score_dg": None, "best": "", "gap_best": None, "place_share": None, "path": "",
+               "place_part": None, "wall_c": None, "wall_best": None, "far450_c": None, "far450_best": None}
         if t:
             for arm in ("c", "bb", "dg"):
                 rec["dmg_" + arm] = num(t.get("dmg_taken_" + arm))
@@ -143,16 +151,17 @@ def build(args):
                     rec["place_share"] = 0.0
             a = anc.get(key, {})
             if "c" in a:
-                rec["wall_c"], rec["far_c"] = a["c"]
+                rec["wall_c"], rec["far450_c"] = a["c"]
             if rec["best"] in a:
-                rec["wall_best"], rec["far_best"] = a[rec["best"]]
+                rec["wall_best"], rec["far450_best"] = a[rec["best"]]
+        rec["path"] = "ok" if rec["gap_best"] is not None else ("none" if rec["best"] else "")
         rec["posture"] = classify(rec, shield, args.rail_share)
         out.append(rec)
     return out
 
 
 COLS = ["opp", "posture", "cls", "score_check", "score_c", "score_bb", "score_dg", "dmg_c", "dmg_bb", "dmg_dg",
-        "best", "gap_best", "place_part", "place_share", "wall_c", "wall_best", "far_c", "far_best"]
+        "best", "gap_best", "place_part", "place_share", "path", "wall_c", "wall_best", "far450_c", "far450_best"]
 
 
 def fmt(v):
@@ -185,6 +194,9 @@ def main(argv=None):
             w.writerow([fmt(r[c]) for c in COLS])
     count = collections.Counter(r["posture"] for r in rows)
     print("robots under %g: %d" % (args.below, len(rows)))
+    nopath = sum(1 for r in rows if r["path"] == "none")
+    if nopath:
+        print("  %d traced robots have no path row for their better leader (posture from damage alone)" % nopath)
     for k in order:
         if count.get(k):
             print("  %-9s %d" % (k, count[k]))
