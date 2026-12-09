@@ -29,6 +29,7 @@ class PcPlanTiePlanTest {
         assertTrue(queue.contains("mov.plan=$m,mov.plan-margin=0.1,mov.plan-trace=1") && queue.contains("mov.plan=$m,mov.plan-margin=0.1,mov.plan-floor=$f"), "every arm drives its own mode");
         assertTrue(queue.contains("--set panel-planscreen-learn.txt --seeds 12 --seed-base 691000") && !queue.contains("--no-truth-log --set panel-planscreen-learn.txt --seeds 12"), "truth logs stay on");
         assertTrue(queue.contains("tools/plan_read.py ${W}-scan/arms.tsv") && queue.contains("tools/plan_price.py ${W}-scan c $k"));
+        assertTrue(queue.contains("pc-plan-tie-share.md --tsv ${OUT}/pc-plan-tie-per-robot.tsv") && queue.contains("pc-plan-tie-share.md ${OUT}/pc-plan-tie-per-robot.tsv ${OUT}/pc-plan-tie-price-pla.md"), "the per-robot table is plan_read's --tsv and goes to the results PR");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-plan-tie.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-plan-tie-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
