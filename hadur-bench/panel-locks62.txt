@@ -1,0 +1,17 @@
+# 1v1 cloud locks, round 62 (BENCH-352): the reversal-timed aim prior (mov.rev-prior=8) on sixteen robots, 48 fresh PC seeds, every robot beside its A/A copy
+slugzilla.Parallax 0.1 | rank500-band5 | slugzilla.Parallax_0.1.jar
+ratosh.nano.Debo 1.36 | rank698-band5 | ratosh.nano.Debo_1.36.jar
+stelo.FretNano 1.1 | rank738-band6 | stelo.FretNano_1.1.jar
+unarmedlad.nano.VirginSteele 2.2 | rank541-band5 | unarmedlad.nano.VirginSteele_2.2.jar
+cx.micro.Blur 0.2 | rank406-band5 | cx.micro.Blur_0.2.jar
+shrub.Vapour v159 | rank458-band5 | shrub.Vapour_v159.jar
+nz.jdc.nano.AralT 1.1 | rank464-band5 | nz.jdc.nano.AralT_1.1.jar
+ultra.Defender 1.2 | rank471-band5 | ultra.Defender_1.2.jar
+m3thos.mini.Eva01 0.5.5 | rank885-band6 | m3thos.mini.Eva01_0.5.5.jar
+sgp.ShiningBeetle 1.1 | rank854-band6 | sgp.ShiningBeetle_1.1.jar
+pulsar.Nanis 0.3 | rank611-band5 | pulsar.Nanis_0.3.jar
+sgp.SleepingGoat 1.1 | rank837-band6 | sgp.SleepingGoat_1.1.jar
+codemojo.nano.Woot 1.0 | rank915-band6 | codemojo.nano.Woot_1.0.jar
+dmp.nano.Eve 3.41 | rank683-band5 | dmp.nano.Eve_3.41.jar
+dft.Guppy 1.0 | rank551-band5 | dft.Guppy_1.0.jar
+takeBot.SpiralCrash 1.0 | rank923-band6 | takeBot.SpiralCrash_1.0.jar
