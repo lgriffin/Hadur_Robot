@@ -282,6 +282,8 @@ public final class DuelController {
     private long enemyTicksSinceReversal;
     /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
     private long myTicksSinceReversal;
+    /** MOVE-97: whether we have moved yet this round, so the first way we drive is not counted as a reversal. */
+    private boolean myMoved;
     /**
      * GUN-2: the enemy's orbit direction (+1 or -1, as {@link hadur117.core.model.Wave#orbitDirection}
      * computes it) at each of the last 40 scans, oldest first, for counting direction
@@ -494,6 +496,7 @@ public final class DuelController {
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
         myTicksSinceReversal = 0;
+        myMoved = false;
         enemyOrbitHistory.clear();
         prevEnemyVelocity = 0;
         prevMyVelocity = 0;
@@ -613,8 +616,9 @@ public final class DuelController {
         if (enemyVel != 0) enemyVelocitySign = enemyVel > 0 ? 1 : -1;
         if (myVel != 0) myVelocitySign = myVel > 0 ? 1 : -1;
         // MOVE-97: the same count for us, which the reversal-timed prior reads off the enemy's waves.
-        if (myVelocitySign != prevMySign) myTicksSinceReversal = 0;
+        if (myVelocitySign != prevMySign && myMoved) myTicksSinceReversal = 0;
         else myTicksSinceReversal++;
+        if (myVel != 0) myMoved = true;
 
         // GUN-2: a reversal is the sign itself flipping, not merely a speed change.
         if (enemyVelocitySign != prevEnemySign) enemyTicksSinceReversal = 0;

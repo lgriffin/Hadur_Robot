@@ -906,15 +906,16 @@ public class SurfMover {
             }
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
-        // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave.
+        // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
+        lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
+        // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
+        // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         if (reversalPrior > 0 && intersection != null) {
             double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
             double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
             double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
             danger *= 1 + reversalPrior * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
         }
-        // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
-        lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
         // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
