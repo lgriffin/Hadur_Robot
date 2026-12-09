@@ -1,0 +1,4 @@
+# pc-locks63 (BENCH-354) round 63: c is master, aa its A/A copy; fa8 adds mov.faim=8,mov.faim-key=2 (MOVE-99) for synnalagma.test.MiniNeural 1.1.
+c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
+fa8 | hadur117.Hadur 3.25.1fa8 | bisect/hadur117.Hadur_3.25.1fa8.jar
