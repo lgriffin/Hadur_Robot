@@ -12,3 +12,9 @@
 23:26:29 start tclive
 23:26:29 watching tclive: 2 stop rule(s)
 23:28:00 progress tclive: 0/144 (0%) battles, 0 failed
+23:41:21 tclive exit=0 in 892 s
+23:41:21 start tcclient
+23:41:21 watching tcclient: 2 stop rule(s)
+23:56:08 tcclient exit=0 in 886 s
+23:56:08 start tcogipc
+23:56:08 watching tcogipc: 2 stop rule(s)

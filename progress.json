@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-cpu",
- "updated": 1796859667.3024702,
+ "updated": 1796860576.5198112,
  "steps": {
   "tcprep": {
    "status": "done",
@@ -21,14 +21,20 @@
    "end": "2026-12-09T23:26:29"
   },
   "tclive": {
-   "status": "running",
-   "start": "2026-12-09T23:26:29"
+   "status": "done",
+   "exit": 0,
+   "seconds": 892,
+   "end": "2026-12-09T23:41:21"
   },
   "tcclient": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 886,
+   "end": "2026-12-09T23:56:08"
   },
   "tcogipc": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-09T23:56:08"
   },
   "tcogilive": {
    "status": "pending"
@@ -118,8 +124,8 @@
   {
    "step": "tclive",
    "started": 1796858789.4014375,
-   "updated": 1796859667.2957714,
-   "elapsed": 877.8943338394165,
+   "updated": 1796859681.6992362,
+   "elapsed": 892.2977986335754,
    "expected": 144,
    "panel": null,
    "field": null,
@@ -127,20 +133,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 137,
+   "battles": 144,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 561.7988190480969,
-   "eta": 44.85591486770742,
-   "fraction": 0.9513888888888888,
-   "last_battle_age": 4.31956148147583,
+   "rate": 580.9719589063812,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.598006010055542,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 137"
+     "detail": "0 failed of 144"
     },
     {
      "rule": "stall 30m",
@@ -149,8 +155,82 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 1.6131386861313868,
-   "skips_last100": 1.34
+   "skips_mean": 1.5486111111111112,
+   "skips_last100": 1.14
+  },
+  {
+   "step": "tcclient",
+   "started": 1796859681.7102997,
+   "updated": 1796860568.401331,
+   "elapsed": 886.6910312175751,
+   "expected": 144,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 144,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 584.6455887663035,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.5917012691497803,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 144"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 2.6458333333333335,
+   "skips_last100": 1.93
+  },
+  {
+   "step": "tcogipc",
+   "started": 1796860568.4130602,
+   "updated": 1796860576.5102623,
+   "elapsed": 8.097202062606812,
+   "expected": 132,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": null,
+   "eta": null,
+   "fraction": 0.0,
+   "last_battle_age": 8.097202062606812,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 0"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
   }
  ]
 }
