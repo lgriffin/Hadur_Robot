@@ -25,7 +25,7 @@ class NearAimTest(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         self.assertIn("| o.A_1 | 20.0 / 8.00 / 100 | 10.0 / 5.00 / 100 |", text)
-        self.assertIn("| mean over robots | 20.0 / 8.00 | 10.0 / 5.00 |", text)
+        self.assertIn("| mean over the 1 robots every arm has | 20.0 / 8.00 | 10.0 / 5.00 |", text)
 
 
 if __name__ == "__main__":

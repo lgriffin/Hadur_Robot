@@ -5,7 +5,7 @@
 
 WORK is a bench out dir (arms.tsv, battles/<opponent>-<seed>-<arm>/truth.log.gz). For every enemy bullet of at least
 --min-power that hit us or missed (wall, or passed us) the distance |gfme - gf| between our guess factor at its pass and the
-guess factor it was aimed at is read (tools/bullet_rows.py). OUT.md has one row per opponent and arm: the share
+guess factor it was aimed at is read (gfme is the guess factor at the bullet's nearest approach, the same moment the other path reads use) (tools/bullet_rows.py). OUT.md has one row per opponent and arm: the share
 passing within --near of the aim, the hit rate and the bullets. A surf that avoids where the gun aims has a lower near-aim
 share, and the hit rate follows it. Battles the bench marked failed, or whose truth log cannot be read, are left out; the
 tool stops with an error when the control or every other arm has no bullets.
@@ -92,6 +92,7 @@ def write_md(path, total, ctrl, near):
              "Control %s. Each cell: near-aim share %% / hit rate %% / bullets." % ctrl, "",
              "| opponent | " + " | ".join(arms) + " |", "|---|" + "---:|" * len(arms)]
     pooled = {a: [0.0, 0.0, 0] for a in arms}
+    common = {o for o in opps if all(total.get((o, a), [0])[0] for a in arms)}
     for o in opps:
         cells = []
         for a in arms:
@@ -100,12 +101,14 @@ def write_md(path, total, ctrl, near):
                 cells.append("-")
                 continue
             cells.append("%.1f / %.2f / %d" % (100 * nr / n, 100 * h / n, n))
+            if o not in common:
+                continue
             p = pooled[a]
             p[0] += nr / n
             p[1] += h / n
             p[2] += 1
         lines.append("| %s | %s |" % (o, " | ".join(cells)))
-    lines.append("| mean over robots | " + " | ".join(
+    lines.append("| mean over the %d robots every arm has | " % len(common) + "" + " | ".join(
         "-" if not pooled[a][2] else "%.1f / %.2f" % (100 * pooled[a][0] / pooled[a][2], 100 * pooled[a][1] / pooled[a][2])
         for a in arms) + " |")
     with open(path, "w", encoding="utf-8") as f:
