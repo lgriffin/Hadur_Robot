@@ -8,3 +8,7 @@
 23:11:56 tcpc exit=0 in 883 s
 23:11:56 start tcbb
 23:11:56 watching tcbb: 2 stop rule(s)
+23:26:29 tcbb exit=0 in 873 s
+23:26:29 start tclive
+23:26:29 watching tclive: 2 stop rule(s)
+23:28:00 progress tclive: 0/144 (0%) battles, 0 failed
