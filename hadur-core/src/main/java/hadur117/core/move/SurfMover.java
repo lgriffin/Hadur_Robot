@@ -234,6 +234,26 @@ public class SurfMover {
         return reversalPrior > 0 || reversalAutoLearning();
     }
 
+    /**
+     * MOVE-99: prices the enemy gun's learned aim for one feature of our movement, at {@code weight};
+     * 0 is off.
+     *
+     * @param weight the prior's weight, 0 off
+     * @param feature the feature that keys it, {@link FeatureAim#WALL_AHEAD} to {@link FeatureAim#ENERGY}
+     */
+    public void setFeatureAim(double weight, int feature) {
+        featureAimWeight = weight;
+        featureAim = weight > 0 ? new FeatureAim(feature) : null;
+    }
+
+    /** MOVE-99: the learned feature-keyed aim, or null when off. */
+    public FeatureAim featureAim() {
+        return featureAim;
+    }
+
+    private double featureAimWeight;
+    private FeatureAim featureAim;
+
     /** MOVE-98: what the in-battle detector has learned of the enemy's gun. */
     public ReversalTiming reversalTiming() {
         return reversalTiming;
@@ -950,6 +970,16 @@ public class SurfMover {
             double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
             double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
             danger *= 1 + revWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+        }
+        // MOVE-99: the same for the aim the gun has been seen to take at this wave's band of the keyed feature.
+        if (featureAim != null && intersection != null) {
+            double learned = featureAim.aim(surfWave);
+            if (!Double.isNaN(learned)) {
+                double aim = surfWave.firingAngle(learned);
+                double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
+                double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+                danger *= 1 + featureAimWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+            }
         }
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
