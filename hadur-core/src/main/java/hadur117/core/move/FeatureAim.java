@@ -18,7 +18,7 @@ public final class FeatureAim {
     public static final int DISTANCE = 2;
     /** Feature 3: our acceleration. */
     public static final int ACCEL = 3;
-    /** Feature 4: our scans since our velocity last changed. */
+    /** Feature 4: our scans since our velocity last changed by more than 0.5 (the surf key's count). */
     public static final int VCHANGE = 4;
     /** Feature 5: our energy. */
     public static final int ENERGY = 5;

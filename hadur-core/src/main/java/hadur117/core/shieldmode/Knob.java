@@ -96,7 +96,7 @@ public enum Knob {
     MOV_REV_AUTO("mov.rev-auto", 0.0, 16.0, false),
     /** MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off, when not set). */
     MOV_FEATURE_AIM("mov.faim", 0.0, 16.0, false),
-    /** MOVE-99: which feature of our movement keys that prior: 1 wall ahead, 2 distance, 3 acceleration, 4 time since our speed changed, 5 our energy (1 when not set). */
+    /** MOVE-99: which feature of our movement keys that prior: 1 wall ahead, 2 distance, 3 acceleration, 4 time since our speed changed by more than 0.5, 5 our energy (1 when not set). */
     MOV_FEATURE_AIM_KEY("mov.faim-key", 1, 5, true),
     /** MOVE-93: the committed-plan surf, a bit mask: 1 switches it on, the other bits are its parts (SurfMover.PLAN_*). */
     MOV_PLAN("mov.plan", 0, 511, true),
