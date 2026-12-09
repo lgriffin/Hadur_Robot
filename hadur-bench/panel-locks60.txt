@@ -1,0 +1,14 @@
+# 1v1 cloud locks, round 60 (BENCH-350): the crossing shield on oog.micro.MagicD3 0.41 and the movement distance 540 on kjc.MailManX 2.0, 48 fresh PC seeds, padded with eleven robots for the A/A check
+oog.micro.MagicD3 0.41 | rank240-band4 | oog.micro.MagicD3_0.41.jar
+kjc.MailManX 2.0 | rank1104-band6 | kjc.MailManX_2.0.jar
+zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
+ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
+bvh.mini.Wodan 0.50 | rank315-band4 | bvh.mini.Wodan_0.50.jar
+dsekercioglu.mega.WhiteFang 2.8.1 | rank19-band2 | dsekercioglu.mega.WhiteFang_2.8.1.jar
+sheldor.micro.Continuation 1.1 | rank98-band3 | sheldor.micro.Continuation_1.1.jar
+rdt.Wraith.Wraith 0.3 | rank149-band3 | rdt.Wraith.Wraith_0.3.jar
+fromHell.BlackBox 0.0.2 | rank29-band2 | fromHell.BlackBox_0.0.2.jar
+dmh.robocode.robot.PinkPanther 1.1 | rank385-band4 | dmh.robocode.robot.PinkPanther_1.1.jar
+shu.nitro.LENIN .T34 | rank578-band5 | shu.nitro.LENIN_.T34.jar
+fromHell.C4H10O 1.5.1 | rank193-band3 | fromHell.C4H10O_1.5.1.jar
+deo.FlowerBot 1.0 | rank226-band4 | deo.FlowerBot_1.0.jar

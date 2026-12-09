@@ -90,6 +90,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flee-rate` | 0 to 8 | closing speed that starts it (2) | none |
 | Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
 | Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
+| Movement | `mov.stop-go-adapt` | 0 or 1 | POISON-3: stop-and-go times its reverse crawl from the gaps the enemy's gun has left; needs `mov.stop-go` | off |
+| Shield | `shd.open` | 0 or 1 | SHIELD-17: the opening drive off or on for a shield-listed opponent; unset keeps the lists' policy | lists |
 | Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |
 | Movement | `mov.decay` | 1 to 5 | decay divisor of the surf's decaying views (1.8) | none |
 | Movement | `mov.wall-stick` | 100 to 220 | wall smoothing reach for the surf's heading, px (160) | none |
@@ -97,8 +99,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.close-cost` | 1.5 to 4 | base of the distancing factor (2.5) | none |
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
+| Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.plan` | 0 to 511 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans (0) | none |
 | Movement | `mov.plan-margin` | 0 to 0.5 | share of the incumbent plan's danger an alternative must undercut to replace it (0.1) | none |
+| Movement | `mov.plan-floor` | 0 to 0.2 | the least price the plan surf scores a path at; paths under it tie and the steady plan wins the tie (0, off) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
@@ -215,6 +219,36 @@ Notes for whoever builds these:
   still open.
 
 Done when: every row above is either a knob with a screen read, or struck out here with the reason.
+
+### S4a. Root cause first, for every robot that costs APS
+
+Searching knob values on a robot we have not diagnosed is guessing, and the tuner's batches show what guessing
+returns (stage-1 leads that vanish on fresh seeds). So the robots are ranked by what they cost and each is
+diagnosed before any line is tried.
+
+1. **Rank.** `hadur-bench/field-ledger.tsv`, by `gap_best` (our share against the robot, to the best share any
+   robot gets on it), divided by the number of robots: the APS at stake. Published as
+   `ranked-aps-at-stake.tsv` with a running total. The ledger is first rebuilt for the current master and live
+   field (`tools/field_ledger.py`), and the ranking records the build and field size it used. The top half (about 600 robots, 95% of the stake) gets an RCA;
+   the bottom half goes to the easy-robot dodge lane. A gap to the best share is a ceiling, not a target: the
+   best rival may have a matchup we cannot copy, so the RCA also says how much of it is reachable.
+2. **Read the battles, not the ledger.** For each robot, `c` against it and the mid-strong reference (DrussGT)
+   against it on the same seeds, truth logs on, then `data/tools/diagnose_field.py`. The RCA is
+   evidence for each of these: who hits whom and how often (hit rate, damage taken and dealt), when (first
+   ten rounds or all, after our reversal or in a stable orbit, near a wall), at what distance and energy, and
+   whether the points go to the gun, the dodge or the power exchange.
+3. **Write the cause in one paragraph per robot** (`docs/rca/`, batches of ten to twenty): the cause, the evidence
+   with its numbers, and the reach (points of the gap this cause can explain).
+4. **Pick the remedy.** A knob that expresses the cause, with the value the evidence suggests; or, when no knob
+   fits, the movement or gun change needed, named with its requirement-row idea. A cause that shows on many
+   robots is flagged as a field-wide candidate and reported before anything is built.
+5. **Ledger.** The outcome of every diagnosis is kept in its own file, `hadur-bench/rca-outcomes.tsv` (robot,
+   cause, remedy, lead or none, batch), which `field_ledger.py` does not regenerate; the ledger's `config` column
+   still comes from banked lines and screened cards. A robot is cleared from `not-screened` when it has a row there
+   or reads `at-ceiling`, so the 898 robots never screened are cleared by diagnosis first and screening second.
+6. Only then S4's tuner runs, seeded with the robot's own remedy, not a blind grid.
+
+Done when: every robot in the top half has an RCA and a ledger outcome.
 
 ### S4. The per-robot tuner
 

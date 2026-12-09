@@ -274,7 +274,9 @@ def main(pick, panel, base_arms, outdir):
                     g.write("".join(c + "\n" for c in cfgs[arm]))
                 # cx (SHIELD-42): the robot joins the shield list and takes a shd.cross=1 line, so the build is slistadd,cfglist
                 add = "SHIELD_ADD=%s " % path.replace(os.sep, "/") if arm == "cx" else ""
-                f.write("%sCONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh %s\n" % (add, cpath.replace(os.sep, "/"), arm, "slistadd,cfglist" if add else "cfglist"))
+                # kykz: the robot's config line plus SHIELD-35's close-range yield (jar suffix ky then kz)
+                yld = "SHIELD_YIELD=%s " % path.replace(os.sep, "/") if arm == "kykz" else ""
+                f.write("%s%sCONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh %s\n" % (add, yld, cpath.replace(os.sep, "/"), "kz" if yld else arm, "slistadd,cfglist" if add else "syldlist,cfglist" if yld else "cfglist"))
                 continue
             flavours, envs = LEVERS[arm]
             paths = {}

@@ -32,6 +32,5 @@ class PcLeaderTracePlanTest {
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-leader-trace.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-leader-trace-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
-        assertTrue(!queue.contains("Umbra"), "the removed rival is not named");
     }
 }

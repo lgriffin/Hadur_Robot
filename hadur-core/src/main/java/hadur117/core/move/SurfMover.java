@@ -149,6 +149,8 @@ public class SurfMover {
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
     private double planMargin = 0.1;
+    /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie, the steady plan (first in the family) wins a tie among challengers and the incumbent keeps one (0 is off). */
+    private double planFloor;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
 
@@ -189,6 +191,33 @@ public class SurfMover {
     public void setFlipBias(double bias) {
         flipBias = bias;
     }
+
+    /**
+     * MOVE-97: the reversal-timed aim prior. Some guns aim by how long ago we last reversed: just after
+     * a reversal they fire behind us (guess factor about -0.3), after a long run ahead (about +0.6).
+     * Each enemy wave's danger is raised by up to this weight times a bell round the guess factor such
+     * a gun would fire at, read off our scans since reversal when the wave left. 0 is off.
+     *
+     * @param weight the prior's weight, 0 off
+     */
+    public void setReversalPrior(double weight) {
+        reversalPrior = weight;
+    }
+
+    /** MOVE-97: the reversal-timed prior's weight, 0 off. */
+    public double reversalPrior() {
+        return reversalPrior;
+    }
+
+    private double reversalPrior;
+
+    /** MOVE-97: the guess factor a reversal-timed gun fires at, {@code ticks} scans after our reversal. */
+    static double reversalAimFactor(long ticks) {
+        return -0.3 + 0.9 * (1 - Math.exp(-ticks / 18.0));
+    }
+
+    /** MOVE-97: the prior's spread, in guess factor. */
+    static final double REV_PRIOR_SPREAD = 0.2;
 
     /** CONF-3: the flip bias in force. */
     public double flipBias() {
@@ -611,6 +640,11 @@ public class SurfMover {
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
+        if (planTrace != null) {
+            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick
+            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + "," + String.format("%.5f", ccwDanger) + ","
+                + String.format("%.5f", stopDanger) + "," + String.format("%.5f", cwDanger) + "," + pick.name());
+        }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
@@ -874,6 +908,14 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
+        // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
+        // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
+        if (reversalPrior > 0 && intersection != null) {
+            double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
+            double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
+            double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+            danger *= 1 + reversalPrior * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+        }
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
         // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
@@ -932,6 +974,16 @@ public class SurfMover {
         planMargin = margin;
     }
 
+    /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
+    public void setPlanFloor(double floor) {
+        planFloor = floor;
+    }
+
+    /** MOVE-93: the price floor in force. */
+    public double planFloor() {
+        return planFloor;
+    }
+
     /** MOVE-93: the margin in force. */
     public double planMargin() {
         return planMargin;
@@ -965,20 +1017,25 @@ public class SurfMover {
             chosenChain = lastChain;
         }
         int horizon = planHorizon(myState, surfWave, destCw);
-        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : chosenDanger * (1 - planMargin);
+        double bar = plan == null || noCommit ? Double.POSITIVE_INFINITY : Math.max(chosenDanger, planFloor) * (1 - planMargin);
         double best = Double.POSITIVE_INFINITY;
         CommittedPlan bestPlan = null;
         List<PlanInterval> bestChain = List.of();
+        double bestSteady = Double.POSITIVE_INFINITY;
+        double bestScore = Double.POSITIVE_INFINITY;
         for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
-            if (d < best) {
+            if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
+            double score = Math.max(d, planFloor);
+            if (score < bestScore) {
+                bestScore = score;
                 best = d;
                 bestPlan = candidate;
                 bestChain = lastChain;
             }
         }
-        if (plan == null || noCommit ? bestPlan != null : best < bar) {
+        if (plan == null || noCommit ? bestPlan != null : bestScore < bar) {
             chosen = bestPlan;
             chosenChain = bestChain;
         }
@@ -987,11 +1044,13 @@ public class SurfMover {
 
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
+            // the floor prices the stop as it prices the plans: both under it tie, and the stop is taken
+            planned = Math.max(planned, planFloor);
             double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
                 lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            if (stopDanger <= planned && (stopDestination != null || held != null)) {
+            if (Math.max(stopDanger, planFloor) <= planned && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
@@ -1010,9 +1069,11 @@ public class SurfMover {
             // PLN,time,waveFireTime,origin,horizon,firstSide,flips(;),sideNow,destX,destY
             StringBuilder fl = new StringBuilder();
             for (int f : plan.flips()) fl.append(fl.length() == 0 ? "" : ";").append(f);
+            double price = chosen == bestPlan ? best : chosenDanger;
             planTrace.accept("PLN," + myState.time + "," + surfWave.fireTime + "," + plan.origin() + "," + horizon + ","
                 + plan.firstSide() + "," + (fl.length() == 0 ? "-" : fl) + "," + side + ","
-                + Math.round(dest.x) + "," + Math.round(dest.y));
+                + Math.round(dest.x) + "," + Math.round(dest.y) + "," + String.format("%.5f", price) + ","
+                + String.format("%.5f", bestSteady));
         }
         orders.maxVelocity(8.0);
         lastSurfOption = option;

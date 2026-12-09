@@ -90,14 +90,20 @@ public enum Knob {
     MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
     /** CONF-3: the multiplier on the current way's danger when the surf weighs the two ways; over 1 it turns round sooner, under 1 it holds its way (1 when not set). */
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
+    /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
+    MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
     /** MOVE-93: the committed-plan surf, a bit mask: 1 switches it on, the other bits are its parts (SurfMover.PLAN_*). */
     MOV_PLAN("mov.plan", 0, 511, true),
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
+    /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */
+    MOV_PLAN_FLOOR("mov.plan-floor", 0.0, 0.2, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives (0 when not set). */
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
+    /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
+    MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),
@@ -118,6 +124,8 @@ public enum Knob {
     SHD_STEP("shd.step", 0.02, 0.5, false),
     /** SHIELD-36 at any value: the unpredicted hits that make shield mode leave the round (2 when not set; the line also turns the round bail on for a shield-listed opponent). */
     SHD_BAIL_HITS("shd.bail-hits", 1, 5, true),
+    /** SHIELD-17: 0 turns the opening drive off, 1 on, for a shield-listed opponent whatever the move lists say. */
+    SHD_OPEN("shd.open", 0, 1, true),
     /** SHIELD-42: the crossing shield (the tightest head-on guess, the cheapest truly crossing shot, round exits) for a shield-listed opponent. */
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */

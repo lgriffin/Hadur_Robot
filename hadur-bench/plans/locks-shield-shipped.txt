@@ -24,3 +24,6 @@ aw.Gilgalad 1.99.5c
 stelo.MatchupMini 1.1
 stelo.MatchupAGF 1.1
 tm.Yuugao 1.0
+# round 57 (PR #1285)
+stelo.MoojukNano 1.2
+apc.botM 3.0
