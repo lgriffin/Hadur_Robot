@@ -1127,7 +1127,7 @@ public class SurfMover {
                 lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            boolean stopWins = tie ? stopDanger < planned : Math.max(stopDanger, planFloor) <= planned;
+            boolean stopWins = tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned;
             if (stopWins && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 orders.maxVelocity(0.0);
