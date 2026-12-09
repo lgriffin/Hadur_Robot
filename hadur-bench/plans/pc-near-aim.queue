@@ -1,11 +1,11 @@
 # pc-near-aim (BENCH-355): does a narrower or wider danger kernel make the surf pass further from where the enemy aimed? Read on the six robots where BeepBoop passes near the aim least often against master. A per-robot test (SKEY-2 lines for six robots, master elsewhere), nothing ships.
-# Arms (plans/pc-near-aim.arms): c master 3.25.1, aa its A/A copy, kn the surf's hit views with a danger kernel 0.6 times as wide and kw one 1.6 times as wide, neutral weights, against the six robots only (near-aim-keys-narrow.txt, near-aim-keys-wide.txt).
+# Arms (plans/pc-near-aim.arms): c master 3.25.1, aa its A/A copy, kn the surf's hit views with a danger kernel 0.6 times as wide and kw one 1.6 times as wide, with the weights master ships for Diamond and Wavelet (neutral for the other four) and the shipped width scaled, against the six robots only (near-aim-keys-narrow.txt, near-aim-keys-wide.txt).
 # 12 seeds from 640000, 35 rounds, truth logs on: 124 live-match battles and 6 robots x 4 arms x 12 = 288 scan battles.
 #
 # Why it should win (the PC card rule of 2026-11-03): in 20 robots x 8 seeds of truth logs (dodge-study/path-compare/bb-near-aim-9dec.md) BeepBoop is hit 1.4 to 3 points less than master from the same wall, distance and reversal bins. The whole gap is on bullets from guns that
 # predict or learn their aim (BeepBoop 5.6-7.3% against master's 8.2-8.7%); against head-on aim the two are hit alike. BeepBoop passes within 0.15 of the aimed guess factor less often on 18 of 20 robots (2 to 4 points of bullets fewer; Ogi 14.2 against 16.9,
 # YersiniaPestis 15.4 against 18.8, Tron 17.5 against 21.5, Diamond 15.7 against 18.2, Wavelet 14.1 against 16.2, Cardigan 14.8 against 18.9). That is the surf's density near the aim peak, which the kernel width sets. The October surf-key card widened by fitted widths and
-# lost on strong learners, so it is tested in both directions on the robots with the largest deficit, with neutral weights. tools/near_aim.py reads the near-aim share and hit rate of each arm: a kernel that helps lowers the share first, the hit rate and score share follow.
+# lost on strong learners, so it is tested in both directions on the robots with the largest deficit, weights held at what master plays. tools/near_aim.py reads the near-aim share and hit rate of each arm: a kernel that helps lowers the share first, the hit rate and score share follow.
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #

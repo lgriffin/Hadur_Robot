@@ -38,6 +38,17 @@ class PcNearAimPlanTest {
                 assertTrue(panel.stream().anyMatch(l -> l.startsWith(p[10] + " |")), "key names a panel robot: " + k);
             }
         }
+        String shipped = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
+        for (String[] k : new String[][] {{"voidious.Diamond 1.8.22", "1.4"}, {"pc.Wavelet 1.5", "1"}}) {
+            String line = shipped.lines().filter(l -> l.trim().startsWith("\"") && l.contains(" " + k[0] + "\"")).findFirst().orElseThrow();
+            String[] sp = line.trim().replace("\"", "").replace(",", "").split(" ", 11);
+            for (String[] f : new String[][] {{"near-aim-keys-narrow.txt", "0.6"}, {"near-aim-keys-wide.txt", "1.6"}}) {
+                String key = Files.readAllLines(Path.of(f[0])).stream().filter(l -> l.endsWith(" " + k[0])).findFirst().orElseThrow();
+                String[] kp = key.split(" ", 11);
+                assertEquals(String.join(" ", java.util.Arrays.copyOfRange(sp, 0, 9)), String.join(" ", java.util.Arrays.copyOfRange(kp, 0, 9)), "weights master ships kept: " + k[0]);
+                assertEquals(Double.parseDouble(sp[9]) * Double.parseDouble(f[1]), Double.parseDouble(kp[9]), 1e-9, "shipped width scaled: " + k[0]);
+            }
+        }
         assertTrue(queue.contains("SURF_KEY=near-aim-keys-narrow.txt bash ./build-ablation.sh sklist ")
             && queue.contains("SURF_KEY=near-aim-keys-wide.txt bash ./build-ablation.sh sklist,aa"), "both key builds");
         assertTrue(queue.contains("--set panel-near-aim6.txt --seeds 12 --seed-base 640000") && !queue.contains("--no-truth-log --set panel-near-aim6.txt"), "truth logs stay on");
