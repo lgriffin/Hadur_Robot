@@ -1,0 +1,6 @@
+# BENCH-357 pc-shield-fire: the five shield-class robots where the rival scores 7 to 10 points more than master (truth logs of 4 seeds each; docs/bench/local/pc-shield-fire note in the card)
+cuoq.Kakera 1.0 | b9-band3 | cuoq.Kakera_1.0.jar
+ers.nano.meroka.Meroka 1.8a | rank327-band4 | ers.nano.meroka.Meroka_1.8a.jar
+oog.micro.MagicD3 0.41 | rank240-band4 | oog.micro.MagicD3_0.41.jar
+stelo.MatchupWS 1.2c | rank107-band3 | stelo.MatchupWS_1.2c.jar
+suh.micro.MirrorPM 1.00 | rank393-band4 | suh.micro.MirrorPM_1.00.jar
