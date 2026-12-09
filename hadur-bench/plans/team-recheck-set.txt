@@ -1,0 +1,20 @@
+# pc-team-recheck (BENCH-364): the 18 teams the shipped team table or the fitted aims name, lines as in team-census46.txt.
+# Table entries: OgiTeam, CombatTeam, FirestarterTeam, ShadowTeam, AlephTeam, NightmareTeam, Polylunar, TroodonPack, GrofGroup, TeamDeathTeam, ImpactTeam, Xmen, ArmyOfShiz, DemoniacNimrods. Fitted aims only: RadnorMedSchool, HOFSwarm, TMNR, FourProphetsAndADiscliple.
+cz.libors.OgiTeam v1 | team-0 | cz.libors.OgiTeam_v1.jar
+mn.CombatTeam 3.25.0 | team-1 | mn.CombatTeam_3.25.0.jar
+cb.fire.FirestarterTeam 2.0 | team-2 | cb.fire.FirestarterTeam_2.0.jar
+abc.ShadowTeam 3.83 | team-3 | abc.ShadowTeam_3.83.jar
+rz.AlephTeam 0.34 | team-4 | rz.AlephTeam_0.34.jar
+ustimaw.NightmareTeam 3.3 | team-5 | ustimaw.NightmareTeam_3.3.jar
+ags.polylunar.Polylunar 1.6 | team-7 | ags.polylunar.Polylunar_1.6.jar
+myl.micro.TroodonPack 1.10 | team-15 | myl.micro.TroodonPack_1.10.jar
+gh.nano.GrofGroup 1.1 | team | gh.nano.GrofGroup_1.1.jar
+amz.TeamDeathTeam 1 | team | amz.TeamDeathTeam_1.jar
+mn.nano.perceptual.ImpactTeam 1.3.0 | team | mn.nano.perceptual.ImpactTeam_1.3.0.jar
+florent.XSeries.Xmen 0.9 | team-6 | florent.XSeries.Xmen_0.9.jar
+kawigi.micro.ArmyOfShiz 1.1 | team-9 | kawigi.micro.ArmyOfShiz_1.1.jar
+cx.mini.DemoniacNimrods 0.50 | team-13 | cx.mini.DemoniacNimrods_0.50.jar
+radnor.RadnorMedSchool 1.0 | team-18 | radnor.RadnorMedSchool_1.0.jar
+rz.HOFSwarm 1.1 | team-10 | rz.HOFSwarm_1.1.jar
+tmnr.TMNR 1.01 | team-14 | tmnr.TMNR_1.01.jar
+jeremyreeder.collective.FourProphetsAndADiscliple 5 | team | jeremyreeder.collective.FourProphetsAndADiscliple_5.jar
