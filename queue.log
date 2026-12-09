@@ -8,3 +8,8 @@
 12:37:48 livematch exit=0 in 499 s
 12:37:48 start lock
 12:37:48 watching lock: 4 stop rule(s)
+12:52:27 lock exit=0 in 879 s
+12:52:27 start stage
+12:52:36 stage exit=0 in 8 s
+12:52:36 start lock-rv8
+12:52:36 watching lock-rv8: 4 stop rule(s)

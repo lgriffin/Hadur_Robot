@@ -1,12 +1,12 @@
 # Queue pc-locks62: progress
 
-Updated 2026-12-09 12:42:44 PC time (12:42 UTC), runner pid 49688.
+Updated 2026-12-09 12:57:51 PC time (12:57 UTC), runner pid 49688.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
-- `lock` running
-- `stage` pending
-- `lock-rv8` pending
+- `lock` done, exit 0 in 15 min
+- `stage` done, exit 0 in 0 min
+- `lock-rv8` running
 - `gate` pending
 - `pr` pending
 
@@ -36,25 +36,46 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**524 of 1536 battles** (34%), 0 failed. Running 5 min, 6374 battles/h, about 10 min left (ends ~12:52 PC time). Last battle 0 min ago.
-Skipped turns a battle: 15.3 overall, first 100 16.7, last 100 14.8; engine disables 3.
+**1536 of 1536 battles** (100%), 0 failed. Running 15 min, 6291 battles/h, about 0 min left (ends ~12:52 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.1 overall, first 100 16.7, last 100 14.5; engine disables 3.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 261 | 0 | 93.27 | - | - | - | 15.1 |
-| aa | 263 | 0 | 93.19 | -0.00 (16 robots) | ±0.00 | -0.01 .. +0.00 | 15.5 |
+| c | 768 | 0 | 93.19 | - | - | - | 15.0 |
+| aa | 768 | 0 | 93.19 | -0.00 (16 robots) | ±0.00 | -0.00 .. +0.00 | 15.3 |
 
 APS = mean difference over the robots read x 16 panel robots / 1217 pairings.
-A/A: aa - c -0.08 pts over 16 robots; 1% band ±0.72 (inside).
+A/A: aa - c -0.00 pts over 16 robots; 1% band ±0.42 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 524 |
+| `fails 30` | halt | ok | 0 failed of 1536 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 15.0 a battle over the last 24 (first 24: 19.7) |
+| `skips 60 over 24` | halt | ok | 12.4 a battle over the last 24 (first 24: 19.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1012 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### lock-rv8
+
+**1344 of 1536 battles** (88%), 0 failed, 768 read back from an earlier run. Running 5 min, 6590 battles/h, about 2 min left (ends ~12:59 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.9 overall, first 100 16.7, last 100 15.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 768 | 0 | 93.19 | - | - | - | 15.0 |
+| rv8 | 576 | 0 | 96.27 | +0.04 (16 robots) | ±0.01 | +0.02 .. +0.06 | 15.9 |
+
+APS = mean difference over the robots read x 16 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 1344 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 15.2 a battle over the last 24 (first 24: 19.8) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 192 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -69,4 +90,9 @@ Stopping now would leave 1012 battles unrun (about 10 min); every battle already
 12:37:48 livematch exit=0 in 499 s
 12:37:48 start lock
 12:37:48 watching lock: 4 stop rule(s)
+12:52:27 lock exit=0 in 879 s
+12:52:27 start stage
+12:52:36 stage exit=0 in 8 s
+12:52:36 start lock-rv8
+12:52:36 watching lock-rv8: 4 stop rule(s)
 ```
