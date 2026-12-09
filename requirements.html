@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 672 of 672 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 673 of 673 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2196,6 +2196,11 @@ traceability check reads. 672 of 672 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-353</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-revauto</code> card ([<code>hadur-bench/plans/pc-revauto.queue</code>](../../hadur-bench/plans/pc-revauto.queue)): a read-only run in which master, its A/A copy and master with <a class="req" href="requirements.html#MOVE-98">MOVE-98</a>&#x27;s reversal-timing detector on for every panel robot (arm <code>ra</code>, <code>mov.rev-auto=8</code>, <code>plans/pc-revauto.arms</code>) meet the 681 robots of <code>panel-sixref.txt</code> on 3 seeds from 641000, after the live-match check and a 40-robot one-seed pilot from 640900 that stops the card when <code>ra</code> is more than 0.5 points under c, and report each robot&#x27;s gain beside where the detector switched on (<code>tools/revtiming_read.py</code>) in a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRevAutoPlanTest.java">PcRevAutoPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-354">
+<div class="req-head"><span class="rid">BENCH-354</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks63</code> card ([<code>hadur-bench/plans/pc-locks63.queue</code>](../../hadur-bench/plans/pc-locks63.queue)): a round 63 lock of the learned aim prior (arm <code>fa8</code>, the config line <code>mov.faim=8,mov.faim-key=2</code>) on <code>synnalagma.test.MiniNeural 1.1</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks63PlanTest.java">PcLocks63PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-308">
 <div class="req-head"><span class="rid">BENCH-308</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
