@@ -97,6 +97,10 @@ public enum Knob {
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
     /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */
+    /** MOVE-98: the range inside which the surf's drive gains a steady drift away from the enemy, in px (0 when not set: off). */
+    MOV_RETREAT("mov.retreat", 0.0, 400.0, false),
+    /** MOVE-98: that drift's speed, px a tick (2 when not set). */
+    MOV_RETREAT_RATE("mov.retreat-rate", 0.5, 4.0, false),
     MOV_PLAN_FLOOR("mov.plan-floor", 0.0, 0.2, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives (0 when not set). */
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),

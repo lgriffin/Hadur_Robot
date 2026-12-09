@@ -100,6 +100,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
+| Movement | `mov.retreat` | 0 to 400 | MOVE-98: range inside which the surf's drive gains a steady drift away from the enemy, px (0, off) | none |
+| Movement | `mov.retreat-rate` | 0.5 to 4 | MOVE-98: that drift's speed, px a tick (2) | none |
 | Movement | `mov.plan` | 0 to 511 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans (0) | none |
 | Movement | `mov.plan-margin` | 0 to 0.5 | share of the incumbent plan's danger an alternative must undercut to replace it (0.1) | none |
 | Movement | `mov.plan-floor` | 0 to 0.2 | the least price the plan surf scores a path at; paths under it tie and the steady plan wins the tie (0, off) | none |

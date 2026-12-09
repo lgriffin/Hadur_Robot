@@ -27,7 +27,9 @@ import hadur117.core.move.PlanInterval;
 import hadur117.core.move.MirrorDrive;
 import hadur117.core.move.ClinchBreak;
 import hadur117.core.move.ContactSlide;
+import hadur117.core.physics.Angles;
 import hadur117.core.move.RamEscape;
+import hadur117.core.move.RetreatDrive;
 import hadur117.core.move.ShotDodgePlanner;
 import hadur117.core.move.SurfMover;
 import hadur117.core.physics.*;
@@ -1011,6 +1013,7 @@ public final class DuelController {
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
                 TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            if (retreatRange > 0) retreat(in, orders);
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -1215,6 +1218,10 @@ public final class DuelController {
     private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
+    /** MOVE-98: the range inside which the drive drifts away from the enemy, px (0 = off). */
+    private double retreatRange;
+    /** MOVE-98: the drift's speed, px a tick. */
+    private double retreatRate = 2.0;
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
     /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
@@ -1906,6 +1913,8 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
+        retreatRange = c.get(Knob.MOV_RETREAT, 0.0);
+        retreatRate = c.get(Knob.MOV_RETREAT_RATE, 2.0);
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
@@ -2812,6 +2821,20 @@ public final class DuelController {
         double y = lastEnemyLocation.y + Math.cos(lastEnemyState.heading) * d;
         return new Point2D.Double(Math.max(18, Math.min(fieldWidth - 18, x)),
             Math.max(18, Math.min(fieldHeight - 18, y)));
+    }
+
+    /** MOVE-98: while the enemy is inside {@code retreatRange}, the surf's drive gains a drift away from it. */
+    private void retreat(BotInput in, BotOrders.Builder orders) {
+        if (lastEnemyLocation == null) return;
+        if (in.location().distance(lastEnemyLocation) >= retreatRange) return;
+        BotOrders so = orders.build();
+        double[] d = RetreatDrive.blend(in.location().x, in.location().y, in.heading(),
+            lastEnemyLocation.x, lastEnemyLocation.y, so.bodyTurn(), so.ahead(),
+            so.maxVelocity(), retreatRate, battleField.width, battleField.height);
+        if (d == null) return;
+        orders.turnRight(d[0]);
+        orders.ahead(d[1]);
+        orders.maxVelocity(d[2]);
     }
 
     /** Our state now, as the predictor and the surf take it. */
