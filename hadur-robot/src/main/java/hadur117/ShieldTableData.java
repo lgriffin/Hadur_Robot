@@ -841,6 +841,9 @@ final class ShieldTableData {
             "bayen.nut.Squirrel 1.621",      // +3.9
             // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
             "mcb.Audace 1.3",                // +3.15
+            // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "spinnercat.CopyKat 1.2.3",      // +2.7 (with shd.stay=2000)
+            "ers.micro.speusippus.Speusippus 0.3", // +1.8 (with shd.stay=2000)
         };
     }
 
@@ -1986,7 +1989,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Twenty lines banked (PC rounds 49, 50, 55, 56, 57 and 58 to 60;
+     * and radar), laid over whatever the lists above set for that robot. Twenty-three lines banked (PC rounds 49, 50, 55, 56, 57 and 58 to 61;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2017,6 +2020,10 @@ final class ShieldTableData {
             "mov.stop-go=1,mov.stop-go-adapt=1 ary.Crisis 1.0", // +6.2
             "mov.dist=560 gf.Centaur.Centaur 0.6.7", // +2.0
             "shd.crossv=1 oog.micro.MagicD3 0.41", // +7.2
+            // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.stay=2000 spinnercat.CopyKat 1.2.3", // +2.7
+            "shd.stay=2000 ers.micro.speusippus.Speusippus 0.3", // +1.8
+            "pow.cap=0.5 rsalesc.mega.Knight 0.6.28", // +3.4
         };
     }
 }
