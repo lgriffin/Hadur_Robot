@@ -11,3 +11,7 @@
 02:20:23 progress scan: 958/1440 (67%) battles, 2564/h, ETA 11 min, 0 failed, skips 11.7/battle (last 100), aa +0.48, pla +0.15, pf5 -1.64, pf10 -3.72
 02:42:51 scan exit=0 in 2693 s
 02:42:51 start read
+03:11:38 read exit=0 in 1726 s
+03:11:38 start pr
+03:11:45 pr exit=0 in 7 s
+03:11:45 ALLDONE
