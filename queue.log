@@ -1,1 +1,10 @@
 19:31:44 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+19:31:44 start prep
+19:31:46 progress pushed to origin claude/pc-plan-tie-progress (every 15 min)
+19:36:15 prep exit=0 in 271 s
+19:36:15 start livematch
+19:36:15 watching livematch: 3 stop rule(s)
+19:36:47 progress livematch: 13/124 (10%) battles, 1494/h, ETA 4 min, 0 failed, skips 6.6/battle (last 100), bb +0.20
+19:44:16 livematch exit=0 in 480 s
+19:44:16 start scan
+19:44:16 watching scan: 4 stop rule(s)
