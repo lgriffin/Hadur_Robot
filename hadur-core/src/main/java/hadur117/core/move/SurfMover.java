@@ -1046,7 +1046,6 @@ public class SurfMover {
         planFloor = floor;
     }
 
-    /** MOVE-93: the price floor in force. */
     /** Lower is preferred: plans on the side we are driving now, then fewer flips. */
     private int tieRank(CommittedPlan p, long time) {
         int side = p.sideAt(time);
@@ -1054,6 +1053,7 @@ public class SurfMover {
         return (sameSide ? 0 : 10) + p.flipCount();
     }
 
+    /** MOVE-93: the price floor in force. */
     public double planFloor() {
         return planFloor;
     }

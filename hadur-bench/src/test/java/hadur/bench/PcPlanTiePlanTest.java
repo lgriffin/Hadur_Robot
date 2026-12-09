@@ -25,7 +25,8 @@ class PcPlanTiePlanTest {
         List<String> arms = Files.readAllLines(Path.of("plans/pc-plan-tie.arms")).stream()
             .filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(List.of("c", "aa", "pla", "pt0", "pt5", "pt10"), arms.stream().map(l -> l.split(" \\| ")[0]).toList());
-        assertTrue(queue.contains("pt0:769:0") && queue.contains("pt5:769:0.05") && queue.contains("pt10:769:0.1") && queue.contains("mov.plan-floor=$f"), "the two floors");
+        assertTrue(queue.contains("pt0:769:0") && queue.contains("pt5:769:0.05") && queue.contains("pt10:769:0.1") && queue.contains("mov.plan-floor=$f"), "the tie arms and floors");
+        assertTrue(queue.contains("mov.plan=$m,mov.plan-margin=0.1,mov.plan-trace=1") && queue.contains("mov.plan=$m,mov.plan-margin=0.1,mov.plan-floor=$f"), "every arm drives its own mode");
         assertTrue(queue.contains("--set panel-planscreen-learn.txt --seeds 12 --seed-base 691000") && !queue.contains("--no-truth-log --set panel-planscreen-learn.txt --seeds 12"), "truth logs stay on");
         assertTrue(queue.contains("tools/plan_read.py ${W}-scan/arms.tsv") && queue.contains("tools/plan_price.py ${W}-scan c $k"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-plan-tie.queue", queue), "BENCH-245 timing rule");
