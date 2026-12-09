@@ -23,13 +23,22 @@ final class HostWidth {
      */
     static final String LIVE_CPU_CONSTANT = "3272413";
 
+    /**
+     * A tighter turn time, in nanoseconds, as a typical live client calibrates (2656432 on the 4-core cloud box
+     * the live 3.26 client ran on). Hadur skips more turns here than at {@link #LIVE_CPU_CONSTANT}: on
+     * BlackSwans 0.60 the released 3.26 scores 94-98% at 3272413 and about 71% at this constant, and live read
+     * 72-75%. {@code --cpu-constant tight} pins it, to screen a card against CPU-hungry opponents.
+     */
+    static final String TIGHT_CPU_CONSTANT = "2656432";
+
     /** The kind of battle the options ask for, as the queue runner's variables name it. */
     static String kind(Map<String, String> opts) {
         return opts.containsKey("melee") ? "melee" : opts.containsKey("team") ? "team" : "duel";
     }
 
     /**
-     * Replaces {@code parallel=auto} by a width, {@code cpu-constant=live} by {@link #LIVE_CPU_CONSTANT}
+     * Replaces {@code parallel=auto} by a width, {@code cpu-constant=live} by {@link #LIVE_CPU_CONSTANT},
+     * {@code cpu-constant=tight} by {@link #TIGHT_CPU_CONSTANT}
      * and {@code cpu-constant=auto} by a constant (or
      * drops it, so the bench calibrates), and records where each came from under
      * {@code parallel-source} and {@code cpu-constant-source}. Other values are left alone.
@@ -53,6 +62,10 @@ final class HostWidth {
         if ("live".equalsIgnoreCase(opts.getOrDefault("cpu-constant", "").trim())) {
             opts.put("cpu-constant", LIVE_CPU_CONSTANT);
             opts.put("cpu-constant-source", "live: the turn time that matched LiteRumble (BENCH-245)");
+        }
+        if ("tight".equalsIgnoreCase(opts.getOrDefault("cpu-constant", "").trim())) {
+            opts.put("cpu-constant", TIGHT_CPU_CONSTANT);
+            opts.put("cpu-constant-source", "tight: the turn time of a live client that skips more turns");
         }
         if ("auto".equalsIgnoreCase(opts.getOrDefault("cpu-constant", "").trim())) {
             String cc = blankToNull(env.get("HADUR_BENCH_CPU_CONSTANT"));

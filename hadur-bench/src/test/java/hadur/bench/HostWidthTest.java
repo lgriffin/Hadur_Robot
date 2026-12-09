@@ -76,6 +76,16 @@ class HostWidthTest {
     }
 
     @Test
+    @Tag("BENCH-245")
+    @DisplayName("--cpu-constant tight pins the tighter live-client turn time, whatever the host says")
+    void tightConstant() {
+        Map<String, String> o = opts("cpu-constant", "tight");
+        HostWidth.resolve(o, Map.of("HADUR_BENCH_CPU_CONSTANT", "1488498"), 48);
+        assertEquals("2656432", o.get("cpu-constant"));
+        assertTrue(o.get("cpu-constant-source").startsWith("tight"));
+    }
+
+    @Test
     @Tag("BENCH-105")
     @DisplayName("--cpu-constant auto pins the host's constant, or leaves the engine to calibrate")
     void autoCpuConstant() {
