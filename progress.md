@@ -1,18 +1,73 @@
 # Queue pc-locks61: progress
 
-Updated 2026-12-09 10:51:06 PC time (10:51 UTC), runner pid 130976.
+Updated 2026-12-09 11:06:17 PC time (11:06 UTC), runner pid 130976.
 
-- `prep` pending
-- `livematch` pending
-- `lock` pending
+- `prep` done, exit 0 in 3 min
+- `livematch` done, exit 0 in 8 min
+- `lock` running
 - `stage` pending
 - `lock-kykz` pending
 - `lock-kc5` pending
 - `gate` pending
 - `pr` pending
 
+### livematch
+
+**124 of 124 battles** (100%), 0 failed. Running 8 min, 892 battles/h, about 0 min left (ends ~11:02 PC time). Last battle 0 min ago.
+Skipped turns a battle: 5.8 overall, first 100 5.2, last 100 6.0; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 62 | 0 | 69.50 | - | - | - | 10.1 |
+| bb | 62 | 0 | 84.37 | +0.38 (31 robots) | ±0.07 | +0.27 .. +0.48 | 1.5 |
+
+APS = mean difference over the robots read x 31 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 124 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 569 h before this step started: check it is not stale
+
+> warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 556 h before this step started: check it is not stale
+
+### lock
+
+**141 of 1152 battles** (12%), 0 failed. Running 4 min, 2029 battles/h, about 30 min left (ends ~11:36 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.1 overall, first 100 11.4, last 100 10.3; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 69 | 0 | 79.17 | - | - | - | 11.4 |
+| aa | 72 | 0 | 79.50 | +0.00 (11 robots) | ±0.01 | -0.01 .. +0.02 | 10.7 |
+
+APS = mean difference over the robots read x 12 panel robots / 1217 pairings.
+A/A: aa - c +0.33 pts over 11 robots; 1% band ±1.39 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 141 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 10.2 a battle over the last 24 (first 24: 14.5) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 1011 battles unrun (about 30 min); every battle already fought is kept and a rerun resumes from it.
+
 ### Queue log (last lines)
 
 ```
 10:51:06 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+10:51:06 start prep
+10:51:09 progress pushed to origin claude/pc-locks61-progress (every 15 min)
+10:53:46 prep exit=0 in 159 s
+10:53:46 start livematch
+10:53:46 watching livematch: 3 stop rule(s)
+10:54:08 progress livematch: 5/124 (4%) battles, 811/h, ETA 9 min, 0 failed, skips 4.6/battle (last 100), bb +0.07
+11:02:07 livematch exit=0 in 500 s
+11:02:07 start lock
+11:02:07 watching lock: 4 stop rule(s)
 ```
