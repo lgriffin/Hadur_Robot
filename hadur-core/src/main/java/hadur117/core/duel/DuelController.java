@@ -2793,7 +2793,7 @@ public final class DuelController {
      * change in whether the gun counts as reversal-timed is logged as policy {@code revtiming}.
      */
     private void learnReversalTiming(long time, Wave wave, double heading) {
-        if (!surfMover.reversalTimingOn()) return;
+        if (!surfMover.reversalAutoLearning()) return;
         ReversalTiming timing = surfMover.reversalTiming();
         boolean was = timing.keyed();
         timing.observe(wave.targetTicksSinceReversal, wave.guessFactor(heading));

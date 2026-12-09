@@ -202,12 +202,21 @@ public class SurfMover {
      */
     public void setReversalPrior(double weight) {
         reversalPrior = weight;
+        reversalPriorSet = true;
     }
 
-    /** MOVE-97: the reversal-timed prior's weight in force, 0 off; MOVE-98's learned weight once its gun keys. */
+    /**
+     * MOVE-97: the reversal-timed prior's weight in force, 0 off. A set {@code mov.rev-prior}, 0
+     * included, stands; otherwise MOVE-98's learned weight once its gun keys.
+     */
     public double reversalPrior() {
-        if (reversalPrior > 0) return reversalPrior;
-        return reversalAuto > 0 && reversalTiming.keyed() ? reversalAuto : 0;
+        if (reversalPriorSet) return reversalPrior;
+        return reversalAutoLearning() && reversalTiming.keyed() ? reversalAuto : 0;
+    }
+
+    /** MOVE-98: whether the detector decides the prior, i.e. it is set and no fixed prior stands over it. */
+    public boolean reversalAutoLearning() {
+        return reversalAuto > 0 && !reversalPriorSet;
     }
 
     /**
@@ -222,7 +231,7 @@ public class SurfMover {
 
     /** MOVE-97 and MOVE-98: whether enemy waves need our scans since reversal. */
     public boolean reversalTimingOn() {
-        return reversalPrior > 0 || reversalAuto > 0;
+        return reversalPrior > 0 || reversalAutoLearning();
     }
 
     /** MOVE-98: what the in-battle detector has learned of the enemy's gun. */
@@ -234,6 +243,7 @@ public class SurfMover {
     private final ReversalTiming reversalTiming = new ReversalTiming();
 
     private double reversalPrior;
+    private boolean reversalPriorSet;
 
     /** MOVE-97: the guess factor a reversal-timed gun fires at, {@code ticks} scans after our reversal. */
     static double reversalAimFactor(long ticks) {
