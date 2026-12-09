@@ -72,7 +72,7 @@ for jar in $JARS; do
     else
         rm -f "$DIR/$jar.part"
         failed=$((failed + 1))
-        echo "FAILED     $jar (no jar at $URL)" >&2
+        echo "FAILED     $jar (no jar from the mirror)" >&2
     fi
 done
 

@@ -56,8 +56,13 @@ foreach ($f in $files) {
 # BENCH-363: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place is not kept,
 # and one left in the directory by an earlier run is fetched again.
 function Test-Zip([string]$path) {
-    $b = [System.IO.File]::ReadAllBytes($path)
-    return ($b.Length -ge 2 -and $b[0] -eq 0x50 -and $b[1] -eq 0x4B)
+    $full = (Resolve-Path -LiteralPath $path).ProviderPath
+    $fs = [System.IO.File]::OpenRead($full)
+    try {
+        $b = New-Object byte[] 2
+        $n = $fs.Read($b, 0, 2)
+        return ($n -eq 2 -and $b[0] -eq 0x50 -and $b[1] -eq 0x4B)
+    } finally { $fs.Dispose() }
 }
 
 $downloaded = 0; $present = 0; $failed = 0
