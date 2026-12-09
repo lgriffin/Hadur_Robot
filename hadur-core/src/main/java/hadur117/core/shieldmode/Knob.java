@@ -99,7 +99,7 @@ public enum Knob {
     /** MOVE-99: which feature of our movement keys that prior: 1 wall ahead, 2 distance, 3 acceleration, 4 time since our speed changed by more than 0.5, 5 our energy (1 when not set). */
     MOV_FEATURE_AIM_KEY("mov.faim-key", 1, 5, true),
     /** MOVE-93: the committed-plan surf, a bit mask: 1 switches it on, the other bits are its parts (SurfMover.PLAN_*). */
-    MOV_PLAN("mov.plan", 0, 511, true),
+    MOV_PLAN("mov.plan", 0, 1023, true),
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
     /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */

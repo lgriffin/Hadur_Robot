@@ -1,0 +1,27 @@
+# PC card pc-team-anatomy (BENCH-365): hadur as the subject team against the TeamRumble field, 12 seeds from 47100, 12 rounds at the live turn time, no baseline. tools/team_tempo.py, team_gun.py and team_phases.py read it beside the other subject's run.
+--team
+true
+--seeds
+12
+--seed-base
+47100
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+live
+--set
+team-census46.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@aa.jar
+--robot
+hadur117.HadurTeam @V@aa
+--member
+hadur117.Hadur
+--out
+work/team-anatomy-@V@-hadur
+--report
+../docs/bench/local/team-anatomy-hadur.md

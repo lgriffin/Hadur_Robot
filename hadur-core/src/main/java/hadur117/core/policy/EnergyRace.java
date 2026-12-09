@@ -32,6 +32,8 @@ public final class EnergyRace {
 
     /** Score for the side left alive: survival 50, last survivor 10, about 20 kill bonus. */
     static final double ROUND_SWING = 80.0;
+    /** The prize the race plays for; {@link #ROUND_SWING} until a melee endgame arm sets another ({@link #swing}). */
+    private double swing = ROUND_SWING;
     /** The powers we choose among. */
     static final double[] POWERS = {0.1, 0.5, 1.0, 1.5, 1.95, 2.5, 3.0};
     /** Energy grid, finer at the low end. */
@@ -93,6 +95,20 @@ public final class EnergyRace {
      */
     public void minShots(int n) {
         minShots = Math.max(0, n);
+    }
+
+    /**
+     * MEND-7: the score the race plays for, for the side left alive. A melee's last duel pays about 140 for the round
+     * (50 for each robot that died after it, 10 for each before it) against a 1v1 round's 60, so a melee endgame arm
+     * may play for more than {@link #ROUND_SWING}. Re-solves the grid.
+     *
+     * @param prize the terminal value for the side left alive, above 0
+     */
+    public void swing(double prize) {
+        if (!(prize > 0) || Double.isInfinite(prize) || prize == swing) return;
+        swing = prize;
+        solved = false;
+        dirty = true;
     }
 
     /** Whether both sides have enough resolved shots for the race to decide. */
@@ -160,7 +176,7 @@ public final class EnergyRace {
     private void guess() {
         for (int i = 0; i < N; i++) {
             for (int j = 0; j < N; j++) {
-                value[i][j] = Math.max(-ROUND_SWING, Math.min(ROUND_SWING, GRID[i] - GRID[j]));
+                value[i][j] = Math.max(-swing, Math.min(swing, GRID[i] - GRID[j]));
             }
         }
     }
@@ -225,8 +241,8 @@ public final class EnergyRace {
     private double stateValue(Model m, int i, int j) {
         double eu = GRID[i];
         double et = GRID[j];
-        if (et <= 0) return eu > 0 ? ROUND_SWING : 0.0;
-        if (eu <= 0) return -ROUND_SWING;
+        if (et <= 0) return eu > 0 ? swing : 0.0;
+        if (eu <= 0) return -swing;
         double q = theirPowerAt(m, et);
         boolean ourFire = eu > POWERS[0];
         if (!ourFire && Double.isNaN(q)) return 0.0;
@@ -293,11 +309,11 @@ public final class EnergyRace {
         partSelf = 0;
         partRest = 0;
         if (et <= 0 && eu > 0) {
-            partRest = ROUND_SWING;
+            partRest = swing;
             return;
         }
         if (eu <= 0) {
-            partRest = et > 0 ? -ROUND_SWING : 0.0;
+            partRest = et > 0 ? -swing : 0.0;
             return;
         }
         int a = cell(eu);
@@ -337,8 +353,8 @@ public final class EnergyRace {
 
     /** The interpolated value at any pair of energies, terminal outside the grid. */
     private double interp(double eu, double et) {
-        if (et <= 0) return eu > 0 ? ROUND_SWING : 0.0;
-        if (eu <= 0) return -ROUND_SWING;
+        if (et <= 0) return eu > 0 ? swing : 0.0;
+        if (eu <= 0) return -swing;
         int a = cell(eu);
         int b = cell(et);
         double fa = frac(eu, a);

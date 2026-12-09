@@ -1,0 +1,27 @@
+# PC card pc-team-cpu (BENCH-363): arm client, robocode.cpu.constant 2660000, had subject, 12 seeds from 47000, 12 rounds, no baseline.
+--team
+true
+--seeds
+12
+--seed-base
+47000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+2660000
+--set
+plans/team-cpu-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@aa.jar
+--robot
+hadur117.HadurTeam @V@aa
+--member
+hadur117.Hadur
+--out
+work/team-cpu-@V@-client
+--report
+../docs/bench/local/team-cpu-client.md
