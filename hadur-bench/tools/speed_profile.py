@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How each arm drives while an enemy bullet is in the air: speed, stops, braking and reversals, by outcome.
 
-  python3 tools/speed_profile.py WORK CONTROL OUT.md [--arms A B ...] [--min-power 0.5] [--jobs 4]
+  python3 tools/speed_profile.py WORK CONTROL OUT.md [--arms A B ...] [--min-power 0.5] [--jobs 4] [--per-robot OUT.tsv]
 
 WORK is a bench out dir (arms.tsv, battles/<opponent>-<seed>-<arm>/truth.log.gz). For every enemy bullet of at least
 --min-power that hit us or missed (wall, or passed us) the truth log's velocity of ours is read from the tick it was fired
@@ -15,8 +15,10 @@ WORK is a bench out dir (arms.tsv, battles/<opponent>-<seed>-<arm>/truth.log.gz)
 OUT.md has one table per feature set: for each arm the mean over opponents (every opponent weighs the same) for all
 bullets, for those that hit and for those that missed, and the arm's difference from CONTROL. The read says whether the
 leaders drive our three options (full speed either way, stop) differently: a different mix of full speed, stops and brakes
-and a different reversal rate. Battles the bench marked failed or whose truth log cannot be read are left out; the tool
-stops with an error when the control or every other arm has no bullets.
+and a different reversal rate. --per-robot also writes one row per opponent and arm: its flights and the mean of each
+feature over all of them, for a read that needs a robot's own stops and speed (tools/posture_read.py). Battles the bench
+marked failed or whose truth log cannot be read are left out; the tool stops with an error when the control or every
+other arm has no bullets.
 """
 import argparse
 import collections
@@ -173,6 +175,20 @@ def write_md(path, acc, ctrl):
         f.write("\n".join(lines) + "\n")
 
 
+def write_per_robot(path, acc):
+    """One row per opponent and arm: flights, and the mean of each feature over all of that arm's flights."""
+    keys = sorted({(k[0], k[1]) for k in acc if k[2] == "all"})
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(["opp", "arm", "flights"] + FEATURES)
+        for opp, arm in keys:
+            cells = []
+            for feat in FEATURES:
+                n, total = acc.get((opp, arm, "all", feat), [0, 0.0])
+                cells.append("%.3f" % (total / n) if n else "")
+            w.writerow([opp, arm, acc.get((opp, arm, "all", "fire"), [0])[0]] + cells)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("work")
@@ -181,6 +197,7 @@ def main():
     ap.add_argument("--arms", nargs="*")
     ap.add_argument("--min-power", type=float, default=0.5)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--per-robot", help="also write one row per opponent and arm to this TSV")
     a = ap.parse_args()
     arms = list(a.arms) if a.arms else None
     if arms is not None and a.control not in arms:
@@ -192,6 +209,8 @@ def main():
         sys.exit("no bullets for control %s or for requested arm(s) %s in %s (arms seen: %s)" % (
             a.control, ", ".join(missing) or "any", a.work, ", ".join(sorted(have)) or "none"))
     write_md(a.out, acc, a.control)
+    if a.per_robot:
+        write_per_robot(a.per_robot, acc)
 
 
 if __name__ == "__main__":

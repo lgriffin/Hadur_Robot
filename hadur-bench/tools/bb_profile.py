@@ -6,6 +6,8 @@
 WORK is a bench out dir with arms.tsv and battles/<opponent>-<seed>-<arm>/truth.log.gz. One row per opponent with, for
 each arm, the mean distance (px), mean distance to the nearest wall (px), the share of ticks within 100 px of a wall,
 and the mean speed (px a tick), over the ok battles of the arm. A read of existing truth logs: no battle runs.
+An opponent is named as its battle folders name it (Opponent.slug(): every run of other characters than letters,
+digits and dots becomes one underscore), so a name with a hyphen in it is matched to its arms.tsv rows too.
 """
 import collections
 import csv
@@ -13,7 +15,13 @@ import glob
 import gzip
 import math
 import os
+import re
 import sys
+
+
+def slug(name):
+    """The opponent's name as the bench writes it into a battle folder's name (Opponent.slug())."""
+    return re.sub(r"[^A-Za-z0-9.]+", "_", name)
 
 
 def main():
@@ -24,7 +32,7 @@ def main():
     with open(os.path.join(work, "arms.tsv")) as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r["ok"].lower() in ("1", "true"):
-                ok.add((r["opponent"].replace(" ", "_"), r["seed"], r["arm"]))
+                ok.add((slug(r["opponent"]), r["seed"], r["arm"]))
     acc = collections.defaultdict(lambda: collections.defaultdict(list))
     for arm in arms:
         for d in sorted(glob.glob(os.path.join(work, "battles", "*-%s" % arm))):

@@ -1,0 +1,66 @@
+# pc-posture-read (BENCH-369): on each of the 227 opponents master scores under 90 against, which reference takes less bullet damage than master, what that edge is made of, and the
+# posture that follows. A measurement: no robot changes, nothing ships. The first card of the 1v1 plan to first place (three postures built as whole config lines).
+#
+# Why it should win (the PC card rule of 2026-11-03): Hadur 3.26 is 0.76 APS behind BeepBoop on the live ladder (94.06 against 94.82, 9 December), and on the bench BeepBoop's whole lead
+# sits with these 227 robots and is bullet damage taken. A posture is built on the robots it fits, so the robots have to be placed first. The tables on record place 131 of them already
+# (tools/posture_read.py on the leader trace of 8 December, docs/bench/local/2026-12-09_posture-read-on-record.md): TEMPO 57, RAIL 22, hold 20, SHIELD 16, KEEP-OUT 11, FIRE 5. On the 100
+# of those whose edge is split, the exemplar leads by 431 damage a round in all: 54% of it is hit rate, 36% is bullets it shoots down, 9% is weaker hits, 1% is fewer bullets fired; and of
+# the hit-rate gap on the 70 hit-led robots about a quarter is where it stood. This card traces the robots with no table, so all 227 are placed and each posture gets its anchors.
+#
+# Arms (plans/pc-posture-read.arms): c master 3.26, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, each on the 99 robots of panel-posture-read.txt for 4 seeds from 712000, 35
+# rounds, truth logs on. The panel is the 94 under-90 robots with no table on record and the 5 whose config line was banked after the leader trace; BeepBoop and DrussGT are not read
+# against themselves. The reads, one table each: leader_trace.py (damage taken and hit rate), bb_profile.py (range, wall, speed), path_compare.py (bullets by wall and distance bin, bullets
+# shot down, the hit-rate gap by place) and speed_profile.py --per-robot (stops). posture_read.py then joins them with the tables on record, the scan replacing a table for the robots it
+# fought, and writes one row a robot (pc-posture-read.tsv) with the counts and each posture's anchors (pc-posture-read.md). The truth logs take about 3 GB under ${W} (2.3 MB a battle).
+#
+# No gate: the read places robots and decides nothing else. The stops step reads the leader trace's own logs when the PC still has them, so the 131 robots read from tables get their
+# stops too; without them that column stays empty for those robots and nothing else changes.
+#
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in
+# 30 minutes. The references skip turns by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench
+# resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-posture-read --fresh
+# 124 live-match battles and 99 x 3 x 4 = 1,188 scan battles: about an hour at the 1,540 battles an hour the leader trace ran at. When it ends the card opens the results PR
+# claude/pc-posture-read-results.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-posture-read
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set leadertrace-refs.txt && ./fetch-opponents.sh --set panel-posture-read.txt && test -f opponents/jk.mega.DrussGT_3.1.20.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-posture-read-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-posture-read-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-posture-read.txt --seeds 4 --seed-base 712000 --arms plans/pc-posture-read.arms --out ${W}-scan --label pc-posture-read --shuffle-jobs
+  after: livematch
+  watch: field=99
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+tables | rm -f ${OUT}/pc-posture-read.tsv ${OUT}/pc-posture-read.md ${OUT}/pc-posture-read-trace.tsv ${OUT}/pc-posture-read-profile.tsv ${OUT}/pc-posture-read-path.* ${OUT}/pc-posture-read-speed* && python3 tools/leader_trace.py ${W}-scan ${OUT}/pc-posture-read-trace.tsv c bb dg && python3 tools/bb_profile.py ${W}-scan ${OUT}/pc-posture-read-profile.tsv c bb dg && python3 tools/path_compare.py ${W}-scan c ${OUT}/pc-posture-read-path.tsv --arms c bb dg --jobs 16 && python3 tools/speed_profile.py ${W}-scan c ${OUT}/pc-posture-read-speed.md --arms c bb dg --jobs 16 --per-robot ${OUT}/pc-posture-read-speed.tsv
+  after: scan
+  stop: stall 60m
+
+stops | if test -d work/pc-leader-trace-scan/battles; then python3 tools/speed_profile.py work/pc-leader-trace-scan c ${OUT}/pc-posture-read-speed-trace.md --arms c bb dg --jobs 16 --per-robot ${OUT}/pc-posture-read-speed-trace.tsv; else echo "work/pc-leader-trace-scan is missing: the robots read from tables keep an empty stopped column"; fi
+  after: tables
+  stop: stall 60m
+
+read | python3 tools/posture_read.py --field ${OUT}/pc-aps-check3-per-robot.tsv --ledger field-ledger.tsv --chargers panel-antiram.txt --source trace ${OUT}/pc-leader-trace-per-robot.tsv ${OUT}/pc-bb-profile-per-robot.tsv ${OUT}/pc-path-compare-leaders.tsv --source scan ${OUT}/pc-posture-read-trace.tsv ${OUT}/pc-posture-read-profile.tsv ${OUT}/pc-posture-read-path.tsv $(for f in ${OUT}/pc-posture-read-speed-trace.tsv ${OUT}/pc-posture-read-speed.tsv; do test -f $f && echo --speed $f; done) --out ${OUT}/pc-posture-read.tsv --md ${OUT}/pc-posture-read.md --title "Posture read: master against BeepBoop and DrussGT on the 227 opponents it scores under 90 against"
+  after: stops
+
+pr | bash tools/open_results_pr.sh claude/pc-posture-read-results "Posture read: which reference leads master on each hard opponent, by what, and the posture that follows" ${OUT}/pc-posture-read-livematch.md ${OUT}/pc-posture-read.md ${OUT}/pc-posture-read.tsv $(ls ${OUT}/pc-posture-read-trace.tsv ${OUT}/pc-posture-read-profile.tsv ${OUT}/pc-posture-read-path.* ${OUT}/pc-posture-read-speed* 2>/dev/null)
+  after: read
