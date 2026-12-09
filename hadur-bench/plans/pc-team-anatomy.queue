@@ -1,0 +1,53 @@
+# battle: team
+# Team: where the 0.91 APS bench gap to OgiTeam sits, team by team (BENCH-365). A read that ships nothing and changes no
+# robot code: it replaces the one-seed 3.22 gun figures the team line plan rests on, and puts both teams on one setting.
+# Why: the gap by family (20 STANDOFF teams hold 0.87 of it) was built from HadurTeam's three cards at 12 rounds and
+# OgiTeam's 2 Nov mirror at 10 rounds, and the per-team gun figures (their hit rate inside 200 px against overall)
+# come from one seed of 3.22, before six shipped team changes and the droid roster. This card fights OgiTeam and master
+# against the same teams, seeds and rounds on the same PC at the live turn time, traced, so the family gaps, the hit
+# rates by range and the kill order can be read from one measurement. No new tool: it runs the three readers the
+# team thread already has.
+#   taprep   build aa (master), write the args, fetch every census team
+#   tahad    HadurTeam aa vs the 45 census teams, 12 seeds from 47100, 12 rounds (540 battles)
+#   taogi    OgiTeam vs the 44 census teams without itself, the same seeds (528 battles)
+#   taread   tools/team_tempo.py (the four damage factors, kill order, first shot), tools/team_gun.py (hit rate by
+#            range, power and speed, both sides) and tools/team_phases.py (by enemies alive) -> docs/bench/local/team-anatomy*.md
+#   tapr     results PR on claude/pc-team-anatomy-results
+# 1,068 battles, about 2.7 h at the team rate. Every step resumes where it stopped.
+# What the result decides: the anchor values of every family line (range, full-power rate, aim fit) and the size of
+# each family's gap on one setting. If the STANDOFF gap leaves 0.87 APS by more than its interval, the line plan's
+# size is restated before any line is built.
+# The gun and phase readers print one block per opposing team, so each team is read on its own battles; the extra OgiTeam
+# matchup of HadurTeam shows as its own row (and in HadurTeam's totals), which the line plan's family gaps leave out. The
+# family gaps come from the two bench reports in the results PR (team-anatomy-hadur.md, team-anatomy-ogi.md), summed by
+# family as the plan defines them.
+# Stop rules on both battle steps (halt; every battle fought is kept and a rerun resumes): 20 failed battles, no
+# battle in 30 minutes, or 60+ skipped turns a battle over the last 200. A battle step's exit 1 (some battles failed)
+# lets the card go on: the readers use only battles both subjects finished.
+# Run it after pc-team-cpu has been read: if that card moves the constant, change `live` in plans/team-anatomy-*.args
+# to the constant it names before the run.
+# The team thread reads claude/pc-team-anatomy-results.
+#   ./queue.sh run pc-team-anatomy        (or  .\queue.ps1 run pc-team-anatomy)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+taprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && rm -f bisect/hadur117.HadurTeam_"$V"aa.jar && rm -f ${OUT}/team-anatomy*.md && mkdir -p work && rm -rf work/team-anatomy-"$V"-ogi work/team-anatomy-"$V"-hadur && rm -f work/team-anatomy-*.args && ./fetch-opponents.sh --set team-census46.txt && bash ./build-ablation.sh aa && for a in ogi hadur; do sed "s/@V@/$V/g" plans/team-anatomy-$a.args > work/team-anatomy-$a.args || exit 1; done && test -f bisect/hadur117.HadurTeam_"$V"aa.jar && test -f opponents/cz.libors.OgiTeam_v1.jar && mvn -q compile
+tahad  | mvn -q exec:java "-Dexec.args=@work/team-anatomy-hadur.args" || test $? -eq 1
+  after: taprep
+  watch: battles=540
+  stop: fails 20
+  stop: stall 30m
+  stop: skips 60 over 200
+taogi  | mvn -q exec:java "-Dexec.args=@work/team-anatomy-ogi.args" || test $? -eq 1
+  after: tahad
+  watch: battles=528
+  stop: fails 20
+  stop: stall 30m
+  stop: skips 60 over 200
+taread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && python3 tools/team_tempo.py --a "OgiTeam=cz.libors=work/team-anatomy-$V-ogi" --b "HadurTeam=hadur117=work/team-anatomy-$V-hadur" --out ${OUT}/team-anatomy-tempo.md && python3 tools/team_gun.py --ours hadur117 work/team-anatomy-$V-hadur > ${OUT}/team-anatomy-gun-hadur.md && python3 tools/team_gun.py --ours cz.libors work/team-anatomy-$V-ogi > ${OUT}/team-anatomy-gun-ogi.md && python3 tools/team_phases.py --subject hadur117 --tsv ${OUT}/team-anatomy-phases-hadur.tsv work/team-anatomy-$V-hadur/battles/* > ${OUT}/team-anatomy-phases-hadur.md && python3 tools/team_phases.py --subject cz.libors --tsv ${OUT}/team-anatomy-phases-ogi.tsv work/team-anatomy-$V-ogi/battles/* > ${OUT}/team-anatomy-phases-ogi.md
+  after: taogi
+tapr   | bash tools/open_results_pr.sh claude/pc-team-anatomy-results "Team: where the gap to OgiTeam sits, team by team" $(ls ${OUT}/team-anatomy*.md ${OUT}/team-anatomy*.tsv 2>/dev/null | grep -v smoke)
+  after: taread

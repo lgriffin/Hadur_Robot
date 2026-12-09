@@ -1,0 +1,27 @@
+# PC card pc-team-cpu (BENCH-363): arm ogipc, robocode.cpu.constant auto, ogi subject, 12 seeds from 47000, 12 rounds, no baseline.
+--team
+true
+--seeds
+12
+--seed-base
+47000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+auto
+--set
+plans/team-cpu-set-ogi.txt
+--robot-jar
+opponents/cz.libors.OgiTeam_v1.jar
+--robot
+cz.libors.OgiTeam v1
+--member
+cz.libors.Ogi
+--out
+work/team-cpu-@V@-ogipc
+--report
+../docs/bench/local/team-cpu-ogipc.md
