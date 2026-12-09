@@ -1,0 +1,48 @@
+# pc-plan-pad (BENCH-368): stage 3a.2 of the movement rebuild, a footprint pad on the plan surf's pricing, read on the 24 strong learners.
+# Arms (plans/pc-plan-pad.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pp3, pp6 and pp12 pla with
+# mov.plan-pad 0.03, 0.06 and 0.12: each path is priced on a footprint on the wave widened by that share of the wave's escape angle on each side (the leg published to the gun keeps the true footprint).
+# 12 seeds from 701000, 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03): pc-plan-tie (#1335) closed the floor and tie-break: pt0 -0.56 v c, pt5 -1.13, pt10 -3.07 share, taken +3% to +14%. A floor empties the cheapest price bins but the paths it
+# then picks among the tied ones are hit 15-22% at prices 0.1-0.3, because it throws away the price order below the floor. The cheapest decile of pla (mean price 0.024) is still hit 6.5% against master's 1.6% (pc-plan-price #1288):
+# the planner takes the minimum over a large family, and the winners are paths that thread a gap between data points. A global shrinkage cannot help (the same shrink on every path of a wave leaves the choice unchanged); a path-specific
+# one can: a wider footprint takes in the data either side of a gap, so a thin-data path costs what its neighbourhood costs and the order above the cheapest bins is kept. tools/plan_price.py reads the hit rate of the cheapest bins
+# (it should fall toward 2-4%) and tools/plan_read.py share and damage taken against c and aa.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-plan-pad --fresh
+# 124 live-match battles and 24 x 6 x 12 = 1,728 scan battles; the truth logs take about 3.5 GB under ${W}.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-plan-pad
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W}-cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for a in c:0:0 aa:0:0 pla:257:0 pp3:257:0.03 pp6:257:0.06 pp12:257:0.12; do IFS=: read s m p <<< "$a"; if [ "$m" = 0 ]; then k="mov.plan-trace=1"; elif [ "$p" = 0 ]; then k="mov.plan=$m,mov.plan-margin=0.1,mov.plan-trace=1"; else k="mov.plan=$m,mov.plan-margin=0.1,mov.plan-pad=$p,mov.plan-trace=1"; fi; grep -hv '^#' panel-planscreen-learn.txt | awk -F' [|] ' -v k="$k" 'NF {print k " " $1}' > ${W}-cfg/$s.txt && CONFIG=${W}-cfg/$s.txt CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done  && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-planscreen-learn.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-plan-pad-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-plan-pad-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --seed-base 701000 --arms plans/pc-plan-pad.arms --out ${W}-scan --label pc-plan-pad --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-pad, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-pad-share.md --tsv ${OUT}/pc-plan-pad-per-robot.tsv && for k in pla pp3 pp6 pp12; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-pad-price-$k.md || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-plan-pad-results "Plan surf footprint pad: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-pad-livematch.md ${OUT}/pc-plan-pad-share.md ${OUT}/pc-plan-pad-per-robot.tsv ${OUT}/pc-plan-pad-price-pla.md ${OUT}/pc-plan-pad-price-pp3.md ${OUT}/pc-plan-pad-price-pp6.md ${OUT}/pc-plan-pad-price-pp12.md
+  after: read

@@ -1,0 +1,7 @@
+# pc-plan-pad (BENCH-368) arms, every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the committed-plan surf (mov.plan=257, margin 0.1), pp3, pp6 and pp12 pla with mov.plan-pad 0.03, 0.06 and 0.12.
+c | hadur117.Hadur 3.26c | bisect/hadur117.Hadur_3.26c.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+pla | hadur117.Hadur 3.26pla | bisect/hadur117.Hadur_3.26pla.jar
+pp3 | hadur117.Hadur 3.26pp3 | bisect/hadur117.Hadur_3.26pp3.jar
+pp6 | hadur117.Hadur 3.26pp6 | bisect/hadur117.Hadur_3.26pp6.jar
+pp12 | hadur117.Hadur 3.26pp12 | bisect/hadur117.Hadur_3.26pp12.jar

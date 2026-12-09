@@ -49,4 +49,24 @@ class PlanTieTest {
             }
         }
     }
+
+    @Test
+    @Tag("MOVE-93")
+    @DisplayName("a footprint pad prices on a wider footprint but publishes the true one")
+    void padKeepsThePublishedLeg() {
+        PlanInterval plain = published(0.0);
+        PlanInterval padded = published(0.2);
+        assertEquals(plain.low, padded.low, 0.0);
+        assertEquals(plain.high, padded.high, 0.0);
+    }
+
+    private static PlanInterval published(double pad) {
+        MoveController moves = PlanPublishTest.moveController();
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.setPlanMode(SurfMover.PLAN_ON);
+        surf.setPlanPad(pad);
+        moves.addWave(PlanPublishTest.firingWave(SOURCE, ME));
+        surf.move(BotOrders.builder(), PlanPublishTest.at(ME, 40), moves, SOURCE, 2);
+        return moves.planIntervals().get(0);
+    }
 }
