@@ -135,6 +135,23 @@ public final class PowerPolicy {
     public static final double RESERVE = 0.1;
     /** END-4: the energy our side must keep above the enemy's once it can no longer fire. */
     public static final double END_4_MARGIN = 0.3;
+    /**
+     * MEND-7 (off): hold fire in a melee's final duel. With it on, off a team with one opponent left
+     * after the hand-off, only a shot that kills on a hit is fired and every other shot is held, so the
+     * survivor spends its own energy against our surf and the round goes to whoever has more left. The
+     * 1v1 probe of 5 October (docs/druss-route-plan.md) won 59% of rounds against DrussGT this way and
+     * lost on score; a melee's last duel pays 140 for the round against a duel's 60. Bench arm
+     * {@code mquiet} of the pc-melee-silence card (BENCH-361).
+     */
+    public static final boolean FINAL_DUEL_HOLD = false;
+    /**
+     * MEND-8 (off): with MEND-7, the held final duel stands at {@link #FINAL_DUEL_HOLD_RANGE} px, pinned
+     * hard, with the flattener views on. In the 1v1 probe a silent Hadur let DrussGT close from about
+     * 500 px to 393, and its hit rate rose from 9.7% to 15.9%. Bench arm {@code mquietfar}.
+     */
+    public static final boolean FINAL_DUEL_HOLD_FAR = false;
+    /** MEND-8: the distance the held final duel is pinned at, px. */
+    public static final double FINAL_DUEL_HOLD_RANGE = 750.0;
 
     /**
      * What the lead-aware regime (POW-7 to POW-9) asks of the gun's power: {@code OFF} leaves
@@ -317,6 +334,41 @@ public final class PowerPolicy {
         if (Double.isNaN(smallestEnemyPower) || !(enemyEnergy < smallestEnemyPower)) return false;
         if (!(ourEnergy > enemyEnergy)) return false;
         return ourEnergy - firePower - enemyEnergy < END_4_MARGIN;
+    }
+
+    /**
+     * MEND-7: whether a shot is held in a melee's final duel. With the hold on and the duel the last
+     * two robots of a melee, a shot is held unless a hit with it kills: the damage of {@code firePower}
+     * is at least the enemy's energy (a disabled enemy, at 0, is killed by any shot). The duel raises
+     * the shot to END-3's least power that kills where one shot can, so the finisher goes and every
+     * other shot waits.
+     *
+     * @param on whether the hold is switched on ({@link #FINAL_DUEL_HOLD})
+     * @param finalDuel whether this is a melee's final duel after the hand-off
+     * @param firePower the power the shot would leave at
+     * @param enemyEnergy their energy at the last scan
+     * @return whether to hold the shot
+     */
+    public static boolean holdsFinalDuelShot(boolean on, boolean finalDuel, double firePower,
+                                             double enemyEnergy) {
+        if (!on || !finalDuel) return false;
+        return !(Rules.getBulletDamage(firePower) >= enemyEnergy);
+    }
+
+    /**
+     * MEND-7: the power a held final duel aims its shot at. Where one shot can kill, that is END-3's
+     * least power that kills, also when the race or the gun chose less; otherwise the power is left
+     * as it was, and {@link #holdsFinalDuelShot} holds the shot.
+     *
+     * @param on whether the hold is switched on ({@link #FINAL_DUEL_HOLD})
+     * @param finalDuel whether this is a melee's final duel after the hand-off
+     * @param bulletPower the power chosen so far
+     * @param killPower END-3's least power that kills, or NaN when no single shot does
+     * @return the power to aim at
+     */
+    public static double finalDuelHoldPower(boolean on, boolean finalDuel, double bulletPower,
+                                            double killPower) {
+        return on && finalDuel && !Double.isNaN(killPower) ? killPower : bulletPower;
     }
 
     /**

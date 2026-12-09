@@ -716,6 +716,10 @@ public final class DuelController {
             emitPolicy(round, time, "power", bulletPower, Double.NaN,
                 end3 ? "end_3" : why.name().toLowerCase(Locale.ROOT));
         }
+        // MEND-7 (bench arm, off on master): a held final duel aims its finisher at the least power that
+        // kills, also where the race chose less; fireIfGunTurned holds every other shot.
+        bulletPower = PowerPolicy.finalDuelHoldPower(PowerPolicy.FINAL_DUEL_HOLD, endgameRace, bulletPower,
+            killPower);
         // RAM-1: a closing rammer's own speed toward us, not the raw change in distance (which
         // also moves with our own approach or retreat, and needs no per-tick division since
         // velocity already is one).
@@ -2219,12 +2223,18 @@ public final class DuelController {
         }
         if (now == Endgame.State.FINISH) stats.finishTicks++;
         if (now == Endgame.State.RAM) stats.ramTicks++;
+        // MEND-8 (bench arm, off on master): a held final duel of a melee stands at its own range, pinned hard,
+        // with the flattener views on (not while finishing).
+        boolean holdFarDuel = PowerPolicy.FINAL_DUEL_HOLD && PowerPolicy.FINAL_DUEL_HOLD_FAR
+            && meleeCharter && enemiesTotal > 1 && in.others() == 1;
+        boolean holdFar = holdFarDuel && now != Endgame.State.FINISH;
         // END-1 overrides the controller's target with the finishing distance, 150 px, off a duel only (FINISH_KEEP).
         // DIST-4: a pinned opponent's surf holds its pinned distance instead of DIST-1's (not while finishing).
-        surfMover.setDesiredDistance(!Double.isNaN(distPin) && now != Endgame.State.FINISH
+        surfMover.setDesiredDistance(holdFar ? PowerPolicy.FINAL_DUEL_HOLD_RANGE
+            : !Double.isNaN(distPin) && now != Endgame.State.FINISH
             ? distPin : distance.target(now == Endgame.State.FINISH && !duelOnly(MoveDesign.FINISH_KEEP, enemiesTotal)));
         // MOVE-79: a hard pin holds the surf's danger and attack angles to it (not while finishing).
-        surfMover.setHardPin(distPinHard && now != Endgame.State.FINISH);
+        surfMover.setHardPin(holdFar || (distPinHard && now != Endgame.State.FINISH));
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
         surfMover.setRammerActive(ramActive);
         // MOVE-80: against a listed opponent the flattener views flip on alternate regimes (a whole round, or
@@ -2239,6 +2249,9 @@ public final class DuelController {
             boolean hold = lastEnemyEnergy > 0 && lastRealBulletFireTime > 0 && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < fireGap && now != Endgame.State.FINISH;
             moveController.setFlattenerOff(!hold && !flatOn && MoveDesign.FLATTENER_OFF);
+        } else if (holdFarDuel) {
+            // MEND-8: the movement is flattened while the final duel is held far, and as usual while finishing.
+            moveController.setFlattenerOff(!holdFar && !flatOn && MoveDesign.FLATTENER_OFF);
         }
     }
 
@@ -2542,9 +2555,12 @@ public final class DuelController {
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
             && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
+        // MEND-7 (bench arm, off on master): in a melee's final duel only a shot that kills is fired.
+        boolean duelHold = !Double.isNaN(firePower) && PowerPolicy.holdsFinalDuelShot(PowerPolicy.FINAL_DUEL_HOLD,
+            meleeCharter && enemiesTotal > 1 && in.others() == 1, firePower, lastEnemyEnergy);
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
-                && mayFire && !end4 && !gapHold) {
+                && mayFire && !end4 && !gapHold && !duelHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
             lastGunWave.firingWave = true;

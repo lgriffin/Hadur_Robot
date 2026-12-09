@@ -1120,6 +1120,21 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
+        mquiet)
+            # MEND-7 hold fire in a melee's final duel (docs/requirements/melee.md): off a team with one
+            # opponent left after the hand-off, only a shot that kills is fired. Off on master. Duel and
+            # team fixtures bit for bit. Suffix qh.
+            edit "$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java" \
+                "public static final boolean FINAL_DUEL_HOLD = false;" "public static final boolean FINAL_DUEL_HOLD = true;"
+            version="${version}qh" ;;
+        mquietfar)
+            # MEND-7 with MEND-8: the held final duel stands at 750 px, pinned hard, with the flattener
+            # views on. Both off on master. Suffix qr.
+            edit "$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java" \
+                "public static final boolean FINAL_DUEL_HOLD = false;" "public static final boolean FINAL_DUEL_HOLD = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/policy/PowerPolicy.java" \
+                "public static final boolean FINAL_DUEL_HOLD_FAR = false;" "public static final boolean FINAL_DUEL_HOLD_FAR = true;"
+            version="${version}qr" ;;
         msurf)
             # The melee surfer (MMOVE-15), off a team only; duel and team fixtures bit for bit. It ships
             # on from 3.21, so on master msurf builds the robot as it is.
