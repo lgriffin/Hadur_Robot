@@ -1,0 +1,23 @@
+# PC card pc-melee-cpu (BENCH-361): one build on today's whole melee field, 46 fields x 4 fresh seeds (3391-3394), at the machine's CPU constant (auto) and at a live-like 2,660,000 ns. Template: mcprep writes work/melee-cpu-<arm>.args with @V@ = the robot.release in hadur-robot/pom.xml, @A@ = the arm's name (aa, bb, la, lb), @J@ = the jar copy it fights (aa or bb), @K@ = its CPU constant (auto or 2660000) and @C@ = the host's melee width; every arm fights the same fields and seeds, so the read pairs them battle for battle.
+--suite
+melee-census-317.txt
+--seeds
+4
+--seed-base
+3390
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+@K@
+--robot-jar
+bisect/hadur117.Hadur_@V@@J@.jar
+--robot
+hadur117.Hadur @V@@J@
+--out
+work/melee-cpu-@V@-@A@
+--report
+../docs/bench/local/melee-cpu-@A@.md
