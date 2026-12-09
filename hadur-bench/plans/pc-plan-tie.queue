@@ -39,8 +39,8 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-tie, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-tie-share.md ${OUT}/pc-plan-tie-per-robot.tsv --tsv ${OUT}/pc-plan-tie-per-robot.tsv && for k in pla pt0 pt5 pt10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-tie-price-$k.md || exit 1; done
+read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-tie, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-tie-share.md --tsv ${OUT}/pc-plan-tie-per-robot.tsv && for k in pla pt0 pt5 pt10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-tie-price-$k.md || exit 1; done
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-plan-tie-results "Plan surf tie-break and price floor: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-tie-livematch.md ${OUT}/pc-plan-tie-share.md ${OUT}/pc-plan-tie-price-pla.md ${OUT}/pc-plan-tie-price-pt0.md ${OUT}/pc-plan-tie-price-pt5.md ${OUT}/pc-plan-tie-price-pt10.md
+pr | bash tools/open_results_pr.sh claude/pc-plan-tie-results "Plan surf tie-break and price floor: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-tie-livematch.md ${OUT}/pc-plan-tie-share.md ${OUT}/pc-plan-tie-per-robot.tsv ${OUT}/pc-plan-tie-price-pla.md ${OUT}/pc-plan-tie-price-pt0.md ${OUT}/pc-plan-tie-price-pt5.md ${OUT}/pc-plan-tie-price-pt10.md
   after: read
