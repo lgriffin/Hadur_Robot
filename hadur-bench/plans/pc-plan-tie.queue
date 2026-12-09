@@ -1,0 +1,46 @@
+# pc-plan-tie (BENCH-360): the price floor card (pc-plan-floor, #1294) was confounded, so this reruns it cleanly. Stage 3a.1 of the movement rebuild, read on the 24 strong learners.
+# Arms (plans/pc-plan-tie.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pt0 pla with bit 512 (floor ties go to
+# the plan on the current side with the fewest flips, and the stop must beat the best plan strictly), pt5 and pt10 the same with mov.plan-floor 0.05 and 0.10. Bit 512 is off by default and changes nothing without it.
+# 12 seeds from 691000, 35 rounds, truth logs on.
+#
+# Why it should win (the PC card rule of 2026-11-03): in pc-plan-floor the floor was applied to the stop as well as to the plans, so every wave whose options all priced under the floor ended in a tie that the stop won,
+# and tied plans went to the first family member. pf5 and pf10 took 11% more damage, which is what stopping more looks like, so the idea that the cheapest paths are a winner's curse (hit 6.7% and 9.4% against master's 1.6%, pc-plan-price #1288)
+# has not been tested. pt0 shows what the strict stop alone does; pt5 and pt10 are the floor with the confound removed. tools/plan_price.py reads the hit rate of the cheapest bins (it should fall toward 2-4%) and tools/plan_read.py share and damage taken against c and aa.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-plan-tie --fresh
+# 124 live-match battles and 24 x 6 x 12 = 1,728 scan battles; the truth logs take about 3.5 GB under ${W}.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-plan-tie
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W}-cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for a in c:0:0 aa:0:0 pla:257:0 pt0:769:0 pt5:769:0.05 pt10:769:0.1; do IFS=: read s m f <<< "$a"; if [ "$m" = 0 ]; then k="mov.plan-trace=1"; elif [ "$f" = 0 ]; then k="mov.plan=$m,mov.plan-margin=0.1,mov.plan-trace=1"; else k="mov.plan=$m,mov.plan-margin=0.1,mov.plan-floor=$f,mov.plan-trace=1"; fi; grep -hv '^#' panel-planscreen-learn.txt | awk -F' [|] ' -v k="$k" 'NF {print k " " $1}' > ${W}-cfg/$s.txt && CONFIG=${W}-cfg/$s.txt CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done  && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-planscreen-learn.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-plan-tie-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-plan-tie-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-planscreen-learn.txt --seeds 12 --seed-base 691000 --arms plans/pc-plan-tie.arms --out ${W}-scan --label pc-plan-tie --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/plan_read.py ${W}-scan/arms.tsv --label "pc-plan-tie, 24 strong learners, 12 seeds" --out ${OUT}/pc-plan-tie-share.md ${OUT}/pc-plan-tie-per-robot.tsv --tsv ${OUT}/pc-plan-tie-per-robot.tsv && for k in pla pt0 pt5 pt10; do python3 tools/plan_price.py ${W}-scan c $k ${OUT}/pc-plan-tie-price-$k.md || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-plan-tie-results "Plan surf tie-break and price floor: share, damage taken and the hit rate of the cheapest paths, 24 learners" ${OUT}/pc-plan-tie-livematch.md ${OUT}/pc-plan-tie-share.md ${OUT}/pc-plan-tie-price-pla.md ${OUT}/pc-plan-tie-price-pt0.md ${OUT}/pc-plan-tie-price-pt5.md ${OUT}/pc-plan-tie-price-pt10.md
+  after: read
