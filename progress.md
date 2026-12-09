@@ -1,6 +1,6 @@
 # Queue pc-cross3: progress
 
-Updated 2026-12-08 23:48:43 PC time (23:48 UTC), runner pid 146292.
+Updated 2026-12-09 00:03:46 PC time (00:03 UTC), runner pid 146292.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -57,31 +57,30 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**3698 of 5238 battles** (71%), 0 failed. Running 1.3 h, 2670 battles/h, about 35 min left (ends ~00:23 PC time). Last battle 0 min ago.
-Skipped turns a battle: 27.2 overall, first 100 25.9, last 100 26.1; engine disables 592.
+**4352 of 5238 battles** (83%), 0 failed. Running 1.6 h, 2620 battles/h, about 20 min left (ends ~00:24 PC time). Last battle 0 min ago.
+Skipped turns a battle: 27.1 overall, first 100 25.9, last 100 23.8; engine disables 701.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1233 | 0 | 97.32 | - | - | - | 27.9 |
-| aa | 1232 | 0 | 97.19 | -0.13 (291 robots) | ±0.18 | -0.41 .. +0.15 | 26.5 |
-| cx | 1233 | 0 | 95.92 | -1.34 (291 robots) | ±0.60 | -2.26 .. -0.41 | 27.2 |
+| c | 1452 | 0 | 97.27 | - | - | - | 27.9 |
+| aa | 1450 | 0 | 97.16 | -0.10 (291 robots) | ±0.17 | -0.36 .. +0.15 | 26.4 |
+| cx | 1450 | 0 | 95.91 | -1.31 (291 robots) | ±0.59 | -2.21 .. -0.41 | 27.0 |
 
 APS = mean difference over the robots read x 291 panel robots / 291 pairings.
-A/A: aa - c -0.13 pts over 291 robots; 1% band ±0.33 (inside).
+A/A: aa - c -0.10 pts over 291 robots; 1% band ±0.31 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3698 |
+| `fails 30` | halt | ok | 0 failed of 4352 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms c` | halt | ok | 32.2 a battle over the last 100 (first 100: 28.1) |
+| `skips 60 over 100 arms c` | halt | ok | 28.4 a battle over the last 100 (first 100: 28.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1540 battles unrun (about 35 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 886 battles unrun (about 20 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-22:17:53 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 22:17:53 start prep
 22:17:55 progress pushed to origin claude/pc-cross3-progress (every 15 min)
 22:19:45 prep exit=0 in 111 s
@@ -96,4 +95,5 @@ Stopping now would leave 1540 battles unrun (about 35 min); every battle already
 22:29:27 watching screen: 4 stop rule(s)
 22:50:15 progress screen: 1013/5238 (19%) battles, 2924/h, ETA 1.4 h, 0 failed, skips 26.0/battle (last 100), aa -0.13, cx -1.37
 23:20:37 progress screen: 2454/5238 (47%) battles, 2842/h, ETA 59 min, 0 failed, skips 23.7/battle (last 100), aa -0.15, cx -1.40
+23:50:43 progress screen: 3789/5238 (72%) battles, 2666/h, ETA 33 min, 0 failed, skips 29.0/battle (last 100), aa -0.12, cx -1.35
 ```
