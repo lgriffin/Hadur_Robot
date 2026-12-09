@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-366: the plan-surf tie-break and price floor (plans/pc-plan-pad.queue): master, its A/A copy, the plan surf and tie-break arm and two floors on the 24 learners, truth logs on. */
+/** BENCH-368: the plan-surf tie-break and price floor (plans/pc-plan-pad.queue): master, its A/A copy, the plan surf and tie-break arm and two floors on the 24 learners, truth logs on. */
 class PcPlanPadPlanTest {
 
     @Test
-    @Tag("BENCH-366")
+    @Tag("BENCH-368")
     @DisplayName("pc-plan-pad: six arms on the 24 learners, truth logs on, plan_read and plan_price reads, a results PR")
     void planPadCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-plan-pad.queue"));

@@ -1,4 +1,4 @@
-# pc-plan-pad (BENCH-366): stage 3a.2 of the movement rebuild, a footprint pad on the plan surf's pricing, read on the 24 strong learners.
+# pc-plan-pad (BENCH-368): stage 3a.2 of the movement rebuild, a footprint pad on the plan surf's pricing, read on the 24 strong learners.
 # Arms (plans/pc-plan-pad.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pp3, pp6 and pp12 pla with
 # mov.plan-pad 0.03, 0.06 and 0.12: each path is priced on a footprint on the wave widened by that share of the wave's escape angle on each side (the leg published to the gun keeps the true footprint).
 # 12 seeds from 701000, 35 rounds, truth logs on.
