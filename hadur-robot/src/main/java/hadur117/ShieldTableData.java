@@ -1989,7 +1989,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Twenty-three lines banked (PC rounds 49, 50, 55, 56, 57 and 58 to 61;
+     * and radar), laid over whatever the lists above set for that robot. Forty lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 63;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2041,6 +2041,8 @@ final class ShieldTableData {
             "mov.rev-prior=8 takeBot.SpiralCrash 1.0", // +1.0
             "mov.rev-prior=8 ultra.Defender 1.2", // +3.7
             "mov.rev-prior=8 unarmedlad.nano.VirginSteele 2.2", // +3.6
+            // pc-locks round 63 (BENCH-354, PR #1317): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mov.faim=8,mov.faim-key=2 synnalagma.test.MiniNeural 1.1", // +1.8
         };
     }
 }
