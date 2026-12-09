@@ -106,6 +106,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.plan` | 0 to 1023 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans, 512 floor ties go to the plan on the current side with the fewest flips and the stop must beat the best plan strictly (0) | none |
 | Movement | `mov.plan-margin` | 0 to 0.5 | share of the incumbent plan's danger an alternative must undercut to replace it (0.1) | none |
 | Movement | `mov.plan-floor` | 0 to 0.2 | the least price the plan surf scores a path at; paths under it tie and the steady plan wins the tie (0, off) | none |
+| Movement | `mov.plan-pad` | 0 to 0.3 | the share of the wave's escape angle the plan surf widens each path's footprint by when it prices it, so a path that threads a gap between data points no longer looks free; the published leg is unchanged (0, off) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |

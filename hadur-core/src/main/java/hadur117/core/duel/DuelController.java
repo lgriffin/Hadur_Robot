@@ -1926,6 +1926,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
         if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));
+        if (c.has(Knob.MOV_PLAN_PAD)) surfMover.setPlanPad(c.get(Knob.MOV_PLAN_PAD, 0.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;

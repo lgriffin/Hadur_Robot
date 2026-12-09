@@ -151,6 +151,10 @@ public class SurfMover {
     private double planMargin = 0.1;
     /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie, the steady plan (first in the family) wins a tie among challengers and the incumbent keeps one (0 is off). */
     private double planFloor;
+    /** MOVE-93: the half-width, as a share of the wave's escape angle, a plan's footprint is widened by when it is priced; 0 is off. */
+    private double planPad;
+    /** The widening in force for the one wave being priced; 0 outside planDanger. */
+    private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
 
@@ -935,7 +939,11 @@ public class SurfMover {
     private double waveDanger(RobotState myState, MoveController moveCtrl, Wave surfWave,
                               int surfWaveIndex, List<RobotState> dangerStates,
                               Point2D.Double start, Point2D.Double passed) {
-        Wave.Intersection intersection = surfWave.preciseIntersection(dangerStates);
+        Wave.Intersection footprint = surfWave.preciseIntersection(dangerStates);
+        // MOVE-93: a plan priced on a gap between data points looks free; pricing it on a wider footprint
+        // takes in the data either side of the gap. The published leg keeps the true footprint.
+        Wave.Intersection intersection = footprint != null && scorePad > 0
+            ? new Wave.Intersection(footprint.angle, footprint.bandwidth + scorePad * surfWave.maxEscapeAngle()) : footprint;
         // The enemy's normalised hit rate is added to the views' score, so every wave from a
         // gun that hits us often weighs more, even where the views see no danger.
         double hitRate = moveCtrl.normalizedEnemyHitRate();
@@ -961,7 +969,7 @@ public class SurfMover {
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
-        lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
+        lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         double revWeight = reversalPrior();
@@ -1044,6 +1052,11 @@ public class SurfMover {
     /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
     public void setPlanFloor(double floor) {
         planFloor = floor;
+    }
+
+    /** MOVE-93: widen each plan's footprint on the wave by this share of the wave's escape angle when pricing it. */
+    public void setPlanPad(double pad) {
+        planPad = pad;
     }
 
     /** Lower is preferred: plans on the side we are driving now, then fewer flips. */
@@ -1212,7 +1225,13 @@ public class SurfMover {
             log.addState(predicted);
             predicted = planStep(predicted, candidate, destCw, destCcw);
         }
-        double danger = waveDanger(myState, moveCtrl, surfWave, 0, dangerStates, myState.location, passed.location);
+        scorePad = planPad;
+        double danger;
+        try {
+            danger = waveDanger(myState, moveCtrl, surfWave, 0, dangerStates, myState.location, passed.location);
+        } finally {
+            scorePad = 0;
+        }
         PlanInterval own = lastLeg;
         List<PlanInterval> nextChain = List.of();
         if (wavesToSurf > 1) {
