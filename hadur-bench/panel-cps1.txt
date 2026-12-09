@@ -1,6 +1,0 @@
-zyx.mega.YersiniaPestis 3.0 | rank34-band2 | zyx.mega.YersiniaPestis_3.0.jar
-abc.tron3.Tron 3.11 | rank102-band3 | abc.tron3.Tron_3.11.jar
-jk.precise.Wintermute 0.8 | rank30-band2 | jk.precise.Wintermute_0.8.jar
-gh.GresSuffurd 0.4.13 | rank17-band2 | gh.GresSuffurd_0.4.13.jar
-ur4n0.UR4NO 1.0 | rank119-band3 | ur4n0.UR4NO_1.0.jar
-ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar

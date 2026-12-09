@@ -1,4 +1,0 @@
-barontrozo.BaronTrozo 1.7.6 | rank173-band3 | barontrozo.BaronTrozo_1.7.6.jar
-ary.Crisis 1.0 | rank378-band4 | ary.Crisis_1.0.jar
-cf.OldMan.OldManXP 0.1 | b9-band5 | cf.OldMan.OldManXP_0.1.jar
-non.mega.NaN 0.1 | b9-band4 | non.mega.NaN_0.1.jar

@@ -1,1 +1,0 @@
-dmh.robocode.robot.PinkPanther 1.1 | bbg | dmh.robocode.robot.PinkPanther_1.1.jar
