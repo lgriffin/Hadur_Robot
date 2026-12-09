@@ -1,0 +1,60 @@
+# 1v1, cloud locks to the PC (BENCH-352), round 62: 48 fresh seeds at the live turn time.
+# Round 62 carries one lever, the reversal-timed aim prior (MOVE-97, config line mov.rev-prior=8, arm rv8), on sixteen robots. Each held a 16-seed cloud lock
+# (c and its A/A copy aa as controls, seeds 603000+ and 603200+) with a positive 95% low end against both, from +8.0 (slugzilla.Parallax) to +0.9 (takeBot.SpiralCrash);
+# the lines are in plans/locks62-pick.tsv. The knob is off by default, so every other robot plays as master.
+# Every robot on the panel carries the lever; aa reads each of them as its own A/A control.
+# The PC reads 48 fresh seeds from 215000 and a line ships only on the PC's own read.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: each line names one robot; every other robot, team and melee play bit for bit as master.
+#   - Cause: these opponents aim by the timing of our reversals; the prior spaces our reversals so their guesses miss more often.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-locks62 --fresh
+# 124 live-match battles and 16 robots x 2 arms x 48 = 1536 lock battles, plus 16 robots on rv8 (768): 124 + 1536 + 768 = 2428. Allow 5 hours.
+#
+set V = 3.25.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-locks62
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && python3 tools/lock_prep.py plans/locks62-pick.tsv panel-locks62.txt plans/pc-locks62.arms ${W}-prep && bash ${W}-prep/build.sh && test -f bisect/hadur117.Hadur_${V}rv8.jar && for a in rv8; do awk -F"\t" -v a=$a '$2 == a {print $1 " |"}' plans/locks62-pick.tsv > ${W}-prep/$a.names && grep -F -f ${W}-prep/$a.names panel-locks62.txt > ${W}-prep/$a.panel && grep "^$a |" ${W}-prep/lock.arms > ${W}-prep/$a.arms || exit 1; done && grep -E "^(c|aa) [|]" ${W}-prep/lock.arms > ${W}-prep/ctl.arms && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-locks62.txt && for j in $(grep -hv "^#" panel-locks62.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-locks62-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-locks62-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+lock | ./bench-top20.sh ${C} ${P} --set panel-locks62.txt --seeds 48 --seed-base 215000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks62 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+stage | for a in rv8; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
+  after: lock
+
+lock-rv8 | ./bench-top20.sh ${C} ${P} --set ${W}-prep/rv8.panel --seeds 48 --seed-base 215000 --arms ${W}-prep/rv8-c.arms --out ${W}-rv8 --label pc-locks62-pl --shuffle-jobs
+  after: stage
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+
+gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in rv8; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); rows=list(csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')); o=collections.Counter((r['arm'],r['opponent']) for r in rows if r.get('ok')=='true'); need={'rv8':['slugzilla.Parallax 0.1', 'ratosh.nano.Debo 1.36', 'stelo.FretNano 1.1', 'unarmedlad.nano.VirginSteele 2.2', 'cx.micro.Blur 0.2', 'shrub.Vapour v159', 'nz.jdc.nano.AralT 1.1', 'ultra.Defender 1.2', 'm3thos.mini.Eva01 0.5.5', 'sgp.ShiningBeetle 1.1', 'pulsar.Nanis 0.3', 'sgp.SleepingGoat 1.1', 'codemojo.nano.Woot 1.0', 'dmp.nano.Eve 3.41', 'dft.Guppy 1.0', 'takeBot.SpiralCrash 1.0']}; bad=[(x,n,o[(x,n)]) for a,ns in need.items() for n in ([ns] if isinstance(ns,str) else ns) for x in (a,'c','aa') if o[(x,n)] < 44]; sys.exit('a target robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks62-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks62-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks62-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks62-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms rv8 --out ${OUT}/$(date +%Y-%m-%d)_pc-locks62-lock-per-robot.md --out-tsv ${OUT}/pc-locks62-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms rv8 --out ${OUT}/$(date +%Y-%m-%d)_pc-locks62-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks62-lock-per-robot-$k.tsv || exit 1; done
+  after: lock-rv8
+
+pr | bash tools/open_results_pr.sh claude/pc-locks62-results "1v1 cloud locks, round 62 (reversal-timed aim prior on sixteen robots), 48 fresh PC seeds" ${OUT}/pc-locks62-livematch.md ${OUT}/*_pc-locks62-*.md ${OUT}/pc-locks62-lock-per-robot.tsv ${OUT}/pc-locks62-lock-per-robot-vc.tsv ${OUT}/pc-locks62-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-locks62-lock-pick.tsv' -size +0c)
+  after: gate
