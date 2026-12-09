@@ -2,7 +2,7 @@
 # Arms (plans/pc-stopgo-gun.arms): c master 3.26, aa its A/A copy, gt gun.trip=1, gf gun.free=1, gm gun.mix=1, gk gun.k=30, each on OldMan and NaN only.
 # 24 seeds from 667000, 35 rounds: 124 live-match battles and 2 robots x 6 arms x 24 = 288 scan battles.
 #
-# Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on the four stop-and-go robots (4 seeds each, 35 rounds) the gun gap is on OldMan and NaN only (BaronTrozo and Crisis: hit rates 16.3 v 16.8 and 30.6 v 28.2, no gap there, their loss is movement).
+# Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on the four stop-and-go robots (4 seeds each, 35 rounds) the gun gap is on OldMan and NaN only (raw hit rates over all shots, not matched by power) (BaronTrozo and Crisis: hit rates 16.3 v 16.8 and 30.6 v 28.2, no gap there, their loss is movement).
 # On OldMan and NaN both guns fire a shot every 16 ticks, the rival more of them at full power (85-87% of its shots at 3.0, master 64-68%), and the rival's bullets hit 35% (OldMan) and 44% (NaN) in the first 250 ticks against master's 26% and 34%.
 # The enemy is down to 8 and 1 energy at tick 250 against master's 19 and 3, and master then fires 680 and 350 more bullets at 6% and 2% into an enemy it cannot finish (the rival fires 121 and 8). The gap is aim, with some power: the card tries master's own aim knobs one at a time on those two robots.
 # Odds are open: neither robot has a gun line today, and the knobs are master's existing views, not the rival's.

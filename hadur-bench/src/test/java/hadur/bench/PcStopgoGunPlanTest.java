@@ -16,7 +16,7 @@ class PcStopgoGunPlanTest {
     @Test
     @Tag("BENCH-358")
     @DisplayName("pc-stopgo-gun: six arms, one gun knob each on two robots, live match first, a results PR")
-    void shieldPowerCardIsComplete() throws IOException {
+    void stopgoGunCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-stopgo-gun.queue"));
         String arms = Files.readString(Path.of("plans/pc-stopgo-gun.arms"));
         for (String a : new String[] {"c |", "aa |", "gt |", "gf |", "gm |", "gk |"}) {
