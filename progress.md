@@ -1,6 +1,6 @@
 # Queue pc-beep-score: progress
 
-Updated 2026-12-10 18:38:59 PC time (18:38 UTC), runner pid 110688.
+Updated 2026-12-10 18:54:06 PC time (18:54 UTC), runner pid 110688.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 8 min
@@ -34,34 +34,34 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**225 of 264 battles** (85%), 0 failed. Running 1.5 h, 114 battles/h, about 21 min left (ends ~18:59 PC time). Last battle 1 min ago.
-Skipped turns a battle: 7.9 overall, first 100 8.6, last 100 7.3; engine disables 3.
+**249 of 264 battles** (94%), 0 failed. Running 1.8 h, 100 battles/h, about 9 min left (ends ~19:03 PC time). Last battle 0 min ago.
+Skipped turns a battle: 7.8 overall, first 100 8.6, last 100 7.3; engine disables 3.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 21 | 0 | 41.87 | - | - | - | 9.5 |
-| aa | 22 | 0 | 43.32 | +1.45 (1 robots) | - | - | 11.5 |
-| ad | 19 | 0 | 19.02 | -23.60 (1 robots) | - | - | 7.3 |
-| bd | 19 | 0 | 21.32 | -21.29 (1 robots) | - | - | 7.7 |
-| cd | 21 | 0 | 40.51 | -2.10 (1 robots) | - | - | 9.5 |
-| ab | 21 | 0 | 21.48 | -21.13 (1 robots) | - | - | 7.0 |
-| ac | 21 | 0 | 20.11 | -22.50 (1 robots) | - | - | 5.8 |
-| bc | 21 | 0 | 21.78 | -20.83 (1 robots) | - | - | 6.9 |
-| abcd | 20 | 0 | 21.70 | -20.92 (1 robots) | - | - | 8.6 |
-| g60 | 19 | 0 | 22.79 | -19.82 (1 robots) | - | - | 6.7 |
-| g160 | 21 | 0 | 21.04 | -21.57 (1 robots) | - | - | 6.5 |
+| c | 23 | 0 | 42.45 | - | - | - | 9.6 |
+| aa | 23 | 0 | 43.48 | +1.03 (1 robots) | - | - | 11.5 |
+| ad | 23 | 0 | 18.86 | -24.11 (1 robots) | - | - | 7.0 |
+| bd | 22 | 0 | 20.85 | -22.12 (1 robots) | - | - | 7.4 |
+| cd | 24 | 0 | 40.72 | -2.25 (1 robots) | - | - | 9.3 |
+| ab | 23 | 0 | 21.49 | -21.48 (1 robots) | - | - | 6.9 |
+| ac | 22 | 0 | 20.16 | -22.81 (1 robots) | - | - | 5.8 |
+| bc | 23 | 0 | 21.69 | -21.27 (1 robots) | - | - | 7.0 |
+| abcd | 22 | 0 | 21.81 | -21.15 (1 robots) | - | - | 8.5 |
+| g60 | 21 | 0 | 22.64 | -20.32 (1 robots) | - | - | 6.8 |
+| g160 | 23 | 0 | 20.97 | -21.99 (1 robots) | - | - | 6.4 |
 
 APS = mean difference over the robots read x 1 panel robots / 1 pairings.
-A/A: aa - c +1.45 pts over 1 robots; 1% band ±2.52 (inside).
+A/A: aa - c +1.03 pts over 1 robots; 1% band ±2.43 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 225 |
+| `fails 30` | halt | ok | 0 failed of 249 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 6.3 a battle over the last 24 (first 24: 11.7) |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `skips 60 over 24` | halt | ok | 7.0 a battle over the last 24 (first 24: 11.7) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 39 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 15 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
