@@ -1,10 +1,10 @@
 # Queue pc-melee-cpu: progress
 
-Updated 2026-12-10 06:04:57 PC time (06:04 UTC), runner pid 130212.
+Updated 2026-12-10 06:20:04 PC time (06:20 UTC), runner pid 130212.
 
 - `mcprep` done, exit 0 in 2 min
-- `mcaa` running
-- `mcbb` pending
+- `mcaa` done, exit 0 in 17 min
+- `mcbb` running
 - `mcla` pending
 - `mcha` pending
 - `mcread` pending
@@ -12,15 +12,27 @@ Updated 2026-12-10 06:04:57 PC time (06:04 UTC), runner pid 130212.
 
 ### mcaa
 
-**140 of 184 battles** (76%), 0 failed. Running 13 min, 625 battles/h, about 4 min left (ends ~06:09 PC time). Last battle 0 min ago.
-Skipped turns a battle: 33.3 overall, first 100 33.2, last 100 33.8.
+**184 of 184 battles** (100%), 0 failed. Running 17 min, 639 battles/h, about 0 min left (ends ~06:08 PC time). Last battle 0 min ago.
+Skipped turns a battle: 32.2 overall, first 100 33.2, last 100 30.8.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 140 |
+| `fails 20` | halt | ok | 0 failed of 184 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 44 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### mcbb
+
+**108 of 184 battles** (59%), 0 failed. Running 11 min, 574 battles/h, about 8 min left (ends ~06:28 PC time). Last battle 0 min ago.
+Skipped turns a battle: 33.9 overall, first 100 33.9, last 100 33.0.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 20` | halt | ok | 0 failed of 108 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 76 battles unrun (about 8 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -32,4 +44,7 @@ Stopping now would leave 44 battles unrun (about 4 min); every battle already fo
 05:51:31 start mcaa
 05:51:31 watching mcaa: 2 stop rule(s)
 05:51:50 progress mcaa: 0/184 (0%) battles, 0 failed
+06:08:47 mcaa exit=0 in 1036 s
+06:08:47 start mcbb
+06:08:47 watching mcbb: 2 stop rule(s)
 ```
