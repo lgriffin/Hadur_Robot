@@ -113,15 +113,35 @@ class ConfigDuelTest {
 
     @Test
     @Tag("CONF-2")
-    @DisplayName("the orbit hold keeps the no-wave orbit on its side, so the drive differs from the plain orbit that picks afresh each tick")
+    @DisplayName("the orbit hold keeps the no-wave orbit on its side: it changes side far less than the plain orbit that picks afresh each tick")
     void orbitHoldKeepsTheSide() {
-        Seen plain = play(List.of("config: mov.plan-trace=1 a.B"), 1, 8);
-        Seen held = play(List.of("config: mov.orbit-hold=1.5,mov.plan-trace=1 a.B"), 1, 8);
-        boolean differs = false;
-        for (int i = 0; i < plain.orders().size() && !differs; i++) {
-            differs = plain.orders().get(i).bodyTurn() != held.orders().get(i).bodyTurn();
+        int plain = orbitSideChanges("config: mov.plan-trace=1 a.B");
+        int held = orbitSideChanges("config: mov.orbit-hold=1.5,mov.plan-trace=1 a.B");
+        assertTrue(plain > 20, "the plain orbit chatters on this scatter of positions: " + plain);
+        assertTrue(held < plain / 4, "the held orbit changes side rarely: " + held + " v " + plain);
+    }
+
+    /** The no-wave orbit's side changes (ORB trace lines) over 300 ticks at scattered positions. */
+    private static int orbitSideChanges(String line) {
+        List<String> trace = new ArrayList<>();
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, trace::add, null, null, ShieldList.parse(List.of(line)));
+        core.newRound(0);
+        for (long t = 1; t <= 300; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            double bearing = (t * 2.399963) % (2 * Math.PI) - Math.PI;
+            events.add(new BotEvent.Scan(ENEMY, bearing, 150 + (t * 37) % 400, 100, 8, 0));
+            core.tick(new BotInput(t, 0, 40 + (t * 97) % 720, 40 + (t * 53) % 520, (t * 0.7) % 6.28, 0, 100, 1.0, 0.1, 0, 0, 0, 1, events));
         }
-        assertTrue(differs, "the drive differs from the plain orbit");
+        int changes = 0;
+        String last = null;
+        for (String l : trace) {
+            if (!l.startsWith("ORB,")) continue;
+            String side = l.substring(l.lastIndexOf(',') + 1);
+            if (last != null && !side.equals(last)) changes++;
+            last = side;
+        }
+        return changes;
     }
 
     @Test
