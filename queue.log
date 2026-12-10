@@ -15,3 +15,9 @@
 07:51:01 slqh exit=0 in 626 s
 07:51:01 start slqr
 07:51:01 watching slqr: 2 stop rule(s)
+08:01:26 slqr exit=0 in 624 s
+08:01:26 start slread
+08:01:29 slread exit=0 in 2 s
+08:01:29 start slpr
+08:01:36 slpr exit=0 in 7 s
+08:01:36 ALLDONE

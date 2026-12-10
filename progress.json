@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-silence",
- "updated": 1796889603.130642,
+ "updated": 1796889696.8429046,
  "steps": {
   "slprep": {
    "status": "done",
@@ -27,14 +27,22 @@
    "end": "2026-12-10T07:51:01"
   },
   "slqr": {
-   "status": "running",
-   "start": "2026-12-10T07:51:01"
+   "status": "done",
+   "exit": 0,
+   "seconds": 624,
+   "end": "2026-12-10T08:01:26"
   },
   "slread": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2,
+   "end": "2026-12-10T08:01:29"
   },
   "slpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-10T08:01:36"
   }
  },
  "watched": [
@@ -152,8 +160,8 @@
   {
    "step": "slqr",
    "started": 1796889061.916113,
-   "updated": 1796889603.12411,
-   "elapsed": 541.2079970836639,
+   "updated": 1796889686.7188375,
+   "elapsed": 624.8027245998383,
    "expected": 96,
    "panel": null,
    "field": null,
@@ -161,20 +169,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 78,
+   "battles": 96,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 518.8393399822432,
-   "eta": 124.8941531731532,
-   "fraction": 0.8125,
-   "last_battle_age": 0.10697603225708008,
+   "rate": 553.1345917566913,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 0.9737083911895752,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 78"
+     "detail": "0 failed of 96"
     },
     {
      "rule": "stall 30m",
@@ -183,8 +191,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 33.12820512820513,
-   "skips_last100": 33.12820512820513
+   "skips_mean": 32.5,
+   "skips_last100": 32.5
   }
  ]
 }
