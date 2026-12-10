@@ -508,6 +508,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
+        lastChaffTime = -100;
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
         radarLock = Double.NaN;
@@ -1231,7 +1232,7 @@ public final class DuelController {
     private double gapEnergy;
     private double gapLead;
     private double gapRange;
-    private long lastChaffTime;
+    private long lastChaffTime = -100;
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
     /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
@@ -2570,6 +2571,7 @@ public final class DuelController {
                 && lastGunWave != null && !predictable && mayFire && in.energy() > 3
                 && in.time() - lastChaffTime >= 11) {
             orders.fire(0.1);
+            lastFiredPower = 0.1;  // the caller tracks the bullet and the gun's heat by the power fired
             lastChaffTime = in.time();
             return true;
         }
