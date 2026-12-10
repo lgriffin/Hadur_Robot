@@ -1,0 +1,5 @@
+# pc-plan-stp (BENCH-383) arms, every one with the per-tick record on (mov.plan-trace=1, which now also writes an STP record on every tick the stop wins): c master 3.26, aa its A/A copy, pla the committed-plan surf (mov.plan=257, margin 0.1), pls the same plan surf with no stop option (mov.plan=1, margin 0.1).
+c | hadur117.Hadur 3.26c | bisect/hadur117.Hadur_3.26c.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+pla | hadur117.Hadur 3.26pla | bisect/hadur117.Hadur_3.26pla.jar
+pls | hadur117.Hadur 3.26pls | bisect/hadur117.Hadur_3.26pls.jar
