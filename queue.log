@@ -1,1 +1,10 @@
 07:14:38 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+07:14:38 start slprep
+07:14:40 progress pushed to origin claude/pc-melee-silence-progress (every 15 min)
+07:17:34 slprep exit=0 in 176 s
+07:17:34 start slaa
+07:17:34 watching slaa: 2 stop rule(s)
+07:17:39 progress slaa: 0/96 (0%) battles, 0 failed
+07:29:05 slaa exit=0 in 690 s
+07:29:05 start slbb
+07:29:05 watching slbb: 2 stop rule(s)
