@@ -9,3 +9,11 @@
 16:00:32 start read
 16:00:32 watching read: 4 stop rule(s)
 16:22:23 progress read: 197/336 (59%) battles, 541/h, ETA 15 min, 0 failed, skips 8.0/battle (last 100), aa -0.36
+16:38:28 read exit=0 in 2275 s
+16:38:28 start incbb
+16:38:28 watching incbb: 3 stop rule(s)
+16:43:08 incbb exit=0 in 280 s
+16:43:08 start dginc
+16:43:08 watching dginc: 3 stop rule(s)
+16:46:14 dginc exit=0 in 186 s
+16:46:14 start ledger

@@ -1,13 +1,13 @@
 # Queue pc-four-read: progress
 
-Updated 2026-12-10 16:35:30 PC time (16:35 UTC), runner pid 130248.
+Updated 2026-12-10 16:50:37 PC time (16:50 UTC), runner pid 130248.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 9 min
-- `read` running
-- `incbb` pending
-- `dginc` pending
-- `ledger` pending
+- `read` done, exit 0 in 38 min
+- `incbb` done, exit 0 in 5 min
+- `dginc` done, exit 0 in 3 min
+- `ledger` running
 - `pr` pending
 
 ### livematch
@@ -36,33 +36,77 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### read
 
-**327 of 336 battles** (97%), 0 failed. Running 35 min, 550 battles/h, about 1 min left (ends ~16:36 PC time). Last battle 0 min ago.
-Skipped turns a battle: 6.5 overall, first 100 2.2, last 100 8.4; engine disables 0.
+**336 of 336 battles** (100%), 0 failed. Running 38 min, 510 battles/h, about 0 min left (ends ~16:38 PC time). Last battle 0 min ago.
+Skipped turns a battle: 6.6 overall, first 100 2.2, last 100 8.8; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 164 | 0 | 46.94 | - | - | - | 6.5 |
-| aa | 163 | 0 | 46.91 | -0.03 (7 robots) | ±1.77 | -2.73 .. +2.68 | 6.5 |
+| c | 168 | 0 | 47.02 | - | - | - | 6.6 |
+| aa | 168 | 0 | 46.89 | -0.13 (7 robots) | ±1.85 | -2.96 .. +2.70 | 6.6 |
 
 APS = mean difference over the robots read x 7 panel robots / 7 pairings.
-A/A: aa - c -0.03 pts over 7 robots; 1% band ±0.91 (inside).
+A/A: aa - c -0.13 pts over 7 robots; 1% band ±0.90 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 327 |
+| `fails 30` | halt | ok | 0 failed of 336 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms c` | halt | ok | 8.4 a battle over the last 100 (first 100: 5.3) |
+| `skips 60 over 100 arms c` | halt | ok | 8.5 a battle over the last 100 (first 100: 5.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 9 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### incbb
+
+**24 of 24 battles** (100%), 0 failed. Running 5 min, 308 battles/h, about 0 min left (ends ~16:43 PC time). Last battle 0 min ago.
+Skipped turns a battle: 5.5 overall, first 24 5.5, last 24 5.5; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| inc | 12 | 0 | 71.91 | +32.33 (1 robots) | - | - | 0.4 |
+| c | 12 | 0 | 39.57 | - | - | - | 10.7 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 24 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+> warning: arm inc's jar opponents/frst.Incognito_1.1.jar was built 122 h before this step started: check it is not stale
+
+### dginc
+
+**24 of 24 battles** (100%), 0 failed. Running 3 min, 464 battles/h, about 0 min left (ends ~16:46 PC time). Last battle 0 min ago.
+Skipped turns a battle: 3.8 overall, first 24 3.8, last 24 3.8; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| dg | 12 | 0 | 54.34 | +21.81 (1 robots) | - | - | 0.2 |
+| c | 12 | 0 | 32.53 | - | - | - | 7.4 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 24 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+> warning: arm dg's jar opponents/jk.mega.DrussGT_3.1.20.jar was built 405 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-15:50:05 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-15:50:05 start prep
-15:50:08 progress pushed to origin claude/pc-four-read-progress (every 15 min)
-15:51:20 prep exit=0 in 74 s
 15:51:20 start livematch
 15:51:20 watching livematch: 3 stop rule(s)
 15:52:07 progress livematch: 19/124 (15%) battles, 1447/h, ETA 4 min, 0 failed, skips 0.9/battle (last 100), bb +0.35
@@ -70,4 +114,12 @@ Stopping now would leave 9 battles unrun (about 1 min); every battle already fou
 16:00:32 start read
 16:00:32 watching read: 4 stop rule(s)
 16:22:23 progress read: 197/336 (59%) battles, 541/h, ETA 15 min, 0 failed, skips 8.0/battle (last 100), aa -0.36
+16:38:28 read exit=0 in 2275 s
+16:38:28 start incbb
+16:38:28 watching incbb: 3 stop rule(s)
+16:43:08 incbb exit=0 in 280 s
+16:43:08 start dginc
+16:43:08 watching dginc: 3 stop rule(s)
+16:46:14 dginc exit=0 in 186 s
+16:46:14 start ledger
 ```
