@@ -56,8 +56,8 @@ tight | ./bench-top20.sh ${C} --cpu-constant 1500000 ${P} --no-truth-log --set p
   stop: dead 8
   stop: stall 30m
 
-read | python3 tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv
+read | set -o pipefail; python3 tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv && python3 tools/shield_hold.py ${OUT}/pc-shield-hold-aa.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv --arm aa
   after: tight
 
-pr | bash tools/open_results_pr.sh claude/pc-shield-hold-results "Shield hold by CPU constant: held and broke share per shield robot at 3.27M, 2.66M and 1.5M ns" ${OUT}/pc-shield-hold-livematch.md ${OUT}/pc-shield-hold.tsv ${OUT}/pc-shield-hold.md
+pr | bash tools/open_results_pr.sh claude/pc-shield-hold-results "Shield hold by CPU constant: held and broke share per shield robot at 3.27M, 2.66M and 1.5M ns" ${OUT}/pc-shield-hold-livematch.md ${OUT}/pc-shield-hold.tsv ${OUT}/pc-shield-hold.md ${OUT}/pc-shield-hold-aa.tsv ${OUT}/pc-shield-hold-aa.md
   after: read
