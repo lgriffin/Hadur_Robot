@@ -34,7 +34,9 @@ class PcFourReadPlanTest {
         assertEquals(panel.size(), new HashSet<>(panel).size(), "no robot twice");
         Set<String> broken = Broken.names(Path.of(Broken.FILE));
         for (String n : panel) assertTrue(!broken.contains(n), n + " loads on the bench engine (BENCH-267)");
-        assertTrue(Files.readString(Path.of("plans/pc-four-read.arms")).contains("\nc | hadur117.Hadur " + version + " |"));
+        String arms = Files.readString(Path.of("plans/pc-four-read.arms"));
+        assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |") && arms.contains("\naa | hadur117.Hadur " + version + "aa |"));
+        assertTrue(queue.contains("hadur117.Hadur_${V}aa.jar"), "the A/A jar is built in prep");
         assertTrue(Files.readString(Path.of("plans/pc-four-read-inc.arms")).contains("\ninc | frst.Incognito 1.1 |"));
         assertTrue(Files.readString(Path.of("plans/pc-four-read-dg.arms")).contains("\ndg | jk.mega.DrussGT 3.1.20 |"));
         assertTrue(queue.contains("--set panel-four-read.txt --seeds 24 --seed-base 790000 --arms plans/pc-four-read.arms --out ${W}-read "), "24 seeds of c on the seven");
