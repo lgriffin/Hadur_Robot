@@ -1,14 +1,14 @@
 # Queue pc-four-read: progress
 
-Updated 2026-12-10 16:50:37 PC time (16:50 UTC), runner pid 130248.
+Updated 2026-12-10 16:52:50 PC time (16:52 UTC), runner pid 130248.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 9 min
 - `read` done, exit 0 in 38 min
 - `incbb` done, exit 0 in 5 min
 - `dginc` done, exit 0 in 3 min
-- `ledger` running
-- `pr` pending
+- `ledger` done, exit 0 in 6 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -107,10 +107,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-15:51:20 start livematch
-15:51:20 watching livematch: 3 stop rule(s)
-15:52:07 progress livematch: 19/124 (15%) battles, 1447/h, ETA 4 min, 0 failed, skips 0.9/battle (last 100), bb +0.35
-16:00:32 livematch exit=0 in 552 s
 16:00:32 start read
 16:00:32 watching read: 4 stop rule(s)
 16:22:23 progress read: 197/336 (59%) battles, 541/h, ETA 15 min, 0 failed, skips 8.0/battle (last 100), aa -0.36
@@ -122,4 +118,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 16:43:08 watching dginc: 3 stop rule(s)
 16:46:14 dginc exit=0 in 186 s
 16:46:14 start ledger
+16:52:42 ledger exit=0 in 387 s
+16:52:42 start pr
+16:52:50 pr exit=0 in 7 s
+16:52:50 ALLDONE
 ```

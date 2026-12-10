@@ -1,6 +1,6 @@
 {
  "plan": "pc-four-read",
- "updated": 1796921437.7550285,
+ "updated": 1796921570.0203445,
  "steps": {
   "prep": {
    "status": "done",
@@ -33,11 +33,16 @@
    "end": "2026-12-10T16:46:14"
   },
   "ledger": {
-   "status": "running",
-   "start": "2026-12-10T16:46:14"
+   "status": "done",
+   "exit": 0,
+   "seconds": 387,
+   "end": "2026-12-10T16:52:42"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-10T16:52:50"
   }
  },
  "watched": [

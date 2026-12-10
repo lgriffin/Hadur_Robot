@@ -17,3 +17,7 @@
 16:43:08 watching dginc: 3 stop rule(s)
 16:46:14 dginc exit=0 in 186 s
 16:46:14 start ledger
+16:52:42 ledger exit=0 in 387 s
+16:52:42 start pr
+16:52:50 pr exit=0 in 7 s
+16:52:50 ALLDONE
