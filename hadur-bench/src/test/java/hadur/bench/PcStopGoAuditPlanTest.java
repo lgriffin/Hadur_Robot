@@ -42,7 +42,7 @@ class PcStopGoAuditPlanTest {
         assertTrue(queue.contains("hadur117.Hadur_${V}off.jar"), "the off jar is checked in prep");
         assertTrue(queue.contains("--set panel-stopgo-audit.txt --seeds 16 --seed-base 236000 --arms plans/pc-stopgo-audit.arms --out ${W}-aud "));
         assertTrue(queue.contains("per_robot.py ${W}/arms-$k.tsv --arms off") && queue.contains("for k in vc vaa"), "the per-robot gate reads each control apart");
-        assertTrue(queue.contains("arm_pair.py ${W}-aud/arms.tsv --candidate off --baseline $k --robots"), "paired seed-by-seed intervals against c and aa");
+        assertTrue(queue.contains("arm_pair.py ${W}-aud/arms.tsv --candidate off --baseline $k --out"), "paired seed-by-seed intervals against c and aa");
         assertTrue(queue.contains("an arm lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: audit\n"), "the gate waits for the audit");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-stopgo-audit.queue", queue), "BENCH-245 timing rule");
