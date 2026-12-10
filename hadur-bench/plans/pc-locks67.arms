@@ -1,5 +1,5 @@
 # pc-locks67 (BENCH-384) round 67: c is master, aa its A/A copy; cx adds shd.cross=1 (SHIELD-42) for davidalves.net.DuelistMicro 1.22 and kenran.Bakko v1.0.1, cp adds pow.cap=0.3 for legrande.Grande 1.8.
 c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
 aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-cx | hadur117.Hadur 3.26cx | bisect/hadur117.Hadur_3.26cx.jar
+cx | hadur117.Hadur 3.26mtcx | bisect/hadur117.Hadur_3.26mtcx.jar
 cp | hadur117.Hadur 3.26cp | bisect/hadur117.Hadur_3.26cp.jar

@@ -41,7 +41,9 @@ class PcLocks67PlanTest {
         for (String n : panel) assertTrue(!broken.contains(n), n + " loads on the bench engine (BENCH-267)");
         String arms = Files.readString(Path.of("plans/pc-locks67.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |"));
-        for (String a : LEVERS) assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + a + " |"), "arms " + a);
+        // cx joins the shield list (slistadd,cfglist), so its jar is suffixed mt then cx
+        for (String a : LEVERS) assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + ("cx".equals(a) ? "mtcx" : a) + " |"), "arms " + a);
+        assertTrue(queue.contains("Hadur_${V}mtcx.jar") && queue.contains("Hadur_${V}cp.jar"), "prep checks the built jars");
         assertTrue(queue.contains("lock_prep.py plans/locks67-pick.tsv panel-locks67.txt plans/pc-locks67.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
