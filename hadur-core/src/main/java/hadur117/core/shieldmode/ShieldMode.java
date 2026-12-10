@@ -83,6 +83,10 @@ public final class ShieldMode {
     public static final int MAX_BASES = BASES + 1;
     /** How close a predicted heading must be to count as exact. */
     public static final double EXACT = 1e-5;
+    /** SHIELD-44: a hit this far off the heading its shield shot was planned against is off the aim, radians. */
+    static final double AIM_BAIL_ERROR = 0.003;
+    /** SHIELD-44: only the round's first this many enemy bullets can count as off-aim hits. */
+    static final int AIM_BAIL_WINDOW = 8;
     /** The sideways step taken on the tick before a shield fires. */
     public static final double WIGGLE = 0.1;
     /** SHIELD-22: the share of the widest shadow a cheaper plan needs to win with cheap on. */
@@ -361,6 +365,12 @@ public final class ShieldMode {
     private boolean yielded;
     /** SHIELD-36: leave the round after {@link #MAX_UNPREDICTED_HITS} unpredicted hits, with stay on (per-opponent list). */
     private boolean roundBail;
+    /** SHIELD-44: off-aim hits among the round's first bullets that leave the round; 0 off. */
+    private int aimBail;
+    /** SHIELD-44: off-aim hits this round. */
+    private int aimMissesThisRound;
+    /** SHIELD-44: the round was left on off-aim hits, so its later hits are the duel's. */
+    private boolean aimBailed;
     /** SHIELD-43: the second aim picker and shot planner, for an opponent a config line names. */
     private boolean crossv;
     private final CrossShield.Aim crossvAim = new CrossShield.Aim();
@@ -483,6 +493,8 @@ public final class ShieldMode {
         lastEnemyShot = 0;
         enemyMoved = false;
         roundOff = false;
+        aimMissesThisRound = 0;
+        aimBailed = false;
         opened = false;
         yielded = false;
         burst = 0;
@@ -671,6 +683,7 @@ public final class ShieldMode {
                 crossWildHits = (int) cfg.get(Knob.SHD_BAIL_HITS, CROSS_WILD_HITS);
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
+            aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -846,6 +859,8 @@ public final class ShieldMode {
         if (closeBreak && !opened && time <= BREAK_TICKS) return;
         // SHIELD-35: so is a hit taken while the drive is yielded.
         if (yielded) return;
+        // SHIELD-44: so is a hit taken after off-aim hits handed the round to the duel.
+        if (aimBailed && !wasActive) return;
         // SHIELD-43: only hits taken while shielding count towards its battle exit.
         if (crossv && !wasActive) return;
         budget.damageTaken(power);
@@ -867,6 +882,17 @@ public final class ShieldMode {
             return;
         }
         if (!active()) return;
+        // SHIELD-44: hits off the shot's planned heading among the round's first bullets mean the enemy aims off
+        // centre this round, which one shot cannot cover: the duel has the rest of the round.
+        if (aimBail > 0 && w != null && w.shieldFired && !Double.isNaN(w.planned) && w.ordinal < AIM_BAIL_WINDOW
+                && Math.abs(Angles.normalRelativeAngle(heading - w.planned)) > AIM_BAIL_ERROR
+                && ++aimMissesThisRound >= aimBail) {
+            aimBailed = true;
+            hitsThisRound++;
+            if (!predicted) unpredictedThisRound++;
+            leaveRound(time, "aim");
+            return;
+        }
         if (crossv) {
             // SHIELD-43: a run of strong hits the aim did not hold hands the round to the duel.
             burst = (burst << 1 | (wild ? 1 : 0)) & 63;
@@ -1219,6 +1245,7 @@ public final class ShieldMode {
             if (canFire(p, s)) {
                 shieldShotsThisRound++;
                 p.wave.shieldFired = true;
+                if (aimBail > 0) p.wave.planned = aimHeading(p.wave);
                 if (ownBullets.size() >= MAX_OWN_BULLETS) ownBullets.remove(0);
                 ownBullets.add(new double[] {p.power, s.gunHeading});
                 wiggleSide = -wiggleSide;

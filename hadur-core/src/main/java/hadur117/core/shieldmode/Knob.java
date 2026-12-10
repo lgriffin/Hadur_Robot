@@ -141,6 +141,8 @@ public enum Knob {
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
     SHD_CROSSV("shd.crossv", 0, 1, true),
+    /** SHIELD-44: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
+    SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
