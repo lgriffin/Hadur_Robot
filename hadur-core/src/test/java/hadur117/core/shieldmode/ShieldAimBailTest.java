@@ -95,4 +95,31 @@ class ShieldAimBailTest {
         shieldedHit(6, Math.PI + 0.02);
         assertTrue(mode.active(), "another opponent's line changes nothing");
     }
+
+    /** An enemy shot at {@code fireTime}, a shield bullet fired at it, and ticks on to {@code until} with no meeting. */
+    private void unmet(long fireTime, long until) {
+        for (long t = fireTime - 5; t <= fireTime; t++) scan(t);
+        mode.onEnemyShot(fireTime, 1.0);
+        double gun = 0;
+        double x = MY_X;
+        for (long t = fireTime + 1; t <= until; t++) {
+            ShieldMode.Command c = mode.tick(new ShieldMode.Situation(t, x, MY_Y, Math.PI / 2, gun, 0,
+                0.1, 100, ENEMY_X, ENEMY_Y, 100, 0, 1.9, false, true));
+            if (c == null) return;
+            gun += c.gunTurn;
+            x += c.ahead;
+        }
+    }
+
+    @Test
+    @Tag("SHIELD-45")
+    @DisplayName("with shd.aim-early=1 a shield shot that passed its meeting tick unmet ends the round before the bullet lands")
+    void unmetShotEndsTheRoundEarly() {
+        mode("shd.aim-bail=1,shd.aim-early=1 list.Target");
+        unmet(6, 28);
+        assertFalse(mode.active(), "the meeting tick passed with no interception");
+        mode("shd.aim-bail=1 list.Target");
+        unmet(6, 28);
+        assertTrue(mode.active(), "without aim-early only a hit counts");
+    }
 }

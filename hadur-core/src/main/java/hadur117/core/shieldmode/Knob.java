@@ -143,6 +143,8 @@ public enum Knob {
     SHD_CROSSV("shd.crossv", 0, 1, true),
     /** SHIELD-45: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
     SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
+    /** SHIELD-45 at 1: a shield shot that passed its meeting tick with no interception counts as off-aim before the bullet lands. */
+    SHD_AIM_EARLY("shd.aim-early", 0, 1, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
