@@ -1,5 +1,5 @@
 # 1v1, RAIL joint search (BENCH-378): the final-push plan's RAIL posture on the 25 robots of panel-rail.txt: the 23 RAIL robots of the posture read (dodge-study/posture-on-record-10dec.tsv, tools/posture_read.py) and Centaur, Gaff and Needle, which BeepBoop leads
-# by hit rate and wall use (cloud truth read of 10 Dec). Twelve joint draws across the plan's RAIL brackets (mov.rail 0.3-0.6, mov.dist 480-620 soft and hard, mov.wall-stick 100-160, mov.close-cost 2.5-4, pow.far-cap 1.4-2 with pow.far-range 400-550, rad.lock 1.5-2.5),
+# by hit rate and wall use (cloud truth read of 10 Dec). Twelve joint draws across the plan's RAIL brackets (mov.rail 0.3-0.6, mov.dist 480-620, soft only: hard pins lost 4 to 12 points on Wodan, MogBot and PhoenixOS in Box L's 10 Dec pilot, mov.wall-stick 100-160, mov.close-cost 2.5-4, pow.far-cap 1.4-2 with pow.far-range 400-550, rad.lock 1.5-2.5),
 # one config line per robot per arm (plans/rail-rNN.txt), beside c and its A/A copy aa.
 #
 # Why it should win (the PC card rule of 2026-11-03):
