@@ -1,0 +1,2 @@
+# BENCH-375 pc-four-read: Incognito 1.1 played whole as the bench subject, against BeepBoop 2.0 (livematch-bb.txt), to read its wall-bump routine.
+inc | frst.Incognito 1.1 | opponents/frst.Incognito_1.1.jar
