@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796899938.6711707,
+ "updated": 1796900220.4429247,
  "steps": {
   "taprep": {
    "status": "done",
@@ -21,14 +21,16 @@
    "end": "2026-12-10T05:48:44"
   },
   "taread": {
-   "status": "failed",
-   "exit": 126,
-   "seconds": 59,
-   "end": "2026-12-10T05:49:43"
+   "status": "done",
+   "exit": 0,
+   "seconds": 274,
+   "end": "2026-12-10T10:56:52"
   },
   "tapr": {
-   "status": "skipped",
-   "reason": "after taread"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-10T10:57:00"
   }
  },
  "watched": []

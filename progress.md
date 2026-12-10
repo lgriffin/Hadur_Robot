@@ -1,22 +1,16 @@
 # Queue pc-team-anatomy: progress
 
-Updated 2026-12-10 10:52:18 PC time (10:52 UTC), runner pid 157004.
+Updated 2026-12-10 10:57:00 PC time (10:57 UTC), runner pid 157004.
 
 - `taprep` done, exit 0 in 1 min
 - `tahad` done, exit 0 in 1.4 h
 - `taogi` done, exit 0 in 1.3 h
-- `taread` failed, exit 126 in 1 min
-- `tapr` skipped
+- `taread` done, exit 0 in 5 min
+- `tapr` done, exit 0 in 0 min
 
 ### Queue log (last lines)
 
 ```
-04:27:58 tahad exit=0 in 5181 s
-04:27:58 start taogi
-04:27:58 watching taogi: 3 stop rule(s)
-04:32:36 progress taogi: 12/528 (2%) battles, 155/h, ETA 3.3 h, 0 failed, skips 0.1/battle (last 100)
-05:02:51 progress taogi: 219/528 (41%) battles, 377/h, ETA 49 min, 0 failed, skips 0.1/battle (last 100)
-05:33:07 progress taogi: 401/528 (76%) battles, 369/h, ETA 21 min, 0 failed, skips 0.0/battle (last 100)
 05:48:44 taogi exit=0 in 4846 s
 05:48:44 start taread
 05:49:43 taread exit=126 in 59 s
@@ -26,4 +20,10 @@ Updated 2026-12-10 10:52:18 PC time (10:52 UTC), runner pid 157004.
 10:52:18 skip taprep (already exit=0)
 10:52:18 skip tahad (already exit=0)
 10:52:18 skip taogi (already exit=0)
+10:52:18 start taread
+10:52:21 progress pushed to origin claude/pc-team-anatomy-progress (every 15 min)
+10:56:52 taread exit=0 in 274 s
+10:56:52 start tapr
+10:57:00 tapr exit=0 in 7 s
+10:57:00 ALLDONE
 ```
