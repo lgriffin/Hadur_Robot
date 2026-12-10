@@ -1,1 +1,7 @@
 03:00:48 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+03:00:48 start taprep
+03:00:50 progress pushed to origin claude/pc-team-anatomy-progress (every 15 min)
+03:01:36 taprep exit=0 in 47 s
+03:01:36 start tahad
+03:01:36 watching tahad: 3 stop rule(s)
+03:01:49 progress tahad: 0/540 (0%) battles, 0 failed

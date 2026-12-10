@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796871648.8044164,
+ "updated": 1796872556.5861619,
  "steps": {
   "taprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 47,
+   "end": "2026-12-10T03:01:36"
   },
   "tahad": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-10T03:01:36"
   },
   "taogi": {
    "status": "pending"
@@ -18,5 +22,49 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tahad",
+   "started": 1796871696.3067923,
+   "updated": 1796872556.5796976,
+   "elapsed": 860.2729053497314,
+   "expected": 540,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 67,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 280.3761440120489,
+   "eta": 6073.26991388691,
+   "fraction": 0.12407407407407407,
+   "last_battle_age": 33.69618225097656,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 67"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 1 min ago"
+    },
+    {
+     "rule": "skips 60 over 200",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "67 of 200 battles to read"
+    }
+   ],
+   "skips_mean": 2.044776119402985,
+   "skips_last100": 2.044776119402985
+  }
+ ]
 }
