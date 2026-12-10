@@ -1,0 +1,2 @@
+# BENCH-375 pc-four-read: Incognito 1.1 as the opponent, for DrussGT 3.1.20 played whole (arm dg of plans/pc-four-read-dg.arms).
+frst.Incognito 1.1 | four | frst.Incognito_1.1.jar
