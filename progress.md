@@ -1,12 +1,12 @@
 # Queue pc-melee-silence: progress
 
-Updated 2026-12-10 07:44:54 PC time (07:44 UTC), runner pid 27052.
+Updated 2026-12-10 08:00:03 PC time (08:00 UTC), runner pid 27052.
 
 - `slprep` done, exit 0 in 3 min
 - `slaa` done, exit 0 in 12 min
 - `slbb` done, exit 0 in 11 min
-- `slqh` running
-- `slqr` pending
+- `slqh` done, exit 0 in 10 min
+- `slqr` running
 - `slread` pending
 - `slpr` pending
 
@@ -36,21 +36,31 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### slqh
 
-**24 of 96 battles** (25%), 0 failed. Running 4 min, 333 battles/h, about 13 min left (ends ~07:57 PC time). Last battle 1 min ago.
-Skipped turns a battle: 32.0 overall, first 24 32.0, last 24 32.0.
+**96 of 96 battles** (100%), 0 failed. Running 10 min, 551 battles/h, about 0 min left (ends ~07:51 PC time). Last battle 0 min ago.
+Skipped turns a battle: 32.6 overall, first 96 32.6, last 96 32.6.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 24 |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `fails 20` | halt | ok | 0 failed of 96 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 72 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### slqr
+
+**78 of 96 battles** (81%), 0 failed. Running 9 min, 519 battles/h, about 2 min left (ends ~08:02 PC time). Last battle 0 min ago.
+Skipped turns a battle: 33.1 overall, first 78 33.1, last 78 33.1.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 20` | halt | ok | 0 failed of 78 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 18 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-07:14:38 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-07:14:38 start slprep
 07:14:40 progress pushed to origin claude/pc-melee-silence-progress (every 15 min)
 07:17:34 slprep exit=0 in 176 s
 07:17:34 start slaa
@@ -62,4 +72,8 @@ Stopping now would leave 72 battles unrun (about 13 min); every battle already f
 07:40:35 slbb exit=0 in 689 s
 07:40:35 start slqh
 07:40:35 watching slqh: 2 stop rule(s)
+07:47:56 progress slqh: 60/96 (62%) battles, 490/h, ETA 4 min, 0 failed, skips 32.9/battle (last 100)
+07:51:01 slqh exit=0 in 626 s
+07:51:01 start slqr
+07:51:01 watching slqr: 2 stop rule(s)
 ```

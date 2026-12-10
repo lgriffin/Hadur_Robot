@@ -11,3 +11,7 @@
 07:40:35 slbb exit=0 in 689 s
 07:40:35 start slqh
 07:40:35 watching slqh: 2 stop rule(s)
+07:47:56 progress slqh: 60/96 (62%) battles, 490/h, ETA 4 min, 0 failed, skips 32.9/battle (last 100)
+07:51:01 slqh exit=0 in 626 s
+07:51:01 start slqr
+07:51:01 watching slqr: 2 stop rule(s)
