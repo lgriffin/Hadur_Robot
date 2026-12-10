@@ -97,6 +97,8 @@ public enum Knob {
     /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */
     MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
     /** CONF-3: the multiplier on the current way's danger when the surf weighs the two ways; over 1 it turns round sooner, under 1 it holds its way (1 when not set). */
+    /** MOVE-101: the margin, in radians, by which the other side's heading must be closer to straight away before the no-wave orbit changes side (0, side picked afresh each tick, when not set). */
+    MOV_ORBIT_HOLD("mov.orbit-hold", 0.05, 1.5, false),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
