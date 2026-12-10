@@ -79,6 +79,20 @@ class ConfigDuelTest {
         long chaff = play(List.of("config: pow.gap=100,pow.gap-chaff=1 a.B"), 1).orders().stream().filter(o -> o.firePower() == 0.1).count();
         assertEquals(0, plain, "no chaff without the switch");
         assertTrue(chaff >= 5 && chaff <= 28, "about one every 11 ticks of the held 100: " + chaff);
+        // A second round on the same core: the chaff clock restarts with the round (a late chaff shot of round one does not mute it).
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: pow.gap=100,pow.gap-chaff=1 a.B")));
+        long[] perRound = new long[2];
+        for (int round = 0; round < 2; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 120; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+                BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+                if (o.firePower() == 0.1) perRound[round]++;
+            }
+        }
+        assertTrue(perRound[0] > 0 && perRound[1] > 0, "chaff in both rounds: " + perRound[0] + ", " + perRound[1]);
         long lifted = play(List.of("config: pow.gap=100,pow.gap-chaff=1,pow.gap-range=500 a.B"), 1).orders().stream()
             .filter(o -> o.firePower() == 0.1).count();
         assertEquals(0, lifted, "the enemy at 400 px is inside gap-range 500, so the gap does not hold and no chaff goes");
