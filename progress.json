@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-cpu",
- "updated": 1796861485.224803,
+ "updated": 1796861738.0560832,
  "steps": {
   "tcprep": {
    "status": "done",
@@ -39,14 +39,22 @@
    "end": "2026-12-10T00:05:53"
   },
   "tcogilive": {
-   "status": "running",
-   "start": "2026-12-10T00:05:53"
+   "status": "done",
+   "exit": 0,
+   "seconds": 575,
+   "end": "2026-12-10T00:15:28"
   },
   "tcread": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1,
+   "end": "2026-12-10T00:15:30"
   },
   "tcpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-10T00:15:38"
   }
  },
  "watched": [
@@ -238,8 +246,8 @@
   {
    "step": "tcogilive",
    "started": 1796861153.0840027,
-   "updated": 1796861485.2173681,
-   "elapsed": 332.13336539268494,
+   "updated": 1796861728.9739447,
+   "elapsed": 575.8899419307709,
    "expected": 132,
    "panel": null,
    "field": null,
@@ -247,20 +255,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 49,
+   "battles": 132,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 531.1119519456901,
-   "eta": 562.5932515835275,
-   "fraction": 0.3712121212121212,
-   "last_battle_age": 1.237328290939331,
+   "rate": 825.1576653810095,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.4466676712036133,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 49"
+     "detail": "0 failed of 132"
     },
     {
      "rule": "stall 30m",
@@ -269,8 +277,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 0.061224489795918366,
-   "skips_last100": 0.061224489795918366
+   "skips_mean": 0.045454545454545456,
+   "skips_last100": 0.05
   }
  ]
 }

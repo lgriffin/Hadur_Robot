@@ -22,3 +22,10 @@
 00:05:53 tcogipc exit=0 in 584 s
 00:05:53 start tcogilive
 00:05:53 watching tcogilive: 2 stop rule(s)
+00:11:36 progress push failed (the run is unaffected; later failures not logged): git push: fatal: unable to access 'https://github.com/lgriffin/Hadur_Robot.git/': Could not resolve host: github.com
+00:15:28 tcogilive exit=0 in 575 s
+00:15:28 start tcread
+00:15:30 tcread exit=0 in 1 s
+00:15:30 start tcpr
+00:15:38 tcpr exit=0 in 7 s
+00:15:38 ALLDONE
