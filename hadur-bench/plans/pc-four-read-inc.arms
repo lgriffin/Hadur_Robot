@@ -1,0 +1,3 @@
+# BENCH-375 pc-four-read: Incognito 1.1 played whole (inc) and master 3.26 (c) against BeepBoop 2.0 (livematch-bb.txt), to read Incognito's wall-bump routine beside what master scores there.
+inc | frst.Incognito 1.1 | opponents/frst.Incognito_1.1.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
