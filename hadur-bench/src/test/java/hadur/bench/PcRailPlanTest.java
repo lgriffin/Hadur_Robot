@@ -45,7 +45,7 @@ class PcRailPlanTest {
             assertTrue(queue.contains(" " + a + " ") || queue.contains(" " + a + ";"), a + " is built in prep");
         }
         assertTrue(queue.contains("--set panel-rail.txt --seeds 8 --seed-base 810000 --arms plans/pc-rail.arms --out ${W}-scr "));
-        assertTrue(queue.contains("per_robot.py ${W}/arms-$k.tsv --arms r01 r02 r03 r04 r05 r06 r07 r08 r09 r10 r11 r12") && queue.contains("for k in vc vaa"), "the per-robot gate reads each control apart");
+        assertTrue(!queue.contains("per_robot.py") && queue.contains("--candidate aa --baseline c --max-abs 1.0") && queue.contains("rm -f ${OUT}/*_pc-rail-*.md ${OUT}/pc-rail-paired.tsv") && queue.contains("--out-tsv ${OUT}/pc-rail-paired.tsv"), "paired per-robot tables only, the aa band checked, old reports cleared before the gate writes");
         assertTrue(queue.contains("an arm lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: screen\n"), "the gate waits for the screen");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-rail.queue", queue), "BENCH-245 timing rule");

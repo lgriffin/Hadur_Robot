@@ -66,12 +66,22 @@ def main(argv=None):
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--robots", nargs="*", default=[])
     ap.add_argument("--out")
+    ap.add_argument("--out-tsv", help="append one row per --robots name: candidate, baseline, robot, paired seeds, mean, half-width")
+    ap.add_argument("--max-abs", type=float,
+                    help="exit 1 when the field mean differs from zero by more than this (control band for an A/A pair)")
     a = ap.parse_args(argv)
     text = report(a.arms, a.candidate, a.baseline, a.robots)
+    n, (m, h), lines = pair(a.arms, a.candidate, a.baseline, a.robots)
+    if a.out_tsv:
+        with open(a.out_tsv, "a", encoding="utf8") as f:
+            for name, k, mm, hh in lines:
+                f.write(f"{a.candidate}\t{a.baseline}\t{name}\t{k}\t{mm:.3f}\t{hh:.3f}\n")
     if a.out:
         with open(a.out, "a", encoding="utf8") as f:
             f.write("\n" + text)
     print(text)
+    if a.max_abs is not None and not abs(m) <= a.max_abs:
+        raise SystemExit(f"control band broken: {a.candidate} - {a.baseline} is {m:+.2f} over {n} robots, limit {a.max_abs}")
 
 
 if __name__ == "__main__":
