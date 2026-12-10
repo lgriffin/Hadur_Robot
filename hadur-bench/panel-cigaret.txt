@@ -1,3 +1,3 @@
-# pc-cigaret panel (BENCH-385): the two Cigaret robots BeepBoop shoots down 93-99% of the bullets of (cloud truth run 10 Dec)
+# pc-cigaret panel (BENCH-386): the two Cigaret robots BeepBoop shoots down 93-99% of the bullets of (cloud truth run 10 Dec)
 cx.CigaretBH 1.03 | shield | cx.CigaretBH_1.03.jar
 cx.mini.Cigaret 1.31 | shield | cx.mini.Cigaret_1.31.jar

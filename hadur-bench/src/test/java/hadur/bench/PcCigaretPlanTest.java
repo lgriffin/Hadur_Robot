@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-385: the CigaretBH and Cigaret shield pilot (plans/pc-cigaret.queue): c, aa, shield add and add plus crossing shield. */
+/** BENCH-386: the CigaretBH and Cigaret shield pilot (plans/pc-cigaret.queue): c, aa, shield add and add plus crossing shield. */
 class PcCigaretPlanTest {
 
     private static List<String> lines(String file) throws IOException {
@@ -20,7 +20,7 @@ class PcCigaretPlanTest {
     }
 
     @Test
-    @Tag("BENCH-385")
+    @Tag("BENCH-386")
     @DisplayName("pc-cigaret: two robots, four arms (c, aa, shield add, add plus cross) on 16 fresh seeds, paired reads, skips in the table, a results PR")
     void cigaretCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-cigaret.queue"));
