@@ -1,4 +1,4 @@
-# pc-rail panel (BENCH-378): the 23 RAIL robots of the 10 Dec posture read (dodge-study/posture-on-record-10dec.tsv), plus Centaur, Gaff and Needle that BeepBoop leads by hit rate and wall use (Zapper is already RAIL)
+# pc-rail panel (BENCH-379): the 23 RAIL robots of the 10 Dec posture read (dodge-study/posture-on-record-10dec.tsv; Zapper and Centaur are among them), plus Gaff and Needle, which BeepBoop leads by hit rate and wall use
 davidalves.PhoenixOS 1.1 | rail | davidalves.PhoenixOS_1.1.jar
 zen.Ronin 1.0.0 | rail | zen.Ronin_1.0.0.jar
 nat.Samekh 0.4 | rail | nat.Samekh_0.4.jar
