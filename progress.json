@@ -1,0 +1,28 @@
+{
+ "plan": "pc-shield-hold",
+ "updated": 1796899415.8164957,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "pin": {
+   "status": "pending"
+  },
+  "mid": {
+   "status": "pending"
+  },
+  "tight": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
