@@ -41,7 +41,7 @@ class PcStopGoAuditPlanTest {
         assertTrue(arms.contains("\noff | hadur117.Hadur " + version + "off |"));
         assertTrue(queue.contains("hadur117.Hadur_${V}off.jar"), "the off jar is checked in prep");
         assertTrue(queue.contains("--set panel-stopgo-audit.txt --seeds 16 --seed-base 236000 --arms plans/pc-stopgo-audit.arms --out ${W}-aud "));
-        assertTrue(!queue.contains("per_robot.py") && queue.contains("--candidate aa --baseline c --max-abs 1.0") && queue.contains("rm -f ${OUT}/*_pc-stopgo-audit-*.md ${OUT}/pc-stopgo-audit-paired.tsv") && queue.contains("--out-tsv ${OUT}/pc-stopgo-audit-paired.tsv"), "paired per-robot tables only, the aa band checked, old reports cleared before the gate writes");
+        assertTrue(!queue.contains("per_robot.py") && queue.contains("-table.md --require-aa") && queue.contains("rm -f ${OUT}/*_pc-stopgo-audit-*.md ${OUT}/pc-stopgo-audit-paired.tsv") && queue.contains("--out-tsv ${OUT}/pc-stopgo-audit-paired.tsv"), "paired per-robot tables only, the aa band checked by multiarm --require-aa, old reports cleared before the gate writes");
         assertTrue(queue.contains("arm_pair.py ${W}-aud/arms.tsv --candidate off --baseline $k --out"), "paired seed-by-seed intervals against c and aa");
         assertTrue(queue.contains("an arm lost over 10 percent of its battles"), "the gate checks the battles finished");
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: audit\n"), "the gate waits for the audit");

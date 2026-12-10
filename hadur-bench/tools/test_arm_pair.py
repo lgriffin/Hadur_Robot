@@ -38,15 +38,13 @@ class ArmPairTest(unittest.TestCase):
         self.assertIn("## t against n", text)
         self.assertIn("| Foo | 2 | +10.00", text)
 
-    def test_control_band_and_tsv(self):
+    def test_tsv_rows(self):
         rows = [("n", "a.Foo 1.0", s, "true", 0.5) for s in (1, 2)] + [("t", "a.Foo 1.0", s, "true", 0.6) for s in (1, 2)]
         p = self.write(rows)
         tsv = os.path.join(os.path.dirname(p), "rows.tsv")
-        arm_pair.main([p, "--candidate", "t", "--baseline", "n", "--robots", "Foo", "--out-tsv", tsv, "--max-abs", "11"])
+        arm_pair.main([p, "--candidate", "t", "--baseline", "n", "--robots", "Foo", "--out-tsv", tsv])
         with open(tsv) as f:
             self.assertEqual("t\tn\tFoo\t2\t10.000", f.read().split("\t0.0")[0].rstrip("\n"))
-        with self.assertRaises(SystemExit):
-            arm_pair.main([p, "--candidate", "t", "--baseline", "n", "--max-abs", "5"])
 
 
 if __name__ == "__main__":

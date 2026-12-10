@@ -59,6 +59,13 @@ class MultiArmTest(unittest.TestCase):
         ma.main([p, "--out", out])
         self.assertIn("OUTSIDE", open(out).read())
 
+    def test_require_aa_exits_nonzero_only_outside_the_band(self):
+        bad = self.write("bad.tsv", self.panel({"c": 0.0, "aa": 0.03}))
+        good = self.write("good.tsv", self.panel({"c": 0.0, "aa": 0.0}))
+        self.assertEqual(1, ma.main([bad, "--require-aa", "--out", os.path.join(self.dir, "b.md")]))
+        self.assertEqual(0, ma.main([good, "--require-aa", "--out", os.path.join(self.dir, "g.md")]))
+        self.assertEqual(0, ma.main([bad, "--out", os.path.join(self.dir, "n.md")]))
+
     def test_bands_and_census_weighting(self):
         # +4 points in band 1, 0 in band 6; a census of 1 band-1 bot to 3 band-6 bots weights it 1/4.
         p = self.write("arms.tsv", self.panel({"c": 0.0, "aa": 0.0, "x": (0.04, 0, 0, 0, 0, 0.0)}, noise=0.001))
