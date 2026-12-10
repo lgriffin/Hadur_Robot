@@ -1,0 +1,4 @@
+# pc-locks66 (BENCH-372) round 66: c is master, aa its A/A copy; ah2 adds shd.aim-bail=2 (SHIELD-45) for darkcanuck.Holden 1.13a.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ah2 | hadur117.Hadur 3.26ah2 | bisect/hadur117.Hadur_3.26ah2.jar
