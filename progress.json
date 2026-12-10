@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796881634.3004568,
+ "updated": 1796881783.9932,
  "steps": {
   "taprep": {
    "status": "done",
@@ -15,14 +15,20 @@
    "end": "2026-12-10T04:27:58"
   },
   "taogi": {
-   "status": "running",
-   "start": "2026-12-10T04:27:58"
+   "status": "done",
+   "exit": 0,
+   "seconds": 4846,
+   "end": "2026-12-10T05:48:44"
   },
   "taread": {
-   "status": "pending"
+   "status": "failed",
+   "exit": 126,
+   "seconds": 59,
+   "end": "2026-12-10T05:49:43"
   },
   "tapr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after taread"
   }
  },
  "watched": [
@@ -72,8 +78,8 @@
   {
    "step": "taogi",
    "started": 1796876878.0473657,
-   "updated": 1796881634.2931871,
-   "elapsed": 4756.245821475983,
+   "updated": 1796881724.4312627,
+   "elapsed": 4846.383897066116,
    "expected": 528,
    "panel": null,
    "field": null,
@@ -81,20 +87,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 511,
+   "battles": 528,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 386.77563545887665,
-   "eta": 158.23126999039474,
-   "fraction": 0.9678030303030303,
-   "last_battle_age": 1.2384464740753174,
+   "rate": 392.20995289925304,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.716402292251587,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 511"
+     "detail": "0 failed of 528"
     },
     {
      "rule": "stall 30m",
@@ -109,8 +115,8 @@
      "detail": "0.0 a battle over the last 200 (first 200: 0.1)"
     }
    ],
-   "skips_mean": 0.03913894324853229,
-   "skips_last100": 0.01
+   "skips_mean": 0.03977272727272727,
+   "skips_last100": 0.02
   }
  ]
 }
