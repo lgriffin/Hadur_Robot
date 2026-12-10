@@ -307,6 +307,22 @@ public final class RamEscape {
     /** RAM-14: the closest-approach cost of each kept aim that hits a path; {@link #HIT_COST} unless doubled. */
     private double hitCost = HIT_COST;
 
+    /** MOVE-103: px of closest approach a path loses for ending on the wall itself; it falls to nothing at the margin. */
+    static final double WALL_MARGIN_COST = 80.0;
+
+    /** MOVE-103: the margin, in px off the walls, a path is asked to end inside of (0, off). */
+    private double wallMargin;
+
+    /**
+     * MOVE-103: sets the wall margin: a path loses up to {@link #WALL_MARGIN_COST} px of closest approach by how far
+     * short of this margin its last tick ends from the nearest wall. 0 turns it off.
+     *
+     * @param px the margin
+     */
+    public void setWallMargin(double px) {
+        wallMargin = px;
+    }
+
     /**
      * RAM-14: weigh this opponent's shots twice as heavily, {@code 2 * HIT_COST} px of closest approach for each aim
      * that hits a path (its {@code ram-heavy:} line).
@@ -461,7 +477,11 @@ public final class RamEscape {
             if (min < floor || min - penalty < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned), sum / HORIZON, bent};
+        double short_ = wallMargin > 0
+            ? Math.max(0.0, wallMargin - (Math.min(Math.min(us[0], us[1]),
+                Math.min(battleField.width - us[0], battleField.height - us[1])) - 18.0)) : 0.0;
+        double margin = wallMargin > 0 ? WALL_MARGIN_COST * short_ / wallMargin : 0.0;
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - margin, sum / HORIZON, bent};
     }
 
     /**

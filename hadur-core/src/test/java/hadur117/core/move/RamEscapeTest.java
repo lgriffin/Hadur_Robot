@@ -277,4 +277,41 @@ class RamEscapeTest {
         double d = Math.sqrt(0.5);
         assertTrue(RamEscape.crosses(0, 0, d, d, 130, 150, 100, 100));
     }
+
+    @Test
+    @Tag("MOVE-103")
+    @DisplayName("MOVE-103: with a wall margin the escape stays further off the walls while a rammer is far out")
+    void wallMarginKeepsTheRobotOffTheWalls() {
+        double plain = meanWallDistance(0.0);
+        double margined = meanWallDistance(200.0);
+        assertTrue(margined > plain + 15.0, "the margin keeps the escape off the wall: " + margined + " v " + plain);
+    }
+
+    private static double meanWallDistance(double margin) {
+        RamEscape escape = new RamEscape(FIELD, PREDICTOR);
+        escape.setWallMargin(margin);
+        RobotState me = state(70, 120, Math.PI / 2, 0, 1);
+        double ex = 520;
+        double ey = 300;
+        double eh = 0;
+        double ev = 0;
+        double sum = 0;
+        for (int t = 0; t < 120; t++) {
+            RobotState enemy = state(ex, ey, eh, ev, me.time);
+            BotOrders.Builder orders = BotOrders.builder();
+            escape.move(orders, me, enemy);
+            BotOrders o = orders.build();
+            me = PREDICTOR.predict(me, o.ahead(), o.bodyTurn(), o.maxVelocity(), 1, false);
+            double want = Math.atan2(me.location.x - ex, me.location.y - ey);
+            double turn = Rules.getTurnRateRadians(ev);
+            eh += DiaUtils.limit(-turn, Angles.normalRelativeAngle(want - eh), turn);
+            ev = Math.min(8, ev + 0.25);
+            ex = DiaUtils.limit(18, ex + Math.sin(eh) * ev, 782);
+            ey = DiaUtils.limit(18, ey + Math.cos(eh) * ev, 582);
+            double x = me.location.x;
+            double y = me.location.y;
+            sum += Math.min(Math.min(x, y), Math.min(800 - x, 600 - y)) - 18;
+        }
+        return sum / 120;
+    }
 }
