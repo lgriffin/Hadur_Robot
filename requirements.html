@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 708 of 708 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 709 of 709 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2261,6 +2261,11 @@ traceability check reads. 708 of 708 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-384</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-locks67</code> card ([<code>hadur-bench/plans/pc-locks67.queue</code>](../../hadur-bench/plans/pc-locks67.queue)): a round 67 lock of two config-line levers, the crossing shield (arm <code>cx</code>, <code>shd.cross=1</code>, <a class="req" href="requirements.html#SHIELD-42">SHIELD-42</a>) on <code>davidalves.net.DuelistMicro 1.22</code> and <code>kenran.Bakko v1.0.1</code>, and a 0.3 main-gun power cap (arm <code>cp</code>, <code>pow.cap=0.3</code>) on <code>legrande.Grande 1.8</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks67PlanTest.java">PcLocks67PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-387">
+<div class="req-head"><span class="rid">BENCH-387</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks69</code> card ([<code>hadur-bench/plans/pc-locks69.queue</code>](../../hadur-bench/plans/pc-locks69.queue)): a round 69 lock of two lines, the shield break-off, close-range yield and flee line (arm <code>kbkz</code>) on <code>slugzilla.ButtHead 2.0</code> and a cruise 1.5, stop-go off, power cap 2 line (arm <code>pv</code>) on <code>paulk.PaulV3 1.7</code>, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks69PlanTest.java">PcLocks69PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
