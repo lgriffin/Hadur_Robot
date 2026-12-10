@@ -66,8 +66,14 @@ def main(argv=None):
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--robots", nargs="*", default=[])
     ap.add_argument("--out")
+    ap.add_argument("--out-tsv", help="append one row per --robots name: candidate, baseline, robot, paired seeds, mean, half-width")
     a = ap.parse_args(argv)
     text = report(a.arms, a.candidate, a.baseline, a.robots)
+    lines = pair(a.arms, a.candidate, a.baseline, a.robots)[2]
+    if a.out_tsv:
+        with open(a.out_tsv, "a", encoding="utf8") as f:
+            for name, k, mm, hh in lines:
+                f.write(f"{a.candidate}\t{a.baseline}\t{name}\t{k}\t{mm:.3f}\t{hh:.3f}\n")
     if a.out:
         with open(a.out, "a", encoding="utf8") as f:
             f.write("\n" + text)
