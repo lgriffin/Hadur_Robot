@@ -1,4 +1,4 @@
-# 1v1, BeepBoop gap pack (BENCH-376): kc.mega.BeepBoop 2.0, the pairing 3.26 wins on rounds and loses on score, with the POW-22 gap knobs.
+# 1v1, BeepBoop gap pack (BENCH-377): kc.mega.BeepBoop 2.0, the pairing 3.26 wins on rounds and loses on score, with the POW-22 gap knobs.
 # A 2^(4-1) half fraction over pow.gap-chaff (A), pow.gap-energy=30 (B), pow.gap-lead=25 (C) and pow.gap-range=220 (D = A.B.C), seven arms beside c and its A/A copy aa, and the full pack (abcd) at pow.gap 60 and 160
 # (g60, g160; the shipped fire-gap is 100). One config line per arm (plans/beepscore-X.txt) on BeepBoop only; master plays every other robot, team and melee bit for bit as before (CONF-2).
 # 11 arms x 24 seeds = 264 battles.

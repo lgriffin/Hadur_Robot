@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-376: the BeepBoop gap pack (plans/pc-beep-score.queue): c, aa, a half fraction of the POW-22 knobs and two gap lengths on BeepBoop 2.0, 24 fresh seeds. */
+/** BENCH-377: the BeepBoop gap pack (plans/pc-beep-score.queue): c, aa, a half fraction of the POW-22 knobs and two gap lengths on BeepBoop 2.0, 24 fresh seeds. */
 class PcBeepScorePlanTest {
 
     @Test
-    @Tag("BENCH-376")
+    @Tag("BENCH-377")
     @DisplayName("pc-beep-score: eleven arms on BeepBoop only, one config line an arm, 24 seeds, a paired gate against c and aa, a results PR")
     void beepScoreCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-beep-score.queue"));
