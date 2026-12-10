@@ -776,11 +776,6 @@ public final class DuelController {
                 bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
             }
         }
-        // MEND-8 (bench arm, off on master): a held final duel aims its finisher at the least power that
-        // kills, after every rule above, so also where the race chose less or RAM-1 chose more;
-        // fireIfGunTurned holds every other shot.
-        bulletPower = PowerPolicy.finalDuelHoldPower(PowerPolicy.FINAL_DUEL_HOLD, endgameRace, bulletPower,
-            killPower);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -2237,19 +2232,12 @@ public final class DuelController {
         }
         if (now == Endgame.State.FINISH) stats.finishTicks++;
         if (now == Endgame.State.RAM) stats.ramTicks++;
-        // MEND-9 (bench arm, off on master): a held final duel of a melee stands at its own range, pinned hard
-        // (not while finishing). The flattener is untouched: MOVE-24's veto is duel-only, so a melee's final duel
-        // already has the views on by their own thresholds, while it is held and while it finishes.
-        boolean heldFarDuel = PowerPolicy.FINAL_DUEL_HOLD && PowerPolicy.FINAL_DUEL_HOLD_FAR
-            && PowerPolicy.finalDuel(meleeCharter, enemiesTotal, in.others());
-        boolean holdFar = PowerPolicy.finalDuelHeldFar(heldFarDuel, now);
         // END-1 overrides the controller's target with the finishing distance, 150 px, off a duel only (FINISH_KEEP).
         // DIST-4: a pinned opponent's surf holds its pinned distance instead of DIST-1's (not while finishing).
-        surfMover.setDesiredDistance(PowerPolicy.finalDuelHoldDistance(holdFar,
-            !Double.isNaN(distPin) && now != Endgame.State.FINISH
-            ? distPin : distance.target(now == Endgame.State.FINISH && !duelOnly(MoveDesign.FINISH_KEEP, enemiesTotal))));
+        surfMover.setDesiredDistance(!Double.isNaN(distPin) && now != Endgame.State.FINISH
+            ? distPin : distance.target(now == Endgame.State.FINISH && !duelOnly(MoveDesign.FINISH_KEEP, enemiesTotal)));
         // MOVE-79: a hard pin holds the surf's danger and attack angles to it (not while finishing).
-        surfMover.setHardPin(holdFar | (distPinHard && now != Endgame.State.FINISH));
+        surfMover.setHardPin(distPinHard && now != Endgame.State.FINISH);
         // RAM-1: the no-wave orbit takes the other side while a rammer is closing.
         surfMover.setRammerActive(ramActive);
         // MOVE-80: against a listed opponent the flattener views flip on alternate regimes (a whole round, or
@@ -2567,12 +2555,9 @@ public final class DuelController {
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
             && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
-        // MEND-8 (bench arm, off on master): in a melee's final duel only a shot that kills is fired.
-        boolean duelHold = PowerPolicy.holdsFinalDuelShot(PowerPolicy.FINAL_DUEL_HOLD,
-            PowerPolicy.finalDuel(meleeCharter, enemiesTotal, in.others()), firePower, lastEnemyEnergy);
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
-                && mayFire && !end4 && !(gapHold | duelHold)) {
+                && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
             lastGunWave.firingWave = true;
