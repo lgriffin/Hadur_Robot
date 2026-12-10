@@ -358,6 +358,8 @@ public class SurfMover {
     static final double ORBIT_REVERSE_SHARE = 0.5;
     private boolean steadyOrbit;
     private double orbitHold;
+    /** MOVE-101: whether this round has chosen a side yet (a wave surfed or an orbit tick), so the hold has a side to keep. */
+    private boolean sideKnown;
 
     /**
      * DODGE-6: whether the shot-dodge planner ({@link ShotDodgePlanner}) drives the surfed ticks
@@ -551,6 +553,7 @@ public class SurfMover {
         plan = null;
         goToPoint = null;
         rammerActive = false;
+        sideKnown = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
     }
@@ -588,6 +591,7 @@ public class SurfMover {
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
         Wave surfWave = moveCtrl.findSurfableWave(0, myState);
+        if (surfWave != null) sideKnown = true;
         if (surfWave == null) {
                 // DODGE-6: with no wave, the planner keeps a close enemy away while the dodger has its gun.
             if (dodgePlanner != null && goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl,
@@ -671,7 +675,7 @@ public class SurfMover {
         if (rammerActive) clockwise = !clockwise;
         // MOVE-101: with a hold margin set, the side the last tick (or the last surf) took stays unless the
         // other side's smoothed heading is closer to straight away by more than the margin.
-        if (orbitHold > 0 && !rammerActive) {
+        if (orbitHold > 0 && !rammerActive && sideKnown) {
             double cwDev = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing));
             double ccwDev = Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
             boolean heldCw = lastSurfOption == SurfOption.CLOCKWISE;
@@ -679,6 +683,7 @@ public class SurfMover {
             double otherDev = heldCw ? ccwDev : cwDev;
             clockwise = heldDev <= otherDev + orbitHold ? heldCw : !heldCw;
         }
+        sideKnown = true;
         if (planTrace != null) {
             // ORB,time,side (1 clockwise, 0 counter-clockwise): the no-wave orbit's side each tick
             planTrace.accept("ORB," + time + "," + (clockwise ? 1 : 0));
