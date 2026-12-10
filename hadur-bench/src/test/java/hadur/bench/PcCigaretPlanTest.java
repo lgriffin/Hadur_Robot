@@ -38,15 +38,15 @@ class PcCigaretPlanTest {
         }
         String arms = Files.readString(Path.of("plans/pc-cigaret.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |") && arms.contains("\naa | hadur117.Hadur " + version + "aa |"));
-        assertTrue(arms.contains("\nsa | hadur117.Hadur " + version + "mt |") && arms.contains("\nsx | hadur117.Hadur " + version + "mtcx |"));
-        assertTrue(queue.contains("SHIELD_ADD=plans/cigaret-add.txt bash ./build-ablation.sh slistadd")
-            && queue.contains("CONFIG=plans/cigaret-cx.txt CONFIG_SUFFIX=cx bash ./build-ablation.sh slistadd,cfglist"));
+        assertTrue(arms.contains("\nsa | hadur117.Hadur " + version + "mtcga |") && arms.contains("\nsx | hadur117.Hadur " + version + "mtcgx |"));
+        assertTrue(queue.contains("SHIELD_ADD=plans/cigaret-add.txt CONFIG=plans/cigaret-sa.txt CONFIG_SUFFIX=cga bash ./build-ablation.sh slistadd,cfglist")
+            && queue.contains("CONFIG=plans/cigaret-cx.txt CONFIG_SUFFIX=cgx bash ./build-ablation.sh slistadd,cfglist"));
         assertTrue(queue.contains("--set panel-cigaret.txt --seeds 16 --seed-base 890000 --arms plans/pc-cigaret.arms --out ${W}-scr "));
         assertTrue(queue.contains("--require-aa") && queue.contains("--candidate sx --baseline sa") && queue.contains("for a in sa sx; do for k in c aa; do"));
         assertTrue(queue.contains("stop: skips 60 over 24") && queue.contains("an arm lost over 10 percent of its battles"));
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: screen\n"), "the gate waits for the screen");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-cigaret.queue", queue), "BENCH-245 timing rule");
-        assertTrue(queue.contains("set W = work/pc-cigaret") && queue.contains("open_results_pr.sh claude/pc-cigaret-results"));
+        assertTrue(queue.contains("set W = work/pc-cigaret-run1") && queue.contains("common seeds") && queue.contains("pc-cigaret-skips.md") && queue.contains("open_results_pr.sh claude/pc-cigaret-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }
