@@ -44,6 +44,19 @@ class LineUpTest {
     }
 
     @Test
+    @DisplayName("MMOVE-32: a living opponent at zero energy still counts, and the term scores only with two left off a team")
+    void disabledOpponentAndGate() {
+        EnemyTracker tracker = new EnemyTracker();
+        scan(tracker, "a", 500, 500, 0, 10);
+        scan(tracker, "b", 700, 500, 100, 10);
+        assertTrue(move.lineUpRisk(pt(600, 500), view(tracker)) > 0.9);
+        assertTrue(MinimumRiskMovement.lineUpApplies(true, 2, false));
+        assertFalse(MinimumRiskMovement.lineUpApplies(true, 3, false));
+        assertFalse(MinimumRiskMovement.lineUpApplies(true, 2, true));
+        assertFalse(MinimumRiskMovement.lineUpApplies(false, 2, false));
+    }
+
+    @Test
     @DisplayName("MMOVE-32: the line-up is off by default, so the melee mover plays as before")
     void offByDefault() {
         assertFalse(MinimumRiskMovement.LINE_UP);
