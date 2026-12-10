@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796881783.9932,
+ "updated": 1796899938.6711707,
  "steps": {
   "taprep": {
    "status": "done",
@@ -31,92 +31,5 @@
    "reason": "after taread"
   }
  },
- "watched": [
-  {
-   "step": "tahad",
-   "started": 1796871696.3067923,
-   "updated": 1796876878.0342152,
-   "elapsed": 5181.727422952652,
-   "expected": 540,
-   "panel": null,
-   "field": null,
-   "multiarm": false,
-   "arms": [],
-   "aa": null,
-   "warnings": [],
-   "battles": 540,
-   "resumed": 0,
-   "failed": 0,
-   "disables": null,
-   "rate": 375.16446569323205,
-   "eta": 0.0,
-   "fraction": 1.0,
-   "last_battle_age": 2.647827625274658,
-   "rules": [
-    {
-     "rule": "fails 20",
-     "action": "halt",
-     "state": "ok",
-     "detail": "0 failed of 540"
-    },
-    {
-     "rule": "stall 30m",
-     "action": "halt",
-     "state": "ok",
-     "detail": "last battle 0 min ago"
-    },
-    {
-     "rule": "skips 60 over 200",
-     "action": "halt",
-     "state": "ok",
-     "detail": "0.2 a battle over the last 200 (first 200: 1.2)"
-    }
-   ],
-   "skips_mean": 0.5925925925925926,
-   "skips_last100": 0.29
-  },
-  {
-   "step": "taogi",
-   "started": 1796876878.0473657,
-   "updated": 1796881724.4312627,
-   "elapsed": 4846.383897066116,
-   "expected": 528,
-   "panel": null,
-   "field": null,
-   "multiarm": false,
-   "arms": [],
-   "aa": null,
-   "warnings": [],
-   "battles": 528,
-   "resumed": 0,
-   "failed": 0,
-   "disables": null,
-   "rate": 392.20995289925304,
-   "eta": 0.0,
-   "fraction": 1.0,
-   "last_battle_age": 2.716402292251587,
-   "rules": [
-    {
-     "rule": "fails 20",
-     "action": "halt",
-     "state": "ok",
-     "detail": "0 failed of 528"
-    },
-    {
-     "rule": "stall 30m",
-     "action": "halt",
-     "state": "ok",
-     "detail": "last battle 0 min ago"
-    },
-    {
-     "rule": "skips 60 over 200",
-     "action": "halt",
-     "state": "ok",
-     "detail": "0.0 a battle over the last 200 (first 200: 0.1)"
-    }
-   ],
-   "skips_mean": 0.03977272727272727,
-   "skips_last100": 0.02
-  }
- ]
+ "watched": []
 }
