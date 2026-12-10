@@ -46,7 +46,7 @@ class DuelLedgerTest(unittest.TestCase):
             self.assertEqual("1.0", us["shots_a_round"])
             self.assertEqual("1.000", us["mean_power"])
             self.assertEqual("100.00", us["hit_pct_all"])
-            self.assertEqual("100.00", us["hit_pct_1.0-1.7"] if "hit_pct_1.0-1.7" in us else "100.00")
+            self.assertEqual("100.00", us["hit_pct_1.0-1.7"])
             self.assertEqual("60.0", us["score_share"])
             self.assertEqual("40.0", them["score_share"])
             self.assertEqual("1.0", them["shots_a_round"])
