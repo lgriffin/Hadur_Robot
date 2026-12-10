@@ -367,6 +367,8 @@ public final class ShieldMode {
     private boolean crossv;
     /** SHIELD-45: late bullets are the duel's to dodge. */
     private boolean dodgeLate;
+    /** SHIELD-45: the most ticks past the heat model a shot may be and still count as late (a longer gap is a held shot). */
+    private static final long LATE_MAX = 3;
     private final CrossShield.Aim crossvAim = new CrossShield.Aim();
     /** SHIELD-43: one bit per ended enemy bullet this round, newest lowest: a strong hit the aim did not hold. */
     private int burst;
@@ -762,7 +764,7 @@ public final class ShieldMode {
      */
     public void onEnemyShot(long fireTime, double power, boolean uncertain) {
         if (!listed) return;
-        boolean late = fireTime > enemyNextFire;
+        boolean late = enemyFiredThisRound && fireTime > enemyNextFire && fireTime <= enemyNextFire + LATE_MAX;
         long enemyNextFireBefore = enemyNextFire;
         lastEnemyShot = fireTime;
         enemyFiredThisRound = true;
