@@ -87,8 +87,6 @@ public final class ShieldMode {
     static final double AIM_BAIL_ERROR = 0.003;
     /** SHIELD-45: only the round's first this many enemy bullets can count as off-aim hits. */
     static final int AIM_BAIL_WINDOW = 8;
-    /** SHIELD-45: ticks past the meeting tick before an unmet shot counts. */
-    static final long AIM_EARLY_SLACK = 2;
     /** The sideways step taken on the tick before a shield fires. */
     public static final double WIGGLE = 0.1;
     /** SHIELD-22: the share of the widest shadow a cheaper plan needs to win with cheap on. */
@@ -284,10 +282,6 @@ public final class ShieldMode {
         double direction = 1;
         boolean shieldTried;
         boolean shieldFired;
-        /** SHIELD-45: the tick by which our shield shot should have met this bullet; 0 before a shot. */
-        long meetBy;
-        /** SHIELD-45: this bullet is already counted as off-aim. */
-        boolean aimCounted;
         boolean resolved;
         /** SHIELD-14: built from an uncertain shot; its power is a guess. */
         boolean uncertain;
@@ -377,8 +371,6 @@ public final class ShieldMode {
     private int aimMissesThisRound;
     /** SHIELD-45: the round was left on off-aim hits, so its later hits are the duel's. */
     private boolean aimBailed;
-    /** SHIELD-45: a shot that passed its meeting tick unmet counts as off-aim. */
-    private boolean aimEarly;
     /** SHIELD-43: the second aim picker and shot planner, for an opponent a config line names. */
     private boolean crossv;
     private final CrossShield.Aim crossvAim = new CrossShield.Aim();
@@ -692,7 +684,6 @@ public final class ShieldMode {
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
-            aimEarly = aimBail > 0 && cfg.on(Knob.SHD_AIM_EARLY, false);
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -893,8 +884,7 @@ public final class ShieldMode {
         if (!active()) return;
         // SHIELD-45: hits off the shot's planned heading among the round's first bullets mean the enemy aims off
         // centre this round, which one shot cannot cover: the duel has the rest of the round.
-        if (aimBail > 0 && w != null && w.shieldFired && !w.aimCounted && !Double.isNaN(w.planned)
-                && w.ordinal < AIM_BAIL_WINDOW
+        if (aimBail > 0 && w != null && w.shieldFired && !Double.isNaN(w.planned) && w.ordinal < AIM_BAIL_WINDOW
                 && Math.abs(Angles.normalRelativeAngle(heading - w.planned)) > AIM_BAIL_ERROR
                 && ++aimMissesThisRound >= aimBail) {
             aimBailed = true;
@@ -1159,44 +1149,6 @@ public final class ShieldMode {
         telemetry.emit("SH," + round + "," + time + ",off," + reason);
     }
 
-    /**
-     * SHIELD-45: counts the round's early bullets whose shield shot passed its meeting tick with no
-     * interception, and leaves the round once the count reaches {@code shd.aim-bail}.
-     *
-     * @return whether the round was left
-     */
-    private boolean aimMissedUnmet(long time) {
-        for (EnemyWave w : waves) {
-            if (!w.shieldFired || w.resolved || w.aimCounted || w.meetBy <= 0 || time <= w.meetBy
-                || w.ordinal >= AIM_BAIL_WINDOW) continue;
-            w.aimCounted = true;
-            if (++aimMissesThisRound >= aimBail) {
-                aimBailed = true;
-                leaveRound(time, "aim");
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** SHIELD-45: the tick our shot fired from (x, y) at {@code angle} passes closest to the wave's planned bullet. */
-    static long meetingTick(EnemyWave w, double x, double y, double angle, double power, long fireTime) {
-        double ours = 20 - 3 * power;
-        long best = fireTime;
-        double bestD = Double.POSITIVE_INFINITY;
-        for (long t = fireTime + 1; t <= fireTime + 120; t++) {
-            double k = t - fireTime;
-            double ex = w.ox + Math.sin(w.planned) * w.speed * (t - w.time);
-            double ey = w.oy + Math.cos(w.planned) * w.speed * (t - w.time);
-            double d = Math.hypot(x + Math.sin(angle) * ours * k - ex, y + Math.cos(angle) * ours * k - ey);
-            if (d < bestD) {
-                bestD = d;
-                best = t;
-            }
-        }
-        return best;
-    }
-
     private void leaveRound(long time, String reason) {
         roundOff = true;
         plan = null;
@@ -1239,7 +1191,6 @@ public final class ShieldMode {
         now = s.time;
         coolingRate = s.coolingRate;
         if (breaking(s)) return null;
-        if (aimEarly && active() && aimMissedUnmet(s.time)) return null;
         // SHIELD-11: no exit inside the round; an enemy that has not fired by tick 300 ends
         // the mode for the battle. Checked before a SHIELD-35 yield so a yield never defers it.
         if (cross) {
@@ -1294,10 +1245,7 @@ public final class ShieldMode {
             if (canFire(p, s)) {
                 shieldShotsThisRound++;
                 p.wave.shieldFired = true;
-                if (aimBail > 0) {
-                    p.wave.planned = aimHeading(p.wave);
-                    p.wave.meetBy = meetingTick(p.wave, p.x, p.y, p.angle, p.power, s.time) + AIM_EARLY_SLACK;
-                }
+                if (aimBail > 0) p.wave.planned = aimHeading(p.wave);
                 if (ownBullets.size() >= MAX_OWN_BULLETS) ownBullets.remove(0);
                 ownBullets.add(new double[] {p.power, s.gunHeading});
                 wiggleSide = -wiggleSide;
