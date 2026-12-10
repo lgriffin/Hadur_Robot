@@ -4,7 +4,7 @@
 a 1v1 duelist that remembers each opponent across battles, with a melee brain for
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
-**Hadur 3.26 is ranked 2nd of 1,218 in the RoboRumble 1v1** (94.06 APS, its best ever), 2nd of 48 in the
+**Hadur 3.26 is ranked 2nd of 1,218 in the RoboRumble 1v1** (94.17 APS, its best ever), 2nd of 48 in the
 TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 7th of 416 in the MeleeRumble (3.25, 69.67), the highest-ranked
 robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
 of them 1st in their rumbles (Sanaro joint 1st). All of it was designed, written, tested and tuned by AI
@@ -20,7 +20,7 @@ learned Java, and it was the original inspiration for everything on this page.
 
 ## Standing
 
-**3.26 was released on 2026-12-09** for the 1v1 rumble. Its live read on 2026-12-09 (23:03 UTC, after all 1,217 fightable pairings were in and the live client had stopped) is **2nd of 1,218 at 94.06 ± 0.16** (PWIN 99.67%, survival 98.32%, 1,217 pairings, 2,359 battles), 0.76 behind kc.mega.BeepBoop at 94.82 and 1.23 ahead of DrussGT 3.1.20 in 3rd at 92.83 ([live notes](docs/bench/live-3.26.md); pages saved in [data/rumble/pages/](data/rumble/pages/)). The team and melee entries below are still 3.25.1 and 3.25.
+**3.26 was released on 2026-12-09** for the 1v1 rumble. Its live read on 2026-12-10 (02:16 UTC, after all 1,217 fightable pairings were in and the live client had stopped) is **2nd of 1,218 at 94.17 ± 0.13** (1,217 pairings, 3,551 battles), 0.65 behind kc.mega.BeepBoop at 94.82 and 1.34 ahead of DrussGT 3.1.20 in 3rd at 92.83 ([live notes](docs/bench/live-3.26.md); pages saved in [data/rumble/pages/](data/rumble/pages/)). The team and melee entries below are still 3.25.1 and 3.25.
 
 **3.25 was released on 2026-11-27** ([notes](docs/releases/v3.25.md)) for all three rumbles: 1v1 adds every
 per-opponent line that held on the PC since 3.24, the bred gun copies and the turn-time cuts (TIME-11 to TIME-15),
@@ -77,7 +77,7 @@ Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and it
 | 3.23 | 2026-11-16 | 93.04 | 98.0% | 3rd (7th melee on 3.22, 2nd team) | The shadow fix (MOVE-43) and 48 per-opponent lines (+0.49 APS over 3.22 on the same opponents); team MOMENTUM drive ([live notes](docs/bench/live-3.23.md)) |
 | 3.24 | 2026-11-22 | 93.44 | 98.0% | 2nd (7th melee on 3.22, 2nd team at 84.57) | MOVE-52 intercept views and per-opponent lines (+0.58 APS over 3.23 on the same opponents); team fitted enemy aims and close-range dodge rerank |
 | 3.25 | 2026-11-27 | 93.93 | 98.3% | **2nd** (7th melee at 69.67, **2nd team** at 85.77 on 3.25.1) | Per-opponent lines from 16 PC rounds, bred gun copies and fewer skipped turns (+0.49 APS over 3.24 on the same opponents); team tight pack; melee final-duel energy race ([live notes](docs/bench/live-3.25.md)) |
-| 3.26 | 2026-12-09 | **94.06** | 98.3% | **2nd** (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
+| 3.26 | 2026-12-09 | **94.17** | n/a | **2nd** (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
 
 3.0 and 3.1 slid 5 to 8 APS within hours on live clients; a one-JVM session bench traced it to a
 round-end profile save that grew with every opponent on disk, fixed in 3.4
@@ -91,7 +91,7 @@ Live results as of 2026-11-02 16:00 UTC, Hadur (1v1) as of 2026-12-09 23:03 UTC,
 
 | Robot | Rumble | Size | Live result | |
 |---|---|---|---|---|
-| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **2nd of 1,218**, 94.06 ± 0.16 (3.26), 0.76 behind kc.mega.BeepBoop | [standing](#standing) |
+| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **2nd of 1,218**, 94.17 ± 0.13 (3.26), 0.65 behind kc.mega.BeepBoop | [standing](#standing) |
 | | MeleeRumble | | **7th of 416**, 69.67 ± 0.23 (3.25) | |
 | [**HadurTeam**](hadur-robot/) `hadur117.HadurTeam` | TeamRumble | five Hadurs | **2nd of 48**, 85.77 ± 0.42 (3.25.1), 2.12 behind cz.libors.OgiTeam | [standing](#standing) |
 | [**TwinSaor**](twinsaor/) `hadur117.twin.TwinSaor` | Twin Duel (2v2) | 1,995 B of 1,999 | **1st of 28**, 70.28 ± 0.50 (0.2), 0.91 ahead of ags.lunartwins.LunarTwins | [README](twinsaor/README.md) |
