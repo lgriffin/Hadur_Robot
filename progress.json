@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796873465.1443639,
+ "updated": 1796874373.2394514,
  "steps": {
   "taprep": {
    "status": "done",
@@ -26,8 +26,8 @@
   {
    "step": "tahad",
    "started": 1796871696.3067923,
-   "updated": 1796873465.1383097,
-   "elapsed": 1768.831517457962,
+   "updated": 1796874373.2330801,
+   "elapsed": 2676.9262878894806,
    "expected": 540,
    "panel": null,
    "field": null,
@@ -35,20 +35,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 163,
+   "battles": 271,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 331.7444280070874,
-   "eta": 4091.1011170653483,
-   "fraction": 0.30185185185185187,
-   "last_battle_age": 6.638327121734619,
+   "rate": 364.44783870727133,
+   "eta": 2657.1703743257203,
+   "fraction": 0.5018518518518519,
+   "last_battle_age": 0.4315378665924072,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 163"
+     "detail": "0 failed of 271"
     },
     {
      "rule": "stall 30m",
@@ -59,12 +59,12 @@
     {
      "rule": "skips 60 over 200",
      "action": "halt",
-     "state": "waiting",
-     "detail": "163 of 200 battles to read"
+     "state": "ok",
+     "detail": "0.6 a battle over the last 200 (first 200: 1.2)"
     }
    ],
-   "skips_mean": 1.3251533742331287,
-   "skips_last100": 0.84
+   "skips_mean": 0.9372693726937269,
+   "skips_last100": 0.34
   }
  ]
 }
