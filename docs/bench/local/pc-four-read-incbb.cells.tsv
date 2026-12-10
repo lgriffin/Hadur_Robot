@@ -1,0 +1,5 @@
+arm	opponent	side	battles	rounds	round_ticks	shots_a_round	mean_power	spent_a_round	refund_a_round	dmg_a_round	hit_pct_all	met_pct	hit_pct_lt0.2	hit_pct_0.2-0.5	hit_pct_0.5-1.0	hit_pct_1.0-1.7	hit_pct_1.7-2.2	hit_pct_gt2.2	shots_lt0.2	shots_0.2-0.5	shots_0.5-1.0	shots_1.0-1.7	shots_1.7-2.2	shots_gt2.2	bump_shots	bump_hit_pct	survival	bullet_damage	damage_bonus	last_bonus	score_share	skips
+c	kc.mega.BeepBoop 2.0	us	12	420	5916	63.3	0.115	7.2	0.9	1.3	4.46	7.12	4.47	0.00	6.82	1.96	5.50	0.00	62.6	0.0	0.1	0.1	0.3	0.1	0		1200.0	32.9	0.2	240.0	39.6	10.7
+c	kc.mega.BeepBoop 2.0	them	12	420	5916	499.0	0.178	88.8	32.7	44.1	12.57	0.99	12.60	12.59	10.00	10.76	8.39	7.62	358.5	135.9	0.5	1.7	1.4	1.0	0		545.8	1522.2	61.8	109.2	60.4	
+inc	kc.mega.BeepBoop 2.0	us	12	420	521	33.2	1.590	52.8	111.8	176.7	73.10	1.65				73.10			0.0	0.0	0.0	32.1	0.0	0.0	0		1750.0	5002.2	1000.3	350.0	71.9	0.4
+inc	kc.mega.BeepBoop 2.0	them	12	420	521	28.9	0.857	24.8	72.5	96.7	97.52	1.86	92.59	97.87	97.56		100.00	0.00	0.1	0.4	28.3	0.0	0.0	0.0	0		0.0	3166.7	0.0	0.0	28.1	
