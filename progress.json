@@ -1,0 +1,28 @@
+{
+ "plan": "pc-four-read",
+ "updated": 1796917805.7846854,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "incbb": {
+   "status": "pending"
+  },
+  "dginc": {
+   "status": "pending"
+  },
+  "ledger": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
