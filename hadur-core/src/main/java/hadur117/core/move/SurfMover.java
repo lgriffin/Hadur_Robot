@@ -153,6 +153,10 @@ public class SurfMover {
     private double planFloor;
     /** MOVE-93: the half-width, as a share of the wave's escape angle, a plan's footprint is widened by when it is priced; 0 is off. */
     private double planPad;
+    /** MOVE-100: how much cheaper the wall band prices a path while the enemy is at the target distance or further; 0 is off. */
+    private double rail;
+    /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
+    private double cruise = 1.0;
     /** The widening in force for the one wave being priced; 0 outside planDanger. */
     private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
@@ -896,6 +900,7 @@ public class SurfMover {
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
             startState.location, passedState.location);
+        if (option == SurfOption.STOP) danger *= cruise;
         PlanInterval own = lastLeg;
 
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
@@ -1004,6 +1009,7 @@ public class SurfMover {
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
             : distancingDanger(start, passed, distancingFrom);
+        danger *= railFactor(dangerStates, surfWave.sourceLocation);
         double escape = 1.0;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
@@ -1020,6 +1026,27 @@ public class SurfMover {
             System.arraycopy(parts, 0, cap, AesRecord.FIXED, parts.length);
         }
         return danger;
+    }
+
+    /** MOVE-100: the wall band is the strip this near a wall, px. */
+    static final double RAIL_BAND = 30.0;
+
+    /**
+     * MOVE-100: 1 less {@code rail} times the share of the states the wave crosses us in that lie inside
+     * {@link #RAIL_BAND} of a wall, while the enemy is at the target distance or further when the wave breaks; 1 otherwise.
+     */
+    private double railFactor(List<RobotState> dangerStates, Point2D.Double source) {
+        if (rail <= 0 || dangerStates.isEmpty()) return 1.0;
+        int near = 0;
+        int far = 0;
+        for (RobotState st : dangerStates) {
+            Point2D.Double l = st.location;
+            if (source.distance(l) >= desiredDistance) far++;
+            double wall = Math.min(Math.min(l.x, battleField.width - l.x), Math.min(l.y, battleField.height - l.y));
+            if (wall < RAIL_BAND) near++;
+        }
+        if (far * 2 < dangerStates.size()) return 1.0;
+        return 1.0 - rail * near / dangerStates.size();
     }
 
     // MOVE-93: the committed-plan surf.
@@ -1052,6 +1079,16 @@ public class SurfMover {
     /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
     public void setPlanFloor(double floor) {
         planFloor = floor;
+    }
+
+    /** MOVE-100: price the wall band down by this share while the enemy is at the target distance or further. */
+    public void setRail(double rail) {
+        this.rail = rail;
+    }
+
+    /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
+    public void setCruise(double cruise) {
+        this.cruise = cruise;
     }
 
     /** MOVE-93: widen each plan's footprint on the wave by this share of the wave's escape angle when pricing it. */
