@@ -44,6 +44,17 @@ def bullets(work):
                     flight=int(f[ix["flight"]]))
         return rows
 
+def stop_records(log):
+    """(round, waveFireTime) -> list of (time, stopDanger, bestPlanPrice): the ticks the stop won (STP records, logged since
+    the stop trace; older logs have none)."""
+    recs = collections.defaultdict(list)
+    for line in open(log, errors="replace"):
+        p = line.rstrip("\n").split(",")
+        if len(p) == 7 and p[2] == "STP":
+            try: recs[(int(p[0]), int(p[4]))].append((int(p[3]), float(p[5]), float(p[6])))
+            except ValueError: pass
+    return recs
+
 def plan_records(log):
     """(round, waveFireTime) -> list of (time, origin, price, steady) in log order."""
     recs = collections.defaultdict(list)
@@ -77,20 +88,28 @@ def main():
     a = ap.parse_args()
     ok = load_ok(a.work); bl = bullets(a.work)
     F = []
+    dirs = sorted(glob.glob(os.path.join(a.work, "battles", "*-%s" % a.plan)))
+    # one build wrote every log of the arm: if any log holds an STP record, a battle with none simply had no stop win
+    stp_build = any(stop_records(os.path.join(d, "hadur.log")) for d in dirs if os.path.exists(os.path.join(d, "hadur.log")))
     for d in sorted(glob.glob(os.path.join(a.work, "battles", "*-%s" % a.plan))):
         name, seed, _ = os.path.basename(d).rsplit("-", 2)
         if ok is not None and (name, seed, a.plan) not in ok: continue
         log = os.path.join(d, "hadur.log")
         if not os.path.exists(log): continue
-        recs = plan_records(log)
+        recs = plan_records(log); stops = stop_records(log)
+        has_stp = bool(stops) or stp_build
         battle = []
-        for (rnd, wave), rs in recs.items():
+        for (rnd, wave) in sorted(set(recs) | set(stops)):
+            rs = recs.get((rnd, wave))
+            if not rs: continue
             b = next((bl[(a.plan, name, seed, rnd, wave + k)] for k in (0, -1, 1) if (a.plan, name, seed, rnd, wave + k) in bl), None)
             if not b: continue
             last = rs[-1]
             arrive = wave + b["flight"]
             battle.append(dict(rnd=rnd, wave=wave, price=last[2], steady=last[3], replaced=len({r[1] for r in rs}) > 1,
-                               endstop=arrive - last[0] > 4, hit=b["hit"], dist=b["dist"], stopfrac=b["stopfrac"]))
+                               endstop=arrive - last[0] > 4, moves=len(rs), stops=len(stops.get((rnd, wave), ())),
+                               laststop=(max(stops[(rnd, wave)])[0] if stops.get((rnd, wave)) else None), has_stp=has_stp,
+                               stopgap=sum(x[2] - x[1] for x in stops.get((rnd, wave), ())), hit=b["hit"], dist=b["dist"], stopfrac=b["stopfrac"]))
         battle.sort(key=lambda f: (f["rnd"], f["wave"]))
         tot = 0.0
         for i, f in enumerate(battle):
@@ -129,6 +148,22 @@ def main():
         order = sorted(range(len(F)), key=lambda i: sc[i]); m = len(F) // 10
         lo = [labels[i] for i in order[:m]]; hi = [labels[i] for i in order[-m:]]
         out.append("| %d | %.4f | %.1f%% | %.1f%% |" % (k, auc(sc, labels), 100.0 * sum(lo) / max(1, len(lo)), 100.0 * sum(hi) / max(1, len(hi))))
+    if any(f["has_stp"] for f in F):
+        G = [f for f in F if f["has_stp"]]
+        out.append("\n## 4. Stop ticks from the trace (STP records; flights with a plan record)\n")
+        out.append("| cut | flights | hit rate | mean price |\n|---|---:|---:|---:|")
+        def srow(lab, fs):
+            if len(fs) < 30: return "| %s | %d | | |" % (lab, len(fs))
+            return "| %s | %d | %.1f%% | %.4f |" % (lab, len(fs), 100.0 * sum(f["hit"] for f in fs) / len(fs), sum(f["price"] for f in fs) / len(fs))
+        for lab, fn in (("no stop tick", lambda f: f["stops"] == 0), ("stop share 0-30%", lambda f: 0 < f["stops"] < 0.3 * (f["stops"] + f["moves"])),
+                        ("stop share 30-70%", lambda f: 0.3 * (f["stops"] + f["moves"]) <= f["stops"] <= 0.7 * (f["stops"] + f["moves"])),
+                        ("stop share > 70%", lambda f: f["stops"] > 0.7 * (f["stops"] + f["moves"]))):
+            out.append(srow(lab, [f for f in G if fn(f)]))
+        for lo, hi in ((0, 0.05), (0.05, 0.3), (0.3, 9e9)):
+            fs = [f for f in G if f["stops"] and lo <= f["price"] < hi]
+            out.append(srow("stopped flights, plan price %.2f-%s" % (lo, "up" if hi > 9e8 else "%.2f" % hi), fs))
+        sg = [f for f in G if f["stops"]]
+        if sg: out.append("\nMean over stop ticks of (best candidate's raw price minus the stop's raw price; negative when the stop won only through the retained plan or the floor): %.4f" % (sum(f["stopgap"] for f in sg) / sum(f["stops"] for f in sg)))
     open(a.out, "w").write("\n".join(out) + "\n")
     print("flights", len(F))
 

@@ -1188,6 +1188,12 @@ public class SurfMover {
             boolean stopWins = tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned;
             if (stopWins && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
+                if (planTrace != null) {
+                    // STP,time,waveFireTime,stopDanger,bestPlanPrice (the tick the stop wins; PLN is only written when driving)
+                    planTrace.accept("STP," + myState.time + "," + surfWave.fireTime + ","
+                        + String.format(java.util.Locale.ROOT, "%.5f", stopDanger) + ","
+                        + String.format(java.util.Locale.ROOT, "%.5f", best));
+                }
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
                 moveCtrl.publishPlan(stopChain);
