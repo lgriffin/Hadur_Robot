@@ -1,0 +1,2 @@
+# pc-cigaret (BENCH-386): a line for a robot that is not in the field, so the shield-add jar carries its own card-specific suffix and changes no play
+mov.dist=550 cx.NoSuchRobot 9.9
