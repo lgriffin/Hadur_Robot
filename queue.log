@@ -8,3 +8,7 @@
 06:08:47 mcaa exit=0 in 1036 s
 06:08:47 start mcbb
 06:08:47 watching mcbb: 2 stop rule(s)
+06:22:05 progress mcbb: 128/184 (70%) battles, 578/h, ETA 6 min, 0 failed, skips 33.0/battle (last 100)
+06:26:23 mcbb exit=0 in 1055 s
+06:26:23 start mcla
+06:26:23 watching mcla: 2 stop rule(s)
