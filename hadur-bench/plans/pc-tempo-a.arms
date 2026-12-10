@@ -1,0 +1,15 @@
+# pc-tempo-a (BENCH-375): c is master, aa its A/A copy; t01-t12 are master with one TEMPO joint draw (plans/tempob-tNN.txt) on every panel robot
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+t01 | hadur117.Hadur 3.26t01 | bisect/hadur117.Hadur_3.26t01.jar
+t02 | hadur117.Hadur 3.26t02 | bisect/hadur117.Hadur_3.26t02.jar
+t03 | hadur117.Hadur 3.26t03 | bisect/hadur117.Hadur_3.26t03.jar
+t04 | hadur117.Hadur 3.26t04 | bisect/hadur117.Hadur_3.26t04.jar
+t05 | hadur117.Hadur 3.26t05 | bisect/hadur117.Hadur_3.26t05.jar
+t06 | hadur117.Hadur 3.26t06 | bisect/hadur117.Hadur_3.26t06.jar
+t07 | hadur117.Hadur 3.26t07 | bisect/hadur117.Hadur_3.26t07.jar
+t08 | hadur117.Hadur 3.26t08 | bisect/hadur117.Hadur_3.26t08.jar
+t09 | hadur117.Hadur 3.26t09 | bisect/hadur117.Hadur_3.26t09.jar
+t10 | hadur117.Hadur 3.26t10 | bisect/hadur117.Hadur_3.26t10.jar
+t11 | hadur117.Hadur 3.26t11 | bisect/hadur117.Hadur_3.26t11.jar
+t12 | hadur117.Hadur 3.26t12 | bisect/hadur117.Hadur_3.26t12.jar
