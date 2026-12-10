@@ -1,6 +1,6 @@
 # Queue pc-rail: progress
 
-Updated 2026-12-10 21:05:47 PC time (21:05 UTC), runner pid 141868.
+Updated 2026-12-10 21:20:59 PC time (21:20 UTC), runner pid 141868.
 
 - `prep` done, exit 0 in 9 min
 - `livematch` done, exit 0 in 8 min
@@ -34,37 +34,37 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**552 of 2800 battles** (20%), 0 failed. Running 13 min, 2630 battles/h, about 51 min left (ends ~21:57 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.0 overall, first 100 17.4, last 100 14.5; engine disables 16.
+**1095 of 2800 battles** (39%), 0 failed. Running 28 min, 2364 battles/h, about 43 min left (ends ~22:04 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.7 overall, first 100 17.4, last 100 13.1; engine disables 22.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 37 | 0 | 79.75 | - | - | - | 15.8 |
-| aa | 40 | 0 | 81.78 | +0.04 (21 robots) | ±0.03 | -0.01 .. +0.09 | 17.2 |
-| r01 | 40 | 0 | 80.75 | -0.01 (21 robots) | ±0.03 | -0.05 .. +0.03 | 17.4 |
-| r02 | 42 | 0 | 80.00 | -0.02 (21 robots) | ±0.04 | -0.07 .. +0.04 | 16.1 |
-| r03 | 40 | 0 | 81.76 | +0.02 (21 robots) | ±0.02 | -0.02 .. +0.05 | 16.0 |
-| r04 | 40 | 0 | 81.33 | +0.01 (21 robots) | ±0.03 | -0.04 .. +0.06 | 13.8 |
-| r05 | 39 | 0 | 81.33 | +0.00 (21 robots) | ±0.04 | -0.06 .. +0.07 | 16.3 |
-| r06 | 42 | 0 | 81.36 | +0.00 (21 robots) | ±0.03 | -0.05 .. +0.05 | 16.1 |
-| r07 | 40 | 0 | 80.08 | -0.01 (21 robots) | ±0.03 | -0.06 .. +0.03 | 16.1 |
-| r08 | 37 | 0 | 80.65 | +0.00 (20 robots) | ±0.02 | -0.03 .. +0.04 | 18.4 |
-| r09 | 38 | 0 | 82.33 | +0.03 (20 robots) | ±0.02 | -0.00 .. +0.07 | 16.2 |
-| r10 | 39 | 0 | 81.87 | +0.02 (21 robots) | ±0.03 | -0.02 .. +0.07 | 15.6 |
-| r11 | 40 | 0 | 81.59 | +0.01 (21 robots) | ±0.03 | -0.03 .. +0.06 | 15.1 |
-| r12 | 38 | 0 | 79.89 | -0.02 (20 robots) | ±0.04 | -0.08 .. +0.04 | 14.4 |
+| c | 80 | 0 | 80.94 | - | - | - | 14.2 |
+| aa | 77 | 0 | 82.39 | +0.03 (24 robots) | ±0.02 | -0.00 .. +0.06 | 16.0 |
+| r01 | 78 | 0 | 81.22 | -0.01 (24 robots) | ±0.03 | -0.06 .. +0.03 | 15.1 |
+| r02 | 78 | 0 | 80.37 | -0.03 (24 robots) | ±0.03 | -0.08 .. +0.02 | 14.6 |
+| r03 | 78 | 0 | 82.21 | +0.01 (24 robots) | ±0.01 | -0.01 .. +0.03 | 14.4 |
+| r04 | 79 | 0 | 81.88 | +0.00 (24 robots) | ±0.02 | -0.03 .. +0.04 | 13.3 |
+| r05 | 81 | 0 | 81.72 | -0.01 (24 robots) | ±0.02 | -0.04 .. +0.03 | 15.1 |
+| r06 | 79 | 0 | 81.52 | -0.01 (24 robots) | ±0.02 | -0.04 .. +0.03 | 15.1 |
+| r07 | 78 | 0 | 81.10 | -0.01 (24 robots) | ±0.02 | -0.04 .. +0.02 | 14.8 |
+| r08 | 79 | 0 | 81.72 | -0.01 (24 robots) | ±0.02 | -0.03 .. +0.02 | 15.3 |
+| r09 | 77 | 0 | 81.94 | +0.01 (24 robots) | ±0.02 | -0.03 .. +0.04 | 14.2 |
+| r10 | 76 | 0 | 82.04 | +0.01 (24 robots) | ±0.02 | -0.03 .. +0.04 | 15.1 |
+| r11 | 78 | 0 | 81.79 | +0.00 (24 robots) | ±0.02 | -0.02 .. +0.03 | 14.5 |
+| r12 | 77 | 0 | 80.53 | -0.02 (24 robots) | ±0.03 | -0.06 .. +0.02 | 13.8 |
 
 APS = mean difference over the robots read x 25 panel robots / 1217 pairings.
-A/A: aa - c +2.03 pts over 21 robots; 1% band ±1.88 (OUTSIDE: comparisons void).
+A/A: aa - c +1.46 pts over 24 robots; 1% band ±1.32 (OUTSIDE: comparisons void).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 552 |
+| `fails 30` | halt | ok | 0 failed of 1095 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 15.1 a battle over the last 24 (first 24: 18.0) |
+| `skips 60 over 24` | halt | ok | 12.5 a battle over the last 24 (first 24: 18.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2248 battles unrun (about 51 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1705 battles unrun (about 43 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -79,4 +79,5 @@ Stopping now would leave 2248 battles unrun (about 51 min); every battle already
 20:53:11 livematch exit=0 in 500 s
 20:53:11 start screen
 20:53:11 watching screen: 4 stop rule(s)
+21:15:55 progress screen: 912/2800 (33%) battles, 2408/h, ETA 47 min, 0 failed, skips 12.4/battle (last 100), aa +0.03, r01 -0.00, r02 -0.02, r03 +0.01, r04 +0.01, r05 +0.00, r06 +0.00, r07 -0.01, r08 -0.01, r09 +0.01, r10 +0.02, r11 +0.01, r12 -0.01
 ```
