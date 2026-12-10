@@ -99,7 +99,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield | `shd.open` | 0 or 1 | SHIELD-17: the opening drive off or on for a shield-listed opponent; unset keeps the lists' policy | lists |
 | Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |
 | Movement | `mov.decay` | 1 to 5 | decay divisor of the surf's decaying views (1.8) | none |
-| Movement | `mov.wall-stick` | 100 to 220 | wall smoothing reach for the surf's heading, px (160) | none |
+| Movement | `mov.wall-stick` | 30 to 220 | wall smoothing reach for the surf's heading, px (160) | none |
 | Movement | `mov.orbit-lead` | 0 to 30 | ticks ahead the orbit that runs while no wave is in the air takes the enemy to be, along its heading at its speed (0, the last scan) | none |
 | Movement | `mov.close-cost` | 1.5 to 4 | base of the distancing factor (2.5) | none |
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
@@ -201,7 +201,7 @@ directly the constant bears on damage taken or dealt. Names are the constants as
 | Area | Constant | File | Knob to add | Start range |
 |---|---|---|---|---|
 | Movement | `FLATTENER_THRESHOLD` 4.5 | `move/MoveController` | `mov.flat-at` (hit % that turns the flattener on) | 2 to 12 |
-| Movement | `WALL_STICK` 160 | `move/SurfMover` | `mov.wall-stick` | 100 to 220 |
+| Movement | `WALL_STICK` 160 | `move/SurfMover` | `mov.wall-stick` | 30 to 220 |
 | Movement | `DISTANCING_DANGER_BASE` 2.5 | `move/SurfMover` | `mov.close-cost` | 1.5 to 4 |
 | Movement | `DECAY_RATE` 1.8 | `move/MoveController` | `mov.decay` | 1 to 4 |
 | Movement | `ORBIT_REVERSE_SHARE` 0.5 | `move/SurfMover` | `mov.reverse-share` (with steady orbit) | 0.3 to 0.9 |
