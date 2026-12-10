@@ -109,7 +109,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.plan-pad` | 0 to 0.3 | the share of the wave's escape angle the plan surf widens each path's footprint by when it prices it, so a path that threads a gap between data points no longer looks free; the published leg is unchanged (0, off) | none |
 | Movement | `mov.rail` | 0 to 0.9 | while the enemy is at the target distance (`mov.dist`) or further when a wave breaks, the surf multiplies a path's danger by 1 less this times the share of its crossing states inside 30 px of a wall, so the wall band is cheap while we stand far out (0, off) | none |
 | Movement | `mov.cruise` | 0.5 to 3 | multiplies the stop option's danger in the surf and the plan surf, so standing still costs more (over 1) or less (1, off) | none |
-| Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
+| Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |

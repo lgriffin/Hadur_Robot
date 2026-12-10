@@ -1191,7 +1191,8 @@ public class SurfMover {
                 if (planTrace != null) {
                     // STP,time,waveFireTime,stopDanger,bestPlanPrice (the tick the stop wins; PLN is only written when driving)
                     planTrace.accept("STP," + myState.time + "," + surfWave.fireTime + ","
-                        + String.format("%.5f", stopDanger) + "," + String.format("%.5f", best));
+                        + String.format(java.util.Locale.ROOT, "%.5f", stopDanger) + ","
+                        + String.format(java.util.Locale.ROOT, "%.5f", best));
                 }
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
