@@ -1,0 +1,46 @@
+# 1v1, BeepBoop gap pack (BENCH-377): kc.mega.BeepBoop 2.0, the pairing 3.26 wins on rounds and loses on score, with the POW-22 gap knobs.
+# A 2^(4-1) half fraction over pow.gap-chaff (A), pow.gap-energy=30 (B), pow.gap-lead=25 (C) and pow.gap-range=220 (D = A.B.C), seven arms beside c and its A/A copy aa, and the full pack (abcd) at pow.gap 60 and 160
+# (g60, g160; the shipped fire-gap is 100). One config line per arm (plans/beepscore-X.txt) on BeepBoop only; master plays every other robot, team and melee bit for bit as before (CONF-2).
+# 11 arms x 24 seeds = 264 battles.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: live 3.26 reads 44.5 on BeepBoop with Hadur winning 77% of rounds; for that the live row implies BeepBoop's bullets take 61 to 75 a round off Hadur against 15 to 25 the other way (derived, not measured; pc-four-read
+#     measures it). The 100-tick fire gap leaves no bullet of ours in the air, so none of BeepBoop's waves carries a shadow and none of its bullets is met (the state the DrussGT hold-fire probe measured), and the gap holds through the finish.
+#   - Per-opponent tailoring: one robot, one line, off elsewhere. The moves: shadow bullets under the gap (about 9 energy a round after refunds), release the gap late (enemy energy, our lead, range), and the gap length again with nothing in the air.
+#   - Nothing ships from here: a pack whose effect is above 0 against c and against aa at a 95% low end goes to a PC lock round on fresh seeds at the live constant and at 2.66M ns (winner's curse), then a bank PR.
+#
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Needs the POW-22 knobs on master (PR 1362). Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-beep-score --fresh
+# 124 live-match battles + 264 = 388. Allow about 1 hour.
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-beep-score
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ad bd cd ab ac bc abcd g60 g160; do CONFIG=plans/beepscore-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22200 --arms plans/livematch.arms --out ${W}-livematch --label pc-beep-score-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-beep-score-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set livematch-bb.txt --seeds 24 --seed-base 800000 --arms plans/pc-beep-score.arms --out ${W}-scr --label pc-beep-score --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-beep-score.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); sys.exit(0 if len(n) == 11 and min(n.values()) >= 0.9*24 else 'an arm lost over 10 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --design plans/pc-beep-score.design --out ${OUT}/$(date +%Y-%m-%d)_pc-beep-score-table.md && for k in c aa; do for a in ad bd cd ab ac bc abcd g60 g160; do python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-beep-score-paired-$a-v$k.md --robots BeepBoop || exit 1; done; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-beep-score-results "BeepBoop gap pack: chaff, gap energy, lead and range, half fraction, 24 fresh PC seeds" ${OUT}/pc-beep-score-livematch.md ${OUT}/*_pc-beep-score-*.md
+  after: gate
