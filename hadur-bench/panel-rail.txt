@@ -1,0 +1,26 @@
+# pc-rail panel (BENCH-378): the 23 RAIL robots of the 10 Dec posture read (dodge-study/posture-on-record-10dec.tsv), plus Centaur, Gaff and Needle that BeepBoop leads by hit rate and wall use (Zapper is already RAIL)
+davidalves.PhoenixOS 1.1 | rail | davidalves.PhoenixOS_1.1.jar
+zen.Ronin 1.0.0 | rail | zen.Ronin_1.0.0.jar
+nat.Samekh 0.4 | rail | nat.Samekh_0.4.jar
+simonton.micro.WeeklongObsession 3.4.1 | rail | simonton.micro.WeeklongObsession_3.4.1.jar
+eem.zapper v6.03 | rail | eem.zapper_v6.03.jar
+bvh.mini.Wodan 0.50 | rail | bvh.mini.Wodan_0.50.jar
+drm.CobraBora 1.12 | rail | drm.CobraBora_1.12.jar
+timmit.mini.TimVA 0.43 | rail | timmit.mini.TimVA_0.43.jar
+dam.MogBot 2.9 | rail | dam.MogBot_2.9.jar
+demetrix.ForceMajeure 0.75 | rail | demetrix.ForceMajeure_0.75.jar
+DTF.Kludgy 1.2b | rail | DTF.Kludgy_1.2b.jar
+xander.cat.XanderCat 12.9 | rail | xander.cat.XanderCat_12.9.jar
+lazarecki.mega.PinkerStinker 0.7 | rail | lazarecki.mega.PinkerStinker_0.7.jar
+cbot.cbot.CBot 0.8 | rail | cbot.cbot.CBot_0.8.jar
+gadsky.Gadsky 1.01 | rail | gadsky.Gadsky_1.01.jar
+jab.DiamondStealer 5 | rail | jab.DiamondStealer_5.jar
+penguin.MrFreeze 1.0a | rail | penguin.MrFreeze_1.0a.jar
+catcat20.atom.Atom 0.51 | rail | catcat20.atom.Atom_0.51.jar
+kvk.HebusLeTroll 0.41 | rail | kvk.HebusLeTroll_0.41.jar
+axeBots.HataMoto 3.09 | rail | axeBots.HataMoto_3.09.jar
+catcat20.Rabbit 0.001 | rail | catcat20.Rabbit_0.001.jar
+eem.EvBot v4.6.4 | rail | eem.EvBot_v4.6.4.jar
+gf.Centaur.Centaur 0.6.7 | rail | gf.Centaur.Centaur_0.6.7.jar
+darkcanuck.Gaff 1.50 | rail | darkcanuck.Gaff_1.50.jar
+kc.micro.Needle 0.101 | rail | kc.micro.Needle_0.101.jar
