@@ -8,3 +8,15 @@
 11:48:21 livematch exit=0 in 499 s
 11:48:21 start lock
 11:48:21 watching lock: 4 stop rule(s)
+12:10:45 progress lock: 929/1152 (81%) battles, 2489/h, ETA 5 min, 0 failed, skips 5.2/battle (last 100), aa +0.00
+12:17:56 lock exit=0 in 1774 s
+12:17:56 start stage
+12:17:58 stage exit=0 in 1 s
+12:17:58 start lock-ah2
+12:17:58 watching lock-ah2: 4 stop rule(s)
+12:19:21 lock-ah2 exit=0 in 82 s
+12:19:21 start gate
+12:19:23 gate exit=0 in 2 s
+12:19:23 start pr
+12:19:31 pr exit=0 in 7 s
+12:19:31 ALLDONE
