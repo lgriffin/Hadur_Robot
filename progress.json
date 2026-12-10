@@ -1,0 +1,22 @@
+{
+ "plan": "pc-team-recheck",
+ "updated": 1796861742.8742957,
+ "steps": {
+  "trprep": {
+   "status": "pending"
+  },
+  "trbb": {
+   "status": "pending"
+  },
+  "trnt": {
+   "status": "pending"
+  },
+  "trgate": {
+   "status": "pending"
+  },
+  "trpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
