@@ -1226,6 +1226,12 @@ public final class DuelController {
     private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
+    /** POW-22: chaff shots under the gap, and the energy, lead and range limits of the gap (0 for none). */
+    private boolean gapChaff;
+    private double gapEnergy;
+    private double gapLead;
+    private double gapRange;
+    private long lastChaffTime;
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
     /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
@@ -1869,7 +1875,8 @@ public final class DuelController {
             powerBand == null ? 1 : powerBand[2], powerBand == null ? 1 : powerBand[3],
             distMin, distMax, stopGoTicks, reacquireAfter,
             gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2,
-            surfMover.planMode(), surfMover.planMargin()};
+            surfMover.planMode(), surfMover.planMargin(),
+            gapChaff ? 1 : 0, gapEnergy, gapLead, gapRange};
     }
 
     /**
@@ -1918,6 +1925,10 @@ public final class DuelController {
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
+        gapChaff = c.on(Knob.POW_GAP_CHAFF, false);
+        gapEnergy = c.get(Knob.POW_GAP_ENERGY, 0.0);
+        gapLead = c.get(Knob.POW_GAP_LEAD, 0.0);
+        gapRange = c.get(Knob.POW_GAP_RANGE, 0.0);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
@@ -2249,8 +2260,7 @@ public final class DuelController {
         } else if (holdFlatOn) {
             // MOVE-90: while the fire gap holds our shot (the enemy still alive, not finishing) the movement is
             // flattened, so a gun that learned the surf we show between our shots meets another one in the hold.
-            boolean hold = lastEnemyEnergy > 0 && lastRealBulletFireTime > 0 && in.time() >= lastRealBulletFireTime
-                && in.time() - lastRealBulletFireTime < fireGap && now != Endgame.State.FINISH;
+            boolean hold = gapHolds(in) && now != Endgame.State.FINISH;
             moveController.setFlattenerOff(!hold && !flatOn && MoveDesign.FLATTENER_OFF);
         }
     }
@@ -2553,8 +2563,16 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
-            && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
+        boolean gapHold = gapHolds(in);
+        // POW-22: under the gap a power 0.1 shot at the aim goes every 11 ticks (its gun heat), so bullet shadows and our
+        // bullets are in the air while the real shot waits; it does not restart the gap.
+        if (gapHold && gapChaff && in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
+                && lastGunWave != null && !predictable && mayFire && in.energy() > 3
+                && in.time() - lastChaffTime >= 11) {
+            orders.fire(0.1);
+            lastChaffTime = in.time();
+            return true;
+        }
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
@@ -2581,6 +2599,19 @@ public final class DuelController {
             return true;
         }
         return false;
+    }
+
+    /**
+     * POW-21 and POW-22: whether the fire gap holds our shot now: the gap since our last real shot is not spent, the enemy
+     * is alive, and (where the config sets them) it has more than {@code pow.gap-energy}, we lead by under
+     * {@code pow.gap-lead} and it is further than {@code pow.gap-range}.
+     */
+    private boolean gapHolds(BotInput in) {
+        return fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
+            && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap
+            && (gapEnergy <= 0 || lastEnemyEnergy > gapEnergy)
+            && (gapLead <= 0 || in.energy() - lastEnemyEnergy < gapLead)
+            && (gapRange <= 0 || lastEnemyDistance > gapRange);
     }
 
     /**
