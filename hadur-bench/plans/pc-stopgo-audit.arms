@@ -1,4 +1,0 @@
-# pc-stopgo-audit (BENCH-373): c is master, aa its A/A copy; off is master with mov.stop-go=0 on every stop-go table robot (plans/stopgo-audit-off.txt)
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-off | hadur117.Hadur 3.26off | bisect/hadur117.Hadur_3.26off.jar
