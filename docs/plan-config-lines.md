@@ -61,6 +61,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.floor` | 0.1 to 3 | least it fires while energy is high | `hard-fire:` 0.6 |
 | Power | `pow.floor-energy` | 0 to 100 | the energy that floor needs (60) | none |
 | Power | `pow.gap` | 12 to 200, whole | least ticks between real shots | `fire-gap:` |
+| Power | `pow.gap-chaff` | 0 or 1 | POW-22: under the gap a power 0.1 shot goes at the aim every 11 ticks (shadows and bullets in the air) | none |
+| Power | `pow.gap-energy` | 0 to 100 | POW-22: the gap holds only while the enemy has more than this energy (0: always) | none |
+| Power | `pow.gap-lead` | 0 to 100 | POW-22: the gap holds only while our lead is under this (0: always) | none |
+| Power | `pow.gap-range` | 0 to 800 | POW-22: the gap holds only while the enemy is further than this, px (0: always) | none |
 | Power | `pow.far-cap` | 0.5 to 3 | POW-5 cap against a T3 gun (1.7) | none |
 | Power | `pow.far-range` | 300 to 700 | beyond this, px, POW-5 caps (500) | none |
 | Power | `pow.full-range` | 150 to 600 | POW-3 fires full power at a T1 gun inside this, px (450) | none |
@@ -83,6 +87,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
 | Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |
+| Shield mode | `shd.aim-bail` | 1 to 5, whole | SHIELD-45: off-aim hits among a round's first 8 enemy bullets that hand the round to the duel, whose later hits then skip the battle exit (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |

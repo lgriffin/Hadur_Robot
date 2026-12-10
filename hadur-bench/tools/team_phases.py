@@ -11,7 +11,9 @@ bullets that match a simple aim (head-on, linear, circular) at one of our member
 
 PREFIX picks our members from the logs' robot names (default hadur117; cz.libors reads OgiTeam
 as the subject). BATTLE_DIRs are a run's battles/<team>-<seed>[-baseline] directories; seeds of
-one team pool. Standard library only.
+one team pool. A run directory (one holding a battles/ folder) stands for all of its battle
+directories, so a card names the run and not hundreds of paths (a Windows command line stops near
+32,000 characters, and a shell reports the overflow as exit 126). Standard library only.
 """
 import argparse
 import collections
@@ -167,6 +169,18 @@ def read(d, subj, acc):
             acc["cause", "none" if not h else ("mate" if h[-1][1] else "enemy")] += 1
 
 
+def expand(paths):
+    """Each run directory (one with a battles/ folder) replaced by its battle directories; other paths kept."""
+    out = []
+    for d in paths:
+        b = os.path.join(d, "battles")
+        if os.path.isdir(b):
+            out += [os.path.join(b, n) for n in sorted(os.listdir(b))]
+        else:
+            out.append(d)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--subject", default="hadur117")
@@ -174,7 +188,7 @@ def main():
     ap.add_argument("dirs", nargs="+")
     a = ap.parse_args()
     teams = collections.OrderedDict()
-    for d in sorted(a.dirs):
+    for d in sorted(expand(a.dirs)):
         if os.path.exists(os.path.join(d, "deaths.log")) and os.path.exists(os.path.join(d, "team.csv")):
             read(d, a.subject, teams.setdefault(team_of(d), collections.Counter()))
     cols = ["team", "rounds", "ticks/round"] + ["ticks%d" % p for p in PHASES] + ["our hit%", "power",

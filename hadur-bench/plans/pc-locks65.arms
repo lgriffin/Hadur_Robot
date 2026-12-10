@@ -1,0 +1,5 @@
+# pc-locks65 (BENCH-371) round 65: c is master, aa its A/A copy; sg0 adds mov.stop-go=0 for marksteam.Phoenix 1.0, sy2k adds shd.stay=2000 for cuoq.Kakera 1.0.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+sg0 | hadur117.Hadur 3.26sg0 | bisect/hadur117.Hadur_3.26sg0.jar
+sy2k | hadur117.Hadur 3.26sy2k | bisect/hadur117.Hadur_3.26sy2k.jar

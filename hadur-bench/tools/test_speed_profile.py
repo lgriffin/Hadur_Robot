@@ -57,6 +57,23 @@ class SpeedProfileTest(unittest.TestCase):
             text = f.read()
         self.assertIn("| mean | 4.000 | 5.000 | +1.000 |", text)
 
+    def test_per_robot_rows(self):
+        acc = {}
+        for opp, arm, stopped in (("o.A_1", "c", 0.40), ("o.A_1", "bb", 0.35), ("o.B_2", "c", 0.10)):
+            for feat in sp.FEATURES:
+                acc[(opp, arm, "all", feat)] = [20, 20 * (stopped if feat == "stopped" else 4.0)]
+            acc[(opp, arm, "hit", "stopped")] = [2, 2.0]  # by-outcome sums are not in the per-robot table
+        del acc[("o.B_2", "c", "all", "pre")]  # a flight at the very start of a round has no ten ticks before it
+        path = os.path.join(tempfile.mkdtemp(), "out.tsv")
+        sp.write_per_robot(path, acc)
+        with open(path, encoding="utf-8") as f:
+            rows = [line.rstrip("\n").split("\t") for line in f]
+        self.assertEqual(rows[0], ["opp", "arm", "flights"] + sp.FEATURES)
+        self.assertEqual([r[:3] for r in rows[1:]], [["o.A_1", "bb", "20"], ["o.A_1", "c", "20"], ["o.B_2", "c", "20"]])
+        at = 3 + sp.FEATURES.index("stopped")
+        self.assertEqual([r[at] for r in rows[1:]], ["0.350", "0.400", "0.100"])
+        self.assertEqual(rows[3][3 + sp.FEATURES.index("pre")], "")
+
 
 if __name__ == "__main__":
     unittest.main()

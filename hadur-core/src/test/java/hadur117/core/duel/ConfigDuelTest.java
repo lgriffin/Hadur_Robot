@@ -25,7 +25,7 @@ class ConfigDuelTest {
     /** Every knob the duel itself reads, at a value that is not the robot's own. */
     private static final String ALL = "config: pow.cap=0.3,pow.floor=0.25,pow.floor-energy=30,pow.gap=40,mov.dist=450,"
         + "mov.dist-hard=1,mov.head-on=0.4,mov.flee-start=260,mov.flee-rate=1,mov.flee-release=420,mov.drive-through=1,"
-        + "mov.flat-at=8,mov.decay=3,mov.wall-stick=130,mov.orbit-lead=8,mov.close-cost=3.5,mov.reverse-share=0.7,mov.flip-bias=1.3,mov.plan=1,mov.plan-margin=0.2,gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5,pow.far-cap=1.2,pow.far-range=600,pow.full-range=300,pow.our-rate=0.3,pow.their-rate=0.05,pow.close-range=200,pow.close-power=2.5,gun.k=60,gun.k-div=8,gun.data-min=12,pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b1=0.9,pow.b2=1.1,pow.b3=1.2,mov.dist-min=300,mov.dist-max=500,mov.stop-go=2,gun.open=2,rad.reacquire=3 a.B";
+        + "mov.flat-at=8,mov.decay=3,mov.wall-stick=130,mov.orbit-lead=8,mov.close-cost=3.5,mov.reverse-share=0.7,mov.flip-bias=1.3,mov.plan=1,mov.plan-margin=0.2,gun.trip=1,gun.free=1,gun.undecayed=1,gun.mix=1,gun.static=40,rad.lock=1.5,pow.far-cap=1.2,pow.far-range=600,pow.full-range=300,pow.our-rate=0.3,pow.their-rate=0.05,pow.close-range=200,pow.close-power=2.5,gun.k=60,gun.k-div=8,gun.data-min=12,pow.finish-at=24,pow.finish-need=55,pow.b0=0.8,pow.b1=0.9,pow.b2=1.1,pow.b3=1.2,mov.dist-min=300,mov.dist-max=500,mov.stop-go=2,gun.open=2,rad.reacquire=3,pow.gap-chaff=1,pow.gap-energy=30,pow.gap-lead=25,pow.gap-range=220 a.B";
 
     /** One round's orders, and the duel's state at its end. */
     private record Seen(List<BotOrders> orders, String modes, double[] values) {
@@ -66,9 +66,36 @@ class ConfigDuelTest {
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {
         Seen s = play(List.of(ALL), 1);
-        assertTrue(s.modes().contains("config47"), s.modes());
-        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5, 600, 1.2, 300, 8, 3, 0.3, 0.05, 200, 2.5, 130, 3.5, 0.7, 1.3, 60, 8, 12, 24, 55, 0.8, 0.9, 1.1, 1.2, 300, 500, 2, 3, 2, 1, 0.2}, s.values(), 0.0);
+        assertTrue(s.modes().contains("config51"), s.modes());
+        assertArrayEquals(new double[] {0.3, 0.25, 30, 40, 450, 1, 1, 260, 1, 420, 1, 1, 1.5, 600, 1.2, 300, 8, 3, 0.3, 0.05, 200, 2.5, 130, 3.5, 0.7, 1.3, 60, 8, 12, 24, 55, 0.8, 0.9, 1.1, 1.2, 300, 500, 2, 3, 2, 1, 0.2, 1, 30, 25, 220}, s.values(), 0.0);
         assertTrue(s.modes().contains("gunmix"), s.modes());
+    }
+
+    @Test
+    @Tag("POW-22")
+    @DisplayName("under the fire gap a power 0.1 chaff shot goes about every 11 ticks, and the gap limits can lift the gap")
+    void chaffShotsFlyUnderTheGap() {
+        long plain = play(List.of("config: pow.gap=100 a.B"), 1).orders().stream().filter(o -> o.firePower() == 0.1).count();
+        long chaff = play(List.of("config: pow.gap=100,pow.gap-chaff=1 a.B"), 1).orders().stream().filter(o -> o.firePower() == 0.1).count();
+        assertEquals(0, plain, "no chaff without the switch");
+        assertTrue(chaff >= 5 && chaff <= 28, "about one every 11 ticks of the held 100: " + chaff);
+        // A second round on the same core: the chaff clock restarts with the round (a late chaff shot of round one does not mute it).
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: pow.gap=100,pow.gap-chaff=1 a.B")));
+        long[] perRound = new long[2];
+        for (int round = 0; round < 2; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 120; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+                BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+                if (o.firePower() == 0.1) perRound[round]++;
+            }
+        }
+        assertTrue(perRound[0] > 0 && perRound[1] > 0, "chaff in both rounds: " + perRound[0] + ", " + perRound[1]);
+        long lifted = play(List.of("config: pow.gap=100,pow.gap-chaff=1,pow.gap-range=500 a.B"), 1).orders().stream()
+            .filter(o -> o.firePower() == 0.1).count();
+        assertEquals(0, lifted, "the enemy at 400 px is inside gap-range 500, so the gap does not hold and no chaff goes");
     }
 
     @Test

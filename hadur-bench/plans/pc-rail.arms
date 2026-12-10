@@ -1,0 +1,15 @@
+# pc-rail (BENCH-379): c is master, aa its A/A copy; r01-r12 are master with one RAIL joint draw (plans/rail-rNN.txt) on every panel robot
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+r01 | hadur117.Hadur 3.26r01 | bisect/hadur117.Hadur_3.26r01.jar
+r02 | hadur117.Hadur 3.26r02 | bisect/hadur117.Hadur_3.26r02.jar
+r03 | hadur117.Hadur 3.26r03 | bisect/hadur117.Hadur_3.26r03.jar
+r04 | hadur117.Hadur 3.26r04 | bisect/hadur117.Hadur_3.26r04.jar
+r05 | hadur117.Hadur 3.26r05 | bisect/hadur117.Hadur_3.26r05.jar
+r06 | hadur117.Hadur 3.26r06 | bisect/hadur117.Hadur_3.26r06.jar
+r07 | hadur117.Hadur 3.26r07 | bisect/hadur117.Hadur_3.26r07.jar
+r08 | hadur117.Hadur 3.26r08 | bisect/hadur117.Hadur_3.26r08.jar
+r09 | hadur117.Hadur 3.26r09 | bisect/hadur117.Hadur_3.26r09.jar
+r10 | hadur117.Hadur 3.26r10 | bisect/hadur117.Hadur_3.26r10.jar
+r11 | hadur117.Hadur 3.26r11 | bisect/hadur117.Hadur_3.26r11.jar
+r12 | hadur117.Hadur 3.26r12 | bisect/hadur117.Hadur_3.26r12.jar

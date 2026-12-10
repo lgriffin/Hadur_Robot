@@ -1,0 +1,13 @@
+# TEMPO joint draws (final-push plan, posture TEMPO brackets): mov.cruise 1-2, stop-go off, flip-bias 0.7-1.6, reverse-share 0.3-0.7, flat-at 2-6, head-on 0-0.5, pow.gap 12-40, pow.cap 1.5-3
+mov.cruise=1.5,mov.stop-go=0
+mov.cruise=2,mov.stop-go=0
+mov.cruise=1.5,mov.stop-go=0,mov.flip-bias=0.8
+mov.cruise=1.5,mov.stop-go=0,mov.flip-bias=1.2
+mov.cruise=1.5,mov.stop-go=0,mov.flip-bias=0.7
+mov.cruise=1.5,mov.stop-go=0,mov.flip-bias=1.0,mov.flat-at=3
+mov.cruise=2,mov.stop-go=0,mov.flat-at=2,mov.head-on=0.3
+mov.cruise=1.5,mov.stop-go=0,mov.flat-at=5,mov.head-on=0.5
+mov.cruise=1.5,mov.stop-go=0,pow.gap=25
+mov.cruise=1.5,mov.stop-go=0,pow.cap=2
+mov.cruise=2,mov.stop-go=0,mov.flip-bias=1.0,mov.flat-at=3,pow.gap=20
+mov.cruise=1.5,mov.stop-go=0,mov.flat-at=4,mov.head-on=0.2,pow.cap=2.5
