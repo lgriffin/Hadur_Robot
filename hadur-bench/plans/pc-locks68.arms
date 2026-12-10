@@ -1,0 +1,4 @@
+# pc-locks68 (BENCH-385) round 68: c is master, aa its A/A copy; kbkz adds SHIELD-27 break-off, SHIELD-35 yield and a flee/close-cost config line for tw.Exterminator 1.0 and pez.mako.Mako 1.5.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+kbkz | hadur117.Hadur 3.26kbkykz | bisect/hadur117.Hadur_3.26kbkykz.jar
