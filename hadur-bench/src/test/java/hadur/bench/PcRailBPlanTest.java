@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-381: the RAIL plus quiet-orbit joint search (plans/pc-rail-b.queue): c/aa and twelve joint-draw arms on 25 robots, 8 fresh seeds. */
+/** BENCH-381: the RAIL plus steady-orbit joint search (plans/pc-rail-b.queue): c/aa and twelve joint-draw arms on 25 robots, 8 fresh seeds. */
 class PcRailBPlanTest {
 
     private static final String[] LEVERS = {"b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08", "b09", "b10", "b11", "b12"};
@@ -41,7 +41,7 @@ class PcRailBPlanTest {
         String arms = Files.readString(Path.of("plans/pc-rail-b.arms"));
         assertTrue(arms.contains("\nc | hadur117.Hadur " + version + " |") && arms.contains("\naa | hadur117.Hadur " + version + "aa |"));
         for (String a : LEVERS) {
-            assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + a + " |"), a + " arm");
+            assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + "or" + a + " |"), a + " arm");
             assertTrue(queue.contains(" " + a + " ") || queue.contains(" " + a + ";"), a + " is built in prep");
         }
         assertTrue(queue.contains("--set panel-rail.txt --seeds 8 --seed-base 820000 --arms plans/pc-rail-b.arms --out ${W}-scr "));
@@ -61,10 +61,10 @@ class PcRailBPlanTest {
             for (String n : panel) {
                 assertEquals(OpponentConfig.parse(setting).size(), list.configFor(n).size(), a + " reaches " + n);
             }
-            assertTrue(queue.contains("CONFIG=plans/railb-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist"), "prep builds each arm from its own list");
+            assertTrue(queue.contains("STEADY_ORBIT=plans/railb-steady.txt CONFIG=plans/railb-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh orlist,cfglist"), "prep builds each arm from its own list");
         }
-        assertTrue(Files.readString(Path.of("plans/railb-b01.txt")).contains("reverse-share") && queue.contains("arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k"), "every draw sets the quiet orbit's reverse-share and paired reads of every arm");
-        assertTrue(queue.contains("set W = work/pc-rail-b") && queue.contains("open_results_pr.sh claude/pc-rail-b-results"));
+        assertTrue(Files.readString(Path.of("plans/railb-b02.txt")).contains("reverse-share") && queue.contains("arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k"), "every draw sets the quiet orbit's reverse-share and paired reads of every arm");
+        assertTrue(queue.contains("set W = work/pc-rail-b") && queue.contains("open_results_pr.sh claude/pc-railb-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }
