@@ -1,0 +1,48 @@
+# 1v1, RAIL no-wave orbit hold (BENCH-382, MOVE-101): the 25 robots of panel-rail.txt, six draws of mov.orbit-hold (alone at 0.15/0.3/0.6/1.0 rad, and 0.3/0.6 with mov.rail 0.3), as one config line per robot per arm
+# (plans/orbithold-ohNN.txt), beside c and its A/A copy aa, on 8 fresh PC seeds.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: master's no-wave orbit (SurfMover.orbit, run whenever no surfable wave exists, about 20% of ticks) picks its side afresh every tick from the wall-smoothed headings and has no memory,
+#     so it changes side on 32% of its ticks (cloud trace of 7 RAIL robots, 69,000 orbit ticks, 3 seeds, trace line ORB): it chatters about once every three ticks while nothing is in the air. This is where the open-space
+#     reversals of the 10 Dec wall read (master 6.3 against BeepBoop's 2.7 per 100 ticks, and 3.9 against 1.1 with no bullet in the air) come from, and no existing knob reaches it (the steady orbit, reverse-share and flip-bias act only in the surf).
+#   - Lever: mov.orbit-hold keeps the side the orbit had unless the other side's wall-smoothed heading is closer to straight away by more than the margin; with 0.3 rad the same trace changes side on 2.5% of orbit ticks (7 robots, no wall yet to measure).
+#   - Scope: per-opponent config lines on 25 named robots; master plays every other robot, team and melee bit for bit as before (CONF-2); the knob is off unless a line sets it.
+#   - Volume: 25 robots x 8 arms x 8 seeds = 1600 battles.
+#   - Nothing ships from here: a draw that beats c and aa on a robot goes to a cloud lock on fresh seeds (winner's curse), then a PC lock round.
+#
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-orbit-hold
+# 124 live-match battles + 1600 = 1724. Allow about 1.2 hours.
+#
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-orbit-hold
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in oh01 oh02 oh03 oh04 oh05 oh06; do CONFIG=plans/orbithold-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-rail.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22600 --arms plans/livematch.arms --out ${W}-livematch --label pc-orbit-hold-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-orbit-hold-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-rail.txt --seeds 8 --seed-base 840000 --arms plans/pc-orbit-hold.arms --out ${W}-scr --label pc-orbit-hold --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && rm -f ${OUT}/*_pc-orbit-hold-table.md ${OUT}/*_pc-orbit-hold-paired-*.md ${OUT}/pc-orbit-hold-paired.tsv && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-orbit-hold.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); o=collections.Counter((r['opponent'], r['arm']) for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); sys.exit(0 if len(n) == 8 and min(n.values()) >= 0.9*8*sum(1 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#')) and all(o[(l.split('|')[0].strip(), a)] >= 6 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#') for a in n) else 'an arm lost over 10 percent of its battles, or a robot has fewer than 6 finished battles on an arm')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-orbit-hold-table.md --require-aa && grep -hv "^#" panel-rail.txt | cut -d"|" -f1 | sed "s/ *$//" | tr "\n" "\0" > ${W}/names.bin && for a in oh01 oh02 oh03 oh04 oh05 oh06; do for k in c aa; do xargs -0 python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-orbit-hold-paired-$a-v$k.md --out-tsv ${OUT}/pc-orbit-hold-paired.tsv --robots < ${W}/names.bin || exit 1; done; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-orbithold-results "1v1 RAIL no-wave orbit hold, 25 robots, 6 draws, 8 fresh PC seeds" ${OUT}/pc-orbit-hold-livematch.md ${OUT}/*_pc-orbit-hold-table.md ${OUT}/*_pc-orbit-hold-paired-*.md ${OUT}/pc-orbit-hold-paired.tsv
+  after: gate

@@ -113,6 +113,19 @@ class ConfigDuelTest {
 
     @Test
     @Tag("CONF-2")
+    @DisplayName("the orbit hold keeps the no-wave orbit on its side, so the drive differs from the plain orbit that picks afresh each tick")
+    void orbitHoldKeepsTheSide() {
+        Seen plain = play(List.of("config: mov.plan-trace=1 a.B"), 1, 8);
+        Seen held = play(List.of("config: mov.orbit-hold=1.5,mov.plan-trace=1 a.B"), 1, 8);
+        boolean differs = false;
+        for (int i = 0; i < plain.orders().size() && !differs; i++) {
+            differs = plain.orders().get(i).bodyTurn() != held.orders().get(i).bodyTurn();
+        }
+        assertTrue(differs, "the drive differs from the plain orbit");
+    }
+
+    @Test
+    @Tag("CONF-2")
     @DisplayName("a power cap from a config line holds every shot of the round under it")
     void capHoldsThePower() {
         Seen plain = play(List.of(), 1);
