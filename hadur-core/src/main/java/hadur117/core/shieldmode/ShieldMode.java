@@ -279,6 +279,8 @@ public final class ShieldMode {
         boolean shieldTried;
         boolean shieldFired;
         boolean resolved;
+        /** SHIELD-45: fired later than the enemy's gun heat allows. */
+        boolean late;
         /** SHIELD-14: built from an uncertain shot; its power is a guess. */
         boolean uncertain;
         int ordinal;
@@ -363,6 +365,8 @@ public final class ShieldMode {
     private boolean roundBail;
     /** SHIELD-43: the second aim picker and shot planner, for an opponent a config line names. */
     private boolean crossv;
+    /** SHIELD-45: late bullets are the duel's to dodge. */
+    private boolean dodgeLate;
     private final CrossShield.Aim crossvAim = new CrossShield.Aim();
     /** SHIELD-43: one bit per ended enemy bullet this round, newest lowest: a strong hit the aim did not hold. */
     private int burst;
@@ -670,6 +674,7 @@ public final class ShieldMode {
                 stayDamage = cfg.get(Knob.SHD_STAY, CROSS_STAY_DAMAGE);
                 crossWildHits = (int) cfg.get(Knob.SHD_BAIL_HITS, CROSS_WILD_HITS);
             }
+            dodgeLate = onList && cfg.on(Knob.SHD_DODGE_LATE, false);
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
@@ -757,6 +762,8 @@ public final class ShieldMode {
      */
     public void onEnemyShot(long fireTime, double power, boolean uncertain) {
         if (!listed) return;
+        boolean late = fireTime > enemyNextFire;
+        long enemyNextFireBefore = enemyNextFire;
         lastEnemyShot = fireTime;
         enemyFiredThisRound = true;
         if (onTrial) trialShots++;
@@ -808,6 +815,8 @@ public final class ShieldMode {
         w.crossv[CrossShield.PROJ] = w.headings[2];
         w.direction = before[6];
         w.ordinal = enemyShotsThisRound++;
+        w.late = late;
+        if (late) telemetry.emit(String.format(Locale.ROOT, "LT,%d,%d,%.2f,%d", round, fireTime, power, fireTime - enemyNextFireBefore));
         if (waves.size() >= MAX_WAVES) waves.remove(0);
         waves.add(w);
     }
@@ -844,6 +853,8 @@ public final class ShieldMode {
             hitClass(wasActive, w), w == null ? -1 : w.ordinal, predicted ? 1 : 0, power));
         // SHIELD-27: a hit taken while the break-off has the drive is the duel's, not the shield's.
         if (closeBreak && !opened && time <= BREAK_TICKS) return;
+        // SHIELD-45: so is a late bullet's hit while the duel dodges it.
+        if (dodgeLate && w != null && w.late) return;
         // SHIELD-35: so is a hit taken while the drive is yielded.
         if (yielded) return;
         // SHIELD-43: only hits taken while shielding count towards its battle exit.
@@ -1203,6 +1214,15 @@ public final class ShieldMode {
             }
         }
         prune(s);
+        if (dodgeLate) {
+            for (EnemyWave w : waves) {
+                if (w.late && !w.resolved) {
+                    // SHIELD-45: a late bullet cannot be aimed at; the duel dodges it.
+                    plan = null;
+                    return null;
+                }
+            }
+        }
         if (opening && !enemyFiredThisRound && plan == null && waves.isEmpty()
                 && s.time < enemyNextFire - ShieldDesign.MOVE_STOP_TICKS
                 && !Double.isNaN(s.fieldWidth) && !Double.isNaN(s.fieldHeight)) {
@@ -1314,7 +1334,7 @@ public final class ShieldMode {
     private EnemyWave nextThreat(Situation s) {
         int k = bestPredictor();
         for (EnemyWave w : waves) {
-            if (w.resolved || w.shieldTried) continue;
+            if (w.resolved || w.shieldTried || (dodgeLate && w.late)) continue;
             if (w.speed * (s.time - w.time) > Math.hypot(s.x - w.ox, s.y - w.oy)) continue;
             if (crossesBody(w.ox, w.oy, cross || crossv ? aimed(w) : predicted(w, k), s.x, s.y)) return w;
         }

@@ -126,6 +126,8 @@ public enum Knob {
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
     SHD_CROSSV("shd.crossv", 0, 1, true),
+    /** SHIELD-45: 1 hands a bullet fired later than the gun's heat allows to the duel's dodge, for a shield-listed opponent. */
+    SHD_DODGE_LATE("shd.dodge-late", 0, 1, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
