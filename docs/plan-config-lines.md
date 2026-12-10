@@ -102,7 +102,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.wall-stick` | 100 to 220 | wall smoothing reach for the surf's heading, px (160) | none |
 | Movement | `mov.orbit-lead` | 0 to 30 | ticks ahead the orbit that runs while no wave is in the air takes the enemy to be, along its heading at its speed (0, the last scan) | none |
 | Movement | `mov.close-cost` | 1.5 to 4 | base of the distancing factor (2.5) | none |
-| Movement | `mov.escape-speed` | 1 to 7 | low speed in px a tick the ram escape alternates with full speed, 6 ticks each, while the rammer is within 150 px (off) | none |
+| Movement | `mov.escape-speed` | 1 to 7 | low speed cap in px a tick the ram escape holds for 4 ticks after each rammer shot, while the rammer is within 150 px (off) | none |
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |

@@ -121,6 +121,7 @@ public final class RamEscape {
         bendUntil = Long.MIN_VALUE;
         prevHeading = Double.NaN;
         turnRate = 0;
+        lastShotTime = Long.MIN_VALUE / 2;
     }
 
     /** The heading chosen on the last {@link #move}, NaN before the first. */
@@ -181,6 +182,7 @@ public final class RamEscape {
      * @param aims the firing wave's simple aims ({@code Wave.simpleAims()}), null when it carries none
      */
     public void onEnemyShot(long fireTime, double enemyX, double enemyY, double power, RobotState me, double[] aims) {
+        lastShotTime = fireTime;
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
@@ -310,8 +312,11 @@ public final class RamEscape {
     /** MOVE-104: inside this distance, in px, the escape's speed alternates between full and the low speed. */
     static final double SPEED_RANGE = 150.0;
 
-    /** MOVE-104: ticks of each half of the speed alternation. */
-    static final int SPEED_HALF_PERIOD = 6;
+    /** MOVE-104: ticks after each rammer shot the escape holds the low speed. */
+    static final int SPEED_PULSE_TICKS = 4;
+
+    /** MOVE-104: the tick of the rammer's latest shot. */
+    private long lastShotTime = Long.MIN_VALUE / 2;
 
     /** MOVE-104: the low speed, in px a tick (0, off: the escape always orders full speed). */
     private double lowSpeed;
@@ -330,7 +335,8 @@ public final class RamEscape {
     /** MOVE-104: the speed to order this tick. */
     double orderedSpeed(RobotState me, RobotState enemy) {
         if (lowSpeed <= 0 || me.location.distance(enemy.location) >= SPEED_RANGE) return 8.0;
-        return (me.time / SPEED_HALF_PERIOD) % 2 == 0 ? 8.0 : lowSpeed;
+        long since = me.time - lastShotTime;
+        return since >= 0 && since <= SPEED_PULSE_TICKS ? lowSpeed : 8.0;
     }
 
     /**

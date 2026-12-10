@@ -280,17 +280,20 @@ class RamEscapeTest {
 
     @Test
     @Tag("MOVE-104")
-    @DisplayName("MOVE-104: with a low speed the escape alternates full and low speed inside 150 px and not outside")
-    void lowSpeedAlternatesInsideTheRange() {
+    @DisplayName("MOVE-104: with a low speed the escape dips for a few ticks after each rammer shot, inside 150 px only")
+    void lowSpeedDipsAfterEachShot() {
         RamEscape escape = new RamEscape(FIELD, PREDICTOR);
-        RobotState near = state(400, 300, 0, 8, 0);
-        RobotState rammerNear = state(500, 300, 0, 8, 0);
-        RobotState rammerFar = state(700, 300, 0, 8, 0);
-        assertEquals(8.0, escape.orderedSpeed(near, rammerNear), 1e-9, "off by default");
-        escape.setLowSpeed(3.0);
-        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 0), rammerNear), 1e-9, "first half full speed");
-        assertEquals(3.0, escape.orderedSpeed(state(400, 300, 0, 8, 6), rammerNear), 1e-9, "second half low speed");
-        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 12), rammerNear), 1e-9, "and back");
-        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 6), rammerFar), 1e-9, "full speed outside 150 px");
+        RobotState near = state(400, 300, 0, 8, 100);
+        RobotState rammerNear = state(500, 300, 0, 8, 100);
+        RobotState rammerFar = state(700, 300, 0, 8, 100);
+        escape.setLowSpeed(6.0);
+        assertEquals(8.0, escape.orderedSpeed(near, rammerNear), 1e-9, "full speed before any shot");
+        escape.onEnemyShot(100, 500, 300, 2.0, near);
+        assertEquals(6.0, escape.orderedSpeed(state(400, 300, 0, 8, 101), rammerNear), 1e-9, "dip just after the shot");
+        assertEquals(6.0, escape.orderedSpeed(state(400, 300, 0, 8, 104), rammerNear), 1e-9, "dip lasts four ticks");
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 105), rammerNear), 1e-9, "and back to full speed");
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 101), rammerFar), 1e-9, "full speed outside 150 px");
+        escape.setLowSpeed(0);
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 101), rammerNear), 1e-9, "off by default");
     }
 }
