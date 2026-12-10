@@ -1,4 +1,4 @@
-# PC card pc-melee-silence (MEND-8, MEND-9, BENCH-366): one build alone on the eight census fields that hold the other nine of the MeleeRumble top ten, 8 fields x 12 fresh seeds (3401-3412), at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: sl prep writes work/melee-silence-<arm>.args with @V@ = the robot.release in hadur-robot/pom.xml and @A@ = the arm's suffix (aa, bb, qh, qr); every arm fights the same fields and seeds
+# PC card pc-melee-silence (MEND-8, MEND-9, BENCH-366): one build alone on the eight census fields that hold the other nine of the MeleeRumble top ten, 8 fields x 12 fresh seeds (3401-3412), at the machine's melee width (@C@) and CPU constant (@K@), both fixed at prep. Template: sl prep writes work/melee-silence-<arm>.args with @V@ = the robot.release in hadur-robot/pom.xml, @A@ = the arm's suffix (aa, bb, qh, qr) and @K@ = the host profile's CPU constant (prep refuses a host that names none); every arm fights the same fields and seeds at the same constant
 --suite
 melee-silence-8.txt
 --seeds
@@ -12,7 +12,7 @@ melee-silence-8.txt
 --child-heap
 2G
 --cpu-constant
-auto
+@K@
 --robot-jar
 bisect/hadur117.Hadur_@V@@A@.jar
 --robot

@@ -10,7 +10,7 @@
 #   aa      the baseline (master)
 #   bb      its A/A copy
 #   qh      mquiet, MEND-8 on: in a melee's final duel only a shot that kills is fired
-#   qr      mquietfar, MEND-8 and MEND-9 on: the same, at 750 px pinned hard with the flattener on
+#   qr      mquietfar, MEND-8 and MEND-9 on: the same, at 750 px pinned hard
 # Each build fights the eight census fields that hold the other nine of the MeleeRumble top ten
 # (melee-silence-8.txt: F01 Diamond, F04 ScalarR, F05 Firestarter and DemonicRage, F09 Portia, F13
 # Glacier, F31 Shadow, F35 Ogi, F43 Neuromancer) x 12 fresh seeds alone (3401-3412; 96 battles, 384
@@ -18,16 +18,19 @@
 # with one opponent left after the hand-off, so a 1v1 battle and team play are untouched.
 # A probe, not a gate. The read pairs bb with aa (A/A) and qh and qr with the mean of aa and bb
 # (--base2), battle for battle, and melee_silence.py lists the final duels by survivor and build
-# from the four reports: duels, duels won, and the field's APS and score share. A survival line is
+# from the four reports: battles finished, duels, duels won, and the field's APS and score share,
+# and marks every difference taken over unequal battles. A survival line is
 # built for a survivor only where its field's score share rises along with the duels won; an arm
 # whose skipped turns a battle rise more than 20% over aa's is not read. The card ends in a results
 # PR on claude/pc-melee-silence-results whatever it shows; the melee thread reads it.
 #   ./queue.sh run pc-melee-silence        (or  .\queue.ps1 run pc-melee-silence)
 # Run it from master, one bench queue at a time:
 #   git checkout master && git pull
-# slprep reads the version from hadur-robot/pom.xml and fixes the width and version in work/, so a
-# resumed card never mixes host profiles or reads another version's battles. Prep clears the arms'
-# battle folders, since it rebuilds their jars.
+# slprep reads the version from hadur-robot/pom.xml and fixes the width, the CPU constant and the
+# version in work/, so a resumed card never mixes host profiles or reads another version's battles:
+# every arm fights at the constant the host profile named when prep ran. A host whose profile names
+# none is refused at prep: left to calibrate, each arm's run would settle its own constant. Prep
+# clears the arms' battle folders, since it rebuilds their jars.
 # A battle that fails after its retry (a hung engine is killed after 20 minutes, BENCH-291) makes the
 # bench exit 1; an arm step still passes when its report was written, so one bad battle does not skip
 # every later arm. The read pairs battle for battle and names any missing.
@@ -36,7 +39,7 @@
 
 set OUT = ../docs/bench/local
 
-slprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb qh qr; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mquiet && bash ./build-ablation.sh mquietfar && mkdir -p work && rm -rf work/melee-silence-"$V"-aa work/melee-silence-"$V"-bb work/melee-silence-"$V"-qh work/melee-silence-"$V"-qr && echo "$V" > work/melee-silence.version && for a in aa bb qh qr; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-silence.args > work/melee-silence-$a.args || exit 1; done && rm -f ${OUT}/melee-silence-*.md && for f in f01 f04 f05 f09 f13 f31 f35 f43; do ./fetch-opponents.sh --set melee-census-317/"$f".txt || exit 1; done && mvn -q compile
+slprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && K=$HADUR_BENCH_CPU_CONSTANT && { test -n "$K" || { echo "no CPU constant in the host profile: set CPU_CONSTANT in host.local, so that all four arms fight at one" >&2; exit 1; }; } && for a in aa bb qh qr; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mquiet && bash ./build-ablation.sh mquietfar && mkdir -p work && rm -rf work/melee-silence-"$V"-aa work/melee-silence-"$V"-bb work/melee-silence-"$V"-qh work/melee-silence-"$V"-qr && echo "$V" > work/melee-silence.version && for a in aa bb qh qr; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" -e "s/@K@/$K/g" plans/melee-silence.args > work/melee-silence-$a.args || exit 1; done && rm -f ${OUT}/melee-silence-*.md && for f in f01 f04 f05 f09 f13 f31 f35 f43; do ./fetch-opponents.sh --set melee-census-317/"$f".txt || exit 1; done && mvn -q compile
 slaa   | mvn -q exec:java "-Dexec.args=@work/melee-silence-aa.args"; test -s ${OUT}/melee-silence-aa.md
   after: slprep
   watch: battles=96
