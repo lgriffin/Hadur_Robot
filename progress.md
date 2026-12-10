@@ -1,6 +1,6 @@
 # Queue pc-four-read: progress
 
-Updated 2026-12-10 16:20:22 PC time (16:20 UTC), runner pid 130248.
+Updated 2026-12-10 16:35:30 PC time (16:35 UTC), runner pid 130248.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 9 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### read
 
-**181 of 336 battles** (54%), 0 failed. Running 20 min, 548 battles/h, about 17 min left (ends ~16:37 PC time). Last battle 0 min ago.
-Skipped turns a battle: 5.0 overall, first 100 2.2, last 100 7.8; engine disables 0.
+**327 of 336 battles** (97%), 0 failed. Running 35 min, 550 battles/h, about 1 min left (ends ~16:36 PC time). Last battle 0 min ago.
+Skipped turns a battle: 6.5 overall, first 100 2.2, last 100 8.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 90 | 0 | 46.85 | - | - | - | 5.2 |
-| aa | 91 | 0 | 46.57 | -0.28 (7 robots) | ±1.60 | -2.72 .. +2.16 | 4.8 |
+| c | 164 | 0 | 46.94 | - | - | - | 6.5 |
+| aa | 163 | 0 | 46.91 | -0.03 (7 robots) | ±1.77 | -2.73 .. +2.68 | 6.5 |
 
 APS = mean difference over the robots read x 7 panel robots / 7 pairings.
-A/A: aa - c -0.28 pts over 7 robots; 1% band ±1.23 (inside).
+A/A: aa - c -0.03 pts over 7 robots; 1% band ±0.91 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 181 |
+| `fails 30` | halt | ok | 0 failed of 327 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms c` | halt | waiting | 90 of 100 battles to read |
+| `skips 60 over 100 arms c` | halt | ok | 8.4 a battle over the last 100 (first 100: 5.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 155 battles unrun (about 17 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 9 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -69,4 +69,5 @@ Stopping now would leave 155 battles unrun (about 17 min); every battle already 
 16:00:32 livematch exit=0 in 552 s
 16:00:32 start read
 16:00:32 watching read: 4 stop rule(s)
+16:22:23 progress read: 197/336 (59%) battles, 541/h, ETA 15 min, 0 failed, skips 8.0/battle (last 100), aa -0.36
 ```
