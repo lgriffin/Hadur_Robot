@@ -1,6 +1,6 @@
 # Queue pc-team-recheck: progress
 
-Updated 2026-12-10 00:46:00 PC time (00:46 UTC), runner pid 146384.
+Updated 2026-12-10 01:01:09 PC time (01:01 UTC), runner pid 146384.
 
 - `trprep` done, exit 0 in 2 min
 - `trbb` running
@@ -10,16 +10,16 @@ Updated 2026-12-10 00:46:00 PC time (00:46 UTC), runner pid 146384.
 
 ### trbb
 
-**192 of 864 battles** (22%), 0 failed. Running 28 min, 410 battles/h, about 1.6 h left (ends ~02:24 PC time). Last battle 0 min ago.
-Skipped turns a battle: 2.6 overall, first 100 2.6, last 100 2.5.
+**413 of 864 battles** (48%), 0 failed. Running 43 min, 573 battles/h, about 47 min left (ends ~01:48 PC time). Last battle 0 min ago.
+Skipped turns a battle: 2.0 overall, first 100 2.6, last 100 0.7.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 192 |
+| `fails 10` | halt | ok | 0 failed of 413 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 192 of 200 battles to read |
+| `skips 60 over 200` | halt | ok | 1.4 a battle over the last 200 (first 200: 2.6) |
 
-Stopping now would leave 672 battles unrun (about 1.6 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 451 battles unrun (about 47 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -31,4 +31,5 @@ Stopping now would leave 672 battles unrun (about 1.6 h); every battle already f
 00:17:54 start trbb
 00:17:54 watching trbb: 3 stop rule(s)
 00:18:44 progress trbb: 0/864 (0%) battles, 0 failed
+00:49:02 progress trbb: 228/864 (26%) battles, 440/h, ETA 1.4 h, 0 failed, skips 2.8/battle (last 100)
 ```

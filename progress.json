@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-recheck",
- "updated": 1796863560.4981859,
+ "updated": 1796864469.3204842,
  "steps": {
   "trprep": {
    "status": "done",
@@ -26,8 +26,8 @@
   {
    "step": "trbb",
    "started": 1796861874.9816349,
-   "updated": 1796863560.4915955,
-   "elapsed": 1685.5099606513977,
+   "updated": 1796864469.312299,
+   "elapsed": 2594.3306641578674,
    "expected": 864,
    "panel": null,
    "field": null,
@@ -35,20 +35,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 192,
+   "battles": 413,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 410.0836044498203,
-   "eta": 5899.284862279892,
-   "fraction": 0.2222222222222222,
-   "last_battle_age": 19.155370235443115,
+   "rate": 573.0957971321757,
+   "eta": 2833.0342119496327,
+   "fraction": 0.47800925925925924,
+   "last_battle_age": 7.319312334060669,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 192"
+     "detail": "0 failed of 413"
     },
     {
      "rule": "stall 30m",
@@ -59,12 +59,12 @@
     {
      "rule": "skips 60 over 200",
      "action": "halt",
-     "state": "waiting",
-     "detail": "192 of 200 battles to read"
+     "state": "ok",
+     "detail": "1.4 a battle over the last 200 (first 200: 2.6)"
     }
    ],
-   "skips_mean": 2.5572916666666665,
-   "skips_last100": 2.5
+   "skips_mean": 2.0193704600484264,
+   "skips_last100": 0.72
   }
  ]
 }
