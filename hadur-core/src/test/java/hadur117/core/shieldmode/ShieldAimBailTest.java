@@ -117,9 +117,7 @@ class ShieldAimBailTest {
     void unmetShotEndsTheRoundEarly() {
         mode("shd.aim-bail=1,shd.aim-early=1 list.Target");
         unmet(6, 28);
-        assertTrue(mode.active(), "the round's first bullet never counts");
-        unmet(40, 62);
-        assertFalse(mode.active(), "the meeting tick of the second passed with no interception");
+        assertFalse(mode.active(), "the meeting tick passed with no interception");
         mode("shd.aim-bail=1 list.Target");
         unmet(6, 28);
         assertTrue(mode.active(), "without aim-early only a hit counts");

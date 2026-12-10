@@ -1167,9 +1167,8 @@ public final class ShieldMode {
      */
     private boolean aimMissedUnmet(long time) {
         for (EnemyWave w : waves) {
-            // The round's first bullet is left out: it is often aimed before the enemy has us in view, and misses us wide.
             if (!w.shieldFired || w.resolved || w.aimCounted || w.meetBy <= 0 || time <= w.meetBy
-                || w.ordinal < 1 || w.ordinal >= AIM_BAIL_WINDOW) continue;
+                || w.ordinal >= AIM_BAIL_WINDOW) continue;
             w.aimCounted = true;
             if (++aimMissesThisRound >= aimBail) {
                 aimBailed = true;
