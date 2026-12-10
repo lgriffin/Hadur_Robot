@@ -1,0 +1,11 @@
+# BENCH-376 pc-beep-score: 2^(4-1) half fraction on the BeepBoop gap knobs (A chaff, B energy 30, C lead 25, D range 220), generator D = A.B.C. The all-low point is the control c, with its A/A copy aa. multiarm.py --design.
+arm A B C D
+c - - - -
+aa - - - -
+ad + - - +
+bd - + - +
+cd - - + +
+ab + + - -
+ac + - + -
+bc - + + -
+abcd + + + +

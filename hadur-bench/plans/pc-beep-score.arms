@@ -1,0 +1,12 @@
+# BENCH-376 pc-beep-score: c is master, aa its A/A copy; the factorial arms (ad bd cd ab ac bc abcd) set the POW-22 knobs on BeepBoop 2.0 (plans/beepscore-X.txt), and g60 and g160 run the full pack with the fire gap at 60 and 160 ticks (shipped: 100)
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ad | hadur117.Hadur 3.26ad | bisect/hadur117.Hadur_3.26ad.jar
+bd | hadur117.Hadur 3.26bd | bisect/hadur117.Hadur_3.26bd.jar
+cd | hadur117.Hadur 3.26cd | bisect/hadur117.Hadur_3.26cd.jar
+ab | hadur117.Hadur 3.26ab | bisect/hadur117.Hadur_3.26ab.jar
+ac | hadur117.Hadur 3.26ac | bisect/hadur117.Hadur_3.26ac.jar
+bc | hadur117.Hadur 3.26bc | bisect/hadur117.Hadur_3.26bc.jar
+abcd | hadur117.Hadur 3.26abcd | bisect/hadur117.Hadur_3.26abcd.jar
+g60 | hadur117.Hadur 3.26g60 | bisect/hadur117.Hadur_3.26g60.jar
+g160 | hadur117.Hadur 3.26g160 | bisect/hadur117.Hadur_3.26g160.jar
