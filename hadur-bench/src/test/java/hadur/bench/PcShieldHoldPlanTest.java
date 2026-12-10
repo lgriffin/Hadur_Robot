@@ -31,9 +31,12 @@ class PcShieldHoldPlanTest {
         assertTrue(queue.contains("--cpu-constant 3272413") && queue.contains("--cpu-constant 2660000") && queue.contains("--cpu-constant 1500000"));
         assertEquals(3, queue.split("watch: field=" + panel + "\n", -1).length - 1, "the watch counts the panel's robots");
         assertTrue(queue.contains("tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv"));
+        assertTrue(queue.contains("aajar | ") && queue.contains("build-ablation.sh aa"), "the A/A jar is built");
+        assertEquals(2, Files.readAllLines(Path.of("plans/pc-shield-hold.arms")).stream().filter(l -> l.contains(" | ")).count(), "a multi-arm run needs two arms");
         assertTrue(queue.contains("livematch | ./bench-top20.sh ${C} --cpu-constant live ${P}") && queue.contains("tools/live_match.py"), "the live-match check runs at live");
-        for (String step : List.of("pin", "mid", "tight")) assertTrue(queue.contains("stop: dead 8") && queue.contains("\n  after: " + (step.equals("pin") ? "livematch" : step.equals("mid") ? "pin" : "mid") + "\n"), step + " waits");
+        for (String step : List.of("pin", "mid", "tight")) assertTrue(queue.contains("stop: dead 8") && queue.contains("\n  after: " + (step.equals("pin") ? "aajar" : step.equals("mid") ? "pin" : "mid") + "\n"), step + " waits");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-shield-hold-results"));
+        assertTrue(queue.contains("--arm aa") && queue.contains("pc-shield-hold-aa.tsv ${OUT}/pc-shield-hold-aa.md"), "the A/A noise floor is read and published");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }

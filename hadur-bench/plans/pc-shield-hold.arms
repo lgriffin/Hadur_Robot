@@ -1,2 +1,3 @@
-# pc-shield-hold (BENCH-370) arm: master 3.26 alone. No robot change.
+# pc-shield-hold (BENCH-370) arms: master 3.26 and its A/A copy, so the run is a multi-arm run (the bench needs two arms). No robot change; the read uses c.
 c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar

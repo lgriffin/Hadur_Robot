@@ -35,6 +35,13 @@ class PostureReadTest(unittest.TestCase):
            ["a.Rail_1", "bb", "dist", ">=550", 20, 1], ["a.Rail_1", "bb", "dist", "250-350", 80, 8]])
         shield = os.path.join(d, "Shield.java")
         open(shield, "w").write('  "d.Shield 1",\n')
+        nc = os.path.join(d, "nc.txt")
+        open(nc, "w").write("# x\nc.Close 1 | long-range learner\n")
+        out = os.path.join(d, "out.tsv")
+        posture_read.main(["--check", check, "--ledger", ledger, "--trace", trace, "--path", path, "--bins", bins,
+                           "--shield", shield, "--not-close", nc, "--out", out])
+        moved = {r["opp"]: r["posture"] for r in csv.DictReader(open(out), delimiter="\t")}
+        self.assertNotEqual("KEEP-OUT", moved["c.Close 1"])
         out = os.path.join(d, "out.tsv")
         posture_read.main(["--check", check, "--ledger", ledger, "--trace", trace, "--path", path, "--bins", bins,
                            "--shield", shield, "--out", out])

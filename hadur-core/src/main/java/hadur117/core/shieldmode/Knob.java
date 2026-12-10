@@ -119,7 +119,7 @@ public enum Knob {
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
-    /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives (0 when not set). */
+    /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set). */
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),

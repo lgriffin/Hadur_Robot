@@ -1,5 +1,5 @@
 # pc-shield-hold (BENCH-370): how often does our bullet shield hold a whole battle, and does that depend on the CPU constant? A measurement: master 3.26 alone, no robot change, nothing ships.
-# Master fights the 150 robots of panel-shield-hold.txt (the shield-listed robots it scores under 97 on pc-aps-check3, plus the robots live reads showed bimodal or low) for 6 seeds from 770000 at each of three CPU constants:
+# Master 3.26 and its A/A copy fight the 150 robots of panel-shield-hold.txt (the shield-listed robots it scores under 97 on pc-aps-check3, plus the robots live reads showed bimodal or low) for 6 seeds from 770000 at each of three CPU constants:
 # 3,272,413 ns (the 1v1 PC pin, rarely skips), 2,660,000 ns (a live-like turn time) and 1,500,000 ns (a tight turn time). Same robots, seeds and jar at each, so only the turn time differs; 35 rounds, no truth logs.
 #
 # Why it should win (the PC card rule of 2026-11-03): the live read of 3.26 (94.06) sat 0.2 under the PC's 94.26, and the shield robots are where: on Musashi the shield intercepts 2059 of 2063 shots at 3.27M and 1368 of 1925 at 1.5M, and BlackSwans and GlowBlow
@@ -14,7 +14,7 @@
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-shield-hold --fresh
-# 124 live-match battles and 150 robots x 6 seeds x 3 constants = 2,700 scan battles: about 1.8 hours. When it ends the card opens the results PR claude/pc-shield-hold-results.
+# 124 live-match battles and 150 robots x 2 arms x 6 seeds x 3 constants = 5,400 scan battles: about 3.4 hours. If a first run stopped at the pin step with the live-match check done, run it WITHOUT --fresh: the finished prep and livematch are kept and the new aajar step builds the A/A jar. When it ends the card opens the results PR claude/pc-shield-hold-results.
 #
 set V = 3.26
 set P = --parallel 16 --failed-ok
@@ -32,8 +32,11 @@ livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --no-truth-log --set 
   stop: dead 8
   stop: stall 30m
 
-pin | ./bench-top20.sh ${C} --cpu-constant 3272413 ${P} --no-truth-log --set panel-shield-hold.txt --seeds 6 --seed-base 770000 --arms plans/pc-shield-hold.arms --out ${W}-pin --label pc-shield-hold-pin --shuffle-jobs
+aajar | git checkout -q master && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && rm -f bisect/hadur117.Hadur_${V}aa.jar && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar
   after: livematch
+
+pin | ./bench-top20.sh ${C} --cpu-constant 3272413 ${P} --no-truth-log --set panel-shield-hold.txt --seeds 6 --seed-base 770000 --arms plans/pc-shield-hold.arms --out ${W}-pin --label pc-shield-hold-pin --shuffle-jobs
+  after: aajar
   watch: field=150
   stop: fails 30
   stop: dead 8
@@ -53,8 +56,8 @@ tight | ./bench-top20.sh ${C} --cpu-constant 1500000 ${P} --no-truth-log --set p
   stop: dead 8
   stop: stall 30m
 
-read | python3 tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv
+read | set -o pipefail; python3 tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv && python3 tools/shield_hold.py ${OUT}/pc-shield-hold-aa.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv --arm aa
   after: tight
 
-pr | bash tools/open_results_pr.sh claude/pc-shield-hold-results "Shield hold by CPU constant: held and broke share per shield robot at 3.27M, 2.66M and 1.5M ns" ${OUT}/pc-shield-hold-livematch.md ${OUT}/pc-shield-hold.tsv ${OUT}/pc-shield-hold.md
+pr | bash tools/open_results_pr.sh claude/pc-shield-hold-results "Shield hold by CPU constant: held and broke share per shield robot at 3.27M, 2.66M and 1.5M ns" ${OUT}/pc-shield-hold-livematch.md ${OUT}/pc-shield-hold.tsv ${OUT}/pc-shield-hold.md ${OUT}/pc-shield-hold-aa.tsv ${OUT}/pc-shield-hold-aa.md
   after: read
