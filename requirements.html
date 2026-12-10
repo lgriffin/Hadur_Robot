@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 696 of 696 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 697 of 697 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2201,6 +2201,11 @@ traceability check reads. 696 of 696 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-370</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-shield-hold</code> card ([<code>hadur-bench/plans/pc-shield-hold.queue</code>](../../hadur-bench/plans/pc-shield-hold.queue)): master (<code>c</code>) alone fights the 150 robots of <code>panel-shield-hold.txt</code> (the shield-listed robots it scores under 97 on <code>pc-aps-check3</code>, plus robots live reads showed bimodal) for 6 seeds from 770000 at each of three CPU constants (3,272,413, 2,660,000 and 1,500,000 ns) with no truth logs, after the live-match check; <code>tools/shield_hold.py</code> reads each robot&#x27;s held and broke share of battles and mean skipped turns at each constant and lists the robots whose held share falls by 25 points or more, in a results PR. No robot change.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcShieldHoldPlanTest.java">PcShieldHoldPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-373">
+<div class="req-head"><span class="rid">BENCH-373</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-stopgo-audit</code> card ([<code>hadur-bench/plans/pc-stopgo-audit.queue</code>](../../hadur-bench/plans/pc-stopgo-audit.queue)): the 90 opponents with a <a class="req" href="requirements.html#POISON-2">POISON-2</a> stop-go table entry read on 16 fresh PC seeds beside c and its A/A copy aa, and again with the entry off (arm <code>off</code>, the config line <code>mov.stop-go=0</code> for every one of them), gated per robot against c and against aa, with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcStopGoAuditPlanTest.java">PcStopGoAuditPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-360">
 <div class="req-head"><span class="rid">BENCH-360</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
