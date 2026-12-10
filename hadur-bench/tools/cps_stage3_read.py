@@ -100,21 +100,25 @@ def main():
         has_stp = bool(stops) or stp_build
         battle = []
         for (rnd, wave) in sorted(set(recs) | set(stops)):
-            rs = recs.get((rnd, wave))
-            if not rs: continue
+            rs = recs.get((rnd, wave)) or []
+            if not rs and not stops.get((rnd, wave)): continue
             b = next((bl[(a.plan, name, seed, rnd, wave + k)] for k in (0, -1, 1) if (a.plan, name, seed, rnd, wave + k) in bl), None)
             if not b: continue
-            last = rs[-1]
             arrive = wave + b["flight"]
+            # a flight the stop won on every traced tick has STP records only: no chosen-plan price, and it ended on the stop
+            last = rs[-1] if rs else (max(stops[(rnd, wave)])[0], 0, None, None)
             battle.append(dict(rnd=rnd, wave=wave, price=last[2], steady=last[3], replaced=len({r[1] for r in rs}) > 1,
-                               endstop=arrive - last[0] > 4, moves=len(rs), stops=len(stops.get((rnd, wave), ())),
+                               endstop=(not rs) or arrive - last[0] > 4, moves=len(rs), stops=len(stops.get((rnd, wave), ())),
                                laststop=(max(stops[(rnd, wave)])[0] if stops.get((rnd, wave)) else None), has_stp=has_stp,
                                stopgap=sum(x[2] - x[1] for x in stops.get((rnd, wave), ())), hit=b["hit"], dist=b["dist"], stopfrac=b["stopfrac"]))
         battle.sort(key=lambda f: (f["rnd"], f["wave"]))
-        tot = 0.0
-        for i, f in enumerate(battle):
-            f["n"] = i; f["prior"] = tot / i if i else f["price"]; tot += f["price"]
+        tot = 0.0; seen = 0
+        for f in battle:
+            f["n"] = seen
+            if f["price"] is None: f["prior"] = None; continue
+            f["prior"] = tot / seen if seen else f["price"]; tot += f["price"]; seen += 1
         F.extend(battle)
+    FA = F; F = [f for f in FA if f["price"] is not None]
     if not F: sys.exit("cps_stage3_read: no priced flight: check mov.plan-trace=1 on %s and the truth logs" % a.plan)
     out = ["# CPS stage 3 truth read (%s, %d flights)\n" % (a.plan, len(F))]
     def row(lab, fs):
@@ -148,19 +152,20 @@ def main():
         order = sorted(range(len(F)), key=lambda i: sc[i]); m = len(F) // 10
         lo = [labels[i] for i in order[:m]]; hi = [labels[i] for i in order[-m:]]
         out.append("| %d | %.4f | %.1f%% | %.1f%% |" % (k, auc(sc, labels), 100.0 * sum(lo) / max(1, len(lo)), 100.0 * sum(hi) / max(1, len(hi))))
-    if any(f["has_stp"] for f in F):
-        G = [f for f in F if f["has_stp"]]
-        out.append("\n## 4. Stop ticks from the trace (STP records; flights with a plan record)\n")
+    if any(f["has_stp"] for f in FA):
+        G = [f for f in FA if f["has_stp"]]
+        out.append("\n## 4. Stop ticks from the trace (STP records; flights with a plan or stop record)\n")
         out.append("| cut | flights | hit rate | mean price |\n|---|---:|---:|---:|")
         def srow(lab, fs):
             if len(fs) < 30: return "| %s | %d | | |" % (lab, len(fs))
-            return "| %s | %d | %.1f%% | %.4f |" % (lab, len(fs), 100.0 * sum(f["hit"] for f in fs) / len(fs), sum(f["price"] for f in fs) / len(fs))
+            pr = [f["price"] for f in fs if f["price"] is not None]
+            return "| %s | %d | %.1f%% | %s |" % (lab, len(fs), 100.0 * sum(f["hit"] for f in fs) / len(fs), "%.4f" % (sum(pr) / len(pr)) if pr else "n/a")
         for lab, fn in (("no stop tick", lambda f: f["stops"] == 0), ("stop share 0-30%", lambda f: 0 < f["stops"] < 0.3 * (f["stops"] + f["moves"])),
                         ("stop share 30-70%", lambda f: 0.3 * (f["stops"] + f["moves"]) <= f["stops"] <= 0.7 * (f["stops"] + f["moves"])),
                         ("stop share > 70%", lambda f: f["stops"] > 0.7 * (f["stops"] + f["moves"]))):
             out.append(srow(lab, [f for f in G if fn(f)]))
         for lo, hi in ((0, 0.05), (0.05, 0.3), (0.3, 9e9)):
-            fs = [f for f in G if f["stops"] and lo <= f["price"] < hi]
+            fs = [f for f in G if f["stops"] and f["price"] is not None and lo <= f["price"] < hi]
             out.append(srow("stopped flights, plan price %.2f-%s" % (lo, "up" if hi > 9e8 else "%.2f" % hi), fs))
         sg = [f for f in G if f["stops"]]
         if sg: out.append("\nMean over stop ticks of (best candidate's raw price minus the stop's raw price; negative when the stop won only through the retained plan or the floor): %.4f" % (sum(f["stopgap"] for f in sg) / sum(f["stops"] for f in sg)))
