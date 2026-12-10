@@ -64,7 +64,12 @@ class PcRailBPlanTest {
             assertTrue(queue.contains("STEADY_ORBIT=plans/railb-steady.txt CONFIG=plans/railb-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh orlist,cfglist"), "prep builds each arm from its own list");
         }
         assertTrue(Files.readString(Path.of("plans/railb-b02.txt")).contains("reverse-share") && queue.contains("arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k"), "every draw sets the quiet orbit's reverse-share and paired reads of every arm");
-        assertTrue(queue.contains("set W = work/pc-rail-b") && queue.contains("open_results_pr.sh claude/pc-railb-results"));
+        java.util.Set<String> steady = new java.util.TreeSet<>();
+        for (String l : Files.readAllLines(Path.of("plans/railb-steady.txt"))) { if (!l.isBlank() && !l.startsWith("#")) steady.add(l.trim()); }
+        java.util.Set<String> railPanel = new java.util.TreeSet<>();
+        for (String l : Files.readAllLines(Path.of("panel-rail.txt"))) { if (!l.isBlank() && !l.startsWith("#")) railPanel.add(l.split("\\|")[0].trim()); }
+        assertEquals(railPanel, steady, "the steady-orbit list names exactly the panel robots");
+        assertTrue(queue.contains("set W = work/pc-railb-run2") && queue.contains("--baseline b01") && queue.contains("open_results_pr.sh claude/pc-railb-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }

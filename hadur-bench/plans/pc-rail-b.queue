@@ -7,6 +7,7 @@
 # reverses at the wall about as often as master per tick (4.4 v 3.9 per 100) but in open space 2.7 v 6.3 per 100, and with no enemy bullet in the air about 1.1 v 3.9 per 100: master dithers while nothing threatens, BB holds its way until a wave forces a turn.
 # The steady orbit is master's own switch for that (it never takes the stop and keeps its way unless the other way is clearly safer); pc-rail tests the wall band (mov.rail) alone, and the question here is the two together: stand where it is hit least and stay there instead of dithering out of it.
 # Scope: per-opponent lines on 25 named robots; master plays every other robot, team and melee bit for bit as before. Nothing ships from here; a draw that beats c and aa on a robot goes to a cloud lock, then a PC lock round.
+# Work dir work/pc-railb-run2 is new (a resume of an older dir would reuse its finished battles); b02-b12 are also paired against b01, the steady-orbit control, which is the comparison that isolates the draw.
 # Read the paired reports (arm_pair.py) for picks: the per-robot table compares unpaired means, and the gate does not read the aa control band (Qodo, PR 1367); the research box's gate fix replaces both once merged.
 #
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
@@ -19,7 +20,7 @@
 set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
-set W = work/pc-rail-b
+set W = work/pc-railb-run2
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
@@ -40,7 +41,7 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-rail.txt --seeds 8 --seed-base 8
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | mkdir -p ${W} && rm -f ${OUT}/*_pc-railb-*.md ${OUT}/pc-railb-paired.tsv && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-rail-b.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); o=collections.Counter((r['opponent'], r['arm']) for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); sys.exit(0 if len(n) == 14 and min(n.values()) >= 0.9*8*sum(1 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#')) and all(o[(l.split('|')[0].strip(), a)] >= 6 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#') for a in n) else 'an arm lost over 10 percent of its battles, or a robot has fewer than 6 finished battles on an arm')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-railb-table.md --require-aa && grep -hv "^#" panel-rail.txt | cut -d"|" -f1 | sed "s/ *$//" | tr "\n" "\0" > ${W}/names.bin && for a in b01 b02 b03 b04 b05 b06 b07 b08 b09 b10 b11 b12; do for k in c aa; do xargs -0 python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-railb-paired-$a-v$k.md --out-tsv ${OUT}/pc-railb-paired.tsv --robots < ${W}/names.bin || exit 1; done; done
+gate | mkdir -p ${W} && rm -f ${OUT}/*_pc-railb-*.md ${OUT}/pc-railb-paired.tsv && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-rail-b.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); o=collections.Counter((r['opponent'], r['arm']) for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); sys.exit(0 if len(n) == 14 and min(n.values()) >= 0.9*8*sum(1 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#')) and all(o[(l.split('|')[0].strip(), a)] >= 6 for l in open('panel-rail.txt') if l.strip() and not l.startswith('#') for a in n) else 'an arm lost over 10 percent of its battles, or a robot has fewer than 6 finished battles on an arm')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-railb-table.md --require-aa && grep -hv "^#" panel-rail.txt | cut -d"|" -f1 | sed "s/ *$//" | tr "\n" "\0" > ${W}/names.bin && for a in b01 b02 b03 b04 b05 b06 b07 b08 b09 b10 b11 b12; do for k in c aa; do xargs -0 python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-railb-paired-$a-v$k.md --out-tsv ${OUT}/pc-railb-paired.tsv --robots < ${W}/names.bin || exit 1; done; done && for a in b02 b03 b04 b05 b06 b07 b08 b09 b10 b11 b12; do xargs -0 python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline b01 --out ${OUT}/$(date +%Y-%m-%d)_pc-railb-paired-$a-vb01.md --out-tsv ${OUT}/pc-railb-paired.tsv --robots < ${W}/names.bin || exit 1; done
   after: screen
 
 pr | bash tools/open_results_pr.sh claude/pc-railb-results "1v1 RAIL plus steady-orbit joint search, 25 robots, 12 draws, 8 fresh PC seeds" ${OUT}/pc-railb-livematch.md ${OUT}/*_pc-railb-*.md ${OUT}/pc-railb-paired.tsv
