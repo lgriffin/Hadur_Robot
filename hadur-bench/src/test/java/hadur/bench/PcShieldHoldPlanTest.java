@@ -36,6 +36,7 @@ class PcShieldHoldPlanTest {
         assertTrue(queue.contains("livematch | ./bench-top20.sh ${C} --cpu-constant live ${P}") && queue.contains("tools/live_match.py"), "the live-match check runs at live");
         for (String step : List.of("pin", "mid", "tight")) assertTrue(queue.contains("stop: dead 8") && queue.contains("\n  after: " + (step.equals("pin") ? "aajar" : step.equals("mid") ? "pin" : "mid") + "\n"), step + " waits");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-shield-hold-results"));
+        assertTrue(queue.contains("--arm aa") && queue.contains("pc-shield-hold-aa.tsv ${OUT}/pc-shield-hold-aa.md"), "the A/A noise floor is read and published");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }
