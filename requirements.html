@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 694 of 694 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 695 of 695 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -912,6 +912,11 @@ traceability check reads. 694 of 694 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">MMOVE-31</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>FIRE_LANES</code> switch is on, while in melee off a team with three or more opponents alive, each candidate point&#x27;s risk shall add the fire lanes: for every armed opponent S and every other opponent T, the chance S aims at T (1/(1+k)^2 by T&#x27;s nearness rank k from S, Hadur counted among the targets, normalised) where the point lies within S&#x27;s escape angle (power 2) plus Hadur&#x27;s half width of the ray from S through T, times the share of that angle Hadur&#x27;s width covers, times S&#x27;s and T&#x27;s scan freshness; Hadur&#x27;s own lane is left to the surfer (off: the stray-fire lever of the 25 Nov melee strategy, awaiting its premise check and screen; arm <code>mlane</code>).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/FireLanesTest.java">FireLanesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-32">
+<div class="req-head"><span class="rid">MMOVE-32</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>LINE_UP</code> switch is on, while in melee off a team with two opponents alive, each candidate point&#x27;s risk shall add the angle the two opponents make at it, as a share of a half turn, times 1.0 and the staler of the two scan freshnesses (in the traced census Hadur takes 2.25 times the damage a tick with the enemies more than 90 degrees apart as within 45; off: the line-up lever of the 9 Dec melee suite; arm <code>mline</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LineUpTest.java">LineUpTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
 <article class="req-card" id="MGUN-1">
@@ -2220,7 +2225,7 @@ traceability check reads. 694 of 694 live requirements have a tagged test. The r
 <article class="req-card" id="BENCH-362">
 <div class="req-head"><span class="rid">BENCH-362</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-melee-scene-read</code> card ([<code>hadur-bench/plans/pc-melee-scene-read.queue</code>](../../hadur-bench/plans/pc-melee-scene-read.queue)): master on the 46 melee census fields on 2 seeds from 3395 with the melee trace on and no robot change, read by <code>tools/melee_scene.py</code> for the fate of every round, the angle between the last two enemies against damage taken, who lands the last damage before a crowd death, and the final duel by survivor, in a results PR.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMeleeCpuPlanTest.java">PcMeleeCpuPlanTest.java</a></dd></dl>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMeleeCpuPlanTest.java">PcMeleeCpuPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-363">
 <div class="req-head"><span class="rid">BENCH-363</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
