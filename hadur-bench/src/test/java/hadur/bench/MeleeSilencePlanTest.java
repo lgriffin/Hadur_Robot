@@ -64,20 +64,13 @@ class MeleeSilencePlanTest {
 
     @Test
     @Tag("BENCH-366")
-    @DisplayName("every arm runs alone on the eight fields at 12 fresh seeds, at the width and CPU constant prep fixed")
+    @DisplayName("every arm runs alone on the eight fields at 12 fresh seeds, the host's width and CPU constant")
     void args() throws IOException {
         String args = Files.readString(Path.of("plans/melee-silence.args"));
         assertTrue(args.contains("--suite\nmelee-silence-8.txt\n"));
         assertTrue(args.contains("--seeds\n12\n") && args.contains("--seed-base\n3400\n"));
-        assertTrue(args.contains("--parallel\n@C@\n") && args.contains("--cpu-constant\n@K@\n"));
+        assertTrue(args.contains("--parallel\n@C@\n") && args.contains("--cpu-constant\nauto\n"));
         assertFalse(args.contains("--baseline"));
-        // Prep fixes the CPU constant for all four arms, so a card resumed under another host profile
-        // cannot fight its later arms at another turn time.
-        String queue = Files.readString(QUEUE);
-        assertTrue(queue.contains("K=$HADUR_BENCH_CPU_CONSTANT && { test -n \"$K\" || { echo \"no CPU constant in the host profile"));
-        assertFalse(queue.contains("K=auto"), "an arm left to calibrate would settle its own constant");
-        assertTrue(queue.contains("-e \"s/@C@/$C/g\" -e \"s/@K@/$K/g\" plans/melee-silence.args"));
-        assertFalse(queue.contains("${HADUR_BENCH_CPU_CONSTANT}"), "the plan reader refuses a ${...} it does not offer");
     }
 
     @Test

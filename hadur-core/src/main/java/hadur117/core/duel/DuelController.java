@@ -719,6 +719,10 @@ public final class DuelController {
             emitPolicy(round, time, "power", bulletPower, Double.NaN,
                 end3 ? "end_3" : why.name().toLowerCase(Locale.ROOT));
         }
+        // MEND-8 (bench arm, off on master): a held final duel aims its finisher at the least power that
+        // kills, also where the race chose less; fireIfGunTurned holds every other shot.
+        bulletPower = PowerPolicy.finalDuelHoldPower(PowerPolicy.FINAL_DUEL_HOLD, endgameRace, bulletPower,
+            killPower);
         // RAM-1: a closing rammer's own speed toward us, not the raw change in distance (which
         // also moves with our own approach or retreat, and needs no per-tick division since
         // velocity already is one).
@@ -776,11 +780,6 @@ public final class DuelController {
                 bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
             }
         }
-        // MEND-8 (bench arm, off on master): a held final duel aims its finisher at the least power that
-        // kills, after every rule above, so also where the race chose less or RAM-1 chose more;
-        // fireIfGunTurned holds every other shot.
-        bulletPower = PowerPolicy.finalDuelHoldPower(PowerPolicy.FINAL_DUEL_HOLD, endgameRace, bulletPower,
-            killPower);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -2237,9 +2236,8 @@ public final class DuelController {
         }
         if (now == Endgame.State.FINISH) stats.finishTicks++;
         if (now == Endgame.State.RAM) stats.ramTicks++;
-        // MEND-9 (bench arm, off on master): a held final duel of a melee stands at its own range, pinned hard
-        // (not while finishing). The flattener is untouched: MOVE-24's veto is duel-only, so a melee's final duel
-        // already has the views on by their own thresholds, while it is held and while it finishes.
+        // MEND-9 (bench arm, off on master): a held final duel of a melee stands at its own range, pinned hard,
+        // with the flattener views on (not while finishing).
         boolean heldFarDuel = PowerPolicy.FINAL_DUEL_HOLD && PowerPolicy.FINAL_DUEL_HOLD_FAR
             && PowerPolicy.finalDuel(meleeCharter, enemiesTotal, in.others());
         boolean holdFar = PowerPolicy.finalDuelHeldFar(heldFarDuel, now);
@@ -2258,12 +2256,13 @@ public final class DuelController {
         if (regimeSwitch >= 0) {
             boolean alternate = regimeSwitch == 0 ? (round & 1) == 1 : ((in.time() / regimeSwitch) & 1L) == 1L;
             moveController.setFlattenerOff(alternate == flatOn);
-        } else if (holdFlatOn) {
+        } else if (holdFlatOn | heldFarDuel) {
             // MOVE-90: while the fire gap holds our shot (the enemy still alive, not finishing) the movement is
             // flattened, so a gun that learned the surf we show between our shots meets another one in the hold.
+            // MEND-9: so it is while a melee's final duel is held far, and as usual while that duel finishes.
             boolean hold = lastEnemyEnergy > 0 && lastRealBulletFireTime > 0 && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < fireGap && now != Endgame.State.FINISH;
-            moveController.setFlattenerOff(!hold && !flatOn && MoveDesign.FLATTENER_OFF);
+            moveController.setFlattenerOff(!(hold | holdFar) && !flatOn && MoveDesign.FLATTENER_OFF);
         }
     }
 
