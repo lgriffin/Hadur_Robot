@@ -1,14 +1,14 @@
 # Queue pc-melee-cpu: progress
 
-Updated 2026-12-10 06:50:19 PC time (06:50 UTC), runner pid 130212.
+Updated 2026-12-10 07:01:54 PC time (07:01 UTC), runner pid 130212.
 
 - `mcprep` done, exit 0 in 2 min
 - `mcaa` done, exit 0 in 17 min
 - `mcbb` done, exit 0 in 18 min
 - `mcla` done, exit 0 in 18 min
-- `mcha` running
-- `mcread` pending
-- `mcpr` pending
+- `mcha` done, exit 0 in 18 min
+- `mcread` done, exit 0 in 0 min
+- `mcpr` done, exit 0 in 0 min
 
 ### mcaa
 
@@ -48,26 +48,19 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### mcha
 
-**61 of 184 battles** (33%), 0 failed. Running 6 min, 578 battles/h, about 13 min left (ends ~07:03 PC time). Last battle 0 min ago.
-Skipped turns a battle: 47.0 overall, first 61 47.0, last 61 47.0.
+**184 of 184 battles** (100%), 0 failed. Running 18 min, 624 battles/h, about 0 min left (ends ~07:01 PC time). Last battle 0 min ago.
+Skipped turns a battle: 57.0 overall, first 100 52.7, last 100 64.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 61 |
+| `fails 20` | halt | ok | 0 failed of 184 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 123 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-05:49:51 progress pushed to origin claude/pc-melee-cpu-progress (every 15 min)
-05:51:31 mcprep exit=0 in 102 s
-05:51:31 start mcaa
-05:51:31 watching mcaa: 2 stop rule(s)
-05:51:50 progress mcaa: 0/184 (0%) battles, 0 failed
-06:08:47 mcaa exit=0 in 1036 s
-06:08:47 start mcbb
 06:08:47 watching mcbb: 2 stop rule(s)
 06:22:05 progress mcbb: 128/184 (70%) battles, 578/h, ETA 6 min, 0 failed, skips 33.0/battle (last 100)
 06:26:23 mcbb exit=0 in 1055 s
@@ -76,4 +69,11 @@ Stopping now would leave 123 battles unrun (about 13 min); every battle already 
 06:43:59 mcla exit=0 in 1055 s
 06:43:59 start mcha
 06:43:59 watching mcha: 2 stop rule(s)
+06:52:20 progress mcha: 84/184 (46%) battles, 603/h, ETA 10 min, 0 failed, skips 48.3/battle (last 100)
+07:01:41 mcha exit=0 in 1061 s
+07:01:41 start mcread
+07:01:46 mcread exit=0 in 4 s
+07:01:46 start mcpr
+07:01:54 mcpr exit=0 in 8 s
+07:01:54 ALLDONE
 ```

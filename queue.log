@@ -15,3 +15,10 @@
 06:43:59 mcla exit=0 in 1055 s
 06:43:59 start mcha
 06:43:59 watching mcha: 2 stop rule(s)
+06:52:20 progress mcha: 84/184 (46%) battles, 603/h, ETA 10 min, 0 failed, skips 48.3/battle (last 100)
+07:01:41 mcha exit=0 in 1061 s
+07:01:41 start mcread
+07:01:46 mcread exit=0 in 4 s
+07:01:46 start mcpr
+07:01:54 mcpr exit=0 in 8 s
+07:01:54 ALLDONE

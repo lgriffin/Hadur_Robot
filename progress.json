@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-cpu",
- "updated": 1796885419.6539419,
+ "updated": 1796886114.3289208,
  "steps": {
   "mcprep": {
    "status": "done",
@@ -27,14 +27,22 @@
    "end": "2026-12-10T06:43:59"
   },
   "mcha": {
-   "status": "running",
-   "start": "2026-12-10T06:43:59"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1061,
+   "end": "2026-12-10T07:01:41"
   },
   "mcread": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 4,
+   "end": "2026-12-10T07:01:46"
   },
   "mcpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-12-10T07:01:54"
   }
  },
  "watched": [
@@ -152,8 +160,8 @@
   {
    "step": "mcha",
    "started": 1796885039.406866,
-   "updated": 1796885419.6464643,
-   "elapsed": 380.23959827423096,
+   "updated": 1796886101.3378532,
+   "elapsed": 1061.9309871196747,
    "expected": 184,
    "panel": null,
    "field": null,
@@ -161,20 +169,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 61,
+   "battles": 184,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 577.5305912290157,
-   "eta": 766.7126325857442,
-   "fraction": 0.33152173913043476,
-   "last_battle_age": 0.10834884643554688,
+   "rate": 623.7693485116755,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 1.1867783069610596,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 61"
+     "detail": "0 failed of 184"
     },
     {
      "rule": "stall 30m",
@@ -183,8 +191,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 46.950819672131146,
-   "skips_last100": 46.950819672131146
+   "skips_mean": 56.95652173913044,
+   "skips_last100": 64.25
   }
  ]
 }
