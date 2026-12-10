@@ -1,0 +1,6 @@
+# Robots the field ledger classes close that are long-range learners, so KEEP-OUT does not apply and the normal rules place them (name | reason).
+# From the second box's 3-seed truth run (2026-12-10): BeepBoop leads on each by 10 to 17 points, their shots come from 350-550 px, and distance held and power are level, so no close-range lever applies.
+EFD.AdvancedEFD 0.4.5a | long-range learner
+ags.Glacier 0.3.2 | long-range learner
+jk.melee.Neuromancer 7.12 | long-range learner
+barontrozo.BaronTrozo 1.7.6 | long-range learner

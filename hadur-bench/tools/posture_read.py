@@ -15,7 +15,7 @@ same place ('in place'), and from the bin table each arm's share of bullets met 
 or more (path_compare's bins cannot resolve 500; the anchor a line copies, so read it as a floor). The posture follows the rules of the plan, first match wins:
 
   SHIELD    the robot's name is on the shield list: the shield stays and the posture is its fall-back
-  KEEP-OUT  the field ledger classes it close
+  KEEP-OUT  the field ledger classes it close, unless --not-close names it (a long-range learner the ledger put in the close class)
   HOLD      master takes no more damage than either leader and scores no less than either
   RAIL      the better leader's gap is mostly place: the larger of its wall and distance position parts is at least --rail-share of its gap (a gap that is not a gain, the leader hit as often or more, reads as in place)
   TEMPO     otherwise (the leader's edge is stops, reversals, habit)
@@ -138,7 +138,7 @@ def edge_parts(dmg_c, dmg_best, c, best):
 def classify(rec, shield, rail_share):
     if rec["shield"]:
         return "SHIELD"
-    if rec["cls"] == "close":
+    if rec["cls"] == "close" and not rec.get("not_close"):
         return "KEEP-OUT"
     if rec["dmg_c"] is None:
         return "NOTRACE"
@@ -157,6 +157,11 @@ def build(args):
     check = {fold(r["opponent"]): r for r in read_tsv(args.check)}
     ledger = {fold(r["name"]): r for r in read_tsv(args.ledger)}
     shield = shield_names(args.shield)
+    not_close = set()
+    if args.not_close:
+        for l in open(args.not_close):
+            if l.strip() and not l.startswith("#"):
+                not_close.add(fold(l.split("|")[0].strip()))
     trace = {}
     for p in args.trace:
         for r in read_tsv(p):
@@ -184,7 +189,7 @@ def build(args):
             continue
         t = trace.get(key)
         rec = {"opp": r["opponent"], "score_check": c, "cls": (ledger.get(key) or {}).get("cls", ""),
-               "shield": is_shield(shield, r["opponent"]), "dmg_c": None, "score_c": None, "dmg_bb": None, "dmg_dg": None,
+               "shield": is_shield(shield, r["opponent"]), "not_close": fold(r["opponent"]) in not_close, "dmg_c": None, "score_c": None, "dmg_bb": None, "dmg_dg": None,
                "score_bb": None, "score_dg": None, "best": "", "gap_best": None, "place_share": None, "path": "",
                "place_part": None, "wall_c": None, "wall_best": None, "far450_c": None, "far450_best": None,
                "edge": None, "edge_fired": None, "edge_shot_down": None, "edge_hits": None, "edge_power": None,
@@ -247,6 +252,7 @@ def main(argv=None):
     ap.add_argument("--path", nargs="+", required=True)
     ap.add_argument("--bins", nargs="*", default=[])
     ap.add_argument("--shield")
+    ap.add_argument("--not-close", help="file of opponent names (name | reason) the ledger classes close that are not")
     ap.add_argument("--out", required=True)
     ap.add_argument("--below", type=float, default=90.0)
     ap.add_argument("--rail-share", type=float, default=0.3)
