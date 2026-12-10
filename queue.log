@@ -9,3 +9,9 @@
 10:52:04 start pin
 10:52:04 watching pin: 3 stop rule(s)
 10:52:07 pin exit=1 in 3 s
+10:52:10 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1376
+10:52:10 skip mid (after pin, which has not finished exit=0)
+10:52:10 skip tight (after mid, which has not finished exit=0)
+10:52:10 skip read (after tight, which has not finished exit=0)
+10:52:10 skip pr (after read, which has not finished exit=0)
+10:52:10 ALLDONE

@@ -1,6 +1,6 @@
 {
  "plan": "pc-shield-hold",
- "updated": 1796899927.9611154,
+ "updated": 1796899930.5065706,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,16 +21,20 @@
    "end": "2026-12-10T10:52:07"
   },
   "mid": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after pin"
   },
   "tight": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after mid"
   },
   "read": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after tight"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after read"
   }
  },
  "watched": [

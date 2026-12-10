@@ -1,14 +1,14 @@
 # Queue pc-shield-hold: progress
 
-Updated 2026-12-10 10:52:07 PC time (10:52 UTC), runner pid 142164.
+Updated 2026-12-10 10:52:10 PC time (10:52 UTC), runner pid 142164.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
 - `pin` failed, exit 1 in 0 min
-- `mid` pending
-- `tight` pending
-- `read` pending
-- `pr` pending
+- `mid` skipped
+- `tight` skipped
+- `read` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -55,8 +55,6 @@ Stopping now would leave 900 battles unrun; every battle already fought is kept 
 ### Queue log (last lines)
 
 ```
-10:43:35 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-10:43:35 start prep
 10:43:38 progress pushed to origin claude/pc-shield-hold-progress (every 15 min)
 10:44:01 prep exit=0 in 26 s
 10:44:01 start livematch
@@ -66,4 +64,10 @@ Stopping now would leave 900 battles unrun; every battle already fought is kept 
 10:52:04 start pin
 10:52:04 watching pin: 3 stop rule(s)
 10:52:07 pin exit=1 in 3 s
+10:52:10 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1376
+10:52:10 skip mid (after pin, which has not finished exit=0)
+10:52:10 skip tight (after mid, which has not finished exit=0)
+10:52:10 skip read (after tight, which has not finished exit=0)
+10:52:10 skip pr (after read, which has not finished exit=0)
+10:52:10 ALLDONE
 ```
