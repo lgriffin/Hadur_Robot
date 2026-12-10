@@ -11,23 +11,23 @@ def tick(r, t, me, en, bl):
 
 
 class DuelLedgerTest(unittest.TestCase):
-    def build(self, d):
+    def build(self, d, x0=18):
         os.makedirs(os.path.join(d, "battles", "Foe_1.0-5-c"))
         lines = ["V,1"]
-        me, en = (2, 100, 0, 0, 100), (2, 300, 0, 0, 100)
+        me, en = (x0, 100, 0, 0, 100), (x0, 300, 0, 0, 100)
         # our power 1.0 bullet (speed 17) from tick 2 north to the enemy at y 300; theirs power 1.59 from tick 3 toward the east wall
         ours = [(2, 117), (3, 134), (4, 151), (5, 168), (6, 185), (7, 202), (8, 219), (9, 236), (10, 253), (11, 270), (12, 287)]
-        for t in range(0, 14):
-            bl = ["H:2:%d:0.0:1.0" % y for (tt, y) in ours if tt == t]
+        for t in range(0, 60):
+            bl = ["H:%d:%d:0.0:1.0" % (x0, y) for (tt, y) in ours if tt == t]
             if t >= 3:
-                x = 2 + 15.23 * (t - 3)
+                x = x0 + 15.23 * (t - 3)
                 if x < 790:
                     bl.append("E:%.2f:300:1.5708:1.59" % x)
             lines.append(tick(1, t, me, en, bl))
         with gzip.open(os.path.join(d, "battles", "Foe_1.0-5-c", "truth.log.gz"), "wt") as f:
             f.write("\n".join(lines) + "\n")
         with open(os.path.join(d, "battles", "Foe_1.0-5-c", "result.csv"), "w") as f:
-            f.write("ok\n")
+            f.write("bulletDamageBonus,theirBulletDamageBonus,lastSurvivorBonus,theirLastSurvivorBonus\n7,0,10,0\n")
         hdr = ["arm", "opponent", "seed", "ok", "score_share", "survival", "theirSurvival", "bulletDamage", "theirBulletDamage",
                "bulletDamageBonus", "theirBulletDamageBonus", "lastSurvivorBonus", "theirLastSurvivorBonus", "skippedTurns"]
         with open(os.path.join(d, "arms.tsv"), "w", newline="") as f:
@@ -51,6 +51,16 @@ class DuelLedgerTest(unittest.TestCase):
             self.assertEqual("40.0", them["score_share"])
             self.assertEqual("1.0", them["shots_a_round"])
             self.assertEqual("1", them["bump_shots"])
+            self.assertEqual("7.0", us["damage_bonus"])
+            self.assertEqual("10.0", us["last_bonus"])
+
+    def test_bump_needs_the_wall_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d, x0=60)
+            out = os.path.join(d, "led")
+            duel_ledger.main([d, out])
+            rows = list(csv.DictReader(open(out + ".cells.tsv", newline=""), delimiter="\t"))
+            self.assertEqual("0", [r for r in rows if r["side"] == "them"][0]["bump_shots"])
 
     def test_power_table(self):
         with tempfile.TemporaryDirectory() as d:

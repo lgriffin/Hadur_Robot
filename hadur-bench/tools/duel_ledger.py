@@ -12,8 +12,8 @@ ledger of both robots, "us" (the arm's subject, bullet owner H) and "them" (owne
   * the score split from arms.tsv: survival, bullet damage, damage bonus, last-survivor bonus, for both sides;
   * power by state: mean power and share of shots by the shooter's energy (under 20, 20-50, 50-80, over 80) and its lead
     over the other robot (under -20, -20 to -3, -3 to 3, 3 to 20, over 20), the table a power line is solved against;
-  * the bump signature: shots within 0.02 of --bump-power fired with the shooter's speed under 3 and within 4 px of a wall
-    line, their number and hit rate. A robot that plays a wall-bump routine shows it here.
+  * the bump signature: shots within 0.02 of --bump-power fired with the shooter's speed under 3 and within 4 px of the line a robot's centre reaches against a wall (18 px in),
+     their number and hit rate. A robot that plays a wall-bump routine shows it here.
 
 A bullet is resolved as hit (the segment it flew crosses the target's 36 px box), wall, bullet-hit-bullet or end of round;
 bullets still in the air at the end of a round are left out of every hit rate. Only battles arms.tsv lists as ok are read.
@@ -113,7 +113,6 @@ def track(ticks, owner, sides, bump_power):
     side = sides[owner]
     live = []
     done = []
-    endt = ticks[-1][0]
     for i, (t, me, en, bl) in enumerate(ticks):
         mine = [b for b in bl if b[0] == owner]
         used = [False] * len(mine)
@@ -138,8 +137,6 @@ def track(ticks, owner, sides, bump_power):
                     why = "hit"
                 elif px <= 3 or px >= W - 3 or py <= 3 or py >= H - 3:
                     why = "wall"
-                elif t >= endt - 1:
-                    why = "end"
                 done.append((b, why))
                 continue
             nxt.append(b)
@@ -148,6 +145,9 @@ def track(ticks, owner, sides, bump_power):
                 continue
             shooter = me if owner == "H" else en
             other = en if owner == "H" else me
+            if i > 0:  # energy and speed as they were before the shot (this tick's record is after the fire cost)
+                pt, pme, pen = ticks[i - 1][0], ticks[i - 1][1], ticks[i - 1][2]
+                shooter, other = (pme, pen) if owner == "H" else (pen, pme)
             nxt.append({"p": e[4], "pos": (e[1], e[2]), "h": e[3], "t": t, "shooter": shooter, "other": other})
         live = nxt
     done.extend((b, "end") for b in live)
@@ -160,12 +160,12 @@ def track(ticks, owner, sides, bump_power):
         cell = side.state[(pbin(sh[4], EBINS), pbin(sh[4] - ot[4], LBINS))]
         cell[0] += 1
         cell[1] += p
-        near_wall = min(sh[0], W - sh[0], sh[1], H - sh[1]) <= 4.0
+        near_wall = min(sh[0], W - sh[0], sh[1], H - sh[1]) <= 18.0 + 4.0
         is_bump = abs(p - bump_power) <= 0.02 and abs(sh[3]) < 3.0 and near_wall
-        if is_bump:
-            side.bump[0] += 1
         if why == "end":
             continue
+        if is_bump:
+            side.bump[0] += 1
         c = pclass(p)
         side.res_all += 1
         side.resolved[c] += 1
@@ -194,6 +194,8 @@ def main(argv=None):
     for r in csv.DictReader(open(os.path.join(a.work, "arms.tsv"), newline=""), delimiter="\t"):
         if r.get("ok") == "true" and (a.arm is None or r["arm"] == a.arm):
             ok[(r["opponent"].replace(" ", "_").replace("-", "_"), r["arm"], r["seed"])] = r
+    seen = set()
+    bonus = collections.defaultdict(lambda: collections.defaultdict(list))
     cells = collections.defaultdict(lambda: {"H": Side(), "E": Side(), "rounds": 0, "ticks": 0, "n": 0})
     bd = os.path.join(a.work, "battles")
     for name in sorted(os.listdir(bd)):
@@ -206,6 +208,13 @@ def main(argv=None):
             continue
         cell = cells[(key[1], ok[key]["opponent"])]
         cell["n"] += 1
+        seen.add(key)
+        try:  # the damage and last-survivor bonuses are in each battle's result.csv, not in arms.tsv
+            res = next(csv.DictReader(open(os.path.join(bd, name, "result.csv"), newline="")))
+            for k in ("bulletDamageBonus", "theirBulletDamageBonus", "lastSurvivorBonus", "theirLastSurvivorBonus"):
+                bonus[(key[1], ok[key]["opponent"])][k].append(float(res[k]))
+        except (OSError, StopIteration, KeyError, ValueError):
+            pass
         for r, ticks in read_log(path).items():
             if len(ticks) < 5:
                 continue
@@ -213,10 +222,12 @@ def main(argv=None):
             cell["ticks"] += len(ticks)
             for owner in ("H", "E"):
                 track(ticks, owner, cell, a.bump_power)
+    missing = sorted(set(ok) - seen)
+    if missing:
+        print("duel_ledger: WARNING %d ok battles have no truth log or an unreadable name: %s" % (len(missing), missing[:5]), file=sys.stderr)
     split = collections.defaultdict(lambda: collections.defaultdict(list))
     for (opp, arm, seed), r in ok.items():
-        for k in ("survival", "theirSurvival", "bulletDamage", "theirBulletDamage", "bulletDamageBonus", "theirBulletDamageBonus",
-                  "lastSurvivorBonus", "theirLastSurvivorBonus", "score_share", "skippedTurns"):
+        for k in ("survival", "theirSurvival", "bulletDamage", "theirBulletDamage", "score_share", "skippedTurns"):
             try:
                 split[(arm, r["opponent"])][k].append(float(r[k]))
             except (KeyError, ValueError):
@@ -232,6 +243,7 @@ def main(argv=None):
     rows = []
     for (arm, opp), cell in sorted(cells.items()):
         sp = split[(arm, opp)]
+        sp.update(bonus[(arm, opp)])
         for owner, label in (("H", "us"), ("E", "them")):
             s = cell[owner]
             n = max(1, cell["rounds"])
@@ -246,7 +258,7 @@ def main(argv=None):
             sv = lambda k: "%.1f" % mean(sp[(pre + k[0].upper() + k[1:]) if pre else k])
             row += [sv("survival"), sv("bulletDamage"), sv("bulletDamageBonus"), sv("lastSurvivorBonus"),
                     "%.1f" % (100 * mean(sp["score_share"]) if label == "us" else 100 - 100 * mean(sp["score_share"])),
-                    "%.1f" % mean(sp["skippedTurns"])]
+                    "%.1f" % mean(sp["skippedTurns"]) if label == "us" else ""]
             rows.append(row)
     with open(a.out + ".cells.tsv", "w", newline="") as f:
         w = csv.writer(f, delimiter="\t")
