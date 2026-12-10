@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-378: the RAIL joint search (plans/pc-rail.queue): c/aa and twelve joint-draw arms on 25 robots, 8 fresh seeds. */
+/** BENCH-379: the RAIL joint search (plans/pc-rail.queue): c/aa and twelve joint-draw arms on 25 robots, 8 fresh seeds. */
 class PcRailPlanTest {
 
     private static final String[] LEVERS = {"r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09", "r10", "r11", "r12"};
@@ -26,7 +26,7 @@ class PcRailPlanTest {
     }
 
     @Test
-    @Tag("BENCH-378")
+    @Tag("BENCH-379")
     @DisplayName("pc-rail: own panel and arms; c/aa and ten knob arms on 8 fresh seeds after the live-match check; a per-robot gate; a results PR")
     void railCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-rail.queue"));
