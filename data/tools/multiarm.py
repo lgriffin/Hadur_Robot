@@ -329,6 +329,8 @@ def main(argv=None):
     ap.add_argument("--design")
     ap.add_argument("--startup", nargs="*", default=[])
     ap.add_argument("--out")
+    ap.add_argument("--require-aa", action="store_true",
+                    help="exit 1 after writing the report when the A/A check is missing or outside its band")
     a = ap.parse_args(argv)
     weights = census_weights(a.census) if a.census else None
     segments = None
@@ -360,7 +362,8 @@ def main(argv=None):
                 cells.append("-" if not v else f"{fmt(v['level'], None, False)} / {fmt(v['diff'], v['ci']) if v['diff'] is not None else 'ref'} / {v.get('skips_round', 0):.2f}")
             out.append(f"| {p} | " + " | ".join(cells) + " |")
     else:
-        lines, s = report_run(Run(rows), a, "All files pooled", weights, segments, design)
+        lines, pooled = report_run(Run(rows), a, "All files pooled", weights, segments, design)
+        summaries["pooled"] = pooled
         out += lines
     # Start-up: each run's own round0.tsv (round0_skips.py RUN RUN/round0.tsv) is found beside its
     # arms.tsv; --startup adds others. With --blocks each block gets its own table.
@@ -384,6 +387,11 @@ def main(argv=None):
         with open(a.out, "w", encoding="utf-8") as f:
             f.write(text)
     sys.stdout.write(text)
+    if a.require_aa:
+        chks = [x.get("_aa") for x in summaries.values()]
+        if not chks or not all(chks) or not all(x["ok"] for x in chks):
+            sys.stderr.write("A/A check missing or outside its band: the run's comparisons are void\n")
+            return 1
     return 0
 
 
