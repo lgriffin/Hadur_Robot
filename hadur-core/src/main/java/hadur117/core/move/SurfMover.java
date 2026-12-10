@@ -187,6 +187,11 @@ public class SurfMover {
         reverseShare = share;
     }
 
+    /** MOVE-101: sets the no-wave orbit's hold margin in radians (0, off, when not set). */
+    public void setOrbitHold(double margin) {
+        orbitHold = margin;
+    }
+
     /** CONF-3: the reversal share in force. */
     public double reverseShare() {
         return reverseShare;
@@ -352,6 +357,7 @@ public class SurfMover {
     /** MOVE-47: the other way round must be under this share of the current way's danger to reverse. */
     static final double ORBIT_REVERSE_SHARE = 0.5;
     private boolean steadyOrbit;
+    private double orbitHold;
 
     /**
      * DODGE-6: whether the shot-dodge planner ({@link ShotDodgePlanner}) drives the surfed ticks
@@ -590,7 +596,7 @@ public class SurfMover {
                 return;
             }
             if (dodgePlanner != null) dodgePlanner.reset();
-            orbit(orders, myState.heading, myState.location, enemyLocation);
+            orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
         // DODGE-6: the planner, when on, takes the tick while the dodger has an expert for the wave.
@@ -637,7 +643,7 @@ public class SurfMover {
      * heading points more directly away from it.
      */
     private void orbit(BotOrders.Builder orders, double heading, Point2D.Double myLocation,
-                       Point2D.Double enemyLocation) {
+                       Point2D.Double enemyLocation, long time) {
         orders.maxVelocity(8.0);
         // The bearing from the enemy to us: the "straight away" direction.
         double orbitAbsBearing = DiaUtils.absoluteBearing(enemyLocation, myLocation);
@@ -663,6 +669,20 @@ public class SurfMover {
         boolean clockwise = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing))
             < Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
         if (rammerActive) clockwise = !clockwise;
+        // MOVE-101: with a hold margin set, the side the last tick (or the last surf) took stays unless the
+        // other side's smoothed heading is closer to straight away by more than the margin.
+        if (orbitHold > 0 && !rammerActive) {
+            double cwDev = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing));
+            double ccwDev = Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
+            boolean heldCw = lastSurfOption == SurfOption.CLOCKWISE;
+            double heldDev = heldCw ? cwDev : ccwDev;
+            double otherDev = heldCw ? ccwDev : cwDev;
+            clockwise = heldDev <= otherDev + orbitHold ? heldCw : !heldCw;
+        }
+        if (planTrace != null) {
+            // ORB,time,side (1 clockwise, 0 counter-clockwise): the no-wave orbit's side each tick
+            planTrace.accept("ORB," + time + "," + (clockwise ? 1 : 0));
+        }
         if (clockwise) {
             lastSurfOption = SurfOption.CLOCKWISE;
             DiaUtils.setBackAsFront(orders, heading, cwAngle);
