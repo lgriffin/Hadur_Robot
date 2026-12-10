@@ -18,7 +18,7 @@ class PcKeepoutPlanTest {
     @Tag("BENCH-376")
     @DisplayName("pc-keepout: nine arms on the KEEP-OUT and charger robots, truth logs on, a plan_read read, a results PR")
     void keepoutCardIsComplete() throws IOException {
-        String queue = Files.readString(Path.of("plans/pc-keepout.queue"));
+        String queue = String.join("\n", Files.readAllLines(Path.of("plans/pc-keepout.queue"))) + "\n";
         String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
             .replaceAll("(?s).*<robot.release>(.*?)</robot.release>.*", "$1");
         assertTrue(queue.contains("set V = " + version + "\n"), "the card builds the current release");
@@ -35,7 +35,8 @@ class PcKeepoutPlanTest {
         assertTrue(queue.contains("--set panel-keepout.txt --seeds 8 --seed-base 770000") && !queue.contains("--no-truth-log --set panel-keepout.txt"), "truth logs stay on");
         assertTrue(queue.contains("tools/plan_read.py ${W}-scan/arms.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-keepout.queue", queue), "BENCH-245 timing rule");
-        assertTrue(queue.contains("open_results_pr.sh claude/pc-keepout-results"));
+        assertTrue(queue.contains("open_results_pr.sh claude/pc-keepout-results") && queue.contains("${OUT}/pc-keepout-per-robot.tsv\n") , "the results PR carries the per-robot table");
+        assertTrue(queue.contains("tr -d '\\r'") && queue.contains("kft.jar"), "CRLF-safe lines, traced flee arm");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
 }

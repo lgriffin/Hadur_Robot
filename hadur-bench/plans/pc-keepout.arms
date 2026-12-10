@@ -1,7 +1,7 @@
-# pc-keepout (BENCH-376) arms: c master 3.26, aa its A/A copy (both carry mov.plan-trace=1 as pc-plan-floor's did, which changes nothing it drives), rf the existing ram flee on every robot at its defaults, and k1 to k6 the flee with six config lines drawn across the KEEP-OUT brackets of the plan.
+# pc-keepout (BENCH-376) arms: c master 3.26, aa its A/A copy (every arm carries mov.plan-trace=1, which changes nothing it drives), rf the existing ram flee on every robot at its defaults, and k1 to k6 the flee with six config lines drawn across the KEEP-OUT brackets of the plan.
 c | hadur117.Hadur 3.26c | bisect/hadur117.Hadur_3.26c.jar
 aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-rf | hadur117.Hadur 3.26kf | bisect/hadur117.Hadur_3.26kf.jar
+rf | hadur117.Hadur 3.26kft | bisect/hadur117.Hadur_3.26kft.jar
 k1 | hadur117.Hadur 3.26kfk1 | bisect/hadur117.Hadur_3.26kfk1.jar
 k2 | hadur117.Hadur 3.26kfk2 | bisect/hadur117.Hadur_3.26kfk2.jar
 k3 | hadur117.Hadur 3.26kfk3 | bisect/hadur117.Hadur_3.26kfk3.jar
