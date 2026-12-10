@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-375: the TEMPO joint search (first half) (plans/pc-tempo-a.queue): c/aa and twelve joint-draw arms on 28 robots, 8 fresh seeds. */
+/** BENCH-378: the TEMPO joint search (first half) (plans/pc-tempo-a.queue): c/aa and twelve joint-draw arms on 28 robots, 8 fresh seeds. */
 class PcTempoAPlanTest {
 
     private static final String[] LEVERS = {"t01", "t02", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12"};
@@ -26,7 +26,7 @@ class PcTempoAPlanTest {
     }
 
     @Test
-    @Tag("BENCH-375")
+    @Tag("BENCH-378")
     @DisplayName("pc-tempo-a: own panel and arms; c/aa and ten knob arms on 8 fresh seeds after the live-match check; a per-robot gate; a results PR")
     void sweepCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-tempo-a.queue"));

@@ -1,4 +1,4 @@
-# 1v1, TEMPO joint search, first half (BENCH-375): the final-push plan's TEMPO posture on the 28 hits-led robots of ranks 1 to 33 of tools/posture_read.py's TEMPO list
+# 1v1, TEMPO joint search, first half (BENCH-378): the final-push plan's TEMPO posture on the 28 hits-led robots of ranks 1 to 33 of tools/posture_read.py's TEMPO list
 # (dodge-study/tempo66-10dec.tsv; the second half is pc-tempo-b). Twelve joint draws across the plan's brackets (mov.cruise 1-2, stop-go off, flip-bias 0.7-1.6,
 # reverse-share (dropped: steady orbit only), flat-at 2-6, head-on 0-0.5, pow.gap 12-40, pow.cap 1.5-3), one config line per robot per arm (plans/tempoa-tNN.txt), beside c and its A/A copy aa.
 #
