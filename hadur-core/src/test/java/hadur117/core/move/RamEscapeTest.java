@@ -280,29 +280,24 @@ class RamEscapeTest {
 
     @Test
     @Tag("MOVE-101")
-    @DisplayName("MOVE-101: with a jink the escape turns sideways for six ticks after a shot, builds up, alternates and keeps off walls")
-    void jinkTurnsAfterEachShot() {
+    @DisplayName("MOVE-101: with an arc the escape turns at the full rate one way inside 150 px, caps speed, flips at walls and is off by default")
+    void arcTurnsAtTheFullRate() {
         RamEscape escape = new RamEscape(FIELD, PREDICTOR);
-        RobotState near = state(400, 300, 0, 8, 100);
+        RobotState near = state(400, 300, 0, 6, 100);
         RobotState rammerNear = state(500, 300, 0, 8, 100);
         RobotState rammerFar = state(700, 300, 0, 8, 100);
-        assertEquals(0.5, escape.jinked(0.5, near, rammerNear), 1e-9, "off by default");
-        escape.setJink(30.0);
-        assertEquals(0.5, escape.jinked(0.5, near, rammerNear), 1e-9, "no shot yet");
-        escape.onEnemyShot(100, 500, 300, 2.0, near);
-        double first = escape.jinked(0.0, state(400, 300, 0, 8, 101), rammerNear);
-        double built = escape.jinked(0.0, state(400, 300, 0, 8, 103), rammerNear);
-        assertEquals(Math.toRadians(20.0), Math.abs(first), 1e-9, "two thirds of the turn on the first tick");
-        assertEquals(Math.toRadians(30.0), Math.abs(built), 1e-9, "the whole turn after three ticks");
-        assertEquals(0.0, escape.jinked(0.0, state(400, 300, 0, 8, 106), rammerNear), 1e-9, "over after six ticks");
-        assertEquals(0.0, escape.jinked(0.0, state(400, 300, 0, 8, 103), rammerFar), 1e-9, "not outside 150 px");
-        escape.onEnemyShot(110, 500, 300, 2.0, near);
-        double second = escape.jinked(0.0, state(400, 300, 0, 8, 113), rammerNear);
-        assertEquals(-Math.signum(built), Math.signum(second), 1e-9, "the next shot turns the other way");
-        RobotState atWall = state(40, 300, 0, 8, 123);
-        escape.onEnemyShot(120, 100, 300, 2.0, atWall);
-        double clear = escape.jinked(0.0, state(40, 300, 0, 8, 123), state(100, 300, 0, 8, 123));
-        double px = 40 + Math.sin(clear) * 50;
-        org.junit.jupiter.api.Assertions.assertTrue(px >= 30, "never turns into the wall");
+        assertEquals(0.3, escape.arced(0.3, near, rammerNear), 1e-9, "off by default");
+        assertEquals(8.0, escape.arcCap(near, rammerNear), 1e-9, "full speed when off");
+        escape.setArc(6.5);
+        assertEquals(6.5, escape.arcCap(near, rammerNear), 1e-9, "speed cap inside the range");
+        assertEquals(8.0, escape.arcCap(near, rammerFar), 1e-9, "full speed outside it");
+        assertEquals(0.3, escape.arced(0.3, near, rammerFar), 1e-9, "chosen heading outside it");
+        double full = Math.toRadians(10.0 - 0.75 * 6);
+        assertEquals(full, escape.arced(1.0, near, rammerNear), 1e-9, "turns right at the full rate toward a heading on the right");
+        assertEquals(full, escape.arced(0.2, near, rammerNear), 1e-9, "keeps turning the same way for a heading near ours");
+        assertEquals(-full, escape.arced(-1.0, near, rammerNear), 1e-9, "turns left toward a heading on the left");
+        RobotState atWall = state(400, 565, Math.PI / 2, 6, 100);
+        double flipped = escape.arced(-1.0, atWall, state(500, 565, 0, 8, 100));
+        assertEquals(Math.PI / 2 + full, flipped, 1e-9, "turns the other way where the wall is near on the first side");
     }
 }

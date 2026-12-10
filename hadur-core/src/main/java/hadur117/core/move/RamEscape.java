@@ -121,7 +121,6 @@ public final class RamEscape {
         bendUntil = Long.MIN_VALUE;
         prevHeading = Double.NaN;
         turnRate = 0;
-        lastShotTime = Long.MIN_VALUE / 2;
     }
 
     /** The heading chosen on the last {@link #move}, NaN before the first. */
@@ -156,8 +155,8 @@ public final class RamEscape {
         prevTime = me.time;
         // A shot that has flown past the field's diagonal can hit nothing more.
         while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) shots.removeFirst();
-        double heading = jinked(choose(me, enemy), me, enemy);
-        orders.maxVelocity(8.0);
+        double heading = arced(choose(me, enemy), me, enemy);
+        orders.maxVelocity(arcCap(me, enemy));
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
 
@@ -182,8 +181,6 @@ public final class RamEscape {
      * @param aims the firing wave's simple aims ({@code Wave.simpleAims()}), null when it carries none
      */
     public void onEnemyShot(long fireTime, double enemyX, double enemyY, double power, RobotState me, double[] aims) {
-        lastShotTime = fireTime;
-        jinkLeft = !jinkLeft;
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
@@ -310,55 +307,56 @@ public final class RamEscape {
     /** RAM-14: the closest-approach cost of each kept aim that hits a path; {@link #HIT_COST} unless doubled. */
     private double hitCost = HIT_COST;
 
-    /** MOVE-101: inside this distance, in px, the escape jinks after a shot of the rammer's. */
-    static final double JINK_RANGE = 150.0;
+    /** MOVE-101: inside this distance, in px, the escape drives its arc. */
+    static final double ARC_RANGE = 150.0;
 
-    /** MOVE-101: ticks after a shot the jink holds, and ticks over which it builds up. */
-    static final int JINK_TICKS = 6;
-    static final int JINK_RAMP = 3;
+    /** MOVE-101: the arc's room check looks this far ahead, to this margin from the walls, in px. */
+    private static final double ARC_LOOK = 60.0;
+    private static final double ARC_MARGIN = 30.0;
 
-    /** MOVE-101: the jink's room check looks this far ahead, to this margin from the walls, in px. */
-    private static final double JINK_LOOK = 50.0;
-    private static final double JINK_MARGIN = 30.0;
+    /** MOVE-101: the chosen heading must lie this far, in radians, to a side of ours before the arc turns to that side. */
+    private static final double ARC_SWITCH = Math.toRadians(45.0);
 
-    /** MOVE-101: how far, in radians, the jink turns the escape heading (0, off). */
-    private double jinkAngle;
+    /** MOVE-101: the arc's speed cap in px a tick (0, off: the escape drives its chosen headings). */
+    private double arcSpeed;
 
-    /** MOVE-101: the tick of the rammer's latest shot. */
-    private long lastShotTime = Long.MIN_VALUE / 2;
-
-    /** MOVE-101: which way the next jink turns; flips with every shot. */
-    private boolean jinkLeft;
+    /** MOVE-101: which way the arc turns: 1 right, -1 left. */
+    private int arcSign = 1;
 
     /**
-     * MOVE-101: sets how far the escape heading is turned sideways for a few ticks after each shot of the rammer's. A
-     * charger's linear lead assumes the heading we shot out with; a few ticks of turning moves us across the line it
-     * aimed (BeepBoop and DrussGT drift 8-10 px off the straight line over a flight, the escape 4-7). 0 turns it off.
+     * MOVE-101: sets the speed at which the escape drives a constant-rate arc, not straight legs, while the rammer is
+     * within {@link #ARC_RANGE}. A charger leads a straight-moving target; BeepBoop and DrussGT turn at 4-5 degrees a
+     * tick through a flight, so the lead lands beside them. The arc turns the way the chosen heading lies and flips
+     * where the wall is near. 0 turns it off.
      *
-     * @param degrees the turn, in degrees
+     * @param pxPerTick the arc's speed cap
      */
-    public void setJink(double degrees) {
-        jinkAngle = Math.toRadians(Math.max(0.0, degrees));
+    public void setArc(double pxPerTick) {
+        arcSpeed = Math.max(0.0, pxPerTick);
     }
 
-    /** MOVE-101: the escape heading with the jink applied, or as chosen when it is off, out of range or against a wall. */
-    double jinked(double heading, RobotState me, RobotState enemy) {
-        long since = me.time - lastShotTime;
-        if (jinkAngle <= 0 || since < 0 || since >= JINK_TICKS || me.location.distance(enemy.location) >= JINK_RANGE) {
-            return heading;
-        }
-        double offset = jinkAngle * Math.min(1.0, (since + 1.0) / JINK_RAMP);
-        double sign = jinkLeft ? -1.0 : 1.0;
-        for (int tries = 0; tries < 2; tries++, sign = -sign) {
-            double h = heading + sign * offset;
-            double px = me.location.x + Math.sin(h) * JINK_LOOK;
-            double py = me.location.y + Math.cos(h) * JINK_LOOK;
-            if (px >= JINK_MARGIN && px <= battleField.width - JINK_MARGIN
-                    && py >= JINK_MARGIN && py <= battleField.height - JINK_MARGIN) {
+    /** MOVE-101: the speed cap this tick: the arc's inside its range, full speed otherwise. */
+    double arcCap(RobotState me, RobotState enemy) {
+        return arcSpeed > 0 && me.location.distance(enemy.location) < ARC_RANGE ? arcSpeed : 8.0;
+    }
+
+    /** MOVE-101: the heading the arc drives this tick, or the chosen one when the arc is off or out of range. */
+    double arced(double chosen, RobotState me, RobotState enemy) {
+        if (arcSpeed <= 0 || me.location.distance(enemy.location) >= ARC_RANGE) return chosen;
+        double travel = me.velocity >= 0 ? me.heading : me.heading + Math.PI;
+        double diff = Angles.normalRelativeAngle(chosen - travel);
+        if (Math.abs(diff) > ARC_SWITCH) arcSign = diff > 0 ? 1 : -1;
+        double turn = Math.toRadians(10.0 - 0.75 * Math.abs(me.velocity));
+        for (int tries = 0; tries < 2; tries++, arcSign = -arcSign) {
+            double h = travel + arcSign * turn;
+            double px = me.location.x + Math.sin(h) * ARC_LOOK;
+            double py = me.location.y + Math.cos(h) * ARC_LOOK;
+            if (px >= ARC_MARGIN && px <= battleField.width - ARC_MARGIN
+                    && py >= ARC_MARGIN && py <= battleField.height - ARC_MARGIN) {
                 return h;
             }
         }
-        return heading;
+        return chosen;
     }
 
     /**
