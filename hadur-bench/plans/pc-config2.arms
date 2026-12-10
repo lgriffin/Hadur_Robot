@@ -1,6 +1,6 @@
 # pc-config2 (BENCH-317) gun screen: c is master, aa its A/A copy; each gun arm is master with one gun knob config line on every gun-panel robot (plans/config2-<arm>.txt)
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
-aa | hadur117.Hadur 3.25.1aa | bisect/hadur117.Hadur_3.25.1aa.jar
-kgk4 | hadur117.Hadur 3.25.1kgk4 | bisect/hadur117.Hadur_3.25.1kgk4.jar
-kgk2 | hadur117.Hadur 3.25.1kgk2 | bisect/hadur117.Hadur_3.25.1kgk2.jar
-kgdm | hadur117.Hadur 3.25.1kgdm | bisect/hadur117.Hadur_3.25.1kgdm.jar
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+kgk4 | hadur117.Hadur 3.26kgk4 | bisect/hadur117.Hadur_3.26kgk4.jar
+kgk2 | hadur117.Hadur 3.26kgk2 | bisect/hadur117.Hadur_3.26kgk2.jar
+kgdm | hadur117.Hadur 3.26kgdm | bisect/hadur117.Hadur_3.26kgdm.jar

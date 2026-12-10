@@ -275,8 +275,11 @@ def main(pick, panel, base_arms, outdir):
                 # cx (SHIELD-42): the robot joins the shield list and takes a shd.cross=1 line, so the build is slistadd,cfglist
                 add = "SHIELD_ADD=%s " % path.replace(os.sep, "/") if arm == "cx" else ""
                 # kykz: the robot's config line plus SHIELD-35's close-range yield (jar suffix ky then kz)
-                yld = "SHIELD_YIELD=%s " % path.replace(os.sep, "/") if arm == "kykz" else ""
-                f.write("%s%sCONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh %s\n" % (add, yld, cpath.replace(os.sep, "/"), "kz" if yld else arm, "slistadd,cfglist" if add else "syldlist,cfglist" if yld else "cfglist"))
+                yld = "SHIELD_YIELD=%s " % path.replace(os.sep, "/") if arm in ("kykz", "kbkz") else ""
+                # kbkz: config line plus SHIELD-27's close-start break and SHIELD-35's yield (jar suffix kb, ky, then kz)
+                brk = "SHIELD_BREAK=%s " % path.replace(os.sep, "/") if arm == "kbkz" else ""
+                flav = "sbklist,syldlist,cfglist" if brk else "slistadd,cfglist" if add else "syldlist,cfglist" if yld else "cfglist"
+                f.write("%s%s%sCONFIG=%s CONFIG_SUFFIX=%s bash ./build-ablation.sh %s\n" % (add, yld, brk, cpath.replace(os.sep, "/"), "kz" if yld else arm, flav))
                 continue
             flavours, envs = LEVERS[arm]
             paths = {}

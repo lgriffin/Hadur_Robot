@@ -1,0 +1,6 @@
+jk.precise.Wintermute 0.8 | rank30-band2 | jk.precise.Wintermute_0.8.jar
+fromHell.CHCl3 1.4.2 | rank41-band2 | fromHell.CHCl3_1.4.2.jar
+dft.Cardigan 1.09 | rank52-band3 | dft.Cardigan_1.09.jar
+ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
+rh.Intra 2.1DomoKN | rank73-band3 | rh.Intra_2.1DomoKN.jar
+sheldor.micro.Continuation 1.1 | rank98-band3 | sheldor.micro.Continuation_1.1.jar

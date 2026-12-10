@@ -22,8 +22,11 @@
 #   tmnoconcord (team only) TMODE-34 off: CONCORD on no team, as before it shipped. Suffix ncn.
 #   mhard  MGUN-29: off a team with 7+ opponents alive and 50+ energy, non-finisher shots fire 3 with no
 #          lead cap. Off on master. Suffix hd.
+#   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
+#   mline  MMOVE-32: off a team with 2 opponents left, the mover pays for the angle the two enemies make at a
+#          candidate point, so it lines them up. Off on master. Suffix ln.
 #   mdmg   MMOVE-22: each opponent's risk weighs by the damage it has done to Hadur this battle x its mean distance (Diamond). Suffix dm. Ships on from 3.21, so on master dm is the robot as it is.
 #   e3far  MEND-3: with two opponents left off a team, the closest-robot factor 4 (not 2). Suffix ef.
 #   aa    no change: the same robot under another name (suffix aa), the A/A arm of a multi-arm run
@@ -189,6 +192,9 @@
 #              pack shipped. Suffix ntp.
 #   tmnocloserr (team only) TMODE-52 off: the team dodge drives 12 candidates even against a close wave, the
 #              build before the close rerank shipped (FORCE_CLOSERERANK). Suffix ncr.
+#   tmnotable (team only) BENCH-364: the team mode table and the fitted aims both off, so every team plays the
+#         default modes (TeamModes.TABLE emptied, FORCE_FITTED false). The pc-team-recheck card reads what the
+#         shipped lines still earn on the droid roster. Suffix nt.
 #   tmnofitted (team only) TMODE-50 off: the fitted enemy aims (TeamModes.FITTED) leave the dodge's profile,
 #         the build before FITTED shipped (FORCE_FITTED). Suffix nfi.
 #   tmnomomentum (team only) TMODE-49 off: each candidate's drive starts from a standstill pointed at it, the
@@ -1113,6 +1119,19 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
                 "public static final boolean OPENING_HARD = false;" "public static final boolean OPENING_HARD = true;"
             version="${version}hd" ;;
+        mswing)
+            # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
+            # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
+            # Duel and team fixtures bit for bit. Suffix mz.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final double ENDGAME_RACE_SWING = 80.0;" "public static final double ENDGAME_RACE_SWING = 150.0;"
+            version="${version}mz" ;;
+        mline)
+            # MMOVE-32 line-up (docs/requirements/melee.md): off a team with two opponents left, the mover
+            # pays for the angle the two enemies make at a point. Duel and team fixtures bit for bit. Suffix ln.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LINE_UP = false;" "public static final boolean LINE_UP = true;"
+            version="${version}ln" ;;
         mlane)
             # MMOVE-31 fire lanes (docs/requirements/melee.md): off a team with three or more opponents,
             # the mover pays for standing in a lane from an opponent through the robot it likely aims
@@ -1185,6 +1204,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}ncr"
             edit "$modes" "public static final boolean FORCE_CLOSERERANK = true;" "public static final boolean FORCE_CLOSERERANK = false;"
             ;;
+        tmnotable)
+            # BENCH-364: no table entries and no fitted aims: every team plays DEFAULT. Suffix nt.
+            version="${version}nt"
+            edit "$modes" "public static final boolean FORCE_FITTED = true;" "public static final boolean FORCE_FITTED = false;"
+            edit_last "$modes" "        return Collections.unmodifiableMap(t);" "        t.clear();
+        return Collections.unmodifiableMap(t);"
+            ;;
         tmnofitted)
             # TMODE-50 off: the fitted enemy aims leave the dodge's profile. Suffix nfi.
             version="${version}nfi"
@@ -1241,7 +1267,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mhard, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mline, mhard, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

@@ -22,7 +22,7 @@
 # turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its z 3 band after 20%;
 # every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
 
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-aps-check3

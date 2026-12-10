@@ -20,7 +20,7 @@
 #   .\queue.ps1 run pc-locks52 --fresh
 # 124 live-match battles and 16 robots x 2 arms x 48 = 1536 lock battles, plus four robots on kb (192): 124 + 1536 + 192 = 1852. Allow 4 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks52

@@ -1,0 +1,15 @@
+# pc-rail-b (BENCH-381): c is master, aa its A/A copy; b01-b12 are master with one RAIL plus quiet-orbit draw (plans/railb-bNN.txt with the steady orbit on) on every panel robot
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+b01 | hadur117.Hadur 3.26orb01 | bisect/hadur117.Hadur_3.26orb01.jar
+b02 | hadur117.Hadur 3.26orb02 | bisect/hadur117.Hadur_3.26orb02.jar
+b03 | hadur117.Hadur 3.26orb03 | bisect/hadur117.Hadur_3.26orb03.jar
+b04 | hadur117.Hadur 3.26orb04 | bisect/hadur117.Hadur_3.26orb04.jar
+b05 | hadur117.Hadur 3.26orb05 | bisect/hadur117.Hadur_3.26orb05.jar
+b06 | hadur117.Hadur 3.26orb06 | bisect/hadur117.Hadur_3.26orb06.jar
+b07 | hadur117.Hadur 3.26orb07 | bisect/hadur117.Hadur_3.26orb07.jar
+b08 | hadur117.Hadur 3.26orb08 | bisect/hadur117.Hadur_3.26orb08.jar
+b09 | hadur117.Hadur 3.26orb09 | bisect/hadur117.Hadur_3.26orb09.jar
+b10 | hadur117.Hadur 3.26orb10 | bisect/hadur117.Hadur_3.26orb10.jar
+b11 | hadur117.Hadur 3.26orb11 | bisect/hadur117.Hadur_3.26orb11.jar
+b12 | hadur117.Hadur 3.26orb12 | bisect/hadur117.Hadur_3.26orb12.jar

@@ -841,6 +841,9 @@ final class ShieldTableData {
             "bayen.nut.Squirrel 1.621",      // +3.9
             // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
             "mcb.Audace 1.3",                // +3.15
+            // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "spinnercat.CopyKat 1.2.3",      // +2.7 (with shd.stay=2000)
+            "ers.micro.speusippus.Speusippus 0.3", // +1.8 (with shd.stay=2000)
         };
     }
 
@@ -1986,7 +1989,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Twenty lines banked (PC rounds 49, 50, 55, 56, 57 and 58 to 60;
+     * and radar), laid over whatever the lists above set for that robot. Forty-two lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2017,6 +2020,33 @@ final class ShieldTableData {
             "mov.stop-go=1,mov.stop-go-adapt=1 ary.Crisis 1.0", // +6.2
             "mov.dist=560 gf.Centaur.Centaur 0.6.7", // +2.0
             "shd.crossv=1 oog.micro.MagicD3 0.41", // +7.2
+            // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.stay=2000 spinnercat.CopyKat 1.2.3", // +2.7
+            "shd.stay=2000 ers.micro.speusippus.Speusippus 0.3", // +1.8
+            "pow.cap=0.5 rsalesc.mega.Knight 0.6.28", // +3.4
+            // pc-locks round 62 (BENCH-352, PR #1312): reversal-timed aim prior, 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mov.rev-prior=8 codemojo.nano.Woot 1.0", // +1.7
+            "mov.rev-prior=8 cx.micro.Blur 0.2", // +5.9
+            "mov.rev-prior=8 dft.Guppy 1.0", // +1.9
+            "mov.rev-prior=8 dmp.nano.Eve 3.41", // +2.0
+            "mov.rev-prior=8 m3thos.mini.Eva01 0.5.5", // +2.4
+            "mov.rev-prior=8 nz.jdc.nano.AralT 1.1", // +2.5
+            "mov.rev-prior=8 pulsar.Nanis 0.3", // +1.8
+            "mov.rev-prior=8 ratosh.nano.Debo 1.36", // +5.3
+            "mov.rev-prior=8 sgp.ShiningBeetle 1.1", // +2.4
+            "mov.rev-prior=8 sgp.SleepingGoat 1.1", // +2.3
+            "mov.rev-prior=8 shrub.Vapour v159", // +3.9
+            "mov.rev-prior=8 slugzilla.Parallax 0.1", // +6.3
+            "mov.rev-prior=8 stelo.FretNano 1.1", // +2.1
+            "mov.rev-prior=8 takeBot.SpiralCrash 1.0", // +1.0
+            "mov.rev-prior=8 ultra.Defender 1.2", // +3.7
+            "mov.rev-prior=8 unarmedlad.nano.VirginSteele 2.2", // +3.6
+            // pc-locks round 63 (BENCH-354, PR #1317): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mov.faim=8,mov.faim-key=2 synnalagma.test.MiniNeural 1.1", // +1.8
+            // pc-locks round 64 (BENCH-359, PR #1324): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "mov.rev-prior=8 stelo.RamTrackSurfer 1.2", // +1.0
+            // pc-locks round 66 (BENCH-372, PR #1354): shield aim bail, 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.aim-bail=2 darkcanuck.Holden 1.13a", // +9.1
         };
     }
 }

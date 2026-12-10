@@ -26,7 +26,7 @@
 # 124 live-match battles + 99 robots x 12 arms x 8 seeds = 9628. Allow about 7 hours.
 #
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sweep46

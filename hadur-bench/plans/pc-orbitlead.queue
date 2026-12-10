@@ -21,7 +21,7 @@
 #   .\queue.ps1 run pc-orbitlead --fresh
 # 124 live-match battles + 1536 screen battles (8 x 4 x 48) = 1660. Allow about 3 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-orbitlead

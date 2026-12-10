@@ -1,0 +1,45 @@
+# pc-near-aim (BENCH-355): does a narrower or wider danger kernel make the surf pass further from where the enemy aimed? Read on the six robots where BeepBoop passes near the aim least often against master. A per-robot test (SKEY-2 lines for six robots, master elsewhere), nothing ships.
+# Arms (plans/pc-near-aim.arms): c master 3.26, aa its A/A copy, kn the surf's hit views with a danger kernel 0.6 times as wide and kw one 1.6 times as wide, with the weights master ships for Diamond and Wavelet (neutral for the other four) and the shipped width scaled, against the six robots only (near-aim-keys-narrow.txt, near-aim-keys-wide.txt).
+# 12 seeds from 640000, 35 rounds, truth logs on: 124 live-match battles and 6 robots x 4 arms x 12 = 288 scan battles.
+#
+# Why it should win (the PC card rule of 2026-11-03): in 20 robots x 8 seeds of truth logs (dodge-study/path-compare/bb-near-aim-9dec.md) BeepBoop is hit 1.4 to 3 points less than master from the same wall, distance and reversal bins. The whole gap is on bullets from guns that
+# predict or learn their aim (BeepBoop 5.6-7.3% against master's 8.2-8.7%); against head-on aim the two are hit alike. BeepBoop passes within 0.15 of the aimed guess factor less often on 18 of 20 robots (2 to 4 points of bullets fewer; Ogi 14.2 against 16.9,
+# YersiniaPestis 15.4 against 18.8, Tron 17.5 against 21.5, Diamond 15.7 against 18.2, Wavelet 14.1 against 16.2, Cardigan 14.8 against 18.9). That is the surf's density near the aim peak, which the kernel width sets. The October surf-key card widened by fitted widths and
+# lost on strong learners, so it is tested in both directions on the robots with the largest deficit, weights held at what master plays. tools/near_aim.py reads the near-aim share and hit rate of each arm: a kernel that helps lowers the share first, the hit rate and score share follow.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 40 battles (the scan has 72 per arm), or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-near-aim --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-near-aim
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && SURF_KEY=near-aim-keys-narrow.txt bash ./build-ablation.sh sklist && SURF_KEY=near-aim-keys-wide.txt bash ./build-ablation.sh sklist,aa && test -f bisect/hadur117.Hadur_${V}kl.jar && test -f bisect/hadur117.Hadur_${V}klaa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-near-aim6.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-near-aim-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-near-aim-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-near-aim6.txt --seeds 12 --seed-base 640000 --arms plans/pc-near-aim.arms --out ${W} --label pc-near-aim --shuffle-jobs
+  after: livematch
+  watch: field=6
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 40 arms c
+  stop: stall 30m
+
+read | python3 tools/near_aim.py ${W} c ${OUT}/pc-near-aim.md --jobs 16 && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/pc-near-aim-share.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-near-aim-results "Danger kernel width against where the enemy aims: near-aim share, hit rate and score share on six robots" ${OUT}/pc-near-aim-livematch.md ${OUT}/pc-near-aim.md ${OUT}/pc-near-aim-share.md
+  after: read

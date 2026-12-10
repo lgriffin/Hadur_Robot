@@ -1,0 +1,5 @@
+# pc-near-aim (BENCH-355): c is master, aa its A/A copy; kn plays a danger kernel 0.6 times as wide and kw one 1.6 times as wide (SKEY-2: the weights master ships for Diamond and Wavelet, neutral weights for the other four, their width scaled) against the six robots, the other hit views and the flatteners unchanged.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+kn | hadur117.Hadur 3.26kl | bisect/hadur117.Hadur_3.26kl.jar
+kw | hadur117.Hadur 3.26klaa | bisect/hadur117.Hadur_3.26klaa.jar

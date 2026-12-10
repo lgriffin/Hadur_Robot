@@ -1,0 +1,45 @@
+# pc-shield-fire (BENCH-357): does a power cap on the main gun close part of the gap to the rival on shield-class robots? A per-robot test (CONF-1 pow.cap lines for five robots, master elsewhere), nothing ships.
+# Arms (plans/pc-shield-fire.arms): c master 3.26, aa its A/A copy, cp2 pow.cap=0.2 and cp5 pow.cap=0.5 on Kakera, Meroka, MagicD3, MatchupWS and MirrorPM only.
+# 12 seeds from 660000, 35 rounds: 124 live-match battles and 5 robots x 4 arms x 12 = 240 scan battles.
+#
+# Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on these five (4 seeds each, 35 rounds) both win nearly every round and the enemy dies at the same pace, but the rival leaves a round with 86-95 energy against master's 36-77 and scores
+# 7 to 10 points more. The difference is firing: on Kakera master fires 610 bullets of power 0.5 to 1.5 and 401 of 1.5 and up a battle (about 1,600 energy, 46 a round) and about 90% of them are shot down (hits under 1%); the rival fires 83 and 3 of those (about 53 energy), the rest at 0.1 to 0.5 power,
+# and wins every round. Same on MirrorPM (master 774 bullets of 0.5 and up, the rival 158), Meroka, MagicD3 and MatchupWS (mean power 0.83-0.90 against 0.14-0.21). Energy that a shield absorbs is energy not left for the dodge. The cap cuts the power of those bullets; it also changes how fast the gun cools and the wave power the aim is built from, so the card measures the cap's whole effect, not energy saved at fixed timing.
+# tools/arm_cause.py pairs the battles by opponent and seed (a failed battle drops that seed from every arm) and tabulates score share, rounds won, damage dealt and taken and skipped turns beside c's; multiarm.py and per_robot.py read score share against c and against A/A separately. The arm that wins is judged on score share, with damage taken and rounds won as the cause.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns over arm c's last 40 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-shield-fire --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-shield-fire
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/shield-fire-cp2.txt CONFIG_SUFFIX=cp2 bash ./build-ablation.sh cfglist && CONFIG=plans/shield-fire-cp5.txt CONFIG_SUFFIX=cp5 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}cp2.jar && test -f bisect/hadur117.Hadur_${V}cp5.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-shield-fire5.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-shield-fire-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-shield-fire-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-shield-fire5.txt --seeds 12 --seed-base 660000 --arms plans/pc-shield-fire.arms --out ${W} --label pc-shield-fire --shuffle-jobs
+  after: livematch
+  watch: field=5
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 40 arms c
+  stop: stall 30m
+
+read | python3 tools/arm_cause.py ${W}/arms.tsv ${OUT}/pc-shield-fire-cause.md --paired-out ${W}/arms-paired.tsv && python3 ../data/tools/multiarm.py ${W}/arms-paired.tsv --out ${OUT}/pc-shield-fire.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-paired.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-paired.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 ../data/tools/multiarm.py ${W}/arms-$k.tsv --out ${OUT}/pc-shield-fire-$k.md && python3 tools/per_robot.py ${W}/arms-$k.tsv --arms cp2 cp5 --out ${OUT}/pc-shield-fire-per-robot-$k.md --out-tsv ${OUT}/pc-shield-fire-per-robot-$k.tsv || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-shield-fire-results "Power cap against the rival's firing on five shield-class robots: score share per arm and per robot" ${OUT}/pc-shield-fire-livematch.md ${OUT}/pc-shield-fire.md ${OUT}/pc-shield-fire-vc.md ${OUT}/pc-shield-fire-vaa.md ${OUT}/pc-shield-fire-cause.md ${OUT}/pc-shield-fire-per-robot-vc.md ${OUT}/pc-shield-fire-per-robot-vaa.md ${OUT}/pc-shield-fire-per-robot-vc.tsv ${OUT}/pc-shield-fire-per-robot-vaa.tsv
+  after: read

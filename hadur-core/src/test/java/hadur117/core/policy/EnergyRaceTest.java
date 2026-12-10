@@ -88,4 +88,22 @@ class EnergyRaceTest {
             }
         }
     }
+
+    @Test
+    @Tag("MEND-7")
+    @DisplayName("MEND-7: a larger prize raises the value of leading, and a repeated prize leaves the solve alone")
+    void swingRaisesTheValueOfALead() {
+        EnergyRace shipped = new EnergyRace();
+        shipped.minShots(0);
+        shipped.converge();
+        EnergyRace rich = new EnergyRace();
+        rich.minShots(0);
+        rich.swing(150.0);
+        rich.converge();
+        assertTrue(rich.valueAt(80, 20) > shipped.valueAt(80, 20), "a lead is worth more when the round pays more");
+        assertTrue(rich.valueAt(20, 80) < shipped.valueAt(20, 80), "and a deficit costs more");
+        rich.swing(0.0);
+        rich.swing(Double.NaN);
+        assertTrue(rich.valueAt(80, 20) > shipped.valueAt(80, 20), "a prize that is not above 0 changes nothing");
+    }
 }

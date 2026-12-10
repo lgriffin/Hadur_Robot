@@ -1,0 +1,27 @@
+# PC card pc-team-anatomy (BENCH-365): ogi as the subject team against the TeamRumble field, 12 seeds from 47100, 12 rounds at the live turn time, no baseline. tools/team_tempo.py, team_gun.py and team_phases.py read it beside the other subject's run.
+--team
+true
+--seeds
+12
+--seed-base
+47100
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+live
+--set
+plans/team-anatomy-set-ogi.txt
+--robot-jar
+opponents/cz.libors.OgiTeam_v1.jar
+--robot
+cz.libors.OgiTeam v1
+--member
+cz.libors.Ogi
+--out
+work/team-anatomy-@V@-ogi
+--report
+../docs/bench/local/team-anatomy-ogi.md

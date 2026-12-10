@@ -173,7 +173,8 @@ class PcLiveMatchPlanTest {
         try (Stream<Path> s = Files.list(Path.of("plans"))) {
             for (Path p : s.sorted().toList()) {
                 String f = p.getFileName().toString();
-                if (!f.startsWith("pc-") || !f.endsWith(".queue") || legacy.contains(f) || f.equals("pc-livematch.queue")) continue;
+                if (!f.startsWith("pc-") || !f.endsWith(".queue") || legacy.contains(f) || f.equals("pc-livematch.queue")
+                        || f.equals("pc-shield-hold.queue")) continue; // these two vary the constant on purpose; each has its own plan test
                 bad.addAll(violations(f, Files.readString(p)));
             }
         }

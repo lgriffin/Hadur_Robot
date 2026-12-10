@@ -20,6 +20,14 @@ public enum Knob {
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
+    /** POW-22: a switch; while the fire gap holds the real shot, a power 0.1 shot goes at the aim every 11 ticks, to put shadow bullets in the air. */
+    POW_GAP_CHAFF("pow.gap-chaff", 0, 1, true),
+    /** POW-22: the fire gap holds only while the enemy has more than this energy (0 when not set: always). */
+    POW_GAP_ENERGY("pow.gap-energy", 0, 100, false),
+    /** POW-22: the fire gap holds only while our lead over the enemy is under this (0 when not set: always). */
+    POW_GAP_LEAD("pow.gap-lead", 0, 100, false),
+    /** POW-22: the fire gap holds only while the enemy is further than this, px (0 when not set: always). */
+    POW_GAP_RANGE("pow.gap-range", 0, 800, false),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
@@ -89,18 +97,29 @@ public enum Knob {
     /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */
     MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
     /** CONF-3: the multiplier on the current way's danger when the surf weighs the two ways; over 1 it turns round sooner, under 1 it holds its way (1 when not set). */
+    /** MOVE-101: the margin, in radians, by which the other side's heading must be closer to straight away before the no-wave orbit changes side (0, side picked afresh each tick, when not set). */
+    MOV_ORBIT_HOLD("mov.orbit-hold", 0.05, 1.5, false),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
     /** MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off, when not set). */
     MOV_REV_AUTO("mov.rev-auto", 0.0, 16.0, false),
+    /** MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off, when not set). */
+    MOV_FEATURE_AIM("mov.faim", 0.0, 16.0, false),
+    /** MOVE-99: which feature of our movement keys that prior: 1 wall ahead, 2 distance, 3 acceleration, 4 time since our speed changed by more than 0.5, 5 our energy (1 when not set). */
+    MOV_FEATURE_AIM_KEY("mov.faim-key", 1, 5, true),
     /** MOVE-93: the committed-plan surf, a bit mask: 1 switches it on, the other bits are its parts (SurfMover.PLAN_*). */
-    MOV_PLAN("mov.plan", 0, 511, true),
+    MOV_PLAN("mov.plan", 0, 1023, true),
     /** MOVE-93: the share of the incumbent plan's danger an alternative must undercut to replace it. */
     MOV_PLAN_MARGIN("mov.plan-margin", 0.0, 0.5, false),
     /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */
     MOV_PLAN_FLOOR("mov.plan-floor", 0.0, 0.2, false),
-    /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives (0 when not set). */
+    MOV_PLAN_PAD("mov.plan-pad", 0.0, 0.3, false),
+    /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
+    MOV_RAIL("mov.rail", 0.0, 0.9, false),
+    /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
+    MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
+    /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set). */
     MOV_PLAN_TRACE("mov.plan-trace", 0, 1, true),
     /** MOVE-92: the orbit options are scored driving on through the wave, not braking where it first touches us. */
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
@@ -132,6 +151,8 @@ public enum Knob {
     SHD_CROSS("shd.cross", 0, 1, true),
     /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
     SHD_CROSSV("shd.crossv", 0, 1, true),
+    /** SHIELD-45: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
+    SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);

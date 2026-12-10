@@ -19,7 +19,7 @@
 #   .\queue.ps1 run pc-locks46
 # 124 live-match battles and 13 robots x 2 arms x 48 = 1248 lock battles, plus IWillFireNoBullet again on pk (48): 1420. Allow 2 hours.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks46

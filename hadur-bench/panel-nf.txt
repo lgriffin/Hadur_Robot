@@ -1,0 +1,12 @@
+cx.CigaretBH 1.03 | rank199-band3 | cx.CigaretBH_1.03.jar
+rh.Intra 2.1DomoKN | rank73-band3 | rh.Intra_2.1DomoKN.jar
+cx.micro.Spark 0.6 | rank285-band4 | cx.micro.Spark_0.6.jar
+cx.mini.Cigaret 1.31 | rank186-band3 | cx.mini.Cigaret_1.31.jar
+cw.megas.Blade 0.8 | rank388-band4 | cw.megas.Blade_0.8.jar
+cs.s2.Seraphim 2.4.0 | rank26-band2 | cs.s2.Seraphim_2.4.0.jar
+dft.Cardigan 1.09 | rank52-band3 | dft.Cardigan_1.09.jar
+zyx.mega.YersiniaPestis 3.0 | rank34-band2 | zyx.mega.YersiniaPestis_3.0.jar
+jk.melee.Neuromancer 7.12 | rank20-band2 | jk.melee.Neuromancer_7.12.jar
+pc.Wavelet 1.5 | rank16-band2 | pc.Wavelet_1.5.jar
+axeBots.SilverSurfer 2.53.33fix | rank39-band2 | axeBots.SilverSurfer_2.53.33fix.jar
+jk.precise.Wintermute 0.8 | rank30-band2 | jk.precise.Wintermute_0.8.jar

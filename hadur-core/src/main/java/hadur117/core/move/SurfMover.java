@@ -151,6 +151,14 @@ public class SurfMover {
     private double planMargin = 0.1;
     /** MOVE-93: a path's score is the larger of its danger and this floor, so paths priced under it tie, the steady plan (first in the family) wins a tie among challengers and the incumbent keeps one (0 is off). */
     private double planFloor;
+    /** MOVE-93: the half-width, as a share of the wave's escape angle, a plan's footprint is widened by when it is priced; 0 is off. */
+    private double planPad;
+    /** MOVE-100: how much cheaper the wall band prices a path while the enemy is at the target distance or further; 0 is off. */
+    private double rail;
+    /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
+    private double cruise = 1.0;
+    /** The widening in force for the one wave being priced; 0 outside planDanger. */
+    private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
 
@@ -177,6 +185,11 @@ public class SurfMover {
     /** CONF-3: sets the steady orbit's reversal share. */
     public void setReverseShare(double share) {
         reverseShare = share;
+    }
+
+    /** MOVE-101: sets the no-wave orbit's hold margin in radians (0, off, when not set). */
+    public void setOrbitHold(double margin) {
+        orbitHold = margin;
     }
 
     /** CONF-3: the reversal share in force. */
@@ -233,6 +246,26 @@ public class SurfMover {
     public boolean reversalTimingOn() {
         return reversalPrior > 0 || reversalAutoLearning();
     }
+
+    /**
+     * MOVE-99: prices the enemy gun's learned aim for one feature of our movement, at {@code weight};
+     * 0 is off.
+     *
+     * @param weight the prior's weight, 0 off
+     * @param feature the feature that keys it, {@link FeatureAim#WALL_AHEAD} to {@link FeatureAim#ENERGY}
+     */
+    public void setFeatureAim(double weight, int feature) {
+        featureAimWeight = weight;
+        featureAim = weight > 0 ? new FeatureAim(feature) : null;
+    }
+
+    /** MOVE-99: the learned feature-keyed aim, or null when off. */
+    public FeatureAim featureAim() {
+        return featureAim;
+    }
+
+    private double featureAimWeight;
+    private FeatureAim featureAim;
 
     /** MOVE-98: what the in-battle detector has learned of the enemy's gun. */
     public ReversalTiming reversalTiming() {
@@ -324,6 +357,9 @@ public class SurfMover {
     /** MOVE-47: the other way round must be under this share of the current way's danger to reverse. */
     static final double ORBIT_REVERSE_SHARE = 0.5;
     private boolean steadyOrbit;
+    private double orbitHold;
+    /** MOVE-101: whether this round has chosen a side yet (a wave surfed or an orbit tick), so the hold has a side to keep. */
+    private boolean sideKnown;
 
     /**
      * DODGE-6: whether the shot-dodge planner ({@link ShotDodgePlanner}) drives the surfed ticks
@@ -517,6 +553,7 @@ public class SurfMover {
         plan = null;
         goToPoint = null;
         rammerActive = false;
+        sideKnown = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
     }
@@ -554,6 +591,7 @@ public class SurfMover {
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
         Wave surfWave = moveCtrl.findSurfableWave(0, myState);
+        if (surfWave != null) sideKnown = true;
         if (surfWave == null) {
                 // DODGE-6: with no wave, the planner keeps a close enemy away while the dodger has its gun.
             if (dodgePlanner != null && goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl,
@@ -562,7 +600,7 @@ public class SurfMover {
                 return;
             }
             if (dodgePlanner != null) dodgePlanner.reset();
-            orbit(orders, myState.heading, myState.location, enemyLocation);
+            orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
         // DODGE-6: the planner, when on, takes the tick while the dodger has an expert for the wave.
@@ -609,7 +647,7 @@ public class SurfMover {
      * heading points more directly away from it.
      */
     private void orbit(BotOrders.Builder orders, double heading, Point2D.Double myLocation,
-                       Point2D.Double enemyLocation) {
+                       Point2D.Double enemyLocation, long time) {
         orders.maxVelocity(8.0);
         // The bearing from the enemy to us: the "straight away" direction.
         double orbitAbsBearing = DiaUtils.absoluteBearing(enemyLocation, myLocation);
@@ -635,6 +673,21 @@ public class SurfMover {
         boolean clockwise = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing))
             < Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
         if (rammerActive) clockwise = !clockwise;
+        // MOVE-101: with a hold margin set, the side the last tick (or the last surf) took stays unless the
+        // other side's smoothed heading is closer to straight away by more than the margin.
+        if (orbitHold > 0 && !rammerActive && sideKnown) {
+            double cwDev = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing));
+            double ccwDev = Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
+            boolean heldCw = lastSurfOption == SurfOption.CLOCKWISE;
+            double heldDev = heldCw ? cwDev : ccwDev;
+            double otherDev = heldCw ? ccwDev : cwDev;
+            clockwise = heldDev <= otherDev + orbitHold ? heldCw : !heldCw;
+        }
+        sideKnown = true;
+        if (planTrace != null) {
+            // ORB,time,side (1 clockwise, 0 counter-clockwise): the no-wave orbit's side each tick
+            planTrace.accept("ORB," + time + "," + (clockwise ? 1 : 0));
+        }
         if (clockwise) {
             lastSurfOption = SurfOption.CLOCKWISE;
             DiaUtils.setBackAsFront(orders, heading, cwAngle);
@@ -872,6 +925,7 @@ public class SurfMover {
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
             startState.location, passedState.location);
+        if (option == SurfOption.STOP) danger *= cruise;
         PlanInterval own = lastLeg;
 
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
@@ -915,7 +969,11 @@ public class SurfMover {
     private double waveDanger(RobotState myState, MoveController moveCtrl, Wave surfWave,
                               int surfWaveIndex, List<RobotState> dangerStates,
                               Point2D.Double start, Point2D.Double passed) {
-        Wave.Intersection intersection = surfWave.preciseIntersection(dangerStates);
+        Wave.Intersection footprint = surfWave.preciseIntersection(dangerStates);
+        // MOVE-93: a plan priced on a gap between data points looks free; pricing it on a wider footprint
+        // takes in the data either side of the gap. The published leg keeps the true footprint.
+        Wave.Intersection intersection = footprint != null && scorePad > 0 && surfWaveIndex == 0
+            ? new Wave.Intersection(footprint.angle, footprint.bandwidth + scorePad * surfWave.maxEscapeAngle()) : footprint;
         // The enemy's normalised hit rate is added to the views' score, so every wave from a
         // gun that hits us often weighs more, even where the views see no danger.
         double hitRate = moveCtrl.normalizedEnemyHitRate();
@@ -941,7 +999,7 @@ public class SurfMover {
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
-        lastLeg = intersection == null ? null : PlanInterval.of(surfWave, intersection, danger);
+        lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         double revWeight = reversalPrior();
@@ -950,6 +1008,16 @@ public class SurfMover {
             double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
             double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
             danger *= 1 + revWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+        }
+        // MOVE-99: the same for the aim the gun has been seen to take at this wave's band of the keyed feature.
+        if (featureAim != null && intersection != null) {
+            double learned = featureAim.aim(surfWave);
+            if (!Double.isNaN(learned)) {
+                double aim = surfWave.firingAngle(learned);
+                double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
+                double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+                danger *= 1 + featureAimWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+            }
         }
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
@@ -966,6 +1034,7 @@ public class SurfMover {
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
             : distancingDanger(start, passed, distancingFrom);
+        danger *= railFactor(dangerStates, surfWave.sourceLocation);
         double escape = 1.0;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
@@ -984,6 +1053,27 @@ public class SurfMover {
         return danger;
     }
 
+    /** MOVE-100: the wall band is the strip this near a wall, px. */
+    static final double RAIL_BAND = 30.0;
+
+    /**
+     * MOVE-100: 1 less {@code rail} times the share of the states the wave crosses us in that lie inside
+     * {@link #RAIL_BAND} of a wall, while the enemy is at the target distance or further when the wave breaks; 1 otherwise.
+     */
+    private double railFactor(List<RobotState> dangerStates, Point2D.Double source) {
+        if (rail <= 0 || dangerStates.isEmpty()) return 1.0;
+        int near = 0;
+        int far = 0;
+        for (RobotState st : dangerStates) {
+            Point2D.Double l = st.location;
+            if (source.distance(l) >= desiredDistance) far++;
+            double wall = Math.min(Math.min(l.x, battleField.width - l.x), Math.min(l.y, battleField.height - l.y));
+            if (wall < RAIL_BAND) near++;
+        }
+        if (far * 2 < dangerStates.size()) return 1.0;
+        return 1.0 - rail * near / dangerStates.size();
+    }
+
     // MOVE-93: the committed-plan surf.
 
     /** The plan surf is on; the other bits switch its parts. */
@@ -998,6 +1088,8 @@ public class SurfMover {
     public static final int PLAN_STEADY_ONLY = 128;
     /** MOVE-93: the three-option surf's stop is rated beside the plans and taken when it is no worse. */
     public static final int PLAN_STOP = 256;
+    /** Floor ties go to the plan on the current side with the fewest flips, and the stop must win strictly. */
+    public static final int PLAN_TIE = 512;
 
     /** MOVE-93 bench read: sends a PLN record each tick the plan surf drives (null stops it). */
     public void setPlanTrace(java.util.function.Consumer<String> sink) {
@@ -1012,6 +1104,28 @@ public class SurfMover {
     /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
     public void setPlanFloor(double floor) {
         planFloor = floor;
+    }
+
+    /** MOVE-100: price the wall band down by this share while the enemy is at the target distance or further. */
+    public void setRail(double rail) {
+        this.rail = rail;
+    }
+
+    /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
+    public void setCruise(double cruise) {
+        this.cruise = cruise;
+    }
+
+    /** MOVE-93: widen each plan's footprint on the wave by this share of the wave's escape angle when pricing it. */
+    public void setPlanPad(double pad) {
+        planPad = pad;
+    }
+
+    /** Lower is preferred: plans on the side we are driving now, then fewer flips. */
+    private int tieRank(CommittedPlan p, long time) {
+        int side = p.sideAt(time);
+        boolean sameSide = lastSurfOption != null && side == lastSurfOption.direction;
+        return (sameSide ? 0 : 10) + p.flipCount();
     }
 
     /** MOVE-93: the price floor in force. */
@@ -1063,7 +1177,9 @@ public class SurfMover {
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
             double score = Math.max(d, planFloor);
-            if (score < bestScore) {
+            boolean tieWin = (planMode & PLAN_TIE) != 0 && bestPlan != null && score == bestScore
+                && tieRank(candidate, myState.time) < tieRank(bestPlan, myState.time);
+            if (score < bestScore || tieWin) {
                 bestScore = score;
                 best = d;
                 bestPlan = candidate;
@@ -1080,13 +1196,29 @@ public class SurfMover {
         if ((planMode & PLAN_STOP) != 0) {
             double planned = plan == null || chosen != bestPlan ? chosenDanger : best;
             // the floor prices the stop as it prices the plans: both under it tie, and the stop is taken
-            planned = Math.max(planned, planFloor);
-            double stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
-                lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
+            boolean tie = (planMode & PLAN_TIE) != 0;
+            if (tie) planned = Math.min(planned, best);
+            if (!tie) planned = Math.max(planned, planFloor);
+            // The stop is priced on the same widened footprint as the plans, for the wave being surfed.
+            scorePad = planPad;
+            double stopDanger;
+            try {
+                stopDanger = checkDanger(myState, moveCtrl, myState, SurfOption.STOP,
+                    lastSurfOption == SurfOption.CLOCKWISE, 0, wavesToSurf, Math.nextUp(planned), new RobotStateLog());
+            } finally {
+                scorePad = 0;
+            }
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            if (Math.max(stopDanger, planFloor) <= planned && (stopDestination != null || held != null)) {
+            boolean stopWins = tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned;
+            if (stopWins && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
+                if (planTrace != null) {
+                    // STP,time,waveFireTime,stopDanger,bestPlanPrice (the tick the stop wins; PLN is only written when driving)
+                    planTrace.accept("STP," + myState.time + "," + surfWave.fireTime + ","
+                        + String.format(java.util.Locale.ROOT, "%.5f", stopDanger) + ","
+                        + String.format(java.util.Locale.ROOT, "%.5f", best));
+                }
                 orders.maxVelocity(0.0);
                 lastSurfDestination = null;
                 moveCtrl.publishPlan(stopChain);
@@ -1168,7 +1300,13 @@ public class SurfMover {
             log.addState(predicted);
             predicted = planStep(predicted, candidate, destCw, destCcw);
         }
-        double danger = waveDanger(myState, moveCtrl, surfWave, 0, dangerStates, myState.location, passed.location);
+        scorePad = planPad;
+        double danger;
+        try {
+            danger = waveDanger(myState, moveCtrl, surfWave, 0, dangerStates, myState.location, passed.location);
+        } finally {
+            scorePad = 0;
+        }
         PlanInterval own = lastLeg;
         List<PlanInterval> nextChain = List.of();
         if (wavesToSurf > 1) {

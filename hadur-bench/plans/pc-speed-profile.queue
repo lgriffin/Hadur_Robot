@@ -1,0 +1,29 @@
+# pc-speed-profile (BENCH-356): how BeepBoop and the other references drive while an enemy bullet is in the air, against how master drives, read from truth logs the PC already holds. A read of existing logs: no battle runs, no robot changes, nothing ships.
+#
+# Why it should win (the PC card rule of 2026-11-03): the reads so far leave one place open. The 9 Nov view-ranking read found our danger blend ranks the bullet's option top on 45% of round-0 waves and 43% overall (chance 33%) and that re-weighting the views, the kernel width and the options' place on the wave do not
+# cut real hits; BeepBoop is hit about a quarter less per bullet from round 0 (docs/bench/local/2026-11-09_view-rank.md). Our path-compare read (#1290) found it hit less in every wall, distance and reversal bin, and a 20-robot cloud read found it passes the aimed guess factor
+# less often, with the same mean speed and a different start to the flight: in the first five ticks after a shot it changes speed or direction in 50.7% of flights to our 44.0%, and it stops in 11.9% of flight ticks to our 13.7% (tools/speed_profile.py, 20 robots x 8 seeds). That is a difference in how the
+# options are driven between ratings, the one place the surf's own reads cannot see. This card reads it on 539 robots against BeepBoop and DrussGT and on the 40 robots with the most APS at stake against all the references, by hit and miss, so a lever can drive our three options (full speed either way, stop) the way they do.
+#
+# Needs the truth logs of two earlier cards under work/ on the PC that ran them: pc-leader-trace-scan (539 robots, c bb dg) and pc-sixref-top (40 robots, c bb dg sg ic ns ru). A read whose work directory is missing says so and is skipped. Nothing here needs new seeds.
+#
+# Stop rule: no output for 60 minutes. ALERT opens an issue on any stop.
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-speed-profile --fresh
+# The card then opens the results PR claude/pc-speed-profile-results.
+#
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+leaders | rm -f ${OUT}/pc-speed-profile-*.md; if test -d work/pc-leader-trace-scan/battles; then python3 tools/speed_profile.py work/pc-leader-trace-scan c ${OUT}/pc-speed-profile-leaders.md --arms c bb dg --jobs 16; else echo "work/pc-leader-trace-scan is missing: leaders read skipped"; fi
+  stop: stall 60m
+
+sixref | if test -d work/pc-sixref-top/battles; then python3 tools/speed_profile.py work/pc-sixref-top c ${OUT}/pc-speed-profile-sixref.md --jobs 16; else echo "work/pc-sixref-top is missing: sixref read skipped"; fi
+  after: leaders
+  stop: stall 60m
+
+pr | if ls ${OUT}/pc-speed-profile-*.md >/dev/null 2>&1; then bash tools/open_results_pr.sh claude/pc-speed-profile-results "How the leaders drive while an enemy bullet is in the air: speed, stops, braking and reversals against master, from the PC's truth logs" $(ls ${OUT}/pc-speed-profile-*.md); else echo "no report was written (both work dirs missing): nothing to publish"; fi
+  after: sixref

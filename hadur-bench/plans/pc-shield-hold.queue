@@ -1,0 +1,63 @@
+# pc-shield-hold (BENCH-370): how often does our bullet shield hold a whole battle, and does that depend on the CPU constant? A measurement: master 3.26 alone, no robot change, nothing ships.
+# Master 3.26 and its A/A copy fight the 150 robots of panel-shield-hold.txt (the shield-listed robots it scores under 97 on pc-aps-check3, plus the robots live reads showed bimodal or low) for 6 seeds from 770000 at each of three CPU constants:
+# 3,272,413 ns (the 1v1 PC pin, rarely skips), 2,660,000 ns (a live-like turn time) and 1,500,000 ns (a tight turn time). Same robots, seeds and jar at each, so only the turn time differs; 35 rounds, no truth logs.
+#
+# Why it should win (the PC card rule of 2026-11-03): the live read of 3.26 (94.06) sat 0.2 under the PC's 94.26, and the shield robots are where: on Musashi the shield intercepts 2059 of 2063 shots at 3.27M and 1368 of 1925 at 1.5M, and BlackSwans and GlowBlow
+# flip between a held battle (about 94) and a broken one (about 72). On Holden (cold, 10 live battles) the shield held in 3 and broke in round 1 or 2 in 6, after a shield shot missed the first 2.0-power bullet at about 390-400 px, and the damage exit never re-entered the shield.
+# So a shield robot's score is a mixture of two modes, and the PC at its pin reads the held mode. No fix for it can be judged until it is known which robots are bimodal, how far the held share falls as the turn time tightens, and how many skipped turns come with it.
+# tools/shield_hold.py gives each robot's held share (battle score share 85 or more), broke share (under 75) and mean skipped turns at each constant, and lists the robots that lose 25 points or more of held share from the first constant to each later one.
+# That list is the panel for the fixes the shield threads are building (a predictor for late or skipped enemy shots, shield exit and re-entry, shd.stay), which are then judged at the tight constant and not at the pin.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. Skipped turns are the variable here, so there is no skips rule. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-shield-hold --fresh
+# 124 live-match battles and 150 robots x 2 arms x 6 seeds x 3 constants = 5,400 scan battles: about 3.4 hours. If a first run stopped at the pin step with the live-match check done, run it WITHOUT --fresh: the finished prep and livematch are kept and the new aajar step builds the A/A jar. When it ends the card opens the results PR claude/pc-shield-hold-results.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-shield-hold
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-shield-hold.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 21700 --arms plans/livematch.arms --out ${W}-livematch --label pc-shield-hold-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-shield-hold-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+aajar | git checkout -q master && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && rm -f bisect/hadur117.Hadur_${V}aa.jar && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar
+  after: livematch
+
+pin | ./bench-top20.sh ${C} --cpu-constant 3272413 ${P} --no-truth-log --set panel-shield-hold.txt --seeds 6 --seed-base 770000 --arms plans/pc-shield-hold.arms --out ${W}-pin --label pc-shield-hold-pin --shuffle-jobs
+  after: aajar
+  watch: field=150
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+mid | ./bench-top20.sh ${C} --cpu-constant 2660000 ${P} --no-truth-log --set panel-shield-hold.txt --seeds 6 --seed-base 770000 --arms plans/pc-shield-hold.arms --out ${W}-mid --label pc-shield-hold-mid --shuffle-jobs
+  after: pin
+  watch: field=150
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+tight | ./bench-top20.sh ${C} --cpu-constant 1500000 ${P} --no-truth-log --set panel-shield-hold.txt --seeds 6 --seed-base 770000 --arms plans/pc-shield-hold.arms --out ${W}-tight --label pc-shield-hold-tight --shuffle-jobs
+  after: mid
+  watch: field=150
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | set -o pipefail; python3 tools/shield_hold.py ${OUT}/pc-shield-hold.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv && python3 tools/shield_hold.py ${OUT}/pc-shield-hold-aa.tsv pin=${W}-pin/arms.tsv mid=${W}-mid/arms.tsv tight=${W}-tight/arms.tsv --arm aa
+  after: tight
+
+pr | bash tools/open_results_pr.sh claude/pc-shield-hold-results "Shield hold by CPU constant: held and broke share per shield robot at 3.27M, 2.66M and 1.5M ns" ${OUT}/pc-shield-hold-livematch.md ${OUT}/pc-shield-hold.tsv ${OUT}/pc-shield-hold.md ${OUT}/pc-shield-hold-aa.tsv ${OUT}/pc-shield-hold-aa.md
+  after: read

@@ -61,6 +61,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.floor` | 0.1 to 3 | least it fires while energy is high | `hard-fire:` 0.6 |
 | Power | `pow.floor-energy` | 0 to 100 | the energy that floor needs (60) | none |
 | Power | `pow.gap` | 12 to 200, whole | least ticks between real shots | `fire-gap:` |
+| Power | `pow.gap-chaff` | 0 or 1 | POW-22: under the gap a power 0.1 shot goes at the aim every 11 ticks (shadows and bullets in the air) | none |
+| Power | `pow.gap-energy` | 0 to 100 | POW-22: the gap holds only while the enemy has more than this energy (0: always) | none |
+| Power | `pow.gap-lead` | 0 to 100 | POW-22: the gap holds only while our lead is under this (0: always) | none |
+| Power | `pow.gap-range` | 0 to 800 | POW-22: the gap holds only while the enemy is further than this, px (0: always) | none |
 | Power | `pow.far-cap` | 0.5 to 3 | POW-5 cap against a T3 gun (1.7) | none |
 | Power | `pow.far-range` | 300 to 700 | beyond this, px, POW-5 caps (500) | none |
 | Power | `pow.full-range` | 150 to 600 | POW-3 fires full power at a T1 gun inside this, px (450) | none |
@@ -83,6 +87,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
 | Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |
+| Shield mode | `shd.aim-bail` | 1 to 5, whole | SHIELD-45: off-aim hits among a round's first 8 enemy bullets that hand the round to the duel, whose later hits then skip the battle exit (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
@@ -98,13 +103,19 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.orbit-lead` | 0 to 30 | ticks ahead the orbit that runs while no wave is in the air takes the enemy to be, along its heading at its speed (0, the last scan) | none |
 | Movement | `mov.close-cost` | 1.5 to 4 | base of the distancing factor (2.5) | none |
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
+| Movement | `mov.orbit-hold` | 0.05 to 1.5 | margin in radians by which the other side's wall-smoothed heading must be closer to straight away before the orbit that runs while no wave is in the air changes side; the first tick of a round picks afresh (0, the side is picked afresh each tick) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
-| Movement | `mov.plan` | 0 to 511 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans (0) | none |
+| Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |
+| Movement | `mov.faim-key` | 1 to 5 | MOVE-99: the feature of our movement that keys the learned aim prior: 1 room to the wall ahead, 2 distance, 3 acceleration, 4 scans since our speed last changed by more than 0.5, 5 our energy (1) | none |
+| Movement | `mov.plan` | 0 to 1023 whole | MOVE-93 committed-plan surf, a bit mask: 1 on, 2 no 1/time-to-impact weight, 32 no commitment, 64 two reversals, 128 steady plans only, 256 the three-option stop rated beside the plans, 512 floor ties go to the plan on the current side with the fewest flips and the stop must beat the best plan strictly (0) | none |
 | Movement | `mov.plan-margin` | 0 to 0.5 | share of the incumbent plan's danger an alternative must undercut to replace it (0.1) | none |
 | Movement | `mov.plan-floor` | 0 to 0.2 | the least price the plan surf scores a path at; paths under it tie and the steady plan wins the tie (0, off) | none |
-| Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives (bench read of the execution gap) | none |
+| Movement | `mov.plan-pad` | 0 to 0.3 | the share of the wave's escape angle the plan surf widens each path's footprint by when it prices it, so a path that threads a gap between data points no longer looks free; the published leg is unchanged (0, off) | none |
+| Movement | `mov.rail` | 0 to 0.9 | while the enemy is at the target distance (`mov.dist`) or further when a wave breaks, the surf multiplies a path's danger by 1 less this times the share of its crossing states inside 30 px of a wall, so the wall band is cheap while we stand far out (0, off) | none |
+| Movement | `mov.cruise` | 0.5 to 3 | multiplies the stop option's danger in the surf and the plan surf, so standing still costs more (over 1) or less (1, off) | none |
+| Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |

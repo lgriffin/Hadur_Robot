@@ -1,5 +1,5 @@
 # pc-plan-price (BENCH-339): is the plan surf's danger estimate mispriced (stage 0c of the movement rebuild), read on the 24 strong learners. A measurement: no robot change, nothing ships.
-# Arms (plans/pc-plan-price.arms): ctr master 3.25.1 with mov.plan-trace=1 (the three-option surf prints its three dangers and its pick each tick) and plt, master with mov.plan=257 margin 0.1 and mov.plan-trace=1
+# Arms (plans/pc-plan-price.arms): ctr master 3.26 with mov.plan-trace=1 (the three-option surf prints its three dangers and its pick each tick) and plt, master with mov.plan=257 margin 0.1 and mov.plan-trace=1
 # (the plan surf prints the chosen plan's price and the cheapest steady plan's price). Both trace knobs are off by default.
 # 12 seeds from 489700, 35 rounds, truth logs on.
 #
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-plan-price --fresh
 # 124 live-match battles and 24 x 2 x 12 = 576 scan battles; the truth logs take about 1.5 GB under ${W}.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-price

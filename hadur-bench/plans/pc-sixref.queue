@@ -1,5 +1,5 @@
 # pc-sixref (BENCH-323): the six reference robots above 92 APS as the robots under test, across the whole live field. Measurement run: no robot changes.
-# Arms (work/pc-sixref.arms): c master 3.25.1, bb BeepBoop 2.0, dg DrussGT 3.1.20, sg Saguaro 1.1.4, ic frst.Incognito 1.1, ns jd.Nullstride 2.3.3 and
+# Arms (work/pc-sixref.arms): c master 3.26, bb BeepBoop 2.0, dg DrussGT 3.1.20, sg Saguaro 1.1.4, ic frst.Incognito 1.1, ns jd.Nullstride 2.3.3 and
 # ru the removed rival, each played against the live field (panel-sixref.txt: the opponents where master's live score is under 97 or unknown, which hold 92% of the lead in the old ledger; panel-sixref-full.txt is the whole field of 1,209; the four references that are arms are left out of both),
 # the same two seeds from 420000, 35 rounds, no truth logs. Then the 40 opponents with the most APS at stake (tools/sixref_rank.py) are replayed
 # with truth logs on 4 more seeds from 421000 so the cloud boxes can read, robot by robot, what the best reference does that master does not.
@@ -34,7 +34,7 @@
 #      the total gap of each reference to master (APS), the top 15 opponents by APS at stake and the opponents where two or more references beat master.
 #   Nothing is uploaded live and no robot changes.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sixref

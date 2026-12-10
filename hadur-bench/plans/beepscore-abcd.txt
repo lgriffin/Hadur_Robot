@@ -1,0 +1,1 @@
+pow.gap-chaff=1,pow.gap-energy=30,pow.gap-lead=25,pow.gap-range=220 kc.mega.BeepBoop 2.0

@@ -1,0 +1,55 @@
+# 1v1, stop-go table audit (BENCH-373): is each POISON-2 stop-and-go entry still paying on 3.26?
+# The 90 opponents with a stop-and-go table entry (ShieldTableData.stopGos 33, stopGoShifts 57; panel-stopgo-audit.txt), each read with the
+# entry on (c, and its A/A copy aa) and off (arm off: the config line mov.stop-go=0 for every one of them, plans/stopgo-audit-off.txt;
+# CONF-2: master plays every other robot, team and melee bit for bit as before).
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: marksteam.Phoenix 1.0's stop-go entry, banked on an older build, now costs it: on 3.26 the off line scored +0.92 (95% low end
+#     +0.38) v c and +0.93 (+0.29) v aa on 16 cloud seeds (880000+), and Ender's the other way (off -2.5), so an old entry can stop paying
+#     but is not always stale. Ender, Phoenix and Chironex all run a 14-tick stop-go cycle at 300 to 395 px where BeepBoop and DrussGT
+#     run 410 to 540 px with a reversal about every 15 ticks.
+#   - Per-opponent tailoring: each line names one robot with a table entry already; the only change is that entry off.
+#   - Volume: 90 robots x 3 arms x 16 seeds = 4320 battles, which the cloud box cannot hold (it is restarted overnight).
+#   - Nothing ships from here: an entry whose off arm beats both c and aa at a 95% low end above 0 goes to a lock round on fresh seeds
+#     (winner's curse), then a bank PR.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a
+# battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+#   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
+#   audit      panel-stopgo-audit.txt, c / aa / off, 16 fresh seeds from 236000, in work/pc-stopgo-audit
+#   gate       checks every arm is there and none lost over a tenth of its battles, then the multiarm table and aa-against-c band (multiarm --require-aa stops the gate outside it), then paired per-robot tables of off against c and against aa
+# Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-stopgo-audit
+# 124 live-match battles + 90 robots x 3 arms x 16 seeds = 4444. Allow about 2 hours.
+#
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-stopgo-audit
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/stopgo-audit-off.txt CONFIG_SUFFIX=off bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}off.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-stopgo-audit.txt && for j in $(grep -hv "^#" panel-stopgo-audit.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 21900 --arms plans/livematch.arms --out ${W}-livematch --label pc-stopgo-audit-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-stopgo-audit-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+audit | ./bench-top20.sh ${C} ${P} --set panel-stopgo-audit.txt --seeds 16 --seed-base 236000 --arms plans/pc-stopgo-audit.arms --out ${W}-aud --label pc-stopgo-audit --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | mkdir -p ${W} && rm -f ${OUT}/*_pc-stopgo-audit-*.md ${OUT}/pc-stopgo-audit-paired.tsv && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-stopgo-audit.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-aud/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); o=collections.Counter((r['opponent'], r['arm']) for r in csv.DictReader(open('${W}-aud/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); sys.exit(0 if len(n) == 3 and min(n.values()) >= 0.9*max(n.values()) and all(o[(l.split('|')[0].strip(), a)] >= 14 for l in open('panel-stopgo-audit.txt') if l.strip() and not l.startswith('#') for a in ('c','aa','off')) else 'an arm lost over 10 percent of its battles, or a robot has fewer than 14 finished battles on an arm')" && python3 ../data/tools/multiarm.py ${W}-aud/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-stopgo-audit-table.md --require-aa && grep -hv "^#" panel-stopgo-audit.txt | cut -d"|" -f1 | sed "s/ *$//" | tr "\n" "\0" > ${W}/names.bin && for k in c aa; do xargs -0 python3 tools/arm_pair.py ${W}-aud/arms.tsv --candidate off --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-stopgo-audit-paired-v$k.md --out-tsv ${OUT}/pc-stopgo-audit-paired.tsv --robots < ${W}/names.bin || exit 1; done
+  after: audit
+
+pr | bash tools/open_results_pr.sh claude/pc-stopgo-audit-results "1v1 stop-go table audit, 90 entries, off v on, 16 fresh PC seeds" ${OUT}/pc-stopgo-audit-livematch.md ${OUT}/*_pc-stopgo-audit-*.md ${OUT}/pc-stopgo-audit-paired.tsv
+  after: gate

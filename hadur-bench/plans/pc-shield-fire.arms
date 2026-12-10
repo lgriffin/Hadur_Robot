@@ -1,0 +1,5 @@
+# pc-shield-fire (BENCH-357): c is master, aa its A/A copy; cp2 and cp5 are master with pow.cap=0.2 or 0.5 (plans/shield-fire-cp2.txt, cp5.txt) on the five shield-class robots only.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+cp2 | hadur117.Hadur 3.26cp2 | bisect/hadur117.Hadur_3.26cp2.jar
+cp5 | hadur117.Hadur 3.26cp5 | bisect/hadur117.Hadur_3.26cp5.jar

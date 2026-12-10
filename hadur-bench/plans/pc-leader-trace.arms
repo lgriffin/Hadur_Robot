@@ -1,4 +1,4 @@
-# pc-leader-trace (BENCH-333) arms: master 3.25.1 and the two leaders played whole, as bench subjects. No robot changes.
-c | hadur117.Hadur 3.25.1 | bisect/hadur117.Hadur_3.25.1.jar
+# pc-leader-trace (BENCH-333) arms: master 3.26 and the two leaders played whole, as bench subjects. No robot changes.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
 bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar
 dg | jk.mega.DrussGT 3.1.20 | opponents/jk.mega.DrussGT_3.1.20.jar

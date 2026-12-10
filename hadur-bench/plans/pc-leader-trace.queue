@@ -1,5 +1,5 @@
 # pc-leader-trace (BENCH-333): the leader trace (stage 0d of the movement rebuild) on the full long-range and plain-aim classes, 539 robots. A measurement: no robot
-# changes, nothing ships. Arms (plans/pc-leader-trace.arms): c master 3.25.1, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, each on every robot of panel-leadertrace.txt
+# changes, nothing ships. Arms (plans/pc-leader-trace.arms): c master 3.26, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, each on every robot of panel-leadertrace.txt
 # (the second box's class list, 539 robots) for 4 seeds from 484000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): the committed-plan surf needs to know, robot by robot, which leader to copy and what its flights look like. On 16 long-range
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-leader-trace --fresh
 # 124 live-match battles and 539 x 3 x 4 = 6,468 scan battles: about 1.5 hours. When it ends the card opens the results PR claude/pc-leader-trace-results.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-leader-trace

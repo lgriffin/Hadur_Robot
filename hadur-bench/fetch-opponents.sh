@@ -43,16 +43,24 @@ JARS=$(for f in "$@"; do cat "$f"; echo; done | tr -d '\r' | awk -F'|' '
     /^[ \t]*#/ { next }
     NF >= 3 { j = $3; gsub(/^[ \t]+|[ \t]+$/, "", j); if (j ~ /\.jar$/) print j }' | sort -u)
 
+# BENCH-367: a jar is a zip, whose first two bytes are PK; a page a mirror served in its place (a "reload in
+# 5 seconds" check page, a 404 body) is not kept, and one left in the directory by an earlier run is fetched again.
+is_zip() { [ "$(head -c 2 "$1" 2>/dev/null)" = "PK" ]; }
+
 downloaded=0; present=0; failed=0
 for jar in $JARS; do
     if [ -s "$DIR/$jar" ]; then
-        present=$((present + 1))
-        continue
+        if is_zip "$DIR/$jar"; then
+            present=$((present + 1))
+            continue
+        fi
+        echo "replacing  $jar (not a jar)" >&2
+        rm -f "$DIR/$jar"
     fi
     # BENCH-267: a jar the archive lacks takes its URL from opponent-urls.txt (the participants list's).
     URL=$(awk -v j="$jar" '$1 == j { print $2; exit }' "$HERE/opponent-urls.txt" 2>/dev/null)
     [ -n "$URL" ] || URL="$BASE_URL/$jar"
-    if curl -fsSL --retry 2 -o "$DIR/$jar.part" "$URL"; then
+    if curl -fsSL --retry 2 -o "$DIR/$jar.part" "$URL" && is_zip "$DIR/$jar.part"; then
         if mv "$DIR/$jar.part" "$DIR/$jar"; then
             downloaded=$((downloaded + 1))
             echo "downloaded $jar"
@@ -64,7 +72,7 @@ for jar in $JARS; do
     else
         rm -f "$DIR/$jar.part"
         failed=$((failed + 1))
-        echo "FAILED     $jar" >&2
+        echo "FAILED     $jar (no jar from the mirror)" >&2
     fi
 done
 

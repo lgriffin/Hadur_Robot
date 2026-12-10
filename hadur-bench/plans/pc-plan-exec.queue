@@ -1,5 +1,5 @@
 # pc-plan-exec (BENCH-337): the execution gap of the committed-plan surf (stage 0b of the movement rebuild), read on the 24 strong learners. A measurement: no robot change, nothing ships.
-# Arms (plans/pc-plan-exec.arms): c master 3.25.1 and plt, master with mov.plan=257 margin 0.1 and mov.plan-trace=1 (one PLN record per tick the plan surf drives, off by default).
+# Arms (plans/pc-plan-exec.arms): c master 3.26 and plt, master with mov.plan=257 margin 0.1 and mov.plan-trace=1 (one PLN record per tick the plan surf drives, off by default).
 # 12 seeds from 548000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): the plan-screen card (#1265) found the plan surf takes 3.7% MORE damage than master with the same hit rate on us. The second box's smoke run
@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-plan-exec --fresh
 # 124 live-match battles and 24 x 2 x 12 = 576 scan battles; the truth logs take about 1.5 GB under ${W}.
 #
-set V = 3.25.1
+set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-exec
