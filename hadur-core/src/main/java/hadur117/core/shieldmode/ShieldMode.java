@@ -299,6 +299,8 @@ public final class ShieldMode {
         double angle;
         double width;
         double power;
+        /** SHIELD-45: the enemy bullet's heading the plan's shadow was solved for; NaN on the crossing plans. */
+        double heading = Double.NaN;
     }
 
     private final ShieldList list;
@@ -1245,7 +1247,8 @@ public final class ShieldMode {
             if (canFire(p, s)) {
                 shieldShotsThisRound++;
                 p.wave.shieldFired = true;
-                if (aimBail > 0) p.wave.planned = aimHeading(p.wave);
+                // SHIELD-45: judged against the heading the shot was planned for, not a later prediction.
+                if (aimBail > 0) p.wave.planned = Double.isNaN(p.heading) ? aimHeading(p.wave) : p.heading;
                 if (ownBullets.size() >= MAX_OWN_BULLETS) ownBullets.remove(0);
                 ownBullets.add(new double[] {p.power, s.gunHeading});
                 wiggleSide = -wiggleSide;
@@ -1521,6 +1524,7 @@ public final class ShieldMode {
                 p.angle = sh.fireAngle;
                 p.width = sh.width;
                 p.power = power;
+                p.heading = aimed(w);
                 if (spot != null) spot.add(p);
                 if (wider) best = p;
             }
