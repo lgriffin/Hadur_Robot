@@ -18,3 +18,7 @@
 23:56:08 tcclient exit=0 in 886 s
 23:56:08 start tcogipc
 23:56:08 watching tcogipc: 2 stop rule(s)
+23:58:17 progress tcogipc: 1/132 (1%) battles, 28/h, ETA 4.7 h, 0 failed, skips 1.0/battle (last 100)
+00:05:53 tcogipc exit=0 in 584 s
+00:05:53 start tcogilive
+00:05:53 watching tcogilive: 2 stop rule(s)

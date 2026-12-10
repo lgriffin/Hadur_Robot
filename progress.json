@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-cpu",
- "updated": 1796860576.5198112,
+ "updated": 1796861485.224803,
  "steps": {
   "tcprep": {
    "status": "done",
@@ -33,11 +33,14 @@
    "end": "2026-12-09T23:56:08"
   },
   "tcogipc": {
-   "status": "running",
-   "start": "2026-12-09T23:56:08"
+   "status": "done",
+   "exit": 0,
+   "seconds": 584,
+   "end": "2026-12-10T00:05:53"
   },
   "tcogilive": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-10T00:05:53"
   },
   "tcread": {
    "status": "pending"
@@ -198,8 +201,8 @@
   {
    "step": "tcogipc",
    "started": 1796860568.4130602,
-   "updated": 1796860576.5102623,
-   "elapsed": 8.097202062606812,
+   "updated": 1796861153.0734673,
+   "elapsed": 584.6604070663452,
    "expected": 132,
    "panel": null,
    "field": null,
@@ -207,20 +210,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 0,
+   "battles": 132,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": null,
-   "eta": null,
-   "fraction": 0.0,
-   "last_battle_age": 8.097202062606812,
+   "rate": 812.7795114165751,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.510263442993164,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 0"
+     "detail": "0 failed of 132"
     },
     {
      "rule": "stall 30m",
@@ -229,8 +232,45 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": null,
-   "skips_last100": null
+   "skips_mean": 1.0909090909090908,
+   "skips_last100": 1.07
+  },
+  {
+   "step": "tcogilive",
+   "started": 1796861153.0840027,
+   "updated": 1796861485.2173681,
+   "elapsed": 332.13336539268494,
+   "expected": 132,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 49,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 531.1119519456901,
+   "eta": 562.5932515835275,
+   "fraction": 0.3712121212121212,
+   "last_battle_age": 1.237328290939331,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 49"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 0.061224489795918366,
+   "skips_last100": 0.061224489795918366
   }
  ]
 }

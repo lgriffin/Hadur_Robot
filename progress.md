@@ -1,14 +1,14 @@
 # Queue pc-team-cpu: progress
 
-Updated 2026-12-09 23:56:16 PC time (23:56 UTC), runner pid 105184.
+Updated 2026-12-10 00:11:25 PC time (00:11 UTC), runner pid 105184.
 
 - `tcprep` done, exit 0 in 2 min
 - `tcpc` done, exit 0 in 15 min
 - `tcbb` done, exit 0 in 15 min
 - `tclive` done, exit 0 in 15 min
 - `tcclient` done, exit 0 in 15 min
-- `tcogipc` running
-- `tcogilive` pending
+- `tcogipc` done, exit 0 in 10 min
+- `tcogilive` running
 - `tcread` pending
 - `tcpr` pending
 
@@ -62,22 +62,31 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tcogipc
 
-**0 of 132 battles** (0%), 0 failed. Running 0 min. Last battle 0 min ago.
+**132 of 132 battles** (100%), 0 failed. Running 10 min, 813 battles/h, about 0 min left (ends ~00:05 PC time). Last battle 0 min ago.
+Skipped turns a battle: 1.1 overall, first 100 1.1, last 100 1.1.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 0 |
+| `fails 20` | halt | ok | 0 failed of 132 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 132 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### tcogilive
+
+**49 of 132 battles** (37%), 0 failed. Running 6 min, 531 battles/h, about 9 min left (ends ~00:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 0.1 overall, first 49 0.1, last 49 0.1.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 20` | halt | ok | 0 failed of 49 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 83 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-22:57:12 watching tcpc: 2 stop rule(s)
-22:57:43 progress tcpc: 0/144 (0%) battles, 0 failed
-23:11:56 tcpc exit=0 in 883 s
-23:11:56 start tcbb
 23:11:56 watching tcbb: 2 stop rule(s)
 23:26:29 tcbb exit=0 in 873 s
 23:26:29 start tclive
@@ -89,4 +98,8 @@ Stopping now would leave 132 battles unrun; every battle already fought is kept 
 23:56:08 tcclient exit=0 in 886 s
 23:56:08 start tcogipc
 23:56:08 watching tcogipc: 2 stop rule(s)
+23:58:17 progress tcogipc: 1/132 (1%) battles, 28/h, ETA 4.7 h, 0 failed, skips 1.0/battle (last 100)
+00:05:53 tcogipc exit=0 in 584 s
+00:05:53 start tcogilive
+00:05:53 watching tcogilive: 2 stop rule(s)
 ```
