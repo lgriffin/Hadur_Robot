@@ -1,6 +1,6 @@
 # Queue pc-team-anatomy: progress
 
-Updated 2026-12-10 04:01:20 PC time (04:01 UTC), runner pid 156276.
+Updated 2026-12-10 04:16:28 PC time (04:16 UTC), runner pid 156276.
 
 - `taprep` done, exit 0 in 1 min
 - `tahad` running
@@ -10,16 +10,16 @@ Updated 2026-12-10 04:01:20 PC time (04:01 UTC), runner pid 156276.
 
 ### tahad
 
-**348 of 540 battles** (64%), 0 failed. Running 60 min, 350 battles/h, about 33 min left (ends ~04:34 PC time). Last battle 2 min ago.
-Skipped turns a battle: 0.8 overall, first 100 1.8, last 100 0.2.
+**444 of 540 battles** (82%), 0 failed. Running 1.2 h, 356 battles/h, about 16 min left (ends ~04:32 PC time). Last battle 0 min ago.
+Skipped turns a battle: 0.7 overall, first 100 1.8, last 100 0.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 348 |
-| `stall 30m` | halt | ok | last battle 2 min ago |
-| `skips 60 over 200` | halt | ok | 0.4 a battle over the last 200 (first 200: 1.2) |
+| `fails 20` | halt | ok | 0 failed of 444 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 200` | halt | ok | 0.2 a battle over the last 200 (first 200: 1.2) |
 
-Stopping now would leave 192 battles unrun (about 33 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 96 battles unrun (about 16 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -32,4 +32,5 @@ Stopping now would leave 192 battles unrun (about 33 min); every battle already 
 03:01:36 watching tahad: 3 stop rule(s)
 03:01:49 progress tahad: 0/540 (0%) battles, 0 failed
 03:32:05 progress tahad: 167/540 (31%) battles, 329/h, ETA 1.1 h, 0 failed, skips 0.8/battle (last 100)
+04:02:21 progress tahad: 349/540 (65%) battles, 345/h, ETA 33 min, 0 failed, skips 0.2/battle (last 100)
 ```
