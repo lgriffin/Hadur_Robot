@@ -56,13 +56,14 @@ class PcTempoBPlanTest {
             assertEquals(panel.size(), lines.size(), a + " list has a line for every panel robot");
             String setting = lines.get(0).substring(0, lines.get(0).indexOf(' '));
             assertTrue(OpponentConfig.parse(setting) != null, a + " settings parse: " + setting);
-            settings.add(setting);
+            assertTrue(settings.add(setting), a + " tests settings no other arm does");
             ShieldList list = ShieldList.parse(lines.stream().map(l -> ShieldList.CONFIG_PREFIX + " " + l).toList());
             for (String n : panel) {
                 assertEquals(OpponentConfig.parse(setting).size(), list.configFor(n).size(), a + " reaches " + n);
             }
             assertTrue(queue.contains("CONFIG=plans/tempob-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist"), "prep builds each arm from its own list");
         }
+        assertTrue(!Files.readString(Path.of("plans/tempob-t01.txt")).contains("reverse-share") && queue.contains("arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k"), "no reverse-share (steady orbit only) and paired reads of every arm");
         assertTrue(queue.contains("set W = work/pc-tempo-b") && queue.contains("open_results_pr.sh claude/pc-tempo-b-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
