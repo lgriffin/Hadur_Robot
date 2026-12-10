@@ -9,6 +9,10 @@ bullets that match a simple aim (head-on, linear, circular) at one of our member
 
     python3 tools/team_phases.py [--subject PREFIX] [--tsv OUT] BATTLE_DIR...
 
+A BATTLE_DIR that holds no deaths.log is read as a run's battles directory: each of its
+subdirectories is one battle (a card passes the directory, not a glob of hundreds of paths, which
+overruns the command-line limit on the PC).
+
 PREFIX picks our members from the logs' robot names (default hadur117; cz.libors reads OgiTeam
 as the subject). BATTLE_DIRs are a run's battles/<team>-<seed>[-baseline] directories; seeds of
 one team pool. Standard library only.
@@ -174,7 +178,13 @@ def main():
     ap.add_argument("dirs", nargs="+")
     a = ap.parse_args()
     teams = collections.OrderedDict()
-    for d in sorted(a.dirs):
+    dirs = []
+    for d in a.dirs:
+        if os.path.isdir(d) and not os.path.exists(os.path.join(d, "deaths.log")):
+            dirs.extend(os.path.join(d, n) for n in os.listdir(d) if os.path.isdir(os.path.join(d, n)))
+        else:
+            dirs.append(d)
+    for d in sorted(dirs):
         if os.path.exists(os.path.join(d, "deaths.log")) and os.path.exists(os.path.join(d, "team.csv")):
             read(d, a.subject, teams.setdefault(team_of(d), collections.Counter()))
     cols = ["team", "rounds", "ticks/round"] + ["ticks%d" % p for p in PHASES] + ["our hit%", "power",
