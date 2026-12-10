@@ -1,0 +1,19 @@
+{
+ "plan": "pc-melee-scene-read",
+ "updated": 1796886119.3919215,
+ "steps": {
+  "msrprep": {
+   "status": "pending"
+  },
+  "msrtrace": {
+   "status": "pending"
+  },
+  "msrread": {
+   "status": "pending"
+  },
+  "msrpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
