@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-silence",
- "updated": 1796887785.9395647,
+ "updated": 1796888694.683179,
  "steps": {
   "slprep": {
    "status": "done",
@@ -15,11 +15,14 @@
    "end": "2026-12-10T07:29:05"
   },
   "slbb": {
-   "status": "running",
-   "start": "2026-12-10T07:29:05"
+   "status": "done",
+   "exit": 0,
+   "seconds": 689,
+   "end": "2026-12-10T07:40:35"
   },
   "slqh": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-10T07:40:35"
   },
   "slqr": {
    "status": "pending"
@@ -72,8 +75,8 @@
   {
    "step": "slbb",
    "started": 1796887745.5484133,
-   "updated": 1796887785.9277399,
-   "elapsed": 40.379326581954956,
+   "updated": 1796888435.129361,
+   "elapsed": 689.580947637558,
    "expected": 96,
    "panel": null,
    "field": null,
@@ -81,20 +84,57 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 0,
+   "battles": 96,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": null,
-   "eta": null,
-   "fraction": 0.0,
-   "last_battle_age": 40.379326581954956,
+   "rate": 501.17393930907514,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 0.9248311519622803,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 0"
+     "detail": "0 failed of 96"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 31.71875,
+   "skips_last100": 31.71875
+  },
+  {
+   "step": "slqh",
+   "started": 1796888435.1402059,
+   "updated": 1796888694.6763525,
+   "elapsed": 259.5361466407776,
+   "expected": 96,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 24,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 332.90160587760334,
+   "eta": 778.6084399223326,
+   "fraction": 0.25,
+   "last_battle_age": 54.75469350814819,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 24"
     },
     {
      "rule": "stall 30m",
@@ -103,8 +143,8 @@
      "detail": "last battle 1 min ago"
     }
    ],
-   "skips_mean": null,
-   "skips_last100": null
+   "skips_mean": 32,
+   "skips_last100": 32
   }
  ]
 }
