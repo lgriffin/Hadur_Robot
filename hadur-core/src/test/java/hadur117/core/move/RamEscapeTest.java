@@ -277,4 +277,20 @@ class RamEscapeTest {
         double d = Math.sqrt(0.5);
         assertTrue(RamEscape.crosses(0, 0, d, d, 130, 150, 100, 100));
     }
+
+    @Test
+    @Tag("MOVE-104")
+    @DisplayName("MOVE-104: with a low speed the escape alternates full and low speed inside 150 px and not outside")
+    void lowSpeedAlternatesInsideTheRange() {
+        RamEscape escape = new RamEscape(FIELD, PREDICTOR);
+        RobotState near = state(400, 300, 0, 8, 0);
+        RobotState rammerNear = state(500, 300, 0, 8, 0);
+        RobotState rammerFar = state(700, 300, 0, 8, 0);
+        assertEquals(8.0, escape.orderedSpeed(near, rammerNear), 1e-9, "off by default");
+        escape.setLowSpeed(3.0);
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 0), rammerNear), 1e-9, "first half full speed");
+        assertEquals(3.0, escape.orderedSpeed(state(400, 300, 0, 8, 6), rammerNear), 1e-9, "second half low speed");
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 12), rammerNear), 1e-9, "and back");
+        assertEquals(8.0, escape.orderedSpeed(state(400, 300, 0, 8, 6), rammerFar), 1e-9, "full speed outside 150 px");
+    }
 }

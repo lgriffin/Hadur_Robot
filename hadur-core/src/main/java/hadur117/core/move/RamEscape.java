@@ -156,7 +156,7 @@ public final class RamEscape {
         // A shot that has flown past the field's diagonal can hit nothing more.
         while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) shots.removeFirst();
         double heading = choose(me, enemy);
-        orders.maxVelocity(8.0);
+        orders.maxVelocity(orderedSpeed(me, enemy));
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
 
@@ -306,6 +306,32 @@ public final class RamEscape {
 
     /** RAM-14: the closest-approach cost of each kept aim that hits a path; {@link #HIT_COST} unless doubled. */
     private double hitCost = HIT_COST;
+
+    /** MOVE-104: inside this distance, in px, the escape's speed alternates between full and the low speed. */
+    static final double SPEED_RANGE = 150.0;
+
+    /** MOVE-104: ticks of each half of the speed alternation. */
+    static final int SPEED_HALF_PERIOD = 6;
+
+    /** MOVE-104: the low speed, in px a tick (0, off: the escape always orders full speed). */
+    private double lowSpeed;
+
+    /**
+     * MOVE-104: sets the low speed the escape alternates with full speed while the rammer is inside
+     * {@link #SPEED_RANGE}: a charger's linear lead reads our speed at its shot, and a speed that changes
+     * through the flight takes the lead off us. 0 turns it off.
+     *
+     * @param pxPerTick the low speed
+     */
+    public void setLowSpeed(double pxPerTick) {
+        lowSpeed = pxPerTick;
+    }
+
+    /** MOVE-104: the speed to order this tick. */
+    double orderedSpeed(RobotState me, RobotState enemy) {
+        if (lowSpeed <= 0 || me.location.distance(enemy.location) >= SPEED_RANGE) return 8.0;
+        return (me.time / SPEED_HALF_PERIOD) % 2 == 0 ? 8.0 : lowSpeed;
+    }
 
     /**
      * RAM-14: weigh this opponent's shots twice as heavily, {@code 2 * HIT_COST} px of closest approach for each aim

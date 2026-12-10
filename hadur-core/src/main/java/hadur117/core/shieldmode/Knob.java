@@ -93,6 +93,8 @@ public enum Knob {
     /** CONF-3: wall smoothing's reach for the surf's heading, in px (160 when not set). */
     MOV_WALL_STICK("mov.wall-stick", 100, 220, false),
     /** CONF-3: the base of the surf's distancing factor; higher punishes closing in harder (2.5 when not set). */
+    /** MOVE-104: the low speed, px a tick, the ram escape alternates with full speed while the rammer is within 150 px (0, off, when not set). */
+    MOV_ESCAPE_SPEED("mov.escape-speed", 1.0, 7.0, false),
     MOV_CLOSE_COST("mov.close-cost", 1.5, 4.0, false),
     /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */
     MOV_REVERSE_SHARE("mov.reverse-share", 0.3, 0.9, false),
