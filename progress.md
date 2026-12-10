@@ -1,6 +1,6 @@
 # Queue pc-tempo-a: progress
 
-Updated 2026-12-10 19:31:51 PC time (19:31 UTC), runner pid 115364.
+Updated 2026-12-10 19:47:04 PC time (19:47 UTC), runner pid 115364.
 
 - `prep` done, exit 0 in 9 min
 - `livematch` done, exit 0 in 8 min
@@ -34,38 +34,38 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**552 of 3136 battles** (18%), 0 failed. Running 13 min, 2586 battles/h, about 60 min left (ends ~20:31 PC time). Last battle 0 min ago.
-Skipped turns a battle: 12.6 overall, first 100 12.6, last 100 12.5; engine disables 0.
+**1187 of 3136 battles** (38%), 0 failed. Running 28 min, 2542 battles/h, about 46 min left (ends ~20:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.7 overall, first 100 12.6, last 100 12.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 39 | 0 | 77.95 | - | - | - | 13.1 |
-| aa | 39 | 0 | 77.73 | -0.01 (20 robots) | ±0.06 | -0.09 .. +0.08 | 12.2 |
-| t01 | 38 | 0 | 76.77 | -0.02 (20 robots) | ±0.04 | -0.08 .. +0.03 | 12.6 |
-| t02 | 42 | 0 | 76.22 | -0.02 (20 robots) | ±0.02 | -0.06 .. +0.02 | 13.4 |
-| t03 | 40 | 0 | 71.24 | -0.15 (20 robots) | ±0.06 | -0.24 .. -0.06 | 12.2 |
-| t04 | 40 | 0 | 65.55 | -0.30 (20 robots) | ±0.09 | -0.43 .. -0.17 | 12.8 |
-| t05 | 40 | 0 | 65.06 | -0.29 (20 robots) | ±0.06 | -0.38 .. -0.19 | 11.9 |
-| t06 | 38 | 0 | 78.18 | +0.01 (20 robots) | ±0.03 | -0.04 .. +0.06 | 12.6 |
-| t07 | 39 | 0 | 75.23 | -0.06 (20 robots) | ±0.04 | -0.13 .. +0.01 | 12.8 |
-| t08 | 38 | 0 | 71.29 | -0.14 (20 robots) | ±0.06 | -0.23 .. -0.05 | 12.3 |
-| t09 | 40 | 0 | 65.65 | -0.27 (20 robots) | ±0.07 | -0.38 .. -0.16 | 13.1 |
-| t10 | 39 | 0 | 78.37 | +0.02 (20 robots) | ±0.04 | -0.03 .. +0.08 | 12.5 |
-| t11 | 41 | 0 | 68.69 | -0.21 (20 robots) | ±0.05 | -0.29 .. -0.13 | 12.3 |
-| t12 | 39 | 0 | 76.13 | -0.03 (20 robots) | ±0.05 | -0.12 .. +0.05 | 12.5 |
+| c | 82 | 0 | 76.86 | - | - | - | 13.0 |
+| aa | 83 | 0 | 77.20 | +0.01 (26 robots) | ±0.04 | -0.06 .. +0.07 | 12.6 |
+| t01 | 82 | 0 | 76.84 | -0.00 (26 robots) | ±0.03 | -0.05 .. +0.04 | 12.5 |
+| t02 | 84 | 0 | 76.30 | -0.02 (26 robots) | ±0.02 | -0.05 .. +0.01 | 13.4 |
+| t03 | 87 | 0 | 71.15 | -0.14 (26 robots) | ±0.04 | -0.19 .. -0.08 | 12.4 |
+| t04 | 87 | 0 | 64.90 | -0.28 (26 robots) | ±0.07 | -0.39 .. -0.17 | 12.6 |
+| t05 | 86 | 0 | 65.23 | -0.27 (26 robots) | ±0.06 | -0.37 .. -0.18 | 12.0 |
+| t06 | 85 | 0 | 77.18 | +0.00 (26 robots) | ±0.03 | -0.04 .. +0.05 | 12.9 |
+| t07 | 86 | 0 | 73.93 | -0.07 (26 robots) | ±0.04 | -0.13 .. -0.02 | 13.0 |
+| t08 | 83 | 0 | 71.43 | -0.13 (26 robots) | ±0.04 | -0.19 .. -0.07 | 12.5 |
+| t09 | 86 | 0 | 65.79 | -0.26 (26 robots) | ±0.05 | -0.33 .. -0.19 | 13.0 |
+| t10 | 85 | 0 | 77.64 | +0.01 (26 robots) | ±0.03 | -0.03 .. +0.06 | 12.8 |
+| t11 | 84 | 0 | 69.43 | -0.18 (26 robots) | ±0.04 | -0.24 .. -0.11 | 12.7 |
+| t12 | 87 | 0 | 76.94 | -0.00 (26 robots) | ±0.04 | -0.06 .. +0.05 | 12.7 |
 
 APS = mean difference over the robots read x 28 panel robots / 1217 pairings.
-A/A: aa - c -0.24 pts over 20 robots; 1% band ±1.89 (inside).
+A/A: aa - c +0.34 pts over 26 robots; 1% band ±1.29 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 552 |
+| `fails 30` | halt | ok | 0 failed of 1187 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 11.8 a battle over the last 24 (first 24: 13.6) |
+| `skips 60 over 24` | halt | ok | 12.5 a battle over the last 24 (first 24: 13.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `aa after 20%` | halt | waiting | checks from 20% of the battles (now 18%) |
+| `aa after 20%` | halt | ok | aa - c +0.34 pts over 26 robots, stop band ±2.82 (observed spread) |
 
-Stopping now would leave 2584 battles unrun (about 60 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1949 battles unrun (about 46 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -80,4 +80,5 @@ Stopping now would leave 2584 battles unrun (about 60 min); every battle already
 19:19:02 livematch exit=0 in 482 s
 19:19:02 start screen
 19:19:02 watching screen: 5 stop rule(s)
+19:41:59 progress screen: 990/3136 (32%) battles, 2589/h, ETA 50 min, 0 failed, skips 13.1/battle (last 100), aa +0.00, t01 -0.01, t02 -0.02, t03 -0.13, t04 -0.28, t05 -0.28, t06 +0.00, t07 -0.08, t08 -0.14, t09 -0.26, t10 +0.01, t11 -0.19, t12 -0.01
 ```
