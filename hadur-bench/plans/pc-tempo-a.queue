@@ -1,0 +1,48 @@
+# 1v1, TEMPO joint search, first half (BENCH-378): the final-push plan's TEMPO posture on the 28 hits-led robots of ranks 1 to 33 of tools/posture_read.py's TEMPO list
+# (dodge-study/tempo66-10dec.tsv; the second half is pc-tempo-b). Twelve joint draws across the plan's brackets (mov.cruise 1-2, stop-go off, flip-bias 0.7-1.6,
+# reverse-share (dropped: steady orbit only), flat-at 2-6, head-on 0-0.5, pow.gap 12-40, pow.cap 1.5-3), one config line per robot per arm (plans/tempoa-tNN.txt), beside c and its A/A copy aa.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: on these robots the better of BeepBoop and DrussGT scores 1 to 5 points above master and takes 25-30% fewer hits; the posture read finds the edge is stops and
+#     reversals (tempo), not where it stands (cloud wall read: BB stays at walls longer but reverses less; wall-stick and wall-ride copies failed their locks).
+#   - Scope: per-opponent config lines on 28 named robots; master plays every other robot, team and melee bit for bit as before (CONF-2).
+#   - Volume: 28 robots x 14 arms x 8 seeds = 3136 battles.
+#   - Nothing ships from here: a draw whose arm beats c and aa on a robot goes to a cloud lock on fresh seeds (winner's curse), then a PC lock round.
+#
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24, no battle in 30 minutes or the A/A copy outside its band. There is no futility rule: the gate wants 6 finished battles a robot on every arm, and one collapsing draw wastes only its own 28 robots x 8 seeds. ALERT opens an issue for Leigh on any stop.
+# Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-tempo-a
+# 124 live-match battles + 3136 = 3260. Allow about 2 hours.
+#
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-tempo-a
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12; do CONFIG=plans/tempoa-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-tempo1b.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22100 --arms plans/livematch.arms --out ${W}-livematch --label pc-tempo-a-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-tempo-a-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-tempo1b.txt --seeds 8 --seed-base 930000 --arms plans/pc-tempo-a.arms --out ${W}-scr --label pc-tempo-a --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+  stop: aa after 20%
+
+gate | mkdir -p ${W} && python3 -c "import csv,sys,collections; n=collections.Counter({l.split('|')[0].strip(): 0 for l in open('plans/pc-tempo-a.arms') if l.strip() and not l.startswith('#')}); n.update(r['arm'] for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); print(dict(n)); o=collections.Counter((r['opponent'], r['arm']) for r in csv.DictReader(open('${W}-scr/arms.tsv'),delimiter='\t') if r.get('ok')=='true'); sys.exit(0 if len(n) == 14 and min(n.values()) >= 0.9*8*sum(1 for l in open('panel-tempo1b.txt') if l.strip() and not l.startswith('#')) and all(o[(l.split('|')[0].strip(), a)] >= 6 for l in open('panel-tempo1b.txt') if l.strip() and not l.startswith('#') for a in n) else 'an arm lost over 10 percent of its battles, or a robot has fewer than 6 finished battles on an arm')" && python3 ../data/tools/multiarm.py ${W}-scr/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-tempo-a-table.md && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-scr/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-scr/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 --out ${OUT}/$(date +%Y-%m-%d)_pc-tempo-a-per-robot-$k.md --out-tsv ${OUT}/pc-tempo-a-per-robot-$k.tsv || exit 1; done && grep -hv "^#" panel-tempo1b.txt | cut -d"|" -f1 | sed "s/ *$//" | tr "\n" "\0" > ${W}/names.bin && for a in t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12; do for k in c aa; do xargs -0 python3 tools/arm_pair.py ${W}-scr/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-tempo-a-paired-$a-v$k.md --robots < ${W}/names.bin || exit 1; done; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-tempo-a-results "1v1 TEMPO joint search, ranks 1-33 (28 robots), 12 draws, 8 fresh PC seeds" ${OUT}/pc-tempo-a-livematch.md ${OUT}/*_pc-tempo-a-*.md ${OUT}/pc-tempo-a-per-robot-vc.tsv ${OUT}/pc-tempo-a-per-robot-vaa.tsv
+  after: gate
