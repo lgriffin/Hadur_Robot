@@ -272,7 +272,7 @@ def main(argv=None):
                 for (eb, lb), (n, tot) in sorted(cell[owner].state.items()):
                     w.writerow([arm, opp, label, eb, lb, n, "%.3f" % (tot / n)])
     with open(a.out + ".md", "w") as f:
-        f.write("# Duel ledger\n\n%d cells. Per cell and side: shots and mean power a round, hit rate by power class, bullets met,\n"
+        f.write("# Duel ledger\n\n%d cells%s. Per cell and side: shots and mean power a round, hit rate by power class, bullets met,\n"
                 "energy spent and refunded, and the score split. Power by state is in the .power.tsv.\n\n" % (len(cells), (" (WARNING: %d finished battles had no truth log and are in the scores only)" % len(missing)) if missing else ""))
         f.write("| arm | opponent | side | shots/rd | mean pow | hit % | met % | spent/rd | refund/rd | dmg/rd | score |\n")
         f.write("|---|---|---|---|---|---|---|---|---|---|---|\n")
