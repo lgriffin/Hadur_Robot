@@ -1,0 +1,3 @@
+# pc-cigaret (BENCH-385): SHIELD-42 crossing shield on them (CONF-1 config lines; build slistadd,cfglist)
+shd.cross=1 cx.CigaretBH 1.03
+shd.cross=1 cx.mini.Cigaret 1.31
