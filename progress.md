@@ -1,6 +1,6 @@
 # Queue pc-team-anatomy: progress
 
-Updated 2026-12-10 03:15:56 PC time (03:15 UTC), runner pid 156276.
+Updated 2026-12-10 03:31:05 PC time (03:31 UTC), runner pid 156276.
 
 - `taprep` done, exit 0 in 1 min
 - `tahad` running
@@ -10,16 +10,16 @@ Updated 2026-12-10 03:15:56 PC time (03:15 UTC), runner pid 156276.
 
 ### tahad
 
-**67 of 540 battles** (12%), 0 failed. Running 14 min, 280 battles/h, about 1.7 h left (ends ~04:57 PC time). Last battle 1 min ago.
-Skipped turns a battle: 2.0 overall, first 67 2.0, last 67 2.0.
+**163 of 540 battles** (30%), 0 failed. Running 29 min, 332 battles/h, about 1.1 h left (ends ~04:39 PC time). Last battle 0 min ago.
+Skipped turns a battle: 1.3 overall, first 100 1.8, last 100 0.8.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 67 |
-| `stall 30m` | halt | ok | last battle 1 min ago |
-| `skips 60 over 200` | halt | waiting | 67 of 200 battles to read |
+| `fails 20` | halt | ok | 0 failed of 163 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 200` | halt | waiting | 163 of 200 battles to read |
 
-Stopping now would leave 473 battles unrun (about 1.7 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 377 battles unrun (about 1.1 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
