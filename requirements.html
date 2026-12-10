@@ -2244,7 +2244,7 @@ traceability check reads. 703 of 703 live requirements have a tagged test. The r
 </article>
 <article class="req-card" id="BENCH-381">
 <div class="req-head"><span class="rid">BENCH-381</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
-<p>The bench shall carry the <code>pc-rail-b</code> card ([<code>hadur-bench/plans/pc-rail-b.queue</code>](../../hadur-bench/plans/pc-rail-b.queue)): twelve joint draws crossing mov.rail with mov.reverse-share and mov.orbit-lead (<code>plans/railb-b01.txt</code> to <code>b12.txt</code>) as config lines on the 25 robots of <code>panel-rail.txt</code>, read on 8 fresh PC seeds beside c and its A/A copy aa, gated per robot against c and against aa, with a results PR.</p>
+<p>The bench shall carry the <code>pc-rail-b</code> card ([<code>hadur-bench/plans/pc-rail-b.queue</code>](../../hadur-bench/plans/pc-rail-b.queue)): twelve joint draws on the steady orbit (<a class="req" href="requirements.html#MOVE-47">MOVE-47</a>, on for the panel through <code>plans/railb-steady.txt</code>, which mov.reverse-share needs) crossing mov.rail with mov.reverse-share, mov.orbit-lead and mov.wall-stick (<code>plans/railb-b01.txt</code> to <code>b12.txt</code>) as config lines on the 25 robots of <code>panel-rail.txt</code>, read on 8 fresh PC seeds beside c and its A/A copy aa, gated per robot against c and against aa, with a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRailBPlanTest.java">PcRailBPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-360">
