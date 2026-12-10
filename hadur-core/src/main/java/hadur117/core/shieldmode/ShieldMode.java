@@ -83,9 +83,9 @@ public final class ShieldMode {
     public static final int MAX_BASES = BASES + 1;
     /** How close a predicted heading must be to count as exact. */
     public static final double EXACT = 1e-5;
-    /** SHIELD-44: a hit this far off the heading its shield shot was planned against is off the aim, radians. */
+    /** SHIELD-45: a hit this far off the heading its shield shot was planned against is off the aim, radians. */
     static final double AIM_BAIL_ERROR = 0.003;
-    /** SHIELD-44: only the round's first this many enemy bullets can count as off-aim hits. */
+    /** SHIELD-45: only the round's first this many enemy bullets can count as off-aim hits. */
     static final int AIM_BAIL_WINDOW = 8;
     /** The sideways step taken on the tick before a shield fires. */
     public static final double WIGGLE = 0.1;
@@ -365,11 +365,11 @@ public final class ShieldMode {
     private boolean yielded;
     /** SHIELD-36: leave the round after {@link #MAX_UNPREDICTED_HITS} unpredicted hits, with stay on (per-opponent list). */
     private boolean roundBail;
-    /** SHIELD-44: off-aim hits among the round's first bullets that leave the round; 0 off. */
+    /** SHIELD-45: off-aim hits among the round's first bullets that leave the round; 0 off. */
     private int aimBail;
-    /** SHIELD-44: off-aim hits this round. */
+    /** SHIELD-45: off-aim hits this round. */
     private int aimMissesThisRound;
-    /** SHIELD-44: the round was left on off-aim hits, so its later hits are the duel's. */
+    /** SHIELD-45: the round was left on off-aim hits, so its later hits are the duel's. */
     private boolean aimBailed;
     /** SHIELD-43: the second aim picker and shot planner, for an opponent a config line names. */
     private boolean crossv;
@@ -859,7 +859,7 @@ public final class ShieldMode {
         if (closeBreak && !opened && time <= BREAK_TICKS) return;
         // SHIELD-35: so is a hit taken while the drive is yielded.
         if (yielded) return;
-        // SHIELD-44: so is a hit taken after off-aim hits handed the round to the duel.
+        // SHIELD-45: so is a hit taken after off-aim hits handed the round to the duel.
         if (aimBailed && !wasActive) return;
         // SHIELD-43: only hits taken while shielding count towards its battle exit.
         if (crossv && !wasActive) return;
@@ -882,7 +882,7 @@ public final class ShieldMode {
             return;
         }
         if (!active()) return;
-        // SHIELD-44: hits off the shot's planned heading among the round's first bullets mean the enemy aims off
+        // SHIELD-45: hits off the shot's planned heading among the round's first bullets mean the enemy aims off
         // centre this round, which one shot cannot cover: the duel has the rest of the round.
         if (aimBail > 0 && w != null && w.shieldFired && !Double.isNaN(w.planned) && w.ordinal < AIM_BAIL_WINDOW
                 && Math.abs(Angles.normalRelativeAngle(heading - w.planned)) > AIM_BAIL_ERROR

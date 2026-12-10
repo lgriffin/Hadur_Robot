@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * SHIELD-44: a config line's {@code shd.aim-bail} hands a round to the duel once that many of its
+ * SHIELD-45: a config line's {@code shd.aim-bail} hands a round to the duel once that many of its
  * first enemy bullets hit us off the heading their shield shot was planned against, and the round's
  * later hits do not count towards the battle's exit. The opponent stands still 400 px north of us.
  */
@@ -52,7 +52,7 @@ class ShieldAimBailTest {
     }
 
     @Test
-    @Tag("SHIELD-44")
+    @Tag("SHIELD-45")
     @DisplayName("one hit off the planned heading ends the round at shd.aim-bail=1; one on it does not")
     void offAimHitEndsTheRound() {
         mode("shd.aim-bail=1 list.Target");
@@ -64,7 +64,7 @@ class ShieldAimBailTest {
     }
 
     @Test
-    @Tag("SHIELD-44")
+    @Tag("SHIELD-45")
     @DisplayName("shd.aim-bail=2 needs two off-aim hits")
     void countsToK() {
         mode("shd.aim-bail=2 list.Target");
@@ -75,7 +75,7 @@ class ShieldAimBailTest {
     }
 
     @Test
-    @Tag("SHIELD-44")
+    @Tag("SHIELD-45")
     @DisplayName("the round's hits after the bail do not count towards the battle's damage exit")
     void laterHitsAreTheDuels() {
         mode("shd.aim-bail=1 list.Target");
@@ -85,7 +85,7 @@ class ShieldAimBailTest {
     }
 
     @Test
-    @Tag("SHIELD-44")
+    @Tag("SHIELD-45")
     @DisplayName("without the line an off-aim hit leaves the shield on, as before")
     void offByDefault() {
         mode(null);
