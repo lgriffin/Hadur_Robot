@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 697 of 697 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 698 of 698 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2326,6 +2326,11 @@ traceability check reads. 697 of 697 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-340</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-bb-profile</code> card ([<code>hadur-bench/plans/pc-bb-profile.queue</code>](../../hadur-bench/plans/pc-bb-profile.queue)): a read of the truth logs the <code>pc-leader-trace</code> card left, no battle and no robot change, in which <code>tools/bb_profile.py</code> reports per robot the distance to the enemy, the distance to the nearest wall, the share of ticks within 100 px of a wall and the speed of master, BeepBoop and DrussGT, and a results PR follows.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcBbProfilePlanTest.java">PcBbProfilePlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-376">
+<div class="req-head"><span class="rid">BENCH-376</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-keepout</code> card ([<code>hadur-bench/plans/pc-keepout.queue</code>](../../hadur-bench/plans/pc-keepout.queue)): the KEEP-OUT joint search of the final push, with master, its A/A copy, the ram flee at its defaults and six flee lines (<code>plans/pc-keepout-lines.txt</code>, across the plan&#x27;s brackets for the flee, close cost, close-range power and radar reacquire) on the 35 close-fighter robots of <code>panel-keepout.txt</code>, 8 PC seeds with truth logs on, read by <code>plan_read.py</code> with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcKeepoutPlanTest.java">PcKeepoutPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
