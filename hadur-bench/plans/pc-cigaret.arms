@@ -1,0 +1,5 @@
+# pc-cigaret (BENCH-386): c is master, aa its A/A copy; sa adds the two robots to the shield list, sx adds them and turns the crossing shield on (jar suffixes mt and mtcx)
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+sa | hadur117.Hadur 3.26mt | bisect/hadur117.Hadur_3.26mt.jar
+sx | hadur117.Hadur 3.26mtcx | bisect/hadur117.Hadur_3.26mtcx.jar
