@@ -1,0 +1,28 @@
+{
+ "plan": "pc-melee-silence",
+ "updated": 1796886878.3630803,
+ "steps": {
+  "slprep": {
+   "status": "pending"
+  },
+  "slaa": {
+   "status": "pending"
+  },
+  "slbb": {
+   "status": "pending"
+  },
+  "slqh": {
+   "status": "pending"
+  },
+  "slqr": {
+   "status": "pending"
+  },
+  "slread": {
+   "status": "pending"
+  },
+  "slpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
