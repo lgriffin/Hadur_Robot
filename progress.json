@@ -1,0 +1,28 @@
+{
+ "plan": "pc-melee-cpu",
+ "updated": 1796881789.2141957,
+ "steps": {
+  "mcprep": {
+   "status": "pending"
+  },
+  "mcaa": {
+   "status": "pending"
+  },
+  "mcbb": {
+   "status": "pending"
+  },
+  "mcla": {
+   "status": "pending"
+  },
+  "mcha": {
+   "status": "pending"
+  },
+  "mcread": {
+   "status": "pending"
+  },
+  "mcpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
