@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-anatomy",
- "updated": 1796877095.9235148,
+ "updated": 1796878003.4718254,
  "steps": {
   "taprep": {
    "status": "done",
@@ -72,8 +72,8 @@
   {
    "step": "taogi",
    "started": 1796876878.0473657,
-   "updated": 1796877095.9154527,
-   "elapsed": 217.86808705329895,
+   "updated": 1796878003.4643364,
+   "elapsed": 1125.4169707298279,
    "expected": 528,
    "panel": null,
    "field": null,
@@ -81,20 +81,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 12,
+   "battles": 96,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 198.28512098438543,
-   "eta": 9368.327743291855,
-   "fraction": 0.022727272727272728,
-   "last_battle_age": 9.626858711242676,
+   "rate": 307.0861813785161,
+   "eta": 5064.3763682842255,
+   "fraction": 0.18181818181818182,
+   "last_battle_age": 19.66613268852234,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 12"
+     "detail": "0 failed of 96"
     },
     {
      "rule": "stall 30m",
@@ -106,11 +106,11 @@
      "rule": "skips 60 over 200",
      "action": "halt",
      "state": "waiting",
-     "detail": "12 of 200 battles to read"
+     "detail": "96 of 200 battles to read"
     }
    ],
-   "skips_mean": 0.08333333333333333,
-   "skips_last100": 0.08333333333333333
+   "skips_mean": 0.0625,
+   "skips_last100": 0.0625
   }
  ]
 }

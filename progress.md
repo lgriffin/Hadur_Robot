@@ -1,6 +1,6 @@
 # Queue pc-team-anatomy: progress
 
-Updated 2026-12-10 04:31:35 PC time (04:31 UTC), runner pid 156276.
+Updated 2026-12-10 04:46:43 PC time (04:46 UTC), runner pid 156276.
 
 - `taprep` done, exit 0 in 1 min
 - `tahad` done, exit 0 in 1.4 h
@@ -23,16 +23,16 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### taogi
 
-**12 of 528 battles** (2%), 0 failed. Running 4 min, 198 battles/h, about 2.6 h left (ends ~07:07 PC time). Last battle 0 min ago.
-Skipped turns a battle: 0.1 overall, first 12 0.1, last 12 0.1.
+**96 of 528 battles** (18%), 0 failed. Running 19 min, 307 battles/h, about 1.4 h left (ends ~06:11 PC time). Last battle 0 min ago.
+Skipped turns a battle: 0.1 overall, first 96 0.1, last 96 0.1.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 12 |
+| `fails 20` | halt | ok | 0 failed of 96 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 12 of 200 battles to read |
+| `skips 60 over 200` | halt | waiting | 96 of 200 battles to read |
 
-Stopping now would leave 516 battles unrun (about 2.6 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 432 battles unrun (about 1.4 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -49,4 +49,5 @@ Stopping now would leave 516 battles unrun (about 2.6 h); every battle already f
 04:27:58 tahad exit=0 in 5181 s
 04:27:58 start taogi
 04:27:58 watching taogi: 3 stop rule(s)
+04:32:36 progress taogi: 12/528 (2%) battles, 155/h, ETA 3.3 h, 0 failed, skips 0.1/battle (last 100)
 ```
