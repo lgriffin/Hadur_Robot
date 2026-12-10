@@ -8,7 +8,7 @@
 # It also settles whether the wall-bump routine Incognito plays only against BeepBoop (read from its bytecode, never benched) lands at twice our hit rate or scores above 50, which gates the ghost: drive.
 # Incognito 1.1, Grande 1.8, DumDum 1.4 and KurtBot 0.3 have never been played by a field card: this card gives them their first 24 battles. No lever is tested here: aa only shows how far two copies of master differ on the same seeds.
 #
-# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles (the other robots skip turns by design, so the skips rule watches c only),
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 100 battles (the other robots skip turns by design, so the skips rule watches c only),
 # or no battle in 30 minutes. ALERT opens an issue on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
@@ -39,7 +39,7 @@ read | ./bench-top20.sh ${C} ${P} --set panel-four-read.txt --seeds 24 --seed-ba
   watch: field=7
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 200 arms c
+  stop: skips 60 over 100 arms c
   stop: stall 30m
 
 incbb | ./bench-top20.sh ${C} ${P} --set livematch-bb.txt --seeds 12 --seed-base 791000 --arms plans/pc-four-read-inc.arms --out ${W}-incbb --label pc-four-read-incbb

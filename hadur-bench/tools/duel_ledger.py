@@ -8,7 +8,7 @@ ledger of both robots, "us" (the arm's subject, bullet owner H) and "them" (owne
 
   * shots a round, mean power, hit rate by power class (under 0.2, 0.2-0.5, 0.5-1.0, 1.0-1.7, 1.7-2.2, over 2.2),
     the share of resolved bullets that met another bullet in the air, energy spent and refunded (3 x power on a hit),
-    damage dealt a round, and the round length in ticks;
+    nominal damage dealt a round (bullet power's damage, overkill on a finishing shot included; the engine's own totals are in the score split), and the round length in ticks;
   * the score split from arms.tsv: survival, bullet damage, damage bonus, last-survivor bonus, for both sides;
   * power by state: mean power and share of shots by the shooter's energy (under 20, 20-50, 50-80, over 80) and its lead
     over the other robot (under -20, -20 to -3, -3 to 3, 3 to 20, over 20), the table a power line is solved against;
@@ -273,7 +273,7 @@ def main(argv=None):
                     w.writerow([arm, opp, label, eb, lb, n, "%.3f" % (tot / n)])
     with open(a.out + ".md", "w") as f:
         f.write("# Duel ledger\n\n%d cells. Per cell and side: shots and mean power a round, hit rate by power class, bullets met,\n"
-                "energy spent and refunded, and the score split. Power by state is in the .power.tsv.\n\n" % len(cells))
+                "energy spent and refunded, and the score split. Power by state is in the .power.tsv.\n\n" % (len(cells), (" (WARNING: %d finished battles had no truth log and are in the scores only)" % len(missing)) if missing else ""))
         f.write("| arm | opponent | side | shots/rd | mean pow | hit % | met % | spent/rd | refund/rd | dmg/rd | score |\n")
         f.write("|---|---|---|---|---|---|---|---|---|---|---|\n")
         idx = {c: i for i, c in enumerate(cols)}
