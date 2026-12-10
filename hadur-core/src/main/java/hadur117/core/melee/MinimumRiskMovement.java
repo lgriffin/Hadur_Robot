@@ -182,6 +182,16 @@ public class MinimumRiskMovement {
     /** MMOVE-31: the crowd shot the lanes assume, for the escape angle. */
     static final double LANE_POWER = 2.0;
     static final double LANE_HALF_WIDTH = 18.0;
+    /**
+     * MMOVE-32: off a team with two opponents left, the line-up. In the traced census (BENCH-362)
+     * Hadur takes 2.25 times the damage a tick when the two enemies stand more than 90 degrees apart
+     * as it does when they stand within 45: two shooters in one direction can be dodged as one. A
+     * candidate pays the angle the two enemies make at it, as a share of a half turn, times
+     * {@link #LINEUP_K}, discounted by the staler of the two scans. Scored at the destination only.
+     * Off: the screen arm {@code mline}.
+     */
+    public static final boolean LINE_UP = false;
+    static final double LINEUP_K = 1.0;
 
     public static final class View {
         final Point2D.Double me;
@@ -1020,6 +1030,7 @@ public class MinimumRiskMovement {
         }
         r += centreRisk(p) + wallRisk(p) + cornerRisk(p) + pastRisk(p) + noise(p);
         if (FIRE_LANES && v.others >= 3 && !onTeam(v.mates)) r += laneRisk(p, v);
+        if (LINE_UP && v.others == 2 && !onTeam(v.mates)) r += lineUpRisk(p, v);
         if (v.now < OPENING_TICKS && openingSpot != null) {
             r += OPENING_K * p.distance(openingSpot) / 500.0;
         }
@@ -1072,6 +1083,20 @@ public class MinimumRiskMovement {
     }
 
     /** MMOVE-31: what {@code p} pays for standing in the other opponents' fire lanes. */
+    /** MMOVE-32: the angle the two live opponents make at {@code p}, as a share of a half turn, times the weight. */
+    double lineUpRisk(Point2D.Double p, View v) {
+        EnemyInfo a = null, b = null;
+        for (int i = 0; i < v.enemies.size(); i++) {
+            EnemyInfo e = v.enemies.get(i);
+            if (e.energy <= 0) continue;
+            if (a == null) a = e; else if (b == null) b = e; else return 0;
+        }
+        if (a == null || b == null || p.distance(a.location) < 1 || p.distance(b.location) < 1) return 0;
+        double gap = Math.abs(DiaUtils.normalizeAngle(DiaUtils.absoluteBearing(p, a.location)
+            - DiaUtils.absoluteBearing(p, b.location), 0));
+        return LINEUP_K * gap / Math.PI * Math.min(a.freshness(v.now), b.freshness(v.now));
+    }
+
     double laneRisk(Point2D.Double p, View v) {
         if (v.laneBearing == null) lanes(v);
         double mea = Math.asin(MAX_SPEED / (20 - 3 * LANE_POWER));
