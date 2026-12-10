@@ -1,6 +1,6 @@
 # Queue pc-posture-read: progress
 
-Updated 2026-12-10 10:02:06 PC time (10:02 UTC), runner pid 103564.
+Updated 2026-12-10 10:17:16 PC time (10:17 UTC), runner pid 103564.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
@@ -34,25 +34,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**206 of 732 battles** (28%), 0 failed. Running 7 min, 1797 battles/h, about 18 min left (ends ~10:19 PC time). Last battle 0 min ago.
-Skipped turns a battle: 5.9 overall, first 100 7.0, last 100 4.9; engine disables 3.
+**501 of 732 battles** (68%), 0 failed. Running 22 min, 1363 battles/h, about 10 min left (ends ~10:27 PC time). Last battle 0 min ago.
+Skipped turns a battle: 5.6 overall, first 100 7.0, last 100 5.0; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 69 | 0 | 79.20 | - | - | - | 16.4 |
-| bb | 68 | 0 | 84.45 | +5.43 (41 robots) | ±1.97 | +2.42 .. +8.45 | 1.2 |
-| dg | 69 | 0 | 79.22 | +0.66 (41 robots) | ±2.04 | -2.46 .. +3.78 | 0.2 |
+| c | 168 | 0 | 77.32 | - | - | - | 14.9 |
+| bb | 166 | 0 | 83.50 | +6.18 (58 robots) | ±1.47 | +3.94 .. +8.42 | 1.7 |
+| dg | 167 | 0 | 78.17 | +0.85 (58 robots) | ±1.22 | -1.01 .. +2.71 | 0.2 |
 
 APS = mean difference over the robots read x 61 panel robots / 61 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 206 |
+| `fails 30` | halt | ok | 0 failed of 501 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | waiting | 69 of 200 battles to read |
+| `skips 60 over 200 arms c` | halt | waiting | 168 of 200 battles to read |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 526 battles unrun (about 18 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 231 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 579 h before this step started: check it is not stale
 
