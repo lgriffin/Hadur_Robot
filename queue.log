@@ -14,3 +14,10 @@
 08:40:18 stage exit=0 in 7 s
 08:40:18 start lock-cx
 08:40:18 watching lock-cx: 4 stop rule(s)
+08:48:03 progress lock-cx: 1035/1152 (90%) battles, 3550/h, ETA 2 min, 0 failed, skips 12.4/battle (last 100), cx +0.04
+08:50:02 lock-cx exit=0 in 584 s
+08:50:02 start gate
+08:50:04 gate exit=0 in 1 s
+08:50:04 start pr
+08:50:12 pr exit=0 in 7 s
+08:50:12 ALLDONE
