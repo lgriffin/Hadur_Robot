@@ -1,0 +1,4 @@
+# BENCH-391 pc-ghost: the three other robots 3.26 loses to, in fetch-opponents set form (name | role | jar).
+frst.Incognito 1.1 | four | frst.Incognito_1.1.jar
+aaa.r.ScalarR 0.005h.053-noshield | four | aaa.r.ScalarR_0.005h.053-noshield.jar
+jk.mega.DrussGT 3.1.20 | four | jk.mega.DrussGT_3.1.20.jar

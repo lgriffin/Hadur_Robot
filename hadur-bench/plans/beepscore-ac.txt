@@ -1,1 +1,0 @@
-pow.gap-chaff=1,pow.gap-lead=25 kc.mega.BeepBoop 2.0

@@ -1,0 +1,1 @@
+mov.ghost=1 kc.mega.BeepBoop 2.0

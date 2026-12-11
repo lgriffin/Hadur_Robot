@@ -20,14 +20,9 @@ public enum Knob {
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
-    /** POW-22: a switch; while the fire gap holds the real shot, a power 0.1 shot goes at the aim every 11 ticks, to put shadow bullets in the air. */
-    POW_GAP_CHAFF("pow.gap-chaff", 0, 1, true),
-    /** POW-22: the fire gap holds only while the enemy has more than this energy (0 when not set: always). */
-    POW_GAP_ENERGY("pow.gap-energy", 0, 100, false),
-    /** POW-22: the fire gap holds only while our lead over the enemy is under this (0 when not set: always). */
-    POW_GAP_LEAD("pow.gap-lead", 0, 100, false),
-    /** POW-22: the fire gap holds only while the enemy is further than this, px (0 when not set: always). */
-    POW_GAP_RANGE("pow.gap-range", 0, 800, false),
+
+    /** GHOST-1: a switch; the wall-bump drive holds body and gun against this opponent. */
+    MOV_GHOST("mov.ghost", 0, 1, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
