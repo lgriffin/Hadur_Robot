@@ -1,9 +1,12 @@
 {
  "plan": "ghost-dry",
- "updated": 1796979356.8734586,
+ "updated": 1796979473.9200327,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "interrupted",
+   "exit": 130,
+   "seconds": 117,
+   "end": "2026-12-11T08:57:53"
   },
   "livematch": {
    "status": "pending"
