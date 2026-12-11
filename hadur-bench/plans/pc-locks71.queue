@@ -1,0 +1,64 @@
+# 1v1, cloud locks to the PC (BENCH-389), round 71: 48 fresh seeds at the live turn time.
+# Round 71 carries one lever, the crossing shield (SHIELD-42, shd.cross=1, arm cx: the robot joins the shield list and takes the line), on twelve robots that pc-cross3 screened at +2 to +9 and a cloud lock then held. Cloud locks (screen x12 from 610300/610400, fresh rerun x16 from 610500), rerun mean and 95% low end vs c / vs aa:
+#   cf.mini.Chiva 1.0 +5.77 [3.55] / +6.56 [4.27]; kenran.mega.Pantheist 1.1 +6.37 [3.32] / +4.75 [2.50]; kawigi.nano.FunkyChicken 1.1 +6.68 [3.36] / +4.19 [1.04]; theo.real.Ahab 1.0 +7.63 [3.90] / +3.24 [0.10]
+#   ers.micro.ISuck.ISuckMicro 0.1f +4.54 [0.80] / +5.19 [2.21]; spinnercat.Robovirus 2.718 +3.44 [1.08] / +3.81 [1.67]; zen.Lindada 0.2 +3.57 [0.92] / +4.06 [1.35]; pez.clean.Swiffer 0.2.9 +3.77 [0.42] / +3.63 [0.53]
+#   kawigi.sbf.FloodHT 0.9.2 holds on the pooled 28 seeds (about +4.0, low end +1.2 vs c; rerun alone +3.76 [-0.25] / +5.84 [1.51])
+#   kawigi.mini.Coriantumr 1.1 +2.05 [0.18] / +1.38 [0.29] on the rerun (screen +3.18 / +2.17); theo.avenge.Pequod 1.0 +3.42 [0.30] / +3.08 [0.27] (pooled 28 about +2.9 [1.1] / +2.5 [0.9]); qwaker00.Ahchoo 1.6 pooled 28 about +3.5 [1.3] / +2.7 [0.5] (rerun v aa low end -0.57)
+# pez.mako.Mako 1.5 is left off: its crossing-shield hold and its break-off, yield and flee line are one robot, and pc-locks68 reads the second; lock the two together if both bank.
+# Adding a robot to the shield list without the crossing line lost on all nine robots of the 10 Dec screen, so these hold only with it.
+# Ten padding robots (round 64's, less LENIN) feed the A/A check on arm aa.
+# The PC reads 48 fresh seeds from 260000 and a line ships only on the PC's own read.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: each line names one robot; every other robot, team and melee play bit for bit as master.
+#   - Cause: stated above, from shield telemetry on the cloud lock.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-locks71 --fresh
+# 124 live-match battles and 22 robots x 2 arms x 48 = 2112 lock battles, plus twelve robots on one lever (576): 124 + 2112 + 576 = 2812. Allow 6 hours.
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-locks71
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && python3 tools/lock_prep.py plans/locks71-pick.tsv panel-locks71.txt plans/pc-locks71.arms ${W}-prep && bash ${W}-prep/build.sh && test -f bisect/hadur117.Hadur_${V}mtcx.jar && for a in cx; do awk -F"\t" -v a=$a '$2 == a {print $1 " |"}' plans/locks71-pick.tsv > ${W}-prep/$a.names && grep -F -f ${W}-prep/$a.names panel-locks71.txt > ${W}-prep/$a.panel && grep "^$a |" ${W}-prep/lock.arms > ${W}-prep/$a.arms || exit 1; done && grep -E "^(c|aa) [|]" ${W}-prep/lock.arms > ${W}-prep/ctl.arms && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-locks71.txt && for j in $(grep -hv "^#" panel-locks71.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-locks71-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-locks71-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+lock | ./bench-top20.sh ${C} ${P} --set panel-locks71.txt --seeds 48 --seed-base 260000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks71 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+stage | for a in cx; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
+  after: lock
+
+lock-cx | ./bench-top20.sh ${C} ${P} --set ${W}-prep/cx.panel --seeds 48 --seed-base 260000 --arms ${W}-prep/cx-c.arms --out ${W}-cx --label pc-locks71-pl --shuffle-jobs
+  after: stage
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+
+gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in cx; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); rows=list(csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')); o=collections.Counter((r['arm'],r['opponent']) for r in rows if r.get('ok')=='true'); need={'cx':['cf.mini.Chiva 1.0', 'kenran.mega.Pantheist 1.1', 'kawigi.nano.FunkyChicken 1.1', 'theo.real.Ahab 1.0', 'ers.micro.ISuck.ISuckMicro 0.1f', 'spinnercat.Robovirus 2.718', 'zen.Lindada 0.2', 'pez.clean.Swiffer 0.2.9', 'kawigi.sbf.FloodHT 0.9.2', 'kawigi.mini.Coriantumr 1.1', 'theo.avenge.Pequod 1.0', 'qwaker00.Ahchoo 1.6']}; bad=[(x,n,o[(x,n)]) for a,ns in need.items() for n in ([ns] if isinstance(ns,str) else ns) for x in (a,'c','aa') if o[(x,n)] < 44]; sys.exit('a target robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks71-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-locks71-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-locks71-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-locks71-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms cx --out ${OUT}/$(date +%Y-%m-%d)_pc-locks71-lock-per-robot.md --out-tsv ${OUT}/pc-locks71-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms cx --out ${OUT}/$(date +%Y-%m-%d)_pc-locks71-lock-per-robot-$k.md --out-tsv ${OUT}/pc-locks71-lock-per-robot-$k.tsv || exit 1; done
+  after: lock-cx
+
+pr | bash tools/open_results_pr.sh claude/pc-locks71-results "1v1 cloud locks, round 71 (crossing shield on twelve more shield-listed robots), 48 fresh PC seeds" ${OUT}/pc-locks71-livematch.md ${OUT}/*_pc-locks71-*.md ${OUT}/pc-locks71-lock-per-robot.tsv ${OUT}/pc-locks71-lock-per-robot-vc.tsv ${OUT}/pc-locks71-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-locks71-lock-pick.tsv' -size +0c)
+  after: gate
