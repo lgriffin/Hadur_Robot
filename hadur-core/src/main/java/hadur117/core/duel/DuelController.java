@@ -1906,8 +1906,11 @@ public final class DuelController {
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
-        // MOVE-102: the fitted price recalibration the mode table carries; off unless the line sets it.
-        surfMover.setPriceCalibration(c.on(Knob.MOV_CAL, false) ? stackList.priceCalibration() : null,
+        // MOVE-102: 1 rates the surf options on the mode table's fitted price table, 2 on the raw
+        // price; both discounted by the certain shadow share. Off unless the line sets it.
+        int cal = (int) c.get(Knob.MOV_CAL, 0);
+        hadur117.core.move.DangerCalibration table = cal == 1 ? stackList.priceCalibration() : null;
+        surfMover.setPriceCalibration(cal == 2 || table != null, table,
             c.get(Knob.MOV_CAL_SHADOW, DEFAULT_CAL_SHADOW));
         orbitLead = 0;
         reacquireAfter = (int) c.get(Knob.RAD_REACQUIRE, 1);

@@ -114,8 +114,8 @@ public enum Knob {
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
-    /** MOVE-102: 1 rates the three-option surf's options on the fitted price recalibration the robot jar carries (0 when not set: off). */
-    MOV_CAL("mov.cal", 0, 1, true),
+    /** MOVE-102: 1 rates the three-option surf's options on the fitted price table, 2 on the raw price, both with the shadow discount (0 when not set: off). */
+    MOV_CAL("mov.cal", 0, 2, true),
     /** MOVE-102: the weight k of the shadow discount exp(-k cover^2) on the recalibrated price (0.95 when not set; needs mov.cal). */
     MOV_CAL_SHADOW("mov.cal-shadow", 0.0, 3.0, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set). */

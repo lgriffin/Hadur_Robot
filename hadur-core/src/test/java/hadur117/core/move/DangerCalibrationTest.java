@@ -51,6 +51,15 @@ class DangerCalibrationTest {
 
     @Test
     @Tag("MOVE-102")
+    @DisplayName("mov.cal=2's discount keeps the raw price and its order at equal cover")
+    void rawDiscount() {
+        assertEquals(0.4, DangerCalibration.discount(0.4, 0, 0.95), 1e-12);
+        assertEquals(0.4 * Math.exp(-0.95 * 0.36), DangerCalibration.discount(0.4, 0.6, 0.95), 1e-12);
+        assertTrue(DangerCalibration.discount(0.3, 0.2, 0.95) < DangerCalibration.discount(0.5, 0.2, 0.95));
+    }
+
+    @Test
+    @Tag("MOVE-102")
     @DisplayName("no rows or only malformed rows give no table, so the knob stays off")
     void unusable() {
         assertNull(DangerCalibration.parse(null));

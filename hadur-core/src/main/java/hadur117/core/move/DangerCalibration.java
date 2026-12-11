@@ -76,8 +76,20 @@ public final class DangerCalibration {
      * @return the value, 0 or more
      */
     public double value(double price, double cover, double k) {
+        return discount(rate(price), cover, k);
+    }
+
+    /**
+     * The shadow discount alone: {@code value * exp(-k * cover^2)}, cover held to [0, 1].
+     *
+     * @param value the price or rate to discount
+     * @param cover the certain shadow share
+     * @param k the weight
+     * @return the discounted value
+     */
+    public static double discount(double value, double cover, double k) {
         double c = Math.max(0, Math.min(1, cover));
-        return rate(price) * Math.exp(-k * c * c);
+        return value * Math.exp(-k * c * c);
     }
 
     /** @return the number of bands */
