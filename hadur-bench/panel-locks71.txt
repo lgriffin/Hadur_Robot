@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 71 (BENCH-389): the crossing shield on nine more robots, 48 fresh PC seeds, padded with ten robots for the A/A check
+# 1v1 cloud locks, round 71 (BENCH-389): the crossing shield on twelve more robots, 48 fresh PC seeds, padded with ten robots for the A/A check
 cf.mini.Chiva 1.0 | rank201-band4 | cf.mini.Chiva_1.0.jar
 kenran.mega.Pantheist 1.1 | rank146-band3 | kenran.mega.Pantheist_1.1.jar
 kawigi.nano.FunkyChicken 1.1 | rank445-band5 | kawigi.nano.FunkyChicken_1.1.jar
@@ -8,6 +8,9 @@ spinnercat.Robovirus 2.718 | rank317-band4 | spinnercat.Robovirus_2.718.jar
 zen.Lindada 0.2 | rank402-band5 | zen.Lindada_0.2.jar
 pez.clean.Swiffer 0.2.9 | rank255-band4 | pez.clean.Swiffer_0.2.9.jar
 kawigi.sbf.FloodHT 0.9.2 | rank142-band3 | kawigi.sbf.FloodHT_0.9.2.jar
+kawigi.mini.Coriantumr 1.1 | rank322-band4 | kawigi.mini.Coriantumr_1.1.jar
+theo.avenge.Pequod 1.0 | rank151-band3 | theo.avenge.Pequod_1.0.jar
+qwaker00.Ahchoo 1.6 | rank415-band5 | qwaker00.Ahchoo_1.6.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
 bvh.mini.Wodan 0.50 | rank315-band4 | bvh.mini.Wodan_0.50.jar

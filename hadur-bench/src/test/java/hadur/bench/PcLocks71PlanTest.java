@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-389: the round 71 pc-locks card (the crossing shield on nine more robots, arm cx) (plans/pc-locks71.queue), its own files beside earlier rounds. */
+/** BENCH-389: the round 71 pc-locks card (the crossing shield on twelve more robots, arm cx) (plans/pc-locks71.queue), its own files beside earlier rounds. */
 class PcLocks71PlanTest {
 
     private static final String[] LEVERS = {"cx"};
@@ -63,7 +63,7 @@ class PcLocks71PlanTest {
         assertTrue(queue.contains("set W = work/pc-locks71") && queue.contains("open_results_pr.sh claude/pc-locks71-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks71-pick.tsv"));
-        for (String n : List.of("cf.mini.Chiva 1.0", "kenran.mega.Pantheist 1.1", "kawigi.nano.FunkyChicken 1.1", "theo.real.Ahab 1.0", "ers.micro.ISuck.ISuckMicro 0.1f", "spinnercat.Robovirus 2.718", "zen.Lindada 0.2", "pez.clean.Swiffer 0.2.9", "kawigi.sbf.FloodHT 0.9.2"))
+        for (String n : List.of("cf.mini.Chiva 1.0", "kenran.mega.Pantheist 1.1", "kawigi.nano.FunkyChicken 1.1", "theo.real.Ahab 1.0", "ers.micro.ISuck.ISuckMicro 0.1f", "spinnercat.Robovirus 2.718", "zen.Lindada 0.2", "pez.clean.Swiffer 0.2.9", "kawigi.sbf.FloodHT 0.9.2", "kawigi.mini.Coriantumr 1.1", "theo.avenge.Pequod 1.0", "qwaker00.Ahchoo 1.6"))
             assertTrue(pickRows.contains(n + "\tcx\tshd.cross=1"), n + " on cx");
     }
 }
