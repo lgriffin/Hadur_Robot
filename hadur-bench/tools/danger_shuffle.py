@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """S0 dodge read: do we dodge by prediction, or is our spot at wave break independent of where the bullet goes?
 
-    python3 tools/danger_shuffle.py ROWS.tsv [--groups GROUPS.tsv --group-col COL] [--out OUT.tsv] [--boot 2000]
+    python3 hadur-bench/tools/danger_shuffle.py ROWS.tsv [--groups GROUPS.tsv --group-col COL] [--out OUT.tsv] [--boot 2000]
 
 ROWS.tsv is dodge-study/bullet_rows.py output (one row per enemy bullet, any arms). Per arm and opponent,
 on the bullets that reached our wave (why hit or wall; bullet-hit-bullet 'bhb' rows are counted apart):
