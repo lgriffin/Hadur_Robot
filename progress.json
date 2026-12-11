@@ -1,6 +1,6 @@
 {
  "plan": "pc-ghost-probe",
- "updated": 1796998055.396332,
+ "updated": 1796998965.7415748,
  "steps": {
   "prep": {
    "status": "done",
@@ -100,8 +100,8 @@
   {
    "step": "probe",
    "started": 1796995917.4911032,
-   "updated": 1796998054.452761,
-   "elapsed": 2136.9616577625275,
+   "updated": 1796998965.5212922,
+   "elapsed": 3048.030189037323,
    "expected": 2424,
    "panel": 1212,
    "field": 1212,
@@ -109,45 +109,45 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 357,
+     "battles": 509,
      "failed": 0,
-     "level": 93.98649859943977,
-     "skips": 43.969187675070025,
-     "fresh": 357,
-     "scored": 357,
+     "level": 94.13257367387034,
+     "skips": 34.884086444007856,
+     "fresh": 509,
+     "scored": 509,
      "diff": null
     },
     {
      "arm": "gall",
-     "battles": 359,
+     "battles": 509,
      "failed": 0,
-     "level": 45.07885793871866,
-     "skips": 22.740947075208915,
-     "fresh": 359,
-     "scored": 357,
-     "diff": -49.21796033994334,
-     "n": 353,
-     "ci95": 3.9412283624676894,
-     "half_stop": 6.032492391532177,
+     "level": 42.53108055009823,
+     "skips": 18.05500982318271,
+     "fresh": 509,
+     "scored": 507,
+     "diff": -51.75298418972332,
+     "n": 506,
+     "ci95": 3.2236476699866694,
+     "half_stop": 4.934154596918372,
      "scale": 1.0
     }
    ],
    "aa": null,
    "warnings": [],
-   "battles": 716,
+   "battles": 1018,
    "resumed": 0,
    "failed": 0,
-   "disables": 255,
-   "rate": 1154.0,
-   "eta": 5328.249566724437,
-   "fraction": 0.2953795379537954,
-   "last_battle_age": 15.278427839279175,
+   "disables": 282,
+   "rate": 1172.0,
+   "eta": 4318.77133105802,
+   "fraction": 0.41996699669966997,
+   "last_battle_age": 0.4128098487854004,
    "rules": [
     {
      "rule": "fails 60",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 716"
+     "detail": "0 failed of 1018"
     },
     {
      "rule": "dead 8",
@@ -162,8 +162,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 33.32541899441341,
-   "skips_last100": 14.91
+   "skips_mean": 26.469548133595286,
+   "skips_last100": 11.5
   }
  ]
 }
