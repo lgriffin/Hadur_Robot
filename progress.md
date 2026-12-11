@@ -1,6 +1,6 @@
 # Queue pc-shield-hold: progress
 
-Updated 2026-12-11 02:10:10 PC time (02:10 UTC), runner pid 153480.
+Updated 2026-12-11 02:25:22 PC time (02:25 UTC), runner pid 153480.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 8 min
@@ -55,24 +55,24 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tight
 
-**772 of 1800 battles** (43%), 0 failed. Running 13 min, 3622 battles/h, about 17 min left (ends ~02:27 PC time). Last battle 0 min ago.
-Skipped turns a battle: 34.9 overall, first 100 34.5, last 100 33.9; engine disables 20.
+**1641 of 1800 battles** (91%), 0 failed. Running 28 min, 3518 battles/h, about 3 min left (ends ~02:28 PC time). Last battle -0 min ago.
+Skipped turns a battle: 39.3 overall, first 100 34.5, last 100 37.3; engine disables 187.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 385 | 0 | 93.51 | - | - | - | 35.4 |
-| aa | 387 | 0 | 93.92 | +0.39 (145 robots) | ±0.67 | -0.63 .. +1.42 | 34.4 |
+| c | 822 | 0 | 93.51 | - | - | - | 39.5 |
+| aa | 819 | 0 | 93.51 | -0.00 (150 robots) | ±0.36 | -0.55 .. +0.54 | 39.2 |
 
 APS = mean difference over the robots read x 150 panel robots / 150 pairings.
-A/A: aa - c +0.39 pts over 145 robots; 1% band ±0.59 (inside).
+A/A: aa - c -0.00 pts over 150 robots; 1% band ±0.41 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 772 |
+| `fails 30` | halt | ok | 0 failed of 1641 |
 | `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 0 min ago |
+| `stall 30m` | halt | ok | last battle -0 min ago |
 
-Stopping now would leave 1028 battles unrun (about 17 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 159 battles unrun (about 3 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
