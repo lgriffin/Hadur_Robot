@@ -28,3 +28,7 @@
 01:26:40 pin exit=0 in 1889 s
 01:26:40 start mid
 01:26:40 watching mid: 3 stop rule(s)
+01:56:01 progress mid: 1742/1800 (97%) battles, 3563/h, ETA 1 min, 0 failed, skips 22.4/battle (last 100), aa +0.10
+01:57:22 mid exit=0 in 1842 s
+01:57:22 start tight
+01:57:22 watching tight: 3 stop rule(s)
