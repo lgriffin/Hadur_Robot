@@ -1,6 +1,6 @@
 # Queue pc-locks68: progress
 
-Updated 2026-12-11 05:51:23 PC time (05:51 UTC), runner pid 153748.
+Updated 2026-12-11 06:06:34 PC time (06:06 UTC), runner pid 153748.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**201 of 1248 battles** (16%), 0 failed. Running 5 min, 2449 battles/h, about 26 min left (ends ~06:17 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.0 overall, first 100 11.8, last 100 10.3; engine disables 0.
+**843 of 1248 battles** (68%), 0 failed. Running 20 min, 2516 battles/h, about 10 min left (ends ~06:16 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.9 overall, first 100 11.8, last 100 11.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 100 | 0 | 80.54 | - | - | - | 11.1 |
-| aa | 101 | 0 | 80.46 | -0.00 (13 robots) | ±0.01 | -0.02 .. +0.02 | 11.0 |
+| c | 420 | 0 | 80.46 | - | - | - | 11.0 |
+| aa | 423 | 0 | 80.57 | +0.00 (13 robots) | ±0.01 | -0.01 .. +0.01 | 10.8 |
 
 APS = mean difference over the robots read x 13 panel robots / 1217 pairings.
-A/A: aa - c -0.08 pts over 13 robots; 1% band ±1.16 (inside).
+A/A: aa - c +0.11 pts over 13 robots; 1% band ±0.57 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 201 |
+| `fails 30` | halt | ok | 0 failed of 843 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 11.0 a battle over the last 24 (first 24: 14.1) |
+| `skips 60 over 24` | halt | ok | 11.3 a battle over the last 24 (first 24: 14.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1047 battles unrun (about 26 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 405 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
