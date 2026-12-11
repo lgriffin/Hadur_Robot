@@ -1,0 +1,4 @@
+# pc-s3-cal (BENCH-394) arms, every one with the per-tick surf record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, cal the decile-calibrated danger price with the shadow discount (mov.cal=1, MOVE-102).
+c | hadur117.Hadur 3.26s0 | bisect/hadur117.Hadur_3.26s0.jar
+aa | hadur117.Hadur 3.26s9 | bisect/hadur117.Hadur_3.26s9.jar
+cal | hadur117.Hadur 3.26cal | bisect/hadur117.Hadur_3.26cal.jar
