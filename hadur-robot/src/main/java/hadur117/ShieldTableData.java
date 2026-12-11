@@ -1997,7 +1997,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Fifty-one lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66 to 69, pc-cigaret;
+     * and radar), laid over whatever the lists above set for that robot. Fifty-five lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66 to 69, pc-cigaret;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2066,6 +2066,11 @@ final class ShieldTableData {
             // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
             "shd.cross=1 cx.CigaretBH 1.03", // +20.7
             "shd.cross=1 cx.mini.Cigaret 1.31", // +6.1
+            // pc-locks round 70 (BENCH-388, PRs #1399, #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.cross=1 myl.micro.Avipes 1.00", // +2.0
+            "shd.cross=1 tobe.calypso.Calypso 4.1", // +2.5
+            "shd.cross=1 jbot.Rabbit2 1.1", // +1.5
+            "shd.cross=1 shu.nitro.LENIN .T34", // +3.2
         };
     }
 }

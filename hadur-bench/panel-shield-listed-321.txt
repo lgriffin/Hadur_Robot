@@ -319,3 +319,4 @@ stelo.MoojukNano 1.2 | pc-locks57 | stelo.MoojukNano_1.2.jar
 apc.botM 3.0 | pc-locks57 | apc.botM_3.0.jar
 cx.CigaretBH 1.03 | pc-cigaret | cx.CigaretBH_1.03.jar
 cx.mini.Cigaret 1.31 | pc-cigaret | cx.mini.Cigaret_1.31.jar
+shu.nitro.LENIN .T34 | pc-locks70 | shu.nitro.LENIN_.T34.jar

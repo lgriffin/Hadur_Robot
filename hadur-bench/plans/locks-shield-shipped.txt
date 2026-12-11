@@ -30,3 +30,5 @@ apc.botM 3.0
 # pc-cigaret (PR #1406)
 cx.CigaretBH 1.03
 cx.mini.Cigaret 1.31
+# round 70 (PR #1411)
+shu.nitro.LENIN .T34

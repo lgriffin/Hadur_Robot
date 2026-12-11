@@ -408,6 +408,8 @@ final class ShieldListData {
             // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
             "cx.CigaretBH 1.03",                  // +20.7 (with the crossing shield)
             "cx.mini.Cigaret 1.31",               // +6.1 (with the crossing shield)
+            // pc-locks round 70 (BENCH-388, PR #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shu.nitro.LENIN .T34",               // +3.2 (with the crossing shield)
         };
     }
 }
