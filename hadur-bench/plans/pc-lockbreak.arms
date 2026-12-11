@@ -1,0 +1,4 @@
+# pc-lockbreak (BENCH-402) arms: c master 3.26, aa its A/A copy, lk the same with the mov.lock-at=1 line (MOVE-103) on every robot of the panel.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+lk | hadur117.Hadur 3.26lk | bisect/hadur117.Hadur_3.26lk.jar
