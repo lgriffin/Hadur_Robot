@@ -1,0 +1,15 @@
+bb       all            robots 409 obs 0.0533 exp 0.0761 ratio 0.701 [0.660, 0.739]  mean per-robot ratio 0.674  shot down 12.6%  plain hit 5.98%
+c        all            robots 400 obs 0.0618 exp 0.0818 ratio 0.756 [0.709, 0.803]  mean per-robot ratio 0.719  shot down 15.1%  plain hit 6.97%
+dg       all            robots 450 obs 0.0624 exp 0.0779 ratio 0.801 [0.769, 0.834]  mean per-robot ratio 0.775  shot down 29.5%  plain hit 7.38%
+bb       bb10           robots  79 obs 0.0769 exp 0.0983 ratio 0.782 [0.732, 0.830]  mean per-robot ratio 0.742  shot down 11.9%  plain hit 8.29%
+c        bb10           robots  85 obs 0.0851 exp 0.0997 ratio 0.854 [0.796, 0.907]  mean per-robot ratio 0.798  shot down 15.1%  plain hit 9.78%
+dg       bb10           robots  86 obs 0.0839 exp 0.0975 ratio 0.860 [0.803, 0.916]  mean per-robot ratio 0.806  shot down 17.4%  plain hit 9.55%
+bb       bbless10       robots  40 obs 0.0879 exp 0.0986 ratio 0.891 [0.767, 1.001]  mean per-robot ratio 0.804  shot down 12.9%  plain hit 9.51%
+c        bbless10       robots  34 obs 0.0972 exp 0.1041 ratio 0.934 [0.770, 1.090]  mean per-robot ratio 0.831  shot down 15.7%  plain hit 11.27%
+dg       bbless10       robots  41 obs 0.0851 exp 0.0947 ratio 0.899 [0.803, 0.986]  mean per-robot ratio 0.848  shot down 19.2%  plain hit 9.76%
+bb       minus c [all]: per-robot ratio -0.048 boot [-0.075, -0.021], lower on 208 of 372
+dg       minus c [all]: per-robot ratio +0.025 boot [-0.002, +0.052], lower on 154 of 382
+bb       minus c [bb10]: per-robot ratio -0.041 boot [-0.068, -0.012], lower on 52 of 79
+dg       minus c [bb10]: per-robot ratio +0.016 boot [-0.008, +0.039], lower on 34 of 83
+bb       minus c [bbless10]: per-robot ratio -0.037 boot [-0.107, +0.025], lower on 13 of 34
+dg       minus c [bbless10]: per-robot ratio -0.015 boot [-0.087, +0.060], lower on 15 of 34
