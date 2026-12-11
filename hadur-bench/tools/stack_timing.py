@@ -5,7 +5,7 @@ Usage: python3 tools/stack_timing.py ROWS.tsv BATTLES_DIR [--arms bb c] [--group
                                       [--lo -30 --hi 10] [--max-missing 0.05] [--out F]
 
 ROWS.tsv is tools/bullet_rows.py output; BATTLES_DIR holds <opp>-<seed>-<arm>/truth.log.gz as the bench writes them.
-Wave: a bullet that reached us (why hit or wall). Its pass tick is t0 + round(dist / speed): when the expanding wave
+Wave: a bullet that reached us (why hit or wall). Its pass tick is t0 - 1 + round(dist / speed) (t0 is the first tick the bullet is seen): when the expanding wave
 reaches our distance at the near-fire snapshot, the same for hits and misses (the row's flight ends at the bullet's
 disappearance, which for a miss is long after the pass). On hits the script prints how far that estimate sits from the
 recorded end of the flight. A wave is in the air from t0 to its pass tick. Stack: for each wave, the tick of its life
@@ -76,15 +76,17 @@ def main():
     if a.groups:
         for r in csv.DictReader(open(a.groups, newline=""), delimiter="\t"):
             groups[r["opp"].replace(" ", "_")] = r["group"]
-    waves = collections.defaultdict(list); diff = []
+    waves = collections.defaultdict(list); diff = []; seen_seed = set(); seen_opp = set()
     with open(a.rows, newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
+            if r["arm"] in a.arms and (not groups or r["opp"].replace(" ", "_") in groups):
+                seen_seed.add(r["seed"]); seen_opp.add(r["opp"])
             if r["arm"] not in a.arms or r["why"] not in ("hit", "wall"):
                 continue
             if groups and r["opp"].replace(" ", "_") not in groups:
                 continue
             t0 = int(r["t0"]); vb = 20 - 3 * float(r["pow"])
-            tp = t0 + int(round(float(r["dist"]) / vb))
+            tp = t0 - 1 + int(round(float(r["dist"]) / vb))  # t0 is the first tick the bullet is seen, one speed step after the fire tick
             if r["why"] == "hit":
                 diff.append(abs(t0 + int(r["flight"]) - tp))
             waves[(r["arm"], r["opp"], r["seed"], r["round"])].append((t0, tp, r["why"] == "hit", float(r["revs"])))
@@ -92,7 +94,13 @@ def main():
     common = set.intersection(*opps.values()) if all(opps.values()) else set()
     dropped = set.union(*opps.values()) - common if opps else set()
     waves = {k: v for k, v in waves.items() if k[1] in common}
-    battles = sorted({(k[0], k[1], k[2]) for k in waves})
+    # an opponent with no usable log at all in one arm leaves the paired set
+    for o in list(common):
+        for arm in a.arms:
+            if not any(os.path.exists(os.path.join(a.battles, "%s-%s-%s" % (o, sd, arm), "truth.log.gz")) for sd in seen_seed):
+                common.discard(o); dropped.add(o); break
+    waves = {k: v for k, v in waves.items() if k[1] in common}
+    battles = sorted((arm, o, sd) for arm in a.arms for o in seen_opp for sd in seen_seed)  # roster: every opponent and seed the rows file mentions, in every arm
     missing = [b for b in battles if not os.path.exists(os.path.join(a.battles, "%s-%s-%s" % (b[1], b[2], b[0]), "truth.log.gz"))]
     out = ["coverage: %d opponents in both arms (%d dropped for one arm only), %d (arm, opponent, seed) battles, %d without a truth log" % (
         len(common), len(dropped), len(battles), len(missing))]
@@ -131,14 +139,15 @@ def main():
     labs = ["all"] + sorted(set(groups.values()))
     for lab in labs:
         out.append("")
-        out.append("== %s: reversals per wave in 5-tick bins [start, start+5) of reversal tick minus pass tick" % lab)
-        out.append("%-7s %-4s %6s " % ("rank", "arm", "waves") + " ".join("%6d" % e for e in edges) + "   |spd| revs/flt")
+        out.append("== %s: reversals per wave in 5-tick bins [start, start+5), clipped at the chart end, of reversal tick minus pass tick" % lab)
+        out.append("%-7s %-4s %6s " % ("rank", "arm", "waves") + " ".join("%6d" % e for e in edges) + "   |spd| revs/flt   hit  quiet")
         for pos in ("first", "middle", "last"):
             for arm in a.arms:
                 c = acc.get((lab, pos, arm))
                 if not c or not c["n"]: continue
                 out.append("%-7s %-4s %6d " % (pos, arm, c["n"]) + " ".join("%6.3f" % (x / c["n"]) for x in c["hist"]) +
-                           "   %5.2f  %5.2f" % (np.mean(c["spd"]) if c["spd"] else float("nan"), np.mean(c["revpf"])))
+                           "   %5.2f  %5.2f  %.4f  %.3f" % (np.mean(c["spd"]) if c["spd"] else float("nan"), np.mean(c["revpf"]),
+                                                          (c["quiet"][1] + c["quiet"][3]) / c["n"], c["quiet"][0] / c["n"]))
         out.append("hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]")
         for arm in a.arms:
             q = [0, 0, 0, 0]
