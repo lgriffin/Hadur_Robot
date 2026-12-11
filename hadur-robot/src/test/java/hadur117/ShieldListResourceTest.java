@@ -59,7 +59,7 @@ class ShieldListResourceTest {
         // pc-locks round 6 (PR #890): Recrimpo. pc-locks round 8 (PR #905): Omicron, Sobieski and SmallDevil. pc-locks round 9 (PR #913): JayLexi. pc-locks round 10 (PR #922): ThnikkaBot.
         // pc-locks round 13 (PR #951): RedShift. pc-locks round 28 (PR #1057): RainbowBot leaves (surfed, +3.2).
         // pc-locks round 35 (PR #1095): YellowBird joins with SHIELD-33 tiny-shot waves. pc-locks round 39 (PR #1116): NeophytePRAL. pc-locks round 43 (PR #1156): Calypso.
-        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4 + 4 + 2 + 2, list.size());
+        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4 + 4 + 2 + 2 + 1, list.size());
         for (String name : new String[] {
             "apv.test.Virus 0.6.1", "kcn.unnamed.Unnamed 1.21", "simonton.mega.SniperFrog 1.0.fix2",
             "vic.Locke 0.7.5.5", "cx.micro.Smoke 0.96", "dft.Virgin 1.25", "kid.Gladiator .7.2",
@@ -343,9 +343,9 @@ class ShieldListResourceTest {
 
     @Test
     @Tag("CONF-1")
-    @DisplayName("CONF-1: the shipped config table holds the fifty-one lines pc-locks rounds 49, 50, 55, 56, 57, 58 to 60, 61, 62, 63, 64, 66, 67 to 69 and pc-cigaret locked")
+    @DisplayName("CONF-1: the shipped config table holds the fifty-five lines pc-locks rounds 49, 50, 55, 56, 57, 58 to 60, 61, 62, 63, 64, 66, 67 to 69 pc-cigaret and 70 locked")
     void shippedConfigs() {
-        assertEquals(2 + 1 + 4 + 4 + 5 + 4 + 3 + 16 + 1 + 1 + 1 + 7 + 2, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow; round 56 (BENCH-336, PR #1271): Gilgalad, MatchupMini, MatchupAGF and Yuugao; round 57 (BENCH-342, PR #1285): Quest, Blade, MoojukNano, botM and Spark; rounds 58 to 60 (BENCH-344, 346, 350; PRs #1299, #1300, #1302): BaronTrozo, Crisis, Centaur and MagicD3; round 61 (BENCH-351, PR #1310): CopyKat, Speusippus and Knight; round 62 (BENCH-352, PR #1312): sixteen small robots, reversal-timed aim prior; round 63 (BENCH-354, PR #1317): MiniNeural; round 64 (BENCH-359, PR #1324): RamTrackSurfer; round 66 (BENCH-372, PR #1354): Holden; rounds 67 to 69 (PRs #1405, #1407, #1408): DuelistMicro, Bakko, Grande, Exterminator, Mako, ButtHead and PaulV3; pc-cigaret (PR #1406): CigaretBH and Cigaret");
+        assertEquals(2 + 1 + 4 + 4 + 5 + 4 + 3 + 16 + 1 + 1 + 1 + 7 + 2 + 4, ShieldTableData.configs().length, "pc-locks round 49 (BENCH-316, PR #1224): doka.Test and Robbo; round 50 (BENCH-319, PR #1227): Recrimpo; round 55 (BENCH-334, PR #1270): MatchupMicro, LightningBug, Mjolnir and Snow; round 56 (BENCH-336, PR #1271): Gilgalad, MatchupMini, MatchupAGF and Yuugao; round 57 (BENCH-342, PR #1285): Quest, Blade, MoojukNano, botM and Spark; rounds 58 to 60 (BENCH-344, 346, 350; PRs #1299, #1300, #1302): BaronTrozo, Crisis, Centaur and MagicD3; round 61 (BENCH-351, PR #1310): CopyKat, Speusippus and Knight; round 62 (BENCH-352, PR #1312): sixteen small robots, reversal-timed aim prior; round 63 (BENCH-354, PR #1317): MiniNeural; round 64 (BENCH-359, PR #1324): RamTrackSurfer; round 66 (BENCH-372, PR #1354): Holden; rounds 67 to 69 (PRs #1405, #1407, #1408): DuelistMicro, Bakko, Grande, Exterminator, Mako, ButtHead and PaulV3; pc-cigaret (PR #1406): CigaretBH and Cigaret; round 70 (PR #1411): Avipes, Calypso, Rabbit2 and LENIN");
         java.util.List<String> lines = new java.util.ArrayList<>();
         for (String c : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
         ShieldList list = ShieldList.parse(lines);
