@@ -405,6 +405,9 @@ final class ShieldListData {
             // pc-locks round 57 (BENCH-342, PR #1285): 48 fresh PC seeds at the live turn time; cloud lock held first
             "stelo.MoojukNano 1.2",               // +5.0 (with the crossing shield)
             "apc.botM 3.0",                       // +3.6 (with the crossing shield)
+            // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
+            "cx.CigaretBH 1.03",                  // +20.7 (with the crossing shield)
+            "cx.mini.Cigaret 1.31",               // +6.1 (with the crossing shield)
         };
     }
 }
