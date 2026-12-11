@@ -1,0 +1,44 @@
+# pc-ghost-probe (BENCH-394): which robots of the live field fall for the wall-bump shot. Nothing ships from this card: it ranks candidates for per-robot ghost locks.
+# pc-ghost (#1420) held on BeepBoop 2.0 (+29.2 on 48 seeds) and lost 30 to 40 on Incognito 1.1, ScalarR and DrussGT 3.1.20, so the drive only helps where the opponent does not dodge the shot. This card finds those robots from behaviour alone.
+# Arms: c master 3.26 and gall (the drive on for all 1,212 robots of census-live.txt through plans/ghost-all.txt), one battle of 8 rounds each against every robot, seed 860000, truth logs on. The ledger marks the drive's own shots (power 1.59 at speed up to 4.1 within 22 px of a wall: bump_shots), so shield and ordinary shots are not counted: tools/ghost_probe.py ranks the robots that take at least 3 such shots a round and are hit at 25% or more (an ordinary shot lands 5 to 10%), with the drive's score share beside master's.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Diagnosis: the BeepBoop drive scores 72 against 42 because BeepBoop reads no bullet from it (pc-ghost, #1420); Incognito, ScalarR and DrussGT dodge it. Whether a robot dodges decides every other pairing, and a field read costs under half an hour of PC time.
+#   - Per-opponent tailoring: the card only reads. A robot it flags gets a 12-seed ghost lock (one config line, off elsewhere) before anything is banked.
+#
+# Stop rules (docs/bench/watch.md): halt on 60 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and a new seed. Leigh starts it once the PC is free:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ghost-probe --fresh
+# 124 live-match battles + 2 x 1,212 = about 2,550 battles of 8 rounds. Allow about 45 minutes. When it ends the card opens the results PR claude/pc-ghost-probe-results.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 8 --cpu-constant live --child-heap 2G
+set L = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ghost-probe
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/ghost-all.txt CONFIG_SUFFIX=gall bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}gall.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set census-live.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${L} ${P} --no-truth-log --set panel-r31.txt --seeds 2 --seed-base 22600 --arms plans/livematch.arms --out ${W}-livematch --label pc-ghost-probe-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ghost-probe-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+probe | ./bench-top20.sh ${C} ${P} --set census-live.txt --seeds 1 --seed-base 860000 --arms plans/pc-ghost-probe.arms --out ${W}-run --label pc-ghost-probe --shuffle-jobs
+  after: livematch
+  watch: field=1212
+  stop: fails 60
+  stop: dead 8
+  stop: stall 30m
+
+read | set -o pipefail; rm -f ${OUT}/pc-ghost-probe-read.* ${OUT}/pc-ghost-probe-ledger.* && python3 tools/duel_ledger.py ${W}-run ${OUT}/pc-ghost-probe-ledger && python3 tools/ghost_probe.py ${OUT}/pc-ghost-probe-ledger.cells.tsv ${OUT}/pc-ghost-probe-read
+  after: probe
+
+pr | bash tools/open_results_pr.sh claude/pc-ghost-probe-results "Ghost probe: which robots of the live field fall for the wall-bump shot" ${OUT}/pc-ghost-probe-livematch.md ${OUT}/pc-ghost-probe-read.md ${OUT}/pc-ghost-probe-read.tsv ${OUT}/pc-ghost-probe-ledger.cells.tsv
+  after: read

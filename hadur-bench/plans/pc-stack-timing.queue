@@ -1,0 +1,27 @@
+# pc-stack-timing (BENCH-398): stage S0 follow-up, read-only. No battles, no robot change, nothing built.
+# What it does: for master c and BeepBoop bb on the 192 hard robots, finds the stacks of three or more enemy waves in the air (rows of pc-dodge-shuffle),
+# ranks each wave first, middle or last by its pass tick, and reads our reversals from the truth logs of pc-leader-trace-scan: reversals per wave in 5-tick bins
+# from 30 ticks before to 10 after the pass, our speed at the pass, reversals per flight by position, and the hit rate of waves with no reversal in the 30 ticks
+# before the pass against those with one, per class (shield-listed, stop-go table, surfed) and for the whole set.
+# Why it should win (PC card rule): the cloud read on the easy-70 robots (stack-timing-easy70-11dec.txt) found c bunching reversals at the last wave's pass (0.30-0.36 per wave) where it is hit 2.0% against BeepBoop's 0.5%,
+# and Box L's stack read puts the extra hits on the middle wave with BeepBoop reversing more per flight; the 192 are the robots that hit us, so the timing rule to copy must hold there.
+# Stop rule: the check step halts the card unless the rows file, pc-dodge-shuffle's finished report and the truth logs all exist; rerun pc-dodge-shuffle first then.
+#
+# Steps for the PC session (can run in the same sitting as pc-dodge-class; both read the same rows file):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-stack-timing --fresh
+# Reads about 190 robots x 2 arms x 4 seeds of truth logs: allow 20 to 40 minutes. The card opens the results PR claude/pc-stack-timing-results.
+#
+set OUT = ../docs/bench/local
+set ROWS = work/pc-dodge-shuffle-rows.tsv
+set W = work/pc-leader-trace-scan
+set ALERT = lgriffin
+
+check | test -s ${ROWS} && test -s ${OUT}/pc-dodge-shuffle.txt && test -d ${W}/battles && test $(ls ${W}/battles/*/truth.log.gz | wc -l) -gt 0
+
+stack | python3 tools/stack_timing.py ${ROWS} ${W}/battles --groups danger-classes-11dec.tsv --out ${OUT}/pc-stack-timing.txt
+  after: check
+
+pr | bash tools/open_results_pr.sh claude/pc-stack-timing-results "Stack timing (S0): when BeepBoop and master reverse against the first, middle and last wave of a stack on the 192" ${OUT}/pc-stack-timing.txt
+  after: stack
