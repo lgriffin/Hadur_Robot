@@ -8,3 +8,7 @@
 10:49:48 livematch exit=0 in 506 s
 10:49:48 start bb
 10:49:48 watching bb: 4 stop rule(s)
+11:12:05 progress bb: 117/144 (81%) battles, 315/h, ETA 5 min, 0 failed, skips 9.8/battle (last 100), aa -0.84, g1 +29.29
+11:17:00 bb exit=0 in 1632 s
+11:17:00 start three
+11:17:00 watching three: 3 stop rule(s)
