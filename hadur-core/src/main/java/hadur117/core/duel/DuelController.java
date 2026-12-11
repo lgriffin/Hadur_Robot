@@ -508,7 +508,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
-        lastChaffTime = -100;
+        ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
         radarLock = Double.NaN;
@@ -951,6 +951,9 @@ public final class DuelController {
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
         if (shield != null && shield.active() && shieldDrive(in, orders, level, mayFire)) return;
+        // GHOST-1: against an opponent whose config line sets mov.ghost, the wall-bump drive holds body and gun.
+        if (ghostMode > 0 && enemiesTotal <= 1 && (ghostUntil == 0 || in.time() < ghostUntil)
+            && ghostDrive(in, orders, mayFire)) return;
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
@@ -1227,12 +1230,11 @@ public final class DuelController {
     private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
-    /** POW-22: chaff shots under the gap, and the energy, lead and range limits of the gap (0 for none). */
-    private boolean gapChaff;
-    private double gapEnergy;
-    private double gapLead;
-    private double gapRange;
-    private long lastChaffTime = -100;
+    /** GHOST-1: the wall-bump drive, 0 off, 1 aims at the last scanned position, 2 at the gun's aim. */
+    private int ghostMode;
+    /** GHOST-1: the drive holds only the first this many ticks of a round (0 for the whole round). */
+    private int ghostUntil;
+    private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
     /** MOVE-90: the opponent's table names it for a flattener held on only while the fire gap holds our shot. */
@@ -1830,6 +1832,8 @@ public final class DuelController {
         distPinHard = !Double.isNaN(distPin) && stackList.distPinHard(name);
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
+        ghostMode = 0;
+        ghostUntil = 0;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -1877,7 +1881,7 @@ public final class DuelController {
             distMin, distMax, stopGoTicks, reacquireAfter,
             gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2,
             surfMover.planMode(), surfMover.planMargin(),
-            gapChaff ? 1 : 0, gapEnergy, gapLead, gapRange};
+            ghostMode, ghostUntil};
     }
 
     /**
@@ -1926,10 +1930,8 @@ public final class DuelController {
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
-        gapChaff = c.on(Knob.POW_GAP_CHAFF, false);
-        gapEnergy = c.get(Knob.POW_GAP_ENERGY, 0.0);
-        gapLead = c.get(Knob.POW_GAP_LEAD, 0.0);
-        gapRange = c.get(Knob.POW_GAP_RANGE, 0.0);
+        ghostMode = (int) c.get(Knob.MOV_GHOST, 0);
+        ghostUntil = (int) c.get(Knob.MOV_GHOST_UNTIL, 0);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
@@ -2493,6 +2495,39 @@ public final class DuelController {
     }
 
     /**
+     * GHOST-1: one tick of the wall-bump drive. It backs off the nearest wall to a run-up, drives at it for four
+     * ticks and fires a power 1.59 shot at the end of the run-up, at the last scanned position or, in mode 2, at
+     * the gun's aim. Returns false (nothing ordered) when the drive has no order for this tick.
+     */
+    private boolean ghostDrive(BotInput in, BotOrders.Builder orders, boolean mayFire) {
+        Point2D.Double me = in.location();
+        double aimAngle = ghostMode == 2 && ticksUntilGunCool(in.gunHeat(), in) <= 4
+            ? gunController.aim(lastGunWave, me, in.time())
+            : DiaUtils.absoluteBearing(me, lastGunWave.targetLocation);
+        GhostDrive.Command c = ghost.tick(new GhostDrive.Situation(in.x(), in.y(), in.heading(), in.velocity(),
+            in.energy(), in.gunHeat(), in.gunCoolingRate(), in.gunHeading(), in.gunTurnRemaining(), aimAngle,
+            mayFire, fieldWidth, fieldHeight));
+        orders.maxVelocity(c.maxVelocity);
+        orders.turnRight(c.bodyTurn);
+        orders.ahead(c.ahead);
+        orders.turnGunRight(c.gunTurn);
+        if (c.firePower > 0) {
+            orders.fire(c.firePower);
+            lastFiredPower = c.firePower;
+            lastGunWave.firingWave = true;
+            lastRealBulletFireTime = in.time();
+            stats.shotsFired++;
+            if (folder != null) folder.ourShot(lastEnemyDistance);
+            moveController.ourBulletFired(new OurBullet(in.time(), me, in.gunHeading(), c.firePower));
+        }
+        aimedBulletPower = lastGunWave.bulletPower();
+        moveController.checkWaves(in.time(), me);
+        drainShieldWaveOutcomes();
+        if (in.time() - lastScanTime > reacquireAfter) reacquire(in, orders);
+        return true;
+    }
+
+    /**
      * SHIELD-5: the waves that broke on us while shield mode drove, which checkDistance does
      * not see. Their misses are counted in the battle's hit rates, as checkDistance counts
      * them (POW-11: a hit rate is a battle-long fact about the enemy's gun, and the lead
@@ -2566,16 +2601,6 @@ public final class DuelController {
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = gapHolds(in);
-        // POW-22: under the gap a power 0.1 shot at the aim goes every 11 ticks (its gun heat), so bullet shadows and our
-        // bullets are in the air while the real shot waits; it does not restart the gap.
-        if (gapHold && gapChaff && in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
-                && lastGunWave != null && !predictable && mayFire && in.energy() > 3
-                && in.time() - lastChaffTime >= 11) {
-            orders.fire(0.1);
-            lastFiredPower = 0.1;  // the caller tracks the bullet and the gun's heat by the power fired
-            lastChaffTime = in.time();
-            return true;
-        }
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
@@ -2605,16 +2630,12 @@ public final class DuelController {
     }
 
     /**
-     * POW-21 and POW-22: whether the fire gap holds our shot now: the gap since our last real shot is not spent, the enemy
-     * is alive, and (where the config sets them) it has more than {@code pow.gap-energy}, we lead by under
-     * {@code pow.gap-lead} and it is further than {@code pow.gap-range}.
+     * POW-21: whether the fire gap holds our shot now: the gap since our last real shot is not spent and the
+     * enemy is alive.
      */
     private boolean gapHolds(BotInput in) {
         return fireGap > 0 && lastEnemyEnergy > 0 && lastRealBulletFireTime > 0
-            && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap
-            && (gapEnergy <= 0 || lastEnemyEnergy > gapEnergy)
-            && (gapLead <= 0 || in.energy() - lastEnemyEnergy < gapLead)
-            && (gapRange <= 0 || lastEnemyDistance > gapRange);
+            && in.time() >= lastRealBulletFireTime && in.time() - lastRealBulletFireTime < fireGap;
     }
 
     /**
