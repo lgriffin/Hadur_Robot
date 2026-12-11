@@ -1,6 +1,0 @@
-kc.mega.BeepBoop 2.0 | rank1-band1 | kc.mega.BeepBoop_2.0.jar
-oog.mega.saguaro.Saguaro 1.1.4 | rank2-band1 | oog.mega.saguaro.Saguaro_1.1.4.jar
-jk.mega.DrussGT 3.1.20 | rank4-band1 | jk.mega.DrussGT_3.1.20.jar
-aaa.r.ScalarR 0.005h.053-noshield | rank5-band1 | aaa.r.ScalarR_0.005h.053-noshield.jar
-fromHell.CHCl3 1.4.2 | rank41-band2 | fromHell.CHCl3_1.4.2.jar
-cbot.agile.Nibbler 0.2 | rank301-band4 | cbot.agile.Nibbler_0.2.jar
