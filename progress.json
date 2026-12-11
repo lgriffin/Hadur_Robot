@@ -1,0 +1,31 @@
+{
+ "plan": "pc-locks69",
+ "updated": 1796970008.6572707,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "lock": {
+   "status": "pending"
+  },
+  "stage": {
+   "status": "pending"
+  },
+  "lock-kbkz": {
+   "status": "pending"
+  },
+  "lock-pv": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
