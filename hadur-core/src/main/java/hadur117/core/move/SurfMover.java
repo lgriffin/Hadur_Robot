@@ -83,6 +83,8 @@ public class SurfMover {
     private Point2D.Double stopDestination;
     /** This tick's danger for each of the three options. */
     private final Map<SurfOption, Double> surfOptionDangers = new HashMap<>();
+    /** MOVE-102: each option's raw danger, for the traces, when the shadow discount rates the options. */
+    private final Map<SurfOption, Double> surfOptionRaw = new HashMap<>();
     /** This tick's destination for each of the three options, on the first wave. */
     private final Map<SurfOption, Point2D.Double> surfOptionDestinations = new HashMap<>();
     /** The wave surfed last tick; a different one resets the destinations and the cache. */
@@ -732,9 +734,11 @@ public class SurfMover {
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
         if (planTrace != null) {
-            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick
-            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + "," + String.format("%.5f", ccwDanger) + ","
-                + String.format("%.5f", stopDanger) + "," + String.format("%.5f", cwDanger) + "," + pick.name());
+            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
+            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0)) + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.STOP, 0.0)) + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.CLOCKWISE, 0.0)) + "," + pick.name());
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
@@ -776,7 +780,7 @@ public class SurfMover {
             double[] totals = new double[all.length];
             for (SurfOption o : all) {
                 present[o.ordinal()] = firsts[o.ordinal()] != null;
-                totals[o.ordinal()] = surfOptionDangers.getOrDefault(o, Double.NaN);
+                totals[o.ordinal()] = surfOptionRaw.getOrDefault(o, Double.NaN);
             }
             aesRecords.add(AesRecord.line(surfWave, chosen.ordinal(), moveCtrl.viewCount(),
                 present, totals, captures));
@@ -823,6 +827,7 @@ public class SurfMover {
             // it under a cheaper option's, so no option is cut off on its raw price: each total is whole.
             double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
             surfOptionDangers.put(option, rated);
+            surfOptionRaw.put(option, danger);
             surfOptionChains.put(option, lastChain);
             if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
         }
