@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 724 of 724 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 725 of 725 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2326,6 +2326,11 @@ traceability check reads. 724 of 724 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-402</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lockbreak</code> card ([<code>hadur-bench/plans/pc-lockbreak.queue</code>](../../hadur-bench/plans/pc-lockbreak.queue)): a lead finder in which master (<code>c</code>), its A/A copy (<code>aa</code>) and the same jar with the <code>mov.lock-at=1</code> line (<a class="req" href="requirements.html#MOVE-103">MOVE-103</a>) on every robot of <code>panel-danger-s3.txt</code> (<code>lk</code>) fight the 60 robots of that panel for 12 seeds from 900000 without truth logs, after the live-match check, and a per-robot read of <code>lk</code> against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLockBreakPlanTest.java">PcLockBreakPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-403">
+<div class="req-head"><span class="rid">BENCH-403</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks74</code> card ([<code>hadur-bench/plans/pc-locks74.queue</code>](../../hadur-bench/plans/pc-locks74.queue)): a round 74 lock of the flattener views enabled from the first scan (arm <code>fq</code>, <a class="req" href="requirements.html#MOVE-32">MOVE-32</a>&#x27;s flat-on list, which lifts the blanket disable and leaves the views on their normal hit-rate thresholds) on cs.s2.Seraphim 2.4.0, which the near-even box locked on the cloud, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and twelve padding robots, gated at margin 0 with a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks74PlanTest.java">PcLocks74PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
