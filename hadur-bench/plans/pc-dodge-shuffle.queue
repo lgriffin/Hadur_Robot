@@ -1,0 +1,30 @@
+# pc-dodge-shuffle (BENCH-392): stage S0 of the 1v1 danger plan, the dodge read, as a read-only card. No battles, no robot change, nothing built.
+# What it does: reads the truth logs of pc-leader-trace (work/pc-leader-trace-scan: master c, BeepBoop bb and DrussGT dg played whole against 539 robots, 4 seeds from 484000) into one row per enemy bullet (tools/bullet_rows.py,
+# which now writes gfw, the guess factor we stand at when the wave reaches us), then tools/danger_shuffle.py compares each arm's real hit share with the share it would have if our spot were independent of the bullet.
+# Output: docs/bench/local/pc-dodge-shuffle.txt, per arm, pooled and split by the groups in danger-groups-11dec.tsv (bb10 = the 130 of the 192 target robots where BeepBoop takes 10% or more less damage, bbless10 = the other 62), plus the share of bullets shot down on the way.
+#
+# Why it should win (the PC card rule of 2026-11-03): the danger redesign rests on the leaders dodging by prediction. Today's cloud read covers only 23 hard robots (DrussGT +0.17 above master, not below it; Nullstride -0.17) and 70 easy robots (BeepBoop 0.15 against master 0.32), and none of the hard half of the 192 against BeepBoop.
+# A ratio well under 1 means a mover predicts the gun; near 1, it only spreads and shoots bullets down. If BeepBoop's ratio is not below master's with its interval clear, the danger line closes before anything is built.
+# Stop rule: the check step halts the card if work/pc-leader-trace-scan or its truth logs are gone (the logs took about 15 GB and may have been cleared): then the answer is a re-trace card, not a rerun.
+# A rerun keeps work/pc-dodge-shuffle-rows.tsv and its .done file, so bullet_rows resumes after a halt.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-dodge-shuffle --fresh
+# No battles. The row step reads about 15 GB of logs: allow one to two hours. When it ends the card opens the results PR claude/pc-dodge-shuffle-results.
+#
+set OUT = ../docs/bench/local
+set W = work/pc-leader-trace-scan
+set ALERT = lgriffin
+
+check | git checkout -q master && test -d ${W}/battles && test -f ${W}/arms.tsv && test $(ls ${W}/battles/*/truth.log.gz | wc -l) -gt 0 && ls ${W}/battles | grep -c -e '-bb$'
+
+rows | python3 tools/bullet_rows.py ${W} work/pc-dodge-shuffle-rows.tsv
+  after: check
+
+shuffle | python3 tools/danger_shuffle.py work/pc-dodge-shuffle-rows.tsv --groups danger-groups-11dec.tsv --out ${OUT}/pc-dodge-shuffle.txt
+  after: rows
+
+pr | bash tools/open_results_pr.sh claude/pc-dodge-shuffle-results "Dodge read (S0): each arm's real hit share against the share if our spot were independent of the bullet, master v BeepBoop v DrussGT" ${OUT}/pc-dodge-shuffle.txt
+  after: shuffle
