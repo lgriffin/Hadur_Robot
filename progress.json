@@ -1,0 +1,22 @@
+{
+ "plan": "ghost-dry",
+ "updated": 1796979356.8734586,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "bb": {
+   "status": "pending"
+  },
+  "three": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
