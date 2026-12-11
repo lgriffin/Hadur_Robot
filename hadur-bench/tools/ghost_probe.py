@@ -46,7 +46,8 @@ def main():
         rows.append({"opponent": opp, "ghost_shots_a_round": shots, "ghost_hit_pct": hit, "ghost_share": share,
                      "master_share": ref_share, "gain": share - ref_share,
                      "battles": r["battles"], "paired": ref is not None and ref["battles"] == r["battles"],
-                     "candidate": shots >= a.min_shots and hit >= a.min_hit and ref is not None})
+                     "candidate": shots >= a.min_shots and hit >= a.min_hit
+                     and ref is not None and ref["battles"] == r["battles"]})
     key = lambda x: (not x["candidate"], -(x["ghost_hit_pct"] if x["ghost_hit_pct"] == x["ghost_hit_pct"] else -1))
     rows.sort(key=key)
     cols = ["opponent", "ghost_shots_a_round", "ghost_hit_pct", "ghost_share", "master_share", "gain", "battles", "paired", "candidate"]
@@ -59,7 +60,7 @@ def main():
     with open(a.out + ".md", "w", encoding="utf8") as f:
         f.write("# Ghost probe\n\n%d of %d robots fall for the wall-bump shot (at least %.0f shots a round at %.0f%% or more).\n\n" % (n, len(rows), a.min_shots, a.min_hit))
         if unpaired:
-            f.write("%d robots have no master battle or a different battle count (not ranked as candidates without a master row): %s\n\n" % (len(unpaired), ", ".join(unpaired[:40])))
+            f.write("%d robots have no master battle or a different battle count (never ranked as candidates): %s\n\n" % (len(unpaired), ", ".join(unpaired[:40])))
         f.write("| Robot | Ghost shots a round | Ghost hit % | Ghost share | Master share | Gain |\n|---|---:|---:|---:|---:|---:|\n")
         for x in rows[:60]:
             f.write("| %s | %.1f | %.1f | %.1f | %.1f | %+.1f |\n" % (x["opponent"], x["ghost_shots_a_round"], x["ghost_hit_pct"], x["ghost_share"], x["master_share"], x["gain"]))

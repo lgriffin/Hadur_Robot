@@ -12,7 +12,7 @@ ledger of both robots, "us" (the arm's subject, bullet owner H) and "them" (owne
   * the score split from arms.tsv: survival, bullet damage, damage bonus, last-survivor bonus, for both sides;
   * power by state: mean power and share of shots by the shooter's energy (under 20, 20-50, 50-80, over 80) and its lead
     over the other robot (under -20, -20 to -3, -3 to 3, 3 to 20, over 20), the table a power line is solved against;
-  * the bump signature: shots within 0.02 of --bump-power fired with the shooter's speed under 3 and within 4 px of the line a robot's centre reaches against a wall (18 px in),
+  * the bump signature: shots within 0.02 of --bump-power fired with the shooter's speed up to 4.1 and within 4 px of the line a robot's centre reaches against a wall (18 px in),
      their number and hit rate. Our own wall-bump shots show here.
 
 A bullet is resolved as hit (the segment it flew crosses the target's 36 px box), wall, bullet-hit-bullet or end of round;
@@ -280,7 +280,7 @@ def main(argv=None):
         for r in rows:
             f.write("| %s |\n" % " | ".join(str(r[idx[k]]) for k in ("arm", "opponent", "side", "shots_a_round", "mean_power",
                     "hit_pct_all", "met_pct", "spent_a_round", "refund_a_round", "dmg_a_round", "score_share")))
-        f.write("\nBump signature (power %.2f, speed under 3, within 4 px of a wall line):\n\n" % a.bump_power)
+        f.write("\nBump signature (power %.2f, speed up to 4.1, within 4 px of a wall line):\n\n" % a.bump_power)
         for r in rows:
             if r[idx["bump_shots"]]:
                 f.write("- %s v %s, %s: %s shots, hit rate %s%%\n" % (r[0], r[1], r[2], r[idx["bump_shots"]], r[idx["bump_hit_pct"]]))

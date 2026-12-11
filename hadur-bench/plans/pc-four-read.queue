@@ -1,7 +1,7 @@
 # pc-four-read (BENCH-375): the read that opens "the road to 100 PWIN" for the four 1v1 pairings 3.26 still loses (Incognito 1.1, ScalarR, DrussGT 3.1.20, BeepBoop 2.0) and the three new or thin ones (Grande 1.8, DumDum 1.4, KurtBot 0.3). No robot change, nothing ships.
 # Arms: c master 3.26 and aa its A/A copy against the seven (panel-four-read.txt), 24 seeds from 790000, 35 rounds, truth logs on; then Incognito 1.1 played whole (and c) against BeepBoop 2.0 and DrussGT 3.1.20 played whole (and c) against
 # Incognito 1.1, 12 seeds each (plans/pc-four-read-inc.arms, plans/pc-four-read-dg.arms; a multi-arm run needs two arms, and c gives the paired master score on the same seeds). tools/duel_ledger.py reads every cell: shots and power a round, hit rate by power class both ways, bullets met in the air, energy spent and refunded, power by energy state
-# (the table a power line is solved against) and the score split, plus the wall-bump signature (power 1.59, speed under 3, at a wall line).
+# (the table a power line is solved against) and the score split, plus the wall-bump signature (power 1.59, speed up to 4.1, at a wall line).
 #
 # Why it should win (the PC card rule of 2026-11-03): the four lines of the plan "the road to 100 PWIN" rest on inferred or old figures: BeepBoop's damage a round (derived from the live row), DrussGT 3.1.20's power rule (the duel has two
 # PC battles and no truth log), Incognito's hit rate on us (not in the 5 December note) and ScalarR's spend by state. Each line costs 1 to 6 hours of PC time, so a line whose reason does not survive the ledger is dropped before it is built.
