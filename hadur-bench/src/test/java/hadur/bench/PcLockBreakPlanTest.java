@@ -23,7 +23,7 @@ class PcLockBreakPlanTest {
         assertTrue(arms.contains("\nc | ") && arms.contains("\naa | ") && arms.contains("\nlk | "), "c, aa and lk");
         assertTrue(queue.contains("--set panel-danger-s3.txt --seeds 12 --seed-base 900000 --arms plans/pc-lockbreak.arms"));
         assertTrue(queue.contains("CONFIG_SUFFIX=lk") && queue.contains("plans/lockbreak-lines.txt"));
-        assertTrue(queue.contains("--arms lk") && queue.contains("arms-vc.tsv") && queue.contains("arms-vaa.tsv"));
+        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("--arms lk") && queue.contains("arms-vc.tsv") && queue.contains("arms-vaa.tsv"));
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, livematch, scan, read, pr in a chain");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-lockbreak.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-lockbreak-results"));
