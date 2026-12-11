@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-398: with the plan trace on, the three-option surf writes an SRC record of each option's first-wave shadow cover after each SRF record. */
+/** BENCH-399: with the plan trace on, the three-option surf writes an SRC record of each option's first-wave shadow cover after each SRF record. */
 class ShadowCoverTraceTest {
 
     private static final Point2D.Double SOURCE = new Point2D.Double(400, 450);
@@ -30,7 +30,7 @@ class ShadowCoverTraceTest {
     }
 
     @Test
-    @Tag("BENCH-398")
+    @Tag("BENCH-399")
     @DisplayName("each SRF record is followed by an SRC record of six shares in [0, 1] for the same tick and wave")
     void srcFollowsSrf() {
         List<String> out = run(3);
