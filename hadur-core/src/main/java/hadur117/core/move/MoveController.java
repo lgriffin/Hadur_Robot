@@ -99,6 +99,9 @@ public class MoveController {
     private boolean flattenerFirst;
     /** MOVE-24: the flattener views off (set per battle by the duel, duel only). */
     private boolean flattenerOff;
+    /** MOVE-103: the clustered-hit monitor, null when off; while it is tripped the flattener views are on. */
+    private LockMonitor lockMonitor;
+    private long lockTime;
     private KnnView<TimestampedGuessFactor> flattener, flattener2;
     /** Seeded samples so far; their time, so the decaying views see them oldest first. */
     private int seedsLoaded;
@@ -221,6 +224,30 @@ public class MoveController {
             if (n.equals("recent3") || n.equals("recent4") || n.equals("recent5") || n.equals("recent6")) v.setDecayRate(divisor);
         }
         flattener2.setDecayRate(divisor);
+    }
+
+    /**
+     * MOVE-103: turns the flattener views on for {@code hold} ticks once {@code at} heavy bullets have hit us inside that
+     * span; {@code at} of 0 leaves it off.
+     */
+    public void setLockBreak(int at, int hold) {
+        lockMonitor = at > 0 ? new LockMonitor(at, hold) : null;
+    }
+
+    /** MOVE-103: the tick the next danger score is for, and a new round's reset of the monitor. */
+    public void lockTick(long time, boolean newRound) {
+        lockTime = time;
+        if (newRound && lockMonitor != null) lockMonitor.reset();
+    }
+
+    /** MOVE-103: a bullet of {@code power} hit us at {@code time}. */
+    public void lockHit(long time, double power) {
+        if (lockMonitor != null) lockMonitor.hit(time, power);
+    }
+
+    /** MOVE-103: whether the lock break is tripped at the tick last given to {@link #lockTick}. */
+    public boolean lockTripped() {
+        return lockMonitor != null && lockMonitor.tripped(lockTime);
     }
 
     /** CONF-3: the flattener's padded threshold now in force. */
@@ -456,6 +483,8 @@ public class MoveController {
      * otherwise by its thresholds ({@link KnnView#thresholdsMet}).
      */
     private boolean viewOn(KnnView<TimestampedGuessFactor> view, double[] estimate) {
+        // MOVE-103: a tripped lock monitor turns the flattener views on even where the duel keeps them off.
+        if (lockMonitor != null && view.logVisits && lockMonitor.tripped(lockTime)) return true;
         if (flattenerOff) return view != flattener && view != flattener2 && view.thresholdsMet(estimate[0], estimate[1]);
         if (flattenerFirst && view.logVisits) return true;
         return view.thresholdsMet(estimate[0], estimate[1]);

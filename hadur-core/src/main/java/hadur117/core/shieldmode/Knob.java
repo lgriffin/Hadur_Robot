@@ -94,6 +94,10 @@ public enum Knob {
     /** CONF-3: the multiplier on the current way's danger when the surf weighs the two ways; over 1 it turns round sooner, under 1 it holds its way (1 when not set). */
     /** MOVE-101: the margin, in radians, by which the other side's heading must be closer to straight away before the no-wave orbit changes side (0, side picked afresh each tick, when not set). */
     MOV_ORBIT_HOLD("mov.orbit-hold", 0.05, 1.5, false),
+    /** MOVE-103: the heavy hits within {@code mov.lock-hold} ticks that turn the surf's flattener views on (0, off, when not set). */
+    MOV_LOCK_AT("mov.lock-at", 0, 4, true),
+    /** MOVE-103: the ticks a heavy hit counts toward {@code mov.lock-at} (150 when not set). */
+    MOV_LOCK_HOLD("mov.lock-hold", 30, 600, true),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
