@@ -32,3 +32,10 @@
 01:57:22 mid exit=0 in 1842 s
 01:57:22 start tight
 01:57:22 watching tight: 3 stop rule(s)
+02:26:22 progress tight: 1702/1800 (95%) battles, 3523/h, ETA 2 min, 0 failed, skips 36.5/battle (last 100), aa -0.02
+02:28:23 tight exit=0 in 1860 s
+02:28:23 start read
+02:28:24 read exit=0 in 1 s
+02:28:24 start pr
+02:28:30 pr exit=0 in 6 s
+02:28:30 ALLDONE
