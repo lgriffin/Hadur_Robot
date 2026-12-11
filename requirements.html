@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 714 of 714 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 715 of 715 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2406,6 +2406,11 @@ traceability check reads. 714 of 714 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-391</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-ghost</code> card ([<code>hadur-bench/plans/pc-ghost.queue</code>](../../hadur-bench/plans/pc-ghost.queue)): master (<code>c</code>), its A/A copy (<code>aa</code>) and the wall-bump drive of <a class="req" href="requirements.html#GHOST-1">GHOST-1</a> on BeepBoop 2.0 only (<code>g1</code>) fight BeepBoop 2.0 for 48 seeds from 830000 at the live constant, and <code>c</code>, <code>aa</code> and the drive on Incognito 1.1, ScalarR and DrussGT 3.1.20 (<code>g1t</code>) fight those three for 12 seeds each from 832000, after the live-match check; each candidate is paired against <code>c</code> and <code>aa</code> into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGhostPlanTest.java">PcGhostPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-394">
+<div class="req-head"><span class="rid">BENCH-394</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-ghost-probe</code> card ([<code>hadur-bench/plans/pc-ghost-probe.queue</code>](../../hadur-bench/plans/pc-ghost-probe.queue)): master (<code>c</code>) and the same robot with the wall-bump drive of <a class="req" href="requirements.html#GHOST-1">GHOST-1</a> on for every robot of the live field (<code>gall</code>, one <code>mov.ghost=1</code> config line a robot in <code>plans/ghost-all.txt</code>) fight each of the 1,212 robots of <code>census-live.txt</code> for one 8-round battle at seed 860000 with truth logs, after the live-match check; <code>tools/duel_ledger.py</code> and <code>tools/ghost_probe.py</code> rank the robots the drive&#x27;s one shot class (power 1.59) hits at 25% or more on at least 3 shots a round, with the drive&#x27;s score share beside master&#x27;s, into a results PR. No robot change.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGhostProbePlanTest.java">PcGhostProbePlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
