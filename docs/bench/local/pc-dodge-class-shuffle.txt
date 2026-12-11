@@ -1,0 +1,20 @@
+bb       all            robots 409 obs 0.0533 exp 0.0761 ratio 0.701 [0.660, 0.739]  mean per-robot ratio 0.674  shot down 12.6%  plain hit 5.98%
+c        all            robots 400 obs 0.0618 exp 0.0818 ratio 0.756 [0.709, 0.803]  mean per-robot ratio 0.719  shot down 15.1%  plain hit 6.97%
+dg       all            robots 450 obs 0.0624 exp 0.0779 ratio 0.801 [0.769, 0.834]  mean per-robot ratio 0.775  shot down 29.5%  plain hit 7.38%
+bb       shield         robots  13 obs 0.1048 exp 0.1123 ratio 0.933 [0.698, 1.112]  mean per-robot ratio 0.814  shot down 32.0%  plain hit 11.79%
+c        shield         robots  13 obs 0.1293 exp 0.1298 ratio 0.997 [0.918, 1.092]  mean per-robot ratio 0.994  shot down 71.4%  plain hit 14.90%
+dg       shield         robots  21 obs 0.0761 exp 0.0837 ratio 0.909 [0.809, 1.052]  mean per-robot ratio 0.890  shot down 45.5%  plain hit 9.56%
+bb       stopgo         robots   6 obs 0.0600 exp 0.0804 ratio 0.747 [0.666, 0.818]  mean per-robot ratio 0.742  shot down 13.7%  plain hit 7.64%
+c        stopgo         robots   6 obs 0.0416 exp 0.0415 ratio 1.002 [0.928, 1.072]  mean per-robot ratio 0.999  shot down 6.4%  plain hit 5.00%
+dg       stopgo         robots   6 obs 0.0629 exp 0.0813 ratio 0.773 [0.720, 0.822]  mean per-robot ratio 0.766  shot down 9.8%  plain hit 8.43%
+bb       surfed         robots 100 obs 0.0787 exp 0.0977 ratio 0.806 [0.751, 0.866]  mean per-robot ratio 0.758  shot down 9.6%  plain hit 8.36%
+c        surfed         robots 100 obs 0.0861 exp 0.1008 ratio 0.854 [0.772, 0.935]  mean per-robot ratio 0.772  shot down 8.5%  plain hit 9.91%
+dg       surfed         robots 100 obs 0.0873 exp 0.1002 ratio 0.871 [0.814, 0.924]  mean per-robot ratio 0.808  shot down 12.6%  plain hit 9.71%
+bb       minus c [all]: per-robot ratio -0.048 boot [-0.075, -0.021], lower on 208 of 372
+dg       minus c [all]: per-robot ratio +0.025 boot [-0.002, +0.052], lower on 154 of 382
+bb       minus c [shield]: per-robot ratio -0.221 boot [-0.448, +0.008], lower on 4 of 7
+dg       minus c [shield]: per-robot ratio -0.129 boot [-0.244, -0.023], lower on 8 of 11
+bb       minus c [stopgo]: per-robot ratio -0.257 boot [-0.336, -0.178], lower on 6 of 6
+dg       minus c [stopgo]: per-robot ratio -0.233 boot [-0.271, -0.195], lower on 6 of 6
+bb       minus c [surfed]: per-robot ratio -0.014 boot [-0.038, +0.010], lower on 55 of 100
+dg       minus c [surfed]: per-robot ratio +0.036 boot [+0.013, +0.059], lower on 35 of 100
