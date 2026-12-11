@@ -26,7 +26,7 @@ def main():
     acc = collections.defaultdict(lambda: collections.defaultdict(list))
     with open(a.rows, newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            if r["arm"] not in (a.arm, a.control) or r["why"] not in ("hit", "wall", "bhb"):
+            if r["arm"] not in (a.arm, a.control) or r["why"] not in ("hit", "wall"):  # same bullets as danger_shuffle.py: shot-down (bhb) flights are cut short and left out
                 continue
             try:
                 v = {k: float(r[k]) for k in FIELDS}
@@ -42,7 +42,7 @@ def main():
     mean = {k: {c: float(np.mean(v[c])) for c in cols} for k, v in acc.items() if len(v["n"]) >= a.min_bullets}
     # revs per 100 ticks of flight
     for k, m in mean.items():
-        m["rev100"] = 100 * m["revs"] / max(m["flight"], 1)
+        m["rev100"] = 100 * m["revs"] / (m["flight"] + 1)  # bullet_rows counts transitions over flight + 1 ticks
     groups = {}
     if a.groups:
         for r in csv.DictReader(open(a.groups, newline=""), delimiter="\t"):
@@ -82,7 +82,7 @@ def main():
             mark = "*" if lo > 0 or hi < 0 else " "
             cells.append("%+6.2f%s[%+.2f,%+.2f]" % (d.mean(), mark, lo, hi) if False else "%+7.3f%s(%+.2f)" % (d.mean(), mark, (hi - lo) / 2))
         out.append("%-22s %5d " % (label, len(use)) + " ".join("%14s" % x for x in cells))
-    out.append("cells: mean per-robot difference (%s minus %s), * = 95%% bootstrap interval excludes 0, (half width). rev100 = reversals per 100 flight ticks; stopfrac = share of flight stopped; wall = distance to nearest wall when the bullet ended; ours = share of bullets fired while our own bullet was in the air." % (a.arm, a.control))
+    out.append("cells: mean per-robot difference (%s minus %s), * = 95%% bootstrap interval excludes 0, (half width). rev100 = reversals per 100 flight ticks; stopfrac = share of flight stopped; wall = distance to the nearest wall at the near-fire snapshot (two ticks before the enemy bullet appears), not at the end of the flight; ours = share with our own bullet in the air at that snapshot; flights exclude shot-down bullets." % (a.arm, a.control))
     print("\n".join(out))
     if a.out:
         open(a.out, "w").write("\n".join(out) + "\n")

@@ -21,7 +21,7 @@ class PcDodgeClassPlanTest {
     void dodgeClassCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dodge-class.queue"));
         assertFalse(queue.contains("bench-top20.sh") || queue.contains("exec:java"), "no battle is fought");
-        assertTrue(queue.contains("set ROWS = work/pc-dodge-shuffle-rows.tsv") && queue.contains("test -s ${ROWS}"), "the check step needs the rows file");
+        assertTrue(queue.contains("set ROWS = work/pc-dodge-shuffle-rows.tsv") && queue.contains("test -s ${ROWS} && test -s ${OUT}/pc-dodge-shuffle.txt"), "the check step needs the rows file");
         assertTrue(queue.contains("tools/danger_shuffle.py ${ROWS} --groups danger-classes-11dec.tsv"));
         assertTrue(queue.contains("tools/flight_behaviour.py ${ROWS} --groups danger-classes-11dec.tsv --lead-from-shuffle"));
         assertTrue(queue.contains("  after: check") && queue.contains("  after: classes") && queue.contains("  after: flight"), "check, classes, flight, pr in a chain");
