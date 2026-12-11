@@ -1,0 +1,29 @@
+# pc-dodge-class (BENCH-395): stage S0 follow-up, read-only. No battles, no robot change, nothing built.
+# What it does: takes the rows pc-dodge-shuffle already wrote (work/pc-dodge-shuffle-rows.tsv, master c, BeepBoop bb, DrussGT dg on 539 robots)
+# and (1) splits the dodge ratio by class on the 192 target robots (shield-listed, stop-go table, surfed: danger-classes-11dec.tsv),
+# (2) reads what BeepBoop's flights do that master's do not on the robots where its ratio is lower: reversals per 100 flight ticks, share of the flight
+# stopped, distance to the nearest wall at the near-fire snapshot (two ticks before the enemy bullet appears), speed, lateral speed, whether our own bullet was in the air, and the enemy power and distance.
+# Why it should win (PC card rule): S0 closed modestly (bb 0.701 v c 0.756, -0.048 [-0.075, -0.021]); the next question is which class and which behaviour carries it,
+# so one behaviour can be copied. Cloud dry run on the easy-70 rows gave the expected tables (BeepBoop stands about 25-31 px nearer a wall and shoots from about 34-54 px farther).
+# Stop rule: the check step halts the card unless the rows file and pc-dodge-shuffle's finished report (written only after its rows step ends) both exist; rerun pc-dodge-shuffle first then.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-dodge-class --fresh
+# Reads one file, about a minute. The card opens the results PR claude/pc-dodge-class-results.
+#
+set OUT = ../docs/bench/local
+set ROWS = work/pc-dodge-shuffle-rows.tsv
+set ALERT = lgriffin
+
+check | test -s ${ROWS} && test -s ${OUT}/pc-dodge-shuffle.txt
+
+classes | python3 tools/danger_shuffle.py ${ROWS} --groups danger-classes-11dec.tsv --out ${OUT}/pc-dodge-class-shuffle.txt
+  after: check
+
+flight | python3 tools/flight_behaviour.py ${ROWS} --groups danger-classes-11dec.tsv --lead-from-shuffle --out ${OUT}/pc-dodge-class-flight.txt
+  after: classes
+
+pr | bash tools/open_results_pr.sh claude/pc-dodge-class-results "Dodge read by class (S0): BeepBoop v master ratio by class, and flight behaviour on the robots BeepBoop leads" ${OUT}/pc-dodge-class-shuffle.txt ${OUT}/pc-dodge-class-flight.txt
+  after: flight
