@@ -15,7 +15,8 @@ def rows(path, spec):
 
 
 class LockReadTest(unittest.TestCase):
-    """BENCH-400: the after-hit excess."""
+    """The after-hit excess."""
+    # @Tag("BENCH-400")
 
     def test_excess_is_positive_when_hits_cluster(self):
         # Half the rounds are hot (every bullet lands), half cold (none does): a hit predicts the next.
