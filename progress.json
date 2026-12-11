@@ -1,0 +1,28 @@
+{
+ "plan": "pc-locks70",
+ "updated": 1796972482.5530827,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "lock": {
+   "status": "pending"
+  },
+  "stage": {
+   "status": "pending"
+  },
+  "lock-cx": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
