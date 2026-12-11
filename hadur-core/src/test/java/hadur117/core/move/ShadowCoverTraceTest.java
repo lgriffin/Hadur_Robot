@@ -38,6 +38,11 @@ class ShadowCoverTraceTest {
         List<String> src = out.stream().filter(l -> l.startsWith("SRC,")).toList();
         assertTrue(!srf.isEmpty(), "the surf rated the wave");
         assertEquals(srf.size(), src.size());
+        for (int i = 0; i < out.size(); i++) {
+            if (out.get(i).startsWith("SRF,")) {
+                assertTrue(i + 1 < out.size() && out.get(i + 1).startsWith("SRC,"), "SRC right after its SRF");
+            }
+        }
         for (int i = 0; i < src.size(); i++) {
             String[] f = src.get(i).split(",", -1);
             String[] g = srf.get(i).split(",", -1);

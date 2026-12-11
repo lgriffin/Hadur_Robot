@@ -753,7 +753,7 @@ public class SurfMover {
             for (int k = 0; k < 2; k++) {
                 for (SurfOption o : order) {
                     double[] c = surfOptionCover.get(o);
-                    src.append(',').append(String.format("%.3f", c == null ? 0.0 : c[k]));
+                    src.append(',').append(String.format(java.util.Locale.ROOT, "%.3f", c == null ? 0.0 : c[k]));
                 }
             }
             planTrace.accept(src.toString());
