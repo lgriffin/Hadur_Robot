@@ -83,6 +83,8 @@ public class SurfMover {
     private Point2D.Double stopDestination;
     /** This tick's danger for each of the three options. */
     private final Map<SurfOption, Double> surfOptionDangers = new HashMap<>();
+    /** MOVE-102: each option's raw danger, for the traces, when the shadow discount rates the options. */
+    private final Map<SurfOption, Double> surfOptionRaw = new HashMap<>();
     /** This tick's destination for each of the three options, on the first wave. */
     private final Map<SurfOption, Point2D.Double> surfOptionDestinations = new HashMap<>();
     /** The wave surfed last tick; a different one resets the destinations and the cache. */
@@ -157,6 +159,10 @@ public class SurfMover {
     private double rail;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
     private double cruise = 1.0;
+    /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
+    private double shadowDiscount;
+    /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
+    private double firstWaveCover;
     /** The widening in force for the one wave being priced; 0 outside planDanger. */
     private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
@@ -728,9 +734,11 @@ public class SurfMover {
 
         SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
         if (planTrace != null) {
-            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick
-            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + "," + String.format("%.5f", ccwDanger) + ","
-                + String.format("%.5f", stopDanger) + "," + String.format("%.5f", cwDanger) + "," + pick.name());
+            // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
+            planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0)) + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.STOP, 0.0)) + ","
+                + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.CLOCKWISE, 0.0)) + "," + pick.name());
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
@@ -772,7 +780,7 @@ public class SurfMover {
             double[] totals = new double[all.length];
             for (SurfOption o : all) {
                 present[o.ordinal()] = firsts[o.ordinal()] != null;
-                totals[o.ordinal()] = surfOptionDangers.getOrDefault(o, Double.NaN);
+                totals[o.ordinal()] = surfOptionRaw.getOrDefault(o, Double.NaN);
             }
             aesRecords.add(AesRecord.line(surfWave, chosen.ordinal(), moveCtrl.viewCount(),
                 present, totals, captures));
@@ -811,12 +819,17 @@ public class SurfMover {
         for (SurfOption option : SurfOption.values()) {
             // AES-1: the first wave's terms go to this option's capture, if recording.
             aesCapture = captures == null ? null : captures[option.ordinal()];
+            firstWaveCover = 0;
             double danger = checkDanger(myState, moveCtrl, myState, option,
                 goingClockwise, 0, wavesToSurf, bestDanger, new RobotStateLog());
             aesCapture = null;
-            surfOptionDangers.put(option, danger);
+            // MOVE-102: the option is chosen on its price less the certain-shadow discount, which can take
+            // it under a cheaper option's, so no option is cut off on its raw price: each total is whole.
+            double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
+            surfOptionDangers.put(option, rated);
+            surfOptionRaw.put(option, danger);
             surfOptionChains.put(option, lastChain);
-            if (!complete) bestDanger = Math.min(bestDanger, danger);
+            if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
         }
     }
 
@@ -981,6 +994,7 @@ public class SurfMover {
         // views' score already counts only what the shadows let through (MOVE-3); the hit-rate
         // term, which has no angle, keeps 1 - (certain + possible / 2) of its weight.
         double shadowed = surfWave.shadowedFraction(intersection);
+        if (surfWaveIndex == 0 && shadowDiscount > 0) firstWaveCover = surfWave.certainShadowedFraction(intersection);
         // AES-1: the first wave's terms, when this option is being recorded.
         double[] cap = surfWaveIndex == 0 ? aesCapture : null;
         double[] parts = cap == null ? null : new double[2 * moveCtrl.viewCount() + 1];
@@ -1109,6 +1123,16 @@ public class SurfMover {
     /** MOVE-100: price the wall band down by this share while the enemy is at the target distance or further. */
     public void setRail(double rail) {
         this.rail = rail;
+    }
+
+    /**
+     * MOVE-102: rate the three options on their price times {@code exp(-k * cover^2)}, where cover is
+     * the share of us our bullets certainly shadow on the first wave.
+     *
+     * @param k the weight; 0 or less switches it off
+     */
+    public void setShadowDiscount(double k) {
+        this.shadowDiscount = Math.max(0, k);
     }
 
     /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */

@@ -369,6 +369,15 @@ public class Wave implements Cloneable {
     }
 
     /**
+     * MOVE-102: the share of the firing angles that would hit a robot at {@code intersection} that
+     * fall in a certain shadow only (one of our bullets meets the enemy's in the same tick), in [0, 1].
+     */
+    public double certainShadowedFraction(Intersection intersection) {
+        if (shadows.isEmpty() || intersection == null || !(intersection.bandwidth > 0)) return 0;
+        return covered(shadows, intersection);
+    }
+
+    /**
      * MOVE-3: how much of a bullet fired at each angle of the intersection would still reach
      * us. The range {@code angle +/- bandwidth} is cut at every shadow edge into segments
      * {@code {from, to, transmission}}: 0 inside a certain shadow, 0.5 where the shadow is
