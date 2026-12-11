@@ -96,6 +96,8 @@ public final class ShieldList {
      * Lines for one opponent add up, a later line's value winning where two set one knob.
      */
     public static final String CONFIG_PREFIX = "config:";
+    /** MOVE-102: a row of the fitted price recalibration table, {@code "<price floor> <hit rate>"}. */
+    public static final String DANGER_CAL_PREFIX = "danger-cal:";
     /** MOVE-80: the shortest regime a line may ask for, in ticks. */
     public static final int REGIME_MIN = 100;
     /** MOVE-80: the longest regime a line may ask for, in ticks. */
@@ -322,6 +324,7 @@ public final class ShieldList {
     private Map<String, Integer> regimeSwitches = Collections.emptyMap();
     /** CONF-1: name without version to its settings. */
     private Map<String, OpponentConfig> configs = Collections.emptyMap();
+    private hadur117.core.move.DangerCalibration priceCalibration;
 
     private ShieldList(Set<String> entries, Set<String> moves, Map<String, double[]> aims,
                        Set<String> dodges, Map<String, Integer> stopGo) {
@@ -364,6 +367,7 @@ public final class ShieldList {
         Set<String> holdFlats = new TreeSet<>();
         Map<String, Integer> regimeSwitches = new TreeMap<>();
         Map<String, OpponentConfig> configs = new TreeMap<>();
+        java.util.List<String> calRows = new java.util.ArrayList<>();
         if (lines != null) {
             for (String line : lines) {
                 if (line == null) continue;
@@ -455,6 +459,10 @@ public final class ShieldList {
                 if (entry.startsWith(CLOSE_BREAK_PREFIX)) {
                     String name = withoutVersion(entry.substring(CLOSE_BREAK_PREFIX.length()).trim());
                     if (!name.isEmpty() && closeBreaks.size() < MAX_ENTRIES) closeBreaks.add(name);
+                    continue;
+                }
+                if (entry.startsWith(DANGER_CAL_PREFIX)) {
+                    if (calRows.size() < MAX_ENTRIES) calRows.add(entry.substring(DANGER_CAL_PREFIX.length()));
                     continue;
                 }
                 if (entry.startsWith(CONFIG_PREFIX)) {
@@ -617,7 +625,8 @@ public final class ShieldList {
             && stopGo.isEmpty() && dodgePlans.isEmpty() && switches.isEmpty() && surfKeys.isEmpty() && copies.isEmpty()
             && powerBands.isEmpty() && distPins.isEmpty() && shieldSteps.isEmpty() && fireGaps.isEmpty() && staticGfs.isEmpty() && closeBreaks.isEmpty()
             && closeYields.isEmpty() && shieldFires.isEmpty() && roundBails.isEmpty() && contactSlides.isEmpty() && freeGuns.isEmpty()
-            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty() && configs.isEmpty()) return NONE;
+            && gunMixes.isEmpty() && holdFlats.isEmpty() && regimeSwitches.isEmpty() && configs.isEmpty()
+            && calRows.isEmpty()) return NONE;
         ShieldList list = new ShieldList(Collections.unmodifiableSet(entries),
             Collections.unmodifiableSet(moves), Collections.unmodifiableMap(aims), Collections.unmodifiableSet(dodges),
             Collections.unmodifiableMap(stopGo));
@@ -641,7 +650,17 @@ public final class ShieldList {
         list.holdFlats = Collections.unmodifiableSet(holdFlats);
         list.regimeSwitches = Collections.unmodifiableMap(regimeSwitches);
         list.configs = Collections.unmodifiableMap(configs);
+        list.priceCalibration = hadur117.core.move.DangerCalibration.parse(calRows);
         return list;
+    }
+
+    /**
+     * MOVE-102: the fitted price recalibration table the mode table carries.
+     *
+     * @return the table, or null when the list carries none
+     */
+    public hadur117.core.move.DangerCalibration priceCalibration() {
+        return priceCalibration;
     }
 
     /**

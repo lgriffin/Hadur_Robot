@@ -1188,6 +1188,8 @@ public final class DuelController {
     private int reacquireAfter = 1;
     /** CONF-2: the stop-and-go prefire in force, 0 for none (for tests). */
     private int stopGoTicks;
+    /** MOVE-102: the shadow weight when the line does not set one (the offline maximum-likelihood fit). */
+    static final double DEFAULT_CAL_SHADOW = 0.95;
     /** CONF-2: the distance controller's band (DistancePolicy's own unless the config sets it). */
     private double distMin = DistancePolicy.FLOOR;
     private double distMax = DistancePolicy.CEILING;
@@ -1904,6 +1906,9 @@ public final class DuelController {
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
         surfMover.setDriveThrough(c.on(Knob.MOV_DRIVE_THROUGH, false));
+        // MOVE-102: the fitted price recalibration the mode table carries; off unless the line sets it.
+        surfMover.setPriceCalibration(c.on(Knob.MOV_CAL, false) ? stackList.priceCalibration() : null,
+            c.get(Knob.MOV_CAL_SHADOW, DEFAULT_CAL_SHADOW));
         orbitLead = 0;
         reacquireAfter = (int) c.get(Knob.RAD_REACQUIRE, 1);
         distMin = c.get(Knob.MOV_DIST_MIN, DistancePolicy.FLOOR);
