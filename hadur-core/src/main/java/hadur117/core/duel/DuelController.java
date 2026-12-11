@@ -1910,6 +1910,7 @@ public final class DuelController {
         // MOVE-102: the certain-shadow discount on the surf options' prices; off unless the line sets it.
         surfMover.setShadowDiscount(c.get(Knob.MOV_SHADOW_DISC, 0));
         surfMover.setWaveDepth((int) c.get(Knob.MOV_WAVE_DEPTH, 0));
+        surfMover.setTimeSoft(c.get(Knob.MOV_TIME_SOFT, 0));
         orbitLead = 0;
         reacquireAfter = (int) c.get(Knob.RAD_REACQUIRE, 1);
         distMin = c.get(Knob.MOV_DIST_MIN, DistancePolicy.FLOOR);

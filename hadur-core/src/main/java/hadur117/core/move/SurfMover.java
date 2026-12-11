@@ -166,6 +166,8 @@ public class SurfMover {
     private double shadowDiscount;
     /** MOVE-104: how many waves the three-option surf looks ahead at full computation (0 or 2: two, as before). */
     private int waveDepth;
+    /** MOVE-105: the softness of the time-to-impact weight (0 or less: the weight is 1 / ticks as before). */
+    private double timeSoft;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
     private double firstWaveCover;
     /** MOVE-102 bench read: the shadowed share (certain and possible) of the first wave's footprint on the last option rated. */
@@ -1077,7 +1079,9 @@ public class SurfMover {
         double currentDist = myState.location.distance(surfWave.sourceLocation);
         double currentWaveDist = currentDist - surfWave.distanceTraveled(myState.time);
         double timeToImpact = Math.max(1.0, currentWaveDist / surfWave.bulletSpeed());
-        if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
+        // MOVE-105: with a softness set the wave's weight falls as 1 / sqrt(softness + ticks), so a later wave of a stack keeps more of it.
+        if (timeSoft > 0) danger /= Math.sqrt(timeSoft + timeToImpact);
+        else if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
@@ -1162,6 +1166,11 @@ public class SurfMover {
     /** MOVE-104: waves the three-option surf looks ahead at full computation; 3 prices a third wave after the cheapest second-wave option. */
     public void setWaveDepth(int depth) {
         this.waveDepth = depth;
+    }
+
+    /** MOVE-105: weigh a wave by 1 / sqrt(k + ticks to impact) instead of 1 / ticks; 0 or less leaves 1 / ticks. */
+    public void setTimeSoft(double k) {
+        this.timeSoft = k;
     }
 
     /** MOVE-100: price the wall band down by this share while the enemy is at the target distance or further. */

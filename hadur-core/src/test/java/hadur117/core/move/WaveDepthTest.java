@@ -47,4 +47,25 @@ class WaveDepthTest {
         assertTrue(two > 0);
         assertTrue(three >= two, "three " + three + " two " + two);
     }
+
+    private static double one(double soft) {
+        MoveController moves = PlanPublishTest.moveController();
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.setTimeSoft(soft);
+        moves.addWave(PlanPublishTest.firingWave(new Point2D.Double(400, 520), ME));
+        RobotState now = PlanPublishTest.at(ME, 40);
+        return surf.checkDanger(now, moves, now, SurfMover.SurfOption.CLOCKWISE, true, 0, 1,
+            Double.POSITIVE_INFINITY, new RobotStateLog());
+    }
+
+    @Test
+    @Tag("MOVE-105")
+    @DisplayName("a soft time weight divides by sqrt(k + ticks) in place of ticks, and 0 leaves the old division")
+    void timeSoft() {
+        double plain = one(0);
+        assertTrue(plain > 0);
+        double soft = one(4);
+        assertTrue(soft > 0 && soft != plain);
+        assertEquals(plain, one(0), 1e-12);
+    }
 }

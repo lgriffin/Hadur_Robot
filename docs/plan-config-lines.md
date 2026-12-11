@@ -103,6 +103,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
 | Movement | `mov.lock-at` | whole 0 to 4 | heavy (power 1.5 or more) hits inside `mov.lock-hold` ticks that turn the surf's flattener views on, over the duel's flattener-off setting (0, off) | none |
 | Movement | `mov.wave-depth` | whole 2 to 3 | waves the three-option surf prices at full computation; 3 adds a third wave after the cheapest second-wave option (2) | none |
+| Movement | `mov.time-soft` | 0.5 to 16 | the surf weighs a wave by 1 over the square root of this plus its ticks to impact instead of 1 over the ticks (0, 1 over ticks) | none |
 | Movement | `mov.lock-hold` | whole 30 to 600 | ticks a heavy hit counts toward `mov.lock-at` (150; no effect unless `mov.lock-at` is above 0) | none |
 | Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
