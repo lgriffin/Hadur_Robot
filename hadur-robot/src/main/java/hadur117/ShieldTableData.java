@@ -2055,7 +2055,7 @@ final class ShieldTableData {
             "mov.rev-prior=8 stelo.RamTrackSurfer 1.2", // +1.0
             // pc-locks round 66 (BENCH-372, PR #1354): shield aim bail, 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.aim-bail=2 darkcanuck.Holden 1.13a", // +9.1
-            // pc-locks rounds 67 to 69 (BENCH-375 and later, PRs #1405, #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
+            // pc-locks rounds 67 to 69 (BENCH-384, 385 and 387, PRs #1405, #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.cross=1 davidalves.net.DuelistMicro 1.22", // +6.7
             "shd.cross=1 kenran.Bakko v1.0.1", // +8.5
             "pow.cap=0.3 legrande.Grande 1.8", // +10.1
