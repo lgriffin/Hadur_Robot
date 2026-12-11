@@ -14,3 +14,12 @@
 05:14:21 stage exit=0 in 2 s
 05:14:21 start lock-cx
 05:14:21 watching lock-cx: 4 stop rule(s)
+05:15:57 lock-cx exit=0 in 95 s
+05:15:57 start lock-cp
+05:15:57 watching lock-cp: 4 stop rule(s)
+05:20:26 lock-cp exit=0 in 269 s
+05:20:26 start gate
+05:20:28 gate exit=0 in 1 s
+05:20:28 start pr
+05:20:36 pr exit=0 in 7 s
+05:20:36 ALLDONE
