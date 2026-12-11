@@ -1,4 +1,4 @@
-# BENCH-369 pc-posture-read: the 61 opponents master scores under 90 on pc-aps-check3 that no leader trace holds, not shield-listed and not classed close (those take SHIELD and KEEP-OUT from the lists), in fetch-opponents set form (name | role | jar). BeepBoop and DrussGT are the card's arms and not in it.
+# BENCH-369 pc-posture-read: the 60 opponents master scores under 90 on pc-aps-check3 that no leader trace holds, not shield-listed and not classed close (those take SHIELD and KEEP-OUT from the lists), in fetch-opponents set form (name | role | jar). BeepBoop and DrussGT are the card's arms and not in it.
 aaa.r.ScalarR 0.005h.053-noshield | trace | aaa.r.ScalarR_0.005h.053-noshield.jar
 cz.libors.Ogi v1 | trace | cz.libors.Ogi_v1.jar
 jkong.JKHydra 1.4 | trace | jkong.JKHydra_1.4.jar
@@ -59,4 +59,3 @@ pez.mini.VertiLeach 0.4.0 | trace | pez.mini.VertiLeach_0.4.0.jar
 sadoner.killer 0.2 | trace | sadoner.killer_0.2.jar
 ne.Chimera 1.2 | trace | ne.Chimera_1.2.jar
 rampancy.Durandal 2.2d | trace | rampancy.Durandal_2.2d.jar
-shu.nitro.LENIN .T34 | trace | shu.nitro.LENIN_.T34.jar

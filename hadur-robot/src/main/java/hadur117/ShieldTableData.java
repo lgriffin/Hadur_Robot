@@ -794,6 +794,10 @@ final class ShieldTableData {
             "ph.musketeer.Musketeer 0.6",    // +1.1
             "theo.Tungsten 1.0a",            // +2.6
             "rz.Apollon 0.23",               // +2.8
+            // pc-locks rounds 68 and 69 (PRs #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "tw.Exterminator 1.0",           // +4.1 (with the flee line and the yield)
+            "pez.mako.Mako 1.5",             // +2.5 (with the flee line and the yield)
+            "slugzilla.ButtHead 2.0",        // +4.8 (with the flee line and the yield)
         };
     }
 
@@ -844,6 +848,10 @@ final class ShieldTableData {
             // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
             "spinnercat.CopyKat 1.2.3",      // +2.7 (with shd.stay=2000)
             "ers.micro.speusippus.Speusippus 0.3", // +1.8 (with shd.stay=2000)
+            // pc-locks rounds 68 and 69 (PRs #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "tw.Exterminator 1.0",           // +4.1 (with the flee line and the break-off)
+            "pez.mako.Mako 1.5",             // +2.5 (with the flee line and the break-off)
+            "slugzilla.ButtHead 2.0",        // +4.8 (with the flee line and the break-off)
         };
     }
 
@@ -1989,7 +1997,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Forty-two lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66;
+     * and radar), laid over whatever the lists above set for that robot. Fifty-five lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66 to 69, pc-cigaret;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2047,6 +2055,22 @@ final class ShieldTableData {
             "mov.rev-prior=8 stelo.RamTrackSurfer 1.2", // +1.0
             // pc-locks round 66 (BENCH-372, PR #1354): shield aim bail, 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.aim-bail=2 darkcanuck.Holden 1.13a", // +9.1
+            // pc-locks rounds 67 to 69 (BENCH-384, 385 and 387, PRs #1405, #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.cross=1 davidalves.net.DuelistMicro 1.22", // +6.7
+            "shd.cross=1 kenran.Bakko v1.0.1", // +8.5
+            "pow.cap=0.3 legrande.Grande 1.8", // +10.1
+            "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 tw.Exterminator 1.0", // +4.1 (with the close-start break and the close-range yield)
+            "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 pez.mako.Mako 1.5", // +2.5 (with the close-start break and the close-range yield)
+            "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 slugzilla.ButtHead 2.0", // +4.8 (with the close-start break and the close-range yield)
+            "mov.cruise=1.5,mov.stop-go=0,pow.cap=2 paulk.PaulV3 1.7", // +1.3
+            // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
+            "shd.cross=1 cx.CigaretBH 1.03", // +20.7
+            "shd.cross=1 cx.mini.Cigaret 1.31", // +6.1
+            // pc-locks round 70 (BENCH-388, PRs #1399, #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "shd.cross=1 myl.micro.Avipes 1.00", // +2.0
+            "shd.cross=1 tobe.calypso.Calypso 4.1", // +2.5
+            "shd.cross=1 jbot.Rabbit2 1.1", // +1.5
+            "shd.cross=1 shu.nitro.LENIN .T34", // +3.2
         };
     }
 }

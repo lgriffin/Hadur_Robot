@@ -1,0 +1,27 @@
+# pc-flight-export (BENCH-390): a read-only export of the plan-surf flight table for the offline danger scorer (stage S1 of the 1v1 plan). No battles, no robot change, nothing built.
+# What it does: reads the plan traces and truth logs the PC already holds from pc-plan-stp (work/pc-plan-stp-scan, arm pla, the 175,878 flights the AUC 0.50 read was made on) and pc-plan-tie (work/pc-plan-tie-scan, arm pla, about 353,000 flights, no stop records),
+# and writes one row per enemy bullet (opponent, seed, round, wave, plan price, hit, enemy distance, power, lateral and advancing velocity, speed, wall distance, ticks since our reversal, flight time, share of the flight stood still, stop flag) to docs/bench/local as gzip tables.
+#
+# Why it should win (the PC card rule of 2026-11-03): the plan's first three stages fight no battles but need the flights, and they sit on the PC only (the cloud holds the aggregates). The scorer (tools/danger_score.py, research box) must first reproduce today's figures
+# on this table (rank AUC 0.50, cheapest tenth hit 5.6%, dearest tenth 8.6% on the stp table) before any candidate estimate is trusted; without the table nothing in stages S1 and S2 can start.
+# Stop rule: the check step halts the card if a work dir or its truth logs are missing (a rerun of an older card may have moved them): then say which and the export is rebuilt from the dir that exists.
+#
+# Steps for the PC session:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-flight-export --fresh
+# No battles. Allow about 10 minutes. When it ends the card opens the results PR claude/pc-flight-export-results.
+#
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+check | git checkout -q master && test -d work/pc-plan-stp-scan/battles && test -f work/pc-plan-stp-scan/arms.tsv && test -d work/pc-plan-tie-scan/battles && test -f work/pc-plan-tie-scan/arms.tsv && ls work/pc-plan-stp-scan/battles | grep -c -e '-pla$' && ls work/pc-plan-tie-scan/battles | grep -c -e '-pla$'
+
+stp | python3 tools/flight_export.py work/pc-plan-stp-scan pla ${OUT}/pc-flight-export-stp.tsv.gz ${OUT}/pc-flight-export-stp.md
+  after: check
+
+tie | python3 tools/flight_export.py work/pc-plan-tie-scan pla ${OUT}/pc-flight-export-tie.tsv.gz ${OUT}/pc-flight-export-tie.md
+  after: stp
+
+pr | bash tools/open_results_pr.sh claude/pc-flight-export-results "Plan-surf flight tables for the offline danger scorer: pc-plan-stp and pc-plan-tie, one row per enemy bullet" ${OUT}/pc-flight-export-stp.md ${OUT}/pc-flight-export-tie.md ${OUT}/pc-flight-export-stp.tsv.gz ${OUT}/pc-flight-export-tie.tsv.gz
+  after: tie
