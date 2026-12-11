@@ -952,8 +952,7 @@ public final class DuelController {
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
         if (shield != null && shield.active() && shieldDrive(in, orders, level, mayFire)) return;
         // GHOST-1: against an opponent whose config line sets mov.ghost, the wall-bump drive holds body and gun.
-        if (ghostMode > 0 && enemiesTotal <= 1 && (ghostUntil == 0 || in.time() < ghostUntil)
-            && ghostDrive(in, orders, mayFire)) return;
+        if (ghostOn && enemiesTotal <= 1 && ghostDrive(in, orders, mayFire)) return;
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
@@ -1230,10 +1229,8 @@ public final class DuelController {
     private boolean distPinHard;
     /** POW-21: the least gap between real shots against this opponent, in ticks; 0 for none. */
     private int fireGap;
-    /** GHOST-1: the wall-bump drive, 0 off, 1 aims at the last scanned position, 2 at the gun's aim. */
-    private int ghostMode;
-    /** GHOST-1: the drive holds only the first this many ticks of a round (0 for the whole round). */
-    private int ghostUntil;
+    /** GHOST-1: whether the wall-bump drive holds body and gun against this opponent. */
+    private boolean ghostOn;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
@@ -1832,8 +1829,7 @@ public final class DuelController {
         distPinHard = !Double.isNaN(distPin) && stackList.distPinHard(name);
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
-        ghostMode = 0;
-        ghostUntil = 0;
+        ghostOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -1881,7 +1877,7 @@ public final class DuelController {
             distMin, distMax, stopGoTicks, reacquireAfter,
             gunController.opening() == null ? 0 : gunController.opening() == GunController.Opening.MAIN ? 1 : 2,
             surfMover.planMode(), surfMover.planMargin(),
-            ghostMode, ghostUntil};
+            ghostOn ? 1 : 0};
     }
 
     /**
@@ -1930,8 +1926,7 @@ public final class DuelController {
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
-        ghostMode = (int) c.get(Knob.MOV_GHOST, 0);
-        ghostUntil = (int) c.get(Knob.MOV_GHOST_UNTIL, 0);
+        ghostOn = c.on(Knob.MOV_GHOST, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
@@ -2496,14 +2491,14 @@ public final class DuelController {
 
     /**
      * GHOST-1: one tick of the wall-bump drive. It backs off the nearest wall to a run-up, drives at it for four
-     * ticks and fires a power 1.59 shot at the end of the run-up, at the last scanned position or, in mode 2, at
-     * the gun's aim. Returns false (nothing ordered) when the drive has no order for this tick.
+     * ticks and fires a power 1.59 shot at the last scanned position at the end of the run-up. The gun's waves,
+     * ratings and the surf's shadows are not fed: the drive holds body and gun for the battle. Returns false
+     * (the duel drives as usual) while our energy cannot pay for a shot and no run is on.
      */
     private boolean ghostDrive(BotInput in, BotOrders.Builder orders, boolean mayFire) {
+        if (in.energy() <= GhostDrive.POWER + 1 && ghost.run() == 0) return false;
         Point2D.Double me = in.location();
-        double aimAngle = ghostMode == 2 && ticksUntilGunCool(in.gunHeat(), in) <= 4
-            ? gunController.aim(lastGunWave, me, in.time())
-            : DiaUtils.absoluteBearing(me, lastGunWave.targetLocation);
+        double aimAngle = DiaUtils.absoluteBearing(me, lastGunWave.targetLocation);
         GhostDrive.Command c = ghost.tick(new GhostDrive.Situation(in.x(), in.y(), in.heading(), in.velocity(),
             in.energy(), in.gunHeat(), in.gunCoolingRate(), in.gunHeading(), in.gunTurnRemaining(), aimAngle,
             mayFire, fieldWidth, fieldHeight));
@@ -2514,13 +2509,11 @@ public final class DuelController {
         if (c.firePower > 0) {
             orders.fire(c.firePower);
             lastFiredPower = c.firePower;
-            lastGunWave.firingWave = true;
             lastRealBulletFireTime = in.time();
             stats.shotsFired++;
             if (folder != null) folder.ourShot(lastEnemyDistance);
             moveController.ourBulletFired(new OurBullet(in.time(), me, in.gunHeading(), c.firePower));
         }
-        aimedBulletPower = lastGunWave.bulletPower();
         moveController.checkWaves(in.time(), me);
         drainShieldWaveOutcomes();
         if (in.time() - lastScanTime > reacquireAfter) reacquire(in, orders);

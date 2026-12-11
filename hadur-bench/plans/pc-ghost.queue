@@ -1,6 +1,6 @@
 # pc-ghost (BENCH-391): the wall-bump drive (mov.ghost, GHOST-1) against BeepBoop 2.0, the pairing 3.26 wins on rounds and loses on score, and the three other pairings it loses.
-# Cloud lead (11 Dec, 4 seeds, live constant): g1 72.3 and g2 71.9 against master 41.8 and its copy 42.0 on BeepBoop, +30.5 +- 1.4 paired over master; a 3-round truth-log battle shows 290 shots a round at power 1.59 landing 79%.
-# Arms: c master 3.26, aa its A/A copy, g1 (the last scanned position) and g2 (Hadur's own aim) on BeepBoop 2.0 only, 48 seeds from 830000 at the live constant;
+# Cloud lead (11 Dec, 4 seeds, live constant): g1 72.3 (and a variant aiming with Hadur's own gun 71.9, dropped) against master 41.8 and its copy 42.0 on BeepBoop, +30.5 +- 1.4 paired over master; a 3-round truth-log battle shows 290 shots a round at power 1.59 landing 79%.
+# Arms: c master 3.26, aa its A/A copy and g1 (the wall-bump drive) on BeepBoop 2.0 only, 48 seeds from 830000 at the live constant;
 # then c, aa and g1t (the drive on Incognito 1.1, ScalarR and DrussGT 3.1.20) on those three, 12 seeds from 832000. One config line per arm (plans/ghost-*.txt): master plays every other robot as before (CONF-2).
 #
 # Why it should win (the PC card rule of 2026-11-03):
@@ -8,12 +8,12 @@
 #   - The cloud pilot built the same drive in Hadur (GHOST-1) and read 72.3, the same score, on BeepBoop; the card prices it on 48 seeds and asks whether it also pays on the other three, where an observer may read the shot.
 #   - Per-opponent tailoring: one config line, off by default; master is unchanged elsewhere.
 #
-# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 100 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 40 battles, or no battle in 30 minutes. ALERT opens an issue on any stop.
 # A rerun needs a new work directory and new seeds. Leigh starts it once the PC is free:
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ghost --fresh
-# 124 live-match battles + 192 + 108 = 424 battles. Allow about 2 hours. When it ends the card opens the results PR claude/pc-ghost-results.
+# 124 live-match battles + 144 + 108 = 376 battles. Allow about 2 hours. When it ends the card opens the results PR claude/pc-ghost-results.
 #
 set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
@@ -22,7 +22,7 @@ set W = work/pc-ghost
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in g1 g2; do CONFIG=plans/ghost-$a.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && CONFIG=plans/ghost-g1t.txt CONFIG_SUFFIX=g1t bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}g1t.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-ghost-three.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/ghost-g1.txt CONFIG_SUFFIX=g1 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}g1.jar && CONFIG=plans/ghost-g1t.txt CONFIG_SUFFIX=g1t bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}g1t.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-ghost-three.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22400 --arms plans/livematch.arms --out ${W}-livematch --label pc-ghost-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ghost-livematch.md
   after: prep
@@ -36,7 +36,7 @@ bb | ./bench-top20.sh ${C} ${P} --set livematch-bb.txt --seeds 48 --seed-base 83
   watch: field=1
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 100 arms c
+  stop: skips 60 over 40 arms c
   stop: stall 30m
 
 three | ./bench-top20.sh ${C} ${P} --set panel-ghost-three.txt --seeds 12 --seed-base 832000 --arms plans/pc-ghost-three.arms --out ${W}-three --label pc-ghost-three --shuffle-jobs
@@ -46,7 +46,7 @@ three | ./bench-top20.sh ${C} ${P} --set panel-ghost-three.txt --seeds 12 --seed
   stop: dead 8
   stop: stall 30m
 
-gate | set -o pipefail; python3 -c "import csv,sys,collections; n=collections.Counter(); [n.update([(d, r['arm'])]) for d in ('bb','three') for r in csv.DictReader(open('${W}-'+d+'/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; print(dict(n)); need={'bb':48,'three':36}; bad=[k for k,v in n.items() if v < 0.9*need[k[0]]]; sys.exit('an arm lost over 10 percent of its battles: %s' % bad if bad else 0)" && for k in c aa; do for a in g1 g2; do python3 tools/arm_pair.py ${W}-bb/arms.tsv --candidate $a --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-ghost-bb-$a-v$k.md --robots BeepBoop || exit 1; done; python3 tools/arm_pair.py ${W}-three/arms.tsv --candidate g1t --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-ghost-three-g1t-v$k.md --robots Incognito ScalarR DrussGT || exit 1; done
+gate | set -o pipefail; rm -f ${OUT}/*_pc-ghost-*.md && python3 tools/ghost_gate.py ${W}-bb 48 c,aa,g1 BeepBoop && python3 tools/ghost_gate.py ${W}-three 12 c,aa,g1t Incognito,ScalarR,DrussGT && for k in c aa; do python3 tools/arm_pair.py ${W}-bb/arms.tsv --candidate g1 --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-ghost-bb-g1-v$k.md --robots BeepBoop || exit 1; python3 tools/arm_pair.py ${W}-three/arms.tsv --candidate g1t --baseline $k --out ${OUT}/$(date +%Y-%m-%d)_pc-ghost-three-g1t-v$k.md --robots Incognito ScalarR DrussGT || exit 1; done
   after: three
 
 pr | bash tools/open_results_pr.sh claude/pc-ghost-results "BeepBoop wall-bump drive: ghost aim 1 and 2 on 48 seeds, and the drive on Incognito, ScalarR and DrussGT" ${OUT}/pc-ghost-livematch.md ${OUT}/*_pc-ghost-*.md

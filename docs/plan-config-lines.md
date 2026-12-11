@@ -101,8 +101,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.orbit-hold` | 0.05 to 1.5 | margin in radians by which the other side's wall-smoothed heading must be closer to straight away before the orbit that runs while no wave is in the air changes side; the first tick of a round picks afresh (0, the side is picked afresh each tick) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
-| Movement | `mov.ghost` | 0 to 2 | GHOST-1: the wall-bump drive in place of the surf and the gun: 1 fires at the last scanned position, 2 at the gun's aim (0, off) | none |
-| Movement | `mov.ghost-until` | 0 to 2000 | GHOST-1: the drive holds only the first this many ticks of a round (0, the whole round) | none |
+| Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |

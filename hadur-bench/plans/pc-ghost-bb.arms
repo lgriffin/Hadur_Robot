@@ -1,5 +1,4 @@
-# BENCH-391 pc-ghost: master 3.26 (c), its A/A copy (aa) and the wall-bump drive on BeepBoop 2.0 only: g1 aims at the last scanned position, g2 at Hadur's own aim (plans/ghost-g1.txt, ghost-g2.txt).
+# BENCH-391 pc-ghost: master 3.26 (c), its A/A copy (aa) and the wall-bump drive on BeepBoop 2.0 only (g1: plans/ghost-g1.txt).
 c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
 aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
 g1 | hadur117.Hadur 3.26g1 | bisect/hadur117.Hadur_3.26g1.jar
-g2 | hadur117.Hadur 3.26g2 | bisect/hadur117.Hadur_3.26g2.jar

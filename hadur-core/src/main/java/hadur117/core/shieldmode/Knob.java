@@ -21,10 +21,8 @@ public enum Knob {
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
 
-    /** GHOST-1: the wall-bump drive, 0 off, 1 fires at the last scanned position, 2 at the gun's own aim. */
-    MOV_GHOST("mov.ghost", 0, 2, true),
-    /** GHOST-1: the drive holds only the first this many ticks of a round (0 when not set: the whole round). */
-    MOV_GHOST_UNTIL("mov.ghost-until", 0, 2000, true),
+    /** GHOST-1: a switch; the wall-bump drive holds body and gun against this opponent. */
+    MOV_GHOST("mov.ghost", 0, 1, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
