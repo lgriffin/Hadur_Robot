@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """When each arm reverses relative to the pass of the first, middle and last wave of a stack (read-only, no battles).
 
-Usage: python3 tools/stack_timing.py ROWS.tsv BATTLES_DIR [--arms bb c] [--groups danger-classes-11dec.tsv] [--min-stack 3] [--lo -30 --hi 10] [--out F]
+Usage: python3 tools/stack_timing.py ROWS.tsv BATTLES_DIR [--arms bb c] [--groups danger-classes-11dec.tsv] [--min-stack 3]
+                                      [--lo -30 --hi 10] [--max-missing 0.05] [--out F]
 
 ROWS.tsv is tools/bullet_rows.py output; BATTLES_DIR holds <opp>-<seed>-<arm>/truth.log.gz as the bench writes them.
-A wave is a bullet that reached us (why hit or wall). Its pass tick is t0 + flight. For each wave, the waves of the same
-round whose in-air intervals overlap it form its stack; with at least --min-stack waves the wave is ranked first, middle
-or last by pass tick. For each rank and arm it prints, per wave, the share with one of our reversals (our velocity changes
-sign through a tick with movement either side) at each offset from the pass, in 5-tick bins, our mean |speed| at the pass,
-and the share of waves with no reversal in the 30 ticks before the pass. Offsets are reversal tick minus pass tick.
+Wave: a bullet that reached us (why hit or wall). Its pass tick is t0 + round(dist / speed): when the expanding wave
+reaches our distance at the near-fire snapshot, the same for hits and misses (the row's flight ends at the bullet's
+disappearance, which for a miss is long after the pass). On hits the script prints how far that estimate sits from the
+recorded end of the flight. A wave is in the air from t0 to its pass tick. Stack: for each wave, the tick of its life
+with the most waves in the air; if that count is at least --min-stack, the waves in the air then form its stack. The wave
+is FIRST if no wave of the stack passes strictly earlier, LAST if none passes strictly later, MIDDLE otherwise (ties
+share the rank; a wave that is both is dropped). Reversal: our velocity changes sign over a tick pair with movement
+either side. Offsets are reversal tick minus pass tick, in half-open 5-tick bins [lo, hi). A wave is QUIET when none of
+our reversals falls in [pass-30, pass), whatever the chart bounds are. Opponents missing from either arm are dropped,
+logs missing for more than --max-missing of the (arm, opponent, seed) battles stop the read with exit status 2.
 """
 import argparse, collections, csv, gzip, os, sys
 import numpy as np
@@ -36,84 +42,114 @@ def reversals(vt):
     return out
 
 
+def ranks(ws, min_stack):
+    """ws: list of (t0, tpass, hit, revs). Returns {index: 'first'|'middle'|'last'} for waves in a stack of >= min_stack."""
+    ev = sorted(set(w[0] for w in ws))
+    best = {}
+    for i, (t0, tp, _, _) in enumerate(ws):
+        cnt = -1; at = None
+        for t in [t0] + [e for e in ev if t0 < e <= tp]:
+            act = [j for j, w in enumerate(ws) if w[0] <= t <= w[1]]
+            if len(act) > cnt:
+                cnt, at = len(act), act
+        best[i] = at if cnt >= min_stack else None
+    out = {}
+    for i, st in best.items():
+        if st is None:
+            continue
+        tp = ws[i][1]
+        earlier = any(ws[j][1] < tp for j in st); later = any(ws[j][1] > tp for j in st)
+        if not earlier and not later:
+            continue
+        out[i] = "first" if not earlier else "last" if not later else "middle"
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rows"); ap.add_argument("battles")
     ap.add_argument("--arms", nargs="+", default=["bb", "c"]); ap.add_argument("--min-stack", type=int, default=3)
-    ap.add_argument("--groups"); ap.add_argument("--lo", type=int, default=-30); ap.add_argument("--hi", type=int, default=10); ap.add_argument("--out")
+    ap.add_argument("--groups"); ap.add_argument("--lo", type=int, default=-30); ap.add_argument("--hi", type=int, default=10)
+    ap.add_argument("--max-missing", type=float, default=0.05); ap.add_argument("--out")
     a = ap.parse_args()
     groups = {}
     if a.groups:
         for r in csv.DictReader(open(a.groups, newline=""), delimiter="\t"):
             groups[r["opp"].replace(" ", "_")] = r["group"]
-    waves = collections.defaultdict(list); revs_of = {}
+    waves = collections.defaultdict(list); diff = []
     with open(a.rows, newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r["arm"] not in a.arms or r["why"] not in ("hit", "wall"):
                 continue
             if groups and r["opp"].replace(" ", "_") not in groups:
                 continue
-            t0 = int(r["t0"]); w = (t0, t0 + int(r["flight"]), r["why"] == "hit")
-            waves[(r["arm"], r["opp"], r["seed"], r["round"])].append(w); revs_of[(r["arm"], r["opp"], r["seed"], r["round"], w)] = float(r["revs"])
-    edges = list(range(a.lo, a.hi + 1, 5))
-    nr = collections.defaultdict(lambda: [0, 0, 0, 0]); revpf = collections.defaultdict(list)
-    hist = {}; spd = collections.defaultdict(list); norev = collections.defaultdict(list); hit = collections.defaultdict(list)
-    cache = {}
+            t0 = int(r["t0"]); vb = 20 - 3 * float(r["pow"])
+            tp = t0 + int(round(float(r["dist"]) / vb))
+            if r["why"] == "hit":
+                diff.append(abs(t0 + int(r["flight"]) - tp))
+            waves[(r["arm"], r["opp"], r["seed"], r["round"])].append((t0, tp, r["why"] == "hit", float(r["revs"])))
+    opps = {arm: {k[1] for k in waves if k[0] == arm} for arm in a.arms}
+    common = set.intersection(*opps.values()) if all(opps.values()) else set()
+    dropped = set.union(*opps.values()) - common if opps else set()
+    waves = {k: v for k, v in waves.items() if k[1] in common}
+    battles = sorted({(k[0], k[1], k[2]) for k in waves})
+    missing = [b for b in battles if not os.path.exists(os.path.join(a.battles, "%s-%s-%s" % (b[1], b[2], b[0]), "truth.log.gz"))]
+    out = ["coverage: %d opponents in both arms (%d dropped for one arm only), %d (arm, opponent, seed) battles, %d without a truth log" % (
+        len(common), len(dropped), len(battles), len(missing))]
+    if diff:
+        out.append("pass tick estimate v recorded end of flight on hits: mean abs difference %.2f ticks, share within 2 ticks %.3f" % (np.mean(diff), np.mean(np.array(diff) <= 2)))
+    if battles and len(missing) / len(battles) > a.max_missing:
+        print("\n".join(out)); print("too many missing truth logs: finish the upstream scan first", file=sys.stderr); sys.exit(2)
+    edges = list(range(a.lo, a.hi, 5))
+    acc = collections.defaultdict(lambda: {"n": 0, "hist": np.zeros(len(edges)), "spd": [], "revpf": [], "quiet": [0, 0, 0, 0]})
+    cur_key = None; vel = None
     for (arm, opp, seed, rnd), ws in sorted(waves.items()):
         if len(ws) < a.min_stack:
             continue
-        key = (arm, opp, seed)
-        if key not in cache:
+        if (arm, opp, seed) != cur_key:
+            cur_key = (arm, opp, seed)
             p = os.path.join(a.battles, "%s-%s-%s" % (opp, seed, arm), "truth.log.gz")
-            if not os.path.exists(p):
-                cache[key] = None
-            else:
-                v = load_vel(p); cache[key] = v
-        v = cache[key]
-        if v is None or int(rnd) not in v:
+            vel = load_vel(p) if os.path.exists(p) else None
+        if vel is None or int(rnd) not in vel:
             continue
-        vt = v[int(rnd)]; rev = reversals(vt)
-        for t0, tp, h in ws:
-            stack = sorted(w for w in ws if w[0] <= tp and w[1] >= t0)
-            if len(stack) < a.min_stack:
-                continue
-            order = sorted(stack, key=lambda w: w[1])
-            rank = order.index((t0, tp, h))
-            pos = "first" if rank == 0 else "last" if rank == len(order) - 1 else "middle"
-            offs = [t - tp for t in rev if a.lo <= t - tp <= a.hi]
-            hh = hist.setdefault((pos, arm), np.zeros(len(edges)))
-            hist.setdefault((pos, arm, "n"), [0])[0] += 1
-            for o in offs:
-                hh[min((o - a.lo) // 5, len(edges) - 1)] += 1
-            if tp in vt: spd[(pos, arm)].append(abs(vt[tp]))
-            norev[(pos, arm)].append(not any(-30 <= o < 0 for o in offs))
-            hit[(pos, arm)].append(h)
-            revpf[(pos, arm)].append(revs_of[(arm, opp, seed, rnd, (t0, tp, h))])
+        vt = vel[int(rnd)]; rev = reversals(vt)
+        for i, pos in ranks(ws, a.min_stack).items():
+            t0, tp, h, rv = ws[i]
+            offs = [t - tp for t in rev]
             quiet = not any(-30 <= o < 0 for o in offs)
             for lab in ("all", groups.get(opp, "-")):
-                c = nr[(lab, arm)]
-                if quiet: c[0] += 1; c[1] += h
-                else: c[2] += 1; c[3] += h
-    out = ["bins are reversal tick minus pass tick, 5 ticks wide from %d; cells are reversals per wave in the bin" % a.lo]
-    out.append("%-7s %-4s %6s " % ("rank", "arm", "waves") + " ".join("%6d" % e for e in edges) + "   |spd|  norev30  hit")
-    for pos in ("first", "middle", "last"):
+                c = acc[(lab, pos, arm)]
+                c["n"] += 1
+                for o in offs:
+                    if a.lo <= o < a.hi:
+                        c["hist"][(o - a.lo) // 5] += 1
+                if tp in vt: c["spd"].append(abs(vt[tp]))
+                c["revpf"].append(rv)
+                q = c["quiet"]
+                if quiet: q[0] += 1; q[1] += h
+                else: q[2] += 1; q[3] += h
+    labs = ["all"] + sorted(set(groups.values()))
+    for lab in labs:
+        out.append("")
+        out.append("== %s: reversals per wave in 5-tick bins [start, start+5) of reversal tick minus pass tick" % lab)
+        out.append("%-7s %-4s %6s " % ("rank", "arm", "waves") + " ".join("%6d" % e for e in edges) + "   |spd| revs/flt")
+        for pos in ("first", "middle", "last"):
+            for arm in a.arms:
+                c = acc.get((lab, pos, arm))
+                if not c or not c["n"]: continue
+                out.append("%-7s %-4s %6d " % (pos, arm, c["n"]) + " ".join("%6.3f" % (x / c["n"]) for x in c["hist"]) +
+                           "   %5.2f  %5.2f" % (np.mean(c["spd"]) if c["spd"] else float("nan"), np.mean(c["revpf"])))
+        out.append("hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]")
         for arm in a.arms:
-            if (pos, arm, "n") not in hist: continue
-            n = hist[(pos, arm, "n")][0]
-            out.append("%-7s %-4s %6d " % (pos, arm, n) + " ".join("%6.3f" % (x / n) for x in hist[(pos, arm)]) +
-                       "   %5.2f  %6.3f  %.3f" % (np.mean(spd[(pos, arm)]), np.mean(norev[(pos, arm)]), np.mean(hit[(pos, arm)])))
-    out.append("")
-    out.append("reversals per flight (rows' revs, whole flight) by stack position: " + "  ".join(
-        "%s/%s %.2f" % (pos, arm, np.mean(revpf[(pos, arm)])) for pos in ("first", "middle", "last") for arm in a.arms if revpf[(pos, arm)]))
-    out.append("hit rate of waves in a stack, no reversal in the 30 ticks before the pass (quiet) against with one; n in brackets")
-    out.append("%-8s %-4s %20s %20s" % ("set", "arm", "quiet", "reversed"))
-    for lab in ["all"] + sorted({g for g in groups.values()}):
-        for arm in a.arms:
-            c = nr[(lab, arm)]
-            if c[0] + c[2] == 0: continue
-            out.append("%-8s %-4s %12.4f [%5d] %12.4f [%5d]" % (lab, arm, c[1] / max(c[0], 1), c[0], c[3] / max(c[2], 1), c[2]))
+            q = [0, 0, 0, 0]
+            for pos in ("first", "middle", "last"):
+                c = acc.get((lab, pos, arm))
+                if c: q = [x + y for x, y in zip(q, c["quiet"])]
+            if q[0] + q[2]:
+                out.append("  %-4s quiet %.4f [%d]  reversed %.4f [%d]" % (arm, q[1] / max(q[0], 1), q[0], q[3] / max(q[2], 1), q[2]))
     print("\n".join(out))
-    if a.out: open(a.out, "w").write("\n".join(out) + "\n")
+    if a.out:
+        open(a.out, "w").write("\n".join(out) + "\n")
 
 
 if __name__ == "__main__":
