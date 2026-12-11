@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 73 (BENCH-394): mov.lock-at=1 on jam.RaikoMX 0.32, 48 fresh PC seeds, padded with twelve robots for the A/A check
+# 1v1 cloud locks, round 73 (BENCH-401): mov.lock-at=1 on jam.RaikoMX 0.32, 48 fresh PC seeds, padded with twelve robots for the A/A check
 jam.RaikoMX 0.32 | rank57-band3 | jam.RaikoMX_0.32.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
