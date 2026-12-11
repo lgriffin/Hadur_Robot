@@ -168,6 +168,14 @@ def run(path, arm, opp, seed, out):
                 if dm < miss:
                     miss = dm
                     gfme = nrel(brg(origin, m) - b0) * sgn / mea
+            # gfw: our guess factor on the tick the expanding wave first reaches our body, 26 px short of our centre (the hit box corner) (origin, speed and our path only,
+            # never the bullet's heading, so it is the same whatever the bullet did): for the position-shuffle read
+            gfw = float('nan')
+            for k in range(i0, i1 + 1):
+                tk = ticks[k]; m = tk[1]
+                if vb * (tk[0] - b.t0 + 1) >= dist(origin, m) - 26.0:
+                    gfw = nrel(brg(origin, m) - b0) * sgn / mea
+                    break
             wall = min(me1[0], W - me1[0], me1[1], H - me1[1])
             ewall = min(origin[0], W - origin[0], origin[1], H - origin[1])
             inair = sum(1 for x in bl1 if x[0] == 'E')
@@ -178,9 +186,9 @@ def run(path, arm, opp, seed, out):
                 '%.1f' % min(fits['cir1'], fits['cir2']),
                 '%.2f' % me1[3], '%.2f' % lat, '%.2f' % adv, '%.2f' % (me1[3] - me2[3]), '%.0f' % wall, '%.0f' % ewall,
                 b.t0 - lastrev.get(b.t0 - 1, 0), tend - b.t0, revs, '%.2f' % (stopped / max(1, n)),
-                '%.1f' % me1[4], '%.1f' % en1[4], inair, ours, '%.1f' % en1[3], endt, '%.1f' % oerr, '%.1f' % ticks[i1][2][4], '%.1f' % dist((ticks[i1][1][0],ticks[i1][1][1]),(ticks[i1][2][0],ticks[i1][2][1])))) + '\n')
+                '%.1f' % me1[4], '%.1f' % en1[4], inair, ours, '%.1f' % en1[3], endt, '%.1f' % oerr, '%.1f' % ticks[i1][2][4], '%.1f' % dist((ticks[i1][1][0],ticks[i1][1][1]),(ticks[i1][2][0],ticks[i1][2][1])), '%.3f' % gfw)) + '\n')
 
-HDR = 'arm opp seed round t0 why pow dist gf gfme miss cls ehot elin ecir vel lat adv acc wall ewall sincerev flight revs stopfrac myE enE inair ours envel endt oerr enEend distend'.split()
+HDR = 'arm opp seed round t0 why pow dist gf gfme miss cls ehot elin ecir vel lat adv acc wall ewall sincerev flight revs stopfrac myE enE inair ours envel endt oerr enEend distend gfw'.split()
 
 def main():
     work, outp = sys.argv[1], sys.argv[2]
