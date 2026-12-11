@@ -1,0 +1,4 @@
+# pc-locks72 (BENCH-389) round 72: c is master, aa its A/A copy; cx puts one more robot on the shield list with shd.cross=1 (SHIELD-42).
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+cx | hadur117.Hadur 3.26mtcx | bisect/hadur117.Hadur_3.26mtcx.jar
