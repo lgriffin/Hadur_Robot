@@ -147,6 +147,9 @@ public class SurfMover {
     private int planMode;
     /** MOVE-93 bench read: where the per-tick PLN record goes, null for none. */
     private java.util.function.Consumer<String> planTrace;
+    /** MOVE-93 bench read: also record every family path's price and footprint the first tick a wave is surfed. */
+    private boolean planTraceAll;
+    private Wave planTraceAllWave;
     /** MOVE-93: the incumbent plan: kept from tick to tick unless a plan undercuts it by the margin, cleared on a new wave and each round. */
     private CommittedPlan plan;
     /** MOVE-93: how much less danger than the incumbent's an alternative needs, as a share of it. */
@@ -1105,6 +1108,11 @@ public class SurfMover {
     /** Floor ties go to the plan on the current side with the fewest flips, and the stop must win strictly. */
     public static final int PLAN_TIE = 512;
 
+    /** MOVE-93 bench read: {@code true} adds a PLA record per family path on the first tick of each surfed wave. */
+    public void setPlanTraceAll(boolean all) {
+        planTraceAll = all;
+    }
+
     /** MOVE-93 bench read: sends a PLN record each tick the plan surf drives (null stops it). */
     public void setPlanTrace(java.util.function.Consumer<String> sink) {
         planTrace = sink;
@@ -1199,6 +1207,15 @@ public class SurfMover {
         for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
+            if (planTrace != null && planTraceAll && planTraceAllWave != surfWave) {
+                // PLA,time,waveFireTime,firstSide,flips(;),price,low,high: the path's price and the firing angles it leaves hit
+                StringBuilder fa = new StringBuilder();
+                for (int f : candidate.flips()) fa.append(fa.length() == 0 ? "" : ";").append(f);
+                PlanInterval pi = lastChain.isEmpty() ? null : lastChain.get(0);
+                planTrace.accept("PLA," + myState.time + "," + surfWave.fireTime + "," + candidate.firstSide() + ","
+                    + (fa.length() == 0 ? "-" : fa) + "," + String.format(java.util.Locale.ROOT, "%.5f", d) + ","
+                    + (pi == null || pi.wave != surfWave ? "," : String.format(java.util.Locale.ROOT, "%.5f,%.5f", pi.low, pi.high)));
+            }
             if (candidate.flipCount() == 0) bestSteady = Math.min(bestSteady, d);
             double score = Math.max(d, planFloor);
             boolean tieWin = (planMode & PLAN_TIE) != 0 && bestPlan != null && score == bestScore
@@ -1210,6 +1227,7 @@ public class SurfMover {
                 bestChain = lastChain;
             }
         }
+        planTraceAllWave = surfWave;
         if (plan == null || noCommit ? bestPlan != null : bestScore < bar) {
             chosen = bestPlan;
             chosenChain = bestChain;
