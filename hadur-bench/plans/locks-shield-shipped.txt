@@ -27,3 +27,6 @@ tm.Yuugao 1.0
 # round 57 (PR #1285)
 stelo.MoojukNano 1.2
 apc.botM 3.0
+# pc-cigaret (PR #1406)
+cx.CigaretBH 1.03
+cx.mini.Cigaret 1.31
