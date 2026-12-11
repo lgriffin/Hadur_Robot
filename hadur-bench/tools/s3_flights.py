@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per enemy bullet: three-option surf price (SRF trace) + shadow cover of us at wave pass, from truth logs.
 
-  python3 flights.py WORK OUT.tsv [ARMS]
+  python3 s3_flights.py WORK OUT.tsv [ARMS]
 
 Needs arms run with mov.plan-trace=1 (SRF lines) and truth logs. Columns:
  arm opp seed round t0 power dist why hit shotdown price pricemin pick cover ours_air pass
