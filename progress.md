@@ -1,6 +1,6 @@
 # Queue pc-ghost-probe: progress
 
-Updated 2026-12-11 14:22:45 PC time (14:22 UTC), runner pid 151664.
+Updated 2026-12-11 14:37:57 PC time (14:37 UTC), runner pid 151664.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -34,23 +34,23 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### probe
 
-**1018 of 2424 battles** (42%), 0 failed. Running 51 min, 1172 battles/h, about 1.2 h left (ends ~15:34 PC time). Last battle 0 min ago.
-Skipped turns a battle: 26.5 overall, first 100 29.5, last 100 11.5; engine disables 282.
+**1278 of 2424 battles** (53%), 0 failed. Running 1.1 h, 1104 battles/h, about 1.0 h left (ends ~15:40 PC time). Last battle 0 min ago.
+Skipped turns a battle: 22.7 overall, first 100 29.5, last 100 5.9; engine disables 298.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 509 | 0 | 94.13 | - | - | - | 34.9 |
-| gall | 509 | 0 | 42.53 | -51.75 (506 robots) | ±3.22 | -56.69 .. -46.82 | 18.1 |
+| c | 640 | 0 | 94.13 | - | - | - | 29.8 |
+| gall | 638 | 0 | 42.09 | -52.10 (636 robots) | ±2.82 | -56.42 .. -47.77 | 15.6 |
 
 APS = mean difference over the robots read x 1212 panel robots / 1212 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 60` | halt | ok | 0 failed of 1018 |
+| `fails 60` | halt | ok | 0 failed of 1278 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1406 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1146 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -66,4 +66,5 @@ Stopping now would leave 1406 battles unrun (about 1.2 h); every battle already 
 13:31:57 start probe
 13:31:57 watching probe: 3 stop rule(s)
 13:54:28 progress probe: 462/2424 (19%) battles, 1234/h, ETA 1.6 h, 0 failed, skips 35.2/battle (last 100), gall -49.05
+14:24:47 progress probe: 1048/2424 (43%) battles, 1148/h, ETA 1.2 h, 0 failed, skips 6.5/battle (last 100), gall -51.42
 ```
