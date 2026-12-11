@@ -1,6 +1,6 @@
 # Queue pc-ghost-probe: progress
 
-Updated 2026-12-11 15:39:30 PC time (15:39 UTC), runner pid 151664.
+Updated 2026-12-11 15:54:40 PC time (15:54 UTC), runner pid 151664.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -34,23 +34,23 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### probe
 
-**2162 of 2424 battles** (89%), 0 failed. Running 2.1 h, 870 battles/h, about 18 min left (ends ~15:57 PC time). Last battle 0 min ago.
-Skipped turns a battle: 17.5 overall, first 100 29.5, last 100 27.8; engine disables 394.
+**2396 of 2424 battles** (99%), 0 failed. Running 2.4 h, 940 battles/h, about 2 min left (ends ~15:56 PC time). Last battle 0 min ago.
+Skipped turns a battle: 18.8 overall, first 100 29.5, last 100 28.3; engine disables 468.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1081 | 0 | 94.08 | - | - | - | 23.5 |
-| gall | 1081 | 0 | 40.96 | -53.17 (1077 robots) | ±2.15 | -56.46 .. -49.87 | 11.6 |
+| c | 1200 | 0 | 94.03 | - | - | - | 25.4 |
+| gall | 1196 | 0 | 40.97 | -53.04 (1194 robots) | ±2.05 | -56.18 .. -49.90 | 12.2 |
 
 APS = mean difference over the robots read x 1212 panel robots / 1212 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 60` | halt | ok | 0 failed of 2162 |
+| `fails 60` | halt | ok | 0 failed of 2396 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 262 battles unrun (about 18 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 28 battles unrun (about 2 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
