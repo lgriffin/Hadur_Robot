@@ -5,7 +5,9 @@
 
 ROWS.tsv is dodge-study/bullet_rows.py output (one row per enemy bullet, any arms). Per arm and opponent,
 on the bullets that reached our wave (why hit or wall; bullet-hit-bullet 'bhb' rows are counted apart):
-  observed  hit share, a bullet hits when the guess factor we stood at (gfme) lies within our half width
+  observed  hit share, a bullet hits when the guess factor we stood at when the wave reached us (gfw; older
+            files only have gfme, our closest approach to the bullet, which is chosen with the bullet's own
+            heading and so flatters the observed share) lies within our half width
             of the bullet's (gf): |gf - gfme| <= atan(18 / dist) / asin(8 / speed)
   expected  the same share if our spot were independent of the bullet: each bullet paired with every other
             bullet's spot of the same opponent, power band and distance band (an exact permutation mean)
@@ -36,7 +38,7 @@ def read(path):
             if r["why"] not in ("hit", "wall"):
                 continue
             try:
-                gf, gfme, pw, dist = float(r["gf"]), float(r["gfme"]), float(r["pow"]), float(r["dist"])
+                gf, gfme, pw, dist = float(r["gf"]), float(r.get("gfw") or r["gfme"]), float(r["pow"]), float(r["dist"])
             except ValueError:
                 continue
             if gfme != gfme:
