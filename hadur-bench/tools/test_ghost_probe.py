@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 TOOL = os.path.join(os.path.dirname(__file__), "ghost_probe.py")
-HEAD = ["arm", "opponent", "side", "shots_1.0-1.7", "hit_pct_1.0-1.7", "score_share"]
+HEAD = ["arm", "opponent", "side", "battles", "rounds", "bump_shots", "bump_hit_pct", "score_share"]
 
 
 class GhostProbeTest(unittest.TestCase):
@@ -15,9 +15,10 @@ class GhostProbeTest(unittest.TestCase):
         with open(d + "/cells.tsv", "w", newline="", encoding="utf8") as f:
             w = csv.writer(f, delimiter="\t")
             w.writerow(HEAD)
-            w.writerows([["gall", "A", "us", 30, 76.9, 77.5], ["c", "A", "us", 0.1, "", 36.0],
-                         ["gall", "B", "us", 9, 3.0, 2.0], ["c", "B", "us", 0.1, "", 42.0],
-                         ["gall", "C", "us", 1, 90.0, 50.0], ["c", "C", "us", 0.1, "", 50.0]])
+            w.writerows([["gall", "A", "us", 1, 8, 240, 76.9, 77.5], ["c", "A", "us", 1, 8, 0, "", 36.0],
+                         ["gall", "B", "us", 1, 8, 72, 3.0, 2.0], ["c", "B", "us", 1, 8, 0, "", 42.0],
+                         ["gall", "C", "us", 1, 8, 8, 90.0, 50.0], ["c", "C", "us", 1, 8, 0, "", 50.0],
+                         ["gall", "D", "us", 1, 8, 240, 80.0, 70.0]])
         out = subprocess.run([sys.executable, TOOL, d + "/cells.tsv", d + "/read"], capture_output=True, text=True)
         self.assertEqual(0, out.returncode, out.stderr)
         rows = list(csv.DictReader(open(d + "/read.tsv"), delimiter="\t"))
@@ -25,6 +26,10 @@ class GhostProbeTest(unittest.TestCase):
         self.assertEqual("True", rows[0]["candidate"])
         self.assertEqual("False", rows[1]["candidate"], "a robot that dodges is no candidate")
         self.assertEqual("False", rows[2]["candidate"], "a hit rate on under 3 shots a round is no candidate")
+        d_row = [r for r in rows if r["opponent"] == "D"][0]
+        self.assertEqual("False", d_row["candidate"], "no master battle, no candidate")
+        self.assertEqual("False", d_row["paired"])
+        self.assertIn("no master battle", open(d + "/read.md").read())
 
 
 if __name__ == "__main__":
