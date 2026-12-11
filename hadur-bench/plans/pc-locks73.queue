@@ -1,4 +1,4 @@
-# 1v1, cloud locks to the PC (BENCH-394), round 73: 48 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-401), round 73: 48 fresh seeds at the live turn time.
 # Round 73 carries one lever, the flattener lock-at line (MOVE-103, mov.lock-at=1, arm la, a config line only), on one robot that held on the cloud. Cloud 20 seeds pooled: jam.RaikoMX 0.32 87.1 v master 76.5 and A/A 76.6.
 # Cause: MOVE-103 switches the flattener views on while heavy hits cluster; on this robot (a learning gun that hits 12% at 150-300 px) that is the lever that held.
 # Needs the MOVE-103 knob merged to master before it starts.
