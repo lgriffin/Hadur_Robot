@@ -1,6 +1,6 @@
 # Queue pc-locks71: progress
 
-Updated 2026-12-11 08:15:37 PC time (08:15 UTC), runner pid 106756.
+Updated 2026-12-11 08:30:50 PC time (08:30 UTC), runner pid 106756.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**990 of 2112 battles** (47%), 0 failed. Running 20 min, 2953 battles/h, about 23 min left (ends ~08:38 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.9 overall, first 100 12.1, last 100 13.4; engine disables 4.
+**1705 of 2112 battles** (81%), 0 failed. Running 35 min, 2884 battles/h, about 8 min left (ends ~08:39 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.7 overall, first 100 12.1, last 100 11.8; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 493 | 0 | 86.00 | - | - | - | 12.0 |
-| aa | 497 | 0 | 85.95 | -0.00 (22 robots) | ±0.01 | -0.01 .. +0.01 | 11.8 |
+| c | 854 | 0 | 86.20 | - | - | - | 11.8 |
+| aa | 851 | 0 | 86.23 | +0.00 (22 robots) | ±0.01 | -0.01 .. +0.01 | 11.7 |
 
 APS = mean difference over the robots read x 22 panel robots / 1217 pairings.
-A/A: aa - c -0.06 pts over 22 robots; 1% band ±0.52 (inside).
+A/A: aa - c +0.03 pts over 22 robots; 1% band ±0.40 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 990 |
+| `fails 30` | halt | ok | 0 failed of 1705 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 17.4 a battle over the last 24 (first 24: 13.2) |
+| `skips 60 over 24` | halt | ok | 11.3 a battle over the last 24 (first 24: 13.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1122 battles unrun (about 23 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 407 battles unrun (about 8 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -69,4 +69,5 @@ Stopping now would leave 1122 battles unrun (about 23 min); every battle already
 07:55:30 livematch exit=0 in 509 s
 07:55:30 start lock
 07:55:30 watching lock: 4 stop rule(s)
+08:17:39 progress lock: 1082/2112 (51%) battles, 2931/h, ETA 21 min, 0 failed, skips 11.5/battle (last 100), aa -0.00
 ```
