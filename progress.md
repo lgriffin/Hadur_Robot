@@ -1,12 +1,12 @@
 # Queue pc-orbit-hold: progress
 
-Updated 2026-12-11 04:18:49 PC time (04:18 UTC), runner pid 153564.
+Updated 2026-12-11 04:29:00 PC time (04:29 UTC), runner pid 153564.
 
 - `prep` done, exit 0 in 5 min
 - `livematch` done, exit 0 in 8 min
-- `screen` running
-- `gate` pending
-- `pr` pending
+- `screen` done, exit 0 in 1.2 h
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,17 +34,17 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**1595 of 1600 battles** (100%), 0 failed. Running 1.0 h, 934 battles/h, about 0 min left (ends ~04:19 PC time). Last battle 1 min ago.
-Skipped turns a battle: 11.9 overall, first 100 12.9, last 100 11.1; engine disables 4.
+**1600 of 1600 battles** (100%), 0 failed. Running 1.2 h, 416 battles/h, about 0 min left (ends ~04:28 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.8 overall, first 100 12.9, last 100 11.0; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 199 | 0 | 81.60 | - | - | - | 11.7 |
+| c | 200 | 0 | 81.60 | - | - | - | 11.7 |
 | aa | 200 | 0 | 81.75 | +0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 11.8 |
 | oh01 | 200 | 0 | 81.43 | -0.01 (25 robots) | ±0.01 | -0.02 .. +0.01 | 12.1 |
-| oh02 | 199 | 0 | 81.71 | +0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 12.2 |
-| oh03 | 198 | 0 | 81.43 | -0.01 (25 robots) | ±0.01 | -0.02 .. +0.01 | 11.8 |
-| oh04 | 199 | 0 | 81.67 | -0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 11.6 |
+| oh02 | 200 | 0 | 81.70 | +0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 12.2 |
+| oh03 | 200 | 0 | 81.40 | -0.01 (25 robots) | ±0.01 | -0.02 .. +0.01 | 11.8 |
+| oh04 | 200 | 0 | 81.66 | -0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 11.6 |
 | oh05 | 200 | 0 | 81.70 | +0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 11.9 |
 | oh06 | 200 | 0 | 81.78 | +0.00 (25 robots) | ±0.01 | -0.02 .. +0.02 | 11.7 |
 
@@ -53,19 +53,16 @@ A/A: aa - c +0.15 pts over 25 robots; 1% band ±0.83 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1595 |
+| `fails 30` | halt | ok | 0 failed of 1600 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 10.7 a battle over the last 24 (first 24: 15.6) |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `skips 60 over 24` | halt | ok | 10.3 a battle over the last 24 (first 24: 15.6) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 5 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-03:03:00 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-03:03:00 start prep
-03:03:03 progress pushed to origin claude/pc-orbit-hold-progress (every 15 min)
 03:08:06 prep exit=0 in 305 s
 03:08:06 start livematch
 03:08:06 watching livematch: 3 stop rule(s)
@@ -75,4 +72,10 @@ Stopping now would leave 5 battles unrun (about 0 min); every battle already fou
 03:16:00 watching screen: 4 stop rule(s)
 03:39:23 progress screen: 840/1600 (52%) battles, 2157/h, ETA 21 min, 0 failed, skips 11.9/battle (last 100), aa +0.01, oh01 -0.02, oh02 +0.00, oh03 +0.00, oh04 -0.01, oh05 -0.02, oh06 -0.00
 04:09:43 progress screen: 1588/1600 (99%) battles, 1478/h, ETA 0 min, 0 failed, skips 11.3/battle (last 100), aa +0.00, oh01 -0.00, oh02 +0.00, oh03 -0.00, oh04 -0.00, oh05 +0.00, oh06 +0.00
+04:28:45 screen exit=0 in 4365 s
+04:28:45 start gate
+04:28:49 gate exit=0 in 3 s
+04:28:49 start pr
+04:29:00 pr exit=0 in 11 s
+04:29:00 ALLDONE
 ```
