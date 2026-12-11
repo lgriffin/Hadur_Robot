@@ -39,6 +39,9 @@ body=$(mktemp)
     for f in "$@"; do
         echo "## \`$f\`"
         echo
+        case "$f" in
+            *.gz) printf '(a gzip table, %s bytes; it is in the branch)\n' "$(wc -c < "$f")"; echo; continue ;;
+        esac
         head -c "$per" "$f"
         [ "$(wc -c < "$f")" -gt "$per" ] && printf '\n\n_(cut at %s bytes; the full report is in the branch)_\n' "$per"
         echo
