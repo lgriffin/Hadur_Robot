@@ -1,15 +1,22 @@
 {
  "plan": "pc-locks68",
- "updated": 1796967375.4362397,
+ "updated": 1796968283.691706,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 98,
+   "end": "2026-12-11T05:37:54"
   },
   "livematch": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 513,
+   "end": "2026-12-11T05:46:28"
   },
   "lock": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-11T05:46:28"
   },
   "stage": {
    "status": "pending"
@@ -24,5 +31,159 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1796967474.403826,
+   "updated": 1796967988.0341558,
+   "elapsed": 513.6303298473358,
+   "expected": 124,
+   "panel": 31,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 62,
+     "failed": 0,
+     "level": 69.7308064516129,
+     "skips": 11.129032258064516,
+     "fresh": 62,
+     "scored": 62,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 62,
+     "failed": 0,
+     "level": 84.01387096774194,
+     "skips": 0.7419354838709677,
+     "fresh": 62,
+     "scored": 62,
+     "diff": 14.283064516129034,
+     "n": 31,
+     "ci95": 2.7779611554524872,
+     "half_stop": 4.25198136038646,
+     "scale": 0.025472473294987676
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 612 h before this step started: check it is not stale",
+    "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 599 h before this step started: check it is not stale"
+   ],
+   "battles": 124,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 869.1075547129034,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 4.10608172416687,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 124"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 5.935483870967742,
+   "skips_last100": 6.18
+  },
+  {
+   "step": "lock",
+   "started": 1796967988.051771,
+   "updated": 1796968283.4602396,
+   "elapsed": 295.4084687232971,
+   "expected": 1248,
+   "panel": 13,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 100,
+     "failed": 0,
+     "level": 80.53972904872904,
+     "skips": 11.12,
+     "fresh": 100,
+     "scored": 100,
+     "diff": null
+    },
+    {
+     "arm": "aa",
+     "battles": 101,
+     "failed": 0,
+     "level": 80.4624884004884,
+     "skips": 10.98019801980198,
+     "fresh": 101,
+     "scored": 101,
+     "diff": -0.07724064824064888,
+     "n": 13,
+     "ci95": 1.017436201990705,
+     "half_stop": 1.5573003091694464,
+     "scale": 0.010682004930156122
+    }
+   ],
+   "aa": {
+    "diff": -0.07724064824064888,
+    "ci": 1.017436201990705,
+    "n": 13,
+    "band": 1.1646810950081172,
+    "ok": true,
+    "band_stop": 1.5573003091694464,
+    "band_from": "observed spread"
+   },
+   "warnings": [],
+   "battles": 201,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 2449.4896951575915,
+   "eta": 1538.7694863347865,
+   "fraction": 0.16105769230769232,
+   "last_battle_age": 0.2722437381744385,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 201"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24",
+     "action": "halt",
+     "state": "ok",
+     "detail": "11.0 a battle over the last 24 (first 24: 14.1)"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 11.049751243781095,
+   "skips_last100": 10.29
+  }
+ ]
 }
