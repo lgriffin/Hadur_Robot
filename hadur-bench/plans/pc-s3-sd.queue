@@ -37,7 +37,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-danger-s3.txt --seeds 12 --seed-ba
   stop: skips 60 over 100 arms c
   stop: stall 30m
 
-read | python3 tools/s3_flights.py ${W}-scan ${W}-flights.tsv && python3 tools/s3_read.py ${W}-scan panel-danger-s3.txt cal,c,aa ${W}-flights.tsv > ${OUT}/pc-s3-sd-read.md || exit 1
+read | python3 tools/s3_flights.py ${W}-scan ${W}-flights.tsv && python3 tools/s3_read.py ${W}-scan panel-danger-s3.txt sd,c,aa ${W}-flights.tsv > ${OUT}/pc-s3-sd-read.md || exit 1
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-s3-sd-results "S3 screen: the shadow-discounted danger price on the 60-robot panel, v master and its A/A copy" ${OUT}/pc-s3-sd-livematch.md ${OUT}/pc-s3-sd-read.md

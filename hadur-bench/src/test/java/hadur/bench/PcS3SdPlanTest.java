@@ -23,6 +23,7 @@ class PcS3SdPlanTest {
         assertTrue(arms.contains("\nc | ") && arms.contains("\naa | ") && arms.contains("\nsd | "), "c, aa and sd");
         assertTrue(queue.contains("--set panel-danger-s3.txt --seeds 12 --seed-base 830000 --arms plans/pc-s3-sd.arms"));
         assertTrue(queue.contains("CONFIG_SUFFIX=sd") && queue.contains("plans/danger-s3-sd-lines.txt"));
+        assertTrue(queue.contains("panel-danger-s3.txt sd,c,aa "), "the read names the candidate arm sd");
         assertTrue(queue.contains("tools/s3_flights.py") && queue.contains("tools/s3_read.py"));
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, livematch, scan, read, pr in a chain");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-s3-sd.queue", queue), "BENCH-245 timing rule");
