@@ -12,3 +12,9 @@
 11:17:00 bb exit=0 in 1632 s
 11:17:00 start three
 11:17:00 watching three: 3 stop rule(s)
+11:25:34 three exit=0 in 513 s
+11:25:34 start gate
+11:25:35 gate exit=0 in 1 s
+11:25:35 start pr
+11:25:42 pr exit=0 in 6 s
+11:25:42 ALLDONE

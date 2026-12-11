@@ -1,13 +1,13 @@
 # Queue pc-ghost: progress
 
-Updated 2026-12-11 11:24:11 PC time (11:24 UTC), runner pid 15156.
+Updated 2026-12-11 11:25:42 PC time (11:25 UTC), runner pid 15156.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
 - `bb` done, exit 0 in 27 min
-- `three` running
-- `gate` pending
-- `pr` pending
+- `three` done, exit 0 in 9 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -58,34 +58,29 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### three
 
-**95 of 108 battles** (88%), 0 failed. Running 7 min, 794 battles/h, about 1 min left (ends ~11:25 PC time). Last battle 0 min ago.
-Skipped turns a battle: 5.8 overall, first 95 5.8, last 95 5.8; engine disables 0.
+**108 of 108 battles** (100%), 0 failed. Running 9 min, 757 battles/h, about 0 min left (ends ~11:25 PC time). Last battle 0 min ago.
+Skipped turns a battle: 5.7 overall, first 100 5.8, last 100 5.8; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 31 | 0 | 37.92 | - | - | - | 8.1 |
-| aa | 32 | 0 | 37.05 | -0.86 (3 robots) | ±2.08 | -4.05 .. +2.33 | 8.2 |
-| g1t | 32 | 0 | 3.79 | -33.67 (3 robots) | ±5.84 | -42.60 .. -24.73 | 1.1 |
+| c | 36 | 0 | 37.61 | - | - | - | 8.1 |
+| aa | 36 | 0 | 36.97 | -0.64 (3 robots) | ±1.16 | -2.42 .. +1.14 | 8.1 |
+| g1t | 36 | 0 | 3.83 | -33.46 (3 robots) | ±6.34 | -43.16 .. -23.76 | 1.1 |
 
 APS = mean difference over the robots read x 3 panel robots / 3 pairings.
-A/A: aa - c -0.86 pts over 3 robots; 1% band ±2.08 (inside).
+A/A: aa - c -0.64 pts over 3 robots; 1% band ±1.95 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 95 |
+| `fails 30` | halt | ok | 0 failed of 108 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 13 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-10:38:48 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-10:38:48 start prep
-10:38:51 progress pushed to origin claude/pc-ghost-progress (every 15 min)
-10:41:21 prep exit=0 in 152 s
-10:41:21 start livematch
 10:41:21 watching livematch: 3 stop rule(s)
 10:41:50 progress livematch: 15/124 (12%) battles, 1852/h, ETA 4 min, 0 failed, skips 6.3/battle (last 100), bb +0.12
 10:49:48 livematch exit=0 in 506 s
@@ -95,4 +90,10 @@ Stopping now would leave 13 battles unrun (about 1 min); every battle already fo
 11:17:00 bb exit=0 in 1632 s
 11:17:00 start three
 11:17:00 watching three: 3 stop rule(s)
+11:25:34 three exit=0 in 513 s
+11:25:34 start gate
+11:25:35 gate exit=0 in 1 s
+11:25:35 start pr
+11:25:42 pr exit=0 in 6 s
+11:25:42 ALLDONE
 ```
