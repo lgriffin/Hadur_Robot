@@ -1,0 +1,25 @@
+{
+ "plan": "pc-ghost",
+ "updated": 1796985528.584942,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "bb": {
+   "status": "pending"
+  },
+  "three": {
+   "status": "pending"
+  },
+  "gate": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
