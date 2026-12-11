@@ -3,7 +3,7 @@
 #
 # Why it should win (the PC card rule of 2026-11-03): the push to first needs master to take 21% less bullet damage on the hardest opponents, as BeepBoop does (pc-transplant: 21.2 against 26.8 a round on the 40 with most APS at stake), and a leader's mover under our gun
 # does not carry that, so the posture has to be built from our own surf, robot by robot, on the robots where the leader's edge is where it stands (RAIL), where it is stops and reversals (TEMPO) or where a charger is in our face (KEEP-OUT). Every card after this one
-# needs to know which robots it runs on and at what range and wall share. The committed reads already cover most of the opponents master scores under 90 (pc-leader-trace, pc-path-compare); this card traces the rest, 61 robots, and joins all of it. A wrong split
+# needs to know which robots it runs on and at what range and wall share. The committed reads already cover most of the opponents master scores under 90 (pc-leader-trace, pc-path-compare); this card traces the rest, 60 robots, and joins all of it. A wrong split
 # costs the later cards their hours, so it comes first. The rule that picks a posture is printed in tools/posture_read.py, and its first thresholds (rail share 0.3 of the gap) are starting values this read shows by their spread.
 #
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes. The leaders skip turns by design, so the skips rule watches arm c only. ALERT opens an issue on any stop.
@@ -13,7 +13,7 @@
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-posture-read --fresh
-# 124 live-match battles and 61 x 3 x 4 = 732 scan battles, then the read: about 40 minutes. When it ends the card opens the results PR claude/pc-posture-read-results.
+# 124 live-match battles and 60 x 3 x 4 = 720 scan battles, then the read: about 40 minutes. When it ends the card opens the results PR claude/pc-posture-read-results.
 #
 set V = 3.26
 set P = --parallel 16 --failed-ok
@@ -33,7 +33,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-posture-gap.txt --seeds 4 --seed-base 760000 --arms plans/pc-leader-trace.arms --out ${W}-scan --label pc-posture-read --shuffle-jobs
   after: livematch
-  watch: field=61
+  watch: field=60
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 200 arms c
@@ -42,5 +42,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-posture-gap.txt --seeds 4 --seed-b
 read | set -o pipefail; python3 tools/leader_trace.py ${W}-scan ${OUT}/pc-posture-read-gap-trace.tsv c bb dg && python3 tools/path_compare.py ${W}-scan c ${OUT}/pc-posture-read-gap-path.tsv --arms c bb dg --jobs 16 && python3 tools/posture_read.py --check ${OUT}/pc-aps-check3-per-robot.tsv --ledger field-ledger.tsv --trace ${OUT}/pc-leader-trace-per-robot.tsv ${OUT}/pc-posture-read-gap-trace.tsv --path ${OUT}/pc-path-compare-leaders.per-robot.tsv ${OUT}/pc-path-compare-sixref.per-robot.tsv ${OUT}/pc-posture-read-gap-path.per-robot.tsv --bins ${OUT}/pc-path-compare-leaders.tsv ${OUT}/pc-path-compare-sixref.tsv ${OUT}/pc-posture-read-gap-path.tsv --shield ../hadur-robot/src/main/java/hadur117/ShieldListData.java --not-close posture-not-close.txt --out ${OUT}/pc-posture-read.tsv | tee ${OUT}/pc-posture-read.md
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-posture-read-results "Posture read: which robots under 90 take RAIL, TEMPO, KEEP-OUT, SHIELD or HOLD, from the committed traces and a trace of 61 more" ${OUT}/pc-posture-read-livematch.md ${OUT}/pc-posture-read.tsv ${OUT}/pc-posture-read.md ${OUT}/pc-posture-read-gap-trace.tsv ${OUT}/pc-posture-read-gap-path.per-robot.tsv ${OUT}/pc-posture-read-gap-path.tsv
+pr | bash tools/open_results_pr.sh claude/pc-posture-read-results "Posture read: which robots under 90 take RAIL, TEMPO, KEEP-OUT, SHIELD or HOLD, from the committed traces and a trace of 60 more" ${OUT}/pc-posture-read-livematch.md ${OUT}/pc-posture-read.tsv ${OUT}/pc-posture-read.md ${OUT}/pc-posture-read-gap-trace.tsv ${OUT}/pc-posture-read-gap-path.per-robot.tsv ${OUT}/pc-posture-read-gap-path.tsv
   after: read

@@ -61,10 +61,6 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.floor` | 0.1 to 3 | least it fires while energy is high | `hard-fire:` 0.6 |
 | Power | `pow.floor-energy` | 0 to 100 | the energy that floor needs (60) | none |
 | Power | `pow.gap` | 12 to 200, whole | least ticks between real shots | `fire-gap:` |
-| Power | `pow.gap-chaff` | 0 or 1 | POW-22: under the gap a power 0.1 shot goes at the aim every 11 ticks (shadows and bullets in the air) | none |
-| Power | `pow.gap-energy` | 0 to 100 | POW-22: the gap holds only while the enemy has more than this energy (0: always) | none |
-| Power | `pow.gap-lead` | 0 to 100 | POW-22: the gap holds only while our lead is under this (0: always) | none |
-| Power | `pow.gap-range` | 0 to 800 | POW-22: the gap holds only while the enemy is further than this, px (0: always) | none |
 | Power | `pow.far-cap` | 0.5 to 3 | POW-5 cap against a T3 gun (1.7) | none |
 | Power | `pow.far-range` | 300 to 700 | beyond this, px, POW-5 caps (500) | none |
 | Power | `pow.full-range` | 150 to 600 | POW-3 fires full power at a T1 gun inside this, px (450) | none |
@@ -105,6 +101,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.orbit-hold` | 0.05 to 1.5 | margin in radians by which the other side's wall-smoothed heading must be closer to straight away before the orbit that runs while no wave is in the air changes side; the first tick of a round picks afresh (0, the side is picked afresh each tick) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
+| Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |

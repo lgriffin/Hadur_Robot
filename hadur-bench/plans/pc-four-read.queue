@@ -5,7 +5,7 @@
 #
 # Why it should win (the PC card rule of 2026-11-03): the four lines of the plan "the road to 100 PWIN" rest on inferred or old figures: BeepBoop's damage a round (derived from the live row), DrussGT 3.1.20's power rule (the duel has two
 # PC battles and no truth log), Incognito's hit rate on us (not in the 5 December note) and ScalarR's spend by state. Each line costs 1 to 6 hours of PC time, so a line whose reason does not survive the ledger is dropped before it is built.
-# It also settles whether the wall-bump routine Incognito plays only against BeepBoop (read from its bytecode, never benched) lands at twice our hit rate or scores above 50, which gates the ghost: drive.
+# It also reads the wall-bump signature of a shot (power 1.59 at a wall line) against BeepBoop, which gates the ghost: drive.
 # Incognito 1.1, Grande 1.8, DumDum 1.4 and KurtBot 0.3 have never been played by a field card: this card gives them their first 24 battles. No lever is tested here: aa only shows how far two copies of master differ on the same seeds.
 #
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 100 battles (the other robots skip turns by design, so the skips rule watches c only),
