@@ -35,7 +35,7 @@ public class RobotStateLog implements Cloneable {
      * {@link TickMap}, which keeps HashMap's order without boxing a key or making an entry
      * per state.
      */
-    private final TickMap robotStates = new TickMap();
+    private final TickMap robotStates;
 
     /** Forgets every state, as at the start of a round. */
     public void clear() {
@@ -157,13 +157,22 @@ public class RobotStateLog implements Cloneable {
     /**
      * A new log holding the same states. The states themselves are shared, which is safe
      * because they are immutable apart from their cached geometry; the surf clones a
-     * predicted log to explore each surf option from the same start.
+     * predicted log to explore each surf option from the same start. TIME-16: the states
+     * are copied array by array ({@link TickMap#copy}), with the same table and chains, so
+     * the copy iterates as the old entry-by-entry copy did without growing as it fills.
      */
     @Override
     public Object clone() {
-        RobotStateLog copy = new RobotStateLog();
-        robotStates.forEach(copy.robotStates::put);
-        return copy;
+        return new RobotStateLog(robotStates.copy());
+    }
+
+    /** A log with no states. */
+    public RobotStateLog() {
+        this(new TickMap());
+    }
+
+    private RobotStateLog(TickMap states) {
+        robotStates = states;
     }
 
     /** Receives each state from {@link #forAllStates}. */

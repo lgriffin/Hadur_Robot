@@ -93,4 +93,103 @@ class TickMapTest {
         }
         same(ref, m);
     }
+
+    /** One step of a random script: put, remove or clear, keyed near a running tick. */
+    private static long step(TickMap m, Random r, long t) {
+        int op = r.nextInt(100);
+        if (op < 85) {
+            t += r.nextInt(10) == 0 ? r.nextInt(400) - 100 : 1;
+            if (t < 0) t = 0;
+            m.put(t, at(t));
+        } else if (op < 99) {
+            if (m.size() > 0) m.remove(r.nextBoolean() ? m.minKey() : t - r.nextInt(50));
+        } else {
+            m.clear();
+            t = 0;
+        }
+        return t;
+    }
+
+    /** Each value's tick, in iteration order (values must sit under their own key). */
+    private static List<Long> states(TickMap m) {
+        List<Long> out = new ArrayList<>();
+        m.forEach((k, v) -> out.add(v.time));
+        return out;
+    }
+
+    @Test
+    @Tag("TIME-16")
+    void copyGoesOnExactlyAsTheSourceWould() {
+        for (int seed = 0; seed < 200; seed++) {
+            Random r = new Random(seed);
+            int ops = 20 + r.nextInt(8_000);
+            int cut = r.nextInt(ops);
+            // The same script twice: once straight through, once copied part way.
+            TickMap whole = new TickMap();
+            Random a = new Random(seed * 31L + 7);
+            long ta = 0;
+            for (int i = 0; i < ops; i++) ta = step(whole, a, ta);
+
+            TickMap source = new TickMap();
+            Random b = new Random(seed * 31L + 7);
+            long tb = 0;
+            for (int i = 0; i < cut; i++) tb = step(source, b, tb);
+            TickMap copy = source.copy();
+            assertEquals(order(source), order(copy));
+            assertEquals(states(source), states(copy));
+            List<Long> atCut = order(source);
+
+            // Changing the copy leaves the source alone, and the reverse.
+            for (int i = cut; i < ops; i++) tb = step(copy, b, tb);
+            assertEquals(atCut, order(source));
+            assertEquals(order(whole), order(copy));
+            assertEquals(states(whole), states(copy));
+            assertEquals(whole.size(), copy.size());
+            source.put(1_000_000L, at(1_000_000L));
+            source.clear();
+            assertEquals(order(whole), order(copy));
+        }
+    }
+
+    @Test
+    @Tag("TIME-16")
+    void copyOfAPutOnlyMapMatchesPuttingEachEntry() {
+        // A surf log is only ever put to: its copy must iterate, now and after more puts, as
+        // the entry-by-entry copy it replaces did.
+        for (int seed = 0; seed < 200; seed++) {
+            Random r = new Random(seed);
+            TickMap source = new TickMap();
+            long t = r.nextInt(3) == 0 ? r.nextInt(70_000) : r.nextInt(100);
+            int n = r.nextInt(300);
+            for (int i = 0; i < n; i++) {
+                t += r.nextInt(8) == 0 ? r.nextInt(200) : 1;
+                source.put(t, at(t));
+            }
+            TickMap copy = source.copy();
+            TickMap byPut = new TickMap();
+            source.forEach(byPut::put);
+            assertEquals(order(byPut), order(copy));
+            for (int i = 0; i < 300; i++) {
+                t += r.nextInt(8) == 0 ? r.nextInt(200) : 1;
+                RobotState s = at(t);
+                copy.put(t, s);
+                byPut.put(t, s);
+            }
+            assertEquals(order(byPut), order(copy));
+            assertEquals(states(byPut), states(copy));
+        }
+    }
+
+    @Test
+    @Tag("TIME-16")
+    void clonedLogIsIndependent() {
+        RobotStateLog log = new RobotStateLog();
+        for (long t = 0; t < 40; t++) log.addState(at(t));
+        RobotStateLog copy = (RobotStateLog) log.clone();
+        assertEquals(40, copy.size());
+        for (long t = 40; t < 90; t++) copy.addState(at(t));
+        log.addState(at(500));
+        assertEquals(41, log.size());
+        assertEquals(90, copy.size());
+    }
 }

@@ -28,10 +28,17 @@ final class TickMap {
     private int threshold;
     private int size;
 
+    /**
+     * Entries a new map holds before its storage grows. TIME-16: 32 rather than 16, since
+     * most predicted surf logs pass 16 states and growing copies all three arrays; it sizes
+     * only the entry storage, never {@link #table}, so the iteration order is untouched.
+     */
+    static final int INITIAL_ENTRIES = 32;
+
     /** Entry storage: key, value and the next entry in the same bucket. */
-    private long[] keys = new long[16];
-    private RobotState[] values = new RobotState[16];
-    private int[] next = new int[16];
+    private long[] keys;
+    private RobotState[] values;
+    private int[] next;
     /** Entries ever handed out; freed ones are chained from {@link #free} through {@link #next}. */
     private int used;
     private int free = NONE;
@@ -43,6 +50,37 @@ final class TickMap {
 
     int size() {
         return size;
+    }
+
+    /**
+     * TIME-16: an independent map with the same table, chains and entry storage, copied array
+     * by array instead of put entry by entry. It iterates as this map does and goes on to
+     * iterate, after any further puts and removals, exactly as this map would after the same
+     * ones. For a map that was only ever put to (every log the surf copies) that is also what
+     * putting its entries into a new map in iteration order gave, since both reach the same
+     * table size and keep each chain's order.
+     */
+    TickMap copy() {
+        TickMap c = new TickMap(keys.length);
+        if (table != null) c.table = table.clone();
+        c.threshold = threshold;
+        c.size = size;
+        System.arraycopy(keys, 0, c.keys, 0, used);
+        System.arraycopy(values, 0, c.values, 0, used);
+        System.arraycopy(next, 0, c.next, 0, used);
+        c.used = used;
+        c.free = free;
+        return c;
+    }
+
+    TickMap() {
+        this(INITIAL_ENTRIES);
+    }
+
+    private TickMap(int entries) {
+        keys = new long[entries];
+        values = new RobotState[entries];
+        next = new int[entries];
     }
 
     RobotState get(long key) {
