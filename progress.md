@@ -1,6 +1,6 @@
 # Queue pc-locks73: progress
 
-Updated 2026-12-11 19:40:16 PC time (19:40 UTC), runner pid 120880.
+Updated 2026-12-11 19:55:28 PC time (19:55 UTC), runner pid 120880.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**170 of 1248 battles** (14%), 0 failed. Running 4 min, 2292 battles/h, about 28 min left (ends ~20:08 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.8 overall, first 100 11.0, last 100 10.4; engine disables 0.
+**836 of 1248 battles** (67%), 0 failed. Running 20 min, 2553 battles/h, about 10 min left (ends ~20:05 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.0 overall, first 100 11.0, last 100 11.1; engine disables 1.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 87 | 0 | 75.87 | - | - | - | 11.2 |
-| aa | 83 | 0 | 77.44 | +0.02 (13 robots) | ±0.01 | -0.01 .. +0.04 | 10.4 |
+| c | 417 | 0 | 76.26 | - | - | - | 11.0 |
+| aa | 419 | 0 | 76.46 | +0.00 (13 robots) | ±0.01 | -0.01 .. +0.02 | 11.0 |
 
 APS = mean difference over the robots read x 13 panel robots / 1217 pairings.
-A/A: aa - c +1.57 pts over 13 robots; 1% band ±1.27 (OUTSIDE: comparisons void).
+A/A: aa - c +0.21 pts over 13 robots; 1% band ±0.57 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 170 |
+| `fails 30` | halt | ok | 0 failed of 836 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 11.0 a battle over the last 24 (first 24: 12.5) |
+| `skips 60 over 24` | halt | ok | 10.8 a battle over the last 24 (first 24: 12.5) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1078 battles unrun (about 28 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 412 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
