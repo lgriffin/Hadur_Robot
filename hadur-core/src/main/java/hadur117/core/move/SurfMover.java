@@ -164,6 +164,8 @@ public class SurfMover {
     private double cruise = 1.0;
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
     private double shadowDiscount;
+    /** MOVE-104: how many waves the three-option surf looks ahead at full computation (0 or 2: two, as before). */
+    private int waveDepth;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
     private double firstWaveCover;
     /** MOVE-102 bench read: the shadowed share (certain and possible) of the first wave's footprint on the last option rated. */
@@ -732,7 +734,7 @@ public class SurfMover {
             captures = new double[SurfOption.values().length][];
             for (int o = 0; o < captures.length; o++) captures[o] = AesRecord.capture(moveCtrl.viewCount());
         }
-        updateSurfDangers(myState, moveCtrl, wavesToSurf, goingClockwise,
+        updateSurfDangers(myState, moveCtrl, wavesToSurf == 2 && waveDepth > 2 ? waveDepth : wavesToSurf, goingClockwise,
             captures != null, captures);
 
         double ccwDanger = surfOptionDangers.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0);
@@ -965,21 +967,30 @@ public class SurfMover {
         // the log, so the options do not see each other's states.
         List<PlanInterval> nextChain = List.of();
         if (surfWaveIndex + 1 < numWaves && danger < cutoff) {
+            // MOVE-104: a third wave is priced only after the cheapest second-wave option, not after all three.
+            int look = surfWaveIndex == 0 && numWaves > 2 ? 2 : numWaves;
             double nextCcw = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.COUNTER_CLOCKWISE, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
+                look, cutoff, (RobotStateLog) predictedLog.clone());
             List<PlanInterval> chainCcw = lastChain;
             double nextStop = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.STOP, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
+                look, cutoff, (RobotStateLog) predictedLog.clone());
             List<PlanInterval> chainStop = lastChain;
             double nextCw = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.CLOCKWISE, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
+                look, cutoff, (RobotStateLog) predictedLog.clone());
             double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
-            danger += nextMin;
             // MOVE-8: the plan goes on along the cheapest of the three (the first on a tie).
+            SurfOption cheapest = nextCcw == nextMin ? SurfOption.COUNTER_CLOCKWISE
+                : nextStop == nextMin ? SurfOption.STOP : SurfOption.CLOCKWISE;
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
+            if (look < numWaves) {
+                nextMin = checkDanger(myState, moveCtrl, passedState, cheapest, predictClockwise,
+                    surfWaveIndex + 1, numWaves, cutoff, (RobotStateLog) predictedLog.clone());
+                nextChain = lastChain;
+            }
+            danger += nextMin;
         }
         lastChain = chain(own, nextChain);
         return danger;
@@ -1146,6 +1157,11 @@ public class SurfMover {
     /** MOVE-93: sets the price floor: a path is scored by the larger of its danger and this (0 is off). */
     public void setPlanFloor(double floor) {
         planFloor = floor;
+    }
+
+    /** MOVE-104: waves the three-option surf looks ahead at full computation; 3 prices a third wave after the cheapest second-wave option. */
+    public void setWaveDepth(int depth) {
+        this.waveDepth = depth;
     }
 
     /** MOVE-100: price the wall band down by this share while the enemy is at the target distance or further. */

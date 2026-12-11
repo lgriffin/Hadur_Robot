@@ -98,6 +98,8 @@ public enum Knob {
     MOV_LOCK_AT("mov.lock-at", 0, 4, true),
     /** MOVE-103: the ticks a heavy hit counts toward {@code mov.lock-at} (150 when not set). */
     MOV_LOCK_HOLD("mov.lock-hold", 30, 600, true),
+    /** MOVE-104: waves the three-option surf looks ahead at full computation (2 as before when not set; 3 adds a third wave along the cheapest second-wave option). */
+    MOV_WAVE_DEPTH("mov.wave-depth", 2, 3, true),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
