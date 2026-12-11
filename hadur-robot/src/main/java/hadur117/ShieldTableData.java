@@ -1997,7 +1997,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Sixty-seven lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66 to 69, pc-cigaret, 70, 71;
+     * and radar), laid over whatever the lists above set for that robot. Sixty-eight lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 66 to 69, pc-cigaret, 70, 71, pc-ghost;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2084,6 +2084,8 @@ final class ShieldTableData {
             "shd.cross=1 theo.avenge.Pequod 1.0", // +2.9
             "shd.cross=1 theo.real.Ahab 1.0", // +5.7
             "shd.cross=1 zen.Lindada 0.2", // +5.0
+            // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
+            "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
         };
     }
 }
