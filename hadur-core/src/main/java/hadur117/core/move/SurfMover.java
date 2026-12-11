@@ -166,6 +166,10 @@ public class SurfMover {
     private double shadowDiscount;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
     private double firstWaveCover;
+    /** MOVE-102 bench read: the shadowed share (certain and possible) of the first wave's footprint on the last option rated. */
+    private double firstWaveShadowed;
+    /** MOVE-102 bench read: each option's first-wave certain and shadowed shares, for the SRC trace record. */
+    private final Map<SurfOption, double[]> surfOptionCover = new HashMap<>();
     /** The widening in force for the one wave being priced; 0 outside planDanger. */
     private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
@@ -742,6 +746,17 @@ public class SurfMover {
                 + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0)) + ","
                 + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.STOP, 0.0)) + ","
                 + String.format("%.5f", surfOptionRaw.getOrDefault(SurfOption.CLOCKWISE, 0.0)) + "," + pick.name());
+            // SRC,time,waveFireTime,ccw/stop/cw certain shadow share,ccw/stop/cw shadowed share: the first
+            // wave's footprint of each option as our bullets' shadows cover it (MOVE-102 bench read).
+            StringBuilder src = new StringBuilder("SRC," + myState.time + "," + surfWave.fireTime);
+            SurfOption[] order = {SurfOption.COUNTER_CLOCKWISE, SurfOption.STOP, SurfOption.CLOCKWISE};
+            for (int k = 0; k < 2; k++) {
+                for (SurfOption o : order) {
+                    double[] c = surfOptionCover.get(o);
+                    src.append(',').append(String.format("%.3f", c == null ? 0.0 : c[k]));
+                }
+            }
+            planTrace.accept(src.toString());
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
@@ -823,6 +838,7 @@ public class SurfMover {
             // AES-1: the first wave's terms go to this option's capture, if recording.
             aesCapture = captures == null ? null : captures[option.ordinal()];
             firstWaveCover = 0;
+            firstWaveShadowed = 0;
             double danger = checkDanger(myState, moveCtrl, myState, option,
                 goingClockwise, 0, wavesToSurf, bestDanger, new RobotStateLog());
             aesCapture = null;
@@ -831,6 +847,7 @@ public class SurfMover {
             double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
             surfOptionDangers.put(option, rated);
             surfOptionRaw.put(option, danger);
+            if (planTrace != null) surfOptionCover.put(option, new double[] {firstWaveCover, firstWaveShadowed});
             surfOptionChains.put(option, lastChain);
             if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
         }
@@ -997,7 +1014,10 @@ public class SurfMover {
         // views' score already counts only what the shadows let through (MOVE-3); the hit-rate
         // term, which has no angle, keeps 1 - (certain + possible / 2) of its weight.
         double shadowed = surfWave.shadowedFraction(intersection);
-        if (surfWaveIndex == 0 && shadowDiscount > 0) firstWaveCover = surfWave.certainShadowedFraction(intersection);
+        if (surfWaveIndex == 0 && (shadowDiscount > 0 || planTrace != null)) {
+            firstWaveCover = surfWave.certainShadowedFraction(intersection);
+            firstWaveShadowed = shadowed;
+        }
         // AES-1: the first wave's terms, when this option is being recorded.
         double[] cap = surfWaveIndex == 0 ? aesCapture : null;
         double[] parts = cap == null ? null : new double[2 * moveCtrl.viewCount() + 1];
