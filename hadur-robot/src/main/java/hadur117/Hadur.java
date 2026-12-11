@@ -346,8 +346,6 @@ public class Hadur extends TeamRobot {
         for (String key : ShieldTableData.surfKeys()) lines.add(ShieldList.SURF_KEY_PREFIX + " " + key);
         // COPY-2: per-opponent bred gun copies.
         for (String copy : ShieldTableData.copies()) lines.add(ShieldList.COPY_PREFIX + " " + copy);
-        // MOVE-102: the fitted price recalibration table (used only where a config line sets mov.cal=1).
-        for (String row : DangerCalData.rows()) lines.add(ShieldList.DANGER_CAL_PREFIX + " " + row);
         // CONF-1: per-opponent config lines, last so their values stand over the lists above.
         for (String config : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + config);
         return lines;

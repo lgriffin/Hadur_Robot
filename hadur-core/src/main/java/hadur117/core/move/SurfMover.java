@@ -157,10 +157,8 @@ public class SurfMover {
     private double rail;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
     private double cruise = 1.0;
-    /** MOVE-102: the fitted price recalibration (null: none), whether the shadow discount is on, and its weight. */
-    private DangerCalibration calibration;
-    private boolean calibrationOn;
-    private double calibrationShadow;
+    /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
+    private double shadowDiscount;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
     private double firstWaveCover;
     /** The widening in force for the one wave being priced; 0 outside planDanger. */
@@ -821,14 +819,12 @@ public class SurfMover {
             double danger = checkDanger(myState, moveCtrl, myState, option,
                 goingClockwise, 0, wavesToSurf, bestDanger, new RobotStateLog());
             aesCapture = null;
-            // MOVE-102: the option is chosen on the calibrated value, which need not rise with the raw
-            // price, so no option is cut off on its raw price: each total is whole.
-            double rated = !calibrationOn ? danger
-                : calibration == null ? DangerCalibration.discount(danger, firstWaveCover, calibrationShadow)
-                : calibration.value(danger, firstWaveCover, calibrationShadow);
+            // MOVE-102: the option is chosen on its price less the certain-shadow discount, which can take
+            // it under a cheaper option's, so no option is cut off on its raw price: each total is whole.
+            double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
             surfOptionDangers.put(option, rated);
             surfOptionChains.put(option, lastChain);
-            if (!complete && !calibrationOn) bestDanger = Math.min(bestDanger, danger);
+            if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
         }
     }
 
@@ -993,7 +989,7 @@ public class SurfMover {
         // views' score already counts only what the shadows let through (MOVE-3); the hit-rate
         // term, which has no angle, keeps 1 - (certain + possible / 2) of its weight.
         double shadowed = surfWave.shadowedFraction(intersection);
-        if (surfWaveIndex == 0 && calibrationOn) firstWaveCover = surfWave.certainShadowedFraction(intersection);
+        if (surfWaveIndex == 0 && shadowDiscount > 0) firstWaveCover = surfWave.certainShadowedFraction(intersection);
         // AES-1: the first wave's terms, when this option is being recorded.
         double[] cap = surfWaveIndex == 0 ? aesCapture : null;
         double[] parts = cap == null ? null : new double[2 * moveCtrl.viewCount() + 1];
@@ -1125,18 +1121,13 @@ public class SurfMover {
     }
 
     /**
-     * MOVE-102: rate the three options on their price, or on a fitted recalibration of it, discounted
-     * by {@code exp(-shadow * cover^2)} where cover is the share of us our bullets certainly shadow on
-     * the first wave.
+     * MOVE-102: rate the three options on their price times {@code exp(-k * cover^2)}, where cover is
+     * the share of us our bullets certainly shadow on the first wave.
      *
-     * @param on whether the rating is on at all
-     * @param calibration the table, or null to discount the raw price
-     * @param shadow the shadow weight, 0 or more
+     * @param k the weight; 0 or less switches it off
      */
-    public void setPriceCalibration(boolean on, DangerCalibration calibration, double shadow) {
-        this.calibrationOn = on;
-        this.calibration = on ? calibration : null;
-        this.calibrationShadow = Math.max(0, shadow);
+    public void setShadowDiscount(double k) {
+        this.shadowDiscount = Math.max(0, k);
     }
 
     /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
