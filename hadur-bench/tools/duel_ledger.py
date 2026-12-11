@@ -161,7 +161,7 @@ def track(ticks, owner, sides, bump_power):
         cell[0] += 1
         cell[1] += p
         near_wall = min(sh[0], W - sh[0], sh[1], H - sh[1]) <= 18.0 + 4.0
-        is_bump = abs(p - bump_power) <= 0.02 and abs(sh[3]) < 3.0 and near_wall
+        is_bump = abs(p - bump_power) <= 0.02 and abs(sh[3]) <= 4.1 and near_wall
         if why == "end":
             continue
         if is_bump:
