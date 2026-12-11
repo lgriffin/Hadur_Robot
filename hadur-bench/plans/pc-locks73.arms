@@ -1,0 +1,4 @@
+# pc-locks73 (BENCH-401) round 73: c is master, aa its A/A copy; la adds the mov.lock-at=1 line for jam.RaikoMX 0.32.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+la | hadur117.Hadur 3.26la | bisect/hadur117.Hadur_3.26la.jar

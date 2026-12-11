@@ -1,0 +1,50 @@
+coverage: 131 opponents in both arms (0 dropped for one arm only), 1048 (arm, opponent, seed) battles, 0 without a truth log
+pass tick estimate v recorded end of flight on hits: mean abs difference 1.97 ticks, share within 2 ticks 0.734
+
+== all: reversals per wave in 5-tick bins [start, start+5), clipped at the chart end, of reversal tick minus pass tick
+rank    arm   waves    -30    -25    -20    -15    -10     -5      0      5   |spd| revs/flt   hit  quiet
+first   bb    57897  0.264  0.231  0.194  0.149  0.097  0.175  0.268  0.173    4.67   1.65  0.0578  0.288
+first   c     52958  0.238  0.202  0.188  0.139  0.105  0.178  0.197  0.157    4.91   1.51  0.0636  0.318
+middle  bb    77461  0.179  0.132  0.169  0.230  0.172  0.204  0.266  0.176    4.58   1.56  0.0612  0.339
+middle  c     70302  0.165  0.128  0.160  0.180  0.157  0.185  0.198  0.164    4.86   1.37  0.0744  0.350
+last    bb   305210  0.225  0.189  0.193  0.239  0.172  0.205  0.279  0.175    4.51   1.65  0.0658  0.281
+last    c    257619  0.190  0.179  0.186  0.192  0.175  0.180  0.223  0.185    4.87   1.49  0.0774  0.293
+hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]
+  bb   quiet 0.0367 [128561]  reversed 0.0752 [312007]
+  c    quiet 0.0538 [116843]  reversed 0.0842 [264036]
+
+== shield: reversals per wave in 5-tick bins [start, start+5), clipped at the chart end, of reversal tick minus pass tick
+rank    arm   waves    -30    -25    -20    -15    -10     -5      0      5   |spd| revs/flt   hit  quiet
+first   bb     4235  0.269  0.210  0.155  0.138  0.085  0.189  0.258  0.163    4.60   1.75  0.0550  0.321
+first   c      2071  0.191  0.146  0.134  0.099  0.072  0.137  0.178  0.154    4.86   1.42  0.0744  0.418
+middle  bb     5796  0.167  0.122  0.188  0.234  0.151  0.184  0.248  0.160    4.62   1.67  0.0549  0.359
+middle  c      3123  0.135  0.115  0.134  0.132  0.126  0.167  0.202  0.148    4.66   1.35  0.0791  0.399
+last    bb    23876  0.218  0.171  0.187  0.229  0.159  0.194  0.267  0.163    4.50   1.73  0.0598  0.315
+last    c      8364  0.159  0.139  0.146  0.150  0.126  0.152  0.191  0.144    5.02   1.38  0.0776  0.350
+hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]
+  bb   quiet 0.0310 [10960]  reversed 0.0714 [22947]
+  c    quiet 0.0522 [5036]  reversed 0.0923 [8522]
+
+== stopgo: reversals per wave in 5-tick bins [start, start+5), clipped at the chart end, of reversal tick minus pass tick
+rank    arm   waves    -30    -25    -20    -15    -10     -5      0      5   |spd| revs/flt   hit  quiet
+first   bb     3184  0.281  0.254  0.186  0.170  0.096  0.182  0.279  0.165    4.60   1.69  0.0584  0.248
+first   c      2023  0.855  0.385  1.120  0.574  0.416  1.416  0.239  0.547    2.56   5.56  0.0593  0.000
+middle  bb     4052  0.188  0.127  0.170  0.249  0.172  0.193  0.256  0.178    4.61   1.56  0.0590  0.321
+middle  c      2365  0.786  0.516  1.008  0.610  0.544  1.105  0.444  0.645    2.82   5.73  0.0436  0.001
+last    bb    17739  0.239  0.198  0.193  0.255  0.174  0.209  0.287  0.178    4.42   1.69  0.0670  0.260
+last    c     12684  0.693  0.695  0.892  0.544  0.822  0.767  0.481  0.898    3.41   5.59  0.0450  0.002
+hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]
+  bb   quiet 0.0358 [6699]  reversed 0.0751 [18276]
+  c    quiet 0.0000 [23]  reversed 0.0466 [17049]
+
+== surfed: reversals per wave in 5-tick bins [start, start+5), clipped at the chart end, of reversal tick minus pass tick
+rank    arm   waves    -30    -25    -20    -15    -10     -5      0      5   |spd| revs/flt   hit  quiet
+first   bb    50478  0.263  0.232  0.197  0.149  0.098  0.173  0.268  0.174    4.68   1.63  0.0579  0.287
+first   c     48864  0.214  0.197  0.152  0.122  0.093  0.129  0.197  0.141    5.01   1.34  0.0633  0.326
+middle  bb    67613  0.179  0.133  0.168  0.228  0.174  0.206  0.268  0.177    4.57   1.55  0.0619  0.339
+middle  c     64814  0.144  0.115  0.130  0.166  0.144  0.152  0.189  0.148    4.94   1.21  0.0753  0.361
+last    bb   263595  0.224  0.190  0.194  0.239  0.173  0.206  0.279  0.176    4.52   1.65  0.0663  0.279
+last    c    236571  0.165  0.153  0.150  0.175  0.142  0.150  0.210  0.148    4.94   1.28  0.0791  0.306
+hit rate of stack waves, quiet (no reversal in the 30 ticks before the pass) v reversed, [n]
+  bb   quiet 0.0374 [110902]  reversed 0.0755 [270784]
+  c    quiet 0.0539 [111784]  reversed 0.0866 [238465]

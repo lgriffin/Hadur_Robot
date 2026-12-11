@@ -440,6 +440,7 @@ public final class DuelController {
         java.util.Arrays.fill(aimRingTime, -1);
         aimVelocityCount = 0;
         roundEnemyShot = Long.MIN_VALUE;
+        moveController.lockTick(0, true);
         if (stopAndGo != null) stopAndGo.initRound();
         if (shield != null) shield.newRound(round);
         recover();
@@ -1016,6 +1017,7 @@ public final class DuelController {
             moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn)
                 && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
+            moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
                 TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
@@ -1299,6 +1301,7 @@ public final class DuelController {
         // A dead robot's bullet: it explains none of the survivor's energy (MMEM-2).
         if (enemiesTotal >= 2 && driving && shooterDead) return;
         ledger.enemyBulletHitUs(e.power());
+        moveController.lockHit(in.time(), e.power());
         lockTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
@@ -1935,6 +1938,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
         if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
         orbitLead = c.get(Knob.MOV_ORBIT_LEAD, 0.0);
+        moveController.setLockBreak((int) c.get(Knob.MOV_LOCK_AT, 0), (int) c.get(Knob.MOV_LOCK_HOLD, 150));
         if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
