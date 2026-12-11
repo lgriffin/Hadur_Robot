@@ -51,6 +51,33 @@ class LockReadTest(unittest.TestCase):
             _, res = lock_read.read_opp(data[("c", "a.B")], 6)
         self.assertLess(abs(res[1][0]), 0.03)
 
+    def test_a_hit_still_in_flight_does_not_count(self):
+        # Every bullet hits, each in flight for 100 ticks while the next is fired 10 ticks later: none has landed yet.
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.tsv.gz")
+            with gzip.open(p, "wt") as f:
+                w = csv.writer(f, delimiter="\t")
+                w.writerow("arm opp seed round t0 why pow dist wall flight".split())
+                for k in range(8):
+                    w.writerow(["c", "a.B", "1", 0, 10 * k, "hit", 2.0, 400, 100, 100])
+            data = lock_read.load(p, None, 1.5)
+            _, res = lock_read.read_opp(data[("c", "a.B")], 6)
+        self.assertEqual(res[1][1], 0)
+
+    def test_interval_uses_students_t_by_degrees_of_freedom(self):
+        xs = [1.0, -1.0] * 5
+        m, lo, hi = lock_read.interval(xs)
+        sd = (sum(x * x for x in xs) / 9) ** 0.5
+        self.assertAlmostEqual(hi - m, 2.262 * sd / 10 ** 0.5, places=3)
+
+    def test_arm_filter_on_an_armless_export_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "f.tsv.gz")
+            with gzip.open(p, "wt") as f:
+                f.write("opp\tseed\tround\twave\thit\tpower\tdist\twall\nx\t1\t0\t5\t1\t2.0\t400\t100\n")
+            with self.assertRaises(SystemExit):
+                lock_read.load(p, ["pla"], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -101,6 +101,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.reverse-share` | 0.3 to 0.9 | share the other way must be under for the steady orbit to reverse (0.5) | none |
 | Movement | `mov.orbit-hold` | 0.05 to 1.5 | margin in radians by which the other side's wall-smoothed heading must be closer to straight away before the orbit that runs while no wave is in the air changes side; the first tick of a round picks afresh (0, the side is picked afresh each tick) | none |
 | Movement | `mov.flip-bias` | 0.5 to 2 | multiplier on the current way's danger when the three-option surf weighs the two ways (1) | none |
+| Movement | `mov.lock-at` | whole 0 to 4 | heavy (power 1.5 or more) hits inside `mov.lock-hold` ticks that turn the surf's flattener views on, over the duel's flattener-off setting (0, off) | none |
+| Movement | `mov.lock-hold` | whole 30 to 600 | ticks a heavy hit counts toward `mov.lock-at` (150; no effect unless `mov.lock-at` is above 0) | none |
 | Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |

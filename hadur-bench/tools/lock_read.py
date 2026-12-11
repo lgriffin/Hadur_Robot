@@ -14,6 +14,9 @@ the number of opponents with a positive excess, and the share of heavy bullets i
 """
 import argparse, collections, csv, gzip, math, sys
 
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201,
+       12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086, 21: 2.080,
+       22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042}
 DIST = (300.0, 450.0)
 WALL = (60.0, 120.0)
 
@@ -31,6 +34,8 @@ def load(path, arms, min_power):
     out = collections.defaultdict(lambda: collections.defaultdict(list))
     with opener(path) as f:
         for r in csv.DictReader(f, delimiter="\t"):
+            if arms and "arm" not in r:
+                sys.exit("lock_read: --arms %s given but the input has no arm column (a flight export is one arm already)" % arms)
             arm = r.get("arm", "all")
             if arms and arm not in arms:
                 continue
@@ -43,7 +48,11 @@ def load(path, arms, min_power):
                 stratum = (band(float(r["dist"]), DIST), band(float(r["wall"]), WALL))
             except (KeyError, ValueError):
                 stratum = (0, 0)
-            out[(arm, r["opp"])][(r["seed"], int(r["round"]))].append((t, hit, stratum))
+            try:
+                flight = int(float(r["flight"])) if hit else 0
+            except (KeyError, ValueError):
+                flight = 0
+            out[(arm, r["opp"])][(r["seed"], int(r["round"]))].append((t, hit, stratum, flight))
     return out
 
 
@@ -53,11 +62,11 @@ def read_opp(rounds, last):
     n_all = 0
     for seq in rounds.values():
         seq.sort()
-        for i, (t, hit, st) in enumerate(seq):
-            prev = sum(h for _, h, _ in seq[max(0, i - last):i])
+        for i, (t, hit, st, _) in enumerate(seq):
+            # A hit only counts once it has landed when this bullet is fired (its fire tick plus flight time);
+            # inputs with no flight column treat a hit as landing at its fire tick.
+            prev = sum(h for pt, h, _, fl in seq[max(0, i - last):i] if h and pt + fl < t)
             s = 2 if prev >= 2 else 1 if prev >= 1 else 0
-            for k in range(s + 1) if s else (0,):
-                pass
             c = cell[st]
             if s == 0:
                 c[0][0] += 1; c[0][1] += hit
@@ -75,7 +84,7 @@ def read_opp(rounds, last):
                 num += c[k][0] * (c[k][1] / c[k][0] - c[0][1] / c[0][0])
                 den += c[k][0]
             n_state += c[k][0]
-        res[k] = (num / den if den else None, n_state)
+        res[k] = (num / den if den else None, n_state, int(den))
     return n_all, res
 
 
@@ -85,7 +94,7 @@ def interval(xs):
         return None
     m = sum(xs) / n
     sd = math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1))
-    t = {2: 12.7, 3: 4.3, 4: 3.18, 5: 2.78, 6: 2.57, 7: 2.45, 8: 2.36, 9: 2.31, 10: 2.23}.get(n, 2.09 if n < 30 else 1.96)
+    t = T95.get(n - 1, 1.96 + 2.4 / (n - 1)) if n - 1 <= 30 else 1.96 + 2.4 / (n - 1)
     h = t * sd / math.sqrt(n)
     return m, m - h, m + h
 
@@ -112,12 +121,14 @@ def main():
             n_all, res = read_opp(rounds, a.last)
             total += n_all
             for k in (1, 2):
-                if res[k][0] is not None and res[k][1] >= 30:
+                if res[k][0] is not None and res[k][2] >= 30:
                     ex[k].append(res[k][0] * 100)
                 share[k] += res[k][1]
-            per.append((arm, opp, n_all, res[1][0], res[1][1], res[2][0], res[2][1]))
+            per.append((arm, opp, n_all, res[1][0], res[1][2], res[2][0], res[2][2]))
         for k in (1, 2):
             iv = interval(ex[k])
+            if not iv and len(ex[k]) == 1:
+                iv = (ex[k][0], float("nan"), float("nan"))  # one opponent: no interval
             if iv:
                 lines.append("%s after>=%d hit in last %d heavy: excess %+.2f points (%+.2f..%+.2f) over %d opponents, %d positive, %.0f%% of %d heavy bullets" % (
                     arm, k, a.last, iv[0], iv[1], iv[2], len(ex[k]), sum(x > 0 for x in ex[k]), 100.0 * share[k] / max(total, 1), total))

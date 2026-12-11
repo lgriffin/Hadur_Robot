@@ -483,9 +483,10 @@ public class MoveController {
      * otherwise by its thresholds ({@link KnnView#thresholdsMet}).
      */
     private boolean viewOn(KnnView<TimestampedGuessFactor> view, double[] estimate) {
+        // MOVE-103: a tripped lock monitor turns the flattener views on even where the duel keeps them off.
+        if (lockMonitor != null && view.logVisits && lockMonitor.tripped(lockTime)) return true;
         if (flattenerOff) return view != flattener && view != flattener2 && view.thresholdsMet(estimate[0], estimate[1]);
         if (flattenerFirst && view.logVisits) return true;
-        if (lockMonitor != null && view.logVisits && lockMonitor.tripped(lockTime)) return true;
         return view.thresholdsMet(estimate[0], estimate[1]);
     }
 
