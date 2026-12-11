@@ -1,6 +1,6 @@
 # 1v1 cloud locks to the PC (BENCH-403), round 74: 48 fresh seeds at the live turn time.
-# Round 74 carries one lever, the flattener views on from round start (MOVE-32, ablation fllist, arm fq; banking it is one name in ShieldTableData.flatOns), on one robot that held on the cloud. Cloud 12 fresh seeds: cs.s2.Seraphim 2.4.0 +6.2 v master (95% low end +2.8), +3.6 v A/A (low end +0.5), share 63.1 v 65.7.
-# Cause: a flat-guess-factor learner that the surf's learned views only partly dodge; the flattener views on from the start take away the pattern it learns in the opening rounds. The two neighbouring lines (mov.flat-at 1.5, 3) did not clear A/A on the lock.
+# Round 74 carries one lever, the flattener views allowed from the first scan (MOVE-32 flat-on list, ablation fllist, arm fq; the views still follow their normal hit-rate thresholds, only the blanket disable is lifted; banking it is one name in ShieldTableData.flatOns), on one robot that held on the cloud. Cloud 12 fresh seeds: cs.s2.Seraphim 2.4.0 +6.2 v master (95% low end +2.8), +3.6 v A/A (low end +0.5), share 63.1 v 65.7.
+# Cause: a flat-guess-factor learner that the surf's learned views only partly dodge; the flattener views, enabled from the first scan, take away the pattern it learns in the opening rounds once its hit rate crosses their threshold. The two neighbouring lines (mov.flat-at 1.5, 3) did not clear A/A on the lock.
 # Needs nothing new on master (MOVE-32 flat-on list is merged).
 # Twelve padding robots feed the A/A check on arm aa.
 # The PC reads 48 fresh seeds from 280000 and a line ships only on the PC's own read.

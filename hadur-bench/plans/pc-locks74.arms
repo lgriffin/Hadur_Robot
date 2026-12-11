@@ -1,4 +1,4 @@
-# pc-locks74 (BENCH-403) round 74: c is master, aa its A/A copy; fq puts cs.s2.Seraphim 2.4.0 on the MOVE-32 flat-on list (the flattener views on from round start).
+# pc-locks74 (BENCH-403) round 74: c is master, aa its A/A copy; fq puts cs.s2.Seraphim 2.4.0 on the MOVE-32 flat-on list (the flattener views enabled from the first scan).
 c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
 aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
 fq | hadur117.Hadur 3.26fq | bisect/hadur117.Hadur_3.26fq.jar

@@ -1,4 +1,4 @@
-# 1v1 cloud locks, round 74 (BENCH-403): the flattener on from round start (fq) on cs.s2.Seraphim 2.4.0, 48 fresh PC seeds, padded with twelve robots for the A/A check
+# 1v1 cloud locks, round 74 (BENCH-403): the flattener views enabled from the first scan (fq) on cs.s2.Seraphim 2.4.0, 48 fresh PC seeds, padded with twelve robots for the A/A check
 cs.s2.Seraphim 2.4.0 | rank26-band2 | cs.s2.Seraphim_2.4.0.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
