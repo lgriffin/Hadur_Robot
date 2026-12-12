@@ -1,16 +1,16 @@
 # 1v1, flatteners on per opponent against strong learners, rerun on 3.26 (BENCH-405, MOVE-32). Leigh starts it:
 #   git checkout master; git pull; cd hadur-bench
 #   .\queue.ps1 run pc-flat-on3 --fresh
-# A 124-battle live-match check runs first (c and BeepBoop through plans/livematch.arms). One bench queue at the live turn time, 16 workers, truth log off. Every step resumes. About 1.5 hours: 182 robots x 3 arms x 4 seeds = 2,184 screen battles,
+# A 124-battle live-match check runs first (c and BeepBoop through plans/livematch.arms). One bench queue at the live turn time, 16 workers, truth log off. Every step resumes. About 1.5 hours: 177 robots x 3 arms x 4 seeds = 2,124 screen battles,
 # then the picked robots x 3 arms x 16 fresh seeds, and seconds of analysis.
 #
 # Why it should win (the PC card rule of 2026-11-03): per-opponent tailoring (every line names one robot; all other robots, team and melee play bit for bit as
 # master) and a cloud lead. On 2026-12-11 a cloud screen of flattener-on across 30 under-90 learners found Seraphim (+6.2 low end +2.8 against c, +3.6 low end
 # +0.5 against A/A, 12 fresh seeds) and Identity (+2 to +3, borderline), flat on the rest: about 3% of learners hold. The first screen (2026-11-01, 2 seeds on an older
 # build) was too short to pick at this rate.
-# The panel is panel-learners-flat.txt minus the 85 robots the 11 Dec cloud slices and the S3 panel already read, so no robot is run twice.
+# The panel is panel-learners-flat.txt minus the 85 robots the 11 Dec cloud slices and the S3 panel already read, minus the robots master already flat-ons (Combat, Roborio, Foilist) and the two the 1.12.0 engine cannot load (Theta, Lambda): 177 robots.
 #
-# screen:  panel-flat3.txt (182 learners) x c, aa, fo x 4 fresh seeds from 940000 (fo = the duel's flattener views on against every opponent).
+# screen:  panel-flat3.txt (177 learners) x c, aa, fo x 4 fresh seeds from 940000 (fo = the duel's flattener views on against every opponent).
 # pick:    mode_table.py at a 3-point margin: the robots fo leads for (flat-on3-pick.tsv).
 # prep2:   the confirm panel from the picks and the fq build (flat-on: lines for the picks only). No picks = prep2 stops the card there.
 # confirm: the picks x c, aa, fq x 16 fresh seeds from 945000.

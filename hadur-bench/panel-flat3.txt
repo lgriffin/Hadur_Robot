@@ -6,8 +6,6 @@ voidious.Diamond 1.8.22 | rank6-band1 | voidious.Diamond_1.8.22.jar
 kc.serpent.WaveSerpent 2.11 | rank15-band2 | kc.serpent.WaveSerpent_2.11.jar
 jk.melee.Neuromancer 7.12 | rank18-band2 | jk.melee.Neuromancer_7.12.jar
 dragonbyte.Neutrino 4 | rank383-band4 | dragonbyte.Neutrino_4.jar
-mn.Combat 3.25.0 | rank38-band2 | mn.Combat_3.25.0.jar
-rsalesc.roborio.Roborio 1.2.4 | rank22-band2 | rsalesc.roborio.Roborio_1.2.4.jar
 aaa.r.ScalarR 0.005h.053-noshield | rank5-band1 | aaa.r.ScalarR_0.005h.053-noshield.jar
 abc.Shadow 3.83c | rank25-band2 | abc.Shadow_3.83c.jar
 DM.mega.Regicide 2.0rrr | rank71-band3 | DM.mega.Regicide_2.0rrr.jar
@@ -15,7 +13,6 @@ dsekercioglu.mega.Raven 3.56j8 | rank8-band1 | dsekercioglu.mega.Raven_3.56j8.ja
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar
 pe.SandboxDT 3.02 | rank90-band3 | pe.SandboxDT_3.02.jar
 jcs.AutoBot 4.2.1 | rank281-band4 | jcs.AutoBot_4.2.1.jar
-sheldor.mini.Foilist 1.3.1 | rank42-band2 | sheldor.mini.Foilist_1.3.1.jar
 sheldor.mini.FoilistMC 1.0 | rank47-band2 | sheldor.mini.FoilistMC_1.0.jar
 darkcanuck.Gaff 1.50 | rank79-band3 | darkcanuck.Gaff_1.50.jar
 axeBots.SilverSurfer 2.53.33fix | rank37-band2 | axeBots.SilverSurfer_2.53.33fix.jar
@@ -23,8 +20,6 @@ dsekercioglu.mini.Partial 0.1.3 | rank165-band3 | dsekercioglu.mini.Partial_0.1.
 zyx.mega.YersiniaPestis 3.0 | rank32-band2 | zyx.mega.YersiniaPestis_3.0.jar
 wcsv.Stampede2.Stampede2 1.1.0 | rank119-band3 | wcsv.Stampede2.Stampede2_1.1.0.jar
 ara.Shera 0.88 | rank290-band4 | ara.Shera_0.88.jar
-catcat20.shape.Theta 0.018 | rank80-band3 | catcat20.shape.Theta_0.018.jar
-catcat20.Lambda 0.017 | rank49-band2 | catcat20.Lambda_0.017.jar
 bvh.fry.Freya 0.82 | rank234-band4 | bvh.fry.Freya_0.82.jar
 drm.Magazine 0.39 | rank365-band4 | drm.Magazine_0.39.jar
 dummy.mini.Parakeet 2.40 | rank407-band5 | dummy.mini.Parakeet_2.40.jar
