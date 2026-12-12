@@ -1099,7 +1099,7 @@ public class SurfMover {
      */
     private double escapeFactor(Point2D.Double passed, Wave surfWave) {
         if (escapeMul <= 0) return 1.0;
-        double share = EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
+        double share = hadur117.core.physics.EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
             surfWave.bulletSpeed());
         return Math.pow(share, -escapeMul);
     }

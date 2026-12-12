@@ -589,6 +589,31 @@ public class Wave implements Cloneable {
     }
 
     /**
+     * MOVE-109: the wall features the strong learning guns segment on, for the target as it stood when
+     * the wave was fired: the in-field escape angle ahead and behind (a share of the open-field one,
+     * 0 to 1.5) and how far the 160 px wall stick bends the orbit ahead and behind (a share of a quarter
+     * turn, 0 to 1). Ahead is the way the target was orbiting.
+     *
+     * @return {escape ahead, escape behind, stick ahead, stick behind}; zeros with no field
+     */
+    public double[] wallFeatures() {
+        if (battleField == null) return new double[4];
+        double open = Math.asin(8.0 / bulletSpeed());
+        double[] reach = EscapeRange.reaches(battleField.width, battleField.height, sourceLocation,
+            targetLocation, bulletSpeed());
+        double ahead = orbitDirection < 0 ? reach[0] : reach[1];
+        double behind = orbitDirection < 0 ? reach[1] : reach[0];
+        double headAhead = absBearing + orbitDirection * Math.PI / 2.0;
+        double headBehind = absBearing - orbitDirection * Math.PI / 2.0;
+        double stickAhead = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, headAhead, orbitDirection, 160.0) - headAhead));
+        double stickBehind = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, headBehind, -orbitDirection, 160.0) - headBehind));
+        return new double[] {Math.min(1.5, ahead / open), Math.min(1.5, behind / open),
+            Math.min(1.0, stickAhead / (Math.PI / 2.0)), Math.min(1.0, stickBehind / (Math.PI / 2.0))};
+    }
+
+    /**
      * The absolute firing angle, radians, of a guess factor on the classic scale: the
      * inverse of {@link #guessFactor(double)}.
      */

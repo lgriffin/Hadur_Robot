@@ -77,6 +77,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | Forced extra turns, MOVE-84/87/88 | 29 Nov | made the path more readable (kNN tell) | closed |
 | Wall-ended runs (`wall-end`, end a run at the wall when smoothing would bend it over ~30 degrees) | 29 Nov pilot, seeds 154808+ | result not recorded in the repo or notes | **unknown: find or rerun before citing** |
 | MOVE-108 mov.escape-mul (danger divided by the share of the open-field escape range kept at the end point, to the power k; BeepBoop prices k=2) | #1473, 12 Dec | 25 wall-hold robots x 12 seeds (990000+), final: k=2 v c -0.6 +-0.6, v aa -0.2 +-0.7 (10 of 25 robots up); k=1 v c -0.7 +-0.6, v aa -0.3 +-0.6 | flat to negative, closed; knob stays off |
+| MOVE-109 mov.wall-view (a hit view on the wall-aware feature space BeepBoop's mimicked guns segment on: in-field escape angle and wall-stick bend ahead and behind, plus the orbital wall room, speed, heading, accel, timers; weight 100 / 300) | this PR, 12 Dec | 25 wall-hold robots x 12 seeds (990000+) v control (this branch, no line): w1 -0.25 +-0.6, w2 -0.5 +-0.6 (14 and 10 of 25 robots up) | flat to negative, closed; knob stays off |
 | Close-range wall margin on 5 rammers | 29 Nov | wall distance moved to BB's, hit rate rose, 5 of 5 harmful | closed, never rebuild |
 | MOVE-103 mov.escape-margin (ram escape ends off walls) | #1368, closed unmerged | earlier 20-tick wall strip flat/negative | closed |
 | mov.rail (wall band cheap while far out), 12 draws, 25 robots, 8 seeds | #1341, #1398 | best r10 +0.47 +- 0.54, worst r12 -1.01 +- 1.11; A/A +0.31 +- 0.74: nothing outside noise | closed |
@@ -331,6 +332,7 @@ danger-model changes are flat or per-robot only as of 12 Dec.
 | flat-on from round start (fq) on Seraphim (pc-locks74) | #1453, #1455 | +5.3 v c, +4.2 v aa, 48 seeds, A/A +0.31 | paid per robot, banked |
 | flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
 | Per-round hit-distribution density (past firing GFs within 0.08 of our GF, 5+ shots) as an offline score, 19 robots | 12 Dec read | hit v non-hit AUC: whole battle c 0.497, BB 0.508; this round only c 0.513, BB 0.514 | a kernel density carries no signal (bar 0.58); a learned scorer would also cap near +0.5 a robot |
+| mov.wall-view (MOVE-109): hit view with BB's wall features (mae, wall-stick) beside the nine existing views | this PR, 12 Dec | w1 -0.25 +-0.6, w2 -0.5 +-0.6 v control, 25 robots x 12 seeds | closed: the wall-feature gap in the views is not the missing information |
 | A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
 
 **Offline result (12 Dec, `docs/bench/local` not committed; script `c7_eval.py`/`c7_an.py` with the bench data):**
