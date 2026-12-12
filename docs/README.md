@@ -14,6 +14,7 @@ read-outs, and are not updated after the fact.
 | [requirements/](requirements/README.md) | The EARS requirements, one file per area, and the retired table |
 | [strategy-evolution.md](strategy-evolution.md) | How the strategy evolved, stage by stage, with the bench reads behind each step |
 | [architecture-evolution.md](architecture-evolution.md) | The A0 to A5 evolution to one identity and three strands, and its stage log |
+| [findings-ledger.md](findings-ledger.md) | Every known cause of lost 1v1 points, the levers tried against it with results, and the next untried design; read before diagnosing |
 | [bullet-shielding.md](bullet-shielding.md) | Bullet shielding, both the counter and Hadur's own shield |
 | [rumble-submission.md](rumble-submission.md) | Entering Hadur in the rumbles |
 | [releases/](releases/) | Release notes for every Hadur and small-bot version |
