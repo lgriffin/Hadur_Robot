@@ -145,6 +145,8 @@ public enum Knob {
     GUN_MIX("gun.mix", 0, 1, true),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
+    /** GUN-32: a shot at a target whose speed across the line of fire is at or under this many pixels a tick is aimed head-on (0 when not set: off). */
+    GUN_SLOW("gun.slow", 0.0, 3.0, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

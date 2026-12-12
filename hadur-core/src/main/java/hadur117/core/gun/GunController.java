@@ -416,7 +416,23 @@ public class GunController {
     /** GUN-7: whether the main gun is to keep its mass for this aim. */
     private boolean wantMass;
 
+    /** GUN-32: the lateral speed (pixels a tick) at or under which a shot is aimed head-on; 0 is off. */
+    private double slowHeadOn;
+
+    /**
+     * GUN-32: aims head-on, from our next location, at a target that is slow or stopped across the line of fire when
+     * the wave is fired; every other shot aims as before. Duel only; 0 (the default) is off.
+     *
+     * @param lateralSpeed the lateral speed at or under which the shot is head-on, pixels a tick
+     */
+    public void setSlowHeadOn(double lateralSpeed) {
+        this.slowHeadOn = is1v1 ? Math.max(0.0, lateralSpeed) : 0.0;
+    }
+
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
+        if (slowHeadOn > 0 && Math.abs(w.targetVelocity * Math.sin(w.targetRelativeHeading)) <= slowHeadOn) {
+            return DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
+        }
         if (staticGfMin > 0) {
             double angle = staticGfAim(w);
             if (!Double.isNaN(angle)) return angle;
