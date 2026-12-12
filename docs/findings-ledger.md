@@ -78,6 +78,8 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | Close-range wall margin on 5 rammers | 29 Nov | wall distance moved to BB's, hit rate rose, 5 of 5 harmful | closed, never rebuild |
 | MOVE-103 mov.escape-margin (ram escape ends off walls) | #1368, closed unmerged | earlier 20-tick wall strip flat/negative | closed |
 | mov.rail (wall band cheap while far out), 12 draws, 25 robots, 8 seeds | #1341, #1398 | best r10 +0.47 +- 0.54, worst r12 -1.01 +- 1.11; A/A +0.31 +- 0.74: nothing outside noise | closed |
+| mov.wall-stick=100 on Gaff, Portia, Stampede2, Weak (ranks 81-100, BB near wall 50-74% v 22-40%) | 12 Dec, 12 seeds from 920000 | v c +0.2 (lo -2.1) Weak, -1.1 Gaff, -2.1 Portia, +0.7 Stampede2; none lo above 0 | closed |
+| mov.dist 420 / 560 on RipCurl, KillerRabbit, Dark (ranks 141-160, same wall signature) | 12 Dec, 12 seeds from 925100 | best KillerRabbit 560 +1.7 (lo -0.0 v c, lo -0.8 v aa); fresh 16 seeds -0.3, pooled 28 seeds +0.5 (-1.1..+2.1) v c, +0.2 v aa | closed |
 | mov.rail + steady orbit joint (pc-rail-b) | #1375, #1400 | all 12 draws -19.9 to -39.6 v c | closed (steady orbit on all 25 is itself harmful) |
 | mov.orbit-hold (no-wave orbit keeps its side, 32% side changes -> 2.5%), 6 draws | #1379, #1404 | -0.28 to +0.11, A/A +0.15 | closed |
 | TEMPO posture (stop/cruise), 12 draws, 23 robots | #1390 | -0.1 to -9.4; only t10 +0.57 +- 0.55; one lead (JollyNinja cruise 1.5 + stop-go 0) | not a field posture |
@@ -127,6 +129,10 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | mov.flip-bias (mid-flight reversal bias) | #1240 | no field result recorded | unknown |
 | MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | result not recorded here | unknown |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
+| mov.wave-depth=3 on Domogled, Tomcat, Wodan, UR4NO, StrengthBee | 12 Dec, 12 seeds from 891000 | +0.39 +- 1.4 v c, -0.47 +- 1.5 v aa (with the 12-robot run: 17 robots flat) | closed |
+| mov.lock-at=1 / 2 on JKHydra, Midboss, BlestPain, Combat, GresSuffurd | 12 Dec, 12 seeds from 900000 | every interval spans 0 v c and aa; blow-out rate 5.0/4.5/12.6/16.5/7.1% (c) v la1 2.9/4.0/11.4/15.9/5.0, la2 6.0/4.0/10.2/14.3/8.1, inside the c-v-aa spread | closed |
+| mov.rev-auto=8 on Mirage, Raven, Nene, Shadow, HadMatter, WaveSerpent, Seraphim, JKHydra (rank 1-20 gap robots, blow-outs 9.5% v BB 1.4%) | 12 Dec, 12 seeds from 928100 | v c -1.6..+2.5, every low end -0.8 to -6.3; v aa -2.5..+2.3 | closed |
+| fq (flat-on views) screen, panel-danger-s3 lines 21-40 minus one Box L robot (19 robots) | 12 Dec, 12 seeds from 741500 | no robot with low end above 0 v both; best Mikey +0.7 v c, PvP1 +1.6 v aa only | closed |
 
 **Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
 
@@ -166,6 +172,8 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | Lighter-fire power table against a robot we outspend 88 v 65 energy a round | 12 Dec pilot, 10 seeds | pow.b3=0.5 flat, b2+b3 -2.1, pow.cap=1.0 -6.0 (v aa 31.7) | closed |
 | Danger-priced round outcome | 11 Dec | candidates max about +0.5 a robot | parked |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
+| pow.floor=1.2 (energy 0) on EvBotNG (we fire 0.79 v BB 1.2, rounds 1,566 v 1,112 ticks) | 12 Dec, 12 seeds from 920000 | +0.3 (lo -3.9) v c, +1.5 v aa | closed |
+| pow.cap=0.85 on Ogi v1 (BB fires 0.83 v our 1.09; rounds lost 47% v 23%) | 12 Dec, 12 seeds from 925100 | -1.4 (lo -5.6) v c; an unchanged copy of c read -2.1 in the same run: noise | closed |
 
 **Status.** Open.
 
