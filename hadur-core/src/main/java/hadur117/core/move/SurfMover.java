@@ -143,6 +143,8 @@ public class SurfMover {
     private double reverseShare = ORBIT_REVERSE_SHARE;
     /** CONF-3: the multiplier on the current way's danger when the three-option surf picks between the ways (1 unless set). */
     private double flipBias = 1.0;
+    /** MOVE-106: the extra flip multiplier while a stacked wave is 10 to 20 ticks out (1: off). */
+    private double flipStack = 1.0;
     /** MOVE-93: the committed-plan surf's bit mask, 0 for the three-option surf as before. */
     private int planMode;
     /** MOVE-93 bench read: where the per-tick PLN record goes, null for none. */
@@ -214,6 +216,10 @@ public class SurfMover {
      * CONF-3: sets the multiplier on the danger of the way the surf is going when it weighs the two ways:
      * over 1 the surf turns round sooner, under 1 it holds its way longer.
      */
+    public void setFlipStack(double stack) {
+        flipStack = stack;
+    }
+
     public void setFlipBias(double bias) {
         flipBias = bias;
     }
@@ -715,6 +721,12 @@ public class SurfMover {
      * clockwise against the waves ahead, and drives the cheapest. A stop wins ties, then
      * counter-clockwise over clockwise.
      */
+    private boolean stackedReversalWindow(RobotState myState, MoveController moveCtrl, Wave surfWave) {
+        double dist = myState.location.distance(surfWave.sourceLocation) - surfWave.distanceTraveled(myState.time);
+        double ticks = dist / surfWave.bulletSpeed();
+        return ticks >= 10 && ticks <= 20 && moveCtrl.findSurfableWave(1, myState) != null;
+    }
+
     private void surf(BotOrders.Builder orders, RobotState myState,
                       MoveController moveCtrl, Wave surfWave, int wavesToSurf) {
         // A new wave: its neighbours differ and last wave's destinations no longer apply.
@@ -739,7 +751,10 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
+        // MOVE-106: ten to twenty ticks before a wave with another behind it breaks, turning round is cheaper.
+        double bias = flipBias;
+        if (flipStack != 1.0 && stackedReversalWindow(myState, moveCtrl, surfWave)) bias *= flipStack;
+        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, bias);
         if (planTrace != null) {
             // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
             planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","

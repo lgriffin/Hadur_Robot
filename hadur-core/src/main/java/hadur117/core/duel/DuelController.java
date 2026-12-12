@@ -1944,6 +1944,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         surfMover.setOrbitHold(c.get(Knob.MOV_ORBIT_HOLD, 0.0));
         if (c.has(Knob.MOV_FLIP_BIAS)) surfMover.setFlipBias(c.get(Knob.MOV_FLIP_BIAS, 1.0));
+        if (c.has(Knob.MOV_FLIP_STACK)) surfMover.setFlipStack(c.get(Knob.MOV_FLIP_STACK, 1.0));
         if (c.has(Knob.MOV_REV_PRIOR)) surfMover.setReversalPrior(c.get(Knob.MOV_REV_PRIOR, 0.0));
         if (c.has(Knob.MOV_REV_AUTO)) surfMover.setReversalAuto(c.get(Knob.MOV_REV_AUTO, 0.0));
         if (c.has(Knob.MOV_FEATURE_AIM) && surfMover.featureAim() == null) {

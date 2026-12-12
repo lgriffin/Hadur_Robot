@@ -99,6 +99,8 @@ public enum Knob {
     /** MOVE-103: the ticks a heavy hit counts toward {@code mov.lock-at} (150 when not set). */
     MOV_LOCK_HOLD("mov.lock-hold", 30, 600, true),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
+    /** MOVE-106: the extra multiplier on the current way's danger while a wave 10 to 20 ticks from impact has another wave behind it (1, off, when not set). */
+    MOV_FLIP_STACK("mov.flip-stack", 0.5, 3.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
     /** MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off, when not set). */
