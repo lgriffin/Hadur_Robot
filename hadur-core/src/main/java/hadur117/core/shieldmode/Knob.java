@@ -116,6 +116,8 @@ public enum Knob {
     MOV_PLAN_PAD("mov.plan-pad", 0.0, 0.3, false),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
+    /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */
+    MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
     /** MOVE-102: the weight k of the certain-shadow discount exp(-k cover^2) on each surf option's price (0 when not set: off; 0.95 is the offline fit). */
