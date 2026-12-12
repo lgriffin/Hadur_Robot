@@ -220,10 +220,11 @@ each hit refunds it 3x the power.
 | Crossing shield SHIELD-42 (shd.cross) | #1264, #1432 | Exupery cross banked | paid per robot |
 | Keep-away line on bottom-half shield robots | 10 Dec | none held | closed |
 | Seven shield levers at low CPU | 11 Dec | failed | closed (see C9) |
+| Sizing the energy-less sub-0.1 shot (predictor not built) | 12 Dec, 26 shield-listed target robots x 4 seeds x c/aa (208 battles, seeds 856000+) | 2.2 sub-0.1 shots a battle, all fired at enemy energy under 1; before SHIELD-41 switches on (first 3 hits) 130 of 160 hit, after it 2 of 290; 0.14 damage and 0.10 refund a battle; all 91 rounds with such a hit were won. Worth about 0.01 points a robot, far under the 0.3 build bar | closed: SHIELD-41 already caps the leak |
 
-**Status.** Partly paid. **Next untried design:** a predictor for the energy-less sub-0.1 shot that
-needs no energy drop (infer from the enemy's gun heat and our own refund bookkeeping), and a lean
-shield tick that holds up under skipped turns (built off by default; not yet read).
+**Status.** Partly paid. **Next untried design:** a lean shield tick that holds up under skipped
+turns (built off by default; not yet read). A predictor for the energy-less sub-0.1 shot was sized
+on 12 Dec and is not worth building (see the table).
 
 ---
 
