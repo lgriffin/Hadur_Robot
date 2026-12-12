@@ -510,6 +510,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
+        rhythmCount = 0; // POW-28: each round opens with a normal shot
         ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
@@ -2630,7 +2631,8 @@ public final class DuelController {
         boolean gapHold = gapHolds(in);
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
-        if (baitTicks > 0 && lastFiredPower >= 1.5 && in.time() >= lastRealBulletFireTime
+        if (baitTicks > 0 && lastFiredPower >= 1.5 && lastRealBulletFireTime > 0 && lastEnemyEnergy > 0
+                && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
         if (rhythmTiny > 0 && !Double.isNaN(firePower) && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) {
             firePower = Math.min(firePower, 0.1);
