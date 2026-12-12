@@ -25,7 +25,7 @@ anything on a cause listed here (see `CLAUDE.md`).
 - **Update rule.** Every new result on a cause adds a row to its lever table in the same PR (or
   the next) that reports it. A new cause gets a new entry before it is built on.
 
-Last updated 12 Dec 2026 (master `2d183bef`, #1456).
+Last updated 12 Dec 2026 (master `2d183bef`, #1456; C1 wall-end row and C6 ScalarR gun-knob rows added).
 
 ## Index
 
@@ -55,6 +55,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
   time v ours 3-5%; 34-64% of its reversals are at a wall v 4-10%).
 - 6 Dec reference panel, 23 robots, 4 seeds: shots with us within 60 px of a wall: master 33%, BB 66%; hit
   taken 8.45% v 6.78%; reversals per flight 1.20 v 1.45; mean distance 477 v 490 px.
+- 12 Dec, 27 robots in two bands (7 under-90 shot-down/never-fired, 20 of target ranks 121-140; c/aa/BB, 6-12 seeds): shots with us within 60 px of a wall master 27-43% v BB 55-79% on every dodge-led robot; reversals per flight 1.05-1.25 v 1.3-1.6; BB hit rate taken 1-1.5 points lower. Geomancy is the exception (master reverses 4.2 times a flight, 10% at walls). Same correlate, still no lever.
 - Hit rate taken by wall band is *lower for BB at every band* (0-60 px 9.1% v 7.3%, 120-200 px 8.4% v 6.2%): the gap
   is within the band, so where it stands does not carry it.
 - 8 Dec path read (#1283, 20 robots x 8 seeds, six learners for the plan arm): BB hits taken 6.2% v master
@@ -78,12 +79,17 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | Close-range wall margin on 5 rammers | 29 Nov | wall distance moved to BB's, hit rate rose, 5 of 5 harmful | closed, never rebuild |
 | MOVE-103 mov.escape-margin (ram escape ends off walls) | #1368, closed unmerged | earlier 20-tick wall strip flat/negative | closed |
 | mov.rail (wall band cheap while far out), 12 draws, 25 robots, 8 seeds | #1341, #1398 | best r10 +0.47 +- 0.54, worst r12 -1.01 +- 1.11; A/A +0.31 +- 0.74: nothing outside noise | closed |
+| mov.wall-end (MOVE-106: a path whose last crossing state is inside 40 px of a wall priced 0.4 down, at any enemy distance) | 12 Dec smoke, 6 robots, 12 seeds from 979000, branch only (no PR) | v c / v aa: AdvancedEFD +0.8/+1.1, RougeDC -1.0/-1.6, SandboxDT -2.1/-2.8, Gaff -4.0/-2.6, PulsarMax -6.3/-5.6, PhoenixOS -6.6/-2.5 | closed, code not merged |
 | mov.rail + steady orbit joint (pc-rail-b) | #1375, #1400 | all 12 draws -19.9 to -39.6 v c | closed (steady orbit on all 25 is itself harmful) |
 | mov.orbit-hold (no-wave orbit keeps its side, 32% side changes -> 2.5%), 6 draws | #1379, #1404 | -0.28 to +0.11, A/A +0.15 | closed |
 | TEMPO posture (stop/cruise), 12 draws, 23 robots | #1390 | -0.1 to -9.4; only t10 +0.57 +- 0.55; one lead (JollyNinja cruise 1.5 + stop-go 0) | not a field posture |
 | mov.flip-stack (turn sooner before a stacked wave) | #1457, closed unmerged | 13 robots x 8 seeds: -4.94 v c, -5.28 v aa; 1.3 on the five worst: -2.2 v c | closed (also C2) |
 | Plan surf (CPS bit 256) | #1251 | hit equal to master (8.24 v 8.30), further from walls | closed as a field lever |
 | Whole leader mover under our gun (transplant) | #1260, 7 Dec | failed the gate (-0.50 recovery) | closed |
+| mov.orbit-hold 0.3 / 0.8 rad on six wall-posture robots (AdvancedEFD, RougeDC, Gaff, PhoenixOS, PulsarMax, SandboxDT) | 12 Dec, 8 seeds, 976000 | nothing clears the bar: best RougeDC +2.8 v c (low end -1.2); PulsarMax -19.3, Gaff -4.9 v c | closed (also above) |
+| Wall-hold plan kind (MOVE-107, `mov.plan` bit 1024: wall twins of every plan, 34 px off the wall, 140 px along it), flip grid 4 | branch claude/wall-hold-plan, 12 Dec, 4 robots x 8 seeds, 978000 | skips 27-55 a battle v 5-8: RandomBot -14.5, Senticous -0.4, Cataclysm -0.8, Epeeist -3.0 v c | closed at this cost |
+| Same, wall twins on flip grid 16 (about 10 skips a battle) | 12 Dec, 4 robots x 12 seeds, 980000 | v c / v aa: RandomBot -15.0 / -16.2, Senticous +0.8 / +0.9, Cataclysm -1.5 / -1.8, Epeeist +2.4 (low end -8.1) / +5.2; twins add over the plain plan surf on Senticous (+2.8) and Epeeist (+7.8) but the plan surf alone costs 2-4 | closed: no lock; Box L read -8.3 v master on 4 robots, ranks 61-80 smoke not run |
+| mov.plan=1025 (plan surf + wall twins, grid 16) v mov.plan=1 (plain plan surf), 12 ranks 41-60 robots (BB near a wall on 31-53% of ticks v ours 3-13%, taken 4-11 lower) | cloud, 12 Dec, seeds 750000+, 51 paired battles of 576 planned, stopped early | pw -8.7 +- 2.1 v c, -7.5 +- 1.9 v aa; pl (plain plan surf) -8.0 v c, -6.7 v aa; all 11 robots read negative v c (Wavelet -15.4, FoilistMC -16.2, Lacrimas -11.5, WaveSurferPG -11.1, Garm -10.4, SilverSurfer -10.3, StrengthBee -8.4, UR4NO -8.1, Yersinia -6.1, Tron -3.6, DiamondStealer -2.0); skips a battle c 2.9, aa 2.8, pl 3.9, pw 4.9 | closed: the wall twins add about -0.8 over the plan surf, which itself costs about -8 on these robots |
 
 **Status.** Open as a correlate. Direct posture levers are exhausted in the forms above.
 
@@ -126,7 +132,9 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | mov.flip-stack=1.3 on five worst | 12 Dec | -2.2 v c, -3.8 v aa, 5 of 5 down | closed |
 | mov.flip-bias (mid-flight reversal bias) | #1240, 8 Dec | flip-bias 1.5 / 2.0 collapsed (-54 / -66 on the long-range class); reverse-share 0.3 +0.67 +- 0.80 | closed: reversal count is a symptom |
 | Forced or priced early-flight changes (mov.early, mov.early-rev, gated to speeding-up flights) | 9 Dec, local branches only | early change -1 to -15 on 13 of 14; early-rev r15/r30 -1.9/-3.4, r05 none over both; gated g30 none over both, g50 worse; added reversals hit 7.8% v 4.5% | closed, no PR |
-| MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442; 11 Dec smokes | k=0.95: level (+0.13 share, taken -3.1% v c, -0.08 v aa); k=4: -0.23 v c, +0.41 v aa; k=8: -1.63 v c, -0.99 v aa, taken +2.1-2.3% (9 learners x 4, seeds 842000+). The bot already sees cover (truth sure-cover flights: its own cert >= 0.5 on 72.5%, r 0.92) | closed at every k |
+| fq flat-on on target ranks 41-60 (10 robots, 12 seeds) | 12 Dec | +0.04 +- 1.08 v c (A/A +0.17); no robot holds both | closed |
+| fq flat-on on target ranks 121-140 (20 robots, 6 seeds) then 16 fresh seeds on the leads | 12 Dec | 6 seeds fq-c +1.25, fq-aa +0.05; leads gone on 16 seeds: ScalarR noshield +1.0/+1.2, Geomancy -0.1/+0.4, Samekh -1.0/-1.9 | closed field-wide |
+| MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | smoke 9 learners x 4 seeds: k=0.95 +0.13 share and damage taken -3% v c (level v aa); k=4 -0.23 v c, k=8 -1.63 v c, damage taken +2.1/+2.3%; picks change on 5-10% of waves toward cover and damage rises; bot's own cover estimate already matches truth (r 0.92) | closed as a price at every k (also C2) |
 | MOVE-102 price table (hit rate by price band x cover) as the chooser | #1426 first build, 11 Dec | 14-24% share v c 64-75%: table fitted on picked options only is flat above price 0.16 | closed; any refit must be monotone in price |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
 | Flat-on list (fq) on 18 under-90 target robots not on panel-danger-s3 | 12 Dec, 12 seeds 853000+ | pooled -0.53 v c, -0.29 v aa; Perpy and Yngwie led, 16-seed lock (854000+) failed (Yngwie -1.2 / -1.5, Perpy +0.1 / +1.0); FoilistMC, Samekh, Lacrimas about -3 | closed on these 18 |
@@ -252,9 +260,11 @@ gap is hit rate (7.4 v 9.7; 7.5 v 10.0). 12 Dec (16 seeds): the gap holds in eve
 heavy 6.7 v 7.7) and ScalarR fires 5.8 mid-power shots a round at 9% that master never fires. Direction as
 recorded in the four-read notes.
 
+**Where the gap sits (12 Dec, 16 seeds from 910000, heavy shots only, us v them):** DrussGT 6.4 v 7.6, the deficit spread over every range and over moving states (stopped targets favour us 9.3 v 8.2). ScalarR 5.9 v 7.8: equal while the target moves fast sideways (7.4 v 7.4); the whole gap is slow or stopped targets (5.3 and 5.4 v 8.3). Not by time in round.
+
 **Levers tried.** Power table (not the lever: spend is equal), POW cap and race power (closed in C3),
 shadow-aware aim GUN-7 (angle-only, CIA gate failed), gun copies COPY-1/2 (#1074, pool used up), aim
-weight qw and simple-aim lines (marginal, per robot). No global gun lever has paid on these two since 28 Nov.
+weight qw and simple-aim lines (marginal, per robot). 12 Dec ScalarR gun knobs (12 seeds from 981500, v c / v aa): gun.mix +2.6/+3.3, gun.trip +1.2/+1.9, gun.free +1.3/+2.0, gun.undecayed -4.1/-3.4; the gun.mix lead on 16 fresh seeds from 983000 was +0.2 +- 3.0 / +0.7 +- 3.5 (noise, closed). 12 Dec pow.cap 1.5 and 1.2 on ScalarR (14-16 seeds from 912000): -4.7/-7.1 and -4.1/-7.4 (lighter heavy shots lose). No global gun lever has paid on these two since 28 Nov.
 
 **Status.** Open. **Next untried design:** firing the mid-power shots ScalarR fires (a 5.8-shot a
 round class at 9% hit) on a per-robot line, and a surf-key hit-rate fit against these two as the
@@ -276,6 +286,16 @@ more (30 Nov danger-pricing replay); per-robot weight refit lost in battle. Exch
 hits cluster (#1444), lock break `mov.lock-at` (field-wide lock excess about 0; RaikoMX +10.5 over 20
 seeds, card pc-locks73; Identity pc-locks75; 60-robot panel #1447/#1450; cloud locks of the next tiers, 16 seeds each from 850000-852000: WhiteFang +2.11 (low +0.34) v c and +1.43 (low -0.67) v aa over 32 seeds, so plausible but not a lock; ForceMajeure, MrFreeze, Intra, Dookious, Pris, Boque, DumDum, BottomUp, Assertive none hold, and Pris's +4.9 v c is its A/A swing of +4.4), depth 3 and time-soft (C2). All other
 danger-model changes are flat or per-robot only as of 12 Dec.
+
+| Result row | PR / date | Result | Status |
+|---|---|---|---|
+| mov.lock-at=1 on RaikoMX (pc-locks73) | #1449, 11 Dec | +5.3 v c, 0.0 v aa over 48 seeds; the A/A copy was +5.3 above c on the PC | not held |
+| mov.lock-at=1, 60-robot panel (pc-lockbreak) | #1450, 11 Dec | -0.04 +- 0.40 v c field-wide, A/A +0.00; six robots led at 12 seeds | flat; the six failed a 16-seed cloud lock (Identity +2.0 lo 0.0 v c, +3.0 lo +0.7 v aa) |
+| mov.lock-at=1 tiers 2 and 3 (WhiteFang, ForceMajeure, MrFreeze, Intra, Pris, Dookious, Boque, DumDum, BottomUp, Assertive) | cloud, 12 Dec | no robot with low end above 0 v c and aa; WhiteFang 32 seeds +2.11 v c, +1.43 (lo -0.67) v aa | closed |
+| mov.lock-at=1/2 on the five blow-out robots | cloud, 12 Dec | all within +-2.7 of c and aa; blow-out rate unchanged | closed |
+| flat-on from round start (fq) on Seraphim (pc-locks74) | #1453, #1455 | +5.3 v c, +4.2 v aa, 48 seeds, A/A +0.31 | paid per robot, banked |
+| flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
+| A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
 
 **Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
 hit distribution from the shots it fires at *us in this round* and score the three options on that
@@ -302,6 +322,10 @@ no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane i
   (849000+): +0.81 v c, -3.26 v aa, and with `mov.lock-at=1` -7.25 (low -0.52) v aa: closed. Stop-go off
   on Wisdom failed 9 Dec (-4.8 v c); Chironex's entry was picked against surf (+3.8 / +1.3).
 
+Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its energy drop;
+12 Dec, 35 learners, 216 + 64 battles): masked shots hit 7.9% v 7.4% clean over 6,030 masked; Gaff
++4.3 (z 1.9) and nothing else leads after a confirmation run. Closed, no knob built.
+
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
 ---
@@ -324,4 +348,18 @@ battles. The variable is skipped turns a battle. Skips came from 16 parallel JVM
 | SHIELD-44 replan on the skipped fire tick | #1343, unmerged | Musashi, Mjolnir, BlackSwans, MirrorPM, ChumbaMini: 1.5M -0.46 v c / -1.52 v aa, 3.27M +0.27 / +0.90 | closed |
 | TIME-16 state-log presize and array-copy clone (play identical) | #1452, closed unmerged | Musashi 1.5M skips 64.5 v 66.0 a battle (paired +1.5, about -11 to +14), 12 battles each | closed: allocation cuts of this size do not move skips |
 
-**Status.** Partly paid. **Next untried design:** the lean shield tick under load (see C4).
+**Profile (12 Dec, JFR of a recorded Musashi battle, 42k ticks, mean 186 us, 12 young GCs).** Inside the shield
+drive 94% of samples (247 of 264) are the main gun's aim at the enemy (`MainGun.aimFrom`, a kNN pass);
+`ShieldMode.tick` itself is about 2%. Ticks of 0.7 to 1.5 ms are mostly high-allocation ticks (80 to 110 KB
+against a 19 KB mean), i.e. aim ticks; only the ticks over 2.7 ms are low-allocation JVM pauses. At 1.5M the
+roughly 50 ticks a battle over 1.5 ms match the 23 skips a battle seen there.
+
+**Levers tried.**
+
+| Lever | Date / run | Result | Status |
+|---|---|---|---|
+| Load baseline at constant 2.0M, 7 collapse robots | 12 Dec, 8 seeds, 982000 | 3 to 11 skips a battle (Musashi 4.8, score 95.2, BlackSwans 10.8, score 70.2): too light to test a lean tick, 1.5M is the load | reference |
+| `shd.lean` 0.25 (SHIELD-46, the shield's own aim uses a quarter of the gun's k), constant 1.5M, 7 collapse robots | 12 Dec, 8 seeds, 983000, branch claude/shield-lean-tick | v c / v aa: Musashi -2.2 / -2.3, ChumbaMini -2.5 / -1.7, BlackSwans -1.8 / -2.1, Mjolnir -1.1 / +2.2, MirrorPM -0.7 / -0.5, Holden +2.6 / +0.7, GlowBlow +2.0 / +0.8; all low ends below 0; skips a battle fall only a little (Musashi 30.5 to 24.8, BlackSwans 34.8 to 30.9) | closed: aim is most of the tick's work but cutting its k does not remove the slow ticks or lift the score |
+
+**Status.** Partly paid. The lean shield tick by a smaller aim k is closed. Remaining untried: caching the aim
+across the 3 ticks before the gun is cool, and the allocation of the aim's kNN results (100 KB a tick).
