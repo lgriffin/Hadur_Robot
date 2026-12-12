@@ -918,7 +918,7 @@ public class Wave implements Cloneable {
         if (waveBreakStates == null || waveBreakStates.isEmpty()) return null;
 
         // TIME-12: the angles in a plain array, not a list of boxed doubles; same values, same order.
-        HitAngles aimAngles = new HitAngles(20 * waveBreakStates.size());
+        HitAngles aimAngles = HitAngles.scratch(20 * waveBreakStates.size());
         for (RobotState state : waveBreakStates) {
             // The ring the bullet sweeps during the next tick, as in checkWavePosition.
             double waveStartR = bulletSpeed * (state.time - fireTime);
@@ -957,11 +957,25 @@ public class Wave implements Cloneable {
 
     /** The angles {@link #preciseIntersection} collects, in the order they are found. */
     private static final class HitAngles {
+        /** One buffer a thread reuses, grown when a wave needs more room; the arithmetic is unchanged. */
+        private static final ThreadLocal<HitAngles> SCRATCH = new ThreadLocal<>();
+
         final double[] a;
         int n;
 
         HitAngles(int capacity) {
             a = new double[capacity];
+        }
+
+        /** The thread's buffer, emptied, holding at least {@code capacity} angles. */
+        static HitAngles scratch(int capacity) {
+            HitAngles h = SCRATCH.get();
+            if (h == null || h.a.length < capacity) {
+                h = new HitAngles(Math.max(capacity, 256));
+                SCRATCH.set(h);
+            }
+            h.n = 0;
+            return h;
         }
 
         void add(double angle) {
