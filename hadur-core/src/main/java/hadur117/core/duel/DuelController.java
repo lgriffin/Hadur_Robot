@@ -1175,11 +1175,11 @@ public final class DuelController {
     private boolean ramBend;
     /** RAM-20: whether this opponent has a {@code ram-learn:} line. */
     private boolean ramLearn;
-    /** POW-26: ticks to hold fire after a heavy shot, 0 off. */
+    /** POW-28: ticks to hold fire after a heavy shot, 0 off. */
     private int baitTicks;
-    /** POW-26: tiny shots that follow each normal shot, 0 off. */
+    /** POW-28: tiny shots that follow each normal shot, 0 off. */
     private int rhythmTiny;
-    /** POW-26: shots fired, for the rhythm. */
+    /** POW-28: shots fired, for the rhythm. */
     private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
     private boolean ramKnown;
@@ -2628,7 +2628,7 @@ public final class DuelController {
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = gapHolds(in);
-        // POW-26: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
+        // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastFiredPower >= 1.5 && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;

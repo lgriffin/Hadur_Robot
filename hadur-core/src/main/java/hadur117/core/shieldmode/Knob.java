@@ -12,11 +12,11 @@ package hadur117.core.shieldmode;
  */
 public enum Knob {
 
-    /** POW-18 at any value: the most the main gun fires. */
-    /** POW-26: ticks fire is held after a heavy (1.5+) shot, so the power-copying enemy keeps firing heavy. */
+    /** POW-28 at any value: ticks fire is held after a heavy (1.5+) shot, so a power-copying enemy keeps firing heavy. */
     POW_BAIT("pow.bait", 5, 400, true),
-    /** POW-26: tiny shots after each normal shot (the rhythm). */
+    /** POW-28 at any value: tiny shots after each normal shot (the rhythm). */
     POW_RHYTHM("pow.rhythm", 1, 20, true),
+    /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */
     POW_FLOOR("pow.floor", 0.1, 3.0, false),
