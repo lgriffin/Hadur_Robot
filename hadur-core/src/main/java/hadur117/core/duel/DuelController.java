@@ -437,6 +437,7 @@ public final class DuelController {
     public void newRound(int round, RoundStats stats) {
         this.round = round;
         this.stats = stats;
+        roundTaken = 0;
         java.util.Arrays.fill(aimRingTime, -1);
         aimVelocityCount = 0;
         roundEnemyShot = Long.MIN_VALUE;
@@ -778,6 +779,8 @@ public final class DuelController {
                 bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
             }
         }
+        // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
+        if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1129,6 +1132,12 @@ public final class DuelController {
     /** MOVE-91: bullet damage we dealt and took this battle, for the lock's dominance gate. */
     private double lockDealt;
     private double lockTaken;
+    /** POW-23: bullet damage taken this round. */
+    private double roundTaken;
+    /** POW-23: the cap on the power once this round has cost {@link #hardAt} damage; NaN is off. */
+    private double hardCap = Double.NaN;
+    /** POW-23: the damage a round must have cost before {@link #hardCap} holds. */
+    private double hardAt = 40;
     /**
      * MOVE-71: the head-on floor's share against the opponents the table names: about the share of
      * their shots that the five head-on shooters of the B1 forensic fire head-on (44-53%).
@@ -1303,6 +1312,7 @@ public final class DuelController {
         ledger.enemyBulletHitUs(e.power());
         moveController.lockHit(in.time(), e.power());
         lockTaken += Rules.getBulletDamage(e.power());
+        roundTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
         // while the Duel drives, as checkDistance's counts were.
@@ -1927,6 +1937,8 @@ public final class DuelController {
             powerBand = merged;
         }
         powerCap = c.get(Knob.POW_CAP, powerCap);
+        hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
+        hardAt = c.get(Knob.POW_HARD_AT, hardAt);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
