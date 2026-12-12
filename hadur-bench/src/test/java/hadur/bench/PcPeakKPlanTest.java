@@ -28,6 +28,9 @@ class PcPeakKPlanTest {
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, livematch, scan, read, pr in a chain");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-peak-k.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-peak-k-results"));
+        String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
+        for (String a : lineArms) assertTrue(pr.contains("pc-peak-k-per-robot-" + a + "-vc.tsv") && pr.contains("pc-peak-k-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
+        assertTrue(!pr.contains("b20") && !pr.contains("r2-"), "no pow-bait files in the results PR");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-pow28.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(2, robots, "DrussGT and ScalarR");
