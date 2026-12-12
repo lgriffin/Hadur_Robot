@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 733 of 733 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 734 of 734 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2356,6 +2356,11 @@ traceability check reads. 733 of 733 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-407</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-ram25</code> card ([<code>hadur-bench/plans/pc-ram25.queue</code>](../../hadur-bench/plans/pc-ram25.queue)): a per-opponent test of the rammer escape without reversals at close range, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and three jars with config lines on the 14 chargers of <code>panel-ram25-ch14.txt</code> (<code>n1</code> mov.ram-norev=200, <code>n2</code> that plus mov.ram-wall=100, <code>n3</code> that plus arc-only mov.ram-arc=0.075) fight those chargers for 24 seeds from 790000 without truth logs, after the live-match check, and a per-robot read of each arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRam25PlanTest.java">PcRam25PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-408">
+<div class="req-head"><span class="rid">BENCH-408</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-pow-bait</code> card ([<code>hadur-bench/plans/pc-pow-bait.queue</code>](../../hadur-bench/plans/pc-pow-bait.queue)): a per-opponent test of holding fire after a heavy shot, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and five jars with config lines on the two robots of <code>panel-pow28.txt</code> (<code>b20</code>/<code>b40</code>/<code>b80</code> pow.bait=20/40/80, <code>r2</code>/<code>r4</code> pow.rhythm=2/4) fight those robots for 24 seeds from 800000 without truth logs, after the live-match check, and a per-robot read of each arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPowBaitPlanTest.java">PcPowBaitPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
