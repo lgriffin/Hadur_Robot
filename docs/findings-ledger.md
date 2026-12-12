@@ -281,6 +281,12 @@ hits cluster (#1444), lock break `mov.lock-at` (field-wide lock excess about 0; 
 seeds, card pc-locks73; Identity pc-locks75; 60-robot panel #1447/#1450), depth 3 and time-soft (C2). All other
 danger-model changes are flat or per-robot only as of 12 Dec.
 
+**Offline result (12 Dec, `docs/bench/local` not committed; script `c7_eval.py`/`c7_an.py` with the bench data):**
+
+| Test | Date | Result | Status |
+|---|---|---|---|
+| Offline decision test of the "score the options on the hit distribution" design (SRG telemetry: each option's first-wave footprint in guess factor; the fired bullet's real GF says exactly which options it would have hit; 13 readable robots, 52.8k waves, partial 6-seed run from 930000) | 12 Dec, offline | Today's pick: footprint hit 9.1% (first record) / 9.5% (mid), v 13% for any fixed option, so the price already selects. Observable hits-only kernel D as chooser: 11.3% / 9.5%, worse alone; paired with today's price 9.2-9.7%. Oracle fired-GF density (not observable): 10.3% / 9.3% alone, 8.9-9.1% paired. Oracle replica gun (K=40 in fire-time features, not observable) paired with today's price: 8.6% / 8.8%, the ceiling, about 5-7% fewer hits; per robot best Mikey 11.0 -> 9.0%, Boque 9.5 -> 7.9%, WaveSurferPG 11.3 -> 10.1%, with the observable D getting Mikey 10.2%, Boque 9.0%, WaveSurferPG 11.3% | the design does not clear the gate (observable scorer does not beat today's price); no battle build |
+
 **Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
 hit distribution from the shots it fires at *us in this round* and score the three options on that
 distribution directly (an offline scorer first, fit on truth logs, accepted only if chosen-path AUC
