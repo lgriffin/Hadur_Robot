@@ -294,6 +294,8 @@ recorded in the four-read notes.
 shadow-aware aim GUN-7 (angle-only, CIA gate failed), gun copies COPY-1/2 (#1074, pool used up), aim
 weight qw and simple-aim lines (marginal, per robot). 12 Dec ScalarR gun knobs (12 seeds from 981500, v c / v aa): gun.mix +2.6/+3.3, gun.trip +1.2/+1.9, gun.free +1.3/+2.0, gun.undecayed -4.1/-3.4; the gun.mix lead on 16 fresh seeds from 983000 was +0.2 +- 3.0 / +0.7 +- 3.5 (noise, closed). 12 Dec pow.cap 1.5 and 1.2 on ScalarR (14-16 seeds from 912000): -4.7/-7.1 and -4.1/-7.4 (lighter heavy shots lose). No global gun lever has paid on these two since 28 Nov.
 
+**Our gun v Incognito, by Incognito's state (12 Dec, 12 seeds 940000, truth logs, c / DrussGT / ScalarR as the shooter v Incognito).** Scores v Incognito: ScalarR 59.5, DrussGT 51.5, master 31.1, BeepBoop 28.5. Heavy shots (1.2+): master 5.6% (16.7k shots), DrussGT 4.9% (4.6k), ScalarR 8.1% (8.7k). Split by Incognito's lateral speed, acceleration, distance, wall distance, ticks since its last reversal and round tick: no hole in any of them for master (4.5-6.8% everywhere), and ScalarR's edge is a flat 1.45x in every state (DrussGT is level with master on heavy shots). Tiny shots (under 0.3): master 31k at 8.1%, DrussGT 134k at 10.4%, ScalarR 122k at 11.3%. Mid shots (0.7-1.2): master 252 at 4.8%, ScalarR 2.6k at 8.1%. Damage dealt per battle: master 846, DrussGT 720, ScalarR 1,102, so DrussGT's 20-point lead is not our gun's hit rate or damage. No state-targeted gun change comes from this read.
+
 **Status.** Open. **Next untried design:** firing the mid-power shots ScalarR fires (a 5.8-shot a
 round class at 9% hit) on a per-robot line, and a surf-key hit-rate fit against these two as the
 reference; both were named in the four-read and not built.
