@@ -31,7 +31,7 @@ final class CommittedPlan {
     }
 
     /**
-     * @param wall whether the plan runs along the nearest wall (MOVE-104) instead of round the wave's source
+     * @param wall whether the plan runs along the nearest wall (MOVE-107) instead of round the wave's source
      */
     CommittedPlan(int firstSide, int[] flips, long origin, boolean wall) {
         this.firstSide = firstSide;
@@ -40,7 +40,7 @@ final class CommittedPlan {
         this.wall = wall;
     }
 
-    /** Whether the plan runs along the nearest wall (MOVE-104). */
+    /** Whether the plan runs along the nearest wall (MOVE-107). */
     boolean wall() {
         return wall;
     }
@@ -87,7 +87,7 @@ final class CommittedPlan {
         return family(horizon, twoFlips, origin, false);
     }
 
-    /** {@link #family(int, boolean, long)}, with each plan's wall twin as well when {@code withWall} (MOVE-104). */
+    /** {@link #family(int, boolean, long)}, with each plan's wall twin as well when {@code withWall} (MOVE-107). */
     static List<CommittedPlan> family(int horizon, boolean twoFlips, long origin, boolean withWall) {
         List<CommittedPlan> plans = new ArrayList<>();
         for (int side : new int[] {-1, 1}) plans.add(new CommittedPlan(side, new int[0], origin));

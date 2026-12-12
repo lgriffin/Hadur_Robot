@@ -1127,11 +1127,11 @@ public class SurfMover {
     public static final int PLAN_STOP = 256;
     /** Floor ties go to the plan on the current side with the fewest flips, and the stop must win strictly. */
     public static final int PLAN_TIE = 512;
-    /** MOVE-104: the family holds a wall twin of every plan, which runs along the nearest wall instead of round the source. */
+    /** MOVE-107: the family holds a wall twin of every plan, which runs along the nearest wall instead of round the source. */
     public static final int PLAN_WALL = 1024;
-    /** MOVE-104: how far in from the wall the wall plans run, px (the centre; a robot's half-width is 18). */
+    /** MOVE-107: how far in from the wall the wall plans run, px (the centre; a robot's half-width is 18). */
     static final double WALL_MARGIN = 34;
-    /** MOVE-104: how far along the wall a wall plan's destination lies, px. */
+    /** MOVE-107: how far along the wall a wall plan's destination lies, px. */
     static final double WALL_RUN = 140;
     /** The wall plans' destinations for this surf: clockwise and counter-clockwise about the wave's source. */
     private Point2D.Double wallDestCw;
@@ -1329,7 +1329,7 @@ public class SurfMover {
     }
 
     /**
-     * MOVE-104: where a wall plan drives for {@code side} (+1 clockwise about the wave's source): a point
+     * MOVE-107: where a wall plan drives for {@code side} (+1 clockwise about the wave's source): a point
      * {@link #WALL_MARGIN} in from the nearest wall, {@link #WALL_RUN} along it the way that side goes there,
      * kept clear of the corner by the margin.
      */
