@@ -2,3 +2,12 @@
 21:02:21 start prep
 21:02:24 progress pushed to origin claude/pc-pow-bait-progress (every 15 min)
 21:07:21 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+21:07:21 start prep
+21:07:24 progress pushed to origin claude/pc-pow-bait-progress (every 15 min)
+21:12:50 prep exit=0 in 328 s
+21:12:50 start livematch
+21:12:50 watching livematch: 3 stop rule(s)
+21:13:23 progress livematch: 20/124 (16%) battles, 2144/h, ETA 3 min, 0 failed, skips 11.7/battle (last 100), bb +0.04
+21:21:26 livematch exit=0 in 516 s
+21:21:26 start scan
+21:21:26 watching scan: 4 stop rule(s)
