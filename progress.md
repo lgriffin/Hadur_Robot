@@ -1,6 +1,6 @@
 # Queue pc-explore1: progress
 
-Updated 2026-12-12 12:44:46 PC time (12:44 UTC), runner pid 148728.
+Updated 2026-12-12 12:59:55 PC time (12:59 UTC), runner pid 148728.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 9 min
@@ -34,27 +34,27 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**181 of 2880 battles** (6%), 0 failed. Running 4 min, 2735 battles/h, about 59 min left (ends ~13:43 PC time). Last battle 0 min ago.
-Skipped turns a battle: 12.6 overall, first 100 12.8, last 100 12.4; engine disables 0.
+**598 of 2880 battles** (21%), 0 failed. Running 19 min, 1877 battles/h, about 1.2 h left (ends ~14:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 11.7 overall, first 100 12.8, last 100 10.5; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 45 | 0 | 80.72 | - | - | - | 12.6 |
-| aa | 47 | 0 | 81.42 | +0.10 (28 robots) | ±1.80 | -2.65 .. +2.85 | 12.5 |
-| em | 43 | 0 | 81.63 | +0.42 (28 robots) | ±2.09 | -2.78 .. +3.62 | 12.2 |
-| hc | 46 | 0 | 81.65 | -0.05 (28 robots) | ±1.85 | -2.88 .. +2.79 | 13.1 |
+| c | 150 | 0 | 81.32 | - | - | - | 11.8 |
+| aa | 153 | 0 | 81.59 | +0.07 (57 robots) | ±0.86 | -1.25 .. +1.39 | 11.6 |
+| em | 146 | 0 | 80.88 | -0.69 (57 robots) | ±1.03 | -2.26 .. +0.89 | 11.4 |
+| hc | 149 | 0 | 81.87 | +0.31 (57 robots) | ±0.96 | -1.15 .. +1.78 | 11.9 |
 
 APS = mean difference over the robots read x 60 panel robots / 60 pairings.
-A/A: aa - c +0.10 pts over 28 robots; 1% band ±1.78 (inside).
+A/A: aa - c +0.07 pts over 57 robots; 1% band ±0.95 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 181 |
+| `fails 30` | halt | ok | 0 failed of 598 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 12.0 a battle over the last 24 (first 24: 14.7) |
+| `skips 60 over 24` | halt | ok | 10.9 a battle over the last 24 (first 24: 14.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2699 battles unrun (about 59 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 2282 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
