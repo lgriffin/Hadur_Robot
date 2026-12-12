@@ -224,6 +224,7 @@ each hit refunds it 3x the power.
 | Keep-away line on bottom-half shield robots | 10 Dec | none held | closed |
 | Seven shield levers at low CPU | 11 Dec | failed | closed (see C9) |
 | Sizing the energy-less sub-0.1 shot (predictor not built) | 12 Dec, 26 shield-listed target robots x 4 seeds x c/aa (208 battles, seeds 856000+) | 2.2 sub-0.1 shots a battle, all fired at enemy energy under 1; before SHIELD-41 switches on (first 3 hits) 130 of 160 hit, after it 2 of 290; 0.14 damage and 0.10 refund a battle; all 91 rounds with such a hit were won. Worth about 0.01 points a robot, far under the 0.3 build bar | closed: SHIELD-41 already caps the leak |
+| Sub-0.1 shot read, 66 robots outside the shield list (ranks 41-80 and 161-192), c and BB truth, 4 seeds (746000, 748000, 749000), 766k enemy bullets | cloud, 12 Dec | sub-0.1 shots are 0.09% of bullets (327 c, 310 BB); hit 22.9% c v 26.5% BB: no gap outside the shield-listed robots; predictor not built | closed for non-shield bands |
 
 **Status.** Partly paid. **Next untried design:** a lean shield tick that holds up under skipped
 turns (built off by default; not yet read). A predictor for the energy-less sub-0.1 shot was sized
@@ -255,6 +256,14 @@ ticks out (72% of contacts within 60 px of a wall; BB 43%, DrussGT 19%).
 | MOVE-103 escape-margin, MOVE-104 escape-speed | #1368, #1370 | closed unmerged | closed |
 | Ram-wait (MOVE-46 rwl) | Nov | pays when after-ram share is 20% or more | per robot |
 | Charger run-away (wall margin 85 px + gated retreat) | 8 Dec | in progress | **open: add result** |
+| ram-circ (RAM-11 circular dodge) on 14 chargers | cloud, 12 Dec, seeds 752000+, 78 paired seeds | -0.01 +- 0.71 v c, +0.08 +- 0.75 v aa; no robot with low end above 0 v both | closed |
+| ram-learn (RAM-20 learned shot model) on the 14 | cloud, 12 Dec, seeds 752000+ | -0.50 +- 0.80 v c, -0.41 v aa; WaveRammer -4.6 | closed |
+| ram-circ + ram-learn together on the 14 | cloud, 12 Dec, seeds 752000+ | -0.15 +- 0.64 v c, -0.05 +- 0.67 v aa | closed |
+| ram-fan (RAM-17) on the 14 | cloud, 12 Dec, seeds 753000+, 112 paired seeds | +0.35 +- 0.68 v c, +0.55 +- 0.74 v aa | closed |
+| ram-bend (RAM-18) on the 14 | cloud, 12 Dec, seeds 753000+ | +0.58 +- 0.60 v c, +0.78 +- 0.68 v aa (low end -0.0 v c, +0.1 v aa) | not held; best of the group |
+| ram-fan + ram-bend + ram-circ together on the 14 | cloud, 12 Dec, seeds 753000+ | +0.15 +- 0.64 v c, +0.36 +- 0.59 v aa | closed |
+| mov.ram-stagger=10 / 25 (RAM-21, escape ties within 10 or 25 px go to the path turning furthest from our line of travel; branch local) on the 14 | cloud, 12 Dec, seeds 754000+ | +0.11 +- 0.48 / -0.10 +- 0.51 v c; +0.06 +- 0.42 / -0.16 +- 0.48 v aa | closed |
+| Evidence: 14 chargers, c/aa/BB truth, 6 seeds from 751000 | cloud, 12 Dec | c share 78-85 v BB 83-91; taken c 25-43 v BB 15-29, dealt level. Excess is bullets fired under 100 px (hit 78% / 33% at under 60 / 60-100 px v BB 56% / 19%); hit by enemy aim class circular 62% v 25%, linear 48% v 30%; BB path 13.0 v 7.5 px from the circular ray, 5.4 v 3.9 from the linear. Stopped ticks are not the cause (only Mjolnir) | evidence |
 
 **Status.** Partly paid, near its floor. Wall distance is a correlate here (C1): do not rebuild it.
 **Next untried design:** a run-away path planned against the charger's own closing speed (leave
