@@ -1,7 +1,7 @@
 # 1v1, flatteners on per opponent against strong learners, rerun on 3.26 (BENCH-405, MOVE-32). Leigh starts it:
 #   git checkout master; git pull; cd hadur-bench
 #   .\queue.ps1 run pc-flat-on3 --fresh
-# One bench queue at the live turn time, 16 workers, truth log off. Every step resumes. About 1.5 hours: 182 robots x 3 arms x 4 seeds = 2,184 screen battles,
+# A 124-battle live-match check runs first (c and BeepBoop through plans/livematch.arms). One bench queue at the live turn time, 16 workers, truth log off. Every step resumes. About 1.5 hours: 182 robots x 3 arms x 4 seeds = 2,184 screen battles,
 # then the picked robots x 3 arms x 16 fresh seeds, and seconds of analysis.
 #
 # Why it should win (the PC card rule of 2026-11-03): per-opponent tailoring (every line names one robot; all other robots, team and melee play bit for bit as
@@ -26,10 +26,17 @@ set W2 = work/flat-on3b
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash ./build-ablation.sh flaton && test -f bisect/hadur117.Hadur_${V}fo.jar && ./fetch-opponents.sh --set panel-flat3.txt && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash ./build-ablation.sh flaton && test -f bisect/hadur117.Hadur_${V}fo.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-flat3.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-flat-on3-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-flat-on3-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
 
 screen | ./bench-top20.sh ${C} ${P} --set panel-flat3.txt --seeds 4 --seed-base 940000 --arms plans/flat-on3.arms --out ${W} --label flat-on3 --shuffle-jobs
-  after: prep
+  after: livematch
   watch: field=1217
   stop: fails 30
   stop: dead 8
