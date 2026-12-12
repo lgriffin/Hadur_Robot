@@ -3,6 +3,8 @@ package hadur117.core.duel;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.HadurCore;
@@ -125,6 +127,39 @@ class ConfigDuelTest {
         Seen capped = play(List.of("config: pow.cap=0.3 a.B"), 1);
         assertTrue(plain.mostFired() > 0.3, "the round fires above the cap without the line: " + plain.mostFired());
         assertTrue(capped.mostFired() > 0 && capped.mostFired() <= 0.3, "and never with it: " + capped.mostFired());
+    }
+
+    @Test
+    @Tag("POW-23")
+    @DisplayName("a hard-round cap leaves every shot alone while the round has cost no damage")
+    void hardCapWaitsForDamage() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen capped = play(List.of("config: pow.hard-cap=0.3,pow.hard-at=40 a.B"), 1);
+        assertEquals(plain.mostFired(), capped.mostFired(), 1e-9, "no damage taken, so the cap is not yet in force");
+    }
+
+    @Test
+    @Tag("GUN-34")
+    @DisplayName("the peak pick is off unless a config sets it, and the knob keeps its range")
+    void peakPickIsOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,gun.peak-k=3 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=3"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=7"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=2.5"), "a whole number only");
+    }
+
+    @Test
+    @Tag("POW-28")
+    @DisplayName("bait and rhythm are off unless a config sets them, and the knobs keep their ranges")
+    void baitAndRhythmAreOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,pow.bait=40 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.bait=40,pow.rhythm=2"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.bait=2"), "under the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.rhythm=30"), "over the range");
     }
 
     @Test

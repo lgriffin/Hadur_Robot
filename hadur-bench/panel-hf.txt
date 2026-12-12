@@ -1,0 +1,8 @@
+# wall-posture panel (MOVE-108): robots on which BeepBoop takes 3+ points less damage than master and stands near walls far more (dodge-study/t41-60 and t61-80 wall-hold lists, 12 Dec)
+pc.Wavelet 1.5 | wall | pc.Wavelet_1.5.jar
+zyx.mega.YersiniaPestis 3.0 | wall | zyx.mega.YersiniaPestis_3.0.jar
+nat.Samekh 0.4 | wall | nat.Samekh_0.4.jar
+abc.tron3.Tron 3.11 | wall | abc.tron3.Tron_3.11.jar
+whind.StrengthBee 0.6.4 | wall | whind.StrengthBee_0.6.4.jar
+ur4n0.UR4NO 1.0 | wall | ur4n0.UR4NO_1.0.jar
+Krabb.sliNk.Garm 0.9u | wall | Krabb.sliNk.Garm_0.9u.jar

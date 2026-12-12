@@ -78,6 +78,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.k` | 20 to 250, whole | main gun's most neighbours (100) | none |
 | Gun | `gun.k-div` | 5 to 20, whole | points in its view per neighbour (10) | none |
 | Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |
+| Gun | `gun.peak-k` | 1 to 6, whole | separate density peaks the main gun picks among by weight, per wave (1: best only) | none |
+| Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
+| Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
@@ -209,6 +212,7 @@ directly the constant bears on damage taken or dealt. Names are the constants as
 | Power | `OUR_RATE` 0.20, `THEIR_RATE` 0.10 | `policy/PowerPolicy` | `pow.our-rate`, `pow.their-rate` | 0.05 to 0.4 |
 | Power | `POW_5_CAP` 1.7, `POW_5_RANGE` 500 | `policy/PowerPolicy` | `pow.far-cap`, `pow.far-range` | 0.5 to 3; 300 to 700 |
 | Power | `POW_3_RANGE` 450 | `policy/PowerPolicy` | `pow.full-range` | 150 to 600 |
+| Power | hard-round power cap (off) | `DuelController` POW-23 | `pow.hard-cap`, `pow.hard-at` | 0.1 to 3; 5 to 90 (40) |
 | Power | `CLOSE_RANGE` 150, `CLOSE_POWER` 2.95 | `gun/GunController` | `pow.close-range`, `pow.close-power` | 100 to 300; 1 to 3 |
 | Power | `FINISH_ENEMY_ENERGY` 16, `FINISH_OUR_ENERGY` 40 | `policy/Endgame` | `pow.finish-at`, `pow.finish-need` | 5 to 40; 10 to 80 |
 | Power | power bands (four multipliers) | `power-band:` line | `pow.b0` to `pow.b3` | as POW-20 |
