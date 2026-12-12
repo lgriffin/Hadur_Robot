@@ -134,11 +134,12 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | fq flat-on on target ranks 41-60 (10 robots, 12 seeds) | 12 Dec | +0.04 +- 1.08 v c (A/A +0.17); no robot holds both | closed |
 | fq flat-on on target ranks 121-140 (20 robots, 6 seeds) then 16 fresh seeds on the leads | 12 Dec | 6 seeds fq-c +1.25, fq-aa +0.05; leads gone on 16 seeds: ScalarR noshield +1.0/+1.2, Geomancy -0.1/+0.4, Samekh -1.0/-1.9 | closed field-wide |
 | MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | smoke 9 learners x 4 seeds: k=0.95 +0.13 share and damage taken -3% v c (level v aa); k=4 -0.23 v c, k=8 -1.63 v c, damage taken +2.1/+2.3%; picks change on 5-10% of waves toward cover and damage rises; bot's own cover estimate already matches truth (r 0.92) | closed as a price at every k (also C2) |
+| Exposure read: density of the enemy's past firing GFs within 0.08 of where we end up, per bullet, by bullets in the air | 12 Dec, 19 robots (ranks 121-140 less ScalarR), c v BB, 6 seeds | in stacks it is level: 1/2/3 bullets in the air master 0.102/0.100/0.104, BB 0.096/0.102/0.107; the overall gap (0.142 v 0.101) sits on bullets fired with nothing else in the air and bullet-hit-bullet cases, not stacks | exposure is not the stack cause on this data (log density +0.19 not reproduced in stacks) |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
 
 **Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
 
-**Next untried design.** The *exposure* read: BB's guns fire thinner at it at the same position
+**Next untried design.** (Exposure read run 12 Dec, level in stacks, see table.) The *exposure* read: BB's guns fire thinner at it at the same position
 (log density +0.19, middle wave of stacks). If that holds, the stack gap is the enemy's aim
 distribution, not our timing, and the lever is the danger estimate (C7), not the reversal tick.
 
@@ -313,6 +314,8 @@ no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane i
 Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its energy drop;
 12 Dec, 35 learners, 216 + 64 battles): masked shots hit 7.9% v 7.4% clean over 6,030 masked; Gaff
 +4.3 (z 1.9) and nothing else leads after a confirmation run. Closed, no knob built.
+
+**Per-robot line hunting, ranks 41-80 (12 Dec).** Of the 27 robots where BB leads by 4-18 points, 24 are strong learners (gun learner share 61-85%: no diagnosed lever), RamRod (ram line, +2.9) and DiamondStealer (distance line) are already lined, and Perpy is a head-on shooter (74% head-on). Perpy `mov.head-on` 0.5 / 1 v master over 12 seeds: +1.3 / -1.5 (se 1.3), v A/A +1.1 / -1.7: flat, closed.
 
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
