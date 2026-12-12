@@ -1,0 +1,14 @@
+benhorner.PureAggression 0.2.6 | ch | benhorner.PureAggression_0.2.6.jar
+bvh.mini.Mjolnir 0.3 | ch | bvh.mini.Mjolnir_0.3.jar
+demetrix.nano.SledgeHammer 0.22 | ch | demetrix.nano.SledgeHammer_0.22.jar
+jab.micro.Sanguijuela 0.8 | ch | jab.micro.Sanguijuela_0.8.jar
+kc.micro.rammer.MaxRisk 0.6 | ch | kc.micro.rammer.MaxRisk_0.6.jar
+mn.nano.perceptual.Impact 1.3.0 | ch | mn.nano.perceptual.Impact_1.3.0.jar
+mz.NanoDeath 2.56 | ch | mz.NanoDeath_2.56.jar
+oog.nano.Caligula 1.15 | ch | oog.nano.Caligula_1.15.jar
+radnor.RamRod 1.0 | ch | radnor.RamRod_1.0.jar
+sheldor.nano.SabreuseNano 1.1 | ch | sheldor.nano.SabreuseNano_1.1.jar
+sul.Bicephal 1.2 | ch | sul.Bicephal_1.2.jar
+wiki.WaveRammer 1.0 | ch | wiki.WaveRammer_1.0.jar
+ers.nano.sunderer.Sunderer 1.23a | ch | ers.nano.sunderer.Sunderer_1.23a.jar
+wompi.Kowari 1.6 | ch | wompi.Kowari_1.6.jar

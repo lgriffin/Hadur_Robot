@@ -1,0 +1,47 @@
+# pc-ram25 (BENCH-407): the rammer escape without reversals at close range, on the 14 chargers, five arms, 24 seeds.
+# Arms (plans/pc-ram25.arms): c master 3.26, aa its A/A copy, n1 = mov.ram-norev=200 (RAM-25: the escape never picks a path that turns us round while the charger is within 200 px), n2 = n1 + mov.ram-wall=100 (RAM-23), n3 = n2 + mov.ram-arc=0.075,mov.ram-arc-only=1 (RAM-22). Lines: plans/ram25-n1-lines.txt, -n2-, -n3-. Config lines on the 14 chargers only; no other robot changes.
+# Panel: panel-ram25-ch14.txt (14 chargers), 24 seeds from 790000, 35 rounds, no truth logs: 14 x 5 x 24 = 1680 battles, plus 124 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C5):
+#   - Cause: on the 14 chargers the leaders (BeepBoop, JKHydra, ScalarR) reverse 0.35-0.8 times per 100 close ticks (within 200 px of the charger) against our 6.0 and sit 97-106 px off the walls against our 84 (truth logs, 3 seeds from 886000: score share on this panel c 78.0, BB 86.6, JKHydra 88.0, ScalarR 86.5). Our escape turns round about every 17 close ticks; the chargers' guns read that as free hits.
+#   - What is different from the closed levers: RAM-22 ram-never and the reversal-count weave were global; norev removes only the reversals made while the charger is within 200 px, and the wall margin (n2) and arcs (n3) give the escape somewhere to go instead. The wall margin alone read flat on the cloud (RAM-23: w1 -0.83 v c, w2 +0.37 v aa, all inside A/A noise), so n1 is the arm that tests the cause.
+#   - Cloud lead: none yet for norev (the arm was built after the cloud run); 24 seeds on 14 robots give a per-robot half width near 2.2 and a pooled one near 0.6, so a pooled lead of about +1 on the 14 is readable here and was not on the cloud.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with RAM-22/23/25):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ram25 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ram25
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in n1 n2 n3; do CONFIG=plans/ram25-$a-lines.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-ram25-ch14.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22600 --arms plans/livematch.arms --out ${W}-livematch --label pc-ram25-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ram25-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-ram25-ch14.txt --seeds 24 --seed-base 790000 --arms plans/pc-ram25.arms --out ${W}-scan --label pc-ram25 --shuffle-jobs
+  after: livematch
+  watch: field=14
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ram25-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-ram25-multiarm.md && for a in n1 n2 n3; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-ram25-per-robot-$a.md --out-tsv ${OUT}/pc-ram25-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-ram25-per-robot-$a-$k.md --out-tsv ${OUT}/pc-ram25-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-ram25-results "Rammer escape without close-range reversals: mov.ram-norev, wall margin and arcs on the 14 chargers, v master and its A/A copy" ${OUT}/pc-ram25-livematch.md ${OUT}/pc-ram25-multiarm.md ${OUT}/pc-ram25-per-robot-n1.md ${OUT}/pc-ram25-per-robot-n2.md ${OUT}/pc-ram25-per-robot-n3.md ${OUT}/pc-ram25-per-robot-n1-vc.tsv ${OUT}/pc-ram25-per-robot-n1-vaa.tsv ${OUT}/pc-ram25-per-robot-n2-vc.tsv ${OUT}/pc-ram25-per-robot-n2-vaa.tsv ${OUT}/pc-ram25-per-robot-n3-vc.tsv ${OUT}/pc-ram25-per-robot-n3-vaa.tsv ${OUT}/pc-ram25-arms.tsv.gz
+  after: read
