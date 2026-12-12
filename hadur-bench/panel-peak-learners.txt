@@ -1,0 +1,6 @@
+# BENCH-412 pc-peak-k-learners: five learner robots, in fetch-opponents set form (name | role | jar).
+jkong.JKHydra 1.4 | peak | jkong.JKHydra_1.4.jar
+cs.Nene 1.1.0 | peak | cs.Nene_1.1.0.jar
+jk.melee.Neuromancer 7.12 | peak | jk.melee.Neuromancer_7.12.jar
+rsalesc.mega.Knight 0.6.28 | peak | rsalesc.mega.Knight_0.6.28.jar
+pc.Wavelet 1.5 | peak | pc.Wavelet_1.5.jar
