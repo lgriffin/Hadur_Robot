@@ -273,6 +273,16 @@ hits cluster (#1444), lock break `mov.lock-at` (field-wide lock excess about 0; 
 seeds, card pc-locks73; Identity pc-locks75; 60-robot panel #1447/#1450), depth 3 and time-soft (C2). All other
 danger-model changes are flat or per-robot only as of 12 Dec.
 
+| Result row | PR / date | Result | Status |
+|---|---|---|---|
+| mov.lock-at=1 on RaikoMX (pc-locks73) | #1449, 11 Dec | +5.3 v c, 0.0 v aa over 48 seeds; the A/A copy was +5.3 above c on the PC | not held |
+| mov.lock-at=1, 60-robot panel (pc-lockbreak) | #1450, 11 Dec | -0.04 +- 0.40 v c field-wide, A/A +0.00; six robots led at 12 seeds | flat; the six failed a 16-seed cloud lock (Identity +2.0 lo 0.0 v c, +3.0 lo +0.7 v aa) |
+| mov.lock-at=1 tiers 2 and 3 (WhiteFang, ForceMajeure, MrFreeze, Intra, Pris, Dookious, Boque, DumDum, BottomUp, Assertive) | cloud, 12 Dec | no robot with low end above 0 v c and aa; WhiteFang 32 seeds +2.11 v c, +1.43 (lo -0.67) v aa | closed |
+| mov.lock-at=1/2 on the five blow-out robots | cloud, 12 Dec | all within +-2.7 of c and aa; blow-out rate unchanged | closed |
+| flat-on from round start (fq) on Seraphim (pc-locks74) | #1453, #1455 | +5.3 v c, +4.2 v aa, 48 seeds, A/A +0.31 | paid per robot, banked |
+| flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
+| A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
+
 **Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
 hit distribution from the shots it fires at *us in this round* and score the three options on that
 distribution directly (an offline scorer first, fit on truth logs, accepted only if chosen-path AUC
