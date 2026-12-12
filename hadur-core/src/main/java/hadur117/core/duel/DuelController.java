@@ -1989,7 +1989,6 @@ public final class DuelController {
             gunController.setGunMix(gunMixOn);
         }
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
-        if (c.has(Knob.GUN_SLOW)) gunController.setSlowHeadOn(c.get(Knob.GUN_SLOW, 0.0));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
