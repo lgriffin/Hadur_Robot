@@ -165,6 +165,10 @@ public class SurfMover {
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
     private double shadowDiscount;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
+    /** C7 telemetry: the first wave's footprint of the option being priced, as guess factor and half-width (NaN: none). */
+    private double firstWaveFootGf = Double.NaN;
+    private double firstWaveFootBw = Double.NaN;
+    private final Map<SurfOption, double[]> surfOptionFoot = new HashMap<>();
     private double firstWaveCover;
     /** MOVE-102 bench read: the shadowed share (certain and possible) of the first wave's footprint on the last option rated. */
     private double firstWaveShadowed;
@@ -757,6 +761,13 @@ public class SurfMover {
                 }
             }
             planTrace.accept(src.toString());
+            // SRG,time,waveFireTime,then ccw/stop/cw: footprint guess factor and half-width of the first wave (C7 offline scorer).
+            StringBuilder srg = new StringBuilder("SRG," + myState.time + "," + surfWave.fireTime);
+            for (SurfOption o : order) {
+                double[] f = surfOptionFoot.get(o);
+                srg.append(',').append(String.format(java.util.Locale.ROOT, "%.4f,%.4f", f == null ? Double.NaN : f[0], f == null ? Double.NaN : f[1]));
+            }
+            planTrace.accept(srg.toString());
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
@@ -839,6 +850,8 @@ public class SurfMover {
             aesCapture = captures == null ? null : captures[option.ordinal()];
             firstWaveCover = 0;
             firstWaveShadowed = 0;
+            firstWaveFootGf = Double.NaN;
+            firstWaveFootBw = Double.NaN;
             double danger = checkDanger(myState, moveCtrl, myState, option,
                 goingClockwise, 0, wavesToSurf, bestDanger, new RobotStateLog());
             aesCapture = null;
@@ -847,7 +860,10 @@ public class SurfMover {
             double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
             surfOptionDangers.put(option, rated);
             surfOptionRaw.put(option, danger);
-            if (planTrace != null) surfOptionCover.put(option, new double[] {firstWaveCover, firstWaveShadowed});
+            if (planTrace != null) {
+                surfOptionCover.put(option, new double[] {firstWaveCover, firstWaveShadowed});
+                surfOptionFoot.put(option, new double[] {firstWaveFootGf, firstWaveFootBw});
+            }
             surfOptionChains.put(option, lastChain);
             if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
         }
@@ -1014,6 +1030,10 @@ public class SurfMover {
         // views' score already counts only what the shadows let through (MOVE-3); the hit-rate
         // term, which has no angle, keeps 1 - (certain + possible / 2) of its weight.
         double shadowed = surfWave.shadowedFraction(intersection);
+        if (surfWaveIndex == 0 && planTrace != null && footprint != null) {
+            firstWaveFootGf = surfWave.guessFactor(footprint.angle);
+            firstWaveFootBw = footprint.bandwidth / surfWave.maxEscapeAngle();
+        }
         if (surfWaveIndex == 0 && (shadowDiscount > 0 || planTrace != null)) {
             firstWaveCover = surfWave.certainShadowedFraction(intersection);
             firstWaveShadowed = shadowed;
