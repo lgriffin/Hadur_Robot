@@ -321,6 +321,8 @@ weight qw and simple-aim lines (marginal, per robot). 12 Dec ScalarR gun knobs (
 
 | Gun view knobs on DrussGT 3.1.20 and ScalarR: gun.k=40 and 220, gun.k-div=5 and 20, gun.data-min=4 (hit rate there is flat from round 0 and the gap is in tiny shots: 5.1% v ScalarR 6.8%, BeepBoop 6.0%) | 12 Dec, 12 seeds each from 670000 | DrussGT v c / v aa: data-min +1.9/+2.8, k40 +0.1/+0.9, k220 -1.7/-0.9, kdiv5 -0.8/0.0, kdiv20 -1.0/-0.2, A/A -0.8; ScalarR: data-min +0.2/+2.7, k40 -1.2/+1.2, k220 +1.5/+3.9, kdiv5 -1.8/+0.7, kdiv20 -1.7/+0.7, A/A -2.4 (95% half-widths 3-6) | no hold on either; view size, neighbours and data threshold are not the gap; closed |
 
+| gun.bw (kernel width of the angle choice, 0.5x and 1.5x) on DrussGT 3.1.20 and ScalarR | 12 Dec, 12 seeds each from 671000, knob built on a branch, not merged | DrussGT v c / v aa: 0.5x -3.9/-4.8, 1.5x -1.2/-2.1, A/A +0.9; ScalarR: 0.5x +1.9/+2.3, 1.5x +0.7/+1.1, A/A -0.4 (half-widths 3-5) | no hold; the width of the angle choice is not the gap; closed, knob not merged |
+
 **Status.** Open. **Next untried design:** firing the mid-power shots ScalarR fires (a 5.8-shot a
 round class at 9% hit) on a per-robot line, and a surf-key hit-rate fit against these two as the
 reference; both were named in the four-read and not built.
