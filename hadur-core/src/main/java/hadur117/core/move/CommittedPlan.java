@@ -19,6 +19,7 @@ final class CommittedPlan {
     private final int firstSide;
     private final int[] flips;
     private final long origin;
+    private final boolean wall;
 
     /**
      * @param firstSide +1 for clockwise, -1 for counter-clockwise, the way the plan opens
@@ -26,9 +27,22 @@ final class CommittedPlan {
      * @param origin the game time the plan starts
      */
     CommittedPlan(int firstSide, int[] flips, long origin) {
+        this(firstSide, flips, origin, false);
+    }
+
+    /**
+     * @param wall whether the plan runs along the nearest wall (MOVE-104) instead of round the wave's source
+     */
+    CommittedPlan(int firstSide, int[] flips, long origin, boolean wall) {
         this.firstSide = firstSide;
         this.flips = flips.clone();
         this.origin = origin;
+        this.wall = wall;
+    }
+
+    /** Whether the plan runs along the nearest wall (MOVE-104). */
+    boolean wall() {
+        return wall;
     }
 
     /** The way the plan drives at {@code time}: +1 clockwise, -1 counter-clockwise. */
@@ -70,6 +84,11 @@ final class CommittedPlan {
      * @return the plans, steady ones first
      */
     static List<CommittedPlan> family(int horizon, boolean twoFlips, long origin) {
+        return family(horizon, twoFlips, origin, false);
+    }
+
+    /** {@link #family(int, boolean, long)}, with each plan's wall twin as well when {@code withWall} (MOVE-104). */
+    static List<CommittedPlan> family(int horizon, boolean twoFlips, long origin, boolean withWall) {
         List<CommittedPlan> plans = new ArrayList<>();
         for (int side : new int[] {-1, 1}) plans.add(new CommittedPlan(side, new int[0], origin));
         int last = horizon - GRID;
@@ -80,6 +99,13 @@ final class CommittedPlan {
                 for (int b = a + MIN_GAP; b <= last; b += GRID) {
                     plans.add(new CommittedPlan(side, new int[] {a, b}, origin));
                 }
+            }
+        }
+        if (withWall) {
+            int n = plans.size();
+            for (int i = 0; i < n; i++) {
+                CommittedPlan p = plans.get(i);
+                plans.add(new CommittedPlan(p.firstSide, p.flips, origin, true));
             }
         }
         return plans;

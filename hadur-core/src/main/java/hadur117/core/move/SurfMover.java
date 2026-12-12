@@ -1127,6 +1127,15 @@ public class SurfMover {
     public static final int PLAN_STOP = 256;
     /** Floor ties go to the plan on the current side with the fewest flips, and the stop must win strictly. */
     public static final int PLAN_TIE = 512;
+    /** MOVE-104: the family holds a wall twin of every plan, which runs along the nearest wall instead of round the source. */
+    public static final int PLAN_WALL = 1024;
+    /** MOVE-104: how far in from the wall the wall plans run, px (the centre; a robot's half-width is 18). */
+    static final double WALL_MARGIN = 34;
+    /** MOVE-104: how far along the wall a wall plan's destination lies, px. */
+    static final double WALL_RUN = 140;
+    /** The wall plans' destinations for this surf: clockwise and counter-clockwise about the wave's source. */
+    private Point2D.Double wallDestCw;
+    private Point2D.Double wallDestCcw;
 
     /** MOVE-93 bench read: {@code true} adds a PLA record per family path on the first tick of each surfed wave. */
     public void setPlanTraceAll(boolean all) {
@@ -1224,7 +1233,12 @@ public class SurfMover {
         List<PlanInterval> bestChain = List.of();
         double bestSteady = Double.POSITIVE_INFINITY;
         double bestScore = Double.POSITIVE_INFINITY;
-        for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
+        boolean wallPlans = (planMode & PLAN_WALL) != 0;
+        if (wallPlans) {
+            wallDestCw = wallDestination(surfWave, myState, 1);
+            wallDestCcw = wallDestination(surfWave, myState, -1);
+        }
+        for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time, wallPlans)) {
             if ((planMode & PLAN_STEADY_ONLY) != 0 && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (planTrace != null && planTraceAll && planTraceAllWave != surfWave) {
@@ -1293,7 +1307,7 @@ public class SurfMover {
 
         int side = plan.sideAt(myState.time);
         SurfOption option = side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
-        Point2D.Double dest = side > 0 ? destCw : destCcw;
+        Point2D.Double dest = plan.wall() ? (side > 0 ? wallDestCw : wallDestCcw) : (side > 0 ? destCw : destCcw);
         if (planTrace != null) {
             // PLN,time,waveFireTime,origin,horizon,firstSide,flips(;),sideNow,destX,destY
             StringBuilder fl = new StringBuilder();
@@ -1310,8 +1324,34 @@ public class SurfMover {
         stopDestination = null;
         moveCtrl.publishPlan(planChain);
         double goAngle = DiaUtils.absoluteBearing(myState.location, dest);
-        goAngle = battleField.wallSmoothing(myState.location, goAngle, option.direction, wallStick);
+        if (!plan.wall()) goAngle = battleField.wallSmoothing(myState.location, goAngle, option.direction, wallStick);
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
+    }
+
+    /**
+     * MOVE-104: where a wall plan drives for {@code side} (+1 clockwise about the wave's source): a point
+     * {@link #WALL_MARGIN} in from the nearest wall, {@link #WALL_RUN} along it the way that side goes there,
+     * kept clear of the corner by the margin.
+     */
+    private Point2D.Double wallDestination(Wave surfWave, RobotState myState, int side) {
+        double w = battleField.width;
+        double h = battleField.height;
+        double x = myState.location.x;
+        double y = myState.location.y;
+        double[] gap = {x, w - x, y, h - y};
+        int k = 0;
+        for (int i = 1; i < 4; i++) if (gap[i] < gap[k]) k = i;
+        // k: 0 west, 1 east, 2 south, 3 north; the wall runs north-south (x fixed) for 0 and 1.
+        double rx = x - surfWave.sourceLocation.x;
+        double ry = y - surfWave.sourceLocation.y;
+        // Clockwise about the source (x east, y north) moves along (ry, -rx).
+        double along = k < 2 ? -rx : ry;
+        double dir = side * Math.signum(along == 0 ? 1 : along);
+        double len = k < 2 ? h : w;
+        double pos = k < 2 ? y : x;
+        double target = Math.max(WALL_MARGIN, Math.min(len - WALL_MARGIN, pos + dir * WALL_RUN));
+        double fixed = k == 0 ? WALL_MARGIN : k == 1 ? w - WALL_MARGIN : k == 2 ? WALL_MARGIN : h - WALL_MARGIN;
+        return k < 2 ? new Point2D.Double(fixed, target) : new Point2D.Double(target, fixed);
     }
 
     /** The escape point on {@code option}'s side of the wave from where we stand. */
@@ -1393,6 +1433,10 @@ public class SurfMover {
     private RobotState planStep(RobotState state, CommittedPlan candidate,
                                 Point2D.Double destCw, Point2D.Double destCcw) {
         int side = candidate.sideAt(state.time);
+        if (candidate.wall()) {
+            Point2D.Double dest = side > 0 ? wallDestCw : wallDestCcw;
+            return predictor.nextLocation(state, 8.0, DiaUtils.absoluteBearing(state.location, dest), false);
+        }
         return predictSurfLocation(state, side > 0 ? destCw : destCcw, 8.0,
             side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE);
     }
