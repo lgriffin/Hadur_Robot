@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 736 of 736 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 737 of 737 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2366,6 +2366,11 @@ traceability check reads. 736 of 736 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-409</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-peak-k</code> card ([<code>hadur-bench/plans/pc-peak-k.queue</code>](../../hadur-bench/plans/pc-peak-k.queue)): a per-opponent test of firing the main gun at one of its K strongest separate peaks, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and three jars with config lines on the two robots of <code>panel-pow28.txt</code> (<code>k2</code>/<code>k3</code>/<code>k5</code> gun.peak-k=2/3/5) fight those robots for 24 seeds from 805000 without truth logs, after the live-match check, and a per-robot read of each arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPeakKPlanTest.java">PcPeakKPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-410">
+<div class="req-head"><span class="rid">BENCH-410</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-peak-k-inc</code> card ([<code>hadur-bench/plans/pc-peak-k-inc.queue</code>](../../hadur-bench/plans/pc-peak-k-inc.queue)): a per-opponent test of firing the main gun at one of its K strongest separate peaks on Incognito 1.1, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and two jars with a config line on Incognito (<code>k3</code>/<code>k5</code> gun.peak-k=3/5) fight it for 24 seeds from 850000 without truth logs, and a per-robot read of each arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPeakKIncPlanTest.java">PcPeakKIncPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
