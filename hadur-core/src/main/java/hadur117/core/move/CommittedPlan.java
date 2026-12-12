@@ -15,6 +15,8 @@ final class CommittedPlan {
     static final int GRID = 4;
     /** Two reversals of one plan are at least this many ticks apart. */
     static final int MIN_GAP = 8;
+    /** The reversals of a wall plan (MOVE-107) are on this coarser grid. */
+    static final int WALL_GRID = 12;
 
     private final int firstSide;
     private final int[] flips;
@@ -102,10 +104,13 @@ final class CommittedPlan {
             }
         }
         if (withWall) {
-            int n = plans.size();
-            for (int i = 0; i < n; i++) {
-                CommittedPlan p = plans.get(i);
-                plans.add(new CommittedPlan(p.firstSide, p.flips, origin, true));
+            // The wall twins are priced on a coarser grid (WALL_GRID), a third of the candidates: the family's
+            // price in turns is what the plan surf has to keep within.
+            for (int side : new int[] {-1, 1}) plans.add(new CommittedPlan(side, new int[0], origin, true));
+            for (int side : new int[] {-1, 1}) {
+                for (int a = WALL_GRID; a <= last; a += WALL_GRID) {
+                    plans.add(new CommittedPlan(side, new int[] {a}, origin, true));
+                }
             }
         }
         return plans;
