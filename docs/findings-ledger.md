@@ -190,6 +190,7 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | MOVE-108 mov.behind=20 (at tick 300, 60 px further out, stop-go rests, rest of round) | cloud smoke, 10 robots x 12 seeds from 962000, branch only (no PR) | pooled -0.8 v c, -0.1 v aa (A/A -0.7); PulsarMax +3.7/+3.3 and Diamond +0.2/+2.4 inside noise (per-robot A/A swings to +-5), PinkPanther -6.4/-1.1, Raven -2.6/-3.4 | flat, closed, code not merged |
 | pow.hard-cap=1.9, pow.hard-at=40 (POW-23: cap the power once the round has cost 40+ damage) | #1472, 9 of 12 residual hard-round robots (JKHydra, Midboss, BlestPain, Combat, GresSuffurd, Domogled, Tomcat, UR4NO, Roborio) x 6-8 seeds from 665500, 70 pairs | h19 v c -0.82 +- 0.62, v aa +0.06 +- 0.63 (A/A v c -0.88); per robot v aa within -3.0 to +2.8 | flat at 1.9; harsher caps (1.0, 0.6) screened by the PWIN box, add result |
 | Close-range power (pow.close-range=300, close-power=1.5) on Tahoe, RougeDC, Midboss, BlackBox | 11 Dec, 6 seeds 843000+; RougeDC lock 16 seeds 845000+ | screen pooled +0.19 v c, +1.13 v aa; RougeDC lock -2.25 v c, -2.78 v aa | closed |
+| pow.cap 0.15 / 0.4 on strong power-trackers (Domogled, Firestarter, AdvancedEFD, Ogi, Tomcat, Diamond, Raven, Midboss) | cloud smoke from 966000, stopped at 1-2 seeds a robot (other boxes' very low caps read -15 to -29) | Domogled +3.6/+4.8 v c at n=2; AdvancedEFD -6.9 and Ogi -13.3 v c at n=1; the rest within noise | stopped, closed |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 | pow.floor=1.2 (energy 0) on EvBotNG (we fire 0.79 v BB 1.2, rounds 1,566 v 1,112 ticks) | 12 Dec, 12 seeds from 920000 | +0.3 (lo -3.9) v c, +1.5 v aa | closed |
 | pow.cap=0.85 on Ogi v1 (BB fires 0.83 v our 1.09; rounds lost 47% v 23%) | 12 Dec, 12 seeds from 925100 | -1.4 (lo -5.6) v c; an unchanged copy of c read -2.1 in the same run: noise | closed |
@@ -286,6 +287,8 @@ heavy 6.7 v 7.7) and ScalarR fires 5.8 mid-power shots a round at 9% that master
 recorded in the four-read notes.
 
 **Where the gap sits (12 Dec, 16 seeds from 910000, heavy shots only, us v them):** DrussGT 6.4 v 7.6, the deficit spread over every range and over moving states (stopped targets favour us 9.3 v 8.2). ScalarR 5.9 v 7.8: equal while the target moves fast sideways (7.4 v 7.4); the whole gap is slow or stopped targets (5.3 and 5.4 v 8.3). Not by time in round.
+
+**Hit rate by target state, c v BB on 40 robots (ranks 121-140 and the cl-diag set, 12 Dec, about 400k shots each, from our own truth logs).** Overall level, 11.49% v 11.47%, so on these robots the gap is not the DrussGT/ScalarR one. By class: tiny (<1) master 13.8% v BB 11.6% on stopped targets and level at 4+ px/tick lateral; mid (1-1.95) 7.0-8.9% v 10.4-11.4%; heavy (1.95+) 12.5-13.9% v 15.6-17.4%. Mix: master fires heavy 27% of shots v BB 13%, mid 12% v 31%. Class hit rates are selected by when each gun picks its power, so they are not like for like; the lever is the choice of power (C3), not the aim.
 
 **Levers tried.** Power table (not the lever: spend is equal), POW cap and race power (closed in C3),
 shadow-aware aim GUN-7 (angle-only, CIA gate failed), gun copies COPY-1/2 (#1074, pool used up), aim
