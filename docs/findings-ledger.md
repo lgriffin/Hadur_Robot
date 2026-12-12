@@ -125,6 +125,7 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 
 | Lever | PR / date | Result | Status |
 |---|---|---|---|
+| Reversals per flight read (19 robots, c v BB truth logs, 12 Dec) | read only | hit rate at 0/1/2/3+ reversals: master 7.2/8.3/6.0/3.2%, BB 5.4/7.1/6.4/5.6%; master stops more (0.148 v 0.095 of flight) | master is better where it reverses most; no lever |
 | MOVE-104 mov.wave-depth=3 (price a third wave) | #1448, closed unmerged | 12 stack robots x 8 seeds +0.05 +- 1.6, skips +60% | closed |
 | mov.time-soft=4 | branch, 12 Dec | -0.09 +- 1.07; paired with depth 3: -0.05 +- 1.37 (7 robots x 8) | closed |
 | Heat wave pairing with depth 3 | 12 Dec | -0.49 v c | closed |
@@ -137,11 +138,11 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | Exposure read: density of the enemy's past firing GFs within 0.08 of where we end up, per bullet, by bullets in the air | 12 Dec, 19 robots (ranks 121-140 less ScalarR), c v BB, 6 seeds | in stacks it is level: 1/2/3 bullets in the air master 0.102/0.100/0.104, BB 0.096/0.102/0.107; the overall gap (0.142 v 0.101) sits on bullets fired with nothing else in the air and bullet-hit-bullet cases, not stacks | exposure is not the stack cause on this data (log density +0.19 not reproduced in stacks) |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
 
-**Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
+**Status.** Closed pending C7. Reversal-timing rules are closed at 1.3 and 2; the exposure read (past
+firing GFs near our end spot) is level in stacks (12 Dec, 19 robots).
 
-**Next untried design.** (Exposure read run 12 Dec, level in stacks, see table.) The *exposure* read: BB's guns fire thinner at it at the same position
-(log density +0.19, middle wave of stacks). If that holds, the stack gap is the enemy's aim
-distribution, not our timing, and the lever is the danger estimate (C7), not the reversal tick.
+**Next untried design.** None for C2 on its own. The stack gap is the enemy's aim distribution, so the
+lever is the danger estimate (C7).
 
 ---
 
@@ -174,11 +175,13 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | POW-22 chaff / gap-energy / lead / range knobs v BB | #1362, #1396 | chaff or energy gate arms lost ~21 points v BB (ab -21.5, g60 -20.0) | closed, code removed |
 | Lighter-fire power table against a robot we outspend 88 v 65 energy a round | 12 Dec pilot, 10 seeds | pow.b3=0.5 flat, b2+b3 -2.1, pow.cap=1.0 -6.0 (v aa 31.7) | closed |
 | Danger-priced round outcome | 11 Dec | candidates max about +0.5 a robot | parked |
+| Round-loss decomposition (12 Dec, 59 robots, 12.4k rounds, bins of damage taken x dealt) | read only | master 10.9% rounds lost v BB 4.6%; master's loss rate on BB's mix of rounds is 5.3%, so 5.6 of 6.3 points are composition (more rounds with high taken and low dealt), 0.7 within the same cell; flat across round number | the gap is the damage exchange (C1/C2/C7, C6), not a separate round-state cause |
+| MOVE-108 mov.behind=20 (at tick 300, 60 px further out, stop-go rests, rest of round) | cloud smoke, 10 robots x 12 seeds from 962000, branch only (no PR) | pooled -0.8 v c, -0.1 v aa (A/A -0.7); PulsarMax +3.7/+3.3 and Diamond +0.2/+2.4 inside noise (per-robot A/A swings to +-5), PinkPanther -6.4/-1.1, Raven -2.6/-3.4 | flat, closed, code not merged |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 
 **Status.** Open.
 
-**Next untried design.** A power policy for hard rounds: when the round has already cost 40+
+**Next untried design.** (The behind-in-the-round movement switch, MOVE-108, ran flat on 12 Dec; see the table.) A power policy for hard rounds: when the round has already cost 40+
 damage, move fire from the 1.95+ class to the 1-1.9 class the gun hits better (9.9% v 13.2% is the
 gap to close inside that class first). Gate on a pooled win over c and aa on the 30 residual robots.
 
@@ -292,6 +295,7 @@ danger-model changes are flat or per-robot only as of 12 Dec.
 | mov.lock-at=1/2 on the five blow-out robots | cloud, 12 Dec | all within +-2.7 of c and aa; blow-out rate unchanged | closed |
 | flat-on from round start (fq) on Seraphim (pc-locks74) | #1453, #1455 | +5.3 v c, +4.2 v aa, 48 seeds, A/A +0.31 | paid per robot, banked |
 | flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
+| Per-round hit-distribution density (past firing GFs within 0.08 of our GF, 5+ shots) as an offline score, 19 robots | 12 Dec read | hit v non-hit AUC: whole battle c 0.497, BB 0.508; this round only c 0.513, BB 0.514 | a kernel density carries no signal (bar 0.58); a learned scorer would also cap near +0.5 a robot |
 | A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
 
 **Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
