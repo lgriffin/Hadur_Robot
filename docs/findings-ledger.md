@@ -329,4 +329,18 @@ turns, not because of the CPU constant alone.
 battles. The variable is skipped turns a battle. Skips came from 16 parallel JVMs and GC pauses
 (#1090: skips -1/3). A live client after a leaker robot must restart its JVM.
 
-**Status.** Partly paid. **Next untried design:** the lean shield tick under load (see C4).
+**Profile (12 Dec, JFR of a recorded Musashi battle, 42k ticks, mean 186 us, 12 young GCs).** Inside the shield
+drive 94% of samples (247 of 264) are the main gun's aim at the enemy (`MainGun.aimFrom`, a kNN pass);
+`ShieldMode.tick` itself is about 2%. Ticks of 0.7 to 1.5 ms are mostly high-allocation ticks (80 to 110 KB
+against a 19 KB mean), i.e. aim ticks; only the ticks over 2.7 ms are low-allocation JVM pauses. At 1.5M the
+roughly 50 ticks a battle over 1.5 ms match the 23 skips a battle seen there.
+
+**Levers tried.**
+
+| Lever | Date / run | Result | Status |
+|---|---|---|---|
+| Load baseline at constant 2.0M, 7 collapse robots | 12 Dec, 8 seeds, 982000 | 3 to 11 skips a battle (Musashi 4.8, score 95.2, BlackSwans 10.8, score 70.2): too light to test a lean tick, 1.5M is the load | reference |
+| `shd.lean` 0.25 (SHIELD-46, the shield's own aim uses a quarter of the gun's k), constant 1.5M, 7 collapse robots | 12 Dec, 8 seeds, 983000, branch claude/shield-lean-tick | v c / v aa: Musashi -2.2 / -2.3, ChumbaMini -2.5 / -1.7, BlackSwans -1.8 / -2.1, Mjolnir -1.1 / +2.2, MirrorPM -0.7 / -0.5, Holden +2.6 / +0.7, GlowBlow +2.0 / +0.8; all low ends below 0; skips a battle fall only a little (Musashi 30.5 to 24.8, BlackSwans 34.8 to 30.9) | closed: aim is most of the tick's work but cutting its k does not remove the slow ticks or lift the score |
+
+**Status.** Partly paid. The lean shield tick by a smaller aim k is closed. Remaining untried: caching the aim
+across the 3 ticks before the gun is cool, and the allocation of the aim's kNN results (100 KB a tick).
