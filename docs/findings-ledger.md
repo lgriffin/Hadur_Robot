@@ -321,6 +321,8 @@ weight qw and simple-aim lines (marginal, per robot). 12 Dec ScalarR gun knobs (
 
 | Gun view knobs on DrussGT 3.1.20 and ScalarR: gun.k=40 and 220, gun.k-div=5 and 20, gun.data-min=4 (hit rate there is flat from round 0 and the gap is in tiny shots: 5.1% v ScalarR 6.8%, BeepBoop 6.0%) | 12 Dec, 12 seeds each from 670000 | DrussGT v c / v aa: data-min +1.9/+2.8, k40 +0.1/+0.9, k220 -1.7/-0.9, kdiv5 -0.8/0.0, kdiv20 -1.0/-0.2, A/A -0.8; ScalarR: data-min +0.2/+2.7, k40 -1.2/+1.2, k220 +1.5/+3.9, kdiv5 -1.8/+0.7, kdiv20 -1.7/+0.7, A/A -2.4 (95% half-widths 3-6) | no hold on either; view size, neighbours and data threshold are not the gap; closed |
 
+| Which target states carry the tiny-shot gap v DrussGT 3.1.20 (hit rate of master, BeepBoop, Nullstride and ScalarR on tiny shots under 0.3 power, from our own truth logs, 8 seeds from 666000; by ticks since its reversal, ticks since its last shot, lateral speed, acceleration, distance, energy lead) | 12 Dec, read only | master 5.1 v 5.7-6.8% overall; the gap is 1.0-1.6 points (ratio about 1.2) in every bin of every state (ticks since reversal 0-8: 5.6 v 6.2-7.0, 16-30: 4.6 v 5.6-6.6; lateral 3-5: 3.8 v 5.3-6.0 is the widest; distance 450-550: 5.1 v 6.1-6.6) | no state holds the gap, so no alternative key set for tiny shots is supported by the data; a uniform edge points at aim resolution (kernel width of the angle choice) rather than at the keys; next design: a gun.bw width multiplier, off by default |
+
 **Status.** Open. **Next untried design:** firing the mid-power shots ScalarR fires (a 5.8-shot a
 round class at 9% hit) on a per-robot line, and a surf-key hit-rate fit against these two as the
 reference; both were named in the four-read and not built.
