@@ -1,12 +1,12 @@
 # Queue pc-peak-k: progress
 
-Updated 2026-12-12 22:22:10 PC time (22:22 UTC), runner pid 142140.
+Updated 2026-12-12 22:22:11 PC time (22:22 UTC), runner pid 142140.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` failed, exit 3 in 8 min
-- `scan` pending
-- `read` pending
-- `pr` pending
+- `scan` skipped
+- `read` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -43,4 +43,9 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 22:14:03 watching livematch: 3 stop rule(s)
 22:14:25 progress livematch: 11/124 (9%) battles, 1869/h, ETA 4 min, 0 failed, skips 10.5/battle (last 100), bb +0.21
 22:22:10 livematch exit=3 in 486 s
+22:22:11 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1540
+22:22:11 skip scan (after livematch, which has not finished exit=0)
+22:22:11 skip read (after scan, which has not finished exit=0)
+22:22:11 skip pr (after read, which has not finished exit=0)
+22:22:11 ALLDONE
 ```

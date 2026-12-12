@@ -1,6 +1,6 @@
 {
  "plan": "pc-peak-k",
- "updated": 1797114130.0239446,
+ "updated": 1797114131.9773493,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,13 +15,16 @@
    "end": "2026-12-12T22:22:10"
   },
   "scan": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after livematch"
   },
   "read": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after scan"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after read"
   }
  },
  "watched": [

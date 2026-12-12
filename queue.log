@@ -6,3 +6,8 @@
 22:14:03 watching livematch: 3 stop rule(s)
 22:14:25 progress livematch: 11/124 (9%) battles, 1869/h, ETA 4 min, 0 failed, skips 10.5/battle (last 100), bb +0.21
 22:22:10 livematch exit=3 in 486 s
+22:22:11 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1540
+22:22:11 skip scan (after livematch, which has not finished exit=0)
+22:22:11 skip read (after scan, which has not finished exit=0)
+22:22:11 skip pr (after read, which has not finished exit=0)
+22:22:11 ALLDONE
