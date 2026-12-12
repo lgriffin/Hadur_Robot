@@ -140,14 +140,11 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | MOVE-102 price table (hit rate by price band x cover) as the chooser | #1426 first build, 11 Dec | 14-24% share v c 64-75%: table fitted on picked options only is flat above price 0.16 | closed; any refit must be monotone in price |
 | Exposure read: density of the enemy's past firing GFs within 0.08 of where we end up, per bullet, by bullets in the air | 12 Dec, 19 robots (ranks 121-140 less ScalarR), c v BB, 6 seeds | in stacks it is level: 1/2/3 bullets in the air master 0.102/0.100/0.104, BB 0.096/0.102/0.107; the overall gap (0.142 v 0.101) sits on bullets fired with nothing else in the air and bullet-hit-bullet cases, not stacks | exposure is not the stack cause on this data (log density +0.19 not reproduced in stacks) |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
-<<<<<<< HEAD
 | mov.wave-depth=3 on Domogled, Tomcat, Wodan, UR4NO, StrengthBee | 12 Dec, 12 seeds from 891000 | +0.39 +- 1.4 v c, -0.47 +- 1.5 v aa (with the 12-robot run: 17 robots flat) | closed |
 | mov.lock-at=1 / 2 on JKHydra, Midboss, BlestPain, Combat, GresSuffurd | 12 Dec, 12 seeds from 900000 | every interval spans 0 v c and aa; blow-out rate 5.0/4.5/12.6/16.5/7.1% (c) v la1 2.9/4.0/11.4/15.9/5.0, la2 6.0/4.0/10.2/14.3/8.1, inside the c-v-aa spread | closed |
 | mov.rev-auto=8 on Mirage, Raven, Nene, Shadow, HadMatter, WaveSerpent, Seraphim, JKHydra (rank 1-20 gap robots, blow-outs 9.5% v BB 1.4%) | 12 Dec, 12 seeds from 928100 | v c -1.6..+2.5, every low end -0.8 to -6.3; v aa -2.5..+2.3 | closed |
 | fq (flat-on views) screen, panel-danger-s3 lines 21-40 minus one Box L robot (19 robots) | 12 Dec, 12 seeds from 741500 | no robot with low end above 0 v both; best Mikey +0.7 v c, PvP1 +1.6 v aa only | closed |
-=======
 | Flat-on list (fq) on 18 under-90 target robots not on panel-danger-s3 | 12 Dec, 12 seeds 853000+ | pooled -0.53 v c, -0.29 v aa; Perpy and Yngwie led, 16-seed lock (854000+) failed (Yngwie -1.2 / -1.5, Perpy +0.1 / +1.0); FoilistMC, Samekh, Lacrimas about -3 | closed on these 18 |
->>>>>>> origin/master
 
 **Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
 
