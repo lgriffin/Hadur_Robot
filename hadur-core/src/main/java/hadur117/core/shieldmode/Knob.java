@@ -134,6 +134,14 @@ public enum Knob {
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
     /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
     MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
+    /** RAM-22: the rammer escape also tries arcs turning this many radians a tick either way (off when not set). */
+    MOV_RAM_ARC("mov.ram-arc", 0.02, 0.15, false),
+    /** RAM-22: with {@code mov.ram-arc}, the straight headings are left out. */
+    MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
+    /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */
+    MOV_RAM_WALL("mov.ram-wall", 20, 200, false),
+    /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
+    MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),

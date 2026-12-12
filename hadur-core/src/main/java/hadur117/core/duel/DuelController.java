@@ -1989,6 +1989,11 @@ public final class DuelController {
             gunController.setGunMix(gunMixOn);
         }
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
+        // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
+        if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
+        ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
+        if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
+        if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
