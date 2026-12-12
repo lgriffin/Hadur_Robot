@@ -1175,6 +1175,12 @@ public final class DuelController {
     private boolean ramBend;
     /** RAM-20: whether this opponent has a {@code ram-learn:} line. */
     private boolean ramLearn;
+    /** POW-28: ticks to hold fire after a heavy shot, 0 off. */
+    private int baitTicks;
+    /** POW-28: tiny shots that follow each normal shot, 0 off. */
+    private int rhythmTiny;
+    /** POW-28: shots fired, for the rhythm. */
+    private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
     private boolean ramKnown;
     /** POW-18: the cap the table sets on our power against this opponent, NaN for none. */
@@ -1988,6 +1994,8 @@ public final class DuelController {
             gunMixOn = c.on(Knob.GUN_MIX, false);
             gunController.setGunMix(gunMixOn);
         }
+        if (c.has(Knob.POW_BAIT)) baitTicks = (int) c.get(Knob.POW_BAIT, 0);
+        if (c.has(Knob.POW_RHYTHM)) rhythmTiny = (int) c.get(Knob.POW_RHYTHM, 0);
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
         if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
@@ -2620,11 +2628,19 @@ public final class DuelController {
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = gapHolds(in);
+        // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
+        // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
+        if (baitTicks > 0 && lastFiredPower >= 1.5 && in.time() >= lastRealBulletFireTime
+                && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
+        if (rhythmTiny > 0 && !Double.isNaN(firePower) && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) {
+            firePower = Math.min(firePower, 0.1);
+        }
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
+            rhythmCount++;
             lastGunWave.firingWave = true;
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
