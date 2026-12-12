@@ -916,14 +916,6 @@ public class GunController {
     private double closePower = CLOSE_POWER;
 
     /**
-     * CONF-2: the main gun's k ({@code gun.k}), points per neighbour ({@code gun.k-div}) and the points it needs
-     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them.
-     *
-     * @param k the most neighbours one aim uses
-     * @param kDivisor the points in the view per neighbour
-     * @param dataMin the effective points the main view needs to aim by
-     */
-    /**
      * GUN-34: the main gun fires at one of its {@code k} strongest separate density peaks, picked per wave by
      * weight; 1 keeps the single best peak.
      *
@@ -933,6 +925,24 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /**
+     * GUN-35: the main gun draws its shot from its candidates with weight {@code (density / best) ^ (1 / t)}, per
+     * wave; 0 keeps the best candidate.
+     *
+     * @param t the sampling temperature
+     */
+    public void setSampleT(double t) {
+        mainGun.setSampleT(t);
+    }
+
+    /**
+     * CONF-2: the main gun's k ({@code gun.k}), points per neighbour ({@code gun.k-div}) and the points it needs
+     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them.
+     *
+     * @param k the most neighbours one aim uses
+     * @param kDivisor the points in the view per neighbour
+     * @param dataMin the effective points the main view needs to aim by
+     */
     public void setMainGun(int k, int kDivisor, int dataMin) {
         mainGun.setNeighbours(k, kDivisor);
         this.dataThreshold = dataMin;
