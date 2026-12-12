@@ -268,20 +268,20 @@ as an information gap, and re-found on 11 Dec. It is the likeliest common root o
 more (30 Nov danger-pricing replay); per-robot weight refit lost in battle. Exchange rate 1% damage
 = about 0.15 points on the 192 robots. Candidate pricing ceilings about +0.5 a robot (+0.08 APS).
 
-**Levers tried.** Wave-weight, view-learn, power in price, pair price, flattener on while heavy
-hits cluster (#1444), lock break `mov.lock-at` (field-wide lock excess about 0; RaikoMX +10.5 over 20
-seeds, card pc-locks73; Identity pc-locks75; 60-robot panel #1447/#1450), depth 3 and time-soft (C2). All other
-danger-model changes are flat or per-robot only as of 12 Dec.
+**Levers and reads tried** (11-12 Dec, cloud; no PR carried them; n = robots x seeds; low = 95% low end).
 
-| Result row | PR / date | Result | Status |
+| Lever or read | n | Result | Status |
 |---|---|---|---|
-| mov.lock-at=1 on RaikoMX (pc-locks73) | #1449, 11 Dec | +5.3 v c, 0.0 v aa over 48 seeds; the A/A copy was +5.3 above c on the PC | not held |
-| mov.lock-at=1, 60-robot panel (pc-lockbreak) | #1450, 11 Dec | -0.04 +- 0.40 v c field-wide, A/A +0.00; six robots led at 12 seeds | flat; the six failed a 16-seed cloud lock (Identity +2.0 lo 0.0 v c, +3.0 lo +0.7 v aa) |
-| mov.lock-at=1 tiers 2 and 3 (WhiteFang, ForceMajeure, MrFreeze, Intra, Pris, Dookious, Boque, DumDum, BottomUp, Assertive) | cloud, 12 Dec | no robot with low end above 0 v c and aa; WhiteFang 32 seeds +2.11 v c, +1.43 (lo -0.67) v aa | closed |
-| mov.lock-at=1/2 on the five blow-out robots | cloud, 12 Dec | all within +-2.7 of c and aa; blow-out rate unchanged | closed |
-| flat-on from round start (fq) on Seraphim (pc-locks74) | #1453, #1455 | +5.3 v c, +4.2 v aa, 48 seeds, A/A +0.31 | paid per robot, banked |
-| flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
-| A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
+| mov.wave-weight (danger scaled by a wave's fitted hit odds from distance, power, lateral speed, speed, wall) | 14 learners x 4-8 seeds, 113 battles | v aa -0.9 to -1.2, v c -1.1 to -1.4; paired with mov.shadow-disc (10 learners, 163 battles) +1.0 v aa, -0.6 v c | closed |
+| mov.view-learn=3 (each danger view weighted by the density it put where bullets hit, cubed) | 10 learners x 4 seeds; Seraphim x 24; PinkPanther x 12 | +1.8 v aa (low +0.3), +1.9 v c (low -1.2); Seraphim +2.8 v aa (low -0.9), +2.8 v c (low -0.5); PinkPanther +0.4 v aa | closed, no holder |
+| Pair path in two-deep stacks (offline, truth logs, 530k pairs, 63 surfed + 14 shield robots) | c v BB | end point in the enemy's hit-dense GF band 20.6% v 19.1% (equal); a late reversal is hit more in both (c 5.0 v 3.4%, BB 2.8 v 1.9%); wave-2 hit rate x1.7 on c in every density cell | no joint-pricing lead |
+| Enemy learning curve (offline, 773k bullets) | same robots | hit per bullet c v BB rounds 0-4 4.6 v 2.7%, 5-14 4.0 v 2.0%, 15-34 3.6 v 1.9% (x1.7-2.0); by shots fired x1.9/1.9/1.8 | gap present from round 0: not enemy learning |
+| Untrained-gun cells (shots fired under 150) | same | ratio 1.7-2.3 in every cell of aim GF, our speed, distance, tick; head-on and stopped shots are 38% of the gap | not posture |
+| Interception and misread | same | bullets destroyed c 7.7% v BB 9.1%; hit per surviving bullet x1.9; confound-free hit x1.8 | does not explain the gap; shield class is the reverse (c destroys 83% v 25%) |
+| Flat-on views on 20 danger-panel robots | 20 x 12 seeds x 3 arms, 720 battles | v c +0.14 +- 0.86, v aa +0.29 +- 1.00; WhiteFang +4.3 v c (low +1.2) but +2.2 v aa (low -0.1); ForceMajeure +5.6 v aa only because its A/A copy sat -3.7 below c | per-robot holders only |
+| Power in price, pair price, flattener while heavy hits cluster (#1444), lock break `mov.lock-at` (field-wide lock excess about 0; RaikoMX +10.5 over 20 seeds, pc-locks73; Identity pc-locks75; 60-robot panel #1447/#1450), depth 3 and time-soft (C2) | see C2 | flat or per-robot only as of 12 Dec | closed field-wide |
+
+Reading across the rows: the hit gap is 1.7-2.0x from round 0, in every aim, distance, speed and tick cell, so it is not enemy learning, interception, posture or a joint price; it sits in how the first-chosen side relates to where the enemy's gun aims (see C1, C2).
 
 **Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
 hit distribution from the shots it fires at *us in this round* and score the three options on that
