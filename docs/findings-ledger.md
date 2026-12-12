@@ -84,6 +84,9 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | mov.flip-stack (turn sooner before a stacked wave) | #1457, closed unmerged | 13 robots x 8 seeds: -4.94 v c, -5.28 v aa; 1.3 on the five worst: -2.2 v c | closed (also C2) |
 | Plan surf (CPS bit 256) | #1251 | hit equal to master (8.24 v 8.30), further from walls | closed as a field lever |
 | Whole leader mover under our gun (transplant) | #1260, 7 Dec | failed the gate (-0.50 recovery) | closed |
+| mov.orbit-hold 0.3 / 0.8 rad on six wall-posture robots (AdvancedEFD, RougeDC, Gaff, PhoenixOS, PulsarMax, SandboxDT) | 12 Dec, 8 seeds, 976000 | nothing clears the bar: best RougeDC +2.8 v c (low end -1.2); PulsarMax -19.3, Gaff -4.9 v c | closed (also above) |
+| Wall-hold plan kind (MOVE-107, `mov.plan` bit 1024: wall twins of every plan, 34 px off the wall, 140 px along it), flip grid 4 | branch claude/wall-hold-plan, 12 Dec, 4 robots x 8 seeds, 978000 | skips 27-55 a battle v 5-8: RandomBot -14.5, Senticous -0.4, Cataclysm -0.8, Epeeist -3.0 v c | closed at this cost |
+| Same, wall twins on flip grid 16 (about 10 skips a battle) | 12 Dec, 4 robots x 12 seeds, 980000 | v c / v aa: RandomBot -15.0 / -16.2, Senticous +0.8 / +0.9, Cataclysm -1.5 / -1.8, Epeeist +2.4 (low end -8.1) / +5.2; twins add over the plain plan surf on Senticous (+2.8) and Epeeist (+7.8) but the plan surf alone costs 2-4 | closed: no lock; Box L read -8.3 v master on 4 robots, ranks 61-80 smoke not run |
 
 **Status.** Open as a correlate. Direct posture levers are exhausted in the forms above.
 
@@ -290,6 +293,9 @@ in the 3.26 check. Banked 11-12 Dec unreleased: about +0.09 APS in lines plus +0
 The wall-bump drive (GHOST-1, `mov.ghost`, off by default, BB only) scored +30.5 and +33.1
 paired v master on BB over 4 seeds, and +29.2 on the PC card. The 12 Dec probe over 1,212 robots found
 no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane is closed outside BB.
+Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its energy drop;
+12 Dec, 35 learners, 216 + 64 battles): masked shots hit 7.9% v 7.4% clean over 6,030 masked; Gaff
++4.3 (z 1.9) and nothing else leads after a confirmation run. Closed, no knob built.
 
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
