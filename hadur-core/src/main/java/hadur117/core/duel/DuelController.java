@@ -510,6 +510,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
+        rhythmCount = 0; // POW-28: each round opens with a normal shot
         ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
@@ -781,6 +782,8 @@ public final class DuelController {
         }
         // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
+        // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
+        if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -2630,11 +2633,9 @@ public final class DuelController {
         boolean gapHold = gapHolds(in);
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
-        if (baitTicks > 0 && lastFiredPower >= 1.5 && in.time() >= lastRealBulletFireTime
+        if (baitTicks > 0 && lastFiredPower >= 1.5 && lastRealBulletFireTime > 0 && lastEnemyEnergy > 0
+                && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
-        if (rhythmTiny > 0 && !Double.isNaN(firePower) && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) {
-            firePower = Math.min(firePower, 0.1);
-        }
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
