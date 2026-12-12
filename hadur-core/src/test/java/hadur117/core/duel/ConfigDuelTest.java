@@ -160,11 +160,8 @@ class ConfigDuelTest {
         int baitShots = 0;
         for (BotOrders o : plain.orders()) if (o.firePower() > 0) plainShots++;
         for (BotOrders o : bait.orders()) if (o.firePower() > 0) baitShots++;
-        if (plain.mostFired() >= 1.5) {
-            assertTrue(baitShots < plainShots, "bait fires less after a heavy shot: " + baitShots + " v " + plainShots);
-        } else {
-            assertEquals(plainShots, baitShots, "no heavy shot, so no hold");
-        }
+        assertTrue(plain.mostFired() >= 1.5, "the plain round fires heavy: " + plain.mostFired());
+        assertTrue(baitShots < plainShots, "bait fires less after a heavy shot: " + baitShots + " v " + plainShots);
     }
 
     @Test
