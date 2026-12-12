@@ -76,6 +76,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | mov.wall-stick=100 on ranks 121-140 | 12 Dec | flat (Zapper +2.4 v c, -0.1 v aa; Needle +0.1) | closed |
 | Forced extra turns, MOVE-84/87/88 | 29 Nov | made the path more readable (kNN tell) | closed |
 | Wall-ended runs (`wall-end`, end a run at the wall when smoothing would bend it over ~30 degrees) | 29 Nov pilot, seeds 154808+ | result not recorded in the repo or notes | **unknown: find or rerun before citing** |
+| MOVE-108 mov.escape-mul (the in-field escape share as a price term: danger divided by the share of the open-field escape range kept at the end point, to the power k; BeepBoop prices k=2) | #1473, 12 Dec | 25 wall-hold robots, 12 seeds from 990000: k=2 v c -0.5 +-0.7, v aa 0.0 +-0.8; k=1 v c -0.7, v aa -0.2 (interim at 930 of 1200 battles) | flat, off by default; on master only for a wider PC read |
 | Close-range wall margin on 5 rammers | 29 Nov | wall distance moved to BB's, hit rate rose, 5 of 5 harmful | closed, never rebuild |
 | MOVE-103 mov.escape-margin (ram escape ends off walls) | #1368, closed unmerged | earlier 20-tick wall strip flat/negative | closed |
 | mov.rail (wall band cheap while far out), 12 draws, 25 robots, 8 seeds | #1341, #1398 | best r10 +0.47 +- 0.54, worst r12 -1.01 +- 1.11; A/A +0.31 +- 0.74: nothing outside noise | closed |

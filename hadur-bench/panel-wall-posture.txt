@@ -1,0 +1,26 @@
+# wall-posture panel (MOVE-108): robots on which BeepBoop takes 3+ points less damage than master and stands near walls far more (dodge-study/t41-60 and t61-80 wall-hold lists, 12 Dec)
+pc.Wavelet 1.5 | wall | pc.Wavelet_1.5.jar
+zyx.mega.YersiniaPestis 3.0 | wall | zyx.mega.YersiniaPestis_3.0.jar
+nat.Samekh 0.4 | wall | nat.Samekh_0.4.jar
+abc.tron3.Tron 3.11 | wall | abc.tron3.Tron_3.11.jar
+whind.StrengthBee 0.6.4 | wall | whind.StrengthBee_0.6.4.jar
+ur4n0.UR4NO 1.0 | wall | ur4n0.UR4NO_1.0.jar
+Krabb.sliNk.Garm 0.9u | wall | Krabb.sliNk.Garm_0.9u.jar
+cx.Lacrimas 1.36 | wall | cx.Lacrimas_1.36.jar
+suh.mega.WaveSurferPG 1.06 | wall | suh.mega.WaveSurferPG_1.06.jar
+jab.DiamondStealer 5 | wall | jab.DiamondStealer_5.jar
+sheldor.mini.FoilistMC 1.0 | wall | sheldor.mini.FoilistMC_1.0.jar
+ebo.Tahoe 1.1.79 | wall | ebo.Tahoe_1.1.79.jar
+voidious.Dookious 1.573c | wall | voidious.Dookious_1.573c.jar
+kvk.HebusLeTroll 0.41 | wall | kvk.HebusLeTroll_0.41.jar
+justin.DemonicRage 3.20 | wall | justin.DemonicRage_3.20.jar
+fromHell.BlackBox 0.0.2 | wall | fromHell.BlackBox_0.0.2.jar
+axeBots.Okami 1.04 | wall | axeBots.Okami_1.04.jar
+radnor.RamRod 1.0 | wall | radnor.RamRod_1.0.jar
+bvh.fry.Freya 0.82 | wall | bvh.fry.Freya_0.82.jar
+ds.Versatile RB1.0.1 | wall | ds.Versatile_RB1.0.1.jar
+jp.Perpy 16.0 | wall | jp.Perpy_16.0.jar
+synnalagma.NeuralPremier 0.51 | wall | synnalagma.NeuralPremier_0.51.jar
+hlavko.micro.Flex 1.5 | wall | hlavko.micro.Flex_1.5.jar
+pa3k.Viper 5.03 | wall | pa3k.Viper_5.03.jar
+xander.cat.Mikey 1.2 | wall | xander.cat.Mikey_1.2.jar
