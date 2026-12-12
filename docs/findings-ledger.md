@@ -184,7 +184,7 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | POW-22 chaff / gap-energy / lead / range knobs v BB | #1362, #1396 | chaff or energy gate arms lost ~21 points v BB (ab -21.5, g60 -20.0) | closed, code removed |
 | Lighter-fire power table against a robot we outspend 88 v 65 energy a round | 12 Dec pilot, 10 seeds | pow.b3=0.5 flat, b2+b3 -2.1, pow.cap=1.0 -6.0 (v aa 31.7) | closed |
 | Danger-priced round outcome | 11 Dec | candidates max about +0.5 a robot | parked |
-| pow.hard-cap (POW-23: cap the power once the round has cost 40+ damage) | 12 Dec, built, smoke pending | pending | **open: add result** |
+| pow.hard-cap=1.9, pow.hard-at=40 (POW-23: cap the power once the round has cost 40+ damage) | #1472, 9 of 12 residual hard-round robots (JKHydra, Midboss, BlestPain, Combat, GresSuffurd, Domogled, Tomcat, UR4NO, Roborio) x 6-8 seeds from 665500, 70 pairs | h19 v c -0.82 +- 0.62, v aa +0.06 +- 0.63 (A/A v c -0.88); per robot v aa within -3.0 to +2.8 | flat at 1.9; harsher caps (1.0, 0.6) screened by the PWIN box, add result |
 | Close-range power (pow.close-range=300, close-power=1.5) on Tahoe, RougeDC, Midboss, BlackBox | 11 Dec, 6 seeds 843000+; RougeDC lock 16 seeds 845000+ | screen pooled +0.19 v c, +1.13 v aa; RougeDC lock -2.25 v c, -2.78 v aa | closed |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 | pow.floor=1.2 (energy 0) on EvBotNG (we fire 0.79 v BB 1.2, rounds 1,566 v 1,112 ticks) | 12 Dec, 12 seeds from 920000 | +0.3 (lo -3.9) v c, +1.5 v aa | closed |
