@@ -315,6 +315,8 @@ Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its
 12 Dec, 35 learners, 216 + 64 battles): masked shots hit 7.9% v 7.4% clean over 6,030 masked; Gaff
 +4.3 (z 1.9) and nothing else leads after a confirmation run. Closed, no knob built.
 
+**Per-robot line hunting, ranks 41-80 (12 Dec).** Of the 27 robots where BB leads by 4-18 points, 24 are strong learners (gun learner share 61-85%: no diagnosed lever), RamRod (ram line, +2.9) and DiamondStealer (distance line) are already lined, and Perpy is a head-on shooter (74% head-on). Perpy `mov.head-on` 0.5 / 1 v master over 12 seeds: +1.3 / -1.5 (se 1.3), v A/A +1.1 / -1.7: flat, closed.
+
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
 ---
