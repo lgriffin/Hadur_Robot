@@ -1,0 +1,48 @@
+# pc-explore1 (BENCH-406): exploratory per-robot screen of two off-by-default levers that read flat on the cloud, on the 60-robot panel, 12 seeds, four arms.
+# Arms (plans/pc-explore1.arms): c master 3.26, aa its A/A copy, em = mov.escape-mul=2 (MOVE-108, the in-field escape share as a price term; plans/explore-em-lines.txt), hc = pow.hard-cap=1.5,pow.hard-at=40 (POW-23, cap the power once a round has cost 40+ damage; plans/explore-hc-lines.txt).
+# Each line is a config line on one panel robot, so no robot outside the panel changes.
+# Panel: panel-danger-s3.txt (60 robots weighted for the 192 danger-target robots), 12 seeds from 910000, 35 rounds, no truth logs: 60 x 4 x 12 = 2880 battles, plus 124 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03, ledger entries C1 for em and C3 for hc):
+#   - Cause: C1 wall posture (the leaders sit where the open-field escape range is long; em prices that) and C3 hard rounds (blow-outs follow an early hit streak and the gun fires heavy into them; hc caps the power once the round is going wrong).
+#   - Cloud lead: none held. Cloud reads are flat and noisy: em k=2 -0.5 +- 0.7 v c on 25 wall robots (12 seeds), hc 1.9 at 40 -0.82 +- 0.62 v c, +0.06 v aa on 9 robots. The A/A noise table (dodge-study s3-aa-noise-12dec) puts the per-robot half width at 12 seeds near 3.2 points, so a cloud read of one robot cannot show a +2 lead; this card is the per-robot lead finder, not a verdict. The PC resolves 60 robots x 12 seeds per arm in one pass.
+#   - Expectation: most robots flat; a lead is a robot ahead of master and its A/A copy with the interval low end above zero, then a 16-seed cloud lock before any PC lock card.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with MOVE-108 and POW-23, PRs 1473 and 1472):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-explore1 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-explore1
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/explore-em-lines.txt CONFIG_SUFFIX=em bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}em.jar && CONFIG=plans/explore-hc-lines.txt CONFIG_SUFFIX=hc bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}hc.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-danger-s3.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22400 --arms plans/livematch.arms --out ${W}-livematch --label pc-explore1-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-explore1-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-danger-s3.txt --seeds 12 --seed-base 910000 --arms plans/pc-explore1.arms --out ${W}-scan --label pc-explore1 --shuffle-jobs
+  after: livematch
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-explore1-multiarm.md && for a in em hc; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-explore1-per-robot-$a.md --out-tsv ${OUT}/pc-explore1-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv && awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-explore1-per-robot-$a-$k.md --out-tsv ${OUT}/pc-explore1-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-explore1-results "Exploratory screen: mov.escape-mul and pow.hard-cap on the 60-robot panel, v master and its A/A copy" ${OUT}/pc-explore1-livematch.md ${OUT}/pc-explore1-multiarm.md ${OUT}/pc-explore1-per-robot-em.md ${OUT}/pc-explore1-per-robot-hc.md ${OUT}/pc-explore1-per-robot-em.tsv ${OUT}/pc-explore1-per-robot-hc.tsv ${OUT}/pc-explore1-per-robot-em-vc.tsv ${OUT}/pc-explore1-per-robot-em-vaa.tsv ${OUT}/pc-explore1-per-robot-hc-vc.tsv ${OUT}/pc-explore1-per-robot-hc-vaa.tsv
+  after: read
