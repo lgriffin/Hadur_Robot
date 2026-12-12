@@ -195,6 +195,7 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 | pow.floor=1.2 (energy 0) on EvBotNG (we fire 0.79 v BB 1.2, rounds 1,566 v 1,112 ticks) | 12 Dec, 12 seeds from 920000 | +0.3 (lo -3.9) v c, +1.5 v aa | closed |
 | pow.cap=0.85 on Ogi v1 (BB fires 0.83 v our 1.09; rounds lost 47% v 23%) | 12 Dec, 12 seeds from 925100 | -1.4 (lo -5.6) v c; an unchanged copy of c read -2.1 in the same run: noise | closed |
+| Very low pow.cap (0.15 / 0.3 / 0.5) on 85-97 robots that copy our power (enemy power v our last shot at level energy, partial r 0.21-0.40 v BB over 1,288 truth battles: BottomUp, Centaur, Atom, Parakeet, Gadsky, PvP1, Cataclysm; the strongest copiers sit under 85) | 12 Dec, seeds 880000, stopped at 118 of 360 battles | Parakeet, Centaur, Cataclysm at 5-7 seeds: p15 -15.2 / -15.0, p30 -10.1 / -9.9, p50 -6.9 / -6.8 v c / v aa, every robot harmed, low ends all under -7 | closed in the 85-97 band (same as the near-flip box and Box L reads) |
 
 **Status.** Open.
 
