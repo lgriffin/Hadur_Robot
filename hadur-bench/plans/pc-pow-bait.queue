@@ -4,7 +4,7 @@
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6):
 #   - Cause: both guns pick their power from our last shot, one shot behind (correlation 0.93 DrussGT, 0.81 ScalarR) and keep no other memory. After a heavy shot of ours they fire heavy at about 8 % hit, which drains their energy; holding our own fire after a heavy shot keeps them firing heavy for longer.
-#   - What is different from the closed levers: the power-cap rows (ScalarR pow.cap 1.5 / 1.2, tiny-power cap) changed how hard we shoot; bait / rhythm change when we fire and leave shot power alone.
+#   - What is different from the closed levers: the power-cap rows (ScalarR pow.cap 1.5 / 1.2, tiny-power cap) changed how hard we shoot; bait holds our fire after a heavy shot and leaves the selected power alone; rhythm follows normal shots with low-power shots, so a rhythm result is cadence plus the lower-power follow-ups, not timing alone.
 #   - Cloud lead: a cloud copy of this run (seeds 820000) is running on one box; this card is the 24-seed PC read of the same arms and replaces it once live.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
@@ -23,7 +23,7 @@ set W = work/pc-pow-bait
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in b20 b40 b80 r2 r4; do CONFIG=plans/pow28-$a-lines.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-pow28.txt
+prep | git checkout -q master && grep -q '"pow.bait"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q '"pow.rhythm"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in b20 b40 b80 r2 r4; do CONFIG=plans/pow28-$a-lines.txt CONFIG_SUFFIX=$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-pow28.txt
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22600 --arms plans/livematch.arms --out ${W}-livematch --label pc-pow-bait-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pow-bait-livematch.md
   after: prep
