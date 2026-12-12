@@ -136,12 +136,13 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | fq flat-on on target ranks 121-140 (20 robots, 6 seeds) then 16 fresh seeds on the leads | 12 Dec | 6 seeds fq-c +1.25, fq-aa +0.05; leads gone on 16 seeds: ScalarR noshield +1.0/+1.2, Geomancy -0.1/+0.4, Samekh -1.0/-1.9 | closed field-wide |
 | MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | smoke 9 learners x 4 seeds: k=0.95 +0.13 share and damage taken -3% v c (level v aa); k=4 -0.23 v c, k=8 -1.63 v c, damage taken +2.1/+2.3%; picks change on 5-10% of waves toward cover and damage rises; bot's own cover estimate already matches truth (r 0.92) | closed as a price at every k (also C2) |
 | MOVE-102 price table (hit rate by price band x cover) as the chooser | #1426 first build, 11 Dec | 14-24% share v c 64-75%: table fitted on picked options only is flat above price 0.16 | closed; any refit must be monotone in price |
+| Exposure read: density of the enemy's past firing GFs within 0.08 of where we end up, per bullet, by bullets in the air | 12 Dec, 19 robots (ranks 121-140 less ScalarR), c v BB, 6 seeds | in stacks it is level: 1/2/3 bullets in the air master 0.102/0.100/0.104, BB 0.096/0.102/0.107; the overall gap (0.142 v 0.101) sits on bullets fired with nothing else in the air and bullet-hit-bullet cases, not stacks | exposure is not the stack cause on this data (log density +0.19 not reproduced in stacks) |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
 | Flat-on list (fq) on 18 under-90 target robots not on panel-danger-s3 | 12 Dec, 12 seeds 853000+ | pooled -0.53 v c, -0.29 v aa; Perpy and Yngwie led, 16-seed lock (854000+) failed (Yngwie -1.2 / -1.5, Perpy +0.1 / +1.0); FoilistMC, Samekh, Lacrimas about -3 | closed on these 18 |
 
 **Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
 
-**Next untried design.** The *exposure* read: BB's guns fire thinner at it at the same position
+**Next untried design.** (Exposure read run 12 Dec, level in stacks, see table.) The *exposure* read: BB's guns fire thinner at it at the same position
 (log density +0.19, middle wave of stacks). If that holds, the stack gap is the enemy's aim
 distribution, not our timing, and the lever is the danger estimate (C7), not the reversal tick.
 
@@ -326,6 +327,8 @@ Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its
 12 Dec, 35 learners, 216 + 64 battles): masked shots hit 7.9% v 7.4% clean over 6,030 masked; Gaff
 +4.3 (z 1.9) and nothing else leads after a confirmation run. Closed, no knob built.
 
+**Per-robot line hunting, ranks 41-80 (12 Dec).** Of the 27 robots where BB leads by 4-18 points, 24 are strong learners (gun learner share 61-85%: no diagnosed lever), RamRod (ram line, +2.9) and DiamondStealer (distance line) are already lined, and Perpy is a head-on shooter (74% head-on). Perpy `mov.head-on` 0.5 / 1 v master over 12 seeds: +1.3 / -1.5 (se 1.3), v A/A +1.1 / -1.7: flat, closed.
+
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
 ---
@@ -361,5 +364,7 @@ roughly 50 ticks a battle over 1.5 ms match the 23 skips a battle seen there.
 | Load baseline at constant 2.0M, 7 collapse robots | 12 Dec, 8 seeds, 982000 | 3 to 11 skips a battle (Musashi 4.8, score 95.2, BlackSwans 10.8, score 70.2): too light to test a lean tick, 1.5M is the load | reference |
 | `shd.lean` 0.25 (SHIELD-46, the shield's own aim uses a quarter of the gun's k), constant 1.5M, 7 collapse robots | 12 Dec, 8 seeds, 983000, branch claude/shield-lean-tick | v c / v aa: Musashi -2.2 / -2.3, ChumbaMini -2.5 / -1.7, BlackSwans -1.8 / -2.1, Mjolnir -1.1 / +2.2, MirrorPM -0.7 / -0.5, Holden +2.6 / +0.7, GlowBlow +2.0 / +0.8; all low ends below 0; skips a battle fall only a little (Musashi 30.5 to 24.8, BlackSwans 34.8 to 30.9) | closed: aim is most of the tick's work but cutting its k does not remove the slow ticks or lift the score |
 
+| Allocation profile of the recorded Musashi battle (JFR object-allocation samples, 2 replay passes, 2,352 MB, digest unchanged) | 12 Dec | the aim path (`GunController.aim`, `MainGun.aimFrom`, `KdTree.nearestNeighbor`) allocates 8.1% of all bytes; by first `DuelController` frame: `SurfMover.move` 32%, code outside the duel controller 31%, `shieldDrive` 12.8%, `WaveManager.checkActiveWaves` 10%. The kNN heap is already reused (TIME-12); what is left per aim is the result list and entries | reading: buffer reuse in the aim can remove at most 8% of allocation, the same order as TickMap prealloc (#1452, no skip change); not built until the other 63% is tried |
+
 **Status.** Partly paid. The lean shield tick by a smaller aim k is closed. Remaining untried: caching the aim
-across the 3 ticks before the gun is cool, and the allocation of the aim's kNN results (100 KB a tick).
+across the 3 ticks before the gun is cool; allocation in `SurfMover.move` and the scan path (the aim is only 8%).
