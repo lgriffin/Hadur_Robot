@@ -333,6 +333,7 @@ danger-model changes are flat or per-robot only as of 12 Dec.
 | flat-on fq cloud screens, about 90 robots (s3 panel, ranks 41-80) | cloud, 12 Dec | no robot with low end above 0 v both; Fenrir, MrFreeze, Perpy, Yngwie, WhiteFang leads failed reruns | closed field-wide |
 | Per-round hit-distribution density (past firing GFs within 0.08 of our GF, 5+ shots) as an offline score, 19 robots | 12 Dec read | hit v non-hit AUC: whole battle c 0.497, BB 0.508; this round only c 0.513, BB 0.514 | a kernel density carries no signal (bar 0.58); a learned scorer would also cap near +0.5 a robot |
 | mov.wall-view (MOVE-109): hit view with BB's wall features (mae, wall-stick) beside the nine existing views | this PR, 12 Dec | w1 -0.25 +-0.6, w2 -0.5 +-0.6 v control, 25 robots x 12 seeds | closed: the wall-feature gap in the views is not the missing information |
+| Learning-speed gate for "train the danger on virtual waves / shorten the shot-down hold" (pair-path learning curve, c v BB, 64 surfed robots; dodge-study/pair-path-11dec/learning-curve.txt) | 12 Dec, existing truth logs | hit per bullet c/BB is 1.71 in rounds 0-4, 2.03 in 5-14, 1.95 in 15-34, and 1.86 in the first 150 shots, 1.93 in shots 150-500, 1.82 after 500: the gap is there from the first round and does not close or widen with learning, so a faster-learning danger cannot be what BB has | gate failed: no virtual-wave or hold-length build; the cause is not learning speed |
 | A/A noise (an2, 19 robots x 24 seeds) | 12 Dec | per-seed sd of aa-c about 4.0; 12-seed mean sd about 1.2; a lead needs about +3.5 to clear the bar | reference |
 
 **Offline result (12 Dec, `docs/bench/local` not committed; script `c7_eval.py`/`c7_an.py` with the bench data):**
@@ -345,7 +346,7 @@ danger-model changes are flat or per-robot only as of 12 Dec.
 | Power from tick 0 on Wavelet, YersiniaPestis, Samekh, Tron (same 210 rounds): enemy shot power v ours | 12 Dec, truth logs | The enemy's power does not follow ours: its first-300-tick power is the same against us and against BB (Wavelet 1.40 v 1.36, Yersinia 1.9 v 1.9, Samekh 2.0 v 2.0, Tron 2.03 v 2.00) although ours differs (Wavelet 0.78 v 1.11, Tron 1.92 v 1.65). Wavelet rounds: we fire 166 shots at 0.66, BB 113 at 0.85 | the ScalarR-style power-tracking cause is absent, so no very low `pow.cap` line; Wavelet is a long-round robot where we fire more, lighter shots |
 | `pow.floor=1.0` / `1.2` (energy 0) on Wavelet, to match BB's heavier shots (12 seeds 938000) | 12 Dec, cloud | 1.0: -3.9 v c (lo -9.3), -3.9 v aa; 1.2: -1.8 v c (lo -6.6), -1.8 v aa | closed (C3: power floor on Wavelet) |
 
-**Status.** Open, and the programme the other open causes feed. **Next untried design:** learn the enemy's
+**Status.** Open (learning speed is not it: see the 12 Dec learning-speed gate row), and the programme the other open causes feed. **Next untried design:** learn the enemy's
 hit distribution from the shots it fires at *us in this round* and score the three options on that
 distribution directly (an offline scorer first, fit on truth logs, accepted only if chosen-path AUC
 moves above 0.58 before any battle).
