@@ -152,6 +152,23 @@ class ConfigDuelTest {
 
     @Test
     @Tag("CONF-2")
+    @DisplayName("bait holds fire after a normal heavy shot and not otherwise")
+    void baitHoldsAfterAHeavyShot() {
+        Seen plain = play(List.of(), 1);
+        Seen bait = play(List.of("config: pow.bait=400 a.B"), 1);
+        int plainShots = 0;
+        int baitShots = 0;
+        for (BotOrders o : plain.orders()) if (o.firePower() > 0) plainShots++;
+        for (BotOrders o : bait.orders()) if (o.firePower() > 0) baitShots++;
+        if (plain.mostFired() >= 1.5) {
+            assertTrue(baitShots < plainShots, "bait fires less after a heavy shot: " + baitShots + " v " + plainShots);
+        } else {
+            assertEquals(plainShots, baitShots, "no heavy shot, so no hold");
+        }
+    }
+
+    @Test
+    @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {
         Seen s = play(List.of("config: pow.cap=0.3,pow.floor=1.5,pow.floor-energy=0 a.B"), 1);

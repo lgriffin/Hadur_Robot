@@ -511,6 +511,7 @@ public final class DuelController {
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
         rhythmCount = 0; // POW-28: each round opens with a normal shot
+        lastNormalHeavyFireTime = 0;
         ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
@@ -1180,6 +1181,8 @@ public final class DuelController {
     private boolean ramLearn;
     /** POW-28: ticks to hold fire after a heavy shot, 0 off. */
     private int baitTicks;
+    /** POW-28: time of our last normal-fire heavy shot this round (0 none); shield and wall-bump shots never set it. */
+    private long lastNormalHeavyFireTime;
     /** POW-28: tiny shots that follow each normal shot, 0 off. */
     private int rhythmTiny;
     /** POW-28: shots fired, for the rhythm. */
@@ -2633,15 +2636,16 @@ public final class DuelController {
         boolean gapHold = gapHolds(in);
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
-        if (baitTicks > 0 && lastFiredPower >= 1.5 && lastRealBulletFireTime > 0 && lastEnemyEnergy > 0
-                && in.time() >= lastRealBulletFireTime
-                && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
+        if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0
+                && in.time() >= lastNormalHeavyFireTime
+                && in.time() - lastNormalHeavyFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
             rhythmCount++;
+            lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
