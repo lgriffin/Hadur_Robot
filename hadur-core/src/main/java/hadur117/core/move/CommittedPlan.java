@@ -16,7 +16,7 @@ final class CommittedPlan {
     /** Two reversals of one plan are at least this many ticks apart. */
     static final int MIN_GAP = 8;
     /** The reversals of a wall plan (MOVE-107) are on this coarser grid. */
-    static final int WALL_GRID = 12;
+    static final int WALL_GRID = 16;
 
     private final int firstSide;
     private final int[] flips;
