@@ -279,7 +279,7 @@ class ShieldListResourceTest {
         java.util.List<String> lines = new java.util.ArrayList<>(Arrays.asList(ShieldListData.lines()));
         for (String n : ShieldTableData.flatOns()) lines.add(ShieldList.FLAT_ON_PREFIX + " " + n);
         ShieldList list = ShieldList.parse(lines);
-        assertEquals(2 + 4 + 2 + 1, ShieldTableData.flatOns().length, "pc-flat-on, pc-tailor-field (BENCH-197), pc-tailor-near (BENCH-207) and pc-r31 (BENCH-244) picks");
+        assertEquals(2 + 4 + 2 + 1 + 1, ShieldTableData.flatOns().length, "pc-flat-on, pc-tailor-field (BENCH-197), pc-tailor-near (BENCH-207), pc-r31 (BENCH-244) and pc-locks74 (BENCH-403) picks");
         for (String n : ShieldTableData.flatOns()) {
             assertTrue(list.flatOn(n), n + " surfs with the flatteners on");
             // pc-tailor-field (BENCH-197) banked two flat-on picks on shielded robots, acting when the shield is not driving.

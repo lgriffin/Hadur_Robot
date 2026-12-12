@@ -1331,6 +1331,8 @@ final class ShieldTableData {
             "apv.LauLectrik 1.2",                          // +7.8 / -1.8
             // pc-r31 (BENCH-244, PR #817): +7.0 on 12 fresh PC seeds at the live turn time
             "mue.Ascendant 1.2.27",
+            // pc-locks74 (BENCH-403): cloud lock +6.2 (low end +2.8) v master and +3.6 v A/A over 12 fresh seeds; PC 48 fresh seeds +5.3 v master, +4.2 v A/A
+            "cs.s2.Seraphim 2.4.0",
         };
     }
 
