@@ -1,0 +1,14 @@
+mov.ram-norev=200,mov.ram-wall=100 benhorner.PureAggression 0.2.6
+mov.ram-norev=200,mov.ram-wall=100 bvh.mini.Mjolnir 0.3
+mov.ram-norev=200,mov.ram-wall=100 demetrix.nano.SledgeHammer 0.22
+mov.ram-norev=200,mov.ram-wall=100 jab.micro.Sanguijuela 0.8
+mov.ram-norev=200,mov.ram-wall=100 kc.micro.rammer.MaxRisk 0.6
+mov.ram-norev=200,mov.ram-wall=100 mn.nano.perceptual.Impact 1.3.0
+mov.ram-norev=200,mov.ram-wall=100 mz.NanoDeath 2.56
+mov.ram-norev=200,mov.ram-wall=100 oog.nano.Caligula 1.15
+mov.ram-norev=200,mov.ram-wall=100 radnor.RamRod 1.0
+mov.ram-norev=200,mov.ram-wall=100 sheldor.nano.SabreuseNano 1.1
+mov.ram-norev=200,mov.ram-wall=100 sul.Bicephal 1.2
+mov.ram-norev=200,mov.ram-wall=100 wiki.WaveRammer 1.0
+mov.ram-norev=200,mov.ram-wall=100 ers.nano.sunderer.Sunderer 1.23a
+mov.ram-norev=200,mov.ram-wall=100 wompi.Kowari 1.6
