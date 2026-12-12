@@ -18,6 +18,10 @@ public enum Knob {
     POW_FLOOR("pow.floor", 0.1, 3.0, false),
     /** POW-19's energy threshold (60 when not set). */
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
+    /** POW-23 at any value: the most the main gun fires once the round has cost {@link #POW_HARD_AT} damage. */
+    POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
+    /** POW-23: the damage taken in a round before {@link #POW_HARD_CAP} holds (40 when not set). */
+    POW_HARD_AT("pow.hard-at", 5, 90, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
 
@@ -116,6 +120,8 @@ public enum Knob {
     MOV_PLAN_PAD("mov.plan-pad", 0.0, 0.3, false),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
+    /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */
+    MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
     /** MOVE-102: the weight k of the certain-shadow discount exp(-k cover^2) on each surf option's price (0 when not set: off; 0.95 is the offline fit). */

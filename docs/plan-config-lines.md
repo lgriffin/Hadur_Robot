@@ -209,6 +209,7 @@ directly the constant bears on damage taken or dealt. Names are the constants as
 | Power | `OUR_RATE` 0.20, `THEIR_RATE` 0.10 | `policy/PowerPolicy` | `pow.our-rate`, `pow.their-rate` | 0.05 to 0.4 |
 | Power | `POW_5_CAP` 1.7, `POW_5_RANGE` 500 | `policy/PowerPolicy` | `pow.far-cap`, `pow.far-range` | 0.5 to 3; 300 to 700 |
 | Power | `POW_3_RANGE` 450 | `policy/PowerPolicy` | `pow.full-range` | 150 to 600 |
+| Power | hard-round power cap (off) | `DuelController` POW-23 | `pow.hard-cap`, `pow.hard-at` | 0.1 to 3; 5 to 90 (40) |
 | Power | `CLOSE_RANGE` 150, `CLOSE_POWER` 2.95 | `gun/GunController` | `pow.close-range`, `pow.close-power` | 100 to 300; 1 to 3 |
 | Power | `FINISH_ENEMY_ENERGY` 16, `FINISH_OUR_ENERGY` 40 | `policy/Endgame` | `pow.finish-at`, `pow.finish-need` | 5 to 40; 10 to 80 |
 | Power | power bands (four multipliers) | `power-band:` line | `pow.b0` to `pow.b3` | as POW-20 |

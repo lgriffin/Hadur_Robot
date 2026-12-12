@@ -160,6 +160,8 @@ public class SurfMover {
     private double planPad;
     /** MOVE-100: how much cheaper the wall band prices a path while the enemy is at the target distance or further; 0 is off. */
     private double rail;
+    /** MOVE-108: the power of the escape-range share dividing a wave's danger (0 is off). */
+    private double escapeMul;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
     private double cruise = 1.0;
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
@@ -1072,7 +1074,8 @@ public class SurfMover {
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
             : distancingDanger(start, passed, distancingFrom);
         danger *= railFactor(dangerStates, surfWave.sourceLocation);
-        double escape = 1.0;
+        double escape = escapeFactor(passed, surfWave);
+        danger *= escape;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
             cap[AesRecord.HIGH] = intersection == null ? Double.NaN : intersection.angle + intersection.bandwidth;
@@ -1088,6 +1091,22 @@ public class SurfMover {
             System.arraycopy(parts, 0, cap, AesRecord.FIXED, parts.length);
         }
         return danger;
+    }
+
+    /**
+     * MOVE-108: {@code share^-escapeMul}, where share is the in-field escape range at {@code passed} over the
+     * open-field range. A point where the walls cut our room to dodge the wave costs more; 1 when off.
+     */
+    private double escapeFactor(Point2D.Double passed, Wave surfWave) {
+        if (escapeMul <= 0) return 1.0;
+        double share = EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
+            surfWave.bulletSpeed());
+        return Math.pow(share, -escapeMul);
+    }
+
+    /** MOVE-108: sets the power of the escape-range share on each wave's price (0 is off). */
+    public void setEscapeMul(double power) {
+        this.escapeMul = power;
     }
 
     /** MOVE-100: the wall band is the strip this near a wall, px. */
