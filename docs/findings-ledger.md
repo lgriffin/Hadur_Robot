@@ -76,6 +76,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | mov.wall-stick=100 on ranks 121-140 | 12 Dec | flat (Zapper +2.4 v c, -0.1 v aa; Needle +0.1) | closed |
 | Forced extra turns, MOVE-84/87/88 | 29 Nov | made the path more readable (kNN tell) | closed |
 | Wall-ended runs (`wall-end`, end a run at the wall when smoothing would bend it over ~30 degrees) | 29 Nov pilot, seeds 154808+ | result not recorded in the repo or notes | **unknown: find or rerun before citing** |
+| MOVE-108 mov.escape-mul (the in-field escape share as a price term: danger divided by the share of the open-field escape range kept at the end point, to the power k; BeepBoop prices k=2) | #1473, 12 Dec | 25 wall-hold robots, 12 seeds from 990000: k=2 v c -0.5 +-0.7, v aa 0.0 +-0.8; k=1 v c -0.7, v aa -0.2 (interim at 930 of 1200 battles) | flat, off by default; on master only for a wider PC read |
 | Close-range wall margin on 5 rammers | 29 Nov | wall distance moved to BB's, hit rate rose, 5 of 5 harmful | closed, never rebuild |
 | MOVE-103 mov.escape-margin (ram escape ends off walls) | #1368, closed unmerged | earlier 20-tick wall strip flat/negative | closed |
 | mov.rail (wall band cheap while far out), 12 draws, 25 robots, 8 seeds | #1341, #1398 | best r10 +0.47 +- 0.54, worst r12 -1.01 +- 1.11; A/A +0.31 +- 0.74: nothing outside noise | closed |
@@ -86,6 +87,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | mov.orbit-hold (no-wave orbit keeps its side, 32% side changes -> 2.5%), 6 draws | #1379, #1404 | -0.28 to +0.11, A/A +0.15 | closed |
 | TEMPO posture (stop/cruise), 12 draws, 23 robots | #1390 | -0.1 to -9.4; only t10 +0.57 +- 0.55; one lead (JollyNinja cruise 1.5 + stop-go 0) | not a field posture |
 | mov.flip-stack (turn sooner before a stacked wave) | #1457, closed unmerged | 13 robots x 8 seeds: -4.94 v c, -5.28 v aa; 1.3 on the five worst: -2.2 v c | closed (also C2) |
+| Wall-hold plan kind (mov.plan=1025, MOVE-107; built on branch claude/wall-hold-plan, not on master, whose parser stops at 1023) on the four widest wall gaps of ranks 101-120 (Glacier, Ronin, LeeroyJenkins2, ScruchiPu) | 12 Dec, seeds 665000+, 16 seeds | pw v c -8.31 +- 1.15, v aa -8.88; plain plan surf pl v c -5.74; pw v pl -2.57 (Glacier -17.4, Ronin -11.9, Leeroy -2.0, ScruchiPu -2.0 v c); skips 9 v 3-5 | closed on these four |
 | Plan surf (CPS bit 256) | #1251 | hit equal to master (8.24 v 8.30), further from walls | closed as a field lever |
 | Whole leader mover under our gun (transplant) | #1260, 7 Dec | failed the gate (-0.50 recovery) | closed |
 | mov.orbit-hold 0.3 / 0.8 rad on six wall-posture robots (AdvancedEFD, RougeDC, Gaff, PhoenixOS, PulsarMax, SandboxDT) | 12 Dec, 8 seeds, 976000 | nothing clears the bar: best RougeDC +2.8 v c (low end -1.2); PulsarMax -19.3, Gaff -4.9 v c | closed (also above) |
@@ -183,6 +185,7 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | POW-22 chaff / gap-energy / lead / range knobs v BB | #1362, #1396 | chaff or energy gate arms lost ~21 points v BB (ab -21.5, g60 -20.0) | closed, code removed |
 | Lighter-fire power table against a robot we outspend 88 v 65 energy a round | 12 Dec pilot, 10 seeds | pow.b3=0.5 flat, b2+b3 -2.1, pow.cap=1.0 -6.0 (v aa 31.7) | closed |
 | Danger-priced round outcome | 11 Dec | candidates max about +0.5 a robot | parked |
+| pow.hard-cap=1.9, pow.hard-at=40 (POW-23: cap the power once the round has cost 40+ damage) | #1472, 9 of 12 residual hard-round robots (JKHydra, Midboss, BlestPain, Combat, GresSuffurd, Domogled, Tomcat, UR4NO, Roborio) x 6-8 seeds from 665500, 70 pairs | h19 v c -0.82 +- 0.62, v aa +0.06 +- 0.63 (A/A v c -0.88); per robot v aa within -3.0 to +2.8 | flat at 1.9; harsher caps (1.0, 0.6) screened by the PWIN box, add result |
 | Close-range power (pow.close-range=300, close-power=1.5) on Tahoe, RougeDC, Midboss, BlackBox | 11 Dec, 6 seeds 843000+; RougeDC lock 16 seeds 845000+ | screen pooled +0.19 v c, +1.13 v aa; RougeDC lock -2.25 v c, -2.78 v aa | closed |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 | pow.floor=1.2 (energy 0) on EvBotNG (we fire 0.79 v BB 1.2, rounds 1,566 v 1,112 ticks) | 12 Dec, 12 seeds from 920000 | +0.3 (lo -3.9) v c, +1.5 v aa | closed |
@@ -351,6 +354,8 @@ Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its
 |---|---|---|---|
 | mov.rev-prior=8 on guns whose fired GF follows our ticks since reversal (eta 0.18-0.45 in my truth logs, none lined before) | killer, Tirunculus, Podgy, mahrram, Bulldozer, Helios, Parakeet, Whiskey, Lynx; seeds 931000 | no robot holds: Podgy +1.2 (lo -0.3), Tirunculus +0.2, mahrram +0.3, Bulldozer -0.1, Parakeet +0.1, Whiskey -0.1; harmful: killer -3.7, Helios -11.8, Lynx -14.9 | closed on these nine; the nine robots where it held (9 Dec) had eta 0.5-0.76 |
 | Reversal-key scan of 12 unscreened ranks 41-140 (hit rate of enemy bullets by ticks since our reversal; 2 seeds 933000, truth logs) | Tron, YersiniaPestis, Garm, Perpy, GalbaMicro, LeeroyJenkins2, RainingFire, GalbaMini, TimbotNoPrediction, Chimera, OldManXP, MannyPacquiao | no robot keys on reversals: hit rate flat across the 0-120 tick bins (max/min 1.1-2.3 on cells of 15+ bullets; OldManXP and Chimera 3 on thin cells) | nothing to line; no rev-prior screen run |
+| Close-range / big-gap read of 8 ledger-gap robots (c v BB truth, 4 seeds 934000; ledger gaps 4-11 points) | Jammy, SquirmyToad, FenixTrack, Oranges, BoxCar, PanzerGeneral, AntiRebel, Predator | bench gap to BB only 0.6-2.8 points (Jammy -1.3: master ahead); every robot 92-99% share; the old gaps were not reproduced | no lever; stale ledger gaps |
+| `mov.head-on=0.5` on the six head-on shooters with a real hit rate (3-13%) and any gap (12 seeds 935000, 3 arms) | SmallDevil, Chaser, RamboT, ROBv400, Relentless, Mbh | flat: v c +0.0..+0.3, SmallDevil -1.1 (lo -3.4), RamboT -0.3; none above zero v aa | closed on these six; head-on shooters at low hit rates are shielded, so the 221 'plain aim' group holds little to gain |
 
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
