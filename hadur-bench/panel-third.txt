@@ -1,0 +1,14 @@
+SHAM.WOW 1.4 | rank260-band4 | SHAM.WOW_1.4.jar
+apv.LauLectrik 1.2 | rank365-band4 | apv.LauLectrik_1.2.jar
+apv.NanoLauLectrikTheCannibal 1.1 | rank537-band5 | apv.NanoLauLectrikTheCannibal_1.1.jar
+aw.Gilgalad 1.99.5c | rank14-band2 | aw.Gilgalad_1.99.5c.jar
+bvh.fnr.Fenrir 0.36l | rank338-band4 | bvh.fnr.Fenrir_0.36l.jar
+bvh.mini.Fenrir 0.39 | rank454-band5 | bvh.mini.Fenrir_0.39.jar
+cf.star.Star2 1.23 | rank158-band3 | cf.star.Star2_1.23.jar
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar
+cx.micro.Smoke 0.96 | rank235-band4 | cx.micro.Smoke_0.96.jar
+davidalves.net.DuelistMicro 1.22 | rank275-band4 | davidalves.net.DuelistMicro_1.22.jar
+dz.OthoMicro 0.12 | rank503-band5 | dz.OthoMicro_0.12.jar
+ers.micro.speusippus.Speusippus 0.3 | rank178-band3 | ers.micro.speusippus.Speusippus_0.3.jar
+florent.XSeries.X2 0.17 | rank50-band2 | florent.XSeries.X2_0.17.jar
+florent.test.Toad 0.14t | rank45-band2 | florent.test.Toad_0.14t.jar
