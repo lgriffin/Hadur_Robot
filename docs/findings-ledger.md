@@ -349,6 +349,7 @@ Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its
 | Lever | Robots | Result | Status |
 |---|---|---|---|
 | mov.rev-prior=8 on guns whose fired GF follows our ticks since reversal (eta 0.18-0.45 in my truth logs, none lined before) | killer, Tirunculus, Podgy, mahrram, Bulldozer, Helios, Parakeet, Whiskey, Lynx; seeds 931000 | no robot holds: Podgy +1.2 (lo -0.3), Tirunculus +0.2, mahrram +0.3, Bulldozer -0.1, Parakeet +0.1, Whiskey -0.1; harmful: killer -3.7, Helios -11.8, Lynx -14.9 | closed on these nine; the nine robots where it held (9 Dec) had eta 0.5-0.76 |
+| Reversal-key scan of 12 unscreened ranks 41-140 (hit rate of enemy bullets by ticks since our reversal; 2 seeds 933000, truth logs) | Tron, YersiniaPestis, Garm, Perpy, GalbaMicro, LeeroyJenkins2, RainingFire, GalbaMini, TimbotNoPrediction, Chimera, OldManXP, MannyPacquiao | no robot keys on reversals: hit rate flat across the 0-120 tick bins (max/min 1.1-2.3 on cells of 15+ bullets; OldManXP and Chimera 3 on thin cells) | nothing to line; no rev-prior screen run |
 
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
