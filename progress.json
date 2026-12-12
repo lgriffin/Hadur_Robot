@@ -1,15 +1,22 @@
 {
  "plan": "pc-explore1",
- "updated": 1797078578.855123,
+ "updated": 1797079486.735535,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 158,
+   "end": "2026-12-12T12:32:17"
   },
   "livematch": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 511,
+   "end": "2026-12-12T12:40:48"
   },
   "scan": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-12T12:40:48"
   },
   "read": {
    "status": "pending"
@@ -18,5 +25,187 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1797078737.1704009,
+   "updated": 1797079248.169615,
+   "elapsed": 510.9992141723633,
+   "expected": 124,
+   "panel": 31,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 62,
+     "failed": 0,
+     "level": 70.0758064516129,
+     "skips": 12.129032258064516,
+     "fresh": 62,
+     "scored": 62,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 62,
+     "failed": 0,
+     "level": 83.54467741935484,
+     "skips": 0.7258064516129032,
+     "fresh": 62,
+     "scored": 62,
+     "diff": 13.468870967741935,
+     "n": 31,
+     "ci95": 2.8721317763810346,
+     "half_stop": 4.396120065889338,
+     "scale": 0.025472473294987676
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 643 h before this step started: check it is not stale",
+    "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 630 h before this step started: check it is not stale"
+   ],
+   "battles": 124,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 873.5825567227319,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 4.306644916534424,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 124"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 6.42741935483871,
+   "skips_last100": 6.04
+  },
+  {
+   "step": "scan",
+   "started": 1797079248.1824703,
+   "updated": 1797079486.4589849,
+   "elapsed": 238.27651453018188,
+   "expected": 2880,
+   "panel": 60,
+   "field": 60,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 45,
+     "failed": 0,
+     "level": 80.72413888888889,
+     "skips": 12.6,
+     "fresh": 45,
+     "scored": 45,
+     "diff": null
+    },
+    {
+     "arm": "aa",
+     "battles": 47,
+     "failed": 0,
+     "level": 81.42307291666667,
+     "skips": 12.51063829787234,
+     "fresh": 47,
+     "scored": 47,
+     "diff": 0.09729166666666599,
+     "n": 28,
+     "ci95": 1.79794707808779,
+     "half_stop": 2.7519598133996785,
+     "scale": 1.0
+    },
+    {
+     "arm": "em",
+     "battles": 43,
+     "failed": 0,
+     "level": 81.6288440860215,
+     "skips": 12.186046511627907,
+     "fresh": 43,
+     "scored": 43,
+     "diff": 0.41858630952381,
+     "n": 28,
+     "ci95": 2.0920150557081425,
+     "half_stop": 3.2020638607777694,
+     "scale": 1.0
+    },
+    {
+     "arm": "hc",
+     "battles": 46,
+     "failed": 0,
+     "level": 81.65354166666667,
+     "skips": 13.130434782608695,
+     "fresh": 46,
+     "scored": 46,
+     "diff": -0.045729166666666696,
+     "n": 28,
+     "ci95": 1.854552388786574,
+     "half_stop": 2.8386005950814908,
+     "scale": 1.0
+    }
+   ],
+   "aa": {
+    "diff": 0.09729166666666599,
+    "ci": 1.79794707808779,
+    "n": 28,
+    "band": 1.780534751135175,
+    "ok": true,
+    "band_stop": 2.7519598133996785,
+    "band_from": "observed spread"
+   },
+   "warnings": [],
+   "battles": 181,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 2734.6379532400933,
+   "eta": 3553.0846006461934,
+   "fraction": 0.06284722222222222,
+   "last_battle_age": 0.30730772018432617,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 181"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24",
+     "action": "halt",
+     "state": "ok",
+     "detail": "12.0 a battle over the last 24 (first 24: 14.7)"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 12.613259668508288,
+   "skips_last100": 12.43
+  }
+ ]
 }
