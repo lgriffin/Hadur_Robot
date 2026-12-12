@@ -23,7 +23,7 @@ class PcPeakKIncPlanTest {
         List<String> lineArms = List.of("k3", "k5");
         for (String a : List.of("c", "aa", "k3", "k5")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(queue.contains("--set panel-peak-inc.txt --seeds 24 --seed-base 850000 --arms plans/pc-peak-k-inc.arms"));
-        assertTrue(queue.contains("for a in k3 k5") && queue.contains("plans/peakinc-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=$a"));
+        assertTrue(queue.contains("for a in k3 k5") && queue.contains("plans/peakinc-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=i$a"));
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-peak-k-inc.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
