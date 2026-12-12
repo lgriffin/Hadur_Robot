@@ -128,6 +128,15 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-23")
+    @DisplayName("a hard-round cap leaves every shot alone while the round has cost no damage")
+    void hardCapWaitsForDamage() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen capped = play(List.of("config: pow.hard-cap=0.3,pow.hard-at=40 a.B"), 1);
+        assertEquals(plain.mostFired(), capped.mostFired(), 1e-9, "no damage taken, so the cap is not yet in force");
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {

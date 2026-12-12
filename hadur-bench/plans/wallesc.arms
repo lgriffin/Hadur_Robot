@@ -1,0 +1,5 @@
+# wallesc (MOVE-108): c is master, aa its A/A copy; e1/e2 are master with mov.escape-mul 1 / 2 on every panel robot
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+e1 | hadur117.Hadur 3.26e1 | bisect/hadur117.Hadur_3.26e1.jar
+e2 | hadur117.Hadur 3.26e2 | bisect/hadur117.Hadur_3.26e2.jar
