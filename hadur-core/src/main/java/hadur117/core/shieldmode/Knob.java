@@ -22,6 +22,10 @@ public enum Knob {
     POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
     /** POW-23: the damage taken in a round before {@link #POW_HARD_CAP} holds (40 when not set). */
     POW_HARD_AT("pow.hard-at", 5, 90, false),
+    /** POW-24 at any value: the most the main gun fires while our energy is not {@link #POW_LEAD} over theirs. */
+    POW_LIGHT("pow.light", 0.1, 3.0, false),
+    /** POW-24: the energy lead over the enemy that lifts {@link #POW_LIGHT} (10 when not set). */
+    POW_LEAD("pow.lead", -60, 60, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
 

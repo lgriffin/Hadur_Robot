@@ -137,6 +137,18 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-24")
+    @DisplayName("the light cap holds the shot while we are not ahead on energy and lifts once the lead is met")
+    void lightCapFollowsTheEnergyLead() {
+        Seen plain = play(List.of(), 1);
+        Seen even = play(List.of("config: pow.light=0.3 a.B"), 1);
+        Seen lifted = play(List.of("config: pow.light=0.3,pow.lead=-20 a.B"), 1);
+        assertTrue(plain.mostFired() > 0.3, "the round fires above the cap without the line: " + plain.mostFired());
+        assertTrue(even.mostFired() > 0 && even.mostFired() <= 0.3, "level on energy the cap holds: " + even.mostFired());
+        assertEquals(plain.mostFired(), lifted.mostFired(), 1e-9, "a lead of 0 meets a required -20, so the cap lifts");
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {

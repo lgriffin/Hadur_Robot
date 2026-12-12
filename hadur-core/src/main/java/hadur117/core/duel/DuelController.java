@@ -781,6 +781,11 @@ public final class DuelController {
         }
         // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
+        // POW-24: against an opponent whose config sets pow.light, the shot is capped while our energy is not
+        // powLead over theirs: the light-shot style of the robots that out-trade a power-matching enemy.
+        if (!Double.isNaN(lightCap) && enemiesTotal <= 1 && in.energy() < e.energy() + powLead) {
+            bulletPower = Math.min(bulletPower, lightCap);
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1136,6 +1141,10 @@ public final class DuelController {
     private double roundTaken;
     /** POW-23: the cap on the power once this round has cost {@link #hardAt} damage; NaN is off. */
     private double hardCap = Double.NaN;
+    /** POW-24: the cap on the power while our energy is under theirs plus {@link #powLead}; NaN is off. */
+    private double lightCap = Double.NaN;
+    /** POW-24: the energy lead over the enemy that lifts {@link #lightCap}. */
+    private double powLead = 10;
     /** POW-23: the damage a round must have cost before {@link #hardCap} holds. */
     private double hardAt = 40;
     /**
@@ -1939,6 +1948,8 @@ public final class DuelController {
         powerCap = c.get(Knob.POW_CAP, powerCap);
         hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
         hardAt = c.get(Knob.POW_HARD_AT, hardAt);
+        lightCap = c.get(Knob.POW_LIGHT, lightCap);
+        powLead = c.get(Knob.POW_LEAD, powLead);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
