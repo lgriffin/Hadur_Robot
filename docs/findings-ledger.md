@@ -82,6 +82,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
 | mov.orbit-hold (no-wave orbit keeps its side, 32% side changes -> 2.5%), 6 draws | #1379, #1404 | -0.28 to +0.11, A/A +0.15 | closed |
 | TEMPO posture (stop/cruise), 12 draws, 23 robots | #1390 | -0.1 to -9.4; only t10 +0.57 +- 0.55; one lead (JollyNinja cruise 1.5 + stop-go 0) | not a field posture |
 | mov.flip-stack (turn sooner before a stacked wave) | #1457, closed unmerged | 13 robots x 8 seeds: -4.94 v c, -5.28 v aa; 1.3 on the five worst: -2.2 v c | closed (also C2) |
+| Wall-hold plan kind (mov.plan=1025, MOVE-107) on the four widest wall gaps of ranks 101-120 (Glacier, Ronin, LeeroyJenkins2, ScruchiPu) | 12 Dec, seeds 665000+, 16 seeds | pw v c -8.31 +- 1.15, v aa -8.88; plain plan surf pl v c -5.74; pw v pl -2.57 (Glacier -17.4, Ronin -11.9, Leeroy -2.0, ScruchiPu -2.0 v c); skips 9 v 3-5 | closed on these four |
 | Plan surf (CPS bit 256) | #1251 | hit equal to master (8.24 v 8.30), further from walls | closed as a field lever |
 | Whole leader mover under our gun (transplant) | #1260, 7 Dec | failed the gate (-0.50 recovery) | closed |
 
@@ -165,6 +166,7 @@ hard); BB puts 63% into 1-1.9. Our 1-1.9 shots hit 9.9% v BB's 13.2%. Per-shot g
 | POW-22 chaff / gap-energy / lead / range knobs v BB | #1362, #1396 | chaff or energy gate arms lost ~21 points v BB (ab -21.5, g60 -20.0) | closed, code removed |
 | Lighter-fire power table against a robot we outspend 88 v 65 energy a round | 12 Dec pilot, 10 seeds | pow.b3=0.5 flat, b2+b3 -2.1, pow.cap=1.0 -6.0 (v aa 31.7) | closed |
 | Danger-priced round outcome | 11 Dec | candidates max about +0.5 a robot | parked |
+| pow.hard-cap (POW-23: cap the power once the round has cost 40+ damage) | 12 Dec, built, smoke pending | pending | **open: add result** |
 | pow.behind (BB's light power when even, 0.59 v our 0.88) | smoke on 26 robots, seeds 616500+ | result pending | **open: add result** |
 
 **Status.** Open.

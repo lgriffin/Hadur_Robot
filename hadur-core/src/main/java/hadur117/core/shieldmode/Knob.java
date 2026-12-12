@@ -18,6 +18,10 @@ public enum Knob {
     POW_FLOOR("pow.floor", 0.1, 3.0, false),
     /** POW-19's energy threshold (60 when not set). */
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
+    /** POW-23 at any value: the most the main gun fires once the round has cost {@link #POW_HARD_AT} damage. */
+    POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
+    /** POW-23: the damage taken in a round before {@link #POW_HARD_CAP} holds (40 when not set). */
+    POW_HARD_AT("pow.hard-at", 5, 90, false),
     /** POW-21: the least gap between real shots, in ticks. */
     POW_GAP("pow.gap", ShieldList.FIRE_GAP_MIN, ShieldList.FIRE_GAP_MAX, true),
 
