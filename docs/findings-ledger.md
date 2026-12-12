@@ -55,6 +55,7 @@ leaders' has been flat or harmful, and position-matched comparisons leave the hi
   time v ours 3-5%; 34-64% of its reversals are at a wall v 4-10%).
 - 6 Dec reference panel, 23 robots, 4 seeds: shots with us within 60 px of a wall: master 33%, BB 66%; hit
   taken 8.45% v 6.78%; reversals per flight 1.20 v 1.45; mean distance 477 v 490 px.
+- 12 Dec, 27 robots in two bands (7 under-90 shot-down/never-fired, 20 of target ranks 121-140; c/aa/BB, 6-12 seeds): shots with us within 60 px of a wall master 27-43% v BB 55-79% on every dodge-led robot; reversals per flight 1.05-1.25 v 1.3-1.6; BB hit rate taken 1-1.5 points lower. Geomancy is the exception (master reverses 4.2 times a flight, 10% at walls). Same correlate, still no lever.
 - Hit rate taken by wall band is *lower for BB at every band* (0-60 px 9.1% v 7.3%, 120-200 px 8.4% v 6.2%): the gap
   is within the band, so where it stands does not carry it.
 - 8 Dec path read (#1283, 20 robots x 8 seeds, six learners for the plan arm): BB hits taken 6.2% v master
@@ -129,8 +130,10 @@ more than BB on every wave, most on the middle one. The surf's price does not se
 | Heat wave pairing with depth 3 | 12 Dec | -0.49 v c | closed |
 | mov.flip-stack=2 (turn sooner 10-20 ticks before a stack) | #1457 | -4.94 v c, -5.28 v aa, 2 of 13 up | closed: turning sooner hurts |
 | mov.flip-stack=1.3 on five worst | 12 Dec | -2.2 v c, -3.8 v aa, 5 of 5 down | closed |
-| mov.flip-bias (mid-flight reversal bias) | #1240 | no field result recorded | unknown |
-| MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | result not recorded here | unknown |
+| mov.flip-bias (mid-flight reversal bias) | #1240 | still no field result; flip-stack (the stack-timed version of the same bias) failed, so read any flip-bias result against that | unknown |
+| fq flat-on on target ranks 41-60 (10 robots, 12 seeds) | 12 Dec | +0.04 +- 1.08 v c (A/A +0.17); no robot holds both | closed |
+| fq flat-on on target ranks 121-140 (20 robots, 6 seeds) then 16 fresh seeds on the leads | 12 Dec | 6 seeds fq-c +1.25, fq-aa +0.05; leads gone on 16 seeds: ScalarR noshield +1.0/+1.2, Geomancy -0.1/+0.4, Samekh -1.0/-1.9 | closed field-wide |
+| MOVE-102 mov.shadow-disc (certain bullet-shadow discount on option prices) | #1426, #1442 | smoke 9 learners x 4 seeds: k=0.95 +0.13 share and damage taken -3% v c (level v aa); k=4 -0.23 v c, k=8 -1.63 v c, damage taken +2.1/+2.3%; picks change on 5-10% of waves toward cover and damage rises; bot's own cover estimate already matches truth (r 0.92) | closed as a price at every k (also C2) |
 | MOVE-101 / flat-on views while heavy hits cluster (MOVE-103 flattener) | #1444, #1456 | flat-on rerun on 182 strong learners in; lock_read shows only per-robot holders (Seraphim banked #1455) | partly paid per robot |
 
 **Status.** Open. Reversal-timing rules are closed at 1.3 and 2.
