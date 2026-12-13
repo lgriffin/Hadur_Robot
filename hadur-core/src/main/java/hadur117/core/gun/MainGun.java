@@ -42,6 +42,8 @@ public class MainGun {
     private int kDivisor = K_DIVISOR;
     /** GUN-34: the density peaks a shot picks among; 1 is the best peak only. */
     private int peakK = 1;
+    /** GUN-35: the sampling temperature over the candidates' density; 0 aims at the best only. */
+    private double sampleT = 0;
 
     /**
      * GUN-34: picks among the {@code k} strongest density peaks at least one bandwidth apart, by weight, with a
@@ -51,6 +53,22 @@ public class MainGun {
      */
     public void setPeakK(int k) {
         this.peakK = Math.max(1, k);
+    }
+
+    /** GUN-35: the sampling temperature (0: best angle). */
+    public double sampleT() {
+        return sampleT;
+    }
+
+    /**
+     * GUN-35: draws the shot from the candidates themselves with weight {@code (density / best) ^ (1 / t)}, keyed
+     * by the wave's fire time, so only the high-density mass can be picked and a surfer has no single angle to
+     * learn. It takes the place of {@link #setPeakK} when on.
+     *
+     * @param t the temperature, 0 for the best candidate only
+     */
+    public void setSampleT(double t) {
+        this.sampleT = Math.max(0, t);
     }
 
     /**
@@ -193,7 +211,7 @@ public class MainGun {
 
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
-        double[] densities = peakK > 1 ? new double[numScans] : null;
+        double[] densities = peakK > 1 || sampleT > 0 ? new double[numScans] : null;
         // Twice the target's angular half-width (18 px over the distance): about one robot
         // width, so angles that would hit the same robot support each other.
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(
@@ -228,7 +246,11 @@ public class MainGun {
         }
         // No candidate was valid: every neighbour faded or projected off the field.
         if (bestDensity == Double.NEGATIVE_INFINITY) return w.absBearing;
-        if (densities != null) bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
+        if (sampleT > 0) {
+            bestAngle = sampleAngle(firingAngles, valid, densities, bestDensity, w.fireTime, bestAngle);
+        } else if (densities != null) {
+            bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
+        }
         return Angles.normalAbsoluteAngle(bestAngle);
     }
 
@@ -261,17 +283,45 @@ public class MainGun {
         if (peaks < 2) return best;
         double total = 0;
         for (int p = 0; p < peaks; p++) total += peakWeight[p];
-        // A fixed mix of the fire time, so the pick repeats on a replay but not in a way the enemy can read.
-        long h = (fireTime + 0x632BE59BD9B4E019L) * 0x9E3779B97F4A7C15L;
-        h ^= h >>> 31;
-        h *= 0xBF58476D1CE4E5B9L;
-        h ^= h >>> 29;
-        double u = (h >>> 11) * 0x1.0p-53 * total;
+        double u = unitDraw(fireTime) * total;
         for (int p = 0; p < peaks; p++) {
             u -= peakWeight[p];
             if (u <= 0) return peakAngle[p];
         }
         return peakAngle[peaks - 1];
+    }
+
+    /**
+     * GUN-35: one candidate drawn with weight {@code (density / best) ^ (1 / sampleT)}, keyed by the fire time.
+     */
+    double sampleAngle(double[] angles, boolean[] valid, double[] densities, double bestDensity,
+                       long fireTime, double best) {
+        if (!(bestDensity > 0)) return best;
+        double inv = 1.0 / sampleT;
+        double[] p = new double[angles.length];
+        double total = 0;
+        for (int i = 0; i < angles.length; i++) {
+            if (!valid[i]) continue;
+            p[i] = Math.pow(Math.max(densities[i], 0) / bestDensity, inv);
+            total += p[i];
+        }
+        if (!(total > 0)) return best;
+        double u = unitDraw(fireTime) * total;
+        for (int i = 0; i < angles.length; i++) {
+            if (!valid[i]) continue;
+            u -= p[i];
+            if (u <= 0) return angles[i];
+        }
+        return best;
+    }
+
+    /** A fixed mix of the fire time in [0, 1), so a pick repeats on a replay but not in a way the enemy can read. */
+    static double unitDraw(long fireTime) {
+        long h = (fireTime + 0x632BE59BD9B4E019L) * 0x9E3779B97F4A7C15L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) * 0x1.0p-53;
     }
 
     /**

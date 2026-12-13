@@ -1,0 +1,3 @@
+gun.sample-t=0.35,gun.sample-from=3 jk.mega.DrussGT 3.1.20
+gun.sample-t=0.35,gun.sample-from=3 aaa.r.ScalarR 0.005h.053-noshield
+gun.sample-t=0.35,gun.sample-from=3 frst.Incognito 1.1

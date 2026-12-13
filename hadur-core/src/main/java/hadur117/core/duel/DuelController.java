@@ -428,6 +428,15 @@ public final class DuelController {
         return on.isEmpty() ? "-" : String.join(",", on);
     }
 
+    /** GUN-35: the sampled aim's temperature from the config (0 off), and the first round it plays. */
+    private double sampleT;
+    private int sampleFrom;
+
+    /** GUN-35: the main gun's sampling temperature in force this round (0: best angle). */
+    double gunSampleT() {
+        return gunController.sampleT();
+    }
+
     /**
      * A new round: transient state goes, what was learned stays.
      *
@@ -436,6 +445,8 @@ public final class DuelController {
      */
     public void newRound(int round, RoundStats stats) {
         this.round = round;
+        // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
+        if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
         roundTaken = 0;
         java.util.Arrays.fill(aimRingTime, -1);
@@ -1928,6 +1939,10 @@ public final class DuelController {
         gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         // GUN-34: off (1) unless the line sets it.
         gunController.setPeakK((int) c.get(Knob.GUN_PEAK_K, 1));
+        // GUN-35: off (0) unless the line sets it; from round 0 unless gun.sample-from names a later round.
+        sampleT = c.get(Knob.GUN_SAMPLE_T, 0);
+        sampleFrom = (int) c.get(Knob.GUN_SAMPLE_FROM, 0);
+        gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));

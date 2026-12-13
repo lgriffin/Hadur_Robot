@@ -163,6 +163,10 @@ public enum Knob {
     GUN_MIX("gun.mix", 0, 1, true),
     /** GUN-34: the main gun fires at one of its K strongest separate density peaks, picked per wave by weight. */
     GUN_PEAK_K("gun.peak-k", 1, 12, true),
+    /** GUN-35: the main gun draws its shot from its candidates at this density temperature. */
+    GUN_SAMPLE_T("gun.sample-t", 0, 1, false),
+    /** GUN-35: with gun.sample-t, the first round the sampled aim plays (0, from the start, when not set). */
+    GUN_SAMPLE_FROM("gun.sample-from", 0, 34, true),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 
