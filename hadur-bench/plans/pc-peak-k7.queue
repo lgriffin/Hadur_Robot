@@ -31,7 +31,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-peak7.txt --seeds 24 --seed-base 910000 --arms plans/pc-peak-k7.arms --out ${W}-scan --label pc-peak-k7 --shuffle-jobs
   after: livematch
-  watch: field=5
+  watch: field=3
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24
