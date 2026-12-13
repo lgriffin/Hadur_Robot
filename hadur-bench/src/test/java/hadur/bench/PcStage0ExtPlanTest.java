@@ -31,7 +31,7 @@ class PcStage0ExtPlanTest {
         assertTrue(queue.contains("tools/stage0_extract.py ${W}-scan ${OUT}/pc-stage0-ext --jobs 8 && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-stage0-ext-arms.tsv.gz"));
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("open_results_pr.sh claude/pc-stage0-ext-results"));
-        for (String f : List.of("livematch.md", "cells.tsv.gz", "miss.tsv.gz", "arms.tsv.gz")) assertTrue(pr.contains("pc-stage0-ext-" + f), "results PR lists " + f);
+        for (String f : List.of("livematch.md", "cells.tsv.gz", "miss.tsv.gz", "battles.tsv", "arms.tsv.gz")) assertTrue(pr.contains("pc-stage0-ext-" + f), "results PR lists " + f);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> panel = Files.readAllLines(Path.of("panel-stage0-ext.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(150, panel.size(), "139 target robots and 11 further chargers");
