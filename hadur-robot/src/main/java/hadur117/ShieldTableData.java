@@ -2101,6 +2101,13 @@ final class ShieldTableData {
             "gun.peak-k=7 aaa.r.ScalarR 0.005h.053-noshield", // +4.1
             // pc-locks round 76 (BENCH-414, PR #1583): 48 fresh PC seeds; +0.63 v c, +0.66 v its A/A copy (pick interval above 0)
             "mov.head-on=1 ms.Ares 0.19", // +0.6
+            // pc-ram-rule (BENCH-418, PR #1601): the timed charger escape inside 150 px at 126 degrees (RAM-29); 24 fresh PC seeds, A/A copy inside its band; banked where the charger's own low end is above 0 against master and its A/A copy
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 benhorner.PureAggression 0.2.6", // +1.4
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 jab.micro.Sanguijuela 0.8", // +1.5
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 kc.micro.rammer.MaxRisk 0.6", // +1.9
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 mn.nano.perceptual.Impact 1.3.0", // +0.9
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 oog.nano.Caligula 1.15", // +2.1
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 wompi.Kowari 1.6", // +2.1
         };
     }
 }
