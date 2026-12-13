@@ -1,0 +1,48 @@
+# pc-stage0-ext (BENCH-417): the Stage 0 timing read, extended. A measurement: no robot change, nothing ships.
+# Arms (plans/pc-stage0-ext.arms): c master 3.26 and bb BeepBoop 2.0 played whole, on panel-stage0-ext.txt: the 139 robots of the 192-robot danger target set the first Stage 0 read had no
+# BeepBoop logs for, plus the 14 chargers (11 further robots, 3 are in the target set already). 6 seeds from 990000, 35 rounds, truth logs on, the same seeds for both arms.
+#
+# Why it should win (the PC card rule of 2026-11-03): Stage 0 read 640 truth logs of master against BeepBoop on 53 robots and found neither timing nor skips behind the gap, but 49 of the
+# 192 target robots and none of the chargers is too narrow to settle it. The cloud runs about 80 battles an hour, this card needs 1,800: about 25-40 minutes here and over 20 hours there.
+# tools/stage0_extract.py reduces each battle to count tables (distance band, aim class, the tick our lateral direction or speed changed against the shot, skipped turns within 5 ticks, whether the
+# bullet's line came within 18 px of where we were), so the results PR carries two small files, not 4 GB of logs. The Stage 0 aggregator reads those and reports against the timing proposal's three outcomes.
+#
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes.
+# BeepBoop skips by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-stage0-ext --fresh
+# 124 live-match battles and 150 x 2 x 6 = 1,800 scan battles; truth logs take about 4 GB under ${W}-scan. When it ends the card opens the results PR claude/pc-stage0-ext-results.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-stage0-ext
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-stage0-ext.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 23100 --arms plans/livematch.arms --out ${W}-livematch --label pc-stage0-ext-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-stage0-ext-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-stage0-ext.txt --seeds 6 --seed-base 990000 --arms plans/pc-stage0-ext.arms --out ${W}-scan --label pc-stage0-ext --shuffle-jobs
+  after: livematch
+  watch: field=150
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/stage0_extract.py ${W}-scan ${OUT}/pc-stage0-ext --jobs 8 && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-stage0-ext-arms.tsv.gz
+  after: scan
+  stop: stall 60m
+
+pr | bash tools/open_results_pr.sh claude/pc-stage0-ext-results "Stage 0 timing read, extended: master v BeepBoop truth-log counts on 139 further target robots and the 14 chargers" ${OUT}/pc-stage0-ext-livematch.md ${OUT}/pc-stage0-ext-cells.tsv.gz ${OUT}/pc-stage0-ext-miss.tsv.gz ${OUT}/pc-stage0-ext-arms.tsv.gz
+  after: read
