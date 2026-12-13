@@ -1,0 +1,5 @@
+jk.melee.Neuromancer 7.12 | learner | jk.melee.Neuromancer_7.12.jar
+rsalesc.mega.Knight 0.6.28 | learner | rsalesc.mega.Knight_0.6.28.jar
+pc.Wavelet 1.5 | learner | pc.Wavelet_1.5.jar
+voidious.Diamond 1.8.22 | learner | voidious.Diamond_1.8.22.jar
+zyx.mega.YersiniaPestis 3.0 | learner | zyx.mega.YersiniaPestis_3.0.jar

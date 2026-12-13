@@ -44,6 +44,13 @@ public class MainGun {
     private int peakK = 1;
     /** GUN-35: the sampling temperature over the candidates' density; 0 aims at the best only. */
     private double sampleT = 0;
+    /** GUN-36: false makes this aim deterministic (the best candidate), whatever peak-k and sample-t say. */
+    private boolean spread = true;
+
+    /** GUN-36: whether this aim may spread its fired angle (peak-k, sample-t); false gives the best candidate. */
+    public void setSpread(boolean on) {
+        this.spread = on;
+    }
 
     /**
      * GUN-34: picks among the {@code k} strongest density peaks at least one bandwidth apart, by weight, with a
@@ -211,7 +218,7 @@ public class MainGun {
 
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
-        double[] densities = peakK > 1 || sampleT > 0 ? new double[numScans] : null;
+        double[] densities = spread && (peakK > 1 || sampleT > 0) ? new double[numScans] : null;
         // Twice the target's angular half-width (18 px over the distance): about one robot
         // width, so angles that would hit the same robot support each other.
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(
@@ -246,7 +253,9 @@ public class MainGun {
         }
         // No candidate was valid: every neighbour faded or projected off the field.
         if (bestDensity == Double.NEGATIVE_INFINITY) return w.absBearing;
-        if (sampleT > 0) {
+        if (!spread) {
+            // GUN-36: the best candidate stands.
+        } else if (sampleT > 0) {
             bestAngle = sampleAngle(firingAngles, valid, densities, bestDensity, w.fireTime, bestAngle);
         } else if (densities != null) {
             bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);

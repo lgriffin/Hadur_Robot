@@ -1943,6 +1943,9 @@ public final class DuelController {
         sampleT = c.get(Knob.GUN_SAMPLE_T, 0);
         sampleFrom = (int) c.get(Knob.GUN_SAMPLE_FROM, 0);
         gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
+        // GUN-36: off (0) unless the line sets it.
+        gunController.setLearnGate(c.get(Knob.GUN_LEARN_GATE, 0));
+        gunController.setGateLog(telemetry::emit);
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
