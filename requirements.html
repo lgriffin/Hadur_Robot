@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 749 of 749 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 750 of 750 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2416,6 +2416,11 @@ traceability check reads. 749 of 749 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-419</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-sample-r3</code> card ([<code>hadur-bench/plans/pc-sample-r3.queue</code>](../../hadur-bench/plans/pc-sample-r3.queue)): a per-opponent test of the main gun drawing its shot by density temperature 0.35 from round 3 (gun.sample-t=0.35, gun.sample-from=3) on DrussGT 3.1.20, ScalarR 0.005h.053-noshield and Incognito 1.1 of <code>panel-sample3.txt</code>, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and a jar with config lines on those three (<code>sr</code>) fight them for 24 seeds from 991000 without truth logs, after the live-match check, and a per-robot read of the arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcSampleR3PlanTest.java">PcSampleR3PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-420">
+<div class="req-head"><span class="rid">BENCH-420</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-range-read</code> card ([<code>hadur-bench/plans/pc-range-read.queue</code>](../../hadur-bench/plans/pc-range-read.queue)): master (<code>c</code>), its A/A copy (<code>aa</code>) and BeepBoop 2.0 (<code>bb</code>) played whole, with truth logs, on the 192 robots of the danger target set (<code>panel-range-read.txt</code>) for 12 seeds from 1100000, after the live-match check, and <code>tools/range_read.py</code> reduces the logs to small tables (time in each distance band and near a wall, every bullet of both robots by fire distance, power class and outcome, damage dealt and taken a battle) that go into a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRangeReadPlanTest.java">PcRangeReadPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
