@@ -16,6 +16,10 @@ public enum Knob {
     POW_BAIT("pow.bait", 5, 400, true),
     /** POW-28 at any value: tiny shots after each normal shot (the rhythm). */
     POW_RHYTHM("pow.rhythm", 1, 20, true),
+    /** POW-31 at any value: the most the main gun fires from round {@link #POW_LATE_FROM} on. */
+    POW_LATE_CAP("pow.late-cap", 0.1, 3.0, false),
+    /** POW-31: the first round (counted from 0) {@link #POW_LATE_CAP} holds in. */
+    POW_LATE_FROM("pow.late-from", 1, 34, true),
     /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */

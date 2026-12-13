@@ -784,6 +784,8 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // POW-31: from round lateFrom on the shot is capped (a surfer that has learnt our heavy aim stops paying for it).
+        if (!Double.isNaN(lateCap) && enemiesTotal <= 1 && round >= lateFrom) bulletPower = Math.min(bulletPower, lateCap);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1182,6 +1184,9 @@ public final class DuelController {
     private int baitTicks;
     /** POW-28: tiny shots that follow each normal shot, 0 off. */
     private int rhythmTiny;
+    /** POW-31: the cap from round lateFrom on, NaN off. */
+    private double lateCap = Double.NaN;
+    private int lateFrom = 1;
     /** POW-28: shots fired, for the rhythm. */
     private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
@@ -2000,6 +2005,8 @@ public final class DuelController {
             gunController.setGunMix(gunMixOn);
         }
         if (c.has(Knob.POW_BAIT)) baitTicks = (int) c.get(Knob.POW_BAIT, 0);
+        if (c.has(Knob.POW_LATE_CAP)) lateCap = c.get(Knob.POW_LATE_CAP, 3.0);
+        if (c.has(Knob.POW_LATE_FROM)) lateFrom = (int) c.get(Knob.POW_LATE_FROM, 1);
         if (c.has(Knob.POW_RHYTHM)) rhythmTiny = (int) c.get(Knob.POW_RHYTHM, 0);
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).

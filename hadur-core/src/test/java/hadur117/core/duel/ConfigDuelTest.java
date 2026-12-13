@@ -64,6 +64,17 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-31")
+    @DisplayName("the late cap is off unless a config sets it, and the knobs keep their ranges")
+    void lateCapIsOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,pow.late-cap=1,pow.late-from=2 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.late-cap=1.0,pow.late-from=4"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.late-from=0"), "under the range");
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {

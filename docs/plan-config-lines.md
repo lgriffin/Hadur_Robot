@@ -81,6 +81,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.peak-k` | 1 to 6, whole | separate density peaks the main gun picks among by weight, per wave (1: best only) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
+| Power | `pow.late-cap` | 0.1 to 3 | the most the main gun fires from round `pow.late-from` on (off) | none |
+| Power | `pow.late-from` | 1 to 34, whole | the first round (from 0) `pow.late-cap` holds in (1) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
