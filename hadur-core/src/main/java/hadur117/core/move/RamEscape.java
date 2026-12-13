@@ -154,6 +154,9 @@ public final class RamEscape {
     public void initRound() {
         holdSide = 0;
         holdUntil = Long.MIN_VALUE;
+        ruleSide = 0;
+        ruleSwerved = false;
+        ruleShotSeen = false;
         lastHeading = Double.NaN;
         shots.clear();
         bendFrom = Double.NaN;
@@ -194,9 +197,62 @@ public final class RamEscape {
         prevTime = me.time;
         // A shot that has flown past the field's diagonal can hit nothing more.
         while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) shots.removeFirst();
-        double heading = choose(me, enemy);
+        double heading = rule && preTicks >= 0 ? ruleHeading(me, enemy) : choose(me, enemy);
         orders.maxVelocity(8.0);
         DiaUtils.setBackAsFront(orders, me.heading, heading);
+    }
+
+    /** RAM-29: the angle off the bearing to the charger the rule runs along, 144 degrees. */
+    static final double RULE_ANGLE = Math.PI * 0.8;
+    /** RAM-29: the heading the rule last drove, for tests. */
+    private double ruleLast = Double.NaN;
+
+    double lastHeadingForRule() {
+        return ruleLast;
+    }
+
+    /** RAM-29: whether the timed rule replaces the search. */
+    private boolean rule;
+    /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
+    private int ruleSide;
+    /** RAM-29: whether the swerve for the coming shot is already done, and a shot seen outside range awaits its swerve. */
+    private boolean ruleSwerved;
+    private boolean ruleShotSeen;
+
+    /** RAM-29: drive by the timed rule (its config line's {@code mov.ram-rule}); needs {@link #setPre}. */
+    public void setRule(boolean on) {
+        rule = on;
+    }
+
+    /**
+     * RAM-29: the charger fires on the first tick its gun is cool and aims from our velocity that tick, so inside range
+     * the rule swerves to the mirror line {@code preTicks} before the gun cools, and outside it on the tick after its
+     * shot shows, never both for one shot; between swerves it holds full speed along the line 144 degrees off the
+     * bearing to the charger, wall-smoothed.
+     */
+    private double ruleHeading(RobotState me, RobotState enemy) {
+        double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
+        if (ruleSide == 0) {
+            double travel = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
+            ruleSide = Angles.normalRelativeAngle(travel - toEnemy) >= 0 ? 1 : -1;
+        }
+        boolean falling = me.time == readyTime + 1 && lastReady > ready;
+        boolean inside = me.location.distance(enemy.location) < preRange;
+        if (inside) {
+            if (ready == preTicks && falling && !ruleSwerved) {
+                ruleSide = -ruleSide;
+                ruleSwerved = true;
+            }
+            ruleShotSeen = false;
+        } else if (ruleShotSeen) {
+            ruleSide = -ruleSide;
+            ruleShotSeen = false;
+        }
+        lastReady = ready;
+        readyTime = me.time;
+        double want = toEnemy + ruleSide * RULE_ANGLE;
+        ruleLast = want;
+        return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }
 
     /**
@@ -220,6 +276,11 @@ public final class RamEscape {
      * @param aims the firing wave's simple aims ({@code Wave.simpleAims()}), null when it carries none
      */
     public void onEnemyShot(long fireTime, double enemyX, double enemyY, double power, RobotState me, double[] aims) {
+        if (rule) {
+            // RAM-29: the shot is out; a swerve already made for it stands, otherwise it is swerved from on seeing it.
+            if (!ruleSwerved) ruleShotSeen = true;
+            ruleSwerved = false;
+        }
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
