@@ -824,9 +824,9 @@ public final class RamEscape {
         int total = HEADINGS + 2;
         // Leg one holds until a tick before the gun is cool, then leg two: the swerve the shot's aim cannot follow.
         int switchTick = ready == Integer.MAX_VALUE || ready > 12 ? 0 : Math.max(0, ready - 1);
-        double[] leadCost = new double[total];
-        double[] leadRaw = new double[total];
-        int[] leadOrient = new int[total];
+        double[] leadCost = new double[2 * total];
+        double[] leadRaw = new double[2 * total];
+        int[] leadOrient = new int[2 * total];
         int leads = 0;
         for (int i = 0; i < total; i++) {
             double raw = i < HEADINGS ? 2 * Math.PI * i / HEADINGS : toMe + (i == HEADINGS ? off : -off);
