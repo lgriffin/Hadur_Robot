@@ -498,6 +498,13 @@ public class GunController {
     private Wave lastMainAimWave;
     /** GUN-36: margin of the best aim over the fired one that opens the gate; 0 is off. */
     private double learnGate = 0;
+    private int dbgN;
+    /** GUN-36: where the gate's records go (the duel's telemetry line sink). */
+    private Consumer<String> gateLog = line -> { };
+
+    public void setGateLog(Consumer<String> sink) {
+        this.gateLog = sink;
+    }
     private static final int GATE_MIN_WAVES = 40;
     private static final double GATE_DECAY = 0.98;
     /** GUN-36: per opponent, the decayed weighted scores of the fired angle and the deterministic best angle. */
@@ -526,7 +533,10 @@ public class GunController {
         g[0] = g[0] * GATE_DECAY + fired;
         g[1] = g[1] * GATE_DECAY + best;
         g[2] += 1;
-        if (g[2] >= GATE_MIN_WAVES && g[0] > 0 && g[1] > (1 + learnGate) * g[0]) gateOpened.add(bot);
+        if (((int) g[2]) % 25 == 0) gateLog.accept("GATE," + bot + ",waves," + (int) g[2] + ",fired," + g[0] + ",best," + g[1]);
+        if (g[2] >= GATE_MIN_WAVES && g[0] > 0 && g[1] > (1 + learnGate) * g[0] && gateOpened.add(bot)) {
+            gateLog.accept("GATE," + bot + ",open,wave," + (int) g[2] + ",ratio," + g[1] / g[0]);
+        }
     }
 
     /**
@@ -719,6 +729,7 @@ public class GunController {
         double hybridAngle = hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime);
         double sampledAngle = light
             ? sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation) : Double.NaN;
+        if (learnGateOn() && (++dbgN % 10) == 0) gateLog.accept("GATE,dbg,fv," + (lastMainAimWave == w) + "," + lastMainAim + "," + tripHammer + "," + gateOpen(w.botName));
         VirtualShot shot = new VirtualShot(light, mainAngle, asAngle, hybridAngle, sampledAngle);
         if (learnGateOn() && !tripHammer && !gateOpen(w.botName) && lastMainAimWave != null
                 && lastMainAimWave.botName.equals(w.botName) && !Double.isNaN(lastMainAim)) {
