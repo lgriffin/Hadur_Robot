@@ -78,6 +78,31 @@ final class ShadowAvoidance implements ShadowValue {
         this.cover = Math.max(0, Math.min(MAX_COVER, perInterval));
     }
 
+    /** GUN-37: the weight of a covering angle's saving, and the hit share it must keep. */
+    private double coverWeight = 1.0;
+    private double coverKeep;
+
+    /**
+     * GUN-37: sets how a covering angle is weighed.
+     *
+     * @param weight the share of its saving that counts, (0, 1]; out of range reads as 1
+     * @param keep the least share of the gun's own hit chance it must keep, [0, 1]
+     */
+    void setCoverTrade(double weight, double keep) {
+        this.coverWeight = weight > 0 && weight <= 1 ? weight : 1.0;
+        this.coverKeep = keep > 0 ? Math.min(1.0, keep) : 0.0;
+    }
+
+    @Override
+    public double coverWeight() {
+        return coverWeight;
+    }
+
+    @Override
+    public double coverKeep() {
+        return coverKeep;
+    }
+
     /** The most covering angles one interval offers. */
     static final int MAX_COVER = 5;
 

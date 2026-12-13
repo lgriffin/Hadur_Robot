@@ -211,4 +211,35 @@ class ShadowAimTest {
         assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, saved, 1.5)), 0.0);
         assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, a -> 0, 1.5, Double.NaN)), 0.0);
     }
+
+    /** A covering shadow term with a weight and a kept hit share. */
+    static ShadowValue traded(double weight, double keep, DoubleUnaryOperator avoided, double... cover) {
+        return new ShadowValue() {
+            @Override public boolean active() { return true; }
+            @Override public double ceiling(double power) { return 10; }
+            @Override public double avoided(double angle, double power) { return avoided.applyAsDouble(angle); }
+            @Override public double[] coverAngles(double power) { return cover; }
+            @Override public double coverWeight() { return weight; }
+            @Override public double coverKeep() { return keep; }
+        };
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("the cover weight scales what a covering angle saves, and the kept share bars angles off the gun's mass")
+    void coverWeightAndKeep() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        double hitValue = ShadowAim.FALLBACK_PEAK * hadur117.core.physics.Rules.getBulletDamage(1.95);
+        // Far from the mass, saving 1.5 hit values: fired in full, not at a weight of a half.
+        DoubleUnaryOperator far = a -> Math.abs(a - 1.5) < 1e-6 ? hitValue * 1.5 : 0.0;
+        assertEquals(1.5, ShadowAim.choose(1.0, mass, HALF, 1.95, traded(1.0, 0, far, 1.5)), 1e-12);
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, traded(0.5, 0, far, 1.5)), 0.0);
+        // A kept share of a half bars it however much it saves, and lets a near angle through.
+        DoubleUnaryOperator big = a -> Math.abs(a - 1.0) > 1e-6 ? 5.0 : 0.0;
+        double near = 1.0 + 0.3 * BAND;
+        DoubleUnaryOperator onlyCover = a -> Math.abs(a - 1.5) < 1e-6 || Math.abs(a - near) < 1e-9 ? 5.0 : 0.0;
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, traded(1.0, 0.5, onlyCover, 1.5)), 0.0);
+        assertEquals(near, ShadowAim.choose(1.0, mass, HALF, 1.95, traded(1.0, 0.5, onlyCover, 1.5, near)), 1e-12);
+        assertTrue(big.applyAsDouble(2.0) > 0);
+    }
 }

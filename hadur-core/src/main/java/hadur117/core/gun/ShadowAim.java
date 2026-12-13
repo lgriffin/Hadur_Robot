@@ -157,8 +157,12 @@ public final class ShadowAim {
         }
         // GUN-37: the angles that put a bullet of ours in the path of one of theirs. They may
         // lie far from the gun's mass; the value rule below decides whether cover pays.
+        int plain = n;
+        double keep = shadow.coverKeep();
+        double gunHit = keep > 0 ? mass.at(gunAngle) : 0;
         for (double a : cover) {
             if (!(a == a) || Double.isInfinite(a)) continue;
+            if (keep > 0 && mass.at(a) < keep * gunHit) continue;
             boolean near = false;
             for (int j = 0; j < n && !near; j++) {
                 near = Math.abs(Angles.normalRelativeAngle(a - angles[j])) < 1e-4;
@@ -167,8 +171,29 @@ public final class ShadowAim {
         }
         double[] hits = new double[n];
         for (int i = 0; i < n; i++) hits[i] = mass.at(angles[i]);
-        int best = pick(angles, hits, n, power, shadow);
+        int best = pick(angles, hits, plain, power, shadow);
+        if (n > plain) best = pickCover(angles, hits, plain, n, best, power, shadow);
         return Angles.normalAbsoluteAngle(angles[best]);
+    }
+
+    /**
+     * GUN-37: the covering candidates {@code [from, n)} against the best of the plain ones. A
+     * covering angle's saving counts at {@link ShadowValue#coverWeight}; it must be strictly
+     * better to be fired.
+     */
+    static int pickCover(double[] angles, double[] hits, int from, int n, int best, double power,
+                         ShadowValue shadow) {
+        double damage = Rules.getBulletDamage(power);
+        double weight = shadow.coverWeight();
+        double bestValue = hits[best] * damage + shadow.avoided(angles[best], power);
+        for (int i = from; i < n; i++) {
+            double value = hits[i] * damage + weight * shadow.avoided(angles[i], power);
+            if (value > bestValue) {
+                bestValue = value;
+                best = i;
+            }
+        }
+        return best;
     }
 
     /**

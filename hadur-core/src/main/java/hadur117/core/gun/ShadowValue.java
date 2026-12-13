@@ -52,6 +52,26 @@ public interface ShadowValue {
         return NO_ANGLES;
     }
 
+    /**
+     * GUN-37: what a covering angle's saving counts for against the hit it gives up, as a
+     * share of {@link #avoided} (1: in full).
+     *
+     * @return a weight in (0, 1]
+     */
+    default double coverWeight() {
+        return 1.0;
+    }
+
+    /**
+     * GUN-37: the least share of the gun's own hit chance a covering angle must keep to be a
+     * candidate (0: any).
+     *
+     * @return a share in [0, 1]
+     */
+    default double coverKeep() {
+        return 0.0;
+    }
+
     /** No covering angles. */
     double[] NO_ANGLES = new double[0];
 }

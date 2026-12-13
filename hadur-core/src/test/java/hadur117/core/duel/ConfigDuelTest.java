@@ -290,5 +290,8 @@ class ConfigDuelTest {
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=5"), "the top of the range");
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=6"), "over the range");
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=1.5"), "a whole number only");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=3,gun.cover-w=0.5,gun.cover-keep=0.5"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover-w=0"), "under the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover-keep=1.5"), "over the range");
     }
 }
