@@ -242,4 +242,23 @@ class ShadowAimTest {
         assertEquals(near, ShadowAim.choose(1.0, mass, HALF, 1.95, traded(1.0, 0.5, onlyCover, 1.5, near)), 1e-12);
         assertTrue(big.applyAsDouble(2.0) > 0);
     }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("a covering angle that cannot beat the best so far is not scored")
+    void hopelessCoverIsSkipped() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        int[] calls = {0};
+        ShadowValue s = new ShadowValue() {
+            @Override public boolean active() { return true; }
+            @Override public double ceiling(double power) { return 1e-6; }
+            @Override public double avoided(double angle, double power) {
+                if (Math.abs(angle - 1.5) < 1e-6) calls[0]++;
+                return 0;
+            }
+            @Override public double[] coverAngles(double power) { return new double[] {1.5}; }
+        };
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, s), 0.0);
+        assertEquals(0, calls[0], "its geometry is never asked for");
+    }
 }

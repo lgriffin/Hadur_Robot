@@ -217,4 +217,29 @@ class ShadowAvoidanceTest {
             new Point2D.Double(400, 100), 11.0);
         assertTrue(Double.isNaN(a));
     }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("bullets of equal speed meet only when the enemy's is closing, and the trade settings are kept in range")
+    void equalSpeedsAndTradeRange() {
+        Point2D.Double from = new Point2D.Double(330, 120);
+        // Same speed, closing: one meeting; same speed, flying away: none.
+        double closing = ShadowAvoidance.coverAngle(ENEMY, 14.0, 42, DOWN + 0.02, from, 14.0);
+        assertTrue(closing >= 0 && closing < 2 * Math.PI, "angle " + closing);
+        assertTrue(Double.isNaN(ShadowAvoidance.coverAngle(ENEMY, 14.0, 42, 0.0, from, 14.0)));
+        // Slower than the enemy bullet and behind it: no real meeting time.
+        assertTrue(Double.isNaN(ShadowAvoidance.coverAngle(ENEMY, 19.7, 42, 0.0, from, 11.0)));
+        ShadowAvoidance s = seam(interval(wave(), 0.2));
+        assertEquals(1.0, s.coverWeight(), 0.0);
+        assertEquals(0.0, s.coverKeep(), 0.0);
+        s.setCoverTrade(0.5, 0.4);
+        assertEquals(0.5, s.coverWeight(), 0.0);
+        assertEquals(0.4, s.coverKeep(), 0.0);
+        s.setCoverTrade(7, 3);
+        assertEquals(1.0, s.coverWeight(), 0.0, "out of range reads as in full");
+        assertEquals(1.0, s.coverKeep(), 0.0, "clamped");
+        s.setCoverTrade(-1, -1);
+        assertEquals(1.0, s.coverWeight(), 0.0);
+        assertEquals(0.0, s.coverKeep(), 0.0);
+    }
 }
