@@ -783,11 +783,11 @@ public final class RamEscape {
     /** RAM-30: the power of the charger's last shot, the guess for its next. */
     private double edPower = 3.0;
     /** RAM-30: the weight of each aim the charger may use: head-on, linear, circular (priors from the nine chargers' logs). */
-    static final double[] ED_AIM_WEIGHT = {0.25, 0.6, 0.15};
+    static final double[] ED_AIM_WEIGHT = {0.1, 0.8, 0.1};
     /** RAM-30: the chance a shot fired from a range lands, by 20 px band from 0, from master's truth logs on the nine chargers. */
     static final double[] ED_RANGE_HIT = {0.99, 0.99, 0.64, 0.30, 0.13, 0.06, 0.04};
     /** RAM-30: the cost, in damage, of a tick in contact with the charger. */
-    static final double ED_CONTACT = 3.0;
+    static final double ED_CONTACT = 0.8;
     /** RAM-30: the first and last ticks of the range-dependent travel angle family. */
     static final double ED_ANGLE_BASE = 1.5;
 
