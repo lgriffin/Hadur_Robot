@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-420: covering angles as shadow-aim candidates (plans/pc-cover.queue): c, its A/A copy and one GUN-37 arm on DrussGT, ScalarR and Incognito. */
+/** BENCH-421: covering angles as shadow-aim candidates (plans/pc-cover.queue): c, its A/A copy and one GUN-37 arm on DrussGT, ScalarR and Incognito. */
 class PcCoverPlanTest {
 
     @Test
-    @Tag("BENCH-420")
+    @Tag("BENCH-421")
     @DisplayName("pc-cover: three arms, three robots x 24 seeds from 1640000, live-match first, per-robot reads v c and v A/A for the cover arm, a results PR")
     void coverCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-cover.queue"));
