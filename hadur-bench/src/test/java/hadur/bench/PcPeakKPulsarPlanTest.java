@@ -16,7 +16,7 @@ class PcPeakKPulsarPlanTest {
 
     @Test
     @Tag("BENCH-416")
-    @DisplayName("pc-peak-k-pulsar: three arms, one robot x 48 seeds from 960000, live-match first, per-robot reads v c and v A/A for each existing mov.dist arm, a results PR")
+    @DisplayName("pc-peak-k-pulsar: three arms, one robot x 48 seeds from 960000, live-match first, per-robot reads v c and v A/A a results PR")
     void peakKLearnersCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-peak-k-pulsar.queue"));
         String arms = Files.readString(Path.of("plans/pc-peak-k-pulsar.arms"));
@@ -33,6 +33,8 @@ class PcPeakKPulsarPlanTest {
         assertTrue(!pr.contains("k3") && !pr.contains("b20"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}p$a.jar"), "prep checks the jar its suffix builds");
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26p" + a + ".jar"), "arms file names the jar prep builds for " + a);
+        assertTrue(queue.contains("arm_pair.py ${W}-scan/arms.tsv --candidate $a --baseline $b --robots PulsarMax") && queue.contains("pc-peak-k-pulsar-pair-pk5-vc.md") && queue.contains("pc-peak-k-pulsar-pair-pk5-vaa.md"), "paired 95% intervals on PulsarMax v c and v aa");
+        assertTrue(!queue.contains("on five learners"), "results title names the one robot");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-peak-pulsar.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "PulsarMax");
