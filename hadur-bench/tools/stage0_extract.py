@@ -122,7 +122,8 @@ def work(bd):
     name=os.path.basename(bd); robot,seed,arm=name.rsplit('-',2)
     cells=collections.Counter(); sv=collections.Counter(); sl=collections.Counter(); miss=collections.Counter()
     try: rows=one(bd,True)
-    except (EOFError,OSError): return name,None,None,None,None
+    except Exception as e:
+        sys.stderr.write("unreadable %s: %s\n"%(name,type(e).__name__)); return name,None,None,None,None
     for (b,early,cls,ms,commit,sk,bp,hit,av,al,_) in rows:
         k=(robot,arm,b,int(early),cls,commit_cat(commit),'na' if sk is None else str(int(sk)))
         cells[k,'n']+=1; cells[k,'h']+=int(hit); sv[k]+=av; sl[k]+=al
