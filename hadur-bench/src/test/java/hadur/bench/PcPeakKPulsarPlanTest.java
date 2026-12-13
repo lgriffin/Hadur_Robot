@@ -16,15 +16,15 @@ class PcPeakKPulsarPlanTest {
 
     @Test
     @Tag("BENCH-416")
-    @DisplayName("pc-peak-k-pulsar: three arms, one robot x 48 seeds from 960000, live-match first, per-robot reads v c and v A/A a results PR")
+    @DisplayName("pc-peak-k-pulsar: three arms, one robot x 144 seeds from 965000, live-match first, per-robot reads v c and v A/A a results PR")
     void peakKLearnersCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-peak-k-pulsar.queue"));
         String arms = Files.readString(Path.of("plans/pc-peak-k-pulsar.arms"));
         List<String> lineArms = List.of("pk5");
         for (String a : List.of("c", "aa", "pk5")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(queue.contains("--set panel-peak-pulsar.txt --seeds 48 --seed-base 960000 --arms plans/pc-peak-k-pulsar.arms"));
+        assertTrue(queue.contains("--set panel-peak-pulsar.txt --seeds 144 --seed-base 965000 --arms plans/pc-peak-k-pulsar.arms"));
         assertTrue(queue.contains("for a in pk5") && queue.contains("plans/peakpulsar-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=p$a"));
-        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
+        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --battle-sd 11.5 --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-peak-k-pulsar.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-peak-k-pulsar-results"));
