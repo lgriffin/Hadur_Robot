@@ -1,0 +1,44 @@
+# pc-ram-rule (BENCH-418): the charger escape runs the timed rule inside 150 px (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool), on the seven plain chargers plus Caligula and Kowari, three arms, 24 seeds.
+# Arms (plans/pc-ram-rule.arms): c master 3.26, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ram-rule-rb-lines.txt, nine lines).
+# Panel: panel-ram-pre.txt (9 robots), 24 fresh seeds from 950000, 35 rounds, truth logs on (the read counts their shots by distance): 3 x 9 x 24 = 648 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C5): the plain chargers fire on the first tick their gun is cool and aim from our velocity then, so the next shot is known 14 to 16 ticks ahead, and master turns on seeing the shot. Timing alone lost on the PC (pc-ram-pre: -3.5 to -7.1, every robot negative) and on the cloud (the full rule -1.7 to -2.7): the diagnosis from the truth logs is that a timed swerve that also runs outside the closing range loses speed in the approach (the charger is 23 px closer by tick 40) and that a run line steeper than 126 degrees sends us back across the charger's path. Limited to 150 px with a 126 degree run line the same rule won on the cloud: +1.14 +- 0.50 over 90 paired seeds a robot (A/A +0.03), then +1.34 +- 0.41 over c and +0.98 +- 0.44 over its A/A copy on 108 fresh paired seeds, all nine chargers positive, with the 144 degree arm -1.2 and the 108 degree arm -0.7 beside it. The PC adds 24 seeds at the live turn time to confirm the lock before it is banked as per-robot config lines.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with RAM-29 merged):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ram-rule --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ram-rule
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"mov.ram-rule"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q 'mode == 4' ../hadur-core/src/main/java/hadur117/core/move/RamEscape.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in rb; do CONFIG=plans/ram-rule-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-ram-pre.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-ram-rule-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ram-rule-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-ram-pre.txt --seeds 24 --seed-base 950000 --arms plans/pc-ram-rule.arms --out ${W}-scan --label pc-ram-rule --shuffle-jobs
+  after: livematch
+  watch: field=9
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | test $(ls ${W}-scan/battles/*/truth.log.gz | wc -l) -eq $(ls -d ${W}-scan/battles/* | wc -l) && mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ram-rule-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-ram-rule-multiarm.md && for a in rb; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-ram-rule-per-robot-$a.md --out-tsv ${OUT}/pc-ram-rule-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-ram-rule-per-robot-$a-$k.md --out-tsv ${OUT}/pc-ram-rule-per-robot-$a-$k.tsv || exit 1; done; done && python3 tools/antiram_diag.py ${W}-scan ${OUT}/pc-ram-rule-antiram.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-ram-rule-results "Charger escape: the timed rule inside 150 px at 126 degrees (mov.ram-rule=4) on nine chargers, v master and its A/A copy" ${OUT}/pc-ram-rule-livematch.md ${OUT}/pc-ram-rule-multiarm.md ${OUT}/pc-ram-rule-per-robot-rb.md ${OUT}/pc-ram-rule-per-robot-rb-vc.tsv ${OUT}/pc-ram-rule-per-robot-rb-vaa.tsv ${OUT}/pc-ram-rule-antiram.tsv ${OUT}/pc-ram-rule-arms.tsv.gz
+  after: read
