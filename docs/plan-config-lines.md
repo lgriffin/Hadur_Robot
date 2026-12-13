@@ -81,6 +81,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.peak-k` | 1 to 12, whole | separate density peaks the main gun picks among by weight, per wave (1: best only) | none |
 | Gun | `gun.sample-t` | 0 to 1 | temperature the main gun draws its shot from its candidates at, weight (density / best) ^ (1 / T), per wave (0: best only) | none |
 | Gun | `gun.sample-from` | 0 to 34, whole | first round `gun.sample-t` plays; the best angle before it (0) | none |
+| Gun | `gun.learn-gate` | 0 to 2 | with `gun.sample-t` or `gun.peak-k`, spread the fired angle only once the best aim has out-scored the fired one by this margin over 40 waves (0, ungated) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
