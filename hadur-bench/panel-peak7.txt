@@ -1,0 +1,5 @@
+# BENCH-413 pc-peak-k7: DrussGT, ScalarR and Incognito, in fetch-opponents set form (name | role | jar).
+jk.mega.DrussGT 3.1.20 | peak | jk.mega.DrussGT_3.1.20.jar
+aaa.r.ScalarR 0.005h.053-noshield | peak | aaa.r.ScalarR_0.005h.053-noshield.jar
+frst.Incognito 1.1 | peak | frst.Incognito_1.1.jar
+voidious.Dookious 1.573c | peak | voidious.Dookious_1.573c.jar

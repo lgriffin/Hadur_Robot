@@ -1,0 +1,44 @@
+# pc-peak-k7 (BENCH-413): firing the main gun at one of its 5 or 7 strongest separate peaks (GUN-34 gun.peak-k=5 and 7) on DrussGT, ScalarR and Incognito, four arms, 24 seeds.
+# Arms (plans/pc-peak-k7.arms): c master 3.26, aa its A/A copy, pk5 and pk7 = gun.peak-k=5 and 7 on DrussGT 3.1.20, ScalarR 0.005h.053-noshield, Incognito 1.1 and Dookious 1.573c (plans/peak7-pk5-lines.txt, plans/peak7-pk7-lines.txt).
+# Panel: panel-peak7.txt (4 robots), 24 seeds from 910000, 35 rounds, no truth logs: 4 x 4 x 24 = 384 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6): these surfers learn where our deterministic main gun fires (fired angles hit about 10% while the gun's own next-tick angle hits 16-17%), and spreading fire over its strong modes widens what they must dodge. Cloud: Incognito K7 +5.7 (low end +3.6) v c over 28 seeds, K5 +3.1 (low +0.8), K10 +3.3 (low -1.1); DrussGT K7 +4.5 and ScalarR K7 +6.5 on 12 seeds (K5 held on PC for DrussGT +4.1 and Incognito +2.8, ScalarR K5 +2.6 low -0.4). Dookious 1.573c joins from the 85-97 box's cloud read over 28 seeds: K7 +2.7 v master and v its A/A copy, K5 +2.0, low ends above zero on both. K7 needs the range lift of GUN-34 (gun.peak-k up to 12).
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the GUN-34 range lift, gun.peak-k up to 12):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-peak-k7 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-peak-k7
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"gun.peak-k", 1, 12' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pk5 pk7; do CONFIG=plans/peak7-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-peak7.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-peak-k7-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-peak-k7-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-peak7.txt --seeds 24 --seed-base 910000 --arms plans/pc-peak-k7.arms --out ${W}-scan --label pc-peak-k7 --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-peak-k7-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-peak-k7-multiarm.md && for a in pk5 pk7; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-peak-k7-per-robot-$a.md --out-tsv ${OUT}/pc-peak-k7-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-peak-k7-per-robot-$a-$k.md --out-tsv ${OUT}/pc-peak-k7-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-peak-k7-results "Main gun fired at one of its 5 or 7 strongest peaks: gun.peak-k=5 and 7 on DrussGT, ScalarR, Incognito and Dookious, v master and its A/A copy" ${OUT}/pc-peak-k7-livematch.md ${OUT}/pc-peak-k7-multiarm.md ${OUT}/pc-peak-k7-per-robot-pk5.md ${OUT}/pc-peak-k7-per-robot-pk5-vc.tsv ${OUT}/pc-peak-k7-per-robot-pk5-vaa.tsv ${OUT}/pc-peak-k7-per-robot-pk7.md ${OUT}/pc-peak-k7-per-robot-pk7-vc.tsv ${OUT}/pc-peak-k7-per-robot-pk7-vaa.tsv ${OUT}/pc-peak-k7-arms.tsv.gz
+  after: read
