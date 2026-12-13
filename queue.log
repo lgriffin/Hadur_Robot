@@ -14,3 +14,18 @@
 11:11:48 skip pr (after read, which has not finished exit=0)
 11:11:48 ALLDONE
 16:56:17 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+16:56:17 start prep
+16:56:19 progress pushed to origin claude/pc-peak-k-pulsar-progress (every 15 min)
+16:57:59 prep exit=0 in 102 s
+16:57:59 start livematch
+16:57:59 watching livematch: 3 stop rule(s)
+16:58:09 livematch exit=0 in 10 s
+16:58:09 start scan
+16:58:09 watching scan: 4 stop rule(s)
+16:58:17 progress scan: 0/432 (0%) battles, 0 failed
+17:04:28 scan exit=0 in 378 s
+17:04:28 start read
+17:04:30 read exit=0 in 1 s
+17:04:30 start pr
+17:04:36 pr exit=0 in 6 s
+17:04:36 ALLDONE
