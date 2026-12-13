@@ -42,17 +42,6 @@ public class MainGun {
     private int kDivisor = K_DIVISOR;
     /** GUN-34: the density peaks a shot picks among; 1 is the best peak only. */
     private int peakK = 1;
-    /** GUN-35: the peak pick applies only to shots of at least this power (0: every shot). */
-    private double peakMinPower;
-
-    /**
-     * GUN-35: limits GUN-34's peak pick to shots of at least {@code power}.
-     *
-     * @param power the least bullet power the pick applies to, 0 for every shot
-     */
-    public void setPeakMinPower(double power) {
-        this.peakMinPower = power;
-    }
 
     /**
      * GUN-34: picks among the {@code k} strongest density peaks at least one bandwidth apart, by weight, with a
@@ -204,7 +193,7 @@ public class MainGun {
 
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
-        double[] densities = peakK > 1 && w.bulletPower() >= peakMinPower ? new double[numScans] : null;
+        double[] densities = peakK > 1 ? new double[numScans] : null;
         // Twice the target's angular half-width (18 px over the distance): about one robot
         // width, so angles that would hit the same robot support each other.
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(

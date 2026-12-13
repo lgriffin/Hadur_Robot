@@ -933,15 +933,6 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
-    /**
-     * GUN-35: the peak pick of GUN-34 only for shots of at least this power.
-     *
-     * @param power the least bullet power, 0 for every shot
-     */
-    public void setPeakMinPower(double power) {
-        mainGun.setPeakMinPower(power);
-    }
-
     public void setMainGun(int k, int kDivisor, int dataMin) {
         mainGun.setNeighbours(k, kDivisor);
         this.dataThreshold = dataMin;
