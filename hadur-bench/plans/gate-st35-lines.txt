@@ -1,0 +1,20 @@
+gun.learn-gate=0.10,gun.sample-t=0.35 jk.mega.DrussGT 3.1.20
+gun.learn-gate=0.10,gun.sample-t=0.35 aaa.r.ScalarR 0.005h.053-noshield
+gun.learn-gate=0.10,gun.sample-t=0.35 frst.Incognito 1.1
+gun.learn-gate=0.10,gun.sample-t=0.35 voidious.Dookious 1.573c
+gun.learn-gate=0.10,gun.sample-t=0.35 jkong.JKHydra 1.4
+gun.learn-gate=0.10,gun.sample-t=0.35 cs.Nene 1.1.0
+gun.learn-gate=0.10,gun.sample-t=0.35 jk.melee.Neuromancer 7.12
+gun.learn-gate=0.10,gun.sample-t=0.35 rsalesc.mega.Knight 0.6.28
+gun.learn-gate=0.10,gun.sample-t=0.35 pc.Wavelet 1.5
+gun.learn-gate=0.10,gun.sample-t=0.35 gh.GresSuffurd 0.4.13
+gun.learn-gate=0.10,gun.sample-t=0.35 voidious.Diamond 1.8.22
+gun.learn-gate=0.10,gun.sample-t=0.35 dsekercioglu.mega.Raven 3.56j8
+gun.learn-gate=0.10,gun.sample-t=0.35 zyx.mega.YersiniaPestis 3.0
+gun.learn-gate=0.10,gun.sample-t=0.35 oog.mega.saguaro.Saguaro 1.1.4
+gun.learn-gate=0.10,gun.sample-t=0.35 kc.serpent.WaveSerpent 2.11
+gun.learn-gate=0.10,gun.sample-t=0.35 sample.Walls
+gun.learn-gate=0.10,gun.sample-t=0.35 sample.Crazy
+gun.learn-gate=0.10,gun.sample-t=0.35 sample.SpinBot
+gun.learn-gate=0.10,gun.sample-t=0.35 nz.jdc.nano.NeophytePattern 1.1
+gun.learn-gate=0.10,gun.sample-t=0.35 nz.jdc.nano.PatternAdept 1.0
