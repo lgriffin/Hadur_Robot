@@ -1,8 +1,8 @@
 # pc-stage0-ext (BENCH-417): the Stage 0 timing read, extended. A measurement: no robot change, nothing ships.
 # Arms (plans/pc-stage0-ext.arms): c master 3.26 and bb BeepBoop 2.0 played whole, on panel-stage0-ext.txt: the 139 robots of the 192-robot danger target set the first Stage 0 read had no
-# BeepBoop logs for, plus the 14 chargers (11 further robots, 3 are in the target set already). 6 seeds from 990000, 35 rounds, truth logs on, the same seeds for both arms.
+# BeepBoop logs for (192 - 53), plus the 14 chargers (11 further robots: 3 chargers are in the 139 already), 150 robots in all. 6 seeds from 990000, 35 rounds, truth logs on, the same seeds for both arms.
 #
-# Why it should win (the PC card rule of 2026-11-03): Stage 0 read 640 truth logs of master against BeepBoop on 53 robots and found neither timing nor skips behind the gap, but 49 of the
+# Why it should win (the PC card rule of 2026-11-03): Stage 0 read 640 truth logs of master against BeepBoop on 53 robots and found neither timing nor skips behind the gap, but 53 of the
 # 192 target robots and none of the chargers is too narrow to settle it. The cloud runs about 80 battles an hour, this card needs 1,800: about 25-40 minutes here and over 20 hours there.
 # tools/stage0_extract.py reduces each battle to count tables (distance band, aim class, the tick our lateral direction or speed changed against the shot, skipped turns within 5 ticks, whether the
 # bullet's line came within 18 px of where we were), so the results PR carries two small files, not 4 GB of logs. The Stage 0 aggregator reads those and reports against the timing proposal's three outcomes.
@@ -44,5 +44,5 @@ read | python3 tools/stage0_extract.py ${W}-scan ${OUT}/pc-stage0-ext --jobs 8 &
   after: scan
   stop: stall 60m
 
-pr | bash tools/open_results_pr.sh claude/pc-stage0-ext-results "Stage 0 timing read, extended: master v BeepBoop truth-log counts on 139 further target robots and the 14 chargers" ${OUT}/pc-stage0-ext-livematch.md ${OUT}/pc-stage0-ext-cells.tsv.gz ${OUT}/pc-stage0-ext-miss.tsv.gz ${OUT}/pc-stage0-ext-arms.tsv.gz
+pr | bash tools/open_results_pr.sh claude/pc-stage0-ext-results "Stage 0 timing read, extended: master v BeepBoop truth-log counts on 139 further target robots and the 14 chargers" ${OUT}/pc-stage0-ext-livematch.md ${OUT}/pc-stage0-ext-cells.tsv.gz ${OUT}/pc-stage0-ext-miss.tsv.gz ${OUT}/pc-stage0-ext-battles.tsv ${OUT}/pc-stage0-ext-arms.tsv.gz
   after: read

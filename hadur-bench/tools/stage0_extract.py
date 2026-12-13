@@ -3,6 +3,7 @@
 
 Usage: stage0_extract.py WORKDIR-scan OUT-PREFIX [--jobs N]
   OUT-PREFIX-cells.tsv.gz  robot, arm, band, early, cls, commit, skip -> n, hits (miss < 18 px), sum |v|, sum |lateral v|
+  OUT-PREFIX-battles.tsv    every battle directory taken and whether its log was read (a truncated log is listed as unreadable)
   OUT-PREFIX-miss.tsv.gz   robot, arm, band, cls, miss bin (5 px, capped 100) -> n
 Per enemy bullet of power >= 0.5: distance band (0-100, 100-250, 250-450, 450+), first five rounds or not, the aim class
 (head-on / linear / circular within 9 px of the shot at our range, else none), the tick our lateral direction or speed last
@@ -123,7 +124,7 @@ def work(bd):
     try: rows=one(bd,True)
     except (EOFError,OSError): return name,None,None,None,None
     for (b,early,cls,ms,commit,sk,bp,hit,av,al,_) in rows:
-        k=(robot,arm,b,int(early),cls,commit_cat(commit),'na' if sk is None else int(sk))
+        k=(robot,arm,b,int(early),cls,commit_cat(commit),'na' if sk is None else str(int(sk)))
         cells[k,'n']+=1; cells[k,'h']+=int(hit); sv[k]+=av; sl[k]+=al
         miss[(robot,arm,b,cls,min(20,int(ms//5)))]+=1
     return name,cells,sv,sl,miss
@@ -135,11 +136,11 @@ if __name__=='__main__':
     scan,out=args[0],args[1]
     bds=[b for b in sorted(glob.glob(scan+'/battles/*')) if b.rsplit('-',1)[1] in ('c','bb') and os.path.exists(b+'/truth.log.gz')]
     if not bds: sys.exit('no truth logs under '+scan+'/battles')
-    C=collections.Counter(); V=collections.Counter(); L=collections.Counter(); M=collections.Counter(); done=0; bad=0
+    C=collections.Counter(); V=collections.Counter(); L=collections.Counter(); M=collections.Counter(); done=0; bad=0; got=[]; unread=[]
     with multiprocessing.Pool(jobs) as p:
         for name,cells,sv,sl,miss in p.imap_unordered(work,bds,chunksize=4):
-            if cells is None: bad+=1; continue
-            done+=1; C.update(cells); V.update(sv); L.update(sl); M.update(miss)
+            if cells is None: bad+=1; unread.append(name); continue
+            done+=1; got.append(name); C.update(cells); V.update(sv); L.update(sl); M.update(miss)
     keys=sorted({k for (k,_) in C})
     with gzip.open(out+'-cells.tsv.gz','wt') as f:
         w=csv.writer(f,delimiter='\t'); w.writerow(['robot','arm','band','early','cls','commit','skip','n','hits','sum_speed','sum_lat'])
@@ -147,4 +148,8 @@ if __name__=='__main__':
     with gzip.open(out+'-miss.tsv.gz','wt') as f:
         w=csv.writer(f,delimiter='\t'); w.writerow(['robot','arm','band','cls','miss_bin5','n'])
         for k in sorted(M): w.writerow(list(k)+[M[k]])
+    with open(out+'-battles.tsv','w') as f:
+        f.write('battle\tstatus\n')
+        for n in sorted(got): f.write(n+'\tread\n')
+        for n in sorted(unread): f.write(n+'\tunreadable\n')
     print('battles read %d, unreadable %d, cells %d'%(done,bad,len(keys)))
