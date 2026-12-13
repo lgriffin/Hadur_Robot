@@ -511,6 +511,8 @@ public final class DuelController {
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
         timedLast = -1_000_000L;
+        zoneLeft = 0;
+        zoneLastEnd = -1_000_000L;
         rhythmCount = 0; // POW-28: each round opens with a normal shot
         ghost.reset();
         lastScanTime = 0;
@@ -788,6 +790,14 @@ public final class DuelController {
         // POW-29: a shot ordered in the last ticks before the enemy's gun is ready is the one a power-copying enemy
         // reads; it goes heavy, and every other shot is as it was.
         if (timedWindow > 0 && timedWaits(in, 0, timedWindow)) bulletPower = Math.max(bulletPower, timedPower);
+        // POW-30: while the enemy has the energy to answer a heavy run (and the round and range hold), a short run of
+        // heavy shots, then master's power again.
+        if (zoneRun > 0) {
+            if (enemiesTotal <= 1 && lastEnemyEnergy >= zoneEnergy && round >= zoneRound && lastEnemyDistance > zoneDist) {
+                if (zoneLeft == 0 && time - zoneLastEnd >= zoneEvery) zoneLeft = zoneRun;
+                if (zoneLeft > 0) bulletPower = Math.max(bulletPower, zonePower);
+            } else zoneLeft = 0;
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1196,6 +1206,16 @@ public final class DuelController {
     private int timedEvery;
     /** POW-29: the tick of the last timed shot, this round. */
     private long timedLast = -1_000_000L;
+    /** POW-30: heavy shots in a run, 0 off. */
+    private int zoneRun;
+    private double zonePower = 1.9;
+    private double zoneEnergy = 65;
+    private int zoneRound = 1;
+    private int zoneEvery;
+    private double zoneDist;
+    /** POW-30: run shots still to fire, and the tick the last run ended. */
+    private int zoneLeft;
+    private long zoneLastEnd = -1_000_000L;
     /** POW-28: shots fired, for the rhythm. */
     private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
@@ -2014,6 +2034,12 @@ public final class DuelController {
             gunController.setGunMix(gunMixOn);
         }
         if (c.has(Knob.POW_BAIT)) baitTicks = (int) c.get(Knob.POW_BAIT, 0);
+        if (c.has(Knob.POW_ZONE)) zoneRun = (int) c.get(Knob.POW_ZONE, 0);
+        if (c.has(Knob.POW_ZONE_POW)) zonePower = c.get(Knob.POW_ZONE_POW, 1.9);
+        if (c.has(Knob.POW_ZONE_ENERGY)) zoneEnergy = c.get(Knob.POW_ZONE_ENERGY, 65);
+        if (c.has(Knob.POW_ZONE_ROUND)) zoneRound = (int) c.get(Knob.POW_ZONE_ROUND, 1);
+        if (c.has(Knob.POW_ZONE_EVERY)) zoneEvery = (int) c.get(Knob.POW_ZONE_EVERY, 0);
+        if (c.has(Knob.POW_ZONE_DIST)) zoneDist = c.get(Knob.POW_ZONE_DIST, 0);
         if (c.has(Knob.POW_TIMED)) timedWindow = (int) c.get(Knob.POW_TIMED, 0);
         if (c.has(Knob.POW_TIMED_POW)) timedPower = c.get(Knob.POW_TIMED_POW, 1.9);
         if (c.has(Knob.POW_TIMED_HOLD)) timedHold = (int) c.get(Knob.POW_TIMED_HOLD, 0);
@@ -2677,6 +2703,7 @@ public final class DuelController {
             gunController.shotFired();
             lastRealBulletFireTime = in.time();
             if (timedWindow > 0 && firePower >= timedPower - 1e-9) timedLast = in.time();
+            if (zoneLeft > 0 && firePower >= zonePower - 1e-9 && --zoneLeft == 0) zoneLastEnd = in.time();
             stats.shotsFired++;
             if (firePower >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
             if (aimCarriesJitter) stats.jitteredShots++;
