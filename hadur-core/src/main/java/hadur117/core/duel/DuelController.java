@@ -1008,6 +1008,7 @@ public final class DuelController {
             }
             if (!planned) {
                 stats.ramEscapeTicks++;
+                ramEscape.setReady((int) Math.ceil(enemyGunHeat(in).at(in.time()) / in.gunCoolingRate() - 1e-9));
                 ramEscape.move(orders, currentState(in), lastEnemyState, duelOnly(MoveDesign.RAM_BREAK, enemiesTotal));
             }
         } else if (clinchOn) {
@@ -2010,6 +2011,9 @@ public final class DuelController {
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
+        // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
+        ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
+            c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */

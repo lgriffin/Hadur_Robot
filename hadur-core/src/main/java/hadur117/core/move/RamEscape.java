@@ -115,8 +115,45 @@ public final class RamEscape {
         this.predictor = predictor;
     }
 
+    /** RAM-28: the range in px the timed swerve holds inside unless a line sets another. */
+    public static final double PRE_RANGE = 100.0;
+    /** RAM-28: ticks after the timed swerve for which its side is held, so the shot's own reaction does not swerve again. */
+    static final int PRE_HOLD = 4;
+    /** RAM-28: ticks before the charger's gun is cool at which the escape swerves, -1 for off. */
+    private int preTicks = -1;
+    private double preRange = PRE_RANGE;
+    /** RAM-28: ticks until the charger's gun is cool, as the duel's heat estimate gives them. */
+    private int ready = Integer.MAX_VALUE;
+    /** RAM-28: the side of the charger's bearing the escape must stay on (+1 or -1), 0 for either. */
+    private int sideWant;
+    private int holdSide;
+    private long holdUntil = Long.MIN_VALUE;
+    /** RAM-28: the countdown and tick of the last escape move, to see it fall into the lead. */
+    private int lastReady = Integer.MAX_VALUE;
+    private long readyTime = Long.MIN_VALUE;
+
+    /**
+     * RAM-28: swerve to the other side of the charger's bearing {@code ticks} before its gun is cool, while it is
+     * within {@code range} px, and hold that side until its shot has been read (its config line's
+     * {@code mov.ram-pre}).
+     *
+     * @param ticks ticks before the gun is cool, 0 for the cool tick itself, -1 for off
+     * @param range the range in px inside which the swerve is timed
+     */
+    public void setPre(int ticks, double range) {
+        preTicks = ticks;
+        preRange = range;
+    }
+
+    /** RAM-28: the ticks until the charger's gun is cool on this tick, set before {@link #move}. */
+    public void setReady(int ticks) {
+        ready = ticks;
+    }
+
     /** A new round: no heading carried over. */
     public void initRound() {
+        holdSide = 0;
+        holdUntil = Long.MIN_VALUE;
         lastHeading = Double.NaN;
         shots.clear();
         bendFrom = Double.NaN;
@@ -382,10 +419,40 @@ public final class RamEscape {
         // when every candidate is, the escape chooses as it would without the bend.
         boolean bending = bend && !Double.isNaN(bendFrom) && me.time <= bendUntil;
         boolean hold = noReverse > 0 && me.location.distance(enemy.location) < noReverse;
+        sideWant = 0;
+        if (preTicks >= 0) {
+            // The trigger is the tick the countdown reaches the lead, seen falling into it on consecutive ticks, so a
+            // gun that stays cool (a zero countdown) or a first tick in range cannot trigger again.
+            boolean falling = me.time == readyTime + 1 && lastReady > ready;
+            if (me.time <= holdUntil) {
+                sideWant = holdSide;
+            } else if (ready == preTicks && falling && me.location.distance(enemy.location) < preRange) {
+                double bearing = DiaUtils.absoluteBearing(enemy.location, me.location);
+                double travelNow = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
+                int now = (int) Math.signum(Angles.normalRelativeAngle(travelNow - bearing));
+                if (now != 0) {
+                    holdSide = -now;
+                    holdUntil = me.time + PRE_HOLD;
+                    sideWant = holdSide;
+                }
+            }
+            lastReady = ready;
+            readyTime = me.time;
+        }
+        preBearing = DiaUtils.absoluteBearing(enemy.location, me.location);
         double heading = choose(me, enemy, bending, hold);
         if (Double.isNaN(heading) && hold) heading = choose(me, enemy, bending, false);
+        if (Double.isNaN(heading) && sideWant != 0) {
+            sideWant = 0;
+            heading = choose(me, enemy, bending, hold);
+            if (Double.isNaN(heading) && hold) heading = choose(me, enemy, bending, false);
+        }
+        sideWant = 0;
         return Double.isNaN(heading) ? choose(me, enemy, false, false) : heading;
     }
+
+    /** RAM-28: the bearing from the charger to us this tick. */
+    private double preBearing;
 
     private double choose(RobotState me, RobotState enemy, boolean bending, boolean hold) {
         boolean found = false;
@@ -415,6 +482,8 @@ public final class RamEscape {
                 }
                 double first = battleField.wallSmoothing(me.location, raw + curv, orientation, WALL_STICK);
                 if (bending && Math.abs(Angles.normalRelativeAngle(first - bendFrom)) < BEND) continue;
+                // RAM-28: the timed swerve (and its hold) keeps the path on one side of the charger's bearing.
+                if (sideWant != 0 && Math.signum(Angles.normalRelativeAngle(first - preBearing)) != sideWant) continue;
                 // RAM-25: close to the charger, a path that turns us round is left out.
                 if (hold && Math.abs(Angles.normalRelativeAngle(first - travel)) > Math.PI / 2) continue;
                 double turn = Double.isNaN(lastHeading) ? 0
@@ -435,7 +504,7 @@ public final class RamEscape {
                 }
             }
         }
-        if (!found && (bending || hold)) return Double.NaN;
+        if (!found && (bending || hold || sideWant != 0)) return Double.NaN;
         lastHeading = bestHeading;
         return bestHeading;
     }

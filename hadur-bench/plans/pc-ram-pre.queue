@@ -1,0 +1,44 @@
+# pc-ram-pre (BENCH-415): the charger escape swerves a set number of ticks before the charger's gun is cool (RAM-28 mov.ram-pre), on the seven plain chargers plus Caligula and Kowari, six arms, 24 seeds.
+# Arms (plans/pc-ram-pre.arms): c master 3.26, aa its A/A copy, p1a/p1b/p2a/p0a = mov.ram-pre=1 within 100 px, 1 within 150 px, 2 within 100 px, 0 (the cool tick) within 100 px (plans/ram-pre-<arm>-lines.txt, nine lines each).
+# Panel: panel-ram-pre.txt (9 robots), 24 seeds from 930000, 35 rounds, truth logs on (the read counts their shots by distance): 6 x 9 x 24 = 1,296 battles, plus 248 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C5): the plain chargers fire on the first tick their gun is cool and aim from our velocity on that tick, so the next shot is known 14 to 16 ticks ahead. On 6 cloud seeds of master's truth logs against these nine (13,292 shots fired under 100 px) our nearest turn sits one tick AFTER the shot shows for 46% of shots and at two or three ticks for under 1%: master turns on seeing the shot. In a test with simple dodge robots against the real charger jars (490 rounds a rule, one escape shape, only the swerve tick changed) the hit rate at 60 to 100 px fell from 41% (on seeing the shot) to 15% (one tick before the gun is cool), under 60 px from 79% to 62%, their damage a round from 49.6 to 37.3, our share from 70.7 to 74.4; the ledger has master hit 78% / 33% there and BeepBoop 56% / 19%. Gate: hit rate under 60 px at 68% or less (from 78%) with the share low end above 0 v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with RAM-28 merged):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ram-pre --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ram-pre
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"mov.ram-pre"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in p1a p1b p2a p0a; do CONFIG=plans/ram-pre-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-ram-pre.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-ram-pre-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ram-pre-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-ram-pre.txt --seeds 24 --seed-base 930000 --arms plans/pc-ram-pre.arms --out ${W}-scan --label pc-ram-pre --shuffle-jobs
+  after: livematch
+  watch: field=9
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | test $(ls ${W}-scan/battles/*/truth.log.gz | wc -l) -eq $(ls -d ${W}-scan/battles/* | wc -l) && mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ram-pre-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-ram-pre-multiarm.md && for a in p1a p1b p2a p0a; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-ram-pre-per-robot-$a.md --out-tsv ${OUT}/pc-ram-pre-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-ram-pre-per-robot-$a-$k.md --out-tsv ${OUT}/pc-ram-pre-per-robot-$a-$k.tsv || exit 1; done; done && python3 tools/antiram_diag.py ${W}-scan ${OUT}/pc-ram-pre-antiram.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-ram-pre-results "Charger escape swerving before the gun is cool: mov.ram-pre 0, 1 and 2 ticks, 100 and 150 px, on nine chargers, v master and its A/A copy" ${OUT}/pc-ram-pre-livematch.md ${OUT}/pc-ram-pre-multiarm.md ${OUT}/pc-ram-pre-per-robot-p1a.md ${OUT}/pc-ram-pre-per-robot-p1a-vc.tsv ${OUT}/pc-ram-pre-per-robot-p1a-vaa.tsv ${OUT}/pc-ram-pre-per-robot-p1b.md ${OUT}/pc-ram-pre-per-robot-p1b-vc.tsv ${OUT}/pc-ram-pre-per-robot-p1b-vaa.tsv ${OUT}/pc-ram-pre-per-robot-p2a.md ${OUT}/pc-ram-pre-per-robot-p2a-vc.tsv ${OUT}/pc-ram-pre-per-robot-p2a-vaa.tsv ${OUT}/pc-ram-pre-per-robot-p0a.md ${OUT}/pc-ram-pre-per-robot-p0a-vc.tsv ${OUT}/pc-ram-pre-per-robot-p0a-vaa.tsv ${OUT}/pc-ram-pre-antiram.tsv ${OUT}/pc-ram-pre-arms.tsv.gz
+  after: read

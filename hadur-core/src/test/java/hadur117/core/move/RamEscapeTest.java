@@ -335,4 +335,40 @@ class RamEscapeTest {
         assertTrue(Math.abs(Angles.normalRelativeAngle(heading - me.heading)) <= Math.PI / 2 + 1e-9,
             "heading " + heading + " turns us round");
     }
+
+    @Test
+    @Tag("RAM-28")
+    @DisplayName("RAM-28: on the pre tick the escape swerves to the other side of the charger's bearing, and holds it")
+    void timedSwerveCrossesTheBearingAndHolds() {
+        // The charger is 80 px south of us; we run east-north-east, to the east side of its bearing.
+        RobotState enemy = state(400, 220, 0, 8, 10);
+        RobotState me = state(400, 300, Math.toRadians(60), 8, 10);
+        double bearing = DiaUtils.absoluteBearing(enemy.location, me.location);
+        RamEscape off = new RamEscape(FIELD, PREDICTOR);
+        off.setReady(1);
+        off.move(BotOrders.builder(), me, enemy);
+        RamEscape timed = new RamEscape(FIELD, PREDICTOR);
+        timed.setPre(1, 100);
+        timed.setReady(3);
+        timed.move(BotOrders.builder(), me, enemy);
+        double before = Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing));
+        assertEquals(Math.signum(Angles.normalRelativeAngle(off.lastHeading() - bearing)), before, "no swerve before the lead");
+        timed.setReady(2);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 10 + 1), enemy);
+        assertEquals(before, Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing)), "none at two ticks");
+        timed.setReady(1);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 12), enemy);
+        double swerve = Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing));
+        assertEquals(1.0, Math.abs(swerve), "a side");
+        assertTrue(swerve == -Math.signum(Angles.normalRelativeAngle(me.heading - bearing)), "the mirror side");
+        timed.setReady(0);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 13), enemy);
+        assertEquals(swerve, Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing)), "held");
+        assertTrue(swerve != before, "the side changed at the lead");
+        timed.setReady(0);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 40), enemy);
+        timed.setReady(0);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 41), enemy);
+        assertEquals(1.0, Math.abs(Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing))), "a zero countdown does not trigger again");
+    }
 }

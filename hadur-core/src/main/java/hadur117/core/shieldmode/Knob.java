@@ -140,6 +140,10 @@ public enum Knob {
     MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
     /** RAM-22: the rammer escape also tries arcs turning this many radians a tick either way (off when not set). */
     MOV_RAM_ARC("mov.ram-arc", 0.02, 0.15, false),
+    /** RAM-28: the rammer escape swerves to the other side of the charger's bearing this many ticks before its gun is cool (0: on the cool tick); not set is off. */
+    MOV_RAM_PRE("mov.ram-pre", 0, 5, true),
+    /** RAM-28: with {@code mov.ram-pre}, the range in px inside which the timed swerve holds (100 when not set). */
+    MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 300, false),
     /** RAM-22: with {@code mov.ram-arc}, the straight headings are left out. */
     MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
     /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */
