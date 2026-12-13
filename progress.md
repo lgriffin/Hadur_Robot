@@ -1,6 +1,6 @@
 # Queue pc-locks76: progress
 
-Updated 2026-12-13 10:28:30 PC time (10:28 UTC), runner pid 131468.
+Updated 2026-12-13 10:43:41 PC time (10:43 UTC), runner pid 131468.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**216 of 1248 battles** (17%), 0 failed. Running 5 min, 2627 battles/h, about 24 min left (ends ~10:52 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.5 overall, first 100 12.3, last 100 10.8; engine disables 1.
+**873 of 1248 battles** (70%), 0 failed. Running 20 min, 2604 battles/h, about 9 min left (ends ~10:52 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.8 overall, first 100 12.3, last 100 10.6; engine disables 1.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 107 | 0 | 78.05 | - | - | - | 11.4 |
-| aa | 109 | 0 | 78.41 | +0.00 (13 robots) | ±0.01 | -0.01 .. +0.02 | 11.7 |
+| c | 434 | 0 | 78.03 | - | - | - | 10.6 |
+| aa | 439 | 0 | 78.00 | -0.00 (13 robots) | ±0.00 | -0.01 .. +0.01 | 11.0 |
 
 APS = mean difference over the robots read x 13 panel robots / 1217 pairings.
-A/A: aa - c +0.36 pts over 13 robots; 1% band ±1.12 (inside).
+A/A: aa - c -0.03 pts over 13 robots; 1% band ±0.56 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 216 |
+| `fails 30` | halt | ok | 0 failed of 873 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 10.5 a battle over the last 24 (first 24: 14.3) |
+| `skips 60 over 24` | halt | ok | 10.8 a battle over the last 24 (first 24: 14.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1032 battles unrun (about 24 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 375 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
