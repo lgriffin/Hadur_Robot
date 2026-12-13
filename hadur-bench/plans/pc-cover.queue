@@ -1,0 +1,44 @@
+# pc-cover (BENCH-421): covering angles as shadow-aim candidates (GUN-37 gun.cover=3, gun.cover-keep=0.5) on DrussGT, ScalarR and Incognito, three arms, 24 seeds.
+# Arms (plans/pc-cover.arms): c master 3.26, aa its A/A copy, cv = the two knobs on DrussGT 3.1.20, ScalarR 0.005h.053-noshield and Incognito 1.1 (plans/cover3-cv-lines.txt), laid over master's own lines for them (gun.peak-k 5 or 7 still plays).
+# Panel: panel-cover3.txt (3 robots), 24 seeds from 1640000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C10): against ScalarR a reference robot's own bullets stop 30% of the tiny bullets that are on course for it and ours 22%, with the same 10% for bullets off course, and that gap is the size of the energy gap a round; the shadow aim's fixed offsets cross an on-course bullet only by chance. GUN-37 offers the aim the angles that meet such a bullet, and gun.cover-keep=0.5 admits one only if it keeps half the gun's own hit chance. Cloud, ScalarR: 4 seeds with truth logs, on-course bullets shot down 21.0% to 28.5%, its hit rate on us 10.4% to 9.2%, ours on it 8.6% to 8.3% (cover without the keep share dropped ours to 6.9% and gained nothing); lock on 16 fresh seeds from 1620001 +8.16 v c (low end +3.92) and +5.67 v aa (low +1.68). DrussGT and Incognito are untested on cloud: they fight the same tiny-shot war, so the card reads them beside ScalarR and a line is banked per robot only where it holds.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-37, gun.cover and gun.cover-keep):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-cover --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-cover
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"gun.cover-keep", 0, 1' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in cv; do CONFIG=plans/cover3-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-cover3.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-cover-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-cover-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-cover3.txt --seeds 24 --seed-base 1640000 --arms plans/pc-cover.arms --out ${W}-scan --label pc-cover --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-cover-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-cover-multiarm.md && for a in cv; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-cover-per-robot-$a.md --out-tsv ${OUT}/pc-cover-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-cover-per-robot-$a-$k.md --out-tsv ${OUT}/pc-cover-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-cover-results "Covering angles as shadow-aim candidates: gun.cover=3 and gun.cover-keep=0.5 on DrussGT, ScalarR and Incognito, v master and its A/A copy" ${OUT}/pc-cover-livematch.md ${OUT}/pc-cover-multiarm.md ${OUT}/pc-cover-per-robot-cv.md ${OUT}/pc-cover-per-robot-cv-vc.tsv ${OUT}/pc-cover-per-robot-cv-vaa.tsv ${OUT}/pc-cover-arms.tsv.gz
+  after: read

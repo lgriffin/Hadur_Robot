@@ -33,6 +33,8 @@ final class ShadowAvoidance implements ShadowValue {
     private final List<PlanInterval> plan = new ArrayList<>();
     private Point2D.Double source = new Point2D.Double();
     private long fireTime;
+    /** GUN-37: how many covering angles each published interval offers (0: none). */
+    private int cover;
 
     /**
      * A seam for a battle field.
@@ -64,6 +66,105 @@ final class ShadowAvoidance implements ShadowValue {
             plan.add(p);
         }
         return this;
+    }
+
+    /**
+     * GUN-37: sets how many covering angles each published interval offers the gun.
+     *
+     * @param perInterval 0 for none (the default), else the number of evenly spaced enemy
+     *     firing angles across each interval that a candidate is aimed to stop
+     */
+    void setCover(int perInterval) {
+        this.cover = Math.max(0, Math.min(MAX_COVER, perInterval));
+    }
+
+    /** GUN-37: the weight of a covering angle's saving, and the hit share it must keep. */
+    private double coverWeight = 1.0;
+    private double coverKeep;
+
+    /**
+     * GUN-37: sets how a covering angle is weighed.
+     *
+     * @param weight the share of its saving that counts, (0, 1]; out of range reads as 1
+     * @param keep the least share of the gun's own hit chance it must keep, [0, 1]
+     */
+    void setCoverTrade(double weight, double keep) {
+        this.coverWeight = weight > 0 && weight <= 1 ? weight : 1.0;
+        this.coverKeep = keep > 0 ? Math.min(1.0, keep) : 0.0;
+    }
+
+    @Override
+    public double coverWeight() {
+        return coverWeight;
+    }
+
+    @Override
+    public double coverKeep() {
+        return coverKeep;
+    }
+
+    /** The most covering angles one interval offers. */
+    static final int MAX_COVER = 5;
+
+    @Override
+    public double[] coverAngles(double power) {
+        if (cover == 0 || plan.isEmpty()) return NO_ANGLES;
+        double[] out = new double[plan.size() * cover];
+        int n = 0;
+        double speed = Rules.getBulletSpeed(power);
+        for (PlanInterval p : plan) {
+            for (int i = 0; i < cover; i++) {
+                double enemyAngle = p.low + (i + 0.5) / cover * (p.high - p.low);
+                double a = coverAngle(p.wave.sourceLocation, p.wave.bulletSpeed(),
+                    p.wave.distanceTraveled(fireTime), enemyAngle, source, speed);
+                if (a == a) out[n++] = a;
+            }
+        }
+        return n == out.length ? out : java.util.Arrays.copyOf(out, n);
+    }
+
+    /**
+     * The angle to fire along so that our bullet meets an enemy bullet: both fly straight at
+     * constant speed, so the meeting time solves a quadratic.
+     *
+     * @param enemySource where the enemy bullet was fired from, in px
+     * @param enemySpeed its speed, px a tick
+     * @param enemyTravelled how far it has flown when ours leaves, in px
+     * @param enemyAngle its heading, an absolute bearing in radians
+     * @param from where ours leaves from, in px
+     * @param speed our bullet's speed, px a tick
+     * @return the absolute bearing, or NaN when the two cannot meet after ours leaves
+     */
+    static double coverAngle(Point2D.Double enemySource, double enemySpeed, double enemyTravelled,
+                             double enemyAngle, Point2D.Double from, double speed) {
+        double dx = Math.sin(enemyAngle);
+        double dy = Math.cos(enemyAngle);
+        // The enemy bullet's place, relative to our muzzle, when our shot leaves.
+        double ax = enemySource.x + enemyTravelled * dx - from.x;
+        double ay = enemySource.y + enemyTravelled * dy - from.y;
+        // |a + enemySpeed * t * d| = speed * t
+        double qa = enemySpeed * enemySpeed - speed * speed;
+        double qb = 2 * enemySpeed * (ax * dx + ay * dy);
+        double qc = ax * ax + ay * ay;
+        double t;
+        if (Math.abs(qa) < 1e-9) {
+            if (!(qb < 0)) return Double.NaN;
+            t = -qc / qb;
+        } else {
+            double disc = qb * qb - 4 * qa * qc;
+            if (!(disc >= 0)) return Double.NaN;
+            double root = Math.sqrt(disc);
+            double t1 = (-qb - root) / (2 * qa);
+            double t2 = (-qb + root) / (2 * qa);
+            double lo = Math.min(t1, t2);
+            double hi = Math.max(t1, t2);
+            t = lo > 0 ? lo : hi;
+        }
+        if (!(t > 0)) return Double.NaN;
+        double mx = ax + enemySpeed * t * dx;
+        double my = ay + enemySpeed * t * dy;
+        double a = Math.atan2(mx, my);
+        return a < 0 ? a + 2 * Math.PI : a;
     }
 
     @Override

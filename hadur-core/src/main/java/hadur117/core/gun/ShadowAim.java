@@ -22,6 +22,11 @@ import hadur117.core.physics.Rules;
  * kernel sample is an angle the gun believes in). The other virtual guns' angles are not
  * candidates: they are computed only when a real bullet leaves, and the KNN searches are the
  * gun's costly part.</p>
+ *
+ * <p>GUN-37 (off unless the opponent's config sets {@code gun.cover}): the shadow term also
+ * offers the covering angles themselves ({@link ShadowValue#coverAngles}), the angles whose
+ * bullet meets an enemy bullet bound for our planned place. The fixed offsets only cross such
+ * a bullet by chance; a covering angle is aimed at it. The same value rule picks.</p>
  */
 public final class ShadowAim {
 
@@ -130,7 +135,8 @@ public final class ShadowAim {
     public static double choose(double gunAngle, Mass mass, double halfWidth, double power,
                                 ShadowValue shadow) {
         if (shadow == null || !shadow.active() || !(halfWidth > 0)) return gunAngle;
-        double[] angles = new double[1 + OFFSETS.length + MAX_SAMPLES];
+        double[] cover = shadow.coverAngles(power);
+        double[] angles = new double[1 + OFFSETS.length + MAX_SAMPLES + cover.length];
         int n = 0;
         angles[n++] = gunAngle;
         for (double offset : OFFSETS) angles[n++] = gunAngle + offset * halfWidth;
@@ -149,10 +155,49 @@ public final class ShadowAim {
             angles[n++] = a;
             samples++;
         }
+        // GUN-37: the angles that put a bullet of ours in the path of one of theirs. They may
+        // lie far from the gun's mass; the value rule below decides whether cover pays.
+        int plain = n;
+        double keep = shadow.coverKeep();
+        double gunHit = keep > 0 ? mass.at(gunAngle) : 0;
+        for (double a : cover) {
+            if (!(a == a) || Double.isInfinite(a)) continue;
+            if (keep > 0 && mass.at(a) < keep * gunHit) continue;
+            boolean near = false;
+            for (int j = 0; j < n && !near; j++) {
+                near = Math.abs(Angles.normalRelativeAngle(a - angles[j])) < 1e-4;
+            }
+            if (!near) angles[n++] = a;
+        }
         double[] hits = new double[n];
         for (int i = 0; i < n; i++) hits[i] = mass.at(angles[i]);
-        int best = pick(angles, hits, n, power, shadow);
+        int best = pick(angles, hits, plain, power, shadow);
+        if (n > plain) best = pickCover(angles, hits, plain, n, best, power, shadow);
         return Angles.normalAbsoluteAngle(angles[best]);
+    }
+
+    /**
+     * GUN-37: the covering candidates {@code [from, n)} against the best of the plain ones. A
+     * covering angle's saving counts at {@link ShadowValue#coverWeight}; it must be strictly
+     * better to be fired.
+     */
+    static int pickCover(double[] angles, double[] hits, int from, int n, int best, double power,
+                         ShadowValue shadow) {
+        double damage = Rules.getBulletDamage(power);
+        double weight = shadow.coverWeight();
+        double bestValue = hits[best] * damage + shadow.avoided(angles[best], power);
+        double ceiling = weight * shadow.ceiling(power);
+        for (int i = from; i < n; i++) {
+            double hitValue = hits[i] * damage;
+            // Even stopping everything cannot beat the best so far: skip the shadow geometry.
+            if (hitValue + ceiling <= bestValue) continue;
+            double value = hitValue + weight * shadow.avoided(angles[i], power);
+            if (value > bestValue) {
+                bestValue = value;
+                best = i;
+            }
+        }
+        return best;
     }
 
     /**

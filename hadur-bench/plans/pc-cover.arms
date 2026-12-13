@@ -1,0 +1,4 @@
+# pc-cover (BENCH-421) arms: c master 3.26, aa its A/A copy, cv = gun.cover=3,gun.cover-keep=0.5 (GUN-37) on DrussGT, ScalarR and Incognito.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+cv | hadur117.Hadur 3.26qcv | bisect/hadur117.Hadur_3.26qcv.jar
