@@ -64,30 +64,6 @@ class ConfigDuelTest {
     }
 
     @Test
-    @Tag("POW-29")
-    @DisplayName("timed shots are off unless a config sets them, and the knobs keep their ranges")
-    void timedShotsAreOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,pow.timed=3,pow.timed-hold=10 a.Other"), 1);
-        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
-        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.timed=3,pow.timed-hold=10,pow.timed-every=60,pow.timed-pow=1.7"));
-        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.timed=0"), "under the range");
-        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.timed-pow=3.5"), "over the range");
-    }
-
-    @Test
-    @Tag("POW-30")
-    @DisplayName("zone runs are off unless a config sets them, and the knobs keep their ranges")
-    void zoneRunsAreOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,pow.zone=3 a.Other"), 1);
-        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
-        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.zone=3,pow.zone-energy=65,pow.zone-round=1,pow.zone-every=40,pow.zone-dist=330,pow.zone-pow=1.9"));
-        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.zone=0"), "under the range");
-        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.zone-energy=120"), "over the range");
-    }
-
-    @Test
     @Tag("CONF-2")
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {

@@ -1,6 +1,0 @@
-# range hold v ScalarR: c, aa, d260/d300/d350 = mov.dist=N,mov.dist-hard=1 on ScalarR only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-d260 | hadur117.Hadur 3.26d260 | bisect/hadur117.Hadur_3.26d260.jar
-d300 | hadur117.Hadur 3.26d300 | bisect/hadur117.Hadur_3.26d300.jar
-d350 | hadur117.Hadur 3.26d350 | bisect/hadur117.Hadur_3.26d350.jar

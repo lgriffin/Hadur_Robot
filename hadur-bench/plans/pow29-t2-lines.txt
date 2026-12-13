@@ -1,2 +1,0 @@
-pow.timed=2 jk.mega.DrussGT 3.1.20
-pow.timed=2 aaa.r.ScalarR 0.005h.053-noshield

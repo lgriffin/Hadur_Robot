@@ -1,1 +1,0 @@
-mov.dist=260,mov.dist-hard=1 aaa.r.ScalarR 0.005h.053-noshield

@@ -16,26 +16,6 @@ public enum Knob {
     POW_BAIT("pow.bait", 5, 400, true),
     /** POW-28 at any value: tiny shots after each normal shot (the rhythm). */
     POW_RHYTHM("pow.rhythm", 1, 20, true),
-    /** POW-29 at any value: the ticks before the enemy's gun is ready in which our shot goes at {@link #POW_TIMED_POW}. */
-    POW_TIMED("pow.timed", 1, 13, true),
-    /** POW-29: the power of a timed shot (1.9 when not set). */
-    POW_TIMED_POW("pow.timed-pow", 1.0, 3.0, false),
-    /** POW-29: ticks a ready gun may wait for the timed window (0 when not set). */
-    POW_TIMED_HOLD("pow.timed-hold", 1, 13, true),
-    /** POW-29: the least ticks between timed shots (0 when not set). */
-    POW_TIMED_EVERY("pow.timed-every", 1, 400, true),
-    /** POW-30 at any value: heavy shots in a run, fired while the zone holds. */
-    POW_ZONE("pow.zone", 1, 6, true),
-    /** POW-30: the power of a run shot (1.9 when not set). */
-    POW_ZONE_POW("pow.zone-pow", 1.0, 3.0, false),
-    /** POW-30: the enemy energy the zone needs (65 when not set). */
-    POW_ZONE_ENERGY("pow.zone-energy", 0, 100, false),
-    /** POW-30: the first round the zone holds in (1 when not set). */
-    POW_ZONE_ROUND("pow.zone-round", 0, 34, true),
-    /** POW-30: the least ticks between the end of a run and the next (0 when not set). */
-    POW_ZONE_EVERY("pow.zone-every", 1, 400, true),
-    /** POW-30: the zone holds only beyond this distance in px (0 when not set). */
-    POW_ZONE_DIST("pow.zone-dist", 0, 800, false),
     /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */

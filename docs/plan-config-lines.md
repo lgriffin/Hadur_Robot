@@ -81,12 +81,6 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.peak-k` | 1 to 6, whole | separate density peaks the main gun picks among by weight, per wave (1: best only) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
-| Power | `pow.timed` | 1 to 13, whole | ticks before the enemy gun is ready in which our shot goes at `pow.timed-pow` (off) | none |
-| Power | `pow.timed-pow` | 1 to 3 | power of a timed shot (1.9) | none |
-| Power | `pow.timed-hold` | 1 to 13, whole | ticks a ready gun waits for the timed window (0) | none |
-| Power | `pow.timed-every` | 1 to 400, whole | least ticks between timed shots (0) | none |
-| Power | `pow.zone` | 1 to 6, whole | heavy shots in a run, fired while the enemy has `pow.zone-energy`, from round `pow.zone-round`, beyond `pow.zone-dist` (off) | none |
-| Power | `pow.zone-pow`, `pow.zone-energy`, `pow.zone-round`, `pow.zone-every`, `pow.zone-dist` | 1 to 3; 0 to 100; 0 to 34; 1 to 400; 0 to 800 | run power (1.9), energy (65), first round (1), ticks between runs (0), range (0) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |

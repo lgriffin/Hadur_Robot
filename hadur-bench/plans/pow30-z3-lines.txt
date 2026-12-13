@@ -1,2 +1,0 @@
-pow.zone=3,pow.zone-energy=65,pow.zone-round=1 jk.mega.DrussGT 3.1.20
-pow.zone=3,pow.zone-energy=60,pow.zone-round=1,pow.zone-dist=330 aaa.r.ScalarR 0.005h.053-noshield
