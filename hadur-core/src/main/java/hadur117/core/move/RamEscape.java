@@ -226,7 +226,7 @@ public final class RamEscape {
     /** RAM-29: drive by the timed rule (its config line's {@code mov.ram-rule}); needs {@link #setPre}. */
     public void setRule(int mode) {
         ruleMode = mode;
-        ruleAngle = mode == 3 ? Math.PI * 0.9 : RULE_ANGLE;
+        ruleAngle = mode == 3 ? Math.PI * 0.9 : mode == 4 ? Math.PI * 0.7 : mode == 5 ? Math.PI * 0.6 : RULE_ANGLE;
     }
 
     /**
