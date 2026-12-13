@@ -1,0 +1,25 @@
+{
+ "plan": "pc-range-read",
+ "updated": 1797201030.4067125,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scan": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  },
+  "clean": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
