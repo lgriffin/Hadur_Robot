@@ -1,6 +1,6 @@
 # Queue pc-stage0-ext: progress
 
-Updated 2026-12-13 13:03:25 PC time (13:03 UTC), runner pid 6900.
+Updated 2026-12-13 13:18:35 PC time (13:18 UTC), runner pid 6900.
 
 - `prep` done, exit 0 in 0 min
 - `livematch` done, exit 0 in 14 min
@@ -34,24 +34,24 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**35 of 1800 battles** (2%), 0 failed. Running 1 min, 1760 battles/h, about 1.0 h left (ends ~14:03 PC time). Last battle 0 min ago.
-Skipped turns a battle: 14.0 overall, first 35 14.0, last 35 14.0; engine disables 2.
+**534 of 1800 battles** (30%), 0 failed. Running 16 min, 1958 battles/h, about 39 min left (ends ~13:57 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.7 overall, first 100 12.6, last 100 10.6; engine disables 19.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 17 | 0 | 81.33 | - | - | - | 27.7 |
-| bb | 18 | 0 | 86.90 | +5.60 (14 robots) | ±3.03 | +0.97 .. +10.23 | 1.1 |
+| c | 266 | 0 | 82.23 | - | - | - | 20.4 |
+| bb | 268 | 0 | 85.87 | +3.64 (133 robots) | ±0.94 | +2.20 .. +5.08 | 1.1 |
 
 APS = mean difference over the robots read x 150 panel robots / 150 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 35 |
+| `fails 30` | halt | ok | 0 failed of 534 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | waiting | 17 of 200 battles to read |
+| `skips 60 over 200 arms c` | halt | ok | 19.2 a battle over the last 200 (first 200: 20.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1765 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1266 battles unrun (about 39 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 654 h before this step started: check it is not stale
 
