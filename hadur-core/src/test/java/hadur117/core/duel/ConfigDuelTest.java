@@ -146,6 +146,7 @@ class ConfigDuelTest {
         Seen same = play(List.of("config: pow.gap=0,gun.peak-k=3 a.Other"), 1);
         assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=3"));
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=12"), "the top of the range");
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=13"), "over the range");
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=2.5"), "a whole number only");
     }
