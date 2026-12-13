@@ -39,6 +39,8 @@ public final class RamEscape {
     static final int HEADINGS = 24;
     /** Ticks each candidate is played forward. */
     static final int HORIZON = 20;
+    /** RAM-22: the start headings the arcs are tried from, evenly spaced. */
+    static final int ARC_HEADINGS = 12;
     /** The wall-smoothing stick, in px: the same as the surf's. */
     private static final double WALL_STICK = 160.0;
     /** Closest approaches within this many px of each other count as equal. */
@@ -308,6 +310,38 @@ public final class RamEscape {
     private double hitCost = HIT_COST;
 
     /**
+     * RAM-22: the escape also tries arcs, headings that keep turning at this many radians a tick either way, as well
+     * as the straight headings (0: off).
+     */
+    private double arc;
+    /** RAM-22: whether the straight headings are left out, so the escape only ever arcs. */
+    private boolean arcOnly;
+    /** RAM-23: px from a wall inside which a path is charged half the shortfall off its closest approach, 0 off. */
+    private double wallPad;
+    /** RAM-25: no path that turns us round (past a quarter turn off our travel) while the charger is this close, px; 0 off. */
+    private double noReverse;
+
+    /** RAM-22: leave the straight headings out when true. */
+    public void setArcOnly(boolean on) {
+        arcOnly = on;
+    }
+
+    /** RAM-22: the turn rate, radians a tick, of the arcs; 0 switches them off. */
+    public void setArc(double radiansPerTick) {
+        arc = radiansPerTick;
+    }
+
+    /** RAM-23: charge the paths that come within {@code px} of a wall. */
+    public void setWallPad(double px) {
+        wallPad = Math.max(0.0, px);
+    }
+
+    /** RAM-25: no reversal within {@code px} of the charger. */
+    public void setNoReverse(double px) {
+        noReverse = Math.max(0.0, px);
+    }
+
+    /**
      * RAM-14: weigh this opponent's shots twice as heavily, {@code 2 * HIT_COST} px of closest approach for each aim
      * that hits a path (its {@code ram-heavy:} line).
      *
@@ -347,20 +381,30 @@ public final class RamEscape {
         // RAM-18: while a bend holds, the candidates on the line the rammer's last shot was aimed along are left out;
         // when every candidate is, the escape chooses as it would without the bend.
         boolean bending = bend && !Double.isNaN(bendFrom) && me.time <= bendUntil;
-        double heading = choose(me, enemy, bending);
-        return Double.isNaN(heading) ? choose(me, enemy, false) : heading;
+        boolean hold = noReverse > 0 && me.location.distance(enemy.location) < noReverse;
+        double heading = choose(me, enemy, bending, hold);
+        if (Double.isNaN(heading) && hold) heading = choose(me, enemy, bending, false);
+        return Double.isNaN(heading) ? choose(me, enemy, false, false) : heading;
     }
 
-    private double choose(RobotState me, RobotState enemy, boolean bending) {
+    private double choose(RobotState me, RobotState enemy, boolean bending, boolean hold) {
         boolean found = false;
         double bestMin = Double.NEGATIVE_INFINITY;
         double bestMean = Double.NEGATIVE_INFINITY;
         double bestTurn = Double.POSITIVE_INFINITY;
         double bestHeading = DiaUtils.absoluteBearing(enemy.location, me.location);
-        for (int i = 0; i < HEADINGS; i++) {
+        double travel = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
+        int arcs = arc > 0 ? 2 * ARC_HEADINGS : 0;
+        for (int i = arcOnly && arcs > 0 ? HEADINGS : 0; i < HEADINGS + arcs; i++) {
+            double curv = 0;
             double raw = 2 * Math.PI * i / HEADINGS;
+            if (i >= HEADINGS) {
+                int j = i - HEADINGS;
+                raw = 2 * Math.PI * (j / 2) / ARC_HEADINGS;
+                curv = j % 2 == 0 ? arc : -arc;
+            }
             for (int orientation = 1; orientation >= -1; orientation -= 2) {
-                double[] score = play(me, enemy, raw, orientation, bestMin - TIE);
+                double[] score = play(me, enemy, raw, orientation, bestMin - TIE, curv);
                 if (score == null) {
                     // Pruned: it came closer than the best's closest approach already.
                     continue;
@@ -369,8 +413,10 @@ public final class RamEscape {
                     // No wall touched this run, so the other orientation would drive the same.
                     orientation = -1;
                 }
-                double first = battleField.wallSmoothing(me.location, raw, orientation, WALL_STICK);
+                double first = battleField.wallSmoothing(me.location, raw + curv, orientation, WALL_STICK);
                 if (bending && Math.abs(Angles.normalRelativeAngle(first - bendFrom)) < BEND) continue;
+                // RAM-25: close to the charger, a path that turns us round is left out.
+                if (hold && Math.abs(Angles.normalRelativeAngle(first - travel)) > Math.PI / 2) continue;
                 double turn = Double.isNaN(lastHeading) ? 0
                     : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
                 boolean better;
@@ -389,7 +435,7 @@ public final class RamEscape {
                 }
             }
         }
-        if (!found && bending) return Double.NaN;
+        if (!found && (bending || hold)) return Double.NaN;
         lastHeading = bestHeading;
         return bestHeading;
     }
@@ -401,8 +447,8 @@ public final class RamEscape {
      * @return {closest approach, mean distance, 1 if a wall bent the heading else 0} over the
      *     horizon, in px; null once the closest approach falls below {@code floor}
      */
-    private double[] play(RobotState me, RobotState enemy, double raw, int orientation,
-                          double floor) {
+    private double[] play(RobotState me, RobotState enemy, double raw0, int orientation,
+                          double floor, double curv) {
         // TIME-14: our state as {x, y, heading, velocity} plus the predictor's two scratch slots, stepped in place.
         double[] us = step;
         us[0] = me.location.x;
@@ -427,10 +473,12 @@ public final class RamEscape {
         int penHits = 0;
         long penLearned = 0;
         double penalty = 0;
+        double wallShort = 0;
         int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
         for (int t = 0; t < ticks; t++) {
             at.x = us[0];
             at.y = us[1];
+            double raw = raw0 + curv * (t + 1);
             double go = battleField.wallSmoothing(at, raw, orientation, WALL_STICK);
             if (go != raw) bent = 1;
             double px = us[0];
@@ -456,12 +504,16 @@ public final class RamEscape {
                 if (min - penalty < floor) return null;
                 continue;
             }
+            if (wallPad > 0) {
+                double wd = Math.min(Math.min(us[0], battleField.width - us[0]), Math.min(us[1], battleField.height - us[1]));
+                wallShort = Math.max(wallShort, 0.5 * (wallPad - wd));
+            }
             double d = Point2D.distance(us[0], us[1], ex, ey);
             min = Math.min(min, d);
-            if (min < floor || min - penalty < floor) return null;
+            if (min < floor || min - penalty - wallShort < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned), sum / HORIZON, bent};
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / HORIZON, bent};
     }
 
     /**

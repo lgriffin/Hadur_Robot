@@ -510,6 +510,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
+        rhythmCount = 0; // POW-28: each round opens with a normal shot
         ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
@@ -781,6 +782,8 @@ public final class DuelController {
         }
         // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
+        // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
+        if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1175,6 +1178,12 @@ public final class DuelController {
     private boolean ramBend;
     /** RAM-20: whether this opponent has a {@code ram-learn:} line. */
     private boolean ramLearn;
+    /** POW-28: ticks to hold fire after a heavy shot, 0 off. */
+    private int baitTicks;
+    /** POW-28: tiny shots that follow each normal shot, 0 off. */
+    private int rhythmTiny;
+    /** POW-28: shots fired, for the rhythm. */
+    private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
     private boolean ramKnown;
     /** POW-18: the cap the table sets on our power against this opponent, NaN for none. */
@@ -1913,6 +1922,8 @@ public final class DuelController {
         gunKDiv = (int) c.get(Knob.GUN_K_DIV, MainGun.K_DIVISOR);
         gunDataMin = (int) c.get(Knob.GUN_DATA_MIN, GunController.DATA_THRESHOLD);
         gunController.setMainGun(gunK, gunKDiv, gunDataMin);
+        // GUN-34: off (1) unless the line sets it.
+        gunController.setPeakK((int) c.get(Knob.GUN_PEAK_K, 1));
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
@@ -1966,6 +1977,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));
         if (c.has(Knob.MOV_PLAN_PAD)) surfMover.setPlanPad(c.get(Knob.MOV_PLAN_PAD, 0.0));
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
+        if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
@@ -1987,7 +1999,14 @@ public final class DuelController {
             gunMixOn = c.on(Knob.GUN_MIX, false);
             gunController.setGunMix(gunMixOn);
         }
+        if (c.has(Knob.POW_BAIT)) baitTicks = (int) c.get(Knob.POW_BAIT, 0);
+        if (c.has(Knob.POW_RHYTHM)) rhythmTiny = (int) c.get(Knob.POW_RHYTHM, 0);
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
+        // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
+        if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
+        ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
+        if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
+        if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
@@ -2614,11 +2633,17 @@ public final class DuelController {
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
         boolean gapHold = gapHolds(in);
+        // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
+        // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
+        if (baitTicks > 0 && lastFiredPower >= 1.5 && lastRealBulletFireTime > 0 && lastEnemyEnergy > 0
+                && in.time() >= lastRealBulletFireTime
+                && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
             lastFiredPower = firePower;
+            rhythmCount++;
             lastGunWave.firingWave = true;
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.

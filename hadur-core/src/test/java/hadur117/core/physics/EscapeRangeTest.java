@@ -1,4 +1,4 @@
-package hadur117.core.move;
+package hadur117.core.physics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

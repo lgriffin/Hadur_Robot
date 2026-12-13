@@ -1,0 +1,42 @@
+package hadur.bench;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** BENCH-409: firing at one of the main gun's K strongest peaks (plans/pc-peak-k.queue): c, its A/A copy and three GUN-34 arms on two robots. */
+class PcPeakKPlanTest {
+
+    @Test
+    @Tag("BENCH-409")
+    @DisplayName("pc-peak-k: five arms, two robots x 24 seeds from 805000, live-match first, per-robot reads v c and v A/A for each GUN-34 arm, a results PR")
+    void peakKCardIsComplete() throws IOException {
+        String queue = Files.readString(Path.of("plans/pc-peak-k.queue"));
+        String arms = Files.readString(Path.of("plans/pc-peak-k.arms"));
+        List<String> lineArms = List.of("k2", "k3", "k5");
+        for (String a : List.of("c", "aa", "k2", "k3", "k5")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
+        assertTrue(queue.contains("--set panel-pow28.txt --seeds 24 --seed-base 805000 --arms plans/pc-peak-k.arms"));
+        assertTrue(queue.contains("for a in k2 k3 k5") && queue.contains("plans/peak-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=$a"));
+        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
+        assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, livematch, scan, read, pr in a chain");
+        assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-peak-k.queue", queue), "BENCH-245 timing rule");
+        assertTrue(queue.contains("open_results_pr.sh claude/pc-peak-k-results"));
+        String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
+        for (String a : lineArms) assertTrue(pr.contains("pc-peak-k-per-robot-" + a + "-vc.tsv") && pr.contains("pc-peak-k-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
+        assertTrue(!pr.contains("b20") && !pr.contains("r2-"), "no pow-bait files in the results PR");
+        assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
+        long robots = Files.readString(Path.of("panel-pow28.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
+        assertEquals(2, robots, "DrussGT and ScalarR");
+        for (String a : lineArms) {
+            List<String> lines = Files.readAllLines(Path.of("plans/peak-" + a + "-lines.txt"));
+            assertEquals(robots, lines.stream().filter(l -> l.startsWith("gun.peak-k=")).count(), "one line per robot in " + a);
+        }
+    }
+}
