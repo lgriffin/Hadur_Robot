@@ -498,7 +498,6 @@ public class GunController {
     private Wave lastMainAimWave;
     /** GUN-36: margin of the best aim over the fired one that opens the gate; 0 is off. */
     private double learnGate = 0;
-    private int dbgN;
     /** GUN-36: where the gate's records go (the duel's telemetry line sink). */
     private Consumer<String> gateLog = line -> { };
 
@@ -729,7 +728,6 @@ public class GunController {
         double hybridAngle = hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime);
         double sampledAngle = light
             ? sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation) : Double.NaN;
-        if (learnGateOn() && (++dbgN % 10) == 0) gateLog.accept("GATE,dbg,fv," + (lastMainAimWave == w) + "," + lastMainAim + "," + tripHammer + "," + gateOpen(w.botName));
         VirtualShot shot = new VirtualShot(light, mainAngle, asAngle, hybridAngle, sampledAngle);
         if (learnGateOn() && !tripHammer && !gateOpen(w.botName) && lastMainAimWave != null
                 && lastMainAimWave.botName.equals(w.botName) && !Double.isNaN(lastMainAim)) {
