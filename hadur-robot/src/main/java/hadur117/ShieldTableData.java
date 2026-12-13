@@ -2093,6 +2093,9 @@ final class ShieldTableData {
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
             "shd.cross=1 TJ.Exupery 1.39", // +4.6
+            // pc-peak-k and pc-peak-k-inc (BENCH-409, 412; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
+            "gun.peak-k=5 jk.mega.DrussGT 3.1.20", // +4.1
+            "gun.peak-k=5 frst.Incognito 1.1", // +2.8
         };
     }
 }
