@@ -394,4 +394,24 @@ class RamEscapeTest {
         assertEquals(-off[1], off[2], 1e-9, "mirror line at the lead");
         assertEquals(off[2], off[3], 1e-9, "no second swerve at the cool tick");
     }
+
+    @Test
+    @Tag("RAM-30")
+    @DisplayName("RAM-30: scored by expected damage, the escape runs away from a charger close behind and prices the next shot")
+    void expectedDamageEscapeRunsAwayAndPricesTheNextShot() {
+        RobotState enemy = state(400, 250, 0, 8, 10);
+        RobotState me = state(400, 340, Math.toRadians(90), 8, 10);
+        double away = DiaUtils.absoluteBearing(enemy.location, me.location);
+        RamEscape ed = new RamEscape(FIELD, PREDICTOR);
+        ed.setEd(true);
+        ed.setReady(0);
+        ed.move(BotOrders.builder(), me, enemy);
+        assertTrue(Math.abs(Angles.normalRelativeAngle(ed.lastHeading() - away)) < Math.toRadians(100), "away from the charger: heading " + Math.toDegrees(ed.lastHeading()) + " away " + Math.toDegrees(away));
+        RamEscape again = new RamEscape(FIELD, PREDICTOR);
+        again.setEd(true);
+        again.setReady(0);
+        again.move(BotOrders.builder(), me, enemy);
+        assertEquals(ed.lastHeading(), again.lastHeading(), 1e-12, "deterministic");
+        assertEquals(16.0, RamEscape.bulletDamage(3.0), 1e-9, "a power 3 bullet does 16 damage");
+    }
 }

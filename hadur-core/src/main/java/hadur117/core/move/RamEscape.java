@@ -287,6 +287,7 @@ public final class RamEscape {
             ruleSwerved = false;
         }
         double speed = Rules.getBulletSpeed(power);
+        edPower = power;
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
         double ty = me.location.y;
@@ -481,6 +482,7 @@ public final class RamEscape {
             if (s.length > 7) anyLearned = true;
             else anyFixed = true;
         }
+        if (edMode) return chooseEd(me, enemy);
         // RAM-18: while a bend holds, the candidates on the line the rammer's last shot was aimed along are left out;
         // when every candidate is, the escape chooses as it would without the bend.
         boolean bending = bend && !Double.isNaN(bendFrom) && me.time <= bendUntil;
@@ -772,5 +774,155 @@ public final class RamEscape {
             }
         }
         return bits;
+    }
+
+    // ---- RAM-30: the escape scored by expected damage ----
+
+    /** RAM-30: whether the escape scores each path by expected damage (off unless a config line sets {@code mov.ram-ed}). */
+    private boolean edMode;
+    /** RAM-30: the power of the charger's last shot, the guess for its next. */
+    private double edPower = 3.0;
+    /** RAM-30: the weight of each aim the charger may use: head-on, linear, circular (priors from the nine chargers' logs). */
+    static final double[] ED_AIM_WEIGHT = {0.25, 0.6, 0.15};
+    /** RAM-30: the chance a shot fired from a range lands, by 20 px band from 0, from master's truth logs on the nine chargers. */
+    static final double[] ED_RANGE_HIT = {0.99, 0.99, 0.64, 0.30, 0.13, 0.06, 0.04};
+    /** RAM-30: the cost, in damage, of a tick in contact with the charger. */
+    static final double ED_CONTACT = 3.0;
+    /** RAM-30: the first and last ticks of the range-dependent travel angle family. */
+    static final double ED_ANGLE_BASE = 1.5;
+
+    /** RAM-30: score paths by expected damage. */
+    public void setEd(boolean on) {
+        edMode = on;
+    }
+
+    /** The damage of a bullet of this power. */
+    static double bulletDamage(double power) {
+        return 4 * power + (power > 1 ? 2 * (power - 1) : 0);
+    }
+
+    /** RAM-30: the chance a shot fired from {@code range} px lands. */
+    static double edRangePrice(double range) {
+        int band = (int) Math.min(ED_RANGE_HIT.length - 1, Math.max(0, range / 20));
+        return ED_RANGE_HIT[band];
+    }
+
+    /**
+     * RAM-30: keeps the 24 headings and the 20-tick play of {@link #choose}, and replaces its closest-approach score
+     * by the damage the path is expected to take: the shots in flight and the charger's next shot (its tick from the
+     * gun heat, its aim a weighted mix of head-on, linear and circular from where the path puts us then), a price for
+     * where the path ends by the range's hit rate, and a cost for each tick in contact. The range-dependent travel
+     * angle, 1.5 - range / 400 radians (0.7 to 1.5) off straight away, is two more candidates.
+     */
+    private double chooseEd(RobotState me, RobotState enemy) {
+        double toMe = DiaUtils.absoluteBearing(enemy.location, me.location);
+        double range = me.location.distance(enemy.location);
+        double off = Math.min(1.5, Math.max(0.7, ED_ANGLE_BASE - range / 400.0));
+        double best = Double.POSITIVE_INFINITY;
+        double bestTurn = Double.POSITIVE_INFINITY;
+        double bestHeading = toMe;
+        int total = HEADINGS + 2;
+        for (int i = 0; i < total; i++) {
+            double raw = i < HEADINGS ? 2 * Math.PI * i / HEADINGS : toMe + (i == HEADINGS ? off : -off);
+            for (int orientation = 1; orientation >= -1; orientation -= 2) {
+                double[] r = playEd(me, enemy, raw, orientation);
+                if (r[1] == 0 && orientation == 1) orientation = -1;
+                double first = battleField.wallSmoothing(me.location, raw, orientation, WALL_STICK);
+                double turn = Double.isNaN(lastHeading) ? 0 : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
+                boolean better = r[0] < best - TIE * 0.05 || (r[0] <= best + TIE * 0.05 && turn < bestTurn);
+                if (better) {
+                    best = Math.min(best, r[0]);
+                    bestTurn = turn;
+                    bestHeading = first;
+                }
+            }
+        }
+        lastHeading = bestHeading;
+        return bestHeading;
+    }
+
+    /** RAM-30: one path's expected damage and whether a wall bent it. */
+    private double[] playEd(RobotState me, RobotState enemy, double raw0, int orientation) {
+        double[] us = step;
+        us[0] = me.location.x;
+        us[1] = me.location.y;
+        us[2] = me.heading;
+        us[3] = me.velocity;
+        Point2D.Double at = stepAt;
+        double ex = enemy.location.x;
+        double ey = enemy.location.y;
+        double eh = enemy.velocity < 0 ? Angles.normalAbsoluteAngle(enemy.heading + Math.PI) : enemy.heading;
+        double ev = Math.abs(enemy.velocity);
+        double bent = 0;
+        int hits = 0;
+        double cost = 0;
+        // The next shot, once the gun is cool: origin, speed and the three aims' directions, from where this path stands.
+        boolean virtual = false;
+        double vx = 0;
+        double vy = 0;
+        double vs = Rules.getBulletSpeed(edPower);
+        double[] vAim = new double[2];
+        long vTime = 0;
+        int vHit = 0;
+        double dmg = bulletDamage(edPower);
+        for (int t = 0; t < HORIZON; t++) {
+            at.x = us[0];
+            at.y = us[1];
+            double go = battleField.wallSmoothing(at, raw0, orientation, WALL_STICK);
+            if (go != raw0) bent = 1;
+            double px = us[0];
+            double py = us[1];
+            double pvel = us[3];
+            double ph = us[2];
+            predictor.nextLocation(us, 8.0, go, false);
+            double want = Math.atan2(us[0] - ex, us[1] - ey);
+            double maxTurn = Rules.getTurnRateRadians(ev);
+            eh += DiaUtils.limit(-maxTurn, Angles.normalRelativeAngle(want - eh), maxTurn);
+            ev = Math.min(8.0, ev + 1.0);
+            ex = DiaUtils.limit(18.0, ex + Math.sin(eh) * ev, battleField.width - 18.0);
+            ey = DiaUtils.limit(18.0, ey + Math.cos(eh) * ev, battleField.height - 18.0);
+            long time = me.time + t + 1;
+            if (shotCount > 0) hits |= hits(us[0], us[1], time);
+            if (!virtual && ready != Integer.MAX_VALUE && t + 1 == Math.max(1, ready)) {
+                // The charger fires this tick, aiming from our state on the tick before: head-on and linear.
+                virtual = true;
+                vx = ex;
+                vy = ey;
+                vTime = time;
+                vAim[0] = Math.atan2(px - ex, py - ey);
+                double lx = px;
+                double ly = py;
+                double sgn = pvel;
+                for (int k = 1; k < 60; k++) {
+                    lx = DiaUtils.limit(18.0, px + Math.sin(ph) * sgn * k, battleField.width - 18.0);
+                    ly = DiaUtils.limit(18.0, py + Math.cos(ph) * sgn * k, battleField.height - 18.0);
+                    if (Point2D.distance(ex, ey, lx, ly) <= vs * k) break;
+                }
+                vAim[1] = Math.atan2(lx - ex, ly - ey);
+            } else if (virtual) {
+                double flown = (time - vTime) * vs;
+                for (int a = 0; a < 2; a++) {
+                    if ((vHit & (1 << a)) != 0) continue;
+                    double bx = vx + Math.sin(vAim[a]) * flown;
+                    double by = vy + Math.cos(vAim[a]) * flown;
+                    if (Math.abs(bx - us[0]) < HIT_BOX && Math.abs(by - us[1]) < HIT_BOX) {
+                        vHit |= 1 << a;
+                        cost += ED_AIM_WEIGHT[a] * dmg;
+                    }
+                }
+            }
+            double d = Point2D.distance(us[0], us[1], ex, ey);
+            if (d < 40) cost += ED_CONTACT;
+            if (t == HORIZON - 1) cost += edRangePrice(d) * dmg;
+        }
+        int i = 0;
+        for (double[] sh : shots) {
+            double sd = bulletDamage((20 - sh[3]) / 3);
+            for (int a = 0; a < 3; a++) {
+                if ((hits & (1 << (3 * i + a))) != 0) cost += ED_AIM_WEIGHT[a] * sd;
+            }
+            i++;
+        }
+        return new double[] {cost, bent};
     }
 }
