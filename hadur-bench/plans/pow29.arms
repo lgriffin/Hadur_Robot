@@ -1,0 +1,7 @@
+# pow29 arms: c master 3.26, aa A/A, t1/t2/t3h/t3hh = pow.timed variants (POW-29), config lines on DrussGT 3.1.20 and ScalarR only.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+t1 | hadur117.Hadur 3.26t1 | bisect/hadur117.Hadur_3.26t1.jar
+t2 | hadur117.Hadur 3.26t2 | bisect/hadur117.Hadur_3.26t2.jar
+t3h | hadur117.Hadur 3.26t3h | bisect/hadur117.Hadur_3.26t3h.jar
+t3hh | hadur117.Hadur 3.26t3hh | bisect/hadur117.Hadur_3.26t3hh.jar

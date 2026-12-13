@@ -16,6 +16,14 @@ public enum Knob {
     POW_BAIT("pow.bait", 5, 400, true),
     /** POW-28 at any value: tiny shots after each normal shot (the rhythm). */
     POW_RHYTHM("pow.rhythm", 1, 20, true),
+    /** POW-29 at any value: the ticks before the enemy's gun is ready in which our shot goes at {@link #POW_TIMED_POW}. */
+    POW_TIMED("pow.timed", 1, 13, true),
+    /** POW-29: the power of a timed shot (1.9 when not set). */
+    POW_TIMED_POW("pow.timed-pow", 1.0, 3.0, false),
+    /** POW-29: ticks a ready gun may wait for the timed window (0 when not set). */
+    POW_TIMED_HOLD("pow.timed-hold", 1, 13, true),
+    /** POW-29: the least ticks between timed shots (0 when not set). */
+    POW_TIMED_EVERY("pow.timed-every", 1, 400, true),
     /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */

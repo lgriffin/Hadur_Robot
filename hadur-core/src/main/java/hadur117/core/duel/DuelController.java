@@ -510,6 +510,7 @@ public final class DuelController {
         planTime = -1;
         moveController.clearPlan();
         lastRealBulletFireTime = 0;
+        timedLast = -1_000_000L;
         rhythmCount = 0; // POW-28: each round opens with a normal shot
         ghost.reset();
         lastScanTime = 0;
@@ -784,6 +785,9 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // POW-29: a shot ordered in the last ticks before the enemy's gun is ready is the one a power-copying enemy
+        // reads; it goes heavy, and every other shot is as it was.
+        if (timedWindow > 0 && timedWaits(in, 0, timedWindow)) bulletPower = Math.max(bulletPower, timedPower);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1182,6 +1186,16 @@ public final class DuelController {
     private int baitTicks;
     /** POW-28: tiny shots that follow each normal shot, 0 off. */
     private int rhythmTiny;
+    /** POW-29: the window, in ticks before the enemy's gun is ready, a timed heavy shot goes in; 0 off. */
+    private int timedWindow;
+    /** POW-29: the timed shot's power. */
+    private double timedPower = 1.9;
+    /** POW-29: ticks a ready gun waits for the window. */
+    private int timedHold;
+    /** POW-29: least ticks between timed shots. */
+    private int timedEvery;
+    /** POW-29: the tick of the last timed shot, this round. */
+    private long timedLast = -1_000_000L;
     /** POW-28: shots fired, for the rhythm. */
     private int rhythmCount;
     /** RAM-21: whether this opponent has a {@code ram-known:} line. */
@@ -2000,6 +2014,10 @@ public final class DuelController {
             gunController.setGunMix(gunMixOn);
         }
         if (c.has(Knob.POW_BAIT)) baitTicks = (int) c.get(Knob.POW_BAIT, 0);
+        if (c.has(Knob.POW_TIMED)) timedWindow = (int) c.get(Knob.POW_TIMED, 0);
+        if (c.has(Knob.POW_TIMED_POW)) timedPower = c.get(Knob.POW_TIMED_POW, 1.9);
+        if (c.has(Knob.POW_TIMED_HOLD)) timedHold = (int) c.get(Knob.POW_TIMED_HOLD, 0);
+        if (c.has(Knob.POW_TIMED_EVERY)) timedEvery = (int) c.get(Knob.POW_TIMED_EVERY, 0);
         if (c.has(Knob.POW_RHYTHM)) rhythmTiny = (int) c.get(Knob.POW_RHYTHM, 0);
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
@@ -2638,6 +2656,7 @@ public final class DuelController {
         if (baitTicks > 0 && lastFiredPower >= 1.5 && lastRealBulletFireTime > 0 && lastEnemyEnergy > 0
                 && in.time() >= lastRealBulletFireTime
                 && in.time() - lastRealBulletFireTime < baitTicks && enemiesTotal <= 1) gapHold = true;
+        if (timedWindow > 0 && timedHold > 0 && timedWaits(in, timedWindow, timedWindow + timedHold)) gapHold = true;
         if (in.gunHeat() == 0 && Math.abs(Math.toDegrees(in.gunTurnRemaining())) < 0.05
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
@@ -2657,6 +2676,7 @@ public final class DuelController {
             if (virtualGuns) gunController.fireVirtualBullets(lastGunWave, myNext, in.time(), firePower);
             gunController.shotFired();
             lastRealBulletFireTime = in.time();
+            if (timedWindow > 0 && firePower >= timedPower - 1e-9) timedLast = in.time();
             stats.shotsFired++;
             if (firePower >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
             if (aimCarriesJitter) stats.jitteredShots++;
@@ -2665,6 +2685,16 @@ public final class DuelController {
             return true;
         }
         return false;
+    }
+
+    /**
+     * POW-29: whether the enemy's gun is ready between {@code from + 1} and {@code to} ticks from now (so a shot ordered now
+     * is the last one it reads), against one enemy that is alive, and the last timed shot is far enough back.
+     */
+    private boolean timedWaits(BotInput in, int from, int to) {
+        if (enemiesTotal > 1 || lastEnemyEnergy <= 0 || in.time() - timedLast < timedEvery) return false;
+        long d = enemyGunHeat(in).readyAt() - in.time();
+        return d > from && d <= to;
     }
 
     /**

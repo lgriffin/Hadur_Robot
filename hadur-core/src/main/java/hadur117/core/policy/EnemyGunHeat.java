@@ -62,4 +62,13 @@ public final class EnemyGunHeat {
     public double at(long time) {
         return Math.max(0, heat - coolingRate * Math.max(0, time - since));
     }
+
+    /**
+     * The first tick the enemy's gun may fire, as its last shot's heat reads it.
+     *
+     * @return the tick the estimated heat reaches 0
+     */
+    public long readyAt() {
+        return since + (long) Math.ceil(heat / coolingRate - 1e-9);
+    }
 }

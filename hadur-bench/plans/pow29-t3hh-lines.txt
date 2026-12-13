@@ -1,0 +1,2 @@
+pow.timed=3,pow.timed-hold=10 jk.mega.DrussGT 3.1.20
+pow.timed=3,pow.timed-hold=10 aaa.r.ScalarR 0.005h.053-noshield
