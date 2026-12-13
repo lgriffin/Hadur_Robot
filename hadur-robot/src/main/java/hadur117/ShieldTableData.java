@@ -1999,7 +1999,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Seventy-one lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost;
+     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2093,7 +2093,7 @@ final class ShieldTableData {
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
             "shd.cross=1 TJ.Exupery 1.39", // +4.6
-            // pc-peak-k and pc-peak-k-inc (BENCH-409, 412; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
+            // pc-peak-k and pc-peak-k-inc (BENCH-409, 410; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
             "gun.peak-k=5 jk.mega.DrussGT 3.1.20", // +4.1
             "gun.peak-k=5 frst.Incognito 1.1", // +2.8
         };
