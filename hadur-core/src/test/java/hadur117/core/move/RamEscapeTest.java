@@ -371,4 +371,27 @@ class RamEscapeTest {
         timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 41), enemy);
         assertEquals(1.0, Math.abs(Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing))), "a zero countdown does not trigger again");
     }
+
+    @Test
+    @Tag("RAM-29")
+    @DisplayName("RAM-29: the rule runs 144 degrees off the bearing and swerves to the mirror line once, a tick before the gun cools")
+    void ruleSwervesOncePerShot() {
+        RamEscape rule = new RamEscape(FIELD, PREDICTOR);
+        rule.setPre(1, 100);
+        rule.setRule(1);
+        RobotState enemy = state(400, 220, 0, 8, 10);
+        RobotState me = state(400, 300, Math.toRadians(60), 8, 10);
+        double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
+        double[] off = new double[4];
+        int[] ready = {3, 2, 1, 0};
+        for (int k = 0; k < 4; k++) {
+            rule.setReady(ready[k]);
+            rule.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 10 + k), enemy);
+            off[k] = Angles.normalRelativeAngle(rule.lastHeadingForRule() - toEnemy);
+        }
+        assertEquals(Math.toRadians(144), Math.abs(off[0]), 1e-6, "144 degrees off the bearing");
+        assertEquals(off[0], off[1], 1e-9, "held at two ticks");
+        assertEquals(-off[1], off[2], 1e-9, "mirror line at the lead");
+        assertEquals(off[2], off[3], 1e-9, "no second swerve at the cool tick");
+    }
 }
