@@ -1,0 +1,2 @@
+gun.peak-k=5 jk.mega.DrussGT 3.1.20
+gun.peak-k=5 aaa.r.ScalarR 0.005h.053-noshield

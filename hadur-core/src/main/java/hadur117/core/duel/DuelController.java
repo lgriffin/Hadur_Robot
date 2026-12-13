@@ -1925,6 +1925,8 @@ public final class DuelController {
         gunKDiv = (int) c.get(Knob.GUN_K_DIV, MainGun.K_DIVISOR);
         gunDataMin = (int) c.get(Knob.GUN_DATA_MIN, GunController.DATA_THRESHOLD);
         gunController.setMainGun(gunK, gunKDiv, gunDataMin);
+        // GUN-34: off (1) unless the line sets it.
+        gunController.setPeakK((int) c.get(Knob.GUN_PEAK_K, 1));
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));

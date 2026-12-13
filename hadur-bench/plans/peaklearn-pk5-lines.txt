@@ -1,0 +1,5 @@
+gun.peak-k=5 jkong.JKHydra 1.4
+gun.peak-k=5 cs.Nene 1.1.0
+gun.peak-k=5 jk.melee.Neuromancer 7.12
+gun.peak-k=5 rsalesc.mega.Knight 0.6.28
+gun.peak-k=5 pc.Wavelet 1.5
