@@ -64,6 +64,17 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-35")
+    @DisplayName("the heavy-only peak pick is off unless a config sets it, and the knob keeps its range")
+    void peakMinPowerIsOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,gun.peak-k=3,gun.peak-min-pow=1.5 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=3,gun.peak-min-pow=1.5"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-min-pow=3.5"), "over the range");
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("each duel knob of a config line sets its value against the opponent the line names")
     void knobsReachTheDuel() {
