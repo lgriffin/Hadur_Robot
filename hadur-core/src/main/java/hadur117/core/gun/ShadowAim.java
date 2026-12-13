@@ -186,8 +186,12 @@ public final class ShadowAim {
         double damage = Rules.getBulletDamage(power);
         double weight = shadow.coverWeight();
         double bestValue = hits[best] * damage + shadow.avoided(angles[best], power);
+        double ceiling = weight * shadow.ceiling(power);
         for (int i = from; i < n; i++) {
-            double value = hits[i] * damage + weight * shadow.avoided(angles[i], power);
+            double hitValue = hits[i] * damage;
+            // Even stopping everything cannot beat the best so far: skip the shadow geometry.
+            if (hitValue + ceiling <= bestValue) continue;
+            double value = hitValue + weight * shadow.avoided(angles[i], power);
             if (value > bestValue) {
                 bestValue = value;
                 best = i;
