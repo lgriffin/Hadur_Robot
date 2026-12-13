@@ -1,12 +1,12 @@
 # Queue pc-peak-k-pulsar: progress
 
-Updated 2026-12-13 11:09:47 PC time (11:09 UTC), runner pid 140124.
+Updated 2026-12-13 11:11:48 PC time (11:11 UTC), runner pid 140124.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 13 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 2 min
+- `read` failed, exit 1 in 0 min
+- `pr` skipped
 
 ### livematch
 
@@ -34,24 +34,26 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**0 of 144 battles** (0%), 0 failed. Running 0 min. Last battle 0 min ago.
+**144 of 144 battles** (100%), 0 failed. Running 2 min, 3865 battles/h, about 0 min left (ends ~11:11 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.2 overall, first 100 14.1, last 100 12.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 0 | 0 | - | - | - | - | - |
-| aa | 0 | 0 | - | - | - | - | - |
-| pk5 | 0 | 0 | - | - | - | - | - |
+| c | 48 | 0 | 66.89 | - | - | - | 13.3 |
+| aa | 48 | 0 | 69.86 | +2.97 (1 robots) | - | - | 13.4 |
+| pk5 | 48 | 0 | 76.54 | +8.17 (1 robots) | - | - | 12.9 |
 
 APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +2.97 pts over 1 robots; 1% band ±1.69 (OUTSIDE: comparisons void).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
+| `fails 30` | halt | ok | 0 failed of 144 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | waiting | 0 of 24 battles to read |
+| `skips 60 over 24` | halt | ok | 10.3 a battle over the last 24 (first 24: 15.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 144 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -66,4 +68,9 @@ Stopping now would leave 144 battles unrun; every battle already fought is kept 
 11:09:32 livematch exit=0 in 791 s
 11:09:32 start scan
 11:09:32 watching scan: 4 stop rule(s)
+11:11:47 scan exit=0 in 134 s
+11:11:47 start read
+11:11:48 read exit=1 in 1 s
+11:11:48 skip pr (after read, which has not finished exit=0)
+11:11:48 ALLDONE
 ```
