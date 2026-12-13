@@ -156,7 +156,7 @@ public enum Knob {
     /** GUN-30: the main and anti-surfer guns mixed per wave. */
     GUN_MIX("gun.mix", 0, 1, true),
     /** GUN-34: the main gun fires at one of its K strongest separate density peaks, picked per wave by weight. */
-    GUN_PEAK_K("gun.peak-k", 1, 6, true),
+    GUN_PEAK_K("gun.peak-k", 1, 12, true),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 
