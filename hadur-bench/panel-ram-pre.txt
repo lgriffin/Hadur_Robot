@@ -1,0 +1,10 @@
+# BENCH-415 pc-ram-pre: the seven plain chargers plus Caligula and Kowari (name | role | jar).
+benhorner.PureAggression 0.2.6 | ch | benhorner.PureAggression_0.2.6.jar
+demetrix.nano.SledgeHammer 0.22 | ch | demetrix.nano.SledgeHammer_0.22.jar
+jab.micro.Sanguijuela 0.8 | ch | jab.micro.Sanguijuela_0.8.jar
+kc.micro.rammer.MaxRisk 0.6 | ch | kc.micro.rammer.MaxRisk_0.6.jar
+mn.nano.perceptual.Impact 1.3.0 | ch | mn.nano.perceptual.Impact_1.3.0.jar
+mz.NanoDeath 2.56 | ch | mz.NanoDeath_2.56.jar
+sul.Bicephal 1.2 | ch | sul.Bicephal_1.2.jar
+oog.nano.Caligula 1.15 | ch | oog.nano.Caligula_1.15.jar
+wompi.Kowari 1.6 | ch | wompi.Kowari_1.6.jar
