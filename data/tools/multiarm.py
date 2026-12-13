@@ -139,14 +139,14 @@ class Run:
                 "dis_battles": 100.0 * sum(1 for r in rs if int(r["engineDisables"]) > 0) / len(rs)}
 
 
-def aa_check(run, control, aa):
+def aa_check(run, control, aa, battle_sd=BATTLE_SD):
     opps = run.opps(control, aa)
     if not opps:
         return None
     d = run.diffs(aa, [control], opps)
     m, ci, n = mean_ci(list(d.values()))
     s1, s2 = run.seeds(control, opps), run.seeds(aa, opps)
-    band = Z99 * BATTLE_SD * math.sqrt(1 / s1 + 1 / s2) / math.sqrt(n)
+    band = Z99 * battle_sd * math.sqrt(1 / s1 + 1 / s2) / math.sqrt(n)
     return {"diff": m, "ci": ci, "n": n, "band": band, "ok": abs(m) <= band}
 
 
@@ -265,7 +265,7 @@ def report_run(run, a, title, weights, segments, design):
     if control not in run.share:
         out.append(f"No finished battles for the control arm `{control}`.")
         return out, {}
-    chk = aa_check(run, control, aa) if aa in run.share else None
+    chk = aa_check(run, control, aa, a.battle_sd) if aa in run.share else None
     summary = {"_aa": chk}
     if chk:
         verdict = "inside: the run stands" if chk["ok"] else "**OUTSIDE: the run has an arm-specific defect; its comparisons are void**"
@@ -329,6 +329,8 @@ def main(argv=None):
     ap.add_argument("--design")
     ap.add_argument("--startup", nargs="*", default=[])
     ap.add_argument("--out")
+    ap.add_argument("--battle-sd", type=float, default=BATTLE_SD,
+                    help="per-battle share sd the A/A band assumes; the default suits a field, one noisy opponent needs its own")
     ap.add_argument("--require-aa", action="store_true",
                     help="exit 1 after writing the report when the A/A check is missing or outside its band")
     a = ap.parse_args(argv)
