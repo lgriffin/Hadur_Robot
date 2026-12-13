@@ -352,14 +352,23 @@ class RamEscapeTest {
         timed.setReady(3);
         timed.move(BotOrders.builder(), me, enemy);
         double before = Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing));
+        assertEquals(Math.signum(Angles.normalRelativeAngle(off.lastHeading() - bearing)), before, "no swerve before the lead");
+        timed.setReady(2);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 10 + 1), enemy);
+        assertEquals(before, Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing)), "none at two ticks");
         timed.setReady(1);
-        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 11), enemy);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 12), enemy);
         double swerve = Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing));
         assertEquals(1.0, Math.abs(swerve), "a side");
         assertTrue(swerve == -Math.signum(Angles.normalRelativeAngle(me.heading - bearing)), "the mirror side");
         timed.setReady(0);
-        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 12), enemy);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 13), enemy);
         assertEquals(swerve, Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing)), "held");
-        assertTrue(Double.isFinite(before));
+        assertTrue(swerve != before, "the side changed at the lead");
+        timed.setReady(0);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 40), enemy);
+        timed.setReady(0);
+        timed.move(BotOrders.builder(), state(me.location.x, me.location.y, me.heading, 8, 41), enemy);
+        assertEquals(1.0, Math.abs(Math.signum(Angles.normalRelativeAngle(timed.lastHeading() - bearing))), "a zero countdown does not trigger again");
     }
 }

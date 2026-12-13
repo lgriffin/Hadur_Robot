@@ -128,6 +128,9 @@ public final class RamEscape {
     private int sideWant;
     private int holdSide;
     private long holdUntil = Long.MIN_VALUE;
+    /** RAM-28: the countdown and tick of the last escape move, to see it fall into the lead. */
+    private int lastReady = Integer.MAX_VALUE;
+    private long readyTime = Long.MIN_VALUE;
 
     /**
      * RAM-28: swerve to the other side of the charger's bearing {@code ticks} before its gun is cool, while it is
@@ -417,17 +420,24 @@ public final class RamEscape {
         boolean bending = bend && !Double.isNaN(bendFrom) && me.time <= bendUntil;
         boolean hold = noReverse > 0 && me.location.distance(enemy.location) < noReverse;
         sideWant = 0;
-        if (preTicks >= 0 && me.location.distance(enemy.location) < preRange) {
-            double bearing = DiaUtils.absoluteBearing(enemy.location, me.location);
-            double travelNow = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
-            int now = (int) Math.signum(Angles.normalRelativeAngle(travelNow - bearing));
-            if (ready == preTicks && now != 0 && me.time > holdUntil) {
-                holdSide = -now;
-                holdUntil = me.time + preTicks + PRE_HOLD;
+        if (preTicks >= 0) {
+            // The trigger is the tick the countdown reaches the lead, seen falling into it on consecutive ticks, so a
+            // gun that stays cool (a zero countdown) or a first tick in range cannot trigger again.
+            boolean falling = me.time == readyTime + 1 && lastReady > ready;
+            if (me.time <= holdUntil) {
                 sideWant = holdSide;
-            } else if (holdSide != 0 && me.time <= holdUntil) {
-                sideWant = holdSide;
+            } else if (ready == preTicks && falling && me.location.distance(enemy.location) < preRange) {
+                double bearing = DiaUtils.absoluteBearing(enemy.location, me.location);
+                double travelNow = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
+                int now = (int) Math.signum(Angles.normalRelativeAngle(travelNow - bearing));
+                if (now != 0) {
+                    holdSide = -now;
+                    holdUntil = me.time + PRE_HOLD;
+                    sideWant = holdSide;
+                }
             }
+            lastReady = ready;
+            readyTime = me.time;
         }
         preBearing = DiaUtils.absoluteBearing(enemy.location, me.location);
         double heading = choose(me, enemy, bending, hold);
