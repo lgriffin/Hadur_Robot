@@ -1,0 +1,44 @@
+# pc-scalarr-range (BENCH-411): hold ScalarR at a fixed range with mov.dist=260/300/350 and mov.dist-hard=1 (existing knobs, config lines only), five arms, 24 seeds.
+# Arms (plans/pc-scalarr-range.arms): c master 3.26, aa its A/A copy, d260/d300/d350. Lines: plans/scalarr-d<D>-lines.txt, a config line on ScalarR 0.005h.053-noshield only.
+# Panel: panel-scalarr-range.txt (ScalarR), 24 seeds from 860000, 35 rounds, no truth logs: 5 x 24 = 120 battles, plus 248 live-match battles; allow about 30 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6): ScalarR is one of the four robots 3.26 still loses to. Holding a fixed range keeps its gun on one distance bin and cuts the variety it learns from; the range-hold lead came from the cloud screen the coordinator relayed (config lines on existing knobs). This card reads 24 seeds on the PC.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-scalarr-range --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-scalarr-range
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"mov.dist-hard"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in d260 d300 d350; do CONFIG=plans/scalarr-$a-lines.txt CONFIG_SUFFIX=r$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}r$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-scalarr-range.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22800 --arms plans/livematch.arms --out ${W}-livematch --label pc-scalarr-range-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-scalarr-range-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-scalarr-range.txt --seeds 24 --seed-base 860000 --arms plans/pc-scalarr-range.arms --out ${W}-scan --label pc-scalarr-range --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-scalarr-range-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-scalarr-range-multiarm.md && for a in d260 d300 d350; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-scalarr-range-per-robot-$a.md --out-tsv ${OUT}/pc-scalarr-range-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-scalarr-range-per-robot-$a-$k.md --out-tsv ${OUT}/pc-scalarr-range-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-scalarr-range-results "Fixed-range hold on ScalarR: mov.dist 260/300/350 with mov.dist-hard=1, v master and its A/A copy" ${OUT}/pc-scalarr-range-livematch.md ${OUT}/pc-scalarr-range-multiarm.md ${OUT}/pc-scalarr-range-per-robot-d260.md ${OUT}/pc-scalarr-range-per-robot-d300.md ${OUT}/pc-scalarr-range-per-robot-d350.md ${OUT}/pc-scalarr-range-per-robot-d260-vc.tsv ${OUT}/pc-scalarr-range-per-robot-d260-vaa.tsv ${OUT}/pc-scalarr-range-per-robot-d300-vc.tsv ${OUT}/pc-scalarr-range-per-robot-d300-vaa.tsv ${OUT}/pc-scalarr-range-per-robot-d350-vc.tsv ${OUT}/pc-scalarr-range-per-robot-d350-vaa.tsv ${OUT}/pc-scalarr-range-arms.tsv.gz
+  after: read

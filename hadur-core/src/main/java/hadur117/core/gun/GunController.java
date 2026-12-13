@@ -923,6 +923,16 @@ public class GunController {
      * @param kDivisor the points in the view per neighbour
      * @param dataMin the effective points the main view needs to aim by
      */
+    /**
+     * GUN-34: the main gun fires at one of its {@code k} strongest separate density peaks, picked per wave by
+     * weight; 1 keeps the single best peak.
+     *
+     * @param k the peaks to pick among
+     */
+    public void setPeakK(int k) {
+        mainGun.setPeakK(k);
+    }
+
     public void setMainGun(int k, int kDivisor, int dataMin) {
         mainGun.setNeighbours(k, kDivisor);
         this.dataThreshold = dataMin;

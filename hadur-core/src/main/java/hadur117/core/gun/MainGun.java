@@ -40,6 +40,18 @@ public class MainGun {
 
     private int kSize = K_SIZE;
     private int kDivisor = K_DIVISOR;
+    /** GUN-34: the density peaks a shot picks among; 1 is the best peak only. */
+    private int peakK = 1;
+
+    /**
+     * GUN-34: picks among the {@code k} strongest density peaks at least one bandwidth apart, by weight, with a
+     * per-wave key, so a surfer that learns where our shots go learns a wider spread.
+     *
+     * @param k the peaks to pick among, 1 for the best only
+     */
+    public void setPeakK(int k) {
+        this.peakK = Math.max(1, k);
+    }
 
     /**
      * CONF-2: the neighbours one aim uses ({@code gun.k}) and the points per neighbour ({@code gun.k-div}), for
@@ -181,6 +193,7 @@ public class MainGun {
 
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
+        double[] densities = peakK > 1 ? new double[numScans] : null;
         // Twice the target's angular half-width (18 px over the distance): about one robot
         // width, so angles that would hit the same robot support each other.
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(
@@ -201,6 +214,7 @@ public class MainGun {
                     density += weights[y] * Math.exp(-0.5 * ux * ux);
                 }
             }
+            if (densities != null) densities[x] = density;
             if (density > bestDensity) {
                 bestAngle = xAngle;
                 bestDensity = density;
@@ -214,7 +228,50 @@ public class MainGun {
         }
         // No candidate was valid: every neighbour faded or projected off the field.
         if (bestDensity == Double.NEGATIVE_INFINITY) return w.absBearing;
+        if (densities != null) bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
         return Angles.normalAbsoluteAngle(bestAngle);
+    }
+
+    /**
+     * GUN-34: the strongest {@link #peakK} candidates at least one bandwidth apart, then one of them by density
+     * weight, keyed by the wave's fire time.
+     */
+    double pickPeak(double[] angles, boolean[] valid, double[] densities, double bandwidth,
+                            long fireTime, double best) {
+        double[] peakAngle = new double[peakK];
+        double[] peakWeight = new double[peakK];
+        int peaks = 0;
+        boolean[] taken = new boolean[angles.length];
+        while (peaks < peakK) {
+            int top = -1;
+            for (int i = 0; i < angles.length; i++) {
+                if (!valid[i] || taken[i]) continue;
+                if (top < 0 || densities[i] > densities[top]) top = i;
+            }
+            if (top < 0) break;
+            taken[top] = true;
+            boolean apart = true;
+            for (int p = 0; p < peaks; p++) {
+                if (Math.abs(Angles.normalRelativeAngle(angles[top] - peakAngle[p])) < bandwidth) apart = false;
+            }
+            if (!apart) continue;
+            peakAngle[peaks] = angles[top];
+            peakWeight[peaks++] = Math.max(densities[top], 1e-9);
+        }
+        if (peaks < 2) return best;
+        double total = 0;
+        for (int p = 0; p < peaks; p++) total += peakWeight[p];
+        // A fixed mix of the fire time, so the pick repeats on a replay but not in a way the enemy can read.
+        long h = (fireTime + 0x632BE59BD9B4E019L) * 0x9E3779B97F4A7C15L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        double u = (h >>> 11) * 0x1.0p-53 * total;
+        for (int p = 0; p < peaks; p++) {
+            u -= peakWeight[p];
+            if (u <= 0) return peakAngle[p];
+        }
+        return peakAngle[peaks - 1];
     }
 
     /**

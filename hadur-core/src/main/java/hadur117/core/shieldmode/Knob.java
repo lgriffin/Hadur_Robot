@@ -12,6 +12,10 @@ package hadur117.core.shieldmode;
  */
 public enum Knob {
 
+    /** POW-28 at any value: ticks fire is held after a heavy (1.5+) shot, so a power-copying enemy keeps firing heavy. */
+    POW_BAIT("pow.bait", 5, 400, true),
+    /** POW-28 at any value: tiny shots after each normal shot (the rhythm). */
+    POW_RHYTHM("pow.rhythm", 1, 20, true),
     /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */
@@ -121,6 +125,8 @@ public enum Knob {
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */
+    /** MOVE-109: adds a hit view on the wall-aware feature space (in-field escape angle and wall-stick bend ahead and behind) at this weight (0 when not set: off; the recent views carry 100). */
+    MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
@@ -132,6 +138,14 @@ public enum Knob {
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
     /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
     MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
+    /** RAM-22: the rammer escape also tries arcs turning this many radians a tick either way (off when not set). */
+    MOV_RAM_ARC("mov.ram-arc", 0.02, 0.15, false),
+    /** RAM-22: with {@code mov.ram-arc}, the straight headings are left out. */
+    MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
+    /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */
+    MOV_RAM_WALL("mov.ram-wall", 20, 200, false),
+    /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
+    MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),
@@ -141,6 +155,8 @@ public enum Knob {
     GUN_UNDECAYED("gun.undecayed", 0, 1, true),
     /** GUN-30: the main and anti-surfer guns mixed per wave. */
     GUN_MIX("gun.mix", 0, 1, true),
+    /** GUN-34: the main gun fires at one of its K strongest separate density peaks, picked per wave by weight. */
+    GUN_PEAK_K("gun.peak-k", 1, 12, true),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 

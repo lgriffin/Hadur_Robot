@@ -277,4 +277,62 @@ class RamEscapeTest {
         double d = Math.sqrt(0.5);
         assertTrue(RamEscape.crosses(0, 0, d, d, 130, 150, 100, 100));
     }
+
+    /** The open-field chase of {@link #closestApproach}, with the escape set up by {@code setup}. */
+    private static double closestWith(java.util.function.Consumer<RamEscape> setup) {
+        RamEscape escape = new RamEscape(FIELD, PREDICTOR);
+        setup.accept(escape);
+        RobotState me = state(400, 300, 0, 0, 0);
+        double ex = 400;
+        double ey = 120;
+        double eh = 0;
+        double ev = 8;
+        double min = Double.POSITIVE_INFINITY;
+        for (int t = 0; t < 60; t++) {
+            BotOrders.Builder orders = BotOrders.builder();
+            escape.move(orders, me, state(ex, ey, eh, ev, me.time));
+            BotOrders o = orders.build();
+            me = PREDICTOR.predict(me, o.ahead(), o.bodyTurn(), o.maxVelocity(), 1, false);
+            double want = Math.atan2(me.location.x - ex, me.location.y - ey);
+            double turn = Rules.getTurnRateRadians(ev);
+            eh += DiaUtils.limit(-turn, Angles.normalRelativeAngle(want - eh), turn);
+            ev = Math.min(8, ev + 1);
+            ex = DiaUtils.limit(18, ex + Math.sin(eh) * ev, 782);
+            ey = DiaUtils.limit(18, ey + Math.cos(eh) * ev, 582);
+            min = Math.min(min, me.location.distance(ex, ey));
+        }
+        return min;
+    }
+
+    @Test
+    @Tag("RAM-22")
+    @DisplayName("RAM-22: with arcs (and arcs alone) the escape still keeps a pursuing rammer out")
+    void arcsKeepTheRammerOut() {
+        assertTrue(closestWith(e -> e.setArc(0.05)) > 80);
+        assertTrue(closestWith(e -> {
+            e.setArc(0.075);
+            e.setArcOnly(true);
+        }) > 80);
+    }
+
+    @Test
+    @Tag("RAM-23")
+    @DisplayName("RAM-23: with the wall margin the escape still keeps a pursuing rammer out")
+    void wallMarginKeepsTheRammerOut() {
+        assertTrue(closestWith(e -> e.setWallPad(100)) > 80);
+    }
+
+    @Test
+    @Tag("RAM-25")
+    @DisplayName("RAM-25: close to the charger the escape never turns us round off our line of travel")
+    void noReverseKeepsTheLineOfTravel() {
+        RamEscape escape = new RamEscape(FIELD, PREDICTOR);
+        escape.setNoReverse(200);
+        // Driving north at speed with the rammer 120 px behind; the best closest approach may lie back, but is not taken.
+        RobotState me = state(400, 300, 0, 8, 0);
+        RobotState rammer = state(400, 180, 0, 8, 0);
+        double heading = escape.choose(me, rammer);
+        assertTrue(Math.abs(Angles.normalRelativeAngle(heading - me.heading)) <= Math.PI / 2 + 1e-9,
+            "heading " + heading + " turns us round");
+    }
 }

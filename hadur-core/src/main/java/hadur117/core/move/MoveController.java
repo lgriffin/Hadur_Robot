@@ -394,6 +394,19 @@ public class MoveController {
     }
 
     /**
+     * MOVE-109: adds a hit view in the {@link WallFormula} space, 25 neighbours at most, decaying with age like
+     * the longer recent views, on at the same 2.5% hit rate, at this weight in the danger average.
+     *
+     * @param weight the view's weight (the recent views carry 100); 0 or less adds nothing
+     */
+    public void addWallView(double weight) {
+        if (weight <= 0) return;
+        views.add(new KnnView<TimestampedGuessFactor>(new WallFormula())
+            .setWeight(weight).setK(25).setKDivisor(3).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
+            .setName("wall"));
+    }
+
+    /**
      * ADAPT-2, DIAL-1: the enemy's normalised hit rate on us as the profile knows it. While
      * its margin of error is narrower than the live estimate's, it decides which danger views
      * are enabled, so a gun the profile rates T3 meets the flattener from the first wave.
@@ -527,7 +540,7 @@ public class MoveController {
         TimestampedGuessFactor tsgf = new TimestampedGuessFactor(Timestamped.SEED_ROUND,
             seedsLoaded++, sample[12], weight);
         for (KnnView<TimestampedGuessFactor> view : views) {
-            if (!view.logBulletHits) continue;
+            if (!view.logBulletHits || view.formula instanceof WallFormula) continue;
             double[] point;
             // Cut the sample to the view's space: the simple view takes flight time (0),
             // lateral velocity (11) and acceleration (4); the MoveFormula views the first nine.

@@ -1,0 +1,2 @@
+# BENCH-411 pc-scalarr-range: ScalarR noshield only, in fetch-opponents set form (name | role | jar).
+aaa.r.ScalarR 0.005h.053-noshield | range | aaa.r.ScalarR_0.005h.053-noshield.jar
