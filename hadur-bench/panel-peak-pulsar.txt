@@ -1,0 +1,2 @@
+# BENCH-416 pc-peak-k-pulsar: PulsarMax 0.8.9, in fetch-opponents set form (name | role | jar).
+pulsar.PulsarMax 0.8.9 | peak | pulsar.PulsarMax_0.8.9.jar
