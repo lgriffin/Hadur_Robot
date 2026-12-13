@@ -378,7 +378,7 @@ class RamEscapeTest {
     void ruleSwervesOncePerShot() {
         RamEscape rule = new RamEscape(FIELD, PREDICTOR);
         rule.setPre(1, 100);
-        rule.setRule(true);
+        rule.setRule(1);
         RobotState enemy = state(400, 220, 0, 8, 10);
         RobotState me = state(400, 300, Math.toRadians(60), 8, 10);
         double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);

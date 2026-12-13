@@ -197,7 +197,10 @@ public final class RamEscape {
         prevTime = me.time;
         // A shot that has flown past the field's diagonal can hit nothing more.
         while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) shots.removeFirst();
-        double heading = rule && preTicks >= 0 ? ruleHeading(me, enemy) : choose(me, enemy);
+        boolean ruleOn = ruleMode > 0 && preTicks >= 0
+            && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
+        if (!ruleOn) ruleSide = 0;
+        double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
         orders.maxVelocity(8.0);
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
@@ -212,7 +215,8 @@ public final class RamEscape {
     }
 
     /** RAM-29: whether the timed rule replaces the search. */
-    private boolean rule;
+    private int ruleMode;
+    private double ruleAngle = RULE_ANGLE;
     /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
     private int ruleSide;
     /** RAM-29: whether the swerve for the coming shot is already done, and a shot seen outside range awaits its swerve. */
@@ -220,8 +224,9 @@ public final class RamEscape {
     private boolean ruleShotSeen;
 
     /** RAM-29: drive by the timed rule (its config line's {@code mov.ram-rule}); needs {@link #setPre}. */
-    public void setRule(boolean on) {
-        rule = on;
+    public void setRule(int mode) {
+        ruleMode = mode;
+        ruleAngle = mode == 3 ? Math.PI * 0.9 : RULE_ANGLE;
     }
 
     /**
@@ -250,7 +255,7 @@ public final class RamEscape {
         }
         lastReady = ready;
         readyTime = me.time;
-        double want = toEnemy + ruleSide * RULE_ANGLE;
+        double want = toEnemy + ruleSide * ruleAngle;
         ruleLast = want;
         return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }
@@ -276,7 +281,7 @@ public final class RamEscape {
      * @param aims the firing wave's simple aims ({@code Wave.simpleAims()}), null when it carries none
      */
     public void onEnemyShot(long fireTime, double enemyX, double enemyY, double power, RobotState me, double[] aims) {
-        if (rule) {
+        if (ruleMode > 0) {
             // RAM-29: the shot is out; a swerve already made for it stands, otherwise it is swerved from on seeing it.
             if (!ruleSwerved) ruleShotSeen = true;
             ruleSwerved = false;

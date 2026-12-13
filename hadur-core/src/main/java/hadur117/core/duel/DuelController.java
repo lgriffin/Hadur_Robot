@@ -2014,7 +2014,7 @@ public final class DuelController {
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
-        ramEscape.setRule(c.get(Knob.MOV_RAM_RULE, 0) > 0);
+        ramEscape.setRule((int) c.get(Knob.MOV_RAM_RULE, 0));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
