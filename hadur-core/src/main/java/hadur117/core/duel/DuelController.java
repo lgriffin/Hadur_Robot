@@ -2007,6 +2007,7 @@ public final class DuelController {
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
+        ramEscape.setImitate(c.get(Knob.MOV_RAM_IMITATE, 0) > 0);
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */

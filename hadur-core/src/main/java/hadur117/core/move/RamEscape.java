@@ -357,6 +357,36 @@ public final class RamEscape {
         return s == null ? Double.NaN : Angles.normalRelativeAngle(s[6] - s[5]);
     }
 
+    /** RAM-27: whether a charger inside {@link RamImitate#RANGE} is driven away from by the fitted table. */
+    private boolean imitate;
+    private RamImitate imitator;
+    private final double[] imitateFeatures = new double[RamImitate.FEATURES];
+
+    /**
+     * RAM-27: drive away from this opponent as the table of fitted play does inside {@link RamImitate#RANGE} (its
+     * {@code mov.ram-imitate} line); outside it the escape chooses as before.
+     *
+     * @param on whether the table names this opponent
+     */
+    public void setImitate(boolean on) {
+        imitate = on;
+        if (on && imitator == null) imitator = new RamImitate();
+    }
+
+    /** RAM-27: the heading the table drives, wall-smoothed on whichever side bends it less. */
+    private double imitated(RobotState me, RobotState enemy) {
+        double[] shot = shots.peekLast();
+        if (shot != null && shot.length > 7) shot = null;
+        double br = RamImitate.features(me, enemy, shot, battleField.width, battleField.height, imitateFeatures);
+        double raw = br + imitator.direction(imitateFeatures);
+        double cw = battleField.wallSmoothing(me.location, raw, 1, WALL_STICK);
+        double ccw = battleField.wallSmoothing(me.location, raw, -1, WALL_STICK);
+        double heading = Math.abs(Angles.normalRelativeAngle(cw - raw)) <= Math.abs(Angles.normalRelativeAngle(ccw - raw))
+            ? cw : ccw;
+        lastHeading = heading;
+        return heading;
+    }
+
     /** RAM-5: the shots in flight, for tests. */
     int shotsInFlight() {
         return shots.size();
@@ -370,6 +400,9 @@ public final class RamEscape {
      * @return the absolute heading to drive, in radians
      */
     double choose(RobotState me, RobotState enemy) {
+        if (imitate && me.location.distance(enemy.location) <= RamImitate.RANGE) {
+            return imitated(me, enemy);
+        }
         shotCount = 0;
         anyFixed = false;
         anyLearned = false;

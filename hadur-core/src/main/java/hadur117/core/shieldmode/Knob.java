@@ -146,6 +146,8 @@ public enum Knob {
     MOV_RAM_WALL("mov.ram-wall", 20, 200, false),
     /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
     MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
+    /** RAM-27: inside 220 px the rammer escape drives as a table of fitted play does (1 on). */
+    MOV_RAM_IMITATE("mov.ram-imitate", 0, 1, true),
 
     /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
     GUN_TRIP("gun.trip", 0, 1, true),
