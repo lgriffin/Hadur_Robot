@@ -482,7 +482,7 @@ public final class RamEscape {
             if (s.length > 7) anyLearned = true;
             else anyFixed = true;
         }
-        if (edMode) return chooseEd(me, enemy);
+        if (edMode && me.location.distance(enemy.location) < 150) return chooseEd(me, enemy);
         // RAM-18: while a bend holds, the candidates on the line the rammer's last shot was aimed along are left out;
         // when every candidate is, the escape chooses as it would without the bend.
         boolean bending = bend && !Double.isNaN(bendFrom) && me.time <= bendUntil;
@@ -789,8 +789,10 @@ public final class RamEscape {
     /** RAM-30: the cost, in damage, of a tick in contact with the charger. */
     static final double ED_CONTACT = 0.8;
     /** RAM-30: the cost per px short of 150 the path ends from the charger, and per unit of speed short of 8 it ends with. */
-    static final double ED_GAP = 0.04;
-    static final double ED_SLOW = 0.8;
+    static final double ED_GAP = 0.0;
+    static final double ED_SLOW = 0.0;
+    /** RAM-30 v5: the candidates are the escape rule's family, this far off the bearing away from the charger, each side. */
+    static final double[] ED_FAMILY = {0.1 * Math.PI, 0.2 * Math.PI, 0.3 * Math.PI, 0.4 * Math.PI};
     /** RAM-30: the first and last ticks of the range-dependent travel angle family. */
     static final double ED_ANGLE_BASE = 1.5;
 
@@ -824,15 +826,15 @@ public final class RamEscape {
         double best = Double.POSITIVE_INFINITY;
         double bestTurn = Double.POSITIVE_INFINITY;
         double bestHeading = toMe;
-        int total = HEADINGS + 2;
+        int total = 2 * ED_FAMILY.length;
         // Leg one holds until a tick before the gun is cool, then leg two: the swerve the shot's aim cannot follow.
-        int switchTick = ready == Integer.MAX_VALUE || ready > 12 ? 0 : Math.max(0, ready - 1);
+        int switchTick = 0;
         double[] leadCost = new double[2 * total];
         double[] leadRaw = new double[2 * total];
         int[] leadOrient = new int[2 * total];
         int leads = 0;
         for (int i = 0; i < total; i++) {
-            double raw = i < HEADINGS ? 2 * Math.PI * i / HEADINGS : toMe + (i == HEADINGS ? off : -off);
+            double raw = toMe + (i % 2 == 0 ? 1 : -1) * ED_FAMILY[i / 2];
             for (int orientation = 1; orientation >= -1; orientation -= 2) {
                 double[] r = playEd(me, enemy, raw, orientation, raw, 0);
                 if (r[1] == 0 && orientation == 1) orientation = -1;
