@@ -1,0 +1,52 @@
+# pc-range-read (BENCH-420): where we stand and what happens to bullets fired from each range, master v BeepBoop on all 192 target robots. A measurement: no robot change, nothing ships.
+# Arms (plans/pc-range-read.arms): c master 3.26, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, on panel-range-read.txt (the 192-robot danger target set, ledger C7). 12 seeds from 1100000, 35 rounds, the same seeds for both arms.
+#
+# Why it should win (the PC card rule of 2026-11-03): the earlier timing reads (pc-stage0-ext, ledger C1/C7) found master shot at 5.7 more times a battle in the 250-450 px band than BeepBoop on 105 of 119 mid-field robots,
+# but they counted geometric near-misses, not real hits, and they did not see bullets that met bullets. Two questions stay open and decide the next movement design: (1) is master's extra time in 250-450 px
+# paid for in real hits (hit rate per shot by fire distance, real energy lost, both arms), and (2) does BeepBoop's shield or our own shield stop more or fewer on-course bullets, by range and by power
+# (outcome 'bhb' = bullet met a bullet), field-wide and not only against ScalarR (ledger C10). tools/range_read.py walks each truth log once and writes four small tables (time in each distance band and near a wall,
+# bullets in the air, every bullet of both robots by fire distance, power class and outcome, damage dealt and taken a battle), so the results PR carries megabytes, not the logs.
+# 192 x 3 x 12 = 6,912 scan battles (about 3 hours here; the cloud runs about 80 battles an hour, so over 85 hours there). The A/A copy gives the noise floor of every per-robot, per-band rate. The 124 live-match battles run first.
+#
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes.
+# BeepBoop skips by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-range-read --fresh
+# Truth logs take about 14 GB under ${W}-scan; the last step deletes them once the results PR is open (the tables are what the read keeps).
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-range-read
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-range-read.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 23700 --arms plans/livematch.arms --out ${W}-livematch --label pc-range-read-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-range-read-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-range-read.txt --seeds 12 --seed-base 1100000 --arms plans/pc-range-read.arms --out ${W}-scan --label pc-range-read --shuffle-jobs
+  after: livematch
+  watch: field=192
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/range_read.py ${W}-scan ${OUT}/pc-range-read --jobs 8 --arms c,aa,bb && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-range-read-arms.tsv.gz
+  after: scan
+  stop: stall 60m
+
+pr | bash tools/open_results_pr.sh claude/pc-range-read-results "Range read: master v BeepBoop time in each distance band and bullet outcomes by fire distance on the 192 target robots" ${OUT}/pc-range-read-livematch.md ${OUT}/pc-range-read-occ.tsv.gz ${OUT}/pc-range-read-bullets.tsv.gz ${OUT}/pc-range-read-rounds.tsv ${OUT}/pc-range-read-battles.tsv ${OUT}/pc-range-read-arms.tsv.gz
+  after: read
+
+clean | find ${W}-scan/battles -name truth.log.gz -delete
+  after: pr
