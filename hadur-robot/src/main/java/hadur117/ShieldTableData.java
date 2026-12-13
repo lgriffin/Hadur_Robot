@@ -2096,6 +2096,9 @@ final class ShieldTableData {
             // pc-peak-k and pc-peak-k-inc (BENCH-409, 410; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
             "gun.peak-k=5 jk.mega.DrussGT 3.1.20", // +4.1
             "gun.peak-k=5 frst.Incognito 1.1", // +2.8
+            // pc-peak-k7 (BENCH-413, PR #1579): the same gun at one of its seven strongest peaks; 24 PC seeds, Dookious +3.51 over master (low end +1.78) and +2.84 over its A/A copy (low +1.42), ScalarR +4.06 (low +1.52) and +5.14 (low +2.42)
+            "gun.peak-k=7 voidious.Dookious 1.573c", // +3.5
+            "gun.peak-k=7 aaa.r.ScalarR 0.005h.053-noshield", // +4.1
         };
     }
 }
