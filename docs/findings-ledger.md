@@ -26,7 +26,7 @@ anything on a cause listed here (see `CLAUDE.md`).
 - **Update rule.** Every new result on a cause adds a row to its lever table in the same PR (or
   the next) that reports it. A new cause gets a new entry before it is built on.
 
-Last updated 13 Dec 2026 (master `2d183bef`, #1456; C1 wall-end row and C6 ScalarR gun-knob rows added).
+Last updated 13 Dec 2026 (master `a3e72149`; C10 own-bullet cover added, C7 ScalarR hit-rate row added).
 
 ## Index
 
@@ -41,6 +41,7 @@ Last updated 13 Dec 2026 (master `2d183bef`, #1456; C1 wall-end row and C6 Scala
 | [C7](#c7-the-danger-estimate-does-not-predict-hits) | The surf's danger estimate does not predict which path is hit | open (root of C1, C2, C6?) |
 | [C8](#c8-per-robot-lines-and-the-beepboop-wall-bump-drive) | Per-robot lines and the BeepBoop-only wall-bump drive | paid, ongoing |
 | [C9](#c9-load-and-skipped-turns) | Load and skipped turns (live below bench) | partly paid |
+| [C10](#c10-own-bullet-cover-our-shots-stop-fewer-on-course-enemy-bullets) | Own-bullet cover: our shots stop fewer on-course enemy bullets than BeepBoop's | open, design untried |
 
 ---
 
@@ -460,6 +461,7 @@ danger-model changes are flat or per-robot only as of 12 Dec.
 | Wave-detection accuracy (truth fires v our EW detections and HF records; 8 wall-hold robots x 3 seeds x 2 arms, 42 of 48 battles read, 62,100 enemy bullets of 0.5+ power, seeds 996000+, `plans/hf.arms`) | 12 Dec | undetected 0.1-0.2% of fires, wrong fire tick 0.0%, power off by over 0.15 on 1.3% (energy-ledger ambiguity, same on both arms), detected more than 2 ticks late 0.0%; hits with no wave 12 of about 4,200 (0.3%) | closed: wave sight is not the 2x |
 | Slow/stopped-state read of our gun on ScalarR 0.005h.053-noshield (c and aa, 12 seeds from 1000000, truth logs, 11.6k c shots of 0.5+ power) | 12 Dec, cloud read | our hit 5.9% when ScalarR's lateral speed at fire is 1 or under (859 shots, 7.4% of shots) v 6.4% at 1-5 and 7.2% at 5+ (aa 5.2/6.3/6.0). Where the shots go: it starts moving 1-2 ticks after our shot in 80% of cases and lands over a flat spread of 0.8 escape angles each way (sd 0.5), our aim offset and its landing are uncorrelated (r -0.01); the restart direction is 53% the reverse of its last run and 55% toward the side with more room. Replaying the landings, a head-on shot would hit 7.8% v our 5.9% (a fixed 0.25-0.4 offset along the later direction 10-11%, not knowable at fire). State is 7% of shots, so the ceiling is about +0.3 points of hit rate (+5% damage), inside 12-seed noise | read only |
 | ScalarR's hit rate on master v BeepBoop v Nullstride (5 seeds from 1020000, 15 truth battles, ScalarR's bullets at each) | 12 Dec, cloud read | ScalarR hits master 8.0% of its bullets, BeepBoop 9.5%, Nullstride 10.1%: neither leader is hit less, in any power class (1.95+ 7.4 / 10.8 / 12.4), distance band (450-600 px 7.1 / 6.4 / 7.5; under 300 px 38 / 19 / 21 on 86 / 499 / 390 bullets) or round bucket. Damage taken a round is level (31.7 / 30.8 / 33.0). What differs is its fire: 223 bullets a round at 0.36 average power at master, 563 and 515 at 0.14-0.15 at BeepBoop and Nullstride, rounds 2,805 v 6,542 and 6,013 ticks (share 34-38 v 60 and 46-59) | no hit-less behaviour to copy; the gap is the exchange (C3, C6), ScalarR fires tiny when its opponent does |
+| ScalarR's hit rate on master v BeepBoop, every bullet traced to its end (10 seeds from 1600001, 20 truth battles, 350 rounds an arm; energy books balance to each robot's end-of-round energy; results `docs/bench/local/2026-12-13_scalarr-cover-read.md`) | 13 Dec, cloud read | does not reproduce the row above: ScalarR hits master with 9.7% of its bullets and BeepBoop with 8.0%. By class: tiny 10.2% v 8.0% (higher on master in all 10 battles, from round 0, at 400-550 px), full power 7.6% v 7.4%. Its aim is level (tiny bullets on course, within half a robot width of the target at arrival: 8.8% v 8.4%); the gap is what happens to on-course bullets (C10) | moved to C10: not a dodge state and not ScalarR's aim |
 | pow.cap=0.15 / 0.3 on ScalarR 0.005h.053-noshield (tiny-for-tiny, the power BeepBoop and Nullstride fire at it), seeds from 1030000, stopped at 3 seeds | 12 Dec, cloud | share 22.1 / 24.3 v master 36.9 (2 seeds) and its A/A copy 35.6 (1 seed): about -13 on every seed | closed: tiny fire without the leaders' gun and movement loses 13 points; consistent with R5 and DrussGT rows (C3) |
 | pow.light=0.1 with pow.lead 10 / 20 (POW-24, branch claude/pow24-light: cap 0.1 while our energy is under the enemy's plus the lead) on ScalarR 0.005h.053-noshield, seeds from 1040000, stopped at 3 seeds | 12 Dec, cloud | share 19.7 / 20.3 v master 43.7 and A/A copy 41.5 (about -22 on every seed). ScalarR follows to 0.11 average power, 735 bullets a round at us (master regime 221), rounds 8,400 ticks v 2,800. Its hit rate on us 10.8% v 10.2% in the master regime; ours on tiny shots 6.3% (77k shots), the same as master's tiny 6.2-6.3%: at equal volume it hits us 1.7x as often. We take 40 a round v 30 | closed as a whole mode for ScalarR: cheap fire makes the exchange a pure aim-and-dodge contest and our tiny-shot hit rate (6.3% v ScalarR's 10.8%) loses it; the lever is the tiny-shot aim v ScalarR (C6), not the power |
 | Execution of our shots (does the bullet leave on the angle the gun wanted: AX telemetry on every shot, c build with one log line, ScalarR 0.005h.053-noshield and DrussGT 3.1.20, 4 seeds from 1050000, 51k ScalarR and 19k DrussGT shots matched to the real bullet in the truth logs) | 12 Dec, cloud read | the bullet's heading equals the aim ordered the tick before to 0.00003-0.00025 rad (tiny and heavy alike), so there is no gun-turn lag and no fire before aligned; its origin is our position at the fire tick to 0.01 px; the constant-velocity guess of that position the aim used is 0.9 px off (lateral angle sd 0.002 rad, no bias; the bot half-width is 0.036); fire is on the first cool tick for 94% of shots, the rest 1.3 ticks late on average (hold rules and settling), under 1% of shot rate; the gun heat is 0 at every fire | closed: shot execution is not the 20% hit-rate edge on either robot; no fix to build |
@@ -590,3 +592,62 @@ roughly 50 ticks a battle over 1.5 ms match the 23 skips a battle seen there.
 
 **Status.** Partly paid. The lean shield tick by a smaller aim k is closed. Caching the aim across the ticks before the gun is cool (SHIELD-47) is closed too. Remaining untried:
 allocation in `SurfMover.move` and the scan path (the aim is only 8%).
+
+## C10. Own-bullet cover: our shots stop fewer on-course enemy bullets
+
+**Statement.** Against ScalarR, BeepBoop's own bullets shoot down 30% of the enemy bullets that are on
+course to hit it; master's shoot down 22% (19% of the full-power ones). ScalarR's aim at the two robots
+is level, so this difference is most of the gap in how often it hits us, and about 9 energy a round.
+
+**Evidence (13 Dec, cloud read; master `a3e72149` and BeepBoop 2.0 v ScalarR 0.005h.053-noshield, 10 seeds
+from 1600001, 350 rounds an arm, truth logs; `docs/bench/local/2026-12-13_scalarr-cover-read.md`).** Share
+41.5 v 59.5, rounds won 39.7% v 62.0%, end-of-round energy margin -3.3 v +5.7. A bullet is on course when
+its line passes within half a robot width of where the target is when the bullet arrives.
+
+| ScalarR's bullets | at master | at BeepBoop |
+|---|---|---|
+| tiny shots on course | 8.8% | 8.4% |
+| on-course tiny shots shot down by the target's bullets | 21.7% (sd 2.1 over 10 battles) | 30.0% (sd 0.9) |
+| on-course tiny shots that hit | 74.1% | 64.9% |
+| near misses (1-2 half-widths) that hit | 31.3% | 23.0% |
+| on-course full-power shots shot down / hit | 18.9% / 72.0% (760 bullets) | 28.8% / 59.0% (312) |
+| bullets 2+ half-widths off shot down (chance level) | 9.7% | 9.7% |
+
+The gap is there from rounds 0-2 (20.0% v 29.6%) and in every band from 400 to 550 px; it is widest when the
+target ends near the far end of its escape range (27-32% v 54-73%) and when it does not reverse during the
+flight (23% v 47%). Applying BeepBoop's on-course and near-miss rates to master's exposure gives a tiny hit
+rate of 8.3% (from 10.2%) and a full-power one of 6.0% (from 7.6%): about +2 and +7 energy a round, margin
+-3.3 to about +6. The full-power half rests on 312 bullets.
+
+**Mechanism.** BeepBoop's published design aims some shots for cover: about 20 candidate angles, among them
+ones whose bullet shields its current movement plan, scored by hit chance plus danger removed
+([RoboWiki](https://robowiki.net/wiki/BeepBoop/Understanding_BeepBoop)). For each on-course ScalarR tiny
+bullet the covering angle (the firing angle whose bullet meets a bullet flying from the wave's origin to
+where the target ends up) was solved for every shot the target fired during the flight. Shot down when the
+nearest real shot was within 0.006 rad of it: 60-68%; 0.012-0.024: 29-39%; 0.036-0.072: 12-14%; beyond:
+2-4%. BeepBoop is within 0.012 rad for 25.4% of on-course bullets, master for 20.1%. Of the on-course
+bullets master did not stop, 65% had a real shot within 0.072 rad of a covering angle and 39% within 0.036.
+
+**Levers already on this ground.**
+
+| Lever | PR / run | Result |
+|---|---|---|
+| GUN-7 shadow aim (shipped, on): picks among the gun's angle, four fixed offsets of 0.45 and 0.9 half-widths and up to eight neighbour angles within two half-widths, by hit value plus damage avoided on the published surf interval | shipped | acts on 96-100% of shots v ScalarR and DrussGT with a median shift of 0.015 rad (12 Dec telemetry, C6); its candidates never include the covering angle, and a 0.016 rad grid cannot land within the 0.006-0.012 rad the cover needs |
+| MOVE-102 mov.shadow-disc (surf prices certain shadows) | #1426, #1442 | closed at every weight (C2): it prices shadows that exist; this cause is which shadows exist |
+| Shield mode on ScalarR | 12-13 Dec rows (C4) | closed: needs ScalarR's exact bullet line, which its spread defeats; cover needs only our own planned position |
+
+**Status.** Open, evidence for a cause only. No lever built; no APS credited.
+
+**Next untried design.** Covering-angle candidates for GUN-7 (per-robot knob, off by default): for each enemy
+wave with a published surf interval, solve in closed form the firing angle whose bullet meets a bullet
+flying from the wave's origin to the centre of the planned interval (and a third of the way to each edge);
+add those, and the main gun's ranked peaks, to the candidates; keep the existing value rule (hit chance x
+damage + damage avoided), so a covered full-power bullet (9.7 damage) outranks a covered tiny one (0.4).
+Where no covering candidate wins the shot is today's, the banked peak pick included. Test: (1) 4-seed truth
+read, master v the knob build on ScalarR; gate: on-course shot-down rate from 22% to 26% or more with our
+tiny hit rate at 7.8% or more; (2) 12 seeds c / aa / knob on ScalarR, DrussGT 3.1.20 and R5, then 12+ fresh
+seeds on any lead. If the rate does not move, the movement half is next: the surf counts the shadow of the
+shot it is about to fire when it picks a path. The ScalarR range-hold and bait rows (C6, parked pending
+design) are rerun on top of a held cover lever, not before: inside 325 px ScalarR's 1.95 shots hit BeepBoop
+11.2% (1,386 shots, under its 12.5% break-even) and master 20.2% (178; 13.6% on the hold arm).
+
