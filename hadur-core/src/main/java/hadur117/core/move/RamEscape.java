@@ -827,6 +827,8 @@ public final class RamEscape {
         double bestTurn = Double.POSITIVE_INFINITY;
         double bestHeading = toMe;
         int total = 2 * ED_FAMILY.length;
+        int keepSide = Double.isNaN(lastHeading) || (ready != Integer.MAX_VALUE && ready <= 1) ? 0
+            : Angles.normalRelativeAngle(lastHeading - toMe) >= 0 ? 1 : -1;
         // Leg one holds until a tick before the gun is cool, then leg two: the swerve the shot's aim cannot follow.
         int switchTick = 0;
         double[] leadCost = new double[2 * total];
@@ -835,6 +837,8 @@ public final class RamEscape {
         int leads = 0;
         for (int i = 0; i < total; i++) {
             double raw = toMe + (i % 2 == 0 ? 1 : -1) * ED_FAMILY[i / 2];
+            // The side holds, as the rule's does, until the tick before the gun is cool: turning in place costs the speed.
+            if (keepSide != 0 && (i % 2 == 0 ? 1 : -1) != keepSide) continue;
             for (int orientation = 1; orientation >= -1; orientation -= 2) {
                 double[] r = playEd(me, enemy, raw, orientation, raw, 0);
                 if (r[1] == 0 && orientation == 1) orientation = -1;
