@@ -169,6 +169,8 @@ public enum Knob {
     GUN_SAMPLE_FROM("gun.sample-from", 0, 34, true),
     /** GUN-36: peak-k / sample-t fire only against an opponent whose fired angles are being learned: the margin by which the best aim out-scores the fired one (0 = ungated). */
     GUN_LEARN_GATE("gun.learn-gate", 0, 2, false),
+    /** GUN-37: covering angles each published surf interval offers the shadow aim as candidates (0: none). */
+    GUN_COVER("gun.cover", 0, 5, true),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 

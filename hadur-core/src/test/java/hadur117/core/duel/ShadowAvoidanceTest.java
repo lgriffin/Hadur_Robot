@@ -148,4 +148,73 @@ class ShadowAvoidanceTest {
     void shippedOn() {
         assertTrue(GunController.SHADOW_AIM);
     }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("no covering angles are offered unless the knob is set")
+    void coverIsOffByDefault() {
+        ShadowAvoidance s = seam(interval(wave(), 0.2));
+        assertEquals(0, s.coverAngles(1.95).length);
+        s.setCover(3);
+        assertEquals(3, s.coverAngles(1.95).length);
+        s.setCover(99);
+        assertEquals(ShadowAvoidance.MAX_COVER, s.coverAngles(1.95).length, "clamped");
+        s.setCover(0);
+        assertEquals(0, s.coverAngles(1.95).length);
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("a bullet fired along a covering angle meets the enemy bullet it was aimed to stop")
+    void coverAngleMeetsTheEnemyBullet() {
+        Wave w = wave();
+        // We leave from off the line of fire, so the two flights cross at an angle.
+        Point2D.Double from = new Point2D.Double(330, 120);
+        long now = 33;
+        double enemyAngle = DOWN + 0.02;
+        for (double power : new double[] {0.1, 1.95, 3.0}) {
+            double speed = Rules.getBulletSpeed(power);
+            double a = ShadowAvoidance.coverAngle(ENEMY, w.bulletSpeed(), w.distanceTraveled(now + 1),
+                enemyAngle, from, speed);
+            assertTrue(a >= 0 && a < 2 * Math.PI, "angle " + a);
+            // Fly both and find their closest approach.
+            double closest = Double.MAX_VALUE;
+            for (double t = 0; t < 60; t += 0.01) {
+                double ex = ENEMY.x + (w.distanceTraveled(now + 1) + w.bulletSpeed() * t) * Math.sin(enemyAngle);
+                double ey = ENEMY.y + (w.distanceTraveled(now + 1) + w.bulletSpeed() * t) * Math.cos(enemyAngle);
+                double ox = from.x + speed * t * Math.sin(a);
+                double oy = from.y + speed * t * Math.cos(a);
+                closest = Math.min(closest, Math.hypot(ex - ox, ey - oy));
+            }
+            assertTrue(closest < 0.2, "power " + power + " closest " + closest);
+        }
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("a covering angle saves damage the seam counts, where the gun's fixed offsets save none")
+    void coverAngleSavesDamage() {
+        Wave w = wave();
+        Point2D.Double from = new Point2D.Double(330, 120);
+        ShadowAvoidance s = new ShadowAvoidance(800, 600).prepare(List.of(interval(w, 0.2)), from, 33);
+        s.setCover(3);
+        double[] cover = s.coverAngles(1.95);
+        assertEquals(3, cover.length);
+        double best = 0;
+        for (double a : cover) best = Math.max(best, s.avoided(a, 1.95));
+        assertTrue(best > 0, "saved " + best);
+        // Straight at the enemy from here crosses none of the interval's bullets in time.
+        double atEnemy = Math.atan2(ENEMY.x - from.x, ENEMY.y - from.y);
+        assertTrue(best > s.avoided(atEnemy + 0.3, 1.95));
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("an enemy bullet that cannot be caught gives no covering angle")
+    void noCoverForABulletFlyingAway() {
+        // The enemy bullet is past us and faster than ours: it is never met.
+        double a = ShadowAvoidance.coverAngle(new Point2D.Double(400, 550), 19.7, 600, DOWN,
+            new Point2D.Double(400, 100), 11.0);
+        assertTrue(Double.isNaN(a));
+    }
 }

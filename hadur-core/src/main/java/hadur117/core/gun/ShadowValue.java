@@ -38,4 +38,20 @@ public interface ShadowValue {
      * @return the damage, 0 or more
      */
     double avoided(double angle, double power);
+
+    /**
+     * GUN-37: firing angles whose bullet would meet an enemy bullet flying to where our plan
+     * puts us, offered to the gun as extra candidates. They are scored like any other
+     * candidate, so an angle that covers nothing is never fired for it. Empty unless the
+     * opponent's config asks for them.
+     *
+     * @param power the bullet's power
+     * @return absolute bearings in radians, possibly none; never null
+     */
+    default double[] coverAngles(double power) {
+        return NO_ANGLES;
+    }
+
+    /** No covering angles. */
+    double[] NO_ANGLES = new double[0];
 }

@@ -177,4 +177,38 @@ class ShadowAimTest {
     void shippedOn() {
         assertTrue(GunController.SHADOW_AIM);
     }
+
+    /** A shadow term that also offers covering angles. */
+    static ShadowValue covering(double max, DoubleUnaryOperator avoided, double... cover) {
+        return new ShadowValue() {
+            @Override public boolean active() { return true; }
+            @Override public double ceiling(double power) { return max; }
+            @Override public double avoided(double angle, double power) { return avoided.applyAsDouble(angle); }
+            @Override public double[] coverAngles(double power) { return cover; }
+        };
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("a covering angle far from the gun's mass is fired when what it saves beats the hit it gives up")
+    void coverAngleIsACandidate() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        double coverAt = 1.5;
+        DoubleUnaryOperator saved = a -> Math.abs(a - coverAt) < 1e-6 ? 2.0 : 0.0;
+        // Without the offer nothing reaches 1.5: the gun's own angle is kept.
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, shadow(true, 2, saved)), 0.0);
+        assertEquals(coverAt, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, saved, coverAt)), 1e-12);
+    }
+
+    @Test
+    @Tag("GUN-37")
+    @DisplayName("a covering angle that saves less than the hit it gives up is not fired")
+    void worthlessCoverKeepsTheGunsAngle() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        // The gun's angle is worth 0.15 * damage(1.95); the cover saves less than that.
+        double hitValue = ShadowAim.FALLBACK_PEAK * hadur117.core.physics.Rules.getBulletDamage(1.95);
+        DoubleUnaryOperator saved = a -> Math.abs(a - 1.5) < 1e-6 ? hitValue * 0.5 : 0.0;
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, saved, 1.5)), 0.0);
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, a -> 0, 1.5, Double.NaN)), 0.0);
+    }
 }

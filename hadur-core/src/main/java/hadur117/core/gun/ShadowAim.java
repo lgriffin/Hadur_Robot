@@ -22,6 +22,11 @@ import hadur117.core.physics.Rules;
  * kernel sample is an angle the gun believes in). The other virtual guns' angles are not
  * candidates: they are computed only when a real bullet leaves, and the KNN searches are the
  * gun's costly part.</p>
+ *
+ * <p>GUN-37 (off unless the opponent's config sets {@code gun.cover}): the shadow term also
+ * offers the covering angles themselves ({@link ShadowValue#coverAngles}), the angles whose
+ * bullet meets an enemy bullet bound for our planned place. The fixed offsets only cross such
+ * a bullet by chance; a covering angle is aimed at it. The same value rule picks.</p>
  */
 public final class ShadowAim {
 
@@ -130,7 +135,8 @@ public final class ShadowAim {
     public static double choose(double gunAngle, Mass mass, double halfWidth, double power,
                                 ShadowValue shadow) {
         if (shadow == null || !shadow.active() || !(halfWidth > 0)) return gunAngle;
-        double[] angles = new double[1 + OFFSETS.length + MAX_SAMPLES];
+        double[] cover = shadow.coverAngles(power);
+        double[] angles = new double[1 + OFFSETS.length + MAX_SAMPLES + cover.length];
         int n = 0;
         angles[n++] = gunAngle;
         for (double offset : OFFSETS) angles[n++] = gunAngle + offset * halfWidth;
@@ -148,6 +154,16 @@ public final class ShadowAim {
             if (near) continue;
             angles[n++] = a;
             samples++;
+        }
+        // GUN-37: the angles that put a bullet of ours in the path of one of theirs. They may
+        // lie far from the gun's mass; the value rule below decides whether cover pays.
+        for (double a : cover) {
+            if (!(a == a) || Double.isInfinite(a)) continue;
+            boolean near = false;
+            for (int j = 0; j < n && !near; j++) {
+                near = Math.abs(Angles.normalRelativeAngle(a - angles[j])) < 1e-4;
+            }
+            if (!near) angles[n++] = a;
         }
         double[] hits = new double[n];
         for (int i = 0; i < n; i++) hits[i] = mass.at(angles[i]);
