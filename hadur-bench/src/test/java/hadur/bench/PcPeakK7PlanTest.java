@@ -11,12 +11,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-413: firing the main gun at one of its 5 or 7 strongest peaks (plans/pc-peak-k7.queue): c, its A/A copy and two GUN-34 arms (K 5 and 7) on DrussGT, ScalarR and Incognito. */
+/** BENCH-413: firing the main gun at one of its 5 or 7 strongest peaks (plans/pc-peak-k7.queue): c, its A/A copy and two GUN-34 arms (K 5 and 7) on DrussGT, ScalarR, Incognito and Dookious. */
 class PcPeakK7PlanTest {
 
     @Test
     @Tag("BENCH-413")
-    @DisplayName("pc-peak-k7: four arms, three robots x 24 seeds from 910000, live-match first, per-robot reads v c and v A/A for each existing mov.dist arm, a results PR")
+    @DisplayName("pc-peak-k7: four arms, four robots x 24 seeds from 910000, live-match first, per-robot reads v c and v A/A for each existing mov.dist arm, a results PR")
     void peakKLearnersCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-peak-k7.queue"));
         String arms = Files.readString(Path.of("plans/pc-peak-k7.arms"));
@@ -35,7 +35,7 @@ class PcPeakK7PlanTest {
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-peak7.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
-        assertEquals(3, robots, "three robots");
+        assertEquals(4, robots, "four robots");
         for (String a : lineArms) {
             List<String> lines = Files.readAllLines(Path.of("plans/peak7-" + a + "-lines.txt"));
             assertEquals(robots, lines.stream().filter(l -> l.startsWith("gun.peak-k=")).count(), "one line per robot in " + a);

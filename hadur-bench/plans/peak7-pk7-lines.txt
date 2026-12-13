@@ -1,3 +1,4 @@
 gun.peak-k=7 jk.mega.DrussGT 3.1.20
 gun.peak-k=7 aaa.r.ScalarR 0.005h.053-noshield
 gun.peak-k=7 frst.Incognito 1.1
+gun.peak-k=7 voidious.Dookious 1.573c
