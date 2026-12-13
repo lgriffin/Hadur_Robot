@@ -477,13 +477,56 @@ public class GunController {
             }
             return tripHammerGun.aim(w, thView);
         }
+        mainGun.setSpread(!learnGateOn() || gateOpen(w.botName));
+        double angle;
         if (wantMass) {
             // GUN-7: the same angle as aim() gives, with the mass behind it, from one search.
             MainGun.Aimed aimed = mainGun.aimWithMass(w, mainView, myNextLocation, currentTime);
             aimMass = aimed.mass;
-            return aimed.angle;
+            angle = aimed.angle;
+        } else {
+            angle = mainGun.aim(w, mainView, myNextLocation, currentTime);
         }
-        return mainGun.aim(w, mainView, myNextLocation, currentTime);
+        mainGun.setSpread(true);
+        lastMainAim = angle;
+        lastMainAimWave = w;
+        return angle;
+    }
+
+    /** GUN-36: the main gun's last real aim and its wave, the angle a learner-gate score reads as fired. */
+    private double lastMainAim = Double.NaN;
+    private Wave lastMainAimWave;
+    /** GUN-36: margin of the best aim over the fired one that opens the gate; 0 is off. */
+    private double learnGate = 0;
+    private static final int GATE_MIN_WAVES = 40;
+    private static final double GATE_DECAY = 0.98;
+    /** GUN-36: per opponent, the decayed weighted scores of the fired angle and the deterministic best angle. */
+    private final Map<String, double[]> gateScores = new HashMap<>();
+    private final java.util.Set<String> gateOpened = new java.util.HashSet<>();
+
+    /**
+     * GUN-36: with a margin above 0, peak-k and sample-t apply only to an opponent whose wave scores show the best
+     * aim out-scoring the fired one by that margin (relative), over at least {@value #GATE_MIN_WAVES} waves; it then
+     * stays on for the battle.
+     */
+    public void setLearnGate(double margin) {
+        this.learnGate = Math.max(0, margin);
+    }
+
+    private boolean learnGateOn() {
+        return learnGate > 0;
+    }
+
+    private boolean gateOpen(String bot) {
+        return gateOpened.contains(bot);
+    }
+
+    private void gateRecord(String bot, double fired, double best) {
+        double[] g = gateScores.computeIfAbsent(bot, k -> new double[3]);
+        g[0] = g[0] * GATE_DECAY + fired;
+        g[1] = g[1] * GATE_DECAY + best;
+        g[2] += 1;
+        if (g[2] >= GATE_MIN_WAVES && g[0] > 0 && g[1] > (1 + learnGate) * g[0]) gateOpened.add(bot);
     }
 
     /**
@@ -667,14 +710,25 @@ public class GunController {
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
         // Each gun's own choice, whichever gun actually aimed the real bullet.
         // GUN-8: with the TripHammer on, the main candidate's virtual bullet is its aim.
+        mainGun.setSpread(!learnGateOn() || gateOpen(w.botName));
         double mainAngle = tripHammer
             ? tripHammerGun.aim(w, views.get(TripHammerGun.viewName()))
             : mainGun.aim(w, views.get(MainGun.viewName()), myNextLocation, currentTime);
+        mainGun.setSpread(true);
         double asAngle = antiSurferGun.aim(w, views, myNextLocation, currentTime);
         double hybridAngle = hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime);
         double sampledAngle = light
             ? sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation) : Double.NaN;
-        virtualBullets.put(w, new VirtualShot(light, mainAngle, asAngle, hybridAngle, sampledAngle));
+        VirtualShot shot = new VirtualShot(light, mainAngle, asAngle, hybridAngle, sampledAngle);
+        if (learnGateOn() && !tripHammer && !gateOpen(w.botName) && lastMainAimWave != null
+                && lastMainAimWave.botName.equals(w.botName) && !Double.isNaN(lastMainAim)) {
+            // GUN-36: the angle fired and the deterministic best one, scored alike on this wave when it breaks.
+            mainGun.setSpread(false);
+            shot.best = mainGun.aim(w, views.get(MainGun.viewName()), myNextLocation, currentTime);
+            mainGun.setSpread(true);
+            shot.fired = lastMainAim;
+        }
+        virtualBullets.put(w, shot);
 
         // Records exist from the first virtual bullet, so liveVerdict can read them.
         (light ? lightRatings : restRatings).computeIfAbsent(w.botName, k -> new Ratings(undecayed));
@@ -764,6 +818,10 @@ public class GunController {
         score(table.antiSurfer, vb.antiSurfer, hitAngle, tolerance, hitWeight);
         score(table.hybrid, vb.hybrid, hitAngle, tolerance, hitWeight);
         if (vb.light) score(table.sampled, vb.sampled, hitAngle, tolerance, hitWeight);
+        if (!Double.isNaN(vb.fired) && !Double.isNaN(vb.best)) {
+            gateRecord(w.botName, gateScore(vb.fired, hitAngle, tolerance, hitWeight),
+                gateScore(vb.best, hitAngle, tolerance, hitWeight));
+        }
     }
 
     /**
@@ -808,6 +866,11 @@ public class GunController {
     /** GUN-28: bin {@code i} plus half of each neighbour. */
     private static double smoothedBin(double[] h, int i) {
         return h[i] + 0.5 * ((i > 0 ? h[i - 1] : 0) + (i < STATIC_GF_BINS - 1 ? h[i + 1] : 0));
+    }
+
+    private static double gateScore(double angle, double hitAngle, double tolerance, double hitWeight) {
+        double ux = Math.abs(Angles.normalRelativeAngle(angle - hitAngle)) / tolerance;
+        return hitWeight * Math.pow(1.6, -ux);
     }
 
     /** Scores one gun's virtual bullet against the precise intersection; see {@link #scoreVirtualGuns}. */
@@ -1058,6 +1121,8 @@ public class GunController {
     private static final class VirtualShot {
         final boolean light;
         final double main, antiSurfer, hybrid, sampled;
+        /** GUN-36: the fired and best-candidate angles for the learner gate; NaN when not read. */
+        double fired = Double.NaN, best = Double.NaN;
 
         VirtualShot(boolean light, double main, double antiSurfer, double hybrid, double sampled) {
             this.light = light;
