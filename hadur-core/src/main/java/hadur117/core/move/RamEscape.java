@@ -822,18 +822,48 @@ public final class RamEscape {
         double bestTurn = Double.POSITIVE_INFINITY;
         double bestHeading = toMe;
         int total = HEADINGS + 2;
+        // Leg one holds until a tick before the gun is cool, then leg two: the swerve the shot's aim cannot follow.
+        int switchTick = ready == Integer.MAX_VALUE || ready > 12 ? 0 : Math.max(0, ready - 1);
+        double[] leadCost = new double[total];
+        double[] leadRaw = new double[total];
+        int[] leadOrient = new int[total];
+        int leads = 0;
         for (int i = 0; i < total; i++) {
             double raw = i < HEADINGS ? 2 * Math.PI * i / HEADINGS : toMe + (i == HEADINGS ? off : -off);
             for (int orientation = 1; orientation >= -1; orientation -= 2) {
-                double[] r = playEd(me, enemy, raw, orientation);
+                double[] r = playEd(me, enemy, raw, orientation, raw, 0);
                 if (r[1] == 0 && orientation == 1) orientation = -1;
                 double first = battleField.wallSmoothing(me.location, raw, orientation, WALL_STICK);
                 double turn = Double.isNaN(lastHeading) ? 0 : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
-                boolean better = r[0] < best - TIE * 0.05 || (r[0] <= best + TIE * 0.05 && turn < bestTurn);
-                if (better) {
+                leadCost[leads] = r[0];
+                leadRaw[leads] = raw;
+                leadOrient[leads++] = orientation;
+                if (r[0] < best - 0.2 || (r[0] <= best + 0.2 && turn < bestTurn)) {
                     best = Math.min(best, r[0]);
                     bestTurn = turn;
                     bestHeading = first;
+                }
+            }
+        }
+        if (switchTick > 0) {
+            // The leg-one candidates are the best few straight paths; leg two tries every heading.
+            for (int pick = 0; pick < 4; pick++) {
+                int at = -1;
+                for (int k = 0; k < leads; k++) if (leadCost[k] < Double.POSITIVE_INFINITY && (at < 0 || leadCost[k] < leadCost[at])) at = k;
+                if (at < 0) break;
+                double raw = leadRaw[at];
+                int orientation = leadOrient[at];
+                leadCost[at] = Double.POSITIVE_INFINITY;
+                for (int j = 0; j < HEADINGS; j++) {
+                    double raw1 = 2 * Math.PI * j / HEADINGS;
+                    double[] r = playEd(me, enemy, raw, orientation, raw1, switchTick);
+                    double first = battleField.wallSmoothing(me.location, raw, orientation, WALL_STICK);
+                    double turn = Double.isNaN(lastHeading) ? 0 : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
+                    if (r[0] < best - 0.2 || (r[0] <= best + 0.2 && turn < bestTurn)) {
+                        best = Math.min(best, r[0]);
+                        bestTurn = turn;
+                        bestHeading = first;
+                    }
                 }
             }
         }
@@ -842,7 +872,7 @@ public final class RamEscape {
     }
 
     /** RAM-30: one path's expected damage and whether a wall bent it. */
-    private double[] playEd(RobotState me, RobotState enemy, double raw0, int orientation) {
+    private double[] playEd(RobotState me, RobotState enemy, double raw0, int orientation, double raw1, int switchTick) {
         double[] us = step;
         us[0] = me.location.x;
         us[1] = me.location.y;
@@ -868,8 +898,9 @@ public final class RamEscape {
         for (int t = 0; t < HORIZON; t++) {
             at.x = us[0];
             at.y = us[1];
-            double go = battleField.wallSmoothing(at, raw0, orientation, WALL_STICK);
-            if (go != raw0) bent = 1;
+            double rawNow = t < switchTick ? raw0 : raw1;
+            double go = battleField.wallSmoothing(at, rawNow, orientation, WALL_STICK);
+            if (go != rawNow) bent = 1;
             double px = us[0];
             double py = us[1];
             double pvel = us[3];
