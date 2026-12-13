@@ -1,0 +1,21 @@
+# GUN-36 learner-gate panel (name | role | jar): 15 learners the gun's fired angles are learned by, and 5 non-learner controls.
+jk.mega.DrussGT 3.1.20 | learner | jk.mega.DrussGT_3.1.20.jar
+aaa.r.ScalarR 0.005h.053-noshield | learner | aaa.r.ScalarR_0.005h.053-noshield.jar
+frst.Incognito 1.1 | learner | frst.Incognito_1.1.jar
+voidious.Dookious 1.573c | learner | voidious.Dookious_1.573c.jar
+jkong.JKHydra 1.4 | learner | jkong.JKHydra_1.4.jar
+cs.Nene 1.1.0 | learner | cs.Nene_1.1.0.jar
+jk.melee.Neuromancer 7.12 | learner | jk.melee.Neuromancer_7.12.jar
+rsalesc.mega.Knight 0.6.28 | learner | rsalesc.mega.Knight_0.6.28.jar
+pc.Wavelet 1.5 | learner | pc.Wavelet_1.5.jar
+gh.GresSuffurd 0.4.13 | learner | gh.GresSuffurd_0.4.13.jar
+voidious.Diamond 1.8.22 | learner | voidious.Diamond_1.8.22.jar
+dsekercioglu.mega.Raven 3.56j8 | learner | dsekercioglu.mega.Raven_3.56j8.jar
+zyx.mega.YersiniaPestis 3.0 | learner | zyx.mega.YersiniaPestis_3.0.jar
+oog.mega.saguaro.Saguaro 1.1.4 | learner | oog.mega.saguaro.Saguaro_1.1.4.jar
+kc.serpent.WaveSerpent 2.11 | learner | kc.serpent.WaveSerpent_2.11.jar
+sample.Walls | control | -
+sample.Crazy | control | -
+sample.SpinBot | control | -
+nz.jdc.nano.NeophytePattern 1.1 | control | nz.jdc.nano.NeophytePattern_1.1.jar
+nz.jdc.nano.PatternAdept 1.0 | control | nz.jdc.nano.PatternAdept_1.0.jar
