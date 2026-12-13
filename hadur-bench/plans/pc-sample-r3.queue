@@ -1,0 +1,44 @@
+# pc-sample-r3 (BENCH-419): the main gun drawing its shot by density temperature 0.35 from round 3 (GUN-35 gun.sample-t=0.35, gun.sample-from=3) on DrussGT, ScalarR and Incognito, three arms, 24 seeds.
+# Arms (plans/pc-sample-r3.arms): c master 3.26, aa its A/A copy, sr = the two knobs on DrussGT 3.1.20, ScalarR 0.005h.053-noshield and Incognito 1.1 (plans/sample3-sr-lines.txt), laid over master's own lines for them (gun.peak-k 5 or 7 still plays in rounds 0-2).
+# Panel: panel-sample3.txt (3 robots), 24 seeds from 991000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6): these surfers learn where our main gun fires; in rounds 0-2 our fired angles hit as often as the gun's own next-tick angle, and from round 3 the fired angles fall behind (10% v 16-17%), so a deterministic pick is what they learn. Drawing the shot by density temperature from round 3 keeps the early aim and denies the learner a fixed target. Cloud (master without the peak-k lines): 12 seeds from 913000 +3.85 v c (low end +1.35) and +4.76 v aa (low +2.07); lock on 16 fresh seeds from 945000 +4.79 v c (low +2.62) and +3.14 v aa (low +1.39), every robot positive. This card measures it over today's master, which already plays gun.peak-k on all three; the sample replaces the peak pick from round 3.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-35, gun.sample-t and gun.sample-from):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-sample-r3 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-sample-r3
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"gun.sample-from", 0, 34' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in sr; do CONFIG=plans/sample3-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-sample3.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-sample-r3-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-sample-r3-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-sample3.txt --seeds 24 --seed-base 991000 --arms plans/pc-sample-r3.arms --out ${W}-scan --label pc-sample-r3 --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-sample-r3-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-sample-r3-multiarm.md && for a in sr; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-sample-r3-per-robot-$a.md --out-tsv ${OUT}/pc-sample-r3-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-sample-r3-per-robot-$a-$k.md --out-tsv ${OUT}/pc-sample-r3-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-sample-r3-results "Main gun drawing its shot by density temperature 0.35 from round 3: gun.sample-t and gun.sample-from on DrussGT, ScalarR and Incognito, v master and its A/A copy" ${OUT}/pc-sample-r3-livematch.md ${OUT}/pc-sample-r3-multiarm.md ${OUT}/pc-sample-r3-per-robot-sr.md ${OUT}/pc-sample-r3-per-robot-sr-vc.tsv ${OUT}/pc-sample-r3-per-robot-sr-vaa.tsv ${OUT}/pc-sample-r3-arms.tsv.gz
+  after: read
