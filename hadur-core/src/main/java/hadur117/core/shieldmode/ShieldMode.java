@@ -726,6 +726,26 @@ public final class ShieldMode {
         }
     }
 
+    /**
+     * Test (shd.skip-fire): our and the enemy's spots at {@code time}, straight between the scans either side
+     * of it (heading, velocity and side from the earlier one), or null when no scan lies on both sides.
+     */
+    private double[] stateAt(long time) {
+        int a = scanSlotAtOrBefore(time);
+        if (a < 0) return null;
+        if (scanTime[a] == time) return scan[a].clone();
+        int b = -1;
+        for (int n = 0; n < Math.min(scans, HISTORY); n++) {
+            int i = (scans - 1 - n) % HISTORY;
+            if (scanTime[i] > time && (b < 0 || scanTime[i] < scanTime[b])) b = i;
+        }
+        if (b < 0) return null;
+        double w = (double) (time - scanTime[a]) / (scanTime[b] - scanTime[a]);
+        double[] out = scan[a].clone();
+        for (int k = 0; k < 4; k++) out[k] = scan[a][k] + (scan[b][k] - scan[a][k]) * w;
+        return out;
+    }
+
     /** The slot of the latest scan taken at or before {@code time}, or -1 when there is none. */
     private int scanSlotAtOrBefore(long time) {
         int best = -1;
@@ -803,6 +823,16 @@ public final class ShieldMode {
         double[] at = scan[atSlot].clone();
         double[] before = scan[beforeSlot];
         long gap = fireTime - scanTime[atSlot];
+        if (skipFire && (gap > 0 || scanTime[beforeSlot] != fireTime - 1)) {
+            // Test (shd.skip-fire): across missed scans, both spots come from the scans either side of the tick.
+            double[] a2 = stateAt(fireTime);
+            double[] b2 = stateAt(fireTime - 1);
+            if (a2 != null && b2 != null) {
+                at = a2;
+                before = b2;
+                gap = 0;
+            }
+        }
         if (gap > 0) {
             at[2] += Math.sin(at[4]) * at[5] * gap;
             at[3] += Math.cos(at[4]) * at[5] * gap;
