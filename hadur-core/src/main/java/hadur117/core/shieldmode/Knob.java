@@ -175,6 +175,8 @@ public enum Knob {
     GUN_COVER_W("gun.cover-w", 0.05, 1, false),
     /** GUN-37: the least share of the gun's own hit chance a covering angle must keep (0 unless set: any). */
     GUN_COVER_KEEP("gun.cover-keep", 0, 1, false),
+    /** GUN-37: the heaviest bullet power that gets covering angles (0 unless set: any). */
+    GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 

@@ -103,6 +103,22 @@ final class ShadowAvoidance implements ShadowValue {
         return coverKeep;
     }
 
+    private double coverMaxPower;
+
+    /**
+     * GUN-37: limits covering angles to bullets up to this power.
+     *
+     * @param maxPower the heaviest power that gets covering angles, [0, 3]; 0 reads as any
+     */
+    void setCoverMaxPower(double maxPower) {
+        this.coverMaxPower = maxPower > 0 ? Math.min(3.0, maxPower) : 0.0;
+    }
+
+    @Override
+    public double coverMaxPower() {
+        return coverMaxPower;
+    }
+
     /** The most covering angles one interval offers. */
     static final int MAX_COVER = 5;
 

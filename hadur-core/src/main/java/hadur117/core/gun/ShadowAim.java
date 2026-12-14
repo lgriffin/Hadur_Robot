@@ -135,7 +135,8 @@ public final class ShadowAim {
     public static double choose(double gunAngle, Mass mass, double halfWidth, double power,
                                 ShadowValue shadow) {
         if (shadow == null || !shadow.active() || !(halfWidth > 0)) return gunAngle;
-        double[] cover = shadow.coverAngles(power);
+        double maxPower = shadow.coverMaxPower();
+        double[] cover = maxPower > 0 && power > maxPower ? ShadowValue.NO_ANGLES : shadow.coverAngles(power);
         double[] angles = new double[1 + OFFSETS.length + MAX_SAMPLES + cover.length];
         int n = 0;
         angles[n++] = gunAngle;
