@@ -1,0 +1,4 @@
+# BENCH-426 pc-cover-b: JKHydra, Diamond and Nene, in fetch-opponents set form (name | role | jar).
+jkong.JKHydra 1.4 | cover | jkong.JKHydra_1.4.jar
+voidious.Diamond 1.8.22 | cover | voidious.Diamond_1.8.22.jar
+cs.Nene 1.1.0 | cover | cs.Nene_1.1.0.jar
