@@ -1,6 +1,6 @@
 {
  "plan": "pc-range-read",
- "updated": 1797221025.9729712,
+ "updated": 1797221937.133903,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,11 +15,14 @@
    "end": "2026-12-13T22:47:44"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-13T22:47:44"
+   "status": "done",
+   "exit": 0,
+   "seconds": 19707,
+   "end": "2026-12-14T04:16:12"
   },
   "read": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-14T04:16:12"
   },
   "pr": {
    "status": "pending"
@@ -103,8 +106,8 @@
   {
    "step": "scan",
    "started": 1797202064.6551297,
-   "updated": 1797221025.4628356,
-   "elapsed": 18960.80770587921,
+   "updated": 1797221771.7194428,
+   "elapsed": 19707.064313173294,
    "expected": 6912,
    "panel": 192,
    "field": 192,
@@ -136,16 +139,16 @@
     },
     {
      "arm": "bb",
-     "battles": 2303,
+     "battles": 2304,
      "failed": 0,
-     "level": 85.41072206439394,
-     "skips": 1.4663482414242293,
-     "fresh": 2303,
-     "scored": 2303,
-     "diff": 3.870088383838384,
+     "level": 85.40931857638888,
+     "skips": 1.4657118055555556,
+     "fresh": 2304,
+     "scored": 2304,
+     "diff": 3.8686848958333337,
      "n": 192,
-     "ci95": 0.6713438678952067,
-     "half_stop": 1.0275671447375614,
+     "ci95": 0.6714054678578191,
+     "half_stop": 1.027661430394621,
      "scale": 1.0
     }
    ],
@@ -161,20 +164,20 @@
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 664 h before this step started: check it is not stale"
    ],
-   "battles": 6911,
+   "battles": 6912,
    "resumed": 0,
    "failed": 0,
    "disables": 474,
-   "rate": 1072.0,
-   "eta": 3.3582089552238807,
-   "fraction": 0.9998553240740741,
-   "last_battle_age": 31.8371262550354,
+   "rate": 510.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 29.410340547561646,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 6911"
+     "detail": "0 failed of 6912"
     },
     {
      "rule": "dead 8",
@@ -192,11 +195,44 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 1 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 13.85472435248155,
-   "skips_last100": 10.78
+   "skips_mean": 13.852719907407407,
+   "skips_last100": 10.65
+  },
+  {
+   "step": "read",
+   "started": 1797221772.1282904,
+   "updated": 1797221937.13092,
+   "elapsed": 165.0026295185089,
+   "expected": null,
+   "panel": null,
+   "field": null,
+   "multiarm": true,
+   "arms": [],
+   "aa": null,
+   "warnings": [
+    "jobs are in set order (no --shuffle-jobs): running means read the set's first robots"
+   ],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 165.0026295185089,
+   "rules": [
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 3 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
   }
  ]
 }
