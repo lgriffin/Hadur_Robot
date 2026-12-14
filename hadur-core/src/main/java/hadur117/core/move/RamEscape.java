@@ -424,6 +424,15 @@ public final class RamEscape {
     /** RAM-25: no path that turns us round (past a quarter turn off our travel) while the charger is this close, px; 0 off. */
     private double noReverse;
 
+    /** RAM-26: range px inside which a committed charger limits the escape to headings 60-120 degrees off its line, 0 off. */
+    private double lateralRange;
+    private boolean latActive;
+    private double latLine;
+
+    public void setLateralRange(double px) {
+        lateralRange = Math.max(0.0, px);
+    }
+
     /** RAM-22: leave the straight headings out when true. */
     public void setArcOnly(boolean on) {
         arcOnly = on;
@@ -506,7 +515,20 @@ public final class RamEscape {
             readyTime = me.time;
         }
         preBearing = DiaUtils.absoluteBearing(enemy.location, me.location);
+        latActive = false;
+        if (lateralRange > 0 && me.location.distance(enemy.location) < lateralRange && Math.abs(enemy.velocity) >= 6) {
+            double eTravel = Angles.normalAbsoluteAngle(enemy.velocity < 0 ? enemy.heading + Math.PI : enemy.heading);
+            double toUs = DiaUtils.absoluteBearing(enemy.location, me.location);
+            if (Math.abs(Angles.normalRelativeAngle(eTravel - toUs)) < Math.toRadians(30)) {
+                latActive = true;
+                latLine = eTravel;
+            }
+        }
         double heading = choose(me, enemy, bending, hold);
+        if (Double.isNaN(heading) && latActive) {
+            latActive = false;
+            heading = choose(me, enemy, bending, hold);
+        }
         if (Double.isNaN(heading) && hold) heading = choose(me, enemy, bending, false);
         if (Double.isNaN(heading) && sideWant != 0) {
             sideWant = 0;
@@ -552,6 +574,10 @@ public final class RamEscape {
                 if (sideWant != 0 && Math.signum(Angles.normalRelativeAngle(first - preBearing)) != sideWant) continue;
                 // RAM-25: close to the charger, a path that turns us round is left out.
                 if (hold && Math.abs(Angles.normalRelativeAngle(first - travel)) > Math.PI / 2) continue;
+                if (latActive) {
+                    double off = Math.abs(Angles.normalRelativeAngle(first - latLine));
+                    if (off < Math.toRadians(60) || off > Math.toRadians(120)) continue;
+                }
                 double turn = Double.isNaN(lastHeading) ? 0
                     : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
                 boolean better;
@@ -570,7 +596,7 @@ public final class RamEscape {
                 }
             }
         }
-        if (!found && (bending || hold || sideWant != 0)) return Double.NaN;
+        if (!found && (bending || hold || sideWant != 0 || latActive)) return Double.NaN;
         lastHeading = bestHeading;
         return bestHeading;
     }
