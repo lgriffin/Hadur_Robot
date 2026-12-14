@@ -31,6 +31,7 @@ class PcRamrodPlanTest {
         assertTrue(pr.contains("pc-ramrod-per-robot-rb-vc.tsv") && pr.contains("pc-ramrod-per-robot-rb-vaa.tsv") && pr.contains("antiram"), "results PR lists the arm and the hit-rate read");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.26qrb.jar"), "arms file names the jar prep builds");
+        assertTrue(queue.contains("arm_pair.py ${W}-scan/arms.tsv --candidate rb --baseline $b --robots RamRod") && pr.contains("pc-ramrod-pairs.md"), "paired intervals for the pass rule, published");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-ramrod.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "one robot");
