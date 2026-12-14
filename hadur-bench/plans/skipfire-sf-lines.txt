@@ -4,3 +4,6 @@ shd.skip-fire=1 kenran.mega.Pantheist 1.1
 shd.skip-fire=1 oog.nano.Fuatisha 1.1
 shd.skip-fire=1 stelo.MatchupWS 1.2c
 shd.skip-fire=1 cf.mini.Chiva 1.0
+shd.skip-fire=1 TJ.Exupery 1.39
+shd.skip-fire=1 rdt199.Warlord 0.73
+shd.skip-fire=1 shinh.Entangled 0.3

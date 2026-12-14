@@ -5,3 +5,6 @@ kenran.mega.Pantheist 1.1 | shield | kenran.mega.Pantheist_1.1.jar
 oog.nano.Fuatisha 1.1 | shield | oog.nano.Fuatisha_1.1.jar
 stelo.MatchupWS 1.2c | shield | stelo.MatchupWS_1.2c.jar
 cf.mini.Chiva 1.0 | shield | cf.mini.Chiva_1.0.jar
+TJ.Exupery 1.39 | shield | TJ.Exupery_1.39.jar
+rdt199.Warlord 0.73 | shield | rdt199.Warlord_0.73.jar
+shinh.Entangled 0.3 | shield | shinh.Entangled_0.3.jar
