@@ -102,4 +102,33 @@ class ShieldSkipFireTest {
         long again = shieldShot(6, planned);
         assertTrue(again > planned, "on: the shot is planned again and leaves after the skipped tick");
     }
+
+    /** A shot at {@code fireTime} with the scans of {@code missing} lost; the tick its shield bullet leaves, -1 when none. */
+    private long shotAcrossGap(long fireTime, long lastScan, long... missing) {
+        for (long t = 1; t <= lastScan; t++) {
+            boolean lost = false;
+            for (long m : missing) lost |= m == t;
+            if (!lost) scan(t, ENEMY_X);
+        }
+        mode.onEnemyShot(fireTime, 1.0);
+        double gun = 0;
+        double x = MY_X;
+        for (long t = lastScan + 1; t < fireTime + 34; t++) {
+            ShieldMode.Command c = tick(t, x, gun);
+            gun += c.gunTurn;
+            x += c.ahead;
+            if (c.firePower > 0 && !c.attack) return t;
+        }
+        return -1;
+    }
+
+    @Test
+    @Tag("SHIELD-48")
+    @DisplayName("a shot whose firing scans were missed is still shielded from the spots either side")
+    void shieldsAcrossMissedScans() {
+        mode("shd.skip-fire=1 list.Target");
+        assertTrue(shotAcrossGap(6, 7, 5, 6) > 7, "scans 5 and 6 lost: drawn between 4 and 7");
+        mode("shd.skip-fire=1 list.Target");
+        assertTrue(shotAcrossGap(8, 7, 7) > 7, "no scan after the firing tick: the latest scan stands in");
+    }
 }
