@@ -1304,7 +1304,8 @@ public final class ShieldMode {
             // SHIELD-42: a crossing that failed on its tick is planned again while there is time.
             if (cross) p.wave.shieldTried = false;
         } else if (plan != null && s.time > plan.fireTime) {
-            plan.wave.shieldTried = true;
+            // Test (shd.skip-fire): a plan whose fire tick was skipped is planned again while there is time.
+            if (!skipFire) plan.wave.shieldTried = true;
             plan = null;
         }
 
