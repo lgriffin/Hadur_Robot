@@ -329,6 +329,19 @@ public final class ShieldMode {
     private double lateralDirection = 1;
     private Plan plan;
     private long enemyNextFire;
+    /** Test: whether a shot seen across missed scans is dated by the enemy's gun heat. */
+    private boolean skipFire;
+
+    /**
+     * Test (shd.skip-fire): the fire tick of a shot first seen on the scan at {@code now}, with the scan
+     * before it at {@code prevScan}. The bullet left on a tick in [prevScan, now - 1]; across missed scans
+     * the duel's guess is the newest wave it holds, which is the scan before the gap. With the knob on, the
+     * tick the enemy's gun was next cool, held inside that span, stands in for it.
+     */
+    public long resolveFireTime(long guess, long prevScan, long now) {
+        if (!listed || !skipFire || now - prevScan <= 1) return guess;
+        return Math.max(prevScan, Math.min(now - 1, enemyNextFire));
+    }
     private long lastEnemyShot;
     private double lastEnemyPower = 2.0;
     private double coolingRate = 0.1;
@@ -686,6 +699,7 @@ public final class ShieldMode {
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
+            skipFire = cfg.on(Knob.SHD_SKIP_FIRE, false);
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
