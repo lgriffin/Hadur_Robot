@@ -1,0 +1,4 @@
+# pc-skipfire (BENCH-428) arms: c master 3.26, aa its A/A copy, sf = shd.skip-fire=1 on R2d2 and Mjolnir.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+sf | hadur117.Hadur 3.26qsf | bisect/hadur117.Hadur_3.26qsf.jar
