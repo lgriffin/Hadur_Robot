@@ -325,7 +325,78 @@ public class MoveController {
     /** MOVE-16: the view's weight in the danger average: its own, times its multiplier when on. */
     private double effectiveWeight(int i) {
         KnnView<TimestampedGuessFactor> view = views.get(i);
-        return view.weight;
+        return view.weight * viewLearnMultiplier(i);
+    }
+
+    /** MOVE-110: the exponent of each view's learned weight multiplier; 0 is off. */
+    private double viewLearn;
+
+    /** MOVE-110: each view's decayed mean density at the guess factors where bullets hit us. */
+    private double[] viewHitScore = new double[0];
+
+    /** MOVE-110: how fast a view's score forgets (per hit). */
+    private static final double VIEW_LEARN_DECAY = 0.9;
+
+    /**
+     * MOVE-110: weights each danger view by the density it put where bullets hit us, to this power.
+     *
+     * @param exponent the power on a view's score over the mean score; 0 or less turns it off
+     */
+    public void setViewLearn(double exponent) {
+        this.viewLearn = Math.max(0, exponent);
+    }
+
+    /** MOVE-110: the view's weight multiplier from its hit score against the mean of the views that have one; 1 when off. */
+    private double viewLearnMultiplier(int i) {
+        if (viewLearn <= 0 || i >= viewHitScore.length || viewHitScore[i] <= 0) return 1.0;
+        double sum = 0;
+        int n = 0;
+        for (double s : viewHitScore) {
+            if (s > 0) {
+                sum += s;
+                n++;
+            }
+        }
+        if (n < 2) return 1.0;
+        double ratio = viewHitScore[i] / (sum / n);
+        return Math.min(4.0, Math.max(0.25, Math.pow(ratio, viewLearn)));
+    }
+
+    /**
+     * MOVE-110: scores each view by the density it gave the guess factor a bullet hit us at, as a
+     * share of the view's own mass, forgetting old hits.
+     */
+    private void scoreViewsOnHit(Wave w, Wave.Intersection intersection) {
+        int n = views.size();
+        if (viewHitScore.length < n) viewHitScore = Arrays.copyOf(viewHitScore, n);
+        double[] estimate = viewEstimate();
+        List<double[]> segments = w.transmission(intersection);
+        try {
+            validateCache(w, FORENSICS_CACHE);
+            for (int i = 0; i < n; i++) {
+                KnnView<TimestampedGuessFactor> view = views.get(i);
+                if (view.effectiveSize() == 0 || !viewOn(view, estimate)) continue;
+                List<KdTree.Entry<TimestampedGuessFactor>> neighbors =
+                    getNearestNeighbors(view, w, FORENSICS_CACHE);
+                double[] decay = view.getDecayWeights(neighbors);
+                double density = 0;
+                double mass = 0;
+                for (int k = 0; k < decay.length; k++) {
+                    KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
+                    double scanWeight = decay[k]
+                        / Math.sqrt(Math.max(entry.distance, MIN_DISTANCE)) * entry.value.weight();
+                    double angle = DiaUtils.normalizeAngle(
+                        w.firingAngle(entry.value.guessFactor), intersection.angle);
+                    density += scanWeight * kernel(angle, viewBandwidth(view, intersection.bandwidth), segments);
+                    mass += scanWeight;
+                }
+                double share = mass > 0 ? density / mass : 0;
+                viewHitScore[i] = (viewHitScore[i] > 0 ? viewHitScore[i] * VIEW_LEARN_DECAY : 0) + share + 1e-6;
+            }
+        } finally {
+            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
+            cacheOwners.remove(FORENSICS_CACHE);
+        }
     }
 
     /**
@@ -973,6 +1044,7 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
+        if (viewLearn > 0 && w.hitByBullet && !w.bulletHitBullet) scoreViewsOnHit(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
             shotDodger.observePass(w.simpleAims(), intersection.angle, intersection.bandwidth);
