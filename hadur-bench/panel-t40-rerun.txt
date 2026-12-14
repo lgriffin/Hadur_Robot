@@ -1,0 +1,2 @@
+jkong.JKHydra 1.4 | rank6-band1 | jkong.JKHydra_1.4.jar
+kc.serpent.WaveSerpent 2.11 | rank18-band2 | kc.serpent.WaveSerpent_2.11.jar
