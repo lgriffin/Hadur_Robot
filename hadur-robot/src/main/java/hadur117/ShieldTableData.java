@@ -2101,6 +2101,9 @@ final class ShieldTableData {
             "gun.peak-k=7 aaa.r.ScalarR 0.005h.053-noshield", // +4.1
             // pc-peak-k-pulsar (BENCH-416, PR #1610): gun.peak-k=5 on PulsarMax; 144 PC seeds, +3.67 over master (low end +1.03) and +4.49 over its A/A copy (low +1.70)
             "gun.peak-k=5 pulsar.PulsarMax 0.8.9", // +3.7
+            // pc-cover (BENCH-421, PR #1626): covering angles as shadow-aim candidates that keep half the gun's hit chance (GUN-37); 24 PC seeds, ScalarR +4.80 over master (low end +1.35) and +6.13 over its A/A copy (low +3.49), DrussGT +5.05 (low +1.72) and +4.13 (low +0.71)
+            "gun.cover=3,gun.cover-keep=0.5 aaa.r.ScalarR 0.005h.053-noshield", // +4.8
+            "gun.cover=3,gun.cover-keep=0.5 jk.mega.DrussGT 3.1.20", // +5.1
             // pc-locks round 76 (BENCH-414, PR #1583): 48 fresh PC seeds; +0.63 v c, +0.66 v its A/A copy (pick interval above 0)
             "mov.head-on=1 ms.Ares 0.19", // +0.6
             // pc-ram-rule (BENCH-418, PR #1601): the timed charger escape inside 150 px at 126 degrees (RAM-29); 24 fresh PC seeds, A/A copy inside its band; banked where the charger's own low end is above 0 against master and its A/A copy
