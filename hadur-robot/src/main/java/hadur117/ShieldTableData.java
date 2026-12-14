@@ -2113,6 +2113,8 @@ final class ShieldTableData {
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 mn.nano.perceptual.Impact 1.3.0", // +0.9
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 oog.nano.Caligula 1.15", // +2.1
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 wompi.Kowari 1.6", // +2.1
+            // pc-ramrod (BENCH-422, PR #1631): the same rule on the charger learner RamRod; 48 fresh PC seeds, +1.93 v master and +2.13 v its A/A copy (95% half width 0.76 on both), A/A copy inside its band
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 radnor.RamRod 1.0", // +1.9
         };
     }
 }
