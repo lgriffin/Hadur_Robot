@@ -1,0 +1,2 @@
+mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 sheldor.nano.Sabreur 1.1.2
+mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 sheldor.nano.SabreuseNano 1.1
