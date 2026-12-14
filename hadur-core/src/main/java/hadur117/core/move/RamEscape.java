@@ -424,6 +424,22 @@ public final class RamEscape {
     /** RAM-25: no path that turns us round (past a quarter turn off our travel) while the charger is this close, px; 0 off. */
     private double noReverse;
 
+    /** RAM-32: ticks each candidate is played for the keep-out count, past the usual horizon. */
+    static final int KEEP_TICKS = 60;
+    /** RAM-32: closest-approach px a path loses for each tick it spends inside the keep range. */
+    static final double KEEP_COST = 4.0;
+    /** RAM-32: the range in px the escape tries to keep the charger beyond over {@link #KEEP_TICKS} ticks, 0 off. */
+    private double keepRange;
+
+    /**
+     * RAM-32: price each tick a path spends within {@code px} of the charger over the next {@link #KEEP_TICKS} ticks,
+     * so the escape leaves the approach that ends pinned against a wall; the charger's shots land almost only from
+     * contact range. 0 switches it off.
+     */
+    public void setKeepRange(double px) {
+        keepRange = Math.max(0.0, px);
+    }
+
     /** RAM-22: leave the straight headings out when true. */
     public void setArcOnly(boolean on) {
         arcOnly = on;
@@ -610,6 +626,8 @@ public final class RamEscape {
         double penalty = 0;
         double wallShort = 0;
         int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
+        if (keepRange > 0) ticks = Math.max(ticks, KEEP_TICKS);
+        int contact = 0;
         for (int t = 0; t < ticks; t++) {
             at.x = us[0];
             at.y = us[1];
@@ -635,8 +653,9 @@ public final class RamEscape {
                     penalty = hitPenalty(hits) + learnedPenalty(learned);
                 }
             }
+            if (keepRange > 0 && Point2D.distance(us[0], us[1], ex, ey) < keepRange) contact++;
             if (t >= HORIZON) {
-                if (min - penalty < floor) return null;
+                if (min - penalty - KEEP_COST * contact < floor) return null;
                 continue;
             }
             if (wallPad > 0) {
@@ -645,10 +664,10 @@ public final class RamEscape {
             }
             double d = Point2D.distance(us[0], us[1], ex, ey);
             min = Math.min(min, d);
-            if (min < floor || min - penalty - wallShort < floor) return null;
+            if (min < floor || min - penalty - wallShort - KEEP_COST * contact < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / HORIZON, bent};
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort - KEEP_COST * contact, sum / HORIZON, bent};
     }
 
     /**
