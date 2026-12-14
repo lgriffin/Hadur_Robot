@@ -72,6 +72,15 @@ public interface ShadowValue {
         return 0.0;
     }
 
+    /**
+     * GUN-37: the heaviest bullet power for which covering angles are offered (0: any power).
+     *
+     * @return a power in [0, 3]
+     */
+    default double coverMaxPower() {
+        return 0.0;
+    }
+
     /** No covering angles. */
     double[] NO_ANGLES = new double[0];
 }

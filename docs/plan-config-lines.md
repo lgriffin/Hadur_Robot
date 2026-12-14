@@ -85,6 +85,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.cover` | 0 to 5, whole | covering angles each published surf interval offers the shadow aim: firing angles whose bullet meets an enemy bullet bound for our planned place, scored by the shadow aim's own value rule (0: none) | none |
 | Gun | `gun.cover-w` | 0.05 to 1 | with `gun.cover`, the share of a covering angle's saving that counts against the hit it gives up (1) | none |
 | Gun | `gun.cover-keep` | 0 to 1 | with `gun.cover`, the least share of the gun's own hit chance a covering angle must keep to be a candidate (0: any) | none |
+| Gun | `gun.cover-pmax` | 0 to 3 | with `gun.cover`, the heaviest bullet power that gets covering angles, so 0.7 covers only tiny shots (0: any power) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |

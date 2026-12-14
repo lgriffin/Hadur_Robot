@@ -1949,6 +1949,7 @@ public final class DuelController {
         // GUN-37: off (0) unless the line sets it.
         shadowAvoidance.setCover((int) c.get(Knob.GUN_COVER, 0));
         shadowAvoidance.setCoverTrade(c.get(Knob.GUN_COVER_W, 1), c.get(Knob.GUN_COVER_KEEP, 0));
+        shadowAvoidance.setCoverMaxPower(c.get(Knob.GUN_COVER_PMAX, 0));
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
