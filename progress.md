@@ -1,13 +1,13 @@
 # Queue pc-range-read: progress
 
-Updated 2026-12-14 04:18:57 PC time (04:18 UTC), runner pid 105476.
+Updated 2026-12-14 04:26:26 PC time (04:26 UTC), runner pid 105476.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 15 min
 - `scan` done, exit 0 in 5.5 h
-- `read` running
-- `pr` pending
-- `clean` pending
+- `read` done, exit 0 in 10 min
+- `pr` done, exit 0 in 0 min
+- `clean` done, exit 0 in 0 min
 
 ### livematch
 
@@ -60,23 +60,17 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### read
 
-**0 battles**, 0 failed. Running 3 min. Last battle 3 min ago.
+**0 battles**, 0 failed. Running 10 min. Last battle 10 min ago.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `stall 60m` | halt | ok | last battle 3 min ago |
+| `stall 60m` | halt | ok | last battle 10 min ago |
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-22:47:44 watching scan: 4 stop rule(s)
-23:02:48 progress scan: 416/6912 (6%) battles, 1657/h, ETA 3.9 h, 0 failed, skips 0.3/battle (last 100), aa +0.14, bb +2.62
-23:33:07 progress scan: 1117/6912 (16%) battles, 1392/h, ETA 4.2 h, 0 failed, skips 16.9/battle (last 100), aa +0.16, bb +3.61
-00:03:27 progress scan: 1786/6912 (26%) battles, 1312/h, ETA 3.9 h, 0 failed, skips 11.9/battle (last 100), aa +0.00, bb +3.71
-00:33:51 progress scan: 2467/6912 (36%) battles, 1342/h, ETA 3.3 h, 0 failed, skips 14.3/battle (last 100), aa +0.03, bb +3.77
-01:04:10 progress scan: 3162/6912 (46%) battles, 1368/h, ETA 2.7 h, 0 failed, skips 11.2/battle (last 100), aa +0.11, bb +3.88
 01:34:31 progress scan: 3807/6912 (55%) battles, 1274/h, ETA 2.4 h, 0 failed, skips 15.0/battle (last 100), aa +0.08, bb +3.89
 02:04:52 progress scan: 4426/6912 (64%) battles, 1224/h, ETA 2.0 h, 0 failed, skips 14.2/battle (last 100), aa -0.04, bb +3.90
 02:35:11 progress scan: 5086/6912 (74%) battles, 1304/h, ETA 1.4 h, 0 failed, skips 22.2/battle (last 100), aa +0.03, bb +3.94
@@ -86,4 +80,10 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 04:16:12 scan exit=0 in 19707 s
 04:16:12 start read
 04:16:12 watching read: 1 stop rule(s)
+04:25:52 read exit=0 in 580 s
+04:25:52 start pr
+04:25:59 pr exit=0 in 7 s
+04:25:59 start clean
+04:26:26 clean exit=0 in 26 s
+04:26:26 ALLDONE
 ```

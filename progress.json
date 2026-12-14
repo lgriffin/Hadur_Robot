@@ -1,6 +1,6 @@
 {
  "plan": "pc-range-read",
- "updated": 1797221937.133903,
+ "updated": 1797222386.1028216,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,14 +21,22 @@
    "end": "2026-12-14T04:16:12"
   },
   "read": {
-   "status": "running",
-   "start": "2026-12-14T04:16:12"
+   "status": "done",
+   "exit": 0,
+   "seconds": 580,
+   "end": "2026-12-14T04:25:52"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-14T04:25:59"
   },
   "clean": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 26,
+   "end": "2026-12-14T04:26:26"
   }
  },
  "watched": [
@@ -204,8 +212,8 @@
   {
    "step": "read",
    "started": 1797221772.1282904,
-   "updated": 1797221937.13092,
-   "elapsed": 165.0026295185089,
+   "updated": 1797222352.6053925,
+   "elapsed": 580.4771020412445,
    "expected": null,
    "panel": null,
    "field": null,
@@ -222,13 +230,13 @@
    "rate": null,
    "eta": null,
    "fraction": null,
-   "last_battle_age": 165.0026295185089,
+   "last_battle_age": 580.4771020412445,
    "rules": [
     {
      "rule": "stall 60m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 3 min ago"
+     "detail": "last battle 10 min ago"
     }
    ],
    "skips_mean": null,
