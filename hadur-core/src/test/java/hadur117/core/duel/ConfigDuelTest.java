@@ -189,6 +189,15 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("MOVE-110")
+    @DisplayName("a view-learn line changes nothing while no bullet has hit us")
+    void viewLearnWaitsForHits() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen learned = play(List.of("config: mov.view-learn=3 a.B"), 1);
+        assertEquals(plain.mostFired(), learned.mostFired(), 1e-9, "no hit yet, so every view keeps its own weight");
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {

@@ -127,6 +127,8 @@ public enum Knob {
     /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */
     /** MOVE-109: adds a hit view on the wall-aware feature space (in-field escape angle and wall-stick bend ahead and behind) at this weight (0 when not set: off; the recent views carry 100). */
     MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
+    /** MOVE-110: weights each danger view by the density it put where bullets hit us, to this power (0 when not set: off). */
+    MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

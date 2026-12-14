@@ -111,6 +111,29 @@ class HitForensicsTest {
     }
 
     @Test
+    @Tag("MOVE-110")
+    @DisplayName("a view that put more of its mass where bullets hit gets a larger weight, held between a quarter and four")
+    void viewLearnWeighsTheViewsByHits() {
+        MoveController m = SurfOpeningTest.controller();
+        double[] s = new double[MoveController.SAMPLE_WIDTH];
+        s[12] = 0.5;
+        for (int i = 0; i < 7; i++) m.seed(s, new SeedWeight(0.5));
+        Wave w = DangerIntegrationTest.wave(1.95, 400, 450);
+        Wave.Intersection at = new Wave.Intersection(w.firingAngle(0.5), 0.1);
+        assertEquals(1.0, m.viewLearnMultiplier(0), 1e-12, "off: no change");
+        m.setViewLearn(3);
+        m.scoreViewsOnHit(w, at);
+        assertTrue(m.viewHitScore.length > 0);
+        for (int i = 0; i < m.viewHitScore.length; i++) {
+            assertEquals(1.0, m.viewLearnMultiplier(i), 4.0, "within the clamp");
+            assertTrue(m.viewLearnMultiplier(i) >= 0.25 && m.viewLearnMultiplier(i) <= 4.0);
+        }
+        m.viewHitScore[0] = 1.0;
+        m.viewHitScore[1] = 0.1;
+        assertTrue(m.viewLearnMultiplier(0) > m.viewLearnMultiplier(1));
+    }
+
+    @Test
     @Tag("MOVE-10")
     @DisplayName("each option is marked hit or missed by the bullet, the one taken in capitals")
     void optionFlags() {
