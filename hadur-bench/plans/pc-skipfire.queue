@@ -1,0 +1,43 @@
+# pc-skipfire (BENCH-428): SHIELD-48 shd.skip-fire=1 (keep the shield through skipped turns) at a tight turn time, on ahf.r2d2.R2d2 and kenran.mega.Pantheist, oog.nano.Fuatisha, stelo.MatchupWS, cf.mini.Chiva, TJ.Exupery, rdt199.Warlord and shinh.Entangled (the eight leads) and bvh.mini.Mjolnir (a near miss riding along), one arm, 48 seeds.
+# Arms (plans/pc-skipfire.arms): c master 3.26, aa its A/A copy, sf = shd.skip-fire=1 on all nine robots (plans/skipfire-sf-lines.txt, one line each).
+# Panel: panel-skipfire.txt (9 robots), 48 fresh seeds from 976000, 35 rounds at a CPU constant of 1,500,000 ns (the tight turn time where the shield loses intercepts to skipped turns), no truth logs: 3 x 9 x 48 = 1296 battles, plus the live-match check; allow about 4.5 hours.
+#
+# Why it should win (PC card rule of 2026-11-03; ledger C3 shield): at 1.5M the shield on R2d2, Musashi and the like loses intercepts because skipped turns drop the fire tick; the knob keeps the shield mode through a skipped turn. Cloud at the 1.5M constant, R2d2 over 28 seeds (12 + 16 fresh): +2.03 (low end +1.13) v master, +1.12 (+0.25) v its A/A copy. Across all 8 shield robots there was no field lock (+0.72, lo -0.34), so only R2d2, Pantheist, Fuatisha, MatchupWS, Chiva, Exupery, Warlord and Entangled are leads (Exupery, Warlord and Entangled over 28 seeds at 1.5M: +1.56 / +1.76 / +1.25 v c, +1.79 / +1.64 / +1.70 v A/A, each low end above 0; Exupery on top of its banked shd.cross=1 line) (Chiva over 60 seeds: +2.01, lo +1.00 v c; +1.16, lo +0.45 v A/A) (Fuatisha over 44 seeds: +2.78, lo +1.02 v c; +2.13, lo +0.28 v A/A; MatchupWS: +2.75, lo +1.25 v c; +2.14, lo +0.63 v A/A) (Pantheist over 28 seeds at 1.5M: +2.22, lo +0.90 v c; +2.48, lo +1.39 v A/A; its rerun alone lo -0.13 v c); Mjolnir (+2.4 v A/A) and Holden (+2.3) were near misses and Mjolnir rides along as a free read. At the pin (3.27M) there are almost no skips, so the knob cannot show there: the live-like constant is the test.
+# Pass rule, fixed before any PC battle: per robot, the share of sf over c and over aa has the 95% low end above 0 on both and the A/A copy is inside its band; a robot that misses stays off.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable here, so the scan has no skips rule. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with SHIELD-48 merged):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-skipfire --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-skipfire
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'shd.skip-fire' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in sf; do CONFIG=plans/skipfire-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-skipfire.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-skipfire-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-skipfire-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --cpu-constant 1500000 --no-truth-log --set panel-skipfire.txt --seeds 48 --seed-base 976000 --arms plans/pc-skipfire.arms --out ${W}-scan --label pc-skipfire --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-skipfire-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-skipfire-multiarm.md && for a in sf; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-skipfire-per-robot-$a.md --out-tsv ${OUT}/pc-skipfire-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-skipfire-per-robot-$a-$k.md --out-tsv ${OUT}/pc-skipfire-per-robot-$a-$k.tsv || exit 1; done; done && rm -f ${OUT}/pc-skipfire-pairs.md && for b in c aa; do python3 tools/arm_pair.py ${W}-scan/arms.tsv --candidate sf --baseline $b --robots R2d2 Pantheist Fuatisha MatchupWS Chiva Exupery Warlord Entangled Mjolnir --out ${OUT}/pc-skipfire-pairs.md || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-skipfire-results "Shield: keep the shield through skipped turns (shd.skip-fire=1) at the tight turn time, on R2d2, Pantheist, Fuatisha, MatchupWS, Chiva, Exupery, Warlord, Entangled and Mjolnir, v master and its A/A copy" ${OUT}/pc-skipfire-livematch.md ${OUT}/pc-skipfire-multiarm.md ${OUT}/pc-skipfire-per-robot-sf.md ${OUT}/pc-skipfire-per-robot-sf-vc.tsv ${OUT}/pc-skipfire-per-robot-sf-vaa.tsv ${OUT}/pc-skipfire-arms.tsv.gz ${OUT}/pc-skipfire-pairs.md
+  after: read

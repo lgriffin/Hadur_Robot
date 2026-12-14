@@ -177,6 +177,8 @@ public enum Knob {
     GUN_COVER_W("gun.cover-w", 0.05, 1, false),
     /** GUN-37: the least share of the gun's own hit chance a covering angle must keep (0 unless set: any). */
     GUN_COVER_KEEP("gun.cover-keep", 0, 1, false),
+    /** GUN-37: the heaviest bullet power that gets covering angles (0 unless set: any). */
+    GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 
@@ -196,6 +198,8 @@ public enum Knob {
     SHD_CROSSV("shd.crossv", 0, 1, true),
     /** SHIELD-45: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
     SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
+    /** SHIELD-48: 1 keeps the shield through skipped turns: a shot seen across missed scans is dated by the enemy's gun heat and based on spots drawn between the scans either side, and a shield shot whose fire tick was skipped is planned again (off when not set). */
+    SHD_SKIP_FIRE("shd.skip-fire", 0, 1, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);

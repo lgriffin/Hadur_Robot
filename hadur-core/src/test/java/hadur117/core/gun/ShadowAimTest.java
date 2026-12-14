@@ -190,6 +190,24 @@ class ShadowAimTest {
 
     @Test
     @Tag("GUN-37")
+    @DisplayName("gun.cover-pmax offers covering angles only up to that bullet power")
+    void coverStopsAtTheMaxPower() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        double coverAt = 1.5;
+        DoubleUnaryOperator saved = a -> Math.abs(a - coverAt) < 1e-6 ? 2.0 : 0.0;
+        ShadowValue capped = new ShadowValue() {
+            @Override public boolean active() { return true; }
+            @Override public double ceiling(double power) { return 2; }
+            @Override public double avoided(double angle, double power) { return saved.applyAsDouble(angle); }
+            @Override public double[] coverAngles(double power) { return new double[] {coverAt}; }
+            @Override public double coverMaxPower() { return 0.7; }
+        };
+        assertEquals(coverAt, ShadowAim.choose(1.0, mass, HALF, 0.5, capped), 1e-12, "a tiny shot is covered");
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, capped), 0.0, "a full-power shot is not");
+    }
+
+    @Test
+    @Tag("GUN-37")
     @DisplayName("a covering angle far from the gun's mass is fired when what it saves beats the hit it gives up")
     void coverAngleIsACandidate() {
         ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
