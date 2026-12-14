@@ -1,6 +1,6 @@
 # Queue pc-aps-check4: progress
 
-Updated 2026-12-14 21:36:00 PC time (21:36 UTC), runner pid 148820.
+Updated 2026-12-14 21:51:18 PC time (21:51 UTC), runner pid 148820.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
@@ -34,32 +34,31 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### census
 
-**4851 of 7272 battles** (67%), 0 failed. Running 5.4 h, 750 battles/h, about 3.2 h left (ends ~00:49 PC time). Last battle 0 min ago.
-Skipped turns a battle: 38.5 overall, first 100 35.5, last 100 40.8; engine disables 1989.
+**5056 of 7272 battles** (70%), 0 failed. Running 5.6 h, 798 battles/h, about 2.8 h left (ends ~00:37 PC time). Last battle 0 min ago.
+Skipped turns a battle: 38.5 overall, first 100 35.5, last 100 40.0; engine disables 2073.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1618 | 0 | 94.39 | - | - | - | 39.8 |
-| aa | 1615 | 0 | 94.37 | -0.02 (1065 robots) | ±0.17 | -0.29 .. +0.24 | 38.1 |
-| m | 1618 | 0 | 94.48 | +0.10 (1065 robots) | ±0.16 | -0.14 .. +0.34 | 37.5 |
+| c | 1687 | 0 | 94.41 | - | - | - | 40.0 |
+| aa | 1686 | 0 | 94.40 | -0.02 (1091 robots) | ±0.17 | -0.28 .. +0.24 | 38.0 |
+| m | 1683 | 0 | 94.47 | +0.07 (1089 robots) | ±0.15 | -0.17 .. +0.30 | 37.4 |
 
 APS = mean difference over the robots read x 1212 panel robots / 1217 pairings.
-A/A: aa - c -0.02 pts over 1065 robots; 1% band ±0.29 (inside).
+A/A: aa - c -0.02 pts over 1091 robots; 1% band ±0.28 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 4851 |
+| `fails 30` | halt | ok | 0 failed of 5056 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c aa` | halt | ok | 41.4 a battle over the last 200 (first 200: 35.1) |
+| `skips 60 over 200 arms c aa` | halt | ok | 40.9 a battle over the last 200 (first 200: 35.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `aa after 20%` | halt | ok | aa - c -0.02 pts over 1065 robots, stop band ±0.34 |
+| `aa after 20%` | halt | ok | aa - c -0.02 pts over 1091 robots, stop band ±0.33 |
 
-Stopping now would leave 2421 battles unrun (about 3.2 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 2216 battles unrun (about 2.8 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-16:05:13 watching livematch: 3 stop rule(s)
 16:05:35 progress livematch: 6/124 (5%) battles, 977/h, ETA 7 min, 0 failed, skips 7.2/battle (last 100)
 16:13:24 livematch exit=0 in 491 s
 16:13:24 start census
@@ -74,4 +73,5 @@ Stopping now would leave 2421 battles unrun (about 3.2 h); every battle already 
 20:08:12 progress census: 3669/7272 (50%) battles, 854/h, ETA 4.2 h, 0 failed, skips 38.9/battle (last 100), aa -0.02, m +0.07
 20:38:36 progress census: 4121/7272 (57%) battles, 902/h, ETA 3.5 h, 0 failed, skips 35.3/battle (last 100), aa -0.04, m +0.09
 21:08:50 progress census: 4510/7272 (62%) battles, 776/h, ETA 3.6 h, 0 failed, skips 45.8/battle (last 100), aa -0.05, m +0.08
+21:39:01 progress census: 4887/7272 (67%) battles, 752/h, ETA 3.2 h, 0 failed, skips 44.7/battle (last 100), aa -0.02, m +0.09
 ```
