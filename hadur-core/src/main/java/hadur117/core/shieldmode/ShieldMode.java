@@ -329,6 +329,21 @@ public final class ShieldMode {
     private double lateralDirection = 1;
     private Plan plan;
     private long enemyNextFire;
+    /** SHIELD-48: whether the shield holds through skipped turns (shd.skip-fire). */
+    private boolean skipFire;
+    /** SHIELD-48: the wave whose planned fire tick was skipped, while it waits to be planned again. */
+    private EnemyWave overdue;
+
+    /**
+     * SHIELD-48 (shd.skip-fire): the fire tick of a shot first seen on the scan at {@code now}, with the scan
+     * before it at {@code prevScan}. The bullet left on a tick in [prevScan, now - 1]; across missed scans
+     * the duel's guess is the newest wave it holds, which is the scan before the gap. With the knob on, the
+     * tick the enemy's gun was next cool, held inside that span, stands in for it.
+     */
+    public long resolveFireTime(long guess, long prevScan, long now) {
+        if (!listed || !skipFire || now - prevScan <= 1) return guess;
+        return Math.max(prevScan, Math.min(now - 1, enemyNextFire));
+    }
     private long lastEnemyShot;
     private double lastEnemyPower = 2.0;
     private double coolingRate = 0.1;
@@ -488,6 +503,7 @@ public final class ShieldMode {
         this.round = round;
         scans = 0;
         waves.clear();
+        overdue = null;
         ownBullets.clear();
         plan = null;
         // Every gun starts a round at heat 3.0.
@@ -686,6 +702,7 @@ public final class ShieldMode {
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
+            skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -710,6 +727,26 @@ public final class ShieldMode {
             announced = true;
             telemetry.emit("SH," + round + "," + time + ",on");
         }
+    }
+
+    /**
+     * SHIELD-48 (shd.skip-fire): our and the enemy's spots at {@code time}, straight between the scans either side
+     * of it (heading, velocity and side from the earlier one), or null when no scan lies on both sides.
+     */
+    double[] stateAt(long time) {
+        int a = scanSlotAtOrBefore(time);
+        if (a < 0) return null;
+        if (scanTime[a] == time) return scan[a].clone();
+        int b = -1;
+        for (int n = 0; n < Math.min(scans, HISTORY); n++) {
+            int i = (scans - 1 - n) % HISTORY;
+            if (scanTime[i] > time && (b < 0 || scanTime[i] < scanTime[b])) b = i;
+        }
+        if (b < 0) return null;
+        double w = (double) (time - scanTime[a]) / (scanTime[b] - scanTime[a]);
+        double[] out = scan[a].clone();
+        for (int k = 0; k < 4; k++) out[k] = scan[a][k] + (scan[b][k] - scan[a][k]) * w;
+        return out;
     }
 
     /** The slot of the latest scan taken at or before {@code time}, or -1 when there is none. */
@@ -789,6 +826,16 @@ public final class ShieldMode {
         double[] at = scan[atSlot].clone();
         double[] before = scan[beforeSlot];
         long gap = fireTime - scanTime[atSlot];
+        if (skipFire && (gap > 0 || scanTime[beforeSlot] != fireTime - 1)) {
+            // SHIELD-48 (shd.skip-fire): across missed scans, both spots come from the scans either side of the tick.
+            double[] a2 = stateAt(fireTime);
+            double[] b2 = stateAt(fireTime - 1);
+            if (a2 != null && b2 != null) {
+                at = a2;
+                before = b2;
+                gap = 0;
+            }
+        }
         if (gap > 0) {
             at[2] += Math.sin(at[4]) * at[5] * gap;
             at[3] += Math.cos(at[4]) * at[5] * gap;
@@ -1260,12 +1307,21 @@ public final class ShieldMode {
             // SHIELD-42: a crossing that failed on its tick is planned again while there is time.
             if (cross) p.wave.shieldTried = false;
         } else if (plan != null && s.time > plan.fireTime) {
-            plan.wave.shieldTried = true;
+            // SHIELD-48 (shd.skip-fire): a plan whose fire tick was skipped is planned again while there is time.
+            if (!skipFire) plan.wave.shieldTried = true;
+            else overdue = plan.wave;
             plan = null;
         }
 
         EnemyWave threat = nextThreat(s);
         if (threat != null) plan = buildPlan(threat, s);
+        if (plan == null && threat != null && threat == overdue) {
+            // SHIELD-48: a skipped shot that can no longer be planned gives way to the next threat.
+            threat.shieldTried = true;
+            overdue = null;
+            threat = nextThreat(s);
+            if (threat != null) plan = buildPlan(threat, s);
+        }
         if (plan != null) {
             double gunTurn = Angles.normalRelativeAngle(plan.angle - s.gunHeading);
             if (s.time == plan.fireTime - 1) {

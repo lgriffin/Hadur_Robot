@@ -93,6 +93,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
 | Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |
 | Shield mode | `shd.aim-bail` | 1 to 5, whole | SHIELD-45: off-aim hits among a round's first 8 enemy bullets that hand the round to the duel, whose later hits then skip the battle exit (off) | none |
+| Shield mode | `shd.skip-fire` | 0 or 1 | SHIELD-48: across skipped turns, date a shot by the enemy's gun heat, draw its base spots between the scans either side, and plan a shield shot again when its fire tick was skipped (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
