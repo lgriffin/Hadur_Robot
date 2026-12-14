@@ -329,11 +329,11 @@ public final class ShieldMode {
     private double lateralDirection = 1;
     private Plan plan;
     private long enemyNextFire;
-    /** Test: whether a shot seen across missed scans is dated by the enemy's gun heat. */
+    /** SHIELD-48: whether the shield holds through skipped turns (shd.skip-fire). */
     private boolean skipFire;
 
     /**
-     * Test (shd.skip-fire): the fire tick of a shot first seen on the scan at {@code now}, with the scan
+     * SHIELD-48 (shd.skip-fire): the fire tick of a shot first seen on the scan at {@code now}, with the scan
      * before it at {@code prevScan}. The bullet left on a tick in [prevScan, now - 1]; across missed scans
      * the duel's guess is the newest wave it holds, which is the scan before the gap. With the knob on, the
      * tick the enemy's gun was next cool, held inside that span, stands in for it.
@@ -727,10 +727,10 @@ public final class ShieldMode {
     }
 
     /**
-     * Test (shd.skip-fire): our and the enemy's spots at {@code time}, straight between the scans either side
+     * SHIELD-48 (shd.skip-fire): our and the enemy's spots at {@code time}, straight between the scans either side
      * of it (heading, velocity and side from the earlier one), or null when no scan lies on both sides.
      */
-    private double[] stateAt(long time) {
+    double[] stateAt(long time) {
         int a = scanSlotAtOrBefore(time);
         if (a < 0) return null;
         if (scanTime[a] == time) return scan[a].clone();
@@ -824,7 +824,7 @@ public final class ShieldMode {
         double[] before = scan[beforeSlot];
         long gap = fireTime - scanTime[atSlot];
         if (skipFire && (gap > 0 || scanTime[beforeSlot] != fireTime - 1)) {
-            // Test (shd.skip-fire): across missed scans, both spots come from the scans either side of the tick.
+            // SHIELD-48 (shd.skip-fire): across missed scans, both spots come from the scans either side of the tick.
             double[] a2 = stateAt(fireTime);
             double[] b2 = stateAt(fireTime - 1);
             if (a2 != null && b2 != null) {
@@ -1304,7 +1304,7 @@ public final class ShieldMode {
             // SHIELD-42: a crossing that failed on its tick is planned again while there is time.
             if (cross) p.wave.shieldTried = false;
         } else if (plan != null && s.time > plan.fireTime) {
-            // Test (shd.skip-fire): a plan whose fire tick was skipped is planned again while there is time.
+            // SHIELD-48 (shd.skip-fire): a plan whose fire tick was skipped is planned again while there is time.
             if (!skipFire) plan.wave.shieldTried = true;
             plan = null;
         }
