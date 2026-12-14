@@ -4,3 +4,4 @@ bvh.mini.Mjolnir 0.3 | shield | bvh.mini.Mjolnir_0.3.jar
 kenran.mega.Pantheist 1.1 | shield | kenran.mega.Pantheist_1.1.jar
 oog.nano.Fuatisha 1.1 | shield | oog.nano.Fuatisha_1.1.jar
 stelo.MatchupWS 1.2c | shield | stelo.MatchupWS_1.2c.jar
+cf.mini.Chiva 1.0 | shield | cf.mini.Chiva_1.0.jar

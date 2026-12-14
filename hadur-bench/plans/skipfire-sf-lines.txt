@@ -3,3 +3,4 @@ shd.skip-fire=1 bvh.mini.Mjolnir 0.3
 shd.skip-fire=1 kenran.mega.Pantheist 1.1
 shd.skip-fire=1 oog.nano.Fuatisha 1.1
 shd.skip-fire=1 stelo.MatchupWS 1.2c
+shd.skip-fire=1 cf.mini.Chiva 1.0
