@@ -2,12 +2,17 @@
 """Own-bullet cover read from truth logs (C10): for each enemy bullet, did it end on course, and was it shot
 down by one of our bullets; plus our own bullets' hit rate.
 
-  cover_read.py BATTLES_DIR [--arm NAME] ...
+  cover_read.py BATTLES_DIR
 
 Reads BATTLES_DIR/<opponent>-<seed>-<arm>/truth.log.gz. A bullet is tracked tick to tick (position advances by
 20 - 3 * power along its heading). It is on course when the target's position, at the tick the bullet reaches that
 range, is within 18 px of the bullet's line. It ends as a hit (inside the target's 36 px box at its last tick),
 shot down (an opposing bullet ends the same tick within one step of it) or other (wall, out of field).
+
+Read limits: shot-down is a same-tick, 25 px proximity test on last recorded positions (not the engine's collision
+flag), so it is a close estimate, not exact; the cover error is measured from the first recorded position of our
+bullet and counts only on-course enemy bullets for which an intercepting shot exists, so the percentages are
+conditional on that. Compare arms with the same tool, never its absolute values with another reader's.
 """
 import argparse, collections, glob, gzip, math, os, sys
 
