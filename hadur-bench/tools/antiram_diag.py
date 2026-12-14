@@ -20,6 +20,9 @@ import bullet_rows
 
 W, H = 800.0, 600.0
 CONTACT = 50.0
+# Shots fired from under FAR px count as close; the last distance bucket (d200) runs from 150 px to FAR.
+# ANTIRAM_FAR=250 widens it for a card that tests a swerve zone beyond 200 px; the default is unchanged.
+FAR = float(os.environ.get('ANTIRAM_FAR', '200'))
 
 
 def ticks_stats(path):
@@ -61,7 +64,7 @@ def bullet_stats(path, arm, opp):
     for r in rows:
         out['n'] += 1
         dist = float(r[h['dist']])
-        if dist >= 200:
+        if dist >= FAR:
             continue
         hit = r[h['why']] == 'hit'
         wall = float(r[h['wall']])
