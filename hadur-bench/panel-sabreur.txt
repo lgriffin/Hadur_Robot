@@ -1,0 +1,3 @@
+# BENCH-427 pc-sabreur: the two Sabreur nano rammers (name | role | jar).
+sheldor.nano.Sabreur 1.1.2 | ram | sheldor.nano.Sabreur_1.1.2.jar
+sheldor.nano.SabreuseNano 1.1 | ram | sheldor.nano.SabreuseNano_1.1.jar
