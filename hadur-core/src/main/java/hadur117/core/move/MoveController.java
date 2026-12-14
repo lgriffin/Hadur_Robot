@@ -332,7 +332,7 @@ public class MoveController {
     private double viewLearn;
 
     /** MOVE-110: each view's decayed mean density at the guess factors where bullets hit us. */
-    private double[] viewHitScore = new double[0];
+    double[] viewHitScore = new double[0];
 
     /** MOVE-110: how fast a view's score forgets (per hit). */
     private static final double VIEW_LEARN_DECAY = 0.9;
@@ -347,7 +347,7 @@ public class MoveController {
     }
 
     /** MOVE-110: the view's weight multiplier from its hit score against the mean of the views that have one; 1 when off. */
-    private double viewLearnMultiplier(int i) {
+    double viewLearnMultiplier(int i) {
         if (viewLearn <= 0 || i >= viewHitScore.length || viewHitScore[i] <= 0) return 1.0;
         double sum = 0;
         int n = 0;
@@ -366,7 +366,7 @@ public class MoveController {
      * MOVE-110: scores each view by the density it gave the guess factor a bullet hit us at, as a
      * share of the view's own mass, forgetting old hits.
      */
-    private void scoreViewsOnHit(Wave w, Wave.Intersection intersection) {
+    void scoreViewsOnHit(Wave w, Wave.Intersection intersection) {
         int n = views.size();
         if (viewHitScore.length < n) viewHitScore = Arrays.copyOf(viewHitScore, n);
         double[] estimate = viewEstimate();
