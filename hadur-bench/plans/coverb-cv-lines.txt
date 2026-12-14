@@ -1,0 +1,3 @@
+gun.cover=3,gun.cover-keep=0.5 jkong.JKHydra 1.4
+gun.cover=3,gun.cover-keep=0.5 voidious.Diamond 1.8.22
+gun.cover=3,gun.cover-keep=0.5 cs.Nene 1.1.0
