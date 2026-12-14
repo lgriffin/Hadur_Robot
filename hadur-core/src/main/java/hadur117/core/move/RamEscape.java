@@ -219,6 +219,13 @@ public final class RamEscape {
     private double ruleAngle = RULE_ANGLE;
     /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
     private int ruleSide;
+    /** RAM-31: the run angle between swerves, when set (radians off the bearing; 0 keeps {@link #ruleAngle}). */
+    private double holdAngle;
+
+    /** RAM-31: the run angle held while the charger's gun is more than a few ticks from cool. */
+    public void setHold(double angle) {
+        holdAngle = angle;
+    }
     /** RAM-29: whether the swerve for the coming shot is already done, and a shot seen outside range awaits its swerve. */
     private boolean ruleSwerved;
     private boolean ruleShotSeen;
@@ -255,7 +262,8 @@ public final class RamEscape {
         }
         lastReady = ready;
         readyTime = me.time;
-        double want = toEnemy + ruleSide * ruleAngle;
+        boolean between = holdAngle > 0 && inside && ready != Integer.MAX_VALUE && ready > preTicks + 3;
+        double want = toEnemy + ruleSide * (between ? holdAngle : ruleAngle);
         ruleLast = want;
         return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }
