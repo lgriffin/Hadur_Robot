@@ -331,6 +331,8 @@ public final class ShieldMode {
     private long enemyNextFire;
     /** SHIELD-48: whether the shield holds through skipped turns (shd.skip-fire). */
     private boolean skipFire;
+    /** SHIELD-48: the wave whose planned fire tick was skipped, while it waits to be planned again. */
+    private EnemyWave overdue;
 
     /**
      * SHIELD-48 (shd.skip-fire): the fire tick of a shot first seen on the scan at {@code now}, with the scan
@@ -501,6 +503,7 @@ public final class ShieldMode {
         this.round = round;
         scans = 0;
         waves.clear();
+        overdue = null;
         ownBullets.clear();
         plan = null;
         // Every gun starts a round at heat 3.0.
@@ -699,7 +702,7 @@ public final class ShieldMode {
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
-            skipFire = cfg.on(Knob.SHD_SKIP_FIRE, false);
+            skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -1306,11 +1309,19 @@ public final class ShieldMode {
         } else if (plan != null && s.time > plan.fireTime) {
             // SHIELD-48 (shd.skip-fire): a plan whose fire tick was skipped is planned again while there is time.
             if (!skipFire) plan.wave.shieldTried = true;
+            else overdue = plan.wave;
             plan = null;
         }
 
         EnemyWave threat = nextThreat(s);
         if (threat != null) plan = buildPlan(threat, s);
+        if (plan == null && threat != null && threat == overdue) {
+            // SHIELD-48: a skipped shot that can no longer be planned gives way to the next threat.
+            threat.shieldTried = true;
+            overdue = null;
+            threat = nextThreat(s);
+            if (threat != null) plan = buildPlan(threat, s);
+        }
         if (plan != null) {
             double gunTurn = Angles.normalRelativeAngle(plan.angle - s.gunHeading);
             if (s.time == plan.fireTime - 1) {
