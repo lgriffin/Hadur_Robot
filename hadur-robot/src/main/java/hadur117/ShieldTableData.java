@@ -2115,6 +2115,8 @@ final class ShieldTableData {
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 wompi.Kowari 1.6", // +2.1
             // pc-ramrod (BENCH-422, PR #1631): the same rule on the charger learner RamRod; 48 fresh PC seeds, +1.93 v master and +2.13 v its A/A copy (95% half width 0.76 on both), A/A copy inside its band
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 radnor.RamRod 1.0", // +1.9
+            // pc-nanodeath (BENCH-423, PR #1640): the same rule widened to 250 px on NanoDeath; 48 fresh PC seeds, +1.33 v master and +1.23 v its A/A copy (95% half widths 0.62 and 0.64), A/A copy inside its band
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 mz.NanoDeath 2.56", // +1.3
         };
     }
 }
