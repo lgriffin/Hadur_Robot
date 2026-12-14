@@ -1,0 +1,1 @@
+mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 radnor.RamRod 1.0

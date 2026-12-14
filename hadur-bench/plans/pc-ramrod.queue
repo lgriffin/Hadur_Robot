@@ -1,0 +1,45 @@
+# pc-ramrod (BENCH-422): the charger escape runs the timed rule inside 150 px (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool) on RamRod alone, three arms, 48 seeds.
+# Arms (plans/pc-ramrod.arms): c master 3.26, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ramrod-rb-lines.txt, one line).
+# Panel: panel-ramrod.txt (1 robot), 48 fresh seeds from 960000, 35 rounds, truth logs on: 3 x 1 x 48 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C5): RamRod's close aim is closed-form (linear 43%, circular 36%, any closed form 80% under 100 px) and past 100 px it is a visit-count GF gun on our own end GFs, so its 60-100 px hit rate climbs with the rounds (23% in rounds 0-2, 50% in 3-9, 62% from 10) because our escape ends at the same lead every flight. The rule's swerve breaks a closed-form aim fired from our velocity at the fire tick and ends each flight at the mirror line, which removes the climb: on the cloud the 60-100 px hit rate in rounds 10+ was 5% v 15% for master. Share v master and v its A/A copy on the cloud: +2.18 (low end +0.76) / +1.80 (+0.09) over 12 seeds, then +1.19 (-0.03) / +0.59 (-0.76) over 16 fresh seeds and +1.20 (-0.11) / +0.97 (-0.12) over 24 more, 40 fresh seeds pooled +1.19 (+0.28) / +0.81 (-0.02): the same sign in three independent batches, short of the cloud bar only on the A/A low end. The same rule on the nine plain chargers held on the PC (pc-ram-rule, results PR #1601). The PC adds 48 seeds at the live turn time to settle it.
+# Pass rule, fixed before any PC battle: the share of rb over RamRod is above c and above aa with the 95% low end above 0 on both, and the A/A copy is inside its band (the read stops the run otherwise); below that the line stays off.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with RAM-29 merged):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ramrod --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ramrod
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"mov.ram-rule"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q 'mode == 4' ../hadur-core/src/main/java/hadur117/core/move/RamEscape.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in rb; do CONFIG=plans/ramrod-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-ramrod.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-ramrod-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ramrod-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-ramrod.txt --seeds 48 --seed-base 960000 --arms plans/pc-ramrod.arms --out ${W}-scan --label pc-ramrod --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | test $(ls ${W}-scan/battles/*/truth.log.gz | wc -l) -eq $(ls -d ${W}-scan/battles/* | wc -l) && mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ramrod-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-ramrod-multiarm.md && for a in rb; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-ramrod-per-robot-$a.md --out-tsv ${OUT}/pc-ramrod-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-ramrod-per-robot-$a-$k.md --out-tsv ${OUT}/pc-ramrod-per-robot-$a-$k.tsv || exit 1; done; done && python3 tools/antiram_diag.py ${W}-scan ${OUT}/pc-ramrod-antiram.tsv && rm -f ${OUT}/pc-ramrod-pairs.md && for b in c aa; do python3 tools/arm_pair.py ${W}-scan/arms.tsv --candidate rb --baseline $b --robots RamRod --out ${OUT}/pc-ramrod-pairs.md || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-ramrod-results "Charger escape: the timed rule inside 150 px at 126 degrees (mov.ram-rule=4) on RamRod, v master and its A/A copy" ${OUT}/pc-ramrod-livematch.md ${OUT}/pc-ramrod-multiarm.md ${OUT}/pc-ramrod-per-robot-rb.md ${OUT}/pc-ramrod-per-robot-rb-vc.tsv ${OUT}/pc-ramrod-per-robot-rb-vaa.tsv ${OUT}/pc-ramrod-antiram.tsv ${OUT}/pc-ramrod-arms.tsv.gz ${OUT}/pc-ramrod-pairs.md
+  after: read

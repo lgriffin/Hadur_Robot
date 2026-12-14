@@ -1,0 +1,2 @@
+# BENCH-422 pc-ramrod: the charger learner the escape rule leads on (name | role | jar).
+radnor.RamRod 1.0 | ch | radnor.RamRod_1.0.jar
