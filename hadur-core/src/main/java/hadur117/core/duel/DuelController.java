@@ -2044,6 +2044,9 @@ public final class DuelController {
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
         if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
         ramEscape.setDensityCost(c.has(Knob.MOV_RAM_GF) ? c.get(Knob.MOV_RAM_GF, 0.0) : 0.0, c.get(Knob.MOV_RAM_GF_SEG, 0) > 0);
+        ramEscape.setDensityRate(c.get(Knob.MOV_RAM_GF_RATE, 0) > 0);
+        moveController.setPassListener(c.get(Knob.MOV_RAM_GF_RATE, 0) > 0 && ramEscape.density() != null
+            ? (w, gf) -> ramEscape.density().visit(gf, w.sourceLocation.distance(w.targetLocation), w.lateralVelocity()) : null);
         ramEscape.setDensityPrior(c.has(Knob.MOV_RAM_GF_FAST) ? c.get(Knob.MOV_RAM_GF_FAST, 0.0) : Double.NaN,
             c.has(Knob.MOV_RAM_GF_SLOW) ? c.get(Knob.MOV_RAM_GF_SLOW, 0.0) : Double.NaN);
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);

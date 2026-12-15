@@ -556,6 +556,11 @@ public final class RamEscape {
         if (cost <= 0) density = null;
     }
 
+    /** RAM-38: reads the density as a hit rate per visit. */
+    public void setDensityRate(boolean on) {
+        if (density != null) density.setRate(on);
+    }
+
     /** RAM-35: whether the density is split by our lateral speed at fire. */
     private boolean densityBySpeed;
     /** RAM-36: the prior guess factors of the close fast and slow segments, NaN when not set. */

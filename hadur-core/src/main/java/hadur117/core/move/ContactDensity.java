@@ -30,6 +30,10 @@ public final class ContactDensity {
     private final double[][] mass;
     private final double[] total;
     private int read;
+    /** RAM-38: when true the density is the hit rate per visit, not the share of hits. */
+    private boolean rate;
+    private final double[][] visits;
+    private final double[] visitTotal;
 
     /** @param bySpeed whether each range band is split by our lateral speed at fire (fast or slow) */
     public ContactDensity(boolean bySpeed) {
@@ -37,6 +41,29 @@ public final class ContactDensity {
         int n = (EDGES.length + 1) * (bySpeed ? 2 : 1);
         mass = new double[n][BINS];
         total = new double[n];
+        visits = new double[n][BINS];
+        visitTotal = new double[n];
+    }
+
+    /** RAM-38: reads the density as hits per visit (needs {@link #visit} calls for the waves that missed). */
+    public void setRate(boolean on) {
+        rate = on;
+    }
+
+    /** RAM-38: a bullet passed us at this guess factor without hitting: a visit with no hit. */
+    public void visit(double gf, double distance, double lateral) {
+        if (Double.isNaN(gf)) return;
+        addVisit(segment(distance, lateral), gf);
+    }
+
+    private void addVisit(int b, double gf) {
+        double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
+        for (int i = 0; i < BINS; i++) {
+            double d = (i - at) / SIGMA;
+            double w = Math.exp(-0.5 * d * d);
+            visits[b][i] += w;
+            visitTotal[b] += w;
+        }
     }
 
     public ContactDensity() {
@@ -77,6 +104,7 @@ public final class ContactDensity {
             mass[b][i] += w;
             total[b] += w;
         }
+        if (rate) addVisit(b, gf);
         read++;
     }
 
@@ -100,6 +128,11 @@ public final class ContactDensity {
         int b = segment(distance, lateral);
         double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
         int i = (int) Math.round(at);
+        if (rate) {
+            double hr = (total[b] + 1.0) / (visitTotal[b] + 1.0 * BINS);
+            double r = (mass[b][i] + hr) / (visits[b][i] + 1.0);
+            return Math.min(CAP, r / hr);
+        }
         double flatTotal = total[b] + PRIOR * BINS;
         double w = (mass[b][i] + PRIOR) / flatTotal * BINS;
         return Math.min(CAP, w);

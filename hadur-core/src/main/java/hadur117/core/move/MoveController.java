@@ -183,6 +183,12 @@ public class MoveController {
 
     /** DODGE-2: the simple-aim dodger the surf asks, or null when it is off (duel only). */
     private ShotDodger shotDodger;
+    /** RAM-38: told of each enemy wave that broke on us without hitting, with our guess factor on it. */
+    private java.util.function.BiConsumer<Wave, Double> passListener;
+
+    public void setPassListener(java.util.function.BiConsumer<Wave, Double> l) {
+        passListener = l;
+    }
 
     /** MOVE-29: the simple aims as danger members beside the views, or null when off (duel only). */
     private AimMembers aimMembers;
@@ -1049,6 +1055,7 @@ public class MoveController {
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
             shotDodger.observePass(w.simpleAims(), intersection.angle, intersection.bandwidth);
         }
+        if (passListener != null && !w.hitByBullet && !w.bulletHitBullet) passListener.accept(w, w.guessFactor(intersection.angle));
         // MOVE-33: the mimic members learn every visit too, as the guns they copy do.
         if (memberMimics != null) memberMimics.learnVisit(w, w.guessFactor(intersection.angle));
         for (KnnView<TimestampedGuessFactor> view : views) {
