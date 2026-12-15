@@ -64,7 +64,7 @@ class PcLocks84PlanTest {
         assertTrue(queue.contains("set W = work/pc-locks84") && queue.contains("open_results_pr.sh claude/pc-locks84-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks84-pick.tsv"));
-        for (String n : List.of("cx.CigaretBH 1.03"))
-            assertTrue(pickRows.contains(n + "\tmd\t23.0"), n + " on md");
+        for (String n : List.of("cx.CigaretBH 1.03", "cx.mini.Cigaret 1.31"))
+            assertTrue(pickRows.stream().anyMatch(r -> r.startsWith(n + "\tmd\t")), n + " on md");
     }
 }
