@@ -1,0 +1,6 @@
+frst.Incognito 1.1 | learner | frst.Incognito_1.1.jar
+# BENCH-426 pc-cover-b: JKHydra, Diamond and Nene, in fetch-opponents set form (name | role | jar).
+aaa.r.ScalarR 0.005h.053-noshield | learner | aaa.r.ScalarR_0.005h.053-noshield.jar
+jk.mega.DrussGT 3.1.20 | learner | jk.mega.DrussGT_3.1.20.jar
+jkong.JKHydra 1.4 | cover | jkong.JKHydra_1.4.jar
+voidious.Diamond 1.8.22 | cover | voidious.Diamond_1.8.22.jar

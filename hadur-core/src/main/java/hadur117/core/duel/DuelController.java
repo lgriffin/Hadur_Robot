@@ -305,6 +305,10 @@ public final class DuelController {
      * wave. The aim depends on bullet speed, so the shot fired is the one that was aimed.
      */
     private double aimedBulletPower;
+    /** GUN-38: the light power a planned shot may be swapped for (0: off), the least planned power, and the margin. */
+    private double swapPower;
+    private double swapMin = 1.0;
+    private double swapMargin = 1.0;
     /** The tick of our last real duel shot, a gun-wave feature. */
     private long lastRealBulletFireTime;
     /** GUN-7: the tick the surf last published a plan on; -1 for none this round. */
@@ -1962,6 +1966,9 @@ public final class DuelController {
         shadowAvoidance.setCover((int) c.get(Knob.GUN_COVER, 0));
         shadowAvoidance.setCoverTrade(c.get(Knob.GUN_COVER_W, 1), c.get(Knob.GUN_COVER_KEEP, 0));
         shadowAvoidance.setCoverMaxPower(c.get(Knob.GUN_COVER_PMAX, 0));
+        swapPower = c.get(Knob.GUN_SWAP, 0);
+        swapMin = c.get(Knob.GUN_SWAP_MIN, 1.0);
+        swapMargin = c.get(Knob.GUN_SWAP_MARGIN, 1.0);
         fleeStart = c.get(Knob.MOV_FLEE_START, FLEE_START);
         fleeRate = c.get(Knob.MOV_FLEE_RATE, FLEE_RATE);
         fleeRelease = Math.max(fleeStart, c.get(Knob.MOV_FLEE_RELEASE, FLEE_RELEASE));
@@ -2462,7 +2469,15 @@ public final class DuelController {
                 shadow = shadowAvoidance.prepare(moveController.planIntervals(), myNext, in.time());
                 stats.shadowAims++;
             }
-            aimAngle = gunController.aim(lastGunWave, myNext, in.time(), shadow);
+            if (swapPower > 0 && shadow != null) {
+                aimAngle = gunController.aimSwap(lastGunWave, myNext, in.time(), shadow, swapPower, swapMin, swapMargin);
+                // GUN-38: the shot goes at the light power its angle was weighed at; the wave takes it on at the shot.
+                if (gunController.swapChosen() > 0) {
+                    aimedBulletPower = gunController.swapChosen();
+                }
+            } else {
+                aimAngle = gunController.aim(lastGunWave, myNext, in.time(), shadow);
+            }
         }
         // MIR-1: a mirror bot will be at the reflection of where our plan has us, a few
         // ticks late; the shot leaves next tick from myNext.

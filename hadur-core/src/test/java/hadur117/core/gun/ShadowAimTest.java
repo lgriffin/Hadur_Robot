@@ -1,6 +1,7 @@
 package hadur117.core.gun;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.model.SeedWeight;
@@ -204,6 +205,40 @@ class ShadowAimTest {
         };
         assertEquals(coverAt, ShadowAim.choose(1.0, mass, HALF, 0.5, capped), 1e-12, "a tiny shot is covered");
         assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, capped), 0.0, "a full-power shot is not");
+    }
+
+    @Test
+    @Tag("GUN-38")
+    @DisplayName("the value of a shot is its hit chance times its damage plus what its bullet saves")
+    void valueIsHitPlusSaved() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        ShadowValue sv = shadow(true, 2, a -> 0.5);
+        double heavy = ShadowAim.value(1.0, mass, 1.95, sv);
+        double light = ShadowAim.value(1.0, mass, 0.1, sv);
+        assertEquals(mass.at(1.0) * hadur117.core.physics.Rules.getBulletDamage(1.95) + 0.5, heavy, 1e-12);
+        assertEquals(mass.at(1.0) * hadur117.core.physics.Rules.getBulletDamage(0.1) + 0.5, light, 1e-12);
+    }
+
+    @Test
+    @Tag("GUN-38")
+    @DisplayName("a swap needs the knob, shadows, an aim and a planned power above the floor and the light power")
+    void swapGates() {
+        assertTrue(ShadowAim.swapAllowed(0.1, 1.95, 1.0, true, true));
+        assertFalse(ShadowAim.swapAllowed(0, 1.95, 1.0, true, true), "knob off");
+        assertFalse(ShadowAim.swapAllowed(0.1, 1.95, 1.0, false, true), "no shadows");
+        assertFalse(ShadowAim.swapAllowed(0.1, 1.95, 1.0, true, false), "no aim");
+        assertFalse(ShadowAim.swapAllowed(0.1, 0.5, 1.0, true, true), "below the floor");
+        assertFalse(ShadowAim.swapAllowed(0.1, 0.1, 0.1, true, true), "already light");
+    }
+
+    @Test
+    @Tag("GUN-38")
+    @DisplayName("the light shot wins only above margin times the planned value and above zero")
+    void swapWinsOnMargin() {
+        assertTrue(ShadowAim.swapWins(3, 2, 1));
+        assertFalse(ShadowAim.swapWins(3, 2, 2));
+        assertFalse(ShadowAim.swapWins(2, 2, 1), "a tie keeps the planned shot");
+        assertFalse(ShadowAim.swapWins(0, -1, 1), "a worthless light shot is not fired");
     }
 
     @Test

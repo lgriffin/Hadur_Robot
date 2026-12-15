@@ -178,6 +178,25 @@ public final class ShadowAim {
     }
 
     /**
+     * GUN-38: the value of firing along {@code angle} at {@code power}: the hit chance times the damage, plus the
+     * damage the bullet's shadows and cover save us.
+     */
+    public static double value(double angle, Mass mass, double power, ShadowValue shadow) {
+        return mass.at(angle) * Rules.getBulletDamage(power) + shadow.avoided(angle, power);
+    }
+
+    /** GUN-38: whether a planned shot may be weighed against the light one at all. */
+    public static boolean swapAllowed(double swapPower, double planned, double swapMin, boolean shadowed,
+                                      boolean aimed) {
+        return swapPower > 0 && shadowed && aimed && planned >= swapMin && planned > swapPower;
+    }
+
+    /** GUN-38: whether the light shot's value beats {@code margin} times the planned shot's, and is worth firing. */
+    public static boolean swapWins(double light, double heavy, double margin) {
+        return light > margin * heavy && light > 0;
+    }
+
+    /**
      * GUN-37: the covering candidates {@code [from, n)} against the best of the plain ones. A
      * covering angle's saving counts at {@link ShadowValue#coverWeight}; it must be strictly
      * better to be fired.
