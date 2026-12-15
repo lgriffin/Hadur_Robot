@@ -1,0 +1,8 @@
+# BENCH-446 pc-nearmiss: the seven learners whose cloud or PC lean did not clear the bar, in fetch-opponents set form (name | role | jar).
+darkcanuck.Pris 0.92 | nearmiss | darkcanuck.Pris_0.92.jar
+cs.Nene 1.1.0 | nearmiss | cs.Nene_1.1.0.jar
+oog.mega.saguaro.Saguaro 1.1.4 | nearmiss | oog.mega.saguaro.Saguaro_1.1.4.jar
+pc.Wavelet 1.5 | nearmiss | pc.Wavelet_1.5.jar
+zyx.mega.YersiniaPestis 3.0 | nearmiss | zyx.mega.YersiniaPestis_3.0.jar
+abc.tron3.Tron 3.11 | nearmiss | abc.tron3.Tron_3.11.jar
+ags.Midboss 1q.fast | nearmiss | ags.Midboss_1q.fast.jar

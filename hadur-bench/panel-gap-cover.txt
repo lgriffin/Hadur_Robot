@@ -1,0 +1,21 @@
+# BENCH-448 pc-gap-cover: 20 learner robots from the cloud gap table that no cover line has been read on with the peak pick, in fetch-opponents set form (name | role | jar).
+kc.serpent.WaveSerpent 2.11 | cover | kc.serpent.WaveSerpent_2.11.jar
+zen.Mirage 0.9.5 | cover | zen.Mirage_0.9.5.jar
+rh.Intra 2.1DomoKN | cover | rh.Intra_2.1DomoKN.jar
+ags.rougedc.RougeDC willow | cover | ags.rougedc.RougeDC_willow.jar
+jk.precise.Wintermute 0.8 | cover | jk.precise.Wintermute_0.8.jar
+zen.Ronin 1.0.0 | cover | zen.Ronin_1.0.0.jar
+cb.fire.Firestarter 2.0f | cover | cb.fire.Firestarter_2.0f.jar
+sheldor.micro.Continuation 1.1 | cover | sheldor.micro.Continuation_1.1.jar
+pe.SandboxDT 3.02 | cover | pe.SandboxDT_3.02.jar
+EFD.AdvancedEFD 0.4.5a | cover | EFD.AdvancedEFD_0.4.5a.jar
+ur4n0.UR4NO 1.0 | cover | ur4n0.UR4NO_1.0.jar
+axeBots.SilverSurfer 2.53.33fix | cover | axeBots.SilverSurfer_2.53.33fix.jar
+davidalves.PhoenixOS 1.1 | cover | davidalves.PhoenixOS_1.1.jar
+oog.PricklyPear 1.0.6 | cover | oog.PricklyPear_1.0.6.jar
+cb.Domogled 1.2 | cover | cb.Domogled_1.2.jar
+synnalagma.NeuralPremier 0.51 | cover | synnalagma.NeuralPremier_0.51.jar
+timmit.mini.TimVA 0.43 | cover | timmit.mini.TimVA_0.43.jar
+kawigi.sbf.Teancum 1.3 | cover | kawigi.sbf.Teancum_1.3.jar
+dft.Cardigan 1.09 | cover | dft.Cardigan_1.09.jar
+cx.BlestPain 1.41 | cover | cx.BlestPain_1.41.jar

@@ -1,0 +1,50 @@
+# pc-gap-read (BENCH-447): a trusted truth-log read of master v BeepBoop on the 20 learner robots with the largest gaps. A measurement: no robot change, nothing ships.
+# Arms (plans/pc-gap-read.arms): c master 3.26, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, at the live turn time, on panel-gap-read.txt (WaveSerpent, Shadow, Tron, Mirage, Intra, Raven, RougeDC, Wintermute, JKHydra, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, Seraphim, SilverSurfer, PhoenixOS, Nene, Wavelet). 36 seeds from 1960000, 35 rounds, the same seeds for all arms.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C7, C10): the cloud gap table (PR 1807) puts 35 of the top 42 gaps to BeepBoop on learner robots, 12 to 23 points each, and the cloud reads are two to four seeds a robot at a host load that made today's shield leads artefacts. The range read (pc-range-read, 12 seeds a robot over 192 robots)
+# showed the gap is not range or volume (hit per enemy shot 7.0 v 6.1%); this card spends the width on the 20 largest gaps, 36 seeds a robot (a standard error of about 1.3 points on the gap, down from 3 to 6 on the cloud), so every per-robot table of tools/range_read.py (time in each band, bullets by fire distance, power class and outcome, rounds, battles) is read on the robots that carry the points, with the A/A copy as the noise floor per cell.
+# The boxes then diagnose from one trusted set: which robots have a real gap at the live constant, where in the round it opens (rounds.tsv) and whether it is hits taken, hits dealt or bullets stopped.
+# 20 x 3 x 36 = 2,160 scan battles with truth logs (about 2 hours here; about 5 GB under ${W}-scan), plus 248 live-match battles.
+#
+# Stop rules (docs/bench/watch.md): the scan halts on 30 failed battles, an arm scoring nothing in 8, an average of 60+ skipped turns over arm c's last 200 battles, or no battle in 30 minutes.
+# BeepBoop skips by design, so the skips rule watches arm c only. ALERT opens an issue on any stop. A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-gap-read --fresh
+# Truth logs stay under ${W}-scan until the last step deletes them once the results PR is open (the tables are what the read keeps).
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-gap-read
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gap-read.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 24100 --arms plans/livematch.arms --out ${W}-livematch --label pc-gap-read-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gap-read-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-gap-read.txt --seeds 36 --seed-base 1960000 --arms plans/pc-gap-read.arms --out ${W}-scan --label pc-gap-read --shuffle-jobs
+  after: livematch
+  watch: field=20
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | test $(find ${W}-scan/battles -name truth.log.gz | wc -l) -ge 2052 && python3 tools/range_read.py ${W}-scan ${OUT}/pc-gap-read --jobs 8 --arms c,aa,bb && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-gap-read-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gap-read-arms.tsv.gz
+  after: scan
+  stop: stall 60m
+
+pr | bash tools/open_results_pr.sh claude/pc-gap-read-results "Gap read: master v BeepBoop on the 20 largest learner gaps, 36 PC seeds with truth logs (time in each band, bullets by outcome, rounds)" ${OUT}/pc-gap-read-livematch.md ${OUT}/pc-gap-read-multiarm.md ${OUT}/pc-gap-read-occ.tsv.gz ${OUT}/pc-gap-read-bullets.tsv.gz ${OUT}/pc-gap-read-rounds.tsv ${OUT}/pc-gap-read-battles.tsv ${OUT}/pc-gap-read-arms.tsv.gz
+  after: read
+
+clean | find ${W}-scan/battles -name truth.log.gz -delete
+  after: pr

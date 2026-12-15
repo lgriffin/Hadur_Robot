@@ -1,0 +1,21 @@
+# BENCH-447 pc-gap-read: the 20 learner robots with the largest master v BeepBoop gaps at the live constant (cloud gap table, 15 Dec ranks 1-21 less CigaretBH), in fetch-opponents set form (name | role | jar).
+kc.serpent.WaveSerpent 2.11 | gap | kc.serpent.WaveSerpent_2.11.jar
+abc.Shadow 3.83c | gap | abc.Shadow_3.83c.jar
+abc.tron3.Tron 3.11 | gap | abc.tron3.Tron_3.11.jar
+zen.Mirage 0.9.5 | gap | zen.Mirage_0.9.5.jar
+rh.Intra 2.1DomoKN | gap | rh.Intra_2.1DomoKN.jar
+dsekercioglu.mega.Raven 3.56j8 | gap | dsekercioglu.mega.Raven_3.56j8.jar
+ags.rougedc.RougeDC willow | gap | ags.rougedc.RougeDC_willow.jar
+jk.precise.Wintermute 0.8 | gap | jk.precise.Wintermute_0.8.jar
+jkong.JKHydra 1.4 | gap | jkong.JKHydra_1.4.jar
+zen.Ronin 1.0.0 | gap | zen.Ronin_1.0.0.jar
+cb.fire.Firestarter 2.0f | gap | cb.fire.Firestarter_2.0f.jar
+sheldor.micro.Continuation 1.1 | gap | sheldor.micro.Continuation_1.1.jar
+pe.SandboxDT 3.02 | gap | pe.SandboxDT_3.02.jar
+EFD.AdvancedEFD 0.4.5a | gap | EFD.AdvancedEFD_0.4.5a.jar
+ur4n0.UR4NO 1.0 | gap | ur4n0.UR4NO_1.0.jar
+cs.s2.Seraphim 2.4.0 | gap | cs.s2.Seraphim_2.4.0.jar
+axeBots.SilverSurfer 2.53.33fix | gap | axeBots.SilverSurfer_2.53.33fix.jar
+davidalves.PhoenixOS 1.1 | gap | davidalves.PhoenixOS_1.1.jar
+cs.Nene 1.1.0 | gap | cs.Nene_1.1.0.jar
+pc.Wavelet 1.5 | gap | pc.Wavelet_1.5.jar
