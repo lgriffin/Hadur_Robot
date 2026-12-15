@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 777 of 777 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 780 of 780 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2676,6 +2676,21 @@ traceability check reads. 777 of 777 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-445</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-locks85</code> card ([<code>hadur-bench/plans/pc-locks85.queue</code>](../../hadur-bench/plans/pc-locks85.queue)): a round 85 lock of <a class="req" href="requirements.html#SHIELD-40">SHIELD-40</a>&#x27;s shield fire (arm <code>sfi</code>, <code>sfirelist</code>) on <code>kawigi.sbf.FloodHT 0.9.2</code>, which the cloud led by 2.3 points on 28 seeds, built through <code>lock_prep.py</code> and read on 48 fresh PC seeds beside c, aa and eleven padding robots, gated at margin 0 with a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks85PlanTest.java">PcLocks85PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-446">
+<div class="req-head"><span class="rid">BENCH-446</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-nearmiss</code> card ([<code>hadur-bench/plans/pc-nearmiss.queue</code>](../../hadur-bench/plans/pc-nearmiss.queue)): a 96-seed PC read of seven learners whose cloud or PC lean did not clear the lock bar (cover with the peak pick on Pris and Nene, tiny-shot cover on Saguaro, Wavelet and Yersinia, view-learn on Tron, Midboss and Yersinia), arms c, aa and four line arms built through <code>build-ablation.sh cfglist</code>, per-robot reads v c and v aa and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcNearmissPlanTest.java">PcNearmissPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-447">
+<div class="req-head"><span class="rid">BENCH-447</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-gap-read</code> card ([<code>hadur-bench/plans/pc-gap-read.queue</code>](../../hadur-bench/plans/pc-gap-read.queue)): a truth-log read of master 3.26, its A/A copy and BeepBoop 2.0 on the 20 learner robots with the largest gaps, 36 PC seeds, reduced by <code>tools/range_read.py</code> to occupancy, bullet and round tables, with a results PR and a final step that deletes the logs.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGapReadPlanTest.java">PcGapReadPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-448">
+<div class="req-head"><span class="rid">BENCH-448</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-gap-cover</code> card ([<code>hadur-bench/plans/pc-gap-cover.queue</code>](../../hadur-bench/plans/pc-gap-cover.queue)): a 24-seed PC read of the covering angle with the peak pick (arm cp) and its tiny-shot form (arm tp) on 20 largest-gap learners not yet read, beside c and aa, with per-robot reads v c and v aa and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGapCoverPlanTest.java">PcGapCoverPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
