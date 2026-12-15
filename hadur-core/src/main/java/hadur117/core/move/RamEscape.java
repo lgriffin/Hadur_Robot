@@ -424,6 +424,36 @@ public final class RamEscape {
     /** RAM-25: no path that turns us round (past a quarter turn off our travel) while the charger is this close, px; 0 off. */
     private double noReverse;
 
+    /** RAM-32: ticks each candidate is played for the keep-out count, past the usual horizon. */
+    static final int KEEP_TICKS = 60;
+    /** RAM-32: closest-approach px a path loses for each tick it spends inside the keep range. */
+    static final double KEEP_COST = 4.0;
+    /** RAM-33: bullet speed of the charger's power-3 shot, px a tick. */
+    static final double LIN_SPEED = 11.0;
+    /** RAM-33: ticks between the charger's first shot and the next. */
+    static final int LIN_GAP = 16;
+    /** RAM-33: closest-approach px a path loses for each of the charger's next two linear shots it would be hit by, 0 off. */
+    private double linCost;
+    private final double[] linBullets = new double[8];
+    private final int[] linFired = new int[2];
+    private final boolean[] linDone = new boolean[2];
+
+    public void setLinearCost(double px) {
+        linCost = Math.max(0.0, px);
+    }
+
+    /** RAM-32: the range in px the escape tries to keep the charger beyond over {@link #KEEP_TICKS} ticks, 0 off. */
+    private double keepRange;
+
+    /**
+     * RAM-32: price each tick a path spends within {@code px} of the charger over the next {@link #KEEP_TICKS} ticks,
+     * so the escape leaves the approach that ends pinned against a wall; the charger's shots land almost only from
+     * contact range. 0 switches it off.
+     */
+    public void setKeepRange(double px) {
+        keepRange = Math.max(0.0, px);
+    }
+
     /** RAM-22: leave the straight headings out when true. */
     public void setArcOnly(boolean on) {
         arcOnly = on;
@@ -610,6 +640,16 @@ public final class RamEscape {
         double penalty = 0;
         double wallShort = 0;
         int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
+        if (keepRange > 0) ticks = Math.max(ticks, KEEP_TICKS);
+        int contact = 0;
+        double linPen = 0;
+        int lins = 0;
+        linDone[0] = false;
+        linDone[1] = false;
+        double[] lb = linBullets;
+        if (linCost > 0) ticks = Math.max(ticks, KEEP_TICKS);
+        double pux = us[0];
+        double puy = us[1];
         for (int t = 0; t < ticks; t++) {
             at.x = us[0];
             at.y = us[1];
@@ -635,8 +675,46 @@ public final class RamEscape {
                     penalty = hitPenalty(hits) + learnedPenalty(learned);
                 }
             }
+            if (keepRange > 0 && Point2D.distance(us[0], us[1], ex, ey) < keepRange) contact++;
+            if (linCost > 0) {
+                // RAM-33: the charger's next shots (the gun's own countdown, then one cooldown later), each a linear lead on the path's own velocity.
+                int step = t + 1;
+                int f1 = Math.max(ready == Integer.MAX_VALUE ? 1 : ready, 1);
+                for (int b = 0; b < 2; b++) {
+                    if (step == f1 + b * LIN_GAP) {
+                        double vx = us[0] - pux;
+                        double vy = us[1] - puy;
+                        double tx = us[0];
+                        double ty = us[1];
+                        for (int k = 1; k < 80; k++) {
+                            tx = DiaUtils.limit(18.0, us[0] + vx * k, battleField.width - 18.0);
+                            ty = DiaUtils.limit(18.0, us[1] + vy * k, battleField.height - 18.0);
+                            if (Point2D.distance(ex, ey, tx, ty) <= LIN_SPEED * k) break;
+                        }
+                        double dd = Math.max(1e-6, Point2D.distance(ex, ey, tx, ty));
+                        lb[4 * lins] = ex;
+                        lb[4 * lins + 1] = ey;
+                        lb[4 * lins + 2] = (tx - ex) / dd;
+                        lb[4 * lins + 3] = (ty - ey) / dd;
+                        linFired[lins] = step;
+                        lins++;
+                    }
+                }
+                for (int b = 0; b < lins; b++) {
+                    if (linDone[b]) continue;
+                    double d = LIN_SPEED * (step - linFired[b]);
+                    double bx = lb[4 * b] + lb[4 * b + 2] * d;
+                    double by = lb[4 * b + 1] + lb[4 * b + 3] * d;
+                    if (Math.abs(bx - us[0]) < HIT_BOX && Math.abs(by - us[1]) < HIT_BOX) {
+                        linDone[b] = true;
+                        linPen += linCost;
+                    }
+                }
+            }
+            pux = us[0];
+            puy = us[1];
             if (t >= HORIZON) {
-                if (min - penalty < floor) return null;
+                if (min - penalty - (KEEP_COST * contact + linPen) < floor) return null;
                 continue;
             }
             if (wallPad > 0) {
@@ -645,10 +723,10 @@ public final class RamEscape {
             }
             double d = Point2D.distance(us[0], us[1], ex, ey);
             min = Math.min(min, d);
-            if (min < floor || min - penalty - wallShort < floor) return null;
+            if (min < floor || min - penalty - wallShort - (KEEP_COST * contact + linPen) < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / HORIZON, bent};
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort - (KEEP_COST * contact + linPen), sum / HORIZON, bent};
     }
 
     /**

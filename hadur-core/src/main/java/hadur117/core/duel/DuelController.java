@@ -2039,6 +2039,8 @@ public final class DuelController {
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
         ramEscape.setRule((int) c.get(Knob.MOV_RAM_RULE, 0));
+        ramEscape.setLinearCost(c.get(Knob.MOV_RAM_LIN, 0.0));
+        ramEscape.setKeepRange(c.get(Knob.MOV_RAM_KEEP, 0.0));
     }
 
     /** The opening gun in force for the policy record: the config's where it sets one, else the book's. */
