@@ -1,0 +1,6 @@
+# BENCH-430 pc-cover-pk: Raven, Tomcat, Shadow, Nene and Pris, in fetch-opponents set form (name | role | jar).
+dsekercioglu.mega.Raven 3.56j8 | cover | dsekercioglu.mega.Raven_3.56j8.jar
+lxx.Tomcat 3.68 | cover | lxx.Tomcat_3.68.jar
+abc.Shadow 3.83c | cover | abc.Shadow_3.83c.jar
+cs.Nene 1.1.0 | cover | cs.Nene_1.1.0.jar
+darkcanuck.Pris 0.92 | cover | darkcanuck.Pris_0.92.jar
