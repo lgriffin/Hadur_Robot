@@ -547,6 +547,14 @@ in the 3.26 check. Banked 11-12 Dec unreleased: about +0.09 APS in lines plus +0
 The wall-bump drive (GHOST-1, `mov.ghost`, off by default, BB only) scored +30.5 and +33.1
 paired v master on BB over 4 seeds, and +29.2 on the PC card. The 12 Dec probe over 1,212 robots found
 no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane is closed outside BB.
+- APS check 4 (pc-aps-check4, BENCH-425, PR 1689, 14-15 Dec, PC): master v live 3.26 built twice from its tag, 1,212 robots x 2 seeds
+  (2,424 battles an arm). Summed gain m over pooled c and aa **+0.08 +- 0.13 APS** (gate FAIL at bar 0.0: low end -0.05); A/A
+  -0.04 +- 0.14, inside its +-0.24 band. The banked lines show where expected: PulsarMax +17.9, ScalarR +12.2, DrussGT +11.0,
+  NanoDeath +3.4, Dookious +3.0, Ares +1.3 (RamRod -1.7, inside noise); those six sum to about +50 points, +0.04 APS of the +0.08.
+  The biggest other movers are 2-seed noise (BeepBoop +32.0 with no line on it, CigaretBH +19.1 and the worst XanderCat -14.8,
+  Fuatisha -13.4, RaikoMX -10.0); the per-robot spread is sd 2.3. Projection: live 3.26 final 94.17 +- 0.13 plus the gain gives
+  about 94.25 (gain interval alone +-0.13; the 3.26 release projected about 0.3 above its live read, so read this as an upper
+  bound), 0.57 behind BeepBoop's 94.82. Credit: the gain is under the bar, so no APS is credited from this read beyond the per-line locks already banked.
 - Stop-go table (POISON-2) class, 12 Dec: PR 1441's dodge ratio showed BB -0.257 v master on the 6 stop-go
   robots with reads, but that is an artefact of the ratio (stop-go makes our spot carry no information,
   so our ratio sits at 1.0); raw hit rate is lowest for master (4.16% v BB 6.00%). Fresh truth on all 10
