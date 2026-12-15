@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 763 of 763 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 764 of 764 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2481,6 +2481,11 @@ traceability check reads. 763 of 763 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-430</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-cover-pk</code> card ([<code>hadur-bench/plans/pc-cover-pk.queue</code>](../../hadur-bench/plans/pc-cover-pk.queue)): a per-opponent test of covering angles (gun.cover=3, gun.cover-keep=0.5) paired with the peak pick (gun.peak-k=5) on Raven 3.56j8, Tomcat 3.68, Shadow 3.83c, Nene 1.1.0 and Pris 0.92 of <code>panel-cover-pk.txt</code>, in which master (<code>c</code>), its A/A copy (<code>aa</code>), a jar with the paired config lines on those five (<code>cp</code>) and a jar with the peak pick alone (<code>pk</code>) fight them for 24 seeds from 1830000 without truth logs, after the live-match check, and a per-robot read of each line arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcCoverPkPlanTest.java">PcCoverPkPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-436">
+<div class="req-head"><span class="rid">BENCH-436</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-aps-recheck</code> card ([<code>hadur-bench/plans/pc-aps-recheck.queue</code>](../../hadur-bench/plans/pc-aps-recheck.queue)): master and v3.26 (built from its tag under two names, the A/A pair) played 24 fresh seeds from 1720000 against BeepBoop 2.0, DrussGT 3.1.20 and ScalarR (<code>panel-aps-recheck.txt</code>), after the live-match check, with a paired read of master against both controls and a table of battle wins by opponent and arm, in a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcApsRecheckPlanTest.java">PcApsRecheckPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-386">
 <div class="req-head"><span class="rid">BENCH-386</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
