@@ -2122,6 +2122,11 @@ final class ShieldTableData {
             // pc-sabreur (BENCH-427, PR #1695): the same rule on the charger learners Sabreur (250 px) and SabreuseNano (150 px); 48 fresh PC seeds, +1.62 and +1.30 v master, +1.73 and +1.64 v its A/A copy (95% half widths 0.6)
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 sheldor.nano.Sabreur 1.1.2", // +1.6
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 sheldor.nano.SabreuseNano 1.1", // +1.3
+            // pc-cover-pk (BENCH-430, PR #1729): gun.cover=3,gun.cover-keep=0.5 with gun.peak-k=5 on Raven and Tomcat; 24 fresh PC seeds, Raven +3.14 (low end +1.25) v master and +2.98 (+0.71) v its A/A copy, Tomcat +1.91 (+0.50) and +3.52 (+2.16), A/A copy inside its band; the peak pick alone does not hold on either
+            "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 dsekercioglu.mega.Raven 3.56j8", // +3.1
+            "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 lxx.Tomcat 3.68", // +1.9
+            // pc-locks78 (BENCH-435, PR #1731): the shield aim bail on Toad; 48 fresh PC seeds, +3.29 v master and +4.25 v its A/A copy (pooled low end +1.93), A/A copy inside its band
+            "shd.aim-bail=2 florent.test.Toad 0.14t", // +3.3
         };
     }
 }

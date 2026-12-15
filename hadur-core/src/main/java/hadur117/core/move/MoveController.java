@@ -331,8 +331,14 @@ public class MoveController {
     /** MOVE-110: the exponent of each view's learned weight multiplier; 0 is off. */
     private double viewLearn;
 
-    /** MOVE-110: each view's decayed mean density at the guess factors where bullets hit us. */
+    /** MOVE-110: each view's decayed sum of the shares of its mass at the angles bullets hit us at. */
     double[] viewHitScore = new double[0];
+
+    /** MOVE-110: each view's decayed count of the hits it scored, the divisor of its mean. */
+    private double[] viewHitCount = new double[0];
+
+    /** MOVE-110: each view's weight multiplier, refreshed when a hit is scored or the exponent changes. */
+    private double[] viewMultiplier = new double[0];
 
     /** MOVE-110: how fast a view's score forgets (per hit). */
     private static final double VIEW_LEARN_DECAY = 0.9;
@@ -340,42 +346,63 @@ public class MoveController {
     /**
      * MOVE-110: weights each danger view by the density it put where bullets hit us, to this power.
      *
-     * @param exponent the power on a view's score over the mean score; 0 or less turns it off
+     * @param exponent the power on a view's mean share over the mean of the views; 0 or less turns it off
      */
     public void setViewLearn(double exponent) {
         this.viewLearn = Math.max(0, exponent);
+        refreshViewMultipliers();
     }
 
-    /** MOVE-110: the view's weight multiplier from its hit score against the mean of the views that have one; 1 when off. */
+    /** MOVE-110: the view's weight multiplier; 1 when off or while fewer than two views have a mean. */
     double viewLearnMultiplier(int i) {
-        if (viewLearn <= 0 || i >= viewHitScore.length || viewHitScore[i] <= 0) return 1.0;
+        return i < viewMultiplier.length ? viewMultiplier[i] : 1.0;
+    }
+
+    /** MOVE-110: recomputes every view's multiplier from the decayed means (mean over the views that have one). */
+    private void refreshViewMultipliers() {
+        int n = viewHitScore.length;
+        viewMultiplier = new double[n];
+        Arrays.fill(viewMultiplier, 1.0);
+        if (viewLearn <= 0) return;
+        double[] mean = new double[n];
         double sum = 0;
-        int n = 0;
-        for (double s : viewHitScore) {
-            if (s > 0) {
-                sum += s;
-                n++;
+        int have = 0;
+        for (int i = 0; i < n; i++) {
+            if (viewHitCount[i] > 0) {
+                mean[i] = viewHitScore[i] / viewHitCount[i];
+                sum += mean[i];
+                have++;
             }
         }
-        if (n < 2) return 1.0;
-        double ratio = viewHitScore[i] / (sum / n);
-        return Math.min(4.0, Math.max(0.25, Math.pow(ratio, viewLearn)));
+        if (have < 2 || sum <= 0) return;
+        double avg = sum / have;
+        for (int i = 0; i < n; i++) {
+            if (viewHitCount[i] > 0) {
+                viewMultiplier[i] = Math.min(4.0, Math.max(0.25, Math.pow((mean[i] + 1e-9) / avg, viewLearn)));
+            }
+        }
     }
 
     /**
-     * MOVE-110: scores each view by the density it gave the guess factor a bullet hit us at, as a
-     * share of the view's own mass, forgetting old hits.
+     * MOVE-110: scores each view by the share of its mass that lies within our width of the angle a
+     * bullet hit us at, as the view stood before it learned this hit. Every view with data scores,
+     * whether or not it is in the danger blend yet.
      */
-    void scoreViewsOnHit(Wave w, Wave.Intersection intersection) {
+    void scoreViewsOnHit(Wave w, double hitGF, Point2D.Double bulletLocation) {
         int n = views.size();
-        if (viewHitScore.length < n) viewHitScore = Arrays.copyOf(viewHitScore, n);
-        double[] estimate = viewEstimate();
-        List<double[]> segments = w.transmission(intersection);
+        if (viewHitScore.length < n) {
+            viewHitScore = Arrays.copyOf(viewHitScore, n);
+            viewHitCount = Arrays.copyOf(viewHitCount, n);
+        }
+        double angle = w.firingAngle(hitGF);
+        double range = Math.max(HitForensics.HALF_WIDTH, w.sourceLocation.distance(bulletLocation));
+        Wave.Intersection at = new Wave.Intersection(angle, Math.atan(HitForensics.HALF_WIDTH / range));
+        List<double[]> segments = w.transmission(at);
         try {
             validateCache(w, FORENSICS_CACHE);
             for (int i = 0; i < n; i++) {
                 KnnView<TimestampedGuessFactor> view = views.get(i);
-                if (view.effectiveSize() == 0 || !viewOn(view, estimate)) continue;
+                if (view.effectiveSize() == 0) continue;
                 List<KdTree.Entry<TimestampedGuessFactor>> neighbors =
                     getNearestNeighbors(view, w, FORENSICS_CACHE);
                 double[] decay = view.getDecayWeights(neighbors);
@@ -385,18 +412,18 @@ public class MoveController {
                     KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
                     double scanWeight = decay[k]
                         / Math.sqrt(Math.max(entry.distance, MIN_DISTANCE)) * entry.value.weight();
-                    double angle = DiaUtils.normalizeAngle(
-                        w.firingAngle(entry.value.guessFactor), intersection.angle);
-                    density += scanWeight * kernel(angle, viewBandwidth(view, intersection.bandwidth), segments);
+                    double x = DiaUtils.normalizeAngle(w.firingAngle(entry.value.guessFactor), angle);
+                    density += scanWeight * kernel(x, viewBandwidth(view, at.bandwidth), segments);
                     mass += scanWeight;
                 }
-                double share = mass > 0 ? density / mass : 0;
-                viewHitScore[i] = (viewHitScore[i] > 0 ? viewHitScore[i] * VIEW_LEARN_DECAY : 0) + share + 1e-6;
+                viewHitScore[i] = viewHitScore[i] * VIEW_LEARN_DECAY + (mass > 0 ? density / mass : 0);
+                viewHitCount[i] = viewHitCount[i] * VIEW_LEARN_DECAY + 1;
             }
         } finally {
             for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
             cacheOwners.remove(FORENSICS_CACHE);
         }
+        refreshViewMultipliers();
     }
 
     /**
@@ -1044,7 +1071,6 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
-        if (viewLearn > 0 && w.hitByBullet && !w.bulletHitBullet) scoreViewsOnHit(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
             shotDodger.observePass(w.simpleAims(), intersection.angle, intersection.bandwidth);
@@ -1099,6 +1125,8 @@ public class MoveController {
         double hitGF = hitWave.guessFactor(bulletLocation);
         // MOVE-29: score the aim members on this bullet before the views learn it.
         if (aimMembers != null) learnAimMembers(hitWave, hitGF);
+        // MOVE-110: and score the views on it, as each stood before it learned this hit.
+        if (viewLearn > 0) scoreViewsOnHit(hitWave, hitGF, bulletLocation);
         for (KnnView<TimestampedGuessFactor> view : views) {
             if (!view.logBulletHits) continue;
             view.logWave(hitWave, new TimestampedGuessFactor(

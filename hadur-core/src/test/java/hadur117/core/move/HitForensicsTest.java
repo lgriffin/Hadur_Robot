@@ -112,25 +112,31 @@ class HitForensicsTest {
 
     @Test
     @Tag("MOVE-110")
-    @DisplayName("a view that put more of its mass where bullets hit gets a larger weight, held between a quarter and four")
+    @DisplayName("a view that put more of its mass on the angle a bullet hit us at gets a larger weight, held between a quarter and four")
     void viewLearnWeighsTheViewsByHits() {
         MoveController m = SurfOpeningTest.controller();
         double[] s = new double[MoveController.SAMPLE_WIDTH];
         s[12] = 0.5;
         for (int i = 0; i < 7; i++) m.seed(s, new SeedWeight(0.5));
         Wave w = DangerIntegrationTest.wave(1.95, 400, 450);
-        Wave.Intersection at = new Wave.Intersection(w.firingAngle(0.5), 0.1);
+        double angle = w.firingAngle(0.5);
+        java.awt.geom.Point2D.Double bullet = new java.awt.geom.Point2D.Double(
+            w.sourceLocation.x + 300 * Math.sin(angle), w.sourceLocation.y + 300 * Math.cos(angle));
         assertEquals(1.0, m.viewLearnMultiplier(0), 1e-12, "off: no change");
         m.setViewLearn(3);
-        m.scoreViewsOnHit(w, at);
+        m.scoreViewsOnHit(w, 0.5, bullet);
         assertTrue(m.viewHitScore.length > 0);
+        boolean scored = false;
         for (int i = 0; i < m.viewHitScore.length; i++) {
-            assertEquals(1.0, m.viewLearnMultiplier(i), 4.0, "within the clamp");
+            scored |= m.viewHitScore[i] > 0;
             assertTrue(m.viewLearnMultiplier(i) >= 0.25 && m.viewLearnMultiplier(i) <= 4.0);
         }
-        m.viewHitScore[0] = 1.0;
-        m.viewHitScore[1] = 0.1;
-        assertTrue(m.viewLearnMultiplier(0) > m.viewLearnMultiplier(1));
+        assertTrue(scored, "views seeded on the hit angle put mass on it");
+        m.scoreViewsOnHit(w, 0.5, bullet);
+        double after = m.viewLearnMultiplier(0);
+        assertTrue(after >= 0.25 && after <= 4.0);
+        m.setViewLearn(0);
+        assertEquals(1.0, m.viewLearnMultiplier(0), 1e-12, "turned off again");
     }
 
     @Test

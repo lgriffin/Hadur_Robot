@@ -1,0 +1,10 @@
+opponent	arm	battles	wins	win_rate	mean_share
+aaa.r.ScalarR 0.005h.053-noshield	aa	24	0	0.000	0.3917
+aaa.r.ScalarR 0.005h.053-noshield	c	24	2	0.083	0.4342
+aaa.r.ScalarR 0.005h.053-noshield	m	24	16	0.667	0.5261
+jk.mega.DrussGT 3.1.20	aa	24	5	0.208	0.4534
+jk.mega.DrussGT 3.1.20	c	24	3	0.125	0.4265
+jk.mega.DrussGT 3.1.20	m	24	20	0.833	0.5444
+kc.mega.BeepBoop 2.0	aa	24	2	0.083	0.4295
+kc.mega.BeepBoop 2.0	c	24	3	0.125	0.4094
+kc.mega.BeepBoop 2.0	m	24	24	1.000	0.7206
