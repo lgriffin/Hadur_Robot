@@ -1,0 +1,1 @@
+pow.rhythm=7 cb.fire.Firestarter 2.0f
