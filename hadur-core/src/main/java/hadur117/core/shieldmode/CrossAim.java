@@ -31,6 +31,8 @@ final class CrossAim {
     private int pick;
     private double offset;
     private int bunch;
+    /** SHIELD-51: the guess trusted, with no offset, until two or more bullets bunch on one; -1 for none. */
+    private int prior = -1;
 
     /**
      * One enemy bullet's true heading against each guess.
@@ -45,6 +47,20 @@ final class CrossAim {
         next = (next + 1) % KEPT;
         if (size < KEPT) size++;
         refit();
+    }
+
+    /**
+     * SHIELD-51: the guess to trust, with no offset, until two or more of the enemy's bullets bunch
+     * on one guess's error.
+     *
+     * @param c the guess, from 0
+     */
+    void prior(int c) {
+        prior = c;
+        if (bunch < 2) {
+            pick = c;
+            offset = 0;
+        }
     }
 
     /** The guess trusted now, from 0. */
@@ -123,5 +139,9 @@ final class CrossAim {
             }
         }
         bunch = bestCount;
+        if (prior >= 0 && bestCount < 2) {
+            pick = prior;
+            offset = 0;
+        }
     }
 }
