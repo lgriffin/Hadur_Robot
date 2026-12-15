@@ -127,4 +127,43 @@ class CrossShotTest {
         CrossShot.Shot turned = CrossShot.best(b, X, Y, lim);
         assertTrue(turned == null || turned.fireTime - 11 >= 9);
     }
+    @Test
+    @Tag("SHIELD-50")
+    @DisplayName("with earliestFirst the shot goes at the first tick that has any crossing, never later than the scored pick")
+    void earliestFirstTakesTheFirstTick() {
+        CrossShot.Flight b = bullet(1.0);
+        CrossShot.Limits lim = limits(b, 11);
+        CrossShot.Shot scored = CrossShot.best(b, X, Y, lim);
+        assertNotNull(scored);
+        long first = -1;
+        for (long f = lim.earliest; f < lim.lastTurn && first < 0; f++) {
+            CrossShot.Limits one = limits(b, 11);
+            one.earliest = f;
+            one.blockedFrom = f + 1;
+            one.blockedTo = Long.MAX_VALUE;
+            if (CrossShot.best(b, X, Y, one) != null) first = f;
+        }
+        lim.earliestFirst = true;
+        CrossShot.Shot early = CrossShot.best(b, X, Y, lim);
+        assertNotNull(early);
+        assertEquals(first, early.fireTime, "the first tick with a crossing");
+        assertTrue(early.fireTime <= scored.fireTime);
+        assertTrue(CrossShot.crosses(b, X, Y, early.fireTime, early.angle, early.power, lim.lastTurn));
+    }
+
+    @Test
+    @Tag("SHIELD-50")
+    @DisplayName("with earliestFirst a later start tick still finds its crossing, and none is found where there is none")
+    void earliestFirstKeepsTheLimits() {
+        CrossShot.Flight b = bullet(1.0);
+        CrossShot.Limits lim = limits(b, 11);
+        lim.earliestFirst = true;
+        lim.earliest = 14;
+        CrossShot.Shot s = CrossShot.best(b, X, Y, lim);
+        assertNotNull(s);
+        assertTrue(s.fireTime >= 14);
+        CrossShot.Limits dead = limits(bullet(0), 11);
+        dead.earliestFirst = true;
+        assertNull(CrossShot.best(bullet(0), X, Y, dead), "a bullet on our centre line has no crossing from here");
+    }
 }
