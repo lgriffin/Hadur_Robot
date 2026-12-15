@@ -331,6 +331,17 @@ public final class ShieldMode {
     private long enemyNextFire;
     /** SHIELD-48: whether the shield holds through skipped turns (shd.skip-fire). */
     private boolean skipFire;
+    /** SHIELD-49: the late-shot step, px; 0 off (shd.late-dodge). */
+    private int lateDodge;
+    /** SHIELD-49: the fire tick of the latest late enemy shot not yet stepped from; 0 none. */
+    private long lateFire;
+    /** SHIELD-49: the side of the step under way (+1 ahead, -1 back), 0 when none. */
+    private double dodgeSide;
+    /** SHIELD-49: the side of the last step; steps alternate. */
+    private double lastDodge = 1;
+    /** SHIELD-49: where the step under way started. */
+    private double dodgeX;
+    private double dodgeY;
     /** SHIELD-48: the wave whose planned fire tick was skipped, while it waits to be planned again. */
     private EnemyWave overdue;
 
@@ -509,6 +520,8 @@ public final class ShieldMode {
         // Every gun starts a round at heat 3.0.
         enemyNextFire = (long) Math.ceil(3.0 / coolingRate);
         lastEnemyShot = 0;
+        lateFire = 0;
+        dodgeSide = 0;
         enemyMoved = false;
         roundOff = false;
         aimMissesThisRound = 0;
@@ -703,6 +716,7 @@ public final class ShieldMode {
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
+            lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -809,6 +823,8 @@ public final class ShieldMode {
      */
     public void onEnemyShot(long fireTime, double power, boolean uncertain) {
         if (!listed) return;
+        // SHIELD-49: a shot two or more ticks after the enemy's gun was cool.
+        if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) lateFire = fireTime;
         lastEnemyShot = fireTime;
         enemyFiredThisRound = true;
         if (onTrial) trialShots++;
@@ -1267,6 +1283,10 @@ public final class ShieldMode {
             return null;
         }
         if (yielding(s)) return null;
+        if (lateDodge > 0) {
+            Command d = lateDodge(s);
+            if (d != null) return d;
+        }
         if (!design.stay) {
             if (Math.hypot(s.enemyX - s.x, s.enemyY - s.y) < CLOSE_RANGE) {
                 leaveRound(s.time, "close");
@@ -1665,6 +1685,50 @@ public final class ShieldMode {
             ahead = -ahead;
         }
         return new Command(turn, ahead, gunTurn, 0, false);
+    }
+
+    /**
+     * SHIELD-49 (shd.late-dodge): a shot fired two or more ticks after the enemy's gun was cool is the
+     * one some shield-listed guns aim off our centre, to either side, which no single crossing covers.
+     * Step {@link #lateDodge} px sideways at once (sides alternate, turned back from a wall), and stop
+     * again three ticks before the enemy's gun is next cool, so its next shot is head-on again. Not
+     * taken when the bullet arrives within 10 ticks or the enemy's gun cools within 6.
+     *
+     * @return the step's command, or null when no step is under way
+     */
+    private Command lateDodge(Situation s) {
+        double gunTurn = Angles.normalRelativeAngle(s.attackAngle - s.gunHeading);
+        if (dodgeSide == 0) {
+            if (lateFire <= 0 || s.time - lateFire > 3) return null;
+            long fired = lateFire;
+            lateFire = 0;
+            double gap = Math.hypot(s.enemyX - s.x, s.enemyY - s.y);
+            double flight = gap / (20 - 3 * lastEnemyPower) - (s.time - fired);
+            if (flight < 10 || s.time >= enemyNextFire - 6) return null;
+            double side = -lastDodge;
+            if (!fits(s, side)) side = -side;
+            if (!fits(s, side)) return null;
+            lastDodge = side;
+            dodgeSide = side;
+            dodgeX = s.x;
+            dodgeY = s.y;
+            plan = null;
+            telemetry.emit("SH," + round + "," + s.time + ",late-step," + Math.round(gap));
+        }
+        double moved = Math.hypot(s.x - dodgeX, s.y - dodgeY);
+        if (moved >= lateDodge - 1 || s.time >= enemyNextFire - 3) {
+            dodgeSide = 0;
+            return null;
+        }
+        return new Command(0, dodgeSide * (lateDodge - moved), gunTurn, 0, false);
+    }
+
+    /** SHIELD-49: whether a step of {@link #lateDodge} px to this side ends 30 px or more inside the field. */
+    private boolean fits(Situation s, double side) {
+        if (Double.isNaN(s.fieldWidth) || Double.isNaN(s.fieldHeight)) return true;
+        double tx = s.x + Math.sin(s.heading) * side * lateDodge;
+        double ty = s.y + Math.cos(s.heading) * side * lateDodge;
+        return tx >= 30 && ty >= 30 && tx <= s.fieldWidth - 30 && ty <= s.fieldHeight - 30;
     }
 
     /** Turns the body side-on to the enemy, so a step ahead is a step sideways. */
