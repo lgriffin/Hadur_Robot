@@ -517,6 +517,14 @@ public final class RamEscape {
         return Double.isNaN(heading) ? choose(me, enemy, false, false) : heading;
     }
 
+    /** RAM-34: ticks each candidate is played forward ({@link #HORIZON} unless set). */
+    private int horizon = HORIZON;
+
+    /** RAM-34: play each candidate this many ticks forward. */
+    public void setHorizon(int ticks) {
+        horizon = Math.max(HORIZON, ticks);
+    }
+
     /** RAM-28: the bearing from the charger to us this tick. */
     private double preBearing;
 
@@ -609,7 +617,7 @@ public final class RamEscape {
         long penLearned = 0;
         double penalty = 0;
         double wallShort = 0;
-        int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
+        int ticks = dodge && !shots.isEmpty() ? Math.max(SHOT_HORIZON, horizon) : horizon;
         for (int t = 0; t < ticks; t++) {
             at.x = us[0];
             at.y = us[1];
@@ -635,7 +643,7 @@ public final class RamEscape {
                     penalty = hitPenalty(hits) + learnedPenalty(learned);
                 }
             }
-            if (t >= HORIZON) {
+            if (t >= horizon) {
                 if (min - penalty < floor) return null;
                 continue;
             }
@@ -648,7 +656,7 @@ public final class RamEscape {
             if (min < floor || min - penalty - wallShort < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / HORIZON, bent};
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / horizon, bent};
     }
 
     /**
