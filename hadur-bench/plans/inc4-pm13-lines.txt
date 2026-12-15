@@ -1,0 +1,1 @@
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=1.3 frst.Incognito 1.1
