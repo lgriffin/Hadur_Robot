@@ -1,0 +1,12 @@
+pc.Wavelet 1.5 | rank46-learn12 | pc.Wavelet_1.5.jar
+rsalesc.mega.Knight 0.6.28 | rank4-learn12 | rsalesc.mega.Knight_0.6.28.jar
+jam.RaikoMX 0.32 | rank185-learn12 | jam.RaikoMX_0.32.jar
+fnh.mega.DumDum 1.0.1 | rank130-learn12 | fnh.mega.DumDum_1.0.1.jar
+damij.mega.Boque aaah | rank31-learn12 | damij.mega.Boque_aaah.jar
+oog.PricklyPear 1.0.6 | rank49-learn12 | oog.PricklyPear_1.0.6.jar
+apv.Aspid 1.7 | rank33-learn12 | apv.Aspid_1.7.jar
+lazarecki.mega.PinkerStinker 0.7 | rank133-learn12 | lazarecki.mega.PinkerStinker_0.7.jar
+suh.mega.WaveSurferPG 1.06 | rank52-learn12 | suh.mega.WaveSurferPG_1.06.jar
+dz.OthoMini 0.15 | rank158-learn12 | dz.OthoMini_0.15.jar
+robar.nano.Assertive 0.3 | rank162-learn12 | robar.nano.Assertive_0.3.jar
+wcsv.Stampede 1.3.3 | rank143-learn12 | wcsv.Stampede_1.3.3.jar

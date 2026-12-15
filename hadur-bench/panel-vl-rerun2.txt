@@ -1,0 +1,9 @@
+jkong.JKHydra 1.4 | rank6-band1 | jkong.JKHydra_1.4.jar
+voidious.Diamond 1.8.22 | rank8-band1 | voidious.Diamond_1.8.22.jar
+oog.mega.saguaro.Saguaro 1.1.4 | stage0 | oog.mega.saguaro.Saguaro_1.1.4.jar
+cb.Domogled 1.2 | rank24-band2 | cb.Domogled_1.2.jar
+damij.mega.Boque aaah | rank60-band3 | damij.mega.Boque_aaah.jar
+dsekercioglu.mega.WhiteFang 2.8.1 | rank19-band2 | dsekercioglu.mega.WhiteFang_2.8.1.jar
+ags.Midboss 1q.fast | rank35-band2 | ags.Midboss_1q.fast.jar
+rh.Intra 2.1DomoKN | rank70-band3 | rh.Intra_2.1DomoKN.jar
+zyx.mega.YersiniaPestis 3.0 | rank34-band2 | zyx.mega.YersiniaPestis_3.0.jar
