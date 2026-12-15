@@ -1,0 +1,1 @@
+pow.floor=1.0,pow.floor-energy=30 abc.Shadow 3.83c
