@@ -46,4 +46,14 @@ class ContactDensityTest {
         assertTrue(d.weight(-5.0, 250.0) < 0.5, "the far edge is light");
         assertTrue(d.weight(7.0, 250.0) > 1.5, "a weight query clamps too");
     }
+
+    @Test
+    @Tag("RAM-35")
+    @DisplayName("split by our lateral speed, bullets read while fast leave the slow segment flat")
+    void splitBySpeed() {
+        ContactDensity d = new ContactDensity(true);
+        for (int i = 0; i < 12; i++) d.observe(0.3, 150.0, -6.0);
+        assertTrue(d.weight(0.3, 150.0, 6.0) > 1.5, "fast segment, either direction");
+        assertEquals(1.0, d.weight(0.3, 150.0, 1.0), 1e-9, "slow segment untouched");
+    }
 }
