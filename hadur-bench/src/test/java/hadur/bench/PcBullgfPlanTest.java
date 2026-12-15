@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-432: the pc-bullgf card (the rammer escape priced by a learned shot density, arm gfd, on Bulldozer) (plans/pc-bullgf.queue), its own files beside earlier rounds. */
+/** BENCH-433: the pc-bullgf card (the rammer escape priced by a learned shot density, arm gfd, on Bulldozer) (plans/pc-bullgf.queue), its own files beside earlier rounds. */
 class PcBullgfPlanTest {
 
     private static final String[] LEVERS = {"gfd"};
@@ -24,7 +24,7 @@ class PcBullgfPlanTest {
     }
 
     @Test
-    @Tag("BENCH-432")
+    @Tag("BENCH-433")
     @DisplayName("pc-bullgf: own panel, picks and arms; c/aa and one lever arm on 48 fresh seeds after the live-match check; a 0-margin gate; a results PR")
     void overnightCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-bullgf.queue"));
