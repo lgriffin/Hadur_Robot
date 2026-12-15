@@ -148,6 +148,10 @@ public enum Knob {
     MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 300, false),
     /** RAM-29: 1 drives the rammer escape by the timed rule (run 144 degrees off the charger's bearing, swerve to the mirror line {@code mov.ram-pre} ticks before its gun is cool inside {@code mov.ram-pre-range}, on seeing its shot outside) in place of the closest-approach search; not set is off. */
     MOV_RAM_RULE("mov.ram-rule", 0, 5, true),
+    /** RAM-35: the rammer escape prices a path by the learned density where each shot in flight crosses it: px of closest approach lost per unit of density over flat (0 when not set: off). */
+    MOV_RAM_GF("mov.ram-gf", 10, 300, false),
+    /** RAM-35: with {@code mov.ram-gf}, the density is split by our lateral speed at fire (fast or slow). */
+    MOV_RAM_GF_SEG("mov.ram-gf-seg", 0, 1, true),
     /** RAM-22: with {@code mov.ram-arc}, the straight headings are left out. */
     MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
     /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */

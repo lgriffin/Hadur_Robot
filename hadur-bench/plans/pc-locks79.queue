@@ -1,4 +1,4 @@
-# 1v1, cloud locks to the PC (BENCH-436), round 79: 48 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-437), round 79: 48 fresh seeds at the live turn time.
 # Round 79 carries one lever, the late-shot step (SHIELD-49, shd.late-dodge=48, arm ld): after an enemy shot fired two or more ticks after its gun was cool, the shield robot steps 48 px sideways. Two robots, both already on the shield list with the crossing line:
 #   cx.mini.Cigaret 1.31   cloud 40 seeds (2039000, 2042000, 2043000): +4.78 (95% low end +1.61) vs c, +5.83 (+3.24) vs aa
 #   cx.CigaretBH 1.03      near miss, 40 seeds: +2.51 (+0.20) vs c, +2.31 (-0.15) vs aa; here to be read on the PC, a line ships only if both low ends clear 0

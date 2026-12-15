@@ -1,0 +1,12 @@
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 voidious.Dookious 1.573c
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 jkong.JKHydra 1.4
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 cs.Nene 1.1.0
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 jk.melee.Neuromancer 7.12
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 rsalesc.mega.Knight 0.6.28
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 pc.Wavelet 1.5
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 gh.GresSuffurd 0.4.13
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 voidious.Diamond 1.8.22
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 dsekercioglu.mega.Raven 3.56j8
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 zyx.mega.YersiniaPestis 3.0
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 oog.mega.saguaro.Saguaro 1.1.4
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7 kc.serpent.WaveSerpent 2.11

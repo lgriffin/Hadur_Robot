@@ -1,0 +1,4 @@
+rsalesc.mega.Knight 0.6.28 | learner | rsalesc.mega.Knight_0.6.28.jar
+pc.Wavelet 1.5 | learner | pc.Wavelet_1.5.jar
+zyx.mega.YersiniaPestis 3.0 | learner | zyx.mega.YersiniaPestis_3.0.jar
+oog.mega.saguaro.Saguaro 1.1.4 | learner | oog.mega.saguaro.Saguaro_1.1.4.jar
