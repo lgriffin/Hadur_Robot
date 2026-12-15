@@ -1,0 +1,44 @@
+# pc-aps-recheck (BENCH-436): the three robots the fourth APS check read from 2 seeds, now from 24. A measurement: nothing ships.
+# Arms (plans/pc-aps-recheck.arms): c and aa = v3.26 built from its tag under two names (the A/A pair), m = master as it stands when the card starts.
+# Panel: panel-aps-recheck.txt (BeepBoop 2.0, DrussGT 3.1.20, ScalarR 0.005h.053-noshield), 24 fresh seeds from 1720000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 scan battles plus 124 live-match battles; allow about 25 minutes.
+#
+# Why it should win (the PC card rule): the fourth check (PR 1689, 2 seeds a robot) read master at 72.0% share against BeepBoop (3.26: 40.0%), 47.4% against ScalarR (3.26: 35.1%) and above 50 against DrussGT (3.26: 43.7%).
+# Those are 2-battle reads on the three robots that decide PWIN, with a per-robot spread of about 4.5 points at 2 seeds, so none is settled. 24 seeds a robot cuts the spread to about 1.3 and gives a win count a battle.
+# Read: paired shares of m against c and against aa with the A/A band (multiarm, per_robot), and the wins and win rate by opponent and arm (tools/win_table.py: a win is our score above theirs).
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# BeepBoop skips by design; the skips rule is therefore left off the scan. A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-aps-recheck --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-recheck
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh --ref v3.26 aa && bash ./build-ablation.sh --ref v3.26 bb && test -f bisect/hadur117.Hadur_3.26aa.jar && test -f bisect/hadur117.Hadur_3.26bb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-aps-recheck.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23900 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-recheck-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-recheck-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-aps-recheck.txt --seeds 24 --seed-base 1720000 --arms plans/pc-aps-recheck.arms --out ${W} --label pc-aps-recheck --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W}-out && gzip -c ${W}/arms.tsv > ${OUT}/pc-aps-recheck-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/pc-aps-recheck-multiarm.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/pc-aps-recheck-per-robot.md --out-tsv ${OUT}/pc-aps-recheck-per-robot.tsv && python3 tools/win_table.py ${W}/arms.tsv ${OUT}/pc-aps-recheck-wins.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-recheck-results "APS recheck: master v 3.26 on BeepBoop, DrussGT and ScalarR, 24 seeds" ${OUT}/pc-aps-recheck-livematch.md ${OUT}/pc-aps-recheck-multiarm.md ${OUT}/pc-aps-recheck-per-robot.md ${OUT}/pc-aps-recheck-per-robot.tsv ${OUT}/pc-aps-recheck-wins.tsv ${OUT}/pc-aps-recheck-arms.tsv.gz
+  after: read
