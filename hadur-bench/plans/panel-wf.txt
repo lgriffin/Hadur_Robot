@@ -1,0 +1,2 @@
+jk.precise.Wintermute 0.8 | learner | jk.precise.Wintermute_0.8.jar
+cb.fire.Firestarter 2.0f | learner | cb.fire.Firestarter_2.0f.jar
