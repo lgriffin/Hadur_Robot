@@ -83,7 +83,7 @@ public final class DuelController {
     /** RAM-35: a bullet's crossing teaches the escape's density, where the knob is on. */
     private void observeDensity(Wave w, double bulletHeading) {
         ContactDensity d = ramEscape.density();
-        if (d == null || w.orbitDirection == 0 || w.maxEscapeAngle() <= 0) return;
+        if (d == null) return;
         double gf = Angles.normalRelativeAngle(bulletHeading - w.absBearing) / (w.orbitDirection * w.maxEscapeAngle());
         d.observe(gf, w.sourceLocation.distance(w.targetLocation));
     }

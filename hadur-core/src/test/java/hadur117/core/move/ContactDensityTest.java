@@ -33,4 +33,17 @@ class ContactDensityTest {
         assertEquals(1.0, d.weight(0.4, 50.0), 1e-9, "another band is untouched");
         assertTrue(d.weight(0.4, 150.0) <= ContactDensity.CAP);
     }
+
+    @Test
+    @Tag("RAM-35")
+    @DisplayName("a guess factor past the escape angle counts at the edge, and a missing one counts for nothing")
+    void edgesAndGaps() {
+        ContactDensity d = new ContactDensity();
+        for (int i = 0; i < 8; i++) d.observe(3.0, 250.0);
+        d.observe(Double.NaN, 250.0);
+        assertTrue(d.ready());
+        assertTrue(d.weight(1.0, 250.0) > 1.5, "clamped to the edge");
+        assertTrue(d.weight(-5.0, 250.0) < 0.5, "the far edge is light");
+        assertTrue(d.weight(7.0, 250.0) > 1.5, "a weight query clamps too");
+    }
 }

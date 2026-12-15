@@ -644,7 +644,7 @@ public final class RamEscape {
         double wallShort = 0;
         int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
         // RAM-35: shots whose wave has already passed us cross nothing more; the rest are priced where they cross.
-        boolean gfOn = gfCost > 0 && density != null && density.ready() && dodge && shotMeta.size() == shotCount;
+        boolean gfOn = gfCost > 0 && density.ready() && dodge;
         int crossed = 0;
         double gfPenalty = 0;
         if (gfOn) {
