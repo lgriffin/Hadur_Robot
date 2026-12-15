@@ -1,14 +1,14 @@
 # Queue pc-locks79: progress
 
-Updated 2026-12-15 14:14:04 PC time (14:14 UTC), runner pid 167112.
+Updated 2026-12-15 14:17:21 PC time (14:17 UTC), runner pid 167112.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
 - `lock` done, exit 0 in 34 min
 - `stage` done, exit 0 in 0 min
-- `lock-ld` running
-- `gate` pending
-- `pr` pending
+- `lock-ld` done, exit 0 in 4 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -58,34 +58,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock-ld
 
-**121 of 192 battles** (63%), 0 failed, 96 read back from an earlier run. Running 1 min, 1224 battles/h, about 3 min left (ends ~14:17 PC time). Last battle 0 min ago.
-Skipped turns a battle: 15.0 overall, first 25 15.0, last 25 15.0; engine disables 0.
+**192 of 192 battles** (100%), 0 failed, 96 read back from an earlier run. Running 4 min, 1333 battles/h, about 0 min left (ends ~14:17 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.2 overall, first 96 12.2, last 96 12.2; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | c | 96 | 0 | 88.44 | - | - | - | 11.0 |
-| ld | 25 | 0 | 93.61 | +0.01 (2 robots) | ±0.01 | -0.01 .. +0.03 | 15.0 |
+| ld | 96 | 0 | 93.48 | +0.01 (2 robots) | ±0.02 | -0.02 .. +0.03 | 12.2 |
 
 APS = mean difference over the robots read x 2 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 121 |
+| `fails 30` | halt | ok | 0 failed of 192 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 14.9 a battle over the last 24 (first 24: 15.2) |
+| `skips 60 over 24` | halt | ok | 11.0 a battle over the last 24 (first 24: 15.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 71 battles unrun (about 3 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-13:28:35 start prep
-13:28:37 progress pushed to origin claude/pc-locks79-progress (every 15 min)
-13:30:26 prep exit=0 in 111 s
-13:30:26 start livematch
-13:30:26 watching livematch: 3 stop rule(s)
-13:30:36 progress livematch: 0/124 (0%) battles, 0 failed
 13:39:06 livematch exit=0 in 519 s
 13:39:06 start lock
 13:39:06 watching lock: 4 stop rule(s)
@@ -95,4 +89,10 @@ Stopping now would leave 71 battles unrun (about 3 min); every battle already fo
 14:12:51 stage exit=0 in 2 s
 14:12:51 start lock-ld
 14:12:51 watching lock-ld: 4 stop rule(s)
+14:17:10 lock-ld exit=0 in 259 s
+14:17:10 start gate
+14:17:12 gate exit=0 in 2 s
+14:17:12 start pr
+14:17:21 pr exit=0 in 8 s
+14:17:21 ALLDONE
 ```
