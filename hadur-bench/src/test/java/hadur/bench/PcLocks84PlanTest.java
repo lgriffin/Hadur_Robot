@@ -44,6 +44,7 @@ class PcLocks84PlanTest {
         // md drops the robot from the shield list (slistdrop), so its jar is suffixed md
         for (String a : LEVERS) assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + "md" + " |"), "arms " + a);
         assertTrue(queue.contains("Hadur_${V}md.jar"), "prep checks the built jar");
+        assertTrue(queue.contains("&& cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/"), "prep copies the master jar");
         assertTrue(queue.contains("lock_prep.py plans/locks84-pick.tsv panel-locks84.txt plans/pc-locks84.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");

@@ -44,6 +44,7 @@ class PcLocks83PlanTest {
         // ce is a config line only (cfglist) on robots already on the shield list, so its jar is suffixed ce
         for (String a : LEVERS) assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + "ce" + " |"), "arms " + a);
         assertTrue(queue.contains("Hadur_${V}ce.jar"), "prep checks the built jar");
+        assertTrue(queue.contains("&& cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/"), "prep copies the master jar");
         assertTrue(queue.contains("lock_prep.py plans/locks83-pick.tsv panel-locks83.txt plans/pc-locks83.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
