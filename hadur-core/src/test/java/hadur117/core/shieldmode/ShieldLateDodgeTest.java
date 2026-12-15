@@ -100,4 +100,30 @@ class ShieldLateDodgeTest {
             0.1, 100, ENEMY_X, MY_Y + 100, 100, 0, 1.9, false, true, 800, 600));
         assertTrue(c == null || Math.abs(c.ahead) < 1, "no step for a bullet about to arrive");
     }
+
+    @Test
+    @Tag("SHIELD-49")
+    @DisplayName("SHIELD-49: no step where both sides would end within 30 px of a wall; a zero line is skipped")
+    void noStepWhenBothSidesHitWalls() {
+        mode("shd.late-dodge=120 list.Target");
+        // A field 200 px wide: a 120 px step from x = 400 - 300 = 100 ends at -20 or 220, both outside.
+        x = 100;
+        v = 0;
+        for (long t = 1; t <= 65; t++) {
+            if (t == 30 || t == 46) mode.onEnemyShot(t, 3.0);
+            mode.onScan(ENEMY, t, x, MY_Y, Math.PI / 2, 0, 100, ENEMY_Y, Math.PI, 0);
+            mode.tick(new ShieldMode.Situation(t, x, MY_Y, Math.PI / 2, 0, 0,
+                0.1, 100, 100, ENEMY_Y, 100, 0, 1.9, false, true, 200, 600));
+        }
+        mode.onEnemyShot(65, 3.0);
+        mode.onScan(ENEMY, 66, x, MY_Y, Math.PI / 2, 0, 100, ENEMY_Y, Math.PI, 0);
+        ShieldMode.Command c = mode.tick(new ShieldMode.Situation(66, x, MY_Y, Math.PI / 2, 0, 0,
+            0.1, 100, 100, ENEMY_Y, 100, 0, 1.9, false, true, 200, 600));
+        assertTrue(c == null || Math.abs(c.ahead) < 1, "no step into a wall");
+        records.clear();
+        mode("shd.late-dodge=0 list.Target");
+        x = 400;
+        v = 0;
+        assertTrue(Math.abs(lateShot()) < 1, "a zero line is out of range and skipped");
+    }
 }

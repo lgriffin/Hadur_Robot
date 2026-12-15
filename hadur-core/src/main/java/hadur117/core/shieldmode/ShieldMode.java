@@ -1706,9 +1706,8 @@ public final class ShieldMode {
             double flight = gap / (20 - 3 * lastEnemyPower) - (s.time - fired);
             if (flight < 10 || s.time >= enemyNextFire - 6) return null;
             double side = -lastDodge;
-            double tx = s.x + Math.sin(s.heading) * side * lateDodge;
-            double ty = s.y + Math.cos(s.heading) * side * lateDodge;
-            if (!Double.isNaN(s.fieldWidth) && (tx < 30 || ty < 30 || tx > s.fieldWidth - 30 || ty > s.fieldHeight - 30)) side = -side;
+            if (!fits(s, side)) side = -side;
+            if (!fits(s, side)) return null;
             lastDodge = side;
             dodgeSide = side;
             dodgeX = s.x;
@@ -1722,6 +1721,14 @@ public final class ShieldMode {
             return null;
         }
         return new Command(0, dodgeSide * (lateDodge - moved), gunTurn, 0, false);
+    }
+
+    /** SHIELD-49: whether a step of {@link #lateDodge} px to this side ends 30 px or more inside the field. */
+    private boolean fits(Situation s, double side) {
+        if (Double.isNaN(s.fieldWidth) || Double.isNaN(s.fieldHeight)) return true;
+        double tx = s.x + Math.sin(s.heading) * side * lateDodge;
+        double ty = s.y + Math.cos(s.heading) * side * lateDodge;
+        return tx >= 30 && ty >= 30 && tx <= s.fieldWidth - 30 && ty <= s.fieldHeight - 30;
     }
 
     /** Turns the body side-on to the enemy, so a step ahead is a step sideways. */
