@@ -14,3 +14,9 @@
 01:34:27 stage exit=0 in 1 s
 01:34:27 start lock-fq
 01:34:27 watching lock-fq: 4 stop rule(s)
+01:36:49 lock-fq exit=0 in 141 s
+01:36:49 start gate
+01:36:51 gate exit=0 in 1 s
+01:36:51 start pr
+01:36:59 pr exit=0 in 7 s
+01:36:59 ALLDONE
