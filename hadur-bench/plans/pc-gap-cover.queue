@@ -1,0 +1,46 @@
+# pc-gap-cover (BENCH-448): the covering angle with the peak pick, read on the 20 largest-gap learners it has not been read on. Four arms, 24 seeds from 1970000.
+# Arms (plans/pc-gap-cover.arms): c master 3.26, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 (plans/gapcover-cp-lines.txt) and tp = the same with gun.cover-pmax=0.7, tiny shots only (plans/gapcover-tp-lines.txt), on WaveSerpent, Mirage, Intra, RougeDC, Wintermute, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, SilverSurfer, PhoenixOS, PricklyPear, Domogled, NeuralPremier, TimVA, Teancum, Cardigan and BlestPain.
+# Panel: panel-gap-cover.txt (20 robots), 24 seeds from 1970000, 35 rounds, no truth logs: 20 x 4 x 24 = 1,920 battles, plus 248 live-match battles; allow about 2 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C10, C7): the cloud gap table (PR 1807) puts these 20 among the largest learner gaps to BeepBoop (7 to 23 points). The covering angle is the one lever that has held on a learner gun by a diagnosed mechanism: our own bullet stops the enemy's on-course bullet (C10 own-bullet cover read, BeepBoop's bullets stop more of the enemy's than ours do),
+# and with the peak pick it held on Raven (+3.1) and Tomcat (+1.9) and Knight (+1.3, tiny shots) on the PC, while Pris, Nene, Saguaro and Wavelet leaned positive without holding (pc-cover-pk, pc-cover-tinypk). Cover alone was read on only 12 strong surfers, three of them here (Firestarter, Mirage, Wintermute: flat), never with the peak pick, and never on the 17 others.
+# 24 seeds read a lean of +2 at about +-1.1; the A/A copy per robot gives the null, and the 20 robots together give a pooled line. A line is banked per robot only where it holds v c and v aa on the PC read; a pooled lead that clears on many robots at once is the field-wide candidate for a second card.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-37 and GUN-34):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-gap-cover --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-gap-cover
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"gun.cover-pmax", 0, 3' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q '"gun.cover-keep", 0, 1' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in cp tp; do CONFIG=plans/gapcover-$a-lines.txt CONFIG_SUFFIX=g$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}g$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gap-cover.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24200 --arms plans/livematch.arms --out ${W}-livematch --label pc-gap-cover-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gap-cover-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-gap-cover.txt --seeds 24 --seed-base 1970000 --arms plans/pc-gap-cover.arms --out ${W}-scan --label pc-gap-cover --shuffle-jobs
+  after: livematch
+  watch: field=20
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gap-cover-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-gap-cover-multiarm.md && for a in cp tp; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-gap-cover-per-robot-$a.md --out-tsv ${OUT}/pc-gap-cover-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-gap-cover-per-robot-$a-$k.md --out-tsv ${OUT}/pc-gap-cover-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-gap-cover-results "Covering angles with the peak pick on the 20 largest-gap learners left unread, v master and its A/A copy" ${OUT}/pc-gap-cover-livematch.md ${OUT}/pc-gap-cover-multiarm.md ${OUT}/pc-gap-cover-per-robot-cp.md ${OUT}/pc-gap-cover-per-robot-cp-vc.tsv ${OUT}/pc-gap-cover-per-robot-cp-vaa.tsv ${OUT}/pc-gap-cover-per-robot-tp.md ${OUT}/pc-gap-cover-per-robot-tp-vc.tsv ${OUT}/pc-gap-cover-per-robot-tp-vaa.tsv ${OUT}/pc-gap-cover-arms.tsv.gz
+  after: read

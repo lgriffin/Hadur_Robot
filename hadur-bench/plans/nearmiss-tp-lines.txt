@@ -1,0 +1,4 @@
+# BENCH-446 pc-nearmiss arm tp: gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 on oog.mega.saguaro.Saguaro 1.1.4, pc.Wavelet 1.5, zyx.mega.YersiniaPestis 3.0.
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 pc.Wavelet 1.5
+gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 zyx.mega.YersiniaPestis 3.0

@@ -1,0 +1,3 @@
+# BENCH-446 pc-nearmiss arm cp: gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 on darkcanuck.Pris 0.92, cs.Nene 1.1.0.
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 darkcanuck.Pris 0.92
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 cs.Nene 1.1.0

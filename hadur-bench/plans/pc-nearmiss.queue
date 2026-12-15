@@ -1,0 +1,50 @@
+# pc-nearmiss (BENCH-446): resolve the lean-positive learners on many PC seeds. Seven robots, six arms, 96 seeds from 1950000 at the live turn time.
+# Arms (plans/pc-nearmiss.arms): c master 3.26, aa its A/A copy, and four line arms, each carrying its lines for only its own robots (plans/nearmiss-*-lines.txt):
+#   cp  gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 on Pris 0.92 and Nene 1.1.0      (pc-cover-pk, 24 PC seeds: Pris +1.86 (-0.17) v c, +3.05 (+0.67) v aa; Nene +1.71 (-0.70) / +2.31 (+0.05))
+#   tp  gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 on Saguaro 1.1.4, Wavelet 1.5, Yersinia 3.0   (pc-cover-tinypk: Saguaro +2.93 (-0.16) / +3.24 (+0.15), Wavelet +1.73 (-0.95) / +3.17 (+0.71), Yersinia -0.39 / +1.39)
+#   v3  mov.view-learn=3 on Tron 3.11 and Midboss 1q.fast   (cloud: Tron w30 +3.5 (+0.5) v c but +0.8 (-2.1) v aa with its A/A copy +2.7 above c; Midboss +3.8 v c, low -1.1 v aa)
+#   v15 mov.view-learn=1.5 on Yersinia 3.0   (cloud rerun: +4.8 v c, low -1.8 v aa)
+# Panel: panel-nearmiss.txt (7 robots), no truth logs. Every arm plays every panel robot, so an arm plays as master on the robots it carries no line for: those cells are extra A/A copies. 7 x 6 x 96 = 4,032 scan battles plus 248 live-match battles; allow about 3.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C10, C7): each of these leaned positive against both controls on the cloud or on 24 PC seeds without a low end above zero, with a diagnosed mechanism: cover places a shot on the angle where our bullet would stop the enemy's (C10, own-bullet cover read), and
+# view-learn weights each dodge view by where bullets hit us (C7). The earlier reads were 16-24 seeds, which is a standard error of about 1.1 points on a robot; 96 seeds cuts it to about 0.55, so a true +1.5 to +3 lean now clears a zero low end against c and against aa, and a null does not. Where a lean was luck, this card says so and closes the lane.
+# A line is banked per robot only where it holds v c and v aa. Cloud screens read host-load artefacts today, so none of the cloud leads above is used as evidence here beyond choosing the robots.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-37, GUN-34 and MOVE-110):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-nearmiss --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-nearmiss
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"gun.cover-pmax", 0, 3' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q '"mov.view-learn"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in cp tp v3 v15; do CONFIG=plans/nearmiss-$a-lines.txt CONFIG_SUFFIX=n$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}n$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nearmiss.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24000 --arms plans/livematch.arms --out ${W}-livematch --label pc-nearmiss-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nearmiss-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-nearmiss.txt --seeds 96 --seed-base 1950000 --arms plans/pc-nearmiss.arms --out ${W}-scan --label pc-nearmiss --shuffle-jobs
+  after: livematch
+  watch: field=7
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-nearmiss-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nearmiss-multiarm.md && for a in cp tp v3 v15; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-nearmiss-per-robot-$a.md --out-tsv ${OUT}/pc-nearmiss-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nearmiss-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nearmiss-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-nearmiss-results "Near-miss learners on 96 PC seeds: cover with the peak pick, tiny-shot cover and view weighting v master and its A/A copy" ${OUT}/pc-nearmiss-livematch.md ${OUT}/pc-nearmiss-multiarm.md ${OUT}/pc-nearmiss-per-robot-cp.md ${OUT}/pc-nearmiss-per-robot-cp-vc.tsv ${OUT}/pc-nearmiss-per-robot-cp-vaa.tsv ${OUT}/pc-nearmiss-per-robot-tp.md ${OUT}/pc-nearmiss-per-robot-tp-vc.tsv ${OUT}/pc-nearmiss-per-robot-tp-vaa.tsv ${OUT}/pc-nearmiss-per-robot-v3.md ${OUT}/pc-nearmiss-per-robot-v3-vc.tsv ${OUT}/pc-nearmiss-per-robot-v3-vaa.tsv ${OUT}/pc-nearmiss-per-robot-v15.md ${OUT}/pc-nearmiss-per-robot-v15-vc.tsv ${OUT}/pc-nearmiss-per-robot-v15-vaa.tsv ${OUT}/pc-nearmiss-arms.tsv.gz
+  after: read
