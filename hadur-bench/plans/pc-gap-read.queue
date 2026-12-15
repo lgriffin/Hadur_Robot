@@ -39,7 +39,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-gap-read.txt --seeds 36 --seed-bas
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | python3 tools/range_read.py ${W}-scan ${OUT}/pc-gap-read --jobs 8 --arms c,aa,bb && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-gap-read-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gap-read-arms.tsv.gz
+read | test $(find ${W}-scan/battles -name truth.log.gz | wc -l) -ge 2052 && python3 tools/range_read.py ${W}-scan ${OUT}/pc-gap-read --jobs 8 --arms c,aa,bb && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-gap-read-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gap-read-arms.tsv.gz
   after: scan
   stop: stall 60m
 
