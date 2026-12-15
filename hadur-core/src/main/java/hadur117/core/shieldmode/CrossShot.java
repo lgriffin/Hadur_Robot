@@ -100,6 +100,8 @@ final class CrossShot {
         double coolingRate;
         /** The tick by which the gun should be cool again, or {@link Long#MAX_VALUE} for no such need. */
         long coolBy;
+        /** SHIELD-50: take the best shot of the earliest fire tick that has any, never a later tick's. */
+        boolean earliestFirst;
         /** Ticks a shot may not be fired in ({@code from} to {@code to}), or an empty range. */
         long blockedFrom = 1;
         long blockedTo;
@@ -147,6 +149,7 @@ final class CrossShot {
                 s.score = score(s.forgiven, s.power, f - lim.now, lim);
                 if (best == null || s.score > best.score) best = s;
             }
+            if (lim.earliestFirst && best != null) return best;
         }
         return best;
     }
