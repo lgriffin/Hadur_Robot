@@ -1,0 +1,5 @@
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 dsekercioglu.mega.Raven 3.56j8
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 lxx.Tomcat 3.68
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 abc.Shadow 3.83c
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 cs.Nene 1.1.0
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 darkcanuck.Pris 0.92
