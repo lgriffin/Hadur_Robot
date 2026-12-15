@@ -85,7 +85,7 @@ public final class DuelController {
         ContactDensity d = ramEscape.density();
         if (d == null) return;
         double gf = Angles.normalRelativeAngle(bulletHeading - w.absBearing) / (w.orbitDirection * w.maxEscapeAngle());
-        d.observe(gf, w.sourceLocation.distance(w.targetLocation));
+        d.observe(gf, w.sourceLocation.distance(w.targetLocation), w.lateralVelocity());
     }
 
     private final BattleField battleField;
@@ -2043,7 +2043,7 @@ public final class DuelController {
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
         if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
-        ramEscape.setDensityCost(c.has(Knob.MOV_RAM_GF) ? c.get(Knob.MOV_RAM_GF, 0.0) : 0.0);
+        ramEscape.setDensityCost(c.has(Knob.MOV_RAM_GF) ? c.get(Knob.MOV_RAM_GF, 0.0) : 0.0, c.get(Knob.MOV_RAM_GF_SEG, 0) > 0);
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));

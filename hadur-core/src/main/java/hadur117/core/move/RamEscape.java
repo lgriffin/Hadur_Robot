@@ -323,7 +323,8 @@ public final class RamEscape {
         }
         double travelDir = me.velocity < 0 ? me.heading + Math.PI : me.heading;
         shotMeta.addLast(new double[] {Angles.normalRelativeAngle(travelDir - headOn) < 0 ? -1 : 1,
-            Point2D.distance(enemyX, enemyY, me.location.x, me.location.y)});
+            Point2D.distance(enemyX, enemyY, me.location.x, me.location.y),
+            Math.abs(me.velocity) * Math.sin(Angles.normalRelativeAngle(travelDir - headOn))});
         double[] rays = model == null ? null : model.rays(aims);
         if (rays != null) {
             // RAM-20: the learned rays, each with its weight; the last entry marks the shot as learned.
@@ -361,7 +362,7 @@ public final class RamEscape {
     /** RAM-20: a new opponent: what the model learned is forgotten. */
     public void forgetLearned() {
         if (model != null) model = new ShotModel();
-        if (density != null) density = new ContactDensity();
+        if (density != null) density = new ContactDensity(densityBySpeed);
     }
 
     /** RAM-20: the learned shot model, null while the switch is off. */
@@ -539,11 +540,15 @@ public final class RamEscape {
     private final double[][] metaArray = new double[MAX_SHOTS][];
 
     /** RAM-35: price the paths by where the learned density says a shot crosses them. */
-    public void setDensityCost(double cost) {
+    public void setDensityCost(double cost, boolean bySpeed) {
         gfCost = cost;
-        if (cost > 0 && density == null) density = new ContactDensity();
+        densityBySpeed = bySpeed;
+        if (cost > 0 && density == null) density = new ContactDensity(bySpeed);
         if (cost <= 0) density = null;
     }
+
+    /** RAM-35: whether the density is split by our lateral speed at fire. */
+    private boolean densityBySpeed;
 
     /** RAM-35: the learned crossing density, null while the knob is off. */
     public ContactDensity density() {
@@ -680,7 +685,7 @@ public final class RamEscape {
                     double esc = Math.asin(Math.min(1.0, 8.0 / sh[3]));
                     double gf = Angles.normalRelativeAngle(Math.atan2(us[0] - sh[1], us[1] - sh[2]) - sh[4])
                         / (metaArray[i][0] * esc);
-                    gfPenalty += gfCost * density.weight(gf, metaArray[i][1]);
+                    gfPenalty += gfCost * density.weight(gf, metaArray[i][1], metaArray[i][2]);
                 }
                 penalty = hitPenalty(penHits) + learnedPenalty(penLearned) + gfPenalty;
             }

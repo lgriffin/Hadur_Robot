@@ -162,7 +162,7 @@ class RamEscapeTest {
         double plain = off.lastHeading();
         // Cost on but nothing read: the same pick.
         RamEscape quiet = new RamEscape(FIELD, PREDICTOR);
-        quiet.setDensityCost(300);
+        quiet.setDensityCost(300, false);
         quiet.onEnemyShot(99, 300, 300, 3.0, aimedAt);
         quiet.move(BotOrders.builder(), me, rammer, true);
         assertEquals(plain, quiet.lastHeading(), 1e-9);
@@ -170,7 +170,7 @@ class RamEscapeTest {
         boolean moved = false;
         for (double gf = -1.0; gf <= 1.0 && !moved; gf += 0.25) {
             RamEscape taught = new RamEscape(FIELD, PREDICTOR);
-            taught.setDensityCost(300);
+            taught.setDensityCost(300, false);
             for (int k = 0; k < 12; k++) taught.density().observe(gf, 90.0);
             taught.onEnemyShot(99, 300, 300, 3.0, aimedAt);
             taught.move(BotOrders.builder(), me, rammer, true);
@@ -178,12 +178,12 @@ class RamEscapeTest {
         }
         assertTrue(moved, "a hot guess factor on the plain path changes the pick");
         RamEscape taught = new RamEscape(FIELD, PREDICTOR);
-        taught.setDensityCost(300);
+        taught.setDensityCost(300, false);
         for (int k = 0; k < 12; k++) taught.density().observe(0.0, 90.0);
         assertTrue(taught.density().ready());
         taught.forgetLearned();
         assertTrue(!taught.density().ready(), "a new opponent forgets it");
-        taught.setDensityCost(0);
+        taught.setDensityCost(0, false);
         assertEquals(null, taught.density(), "off drops it");
         taught.onEnemyShot(99, 300, 300, 3.0, aimedAt);
         taught.initRound();

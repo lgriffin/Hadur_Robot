@@ -23,9 +23,30 @@ public final class ContactDensity {
     /** The most the density's ratio to uniform counts for. */
     static final double CAP = 3.0;
 
-    private final double[][] mass = new double[EDGES.length + 1][BINS];
-    private final double[] total = new double[EDGES.length + 1];
+    /** Lateral speed at fire, px/tick, from which a shot is read in the fast segment (when segmenting by our speed). */
+    static final double FAST = 4.0;
+
+    private final boolean bySpeed;
+    private final double[][] mass;
+    private final double[] total;
     private int read;
+
+    /** @param bySpeed whether each range band is split by our lateral speed at fire (fast or slow) */
+    public ContactDensity(boolean bySpeed) {
+        this.bySpeed = bySpeed;
+        int n = (EDGES.length + 1) * (bySpeed ? 2 : 1);
+        mass = new double[n][BINS];
+        total = new double[n];
+    }
+
+    public ContactDensity() {
+        this(false);
+    }
+
+    private int segment(double distance, double lateral) {
+        int b = band(distance);
+        return bySpeed ? 2 * b + (Math.abs(lateral) >= FAST ? 1 : 0) : b;
+    }
 
     private static int band(double distance) {
         int b = 0;
@@ -40,8 +61,15 @@ public final class ContactDensity {
      * @param distance the range it was fired from, px
      */
     public void observe(double gf, double distance) {
+        observe(gf, distance, 0.0);
+    }
+
+    /**
+     * One bullet's crossing read, with our lateral speed when it was fired (used when segmenting by speed).
+     */
+    public void observe(double gf, double distance, double lateral) {
         if (Double.isNaN(gf)) return;
-        int b = band(distance);
+        int b = segment(distance, lateral);
         double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
         for (int i = 0; i < BINS; i++) {
             double d = (i - at) / SIGMA;
@@ -64,7 +92,12 @@ public final class ContactDensity {
      * @param distance the range the bullet was fired from
      */
     public double weight(double gf, double distance) {
-        int b = band(distance);
+        return weight(gf, distance, 0.0);
+    }
+
+    /** As {@link #weight(double, double)}, in the segment of our lateral speed at fire. */
+    public double weight(double gf, double distance, double lateral) {
+        int b = segment(distance, lateral);
         double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
         int i = (int) Math.round(at);
         double flatTotal = total[b] + PRIOR * BINS;
