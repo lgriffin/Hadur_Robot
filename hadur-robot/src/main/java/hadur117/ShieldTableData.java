@@ -2127,6 +2127,10 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 lxx.Tomcat 3.68", // +1.9
             // pc-locks78 (BENCH-435, PR #1731): the shield aim bail on Toad; 48 fresh PC seeds, +3.29 v master and +4.25 v its A/A copy (pooled low end +1.93), A/A copy inside its band
             "shd.aim-bail=2 florent.test.Toad 0.14t", // +3.3
+            // pc-locks79 (BENCH-437, PR #1757): the late-shot step (SHIELD-49) on Cigaret 1.31 over its crossing shield; 48 fresh PC seeds, +10.16 v master and +10.32 v its A/A copy (pooled low end +8.75), A/A copy inside its band; CigaretBH level (-0.08, +0.40)
+            "shd.late-dodge=48 cx.mini.Cigaret 1.31", // +10.2
+            // pc-cover-tinypk (BENCH-440, PR #1760): tiny-shot cover over the peak pick on Knight; 24 fresh PC seeds, +1.32 (low end +0.31) v master and +1.76 (+0.62) v its A/A copy, A/A copy inside its band; Saguaro, Wavelet and Yersinia lean without a low end above 0 against master
+            "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 rsalesc.mega.Knight 0.6.28", // +1.3
         };
     }
 }
