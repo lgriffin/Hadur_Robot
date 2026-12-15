@@ -1,0 +1,2 @@
+mov.lock-at=1 dz.GalbaMini 0.121
+mov.lock-at=1 pc.Wavelet 1.5

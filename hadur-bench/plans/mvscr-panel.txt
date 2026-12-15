@@ -1,0 +1,3 @@
+# Per-robot movement screen: flat-on (fq) and lock break (la) on two gap robots neither was read on. name | note | jar
+dz.GalbaMini 0.121 | gap9.3 | dz.GalbaMini_0.121.jar
+pc.Wavelet 1.5 | gap8.5 | pc.Wavelet_1.5.jar
