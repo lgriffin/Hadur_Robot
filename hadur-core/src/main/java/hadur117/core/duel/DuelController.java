@@ -1571,6 +1571,7 @@ public final class DuelController {
      * by SimpleAimLock.DOMINANCE (an opponent we already beat). Duel only; a table's aim-weight line is left as is.
      */
     private void readSimpleAims(Wave wave, double bulletHeading) {
+        if (enemiesTotal == 1) moveController.observeFloorBullet(wave.simpleAims(), bulletHeading, wave.targetDistance);
         if (simpleAimLock == null || enemiesTotal > 1 || aimWeightOn) return;
         simpleAimLock.observe(wave.simpleAims(), bulletHeading, wave.targetDistance);
         if (!simpleAimLock.locked() || !SimpleAimLock.dominant(lockDealt, lockTaken)) return;
@@ -2000,6 +2001,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_LIN_FLOOR)) {
             moveController.setHeadOnFloor(c.get(Knob.MOV_LIN_FLOOR, 0.0));
             moveController.setFloorLinear(true);
+            moveController.setFloorGate(c.get(Knob.MOV_LIN_GATE, 0.0));
         }
         if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
         orbitLead = c.get(Knob.MOV_ORBIT_LEAD, 0.0);

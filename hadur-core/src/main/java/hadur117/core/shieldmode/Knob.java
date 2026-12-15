@@ -83,6 +83,8 @@ public enum Knob {
     MOV_HEAD_ON("mov.head-on", 0, 1, false),
     /** MOVE-124 (test): the MOVE-71 floor on the linear family of aims in place of head-on. */
     MOV_LIN_FLOOR("mov.lin-floor", 0, 1, false),
+    /** MOVE-124 (test): the share of bullets read on a linear-family ray the linear floor needs before it acts. */
+    MOV_LIN_GATE("mov.lin-gate", 0, 1, false),
     /** RAM-15 at any range: back away from a charger inside this distance, in px. Setting it turns the flee on. */
     MOV_FLEE_START("mov.flee-start", 100, 500, false),
     /** RAM-15's closing speed that starts the flee, in px a tick (2 when not set). */

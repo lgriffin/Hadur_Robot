@@ -273,6 +273,36 @@ public class MoveController {
         this.floorLinear = on;
     }
 
+    /** MOVE-124 (test): the share of read bullets on a linear-family ray the floor needs, 0 for no gate. */
+    private double floorGate;
+    private int floorRead;
+    private int floorMatched;
+
+    /** MOVE-124 (test): gates the linear floor on this share of the bullets read lying on a linear-family ray. */
+    public void setFloorGate(double share) {
+        this.floorGate = share;
+    }
+
+    /** MOVE-124 (test): reads one bullet that hit us or met ours: whether it lay on a linear-family ray of its wave. */
+    public void observeFloorBullet(double[] aims, double heading, double distance) {
+        if (!floorLinear || aims == null) return;
+        floorRead++;
+        double tol = Math.max(0.02, Math.atan(18.0 / Math.max(18.0, distance)));
+        boolean on = false;
+        for (int lag = 0; lag < hadur117.core.physics.SimpleAims.LAGS && !on; lag++) {
+            for (int t = hadur117.core.physics.SimpleAims.LINEAR; t < hadur117.core.physics.SimpleAims.ANGLES && !on; t++) {
+                int i = lag * hadur117.core.physics.SimpleAims.TYPES + t;
+                if (i >= aims.length || Double.isNaN(aims[i])) continue;
+                on = Math.abs(Math.IEEEremainder(aims[i] - heading, 2 * Math.PI)) <= tol;
+            }
+        }
+        if (on) floorMatched++;
+    }
+
+    private boolean floorOpen() {
+        return floorGate <= 0 || (floorRead >= 3 && floorMatched >= floorGate * floorRead);
+    }
+
     /** MOVE-71: the head-on floor's share, 0 when off. */
     public double headOnFloor() {
         return headOnFloor;
@@ -280,7 +310,7 @@ public class MoveController {
 
     /** MOVE-71: the danger with the head-on floor applied, {@code danger} as it is when off. */
     private double withHeadOnFloor(Wave w, double danger, double dangerAngle, double bandwidth, List<double[]> segments) {
-        if (!(headOnFloor > 0)) return danger;
+        if (!(headOnFloor > 0) || (floorLinear && !floorOpen())) return danger;
         double[] aims = w.simpleAims();
         if (aims == null) return danger;
         double best = 0;
