@@ -362,7 +362,10 @@ public final class RamEscape {
     /** RAM-20: a new opponent: what the model learned is forgotten. */
     public void forgetLearned() {
         if (model != null) model = new ShotModel();
-        if (density != null) density = new ContactDensity(densityBySpeed);
+        if (density != null) {
+            density = new ContactDensity(densityBySpeed);
+            seedDensity();
+        }
     }
 
     /** RAM-20: the learned shot model, null while the switch is off. */
@@ -549,6 +552,24 @@ public final class RamEscape {
 
     /** RAM-35: whether the density is split by our lateral speed at fire. */
     private boolean densityBySpeed;
+    /** RAM-36: the prior guess factors of the close fast and slow segments, NaN when not set. */
+    private double priorFast = Double.NaN;
+    private double priorSlow = Double.NaN;
+
+    /** RAM-36: seed the density with eight close-range bullets at each of these guess factors (NaN: none). */
+    public void setDensityPrior(double fast, double slow) {
+        priorFast = fast;
+        priorSlow = slow;
+        seedDensity();
+    }
+
+    private void seedDensity() {
+        if (density == null || !densityBySpeed) return;
+        for (int i = 0; i < 8; i++) {
+            if (!Double.isNaN(priorFast)) density.observe(priorFast, 50.0, 2 * ContactDensity.FAST);
+            if (!Double.isNaN(priorSlow)) density.observe(priorSlow, 50.0, 0.0);
+        }
+    }
 
     /** RAM-35: the learned crossing density, null while the knob is off. */
     public ContactDensity density() {

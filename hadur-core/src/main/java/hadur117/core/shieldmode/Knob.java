@@ -152,6 +152,10 @@ public enum Knob {
     MOV_RAM_GF("mov.ram-gf", 10, 300, false),
     /** RAM-35: with {@code mov.ram-gf}, the density is split by our lateral speed at fire (fast or slow). */
     MOV_RAM_GF_SEG("mov.ram-gf-seg", 0, 1, true),
+    /** RAM-36: with mov.ram-gf-seg, the density starts with eight close-range (under 100 px) bullets read at this guess factor in the fast segment. */
+    MOV_RAM_GF_FAST("mov.ram-gf-fast", -1, 1, false),
+    /** RAM-36: as mov.ram-gf-fast, for the slow segment. */
+    MOV_RAM_GF_SLOW("mov.ram-gf-slow", -1, 1, false),
     /** RAM-22: with {@code mov.ram-arc}, the straight headings are left out. */
     MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
     /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */
