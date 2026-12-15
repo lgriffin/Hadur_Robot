@@ -1997,6 +1997,10 @@ public final class DuelController {
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
         if (c.has(Knob.MOV_HEAD_ON)) moveController.setHeadOnFloor(c.get(Knob.MOV_HEAD_ON, 0.0));
+        if (c.has(Knob.MOV_LIN_FLOOR)) {
+            moveController.setHeadOnFloor(c.get(Knob.MOV_LIN_FLOOR, 0.0));
+            moveController.setFloorLinear(true);
+        }
         if (c.has(Knob.MOV_FLAT_AT)) moveController.setFlattenerThreshold(c.get(Knob.MOV_FLAT_AT, 0.0));
         orbitLead = c.get(Knob.MOV_ORBIT_LEAD, 0.0);
         moveController.setLockBreak((int) c.get(Knob.MOV_LOCK_AT, 0), (int) c.get(Knob.MOV_LOCK_HOLD, 150));

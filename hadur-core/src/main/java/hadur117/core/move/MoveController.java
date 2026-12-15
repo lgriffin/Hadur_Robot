@@ -265,6 +265,14 @@ public class MoveController {
         this.headOnFloor = Math.max(0.0, Math.min(1.0, share));
     }
 
+    /** MOVE-124 (test): the floor reads the linear family (linear, circular, averaged, two one-line aims) instead of head-on. */
+    private boolean floorLinear;
+
+    /** MOVE-124 (test): puts the floor on the linear aims; the share is {@link #setHeadOnFloor}'s. */
+    public void setFloorLinear(boolean on) {
+        this.floorLinear = on;
+    }
+
     /** MOVE-71: the head-on floor's share, 0 when off. */
     public double headOnFloor() {
         return headOnFloor;
@@ -277,9 +285,12 @@ public class MoveController {
         if (aims == null) return danger;
         double best = 0;
         for (int lag = 0; lag < hadur117.core.physics.SimpleAims.LAGS; lag++) {
-            double angle = aims[lag * hadur117.core.physics.SimpleAims.TYPES + hadur117.core.physics.SimpleAims.HEAD_ON];
-            if (Double.isNaN(angle)) continue;
-            best = Math.max(best, kernel(DiaUtils.normalizeAngle(angle, dangerAngle), bandwidth, segments));
+            for (int type = floorLinear ? hadur117.core.physics.SimpleAims.LINEAR : hadur117.core.physics.SimpleAims.HEAD_ON;
+                 type < (floorLinear ? hadur117.core.physics.SimpleAims.ANGLES : 1); type++) {
+                double angle = aims[lag * hadur117.core.physics.SimpleAims.TYPES + type];
+                if (Double.isNaN(angle)) continue;
+                best = Math.max(best, kernel(DiaUtils.normalizeAngle(angle, dangerAngle), bandwidth, segments));
+            }
         }
         double floor = headOnFloor * best;
         return Double.isNaN(danger) ? danger : Math.max(danger, floor);
