@@ -435,11 +435,10 @@ public class GunController {
         swapChosen = 0;
         double planned = w.bulletPower();
         double angle = aim(w, myNextLocation, currentTime, shadow);
-        if (!(swapPower > 0) || shadow == null || !shadow.active() || aimedGun == null
-                || planned < swapMin || planned <= swapPower || aimMass == null) {
+        if (!ShadowAim.swapAllowed(swapPower, planned, swapMin, shadow != null && shadow.active(),
+                aimedGun != null && aimMass != null)) {
             return angle;
         }
-        double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         double heavy = ShadowAim.value(angle, aimMass, planned, shadow);
         Opening gun = aimedGun;
         ShadowAim.Mass mass = aimMass;
@@ -450,12 +449,12 @@ public class GunController {
         double lightAngle;
         try {
             lightAngle = aim(w, myNextLocation, currentTime, shadow);
-            light = aimMass == null ? -1 : ShadowAim.value(lightAngle, aimMass, swapPower, shadow);
+            light = ShadowAim.value(lightAngle, aimMass == null ? mass : aimMass, swapPower, shadow);
         } finally {
             w.setBulletPower(planned);
             w.setWallDistances();
         }
-        if (light > margin * heavy && light > 0) {
+        if (ShadowAim.swapWins(light, heavy, margin)) {
             swapChosen = swapPower;
             return lightAngle;
         }
