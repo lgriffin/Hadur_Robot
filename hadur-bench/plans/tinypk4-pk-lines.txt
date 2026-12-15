@@ -1,0 +1,4 @@
+gun.peak-k=5 rsalesc.mega.Knight 0.6.28
+gun.peak-k=5 pc.Wavelet 1.5
+gun.peak-k=5 zyx.mega.YersiniaPestis 3.0
+gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4
