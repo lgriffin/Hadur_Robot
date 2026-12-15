@@ -1,0 +1,5 @@
+gun.cover=3,gun.cover-keep=0.5,gun.swap=0.1 frst.Incognito 1.1
+gun.swap=0.1 aaa.r.ScalarR 0.005h.053-noshield
+gun.swap=0.1 jk.mega.DrussGT 3.1.20
+gun.swap=0.1 jkong.JKHydra 1.4
+gun.swap=0.1 voidious.Diamond 1.8.22

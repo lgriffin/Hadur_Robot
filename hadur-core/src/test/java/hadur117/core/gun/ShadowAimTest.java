@@ -207,6 +207,18 @@ class ShadowAimTest {
     }
 
     @Test
+    @Tag("GUN-38")
+    @DisplayName("the value of a shot is its hit chance times its damage plus what its bullet saves")
+    void valueIsHitPlusSaved() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        ShadowValue sv = shadow(true, 2, a -> 0.5);
+        double heavy = ShadowAim.value(1.0, mass, 1.95, sv);
+        double light = ShadowAim.value(1.0, mass, 0.1, sv);
+        assertEquals(mass.at(1.0) * hadur117.core.physics.Rules.getBulletDamage(1.95) + 0.5, heavy, 1e-12);
+        assertEquals(mass.at(1.0) * hadur117.core.physics.Rules.getBulletDamage(0.1) + 0.5, light, 1e-12);
+    }
+
+    @Test
     @Tag("GUN-37")
     @DisplayName("a covering angle far from the gun's mass is fired when what it saves beats the hit it gives up")
     void coverAngleIsACandidate() {

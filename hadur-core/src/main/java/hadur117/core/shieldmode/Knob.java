@@ -183,6 +183,12 @@ public enum Knob {
     GUN_COVER_KEEP("gun.cover-keep", 0, 1, false),
     /** GUN-37: the heaviest bullet power that gets covering angles (0 unless set: any). */
     GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
+    /** GUN-38: the light power a planned shot may be swapped for when cover makes it worth more (0 unless set: off). */
+    GUN_SWAP("gun.swap", 0, 1, false),
+    /** GUN-38: the least planned power that may be swapped (1.0 unless set). */
+    GUN_SWAP_MIN("gun.swap-min", 0.1, 3, false),
+    /** GUN-38: the factor the light shot's value must exceed the planned shot's by (1 unless set). */
+    GUN_SWAP_MARGIN("gun.swap-margin", 0, 10, false),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
 

@@ -86,6 +86,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.cover-w` | 0.05 to 1 | with `gun.cover`, the share of a covering angle's saving that counts against the hit it gives up (1) | none |
 | Gun | `gun.cover-keep` | 0 to 1 | with `gun.cover`, the least share of the gun's own hit chance a covering angle must keep to be a candidate (0: any) | none |
 | Gun | `gun.cover-pmax` | 0 to 3 | with `gun.cover`, the heaviest bullet power that gets covering angles, so 0.7 covers only tiny shots (0: any power) | none |
+| Gun | `gun.swap` | 0 to 1 | with `gun.cover`, the light power (0.1) a planned shot may be swapped for when the covering light shot is worth more than the planned one (0: off) | none |
+| Gun | `gun.swap-min` | 0.1 to 3 | with `gun.swap`, the least planned power that may be swapped (1.0 unless set) | none |
+| Gun | `gun.swap-margin` | 0 to 10 | with `gun.swap`, the factor the light shot's value must exceed the planned shot's by (1 unless set) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |

@@ -409,6 +409,63 @@ public class GunController {
         return ShadowAim.choose(base, mass, halfWidth, w.bulletPower(), shadow);
     }
 
+    /** GUN-38: the power the last {@link #aimSwap} chose, or 0 when it kept the planned power. */
+    private double swapChosen;
+
+    /** GUN-38: the power the last {@link #aimSwap} chose, or 0 when it kept the planned power. */
+    public double swapChosen() {
+        return swapChosen;
+    }
+
+    /**
+     * GUN-38: {@link #aim(Wave, Point2D.Double, long, ShadowValue)}, then the same shot weighed again at the light
+     * {@code swapPower}: when the planned power is {@code swapMin} or more and the light shot's value (its
+     * hit chance times its damage, plus the damage its bullet's cover and shadows save us) is more than
+     * {@code margin} times the planned shot's, the light shot's angle is returned and {@link #swapChosen()}
+     * names its power; the wave then takes the fired power on at the shot (POW-10), so the guns learn from it
+     * as from any light shot. Otherwise the planned shot's angle, exactly as {@code aim} gives it.
+     *
+     * @param swapPower the light power to weigh (0 or less is off)
+     * @param swapMin the least planned power that may be swapped
+     * @param margin the factor the light shot's value must exceed the planned shot's by
+     * @return an absolute bearing in radians
+     */
+    public double aimSwap(Wave w, Point2D.Double myNextLocation, long currentTime, ShadowValue shadow,
+                          double swapPower, double swapMin, double margin) {
+        swapChosen = 0;
+        double planned = w.bulletPower();
+        double angle = aim(w, myNextLocation, currentTime, shadow);
+        if (!(swapPower > 0) || shadow == null || !shadow.active() || aimedGun == null
+                || planned < swapMin || planned <= swapPower || aimMass == null) {
+            return angle;
+        }
+        double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
+        double heavy = ShadowAim.value(angle, aimMass, planned, shadow);
+        Opening gun = aimedGun;
+        ShadowAim.Mass mass = aimMass;
+        double mainAim = lastMainAim;
+        Wave mainWave = lastMainAimWave;
+        w.setBulletPower(swapPower);
+        double light;
+        double lightAngle;
+        try {
+            lightAngle = aim(w, myNextLocation, currentTime, shadow);
+            light = aimMass == null ? -1 : ShadowAim.value(lightAngle, aimMass, swapPower, shadow);
+        } finally {
+            w.setBulletPower(planned);
+            w.setWallDistances();
+        }
+        if (light > margin * heavy && light > 0) {
+            swapChosen = swapPower;
+            return lightAngle;
+        }
+        aimedGun = gun;
+        aimMass = mass;
+        lastMainAim = mainAim;
+        lastMainAimWave = mainWave;
+        return angle;
+    }
+
     /** GUN-7: the gun that aimed last, null in the head-on warm-up; read by {@link #aim(Wave, Point2D.Double, long, ShadowValue)}. */
     private Opening aimedGun;
     /** GUN-7: the main gun's mass for the last aim, when it aimed and one was asked for. */
