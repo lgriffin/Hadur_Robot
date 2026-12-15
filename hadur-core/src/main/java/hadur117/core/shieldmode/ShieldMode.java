@@ -716,6 +716,8 @@ public final class ShieldMode {
                 stayDamage = cfg.get(Knob.SHD_STAY, CROSS_STAY_DAMAGE);
                 crossWildHits = (int) cfg.get(Knob.SHD_BAIL_HITS, CROSS_WILD_HITS);
                 crossEarly = cfg.on(Knob.SHD_CROSS_EARLY, false);
+                int pick = (int) cfg.get(Knob.SHD_CROSS_PICK, 0);
+                if (pick > 0) crossAim.prior(pick - 1);
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
