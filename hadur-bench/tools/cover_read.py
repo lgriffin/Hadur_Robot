@@ -13,6 +13,11 @@ Read limits: shot-down is a same-tick, 25 px proximity test on last recorded pos
 flag), so it is a close estimate, not exact; the cover error is measured from the first recorded position of our
 bullet and counts only on-course enemy bullets for which an intercepting shot exists, so the percentages are
 conditional on that. Compare arms with the same tool, never its absolute values with another reader's.
+
+Tiny (under 0.7) and full-power (1.95+) enemy bullets are read on separate rows. For each on-course bullet the
+second table gives the cover error at four limits, how many shots of ours left during its flight, the flight
+ticks left when the nearest one left, our reversals of lateral direction during the flight, and how far we ended
+from the straight-line point we were heading for when that nearest shot left.
 """
 import argparse, collections, glob, gzip, math, os, sys
 
@@ -37,7 +42,12 @@ def read_battle(path):
                 continue
             r = line.rstrip('\n').split(',')
             rounds[int(r[1])].append((int(r[2]), (float(r[3]), float(r[4])), (float(r[8]), float(r[9])), bullets_of(r)))
+            STATE[(int(r[1]), int(r[2]))] = (float(r[5]), float(r[6]))
     return rounds
+
+
+# (round, tick) -> our heading (radians) and velocity, filled by read_battle for the battle being analysed.
+STATE = {}
 
 
 def step(b):
@@ -102,8 +112,19 @@ def classify(b, ticks_by_t, other_ends):
     return on, perp
 
 
+LIMITS = (0.006, 0.012, 0.036, 0.072)
+
+
+def tb_last(tb, t):
+    """The last tick at or before t that the log holds."""
+    while t not in tb and t > 0:
+        t -= 1
+    return t
+
+
 def cover_error(eb, hbullets):
-    """Smallest angle between a real shot of ours fired during enemy bullet eb's flight and the angle that would have met eb."""
+    """Smallest angle between a real shot of ours fired during enemy bullet eb's flight and the angle that would
+    have met eb, with the tick that shot left: (error, tick), or None when no shot of ours could meet it."""
     ex, ey = eb['path'][0][1], eb['path'][0][2]
     tb = eb['born']
     uex, uey = math.sin(eb['h']), math.cos(eb['h'])
@@ -137,12 +158,38 @@ def cover_error(eb, hbullets):
             qx, qy = ex + uex * ve * (t - tb), ey + uey * ve * (t - tb)
             theta = math.atan2(qx - px, qy - py)
             err = abs((theta - hb['h'] + math.pi) % (2 * math.pi) - math.pi)
-            if best is None or err < best:
-                best = err
+            if best is None or err < best[0]:
+                best = (err, s)
     return best
 
 
+def movement(eb, r, tb, t_shot, t_end):
+    """Our reversals of lateral direction (about the enemy bullet's origin) during its flight, and how far we
+    were at its end from the straight-line point we were heading for when our nearest shot left."""
+    ex, ey = eb['path'][0][1], eb['path'][0][2]
+    rev, last = 0, 0
+    for t in range(eb['born'], t_end + 1):
+        st = STATE.get((r, t))
+        if st is None or t not in tb or abs(st[1]) < 0.5:
+            continue
+        me = tb[t][0]
+        bearing = math.atan2(me[0] - ex, me[1] - ey)
+        lat = st[1] * math.sin(st[0] - bearing)
+        sign = 1 if lat > 0 else -1
+        if last and sign != last:
+            rev += 1
+        last = sign
+    drift = None
+    st = STATE.get((r, t_shot))
+    if st is not None and t_shot in tb and t_end in tb:
+        me0, me1 = tb[t_shot][0], tb[t_end][0]
+        n = t_end - t_shot
+        drift = math.hypot(me0[0] + st[1] * math.sin(st[0]) * n - me1[0], me0[1] + st[1] * math.cos(st[0]) * n - me1[1])
+    return rev, drift
+
+
 def analyse(path):
+    STATE.clear()
     rounds = read_battle(path)
     res = collections.Counter()
     for r, ticks in rounds.items():
@@ -177,14 +224,27 @@ def analyse(path):
                     if math.hypot(last[1] - tgt[0], last[2] - tgt[1]) <= vv + 26:
                         fate = 'hit'
             res[(owner, kind_heavy, 'n')] += 1
-            if owner == 'E' and on and kind_heavy == 'tiny' and et is not None:
+            if owner == 'E' and on and kind_heavy in ('tiny', 'full') and et is not None:
                 hs = [h for h in bl if h['owner'] == 'H' and h['born'] >= b['born'] and h['born'] <= et]
-                err = cover_error(b, hs)
-                if err is not None:
-                    for lim in (0.012, 0.036, 0.072):
+                found = cover_error(b, hs)
+                for tag in ('all', 'down' if fate == 'shot_down' else 'through'):
+                    k = kind_heavy + '/' + tag
+                    res[('E', k, 'opn')] += 1
+                    res[('E', k, 'shots')] += len(hs)
+                    res[('E', k, 'flight')] += et - b['born']
+                    if found is None:
+                        continue
+                    err, t_shot = found
+                    for lim in LIMITS:
                         if err <= lim:
-                            res[('E', 'tiny', 'cov%.3f' % lim)] += 1
-                    res[('E', 'tiny', 'covn')] += 1
+                            res[('E', k, 'cov%.3f' % lim)] += 1
+                    res[('E', k, 'covn')] += 1
+                    res[('E', k, 'left')] += et - t_shot
+                    rev, drift = movement(b, r, tb, t_shot, tb_last(tb, et))
+                    res[('E', k, 'rev%d' % min(rev, 2))] += 1
+                    if drift is not None:
+                        res[('E', k, 'drift')] += drift
+                        res[('E', k, 'driftn')] += 1
             if owner == 'E':
                 if on:
                     res[(owner, kind_heavy, 'on')] += 1
@@ -223,8 +283,22 @@ def main():
               f"{et}, {pct(c[('E','tiny','on_shot_down')], et):.1f}, {pct(c[('E','tiny','on_hit')], et):.1f} | "
               f"{ef}, {pct(c[('E','full','on_shot_down')], ef):.1f}, {pct(c[('E','full','on_hit')], ef):.1f} | "
               f"{ht}, {pct(c[('H','tiny','hit')], ht):.1f} | {hf}, {pct(c[('H','full','hit')], hf):.1f} | "
-              f"cover err <=0.012/0.036/0.072 of {c[('E','tiny','covn')]}: "
-              f"{pct(c[('E','tiny','cov0.012')], c[('E','tiny','covn')]):.1f} / {pct(c[('E','tiny','cov0.036')], c[('E','tiny','covn')]):.1f} / {pct(c[('E','tiny','cov0.072')], c[('E','tiny','covn')]):.1f}")
+              f"cover err <=0.012/0.036/0.072 of {c[('E','tiny/all','covn')]}: "
+              f"{pct(c[('E','tiny/all','cov0.012')], c[('E','tiny/all','covn')]):.1f} / {pct(c[('E','tiny/all','cov0.036')], c[('E','tiny/all','covn')]):.1f} / {pct(c[('E','tiny/all','cov0.072')], c[('E','tiny/all','covn')]):.1f}")
+    print()
+    print('opponent | arm | on-course enemy bullets | n | our shots in its flight | flight ticks | with a shot that could meet it % | '
+          'nearest shot within 0.006 / 0.012 / 0.036 / 0.072 rad % | flight ticks left when it left | our reversals 0 / 1 / 2+ % | px from our heading point')
+    for (opp, arm), c in sorted(groups.items()):
+        for k in ('tiny/all', 'tiny/down', 'tiny/through', 'full/all', 'full/down', 'full/through'):
+            n, m = c[('E', k, 'opn')], c[('E', k, 'covn')]
+            if not n:
+                continue
+            def per(a_, b_):
+                return a_ / b_ if b_ else float('nan')
+            lims = ' / '.join('%.1f' % (100.0 * per(c[('E', k, 'cov%.3f' % lim)], m)) for lim in LIMITS)
+            revs = ' / '.join('%.0f' % (100.0 * per(c[('E', k, 'rev%d' % i)], m)) for i in range(3))
+            print(f"{opp[:30]} | {arm} | {k} | {n} | {per(c[('E', k, 'shots')], n):.2f} | {per(c[('E', k, 'flight')], n):.1f} | "
+                  f"{100.0 * per(m, n):.1f} | {lims} | {per(c[('E', k, 'left')], m):.1f} | {revs} | {per(c[('E', k, 'drift')], c[('E', k, 'driftn')]):.0f}")
 
 
 if __name__ == '__main__':
