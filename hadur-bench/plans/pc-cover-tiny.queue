@@ -1,4 +1,4 @@
-# pc-cover-tiny (BENCH-430): covering angles on tiny shots only (gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7) on Incognito 1.1 over its banked gun.peak-k=5 line, three arms, 48 seeds.
+# pc-cover-tiny (BENCH-432): covering angles on tiny shots only (gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7) on Incognito 1.1 over its banked gun.peak-k=5 line, three arms, 48 seeds.
 # Arms (plans/pc-cover-tiny.arms): c master 3.26, aa its A/A copy, tn = the three knobs on Incognito 1.1 (plans/cover-tiny-tn-lines.txt).
 # Panel: panel-cover-tiny.txt (1 robot), 48 seeds from 1670000, 35 rounds, no truth logs: 3 x 48 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
