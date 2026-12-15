@@ -322,6 +322,35 @@ public class MoveController {
         return shotDodger;
     }
 
+    /** MOVE-111: the end-point map, or null while off, and its weight in the price. */
+    private EndMap endMap;
+    private double endMapWeight;
+
+    /**
+     * MOVE-111: prices each option by the end-point danger map at the guess factor its move ends on, times this weight.
+     *
+     * @param weight the weight of the map's value in the danger; 0 or less turns it off
+     */
+    public void setEndMap(double weight) {
+        this.endMapWeight = Math.max(0, weight);
+        this.endMap = endMapWeight > 0 ? new EndMap() : null;
+    }
+
+    /** MOVE-111: the map's term for wave {@code w} ending at the absolute bearing {@code angle}; 0 while off. */
+    double endMapTerm(Wave w, double angle) {
+        return endMap == null ? 0 : endMapWeight * endMap.density(w, w.guessFactor(angle));
+    }
+
+    /** MOVE-111: an enemy bullet of {@code w} met one of ours at {@code at}: its line is a seen shot. */
+    public void learnEndMapSeen(Wave w, Point2D.Double at) {
+        if (endMap != null && w != null) endMap.addSeen(w, w.guessFactor(at));
+    }
+
+    /** MOVE-111: the map, for tests. */
+    EndMap endMap() {
+        return endMap;
+    }
+
     /** MOVE-16: the view's weight in the danger average: its own, times its multiplier when on. */
     private double effectiveWeight(int i) {
         KnnView<TimestampedGuessFactor> view = views.get(i);
@@ -1075,6 +1104,8 @@ public class MoveController {
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
             shotDodger.observePass(w.simpleAims(), intersection.angle, intersection.bandwidth);
         }
+        // MOVE-111: where we ended on this wave goes in the map's habit store.
+        if (endMap != null) endMap.addHabit(w, w.guessFactor(intersection.angle));
         // MOVE-33: the mimic members learn every visit too, as the guns they copy do.
         if (memberMimics != null) memberMimics.learnVisit(w, w.guessFactor(intersection.angle));
         for (KnnView<TimestampedGuessFactor> view : views) {
@@ -1125,6 +1156,8 @@ public class MoveController {
         double hitGF = hitWave.guessFactor(bulletLocation);
         // MOVE-29: score the aim members on this bullet before the views learn it.
         if (aimMembers != null) learnAimMembers(hitWave, hitGF);
+        // MOVE-111: the shot's line goes in the map's seen store.
+        if (endMap != null) endMap.addSeen(hitWave, hitGF);
         // MOVE-110: and score the views on it, as each stood before it learned this hit.
         if (viewLearn > 0) scoreViewsOnHit(hitWave, hitGF, bulletLocation);
         for (KnnView<TimestampedGuessFactor> view : views) {

@@ -1468,6 +1468,8 @@ public final class DuelController {
                 stats.interceptsShadowed++;
             }
             hitWave.bulletHitBullet = true;
+            // MOVE-111: a bullet that met ours is a shot whose line we learned.
+            moveController.learnEndMapSeen(hitWave, hitLoc);
             // MOVE-91: a shield catch was picked by our own prediction, so it is no evidence of their aim.
             if (!shieldShot) readSimpleAims(hitWave, e.enemyHeading());
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.enemyHeading(), dodgeEscape(hitWave));
@@ -2017,6 +2019,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
         if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));
         if (c.has(Knob.MOV_VIEW_LEARN)) moveController.setViewLearn(c.get(Knob.MOV_VIEW_LEARN, 0.0));
+        if (c.has(Knob.MOV_END_MAP)) moveController.setEndMap(c.get(Knob.MOV_END_MAP, 0.0));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);

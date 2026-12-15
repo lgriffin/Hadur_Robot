@@ -1037,6 +1037,8 @@ public class SurfMover {
             }
         }
         double danger = hitRate * (1 - shadowed) + viewScore;
+        // MOVE-111: the end-point map's value where this option ends.
+        if (intersection != null) danger += moveCtrl.endMapTerm(surfWave, intersection.angle);
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only

@@ -129,6 +129,7 @@ public enum Knob {
     MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
     /** MOVE-110: weights each danger view by the density it put where bullets hit us, to this power (0 when not set: off). */
     MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
+    MOV_END_MAP("mov.end-map", 0.0, 10.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
