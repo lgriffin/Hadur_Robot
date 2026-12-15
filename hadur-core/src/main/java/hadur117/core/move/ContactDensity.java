@@ -1,0 +1,74 @@
+package hadur117.core.move;
+
+/**
+ * RAM-35: where a close-range robot's bullets cross us, learned in the battle: a guess-factor histogram on the classic
+ * scale (the bullet's offset from the head-on angle over the escape angle, signed by the way we were going), in three
+ * distance bands, fed by the bullets that hit us or met ours.
+ *
+ * <p>The rammers with a pattern gun fire where they have found us, not at one simple aim, so the escape prices a
+ * path where the bullet crosses it by how thick this density is there. Pure and bounded; no clock, no randomness.</p>
+ */
+public final class ContactDensity {
+
+    /** Guess-factor bins over [-1, 1]. */
+    static final int BINS = 21;
+    /** Distance bands' upper edges, px; the last band is everything further. */
+    static final double[] EDGES = {100.0, 200.0};
+    /** The kernel's width, in bins. */
+    static final double SIGMA = 1.5;
+    /** Observations (all bands) before the density speaks. */
+    static final int MIN_READ = 6;
+    /** Uniform weight each bin starts with, so a thin read leans flat. */
+    static final double PRIOR = 0.5;
+    /** The most the density's ratio to uniform counts for. */
+    static final double CAP = 3.0;
+
+    private final double[][] mass = new double[EDGES.length + 1][BINS];
+    private final double[] total = new double[EDGES.length + 1];
+    private int read;
+
+    private static int band(double distance) {
+        int b = 0;
+        while (b < EDGES.length && distance >= EDGES[b]) b++;
+        return b;
+    }
+
+    /**
+     * One bullet's crossing read.
+     *
+     * @param gf its guess factor, clamped to [-1, 1]
+     * @param distance the range it was fired from, px
+     */
+    public void observe(double gf, double distance) {
+        if (Double.isNaN(gf)) return;
+        int b = band(distance);
+        double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
+        for (int i = 0; i < BINS; i++) {
+            double d = (i - at) / SIGMA;
+            double w = Math.exp(-0.5 * d * d);
+            mass[b][i] += w;
+            total[b] += w;
+        }
+        read++;
+    }
+
+    /** Whether enough bullets are read for the density to speak. */
+    public boolean ready() {
+        return read >= MIN_READ;
+    }
+
+    /**
+     * The density where a bullet crosses, as a multiple of a flat one, in [0, {@link #CAP}].
+     *
+     * @param gf the guess factor the path crosses at
+     * @param distance the range the bullet was fired from
+     */
+    public double weight(double gf, double distance) {
+        int b = band(distance);
+        double at = (Math.max(-1.0, Math.min(1.0, gf)) + 1.0) * 0.5 * (BINS - 1);
+        int i = (int) Math.round(at);
+        double flatTotal = total[b] + PRIOR * BINS;
+        double w = (mass[b][i] + PRIOR) / flatTotal * BINS;
+        return Math.min(CAP, w);
+    }
+}

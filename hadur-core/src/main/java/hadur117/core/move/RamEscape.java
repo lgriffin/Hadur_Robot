@@ -159,6 +159,7 @@ public final class RamEscape {
         ruleShotSeen = false;
         lastHeading = Double.NaN;
         shots.clear();
+        shotMeta.clear();
         bendFrom = Double.NaN;
         bendUntil = Long.MIN_VALUE;
         prevHeading = Double.NaN;
@@ -196,7 +197,10 @@ public final class RamEscape {
         prevHeading = me.heading;
         prevTime = me.time;
         // A shot that has flown past the field's diagonal can hit nothing more.
-        while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) shots.removeFirst();
+        while (!shots.isEmpty() && (me.time - shots.peekFirst()[0]) * shots.peekFirst()[3] > 1000) {
+            shots.removeFirst();
+            if (!shotMeta.isEmpty()) shotMeta.removeFirst();
+        }
         boolean ruleOn = ruleMode > 0 && preTicks >= 0
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
@@ -313,7 +317,13 @@ public final class RamEscape {
             bendFrom = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
             bendUntil = fireTime + BEND_TICKS;
         }
-        if (shots.size() >= MAX_SHOTS) shots.removeFirst();
+        if (shots.size() >= MAX_SHOTS) {
+            shots.removeFirst();
+            if (!shotMeta.isEmpty()) shotMeta.removeFirst();
+        }
+        double travelDir = me.velocity < 0 ? me.heading + Math.PI : me.heading;
+        shotMeta.addLast(new double[] {Angles.normalRelativeAngle(travelDir - headOn) < 0 ? -1 : 1,
+            Point2D.distance(enemyX, enemyY, me.location.x, me.location.y)});
         double[] rays = model == null ? null : model.rays(aims);
         if (rays != null) {
             // RAM-20: the learned rays, each with its weight; the last entry marks the shot as learned.
@@ -351,6 +361,7 @@ public final class RamEscape {
     /** RAM-20: a new opponent: what the model learned is forgotten. */
     public void forgetLearned() {
         if (model != null) model = new ShotModel();
+        if (density != null) density = new ContactDensity();
     }
 
     /** RAM-20: the learned shot model, null while the switch is off. */
@@ -474,6 +485,8 @@ public final class RamEscape {
      */
     double choose(RobotState me, RobotState enemy) {
         shotCount = 0;
+        int mi = 0;
+        for (double[] m : shotMeta) metaArray[mi++] = m;
         anyFixed = false;
         anyLearned = false;
         for (double[] s : shots) {
@@ -515,6 +528,26 @@ public final class RamEscape {
         }
         sideWant = 0;
         return Double.isNaN(heading) ? choose(me, enemy, false, false) : heading;
+    }
+
+    /** RAM-35: px of closest approach a path loses per unit of learned density where a shot crosses it (0: off). */
+    private double gfCost;
+    /** RAM-35: the learned crossing density, null while the knob is off. */
+    private ContactDensity density;
+    /** RAM-35: per shot in flight, {orbit direction, range fired from}. */
+    private final java.util.ArrayDeque<double[]> shotMeta = new java.util.ArrayDeque<>();
+    private final double[][] metaArray = new double[MAX_SHOTS][];
+
+    /** RAM-35: price the paths by where the learned density says a shot crosses them. */
+    public void setDensityCost(double cost) {
+        gfCost = cost;
+        if (cost > 0 && density == null) density = new ContactDensity();
+        if (cost <= 0) density = null;
+    }
+
+    /** RAM-35: the learned crossing density, null while the knob is off. */
+    public ContactDensity density() {
+        return density;
     }
 
     /** RAM-28: the bearing from the charger to us this tick. */
@@ -610,6 +643,18 @@ public final class RamEscape {
         double penalty = 0;
         double wallShort = 0;
         int ticks = dodge && !shots.isEmpty() ? SHOT_HORIZON : HORIZON;
+        // RAM-35: shots whose wave has already passed us cross nothing more; the rest are priced where they cross.
+        boolean gfOn = gfCost > 0 && density != null && density.ready() && dodge && shotMeta.size() == shotCount;
+        int crossed = 0;
+        double gfPenalty = 0;
+        if (gfOn) {
+            for (int i = 0; i < shotCount; i++) {
+                double[] sh = shotArray[i];
+                if (sh.length > 7 || Point2D.distance(sh[1], sh[2], me.location.x, me.location.y) <= (me.time - sh[0]) * sh[3]) {
+                    crossed |= 1 << i;
+                }
+            }
+        }
         for (int t = 0; t < ticks; t++) {
             at.x = us[0];
             at.y = us[1];
@@ -626,13 +671,26 @@ public final class RamEscape {
             ev = Math.min(8.0, ev + 1.0);
             ex = DiaUtils.limit(18.0, ex + Math.sin(eh) * ev, battleField.width - 18.0);
             ey = DiaUtils.limit(18.0, ey + Math.cos(eh) * ev, battleField.height - 18.0);
+            if (gfOn && crossed != (1 << shotCount) - 1) {
+                for (int i = 0; i < shotCount; i++) {
+                    if ((crossed & (1 << i)) != 0) continue;
+                    double[] sh = shotArray[i];
+                    if (Point2D.distance(sh[1], sh[2], us[0], us[1]) > (me.time + t + 1 - sh[0]) * sh[3]) continue;
+                    crossed |= 1 << i;
+                    double esc = Math.asin(Math.min(1.0, 8.0 / sh[3]));
+                    double gf = Angles.normalRelativeAngle(Math.atan2(us[0] - sh[1], us[1] - sh[2]) - sh[4])
+                        / (metaArray[i][0] * esc);
+                    gfPenalty += gfCost * density.weight(gf, metaArray[i][1]);
+                }
+                penalty = hitPenalty(penHits) + learnedPenalty(penLearned) + gfPenalty;
+            }
             if (dodge) {
                 if (anyFixed) hits |= hits(us[0], us[1], me.time + t + 1);
                 if (model != null && anyLearned) learned |= learnedHits(me.time + t + 1, px, py);
                 if (hits != penHits || learned != penLearned) {
                     penHits = hits;
                     penLearned = learned;
-                    penalty = hitPenalty(hits) + learnedPenalty(learned);
+                    penalty = hitPenalty(hits) + learnedPenalty(learned) + gfPenalty;
                 }
             }
             if (t >= HORIZON) {
@@ -648,7 +706,7 @@ public final class RamEscape {
             if (min < floor || min - penalty - wallShort < floor) return null;
             sum += d;
         }
-        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - wallShort, sum / HORIZON, bent};
+        return new double[] {min - hitPenalty(hits) - learnedPenalty(learned) - gfPenalty - wallShort, sum / HORIZON, bent};
     }
 
     /**
