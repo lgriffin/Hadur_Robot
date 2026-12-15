@@ -1,0 +1,1 @@
+pow.floor=1.2,pow.floor-energy=30 cb.fire.Firestarter 2.0f
