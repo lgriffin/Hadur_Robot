@@ -812,8 +812,6 @@ final class ShieldTableData {
         return new String[] {
             // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
             "tobe.calypso.Calypso 4.1",      // +5.1
-            // pc-locks85 (BENCH-445, PR #1815): the shield fire on FloodHT, on top of its crossing shield; 48 fresh PC seeds at the live turn time, +2.79 v master and +3.08 v its A/A copy (pooled low end +1.54), A/A copy inside its band
-            "kawigi.sbf.FloodHT 0.9.2",      // +2.8
         };
     }
 
