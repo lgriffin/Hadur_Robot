@@ -1,14 +1,14 @@
 # Queue pc-locks80: progress
 
-Updated 2026-12-15 16:23:10 PC time (16:23 UTC), runner pid 164776.
+Updated 2026-12-15 16:33:34 PC time (16:33 UTC), runner pid 164776.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
 - `lock` done, exit 0 in 49 min
 - `stage` done, exit 0 in 0 min
-- `lock-vl` running
-- `gate` pending
-- `pr` pending
+- `lock-vl` done, exit 0 in 11 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -58,34 +58,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock-vl
 
-**96 of 192 battles** (50%), 0 failed, 96 read back from an earlier run. Running 1 min. Last battle 1 min ago.
+**192 of 192 battles** (100%), 0 failed, 96 read back from an earlier run. Running 11 min, 511 battles/h, about 0 min left (ends ~16:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.7 overall, first 96 12.7, last 96 12.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | c | 96 | 0 | 68.87 | - | - | - | 12.5 |
-| vl | 0 | 0 | - | - | - | - | - |
+| vl | 96 | 0 | 69.29 | +0.00 (2 robots) | ±0.00 | -0.00 .. +0.00 | 12.7 |
 
 APS = mean difference over the robots read x 2 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 96 |
+| `fails 30` | halt | ok | 0 failed of 192 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | waiting | 0 of 24 battles to read |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `skips 60 over 24` | halt | ok | 13.1 a battle over the last 24 (first 24: 14.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 96 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-15:22:37 start prep
-15:22:40 progress pushed to origin claude/pc-locks80-progress (every 15 min)
-15:24:32 prep exit=0 in 115 s
-15:24:32 start livematch
-15:24:32 watching livematch: 3 stop rule(s)
-15:24:38 progress livematch: 0/124 (0%) battles, 0 failed
-15:33:30 livematch exit=0 in 537 s
 15:33:30 start lock
 15:33:30 watching lock: 4 stop rule(s)
 15:54:54 progress lock: 528/1152 (46%) battles, 1480/h, ETA 25 min, 0 failed, skips 11.8/battle (last 100), aa +0.00
@@ -94,4 +88,11 @@ Stopping now would leave 96 battles unrun; every battle already fought is kept a
 16:22:06 stage exit=0 in 1 s
 16:22:06 start lock-vl
 16:22:06 watching lock-vl: 4 stop rule(s)
+16:25:11 progress lock-vl: 118/192 (61%) battles, 430/h, ETA 10 min, 0 failed, skips 14.2/battle (last 100), vl -0.00
+16:33:22 lock-vl exit=0 in 675 s
+16:33:22 start gate
+16:33:24 gate exit=0 in 1 s
+16:33:24 start pr
+16:33:34 pr exit=0 in 10 s
+16:33:34 ALLDONE
 ```

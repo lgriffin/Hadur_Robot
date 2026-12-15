@@ -14,3 +14,10 @@
 16:22:06 stage exit=0 in 1 s
 16:22:06 start lock-vl
 16:22:06 watching lock-vl: 4 stop rule(s)
+16:25:11 progress lock-vl: 118/192 (61%) battles, 430/h, ETA 10 min, 0 failed, skips 14.2/battle (last 100), vl -0.00
+16:33:22 lock-vl exit=0 in 675 s
+16:33:22 start gate
+16:33:24 gate exit=0 in 1 s
+16:33:24 start pr
+16:33:34 pr exit=0 in 10 s
+16:33:34 ALLDONE
