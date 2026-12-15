@@ -2048,6 +2048,7 @@ public final class DuelController {
             c.has(Knob.MOV_RAM_GF_SLOW) ? c.get(Knob.MOV_RAM_GF_SLOW, 0.0) : Double.NaN);
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
+        if (c.has(Knob.MOV_RAM_SLOW)) ramEscape.setSlowSpeed(c.get(Knob.MOV_RAM_SLOW, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,

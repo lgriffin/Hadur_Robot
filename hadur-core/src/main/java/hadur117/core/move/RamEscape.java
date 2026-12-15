@@ -205,8 +205,14 @@ public final class RamEscape {
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
-        orders.maxVelocity(8.0);
+        orders.maxVelocity(slowSpeed > 0 && me.location.distance(enemy.location) < 100 ? slowSpeed : 8.0);
         DiaUtils.setBackAsFront(orders, me.heading, heading);
+    }
+
+    private double slowSpeed;
+
+    public void setSlowSpeed(double v) {
+        slowSpeed = v;
     }
 
     /** RAM-29: the angle off the bearing to the charger the rule runs along, 144 degrees. */

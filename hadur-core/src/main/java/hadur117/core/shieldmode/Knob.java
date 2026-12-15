@@ -152,6 +152,8 @@ public enum Knob {
     MOV_RAM_GF("mov.ram-gf", 10, 300, false),
     /** RAM-35: with {@code mov.ram-gf}, the density is split by our lateral speed at fire (fast or slow). */
     MOV_RAM_GF_SEG("mov.ram-gf-seg", 0, 1, true),
+    /** RAM-37 (test): inside 100 px of the charger the escape drives at this top speed (px a tick); not set is full speed. */
+    MOV_RAM_SLOW("mov.ram-slow", 1, 8, false),
     /** RAM-36: with mov.ram-gf-seg, the density starts with eight close-range (under 100 px) bullets read at this guess factor in the fast segment. */
     MOV_RAM_GF_FAST("mov.ram-gf-fast", -1, 1, false),
     /** RAM-36: as mov.ram-gf-fast, for the slow segment. */
