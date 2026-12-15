@@ -47,13 +47,13 @@ class PcLocks80PlanTest {
         assertTrue(queue.contains("lock_prep.py plans/locks80-pick.tsv panel-locks80.txt plans/pc-locks80.arms ${W}-prep"), "its own files");
         assertTrue(!queue.contains("panel-locks.txt") && !queue.contains("plans/locks-pick.tsv") && !queue.contains("plans/pc-locks.arms"),
             "earlier rounds' files untouched");
-        assertTrue(queue.contains("--set panel-locks80.txt --seeds 48 --seed-base 420000 --arms ${W}-prep/ctl.arms --out ${W}-ctl "));
+        assertTrue(queue.contains("--set panel-locks80.txt --seeds 48 --seed-base 440000 --arms ${W}-prep/ctl.arms --out ${W}-ctl "));
         String prev = "stage";
         for (String a : LEVERS) {
             int at = queue.indexOf("\nlock-" + a + " | ");
             assertTrue(at >= 0, a);
             String step = queue.substring(at, queue.indexOf("\n\n", at + 1));
-            assertTrue(step.contains("--set ${W}-prep/" + a + ".panel --seeds 48 --seed-base 420000 --arms ${W}-prep/" + a + "-c.arms --out ${W}-" + a + " "), a);
+            assertTrue(step.contains("--set ${W}-prep/" + a + ".panel --seeds 48 --seed-base 440000 --arms ${W}-prep/" + a + "-c.arms --out ${W}-" + a + " "), a);
             assertTrue(step.contains("  after: " + prev + "\n"), a + " after " + prev);
             prev = "lock-" + a;
         }

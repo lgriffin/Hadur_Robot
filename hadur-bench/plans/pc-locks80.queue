@@ -3,7 +3,7 @@
 #   jkong.JKHydra 1.4        +3.3 (95% low end +1.6) vs c, +4.0 (+2.1) vs aa
 #   voidious.Diamond 1.8.22  +5.0 (+2.4) vs c, +3.3 (+1.3) vs aa
 # The same screen on 30 other learners was flat (pooled +0.3), so no other robot carries it. Ten padding robots (round 79's) feed the A/A check on arm aa.
-# The PC reads 48 fresh seeds from 420000 and a line ships only on the PC's own read.
+# The PC reads 48 fresh seeds from 440000 and a line ships only on the PC's own read.
 #
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: each line names one robot; every other robot, team and melee play bit for bit as master.
@@ -33,7 +33,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base
   stop: dead 8
   stop: stall 30m
 
-lock | ./bench-top20.sh ${C} ${P} --set panel-locks80.txt --seeds 48 --seed-base 420000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks80 --shuffle-jobs
+lock | ./bench-top20.sh ${C} ${P} --set panel-locks80.txt --seeds 48 --seed-base 440000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-locks80 --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 30
@@ -44,7 +44,7 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-locks80.txt --seeds 48 --seed-base
 stage | for a in vl; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
   after: lock
 
-lock-vl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/vl.panel --seeds 48 --seed-base 420000 --arms ${W}-prep/vl-c.arms --out ${W}-vl --label pc-locks80-pl --shuffle-jobs
+lock-vl | ./bench-top20.sh ${C} ${P} --set ${W}-prep/vl.panel --seeds 48 --seed-base 440000 --arms ${W}-prep/vl-c.arms --out ${W}-vl --label pc-locks80-pl --shuffle-jobs
   after: stage
   watch: field=1217
   stop: fails 30
