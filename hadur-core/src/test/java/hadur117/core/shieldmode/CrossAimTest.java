@@ -102,4 +102,32 @@ class CrossAimTest {
         assertEquals(2, aim.bunch());
         assertEquals(0.020005, aim.offset(), 1e-9, "the later, tighter pair");
     }
+
+    @Test
+    @Tag("SHIELD-51")
+    @DisplayName("a prior guess is trusted with no offset before two bullets agree, and gives way once they do")
+    void priorHoldsUntilTwoBulletsAgree() {
+        CrossAim aim = new CrossAim();
+        aim.prior(2);
+        assertEquals(2, aim.pick());
+        assertEquals(1.247, aim.heading(guesses(1.25)), 1e-12);
+        double[] g = {0.4, 0.401, 0.398, 0.405};
+        aim.add(g, 0.4123);
+        assertEquals(2, aim.pick(), "one bullet's error is not copied");
+        assertEquals(0, aim.offset());
+        double[] h = {0.9, 0.903, 0.8955, 0.902};
+        aim.add(h, 0.903);
+        aim.add(new double[] {1.1, 1.104, 1.0951, 1.107}, 1.104);
+        assertEquals(1, aim.pick(), "two bullets on the second guess's error take over");
+        assertEquals(0, aim.offset(), 1e-12);
+    }
+
+    @Test
+    @Tag("SHIELD-51")
+    @DisplayName("without a prior, one bullet's error is copied as before")
+    void noPriorCopiesTheFirstError() {
+        CrossAim aim = new CrossAim();
+        aim.add(new double[] {0.4, 0.401, 0.398, 0.405}, 0.4123);
+        assertEquals(0.0123, aim.offset(), 1e-9);
+    }
 }

@@ -415,6 +415,8 @@ public final class ShieldMode {
     private final CrossAim crossAim = new CrossAim();
     /** SHIELD-42: the wild hits that end a round's shielding ({@link #CROSS_WILD_HITS} unless a config sets {@code shd.bail-hits}). */
     private int crossWildHits = CROSS_WILD_HITS;
+    /** SHIELD-50 (shd.cross-early): each crossing goes at the first tick that has one, so a gun as busy as the enemy's never falls behind it. */
+    private boolean crossEarly;
     /** SHIELD-42: the bullet damage taken while the crossing shield was on, this battle. */
     private double crossTaken;
     /** SHIELD-42: whether each of the round's last enemy bullets was a wild hit, and how many are kept. */
@@ -709,9 +711,13 @@ public final class ShieldMode {
             if (cfg.has(Knob.SHD_BAIL_HITS) && onList) roundBail = true;
             // SHIELD-42: the crossing shield, for a shield-listed opponent only; its own battle exit and wild-hit count.
             cross = onList && cfg.on(Knob.SHD_CROSS, false);
+            crossEarly = false;
             if (cross) {
                 stayDamage = cfg.get(Knob.SHD_STAY, CROSS_STAY_DAMAGE);
                 crossWildHits = (int) cfg.get(Knob.SHD_BAIL_HITS, CROSS_WILD_HITS);
+                crossEarly = cfg.on(Knob.SHD_CROSS_EARLY, false);
+                int pick = (int) cfg.get(Knob.SHD_CROSS_PICK, 0);
+                if (pick > 0) crossAim.prior(pick - 1);
             }
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
@@ -1462,6 +1468,7 @@ public final class ShieldMode {
         lim.coolingRate = s.coolingRate;
         // The enemy's next bullet is seen the tick after it leaves, and a shot at it goes the tick after that.
         lim.coolBy = enemyNextFire + 2;
+        lim.earliestFirst = crossEarly;
         CrossShot.Flight b = flight(w);
         w.planned = aimHeading(w);
         CrossShot.Shot pick = CrossShot.best(b, s.x, s.y, lim);

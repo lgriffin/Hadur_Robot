@@ -212,6 +212,10 @@ public enum Knob {
     SHD_SKIP_FIRE("shd.skip-fire", 0, 1, true),
     /** SHIELD-49: after an enemy shot fired two or more ticks after its gun was cool, step this many px sideways, stopped again before its next shot (off when not set). */
     SHD_LATE_DODGE("shd.late-dodge", 1, 120, true),
+    /** SHIELD-50 at 1: the crossing shield fires each crossing at the first tick that has one, never waiting for a more forgiving one (off when not set). */
+    SHD_CROSS_EARLY("shd.cross-early", 0, 1, true),
+    /** SHIELD-51: the crossing shield trusts this head-on guess (1 to 4), with no offset, until two of the enemy's bullets agree on one (off when not set). */
+    SHD_CROSS_PICK("shd.cross-pick", 1, 4, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
