@@ -133,6 +133,8 @@ public enum Knob {
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
     /** MOVE-102: the weight k of the certain-shadow discount exp(-k cover^2) on each surf option's price (0 when not set: off; 0.95 is the offline fit). */
+    /** MOVE-112: an orbit reversal's price is multiplied by 1 + k * the share of us our bullets certainly shadow on the way we are going (0 when not set: off). */
+    MOV_COVER_HOLD("mov.cover-hold", 0.0, 20.0, false),
     MOV_SHADOW_DISC("mov.shadow-disc", 0.0, 10.0, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set); 2 also prints a PLA record per family path (price and footprint) the first tick of each surfed wave. */
     MOV_PLAN_TRACE("mov.plan-trace", 0, 2, true),

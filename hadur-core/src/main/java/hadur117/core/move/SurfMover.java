@@ -166,6 +166,8 @@ public class SurfMover {
     private double cruise = 1.0;
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
     private double shadowDiscount;
+    /** MOVE-112: reversing the orbit costs this much more per share of us our bullets certainly shadow on the way we are going (0: off). */
+    private double coverHold;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
     private double firstWaveCover;
     /** MOVE-102 bench read: the shadowed share (certain and possible) of the first wave's footprint on the last option rated. */
@@ -836,6 +838,7 @@ public class SurfMover {
                                     int wavesToSurf, boolean goingClockwise, boolean complete,
                                     double[][] captures) {
         double bestDanger = Double.POSITIVE_INFINITY;
+        double heldCover = 0;
         for (SurfOption option : SurfOption.values()) {
             // AES-1: the first wave's terms go to this option's capture, if recording.
             aesCapture = captures == null ? null : captures[option.ordinal()];
@@ -848,10 +851,19 @@ public class SurfMover {
             // it under a cheaper option's, so no option is cut off on its raw price: each total is whole.
             double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
             surfOptionDangers.put(option, rated);
+            if (option == lastSurfOption) heldCover = Math.max(0, Math.min(1, firstWaveCover));
             surfOptionRaw.put(option, danger);
             if (planTrace != null) surfOptionCover.put(option, new double[] {firstWaveCover, firstWaveShadowed});
             surfOptionChains.put(option, lastChain);
             if (!complete && !(shadowDiscount > 0)) bestDanger = Math.min(bestDanger, danger);
+        }
+        // MOVE-112: leaving the side our certain shadow lies on costs more, so the covered bearing is kept.
+        if (coverHold > 0 && heldCover > 0) {
+            for (SurfOption option : new SurfOption[] {SurfOption.CLOCKWISE, SurfOption.COUNTER_CLOCKWISE}) {
+                if (option == lastSurfOption) continue;
+                Double d = surfOptionDangers.get(option);
+                if (d != null) surfOptionDangers.put(option, d * (1 + coverHold * heldCover));
+            }
         }
     }
 
@@ -1016,7 +1028,7 @@ public class SurfMover {
         // views' score already counts only what the shadows let through (MOVE-3); the hit-rate
         // term, which has no angle, keeps 1 - (certain + possible / 2) of its weight.
         double shadowed = surfWave.shadowedFraction(intersection);
-        if (surfWaveIndex == 0 && (shadowDiscount > 0 || planTrace != null)) {
+        if (surfWaveIndex == 0 && (shadowDiscount > 0 || coverHold > 0 || planTrace != null)) {
             firstWaveCover = surfWave.certainShadowedFraction(intersection);
             firstWaveShadowed = shadowed;
         }
@@ -1180,6 +1192,11 @@ public class SurfMover {
      */
     public void setShadowDiscount(double k) {
         this.shadowDiscount = Math.max(0, k);
+    }
+
+    /** MOVE-112: see {@code coverHold}. */
+    public void setCoverHold(double k) {
+        this.coverHold = Math.max(0, k);
     }
 
     /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
