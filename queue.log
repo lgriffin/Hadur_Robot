@@ -14,3 +14,9 @@
 17:20:29 stage exit=0 in 1 s
 17:20:29 start lock-ce
 17:20:29 watching lock-ce: 4 stop rule(s)
+17:22:59 lock-ce exit=0 in 149 s
+17:22:59 start gate
+17:23:01 gate exit=0 in 1 s
+17:23:01 start pr
+17:23:10 pr exit=0 in 8 s
+17:23:10 ALLDONE
