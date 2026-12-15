@@ -446,6 +446,16 @@ public final class RamEscape {
         arc = radiansPerTick;
     }
 
+    /** RAM-39: px from a wall inside which, near the rammer, first headings in the linear-aim band are left out; 0 is off. */
+    private double bandWall;
+    /** RAM-39: whether the band applies on this pass (the last fallback pass drops it). */
+    private boolean bandOn = true;
+
+    /** RAM-39: leave the linear-aim band out of the first headings within {@code px} of a wall. */
+    public void setBandWall(double px) {
+        bandWall = Math.max(0.0, px);
+    }
+
     /** RAM-23: charge the paths that come within {@code px} of a wall. */
     public void setWallPad(double px) {
         wallPad = Math.max(0.0, px);
@@ -528,7 +538,15 @@ public final class RamEscape {
             if (Double.isNaN(heading) && hold) heading = choose(me, enemy, bending, false);
         }
         sideWant = 0;
-        return Double.isNaN(heading) ? choose(me, enemy, false, false) : heading;
+        if (Double.isNaN(heading)) {
+            bandOn = false;
+            try {
+                heading = choose(me, enemy, false, false);
+            } finally {
+                bandOn = true;
+            }
+        }
+        return heading;
     }
 
     /** RAM-35: px of closest approach a path loses per unit of learned density where a shot crosses it (0: off). */
@@ -557,6 +575,16 @@ public final class RamEscape {
 
     /** RAM-28: the bearing from the charger to us this tick. */
     private double preBearing;
+
+    /** RAM-39: whether {@code first} is a heading the band leaves out from where we stand. */
+    private boolean inBand(RobotState me, RobotState enemy, double first) {
+        if (me.location.distance(enemy.location) >= 110) return false;
+        double wall = Math.min(Math.min(me.location.x, me.location.y),
+            Math.min(battleField.width - me.location.x, battleField.height - me.location.y));
+        if (wall >= bandWall) return false;
+        double off = Math.abs(Angles.normalRelativeAngle(first - preBearing));
+        return off >= Math.PI / 4 && off < Math.PI / 2;
+    }
 
     private double choose(RobotState me, RobotState enemy, boolean bending, boolean hold) {
         boolean found = false;
@@ -590,6 +618,9 @@ public final class RamEscape {
                 if (sideWant != 0 && Math.signum(Angles.normalRelativeAngle(first - preBearing)) != sideWant) continue;
                 // RAM-25: close to the charger, a path that turns us round is left out.
                 if (hold && Math.abs(Angles.normalRelativeAngle(first - travel)) > Math.PI / 2) continue;
+                // RAM-39: near a wall and close to the rammer, a heading 45 to 90 degrees off the bearing away from it
+                // (90 to 135 degrees off the bearing to it) is the run its linear aim leads exactly: left out.
+                if (bandWall > 0 && bandOn && inBand(me, enemy, first)) continue;
                 double turn = Double.isNaN(lastHeading) ? 0
                     : Math.abs(Angles.normalRelativeAngle(first - lastHeading));
                 boolean better;
@@ -608,7 +639,7 @@ public final class RamEscape {
                 }
             }
         }
-        if (!found && (bending || hold || sideWant != 0)) return Double.NaN;
+        if (!found && (bending || hold || sideWant != 0 || bandWall > 0 && bandOn)) return Double.NaN;
         lastHeading = bestHeading;
         return bestHeading;
     }

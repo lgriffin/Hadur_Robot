@@ -2046,6 +2046,7 @@ public final class DuelController {
         ramEscape.setDensityCost(c.has(Knob.MOV_RAM_GF) ? c.get(Knob.MOV_RAM_GF, 0.0) : 0.0, c.get(Knob.MOV_RAM_GF_SEG, 0) > 0);
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
+        if (c.has(Knob.MOV_RAM_BAND)) ramEscape.setBandWall(c.get(Knob.MOV_RAM_BAND, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,

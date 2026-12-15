@@ -156,6 +156,8 @@ public enum Knob {
     MOV_RAM_ARC_ONLY("mov.ram-arc-only", 0, 1, true),
     /** RAM-23: a rammer escape path within this many px of a wall loses half the shortfall from its closest approach. */
     MOV_RAM_WALL("mov.ram-wall", 20, 200, false),
+    /** RAM-39: within this many px of a wall and 110 px of the rammer, a first heading 45 to 90 degrees off our bearing from it (the band its linear aim hits) is left out of the escape; 0 is off. */
+    MOV_RAM_BAND("mov.ram-band", 20, 300, false),
     /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
     MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
 
