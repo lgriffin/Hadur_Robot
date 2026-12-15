@@ -81,6 +81,8 @@ public enum Knob {
     MOV_DIST_HARD("mov.dist-hard", 0, 1, true),
     /** MOVE-71 at any share: the danger floor on the fire bearing. */
     MOV_HEAD_ON("mov.head-on", 0, 1, false),
+    /** MOVE-124 (test): the MOVE-71 floor on the linear family of aims in place of head-on. */
+    MOV_LIN_FLOOR("mov.lin-floor", 0, 1, false),
     /** RAM-15 at any range: back away from a charger inside this distance, in px. Setting it turns the flee on. */
     MOV_FLEE_START("mov.flee-start", 100, 500, false),
     /** RAM-15's closing speed that starts the flee, in px a tick (2 when not set). */
