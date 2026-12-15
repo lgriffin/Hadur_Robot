@@ -149,6 +149,48 @@ class RamEscapeTest {
     }
 
     @Test
+    @Tag("RAM-35")
+    @DisplayName("RAM-35: the learned crossing density moves the escape off a hot guess factor, stays silent until read, and is forgotten")
+    void densityPricesTheCrossing() {
+        double ene = 5 * Math.PI / 12;
+        RobotState me = state(400, 300, ene, 8, 100);
+        RobotState rammer = state(300, 300, Math.PI / 2, 8, 100);
+        RobotState aimedAt = state(400 - 8 * Math.sin(ene), 300 - 8 * Math.cos(ene), ene, 8, 99);
+        RamEscape off = new RamEscape(FIELD, PREDICTOR);
+        off.onEnemyShot(99, 300, 300, 3.0, aimedAt);
+        off.move(BotOrders.builder(), me, rammer, true);
+        double plain = off.lastHeading();
+        // Cost on but nothing read: the same pick.
+        RamEscape quiet = new RamEscape(FIELD, PREDICTOR);
+        quiet.setDensityCost(300, false);
+        quiet.onEnemyShot(99, 300, 300, 3.0, aimedAt);
+        quiet.move(BotOrders.builder(), me, rammer, true);
+        assertEquals(plain, quiet.lastHeading(), 1e-9);
+        // A density read hot at some guess factor moves the pick off the plain path at one of them.
+        boolean moved = false;
+        for (double gf = -1.0; gf <= 1.0 && !moved; gf += 0.25) {
+            RamEscape taught = new RamEscape(FIELD, PREDICTOR);
+            taught.setDensityCost(300, false);
+            for (int k = 0; k < 12; k++) taught.density().observe(gf, 90.0);
+            taught.onEnemyShot(99, 300, 300, 3.0, aimedAt);
+            taught.move(BotOrders.builder(), me, rammer, true);
+            if (Math.abs(Angles.normalRelativeAngle(taught.lastHeading() - plain)) > 1e-6) moved = true;
+        }
+        assertTrue(moved, "a hot guess factor on the plain path changes the pick");
+        RamEscape taught = new RamEscape(FIELD, PREDICTOR);
+        taught.setDensityCost(300, false);
+        for (int k = 0; k < 12; k++) taught.density().observe(0.0, 90.0);
+        assertTrue(taught.density().ready());
+        taught.forgetLearned();
+        assertTrue(!taught.density().ready(), "a new opponent forgets it");
+        taught.setDensityCost(0, false);
+        assertEquals(null, taught.density(), "off drops it");
+        taught.onEnemyShot(99, 300, 300, 3.0, aimedAt);
+        taught.initRound();
+        assertEquals(0, taught.shotsInFlight());
+    }
+
+    @Test
     @Tag("RAM-11")
     @DisplayName("RAM-11: a named opponent's shot also carries a circular aim, led along our turn; an unnamed one does not")
     void keepsTheCircularAim() {

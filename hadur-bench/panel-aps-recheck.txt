@@ -1,0 +1,5 @@
+# panel-aps-recheck (BENCH-436): the three robots the fourth APS check left near or under 50: BeepBoop, ScalarR, DrussGT.
+# name version | tag | jar
+kc.mega.BeepBoop 2.0 | rank1-band1 | kc.mega.BeepBoop_2.0.jar
+jk.mega.DrussGT 3.1.20 | rank4-band1 | jk.mega.DrussGT_3.1.20.jar
+aaa.r.ScalarR 0.005h.053-noshield | rank5-band1 | aaa.r.ScalarR_0.005h.053-noshield.jar

@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
 import hadur117.core.move.GunMimics;
@@ -79,6 +80,14 @@ import java.util.Map;
  */
 public final class DuelController {
     /** The field's walls, shared by every subsystem that predicts movement. */
+    /** RAM-35: a bullet's crossing teaches the escape's density, where the knob is on. */
+    private void observeDensity(Wave w, double bulletHeading) {
+        ContactDensity d = ramEscape.density();
+        if (d == null) return;
+        double gf = Angles.normalRelativeAngle(bulletHeading - w.absBearing) / (w.orbitDirection * w.maxEscapeAngle());
+        d.observe(gf, w.sourceLocation.distance(w.targetLocation), w.lateralVelocity());
+    }
+
     private final BattleField battleField;
     /** Robocode's movement rules, run forward for precise prediction. */
     private final MovementPredictor predictor;
@@ -1355,6 +1364,7 @@ public final class DuelController {
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.heading(), dodgeEscape(hitWave));
             // RAM-20: and teaches the escape's shot model, where the switch is on.
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.heading());
+            observeDensity(hitWave, e.heading());
             moveController.logBulletHit(hitWave, bulletLoc, round, in.time());
             readSimpleAims(hitWave, e.heading());
             learnReversalTiming(in.time(), hitWave, e.heading());
@@ -1462,6 +1472,7 @@ public final class DuelController {
             if (!shieldShot) readSimpleAims(hitWave, e.enemyHeading());
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.enemyHeading(), dodgeEscape(hitWave));
             if (ramEscape.learned() != null) ramEscape.learned().observe(hitWave.simpleAims(), e.enemyHeading());
+            observeDensity(hitWave, e.enemyHeading());
             // MOVE-30: the bullet's angle scores the aim members, where the switch is on.
             if (MoveDesign.AIM_INTERCEPTS) moveController.scoreInterceptAims(hitWave, hitLoc);
             // MOVE-52: and teaches the danger views, where the switch is on.
@@ -2032,6 +2043,7 @@ public final class DuelController {
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
         if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
+        ramEscape.setDensityCost(c.has(Knob.MOV_RAM_GF) ? c.get(Knob.MOV_RAM_GF, 0.0) : 0.0, c.get(Knob.MOV_RAM_GF_SEG, 0) > 0);
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));

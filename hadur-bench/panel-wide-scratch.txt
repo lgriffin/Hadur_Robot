@@ -1,0 +1,15 @@
+jk.nano.Machete 2.0 | rank344-band4 | jk.nano.Machete_2.0.jar
+EH.Fusion 0.32 | rank703-band6 | EH.Fusion_0.32.jar
+gh.micro.GrubbmThree 1.01 | rank469-band5 | gh.micro.GrubbmThree_1.01.jar
+pl.Patton.GeneralPatton 1.54 | rank350-band4 | pl.Patton.GeneralPatton_1.54.jar
+supersample.SuperRamFire 1.0 | rank595-band5 | supersample.SuperRamFire_1.0.jar
+Polkwane.Piyane 0.7b | druss | Polkwane.Piyane_0.7b.jar
+cx.nano.Smog 2.6 | learning-stat-prone | cx.nano.Smog_2.6.jar
+kc.nano.Splinter 1.2 | rank437-band5 | kc.nano.Splinter_1.2.jar
+doka.KillerRabbit 1.0 | rank562-band5 | doka.KillerRabbit_1.0.jar
+com.arsenic.NewTest 1.0 | mixed-stat-prone | com.arsenic.NewTest_1.0.jar
+arthord.NanoSatan Mu | rank448-band5 | arthord.NanoSatan_Mu.jar
+blir.nano.Bruce R1.0.0 | rank768-band6 | blir.nano.Bruce_R1.0.0.jar
+Krabb.fe4r.Fe4r 0.4 | rank517-band5 | Krabb.fe4r.Fe4r_0.4.jar
+spinnercat.haiku.Refrigerator 1.1 | learning-mixed | spinnercat.haiku.Refrigerator_1.1.jar
+myl.nano.Kakuru 1.20 | rank554-band5 | myl.nano.Kakuru_1.20.jar

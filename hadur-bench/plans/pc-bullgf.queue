@@ -1,0 +1,63 @@
+# 1v1, cloud locks to the PC (BENCH-433), round bullgf: 48 fresh seeds at the live turn time.
+# One lever, the rammer escape priced by a learned shot density (mov.ram-gf=80, arm gfd) on conscience.Bulldozer 1.0a: the escape learns where
+# the rammer's bullets cross us (guess factor of every bullet that hit us or met ours, three range bands) and loses 80 px of closest approach per
+# unit of density over flat where a shot in flight would cross a candidate path. Cloud, c and its A/A copy aa as controls (cause C5):
+#   screen 12 seeds from 2140000: cost 30 +3.80 (lo +2.36) v c, +4.09 (lo +2.42) v aa
+#   fresh 12 seeds from 2150000: cost 30 +3.31 (lo +2.03) / +2.19 (lo +1.07), cost 80 +4.64 (lo +3.53) / +3.51 (lo +2.83)
+#   fresh 16 seeds from 2160000: cost 30 +3.46 (lo +2.49) / +2.42 (lo +1.49), cost 80 +4.44 (lo +3.30) / +3.39 (lo +2.10); A/A v c +1.05 (lo -0.11)
+# Sunderer, mahrram and Tirunculus did not hold on fresh seeds and are not on the card. Twelve padding robots feed the A/A check on arm aa.
+# The PC reads 48 fresh seeds from 380000 and a line ships only on the PC's own read.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: the line names one robot; every other robot, team and melee play bit for bit as master (the density is built only where the knob is set).
+#   - Cause: C5 (chargers); the pattern-gun rammers hit where they have found us, not at a simple aim; pricing the paths by the density where their bullets crossed us before moves the escape off those lines.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   .\queue.ps1 run pc-bullgf --fresh
+# 124 live-match battles and 7 robots x 2 arms x 48 = 672 lock battles, plus one robot on gfd (48): 124 + 672 + 48 = 844. Allow 3 hours.
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-bullgf
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && python3 tools/lock_prep.py plans/bullgf-pick.tsv panel-bullgf.txt plans/pc-bullgf.arms ${W}-prep && bash ${W}-prep/build.sh && test -f bisect/hadur117.Hadur_${V}gfd.jar && for a in gfd; do awk -F"\t" -v a=$a '$2 == a {print $1 " |"}' plans/bullgf-pick.tsv > ${W}-prep/$a.names && grep -F -f ${W}-prep/$a.names panel-bullgf.txt > ${W}-prep/$a.panel && grep "^$a |" ${W}-prep/lock.arms > ${W}-prep/$a.arms || exit 1; done && grep -E "^(c|aa) [|]" ${W}-prep/lock.arms > ${W}-prep/ctl.arms && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-bullgf.txt && for j in $(grep -hv "^#" panel-bullgf.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22200 --arms plans/livematch.arms --out ${W}-livematch --label pc-bullgf-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-bullgf-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+lock | ./bench-top20.sh ${C} ${P} --set panel-bullgf.txt --seeds 48 --seed-base 380000 --arms ${W}-prep/ctl.arms --out ${W}-ctl --label pc-bullgf --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+stage | for a in gfd; do grep -E "^(c|$a) [|]" ${W}-prep/lock.arms > ${W}-prep/$a-c.arms && mkdir -p ${W}-$a/battles || exit 1; for s in $(grep -v "^#" ${W}-prep/$a.panel | cut -d"|" -f1 | sed -E "s/^ +| +$//g; s/[^A-Za-z0-9.]+/_/g"); do cp -rp ${W}-ctl/battles/$s-*-c ${W}-$a/battles/ || exit 1; done; done
+  after: lock
+
+lock-gfd | ./bench-top20.sh ${C} ${P} --set ${W}-prep/gfd.panel --seeds 48 --seed-base 380000 --arms ${W}-prep/gfd-c.arms --out ${W}-gfd --label pc-bullgf-pl --shuffle-jobs
+  after: stage
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+
+gate | mkdir -p ${W} && (cat ${W}-ctl/arms.tsv && for d in gfd; do awk -F"\t" -v a=$d 'NR > 1 && $1 == a' ${W}-$d/arms.tsv || exit 1; done) > ${W}/arms.tsv && python3 -c "import csv,sys,collections; t=collections.Counter(); k=collections.Counter(); [(t.update([r['arm']]), k.update([r['arm']]) if r.get('ok')=='true' else None) for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')]; print(dict(t), dict(k)); rows=list(csv.DictReader(open('${W}/arms.tsv'),delimiter='\t')); o=collections.Counter((r['arm'],r['opponent']) for r in rows if r.get('ok')=='true'); need={'gfd':['conscience.Bulldozer 1.0a']}; bad=[(x,n,o[(x,n)]) for a,ns in need.items() for n in ([ns] if isinstance(ns,str) else ns) for x in (a,'c','aa') if o[(x,n)] < 44]; sys.exit('a target robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0 if all(k[a] >= 0.95*t[a] for a in t) else 'an arm lost over 5 percent of its battles')" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-bullgf-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-bullgf-lock.md && python3 tools/lock_prep.py --restrict ${W}/arms.tsv ${W}-prep ${W}/arms-picked.tsv && python3 ../data/tools/mode_table.py ${W}/arms-picked.tsv --margin 0 --out-tsv ${OUT}/pc-bullgf-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-bullgf-lock-pick.md && python3 tools/per_robot.py ${W}/arms-picked.tsv --arms gfd --out ${OUT}/$(date +%Y-%m-%d)_pc-bullgf-lock-per-robot.md --out-tsv ${OUT}/pc-bullgf-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms-picked.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-picked.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms gfd --out ${OUT}/$(date +%Y-%m-%d)_pc-bullgf-lock-per-robot-$k.md --out-tsv ${OUT}/pc-bullgf-lock-per-robot-$k.tsv || exit 1; done
+  after: lock-gfd
+
+pr | bash tools/open_results_pr.sh claude/pc-bullgf-results "1v1 cloud locks, the learned shot-density price in the rammer escape on Bulldozer, 48 fresh PC seeds" ${OUT}/pc-bullgf-livematch.md ${OUT}/*_pc-bullgf-*.md ${OUT}/pc-bullgf-lock-per-robot.tsv ${OUT}/pc-bullgf-lock-per-robot-vc.tsv ${OUT}/pc-bullgf-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-bullgf-lock-pick.tsv' -size +0c)
+  after: gate
