@@ -1,0 +1,2 @@
+# BENCH-449 pc-cover-rob: Roborio, in fetch-opponents set form (name | role | jar).
+rsalesc.roborio.Roborio 1.2.4 | cover | rsalesc.roborio.Roborio_1.2.4.jar
