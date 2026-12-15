@@ -1,4 +1,4 @@
-# 1v1, cloud locks to the PC (BENCH-430), round 78: 48 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-435), round 78: 48 fresh seeds at the live turn time.
 # Round 78 carries one lever on two robots, the shield aim bail (SHIELD-45): shd.aim-bail=1 on cx.Princess 1.0 (arm ah1) and shd.aim-bail=2 on
 # florent.test.Toad 0.14t (arm ah2). The bail hands a round to the duel after off-aim hits among the first eight enemy bullets, and the duel's later
 # hits then skip the battle exit. Cloud 28 seeds (12 from 2029000 plus 16 fresh from 2030000, constant 3.27M, c and its A/A copy aa as controls):
