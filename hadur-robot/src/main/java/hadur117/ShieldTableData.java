@@ -2010,7 +2010,8 @@ final class ShieldTableData {
             "mov.dist=260 krzysiek.robbo2.Robbo 1.0.0", // +1.95 vs c and aa (PC, 48 seeds)
             "shd.stay=50 tango.Recrimpo 2.51", // +3.26 vs c, +2.81 vs aa (PC round 50, 48 seeds)
             // pc-locks round 55 (BENCH-334, PR #1270): 48 fresh PC seeds at the live turn time; cloud lock held first
-            "shd.cross=1 stelo.MatchupMicro 1.2", // +6.82
+            // pc-locks81 (BENCH-441, PR #1774): the early crossing (SHIELD-50) beside the crossing shield on MatchupMicro; 48 fresh PC seeds, +4.21 (low end +3.68) v master, +4.24 v its A/A copy, A/A copy -0.19 +-0.87 over the 12 robots (inside the 1% band +-0.49)
+            "shd.cross=1,shd.cross-early=1 stelo.MatchupMicro 1.2", // +6.82 then +4.2
             "shd.cross=1 ry.LightningBug 1.0", // +2.78
             "shd.cross=1 bvh.mini.Mjolnir 0.3", // +3.14
             "mov.plan=257,mov.plan-margin=0.1 nova.Snow 1.0", // +1.38
