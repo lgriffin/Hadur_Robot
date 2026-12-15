@@ -1,12 +1,12 @@
 # Queue pc-cover-tinypk: progress
 
-Updated 2026-12-15 15:18:13 PC time (15:18 UTC), runner pid 162196.
+Updated 2026-12-15 15:22:29 PC time (15:22 UTC), runner pid 162196.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 49 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,33 +34,30 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**282 of 288 battles** (98%), 0 failed. Running 45 min, 324 battles/h, about 1 min left (ends ~15:19 PC time). Last battle 0 min ago.
+**288 of 288 battles** (100%), 0 failed. Running 49 min, 302 battles/h, about 0 min left (ends ~15:22 PC time). Last battle 0 min ago.
 Skipped turns a battle: 10.9 overall, first 100 11.5, last 100 11.2; engine disables 1.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 94 | 0 | 63.50 | - | - | - | 10.8 |
-| aa | 95 | 0 | 62.52 | -1.31 (4 robots) | ±0.97 | -2.79 .. +0.18 | 10.8 |
-| tp | 93 | 0 | 64.91 | +2.53 (4 robots) | ±1.47 | +0.29 .. +4.78 | 11.0 |
+| c | 96 | 0 | 63.50 | - | - | - | 10.8 |
+| aa | 96 | 0 | 62.50 | -1.33 (4 robots) | ±0.95 | -2.78 .. +0.12 | 10.9 |
+| tp | 96 | 0 | 64.90 | +2.52 (4 robots) | ±1.47 | +0.28 .. +4.77 | 11.0 |
 
 APS = mean difference over the robots read x 4 panel robots / 3 pairings.
-A/A: aa - c -0.98 pts over 4 robots; 1% band ±1.20 (inside).
+A/A: aa - c -1.00 pts over 4 robots; 1% band ±1.19 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 282 |
+| `fails 30` | halt | ok | 0 failed of 288 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 11.8 a battle over the last 24 (first 24: 14.0) |
+| `skips 60 over 24` | halt | ok | 11.3 a battle over the last 24 (first 24: 14.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 6 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-14:17:40 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
-14:17:40 start prep
-14:17:43 progress pushed to origin claude/pc-cover-tinypk-progress (every 15 min)
 14:19:26 prep exit=0 in 105 s
 14:19:26 start livematch
 14:19:26 watching livematch: 3 stop rule(s)
@@ -69,4 +66,11 @@ Stopping now would leave 6 battles unrun (about 1 min); every battle already fou
 14:33:17 start scan
 14:33:17 watching scan: 4 stop rule(s)
 14:49:59 progress scan: 124/288 (43%) battles, 445/h, ETA 22 min, 0 failed, skips 10.5/battle (last 100), aa -1.29, tp +2.81
+15:20:14 progress scan: 284/288 (99%) battles, 314/h, ETA 1 min, 0 failed, skips 11.2/battle (last 100), aa -1.33, tp +2.54
+15:22:20 scan exit=0 in 2943 s
+15:22:20 start read
+15:22:21 read exit=0 in 1 s
+15:22:21 start pr
+15:22:29 pr exit=0 in 7 s
+15:22:29 ALLDONE
 ```
