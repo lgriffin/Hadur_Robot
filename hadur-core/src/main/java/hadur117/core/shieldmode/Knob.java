@@ -204,6 +204,8 @@ public enum Knob {
     SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
     /** SHIELD-48: 1 keeps the shield through skipped turns: a shot seen across missed scans is dated by the enemy's gun heat and based on spots drawn between the scans either side, and a shield shot whose fire tick was skipped is planned again (off when not set). */
     SHD_SKIP_FIRE("shd.skip-fire", 0, 1, true),
+    /** SHIELD-49: after an enemy shot fired two or more ticks after its gun was cool, step this many px sideways, stopped again before its next shot (off when not set). */
+    SHD_LATE_DODGE("shd.late-dodge", 1, 120, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
