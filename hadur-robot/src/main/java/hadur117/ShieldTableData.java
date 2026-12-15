@@ -2119,6 +2119,9 @@ final class ShieldTableData {
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 radnor.RamRod 1.0", // +1.9
             // pc-nanodeath (BENCH-423, PR #1640): the same rule widened to 250 px on NanoDeath; 48 fresh PC seeds, +1.33 v master and +1.23 v its A/A copy (95% half widths 0.62 and 0.64), A/A copy inside its band
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 mz.NanoDeath 2.56", // +1.3
+            // pc-sabreur (BENCH-427, PR #1695): the same rule on the charger learners Sabreur (250 px) and SabreuseNano (150 px); 48 fresh PC seeds, +1.62 and +1.30 v master, +1.73 and +1.64 v its A/A copy (95% half widths 0.6)
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 sheldor.nano.Sabreur 1.1.2", // +1.6
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 sheldor.nano.SabreuseNano 1.1", // +1.3
         };
     }
 }
