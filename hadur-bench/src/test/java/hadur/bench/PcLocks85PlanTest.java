@@ -60,6 +60,7 @@ class PcLocks85PlanTest {
         }
         assertTrue(queue.substring(queue.indexOf("\ngate | ")).contains("  after: lock-sfi\n"), "the gate waits for the last lever arm");
         assertTrue(queue.contains("mode_table.py ${W}/arms-picked.tsv --margin 0"), "the gate");
+        assertTrue(queue.contains("need={'sfi':['kawigi.sbf.FloodHT 0.9.2']}"), "the gate names its target in single quotes inside the double-quoted python -c");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-locks85.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("set W = work/pc-locks85") && queue.contains("open_results_pr.sh claude/pc-locks85-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
