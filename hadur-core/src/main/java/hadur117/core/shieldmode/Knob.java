@@ -98,6 +98,7 @@ public enum Knob {
     /** MOVE-112: within 100 px of a wall, each wave's escape point is pulled back toward us by a random share up to this much (0 off), the same for every option and tick of the wave. */
     MOV_WALL_JIT("mov.wall-jit", 0.0, 0.9, false),
     MOV_WALL_ARC("mov.wall-arc", 0.0, 1.0, false),
+    MOV_WALL_REV("mov.wall-rev", 0.0, 1.0, false),
     /** CONF-3: the base of the surf's distancing factor; higher punishes closing in harder (2.5 when not set). */
     MOV_CLOSE_COST("mov.close-cost", 1.5, 4.0, false),
     /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */

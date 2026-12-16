@@ -185,6 +185,8 @@ public class SurfMover {
     /** MOVE-112: within 100 px of a wall, the most a wave's escape point is pulled back toward us (share of the way, 0 off). */
     private double wallJit;
     private boolean wallArc;
+    private boolean wallRev;
+    public void setWallRev(boolean on) { wallRev = on; }
     public void setWallArc(boolean on) { wallArc = on; }
 
     /** MOVE-112: sets the wall jitter, a share of the way to the escape point, 0 to 0.9. */
@@ -1725,6 +1727,22 @@ public class SurfMover {
             option.direction, surfWave.sourceLocation, surfWave.fireTime,
             surfWave.bulletSpeed(), startState, attackAngle, MEA_WALL_STICK);
         Point2D.Double target = meaTarget.location;
+        if (wallRev && nearWall(startState.location, 100.0)) {
+            // MOVE-113: side-on wall (orbit runs into it): shorten the into-wall leg so the surf brakes and reverses at the wall.
+            Point2D.Double l = startState.location;
+            double dx = target.x - l.x, dy = target.y - l.y, len = Math.hypot(dx, dy);
+            double[] d = {l.x - 18.0, 782.0 - l.x, l.y - 18.0, 582.0 - l.y};
+            double[][] n = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+            int k = 0;
+            for (int i = 1; i < 4; i++) if (d[i] < d[k]) k = i;
+            if (len > 1e-6 && (dx * n[k][0] + dy * n[k][1]) / len > 0.3) {
+                double ex = surfWave.sourceLocation.x - l.x, ey = surfWave.sourceLocation.y - l.y;
+                double el = Math.hypot(ex, ey);
+                if (el > 1e-6 && Math.abs((ex * n[k][0] + ey * n[k][1]) / el) < 0.7) {
+                    return new Point2D.Double(l.x + dx * 0.25, l.y + dy * 0.25);
+                }
+            }
+        }
         if (wallJit > 0 && nearWall(startState.location, 100.0)) {
             // MOVE-112: the same pull for both sides and every tick of this wave, so the options are priced as driven.
             long z = surfWave.fireTime * 0x9E3779B97F4A7C15L;
