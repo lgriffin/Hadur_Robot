@@ -108,6 +108,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.edge` | 0 to 7.5 | SHIELD-52: with no shield plan under the half-diagonal contact bound, plan again up to where the bullet line enters the body box, this many px short of it (off) | none |
 | Shield mode | `shd.close-fire` | 50 to 250 | SHIELD-53: with no shield plan and the enemy inside this many px, lift the hold and fire the main gun's shot (off) | none |
 | Shield mode | `shd.wild-exit` | 1 to 10 | SHIELD-54: with the crossing shield, leave shield mode for the battle once this many rounds were left on wild hits (off) | none |
+| Shield mode | `shd.late-exit` | 2 to 100 | SHIELD-55: with the crossing shield, leave shield mode for the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |

@@ -230,6 +230,8 @@ public enum Knob {
     SHD_CLOSE_FIRE("shd.close-fire", 50, 250, false),
     /** SHIELD-54: the crossing shield leaves the battle once this many of its rounds were left on wild hits (off when not set). */
     SHD_WILD_EXIT("shd.wild-exit", 1, 10, true),
+    /** SHIELD-55: the crossing shield leaves the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off when not set). */
+    SHD_LATE_EXIT("shd.late-exit", 2, 100, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
