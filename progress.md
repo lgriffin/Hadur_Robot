@@ -1,13 +1,13 @@
 # Queue pc-gap-read: progress
 
-Updated 2026-12-16 05:16:42 PC time (05:16 UTC), runner pid 160744.
+Updated 2026-12-16 05:17:46 PC time (05:17 UTC), runner pid 160744.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 13 min
 - `scan` done, exit 0 in 1.7 h
-- `read` running
-- `pr` pending
-- `clean` pending
+- `read` done, exit 0 in 5 min
+- `pr` done, exit 0 in 0 min
+- `clean` done, exit 0 in 0 min
 
 ### livematch
 
@@ -60,23 +60,17 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### read
 
-**0 battles**, 0 failed. Running 4 min. Last battle 4 min ago.
+**0 battles**, 0 failed. Running 5 min. Last battle 5 min ago.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `stall 60m` | halt | ok | last battle 4 min ago |
+| `stall 60m` | halt | ok | last battle 5 min ago |
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-03:15:33 start prep
-03:15:35 progress pushed to origin claude/pc-gap-read-progress (every 15 min)
-03:16:26 prep exit=0 in 52 s
-03:16:26 start livematch
-03:16:26 watching livematch: 3 stop rule(s)
-03:16:34 progress livematch: 0/248 (0%) battles, 0 failed
 03:29:41 livematch exit=0 in 795 s
 03:29:41 start scan
 03:29:41 watching scan: 4 stop rule(s)
@@ -86,4 +80,10 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 05:12:56 scan exit=0 in 6194 s
 05:12:56 start read
 05:12:56 watching read: 1 stop rule(s)
+05:17:33 read exit=0 in 277 s
+05:17:33 start pr
+05:17:40 pr exit=0 in 7 s
+05:17:40 start clean
+05:17:46 clean exit=0 in 5 s
+05:17:46 ALLDONE
 ```
