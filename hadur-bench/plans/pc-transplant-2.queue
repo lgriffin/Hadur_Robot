@@ -36,7 +36,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 1975000 --arms plans/pc-transplant-2-pilot.arms --out ${W}-pilot --label pc-transplant-2-pilot --shuffle-jobs && python3 tools/transplant_portfolio.py ${W}-pilot/arms.tsv --validate --require-hp --expect-opps 40 --expect-seeds 2 && ! grep -rqs OutOfMemoryError ${W}-pilot/battles
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 1975000 --arms plans/pc-transplant-2-pilot.arms --out ${W}-pilot --label pc-transplant-2-pilot --shuffle-jobs && python3 tools/transplant_portfolio.py ${W}-pilot/arms.tsv --validate --require-hp --expect-opps 40 --expect-seeds 2 && test -d ${W}-pilot/battles && ! grep -rqs OutOfMemoryError ${W}-pilot/battles
   after: livematch
   watch: field=40
   stop: fails 30
@@ -51,7 +51,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-transplant-2.txt --seeds 12 --seed
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/transplant_portfolio.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 292 --out ${OUT}/$(date +%Y-%m-%d)_pc-transplant-2-read.md --tsv ${OUT}/pc-transplant-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-transplant-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-transplant-2-arms.tsv.gz
+read | test -d ${W}-scan/battles && ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/transplant_portfolio.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 292 --out ${OUT}/$(date +%Y-%m-%d)_pc-transplant-2-read.md --tsv ${OUT}/pc-transplant-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-transplant-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-transplant-2-arms.tsv.gz
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-transplant-2-results "Transplant rerun on today's master: BeepBoop's mover under our gun, per robot and held out" ${OUT}/pc-transplant-2-livematch.md ${OUT}/*_pc-transplant-2-read.md ${OUT}/pc-transplant-2-per-robot.tsv ${OUT}/pc-transplant-2-multiarm.md ${OUT}/pc-transplant-2-arms.tsv.gz

@@ -34,7 +34,7 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 2195000 --arms plans/pc-pairing-2.arms --out ${W}-pilot --label pc-pairing-2-pilot --shuffle-jobs && ! grep -rqs OutOfMemoryError ${W}-pilot/battles && python3 tools/pairing_read.py ${W}-pilot/arms.tsv --validate --expect-opps 8 --expect-seeds 2
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 2195000 --arms plans/pc-pairing-2.arms --out ${W}-pilot --label pc-pairing-2-pilot --shuffle-jobs && test -d ${W}-pilot/battles && ! grep -rqs OutOfMemoryError ${W}-pilot/battles && python3 tools/pairing_read.py ${W}-pilot/arms.tsv --validate --expect-opps 8 --expect-seeds 2
   after: livematch
   watch: field=8
   stop: fails 30
@@ -49,7 +49,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-pairing.txt --seeds 12 --seed-base
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/pairing_read.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 29 --out ${OUT}/$(date +%Y-%m-%d)_pc-pairing-2-read.md --tsv ${OUT}/pc-pairing-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-pairing-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pairing-2-arms.tsv.gz
+read | test -d ${W}-scan/battles && ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/pairing_read.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 29 --out ${OUT}/$(date +%Y-%m-%d)_pc-pairing-2-read.md --tsv ${OUT}/pc-pairing-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-pairing-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pairing-2-arms.tsv.gz
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-pairing-2-results "Pairing bisect: BeepBoop's mover with its power and with its aim, per robot" ${OUT}/pc-pairing-2-livematch.md ${OUT}/*_pc-pairing-2-read.md ${OUT}/pc-pairing-2-per-robot.tsv ${OUT}/pc-pairing-2-multiarm.md ${OUT}/pc-pairing-2-arms.tsv.gz
