@@ -762,6 +762,24 @@ public class SurfMover {
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
+        // MOVE-126: the slow-down on the same side is rated like any option; taken when it prices under the orbit.
+        boolean slowTaken = false;
+        if (vary > 0 && pick != SurfOption.STOP) {
+            slowMode = true;
+            double slowRaw;
+            try {
+                slowRaw = checkDanger(myState, moveCtrl, myState, pick, goingClockwise, 0, wavesToSurf,
+                    Double.POSITIVE_INFINITY, new RobotStateLog());
+            } finally {
+                slowMode = false;
+            }
+            slowRated++;
+            double orbitRaw = surfOptionRaw.getOrDefault(pick, 0.0);
+            slowTaken = slowRaw < orbitRaw * (1 - SLOW_MARGIN);
+            if (slowTaken) slowChosen++;
+            if (planTrace != null) planTrace.accept("SLW," + myState.time + "," + surfWave.fireTime + ","
+                + String.format("%.5f", orbitRaw) + "," + String.format("%.5f", slowRaw) + "," + (slowTaken ? 1 : 0));
+        }
 
         Point2D.Double surfDest;
         SurfOption chosen;
@@ -776,7 +794,7 @@ public class SurfMover {
             orders.maxVelocity(0.0);
             lastSurfDestination = null;
         } else {
-            orders.maxVelocity(varyCap(myState.time, surfWave, myState));
+            orders.maxVelocity(slowTaken ? Math.max(0.0, 8.0 - vary) : 8.0);
             lastSurfOption = takeClockwise
                 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
             chosen = lastSurfOption;
@@ -1115,29 +1133,17 @@ public class SurfMover {
         this.vary = dip;
     }
 
-    /** MOVE-126: share of the escape angle within which a linear aim counts as crossing us (the dip is wanted). */
-    static final double VARY_GATE = 0.25;
+    /** MOVE-126: the slow-down is priced as a fourth option: set while it is rated. */
+    private boolean slowMode;
+    /** MOVE-126: the slow option must price this share under the orbit it replaces. */
+    static final double SLOW_MARGIN = 0.10;
+    /** MOVE-126: rated and chosen slow-down counts. */
+    long slowRated;
+    long slowChosen;
 
-    /**
-     * MOVE-126: the top speed ordered at {@code time}: 8, less the dip in every other half period, and only
-     * while one of the wave's linear aims lies within {@link #VARY_GATE} escape angles of our bearing from its
-     * source (a straight run would be hit); the prediction asks the same.
-     */
+    /** MOVE-126: the top speed in the prediction: 8, or 8 less the dip while the slow-down option is rated. */
     double varyCap(long time, Wave w, RobotState me) {
-        if (vary <= 0 || w == null) return 8.0;
-        double[] aims = w.simpleAims();
-        if (aims == null) return 8.0;
-        double bearing = Math.atan2(me.location.x - w.sourceLocation.x, me.location.y - w.sourceLocation.y);
-        boolean crossing = false;
-        for (int lag = 0; lag < hadur117.core.physics.SimpleAims.LAGS && !crossing; lag++) {
-            for (int type : new int[] {hadur117.core.physics.SimpleAims.LINEAR, hadur117.core.physics.SimpleAims.AVERAGE_LINEAR}) {
-                double a = aims[lag * hadur117.core.physics.SimpleAims.TYPES + type];
-                if (Double.isNaN(a)) continue;
-                if (Math.abs(Angles.normalRelativeAngle(a - bearing)) < VARY_GATE * w.maxEscapeAngle()) crossing = true;
-            }
-        }
-        if (!crossing) return 8.0;
-        return (time / VARY_PERIOD) % 2 == 0 ? 8.0 : Math.max(0.0, 8.0 - vary);
+        return slowMode && vary > 0 ? Math.max(0.0, 8.0 - vary) : 8.0;
     }
 
     /** MOVE-125: weight of the straight-flight end price, 0 off. */
