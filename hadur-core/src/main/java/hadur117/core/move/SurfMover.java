@@ -759,6 +759,16 @@ public class SurfMover {
                 }
             }
             planTrace.accept(src.toString());
+            // SRI,time,waveFireTime,then ccw/stop/cw low,high: the firing angles (absolute radians from the wave's
+            // source) each option leaves hit on this wave, so a read can ask which option a fired bullet would have hit.
+            StringBuilder sri = new StringBuilder("SRI," + myState.time + "," + surfWave.fireTime);
+            for (SurfOption o : order) {
+                List<PlanInterval> ch = surfOptionChains.get(o);
+                PlanInterval pi = ch == null || ch.isEmpty() ? null : ch.get(0);
+                if (pi == null || pi.wave != surfWave) sri.append(",,");
+                else sri.append(',').append(String.format(java.util.Locale.ROOT, "%.5f,%.5f", pi.low, pi.high));
+            }
+            planTrace.accept(sri.toString());
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;

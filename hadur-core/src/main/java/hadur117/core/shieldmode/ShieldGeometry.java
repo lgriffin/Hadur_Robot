@@ -85,6 +85,48 @@ public final class ShieldGeometry {
     }
 
     /** Absolute bearing from the first point to the second, Robocode style (0 is north). */
+    /**
+     * SHIELD-52: the last turn before a bullet from the origin along {@code heading} enters the 36 px
+     * body box centred on (x, y), less the margin, and never later than the half-diagonal bound
+     * would allow to be earlier: the result lies between {@link #lastTurnBeforeContact} and the
+     * turn the bullet's line first touches the box. A heading that misses the box gives the
+     * half-diagonal bound.
+     *
+     * @param ox the bullet's origin x
+     * @param oy the bullet's origin y
+     * @param waveTime the tick the bullet left
+     * @param enemySpeed the bullet's speed
+     * @param x our x
+     * @param y our y
+     * @param heading the bullet's heading
+     * @param margin px kept before the box edge
+     * @return the last turn before contact
+     */
+    public static long lastTurnBeforeEdge(double ox, double oy, long waveTime, double enemySpeed,
+                                          double x, double y, double heading, double margin) {
+        double dx = Math.sin(heading);
+        double dy = Math.cos(heading);
+        double t0 = 0;
+        double t1 = Double.MAX_VALUE;
+        double[][] slabs = {{dx, ox, x}, {dy, oy, y}};
+        for (double[] s : slabs) {
+            double lo = s[2] - 18 - s[1];
+            double hi = s[2] + 18 - s[1];
+            if (Math.abs(s[0]) < 1e-12) {
+                if (lo > 0 || hi < 0) return lastTurnBeforeContact(ox, oy, waveTime, enemySpeed, x, y);
+                continue;
+            }
+            double a = lo / s[0];
+            double b = hi / s[0];
+            t0 = Math.max(t0, Math.min(a, b));
+            t1 = Math.min(t1, Math.max(a, b));
+        }
+        if (t0 > t1) return lastTurnBeforeContact(ox, oy, waveTime, enemySpeed, x, y);
+        double floor = Math.hypot(x - ox, y - oy) - BODY_HALF_DIAGONAL;
+        double reach = Math.max(0, Math.max(floor, t0 - margin));
+        return waveTime + (long) Math.ceil(reach / enemySpeed) - 1;
+    }
+
     public static double bearing(double x1, double y1, double x2, double y2) {
         return Math.atan2(x2 - x1, y2 - y1);
     }
