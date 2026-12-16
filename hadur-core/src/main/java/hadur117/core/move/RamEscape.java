@@ -161,6 +161,7 @@ public final class RamEscape {
         holdSide = 0;
         holdUntil = Long.MIN_VALUE;
         ruleSide = 0;
+        latchHead = Double.NaN;
         ruleSwerved = false;
         ruleShotSeen = false;
         lastHeading = Double.NaN;
@@ -246,6 +247,13 @@ public final class RamEscape {
     /** MOVE-142: the top-speed ripple in px a tick while the rule drives (0 off). */
     private double ripple;
     private double weave;
+    private double latchPx;
+    private double latchHead = Double.NaN;
+    private int latchSide;
+
+    public void setLatch(double px) {
+        latchPx = px;
+    }
 
     public void setWeave(double deg) {
         weave = deg;
@@ -352,6 +360,20 @@ public final class RamEscape {
         lastReady = ready;
         readyTime = me.time;
         double want = bendFromWall(me, enemy, toEnemy + ruleSide * ruleAngle);
+        if (latchPx > 0) {
+            // MOVE-144: inside latchPx of the charger the heading is held where it was when it came that close, so the
+            // bearing swinging round a charger at contact no longer turns the target past 90 degrees and reverses us;
+            // a swerve (a side change) or the charger moving off lets it go.
+            double dnow = me.location.distance(enemy.location);
+            if (dnow < latchPx && ruleSide == latchSide && !Double.isNaN(latchHead)) {
+                want = latchHead;
+            } else if (dnow < latchPx) {
+                latchHead = want;
+                latchSide = ruleSide;
+            } else if (dnow > latchPx + 30) {
+                latchHead = Double.NaN;
+            }
+        }
         ruleLast = want;
         return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }
