@@ -213,6 +213,11 @@ public final class RamEscape {
         lastSide = side;
         dipped = false;
         double cap = 8.0;
+        braked = false;
+        if (brakeTicks > 0 && me.time >= brakeFrom && me.time < brakeUntil) {
+            cap = 0.0;
+            braked = true;
+        }
         if (speedDip > 0) {
             double wall = Math.min(Math.min(me.location.x, battleField.width - me.location.x),
                 Math.min(me.location.y, battleField.height - me.location.y));
@@ -234,6 +239,22 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-133: ticks of braking from the tick the charger's shot leaves, 0 off. */
+    private int brakeTicks;
+    private long brakeFrom = Long.MIN_VALUE;
+    private long brakeUntil = Long.MIN_VALUE;
+    private boolean braked;
+    static final double BRAKE_MIN_DIST = 90.0;
+
+    /** MOVE-133: sets the braking ticks (0 is off). */
+    public void setBrake(int ticks) {
+        this.brakeTicks = ticks;
+    }
+
+    /** MOVE-133: whether the last move ordered the brake, for the trace. */
+    public boolean braked() {
+        return braked;
+    }
     /** MOVE-132: choose the swerve's side by the miss against the linear aim, false off. */
     private boolean modelSide;
     private boolean sideKept;
@@ -370,6 +391,11 @@ public final class RamEscape {
                 // MOVE-130: the shot leaves preTicks on; a second side change comes swerve2 ticks after it.
                 if (swerve2 > 0) swerve2At = me.time + preTicks + swerve2;
                 bendFireAt = me.time + preTicks;
+                // MOVE-133: a shot that will fly 7+ ticks (90+ px) is met by braking from the tick it leaves, so we are off the line the linear aim reads.
+                if (brakeTicks > 0 && me.location.distance(enemy.location) >= BRAKE_MIN_DIST) {
+                    brakeFrom = me.time + preTicks;
+                    brakeUntil = brakeFrom + brakeTicks;
+                }
             }
             if (swerve2 > 0 && me.time == swerve2At) {
                 double d = me.location.distance(enemy.location);
