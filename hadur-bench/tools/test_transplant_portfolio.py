@@ -52,6 +52,20 @@ class PortfolioTest(unittest.TestCase):
         write(p, {"a": dict(c=60, aa=60, bm=60, bb=60)}, seeds=3)
         self.assertEqual(tp.main([p, "--out", os.path.join(d, "r.md")]), 2)
 
+    def test_short_scan_is_refused(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "a.tsv")
+        write(p, {"a": dict(c=60, aa=60, bm=60, bb=60), "b": dict(c=60, aa=60, bm=60, bb=60)})
+        self.assertEqual(tp.main([p, "--out", os.path.join(d, "r.md"), "--expect-panel", "10"]), 2)
+        self.assertEqual(tp.main([p, "--out", os.path.join(d, "r.md"), "--expect-panel", "2", "--boot", "50"]), 0)
+
+    def test_validate_stops_a_wrapper_that_changes_play(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "a.tsv")
+        spec = {o: dict(c=80, aa=80, hp=70, bm=79, bb=80) for o in ("a", "b")}
+        write(p, spec, seeds=2)
+        self.assertEqual(tp.main([p, "--validate", "--expect-opps", "2", "--expect-seeds", "2"]), 3)
+
     def test_validate_stops_an_unsound_hybrid(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "a.tsv")
