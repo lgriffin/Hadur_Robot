@@ -78,10 +78,12 @@ grep -v '^Note:' "$WORK/javac.log" || true
 [ -f "$WORK/classes/hybrid/BeepMoveHadurGun.class" ] || { echo "compile failed" >&2; exit 1; }
 
 mkdir -p "$OUT"
-for NAME in BeepMoveHadurGun HadurMoveBeepGun HadurPlain; do
+for NAME in BeepMoveHadurGun HadurMoveBeepGun HadurMoveBeepGunW HadurMoveBeepGunV HadurPlain; do
     case "$NAME" in
         BeepMoveHadurGun) DESC="Bench-only reference: BeepBoop 2.0 movement with Hadur's gun. Not for the rumble." ;;
         HadurMoveBeepGun) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun. Not for the rumble." ;;
+        HadurMoveBeepGunW) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun, BeepBoop's wave bookkeeping running. Not for the rumble." ;;
+        HadurMoveBeepGunV) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun and enemy-wave bookkeeping, no surf. Not for the rumble." ;;
         HadurPlain) DESC="Bench-only control: Hadur built the hybrids' way, no BeepBoop code. Not for the rumble." ;;
     esac
     STAGE="$WORK/jar-$NAME"
