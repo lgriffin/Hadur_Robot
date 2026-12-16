@@ -243,6 +243,13 @@ public final class RamEscape {
     private double turnDeg;
     private int turnTicks = 10;
     private boolean turned;
+    /** MOVE-135: degrees added to the run angle while the charger is 90-130 px away, 0 off. */
+    private double holdDeg;
+
+    /** MOVE-135: sets the distance-hold turn (0 is off). */
+    public void setHold(double degrees) {
+        this.holdDeg = degrees;
+    }
 
     /** MOVE-134: sets the turn (0 is off) and how many ticks it lasts. */
     public void setTurn(double degrees, int ticks) {
@@ -442,6 +449,13 @@ public final class RamEscape {
                 && me.location.distance(enemy.location) >= BRAKE_MIN_DIST) {
             angle += Math.toRadians(turnDeg);
             turned = true;
+        }
+        if (holdDeg > 0) {
+            double hd = me.location.distance(enemy.location);
+            if (hd >= BRAKE_MIN_DIST && hd < 130.0) {
+                angle += Math.toRadians(holdDeg);
+                turned = true;
+            }
         }
         double want = toEnemy + ruleSide * angle;
         ruleLast = want;
