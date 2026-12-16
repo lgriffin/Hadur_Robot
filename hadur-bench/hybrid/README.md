@@ -37,9 +37,26 @@ never fires, so its gun waves keep weight 0.
 Hadur's shell and core with BeepBoop 2.0's subsystems beside it: `BeepMoveHadurGun` (BeepBoop's
 movement and shield, Hadur's gun, power and radar), `HadurMoveBeepGun` (Hadur's movement, shield and
 lines, BeepBoop's gun and power) and `HadurPlain` (control). The script copies Hadur's sources to a
-scratch directory and patches a seam in (`patch/`); master is not changed. Started before the
+scratch directory and patches a seam in (`patch/`); master is not changed. One call in BeepBoop's own
+Aimer is also routed through `hybrid.PowerHook` at build time (it returns BeepBoop's own power unless an
+arm turns it on). Started before the
 MiniRumble ask; it compiles but has not been run on the bench. In `HadurMoveBeepGun` Hadur's
 gun still aims and learns but never fires; validate against `HadurPlain` before reading results.
+
+### Arms (16 Dec)
+
+| Class | Movement | Aim | Bullet power | Note |
+|---|---|---|---|---|
+| `HadurPlain` | Hadur | Hadur | Hadur | control |
+| `BeepMoveHadurGun` | BeepBoop | Hadur | Hadur | BeepBoop's Mover runs, so its waves and enemy hit rate are fed |
+| `HadurMoveBeepGun` | Hadur | BeepBoop | BeepBoop | **void**: BeepBoop's enemy hit rate counts a shot only inside `Mover.move`, which never ran, so its power selector read a near-certain hit and fired full power |
+| `HadurMoveBeepGunW` | Hadur | BeepBoop | BeepBoop | correct, `Mover.move` also runs (about 100 skipped turns a battle) |
+| `HadurMoveBeepGunV` | Hadur | BeepBoop | BeepBoop | correct, only BeepBoop's enemy-wave bookkeeping runs, no surf (skips about 3x master) |
+| `BeepMoveBeepPowerHadurAim` | BeepBoop | Hadur | BeepBoop | Hadur's power is replaced by BeepBoop's selector (state one tick old) before the gun wave and aim use it |
+| `HadurMoveBeepAimHadurPower` | Hadur | BeepBoop | Hadur | BeepBoop's aim fires at the power Hadur's policy chose that scan; wave bookkeeping as in V |
+
+Wire-check every new arm by reading the bullet power distribution from the truth logs against the arm it
+should match (BeepBoop's own: about 0 to 1% of shots at 2.5 and above) before reading a result.
 
 ## Credits
 
