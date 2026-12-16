@@ -18,3 +18,11 @@
 09:10:04 start lock-ed
 09:10:04 watching lock-ed: 4 stop rule(s)
 09:11:21 lock-ed exit=0 in 76 s
+09:11:21 start lock-sfi
+09:11:21 watching lock-sfi: 4 stop rule(s)
+09:12:23 lock-sfi exit=0 in 61 s
+09:12:23 start gate
+09:12:25 gate exit=0 in 2 s
+09:12:25 start pr
+09:12:33 pr exit=0 in 8 s
+09:12:33 ALLDONE

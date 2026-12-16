@@ -1,6 +1,6 @@
 # Queue pc-locks86: progress
 
-Updated 2026-12-16 09:11:21 PC time (09:11 UTC), runner pid 140892.
+Updated 2026-12-16 09:12:33 PC time (09:12 UTC), runner pid 140892.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
@@ -8,9 +8,9 @@ Updated 2026-12-16 09:11:21 PC time (09:11 UTC), runner pid 140892.
 - `stage` done, exit 0 in 0 min
 - `lock-cf` done, exit 0 in 2 min
 - `lock-ed` done, exit 0 in 1 min
-- `lock-sfi` pending
-- `gate` pending
-- `pr` pending
+- `lock-sfi` done, exit 0 in 1 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -100,17 +100,30 @@ APS = mean difference over the robots read x 2 panel robots / 1217 pairings.
 
 Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
+### lock-sfi
+
+**96 of 96 battles** (100%), 0 failed, 48 read back from an earlier run. Running 1 min, 2808 battles/h, about 0 min left (ends ~09:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 18.3 overall, first 48 18.3, last 48 18.3; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 88.08 | - | - | - | 11.0 |
+| sfi | 48 | 0 | 90.40 | +0.00 (1 robots) | - | - | 18.3 |
+
+APS = mean difference over the robots read x 1 panel robots / 1217 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 96 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 16.2 a battle over the last 24 (first 24: 20.4) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
 ### Queue log (last lines)
 
 ```
-08:29:12 watching livematch: 3 stop rule(s)
-08:29:54 progress livematch: 19/124 (15%) battles, 1617/h, ETA 4 min, 0 failed, skips 5.8/battle (last 100), bb +0.21
-08:37:41 livematch exit=0 in 509 s
-08:37:41 start lock
-08:37:41 watching lock: 4 stop rule(s)
-09:00:14 progress lock: 965/1344 (72%) battles, 2569/h, ETA 9 min, 0 failed, skips 10.8/battle (last 100), aa -0.00
-09:08:10 lock exit=0 in 1828 s
-09:08:10 start stage
 09:08:14 stage exit=0 in 3 s
 09:08:14 start lock-cf
 09:08:14 watching lock-cf: 4 stop rule(s)
@@ -118,4 +131,12 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 09:10:04 start lock-ed
 09:10:04 watching lock-ed: 4 stop rule(s)
 09:11:21 lock-ed exit=0 in 76 s
+09:11:21 start lock-sfi
+09:11:21 watching lock-sfi: 4 stop rule(s)
+09:12:23 lock-sfi exit=0 in 61 s
+09:12:23 start gate
+09:12:25 gate exit=0 in 2 s
+09:12:25 start pr
+09:12:33 pr exit=0 in 8 s
+09:12:33 ALLDONE
 ```
