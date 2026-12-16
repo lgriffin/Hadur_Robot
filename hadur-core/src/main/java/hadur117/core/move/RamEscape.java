@@ -211,6 +211,11 @@ public final class RamEscape {
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
+        if (ruleOn && weave > 0) {
+            // MOVE-143: the driven heading weaves a few degrees either side over twelve ticks at full speed, so a shot led
+            // along our heading at its fire tick is led along a heading we have already left.
+            heading += Math.toRadians(weave) * Math.sin(me.time * Math.PI / 6.0);
+        }
         double cap = 8.0;
         if (ruleOn && ripple > 0) {
             // MOVE-142: the top speed changes every third tick between 8 and 8 - ripple, in a fixed pseudo-random order, so
@@ -240,6 +245,11 @@ public final class RamEscape {
 
     /** MOVE-142: the top-speed ripple in px a tick while the rule drives (0 off). */
     private double ripple;
+    private double weave;
+
+    public void setWeave(double deg) {
+        weave = deg;
+    }
 
     public void setRipple(double px) {
         ripple = px;
