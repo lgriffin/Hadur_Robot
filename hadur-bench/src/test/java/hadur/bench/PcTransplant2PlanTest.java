@@ -33,7 +33,7 @@ class PcTransplant2PlanTest {
             && queue.contains("  after: scan") && queue.contains("  after: read"), "chain");
         assertTrue(queue.contains("transplant_portfolio.py ${W}-pilot/arms.tsv --validate"), "pilot validates the hybrid");
         assertTrue(queue.contains("transplant_portfolio.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel " + robots + " --out"), "per-robot and portfolio read refuses a short scan");
-        assertTrue(queue.contains("--arms plans/pc-transplant-2-pilot.arms") && Files.readString(Path.of("plans/pc-transplant-2-pilot.arms")).contains("\nhp | hybrid.HadurPlain 1.0"), "pilot carries the wrapper control");
+        assertTrue(queue.contains("--arms plans/pc-transplant-2-pilot.arms") && queue.contains("--validate --require-hp") && Files.readString(Path.of("plans/pc-transplant-2-pilot.arms")).contains("\nhp | hybrid.HadurPlain 1.0"), "pilot carries the wrapper control");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-transplant-2-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("set W = work/pc-transplant-2\n"));
