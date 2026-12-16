@@ -258,6 +258,10 @@ public abstract class HybridBase extends Hadur {
             pendingShot = null;
             return;
         }
+        // BeepBoop's own run loop ends every turn with Painter.paint, which marks painting inactive and empties
+        // its per-tick shape lists; Hadur's loop never calls it, so without this the debug shapes pile up
+        // (20 million circles by round 13, then OutOfMemoryError).
+        Painter.paint(null, false);
         inBeep = true;
         try {
             if (getOthers() == 0 && !hasWon) {
