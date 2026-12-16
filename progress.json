@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant-2",
- "updated": 1797452471.9391177,
+ "updated": 1797453387.8545358,
  "steps": {
   "prep": {
    "status": "done",
@@ -29,8 +29,8 @@
   {
    "step": "livematch",
    "started": 1797452366.7279332,
-   "updated": 1797452471.9318595,
-   "elapsed": 105.20392632484436,
+   "updated": 1797453381.2639318,
+   "elapsed": 1014.53599858284,
    "expected": 248,
    "panel": 31,
    "field": 1217,
@@ -38,26 +38,26 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 62,
+     "battles": 122,
      "failed": 0,
-     "level": 70.71741935483871,
-     "skips": 10.85483870967742,
-     "fresh": 0,
-     "scored": 0,
+     "level": 70.47462365591397,
+     "skips": 25.90983606557377,
+     "fresh": 60,
+     "scored": 60,
      "diff": null
     },
     {
      "arm": "bb",
-     "battles": 62,
+     "battles": 122,
      "failed": 0,
-     "level": 84.02322580645162,
-     "skips": 1.2096774193548387,
-     "fresh": 0,
-     "scored": 0,
-     "diff": 13.305806451612906,
+     "level": 84.00284946236559,
+     "skips": 2,
+     "fresh": 60,
+     "scored": 60,
+     "diff": 13.528225806451612,
      "n": 31,
-     "ci95": 2.750665880193491,
-     "half_stop": 4.2102028778471805,
+     "ci95": 2.6282062748943424,
+     "half_stop": 4.022764706470932,
      "scale": 0.025472473294987676
     }
    ],
@@ -66,20 +66,20 @@
     "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 747 h before this step started: check it is not stale",
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 734 h before this step started: check it is not stale"
    ],
-   "battles": 124,
+   "battles": 244,
    "resumed": 124,
    "failed": 0,
-   "disables": 0,
-   "rate": null,
-   "eta": null,
-   "fraction": 0.5,
-   "last_battle_age": 105.20392632484436,
+   "disables": 16,
+   "rate": 425.8104203334741,
+   "eta": 33.817866619428,
+   "fraction": 0.9838709677419355,
+   "last_battle_age": 12.441121339797974,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 124"
+     "detail": "0 failed of 244"
     },
     {
      "rule": "dead 8",
@@ -91,11 +91,11 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 2 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": null,
-   "skips_last100": null
+   "skips_mean": 22.141666666666666,
+   "skips_last100": 25.76
   }
  ]
 }
