@@ -2009,6 +2009,7 @@ public final class DuelController {
         moveController.setLockBreak((int) c.get(Knob.MOV_LOCK_AT, 0), (int) c.get(Knob.MOV_LOCK_HOLD, 150));
         if (c.has(Knob.MOV_WALL_STICK)) surfMover.setWallStick(c.get(Knob.MOV_WALL_STICK, 0.0));
         if (c.has(Knob.MOV_WALL_JIT)) surfMover.setWallJit(c.get(Knob.MOV_WALL_JIT, 0.0));
+        if (c.has(Knob.MOV_WALL_ARC)) surfMover.setWallArc(c.get(Knob.MOV_WALL_ARC, 0.0) > 0.5);
         if (c.has(Knob.MOV_CLOSE_COST)) surfMover.setCloseBase(c.get(Knob.MOV_CLOSE_COST, 0.0));
         if (c.has(Knob.MOV_REVERSE_SHARE)) surfMover.setReverseShare(c.get(Knob.MOV_REVERSE_SHARE, 0.0));
         surfMover.setOrbitHold(c.get(Knob.MOV_ORBIT_HOLD, 0.0));

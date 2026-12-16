@@ -184,6 +184,8 @@ public class SurfMover {
 
     /** MOVE-112: within 100 px of a wall, the most a wave's escape point is pulled back toward us (share of the way, 0 off). */
     private double wallJit;
+    private boolean wallArc;
+    public void setWallArc(boolean on) { wallArc = on; }
 
     /** MOVE-112: sets the wall jitter, a share of the way to the escape point, 0 to 0.9. */
     public void setWallJit(double share) {
@@ -1729,6 +1731,20 @@ public class SurfMover {
             z ^= z >>> 29;
             double u = ((z * 0xBF58476D1CE4E5B9L) >>> 11) / (double) (1L << 53);
             double f = 1.0 - wallJit * u;
+            if (wallArc) {
+                // arc point: rotate round the source by a share of the escape angle, not a chord pull
+                Point2D.Double src = surfWave.sourceLocation;
+                double a0 = Math.atan2(startState.location.y - src.y, startState.location.x - src.x);
+                double a1 = Math.atan2(target.y - src.y, target.x - src.x);
+                double da = a1 - a0;
+                while (da > Math.PI) da -= 2 * Math.PI;
+                while (da < -Math.PI) da += 2 * Math.PI;
+                double r0 = src.distance(startState.location);
+                double r1 = src.distance(target);
+                double a = a0 + da * f;
+                double r = r0 + (r1 - r0) * f;
+                return new Point2D.Double(src.x + Math.cos(a) * r, src.y + Math.sin(a) * r);
+            }
             return new Point2D.Double(startState.location.x + (target.x - startState.location.x) * f,
                 startState.location.y + (target.y - startState.location.y) * f);
         }
