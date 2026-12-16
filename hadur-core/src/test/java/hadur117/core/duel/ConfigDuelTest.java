@@ -177,6 +177,22 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-29")
+    @DisplayName("the lead-linked floor never lowers a shot, a power cap still wins over it, and it is a duel rule")
+    void leadFloorNeverLowersTheShotsAndTheCapWins() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen floored = play(List.of("config: pow.gap=0,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 1);
+        assertTrue(floored.leastFired() >= plain.leastFired() - 1e-9, "no shot under the plain one: " + floored.leastFired());
+        Seen cappedOnly = play(List.of("config: pow.cap=0.3 a.B"), 1);
+        Seen capped = play(List.of("config: pow.cap=0.3,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 1);
+        assertTrue(cappedOnly.mostFired() <= 0.3 + 1e-9, "cap alone: " + cappedOnly.mostFired());
+        assertTrue(capped.mostFired() > 0 && capped.mostFired() <= 0.3 + 1e-9, "the cap holds over the floor: " + capped.mostFired());
+        Seen meleePlain = play(List.of("config: pow.gap=0 a.B"), 2);
+        Seen melee = play(List.of("config: pow.gap=0,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 2);
+        assertEquals(meleePlain.mostFired(), melee.mostFired(), 1e-9, "the floor is a duel rule");
+    }
+
+    @Test
     @Tag("POW-28")
     @DisplayName("bait and rhythm are off unless a config sets them, and the knobs keep their ranges")
     void baitAndRhythmAreOffUnlessSet() {
