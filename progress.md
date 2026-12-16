@@ -1,6 +1,6 @@
 # Queue pc-locks88: progress
 
-Updated 2026-12-16 19:24:20 PC time (19:24 UTC), runner pid 173652.
+Updated 2026-12-16 19:39:32 PC time (19:39 UTC), runner pid 173652.
 
 - `prep` done, exit 0 in 11 min
 - `livematch` running
@@ -12,22 +12,23 @@ Updated 2026-12-16 19:24:20 PC time (19:24 UTC), runner pid 173652.
 
 ### livematch
 
-**0 of 124 battles** (0%), 0 failed. Running 4 min. Last battle 4 min ago.
+**121 of 124 battles** (98%), 0 failed. Running 19 min, 380 battles/h, about 0 min left (ends ~19:40 PC time). Last battle 1 min ago.
+Skipped turns a battle: 26.3 overall, first 100 19.7, last 100 26.3; engine disables 15.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 0 | 0 | - | - | - | - | - |
-| bb | 0 | 0 | - | - | - | - | - |
+| c | 60 | 0 | 67.02 | - | - | - | 35.7 |
+| bb | 61 | 0 | 83.85 | +0.43 (31 robots) | ±0.08 | +0.31 .. +0.55 | 17.0 |
 
 APS = mean difference over the robots read x 31 panel robots / 1217 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
+| `fails 30` | halt | ok | 0 failed of 121 |
 | `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 4 min ago |
+| `stall 30m` | halt | ok | last battle 1 min ago |
 
-Stopping now would leave 124 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 3 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 746 h before this step started: check it is not stale
 
