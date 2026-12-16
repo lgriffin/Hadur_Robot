@@ -339,11 +339,13 @@ public final class ShieldMode {
     private double edgeMargin = Double.NaN;
     /** SHIELD-52: true while a plan is sought, or checked, under the body-edge bound. */
     private boolean edgeNow;
+    /** SHIELD-52: the bullet heading the body-edge bound is measured along, while edgeNow. */
+    private double edgeHeading;
 
     /** The last turn a shield bullet may meet a wave in: the half-diagonal bound, or SHIELD-52's body-edge bound while it is in use. */
     private long lastTurn(double ox, double oy, long waveTime, double speed, double x, double y) {
         return edgeNow
-            ? ShieldGeometry.lastTurnBeforeEdge(ox, oy, waveTime, speed, x, y, edgeMargin)
+            ? ShieldGeometry.lastTurnBeforeEdge(ox, oy, waveTime, speed, x, y, edgeHeading, edgeMargin)
             : ShieldGeometry.lastTurnBeforeContact(ox, oy, waveTime, speed, x, y);
     }
     /** SHIELD-49: the fire tick of the latest late enemy shot not yet stepped from; 0 none. */
@@ -1420,6 +1422,7 @@ public final class ShieldMode {
         }
         // We are not quite where the plan put us: check the gun against the shadow from here.
         edgeNow = p.edge;
+        edgeHeading = aimed(p.wave);
         ShieldGeometry.Shadow shadow = shadow(p.wave, s.x, s.y, s.time, p.power);
         edgeNow = false;
         return shadow != null
@@ -1537,6 +1540,7 @@ public final class ShieldMode {
      */
     private Plan edgePlan(EnemyWave w, Situation s, long earliest) {
         edgeNow = true;
+        edgeHeading = aimed(w);
         long last = lastTurn(w.ox, w.oy, w.time, w.speed, s.x, s.y);
         Plan found = null;
         for (long fireTime = earliest; fireTime < last && found == null; fireTime++) {

@@ -73,12 +73,22 @@ class ShieldEdgeTest {
     @DisplayName("SHIELD-52: the edge bound is the box edge along the line plus the margin, never past the half diagonal")
     void edgeBound() {
         // Straight north, 56 px, power 3 (11 px a tick): edge 18.5 px leaves 37.5 px = 4 turns; half diagonal 3.
-        assertEquals(30 + 4 - 1, ShieldGeometry.lastTurnBeforeEdge(400, 156, 30, 11, 400, 100, 0.5));
+        assertEquals(30 + 4 - 1, ShieldGeometry.lastTurnBeforeEdge(400, 156, 30, 11, 400, 100, Math.PI, 0.5));
         assertEquals(30 + 3 - 1, ShieldGeometry.lastTurnBeforeContact(400, 156, 30, 11, 400, 100));
         // On the diagonal the edge is the half diagonal, and a big margin cannot pass it.
         double d = 100;
         double ox = 400 + d / Math.sqrt(2), oy = 100 + d / Math.sqrt(2);
+        double toUs = ShieldGeometry.bearing(ox, oy, 400, 100);
         assertEquals(ShieldGeometry.lastTurnBeforeContact(ox, oy, 30, 11, 400, 100),
-            ShieldGeometry.lastTurnBeforeEdge(ox, oy, 30, 11, 400, 100, 7.5));
+            ShieldGeometry.lastTurnBeforeEdge(ox, oy, 30, 11, 400, 100, toUs, 7.5));
+        // An off-centre line clips the box corner sooner than the centre line meets its edge.
+        double ex = 340, ey = 100 + 103.923;
+        double centre = ShieldGeometry.bearing(ex, ey, 400, 100);
+        double off = centre - Math.toRadians(3);
+        assertTrue(ShieldGeometry.lastTurnBeforeEdge(ex, ey, 0, 14, 400, 100, off, 0)
+            <= ShieldGeometry.lastTurnBeforeEdge(ex, ey, 0, 14, 400, 100, centre, 0));
+        // A line that misses the box falls back to the half-diagonal bound.
+        assertEquals(ShieldGeometry.lastTurnBeforeContact(400, 156, 30, 11, 400, 100),
+            ShieldGeometry.lastTurnBeforeEdge(400, 156, 30, 11, 400, 100, Math.PI / 2, 0.5));
     }
 }
