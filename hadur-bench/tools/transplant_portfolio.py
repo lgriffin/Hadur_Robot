@@ -167,13 +167,14 @@ def main(argv=None):
             print("PILOT STOP: " + p, file=sys.stderr)
         return 3 if problems else 0
     flags = skipflag.flagged(a.arms, ("bm",))
+    flags_read = [o for o in flags if o in complete(data, a.min_seeds)]
     for o in flags:
         data.pop(o, None)
     opps = complete(data, a.min_seeds)
     if not opps:
         print("no opponent has every arm on %d seeds" % a.min_seeds, file=sys.stderr)
         return 2
-    if a.expect_panel and len(opps) + len(flags) < a.coverage * a.expect_panel:
+    if a.expect_panel and len(opps) + len(flags_read) < a.coverage * a.expect_panel:
         print("coverage: only %d of %d planned robots have every arm on %d or more seeds (need %.0f%%); not reading" % (
             len(opps), a.expect_panel, a.min_seeds, 100 * a.coverage), file=sys.stderr)
         return 2

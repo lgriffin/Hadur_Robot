@@ -157,10 +157,15 @@ def main(argv=None):
             print("pilot: " + p, file=sys.stderr)
         return 3 if problems else 0
     flags = skipflag.flagged(a.arms, HYBRIDS)
+    full = complete(data, a.min_seeds)
+    flags_read = [o for o in flags if o in full]
     for o in flags:
         data.pop(o, None)
     comp = complete(data, a.min_seeds)
-    if a.expect_panel and len(comp) + len(flags) < 0.95 * a.expect_panel:
+    if not comp:
+        print("pairing_read: no robot left with every arm on %d seeds" % a.min_seeds, file=sys.stderr)
+        return 2
+    if a.expect_panel and len(comp) + len(flags_read) < 0.95 * a.expect_panel:
         print("pairing_read: only %d of %d robots have every arm on %d seeds" % (len(comp), a.expect_panel, a.min_seeds), file=sys.stderr)
         return 2
     rows = per_robot(data, comp)

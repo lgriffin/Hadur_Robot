@@ -37,6 +37,19 @@ class SkipFlagTest(unittest.TestCase):
         self.assertIn("Robots left out", text)
         self.assertIn("bad", text.split("Robots left out")[1])
 
+    def test_all_flagged_exits_2_not_a_crash(self):
+        write(self.p, {"bad": {"bm": 441}, "bad2": {"bq": 441}})
+        self.assertEqual(pr.main([self.p, "--min-seeds", "5"]), 2)
+
+    def test_incomplete_flagged_robot_does_not_count_toward_coverage(self):
+        write(self.p, {"ok": {}, "bad": {"bm": 441}})
+        with open(self.p, newline="") as f:
+            rows = [r for r in csv.reader(f, delimiter="\t")]
+        rows = [r for r in rows if not (r[2] == "bad" and r[0] == "bb")]
+        with open(self.p, "w", newline="") as f:
+            csv.writer(f, delimiter="\t").writerows(rows)
+        self.assertEqual(pr.main([self.p, "--min-seeds", "5", "--expect-panel", "2"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
