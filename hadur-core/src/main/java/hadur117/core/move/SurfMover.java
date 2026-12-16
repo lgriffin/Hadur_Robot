@@ -1076,6 +1076,7 @@ public class SurfMover {
         danger *= railFactor(dangerStates, surfWave.sourceLocation);
         double escape = escapeFactor(passed, surfWave);
         danger *= escape;
+        danger *= endPriceFactor(surfWave, intersection, dangerStates);
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
             cap[AesRecord.HIGH] = intersection == null ? Double.NaN : intersection.angle + intersection.bandwidth;
@@ -1102,6 +1103,47 @@ public class SurfMover {
         double share = hadur117.core.physics.EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
             surfWave.bulletSpeed());
         return Math.pow(share, -escapeMul);
+    }
+
+    /** MOVE-125: weight of the straight-flight end price, 0 off. */
+    private double endPrice;
+
+    /** MOVE-125: the straight flight's end price: a speed-steady option whose crossing meets the wave's linear aims. */
+    static final double END_SPREAD = 0.15;
+    /** MOVE-125: speed spread (px/tick) under which the states count as one straight run. */
+    static final double END_STEADY = 1.5;
+
+    /** MOVE-125: sets the straight-flight end price weight (0 is off). */
+    public void setEndPrice(double weight) {
+        this.endPrice = weight;
+    }
+
+    /**
+     * MOVE-125: 1 + endPrice * exp(-gf^2 / 2 s^2) when the states we cross the wave in hold one speed
+     * and the crossing lies on one of the shooter's linear aims (gf the offset in escape angles); 1 otherwise.
+     */
+    double endPriceFactor(Wave w, Wave.Intersection x, List<RobotState> states) {
+        if (endPrice <= 0 || x == null || states.isEmpty()) return 1.0;
+        double lo = Double.MAX_VALUE;
+        double hi = -Double.MAX_VALUE;
+        for (RobotState st : states) {
+            lo = Math.min(lo, st.velocity);
+            hi = Math.max(hi, st.velocity);
+        }
+        if (hi - lo > END_STEADY) return 1.0;
+        double[] aims = w.simpleAims();
+        if (aims == null) return 1.0;
+        double best = Double.MAX_VALUE;
+        for (int lag = 0; lag < hadur117.core.physics.SimpleAims.LAGS; lag++) {
+            for (int type : new int[] {hadur117.core.physics.SimpleAims.LINEAR, hadur117.core.physics.SimpleAims.AVERAGE_LINEAR}) {
+                double a = aims[lag * hadur117.core.physics.SimpleAims.TYPES + type];
+                if (Double.isNaN(a)) continue;
+                double off = Math.max(0, Math.abs(Angles.normalRelativeAngle(x.angle - a)) - x.bandwidth);
+                best = Math.min(best, off / w.maxEscapeAngle());
+            }
+        }
+        if (best == Double.MAX_VALUE) return 1.0;
+        return 1 + endPrice * Math.exp(-best * best / (2 * END_SPREAD * END_SPREAD));
     }
 
     /** MOVE-108: sets the power of the escape-range share on each wave's price (0 is off). */
