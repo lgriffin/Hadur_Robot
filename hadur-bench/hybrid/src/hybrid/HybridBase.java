@@ -232,6 +232,16 @@ public abstract class HybridBase extends Hadur {
         super.execute();
     }
 
+    /** Waves-only bookkeeping: BeepBoop's enemy waves are made and aged and passed shots counted, no orders. */
+    private void waveBookkeeping() {
+        if (gs.enemyFiredThisRound) mover.makeMovementWave();
+        for (MovementWave w : mover.movementWaves.update(gs.myState)) {
+            if (!w.didHit && !w.isVirtual && (w.hasBullet || w.didCollide)) {
+                gs.enemyHitRateTracker.logShotPassed(w.power);
+            }
+        }
+    }
+
     private void beepTurn() {
         if (gs == null || lastScanEvent == null || hasDied) {
             pendingShot = null;
@@ -270,15 +280,11 @@ public abstract class HybridBase extends Hadur {
                 }
             } else if (!HybridHooks.shieldDriving) {
                 if (beepWaves()) mover.move();
-                else if (beepWavesOnly()) {
-                    if (gs.enemyFiredThisRound) mover.makeMovementWave();
-                    for (MovementWave w : mover.movementWaves.update(gs.myState)) {
-                        if (!w.didHit && !w.isVirtual && (w.hasBullet || w.didCollide)) {
-                            gs.enemyHitRateTracker.logShotPassed(w.power);
-                        }
-                    }
-                }
+                else if (beepWavesOnly()) waveBookkeeping();
                 aimer.aim();
+            } else if (beepWaves() || beepWavesOnly()) {
+                // Hadur's shield drives: BeepBoop's body and gun orders stay off, its enemy waves still age.
+                waveBookkeeping();
             }
         } catch (RuntimeException ex) {
             out.println("HYBRID,beep-turn," + getRoundNum() + "," + getTime() + "," + ex);
@@ -312,6 +318,9 @@ public abstract class HybridBase extends Hadur {
         if (beepMoves()) {
             if (strategy.shield) shielder.onHitByBullet(e);
             else mover.onHitByBullet(e);
+        } else if (beepWaves() || beepWavesOnly()) {
+            // The wave this bullet came from must read as a hit, or it is counted again as a passed shot.
+            mover.onHitByBullet(e);
         }
     }
 
@@ -324,7 +333,7 @@ public abstract class HybridBase extends Hadur {
             return;
         }
         waveManager.onBulletHitBullet();
-        if (beepMoves()) mover.onBulletHitBullet(e);
+        if (beepMoves() || beepWaves() || beepWavesOnly()) mover.onBulletHitBullet(e);
         if (aimer != null && !HybridHooks.shieldDriving) aimer.onBulletHitBullet(e);
     }
 
