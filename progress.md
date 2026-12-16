@@ -1,6 +1,6 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-16 21:37:22 PC time (21:37 UTC), runner pid 192484.
+Updated 2026-12-16 21:52:27 PC time (21:52 UTC), runner pid 192484.
 
 - `prep` done, exit 0 in 13 min
 - `livematch` done, exit 0 in 21 min
@@ -61,34 +61,33 @@ Stopping now would leave -420 battles unrun (about -17 min); every battle alread
 
 ### scan
 
-**7687 of 14016 battles** (55%), 0 failed, 7365 read back from an earlier run. Running 41 min, 350 battles/h, about 18.1 h left (ends ~15:42 PC time). Last battle 0 min ago.
-Skipped turns a battle: 23.5 overall, first 100 28.3, last 100 19.9; engine disables 57.
+**7726 of 14016 battles** (55%), 0 failed, 7365 read back from an earlier run. Running 56 min, 190 battles/h, about 33.1 h left (ends ~06:58 PC time). Last battle 0 min ago.
+Skipped turns a battle: 23.4 overall, first 100 28.3, last 100 20.6; engine disables 63.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 130 | 0 | 89.46 | - | - | - | 31.2 |
-| aa | 124 | 0 | 89.52 | -0.32 (104 robots) | ±0.71 | -1.40 .. +0.76 | 23.4 |
-| bm | 1252 | 0 | 91.22 | -0.98 (103 robots) | ±1.26 | -2.91 .. +0.94 | 31.5 |
-| bb | 2100 | 0 | 92.12 | +1.18 (104 robots) | ±1.08 | -0.48 .. +2.84 | 0.9 |
+| c | 142 | 0 | 89.33 | - | - | - | 32.2 |
+| aa | 134 | 0 | 89.40 | +0.25 (112 robots) | ±1.18 | -1.55 .. +2.06 | 24.2 |
+| bm | 1261 | 0 | 91.09 | -0.85 (110 robots) | ±1.18 | -2.66 .. +0.97 | 31.3 |
+| bb | 2108 | 0 | 92.12 | +1.55 (112 robots) | ±1.07 | -0.08 .. +3.19 | 0.9 |
 
 APS = mean difference over the robots read x 292 panel robots / 292 pairings.
-A/A: aa - c -0.32 pts over 104 robots; 1% band ±1.07 (inside).
+A/A: aa - c +0.25 pts over 112 robots; 1% band ±1.02 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 7687 |
+| `fails 30` | halt | ok | 0 failed of 7726 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | waiting | 87 of 200 battles to read |
+| `skips 60 over 200 arms c` | halt | waiting | 99 of 200 battles to read |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 6329 battles unrun (about 18.1 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 6290 battles unrun (about 33.1 h); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 734 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-20:06:04 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 20:06:04 start prep
 20:06:48 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
 20:19:26 prep exit=0 in 802 s
@@ -103,4 +102,5 @@ Stopping now would leave 6329 battles unrun (about 18.1 h); every battle already
 20:56:21 start scan
 20:56:21 watching scan: 4 stop rule(s)
 21:21:16 progress scan: 7625/14016 (54%) battles, 629/h, ETA 10.2 h, 0 failed, skips 20.9/battle (last 100), aa -0.19, bm -1.34, bb +0.72
+21:51:30 progress scan: 7725/14016 (55%) battles, 198/h, ETA 31.8 h, 0 failed, skips 17.0/battle (last 100), aa +0.25, bm -0.85, bb +1.56
 ```
