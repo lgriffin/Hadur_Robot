@@ -798,6 +798,14 @@ public final class DuelController {
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
             bulletPower = Math.max(bulletPower, floor);
         }
+        // GUN-39: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
+        // least power that kills nor a POW-18 cap); the aim below then fires at the line.
+        if (idleLine > 0 && enemiesTotal <= 1 && idleNow(time)) {
+            double ip = idlePower;
+            if (!Double.isNaN(killPower)) ip = Math.min(ip, killPower);
+            if (!Double.isNaN(powerCap)) ip = Math.min(ip, powerCap);
+            bulletPower = Math.max(bulletPower, ip);
+        }
         // POW-20: against an opponent the table names, while our energy is 20 or more, the power is scaled by its band's
         // multiplier (BeepBoop's power over ours there), kept within 0.1 to 3.0 and never raised past the least power
         // that kills nor past a POW-18 cap. Under 20 energy the endgame rules decide alone.
@@ -1242,6 +1250,14 @@ public final class DuelController {
     /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
     private double leadSlope = Double.NaN;
     private double leadBase = 0.1;
+    /** GUN-39: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
+    private int idleLine = 0;
+    private double idlePower = 1.5;
+
+    /** GUN-39: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
+    private boolean idleNow(long now) {
+        return idleLine > 0 && (roundEnemyShot == Long.MIN_VALUE || now - roundEnemyShot >= idleLine);
+    }
     /** CONF-1: this duel opponent's config line; {@link OpponentConfig#NONE} for none, and always off a duel. */
     private OpponentConfig config = OpponentConfig.NONE;
     /** CONF-2: the scans missed before the radar sweeps to find the enemy (1 unless the config sets it). */
@@ -1876,6 +1892,8 @@ public final class DuelController {
         hardPower = duelOnly(stackList.hardFire(name), enemiesTotal) ? HARD_POWER : Double.NaN;
         leadSlope = Double.NaN;
         leadBase = 0.1;
+        idleLine = 0;
+        idlePower = 1.5;
         // MOVE-44: velocity jitter for the opponents the table names.
         velJitterOn = duelOnly(stackList.velocityJitter(name), enemiesTotal);
         // MOVE-45: speed-band jitter for the opponents the table names.
@@ -2011,6 +2029,8 @@ public final class DuelController {
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         leadSlope = c.get(Knob.POW_LEAD_SLOPE, leadSlope);
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
+        idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
+        idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -2467,7 +2487,8 @@ public final class DuelController {
         // Head-on at a disabled enemy (it cannot move, so head-on is exact), and while the gun
         // is more than 3 ticks from cool, when no shot can use the real aim: the KNN search is
         // the gun's costly part and is run only for the aims that may be fired.
-        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(gunHeat, in) > 3) {
+        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(gunHeat, in) > 3
+                || (enemiesTotal <= 1 && idleNow(in.time()))) {
             aimAngle = DiaUtils.absoluteBearing(myNext, lastGunWave.targetLocation);
         } else {
             // GUN-7: with a plan published on a wave in the air, the angle also weighs what the
