@@ -453,6 +453,10 @@ public final class ShieldMode {
     private int attackShotsThisRound;
     /** SHIELD-53: the range inside which the held gun fires the main gun's shot when no shield plan exists, px (0 off). */
     private double closeFire;
+    /** SHIELD-54: the rounds left on wild hits that end the crossing shield for the battle (0 = never). */
+    private int wildExit;
+    /** SHIELD-54: the battle's rounds left on wild hits so far. */
+    private int wildRounds;
     private int enemyShotsThisRound;
     private boolean enemyFiredThisRound;
 
@@ -743,6 +747,8 @@ public final class ShieldMode {
             edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
             edgeNow = false;
             closeFire = onList ? cfg.get(Knob.SHD_CLOSE_FIRE, 0) : 0;
+            wildExit = cross ? (int) cfg.get(Knob.SHD_WILD_EXIT, 0) : 0;
+            wildRounds = 0;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -1029,7 +1035,11 @@ public final class ShieldMode {
         crossBullet(power >= CROSS_WILD_POWER && aimError > CROSS_WILD_ERROR);
         int wild = 0;
         for (int i = 0; i < Math.min(crossSeen, CROSS_RECENT); i++) if (crossWild[i]) wild++;
-        if (wild >= crossWildHits) leaveRound(time, "wild");
+        if (wild >= crossWildHits) {
+            leaveRound(time, "wild");
+            // SHIELD-54: wild hits round after round mean the enemy's shots come late and off-centre; fight instead.
+            if (wildExit > 0 && ++wildRounds >= wildExit) leaveBattle(time, "wilds");
+        }
     }
 
     /** SHIELD-42: one more of the round's enemy bullets has ended, as a wild hit or not. */
