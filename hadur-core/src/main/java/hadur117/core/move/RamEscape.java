@@ -229,6 +229,11 @@ public final class RamEscape {
     private double ruleAngle = RULE_ANGLE;
     /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
     private int ruleSide;
+
+    /** MOVE-140: rule angle in degrees off the bearing, overriding the mode's angle when above 0. */
+    public void setRuleDegrees(double deg) {
+        if (deg > 0) ruleAngle = Math.toRadians(deg);
+    }
     /** RAM-29: whether the swerve for the coming shot is already done, and a shot seen outside range awaits its swerve. */
     private boolean ruleSwerved;
     private boolean ruleShotSeen;
