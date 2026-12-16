@@ -867,6 +867,8 @@ final class ShieldTableData {
             "tobe.calypso.Calypso 4.1",      // +5.1
             // pc-locks85 (BENCH-445, PR #1815): the shield fire on FloodHT, on top of its crossing shield; 48 fresh PC seeds at the live turn time, +2.79 v master and +3.08 v its A/A copy (pooled low end +1.54), A/A copy inside its band
             "kawigi.sbf.FloodHT 0.9.2",      // +2.8
+            // pc-locks86 (BENCH-450, PR #1859): the shield fire on Mozart, already shield-listed; 48 fresh PC seeds at the live turn time, +2.57 over master
+            "sL300.Mozart life",             // +2.6
         };
     }
 
@@ -2140,6 +2142,8 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4", // +2.8
             // pc-cover-rob (BENCH-449, PR #1845): the peak pick alone on Roborio; 24 fresh PC seeds, +2.04 (low end +0.47) v master and +1.39 (+0.14) v its A/A copy, A/A copy +0.64 inside the card's band of +-2.38; cover with the peak pick did not clear (+1.33, low end -0.13)
             "gun.peak-k=5 rsalesc.roborio.Roborio 1.2.4", // +2.0
+            // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
+            "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
         };
     }
 }
