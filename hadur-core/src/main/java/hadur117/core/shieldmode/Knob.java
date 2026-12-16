@@ -228,6 +228,8 @@ public enum Knob {
     SHD_EDGE("shd.edge", 0, 7.5, false),
     /** SHIELD-53: with no shield plan and the enemy inside this many px, shield mode lifts its hold and fires the main gun's shot (off when not set). */
     SHD_CLOSE_FIRE("shd.close-fire", 50, 250, false),
+    /** SHIELD-54: the crossing shield leaves the battle once this many of its rounds were left on wild hits (off when not set). */
+    SHD_WILD_EXIT("shd.wild-exit", 1, 10, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
