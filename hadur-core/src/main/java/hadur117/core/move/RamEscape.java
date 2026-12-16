@@ -234,6 +234,22 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-131: bend of the run angle inside the flight, degrees either side of the rule's, 0 off. */
+    private double bendDeg;
+    private long bendFireAt = Long.MIN_VALUE;
+    private boolean bent;
+    static final int BEND_WINDOW = 14;
+    static final int BEND_PERIOD = 4;
+
+    /** MOVE-131: sets the bend (0 is off). */
+    public void setBendRun(double degrees) {
+        this.bendDeg = degrees;
+    }
+
+    /** MOVE-131: whether the last rule heading carried the bend, for the trace. */
+    public boolean bent() {
+        return bent;
+    }
     /** MOVE-130: ticks after the shot leaves at which the rule changes side a second time, 0 off. */
     private int swerve2;
     private long swerve2At = Long.MIN_VALUE;
@@ -311,6 +327,7 @@ public final class RamEscape {
                 ruleSwerved = true;
                 // MOVE-130: the shot leaves preTicks on; a second side change comes swerve2 ticks after it.
                 if (swerve2 > 0) swerve2At = me.time + preTicks + swerve2;
+                bendFireAt = me.time + preTicks;
             }
             if (swerve2 > 0 && me.time == swerve2At) {
                 double d = me.location.distance(enemy.location);
@@ -327,7 +344,16 @@ public final class RamEscape {
         }
         lastReady = ready;
         readyTime = me.time;
-        double want = toEnemy + ruleSide * ruleAngle;
+        double angle = ruleAngle;
+        // MOVE-131: inside the flight the run angle bends about rule 4's, 4 ticks each way, always away from the charger.
+        bent = false;
+        if (bendDeg > 0 && me.time >= bendFireAt && me.time < bendFireAt + BEND_WINDOW
+                && me.location.distance(enemy.location) >= 60.0) {
+            int phase = (int) ((me.time - bendFireAt) / BEND_PERIOD) % 2;
+            angle += (phase == 0 ? 1 : -1) * Math.toRadians(bendDeg);
+            bent = true;
+        }
+        double want = toEnemy + ruleSide * angle;
         ruleLast = want;
         return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }

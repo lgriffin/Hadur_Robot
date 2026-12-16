@@ -141,6 +141,8 @@ public enum Knob {
     MOV_RAM_SPEED("mov.ram-speed", 0.0, 8.0, false),
     /** MOVE-130: ticks after the charger's shot leaves at which the rule changes side again (0 when not set: off). */
     MOV_RAM_SWERVE2("mov.ram-swerve2", 0.0, 12.0, false),
+    /** MOVE-131: degrees the rule's run angle bends either side of itself every 4 ticks for 14 ticks after the charger's shot leaves (0 when not set: off). */
+    MOV_RAM_BEND("mov.ram-bend", 0.0, 60.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
