@@ -223,7 +223,7 @@ public final class RamEscape {
             double nearest = Math.min(Math.min(dl, dr), Math.min(db, dt));
             boolean vertical = nearest == dl || nearest == dr;
             perp = Math.abs(vertical ? Math.sin(heading) : Math.cos(heading));
-            if (wall < 100.0 && perp <= 0.5 && me.location.distance(enemy.location) >= 250.0 && since >= 5 && since <= 15) {
+            if (wall < 100.0 && perp <= 0.5 && me.location.distance(enemy.location) >= 250.0 && since >= 5 && since <= dipTo) {
                 cap = Math.max(0.0, 8.0 - speedDip);
                 dipped = true;
             }
@@ -234,6 +234,8 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-129: last tick after a side change on which the dip applies: 15, or 20 when the dip is 5+ px/tick. */
+    private int dipTo = 15;
     private int lastSide;
     private long lastSideChange = Long.MIN_VALUE / 2;
     private boolean dipped;
@@ -241,6 +243,7 @@ public final class RamEscape {
     /** MOVE-129: sets the speed dip (0 is off). */
     public void setSpeedDip(double dip) {
         this.speedDip = dip;
+        this.dipTo = dip >= 5 ? 20 : 15;
     }
 
     /** MOVE-129: whether the last {@link #move} ordered the dip, for the trace. */
