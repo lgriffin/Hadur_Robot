@@ -2134,6 +2134,10 @@ final class ShieldTableData {
             "shd.late-dodge=48 cx.mini.Cigaret 1.31", // +10.2
             // pc-cover-tinypk (BENCH-440, PR #1760): tiny-shot cover over the peak pick on Knight; 24 fresh PC seeds, +1.32 (low end +0.31) v master and +1.76 (+0.62) v its A/A copy, A/A copy -1.00 +-0.71 over the four robots (inside the card's 1% band of +-1.19; Knight's own A/A copy is -0.44 below master); Saguaro, Wavelet and Yersinia lean without a low end above 0 against master
             "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 rsalesc.mega.Knight 0.6.28", // +1.3
+            // pc-nearmiss (BENCH-446, PR #1832): cover over the peak pick on Nene and Pris, tiny-shot cover on Saguaro; 96 fresh PC seeds, Nene +2.24 (low end +0.93) v master and +1.64 (+0.31) v its A/A copy, Saguaro +2.81 (+1.42) / +3.49 (+2.08), Pris +1.38 (+0.13) / +2.87 (+1.62); A/A +0.06 +-0.61 inside the card's band
+            "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 cs.Nene 1.1.0", // +2.2
+            "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 darkcanuck.Pris 0.92", // +1.4
+            "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4", // +2.8
         };
     }
 }
