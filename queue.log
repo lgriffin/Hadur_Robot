@@ -9,3 +9,6 @@
 20:40:26 start pilot
 20:40:26 watching pilot: 3 stop rule(s)
 20:50:30 progress pilot: 733/400 (183%) battles, 1794/h, ETA -11 min, 0 failed, skips 38.8/battle (last 100), aa -0.26, hp +0.23, bm -2.22, bb +5.09
+20:56:21 pilot exit=0 in 955 s
+20:56:21 start scan
+20:56:21 watching scan: 4 stop rule(s)
