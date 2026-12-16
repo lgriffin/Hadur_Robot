@@ -1038,6 +1038,7 @@ public final class DuelController {
                 ramEscape.setReady((int) Math.ceil(enemyGunHeat(in).at(in.time()) / in.gunCoolingRate() - 1e-9));
                 ramEscape.move(orders, currentState(in), lastEnemyState, duelOnly(MoveDesign.RAM_BREAK, enemiesTotal));
                 if (ramEscape.dipped() && c0TraceOn) telemetry.emit("RSP," + in.time());
+                if (ramEscape.swerved2() && c0TraceOn) telemetry.emit("RS2," + in.time());
             }
         } else if (clinchOn) {
             // MOVE-75: touching the enemy, nothing can be dodged; leave on the heading that ends furthest from it.
@@ -2034,6 +2035,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_VARY_GATE)) surfMover.setVaryGate(c.get(Knob.MOV_VARY_GATE, 0.0) > 0);
         if (c.has(Knob.MOV_RAM_SPEED)) ramEscape.setSpeedDip(c.get(Knob.MOV_RAM_SPEED, 0.0));
         c0TraceOn = c.on(Knob.MOV_PLAN_TRACE, false);
+        if (c.has(Knob.MOV_RAM_SWERVE2)) ramEscape.setSwerve2((int) c.get(Knob.MOV_RAM_SWERVE2, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);

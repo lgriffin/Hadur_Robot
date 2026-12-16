@@ -234,6 +234,22 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-130: ticks after the shot leaves at which the rule changes side a second time, 0 off. */
+    private int swerve2;
+    private long swerve2At = Long.MIN_VALUE;
+    private boolean swerved2;
+
+    /** MOVE-130: sets the second swerve's delay after the shot leaves (0 is off). */
+    public void setSwerve2(int ticks) {
+        this.swerve2 = ticks;
+    }
+
+    /** MOVE-130: whether the last {@link #move} changed side for the second swerve, for the trace. */
+    public boolean swerved2() {
+        boolean r = swerved2;
+        swerved2 = false;
+        return r;
+    }
     /** MOVE-129: last tick after a side change on which the dip applies: 15, or 20 when the dip is 5+ px/tick. */
     private int dipTo = 15;
     private int lastSide;
@@ -293,6 +309,16 @@ public final class RamEscape {
             if (ready == preTicks && falling && !ruleSwerved) {
                 ruleSide = -ruleSide;
                 ruleSwerved = true;
+                // MOVE-130: the shot leaves preTicks on; a second side change comes swerve2 ticks after it.
+                if (swerve2 > 0) swerve2At = me.time + preTicks + swerve2;
+            }
+            if (swerve2 > 0 && me.time == swerve2At) {
+                double d = me.location.distance(enemy.location);
+                if (d >= 60.0) {
+                    ruleSide = -ruleSide;
+                    swerved2 = true;
+                }
+                swerve2At = Long.MIN_VALUE;
             }
             ruleShotSeen = false;
         } else if (ruleShotSeen) {
