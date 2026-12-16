@@ -186,6 +186,8 @@ public class SurfMover {
     private double wallJit;
     private boolean wallArc;
     private boolean wallRev;
+    private double meaStick = MEA_WALL_STICK;
+    public void setMeaStick(double px) { meaStick = Math.max(10.0, Math.min(160.0, px)); }
     public void setWallRev(boolean on) { wallRev = on; }
     public void setWallArc(boolean on) { wallArc = on; }
 
@@ -1349,7 +1351,7 @@ public class SurfMover {
     private Point2D.Double planDestination(Wave surfWave, RobotState myState, SurfOption option) {
         double attackAngle = surfAttackAngle(surfWave.sourceLocation.distance(myState.location));
         return predictor.preciseEscapeAngle(option.direction, surfWave.sourceLocation, surfWave.fireTime,
-            surfWave.bulletSpeed(), myState, attackAngle, MEA_WALL_STICK).location;
+            surfWave.bulletSpeed(), myState, attackAngle, meaStick).location;
     }
 
     /** Ticks until the wave reaches our centre if we drive clockwise at full speed, at least 1. */
@@ -1531,7 +1533,7 @@ public class SurfMover {
             double attackAngle = surfAttackAngle(surfWave.sourceLocation.distance(myState.location));
             Point2D.Double dest = predictor.preciseEscapeAngle(option.direction,
                 surfWave.sourceLocation, surfWave.fireTime, surfWave.bulletSpeed(), myState,
-                attackAngle, MEA_WALL_STICK).location;
+                attackAngle, meaStick).location;
             RobotState state = myState;
             for (int t = 1; t <= MAX_PREDICTION; t++) {
                 state = predictSurfLocation(state, dest, 8.0, option);
@@ -1725,7 +1727,7 @@ public class SurfMover {
             surfWave.sourceLocation.distance(startState.location));
         MaxEscapeTarget meaTarget = predictor.preciseEscapeAngle(
             option.direction, surfWave.sourceLocation, surfWave.fireTime,
-            surfWave.bulletSpeed(), startState, attackAngle, MEA_WALL_STICK);
+            surfWave.bulletSpeed(), startState, attackAngle, meaStick);
         Point2D.Double target = meaTarget.location;
         if (wallRev && nearWall(startState.location, 100.0)) {
             // MOVE-113: side-on wall (orbit runs into it): shorten the into-wall leg so the surf brakes and reverses at the wall.
