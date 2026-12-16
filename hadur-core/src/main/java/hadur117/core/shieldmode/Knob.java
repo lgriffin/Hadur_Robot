@@ -131,6 +131,8 @@ public enum Knob {
     MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
     /** MOVE-125: weight of the straight-flight end price on options that hold one speed (0 when not set: off). */
     MOV_END_PRICE("mov.end-price", 0.0, 8.0, false),
+    /** MOVE-126: speed dip in px/tick every other 6 ticks of a driven surf leg (0 when not set: off). */
+    MOV_VARY("mov.vary", 0.0, 8.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

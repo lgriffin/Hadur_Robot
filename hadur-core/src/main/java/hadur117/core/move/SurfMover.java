@@ -776,7 +776,7 @@ public class SurfMover {
             orders.maxVelocity(0.0);
             lastSurfDestination = null;
         } else {
-            orders.maxVelocity(8.0);
+            orders.maxVelocity(varyCap(myState.time));
             lastSurfOption = takeClockwise
                 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
             chosen = lastSurfOption;
@@ -955,7 +955,7 @@ public class SurfMover {
                 continue;
             }
             predictedLog.addState(predicted);
-            predicted = predictSurfLocation(predicted, surfDest, maxVelocity, smoothOption);
+            predicted = predictSurfLocation(predicted, surfDest, option == SurfOption.STOP ? maxVelocity : varyCap(predicted.time), smoothOption);
         } while (!wavePassed);
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
@@ -1103,6 +1103,22 @@ public class SurfMover {
         double share = hadur117.core.physics.EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
             surfWave.bulletSpeed());
         return Math.pow(share, -escapeMul);
+    }
+
+    /** MOVE-126: speed dip, px/tick, taken every other VARY_PERIOD ticks on a driven leg; 0 off. */
+    private double vary;
+    /** MOVE-126: ticks in each half of the speed schedule. */
+    static final int VARY_PERIOD = 6;
+
+    /** MOVE-126: sets the speed dip of a driven leg (0 is off). */
+    public void setVary(double dip) {
+        this.vary = dip;
+    }
+
+    /** MOVE-126: the top speed ordered at {@code time}: 8, less the dip in every other half period; the prediction uses the same. */
+    double varyCap(long time) {
+        if (vary <= 0) return 8.0;
+        return (time / VARY_PERIOD) % 2 == 0 ? 8.0 : Math.max(0.0, 8.0 - vary);
     }
 
     /** MOVE-125: weight of the straight-flight end price, 0 off. */
@@ -1365,7 +1381,7 @@ public class SurfMover {
                 + Math.round(dest.x) + "," + Math.round(dest.y) + "," + String.format("%.5f", price) + ","
                 + String.format("%.5f", bestSteady));
         }
-        orders.maxVelocity(8.0);
+        orders.maxVelocity(varyCap(myState.time));
         lastSurfOption = option;
         lastSurfDestination = dest;
         stopDestination = null;
