@@ -115,7 +115,7 @@ def boot(values, n, rng):
     return means[int(0.025 * n)], means[int(0.975 * n)]
 
 
-def validate(data, expect_opps, expect_seeds):
+def validate(data, expect_opps, expect_seeds, require_hp=False):
     opps = complete(data, expect_seeds)
     problems = []
     if len(opps) < expect_opps:
@@ -126,6 +126,11 @@ def validate(data, expect_opps, expect_seeds):
     bm = sum(sum(data[o]["bm"][s] for s in sd) / len(sd) for o, sd in opps.items()) / len(opps)
     if abs(aa - c) > 2.5:
         problems.append("aa is %.2f from c (limit 2.5)" % (aa - c))
+    if require_hp:
+        missing = [o for o, sd in opps.items() if not all(s in data[o].get("hp", {}) for s in sd)]
+        if missing:
+            problems.append("hp (the wrapper control) is missing on %d of %d pilot robots, e.g. %s" % (len(missing), len(opps), missing[0]))
+            return problems
     hp_opps = [o for o in opps if "hp" in data[o]]
     if hp_opps:
         hp = sum(sum(data[o]["hp"][s] for s in opps[o]) / len(opps[o]) for o in hp_opps) / len(hp_opps)
@@ -148,12 +153,13 @@ def main(argv=None):
     ap.add_argument("--coverage", type=float, default=0.95)
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--require-hp", action="store_true", help="with --validate: the pilot stops unless hp has every seed of every robot")
     ap.add_argument("--expect-opps", type=int, default=40)
     ap.add_argument("--expect-seeds", type=int, default=2)
     a = ap.parse_args(argv)
     data = load(a.arms)
     if a.validate:
-        problems = validate(data, a.expect_opps, a.expect_seeds)
+        problems = validate(data, a.expect_opps, a.expect_seeds, a.require_hp)
         for p in problems:
             print("PILOT STOP: " + p, file=sys.stderr)
         return 3 if problems else 0

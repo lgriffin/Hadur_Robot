@@ -66,6 +66,22 @@ class PortfolioTest(unittest.TestCase):
         write(p, spec, seeds=2)
         self.assertEqual(tp.main([p, "--validate", "--expect-opps", "2", "--expect-seeds", "2"]), 3)
 
+    def test_validate_requires_the_wrapper_control_when_asked(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "a.tsv")
+        write(p, {o: dict(c=80, aa=80, bm=79, bb=80) for o in ("a", "b")}, seeds=2)
+        self.assertEqual(tp.main([p, "--validate", "--expect-opps", "2", "--expect-seeds", "2"]), 0)
+        self.assertEqual(tp.main([p, "--validate", "--require-hp", "--expect-opps", "2", "--expect-seeds", "2"]), 3)
+        # one hp seed missing on one robot: a stop, not a crash
+        write(p, {o: dict(c=80, aa=80, hp=80, bm=79, bb=80) for o in ("a", "b")}, seeds=2)
+        rows = open(p).read().split("\n")
+        i = next(k for k, l in enumerate(rows) if l.startswith("hp\t") and "\ta\t" in l)
+        del rows[i]
+        open(p, "w").write("\n".join(rows))
+        self.assertEqual(tp.main([p, "--validate", "--require-hp", "--expect-opps", "2", "--expect-seeds", "2"]), 3)
+        write(p, {o: dict(c=80, aa=80, hp=80, bm=79, bb=80) for o in ("a", "b")}, seeds=2)
+        self.assertEqual(tp.main([p, "--validate", "--require-hp", "--expect-opps", "2", "--expect-seeds", "2"]), 0)
+
     def test_validate_stops_an_unsound_hybrid(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "a.tsv")
