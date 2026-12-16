@@ -230,6 +230,14 @@ public final class RamEscape {
     /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
     private int ruleSide;
 
+    /** MOVE-141: ticks after a charger shot at which the escape swerves back (0 off); the leg after the first swerve is no longer one straight line. */
+    private int postTicks;
+    private long postFlipAt = Long.MIN_VALUE;
+
+    public void setPost(int ticks) {
+        postTicks = ticks;
+    }
+
     /** MOVE-140: rule angle in degrees off the bearing, overriding the mode's angle when above 0. */
     public void setRuleDegrees(double deg) {
         if (deg > 0) ruleAngle = Math.toRadians(deg);
@@ -315,6 +323,7 @@ public final class RamEscape {
             if (!flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
             ruleShotSeen = false;
         }
+        if (postTicks > 0 && me.time == postFlipAt && inside && !flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
         lastReady = ready;
         readyTime = me.time;
         double want = bendFromWall(me, enemy, toEnemy + ruleSide * ruleAngle);
@@ -347,6 +356,7 @@ public final class RamEscape {
             // RAM-29: the shot is out; a swerve already made for it stands, otherwise it is swerved from on seeing it.
             if (!ruleSwerved) ruleShotSeen = true;
             ruleSwerved = false;
+            if (postTicks > 0) postFlipAt = fireTime + postTicks;
         }
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
