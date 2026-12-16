@@ -234,6 +234,43 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-132: choose the swerve's side by the miss against the linear aim, false off. */
+    private boolean modelSide;
+    private boolean sideKept;
+    private long sideChecks;
+
+    /** MOVE-132: sets the model-chosen swerve side (off by default). */
+    public void setModelSide(boolean on) {
+        this.modelSide = on;
+    }
+
+    /** MOVE-132: whether the last swerve kept its side because the flip would sit nearer the linear aim. */
+    public boolean sideKept() {
+        boolean r = sideKept;
+        sideKept = false;
+        return r;
+    }
+
+    /** MOVE-132: whether the flipped side ends further from the linear aim point than the current side. */
+    private boolean flipFurther(RobotState me, RobotState enemy, double toEnemy) {
+        double dist = me.location.distance(enemy.location);
+        double t = Math.max(1.0, dist / 12.2);
+        double tx = Math.sin(me.heading) * me.velocity * t;
+        double ty = Math.cos(me.heading) * me.velocity * t;
+        double aimX = me.location.x + tx;
+        double aimY = me.location.y + ty;
+        double missKeep = ends(me, toEnemy, ruleSide, t, aimX, aimY);
+        double missFlip = ends(me, toEnemy, -ruleSide, t, aimX, aimY);
+        sideChecks++;
+        return missFlip >= missKeep;
+    }
+
+    private double ends(RobotState me, double toEnemy, int side, double t, double aimX, double aimY) {
+        double go = battleField.wallSmoothing(me.location, toEnemy + side * ruleAngle, side, WALL_STICK);
+        double x = DiaUtils.limit(18.0, me.location.x + Math.sin(go) * 8.0 * t, battleField.width - 18.0);
+        double y = DiaUtils.limit(18.0, me.location.y + Math.cos(go) * 8.0 * t, battleField.height - 18.0);
+        return Math.hypot(x - aimX, y - aimY);
+    }
     /** MOVE-131: bend of the run angle inside the flight, degrees either side of the rule's, 0 off. */
     private double bendDeg;
     private long bendFireAt = Long.MIN_VALUE;
@@ -323,7 +360,12 @@ public final class RamEscape {
         boolean inside = me.location.distance(enemy.location) < preRange;
         if (inside) {
             if (ready == preTicks && falling && !ruleSwerved) {
-                ruleSide = -ruleSide;
+                // MOVE-132: the side that carries us further from the linear aim the charger will read is taken.
+                if (modelSide && !flipFurther(me, enemy, toEnemy)) {
+                    sideKept = true;
+                } else {
+                    ruleSide = -ruleSide;
+                }
                 ruleSwerved = true;
                 // MOVE-130: the shot leaves preTicks on; a second side change comes swerve2 ticks after it.
                 if (swerve2 > 0) swerve2At = me.time + preTicks + swerve2;
