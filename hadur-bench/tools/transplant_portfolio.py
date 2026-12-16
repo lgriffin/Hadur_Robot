@@ -17,6 +17,9 @@ is the control: it must read near 0.
 Gate for bm: gain per panel robot above GATE (0.15) with the low end above 0.
 
 Usage: transplant_portfolio.py ARMS.tsv [--out REPORT.md] [--tsv PER_ROBOT.tsv] [--margin 2] [--gate 0.15]
+                               [--min-seeds 6] [--expect-panel N [--coverage 0.95]]
+The read refuses (exit 2) when fewer than COVERAGE of the planned panel have every arm on MIN-SEEDS seeds,
+so missing battles cannot change the denominator unnoticed; the report names the count it used.
        transplant_portfolio.py ARMS.tsv --validate [--expect-opps N] [--expect-seeds S]
 """
 import argparse
@@ -123,6 +126,11 @@ def validate(data, expect_opps, expect_seeds):
     bm = sum(sum(data[o]["bm"][s] for s in sd) / len(sd) for o, sd in opps.items()) / len(opps)
     if abs(aa - c) > 2.5:
         problems.append("aa is %.2f from c (limit 2.5)" % (aa - c))
+    hp_opps = [o for o in opps if "hp" in data[o]]
+    if hp_opps:
+        hp = sum(sum(data[o]["hp"][s] for s in opps[o]) / len(opps[o]) for o in hp_opps) / len(hp_opps)
+        if abs(hp - sum(sum(data[o]["c"][s] for s in opps[o]) / len(opps[o]) for o in hp_opps) / len(hp_opps)) > 2.5:
+            problems.append("hp (Hadur built the hybrids' way) is %.2f from c (limit 2.5): the wrapper changes play" % (hp - c))
     if bm < 0.75 * c:
         problems.append("bm scores %.1f, under 75%% of c's %.1f: the hybrid is unsound" % (bm, c))
     return problems
@@ -136,6 +144,8 @@ def main(argv=None):
     ap.add_argument("--margin", type=float, default=2.0)
     ap.add_argument("--gate", type=float, default=0.15)
     ap.add_argument("--min-seeds", type=int, default=6)
+    ap.add_argument("--expect-panel", type=int, default=0, help="planned panel size; the read fails under --coverage of it")
+    ap.add_argument("--coverage", type=float, default=0.95)
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--expect-opps", type=int, default=40)
@@ -151,6 +161,10 @@ def main(argv=None):
     if not opps:
         print("no opponent has every arm on %d seeds" % a.min_seeds, file=sys.stderr)
         return 2
+    if a.expect_panel and len(opps) < a.coverage * a.expect_panel:
+        print("coverage: only %d of %d planned robots have every arm on %d or more seeds (need %.0f%%); not reading" % (
+            len(opps), a.expect_panel, a.min_seeds, 100 * a.coverage), file=sys.stderr)
+        return 2
     rows = per_robot(data, opps)
     rng = random.Random(7)
     res = {}
@@ -160,7 +174,7 @@ def main(argv=None):
         lo, hi = boot(vals, a.boot, rng)
         res[x] = (sum(vals) / len(vals), lo, hi, picked_share(data, opps, x, a.margin))
     lines = ["# Transplant rerun: per robot and held-out portfolio", "",
-             "%d robots with every arm on %d or more seeds. Pick rule: X leads the controls by %.1f or more on two seeds, scored on a third." % (len(opps), a.min_seeds, a.margin), "",
+             "%d%s robots with every arm on %d or more seeds. Pick rule: X leads the controls by %.1f or more on two seeds, scored on a third." % (len(opps), (" of %d planned" % a.expect_panel) if a.expect_panel else "", a.min_seeds, a.margin), "",
              "| Arm picked | Robots picked a round (mean) | Gain per panel robot | 95% (bootstrap over robots) |", "|---|---:|---:|---|"]
     names = {"bm": "bm (BeepBoop's mover under our gun)", "bb": "bb (BeepBoop whole)", "aa": "aa (A/A control)"}
     for x in ("bm", "bb", "aa"):
