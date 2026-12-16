@@ -1,4 +1,4 @@
-# pc-pairing panel (BENCH-453): robots where BeepBoop's mover under our gun carried at most 7% of its lead on the 7 Dec transplant (24, lead 5 or more, 3 paired seeds) plus the five other no-gain learners of the gap read (AdvancedEFD, PhoenixOS, Wintermute, SandboxDT, Ronin). SilverSurfer, Cardigan and UR4NO are read by another thread.
+# pc-pairing panel (BENCH-454): robots where BeepBoop's mover under our gun carried at most 7% of its lead on the 7 Dec transplant (24, lead 5 or more, 3 paired seeds) plus the five other no-gain learners of the gap read (AdvancedEFD, PhoenixOS, Wintermute, SandboxDT, Ronin). SilverSurfer, Cardigan and UR4NO are read by another thread.
 aaa.r.ScalarR 0.005h.053-noshield | rank5-band1 | aaa.r.ScalarR_0.005h.053-noshield.jar
 abc.tron3.Tron 3.11 | rank102-band3 | abc.tron3.Tron_3.11.jar
 ags.rougedc.RougeDC willow | rank53-band3 | ags.rougedc.RougeDC_willow.jar

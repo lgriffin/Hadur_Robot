@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-453: the pc-pairing card (plans/pc-pairing.queue). */
+/** BENCH-454: the pc-pairing card (plans/pc-pairing.queue). */
 class PcPairingPlanTest {
 
     @Test
-    @Tag("BENCH-453")
+    @Tag("BENCH-454")
     @DisplayName("pc-pairing: six arms on 29 robots, 12 seeds from 2100000 after a validating pilot; a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-pairing.queue"));
