@@ -1,0 +1,6 @@
+# Gun-gap learners of the 15 Dec gap table, master v BeepBoop truth-log read. name | note | jar
+kc.serpent.WaveSerpent 2.11 | gap16.0 | kc.serpent.WaveSerpent_2.11.jar
+dsekercioglu.mega.Raven 3.56j8 | gap14.2 | dsekercioglu.mega.Raven_3.56j8.jar
+jkong.JKHydra 1.4 | gap11.6 | jkong.JKHydra_1.4.jar
+lxx.Tomcat 3.68 | gap10.2 | lxx.Tomcat_3.68.jar
+voidious.Diamond 1.8.22 | gap6.3 | voidious.Diamond_1.8.22.jar

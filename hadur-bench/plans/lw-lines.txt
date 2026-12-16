@@ -1,0 +1,2 @@
+pow.lead-slope=0.005,pow.lead-base=0.8 kc.serpent.WaveSerpent 2.11
+pow.lead-slope=0.005,pow.lead-base=0.8 dsekercioglu.mega.Raven 3.56j8

@@ -91,6 +91,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.swap-margin` | 0 to 10 | with `gun.swap`, the factor the light shot's value must exceed the planned shot's by (1 unless set) | none |
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
+| Power | `pow.lead-slope` | 0.002 to 0.05 | power added per point of energy lead over the enemy (off) | none |
+| Power | `pow.lead-base` | 0.1 to 1.0 | the lead-linked floor at no lead (0.1) | none |
 | Shield mode | `shd.floor` | 0.1 to 1 | least power of a shield shot; turns the SHIELD-25 floor on (0.4) | `shield-floor:` |
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |

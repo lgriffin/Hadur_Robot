@@ -790,6 +790,14 @@ public final class DuelController {
         if (!Double.isNaN(hardPower) && enemiesTotal <= 1 && in.energy() >= hardEnergy) {
             bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
         }
+        // POW-29: where a config sets the lead slope, the shot is never under a floor that rises with our energy lead
+        // over the enemy, never past the least power that kills nor a POW-18 cap.
+        if (!Double.isNaN(leadSlope) && enemiesTotal <= 1) {
+            double floor = PowerPolicy.leadFloor(leadBase, leadSlope, in.energy(), e.energy());
+            if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
+            if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
+            bulletPower = Math.max(bulletPower, floor);
+        }
         // POW-20: against an opponent the table names, while our energy is 20 or more, the power is scaled by its band's
         // multiplier (BeepBoop's power over ours there), kept within 0.1 to 3.0 and never raised past the least power
         // that kills nor past a POW-18 cap. Under 20 energy the endgame rules decide alone.
@@ -1231,6 +1239,9 @@ public final class DuelController {
     private double hardPower = Double.NaN;
     /** CONF-2: the energy POW-19's floor needs against this opponent ({@link #HARD_ENERGY} unless its config sets it). */
     private double hardEnergy = HARD_ENERGY;
+    /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
+    private double leadSlope = Double.NaN;
+    private double leadBase = 0.1;
     /** CONF-1: this duel opponent's config line; {@link OpponentConfig#NONE} for none, and always off a duel. */
     private OpponentConfig config = OpponentConfig.NONE;
     /** CONF-2: the scans missed before the radar sweeps to find the enemy (1 unless the config sets it). */
@@ -1863,6 +1874,8 @@ public final class DuelController {
             : duelOnly(stackList.powerCapHalf(name), enemiesTotal) ? CAP_POWER_HALF : Double.NaN;
         // POW-19: the hard-fire floor for the opponents the table names.
         hardPower = duelOnly(stackList.hardFire(name), enemiesTotal) ? HARD_POWER : Double.NaN;
+        leadSlope = Double.NaN;
+        leadBase = 0.1;
         // MOVE-44: velocity jitter for the opponents the table names.
         velJitterOn = duelOnly(stackList.velocityJitter(name), enemiesTotal);
         // MOVE-45: speed-band jitter for the opponents the table names.
@@ -1996,6 +2009,8 @@ public final class DuelController {
         hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
         hardAt = c.get(Knob.POW_HARD_AT, hardAt);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
+        leadSlope = c.get(Knob.POW_LEAD_SLOPE, leadSlope);
+        leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);

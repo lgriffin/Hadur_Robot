@@ -22,6 +22,10 @@ public enum Knob {
     POW_FLOOR("pow.floor", 0.1, 3.0, false),
     /** POW-19's energy threshold (60 when not set). */
     POW_FLOOR_ENERGY("pow.floor-energy", 0, 100, false),
+    /** POW-29 at any value: the power the main gun is raised to per point of energy lead over the enemy (off when not set). */
+    POW_LEAD_SLOPE("pow.lead-slope", 0.002, 0.05, false),
+    /** POW-29: the least that lead-linked floor, at no lead (0.1 when not set). */
+    POW_LEAD_BASE("pow.lead-base", 0.1, 1.0, false),
     /** POW-23 at any value: the most the main gun fires once the round has cost {@link #POW_HARD_AT} damage. */
     POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
     /** POW-23: the damage taken in a round before {@link #POW_HARD_CAP} holds (40 when not set). */

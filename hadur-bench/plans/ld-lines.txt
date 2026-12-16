@@ -1,0 +1,1 @@
+pow.lead-slope=0.015 jkong.JKHydra 1.4
