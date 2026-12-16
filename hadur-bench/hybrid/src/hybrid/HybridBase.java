@@ -67,6 +67,11 @@ public abstract class HybridBase extends Hadur {
         return false;
     }
 
+    /** Hybrid 1 only: keep BeepBoop's aim waves (the source of its shadows) ageing and registering Hadur's shots. */
+    protected boolean beepAimWaves() {
+        return true;
+    }
+
     private static GameState gs;
     private static WaveManager waveManager;
     private static Strategy strategy;
@@ -269,6 +274,7 @@ public abstract class HybridBase extends Hadur {
                         return;
                     }
                     // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
+                    if (!beepAimWaves()) return;
                     for (AimWave w : waveManager.aimWaves.update(gs.enemyState)) {
                         // BeepBoop's Aimer counts each passed shot; it does not run here, so its hit rate would
                         // count hits only and read near 1.
