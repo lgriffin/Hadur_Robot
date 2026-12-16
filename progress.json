@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant-2",
- "updated": 1797462992.7952988,
+ "updated": 1797463902.324921,
  "steps": {
   "prep": {
    "status": "done",
@@ -35,8 +35,8 @@
   {
    "step": "scan",
    "started": 1797461166.5093927,
-   "updated": 1797462992.1869016,
-   "elapsed": 1825.6775088310242,
+   "updated": 1797463901.0943713,
+   "elapsed": 2734.584978580475,
    "expected": 14016,
    "panel": 292,
    "field": 292,
@@ -44,83 +44,83 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 214,
+     "battles": 222,
      "failed": 0,
-     "level": 88.01879472693032,
-     "skips": 30.88785046728972,
-     "fresh": 8,
-     "scored": 8,
+     "level": 87.8606102003643,
+     "skips": 30.08108108108108,
+     "fresh": 16,
+     "scored": 16,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 211,
+     "battles": 218,
      "failed": 0,
-     "level": 87.96681513409962,
-     "skips": 25.526066350710902,
-     "fresh": 14,
-     "scored": 14,
-     "diff": 0.09265779092702059,
-     "n": 169,
-     "ci95": 0.866089450998362,
-     "half_stop": 1.325647118875044,
+     "level": 87.6658705772812,
+     "skips": 26.25229357798165,
+     "fresh": 21,
+     "scored": 21,
+     "diff": 0.0986238095238085,
+     "n": 175,
+     "ci95": 0.8349561881067088,
+     "half_stop": 1.2779941654694522,
      "scale": 1.0
     },
     {
      "arm": "bm",
-     "battles": 1342,
+     "battles": 1349,
      "failed": 0,
-     "level": 90.3817895400126,
-     "skips": 32.86363636363637,
-     "fresh": 16,
-     "scored": 16,
-     "diff": -0.8794965277777771,
-     "n": 168,
-     "ci95": 0.9593691397563339,
-     "half_stop": 1.4684221526882661,
+     "level": 90.27714107365793,
+     "skips": 32.806523350630094,
+     "fresh": 23,
+     "scored": 23,
+     "diff": -0.8729669540229877,
+     "n": 174,
+     "ci95": 0.9265181373433008,
+     "half_stop": 1.4181400061377052,
      "scale": 1.0
     },
     {
      "arm": "bb",
-     "battles": 2166,
+     "battles": 2173,
      "failed": 0,
-     "level": 92.1101219187675,
-     "skips": 0.9113573407202216,
-     "fresh": 11,
-     "scored": 11,
-     "diff": 2.511548253029023,
-     "n": 169,
-     "ci95": 0.8317275935811312,
-     "half_stop": 1.2730524391547926,
+     "level": 92.10873932072829,
+     "skips": 0.9107225034514496,
+     "fresh": 18,
+     "scored": 18,
+     "diff": 2.6100704081632657,
+     "n": 175,
+     "ci95": 0.8087608191947525,
+     "half_stop": 1.2378992130531925,
      "scale": 1.0
     }
    ],
    "aa": {
-    "diff": 0.09265779092702059,
-    "ci": 0.866089450998362,
-    "n": 169,
-    "band": 0.8144793062315471,
+    "diff": 0.0986238095238085,
+    "ci": 0.8349561881067088,
+    "n": 175,
+    "band": 0.7990738775200298,
     "ok": true,
-    "band_stop": 1.325647118875044,
+    "band_stop": 1.2779941654694522,
     "band_from": "observed spread"
    },
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 736 h before this step started: check it is not stale"
    ],
-   "battles": 8014,
+   "battles": 8043,
    "resumed": 7965,
    "failed": 0,
-   "disables": 11,
-   "rate": 98.0,
-   "eta": 220481.63265306124,
-   "fraction": 0.5717751141552512,
-   "last_battle_age": 18.45724844932556,
+   "disables": 14,
+   "rate": 94.0,
+   "eta": 228753.1914893617,
+   "fraction": 0.5738441780821918,
+   "last_battle_age": 5.141053199768066,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 8014"
+     "detail": "0 failed of 8043"
     },
     {
      "rule": "dead 8",
@@ -132,7 +132,7 @@
      "rule": "skips 60 over 200 arms c",
      "action": "halt",
      "state": "waiting",
-     "detail": "8 of 200 battles to read"
+     "detail": "16 of 200 battles to read"
     },
     {
      "rule": "stall 30m",
@@ -141,8 +141,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 50.87755102040816,
-   "skips_last100": 50.87755102040816
+   "skips_mean": 39.17948717948718,
+   "skips_last100": 39.17948717948718
   }
  ]
 }
