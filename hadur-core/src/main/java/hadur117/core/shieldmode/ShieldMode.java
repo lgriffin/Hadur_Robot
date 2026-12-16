@@ -457,6 +457,14 @@ public final class ShieldMode {
     private int wildExit;
     /** SHIELD-54: the battle's rounds left on wild hits so far. */
     private int wildRounds;
+    /** SHIELD-55: the late enemy shots that end the crossing shield for the battle (0 = never). */
+    private int lateExit;
+    /** SHIELD-55: a shot more than this many ticks after the gun was cool is a pause, not a late shot. */
+    private static final int LATE_EXIT_WINDOW = 11;
+    /** SHIELD-55: the battle's late enemy shots so far. */
+    private int lateShots;
+    /** SHIELD-55: the last round the late-shot exit may act in. */
+    private int lateBy = Integer.MAX_VALUE;
     private int enemyShotsThisRound;
     private boolean enemyFiredThisRound;
 
@@ -749,6 +757,9 @@ public final class ShieldMode {
             closeFire = onList ? cfg.get(Knob.SHD_CLOSE_FIRE, 0) : 0;
             wildExit = cross ? (int) cfg.get(Knob.SHD_WILD_EXIT, 0) : 0;
             wildRounds = 0;
+            lateExit = cross ? (int) cfg.get(Knob.SHD_LATE_EXIT, 0) : 0;
+            lateShots = 0;
+            lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -856,7 +867,13 @@ public final class ShieldMode {
     public void onEnemyShot(long fireTime, double power, boolean uncertain) {
         if (!listed) return;
         // SHIELD-49: a shot two or more ticks after the enemy's gun was cool.
-        if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) lateFire = fireTime;
+        if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) {
+            lateFire = fireTime;
+            // SHIELD-55: late shots mean the enemy skips turns (a slow host); its off-centre shots then beat the shield.
+            if (lateExit > 0 && fireTime - enemyNextFire <= LATE_EXIT_WINDOW && ++lateShots >= lateExit && !battleOff && round <= lateBy) {
+                leaveBattle(fireTime, "late");
+            }
+        }
         lastEnemyShot = fireTime;
         enemyFiredThisRound = true;
         if (onTrial) trialShots++;
