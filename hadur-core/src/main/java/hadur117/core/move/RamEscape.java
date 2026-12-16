@@ -211,7 +211,15 @@ public final class RamEscape {
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
-        orders.maxVelocity(8.0);
+        double cap = 8.0;
+        if (ruleOn && ripple > 0) {
+            // MOVE-142: the top speed changes every third tick between 8 and 8 - ripple, in a fixed pseudo-random order, so
+            // a shot led on our speed at its fire tick is led on a speed we no longer hold.
+            long k = me.time / 3;
+            long h = (k * 2654435761L) >>> 7;
+            cap = 8.0 - ripple * ((h & 1023) / 1023.0);
+        }
+        orders.maxVelocity(cap);
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
 
@@ -229,6 +237,13 @@ public final class RamEscape {
     private double ruleAngle = RULE_ANGLE;
     /** RAM-29: the side of the line to the charger the rule runs on, +1 or -1, 0 before the first move of a round. */
     private int ruleSide;
+
+    /** MOVE-142: the top-speed ripple in px a tick while the rule drives (0 off). */
+    private double ripple;
+
+    public void setRipple(double px) {
+        ripple = px;
+    }
 
     /** MOVE-141: ticks after a charger shot at which the escape swerves back (0 off); the leg after the first swerve is no longer one straight line. */
     private int postTicks;
