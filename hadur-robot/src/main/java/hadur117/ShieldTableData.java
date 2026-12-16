@@ -2138,6 +2138,8 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 cs.Nene 1.1.0", // +2.2
             "gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 darkcanuck.Pris 0.92", // +1.4
             "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4", // +2.8
+            // pc-cover-rob (BENCH-449, PR #1845): the peak pick alone on Roborio; 24 fresh PC seeds, +2.04 (low end +0.47) v master and +1.39 (+0.14) v its A/A copy, A/A copy +0.64 inside the card's band of +-2.38; cover with the peak pick did not clear (+1.33, low end -0.13)
+            "gun.peak-k=5 rsalesc.roborio.Roborio 1.2.4", // +2.0
         };
     }
 }
