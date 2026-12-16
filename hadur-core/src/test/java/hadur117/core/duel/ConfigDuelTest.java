@@ -133,7 +133,7 @@ class ConfigDuelTest {
     @Tag("POW-23")
     @DisplayName("a hard-round cap leaves every shot alone while the round has cost no damage")
     void hardCapWaitsForDamage() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen plain = play(List.of(), 1);
         Seen capped = play(List.of("config: pow.hard-cap=0.3,pow.hard-at=40 a.B"), 1);
         assertEquals(plain.mostFired(), capped.mostFired(), 1e-9, "no damage taken, so the cap is not yet in force");
     }
@@ -142,8 +142,8 @@ class ConfigDuelTest {
     @Tag("GUN-34")
     @DisplayName("the peak pick is off unless a config sets it, and the knob keeps its range")
     void peakPickIsOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,gun.peak-k=3 a.Other"), 1);
+        Seen plain = play(List.of(), 1);
+        Seen same = play(List.of("config: gun.peak-k=3 a.Other"), 1);
         assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=3"));
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.peak-k=12"), "the top of the range");
@@ -155,8 +155,8 @@ class ConfigDuelTest {
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,gun.sample-t=0.2 a.Other"), 1);
+        Seen plain = play(List.of(), 1);
+        Seen same = play(List.of("config: gun.sample-t=0.2 a.Other"), 1);
         assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.sample-t=0.2"));
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.sample-t=1.5"), "over the range");
@@ -216,8 +216,8 @@ class ConfigDuelTest {
     @Tag("POW-28")
     @DisplayName("bait and rhythm are off unless a config sets them, and the knobs keep their ranges")
     void baitAndRhythmAreOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,pow.bait=40 a.Other"), 1);
+        Seen plain = play(List.of(), 1);
+        Seen same = play(List.of("config: pow.bait=40 a.Other"), 1);
         assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.bait=40,pow.rhythm=2"));
         assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.bait=2"), "under the range");
@@ -242,7 +242,7 @@ class ConfigDuelTest {
     @Tag("MOVE-110")
     @DisplayName("a view-learn line changes nothing while no bullet has hit us")
     void viewLearnWaitsForHits() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen plain = play(List.of(), 1);
         Seen learned = play(List.of("config: mov.view-learn=3 a.B"), 1);
         assertEquals(plain.mostFired(), learned.mostFired(), 1e-9, "no hit yet, so every view keeps its own weight");
     }
@@ -342,8 +342,8 @@ class ConfigDuelTest {
     @Tag("GUN-37")
     @DisplayName("covering angles are off unless a config sets them, and the knob keeps its range")
     void coverIsOffUnlessSet() {
-        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
-        Seen same = play(List.of("config: pow.gap=0,gun.cover=3 a.Other"), 1);
+        Seen plain = play(List.of(), 1);
+        Seen same = play(List.of("config: gun.cover=3 a.Other"), 1);
         assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=3"));
         assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.cover=5"), "the top of the range");
