@@ -463,6 +463,8 @@ public final class ShieldMode {
     private static final int LATE_EXIT_WINDOW = 11;
     /** SHIELD-55: the battle's late enemy shots so far. */
     private int lateShots;
+    /** SHIELD-55: the last round the late-shot exit may act in. */
+    private int lateBy = Integer.MAX_VALUE;
     private int enemyShotsThisRound;
     private boolean enemyFiredThisRound;
 
@@ -757,6 +759,7 @@ public final class ShieldMode {
             wildRounds = 0;
             lateExit = cross ? (int) cfg.get(Knob.SHD_LATE_EXIT, 0) : 0;
             lateShots = 0;
+            lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -867,7 +870,7 @@ public final class ShieldMode {
         if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) {
             lateFire = fireTime;
             // SHIELD-55: late shots mean the enemy skips turns (a slow host); its off-centre shots then beat the shield.
-            if (lateExit > 0 && fireTime - enemyNextFire <= LATE_EXIT_WINDOW && ++lateShots >= lateExit && !battleOff) {
+            if (lateExit > 0 && fireTime - enemyNextFire <= LATE_EXIT_WINDOW && ++lateShots >= lateExit && !battleOff && round <= lateBy) {
                 leaveBattle(fireTime, "late");
             }
         }

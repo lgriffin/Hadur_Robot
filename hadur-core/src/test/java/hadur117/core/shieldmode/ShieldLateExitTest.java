@@ -71,4 +71,23 @@ class ShieldLateExitTest {
         assertNull(OpponentConfig.parse("shd.late-exit=101"));
         assertNull(OpponentConfig.parse("shd.late-exit=2.5"));
     }
+    @Test
+    @Tag("SHIELD-55")
+    @DisplayName("shd.late-by=R: late shots after round R never end the shield; up to R they do; a whole 1 to 34")
+    void lateByCapsTheRound() {
+        make("shd.cross=1,shd.late-exit=2,shd.late-by=14");
+        mode.newRound(15);
+        mode.onScan(ENEMY, 1, 400, 100, Math.PI / 2, 0, 400, 500, Math.PI, 0);
+        shots(20, 10, 5);
+        assertFalse(mode.battleOff(), "after round 14 the late shots do not end the battle");
+        make("shd.cross=1,shd.late-exit=2,shd.late-by=14");
+        mode.newRound(14);
+        mode.onScan(ENEMY, 1, 400, 100, Math.PI / 2, 0, 400, 500, Math.PI, 0);
+        shots(20, 4, 5);
+        assertTrue(mode.battleOff(), "in round 14 they still do");
+        assertNotNull(OpponentConfig.parse("shd.late-by=1"));
+        assertNotNull(OpponentConfig.parse("shd.late-by=34"));
+        assertNull(OpponentConfig.parse("shd.late-by=0"));
+        assertNull(OpponentConfig.parse("shd.late-by=35"));
+    }
 }
