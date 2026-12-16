@@ -226,6 +226,12 @@ public final class RamEscape {
             cap = 8.0 - ripple * ((h & 1023) / 1023.0);
         }
         orders.maxVelocity(cap);
+        if (trace != null && me.location.distance(enemy.location) < 90) {
+            trace.accept(String.format(java.util.Locale.ROOT, "RAT,%d,%.1f,%d,%d,%d,%.1f,%.1f,%.1f,%.0f,%.0f",
+                me.time, me.location.distance(enemy.location), ruleOn ? 1 : 0, ruleSide, ready,
+                Math.toDegrees(me.heading), Math.toDegrees(heading), me.velocity,
+                me.location.x, me.location.y));
+        }
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
 
@@ -257,6 +263,13 @@ public final class RamEscape {
     }
     private double latchHead = Double.NaN;
     private int latchSide;
+
+    /** MOVE-146: per-tick contact trace sink (null off). */
+    private java.util.function.Consumer<String> trace;
+
+    public void setTrace(java.util.function.Consumer<String> t) {
+        trace = t;
+    }
 
     public void setLatch(double px) {
         latchPx = px;
