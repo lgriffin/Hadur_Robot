@@ -30,6 +30,9 @@ import random
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import skipflag  # noqa: E402
+
 ARMS = ("c", "aa", "bm", "bb")
 
 
@@ -163,11 +166,14 @@ def main(argv=None):
         for p in problems:
             print("PILOT STOP: " + p, file=sys.stderr)
         return 3 if problems else 0
+    flags = skipflag.flagged(a.arms, ("bm",))
+    for o in flags:
+        data.pop(o, None)
     opps = complete(data, a.min_seeds)
     if not opps:
         print("no opponent has every arm on %d seeds" % a.min_seeds, file=sys.stderr)
         return 2
-    if a.expect_panel and len(opps) < a.coverage * a.expect_panel:
+    if a.expect_panel and len(opps) + len(flags) < a.coverage * a.expect_panel:
         print("coverage: only %d of %d planned robots have every arm on %d or more seeds (need %.0f%%); not reading" % (
             len(opps), a.expect_panel, a.min_seeds, 100 * a.coverage), file=sys.stderr)
         return 2
@@ -197,7 +203,7 @@ def main(argv=None):
             lines.append("| %s | %d | %.1f | %+.2f | %+.2f | %+.2f | %+.2f |" % (
                 r["opponent"], r["seeds"], r["c"], r[x + "_v_c"], r[x + "_v_c_lo"], r[x + "_v_aa"], r[x + "_v_aa_lo"]))
         lines.append("")
-    text = "\n".join(lines) + "\n"
+    text = "\n".join(lines) + "\n" + skipflag.section(flags)
     if a.out:
         with open(a.out, "w") as f:
             f.write(text)

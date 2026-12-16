@@ -24,6 +24,9 @@ import math
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import skipflag  # noqa: E402
+
 ARMS = ("c", "aa", "bm", "bp", "bq", "bb")
 HYBRIDS = ("bm", "bp", "bq")
 
@@ -153,12 +156,15 @@ def main(argv=None):
         for p in problems:
             print("pilot: " + p, file=sys.stderr)
         return 3 if problems else 0
+    flags = skipflag.flagged(a.arms, HYBRIDS)
+    for o in flags:
+        data.pop(o, None)
     comp = complete(data, a.min_seeds)
-    if a.expect_panel and len(comp) < 0.95 * a.expect_panel:
+    if a.expect_panel and len(comp) + len(flags) < 0.95 * a.expect_panel:
         print("pairing_read: only %d of %d robots have every arm on %d seeds" % (len(comp), a.expect_panel, a.min_seeds), file=sys.stderr)
         return 2
     rows = per_robot(data, comp)
-    md = report(rows, a.expect_panel)
+    md = report(rows, a.expect_panel) + skipflag.section(flags)
     if a.out:
         open(a.out, "w").write(md)
     else:
