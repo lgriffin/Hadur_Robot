@@ -258,6 +258,34 @@ public final class RamEscape {
         return d < wallKeep && d < d0;
     }
 
+    /** MOVE-138: degrees the rule heading turns toward open floor while within wallBendPx of a wall and the charger is 120+ px away, 0 off. */
+    private double wallBend;
+    private double wallBendPx = 90.0;
+
+    /** MOVE-138: sets the wall bend (0 is off) and the wall distance it starts at. */
+    public void setWallBend(double deg, double px) {
+        this.wallBend = deg;
+        this.wallBendPx = px;
+    }
+
+    private double bendFromWall(RobotState me, RobotState enemy, double want) {
+        if (wallBend <= 0 || me.location.distance(enemy.location) < 120.0) return want;
+        double x = me.location.x;
+        double y = me.location.y;
+        double w = battleField.width;
+        double h = battleField.height;
+        double dl = x;
+        double dr = w - x;
+        double db = y;
+        double dt = h - y;
+        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
+        if (m >= wallBendPx) return want;
+        double away = m == dl ? Math.PI / 2 : m == dr ? -Math.PI / 2 : m == db ? 0.0 : Math.PI;
+        double d = Angles.normalRelativeAngle(away - want);
+        double step = Math.min(Math.toRadians(wallBend), Math.abs(d));
+        return want + Math.signum(d) * step;
+    }
+
     private double ruleHeading(RobotState me, RobotState enemy) {
         double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
         if (ruleSide == 0) {
@@ -278,7 +306,7 @@ public final class RamEscape {
         }
         lastReady = ready;
         readyTime = me.time;
-        double want = toEnemy + ruleSide * ruleAngle;
+        double want = bendFromWall(me, enemy, toEnemy + ruleSide * ruleAngle);
         ruleLast = want;
         return battleField.wallSmoothing(me.location, want, ruleSide, WALL_STICK);
     }
