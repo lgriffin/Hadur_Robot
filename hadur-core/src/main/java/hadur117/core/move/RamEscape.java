@@ -239,6 +239,25 @@ public final class RamEscape {
      * shot shows, never both for one shot; between swerves it holds full speed along the line 144 degrees off the
      * bearing to the charger, wall-smoothed.
      */
+    /** MOVE-137: px from a wall inside which a rule 4 side change is skipped when the new side heads into the wall, 0 off. */
+    private double wallKeep;
+
+    /** MOVE-137: sets the wall margin (0 is off). */
+    public void setWallKeep(double px) {
+        this.wallKeep = px;
+    }
+
+    /** MOVE-137: whether the side change would run us within wallKeep of a wall over the next 5 ticks. */
+    private boolean flipIntoWall(RobotState me, double toEnemy) {
+        if (wallKeep <= 0) return false;
+        double h = toEnemy - ruleSide * ruleAngle;
+        double x = me.location.x + Math.sin(h) * 40.0;
+        double y = me.location.y + Math.cos(h) * 40.0;
+        double d = Math.min(Math.min(x, battleField.width - x), Math.min(y, battleField.height - y));
+        double d0 = Math.min(Math.min(me.location.x, battleField.width - me.location.x), Math.min(me.location.y, battleField.height - me.location.y));
+        return d < wallKeep && d < d0;
+    }
+
     private double ruleHeading(RobotState me, RobotState enemy) {
         double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
         if (ruleSide == 0) {
@@ -249,12 +268,12 @@ public final class RamEscape {
         boolean inside = me.location.distance(enemy.location) < preRange;
         if (inside) {
             if (ready == preTicks && falling && !ruleSwerved) {
-                ruleSide = -ruleSide;
+                if (!flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
                 ruleSwerved = true;
             }
             ruleShotSeen = false;
         } else if (ruleShotSeen) {
-            ruleSide = -ruleSide;
+            if (!flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
             ruleShotSeen = false;
         }
         lastReady = ready;
