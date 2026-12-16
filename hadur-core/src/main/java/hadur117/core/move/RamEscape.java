@@ -122,6 +122,12 @@ public final class RamEscape {
     /** RAM-28: ticks before the charger's gun is cool at which the escape swerves, -1 for off. */
     private int preTicks = -1;
     private double preRange = PRE_RANGE;
+    /** MOVE-139: no timed swerve while the charger is closer than this (0 off). */
+    private double preMin;
+
+    public void setPreMin(double px) {
+        preMin = px;
+    }
     /** RAM-28: ticks until the charger's gun is cool, as the duel's heat estimate gives them. */
     private int ready = Integer.MAX_VALUE;
     /** RAM-28: the side of the charger's bearing the escape must stay on (+1 or -1), 0 for either. */
@@ -553,7 +559,8 @@ public final class RamEscape {
             boolean falling = me.time == readyTime + 1 && lastReady > ready;
             if (me.time <= holdUntil) {
                 sideWant = holdSide;
-            } else if (ready == preTicks && falling && me.location.distance(enemy.location) < preRange) {
+            } else if (ready == preTicks && falling && me.location.distance(enemy.location) < preRange
+                && me.location.distance(enemy.location) >= preMin) {
                 double bearing = DiaUtils.absoluteBearing(enemy.location, me.location);
                 double travelNow = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
                 int now = (int) Math.signum(Angles.normalRelativeAngle(travelNow - bearing));

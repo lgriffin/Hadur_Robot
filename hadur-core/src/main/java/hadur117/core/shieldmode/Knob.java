@@ -154,6 +154,7 @@ public enum Knob {
     MOV_RAM_PRE("mov.ram-pre", 0, 5, true),
     /** RAM-28: with {@code mov.ram-pre}, the range in px inside which the timed swerve holds (100 when not set). */
     MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 300, false),
+    MOV_RAM_PREMIN("mov.ram-pre-min", 0, 150, false),
     /** RAM-29: 1 drives the rammer escape by the timed rule (run 144 degrees off the charger's bearing, swerve to the mirror line {@code mov.ram-pre} ticks before its gun is cool inside {@code mov.ram-pre-range}, on seeing its shot outside) in place of the closest-approach search; not set is off. */
     MOV_RAM_WALLBEND("mov.ram-wallbend", 0.0, 90.0, false),
     MOV_RAM_WALLBEND_PX("mov.ram-wallbend-px", 30.0, 200.0, false),

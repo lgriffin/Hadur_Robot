@@ -2094,6 +2094,7 @@ public final class DuelController {
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
         ramEscape.setRule((int) c.get(Knob.MOV_RAM_RULE, 0));
         ramEscape.setWallBend(c.get(Knob.MOV_RAM_WALLBEND, 0.0), c.get(Knob.MOV_RAM_WALLBEND_PX, 90.0));
+        ramEscape.setPreMin(c.get(Knob.MOV_RAM_PREMIN, 0.0));
         ramEscape.setWallKeep(c.get(Knob.MOV_RAM_WALLKEEP, 0.0));
     }
 
