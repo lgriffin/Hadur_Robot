@@ -30,6 +30,9 @@ import random
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import skipflag  # noqa: E402
+
 ARMS = ("c", "aa", "bm", "bb")
 
 
@@ -146,6 +149,7 @@ def main(argv=None):
     ap.add_argument("arms")
     ap.add_argument("--out")
     ap.add_argument("--tsv")
+    ap.add_argument("--filtered-out", help="write the arms table without the flagged robots, for later steps")
     ap.add_argument("--margin", type=float, default=2.0)
     ap.add_argument("--gate", type=float, default=0.15)
     ap.add_argument("--min-seeds", type=int, default=6)
@@ -163,11 +167,17 @@ def main(argv=None):
         for p in problems:
             print("PILOT STOP: " + p, file=sys.stderr)
         return 3 if problems else 0
+    flags = skipflag.flagged(a.arms, ("bm",))
+    flags_read = [o for o in flags if o in complete(data, a.min_seeds)]
+    if a.filtered_out:
+        skipflag.write_filtered(a.arms, a.filtered_out, flags)
+    for o in flags:
+        data.pop(o, None)
     opps = complete(data, a.min_seeds)
     if not opps:
         print("no opponent has every arm on %d seeds" % a.min_seeds, file=sys.stderr)
         return 2
-    if a.expect_panel and len(opps) < a.coverage * a.expect_panel:
+    if a.expect_panel and len(opps) + len(flags_read) < a.coverage * a.expect_panel:
         print("coverage: only %d of %d planned robots have every arm on %d or more seeds (need %.0f%%); not reading" % (
             len(opps), a.expect_panel, a.min_seeds, 100 * a.coverage), file=sys.stderr)
         return 2
@@ -197,7 +207,7 @@ def main(argv=None):
             lines.append("| %s | %d | %.1f | %+.2f | %+.2f | %+.2f | %+.2f |" % (
                 r["opponent"], r["seeds"], r["c"], r[x + "_v_c"], r[x + "_v_c_lo"], r[x + "_v_aa"], r[x + "_v_aa_lo"]))
         lines.append("")
-    text = "\n".join(lines) + "\n"
+    text = "\n".join(lines) + "\n" + skipflag.section(flags)
     if a.out:
         with open(a.out, "w") as f:
             f.write(text)

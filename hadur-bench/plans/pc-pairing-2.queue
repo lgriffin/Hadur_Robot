@@ -49,7 +49,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-pairing.txt --seeds 12 --seed-base
   stop: skips 60 over 200 arms c
   stop: stall 30m
 
-read | test -d ${W}-scan/battles && ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/pairing_read.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 29 --out ${OUT}/$(date +%Y-%m-%d)_pc-pairing-2-read.md --tsv ${OUT}/pc-pairing-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-pairing-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pairing-2-arms.tsv.gz
+read | test -d ${W}-scan/battles && ! grep -rqs OutOfMemoryError ${W}-scan/battles && python3 tools/pairing_read.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 29 --out ${OUT}/$(date +%Y-%m-%d)_pc-pairing-2-read.md --tsv ${OUT}/pc-pairing-2-per-robot.tsv --filtered-out ${W}-scan/arms-read.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms-read.tsv --out ${OUT}/pc-pairing-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pairing-2-arms.tsv.gz
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-pairing-2-results "Pairing bisect: BeepBoop's mover with its power and with its aim, per robot" ${OUT}/pc-pairing-2-livematch.md ${OUT}/*_pc-pairing-2-read.md ${OUT}/pc-pairing-2-per-robot.tsv ${OUT}/pc-pairing-2-multiarm.md ${OUT}/pc-pairing-2-arms.tsv.gz
