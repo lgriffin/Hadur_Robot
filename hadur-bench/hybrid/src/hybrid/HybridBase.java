@@ -12,6 +12,7 @@ import kc.mega.move.wave.MovementWave;
 import kc.mega.shared.Strategy;
 import kc.mega.shared.WaveManager;
 import kc.mega.shield.Shielder;
+import kc.mega.utils.Painter;
 import kc.mega.wave.Bullet;
 
 import java.awt.geom.Point2D;
@@ -213,7 +214,7 @@ public abstract class HybridBase extends Hadur {
         if (beepMoves() && !beepAims()) {
             // Hybrid 1: Hadur's shot becomes a BeepBoop aim wave, so later enemy waves get its
             // shadow too (BeepBoop's Aimer adds the same wave when it fires).
-            if (gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
+            if (beepAimWaves() && gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
                 waveManager.aimWaves.add((AimWave) new AimWave.Builder()
                     .gunHeading(heading)
                     .waves(waveManager.aimWaves)
@@ -248,10 +249,19 @@ public abstract class HybridBase extends Hadur {
     }
 
     private void beepTurn() {
+        // BeepBoop's own run loop ends every turn with Painter.paint, which marks painting inactive and empties
+        // its per-tick shape lists; Hadur's loop never calls it, so without this the debug shapes pile up
+        // (20 million circles by round 13, then OutOfMemoryError). With shouldBeActive false, BeepBoop 2.0's
+        // Painter.paint never touches its graphics argument (checked in its source), so null is safe.
+        Painter.paint(null, false);
         if (gs == null || lastScanEvent == null || hasDied) {
             pendingShot = null;
             return;
         }
+        // BeepBoop's own run loop ends every turn with Painter.paint, which marks painting inactive and empties
+        // its per-tick shape lists; Hadur's loop never calls it, so without this the debug shapes pile up
+        // (20 million circles by round 13, then OutOfMemoryError).
+        Painter.paint(null, false);
         inBeep = true;
         try {
             if (getOthers() == 0 && !hasWon) {
@@ -274,8 +284,7 @@ public abstract class HybridBase extends Hadur {
                         return;
                     }
                     // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
-                    if (!beepAimWaves()) return;
-                    for (AimWave w : waveManager.aimWaves.update(gs.enemyState)) {
+                    for (AimWave w : beepAimWaves() ? waveManager.aimWaves.update(gs.enemyState) : java.util.Collections.<AimWave>emptyList()) {
                         // BeepBoop's Aimer counts each passed shot; it does not run here, so its hit rate would
                         // count hits only and read near 1.
                         if (gs.enemyIsAlive && !w.didHit && (w.hasBullet || (w.virtuality == 0 && w.didCollide))) {
