@@ -247,6 +247,12 @@ public final class RamEscape {
     private double holdDeg;
     /** MOVE-136: ticks from the round start the run angle is straight away from the charger, 0 off. */
     private int openTicks;
+    private double openDeg = 180.0;
+
+    /** MOVE-136: the opening run angle off the charger bearing in degrees. */
+    public void setOpenDeg(double deg) {
+        this.openDeg = deg;
+    }
 
     /** MOVE-136: sets the opening run in ticks (0 is off). */
     public void setOpen(int ticks) {
@@ -458,7 +464,7 @@ public final class RamEscape {
             turned = true;
         }
         if (openTicks > 0 && me.time < openTicks) {
-            angle = Math.PI;
+            angle = Math.toRadians(openDeg);
             turned = true;
         }
         if (holdDeg > 0) {
