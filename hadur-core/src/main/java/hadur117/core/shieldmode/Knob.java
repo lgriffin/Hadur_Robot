@@ -159,6 +159,8 @@ public enum Knob {
     MOV_RAM_RIPPLE("mov.ram-ripple", 0.0, 6.0, false),
     MOV_RAM_WEAVE("mov.ram-weave", 0.0, 30.0, false),
     MOV_RAM_LATCH("mov.ram-latch", 0.0, 200.0, false),
+    MOV_RAM_CDEG("mov.ram-cdeg", 0.0, 180.0, false),
+    MOV_RAM_CPX("mov.ram-cpx", 20.0, 200.0, false),
     MOV_RAM_PREMIN("mov.ram-pre-min", 0, 150, false),
     /** RAM-29: 1 drives the rammer escape by the timed rule (run 144 degrees off the charger's bearing, swerve to the mirror line {@code mov.ram-pre} ticks before its gun is cool inside {@code mov.ram-pre-range}, on seeing its shot outside) in place of the closest-approach search; not set is off. */
     MOV_RAM_WALLBEND("mov.ram-wallbend", 0.0, 90.0, false),

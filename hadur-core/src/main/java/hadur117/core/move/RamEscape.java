@@ -248,6 +248,13 @@ public final class RamEscape {
     private double ripple;
     private double weave;
     private double latchPx;
+    private double contactDeg;
+    private double contactPx = 60.0;
+
+    public void setContact(double deg, double px) {
+        contactDeg = deg;
+        contactPx = px;
+    }
     private double latchHead = Double.NaN;
     private int latchSide;
 
@@ -359,7 +366,10 @@ public final class RamEscape {
         if (postTicks > 0 && me.time == postFlipAt && inside && !flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
         lastReady = ready;
         readyTime = me.time;
-        double want = bendFromWall(me, enemy, toEnemy + ruleSide * ruleAngle);
+        double angle = ruleAngle;
+        // MOVE-145: inside contactPx of the charger the rule runs contactDeg off the bearing instead, further away.
+        if (contactDeg > 0 && me.location.distance(enemy.location) < contactPx) angle = Math.toRadians(contactDeg);
+        double want = bendFromWall(me, enemy, toEnemy + ruleSide * angle);
         if (latchPx > 0) {
             // MOVE-144: inside latchPx of the charger the heading is held where it was when it came that close, so the
             // bearing swinging round a charger at contact no longer turns the target past 90 degrees and reverses us;
