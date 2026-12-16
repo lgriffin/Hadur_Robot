@@ -347,7 +347,7 @@ public final class RamEscape {
         boolean falling = me.time == readyTime + 1 && lastReady > ready;
         boolean inside = me.location.distance(enemy.location) < preRange;
         if (inside) {
-            if (ready == preTicks && falling && !ruleSwerved) {
+            if (ready == preTicks && falling && !ruleSwerved && me.location.distance(enemy.location) >= preMin) {
                 if (!flipIntoWall(me, toEnemy)) ruleSide = -ruleSide;
                 ruleSwerved = true;
             }
