@@ -301,6 +301,8 @@ public final class ShieldMode {
         double power;
         /** SHIELD-45: the enemy bullet's heading the plan's shadow was solved for; NaN on the crossing plans. */
         double heading = Double.NaN;
+        /** SHIELD-52: planned under the body-edge bound. */
+        boolean edge;
     }
 
     private final ShieldList list;
@@ -333,6 +335,17 @@ public final class ShieldMode {
     private boolean skipFire;
     /** SHIELD-49: the late-shot step, px; 0 off (shd.late-dodge). */
     private int lateDodge;
+    /** SHIELD-52: the margin past the body box edge for the fallback meeting bound, px; NaN off (shd.edge). */
+    private double edgeMargin = Double.NaN;
+    /** SHIELD-52: true while a plan is sought, or checked, under the body-edge bound. */
+    private boolean edgeNow;
+
+    /** The last turn a shield bullet may meet a wave in: the half-diagonal bound, or SHIELD-52's body-edge bound while it is in use. */
+    private long lastTurn(double ox, double oy, long waveTime, double speed, double x, double y) {
+        return edgeNow
+            ? ShieldGeometry.lastTurnBeforeEdge(ox, oy, waveTime, speed, x, y, edgeMargin)
+            : ShieldGeometry.lastTurnBeforeContact(ox, oy, waveTime, speed, x, y);
+    }
     /** SHIELD-49: the fire tick of the latest late enemy shot not yet stepped from; 0 none. */
     private long lateFire;
     /** SHIELD-49: the side of the step under way (+1 ahead, -1 back), 0 when none. */
@@ -723,6 +736,8 @@ public final class ShieldMode {
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
             lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
+            edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
+            edgeNow = false;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -1397,14 +1412,16 @@ public final class ShieldMode {
         if (!s.mayFire || s.gunHeat > 0 || s.energy <= p.power) return false;
         if (cross) {
             // SHIELD-42: fire only when the bullet, from here at this gun heading, truly crosses.
-            long last = ShieldGeometry.lastTurnBeforeContact(p.wave.ox, p.wave.oy, p.wave.time, p.wave.speed, s.x, s.y);
+            long last = lastTurn(p.wave.ox, p.wave.oy, p.wave.time, p.wave.speed, s.x, s.y);
             return CrossShot.crosses(flight(p.wave), s.x, s.y, s.time, s.gunHeading, p.power, last);
         }
         if (Math.hypot(s.x - p.x, s.y - p.y) < 1e-6) {
             return Math.abs(Angles.normalRelativeAngle(s.gunHeading - p.angle)) <= p.width / 2;
         }
         // We are not quite where the plan put us: check the gun against the shadow from here.
+        edgeNow = p.edge;
         ShieldGeometry.Shadow shadow = shadow(p.wave, s.x, s.y, s.time, p.power);
+        edgeNow = false;
         return shadow != null
             && Math.abs(Angles.normalRelativeAngle(s.gunHeading - shadow.fireAngle)) <= shadow.width / 2;
     }
@@ -1439,7 +1456,7 @@ public final class ShieldMode {
     }
 
     private ShieldGeometry.Shadow shadow(EnemyWave w, double x, double y, long fireTime, double power) {
-        long last = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, x, y);
+        long last = lastTurn(w.ox, w.oy, w.time, w.speed, x, y);
         return ShieldGeometry.solve(w.ox, w.oy, w.time, w.speed, aimed(w),
             x, y, fireTime, 20 - 3 * power, last);
     }
@@ -1462,7 +1479,7 @@ public final class ShieldMode {
         if (lim.maxPower < lim.minPower) return null;
         lim.now = s.time;
         lim.earliest = s.time + Math.max(1, ticksUntilCool(s.gunHeat, s.coolingRate));
-        lim.lastTurn = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, s.x, s.y);
+        lim.lastTurn = lastTurn(w.ox, w.oy, w.time, w.speed, s.x, s.y);
         lim.gunHeading = s.gunHeading;
         lim.affordable = Math.max(0.1, w.power * s.energy / Math.max(s.enemyEnergy, 0.1));
         lim.coolingRate = s.coolingRate;
@@ -1501,7 +1518,7 @@ public final class ShieldMode {
         if (cross) return crossPlan(w, s);
         if (crossv) return crossvPlan(w, s);
         long earliest = s.time + Math.max(1, ticksUntilCool(s.gunHeat, s.coolingRate));
-        long last = ShieldGeometry.lastTurnBeforeContact(w.ox, w.oy, w.time, w.speed, s.x, s.y);
+        long last = lastTurn(w.ox, w.oy, w.time, w.speed, s.x, s.y);
         for (long fireTime = earliest; fireTime < last; fireTime++) {
             // The step aside is seen by the enemy's radar. A gun that leads a moving target
             // would aim its next shot off our centre, so keep the step clear of the ticks
@@ -1510,7 +1527,25 @@ public final class ShieldMode {
             Plan p = buildPlan(w, s, fireTime);
             if (p != null) return p;
         }
-        return null;
+        return Double.isNaN(edgeMargin) ? null : edgePlan(w, s, earliest);
+    }
+
+    /**
+     * SHIELD-52: with no plan under the half-diagonal bound, the same search with the meeting
+     * allowed up to the body box edge along the bullet's line (plus the margin), so a close
+     * bullet keeps its last meeting turn.
+     */
+    private Plan edgePlan(EnemyWave w, Situation s, long earliest) {
+        edgeNow = true;
+        long last = lastTurn(w.ox, w.oy, w.time, w.speed, s.x, s.y);
+        Plan found = null;
+        for (long fireTime = earliest; fireTime < last && found == null; fireTime++) {
+            if (fireTime + 1 >= enemyNextFire - 2 && fireTime <= enemyNextFire) continue;
+            found = buildPlan(w, s, fireTime);
+        }
+        edgeNow = false;
+        if (found != null) found.edge = true;
+        return found;
     }
 
     /**
@@ -1655,7 +1690,7 @@ public final class ShieldMode {
         long waveTime = Math.max(s.time, enemyNextFire);
         double speed = 20 - 3 * lastEnemyPower;
         double heading = ShieldGeometry.bearing(s.enemyX, s.enemyY, s.x, s.y);
-        long last = ShieldGeometry.lastTurnBeforeContact(s.enemyX, s.enemyY, waveTime, speed, s.x, s.y);
+        long last = lastTurn(s.enemyX, s.enemyY, waveTime, speed, s.x, s.y);
         double x = s.x + Math.sin(s.heading) * step;
         double y = s.y + Math.cos(s.heading) * step;
         for (long f = last - 1; f > s.time; f--) {

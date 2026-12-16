@@ -101,6 +101,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.late-dodge` | 1 to 120, whole | SHIELD-49: after an enemy shot fired two or more ticks after its gun was cool, step this many px sideways, stopped again before its next shot (off) | none |
 | Shield mode | `shd.cross-early` | 0 or 1 | SHIELD-50: with the crossing shield, fire each crossing at the first tick that has one, never waiting for a more forgiving one (off) | none |
 | Shield mode | `shd.cross-pick` | 1 to 4, whole | SHIELD-51: with the crossing shield, trust this head-on guess with no offset until two enemy bullets agree on one (off) | none |
+| Shield mode | `shd.edge` | 0 to 7.5 | SHIELD-52: with no shield plan under the half-diagonal contact bound, plan again up to the body box edge along the bullet line plus this many px (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |

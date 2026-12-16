@@ -85,6 +85,28 @@ public final class ShieldGeometry {
     }
 
     /** Absolute bearing from the first point to the second, Robocode style (0 is north). */
+    /**
+     * SHIELD-52: the last turn before a bullet flying from the origin straight at (x, y) reaches
+     * the 36 px body box's edge along its line plus the margin (never past the half diagonal).
+     *
+     * @param ox the bullet's origin x
+     * @param oy the bullet's origin y
+     * @param waveTime the tick the bullet left
+     * @param enemySpeed the bullet's speed
+     * @param x our x
+     * @param y our y
+     * @param margin px added to the edge distance
+     * @return the last turn before contact
+     */
+    public static long lastTurnBeforeEdge(double ox, double oy, long waveTime, double enemySpeed,
+                                          double x, double y, double margin) {
+        double h = bearing(ox, oy, x, y);
+        double edge = Math.min(BODY_HALF_DIAGONAL,
+            18 / Math.max(Math.abs(Math.sin(h)), Math.abs(Math.cos(h))) + margin);
+        double reach = Math.max(0, Math.hypot(x - ox, y - oy) - edge);
+        return waveTime + (long) Math.ceil(reach / enemySpeed) - 1;
+    }
+
     public static double bearing(double x1, double y1, double x2, double y2) {
         return Math.atan2(x2 - x1, y2 - y1);
     }
