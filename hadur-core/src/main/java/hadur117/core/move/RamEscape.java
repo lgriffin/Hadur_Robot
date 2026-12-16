@@ -232,6 +232,16 @@ public final class RamEscape {
                 Math.toDegrees(me.heading), Math.toDegrees(heading), me.velocity,
                 me.location.x, me.location.y));
         }
+        if (ruleOn && keepDeg > 0 && Math.abs(me.velocity) >= 1.0) {
+            // MOVE-147: keep the direction of travel unless the order is more than 90 + keepDeg off it; turn the long way.
+            double travel = me.velocity < 0 ? me.heading + Math.PI : me.heading;
+            double d = Angles.normalRelativeAngle(heading - travel);
+            if (Math.abs(d) <= Math.PI / 2 + Math.toRadians(keepDeg)) {
+                orders.turnRight(d);
+                orders.ahead(me.velocity < 0 ? -100.0 : 100.0);
+                return;
+            }
+        }
         DiaUtils.setBackAsFront(orders, me.heading, heading);
     }
 
@@ -266,6 +276,13 @@ public final class RamEscape {
 
     /** MOVE-146: per-tick contact trace sink (null off). */
     private java.util.function.Consumer<String> trace;
+
+    /** MOVE-147: degrees past 90 off the travel direction before a reverse is ordered inside the rule (0 off). */
+    private double keepDeg;
+
+    public void setKeep(double d) {
+        keepDeg = d;
+    }
 
     public void setTrace(java.util.function.Consumer<String> t) {
         trace = t;
