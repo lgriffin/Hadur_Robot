@@ -1,0 +1,3 @@
+# power by lead on WaveSerpent and Raven
+kc.serpent.WaveSerpent 2.11 | gap16.0 | kc.serpent.WaveSerpent_2.11.jar
+dsekercioglu.mega.Raven 3.56j8 | gap14.2 | dsekercioglu.mega.Raven_3.56j8.jar
