@@ -193,6 +193,25 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-39")
+    @DisplayName("the idle line is off unless a config sets it, raises the idle shot to its power, and the knobs keep their ranges")
+    void idleLineIsOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,gun.idle-line=30 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        Seen idle = play(List.of("config: pow.gap=0,gun.idle-line=1,gun.idle-power=2.5 a.B"), 1);
+        assertTrue(idle.mostFired() >= plain.mostFired() - 1e-9, "no shot under the plain one: " + idle.mostFired());
+        Seen capped = play(List.of("config: pow.cap=0.3,gun.idle-line=1,gun.idle-power=2.5 a.B"), 1);
+        assertTrue(capped.mostFired() <= 0.3 + 1e-9, "the cap holds over the idle power: " + capped.mostFired());
+        Seen melee = play(List.of("config: pow.gap=0,gun.idle-line=1,gun.idle-power=2.5 a.B"), 2);
+        Seen meleePlain = play(List.of("config: pow.gap=0 a.B"), 2);
+        assertEquals(meleePlain.mostFired(), melee.mostFired(), 1e-9, "a duel rule");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.idle-line=30,gun.idle-power=1.5"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.idle-line=500"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.idle-power=0.05"), "under the range");
+    }
+
+    @Test
     @Tag("POW-28")
     @DisplayName("bait and rhythm are off unless a config sets them, and the knobs keep their ranges")
     void baitAndRhythmAreOffUnlessSet() {
