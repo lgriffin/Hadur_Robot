@@ -217,7 +217,13 @@ public final class RamEscape {
             double wall = Math.min(Math.min(me.location.x, battleField.width - me.location.x),
                 Math.min(me.location.y, battleField.height - me.location.y));
             long since = me.time - lastSideChange;
-            if (wall < 100.0 && me.location.distance(enemy.location) >= 200.0 && since >= 5 && since <= 15) {
+            // The leg is a steady run along the nearest wall: its heading within 30 degrees of parallel to it.
+            double perp;
+            double dl = me.location.x, dr = battleField.width - me.location.x, db = me.location.y, dt = battleField.height - me.location.y;
+            double nearest = Math.min(Math.min(dl, dr), Math.min(db, dt));
+            boolean vertical = nearest == dl || nearest == dr;
+            perp = Math.abs(vertical ? Math.sin(heading) : Math.cos(heading));
+            if (wall < 100.0 && perp <= 0.5 && me.location.distance(enemy.location) >= 250.0 && since >= 5 && since <= 15) {
                 cap = Math.max(0.0, 8.0 - speedDip);
                 dipped = true;
             }
