@@ -566,6 +566,7 @@ Reading across the rows: the hit gap is 1.7-2.0x from round 0, in every aim, dis
 hit distribution from the shots it fires at *us in this round* and score the three options on that
 distribution directly (an offline scorer first, fit on truth logs, accepted only if chosen-path AUC
 moves above 0.58 before any battle).
+| Fixed view weighting (`mov.view-learn` windows 15 and 30) on the nine remaining largest master-v-BeepBoop gap robots (AdvancedEFD, RougeDC, Continuation, GalbaMini, Ronin, SandboxDT, UR4NO, Tahoe, Wavelet; 12 seeds from 1900000, live constant, master, both windows and the A/A copy); Continuation rerun on 16 fresh seeds from 1910000 | 16 Dec, cloud | screen: pooled window 15 -0.1 (low -1.3), window 30 +0.2 (low -1.0) v master over 108 battles; no robot has a low end above zero v both master and A/A (closest Continuation window 30 +2.1 low -0.2 v master, +3.3 low +0.8 v A/A; Wavelet window 15 +2.2 low -0.1; SandboxDT window 30 -3.8; RougeDC window 15 -4.1). Rerun: Continuation window 30 -0.4 (low -4.2) v master, -1.7 v A/A; window 15 +3.0 (low +0.8) v master but +1.7 (low -1.9) v A/A, A/A +1.3 | no holder: the Continuation lead was a winner's-curse pick. Parked pending design (C7): the two holders stay JKHydra and Diamond |
 
 ---
 
