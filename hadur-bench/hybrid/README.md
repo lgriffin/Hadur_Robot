@@ -53,6 +53,7 @@ gun still aims and learns but never fires; validate against `HadurPlain` before 
 | `HadurMoveBeepGunW` | Hadur | BeepBoop | BeepBoop | correct, `Mover.move` also runs (about 100 skipped turns a battle) |
 | `HadurMoveBeepGunV` | Hadur | BeepBoop | BeepBoop | correct, only BeepBoop's enemy-wave bookkeeping runs, no surf (skips about 3x master) |
 | `BeepMoveBeepPowerHadurAim` | BeepBoop | Hadur | BeepBoop | Hadur's power is replaced by BeepBoop's selector (state one tick old) before the gun wave and aim use it |
+| `BeepMoveAimHadurPower` | BeepBoop | BeepBoop | Hadur | BeepBoop whole, firing at the power Hadur's policy chose that scan (Hadur's core runs beside it, silent); wire-check: power follows Hadur's policy, skips about 30 a battle |
 | `HadurMoveBeepAimHadurPower` | Hadur | BeepBoop | Hadur | BeepBoop's aim fires at the power Hadur's policy chose that scan; wave bookkeeping as in V |
 
 Wire-check every new arm by reading the bullet power distribution from the truth logs against the arm it
