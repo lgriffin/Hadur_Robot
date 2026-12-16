@@ -66,6 +66,17 @@ for n in z.namelist():
 PY
 )
 cp -r "$WORK/beep/." "$WORK/src/"
+# One call in BeepBoop's Aimer goes through a bench hook, so Hadur's power policy can replace BeepBoop's
+# selected power in the pairing arms. The hook returns BeepBoop's own value unless an arm turns it on.
+(cd "$WORK" && python3 - <<'PY'
+p = "src/kc/mega/aim/Aimer.java"
+s = open(p, encoding="utf-8").read()
+old = "BulletPowerSelector.bestBulletPower(gs, strategy));"
+if s.count(old) != 1:
+    raise SystemExit("Aimer patch: expected 1 match, found %d" % s.count(old))
+open(p, "w", encoding="utf-8").write(s.replace(old, "hybrid.PowerHook.power(BulletPowerSelector.bestBulletPower(gs, strategy)));"))
+PY
+)
 
 cp -r "$HERE/src/." "$WORK/src/"
 
@@ -78,12 +89,14 @@ grep -v '^Note:' "$WORK/javac.log" || true
 [ -f "$WORK/classes/hybrid/BeepMoveHadurGun.class" ] || { echo "compile failed" >&2; exit 1; }
 
 mkdir -p "$OUT"
-for NAME in BeepMoveHadurGun HadurMoveBeepGun HadurMoveBeepGunW HadurMoveBeepGunV HadurPlain; do
+for NAME in BeepMoveHadurGun HadurMoveBeepGun HadurMoveBeepGunW HadurMoveBeepGunV BeepMoveBeepPowerHadurAim HadurMoveBeepAimHadurPower HadurPlain; do
     case "$NAME" in
         BeepMoveHadurGun) DESC="Bench-only reference: BeepBoop 2.0 movement with Hadur's gun. Not for the rumble." ;;
         HadurMoveBeepGun) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun. Not for the rumble." ;;
         HadurMoveBeepGunW) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun, BeepBoop's wave bookkeeping running. Not for the rumble." ;;
         HadurMoveBeepGunV) DESC="Bench-only reference: Hadur's movement with BeepBoop 2.0's gun and enemy-wave bookkeeping, no surf. Not for the rumble." ;;
+        BeepMoveBeepPowerHadurAim) DESC="Bench-only pairing arm: BeepBoop 2.0 movement and bullet power with Hadur's aim. Not for the rumble." ;;
+        HadurMoveBeepAimHadurPower) DESC="Bench-only pairing arm: Hadur's movement and bullet power with BeepBoop 2.0's aim. Not for the rumble." ;;
         HadurPlain) DESC="Bench-only control: Hadur built the hybrids' way, no BeepBoop code. Not for the rumble." ;;
     esac
     STAGE="$WORK/jar-$NAME"

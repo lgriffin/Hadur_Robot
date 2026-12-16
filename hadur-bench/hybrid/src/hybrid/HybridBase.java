@@ -3,6 +3,7 @@ package hybrid;
 import hadur117.Hadur;
 import hadur117.core.HybridHooks;
 import kc.mega.aim.Aimer;
+import kc.mega.aim.BulletPowerSelector;
 import kc.mega.aim.wave.AimWave;
 import kc.mega.game.BattleField;
 import kc.mega.game.GameState;
@@ -46,6 +47,16 @@ public abstract class HybridBase extends Hadur {
         return false;
     }
 
+    /** Hybrid 1: Hadur's gun fires at BeepBoop's selected bullet power (state one tick old). */
+    protected boolean beepPowerForHadurGun() {
+        return false;
+    }
+
+    /** Hybrid 2: BeepBoop's aim fires at the power Hadur's policy chose this scan. */
+    protected boolean hadurPowerForBeepGun() {
+        return false;
+    }
+
     /** Hybrid 2: only BeepBoop's enemy-wave bookkeeping (waves made and aged, shots passed counted), no surf. */
     protected boolean beepWavesOnly() {
         return false;
@@ -72,6 +83,12 @@ public abstract class HybridBase extends Hadur {
     public void run() {
         HybridHooks.externalMove = beepMoves();
         HybridHooks.externalGun = !beepMoves();
+        PowerHook.useHadur = hadurPowerForBeepGun();
+        HybridHooks.POWER = !beepPowerForHadurGun() ? null : p -> {
+            if (gs == null || strategy == null) return p;
+            double b = BulletPowerSelector.bestBulletPower(gs, strategy);
+            return b < 0.1 ? 0.1 : Math.min(3.0, b);
+        };
         if (gs == null) {
             BattleField.INSTANCE.onBattleStart(this);
             gs = new GameState(this);
@@ -232,7 +249,13 @@ public abstract class HybridBase extends Hadur {
                 } else {
                     mover.move();
                     // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
-                    waveManager.aimWaves.update(gs.enemyState);
+                    for (AimWave w : waveManager.aimWaves.update(gs.enemyState)) {
+                        // BeepBoop's Aimer counts each passed shot; it does not run here, so its hit rate would
+                        // count hits only and read near 1.
+                        if (gs.enemyIsAlive && !w.didHit && (w.hasBullet || (w.virtuality == 0 && w.didCollide))) {
+                            gs.myHitRateTracker.logShotPassed(w.power);
+                        }
+                    }
                     if (pendingShot != null) registerShot(pendingShot, true);
                 }
             } else if (!HybridHooks.shieldDriving) {
