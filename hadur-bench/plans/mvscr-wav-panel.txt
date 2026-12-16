@@ -1,0 +1,2 @@
+# Wavelet only
+pc.Wavelet 1.5 | gap8.5 | pc.Wavelet_1.5.jar
