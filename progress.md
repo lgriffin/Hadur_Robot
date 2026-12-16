@@ -1,6 +1,6 @@
 # Queue pc-nearmiss: progress
 
-Updated 2026-12-16 02:31:03 PC time (02:31 UTC), runner pid 98748.
+Updated 2026-12-16 02:46:15 PC time (02:46 UTC), runner pid 98748.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 13 min
@@ -34,34 +34,33 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**3297 of 4032 battles** (82%), 0 failed. Running 2.7 h, 1304 battles/h, about 34 min left (ends ~03:04 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.8 overall, first 100 14.2, last 100 12.0; engine disables 18.
+**3632 of 4032 battles** (90%), 0 failed. Running 3.0 h, 1376 battles/h, about 17 min left (ends ~03:03 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.9 overall, first 100 14.2, last 100 11.8; engine disables 22.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 552 | 0 | 67.78 | - | - | - | 10.9 |
-| aa | 549 | 0 | 67.64 | -0.14 (7 robots) | ±0.60 | -1.06 .. +0.78 | 10.6 |
-| cp | 548 | 0 | 68.12 | +0.41 (7 robots) | ±0.92 | -0.99 .. +1.82 | 10.5 |
-| tp | 550 | 0 | 68.10 | +0.39 (7 robots) | ±1.05 | -1.22 .. +2.00 | 10.9 |
-| v3 | 549 | 0 | 67.34 | -0.36 (7 robots) | ±0.65 | -1.36 .. +0.63 | 11.0 |
-| v15 | 549 | 0 | 67.39 | -0.31 (7 robots) | ±0.33 | -0.82 .. +0.20 | 10.8 |
+| c | 608 | 0 | 67.72 | - | - | - | 10.9 |
+| aa | 605 | 0 | 67.67 | -0.05 (7 robots) | ±0.57 | -0.93 .. +0.83 | 10.7 |
+| cp | 605 | 0 | 68.19 | +0.49 (7 robots) | ±0.86 | -0.83 .. +1.82 | 10.6 |
+| tp | 604 | 0 | 68.08 | +0.38 (7 robots) | ±0.99 | -1.13 .. +1.90 | 11.1 |
+| v3 | 605 | 0 | 67.35 | -0.34 (7 robots) | ±0.58 | -1.23 .. +0.54 | 11.0 |
+| v15 | 605 | 0 | 67.29 | -0.41 (7 robots) | ±0.32 | -0.89 .. +0.08 | 10.9 |
 
 APS = mean difference over the robots read x 7 panel robots / 7 pairings.
-A/A: aa - c -0.14 pts over 7 robots; 1% band ±0.50 (inside).
+A/A: aa - c -0.05 pts over 7 robots; 1% band ±0.47 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3297 |
+| `fails 30` | halt | ok | 0 failed of 3632 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 15.6 a battle over the last 24 (first 24: 19.9) |
+| `skips 60 over 24` | halt | ok | 11.3 a battle over the last 24 (first 24: 19.9) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 735 battles unrun (about 34 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 400 battles unrun (about 17 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-23:29:15 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 23:29:15 start prep
 23:29:18 progress pushed to origin claude/pc-nearmiss-progress (every 15 min)
 23:33:02 prep exit=0 in 227 s
@@ -76,4 +75,5 @@ Stopping now would leave 735 battles unrun (about 34 min); every battle already 
 01:04:04 progress scan: 1587/4032 (39%) battles, 1212/h, ETA 2.0 h, 0 failed, skips 12.3/battle (last 100), aa -0.26, cp +0.42, tp +0.24, v3 -0.46, v15 -0.30
 01:34:24 progress scan: 2166/4032 (54%) battles, 1140/h, ETA 1.6 h, 0 failed, skips 9.6/battle (last 100), aa -0.11, cp +0.46, tp +0.28, v3 -0.22, v15 -0.15
 02:04:44 progress scan: 2712/4032 (67%) battles, 1074/h, ETA 1.2 h, 0 failed, skips 9.9/battle (last 100), aa -0.04, cp +0.46, tp +0.25, v3 -0.42, v15 -0.30
+02:35:06 progress scan: 3409/4032 (85%) battles, 1378/h, ETA 27 min, 0 failed, skips 12.0/battle (last 100), aa -0.04, cp +0.44, tp +0.42, v3 -0.34, v15 -0.34
 ```
