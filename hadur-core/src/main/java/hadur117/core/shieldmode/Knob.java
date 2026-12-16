@@ -133,6 +133,8 @@ public enum Knob {
     MOV_END_PRICE("mov.end-price", 0.0, 8.0, false),
     /** MOVE-126: speed dip in px/tick every other 6 ticks of a driven surf leg (0 when not set: off). */
     MOV_VARY("mov.vary", 0.0, 8.0, false),
+    /** MOVE-127: shooter distance in px at which mov.escape-mul starts to apply (0 when not set: any distance). */
+    MOV_ESCAPE_FAR("mov.escape-far", 0.0, 900.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

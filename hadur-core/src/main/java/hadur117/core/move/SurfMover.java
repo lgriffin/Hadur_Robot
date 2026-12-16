@@ -1118,6 +1118,8 @@ public class SurfMover {
      */
     private double escapeFactor(Point2D.Double passed, Wave surfWave) {
         if (escapeMul <= 0) return 1.0;
+        // MOVE-127: only while the shooter is at least escapeFar px off; closer in, the wall room is not what prices the path.
+        if (escapeFar > 0 && surfWave.sourceLocation.distance(passed) < escapeFar) return 1.0;
         double share = hadur117.core.physics.EscapeRange.share(battleField.width, battleField.height, surfWave.sourceLocation, passed,
             surfWave.bulletSpeed());
         return Math.pow(share, -escapeMul);
@@ -1185,6 +1187,14 @@ public class SurfMover {
         }
         if (best == Double.MAX_VALUE) return 1.0;
         return 1 + endPrice * Math.exp(-best * best / (2 * END_SPREAD * END_SPREAD));
+    }
+
+    /** MOVE-127: the escape-range price applies only at this shooter distance or more, 0 for any distance. */
+    private double escapeFar;
+
+    /** MOVE-127: sets the shooter distance the escape-range price starts at (0 is any distance). */
+    public void setEscapeFar(double px) {
+        this.escapeFar = px;
     }
 
     /** MOVE-108: sets the power of the escape-range share on each wave's price (0 is off). */
