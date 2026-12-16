@@ -7,6 +7,7 @@ import kc.mega.aim.wave.AimWave;
 import kc.mega.game.BattleField;
 import kc.mega.game.GameState;
 import kc.mega.move.Mover;
+import kc.mega.move.wave.MovementWave;
 import kc.mega.shared.Strategy;
 import kc.mega.shared.WaveManager;
 import kc.mega.shield.Shielder;
@@ -35,6 +36,20 @@ import robocode.SkippedTurnEvent;
 public abstract class HybridBase extends Hadur {
     /** True: BeepBoop drives the body (and may shield). False: Hadur's movement drives it. */
     protected abstract boolean beepMoves();
+
+    /**
+     * Hybrid 2 only: also run BeepBoop's Mover each tick, its body orders dropped, so BeepBoop's enemy
+     * waves, enemy hit rate (shots passed) and shadow scorer are fed as in BeepBoop. Without it the
+     * enemy hit rate counts hits but never misses, and the bullet power selector reads a near-certain hit.
+     */
+    protected boolean beepWaves() {
+        return false;
+    }
+
+    /** Hybrid 2: only BeepBoop's enemy-wave bookkeeping (waves made and aged, shots passed counted), no surf. */
+    protected boolean beepWavesOnly() {
+        return false;
+    }
 
     private static GameState gs;
     private static WaveManager waveManager;
@@ -221,6 +236,15 @@ public abstract class HybridBase extends Hadur {
                     if (pendingShot != null) registerShot(pendingShot, true);
                 }
             } else if (!HybridHooks.shieldDriving) {
+                if (beepWaves()) mover.move();
+                else if (beepWavesOnly()) {
+                    if (gs.enemyFiredThisRound) mover.makeMovementWave();
+                    for (MovementWave w : mover.movementWaves.update(gs.myState)) {
+                        if (!w.didHit && !w.isVirtual && (w.hasBullet || w.didCollide)) {
+                            gs.enemyHitRateTracker.logShotPassed(w.power);
+                        }
+                    }
+                }
                 aimer.aim();
             }
         } catch (RuntimeException ex) {
