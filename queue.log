@@ -5,3 +5,8 @@
 19:20:26 start livematch
 19:20:26 watching livematch: 3 stop rule(s)
 19:21:16 progress livematch: 0/124 (0%) battles, 0 failed
+19:42:30 livematch exit=0 in 1324 s
+19:42:30 start lock
+19:42:30 watching lock: 4 stop rule(s)
+19:47:37 STOP lock by rule skips 60 over 24: 88.2 a battle over the last 24 (first 24: 88.3); 25 battles fought and kept, 1127 battles left unrun (about 3.8 h)
+19:47:46 lock exit=75 in 315 s (halted, skips 60 over 24)
