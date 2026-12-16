@@ -135,6 +135,8 @@ public enum Knob {
     MOV_VARY("mov.vary", 0.0, 8.0, false),
     /** MOVE-127: shooter distance in px at which mov.escape-mul starts to apply (0 when not set: any distance). */
     MOV_ESCAPE_FAR("mov.escape-far", 0.0, 900.0, false),
+    /** MOVE-128: 1 gates mov.vary to near a wall, a far shooter and 5-15 ticks after our reversal (0 when not set: ungated). */
+    MOV_VARY_GATE("mov.vary-gate", 0.0, 1.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

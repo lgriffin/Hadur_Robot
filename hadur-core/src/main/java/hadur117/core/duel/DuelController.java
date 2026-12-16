@@ -2028,6 +2028,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_END_PRICE)) surfMover.setEndPrice(c.get(Knob.MOV_END_PRICE, 0.0));
         if (c.has(Knob.MOV_VARY)) surfMover.setVary(c.get(Knob.MOV_VARY, 0.0));
         if (c.has(Knob.MOV_ESCAPE_FAR)) surfMover.setEscapeFar(c.get(Knob.MOV_ESCAPE_FAR, 0.0));
+        if (c.has(Knob.MOV_VARY_GATE)) surfMover.setVaryGate(c.get(Knob.MOV_VARY_GATE, 0.0) > 0);
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);

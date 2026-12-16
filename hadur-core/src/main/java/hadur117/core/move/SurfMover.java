@@ -764,7 +764,7 @@ public class SurfMover {
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
         // MOVE-126: the slow-down on the same side is rated like any option; taken when it prices under the orbit.
         boolean slowTaken = false;
-        if (vary > 0 && pick != SurfOption.STOP) {
+        if (vary > 0 && pick != SurfOption.STOP && slowGate(myState, surfWave, pick)) {
             slowMode = true;
             double slowRaw;
             try {
@@ -795,8 +795,10 @@ public class SurfMover {
             lastSurfDestination = null;
         } else {
             orders.maxVelocity(slowTaken ? Math.max(0.0, 8.0 - vary) : 8.0);
+            SurfOption before = lastSurfOption;
             lastSurfOption = takeClockwise
                 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+            if (before.direction != 0 && before != lastSurfOption) lastReversalTime = myState.time;
             chosen = lastSurfOption;
             lastSurfDestination = surfOptionDestinations.get(lastSurfOption);
             surfDest = lastSurfDestination;
@@ -1133,6 +1135,35 @@ public class SurfMover {
     /** MOVE-126: sets the speed dip of a driven leg (0 is off). */
     public void setVary(double dip) {
         this.vary = dip;
+    }
+
+    /** MOVE-128: when 1, the slow-down is rated only near a wall, with the shooter beyond ramming range, shortly after our reversal. */
+    private boolean varyGate;
+    /** MOVE-128: the tick of our last orbit-side change, Long.MIN_VALUE/2 before one. */
+    private long lastReversalTime = Long.MIN_VALUE / 2;
+    static final double GATE_WALL = 100.0;
+    static final double GATE_RANGE = 200.0;
+    static final int GATE_FROM = 5;
+    static final int GATE_TO = 15;
+    /** MOVE-128: gate counts for the trace. */
+    long gateOpen;
+    long gateShut;
+
+    /** MOVE-128: sets the near-wall, far-shooter, post-reversal gate on the slow-down. */
+    public void setVaryGate(boolean on) {
+        this.varyGate = on;
+    }
+
+    /** MOVE-128: whether the slow-down is rated now: under 100 px from a wall, shooter 200+ px off, 5 to 15 ticks after our reversal. */
+    boolean slowGate(RobotState me, Wave w, SurfOption pick) {
+        if (!varyGate) return true;
+        double wall = Math.min(Math.min(me.location.x, battleField.width - me.location.x),
+            Math.min(me.location.y, battleField.height - me.location.y));
+        long since = me.time - lastReversalTime;
+        boolean open = wall < GATE_WALL && w.sourceLocation.distance(me.location) >= GATE_RANGE
+            && since >= GATE_FROM && since <= GATE_TO;
+        if (open) gateOpen++; else gateShut++;
+        return open;
     }
 
     /** MOVE-126: the slow-down is priced as a fourth option: set while it is rated. */
