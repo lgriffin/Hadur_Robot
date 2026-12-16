@@ -1,12 +1,12 @@
 # Queue pc-nearmiss: progress
 
-Updated 2026-12-16 03:01:26 PC time (03:01 UTC), runner pid 98748.
+Updated 2026-12-16 03:15:27 PC time (03:15 UTC), runner pid 98748.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 13 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 3.5 h
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,40 +34,33 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**3909 of 4032 battles** (97%), 0 failed. Running 3.3 h, 1204 battles/h, about 6 min left (ends ~03:07 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.8 overall, first 100 14.2, last 100 10.7; engine disables 22.
+**4032 of 4032 battles** (100%), 0 failed. Running 3.5 h, 842 battles/h, about 0 min left (ends ~03:15 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.8 overall, first 100 14.2, last 100 10.0; engine disables 23.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 654 | 0 | 67.57 | - | - | - | 10.9 |
-| aa | 651 | 0 | 67.68 | +0.11 (7 robots) | ±0.63 | -0.85 .. +1.07 | 10.7 |
-| cp | 651 | 0 | 68.19 | +0.57 (7 robots) | ±0.80 | -0.66 .. +1.79 | 10.6 |
-| tp | 651 | 0 | 68.11 | +0.48 (7 robots) | ±0.97 | -1.01 .. +1.97 | 11.0 |
-| v3 | 651 | 0 | 67.35 | -0.28 (7 robots) | ±0.52 | -1.07 .. +0.51 | 10.9 |
-| v15 | 651 | 0 | 67.24 | -0.38 (7 robots) | ±0.22 | -0.72 .. -0.05 | 10.8 |
+| c | 672 | 0 | 67.57 | - | - | - | 10.8 |
+| aa | 672 | 0 | 67.62 | +0.06 (7 robots) | ±0.61 | -0.87 .. +0.98 | 10.6 |
+| cp | 672 | 0 | 68.20 | +0.60 (7 robots) | ±0.75 | -0.55 .. +1.76 | 10.6 |
+| tp | 672 | 0 | 68.10 | +0.51 (7 robots) | ±1.00 | -1.02 .. +2.04 | 11.0 |
+| v3 | 672 | 0 | 67.39 | -0.20 (7 robots) | ±0.52 | -1.00 .. +0.60 | 10.8 |
+| v15 | 672 | 0 | 67.27 | -0.33 (7 robots) | ±0.16 | -0.57 .. -0.09 | 10.9 |
 
 APS = mean difference over the robots read x 7 panel robots / 7 pairings.
-A/A: aa - c +0.11 pts over 7 robots; 1% band ±0.46 (inside).
+A/A: aa - c +0.06 pts over 7 robots; 1% band ±0.45 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 3909 |
+| `fails 30` | halt | ok | 0 failed of 4032 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 11.5 a battle over the last 24 (first 24: 19.9) |
+| `skips 60 over 24` | halt | ok | 8.1 a battle over the last 24 (first 24: 19.9) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 123 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-23:29:15 start prep
-23:29:18 progress pushed to origin claude/pc-nearmiss-progress (every 15 min)
-23:33:02 prep exit=0 in 227 s
-23:33:02 start livematch
-23:33:02 watching livematch: 3 stop rule(s)
-23:33:17 progress livematch: 1/248 (0%) battles, 256/h, ETA 58 min, 0 failed, skips 1.0/battle (last 100)
-23:46:15 livematch exit=0 in 792 s
 23:46:15 start scan
 23:46:15 watching scan: 4 stop rule(s)
 00:03:32 progress scan: 378/4032 (9%) battles, 1313/h, ETA 2.8 h, 0 failed, skips 10.6/battle (last 100), aa -1.14, cp -0.25, tp +0.10, v3 -0.20, v15 -0.65
@@ -76,4 +69,11 @@ Stopping now would leave 123 battles unrun (about 6 min); every battle already f
 01:34:24 progress scan: 2166/4032 (54%) battles, 1140/h, ETA 1.6 h, 0 failed, skips 9.6/battle (last 100), aa -0.11, cp +0.46, tp +0.28, v3 -0.22, v15 -0.15
 02:04:44 progress scan: 2712/4032 (67%) battles, 1074/h, ETA 1.2 h, 0 failed, skips 9.9/battle (last 100), aa -0.04, cp +0.46, tp +0.25, v3 -0.42, v15 -0.30
 02:35:06 progress scan: 3409/4032 (85%) battles, 1378/h, ETA 27 min, 0 failed, skips 12.0/battle (last 100), aa -0.04, cp +0.44, tp +0.42, v3 -0.34, v15 -0.34
+03:05:30 progress scan: 3987/4032 (99%) battles, 1138/h, ETA 2 min, 0 failed, skips 11.1/battle (last 100), aa +0.09, cp +0.52, tp +0.49, v3 -0.27, v15 -0.38
+03:15:16 scan exit=0 in 12541 s
+03:15:16 start read
+03:15:19 read exit=0 in 2 s
+03:15:19 start pr
+03:15:27 pr exit=0 in 8 s
+03:15:27 ALLDONE
 ```
