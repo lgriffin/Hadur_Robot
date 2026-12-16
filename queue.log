@@ -8,3 +8,7 @@
 16:01:21 livematch exit=0 in 923 s
 16:01:21 start pilot
 16:01:21 watching pilot: 3 stop rule(s)
+16:16:30 pilot exit=0 in 908 s
+16:16:30 start scan
+16:16:30 watching scan: 4 stop rule(s)
+16:16:44 progress scan: 0/2088 (0%) battles, 0 failed
