@@ -19,3 +19,7 @@
 22:46:06 skip prep (already exit=0)
 22:46:06 skip livematch (already exit=0)
 22:46:06 skip pilot (already exit=0)
+22:46:06 start scan
+22:46:06 watching scan: 4 stop rule(s)
+22:46:17 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
+22:48:10 progress scan: 7965/14016 (57%) battles, 0 failed, aa +0.18, bm -0.88, bb +2.27
