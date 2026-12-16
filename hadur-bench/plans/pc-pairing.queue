@@ -10,7 +10,7 @@
 # Read (tools/pairing_read.py, tested in CI): per robot, effects mover = bm - c, power = bp - bm, aim = bq - bm, whole = bb - c, in share and rounds won, paired by seed with the 95% interval; a robot holds an arm when its low end against c and aa is above 0.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. The hybrids and BeepBoop skip many turns by design, so the skips rule watches arm c only. The pilot (8 robots, 2 seeds) halts the
-# card with exit 3 when a hybrid is unsound: aa more than 2.5 share points from c, or a hybrid under 75% of c's rounds won (tools/pairing_read.py --validate). A pilot stop is a report and no restart without a go.
+# card with exit 3 when a hybrid is unsound: aa more than 2.5 share points from c, or bm/bq under 75% of c's rounds won (bp under 50%) (tools/pairing_read.py --validate). A pilot stop is a report and no restart without a go.
 # The read refuses a scan where under 95% of the 29 robots have every arm on 10 or more seeds. 29 x 6 x 12 = 2,088 scan battles: about 1 to 1.5 hours at the live turn time. A rerun needs a new work directory and new seeds.
 #
 # Steps for the PC session:
@@ -25,7 +25,7 @@ set W = work/pc-pairing
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-pairing.txt && bash hybrid/build-hybrid.sh --out $(pwd)/bisect && test -f bisect/hybrid.BeepMoveHadurGun_1.0.jar && test -f bisect/hybrid.BeepMoveBeepPowerHadurAim_1.0.jar && test -f bisect/hybrid.BeepMoveAimHadurPower_1.0.jar && test -f opponents/kc.mega.BeepBoop_2.0.jar && mkdir -p ${W}-prep && sed -n '2,9p' panel-pairing.txt > ${W}-pilot.txt
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-pairing.txt && bash hybrid/build-hybrid.sh --out $(pwd)/bisect && test -f bisect/hybrid.BeepMoveHadurGun_1.0.jar && test -f bisect/hybrid.BeepMoveBeepPowerHadurAim_1.0.jar && test -f bisect/hybrid.BeepMoveAimHadurPower_1.0.jar && test -f opponents/kc.mega.BeepBoop_2.0.jar && mkdir -p ${W}-prep && sed -n '3,10p' panel-pairing.txt > ${W}-pilot.txt
 
 livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 24200 --arms plans/livematch.arms --out ${W}-livematch --label pc-pairing-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pairing-livematch.md
   after: prep

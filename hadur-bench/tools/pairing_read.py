@@ -15,8 +15,8 @@ Per robot with a 95% interval over seeds, and pooled over robots (interval over 
 
 Usage: pairing_read.py ARMS.tsv [--out REPORT.md] [--tsv PER_ROBOT.tsv] [--min-seeds 10] [--expect-panel N]
        pairing_read.py ARMS.tsv --validate [--expect-opps N] [--expect-seeds S]
---validate (the pilot): exit 3 when the hybrids are unsound: aa more than 2.5 share points from c, or a hybrid
-arm winning under 75% of c's rounds (a wiring fault such as the reverse hybrid's 17 of 35 against 30).
+--validate (the pilot): exit 3 when the hybrids are unsound: aa more than 2.5 share points from c, or bm/bq
+winning under 75% of c's rounds (bp under 50%: it plays BeepBoop's power, which can cost rounds on a power-copy robot) (a wiring fault such as the reverse hybrid's 17 of 35 against 30).
 """
 import argparse
 import csv
@@ -110,7 +110,8 @@ def validate(data, expect_opps, expect_seeds):
         cw = sum(r["c_won"] for r in rows) / len(rows)
         for a in HYBRIDS:
             w = sum(r[a + "_won"] for r in rows) / len(rows)
-            if cw > 0 and w < 0.75 * cw:
+            floor = 0.5 if a == "bp" else 0.75  # bp plays BeepBoop's bullet power: a real effect, so only a collapse is a fault
+            if cw > 0 and w < floor * cw:
                 problems.append("%s wins %.1f rounds against c's %.1f" % (a, w, cw))
     return problems
 
