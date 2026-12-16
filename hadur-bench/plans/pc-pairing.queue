@@ -1,0 +1,56 @@
+# pc-pairing (BENCH-454): the pairing bisect of the learner plan (ledger C7, stage 3). A measurement: no robot change, nothing ships, nothing is uploaded.
+# Arms (plans/pc-pairing.arms): c master 3.26, aa its A/A copy, bm BeepBoop 2.0's movement under our aim and power, bp its movement and bullet power under our aim, bq its movement and aim under our bullet power, bb BeepBoop played whole.
+# The hybrids (hadur-bench/hybrid, a bench-only measuring stick built by prep into git-ignored bisect/) are wire-checked on the cloud: power distribution from truth logs, skips 30 to 45 a battle. Panel: panel-pairing.txt, 29 robots = the 24 where BeepBoop's
+# whole play led by 5 or more and its mover alone carried at most 7% of the lead on the 7 Dec transplant, plus five no-gain learners of the gap read. 12 fresh seeds from 2100000, 35 rounds, the live turn time.
+#
+# Why it should win (the PC card rule; ledger C7): on these robots the mover alone does not carry BeepBoop's lead, and the pooled screens of single movement knobs found nothing. The learner plan asks which pairing does: movement with its power
+# (bp - bm), movement with its aim (bq - bm). Gate (the learner plan): rounds won, where master wins 30.3 of 35 on the learners and BeepBoop 33.3 (about 1.5 share points a round); a pairing that closes at least half of that on a robot is a candidate whole-system line for it.
+# The reverse hybrid is not in this card (its energy read is separate).
+#
+# Read (tools/pairing_read.py, tested in CI): per robot, effects mover = bm - c, power = bp - bm, aim = bq - bm, whole = bb - c, in share and rounds won, paired by seed with the 95% interval; a robot holds an arm when its low end against c and aa is above 0.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. The hybrids and BeepBoop skip many turns by design, so the skips rule watches arm c only. The pilot (8 robots, 2 seeds) halts the
+# card with exit 3 when a hybrid is unsound: aa more than 2.5 share points from c, or bm/bq under 75% of c's rounds won (bp under 50%) (tools/pairing_read.py --validate). A pilot stop is a report and no restart without a go.
+# The read refuses a scan where under 95% of the 29 robots have every arm on 10 or more seeds. 29 x 6 x 12 = 2,088 scan battles: about 1 to 1.5 hours at the live turn time. A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-pairing --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
+set W = work/pc-pairing
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-pairing.txt && bash hybrid/build-hybrid.sh --out $(pwd)/bisect && test -f bisect/hybrid.BeepMoveHadurGun_1.0.jar && test -f bisect/hybrid.BeepMoveBeepPowerHadurAim_1.0.jar && test -f bisect/hybrid.BeepMoveAimHadurPower_1.0.jar && test -f opponents/kc.mega.BeepBoop_2.0.jar && mkdir -p ${W}-prep && sed -n '3,10p' panel-pairing.txt > ${W}-pilot.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 24200 --arms plans/livematch.arms --out ${W}-livematch --label pc-pairing-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pairing-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 2095000 --arms plans/pc-pairing.arms --out ${W}-pilot --label pc-pairing-pilot --shuffle-jobs && python3 tools/pairing_read.py ${W}-pilot/arms.tsv --validate --expect-opps 8 --expect-seeds 2
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-pairing.txt --seeds 12 --seed-base 2100000 --arms plans/pc-pairing.arms --out ${W}-scan --label pc-pairing --shuffle-jobs
+  after: pilot
+  watch: field=29
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/pairing_read.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 29 --out ${OUT}/$(date +%Y-%m-%d)_pc-pairing-read.md --tsv ${OUT}/pc-pairing-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-pairing-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pairing-arms.tsv.gz
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-pairing-results "Pairing bisect: BeepBoop's mover with its power and with its aim, per robot" ${OUT}/pc-pairing-livematch.md ${OUT}/*_pc-pairing-read.md ${OUT}/pc-pairing-per-robot.tsv ${OUT}/pc-pairing-multiarm.md ${OUT}/pc-pairing-arms.tsv.gz
+  after: read
