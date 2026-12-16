@@ -1,6 +1,6 @@
 {
  "plan": "pc-gap-cover",
- "updated": 1797403724.5551217,
+ "updated": 1797404012.3506205,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,14 +15,22 @@
    "end": "2026-12-16T05:33:17"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-16T05:33:17"
+   "status": "done",
+   "exit": 0,
+   "seconds": 4805,
+   "end": "2026-12-16T06:53:23"
   },
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1,
+   "end": "2026-12-16T06:53:25"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-16T06:53:32"
   }
  },
  "watched": [
@@ -100,8 +108,8 @@
   {
    "step": "scan",
    "started": 1797399197.9906132,
-   "updated": 1797403724.436288,
-   "elapsed": 4526.44567489624,
+   "updated": 1797404003.0969422,
+   "elapsed": 4805.106328964233,
    "expected": 1920,
    "panel": 20,
    "field": 20,
@@ -109,80 +117,80 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 479,
+     "battles": 480,
      "failed": 0,
-     "level": 74.74679710144927,
-     "skips": 10.012526096033403,
-     "fresh": 479,
-     "scored": 479,
+     "level": 74.75220833333333,
+     "skips": 10.010416666666666,
+     "fresh": 480,
+     "scored": 480,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 478,
+     "battles": 480,
      "failed": 0,
-     "level": 74.71289772727273,
-     "skips": 10.083682008368202,
-     "fresh": 478,
-     "scored": 478,
-     "diff": -0.033899374176548494,
+     "level": 74.7136875,
+     "skips": 10.0875,
+     "fresh": 480,
+     "scored": 480,
+     "diff": -0.03852083333333382,
      "n": 20,
-     "ci95": 0.39083745945919945,
-     "half_stop": 0.5982206012130604,
+     "ci95": 0.3920242595997466,
+     "half_stop": 0.6000371320404285,
      "scale": 1.0
     },
     {
      "arm": "cp",
-     "battles": 479,
+     "battles": 480,
      "failed": 0,
-     "level": 73.88698007246377,
-     "skips": 10.041753653444676,
-     "fresh": 479,
-     "scored": 479,
-     "diff": -0.8431379830917848,
+     "level": 73.89564583333333,
+     "skips": 10.041666666666666,
+     "fresh": 480,
+     "scored": 480,
+     "diff": -0.8373020833333307,
      "n": 20,
-     "ci95": 0.721846416287695,
-     "half_stop": 1.1048669637056554,
+     "ci95": 0.722833992719289,
+     "half_stop": 1.1063785602846261,
      "scale": 1.0
     },
     {
      "arm": "tp",
-     "battles": 478,
+     "battles": 480,
      "failed": 0,
-     "level": 74.46014583333333,
-     "skips": 10.127615062761507,
-     "fresh": 478,
-     "scored": 478,
-     "diff": -0.26997222222221995,
+     "level": 74.4530625,
+     "skips": 10.122916666666667,
+     "fresh": 480,
+     "scored": 480,
+     "diff": -0.27988541666666505,
      "n": 20,
-     "ci95": 0.7026437788423958,
-     "half_stop": 1.0754751716975446,
+     "ci95": 0.6987352864542884,
+     "half_stop": 1.0694927853892169,
      "scale": 1.0
     }
    ],
    "aa": {
-    "diff": -0.033899374176548494,
-    "ci": 0.39083745945919945,
+    "diff": -0.03852083333333382,
+    "ci": 0.3920242595997466,
     "n": 20,
-    "band": 0.5337574479748056,
+    "band": 0.5329225084381405,
     "ok": true,
-    "band_stop": 0.6206481953195414
+    "band_stop": 0.6196773353931866
    },
    "warnings": [],
-   "battles": 1914,
+   "battles": 1920,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 1314.0,
-   "eta": 16.43835616438356,
-   "fraction": 0.996875,
-   "last_battle_age": 39.10784029960632,
+   "rate": 1100.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 8.886162519454956,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1914"
+     "detail": "0 failed of 1920"
     },
     {
      "rule": "dead 8",
@@ -200,11 +208,11 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 1 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 10.066353187042843,
-   "skips_last100": 9.89
+   "skips_mean": 10.065625,
+   "skips_last100": 9.95
   }
  ]
 }
