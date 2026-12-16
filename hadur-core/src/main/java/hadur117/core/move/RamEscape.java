@@ -286,10 +286,10 @@ public final class RamEscape {
 
     /** MOVE-148: ticks the rule heading chosen at first contact (inside 50 px) is held (0 off). */
     private int holdTicks;
-    private long holdUntil = -1;
-    private long holdCool = -1;
-    private int holdSide;
-    private double holdHead;
+    private long fcUntil = -1;
+    private long fcCool = -1;
+    private int fcSide;
+    private double fcHead;
 
     public void setHold(double n) {
         holdTicks = (int) n;
@@ -427,13 +427,13 @@ public final class RamEscape {
         }
         if (holdTicks > 0) {
             double dd = me.location.distance(enemy.location);
-            if (me.time < holdUntil && ruleSide == holdSide) {
-                want = holdHead;
-            } else if (dd < 50 && me.time > holdCool) {
-                holdHead = want;
-                holdSide = ruleSide;
-                holdUntil = me.time + holdTicks;
-                holdCool = holdUntil + 10;
+            if (me.time < fcUntil && ruleSide == fcSide) {
+                want = fcHead;
+            } else if (dd < 50 && me.time > fcCool) {
+                fcHead = want;
+                fcSide = ruleSide;
+                fcUntil = me.time + holdTicks;
+                fcCool = fcUntil + 10;
             }
         }
         ruleLast = want;
