@@ -10,3 +10,5 @@
 19:42:30 watching lock: 4 stop rule(s)
 19:47:37 STOP lock by rule skips 60 over 24: 88.2 a battle over the last 24 (first 24: 88.3); 25 battles fought and kept, 1127 battles left unrun (about 3.8 h)
 19:47:46 lock exit=75 in 315 s (halted, skips 60 over 24)
+19:47:48 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1908
+19:47:52 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
