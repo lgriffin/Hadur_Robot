@@ -295,6 +295,15 @@ public final class RamEscape {
         holdTicks = (int) n;
     }
 
+    /** MOVE-149: rule angle ramps to this many degrees over 14 ticks after first contact (inside 45 px), window 30 ticks (0 off). */
+    private double leaveDeg;
+    private long leaveFrom = -1000;
+    private long leaveCool = -1;
+
+    public void setLeave(double d) {
+        leaveDeg = d;
+    }
+
     public void setTrace(java.util.function.Consumer<String> t) {
         trace = t;
     }
@@ -410,6 +419,18 @@ public final class RamEscape {
         double angle = ruleAngle;
         // MOVE-145: inside contactPx of the charger the rule runs contactDeg off the bearing instead, further away.
         if (contactDeg > 0 && me.location.distance(enemy.location) < contactPx) angle = Math.toRadians(contactDeg);
+        if (leaveDeg > 0) {
+            double dl = me.location.distance(enemy.location);
+            if (dl < 45 && me.time > leaveCool) {
+                leaveFrom = me.time;
+                leaveCool = me.time + 70;
+            }
+            long age = me.time - leaveFrom;
+            if (age >= 0 && age <= 30) {
+                double f = Math.min(1.0, age / 14.0);
+                angle = angle + (Math.toRadians(leaveDeg) - angle) * f;
+            }
+        }
         double want = bendFromWall(me, enemy, toEnemy + ruleSide * angle);
         if (latchPx > 0) {
             // MOVE-144: inside latchPx of the charger the heading is held where it was when it came that close, so the

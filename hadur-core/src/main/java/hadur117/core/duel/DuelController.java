@@ -2099,6 +2099,7 @@ public final class DuelController {
         ramEscape.setLatch(c.get(Knob.MOV_RAM_LATCH, 0.0));
         ramEscape.setKeep(c.get(Knob.MOV_RAM_KEEP, 0.0));
         ramEscape.setHold(c.get(Knob.MOV_RAM_HOLD, 0.0));
+        ramEscape.setLeave(c.get(Knob.MOV_RAM_LEAVE, 0.0));
         ramEscape.setTrace(c.on(Knob.MOV_RAM_TRACE, false) ? telemetry::emit : null);
         ramEscape.setWeave(c.get(Knob.MOV_RAM_WEAVE, 0.0));
         ramEscape.setRipple(c.get(Knob.MOV_RAM_RIPPLE, 0.0));
