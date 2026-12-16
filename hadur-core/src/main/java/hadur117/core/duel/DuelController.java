@@ -2043,6 +2043,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAM_BEND)) ramEscape.setBendRun(c.get(Knob.MOV_RAM_BEND, 0.0));
         if (c.has(Knob.MOV_RAM_SIDE)) ramEscape.setModelSide(c.get(Knob.MOV_RAM_SIDE, 0.0) > 0);
         if (c.has(Knob.MOV_RAM_BRAKE)) ramEscape.setBrake((int) c.get(Knob.MOV_RAM_BRAKE, 0.0));
+        if (c.has(Knob.MOV_RAM_OPEN)) ramEscape.setOpen((int) c.get(Knob.MOV_RAM_OPEN, 0.0));
         if (c.has(Knob.MOV_RAM_HOLD)) ramEscape.setHold(c.get(Knob.MOV_RAM_HOLD, 0.0));
         if (c.has(Knob.MOV_RAM_TURN)) ramEscape.setTurn(c.get(Knob.MOV_RAM_TURN, 0.0), c.has(Knob.MOV_RAM_TURN_TICKS) ? (int) c.get(Knob.MOV_RAM_TURN_TICKS, 10.0) : 10);
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));

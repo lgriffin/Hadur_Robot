@@ -152,6 +152,7 @@ public enum Knob {
     /** MOVE-134: ticks the turn lasts (10 when not set). */
     MOV_RAM_TURN_TICKS("mov.ram-turn-ticks", 1.0, 30.0, false),
     MOV_RAM_HOLD("mov.ram-hold", 0.0, 60.0, false),
+    MOV_RAM_OPEN("mov.ram-open", 0.0, 200.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
