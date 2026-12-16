@@ -1,6 +1,6 @@
 {
  "plan": "pc-gap-read",
- "updated": 1797397293.558601,
+ "updated": 1797398202.2284503,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,11 +15,14 @@
    "end": "2026-12-16T03:29:41"
   },
   "scan": {
-   "status": "running",
-   "start": "2026-12-16T03:29:41"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6194,
+   "end": "2026-12-16T05:12:56"
   },
   "read": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-16T05:12:56"
   },
   "pr": {
    "status": "pending"
@@ -103,8 +106,8 @@
   {
    "step": "scan",
    "started": 1797391781.3439848,
-   "updated": 1797397293.2817855,
-   "elapsed": 5511.937800645828,
+   "updated": 1797397975.9763992,
+   "elapsed": 6194.632414340973,
    "expected": 2160,
    "panel": 20,
    "field": 20,
@@ -112,69 +115,69 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 658,
+     "battles": 720,
      "failed": 0,
-     "level": 70.29913780399143,
-     "skips": 9.889057750759878,
-     "fresh": 658,
-     "scored": 658,
+     "level": 70.2737361111111,
+     "skips": 9.9,
+     "fresh": 720,
+     "scored": 720,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 664,
+     "battles": 720,
      "failed": 0,
-     "level": 70.3395692328686,
-     "skips": 9.968373493975903,
-     "fresh": 664,
-     "scored": 664,
-     "diff": 0.04043142887716833,
+     "level": 70.34618055555555,
+     "skips": 9.945833333333333,
+     "fresh": 720,
+     "scored": 720,
+     "diff": 0.0724444444444444,
      "n": 20,
-     "ci95": 0.47063316108296016,
-     "half_stop": 0.7203568792086125,
+     "ci95": 0.4702656102159589,
+     "half_stop": 0.7197943013509575,
      "scale": 1.0
     },
     {
      "arm": "bb",
-     "battles": 663,
+     "battles": 720,
      "failed": 0,
-     "level": 79.94453289045077,
-     "skips": 0.5444947209653092,
-     "fresh": 663,
-     "scored": 663,
-     "diff": 9.625184331418177,
+     "level": 79.93958333333333,
+     "skips": 0.5319444444444444,
+     "fresh": 720,
+     "scored": 720,
+     "diff": 9.629625,
      "n": 20,
-     "ci95": 0.97238813790224,
-     "half_stop": 1.488349190666694,
+     "ci95": 0.9612238354749476,
+     "half_stop": 1.4712609726657362,
      "scale": 1.0
     }
    ],
    "aa": {
-    "diff": 0.04043142887716833,
-    "ci": 0.47063316108296016,
+    "diff": 0.0724444444444444,
+    "ci": 0.4702656102159589,
     "n": 20,
-    "band": 0.4541386089609348,
+    "band": 0.435129406039169,
     "ok": true,
-    "band_stop": 0.7203568792086125,
+    "band_stop": 0.7197943013509575,
     "band_from": "observed spread"
    },
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 717 h before this step started: check it is not stale"
    ],
-   "battles": 1985,
+   "battles": 2160,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 1274.0,
-   "eta": 494.50549450549454,
-   "fraction": 0.9189814814814815,
-   "last_battle_age": 2.834615707397461,
+   "rate": 1154.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 10.813953161239624,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1985"
+     "detail": "0 failed of 2160"
     },
     {
      "rule": "dead 8",
@@ -195,8 +198,41 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 6.794458438287154,
-   "skips_last100": 6.4
+   "skips_mean": 6.792592592592593,
+   "skips_last100": 6.91
+  },
+  {
+   "step": "read",
+   "started": 1797397976.08506,
+   "updated": 1797398202.2269025,
+   "elapsed": 226.14184260368347,
+   "expected": null,
+   "panel": null,
+   "field": null,
+   "multiarm": true,
+   "arms": [],
+   "aa": null,
+   "warnings": [
+    "jobs are in set order (no --shuffle-jobs): running means read the set's first robots"
+   ],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 226.14184260368347,
+   "rules": [
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 4 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
   }
  ]
 }

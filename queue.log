@@ -11,3 +11,6 @@
 03:46:49 progress scan: 371/2160 (17%) battles, 1299/h, ETA 1.4 h, 0 failed, skips 7.1/battle (last 100), aa -0.29, bb +9.36
 04:17:06 progress scan: 1038/2160 (48%) battles, 1318/h, ETA 51 min, 0 failed, skips 6.7/battle (last 100), aa +0.19, bb +9.63
 04:47:24 progress scan: 1683/2160 (78%) battles, 1282/h, ETA 22 min, 0 failed, skips 7.2/battle (last 100), aa -0.00, bb +9.61
+05:12:56 scan exit=0 in 6194 s
+05:12:56 start read
+05:12:56 watching read: 1 stop rule(s)
