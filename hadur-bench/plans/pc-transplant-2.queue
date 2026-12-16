@@ -1,0 +1,58 @@
+# pc-transplant-2 (BENCH-451): the 7 December transplant (pc-transplant) rerun on today's master, per robot, with the held-out portfolio read. A measurement: no robot change, nothing ships, nothing is uploaded.
+# Arms (plans/pc-transplant-2.arms): c master 3.26, aa its A/A copy, bm BeepBoop 2.0's movement under Hadur's gun, power and radar (hadur-bench/hybrid, a bench-only measuring stick built by prep from the rumble jar into
+# git-ignored bisect/), bb BeepBoop played whole. The reverse hybrid (our mover under its gun and power) is left out until its energy read is done. Panel: panel-transplant-2.txt, 292 robots = the 145 where bm led master by 2 or more
+# on the 7 Dec run (3-seed mean), the 116 where bb led by 5 or more, and the learner class (panel-learners-flat.txt and the 20 of panel-gap-read.txt) that run played. 12 fresh seeds from 1980000, 35 rounds, the live turn time.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C7): the 7 Dec run was closed on its pooled number (bm 1.3 below master over 679 robots) and never read per robot. Read per robot on its own data, with the pick made on two seeds
+# and scored on the third (which took no part in the pick), bm is worth +0.67 share per panel robot on 137 picked robots (95% +0.48 to +0.87), and the same rule on master's A/A copy gives +0.005. That run played Hadur 3.25.1; lines banked since
+# on shielders and chargers will have taken part of it, so this card measures what is left. Gate (the learner plan): bm gain per panel robot above +0.15 with a low end above 0. Under the gate the mover lines are already harvested and the effort
+# goes to the pairing bisect and the power design. Over it, the next stage makes the mover a per-robot line.
+#
+# Read (tools/transplant_portfolio.py, tested in CI): per robot, bm and bb against c and aa paired by seed with the 95% low end; a robot holds when both low ends are above 0. Portfolio: for every held-out seed and every pair of the other
+# seeds, bm is picked for a robot when it leads c and aa by 2 or more on the pair, and the gain is bm - c on the held-out seed; gain per panel robot with a bootstrap over robots, plus bb and the A/A control (aa as X, which must read near 0).
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. The hybrid and BeepBoop skip many turns by design, so the skips rule watches arm c only. The pilot
+# (40 robots, 2 seeds, 400 battles, with a fifth arm hp = Hadur built the hybrids' way) halts the card with exit 3 when the hybrid is unsound: aa or hp more than 2.5 share points from c, or bm under 75% of c's share (tools/transplant_portfolio.py --validate). A pilot stop is a report and no restart without a go.
+# The read refuses a scan where under 95% of the 292 robots have every arm on 10 or more seeds (a short scan cannot change the denominator unnoticed). 292 x 4 x 12 = 14,016 scan battles plus 248 live-match battles: about 4 to 5 hours at the live turn time. A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-transplant-2 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
+set W = work/pc-transplant-2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && ./fetch-opponents.sh --set panel-transplant-2.txt && bash hybrid/build-hybrid.sh && test -f bisect/hybrid.BeepMoveHadurGun_1.0.jar && test -f bisect/hybrid.HadurPlain_1.0.jar && test -f opponents/kc.mega.BeepBoop_2.0.jar && mkdir -p ${W}-prep && sed -n '2,41p' panel-transplant-2.txt > ${W}-pilot.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seeds 4 --seed-base 24200 --arms plans/livematch.arms --out ${W}-livematch --label pc-transplant-2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-transplant-2-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 1975000 --arms plans/pc-transplant-2-pilot.arms --out ${W}-pilot --label pc-transplant-2-pilot --shuffle-jobs && python3 tools/transplant_portfolio.py ${W}-pilot/arms.tsv --validate --require-hp --expect-opps 40 --expect-seeds 2
+  after: livematch
+  watch: field=40
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-transplant-2.txt --seeds 12 --seed-base 1980000 --arms plans/pc-transplant-2.arms --out ${W}-scan --label pc-transplant-2 --shuffle-jobs
+  after: pilot
+  watch: field=292
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c
+  stop: stall 30m
+
+read | python3 tools/transplant_portfolio.py ${W}-scan/arms.tsv --min-seeds 10 --expect-panel 292 --out ${OUT}/$(date +%Y-%m-%d)_pc-transplant-2-read.md --tsv ${OUT}/pc-transplant-2-per-robot.tsv && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-transplant-2-multiarm.md && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-transplant-2-arms.tsv.gz
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-transplant-2-results "Transplant rerun on today's master: BeepBoop's mover under our gun, per robot and held out" ${OUT}/pc-transplant-2-livematch.md ${OUT}/*_pc-transplant-2-read.md ${OUT}/pc-transplant-2-per-robot.tsv ${OUT}/pc-transplant-2-multiarm.md ${OUT}/pc-transplant-2-arms.tsv.gz
+  after: read
