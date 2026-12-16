@@ -186,6 +186,11 @@ public class SurfMover {
     private double wallJit;
     private boolean wallArc;
     private boolean wallRev;
+    private double driveStickPx = -1;
+    public void setDriveStick(double px) { driveStickPx = px; }
+    private double driveStick(Point2D.Double loc) {
+        return driveStickPx > 0 && nearWall(loc, 100.0) ? driveStickPx : wallStick;
+    }
     private double meaStick = MEA_WALL_STICK;
     public void setMeaStick(double px) { meaStick = Math.max(10.0, Math.min(160.0, px)); }
     public void setWallRev(boolean on) { wallRev = on; }
@@ -835,7 +840,7 @@ public class SurfMover {
         // the orbit's side, reversing rather than turning more than 90 degrees.
         double goAngle = DiaUtils.absoluteBearing(myState.location, surfDest);
         goAngle = battleField.wallSmoothing(myState.location, goAngle,
-            lastSurfOption.direction, wallStick);
+            lastSurfOption.direction, driveStick(myState.location));
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
@@ -1318,7 +1323,7 @@ public class SurfMover {
                 lastSurfDestination = null;
                 moveCtrl.publishPlan(stopChain);
                 double stopAngle = DiaUtils.absoluteBearing(myState.location, stopDestination);
-                stopAngle = battleField.wallSmoothing(myState.location, stopAngle, lastSurfOption.direction, wallStick);
+                stopAngle = battleField.wallSmoothing(myState.location, stopAngle, lastSurfOption.direction, driveStick(myState.location));
                 DiaUtils.setBackAsFront(orders, myState.heading, stopAngle);
                 return;
             }
@@ -1343,7 +1348,7 @@ public class SurfMover {
         stopDestination = null;
         moveCtrl.publishPlan(planChain);
         double goAngle = DiaUtils.absoluteBearing(myState.location, dest);
-        goAngle = battleField.wallSmoothing(myState.location, goAngle, option.direction, wallStick);
+        goAngle = battleField.wallSmoothing(myState.location, goAngle, option.direction, driveStick(myState.location));
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
@@ -1790,7 +1795,7 @@ public class SurfMover {
                                     double maxVelocity, SurfOption smoothOption) {
         double goAngle = battleField.wallSmoothing(state.location,
             DiaUtils.absoluteBearing(state.location, surfDest),
-            smoothOption.direction, wallStick);
+            smoothOption.direction, driveStick(state.location));
         return predictor.nextLocation(state, maxVelocity, goAngle, false);
     }
 

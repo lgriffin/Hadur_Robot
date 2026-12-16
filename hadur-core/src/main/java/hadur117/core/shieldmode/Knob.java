@@ -100,6 +100,7 @@ public enum Knob {
     MOV_WALL_ARC("mov.wall-arc", 0.0, 1.0, false),
     MOV_WALL_REV("mov.wall-rev", 0.0, 1.0, false),
     MOV_MEA_STICK("mov.mea-stick", 10.0, 160.0, false),
+    MOV_DRIVE_STICK("mov.drive-stick", 10.0, 160.0, false),
     /** CONF-3: the base of the surf's distancing factor; higher punishes closing in harder (2.5 when not set). */
     MOV_CLOSE_COST("mov.close-cost", 1.5, 4.0, false),
     /** CONF-3: the share of the current way's danger the other way must be under before the steady orbit reverses (0.5 when not set; acts only where the steady orbit is on). */
