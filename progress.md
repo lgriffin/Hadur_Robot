@@ -1,6 +1,6 @@
 # Queue pc-locks87: progress
 
-Updated 2026-12-16 10:48:10 PC time (10:48 UTC), runner pid 175980.
+Updated 2026-12-16 11:03:19 PC time (11:03 UTC), runner pid 175980.
 
 - `prep` done, exit 0 in 5 min
 - `livematch` done, exit 0 in 10 min
@@ -36,25 +36,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**8 of 1248 battles** (1%), 0 failed. Running 0 min, 1427 battles/h, about 52 min left (ends ~11:40 PC time). Last battle 0 min ago.
-Skipped turns a battle: 24.5 overall, first 8 24.5, last 8 24.5; engine disables 0.
+**589 of 1248 battles** (47%), 0 failed. Running 15 min, 2281 battles/h, about 17 min left (ends ~11:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 21.1 overall, first 100 23.3, last 100 13.8; engine disables 42.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 4 | 0 | 81.27 | - | - | - | 23.8 |
-| aa | 4 | 0 | 83.44 | +0.02 (1 robots) | - | - | 25.2 |
+| c | 295 | 0 | 79.09 | - | - | - | 21.2 |
+| aa | 294 | 0 | 78.65 | -0.00 (13 robots) | ±0.01 | -0.01 .. +0.00 | 21.0 |
 
 APS = mean difference over the robots read x 13 panel robots / 1217 pairings.
-A/A: aa - c +2.17 pts over 1 robots; 1% band ±5.84 (inside).
+A/A: aa - c -0.44 pts over 13 robots; 1% band ±0.68 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 8 |
+| `fails 30` | halt | ok | 0 failed of 589 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | waiting | 8 of 24 battles to read |
+| `skips 60 over 24` | halt | ok | 16.1 a battle over the last 24 (first 24: 23.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1240 battles unrun (about 52 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 659 battles unrun (about 17 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
