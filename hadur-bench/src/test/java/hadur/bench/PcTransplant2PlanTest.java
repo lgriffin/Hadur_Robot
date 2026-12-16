@@ -1,0 +1,41 @@
+package hadur.bench;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** BENCH-451: the pc-transplant-2 card (plans/pc-transplant-2.queue). */
+class PcTransplant2PlanTest {
+
+    @Test
+    @Tag("BENCH-451")
+    @DisplayName("pc-transplant-2: four arms on its own panel, 12 seeds from 1980000 after a pilot that validates the hybrid; a results PR")
+    void cardIsComplete() throws IOException {
+        String queue = Files.readString(Path.of("plans/pc-transplant-2.queue"));
+        String arms = Files.readString(Path.of("plans/pc-transplant-2.arms"));
+        String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
+            .replaceAll("(?s).*<robot.release>(.*?)</robot.release>.*", "$1");
+        assertTrue(queue.contains("set V = " + version + "\n"), "the card builds the current release");
+        for (String a : List.of("c", "aa", "bm", "bb")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
+        assertTrue(queue.contains("--set panel-transplant-2.txt --seeds 12 --seed-base 1980000 --arms plans/pc-transplant-2.arms"));
+        long robots = Files.readString(Path.of("panel-transplant-2.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
+        assertTrue(robots >= 250 && robots <= 320, "about 250 to 300 robots, got " + robots);
+        assertTrue(queue.contains("watch: field=" + robots), "the scan watch counts the panel");
+        assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-transplant-2.queue", queue), "BENCH-245 timing rule");
+        assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: pilot")
+            && queue.contains("  after: scan") && queue.contains("  after: read"), "chain");
+        assertTrue(queue.contains("transplant_portfolio.py ${W}-pilot/arms.tsv --validate"), "pilot validates the hybrid");
+        assertTrue(queue.contains("transplant_portfolio.py ${W}-scan/arms.tsv --out"), "per-robot and portfolio read");
+        assertTrue(queue.contains("open_results_pr.sh claude/pc-transplant-2-results"));
+        assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
+        assertTrue(queue.contains("set W = work/pc-transplant-2\n"));
+        assertTrue(arms.contains("opponents/kc.mega.BeepBoop_2.0.jar") && arms.contains("bisect/hybrid.BeepMoveHadurGun_1.0.jar"));
+    }
+}
