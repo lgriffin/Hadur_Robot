@@ -147,6 +147,10 @@ public enum Knob {
     MOV_RAM_SIDE("mov.ram-side", 0.0, 1.0, false),
     /** MOVE-133: ticks the escape brakes from the tick a 90+ px charger shot leaves (0 when not set: off). */
     MOV_RAM_BRAKE("mov.ram-brake", 0.0, 12.0, false),
+    /** MOVE-134: degrees the escape's run angle turns away from the charger from the tick its 90+ px shot leaves (0 when not set: off). */
+    MOV_RAM_TURN("mov.ram-turn", 0.0, 60.0, false),
+    /** MOVE-134: ticks the turn lasts (10 when not set). */
+    MOV_RAM_TURN_TICKS("mov.ram-turn-ticks", 1.0, 30.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

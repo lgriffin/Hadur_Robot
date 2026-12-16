@@ -239,6 +239,21 @@ public final class RamEscape {
 
     /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
     private double speedDip;
+    /** MOVE-134: degrees the run angle turns away from the charger from the tick its shot leaves, 0 off. */
+    private double turnDeg;
+    private int turnTicks = 10;
+    private boolean turned;
+
+    /** MOVE-134: sets the turn (0 is off) and how many ticks it lasts. */
+    public void setTurn(double degrees, int ticks) {
+        this.turnDeg = degrees;
+        this.turnTicks = ticks;
+    }
+
+    /** MOVE-134: whether the last rule heading carried the turn, for the trace. */
+    public boolean turned() {
+        return turned;
+    }
     /** MOVE-133: ticks of braking from the tick the charger's shot leaves, 0 off. */
     private int brakeTicks;
     private long brakeFrom = Long.MIN_VALUE;
@@ -420,6 +435,13 @@ public final class RamEscape {
             int phase = (int) ((me.time - bendFireAt) / BEND_PERIOD) % 2;
             angle += (phase == 0 ? 1 : -1) * Math.toRadians(bendDeg);
             bent = true;
+        }
+        // MOVE-134: from the tick the shot leaves, the run angle turns further from the charger by turnDeg for turnTicks.
+        turned = false;
+        if (turnDeg > 0 && me.time >= bendFireAt && me.time < bendFireAt + turnTicks
+                && me.location.distance(enemy.location) >= BRAKE_MIN_DIST) {
+            angle += Math.toRadians(turnDeg);
+            turned = true;
         }
         double want = toEnemy + ruleSide * angle;
         ruleLast = want;
