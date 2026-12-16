@@ -58,8 +58,9 @@ EDITS = [
         "        double payable = PowerPolicy.payable(bulletPower, in.energy());\n"
         "        if (!Double.isNaN(payable)) bulletPower = payable;\n"
         "        hadur117.core.HybridHooks.hadurPower = bulletPower;\n"
-        "        if (hadur117.core.HybridHooks.POWER != null) {\n"
-        "            bulletPower = hadur117.core.HybridHooks.POWER.applyAsDouble(bulletPower);\n"
+        "        if (hadur117.core.HybridHooks.POWER != null && !Double.isNaN(payable)) {\n"
+        "            double swapped = PowerPolicy.payable(hadur117.core.HybridHooks.POWER.applyAsDouble(bulletPower), in.energy());\n"
+        "            if (!Double.isNaN(swapped)) bulletPower = swapped;\n"
         "        }\n",
     ),
     # External movement: Hadur's shield needs Hadur's body, so it never starts.
