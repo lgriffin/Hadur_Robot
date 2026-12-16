@@ -163,6 +163,20 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-29")
+    @DisplayName("the lead-linked floor is off unless a config sets it, rises with the energy lead, and the knobs keep their ranges")
+    void leadFloorIsOffUnlessSet() {
+        Seen plain = play(List.of("config: pow.gap=0 a.B"), 1);
+        Seen same = play(List.of("config: pow.gap=0,pow.lead-slope=0.02 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.lead-slope=0.02,pow.lead-base=0.3"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.lead-slope=0.5"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.lead-base=0.05"), "under the range");
+        assertEquals(0.3, hadur117.core.policy.PowerPolicy.leadFloor(0.3, 0.02, 50, 60), 1e-9, "no floor rise without a lead");
+        assertEquals(0.7, hadur117.core.policy.PowerPolicy.leadFloor(0.3, 0.02, 80, 60), 1e-9, "0.3 plus 0.02 for 20 of lead");
+    }
+
+    @Test
     @Tag("POW-28")
     @DisplayName("bait and rhythm are off unless a config sets them, and the knobs keep their ranges")
     void baitAndRhythmAreOffUnlessSet() {

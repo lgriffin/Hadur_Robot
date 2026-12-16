@@ -376,10 +376,21 @@ public final class PowerPolicy {
     public static final int X5_STEPS = 4;
 
     /**
-     * POW-10: the power a shot can be paid for at. A power below our energy stands; otherwise
-     * it is lowered to {@link #RESERVE} less than our energy, never below the engine's minimum.
-     * NaN when even the minimum power would leave nothing (our energy is at most
-     * {@link Rules#MIN_BULLET_POWER}), the one shot we cannot pay for.
+     * POW-29: the power floor that rises with our energy lead over the enemy: {@code base} at no lead and
+     * {@code slope} more for each point of lead (nothing for a negative lead).
+     *
+     * @param base the floor at no lead
+     * @param slope the power added per point of lead
+     * @param ourEnergy our energy now
+     * @param theirEnergy the enemy's energy now
+     * @return the floor
+     */
+    public static double leadFloor(double base, double slope, double ourEnergy, double theirEnergy) {
+        return base + slope * Math.max(0.0, ourEnergy - theirEnergy);
+    }
+
+    /**
+     * POW-10: the power lowered to what our energy can pay for.
      *
      * @param power the power chosen
      * @param energy our energy now
