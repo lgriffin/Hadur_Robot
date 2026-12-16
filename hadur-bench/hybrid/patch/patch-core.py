@@ -45,6 +45,12 @@ EDITS = [
         "                new OurBullet(in.time(), in.location(), in.gunHeading(), firedPower));\n"
         "            if (aimCarriesJitter) aimJitter.shotFired();\n",
     ),
+    # Light gun: where another gun fires and Hadur's power is not used, the KNN aim search (the gun's costly part)
+    # is skipped and the aim is head-on, as for a gun that cannot fire; the gun wave and its learning still run.
+    (
+        "        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(gunHeat, in) > 3\n",
+        "        if (hadur117.core.HybridHooks.lightGun || lastGunWave.targetEnergy == 0 || ticksUntilGunCool(gunHeat, in) > 3\n",
+    ),
     # External gun: Hadur's gun still aims and learns, but never fires or counts a shot.
     (
         "            TickBudget.shadowAim(level) && !matchWon, mayFire);\n",

@@ -15,6 +15,8 @@ public final class HybridHooks {
     public static boolean externalMove;
     /** Another robot's gun aims and fires: the duel registers only the real bullets handed to it. */
     public static boolean externalGun;
+    /** Hadur's gun result is not used (another gun fires and its power is not ours): skip the aim search, head-on. */
+    public static boolean lightGun;
     /** Set by the duel each tick: Hadur's own shield drove body and gun this tick. */
     public static boolean shieldDriving;
     /** The bullet power Hadur's policy chose this scan, before any replacement (NaN until the first scan). */

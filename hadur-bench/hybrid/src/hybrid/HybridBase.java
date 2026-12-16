@@ -94,6 +94,7 @@ public abstract class HybridBase extends Hadur {
     public void run() {
         HybridHooks.externalMove = beepMoves();
         HybridHooks.externalGun = beepAims();
+        HybridHooks.lightGun = beepAims() && !hadurPowerForBeepGun();
         PowerHook.useHadur = hadurPowerForBeepGun();
         HybridHooks.POWER = !beepPowerForHadurGun() ? null : p -> {
             if (gs == null || strategy == null) return p;
