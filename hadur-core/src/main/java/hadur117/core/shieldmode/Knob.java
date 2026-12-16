@@ -218,6 +218,8 @@ public enum Knob {
     SHD_CROSS_PICK("shd.cross-pick", 1, 4, true),
     /** SHIELD-52 at any value: when no shield plan exists under the half-diagonal contact bound, plan again up to where the bullet line enters the body box, this many px short of it (off when not set). */
     SHD_EDGE("shd.edge", 0, 7.5, false),
+    /** SHIELD-53: with no shield plan and the enemy inside this many px, shield mode lifts its hold and fires the main gun's shot (off when not set). */
+    SHD_CLOSE_FIRE("shd.close-fire", 50, 250, false),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
