@@ -237,6 +237,8 @@ public final class DuelController {
     private double lastOurEnergy = Double.NaN;
     /** RAM-2: the movement while the rammer response is active. */
     private final RamEscape ramEscape;
+    /** MOVE-129: whether the plan trace is on, for the ram dip lines. */
+    private boolean c0TraceOn;
     /** MOVE-75: the drive that leaves contact with the enemy; used only while the switch is on. */
     private final ClinchBreak clinchBreak;
     private final ContactSlide contactSlide;
@@ -1035,6 +1037,7 @@ public final class DuelController {
                 stats.ramEscapeTicks++;
                 ramEscape.setReady((int) Math.ceil(enemyGunHeat(in).at(in.time()) / in.gunCoolingRate() - 1e-9));
                 ramEscape.move(orders, currentState(in), lastEnemyState, duelOnly(MoveDesign.RAM_BREAK, enemiesTotal));
+                if (ramEscape.dipped() && c0TraceOn) telemetry.emit("RSP," + in.time());
             }
         } else if (clinchOn) {
             // MOVE-75: touching the enemy, nothing can be dodged; leave on the heading that ends furthest from it.
@@ -2029,6 +2032,8 @@ public final class DuelController {
         if (c.has(Knob.MOV_VARY)) surfMover.setVary(c.get(Knob.MOV_VARY, 0.0));
         if (c.has(Knob.MOV_ESCAPE_FAR)) surfMover.setEscapeFar(c.get(Knob.MOV_ESCAPE_FAR, 0.0));
         if (c.has(Knob.MOV_VARY_GATE)) surfMover.setVaryGate(c.get(Knob.MOV_VARY_GATE, 0.0) > 0);
+        if (c.has(Knob.MOV_RAM_SPEED)) ramEscape.setSpeedDip(c.get(Knob.MOV_RAM_SPEED, 0.0));
+        c0TraceOn = c.on(Knob.MOV_PLAN_TRACE, false);
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);

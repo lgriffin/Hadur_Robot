@@ -205,8 +205,41 @@ public final class RamEscape {
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
-        orders.maxVelocity(8.0);
+        // MOVE-129: the heading above is the banked geometry; only the speed along it changes.
+        double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
+        double travel = Angles.normalAbsoluteAngle(me.velocity < 0 ? me.heading + Math.PI : me.heading);
+        int side = Angles.normalRelativeAngle(travel - toEnemy) >= 0 ? 1 : -1;
+        if (lastSide != 0 && side != lastSide) lastSideChange = me.time;
+        lastSide = side;
+        dipped = false;
+        double cap = 8.0;
+        if (speedDip > 0) {
+            double wall = Math.min(Math.min(me.location.x, battleField.width - me.location.x),
+                Math.min(me.location.y, battleField.height - me.location.y));
+            long since = me.time - lastSideChange;
+            if (wall < 100.0 && me.location.distance(enemy.location) >= 200.0 && since >= 5 && since <= 15) {
+                cap = Math.max(0.0, 8.0 - speedDip);
+                dipped = true;
+            }
+        }
+        orders.maxVelocity(cap);
         DiaUtils.setBackAsFront(orders, me.heading, heading);
+    }
+
+    /** MOVE-129: speed dip in px/tick inside the near-wall, far-charger, 5-15 ticks after a side change window; 0 off. */
+    private double speedDip;
+    private int lastSide;
+    private long lastSideChange = Long.MIN_VALUE / 2;
+    private boolean dipped;
+
+    /** MOVE-129: sets the speed dip (0 is off). */
+    public void setSpeedDip(double dip) {
+        this.speedDip = dip;
+    }
+
+    /** MOVE-129: whether the last {@link #move} ordered the dip, for the trace. */
+    public boolean dipped() {
+        return dipped;
     }
 
     /** RAM-29: the angle off the bearing to the charger the rule runs along, 144 degrees. */
