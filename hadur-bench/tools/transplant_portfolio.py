@@ -149,6 +149,7 @@ def main(argv=None):
     ap.add_argument("arms")
     ap.add_argument("--out")
     ap.add_argument("--tsv")
+    ap.add_argument("--filtered-out", help="write the arms table without the flagged robots, for later steps")
     ap.add_argument("--margin", type=float, default=2.0)
     ap.add_argument("--gate", type=float, default=0.15)
     ap.add_argument("--min-seeds", type=int, default=6)
@@ -168,6 +169,8 @@ def main(argv=None):
         return 3 if problems else 0
     flags = skipflag.flagged(a.arms, ("bm",))
     flags_read = [o for o in flags if o in complete(data, a.min_seeds)]
+    if a.filtered_out:
+        skipflag.write_filtered(a.arms, a.filtered_out, flags)
     for o in flags:
         data.pop(o, None)
     opps = complete(data, a.min_seeds)

@@ -39,3 +39,14 @@ def section(flags):
     for o, (c, bad) in sorted(flags.items()):
         lines.append("| %s | %.0f | %s |" % (o, c, ", ".join("%s %.0f" % kv for kv in sorted(bad.items()))))
     return "\n".join(lines) + "\n"
+
+
+def write_filtered(src, dst, flags):
+    """Copy the arms table without the flagged opponents, so later steps (multiarm) pool the same robots."""
+    with open(src, newline="") as f, open(dst, "w", newline="") as g:
+        r = csv.DictReader(f, delimiter="\t")
+        w = csv.DictWriter(g, fieldnames=r.fieldnames, delimiter="\t")
+        w.writeheader()
+        for row in r:
+            if row["opponent"] not in flags:
+                w.writerow(row)

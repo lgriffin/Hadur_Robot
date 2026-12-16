@@ -144,6 +144,7 @@ def main(argv=None):
     ap.add_argument("arms")
     ap.add_argument("--out")
     ap.add_argument("--tsv")
+    ap.add_argument("--filtered-out", help="write the arms table without the flagged robots, for later steps")
     ap.add_argument("--min-seeds", type=int, default=10)
     ap.add_argument("--expect-panel", type=int, default=0)
     ap.add_argument("--validate", action="store_true")
@@ -159,6 +160,8 @@ def main(argv=None):
     flags = skipflag.flagged(a.arms, HYBRIDS)
     full = complete(data, a.min_seeds)
     flags_read = [o for o in flags if o in full]
+    if a.filtered_out:
+        skipflag.write_filtered(a.arms, a.filtered_out, flags)
     for o in flags:
         data.pop(o, None)
     comp = complete(data, a.min_seeds)

@@ -50,6 +50,13 @@ class SkipFlagTest(unittest.TestCase):
             csv.writer(f, delimiter="\t").writerows(rows)
         self.assertEqual(pr.main([self.p, "--min-seeds", "5", "--expect-panel", "2"]), 2)
 
+    def test_filtered_table_drops_the_flagged_robot(self):
+        write(self.p, {"ok": {}, "ok2": {}, "bad": {"bm": 441}})
+        dst = os.path.join(os.path.dirname(self.p), "f.tsv")
+        self.assertEqual(pr.main([self.p, "--min-seeds", "5", "--filtered-out", dst]), 0)
+        opps = {r["opponent"] for r in csv.DictReader(open(dst), delimiter="\t")}
+        self.assertEqual(opps, {"ok", "ok2"})
+
 
 if __name__ == "__main__":
     unittest.main()
