@@ -50,6 +50,18 @@ EDITS = [
         "            TickBudget.shadowAim(level) && !matchWon, mayFire);\n",
         "            TickBudget.shadowAim(level) && !matchWon, mayFire && !hadur117.core.HybridHooks.externalGun);\n",
     ),
+    # Bullet power seam: the power Hadur would fire is published for BeepBoop's aim, and may be replaced
+    # (by BeepBoop's selector) before the gun wave and the aim use it.
+    (
+        "        double payable = PowerPolicy.payable(bulletPower, in.energy());\n"
+        "        if (!Double.isNaN(payable)) bulletPower = payable;\n",
+        "        double payable = PowerPolicy.payable(bulletPower, in.energy());\n"
+        "        if (!Double.isNaN(payable)) bulletPower = payable;\n"
+        "        hadur117.core.HybridHooks.hadurPower = bulletPower;\n"
+        "        if (hadur117.core.HybridHooks.POWER != null) {\n"
+        "            bulletPower = hadur117.core.HybridHooks.POWER.applyAsDouble(bulletPower);\n"
+        "        }\n",
+    ),
     # External movement: Hadur's shield needs Hadur's body, so it never starts.
     (
         "        this.shield = enemiesTotal == 1 && shieldList != null && !shieldList.isEmpty()\n",

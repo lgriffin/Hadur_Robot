@@ -17,6 +17,10 @@ public final class HybridHooks {
     public static boolean externalGun;
     /** Set by the duel each tick: Hadur's own shield drove body and gun this tick. */
     public static boolean shieldDriving;
+    /** The bullet power Hadur's policy chose this scan, before any replacement (NaN until the first scan). */
+    public static volatile double hadurPower = Double.NaN;
+    /** When set, replaces Hadur's chosen bullet power before its gun wave and aim use it. */
+    public static volatile java.util.function.DoubleUnaryOperator POWER;
     /** Real bullets the external gun fired: {time, x, y, heading, power}, drained by the duel. */
     public static final ArrayDeque<double[]> FIRED = new ArrayDeque<>();
 }
