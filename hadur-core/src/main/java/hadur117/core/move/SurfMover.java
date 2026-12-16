@@ -776,7 +776,7 @@ public class SurfMover {
             orders.maxVelocity(0.0);
             lastSurfDestination = null;
         } else {
-            orders.maxVelocity(varyCap(myState.time));
+            orders.maxVelocity(varyCap(myState.time, surfWave, myState));
             lastSurfOption = takeClockwise
                 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
             chosen = lastSurfOption;
@@ -955,7 +955,7 @@ public class SurfMover {
                 continue;
             }
             predictedLog.addState(predicted);
-            predicted = predictSurfLocation(predicted, surfDest, option == SurfOption.STOP ? maxVelocity : varyCap(predicted.time), smoothOption);
+            predicted = predictSurfLocation(predicted, surfDest, option == SurfOption.STOP ? maxVelocity : varyCap(predicted.time, surfWave, myState), smoothOption);
         } while (!wavePassed);
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
@@ -1115,9 +1115,28 @@ public class SurfMover {
         this.vary = dip;
     }
 
-    /** MOVE-126: the top speed ordered at {@code time}: 8, less the dip in every other half period; the prediction uses the same. */
-    double varyCap(long time) {
-        if (vary <= 0) return 8.0;
+    /** MOVE-126: share of the escape angle within which a linear aim counts as crossing us (the dip is wanted). */
+    static final double VARY_GATE = 0.25;
+
+    /**
+     * MOVE-126: the top speed ordered at {@code time}: 8, less the dip in every other half period, and only
+     * while one of the wave's linear aims lies within {@link #VARY_GATE} escape angles of our bearing from its
+     * source (a straight run would be hit); the prediction asks the same.
+     */
+    double varyCap(long time, Wave w, RobotState me) {
+        if (vary <= 0 || w == null) return 8.0;
+        double[] aims = w.simpleAims();
+        if (aims == null) return 8.0;
+        double bearing = Math.atan2(me.location.x - w.sourceLocation.x, me.location.y - w.sourceLocation.y);
+        boolean crossing = false;
+        for (int lag = 0; lag < hadur117.core.physics.SimpleAims.LAGS && !crossing; lag++) {
+            for (int type : new int[] {hadur117.core.physics.SimpleAims.LINEAR, hadur117.core.physics.SimpleAims.AVERAGE_LINEAR}) {
+                double a = aims[lag * hadur117.core.physics.SimpleAims.TYPES + type];
+                if (Double.isNaN(a)) continue;
+                if (Math.abs(Angles.normalRelativeAngle(a - bearing)) < VARY_GATE * w.maxEscapeAngle()) crossing = true;
+            }
+        }
+        if (!crossing) return 8.0;
         return (time / VARY_PERIOD) % 2 == 0 ? 8.0 : Math.max(0.0, 8.0 - vary);
     }
 
@@ -1381,7 +1400,7 @@ public class SurfMover {
                 + Math.round(dest.x) + "," + Math.round(dest.y) + "," + String.format("%.5f", price) + ","
                 + String.format("%.5f", bestSteady));
         }
-        orders.maxVelocity(varyCap(myState.time));
+        orders.maxVelocity(varyCap(myState.time, surfWave, myState));
         lastSurfOption = option;
         lastSurfDestination = dest;
         stopDestination = null;
