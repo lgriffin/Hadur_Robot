@@ -436,6 +436,8 @@ public final class ShieldMode {
     private int interceptsThisRound;
     private int shieldShotsThisRound;
     private int attackShotsThisRound;
+    /** SHIELD-53: the range inside which the held gun fires the main gun's shot when no shield plan exists, px (0 off). */
+    private double closeFire;
     private int enemyShotsThisRound;
     private boolean enemyFiredThisRound;
 
@@ -723,6 +725,7 @@ public final class ShieldMode {
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
             lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
+            closeFire = onList ? cfg.get(Knob.SHD_CLOSE_FIRE, 0) : 0;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
         }
@@ -1636,10 +1639,13 @@ public final class ShieldMode {
      */
     private double attackPower(Situation s) {
         // SHIELD-8: no shot at a living enemy while shielding; a disabled one cannot fire back.
-        if (design.hold && !fire && s.enemyEnergy > 0) return 0;
+        // SHIELD-53: at close range no shield plan flies in time; a silent gun loses the round without a shot.
+        boolean closeNow = closeFire > 0 && Math.hypot(s.enemyX - s.x, s.enemyY - s.y) < closeFire;
+        if (design.hold && !fire && s.enemyEnergy > 0 && !closeNow) return 0;
         if (!s.mayFire || s.gunHeat > 0 || !s.gunOnTarget || s.attackPower < 0.1) return 0;
         double power = Math.min(s.attackPower, s.energy - 1);
         if (power < 0.1) return 0;
+        if (closeNow) return power;
         if (nextThreat(s) != null) return 0;
         if (s.time - lastEnemyShot >= IDLE_TICKS && s.time >= enemyNextFire) return power;
         long deadline = latestShieldTimeForNextShot(s);

@@ -216,6 +216,8 @@ public enum Knob {
     SHD_CROSS_EARLY("shd.cross-early", 0, 1, true),
     /** SHIELD-51: the crossing shield trusts this head-on guess (1 to 4), with no offset, until two of the enemy's bullets agree on one (off when not set). */
     SHD_CROSS_PICK("shd.cross-pick", 1, 4, true),
+    /** SHIELD-53: with no shield plan and the enemy inside this many px, shield mode lifts its hold and fires the main gun's shot (off when not set). */
+    SHD_CLOSE_FIRE("shd.close-fire", 50, 250, false),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
