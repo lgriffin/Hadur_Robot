@@ -2113,10 +2113,10 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5 voidious.Diamond 1.8.22", // +4.9
             // pc-locks round 76 (BENCH-414, PR #1583): 48 fresh PC seeds; +0.63 v c, +0.66 v its A/A copy (pick interval above 0)
             "mov.head-on=1 ms.Ares 0.19", // +0.6
-            // pc-ram-rule (BENCH-418, PR #1601): the timed charger escape inside 150 px at 126 degrees (RAM-29); 24 fresh PC seeds, A/A copy inside its band; banked where the charger's own low end is above 0 against master and its A/A copy
+            // pc-ram-rule (BENCH-418, PR #1601): the timed charger escape inside 150 px at 126 degrees (RAM-29); 24 fresh PC seeds, A/A copy inside its band; banked where the charger's own low end is above 0 against master and its A/A copy; Sanguijuela and MaxRisk were later widened to 250 px (pc-locks87, BENCH-452, 48 PC seeds), PureAggression stays at 150 px
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 benhorner.PureAggression 0.2.6", // +1.4
-            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 jab.micro.Sanguijuela 0.8", // +1.5
-            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 kc.micro.rammer.MaxRisk 0.6", // +1.9
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 jab.micro.Sanguijuela 0.8", // +1.5, 250 px: +1.35 v c, +1.16 v aa on 48 PC seeds
+            "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 kc.micro.rammer.MaxRisk 0.6", // +1.9, 250 px: +1.32 v c, +1.68 v aa on 48 PC seeds
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 mn.nano.perceptual.Impact 1.3.0", // +0.9
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 oog.nano.Caligula 1.15", // +2.1
             "mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 wompi.Kowari 1.6", // +2.1
