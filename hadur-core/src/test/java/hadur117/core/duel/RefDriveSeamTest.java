@@ -1,0 +1,43 @@
+package hadur117.core.duel;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import hadur117.core.HadurCore;
+import hadur117.core.model.BattleFacts;
+import hadur117.core.model.BotEvent;
+import hadur117.core.model.BotInput;
+import hadur117.core.shieldmode.ShieldList;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** REF-1: the reference drive is on only where a {@code mov.ref} config line names the duel's opponent. */
+class RefDriveSeamTest {
+
+    private static boolean refOn(List<String> lines, int enemies) {
+        BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        core.newRound(0);
+        for (long t = 1; t <= 5; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan("a.B 1.0", Math.PI / 2, 400, 100, 8, 0));
+            if (enemies > 1) events.add(new BotEvent.Scan("c.D 1.0", -Math.PI / 2, 300, 100, 0, 0));
+            core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, 1.0, 0.1, 0, 0, 0, enemies, events));
+        }
+        return core.duel().refDrive();
+    }
+
+    @Test
+    @Tag("REF-1")
+    @DisplayName("the reference drive is off unless a mov.ref line names the opponent, and only one on one")
+    void offUnlessSet() {
+        assertFalse(refOn(List.of(), 1), "no line");
+        assertFalse(refOn(List.of("config: mov.ref=1 a.Other"), 1), "a line for another robot");
+        assertFalse(refOn(List.of("config: mov.ref=0 a.B"), 1), "set to 0");
+        assertTrue(refOn(List.of("config: mov.ref=1 a.B"), 1), "the named opponent");
+        assertFalse(refOn(List.of("config: mov.ref=1 a.B"), 2), "never in a melee");
+    }
+}

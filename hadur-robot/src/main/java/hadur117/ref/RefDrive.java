@@ -1,0 +1,313 @@
+package hadur117.ref;
+
+import java.awt.geom.Point2D;
+
+import hadur117.ref.aim.wave.AimWave;
+import hadur117.ref.game.BattleField;
+import hadur117.ref.game.GameState;
+import hadur117.ref.move.Mover;
+import hadur117.ref.shared.Strategy;
+import hadur117.ref.shared.WaveManager;
+import hadur117.ref.shield.Shielder;
+import hadur117.ref.utils.Painter;
+import hadur117.ref.wave.Bullet;
+import robocode.AdvancedRobot;
+import robocode.BulletHitBulletEvent;
+import robocode.BulletHitEvent;
+import robocode.DeathEvent;
+import robocode.HitByBulletEvent;
+import robocode.HitRobotEvent;
+import robocode.Rules;
+import robocode.ScannedRobotEvent;
+import robocode.SkippedTurnEvent;
+
+/**
+ * REF-1: runs the ported BeepBoop movement (see {@code package-info}) beside Hadur against the opponents a
+ * {@code mov.ref} config line names. Each tick Hadur's core still runs first and its gun, power and radar
+ * orders pass; its body orders are dropped while the drive is on, and the ported movement's turn runs in
+ * {@link #turn(AdvancedRobot)} (state update, strategy, then its mover or, where its strategy picks it, its
+ * bullet shield), its body orders passing in their place.
+ *
+ * <p>Hadur's own shots are registered with the ported wave bookkeeping (their shadows on its enemy waves, and
+ * an aim wave each, as BeepBoop's own aimer does when it fires), so its movement sees them as it would its own.
+ * Nothing here is touched while the drive is off: every method returns at once and every order passes.</p>
+ *
+ * <p>The state is static: the ported subsystems are built once per battle and keep the first round's robot
+ * object, whose setters still run Hadur's overrides, so the channel flags they read are static too.</p>
+ */
+public final class RefDrive {
+    private RefDrive() {
+    }
+
+    /** Whether the drive owns the body this battle (set each tick from the duel's {@code refDrive()}). */
+    private static boolean active;
+    /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
+    private static boolean inRef;
+
+    private static GameState gs;
+    private static WaveManager waveManager;
+    private static Strategy strategy;
+    private static Mover mover;
+    private static Shielder shielder;
+
+    /** The round whose start the ported subsystems have seen. */
+    private static int roundSeen = -1;
+    private static boolean hasWon;
+    private static boolean hasDied;
+    private static ScannedRobotEvent lastScan;
+    /** Hadur's shot of this tick, waiting for the ported turn: {time, x, y, heading, power}. */
+    private static double[] pendingShot;
+
+    /**
+     * Sets whether the drive owns the body, from the duel's setting for this opponent.
+     *
+     * @param on true while a {@code mov.ref} line holds
+     */
+    public static void setActive(boolean on) {
+        active = on;
+    }
+
+    /**
+     * Whether the drive is on.
+     *
+     * @return true while a {@code mov.ref} line holds
+     */
+    public static boolean active() {
+        return active;
+    }
+
+    /**
+     * Whether a body order (move, turn, top speed) goes through now: the ported movement's while the drive is
+     * on, Hadur's otherwise.
+     *
+     * @return true if the order passes
+     */
+    public static boolean passBody() {
+        return inRef == active;
+    }
+
+    /**
+     * Whether a gun order goes through now: Hadur's, except while the ported strategy shields (its shield is
+     * body and gun together).
+     *
+     * @return true if the order passes
+     */
+    public static boolean passGun() {
+        return inRef == (active && strategy != null && strategy.shield);
+    }
+
+    /**
+     * Whether a radar order goes through now: only Hadur's.
+     *
+     * @return true if the order passes
+     */
+    public static boolean passRadar() {
+        return !inRef;
+    }
+
+    /**
+     * A shot just fired through the robot's {@code setFire}: Hadur's waits for the ported turn, the ported
+     * code's own is registered at once.
+     *
+     * @param time the tick
+     * @param x our x when the shot was ordered
+     * @param y our y
+     * @param heading the gun heading, radians
+     * @param power the bullet's power
+     */
+    public static void shotFired(long time, double x, double y, double heading, double power) {
+        if (!active) return;
+        double[] shot = {time, x, y, heading, power};
+        if (inRef) {
+            registerShot(shot, false);
+        } else {
+            pendingShot = shot;
+        }
+    }
+
+    /**
+     * The ported turn, run once a tick after Hadur's orders are applied and before the engine executes them.
+     *
+     * @param bot the robot
+     */
+    public static void turn(AdvancedRobot bot) {
+        if (!active) return;
+        // The ported run loop ends every turn with Painter.paint, which empties its per-tick shape lists; this
+        // robot's loop never calls it, so without this they pile up until memory runs out. With painting off
+        // the graphics argument is never touched, so null is safe.
+        Painter.paint(null, false);
+        if (roundSeen != bot.getRoundNum()) {
+            startRound(bot);
+        }
+        if (gs == null || lastScan == null || hasDied) {
+            pendingShot = null;
+            return;
+        }
+        inRef = true;
+        try {
+            if (bot.getOthers() == 0 && !hasWon) {
+                hasWon = true;
+                gs.onRoundEnd(true);
+            }
+            if (lastScan.getTime() == bot.getTime()) {
+                gs.update(lastScan);
+            } else {
+                gs.updateWithoutScan();
+            }
+            strategy.strategize();
+            if (strategy.shield) {
+                shielder.shield();
+            } else {
+                mover.move();
+                hadurFires();
+            }
+        } catch (RuntimeException ex) {
+            bot.out.println("REF,turn," + bot.getRoundNum() + "," + bot.getTime() + "," + ex);
+        } finally {
+            inRef = false;
+            pendingShot = null;
+        }
+    }
+
+    private static void startRound(AdvancedRobot bot) {
+        roundSeen = bot.getRoundNum();
+        hasWon = false;
+        hasDied = false;
+        lastScan = null;
+        if (gs == null) {
+            BattleField.INSTANCE.onBattleStart(bot);
+            gs = new GameState(bot);
+            waveManager = new WaveManager();
+            strategy = new Strategy(bot, gs, waveManager, true);
+            mover = new Mover(bot, strategy);
+            shielder = new Shielder(bot, gs, waveManager.movementWaves);
+        }
+        gs.onRoundStart();
+        waveManager.onRoundStart();
+        mover.onRoundStart();
+        if (strategy.shield) shielder.onRoundStart();
+    }
+
+    /**
+     * Hadur's gun fires, not the ported aimer: the ported aim waves still age and break (they are the source
+     * of its shadows and of its shot count), and Hadur's shot of this tick is registered.
+     */
+    private static void hadurFires() {
+        for (AimWave w : waveManager.aimWaves.update(gs.enemyState)) {
+            // The ported aimer counts each passed shot; it does not run here, so its hit rate would count hits
+            // only and read near 1.
+            if (gs.enemyIsAlive && !w.didHit && (w.hasBullet || (w.virtuality == 0 && w.didCollide))) {
+                gs.myHitRateTracker.logShotPassed(w.power);
+            }
+        }
+        if (pendingShot != null) registerShot(pendingShot, true);
+    }
+
+    /**
+     * @param energyCounted true for Hadur's own shot: {@code setFire} takes the energy at once, so the ported
+     *        state of this tick, read after it, already shows the shot; the ported setFire comes after its
+     *        state update and has not. Without the correction the shot is deducted twice and the next tick
+     *        reads the gap as an enemy shot (a phantom wave, and a real shot of that tick hidden).
+     */
+    private static void registerShot(double[] shot, boolean energyCounted) {
+        double heading = shot[3];
+        double fired = shot[4];
+        if (gs == null) return;
+        gs.onFire(fired);
+        if (energyCounted) gs.myState.energy += fired;
+        if (strategy.shield) return;
+        // The bullet's shadows on the enemy waves in the air.
+        waveManager.onFire(new Bullet(new Point2D.Double(shot[1], shot[2]), heading,
+            Rules.getBulletSpeed(fired), (long) shot[0]));
+        // Hadur's shot becomes an aim wave, so later enemy waves get its shadow too.
+        if (gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
+            waveManager.aimWaves.add((AimWave) new AimWave.Builder()
+                .gunHeading(heading)
+                .waves(waveManager.aimWaves)
+                .myHistory(gs.myHistory)
+                .enemyHistory(gs.enemyHistory)
+                .power(fired)
+                .hasBullet(true)
+                .build());
+        }
+    }
+
+    // ---- events, as the ported movement handles them, after Hadur's own ---------------------------
+
+    /**
+     * A scan.
+     *
+     * @param e the event
+     */
+    public static void onScanned(ScannedRobotEvent e) {
+        lastScan = e;
+    }
+
+    /**
+     * Our bullet hit the enemy.
+     *
+     * @param e the event
+     */
+    public static void onBulletHit(BulletHitEvent e) {
+        if (!active || gs == null) return;
+        gs.onBulletHit(e);
+    }
+
+    /**
+     * An enemy bullet hit us.
+     *
+     * @param e the event
+     */
+    public static void onHitByBullet(HitByBulletEvent e) {
+        if (!active || gs == null) return;
+        gs.onHitByBullet(e);
+        if (strategy.shield) shielder.onHitByBullet(e);
+        else mover.onHitByBullet(e);
+    }
+
+    /**
+     * Two bullets met.
+     *
+     * @param e the event
+     */
+    public static void onBulletHitBullet(BulletHitBulletEvent e) {
+        if (!active || gs == null) return;
+        if (strategy.shield) {
+            shielder.onBulletHitBullet(e);
+            return;
+        }
+        waveManager.onBulletHitBullet();
+        mover.onBulletHitBullet(e);
+    }
+
+    /**
+     * We rammed or were rammed.
+     *
+     * @param e the event
+     */
+    public static void onHitRobot(HitRobotEvent e) {
+        if (!active || gs == null) return;
+        gs.onHitRobot(e);
+    }
+
+    /**
+     * A turn was skipped.
+     *
+     * @param e the event
+     */
+    public static void onSkippedTurn(SkippedTurnEvent e) {
+        if (!active || gs == null) return;
+        gs.updateWithoutScan();
+    }
+
+    /**
+     * We died.
+     *
+     * @param e the event
+     */
+    public static void onDeath(DeathEvent e) {
+        if (!active || gs == null) return;
+        hasDied = true;
+        if (!hasWon) gs.onRoundEnd(false);
+    }
+}
