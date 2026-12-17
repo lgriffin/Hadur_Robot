@@ -18,6 +18,9 @@ final class RamSim {
 
     private int aimMask = 7;
     boolean restrictOn = true;
+    double hysteresis = 0.10;
+    private int lastDir = 0;
+    private int lastSide = 0;
 
     void setAimMask(int mask) {
         aimMask = mask;
@@ -146,6 +149,8 @@ final class RamSim {
         double d0 = Math.hypot(me0.x - en0.x, me0.y - en0.y);
         double best = Double.POSITIVE_INFINITY;
         double[] out = {1, me0.h};
+        int bestDir = 1;
+        int bestSide = 1;
         for (int dir = -1; dir <= 1; dir++) {
             if (dir == 0) continue; // the reference's halt plan carries nothing (ablation), and a halted target dodges a lead aim
             for (int side = -1; side <= 1; side += 2) {
@@ -197,13 +202,18 @@ final class RamSim {
                     / Math.sqrt(18.0 + wallDist(me.x, me.y))
                     / Math.max(0.05, restrictOn ? wallRestriction(en0.x, en0.y, me.x, me.y, 9.0) : 1.0);
                 score *= 1.0 + hits;
+                if (lastDir != 0 && (dir != lastDir || side != lastSide)) score *= 1.0 + hysteresis;
                 if (score < best) {
                     best = score;
                     out[0] = dir;
                     out[1] = firstHeading;
+                    bestDir = dir;
+                    bestSide = side;
                 }
             }
         }
+        lastDir = bestDir;
+        lastSide = bestSide;
         return out;
     }
 }

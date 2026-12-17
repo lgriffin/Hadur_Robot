@@ -215,6 +215,7 @@ public final class RamEscape {
             // MOVE-156: plan against a simulated charger every tick (six plans: ahead/back/halt x turn-away side).
             if (ramSim == null) ramSim = new RamSim(battleField, sim > 1 ? sim : RamSim.HORIZON);
             ramSim.setAimMask(simAim);
+            ramSim.hysteresis = simHys;
             int fireIn = simLastFire < 0 ? 5 : (int) Math.max(0, simLastFire + Math.round((1.0 + simLastPower / 5.0) / 0.1) - me.time);
             double[] pl = ramSim.plan(new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity),
                 new RamSim.S(enemy.location.x, enemy.location.y, enemy.heading, enemy.velocity), fireIn, simLastPower);
@@ -385,6 +386,11 @@ public final class RamEscape {
     private RamSim ramSim;
 
     private int simAim = 7;
+    private double simHys = 0.10;
+
+    public void setSimHys(double h) {
+        simHys = h;
+    }
 
     public void setSimAim(int mask) {
         simAim = mask;
