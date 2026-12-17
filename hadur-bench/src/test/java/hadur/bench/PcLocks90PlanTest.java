@@ -63,5 +63,6 @@ class PcLocks90PlanTest {
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         List<String> pickRows = Files.readAllLines(Path.of("plans/locks90-pick.tsv"));
         assertTrue(pickRows.contains("apv.NanoLauLectrikTheCannibal 1.1\tky\t0\t0"), "NanoLau on ky");
+        assertTrue(pickRows.contains("nz.jdc.micro.HedgehogP 1.2\tky\t0\t0"), "HedgehogP on ky");
     }
 }
