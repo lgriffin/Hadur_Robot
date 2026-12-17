@@ -15,7 +15,7 @@ import java.util.List;
  * gets before the wave arrives. The inputs: bullet speed, our shots fired so far, lateral and
  * advancing speed, acceleration, flight time, the room ahead and behind, the ticks since we last
  * braked against the flight time, the distance moved in 10 ticks, and where the last learnt pass
- * found us. Each is scaled by {@link #SPREAD}, its spread over our own truth logs.</p>
+ * found us. Each is scaled by {@link #SPREAD}, fitted on our own truth logs.</p>
  *
  * <p>The aim: among the passes learnt by the aiming scan, the nearest {@code min(k, ceil(sqrt(n)))}
  * by summed absolute difference, weighted by a Gaussian of the distance over the mean distance of
@@ -26,8 +26,8 @@ import java.util.List;
  */
 final class PassCopy {
 
-    /** The spread of each input over our own truth logs: the inputs are divided by it. */
-    static final double[] SPREAD = {0.35, 3.0, 5.5, 2.5, 1.0, 0.045, 0.25, 0.25, 0.3, 25.0, 0.6};
+    /** The scale of each input, fitted on our own truth logs so the copy lands nearest the real bullets: the inputs are divided by it. */
+    static final double[] SPREAD = {1.4, 3.0, 3.85, 1.25, 1.4, 0.0315, 0.125, 0.175, 0.3, 25.0, 0.6};
     static final int NFEAT = SPREAD.length;
     /** A learnt wave waits this many scans after it has passed, so a hit seen late can still spoil it. */
     static final int SETTLE = 2;
