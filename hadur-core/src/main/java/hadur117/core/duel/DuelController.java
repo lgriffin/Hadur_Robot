@@ -771,6 +771,7 @@ public final class DuelController {
             else if (e.distance() > fleeRelease) fleeing = false;
             ramEscaping = ramEscaping || fleeing;
         }
+        if (ramFight) ramEscaping = false;
         if (ramEscaping != wasEscaping) {
             emitPolicy(round, time, "ram-escape", e.distance(), Double.NaN,
                 ramEscaping ? "ram_2" : "off");
@@ -1581,7 +1582,7 @@ public final class DuelController {
         if (trialRound || rammer.rammedThisRound()) {
             double ours = won ? lastOurEnergy : 0;
             double theirs = won ? 0 : lastEnemyEnergy;
-            escapeTrial.record(trialRound ? trialArm : EscapeTrial.Arm.FIGHT, ours - theirs);
+            escapeTrial.record(trialRound && !ramFight ? trialArm : EscapeTrial.Arm.FIGHT, ours - theirs);
         }
         foldRound(tick, won);
     }
