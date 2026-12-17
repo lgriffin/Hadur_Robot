@@ -2072,8 +2072,9 @@ final class ShieldTableData {
             "mov.cruise=1.5,mov.stop-go=0,pow.cap=2 paulk.PaulV3 1.7", // +1.3
             // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
             // SHIELD-54 (PR #1879): the wild-round exit, leaves the shield for the battle after 2 rounds left on wild hits;
-            // cloud 3.27M 28 seeds +16.47 (lo +13.85) v c, 6.54M level; pc-locks88 (PR #1969) at the live turn time -0.3 (never fires on a fast host)
-            "shd.cross=1,shd.wild-exit=2 cx.CigaretBH 1.03", // +20.7
+            // cloud 3.27M 28 seeds +16.47 (lo +13.85) v c, 6.54M level; pc-locks88 (PR #1969) at the live turn time -0.3 v the pooled
+            // control (-0.49 paired, inside that run's A/A band of +-0.49): no measurable cost where it does not fire
+            "shd.cross=1,shd.wild-exit=2 cx.CigaretBH 1.03", // +20.7 for shd.cross=1 (pc-cigaret)
             "shd.cross=1 cx.mini.Cigaret 1.31", // +6.1
             // pc-locks round 70 (BENCH-388, PRs #1399, #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.cross=1 myl.micro.Avipes 1.00", // +2.0
