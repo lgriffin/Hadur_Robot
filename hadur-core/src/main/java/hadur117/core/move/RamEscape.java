@@ -240,14 +240,15 @@ public final class RamEscape {
             double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
             if (wigDir == 0) wigDir = me.velocity < -1.0 ? -1 : 1;
             if (wigSide == 0) wigSide = ruleSide != 0 ? ruleSide : 1;
-            if (me.time - wigAt >= wiggle) {
-                wigSide = -wigSide;
-                wigAt = me.time;
-            }
             double want = battleField.wallSmoothing(me.location, toEnemy + wigSide * Math.toRadians(126.0), wigSide, WALL_STICK);
             double target = wigDir > 0 ? want : want + Math.PI;
+            double err = Angles.normalRelativeAngle(target - me.heading);
+            // Inside 40 degrees of the run heading the turn alternates sign every `wiggle` ticks (the reference's 18% flips a
+            // tick); outside it turns back toward the run heading at the engine's rate.
+            double turn = Math.abs(err) > Math.toRadians(40.0) ? err : wigSign * Math.toRadians(10.0);
+            if ((me.time / wiggle) % 2 == 0) wigSign = 1; else wigSign = -1;
             orders.maxVelocity(8.0);
-            orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
+            orders.turnRight(turn);
             orders.ahead(wigDir * 100.0);
             return;
         }
@@ -337,6 +338,7 @@ public final class RamEscape {
     private double wigglePx = 200.0;
     private int wigDir;
     private int wigSide;
+    private int wigSign = 1;
     private long wigAt;
 
     public void setWiggle(int ticks, double px) {
