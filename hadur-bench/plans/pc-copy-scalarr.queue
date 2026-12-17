@@ -1,0 +1,44 @@
+# pc-copy-scalarr (BENCH-457): the gun copy's pass family (COPY-3, `pass;k=100;near=11;lag=1`) against ScalarR, three arms, 24 seeds.
+# Arms (plans/pc-copy-scalarr.arms): c master 3.26, aa its A/A copy, cp = the copy line on ScalarR (plans/copyscalarr-lines.txt), laid over master's own lines for it.
+# Panel: panel-copy-scalarr.txt (1 robot), 24 seeds from 2210000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C10): ScalarR's gun learns only from its real bullets that passed us and fires where its nearest earlier passes overlap most, so a copy fed the same passes says where its next bullet goes. Replayed on truth logs the copy puts the real bullet within our half-width on 43% of shots. Cloud gate, 4 truth-logged seeds from 2190001: its hit rate on us 8.59% (c) and 8.94% (aa) against 7.36% with the copy. Cloud lock, 28 seeds from 2200001: share 61.53 against 49.77 (c) and 50.28 (aa), +11.75 (low end +9.59) v c and +11.25 (low +9.13) v aa, A/A +0.51. A second fresh cloud set, 12 seeds from 2230001 on the build with the tick-time fix: 58.97 against 52.15, +6.82 (low +2.78). The line is banked only if it holds v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with COPY-3: the pass family of the gun copy):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-copy-scalarr --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-copy-scalarr
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && test -f ../hadur-core/src/main/java/hadur117/core/physics/PassCopy.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && COPY_LIST=plans/copyscalarr-lines.txt bash ./build-ablation.sh copylist && test -f bisect/hadur117.Hadur_${V}cpl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-copy-scalarr.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-copy-scalarr-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-copy-scalarr-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-copy-scalarr.txt --seeds 24 --seed-base 2210000 --arms plans/pc-copy-scalarr.arms --out ${W}-scan --label pc-copy-scalarr --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-copy-scalarr-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-copy-scalarr-multiarm.md && for a in cp; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-copy-scalarr-per-robot-$a.md --out-tsv ${OUT}/pc-copy-scalarr-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-copy-scalarr-per-robot-$a-$k.md --out-tsv ${OUT}/pc-copy-scalarr-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-copy-scalarr-results "Gun copy, pass family, on ScalarR v master and its A/A copy" ${OUT}/pc-copy-scalarr-livematch.md ${OUT}/pc-copy-scalarr-multiarm.md ${OUT}/pc-copy-scalarr-per-robot-cp.md ${OUT}/pc-copy-scalarr-per-robot-cp-vc.tsv ${OUT}/pc-copy-scalarr-per-robot-cp-vaa.tsv ${OUT}/pc-copy-scalarr-arms.tsv.gz
+  after: read

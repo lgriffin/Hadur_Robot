@@ -1,0 +1,2 @@
+# BENCH-457 pc-copy-scalarr: ScalarR, in fetch-opponents set form (name | role | jar).
+aaa.r.ScalarR 0.005h.053-noshield | copy | aaa.r.ScalarR_0.005h.053-noshield.jar
