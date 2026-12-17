@@ -25,3 +25,13 @@
 22:48:10 progress scan: 7965/14016 (57%) battles, 0 failed, aa +0.18, bm -0.88, bb +2.27
 23:17:32 progress scan: 8021/14016 (57%) battles, 112/h, ETA 53.5 h, 0 failed, skips 44.8/battle (last 100), aa +0.08, bm -0.87, bb +2.54
 04:13:52 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+04:13:52 start prep
+04:13:54 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
+04:15:09 prep exit=0 in 77 s
+04:15:09 start livematch
+04:15:09 watching livematch: 3 stop rule(s)
+04:15:19 livematch exit=0 in 9 s
+04:15:19 start pilot
+04:15:19 watching pilot: 3 stop rule(s)
+04:15:53 progress pilot: 519/400 (130%) battles, 1995/h, ETA -4 min, 0 failed, skips 19.5/battle (last 100), aa +0.03, hp +0.16, bm -6.31, bb +6.69
+04:26:20 pilot exit=1 in 660 s
