@@ -852,6 +852,9 @@ final class ShieldTableData {
             "tw.Exterminator 1.0",           // +4.1 (with the flee line and the break-off)
             "pez.mako.Mako 1.5",             // +2.5 (with the flee line and the break-off)
             "slugzilla.ButtHead 2.0",        // +4.8 (with the flee line and the break-off)
+            // pc-locks round 90 (BENCH-458, PR #2057): 48 fresh PC seeds at the live turn time; cloud lock held first
+            "apv.NanoLauLectrikTheCannibal 1.1", // +3.75 (95% low end +2.31)
+            "nz.jdc.micro.HedgehogP 1.2",    // +2.51 (95% low end +1.34)
         };
     }
 
