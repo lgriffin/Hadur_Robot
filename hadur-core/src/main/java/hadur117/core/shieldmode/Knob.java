@@ -156,6 +156,8 @@ public enum Knob {
     MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 300, false),
     /** RAM-29: 1 drives the rammer escape by the timed rule (run 144 degrees off the charger's bearing, swerve to the mirror line {@code mov.ram-pre} ticks before its gun is cool inside {@code mov.ram-pre-range}, on seeing its shot outside) in place of the closest-approach search; not set is off. */
     MOV_RAM_RULE("mov.ram-rule", 0, 5, true),
+    /** RAM-40: 1 never uses the rammer escape against this robot, so the surf fights on in contact (off when not set). */
+    MOV_RAM_FIGHT("mov.ram-fight", 0, 1, true),
     /** RAM-35: the rammer escape prices a path by the learned density where each shot in flight crosses it: px of closest approach lost per unit of density over flat (0 when not set: off). */
     MOV_RAM_GF("mov.ram-gf", 10, 300, false),
     /** RAM-35: with {@code mov.ram-gf}, the density is split by our lateral speed at fire (fast or slow). */

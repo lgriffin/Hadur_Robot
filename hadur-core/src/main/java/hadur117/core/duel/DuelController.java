@@ -233,6 +233,8 @@ public final class DuelController {
     private boolean trialRound;
     /** RAM-3: the arm this round plays, chosen at its start. */
     private EscapeTrial.Arm trialArm = EscapeTrial.Arm.FIGHT;
+    /** RAM-40: never use the rammer escape (a per-robot line). */
+    private boolean ramFight;
     /** RAM-3: our energy at the last scan, for the round's margin. */
     private double lastOurEnergy = Double.NaN;
     /** RAM-2: the movement while the rammer response is active. */
@@ -761,12 +763,15 @@ public final class DuelController {
             && trialRound && trialArm == EscapeTrial.Arm.ESCAPE;
         // RAM-15: a slow charger the table names (one that closes in under RAM-1's 6 px/tick, so it is never
         // confirmed) is backed away from at full speed while it closes in, by the same escape; the power stays RAM-1's.
+        // RAM-40: a robot the escape costs keeps the surf in contact.
+        if (ramFight) ramEscaping = false;
         boolean escapeByPolicy = ramEscaping;
         if (ramFleeOn) {
             if (e.distance() < fleeStart && enemyClosingSpeed >= fleeRate) fleeing = true;
             else if (e.distance() > fleeRelease) fleeing = false;
             ramEscaping = ramEscaping || fleeing;
         }
+        if (ramFight) ramEscaping = false;
         if (ramEscaping != wasEscaping) {
             emitPolicy(round, time, "ram-escape", e.distance(), Double.NaN,
                 ramEscaping ? "ram_2" : "off");
@@ -1589,7 +1594,7 @@ public final class DuelController {
         if (trialRound || rammer.rammedThisRound()) {
             double ours = won ? lastOurEnergy : 0;
             double theirs = won ? 0 : lastEnemyEnergy;
-            escapeTrial.record(trialRound ? trialArm : EscapeTrial.Arm.FIGHT, ours - theirs);
+            escapeTrial.record(trialRound && !ramFight ? trialArm : EscapeTrial.Arm.FIGHT, ours - theirs);
         }
         foldRound(tick, won);
     }
@@ -2101,6 +2106,8 @@ public final class DuelController {
         ramEscape.setArcOnly(c.get(Knob.MOV_RAM_ARC_ONLY, 0) > 0);
         if (c.has(Knob.MOV_RAM_WALL)) ramEscape.setWallPad(c.get(Knob.MOV_RAM_WALL, 0.0));
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
+        // RAM-40: the rammer escape is never used where a line sets mov.ram-fight=1.
+        ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
