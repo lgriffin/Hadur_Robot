@@ -343,6 +343,10 @@ class GunCopyTest {
             }
         }
         assertTrue(seen > 0, "a runner-up on a reversing orbit");
+        // An aim that fails leaves no runner-up from the call before.
+        assertTrue(Double.isNaN(alt.aim(alt.size() + 4, 0.1)));
+        assertTrue(Double.isNaN(alt.altAim()));
+        assertEquals(0, alt.altShare(), 0);
         // The other families have none.
         GunCopy h = GunCopy.parse(HIST, 800, 600);
         assertTrue(Double.isNaN(h.altAim()));

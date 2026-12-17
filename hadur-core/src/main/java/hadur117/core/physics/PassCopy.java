@@ -162,6 +162,8 @@ final class PassCopy {
 
     /** Where the gun fires the bullet that leaves on scan {@code src}, aimed on {@code aim}; NaN before any pass. */
     double aim(int aim, int src, double power) {
+        secondAim = Double.NaN;
+        secondShare = 0;
         if (aim < 0 || aim >= ticks.size()) return Double.NaN;
         int n = learntBy(aim);
         if (n == 0) return Double.NaN;
@@ -213,8 +215,6 @@ final class PassCopy {
         }
         if (Double.isNaN(lo) || Double.isNaN(hi)) return Double.NaN;
         double g = Math.max(-1, Math.min(1, 0.5 * (lo + hi)));
-        secondAim = Double.NaN;
-        secondShare = 0;
         if (second) {
             double[] r = runnerUp(ev, g);
             if (r != null) {

@@ -1577,7 +1577,14 @@ public class MoveController {
                 if (!Double.isNaN(aims[a])) aims[a] /= reachableShare(w, aimAngles[AimMembers.AIMS[a]], bandwidth);
             }
             if (aimMembers.pattern() && !Double.isNaN(aims[aims.length - 1])) {
-                aims[aims.length - 1] /= reachableShare(w, w.patternAngle(), bandwidth);
+                // COPY-4: with a runner-up aim the member's kernel is a mix, and so is its reachable share.
+                double reach = reachableShare(w, w.patternAngle(), bandwidth);
+                double alt = w.patternAlt();
+                double share = w.patternAltShare();
+                if (!Double.isNaN(alt) && share > 0) {
+                    reach = (1 - share) * reach + share * reachableShare(w, alt, bandwidth);
+                }
+                aims[aims.length - 1] /= reach;
             }
             System.arraycopy(aims, 0, scores, 1, aims.length);
             double escape = w.maxEscapeAngle();
