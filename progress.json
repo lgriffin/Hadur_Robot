@@ -1,6 +1,6 @@
 {
  "plan": "pc-pairing-2",
- "updated": 1797465103.520043,
+ "updated": 1797466014.0405622,
  "steps": {
   "prep": {
    "status": "done",
@@ -29,8 +29,8 @@
   {
    "step": "livematch",
    "started": 1797464887.0577247,
-   "updated": 1797465102.229735,
-   "elapsed": 215.17201018333435,
+   "updated": 1797466008.60582,
+   "elapsed": 1121.5480952262878,
    "expected": 248,
    "panel": 31,
    "field": 1217,
@@ -38,26 +38,26 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 19,
+     "battles": 113,
      "failed": 0,
-     "level": 70.01714285714286,
-     "skips": 29.105263157894736,
-     "fresh": 19,
-     "scored": 19,
+     "level": 68.75462365591397,
+     "skips": 42.36283185840708,
+     "fresh": 113,
+     "scored": 113,
      "diff": null
     },
     {
      "arm": "bb",
-     "battles": 25,
+     "battles": 117,
      "failed": 0,
-     "level": 83.77605263157895,
-     "skips": 2.32,
-     "fresh": 25,
-     "scored": 25,
-     "diff": 16.156249999999996,
-     "n": 12,
-     "ci95": 3.5348192014221085,
-     "half_stop": 5.410437553197105,
+     "level": 83.49395161290323,
+     "skips": 4.888888888888889,
+     "fresh": 117,
+     "scored": 117,
+     "diff": 14.739327956989246,
+     "n": 31,
+     "ci95": 1.96718980476795,
+     "half_stop": 3.0110048032162497,
      "scale": 0.025472473294987676
     }
    ],
@@ -66,20 +66,20 @@
     "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 750 h before this step started: check it is not stale",
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 737 h before this step started: check it is not stale"
    ],
-   "battles": 44,
+   "battles": 230,
    "resumed": 0,
    "failed": 0,
-   "disables": 4,
-   "rate": 736.1552269974029,
-   "eta": 997.6156835772775,
-   "fraction": 0.1774193548387097,
-   "last_battle_age": 1.3829050064086914,
+   "disables": 37,
+   "rate": 738.2652634552775,
+   "eta": 87.77332919162252,
+   "fraction": 0.9274193548387096,
+   "last_battle_age": 0.27594733238220215,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 44"
+     "detail": "0 failed of 230"
     },
     {
      "rule": "dead 8",
@@ -94,8 +94,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 13.886363636363637,
-   "skips_last100": 13.886363636363637
+   "skips_mean": 23.3,
+   "skips_last100": 25.26
   }
  ]
 }
