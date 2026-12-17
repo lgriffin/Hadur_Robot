@@ -218,6 +218,22 @@ public final class RamEscape {
             heading += Math.toRadians(weave) * Math.sin(me.time * Math.PI / 6.0);
         }
         double cap = 8.0;
+        if (ruleOn && arm > 0 && ruleSide != 0) {
+            // MOVE-152: the measured approach of the reference mover: from 300 px in, one steady arc away from the charger,
+            // the angle off the bearing opening from 110 to 140 degrees as it closes, speed 4.5 rising to 6.3, never reversing.
+            double dist = me.location.distance(enemy.location);
+            double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
+            double f = Math.max(0.0, Math.min(1.0, (300.0 - dist) / 255.0));
+            double off = Math.toRadians(110.0 + 30.0 * f);
+            double want = battleField.wallSmoothing(me.location, toEnemy + ruleSide * off, ruleSide, WALL_STICK);
+            double g = Math.max(0.0, Math.min(1.0, (250.0 - dist) / 180.0));
+            orders.maxVelocity(4.5 + 1.8 * g);
+            int dir = me.velocity < -1.0 ? -1 : 1;
+            double target = dir > 0 ? want : want + Math.PI;
+            orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
+            orders.ahead(dir * 100.0);
+            return;
+        }
         if (ruleOn && ripple > 0) {
             // MOVE-142: the top speed changes every third tick between 8 and 8 - ripple, in a fixed pseudo-random order, so
             // a shot led on our speed at its fire tick is led on a speed we no longer hold.
@@ -300,6 +316,12 @@ public final class RamEscape {
     private long exitUntil = -1;
     private long exitCool = -1;
     private int exitDir = 1;
+    /** MOVE-152: 1 drives the measured approach arc while the rule is on. */
+    private int arm;
+
+    public void setArm(int a) {
+        arm = a;
+    }
     private double exitPx = 45.0;
 
     public void setExitPx(double px) {

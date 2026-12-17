@@ -166,6 +166,8 @@ public enum Knob {
     /** MOVE-151: ticks after first contact the rammer drive never reverses (off when not set). */
     MOV_RAM_EXIT("mov.ram-exit", 0, 60, true),
     /** MOVE-151: the distance from the rammer inside which the no-reverse exit starts (45 when not set). */
+    /** MOVE-152: 1 drives the reference approach arc against this rammer inside the rule's range (off when not set). */
+    MOV_RAM_APPROACH("mov.ram-approach", 0, 1, true),
     MOV_RAM_EXIT_PX("mov.ram-exit-px", 45.0, 300.0, false),
     MOV_RAM_TRACE("mov.ram-trace", 0, 1, true),
     MOV_RAM_CDEG("mov.ram-cdeg", 0.0, 180.0, false),
