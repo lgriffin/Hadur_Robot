@@ -14,6 +14,7 @@
 # Start it once the PC is free:
 #   git checkout master ; git pull
 #   .\queue.ps1 run pc-ref1 --fresh
+# A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
 # 124 live-match battles and 22 robots x 3 arms x 24 = 1584 lock battles: 124 + 1584 = 1708. Allow 4 hours.
 #
 set V = 3.26
@@ -41,7 +42,7 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-ref1.txt --seeds 24 --seed-base 88
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock.md && python3 ../data/tools/mode_table.py ${W}/arms.tsv --margin 0 --out-tsv ${OUT}/pc-ref1-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-pick.md && python3 tools/per_robot.py ${W}/arms.tsv --arms rf --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-per-robot.md --out-tsv ${OUT}/pc-ref1-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms rf --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-per-robot-$k.md --out-tsv ${OUT}/pc-ref1-lock-per-robot-$k.tsv || exit 1; done
+gate | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-ref1.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','rf') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock.md && python3 ../data/tools/mode_table.py ${W}/arms.tsv --margin 0 --out-tsv ${OUT}/pc-ref1-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-pick.md && python3 tools/per_robot.py ${W}/arms.tsv --arms rf --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-per-robot.md --out-tsv ${OUT}/pc-ref1-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms rf --out ${OUT}/$(date +%Y-%m-%d)_pc-ref1-lock-per-robot-$k.md --out-tsv ${OUT}/pc-ref1-lock-per-robot-$k.tsv || exit 1; done
   after: lock
 
 pr | bash tools/open_results_pr.sh claude/pc-ref1-results "1v1 cloud locks, REF-1 reference drive on 22 robots, 24 fresh PC seeds" ${OUT}/pc-ref1-livematch.md ${OUT}/*_pc-ref1-*.md ${OUT}/pc-ref1-lock-per-robot.tsv ${OUT}/pc-ref1-lock-per-robot-vc.tsv ${OUT}/pc-ref1-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-ref1-lock-pick.tsv' -size +0c)
