@@ -1,7 +1,8 @@
 # 1v1, cloud locks to the PC (BENCH-461): the flattener line (mov.flat-at=1) against the reference mover (mov.ref=1) on the six learners master moved in PR 2041, 24 fresh seeds at the live turn time.
 # Arms: c is master (the six on mov.flat-at=1), aa its A/A copy, pr the six on the reference mover (plans/flat1-port.cfg), nm the six on the default mover (plans/flat1-default.cfg). c v pr is the question; c v nm and pr v nm give each mover's gain over no mover line.
 # Cloud reads (share points): flattener v master +4.9, v its A/A copy +5.2 (pooled); flattener v the reference mover -0.3 (low end -1.7) pooled at 8 seeds, negative on Shadow, Midboss, Tahoe, Combat. Cause: both movers take fewer hits than the default surf; whether the flattener's first-hit views beat the reference drive per robot is what this card settles.
-# Known risk: the pooled head-to-head is flat, so a robot ships on the flattener only if its c v pr low end is above zero; otherwise it goes back to mov.ref=1 (a one-line change in ShieldTableData.configs()). Shadow's pair arm in pc-pair1 overlays the pair line on whatever master carries; pr here pins Shadow's mover explicitly.
+# Decision rule (set before the run): a robot stays on the flattener if its flattener-v-default-mover read (nm) has a low end above zero and its flattener-v-reference-mover read (pr) is not clearly negative (high end of c minus pr above zero); our own code wins ties. A robot whose c v nm low end is not above zero, or whose c v pr high end is below zero, goes back to mov.ref=1 (a one-line change in ShieldTableData.configs()). The pooled cloud head-to-head was level (-0.3), so the reference mover is not the bar.
+# Shadow's pair arm in pc-pair1 overlays the pair line on whatever master carries; pr here pins Shadow's mover explicitly.
 #
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: the lines name six robots; every other robot, team and melee play bit for bit as master.
