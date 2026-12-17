@@ -15,7 +15,7 @@
 #   git checkout master ; git pull
 #   .\queue.ps1 run pc-pair1 --fresh
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
-# 124 live-match battles and 15 robots x 3 arms x 24 = 936 lock battles: 124 + 936 = 1060. Allow 3.5 hours.
+# 124 live-match battles and 15 robots x 3 arms x 24 = 1080 lock battles: 124 + 1080 = 1204. Allow 3.5 hours.
 #
 set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
