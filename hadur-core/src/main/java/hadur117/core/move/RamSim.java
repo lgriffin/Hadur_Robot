@@ -17,6 +17,7 @@ final class RamSim {
     private final int horizon;
 
     private int aimMask = 7;
+    boolean restrictOn = true;
 
     void setAimMask(int mask) {
         aimMask = mask;
@@ -105,6 +106,31 @@ final class RamSim {
         return bearing(ex, ey, x, y);
     }
 
+    /**
+     * The reference's wall restriction of the charger's max escape angle: how much of the lateral room a bot at target has,
+     * seen from source against a bullet of the given speed, as a share of the open-field angle (1 = unrestricted, small in a corner).
+     */
+    double wallRestriction(double sx, double sy, double tx, double ty, double bspeed) {
+        double bear = bearing(sx, sy, tx, ty);
+        double open = Math.asin(Math.min(1.0, 8.0 / bspeed));
+        double[] best = {0.001, 0.001};
+        for (int sd = 0; sd < 2; sd++) {
+            double sign = sd == 0 ? -1 : 1;
+            for (int k = 1; k <= 10; k++) {
+                double th = open * k / 10.0;
+                boolean ok = false;
+                for (double rho = 20; rho <= 900 && !ok; rho += 20) {
+                    double px = sx + Math.sin(bear + sign * th) * rho;
+                    double py = sy + Math.cos(bear + sign * th) * rho;
+                    if (px < R || py < R || px > bf.width - R || py > bf.height - R) break;
+                    if (Math.hypot(px - tx, py - ty) <= 8.0 * rho / bspeed) ok = true;
+                }
+                if (ok) best[sd] = Math.max(best[sd], th);
+            }
+        }
+        return (best[0] + best[1]) / (2 * open);
+    }
+
     private double wallDist(double x, double y) {
         return Math.min(Math.min(x, bf.width - x), Math.min(y, bf.height - y));
     }
@@ -168,7 +194,8 @@ final class RamSim {
                 double dEnd = Math.hypot(me.x - en0.x, me.y - en0.y);
                 double dPred = Math.hypot(me.x - en.x, me.y - en.y);
                 double score = Math.exp(d0 / Math.max(1.0, dEnd)) / Math.sqrt(Math.max(1.0, dPred))
-                    / Math.sqrt(18.0 + wallDist(me.x, me.y));
+                    / Math.sqrt(18.0 + wallDist(me.x, me.y))
+                    / Math.max(0.05, restrictOn ? wallRestriction(en0.x, en0.y, me.x, me.y, 9.0) : 1.0);
                 score *= 1.0 + hits;
                 if (score < best) {
                     best = score;
