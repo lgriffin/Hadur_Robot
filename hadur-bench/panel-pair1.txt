@@ -1,4 +1,4 @@
-# 1v1 cloud locks (BENCH-460): REF-2 aim pair (mov.ref=1 and mov.ref-aim=1) on 13 robots where cloud reads led, 24 fresh PC seeds, arm pa v c and its A/A copy aa
+# 1v1 cloud locks (BENCH-460): REF-2 aim pair (mov.ref=1 and mov.ref-aim=1) on 15 robots where cloud reads led, 24 fresh PC seeds, arm pa v c and its A/A copy aa
 abc.Shadow 3.83c | pair | abc.Shadow_3.83c.jar
 kc.serpent.WaveSerpent 2.11 | pair | kc.serpent.WaveSerpent_2.11.jar
 dsekercioglu.mega.Raven 3.56j8 | pair | dsekercioglu.mega.Raven_3.56j8.jar
@@ -12,3 +12,5 @@ ags.rougedc.RougeDC willow | pair | ags.rougedc.RougeDC_willow.jar
 jkong.JKHydra 1.4 | pair | jkong.JKHydra_1.4.jar
 voidious.Diamond 1.8.22 | pair | voidious.Diamond_1.8.22.jar
 lxx.Tomcat 3.68 | pair | lxx.Tomcat_3.68.jar
+zyx.mega.YersiniaPestis 3.0 | pair | zyx.mega.YersiniaPestis_3.0.jar
+cs.Nene 1.1.0 | pair | cs.Nene_1.1.0.jar
