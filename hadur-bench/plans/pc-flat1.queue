@@ -1,0 +1,47 @@
+# 1v1, cloud locks to the PC (BENCH-461): the flattener line (mov.flat-at=1) against the reference mover (mov.ref=1) on the six learners master moved in PR 2041, 24 fresh seeds at the live turn time.
+# Arms: c is master (the six on mov.flat-at=1), aa its A/A copy, pr the six on the reference mover (plans/flat1-port.cfg), nm the six on the default mover (plans/flat1-default.cfg). c v pr is the question; c v nm and pr v nm give each mover's gain over no mover line.
+# Cloud reads (share points): flattener v master +4.9, v its A/A copy +5.2 (pooled); flattener v the reference mover -0.3 (low end -1.7) pooled at 8 seeds, negative on Shadow, Midboss, Tahoe, Combat. Cause: both movers take fewer hits than the default surf; whether the flattener's first-hit views beat the reference drive per robot is what this card settles.
+# Known risk: the pooled head-to-head is flat, so a robot ships on the flattener only if its c v pr low end is above zero; otherwise it goes back to mov.ref=1 (a one-line change in ShieldTableData.configs()). Shadow's pair arm in pc-pair1 overlays the pair line on whatever master carries; pr here pins Shadow's mover explicitly.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: the lines name six robots; every other robot, team and melee play bit for bit as master.
+#   - Cause: stated above; this is the paired, live-turn-time read the cloud numbers lack.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 200+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master ; git pull
+#   .\queue.ps1 run pc-flat1 --fresh
+# A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
+# 124 live-match battles and 6 robots x 4 arms x 24 = 576 lock battles: 124 + 576 = 700. Allow 2.5 hours.
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-flat1
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/flat1-port.cfg CONFIG_SUFFIX=pr bash ./build-ablation.sh cfglist && CONFIG=plans/flat1-default.cfg CONFIG_SUFFIX=nm bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}aa.jar && test -f bisect/hadur117.Hadur_${V}pr.jar && test -f bisect/hadur117.Hadur_${V}nm.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-flat1.txt && for j in $(grep -hv "^#" panel-flat1.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-flat1-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-flat1-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+lock | ./bench-top20.sh ${C} ${P} --set panel-flat1.txt --seeds 24 --seed-base 1400000 --arms plans/pc-flat1.arms --out ${W} --label pc-flat1 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 200 over 24
+  stop: stall 30m
+
+gate | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-flat1.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','pr','nm') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-flat1-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-flat1-lock.md && python3 ../data/tools/mode_table.py ${W}/arms.tsv --margin 0 --out-tsv ${OUT}/pc-flat1-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-flat1-lock-pick.md && python3 tools/per_robot.py ${W}/arms.tsv --arms pr nm --out ${OUT}/$(date +%Y-%m-%d)_pc-flat1-lock-per-robot.md --out-tsv ${OUT}/pc-flat1-lock-per-robot.tsv && for k in pr nm; do awk -F"\t" -v OFS="\t" -v K=$k 'NR==1 {print; next} $1==K {$1="c"; print; next} $1=="c" {$1="x"; print}' ${W}/arms.tsv > ${W}/arms-flat-v-$k.tsv && python3 tools/per_robot.py ${W}/arms-flat-v-$k.tsv --arms x --out ${OUT}/$(date +%Y-%m-%d)_pc-flat1-lock-flat-v-$k.md --out-tsv ${OUT}/pc-flat1-lock-flat-v-$k.tsv || exit 1; done
+  after: lock
+
+pr | bash tools/open_results_pr.sh claude/pc-flat1-results "1v1 cloud locks, flattener v reference mover on six learners, 24 fresh PC seeds" ${OUT}/pc-flat1-livematch.md ${OUT}/*_pc-flat1-*.md ${OUT}/pc-flat1-lock-per-robot.tsv ${OUT}/pc-flat1-lock-flat-v-pr.tsv ${OUT}/pc-flat1-lock-flat-v-nm.tsv $(find ${OUT} -maxdepth 1 -name 'pc-flat1-lock-pick.tsv' -size +0c)
+  after: gate
