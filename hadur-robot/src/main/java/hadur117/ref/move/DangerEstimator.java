@@ -436,6 +436,11 @@ public class DangerEstimator {
 
     public boolean isActive() {
       if (strategy.antiRam) {
+        int abl = hadur117.ref.RefDrive.ABL;
+        if ((abl & 256) != 0) return model.name.equals("Circular");
+        if ((abl & 512) != 0) return model.name.equals("NanoLinearFixedSpeed");
+        if ((abl & 1024) != 0) return model.name.equals("Linear");
+        if ((abl & 2048) != 0) return model.name.equals("Sedan");
         return antiRamMultipliers.containsKey(model.name);
       }
       return hitRateTracker.hitRateInBounds(minHitRate, maxHitRate) ||
