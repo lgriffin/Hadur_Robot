@@ -235,6 +235,8 @@ public final class DuelController {
     private EscapeTrial.Arm trialArm = EscapeTrial.Arm.FIGHT;
     /** MOVE-150 test knob: never use the rammer escape (the surf fights on). */
     private boolean ramFight;
+    /** MOVE-153: 1 plays the escape arm every round of a confirmed rammer (the trial never switches to the fight). */
+    private boolean ramForce;
     /** RAM-3: our energy at the last scan, for the round's margin. */
     private double lastOurEnergy = Double.NaN;
     /** RAM-2: the movement while the rammer response is active. */
@@ -476,7 +478,7 @@ public final class DuelController {
         if (enemyGunHeat != null) enemyGunHeat.newRound();
         // RAM-3: a confirmed rammer's round plays one arm from its start.
         trialRound = rammer.confirmed();
-        trialArm = trialRound ? escapeTrial.choose() : EscapeTrial.Arm.FIGHT;
+        trialArm = trialRound ? (ramForce ? EscapeTrial.Arm.ESCAPE : escapeTrial.choose()) : EscapeTrial.Arm.FIGHT;
         lastOurEnergy = Double.NaN;
         if (trialRound) {
             emitPolicy(round, 0, "ram-trial", escapeTrial.mean(EscapeTrial.Arm.FIGHT),
@@ -1772,7 +1774,7 @@ public final class DuelController {
         if (ramKnown && !rammer.confirmed()) {
             rammer.known();
             trialRound = true;
-            trialArm = escapeTrial.choose();
+            trialArm = ramForce ? EscapeTrial.Arm.ESCAPE : escapeTrial.choose();
             emitPolicy(round, time, "ram-trial", escapeTrial.mean(EscapeTrial.Arm.FIGHT),
                 escapeTrial.mean(EscapeTrial.Arm.ESCAPE), trialArm.name().toLowerCase(Locale.ROOT));
         }
@@ -2101,6 +2103,7 @@ public final class DuelController {
         ramEscape.setContact(c.get(Knob.MOV_RAM_CDEG, 0.0), c.get(Knob.MOV_RAM_CPX, 60.0));
         ramEscape.setLatch(c.get(Knob.MOV_RAM_LATCH, 0.0));
         ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
+        ramForce = c.on(Knob.MOV_RAM_FORCE, false);
         ramEscape.setKeep(c.get(Knob.MOV_RAM_KEEP, 0.0));
         ramEscape.setExit((int) c.get(Knob.MOV_RAM_EXIT, 0.0));
         ramEscape.setArm(c.on(Knob.MOV_RAM_APPROACH, false) ? 1 : 0);
