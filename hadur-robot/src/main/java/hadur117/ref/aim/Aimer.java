@@ -77,7 +77,7 @@ public class Aimer {
     }
 
     double currentBulletPower = Math.min(firingModel.hasData() ?
-        3 : 0.15, BulletPowerSelector.bestBulletPower(gs, strategy));
+        3 : 0.15, hadur117.ref.RefDrive.power(BulletPowerSelector.bestBulletPower(gs, strategy)));
     if (TC) {
       currentBulletPower = bulletPower = Math.min(3.0, myState.energy);
     } else if (!gs.enemyIsAlive) {
