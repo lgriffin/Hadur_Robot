@@ -226,6 +226,8 @@ public class Wave implements Cloneable {
     public double patternBearing;
     public double patternDistance;
     private double patternAim = Double.NaN;
+    private double patternAlt = Double.NaN;
+    private double patternAltShare;
     private double patternSpeed = Double.NaN;
 
     /** COPY-2: the bred gun copy and this wave's scan index in its history; null when off. */
@@ -241,6 +243,8 @@ public class Wave implements Cloneable {
             if (gunCopy == null) return Double.NaN;
             if (patternSpeed != bulletSpeed) {
                 patternAim = gunCopy.aim(copyIndex, (20 - bulletSpeed) / 3);
+                patternAlt = gunCopy.altAim();
+                patternAltShare = gunCopy.altShare();
                 patternSpeed = bulletSpeed;
             }
             return patternAim;
@@ -251,6 +255,18 @@ public class Wave implements Cloneable {
         }
         return patternAim;
     }
+    /** COPY-4: the gun copy's runner-up aim for this wave, absolute radians; NaN when there is none. */
+    public double patternAlt() {
+        patternAngle();
+        return patternAlt;
+    }
+
+    /** COPY-4: the share of the gun copy's belief on {@link #patternAlt}, 0 to 0.5. */
+    public double patternAltShare() {
+        patternAngle();
+        return patternAltShare;
+    }
+
     /** DODGE-1: the simple aims at {@link #aimSpeed}, once computed. */
     private double[] aims;
     /** DODGE-1: the bullet speed the cached aims were computed for. */

@@ -63,6 +63,7 @@ public final class GunCopy {
         this.width = width;
         this.height = height;
         if (family.equals("pass")) pass = new PassCopy(width, height, gi("k"), gi("near"));
+        if (pass != null) pass.second("1".equals(genes.get("alt")));
         if (family.equals("hist")) {
             slices = new int[] {gi("s_lat"), 1, gi("s_dist"), gi("s_accel"), gi("s_since"), gi("s_wall")};
             int nseg = 1;
@@ -309,6 +310,19 @@ public final class GunCopy {
 
     private static int clamp(int s) {
         return Math.max(1, Math.min(127, s));
+    }
+
+    /**
+     * COPY-4: the pass family's runner-up aim from the last {@link #aim} call (gene {@code alt=1}),
+     * absolute radians; NaN when off, for the other families, or when there is none.
+     */
+    public double altAim() {
+        return pass == null ? Double.NaN : pass.secondAim();
+    }
+
+    /** COPY-4: the share of the copy's belief on {@link #altAim}, 0 to 0.5; 0 when there is none. */
+    public double altShare() {
+        return pass == null ? 0 : pass.secondShare();
     }
 
     /**
