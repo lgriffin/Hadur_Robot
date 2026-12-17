@@ -212,6 +212,25 @@ public final class RamEscape {
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
+        if (!ruleOn && openMode > 0 && ruleMode > 0 && me.location.distance(enemy.location) >= preRange) {
+            // MOVE-155: the reference's opening, read from its round starts: from the start it heads for the middle of the
+            // field and meets the charger there (11 ticks sooner, 107 px from a wall) where we run to a wall. Before the rule's
+            // range the drive is a straight run at the field's centre (or, mode 2, at the point between the centre and the charger).
+            double cx = battleField.width / 2.0;
+            double cy = battleField.height / 2.0;
+            if (openMode == 2) {
+                cx = 0.5 * (cx + enemy.location.x);
+                cy = 0.5 * (cy + enemy.location.y);
+            }
+            double toC = DiaUtils.absoluteBearing(me.location, new java.awt.geom.Point2D.Double(cx, cy));
+            double side = Angles.normalRelativeAngle(toC - me.heading) >= 0 ? 1 : -1;
+            double want = battleField.wallSmoothing(me.location, toC, side, WALL_STICK);
+            int dir = me.velocity < -1.0 ? -1 : 1;
+            orders.maxVelocity(8.0);
+            orders.turnRight(Angles.normalRelativeAngle((dir > 0 ? want : want + Math.PI) - me.heading));
+            orders.ahead(dir * 100.0);
+            return;
+        }
         if (ruleOn && weave > 0) {
             // MOVE-143: the driven heading weaves a few degrees either side over twelve ticks at full speed, so a shot led
             // along our heading at its fire tick is led along a heading we have already left.
@@ -336,6 +355,12 @@ public final class RamEscape {
     private double keepDeg;
 
     /** MOVE-151: ticks after first contact the drive never reverses (0 off). */
+    private int openMode;
+
+    public void setOpen(int mode) {
+        openMode = mode;
+    }
+
     private int wiggle;
     private double wigglePx = 200.0;
     private int wigDir;
