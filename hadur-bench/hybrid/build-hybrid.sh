@@ -89,7 +89,7 @@ grep -v '^Note:' "$WORK/javac.log" || true
 [ -f "$WORK/classes/hybrid/BeepMoveHadurGun.class" ] || { echo "compile failed" >&2; exit 1; }
 
 mkdir -p "$OUT"
-for NAME in BeepMoveNoAimWavesHadurGun BeepMoveHadurGun HadurMoveBeepGun HadurMoveBeepGunW HadurMoveBeepGunV BeepMoveBeepPowerHadurAim HadurMoveBeepAimHadurPower BeepMoveAimHadurPower HadurPlain; do
+for NAME in BeepMoveNoAimWavesHadurGun BeepMoveHadurGun HadurMoveBeepGun HadurMoveBeepGunW HadurMoveBeepGunV BeepMoveBeepPowerHadurAim HadurMoveBeepAimHadurPower BeepMoveAimHadurPower HadurMoveBeepPowerHadurAim HadurPlain; do
     case "$NAME" in
         BeepMoveNoAimWavesHadurGun) DESC="Bench-only cost probe: BeepMoveHadurGun without BeepBoop aim waves. Not for the rumble." ;;
         BeepMoveHadurGun) DESC="Bench-only reference: BeepBoop 2.0 movement with Hadur's gun. Not for the rumble." ;;
@@ -99,6 +99,7 @@ for NAME in BeepMoveNoAimWavesHadurGun BeepMoveHadurGun HadurMoveBeepGun HadurMo
         BeepMoveBeepPowerHadurAim) DESC="Bench-only pairing arm: BeepBoop 2.0 movement and bullet power with Hadur's aim. Not for the rumble." ;;
         HadurMoveBeepAimHadurPower) DESC="Bench-only pairing arm: Hadur's movement and bullet power with BeepBoop 2.0's aim. Not for the rumble." ;;
         BeepMoveAimHadurPower) DESC="Bench-only pairing arm: BeepBoop 2.0 movement and aim with Hadur's bullet power. Not for the rumble." ;;
+        HadurMoveBeepPowerHadurAim) DESC="Bench-only pairing arm: Hadur's movement and aim with BeepBoop 2.0's bullet power. Not for the rumble." ;;
         HadurPlain) DESC="Bench-only control: Hadur built the hybrids' way, no BeepBoop code. Not for the rumble." ;;
     esac
     STAGE="$WORK/jar-$NAME"

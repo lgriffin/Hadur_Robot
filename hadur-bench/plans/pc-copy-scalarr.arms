@@ -1,0 +1,4 @@
+# pc-copy-scalarr (BENCH-457) arms: c master 3.26, aa its A/A copy, cp = the pass-family gun copy (COPY-3) on ScalarR.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+cp | hadur117.Hadur 3.26cpl | bisect/hadur117.Hadur_3.26cpl.jar

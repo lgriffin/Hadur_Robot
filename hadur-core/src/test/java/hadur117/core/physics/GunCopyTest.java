@@ -152,4 +152,152 @@ class GunCopyTest {
         c.shot(2, 3.0);
         assertEquals(Math.PI - Math.PI, Angles.normalRelativeAngle(c.aim(29, 3.0)), 1e-9);
     }
+
+    static final String PASS = "pass;k=100;near=11;lag=1";
+
+    /**
+     * Drives {@code c}'s target round the enemy at (400, 300), reversing every {@code flip} ticks with a real
+     * brake, a real shot seen every 15th scan; every {@code spoilEvery}th shot is spoiled (0 for none).
+     */
+    static double passOrbit(GunCopy c, int n, int flip, int round, double rad, int spoilEvery) {
+        double ex = 400, ey = 300, ang = 0, v = 0;
+        int want = 1, shotNo = 0;
+        for (int i = 0; i < n; i++) {
+            if (flip > 0 && i % flip == 0 && i > 0) want = -want;
+            v = v * want >= 0 ? want * Math.min(8, Math.abs(v) + 1) : (Math.abs(v) >= 2 ? v + 2 * want : want * (1 - Math.abs(v) / 2));
+            ang += v / rad;
+            double x = ex + rad * Math.sin(ang), y = ey + rad * Math.cos(ang);
+            c.observe(round, x, y, ang + Math.PI / 2, v, ex, ey, 0);
+            if (i % 15 == 0 && i > 1) {
+                int at = c.size() - 2;
+                c.shot(at, 0.1);
+                if (spoilEvery > 0 && ++shotNo % spoilEvery == 0) c.spoil(at);
+            }
+            if (i % 20 == 0) c.ourShot();
+        }
+        return ang;
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("the pass family parses with its three genes and nothing less")
+    void passParses() {
+        assertEquals("pass", GunCopy.parse(PASS, 800, 600).family());
+        assertEquals(1, GunCopy.parse(PASS, 800, 600).lag());
+        assertNull(GunCopy.parse("pass;k=100;lag=1", 800, 600), "near missing");
+        assertNull(GunCopy.parse(PASS.replace("k=100", "k=0"), 800, 600));
+        assertNull(GunCopy.parse(PASS.replace("near=11", "near=0"), 800, 600));
+        assertNull(GunCopy.parse(PASS.replace("lag=1", "lag=10"), 800, 600));
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a pass copy says nothing until a real bullet has passed us, then aims inside the escape range")
+    void passLearnsFromPasses() {
+        GunCopy c = GunCopy.parse(PASS, 800, 600);
+        assertTrue(Double.isNaN(c.aim(0, 0.1)), "no history");
+        c.observe(0, 400, 100, 0, 0, 400, 300, 0);
+        c.observe(0, 400, 100, 0, 0, 400, 300, 0);
+        assertTrue(Double.isNaN(c.aim(1, 0.1)), "no pass learnt");
+        c = GunCopy.parse(PASS, 800, 600);
+        double ang = passOrbit(c, 900, 37, 0, 200, 0);
+        double aim = c.aim(c.size() - 1, 0.1);
+        assertTrue(!Double.isNaN(aim), "learnt");
+        assertTrue(Math.abs(Angles.normalRelativeAngle(aim - ang)) < Math.asin(8 / 19.7) + 0.15, "aim " + aim + " at " + ang);
+        // A second round keeps what was learnt and drops the waves in flight.
+        ang = passOrbit(c, 200, 0, 1, 200, 0);
+        assertTrue(!Double.isNaN(c.aim(c.size() - 1, 0.1)));
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a steady orbit teaches a pass copy to lead it the way we travel")
+    void passLeadsAnOrbit() {
+        GunCopy c = GunCopy.parse(PASS, 800, 600);
+        double ang = passOrbit(c, 700, 0, 0, 200, 0);
+        double lead = Angles.normalRelativeAngle(c.aim(c.size() - 1, 0.1) - ang);
+        assertTrue(lead > 0.15, "lead " + lead);
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a bullet that hit us or met ours is spoiled: a pass copy fed only spoiled shots learns nothing")
+    void passSpoiled() {
+        GunCopy c = GunCopy.parse(PASS, 800, 600);
+        passOrbit(c, 600, 37, 0, 200, 1);
+        assertTrue(Double.isNaN(c.aim(c.size() - 1, 0.1)));
+        // The other families take the calls and ignore them.
+        GunCopy h = GunCopy.parse(HIST, 800, 600);
+        h.ourShot();
+        h.spoil(0);
+        assertEquals(0, h.size());
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("the room of a driven run: most in the open, less into a wall, less when it must first turn round")
+    void passEscapeRoom() {
+        PassCopy p = new PassCopy(800, 600, 100, 11);
+        double speed = 19.7;
+        double open = p.escape(400, 100, Math.PI / 2, 8, 400, 500, speed, -1);
+        double turning = p.escape(400, 100, Math.PI / 2, 8, 400, 500, speed, 1);
+        assertTrue(open > 0.3 && open < Math.asin(8 / speed) + 0.02, "open " + open);
+        assertTrue(turning < open, "turning " + turning);
+        // Along each wall, both ways, the run is bent along the wall and never leaves the field.
+        double[][] at = {{40, 300, 400, 300}, {760, 300, 400, 300}, {400, 40, 400, 300}, {400, 560, 400, 300},
+            {30, 30, 400, 300}, {770, 570, 400, 300}};
+        for (double[] a : at) {
+            for (int n = -1; n <= 1; n += 2) {
+                for (double v : new double[] {8, -8, 0, 1, -3}) {
+                    double e = p.escape(a[0], a[1], 0.3, v, a[2], a[3], speed, n);
+                    assertTrue(e >= 0 && e < 1.2, "escape " + e);
+                }
+            }
+        }
+        assertTrue(p.escape(30, 300, 0, 8, 400, 300, 11, 1) < p.escape(200, 300, 0, 8, 400, 300, 11, 1) + 0.6);
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a pass copy keeps aiming near a wall, with a shot seen late, and with fewer passes than neighbours")
+    void passEdges() {
+        GunCopy c = GunCopy.parse("pass;k=3;near=2;lag=1", 800, 600);
+        // A wide orbit that runs along the walls.
+        passOrbit(c, 500, 23, 0, 270, 3);
+        assertTrue(!Double.isNaN(c.aim(c.size() - 1, 2.0)));
+        // A shot reported long after it left has already passed: it is learnt from the scans since.
+        int before = c.size();
+        passOrbit(c, 120, 0, 1, 150, 0);
+        c.shot(before + 5, 3.0);
+        c.shot(-3, 1.0);
+        c.shot(before - 1, 1.0);
+        assertTrue(!Double.isNaN(c.aim(c.size() - 1, 3.0)));
+        assertTrue(Double.isNaN(c.aim(c.size() + 4, 1.0)), "a scan not seen yet");
+    }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a pass copy keeps time by the engine tick: a missed scan does not change what a pass teaches")
+    void passKeepsTimeAcrossAMissedScan() {
+        GunCopy every = GunCopy.parse(PASS, 800, 600), gappy = GunCopy.parse(PASS, 800, 600);
+        double ex = 400, ey = 300, rad = 200, ang = 0;
+        for (int t = 0; t < 400; t++) {
+            ang += 8 / rad;
+            double x = ex + rad * Math.sin(ang), y = ey + rad * Math.cos(ang);
+            boolean seen = t % 45 != 30;
+            every.tick(t);
+            every.observe(0, x, y, ang + Math.PI / 2, 8, ex, ey, 0);
+            if (seen) {
+                gappy.tick(t);
+                gappy.observe(0, x, y, ang + Math.PI / 2, 8, ex, ey, 0);
+            }
+            if (t % 45 == 20) {
+                every.shot(every.size() - 2, 0.1);
+                gappy.shot(gappy.size() - 2, 0.1);
+            }
+        }
+        double a = every.aim(every.size() - 1, 0.1), b = gappy.aim(gappy.size() - 1, 0.1);
+        assertTrue(!Double.isNaN(a) && !Double.isNaN(b));
+        assertEquals(0, Angles.normalRelativeAngle(a - b), 0.03, "the wave crossed while a scan was missed");
+    }
 }

@@ -96,7 +96,7 @@ public abstract class HybridBase extends Hadur {
         HybridHooks.externalGun = beepAims();
         PowerHook.useHadur = hadurPowerForBeepGun();
         HybridHooks.POWER = !beepPowerForHadurGun() ? null : p -> {
-            if (gs == null || strategy == null) return p;
+            if (gs == null || strategy == null || gs.myState == null || gs.enemyState == null) return p;
             double b = BulletPowerSelector.bestBulletPower(gs, strategy);
             return b < 0.1 ? 0.1 : Math.min(3.0, b);
         };
@@ -129,6 +129,8 @@ public abstract class HybridBase extends Hadur {
         // Hybrid 1: Hadur's gun, except while BeepBoop shields (its shield is body and gun).
         // Hybrid 2: BeepBoop's gun, except while Hadur's shield drives (likewise).
         if (beepMoves() && beepAims()) return true;
+        // Hadur moves and aims; BeepBoop only supplies the bullet power.
+        if (!beepMoves() && !beepAims()) return false;
         return beepMoves() ? strategy != null && strategy.shield : !HybridHooks.shieldDriving;
     }
 
@@ -283,20 +285,16 @@ public abstract class HybridBase extends Hadur {
                         aimer.aim();
                         return;
                     }
-                    // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
-                    for (AimWave w : beepAimWaves() ? waveManager.aimWaves.update(gs.enemyState) : java.util.Collections.<AimWave>emptyList()) {
-                        // BeepBoop's Aimer counts each passed shot; it does not run here, so its hit rate would
-                        // count hits only and read near 1.
-                        if (gs.enemyIsAlive && !w.didHit && (w.hasBullet || (w.virtuality == 0 && w.didCollide))) {
-                            gs.myHitRateTracker.logShotPassed(w.power);
-                        }
-                    }
-                    if (pendingShot != null) registerShot(pendingShot, true);
+                    hadurFires();
                 }
             } else if (!HybridHooks.shieldDriving) {
                 if (beepWaves()) mover.move();
                 else if (beepWavesOnly()) waveBookkeeping();
-                aimer.aim();
+                if (aimer != null) {
+                    aimer.aim();
+                } else {
+                    hadurFires();
+                }
             } else if (beepWaves() || beepWavesOnly()) {
                 // Hadur's shield drives: BeepBoop's body and gun orders stay off, its enemy waves still age.
                 waveBookkeeping();
@@ -307,6 +305,19 @@ public abstract class HybridBase extends Hadur {
             inBeep = false;
             pendingShot = null;
         }
+    }
+
+    /** Hadur's gun fires; BeepBoop's aim waves (its shadows' source and its shot count) still age and break. */
+    private void hadurFires() {
+        // Hadur fires; BeepBoop's aim waves (its shadows' source) still age and break.
+        for (AimWave w : beepAimWaves() ? waveManager.aimWaves.update(gs.enemyState) : java.util.Collections.<AimWave>emptyList()) {
+            // BeepBoop's Aimer counts each passed shot; it does not run here, so its hit rate would
+            // count hits only and read near 1.
+            if (gs.enemyIsAlive && !w.didHit && (w.hasBullet || (w.virtuality == 0 && w.didCollide))) {
+                gs.myHitRateTracker.logShotPassed(w.power);
+            }
+        }
+        if (pendingShot != null) registerShot(pendingShot, true);
     }
 
     // ---- events, as BeepBoop handles them, after Hadur's own --------------------------------
