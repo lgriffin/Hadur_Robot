@@ -1,7 +1,7 @@
 # pc-transplant-2 (BENCH-451): the 7 December transplant (pc-transplant) rerun on today's master, per robot, with the held-out portfolio read. A measurement: no robot change, nothing ships, nothing is uploaded.
 # Arms (plans/pc-transplant-2.arms): c master 3.26, aa its A/A copy, bm BeepBoop 2.0's movement under Hadur's gun, power and radar (hadur-bench/hybrid, a bench-only measuring stick built by prep from the rumble jar into
 # git-ignored bisect/), bb BeepBoop played whole. The reverse hybrid (our mover under its gun and power) is left out until its energy read is done. Panel: panel-transplant-2.txt, 292 robots = the 145 where bm led master by 2 or more
-# on the 7 Dec run (3-seed mean), the 116 where bb led by 5 or more, and the learner class (panel-learners-flat.txt and the 20 of panel-gap-read.txt) that run played. 12 fresh seeds from 1980000, 35 rounds, the live turn time.
+# on the 7 Dec run (3-seed mean), the 116 where bb led by 5 or more, and the learner class (panel-learners-flat.txt and the 20 of panel-gap-read.txt) that run played. 12 fresh seeds from 2220000, 35 rounds, the live turn time.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C7): the 7 Dec run was closed on its pooled number (bm 1.3 below master over 679 robots) and never read per robot. Read per robot on its own data, with the pick made on two seeds
 # and scored on the third (which took no part in the pick), bm is worth +0.67 share per panel robot on 137 picked robots (95% +0.48 to +0.87), and the same rule on master's A/A copy gives +0.005. That run played Hadur 3.25.1; lines banked since
@@ -23,7 +23,7 @@
 set V = 3.26
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
-set W = work/pc-transplant-2
+set W = work/pc-transplant-3
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
@@ -36,14 +36,14 @@ livematch | ./bench-top20.sh ${C} ${P} --no-truth-log --set panel-r31.txt --seed
   stop: dead 8
   stop: stall 30m
 
-pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 1975000 --arms plans/pc-transplant-2-pilot.arms --out ${W}-pilot --label pc-transplant-2-pilot --shuffle-jobs && python3 tools/transplant_portfolio.py ${W}-pilot/arms.tsv --validate --require-hp --expect-opps 40 --expect-seeds 2 && test -d ${W}-pilot/battles && ! grep -rqs OutOfMemoryError ${W}-pilot/battles
+pilot | ./bench-top20.sh ${C} ${P} --set ${W}-pilot.txt --seeds 2 --seed-base 2215000 --arms plans/pc-transplant-2-pilot.arms --out ${W}-pilot --label pc-transplant-2-pilot --shuffle-jobs && python3 tools/transplant_portfolio.py ${W}-pilot/arms.tsv --validate --require-hp --expect-opps 40 --expect-seeds 2 && test -d ${W}-pilot/battles && ! grep -rqs OutOfMemoryError ${W}-pilot/battles
   after: livematch
   watch: field=40
   stop: fails 30
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-transplant-2.txt --seeds 12 --seed-base 1980000 --arms plans/pc-transplant-2.arms --out ${W}-scan --label pc-transplant-2 --shuffle-jobs
+scan | ./bench-top20.sh ${C} ${P} --set panel-transplant-2.txt --seeds 12 --seed-base 2220000 --arms plans/pc-transplant-2.arms --out ${W}-scan --label pc-transplant-2 --shuffle-jobs
   after: pilot
   watch: field=292
   stop: fails 30
