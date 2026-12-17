@@ -52,5 +52,9 @@ class WaveCopyTest {
         assertEquals(c.aim(c.size() - 1, 0.1), aim, 1e-12);
         assertEquals(c.altShare(), w.patternAltShare(), 0);
         assertEquals(Double.isNaN(c.altAim()), Double.isNaN(w.patternAlt()));
+        assertEquals(c.altAims().length, w.patternAlts().length);
+        assertEquals(c.altShares().length, w.patternAltShares().length);
+        assertEquals(0, none.patternAlts().length);
+        assertEquals(0, none.patternAltShares().length);
     }
 }

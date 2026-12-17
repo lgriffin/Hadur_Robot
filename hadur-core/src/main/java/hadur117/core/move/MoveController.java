@@ -1512,12 +1512,16 @@ public class MoveController {
             double angle = w.patternAngle();
             double score = Double.isNaN(angle) ? Double.NaN
                 : kernel(DiaUtils.normalizeAngle(angle, dangerAngle), bandwidth, segments);
-            // COPY-4: the copy's runner-up aim takes its share of the member's kernel.
-            double alt = w.patternAlt();
-            double share = w.patternAltShare();
-            if (!Double.isNaN(score) && !Double.isNaN(alt) && share > 0) {
-                score = (1 - share) * score
-                    + share * kernel(DiaUtils.normalizeAngle(alt, dangerAngle), bandwidth, segments);
+            // COPY-4: the copy's runner-up aims take their shares of the member's kernel.
+            double[] alts = w.patternAlts();
+            if (!Double.isNaN(score) && alts.length > 0) {
+                double[] shares = w.patternAltShares();
+                double rest = 1, mix = 0;
+                for (int a = 0; a < alts.length; a++) {
+                    rest -= shares[a];
+                    mix += shares[a] * kernel(DiaUtils.normalizeAngle(alts[a], dangerAngle), bandwidth, segments);
+                }
+                score = rest * score + mix;
             }
             out[out.length - 1] = score;
         }
@@ -1579,10 +1583,15 @@ public class MoveController {
             if (aimMembers.pattern() && !Double.isNaN(aims[aims.length - 1])) {
                 // COPY-4: with a runner-up aim the member's kernel is a mix, and so is its reachable share.
                 double reach = reachableShare(w, w.patternAngle(), bandwidth);
-                double alt = w.patternAlt();
-                double share = w.patternAltShare();
-                if (!Double.isNaN(alt) && share > 0) {
-                    reach = (1 - share) * reach + share * reachableShare(w, alt, bandwidth);
+                double[] alts = w.patternAlts();
+                if (alts.length > 0) {
+                    double[] shares = w.patternAltShares();
+                    double rest = 1, mix = 0;
+                    for (int a = 0; a < alts.length; a++) {
+                        rest -= shares[a];
+                        mix += shares[a] * reachableShare(w, alts[a], bandwidth);
+                    }
+                    reach = rest * reach + mix;
                 }
                 aims[aims.length - 1] /= reach;
             }
