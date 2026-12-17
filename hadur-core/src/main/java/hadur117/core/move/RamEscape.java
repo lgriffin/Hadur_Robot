@@ -245,7 +245,8 @@ public final class RamEscape {
             double err = Angles.normalRelativeAngle(target - me.heading);
             // Inside 40 degrees of the run heading the turn alternates sign every `wiggle` ticks (the reference's 18% flips a
             // tick); outside it turns back toward the run heading at the engine's rate.
-            double turn = Math.abs(err) > Math.toRadians(40.0) ? err : wigSign * Math.toRadians(10.0);
+            double wallGap = Math.min(Math.min(me.location.x, battleField.width - me.location.x), Math.min(me.location.y, battleField.height - me.location.y));
+            double turn = Math.abs(err) > Math.toRadians(40.0) || wallGap < 90.0 ? err : wigSign * Math.toRadians(10.0);
             if ((me.time / wiggle) % 2 == 0) wigSign = 1; else wigSign = -1;
             orders.maxVelocity(8.0);
             orders.turnRight(turn);
