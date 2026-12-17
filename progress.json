@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant-2",
- "updated": 1797541124.4681957,
+ "updated": 1797542030.6510653,
  "steps": {
   "prep": {
    "status": "done",
@@ -225,8 +225,8 @@
   {
    "step": "scan",
    "started": 1797512139.013543,
-   "updated": 1797541123.4688473,
-   "elapsed": 28984.45530438423,
+   "updated": 1797542029.6968777,
+   "elapsed": 29890.683334827423,
    "expected": 14016,
    "panel": 292,
    "field": 292,
@@ -272,11 +272,11 @@
     },
     {
      "arm": "bb",
-     "battles": 3502,
-     "failed": 8,
+     "battles": 3503,
+     "failed": 9,
      "level": 89.3810901826484,
      "skips": 1.421007441327991,
-     "fresh": 3502,
+     "fresh": 3503,
      "scored": 3494,
      "diff": 2.8124362839984114,
      "n": 292,
@@ -296,20 +296,20 @@
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 750 h before this step started: check it is not stale"
    ],
-   "battles": 14012,
+   "battles": 14013,
    "resumed": 0,
-   "failed": 8,
+   "failed": 9,
    "disables": 754,
-   "rate": 1294.0,
-   "eta": 11.128284389489954,
-   "fraction": 0.9997146118721462,
-   "last_battle_age": 190.02978229522705,
+   "rate": 552.0,
+   "eta": 19.565217391304348,
+   "fraction": 0.9997859589041096,
+   "last_battle_age": 583.1847653388977,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "8 failed of 14012"
+     "detail": "9 failed of 14013"
     },
     {
      "rule": "dead 8",
@@ -327,7 +327,7 @@
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 3 min ago"
+     "detail": "last battle 10 min ago"
     }
    ],
    "skips_mean": 16.508997429305914,
