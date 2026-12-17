@@ -168,7 +168,7 @@ public enum Knob {
     MOV_RAM_WIGGLE("mov.ram-wiggle", 0.0, 20.0, false),
     MOV_RAM_WIGGLE_PX("mov.ram-wiggle-px", 50.0, 400.0, false),
     /** MOVE-156: 1 plans the rule's drive against a simulated charger (off when not set). */
-    MOV_RAM_SIM("mov.ram-sim", 0, 1, true),
+    MOV_RAM_SIM("mov.ram-sim", 0, 80, true),
     MOV_RAM_OPEN("mov.ram-open", 0, 2, true),
     MOV_RAM_FORCE("mov.ram-force", 0, 1, true),
     MOV_RAM_EXIT("mov.ram-exit", 0, 60, true),

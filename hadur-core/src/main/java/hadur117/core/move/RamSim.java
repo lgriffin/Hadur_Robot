@@ -14,8 +14,11 @@ final class RamSim {
 
     private final BattleField bf;
 
-    RamSim(BattleField bf) {
+    private final int horizon;
+
+    RamSim(BattleField bf, int horizon) {
         this.bf = bf;
+        this.horizon = horizon;
     }
 
     /** One simulated bot: location, heading (radians clockwise from north) and velocity. */
@@ -123,7 +126,7 @@ final class RamSim {
                 double hits = 0;
                 double lastTurn = 0;
                 int nz = dir != 0 ? dir : (me0.v < 0 ? -1 : 1);
-                for (int t = 0; t < HORIZON; t++) {
+                for (int t = 0; t < horizon; t++) {
                     if (t == nextFire) {
                         for (int mode = 0; mode < 3; mode++) {
                             bullets.add(new double[] {en.x, en.y, aim(en.x, en.y, me, mode, bspeed, lastTurn), t});

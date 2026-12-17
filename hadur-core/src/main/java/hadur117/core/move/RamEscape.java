@@ -213,7 +213,7 @@ public final class RamEscape {
         if (!ruleOn) ruleSide = 0;
         if (ruleOn && sim > 0) {
             // MOVE-156: plan against a simulated charger every tick (six plans: ahead/back/halt x turn-away side).
-            if (ramSim == null) ramSim = new RamSim(battleField);
+            if (ramSim == null) ramSim = new RamSim(battleField, sim > 1 ? sim : RamSim.HORIZON);
             int fireIn = simLastFire < 0 ? 5 : (int) Math.max(0, simLastFire + Math.round((1.0 + simLastPower / 5.0) / 0.1) - me.time);
             double[] pl = ramSim.plan(new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity),
                 new RamSim.S(enemy.location.x, enemy.location.y, enemy.heading, enemy.velocity), fireIn, simLastPower);

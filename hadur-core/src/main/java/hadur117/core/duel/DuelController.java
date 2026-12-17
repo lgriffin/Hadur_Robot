@@ -2114,7 +2114,7 @@ public final class DuelController {
         ramEscape.setWeave(c.get(Knob.MOV_RAM_WEAVE, 0.0));
         ramEscape.setRipple(c.get(Knob.MOV_RAM_RIPPLE, 0.0));
         ramEscape.setPost((int) c.get(Knob.MOV_RAM_POST, 0.0));
-        ramEscape.setSim(c.on(Knob.MOV_RAM_SIM, false) ? 1 : 0);
+        ramEscape.setSim((int) c.get(Knob.MOV_RAM_SIM, 0.0));
         ramEscape.setOpen((int) c.get(Knob.MOV_RAM_OPEN, 0.0));
         ramEscape.setWiggle((int) c.get(Knob.MOV_RAM_WIGGLE, 0.0), c.get(Knob.MOV_RAM_WIGGLE_PX, 200.0));
         ramEscape.setPreMin(c.get(Knob.MOV_RAM_PREMIN, 0.0));
