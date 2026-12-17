@@ -211,6 +211,18 @@ public final class RamEscape {
         boolean ruleOn = ruleMode > 0 && preTicks >= 0
             && (ruleMode == 1 || me.location.distance(enemy.location) < preRange);
         if (!ruleOn) ruleSide = 0;
+        if (ruleOn && sim > 0) {
+            // MOVE-156: plan against a simulated charger every tick (six plans: ahead/back/halt x turn-away side).
+            if (ramSim == null) ramSim = new RamSim(battleField);
+            double[] pl = ramSim.plan(new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity),
+                new RamSim.S(enemy.location.x, enemy.location.y, enemy.heading, enemy.velocity));
+            int dir = (int) pl[0];
+            double target = pl[1];
+            orders.maxVelocity(8.0);
+            orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
+            orders.ahead(dir == 0 ? 0.0001 : dir * 100.0);
+            return;
+        }
         double heading = ruleOn ? ruleHeading(me, enemy) : choose(me, enemy);
         if (!ruleOn && openMode > 0 && ruleMode > 0 && me.location.distance(enemy.location) >= preRange) {
             // MOVE-155: the reference's opening, read from its round starts: from the start it heads for the middle of the
@@ -364,6 +376,12 @@ public final class RamEscape {
     private int wiggle;
     private double wigglePx = 200.0;
     private int wigDir;
+    private int sim;
+    private RamSim ramSim;
+
+    public void setSim(int on) {
+        sim = on;
+    }
     private int wigSide;
     private int wigSign = 1;
     private long wigAt;

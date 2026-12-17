@@ -1,0 +1,130 @@
+package hadur117.core.move;
+
+import hadur117.core.physics.BattleField;
+
+/**
+ * MOVE-156: a charger-simulating drive. Each tick it plays six plans (ahead, back or halt, each turning away on either
+ * side) forward against a charger simulated as pure pursuit of where we will be, and drives the first tick of the plan
+ * whose end is furthest from the charger and from a wall.
+ */
+final class RamSim {
+    /** Ticks each plan is played. */
+    static final int HORIZON = 20;
+    private static final double R = 18.0;
+
+    private final BattleField bf;
+
+    RamSim(BattleField bf) {
+        this.bf = bf;
+    }
+
+    /** One simulated bot: location, heading (radians clockwise from north) and velocity. */
+    static final class S {
+        double x, y, h, v;
+
+        S(double x, double y, double h, double v) {
+            this.x = x;
+            this.y = y;
+            this.h = h;
+            this.v = v;
+        }
+
+        S copy() {
+            return new S(x, y, h, v);
+        }
+    }
+
+    private static double norm(double a) {
+        while (a > Math.PI) a -= 2 * Math.PI;
+        while (a < -Math.PI) a += 2 * Math.PI;
+        return a;
+    }
+
+    private static double bearing(double fx, double fy, double tx, double ty) {
+        return Math.atan2(tx - fx, ty - fy);
+    }
+
+    /** The engine's step: direction -1, 0 or 1 sets the velocity ramp; the heading turns up to the engine's rate. */
+    private void step(S s, int dir, double turn) {
+        double maxTurn = Math.toRadians(10.0 - 0.75 * Math.abs(s.v));
+        s.h += Math.max(-maxTurn, Math.min(maxTurn, turn));
+        if (dir == 0) {
+            double dv = Math.min(2.0, Math.abs(s.v));
+            s.v -= Math.signum(s.v) * dv;
+        } else if (s.v * dir >= 0) {
+            s.v = Math.max(-8.0, Math.min(8.0, s.v + dir));
+        } else {
+            s.v += dir * 2.0;
+        }
+        double nx = s.x + s.v * Math.sin(s.h);
+        double ny = s.y + s.v * Math.cos(s.h);
+        double cx = Math.max(R, Math.min(bf.width - R, nx));
+        double cy = Math.max(R, Math.min(bf.height - R, ny));
+        if (cx != nx || cy != ny) s.v = 0;
+        s.x = cx;
+        s.y = cy;
+    }
+
+    private void stepCharger(S e, S me, boolean contact) {
+        double ram = bearing(e.x, e.y, me.x, me.y);
+        ram += me.v * Math.sin(me.h - ram) / 15.0;
+        double turn = norm(ram - e.h);
+        int dir = 1;
+        if (turn < -Math.PI / 2) {
+            turn += Math.PI;
+            dir = -1;
+        } else if (turn > Math.PI / 2) {
+            turn -= Math.PI;
+            dir = -1;
+        }
+        step(e, dir, contact ? 0 : turn);
+        if (contact) e.v = 0;
+    }
+
+    private double wallDist(double x, double y) {
+        return Math.min(Math.min(x, bf.width - x), Math.min(y, bf.height - y));
+    }
+
+    /**
+     * Plans the next tick.
+     *
+     * @return {direction (-1, 0, 1), absolute heading to turn toward} of the best plan's first tick
+     */
+    double[] plan(S me0, S en0) {
+        double d0 = Math.hypot(me0.x - en0.x, me0.y - en0.y);
+        double best = Double.POSITIVE_INFINITY;
+        double[] out = {1, me0.h};
+        for (int dir = -1; dir <= 1; dir++) {
+            for (int side = -1; side <= 1; side += 2) {
+                if (dir == 0 && side == 1) continue;
+                S me = me0.copy();
+                S en = en0.copy();
+                boolean contact = false;
+                double firstHeading = me.h;
+                int nz = dir != 0 ? dir : (me0.v < 0 ? -1 : 1);
+                for (int t = 0; t < HORIZON; t++) {
+                    stepCharger(en, me, contact);
+                    double bear = bearing(en.x, en.y, me.x, me.y);
+                    double dist = Math.hypot(me.x - en.x, me.y - en.y);
+                    double want = bear + side * Math.max(0.7, 1.5 - dist / 400.0);
+                    if (nz < 0) want += Math.PI;
+                    want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, nz * side, 160.0);
+                    step(me, dir, norm(want - me.h));
+                    if (t == 0) firstHeading = want;
+                    contact = Math.hypot(me.x - en.x, me.y - en.y) < 36.0;
+                    if (contact) me.v = 0;
+                }
+                double dEnd = Math.hypot(me.x - en0.x, me.y - en0.y);
+                double dPred = Math.hypot(me.x - en.x, me.y - en.y);
+                double score = Math.exp(d0 / Math.max(1.0, dEnd)) / Math.sqrt(Math.max(1.0, dPred))
+                    / Math.sqrt(18.0 + wallDist(me.x, me.y));
+                if (score < best) {
+                    best = score;
+                    out[0] = dir;
+                    out[1] = firstHeading;
+                }
+            }
+        }
+        return out;
+    }
+}
