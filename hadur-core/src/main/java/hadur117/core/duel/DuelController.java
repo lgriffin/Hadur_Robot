@@ -401,6 +401,21 @@ public final class DuelController {
         return speedBandOn;
     }
 
+    /**
+     * REF-1: whether the reference drive owns the body this battle, so this duel skips its own movement branch and
+     * the robot shell runs {@code hadur117.ref.RefDrive} for the body orders instead.
+     *
+     * @return true against an opponent a {@code mov.ref} config line names, one on one
+     */
+    public boolean refDrive() {
+        return refOn;
+    }
+
+    /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
+    public void dropRefDrive() {
+        refOn = false;
+    }
+
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
     boolean flattenerOff() {
         return moveController.flattenerOff();
@@ -1033,7 +1048,10 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (endgame == Endgame.State.RAM && !wavesInAir) {
+        if (refOn) {
+            // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
+            // movement branches below stay out of it, and its gun, power and radar go on as usual.
+        } else if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
             // MIR-1: a planned path, so the gun knows where the mirror image will be. It
@@ -1321,6 +1339,8 @@ public final class DuelController {
     private int fireGap;
     /** GHOST-1: whether the wall-bump drive holds body and gun against this opponent. */
     private boolean ghostOn;
+    /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
+    private boolean refOn;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
@@ -1931,6 +1951,7 @@ public final class DuelController {
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         ghostOn = false;
+        refOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2052,6 +2073,7 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         ghostOn = c.on(Knob.MOV_GHOST, false);
+        refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
