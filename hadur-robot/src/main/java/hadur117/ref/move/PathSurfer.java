@@ -219,7 +219,11 @@ public class PathSurfer {
       for (Map.Entry<MovementWave, Range> e : s.visitOffsetRanges.entrySet()) {
         MovementWave w = e.getKey();
         Range GFRange = w.getGFRange(e.getValue());
-        if (!(strategy.antiRam && (hadur117.ref.RefDrive.ABL & 64) != 0)) {
+        if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 128) != 0) {
+          // ablation: a head-on-only danger (GF 0), in place of the learned one
+          double nearest = GFRange.start <= 0 && GFRange.end >= 0 ? 0 : Math.min(Math.abs(GFRange.start), Math.abs(GFRange.end));
+          waveDanger += getWaveWeight(w) * 0.01 * Math.exp(-(nearest / 0.15) * (nearest / 0.15));
+        } else if (!(strategy.antiRam && (hadur117.ref.RefDrive.ABL & 64) != 0)) {
           waveDanger += getWaveWeight(w) * dangerEstimator.getDanger(w, GFRange);
         }
         visitRanges.add(w, GFRange);
