@@ -1,12 +1,12 @@
-# 1v1, cloud locks to the PC (BENCH-460): REF-2's aim pair (mov.ref=1 with mov.ref-aim=1: the reference drive moves and aims, at the power Hadur's policy chose) on 16 robots, 24 fresh seeds at the live turn time.
+# 1v1, cloud locks to the PC (BENCH-460): REF-2's aim pair (mov.ref=1 with mov.ref-aim=1: the reference drive moves and aims, at the power Hadur's policy chose) on 17 robots, 24 fresh seeds at the live turn time.
 # Arm pa is master plus the pair line on each panel robot (built from plans/pair1.cfg); c is master and aa its A/A copy, so the only difference is the line.
-# Cloud reads (share points v master, low end > 0 on all): 16 fresh seeds with A/A: WaveSerpent +10.0, Shadow +5.0 (v the mover line it already has), Raven +8.3, Wintermute +8.9, Firestarter +8.9; other boxes' reads: JKHydra +7.6, Diamond +7.1 (mover alone -5.6), RougeDC +8.1 (+11.5 at 6 seeds), Tomcat +6.8, YersiniaPestis +7.8, Nene +12.6, Wavelet +14.5 (6-seed reads; YersiniaPestis sits inside its A/A band, a lead only), Immortal +7.9, Seraphim +6.8, Needle +4.8, killer +2.8 (12-seed hybrid reads, partly not A/A).
+# Cloud reads (share points v master, low end > 0 on all): 16 fresh seeds with A/A: WaveSerpent +10.0, Shadow +5.0 (v the mover line it already has), Raven +8.3, Wintermute +8.9, Firestarter +8.9; other boxes' reads: JKHydra +7.6, Diamond +7.1 (mover alone -5.6), RougeDC +8.1 (+11.5 at 6 seeds), Tomcat +6.8, YersiniaPestis +7.8, Nene +12.6, Wavelet +14.5, PhoenixOS +8.9 (12-seed lock with A/A, low end +6.0 v A/A; skips 28 v 7) (6-seed reads; YersiniaPestis sits inside its A/A band, a lead only), Immortal +7.9, Seraphim +6.8, Needle +4.8, killer +2.8 (12-seed hybrid reads, partly not A/A).
 # Cause: the reference mover and its aim together take fewer hits and land more on these robots; the mover alone loses on Needle, killer, Diamond, Tomcat, so the line is the pair, never mov.ref alone.
 # Known risk: skipped turns (Firestarter 150-1000 a battle on the cloud box, others 35-50 v 5-10 for master): the PC read at the live turn time is the gate; a line ships only on its own PC read. Seraphim stacks on its flat-on line (untested together). Wavelet skips 17.5 a battle on the cloud box (master 2-4), +14.9 v its A/A copy (low end +11.4 v master) at 6 seeds: kept, the PC read at 24 seeds decides; the same 6-seed bar admits YersiniaPestis and Nene, which are leads until the PC read. Knight is left off: 169 skipped turns a battle on the cloud box (+10.2 at 6 seeds) needs an engine-time check first.
 #
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: the line names one robot; every other robot, team and melee play bit for bit as master (REF-1 and REF-2 off by default).
-#   - Cause: stated above, from paired cloud reads on 16 robots with the aim pair, which is the system BeepBoop's own robot runs.
+#   - Cause: stated above, from paired cloud reads on 17 robots with the aim pair, which is the system BeepBoop's own robot runs.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 200+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
@@ -15,7 +15,7 @@
 #   git checkout master ; git pull
 #   .\queue.ps1 run pc-pair1 --fresh
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
-# 124 live-match battles and 16 robots x 3 arms x 24 = 1152 lock battles: 124 + 1152 = 1276. Allow 4 hours.
+# 124 live-match battles and 17 robots x 3 arms x 24 = 1224 lock battles: 124 + 1224 = 1348. Allow 4.5 hours.
 #
 set V = 3.26
 set P = --parallel 16 --no-truth-log --failed-ok
@@ -44,5 +44,5 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-pair1.txt --seeds 24 --seed-base 1
 gate | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-pair1.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','pa') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-pair1-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-pair1-lock.md && python3 ../data/tools/mode_table.py ${W}/arms.tsv --margin 0 --out-tsv ${OUT}/pc-pair1-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-pair1-lock-pick.md && python3 tools/per_robot.py ${W}/arms.tsv --arms pa --out ${OUT}/$(date +%Y-%m-%d)_pc-pair1-lock-per-robot.md --out-tsv ${OUT}/pc-pair1-lock-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms pa --out ${OUT}/$(date +%Y-%m-%d)_pc-pair1-lock-per-robot-$k.md --out-tsv ${OUT}/pc-pair1-lock-per-robot-$k.tsv || exit 1; done
   after: lock
 
-pr | bash tools/open_results_pr.sh claude/pc-pair1-results "1v1 cloud locks, REF-2 aim pair on 16 robots, 24 fresh PC seeds" ${OUT}/pc-pair1-livematch.md ${OUT}/*_pc-pair1-*.md ${OUT}/pc-pair1-lock-per-robot.tsv ${OUT}/pc-pair1-lock-per-robot-vc.tsv ${OUT}/pc-pair1-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-pair1-lock-pick.tsv' -size +0c)
+pr | bash tools/open_results_pr.sh claude/pc-pair1-results "1v1 cloud locks, REF-2 aim pair on 17 robots, 24 fresh PC seeds" ${OUT}/pc-pair1-livematch.md ${OUT}/*_pc-pair1-*.md ${OUT}/pc-pair1-lock-per-robot.tsv ${OUT}/pc-pair1-lock-per-robot-vc.tsv ${OUT}/pc-pair1-lock-per-robot-vaa.tsv $(find ${OUT} -maxdepth 1 -name 'pc-pair1-lock-pick.tsv' -size +0c)
   after: gate
