@@ -254,7 +254,7 @@ public final class RamEscape {
             if (me.time >= exitUntil && me.time > exitCool && me.location.distance(enemy.location) < exitPx) {
                 exitUntil = me.time + exitTicks;
                 exitCool = exitUntil + 30;
-                exitDir = me.velocity < 0 ? -1 : 1;
+                exitDir = Math.cos(Angles.normalRelativeAngle(heading - me.heading)) >= 0 ? 1 : -1;
             }
             if (me.time < exitUntil) {
                 double target = exitDir > 0 ? heading : heading + Math.PI;
