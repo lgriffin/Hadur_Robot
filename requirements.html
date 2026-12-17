@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 796 of 796 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 797 of 797 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3405,6 +3405,11 @@ traceability check reads. 796 of 796 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">RAM-35</span><span class="badge">Optional</span><span class="badge stage">T7</span></div>
 <p>Where a config line sets <code>mov.ram-gf=&lt;px&gt;</code> (10 to 300), in a duel against the opponent, while <a class="req" href="requirements.html#RAM-2">RAM-2</a>&#x27;s escape drives and <a class="req" href="requirements.html#RAM-5">RAM-5</a> weighs the shots in flight, the escape shall learn, from the bullets that hit it or meet its own, where the opponent&#x27;s bullets cross it (a guess-factor density in three range bands) and, once six are read, shall take that many px off a candidate path&#x27;s closest approach for each unit of the learned density over flat, capped at three, where a shot in flight would cross the path.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/move/ContactDensity.html" title="hadur117.core.move.ContactDensity">ContactDensity</a>, <a href="api/hadur117/core/move/RamEscape.html" title="hadur117.core.move.RamEscape">RamEscape</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/move/ContactDensityTest.java">ContactDensityTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/move/RamEscapeTest.java">RamEscapeTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="RAM-40">
+<div class="req-head"><span class="rid">RAM-40</span><span class="badge">Optional</span><span class="badge stage">T7</span></div>
+<p>Where a config line sets <code>mov.ram-fight=1</code>, in a duel against the opponent, the rammer escape shall never be used, so the surf and the fight go on in contact; off when the knob is not set.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/shieldmode/RamFightKnobTest.java">RamFightKnobTest.java</a></dd></dl>
 </article>
 <h2 id="group-ROLE">ROLE</h2>
 <article class="req-card" id="ROLE-1">
