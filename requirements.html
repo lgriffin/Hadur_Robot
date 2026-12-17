@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 802 of 802 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 803 of 803 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2771,6 +2771,11 @@ traceability check reads. 802 of 802 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-459</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-ref1</code> card ([<code>hadur-bench/plans/pc-ref1.queue</code>](../../hadur-bench/plans/pc-ref1.queue)): a lock of <a class="req" href="requirements.html#REF-1">REF-1</a>&#x27;s reference drive (<code>mov.ref=1</code> lines on master) on the 22 robots whose line ships, master (arm <code>rf</code>) against two A/A copies built from the source before <a class="req" href="requirements.html#REF-1">REF-1</a>, 24 fresh seeds from 880000 at the live turn time after a live-match check; its own panel and arms files, per-robot reads against master and against the A/A copy, and a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRef1PlanTest.java">PcRef1PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-460">
+<div class="req-head"><span class="rid">BENCH-460</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-pair1</code> card ([<code>hadur-bench/plans/pc-pair1.queue</code>](../../hadur-bench/plans/pc-pair1.queue)): a lock of <a class="req" href="requirements.html#REF-2">REF-2</a>&#x27;s aim pair (<code>mov.ref=1,mov.ref-aim=1</code> lines built from <code>plans/pair1.cfg</code>) on 13 robots where cloud reads led, master (arm <code>c</code>), its A/A copy (<code>aa</code>) and the pair arm (<code>pa</code>), 24 fresh seeds from 1300000 at the live turn time after a live-match check; its own panel and arms files, per-robot reads against master and against the A/A copy, and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPair1PlanTest.java">PcPair1PlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
