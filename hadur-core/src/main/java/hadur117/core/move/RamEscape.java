@@ -223,7 +223,7 @@ public final class RamEscape {
                 cy = 0.5 * (cy + enemy.location.y);
             }
             double toC = DiaUtils.absoluteBearing(me.location, new java.awt.geom.Point2D.Double(cx, cy));
-            double side = Angles.normalRelativeAngle(toC - me.heading) >= 0 ? 1 : -1;
+            int side = Angles.normalRelativeAngle(toC - me.heading) >= 0 ? 1 : -1;
             double want = battleField.wallSmoothing(me.location, toC, side, WALL_STICK);
             int dir = me.velocity < -1.0 ? -1 : 1;
             orders.maxVelocity(8.0);
