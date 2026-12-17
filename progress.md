@@ -1,21 +1,43 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-17 23:35:52 PC time (23:35 UTC), runner pid 173856.
+Updated 2026-12-17 23:51:00 PC time (23:51 UTC), runner pid 173856.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
 - `pilot` done, exit 0 in 16 min
-- `scan` halted, exit 75 in 8.7 h, HALTED by stall 30m: last battle 31 min ago
+- `scan` running
 - `read` pending
 - `pr` pending
+
+### scan
+
+**7485 of 14016 battles** (53%), 0 failed, 6997 read back from an earlier run. Running 15 min, 1937 battles/h, about 3.4 h left (ends ~03:13 PC time). Last battle 0 min ago.
+Skipped turns a battle: 19.8 overall, first 100 21.1, last 100 19.0; engine disables 25.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 243 | 0 | 86.56 | - | - | - | 19.9 |
+| aa | 245 | 0 | 86.68 | +0.01 (160 robots) | ±0.58 | -0.88 .. +0.90 | 19.7 |
+| bm | 3503 | 0 | 86.92 | +0.98 (160 robots) | ±0.63 | +0.01 .. +1.95 | 24.4 |
+| bb | 3494 | 0 | 89.38 | +3.24 (160 robots) | ±0.77 | +2.07 .. +4.42 | 1.4 |
+
+APS = mean difference over the robots read x 292 panel robots / 292 pairings.
+A/A: aa - c +0.01 pts over 160 robots; 1% band ±0.75 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 7485 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 200 arms c` | halt | ok | 19.9 a battle over the last 200 (first 200: 20.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 6531 battles unrun (about 3.4 h); every battle already fought is kept and a rerun resumes from it.
+
+> warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 761 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-18:29:22 progress scan: 10057/14016 (72%) battles, 1818/h, ETA 2.2 h, 3 failed, skips 20.9/battle (last 100), aa -0.12, bm +0.33, bb +2.83
-18:59:41 progress scan: 10869/14016 (78%) battles, 1610/h, ETA 2.0 h, 3 failed, skips 27.5/battle (last 100), aa -0.15, bm +0.35, bb +2.83
-19:30:05 progress scan: 11780/14016 (84%) battles, 1804/h, ETA 1.2 h, 5 failed, skips 14.8/battle (last 100), aa -0.08, bm +0.37, bb +2.83
-20:00:23 progress scan: 12749/14016 (91%) battles, 1916/h, ETA 40 min, 6 failed, skips 0.8/battle (last 100), aa -0.06, bm +0.35, bb +2.81
 20:30:34 progress scan: 13416/14016 (96%) battles, 1324/h, ETA 27 min, 6 failed, skips 22.0/battle (last 100), aa -0.09, bm +0.36, bb +2.83
 21:00:45 progress scan: 14012/14016 (100%) battles, 1184/h, ETA 0 min, 8 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
 21:30:55 progress scan: 14013/14016 (100%) battles, 2/h, ETA 1.5 h, 9 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
@@ -27,4 +49,8 @@ Updated 2026-12-17 23:35:52 PC time (23:35 UTC), runner pid 173856.
 23:35:52 skip prep (already exit=0)
 23:35:52 skip livematch (already exit=0)
 23:35:52 skip pilot (already exit=0)
+23:35:52 start scan
+23:35:52 watching scan: 4 stop rule(s)
+23:35:54 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
+23:36:54 progress scan: 7016/14016 (50%) battles, 0 failed, aa -0.35, bm -0.47, bb -0.24
 ```
