@@ -35,3 +35,8 @@
 04:15:19 watching pilot: 3 stop rule(s)
 04:15:53 progress pilot: 519/400 (130%) battles, 1995/h, ETA -4 min, 0 failed, skips 19.5/battle (last 100), aa +0.03, hp +0.16, bm -6.31, bb +6.69
 04:26:20 pilot exit=1 in 660 s
+04:26:22 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1971
+04:26:22 skip scan (after pilot, which has not finished exit=0)
+04:26:22 skip read (after scan, which has not finished exit=0)
+04:26:22 skip pr (after read, which has not finished exit=0)
+04:26:22 ALLDONE

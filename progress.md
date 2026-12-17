@@ -1,13 +1,13 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-17 04:26:20 PC time (04:26 UTC), runner pid 199724.
+Updated 2026-12-17 04:26:22 PC time (04:26 UTC), runner pid 199724.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 0 min
 - `pilot` failed, exit 1 in 11 min
-- `scan` pending
-- `read` pending
-- `pr` pending
+- `scan` skipped
+- `read` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -61,11 +61,6 @@ Stopping now would leave -420 battles unrun (about -14 min); every battle alread
 ### Queue log (last lines)
 
 ```
-22:46:06 watching scan: 4 stop rule(s)
-22:46:17 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
-22:48:10 progress scan: 7965/14016 (57%) battles, 0 failed, aa +0.18, bm -0.88, bb +2.27
-23:17:32 progress scan: 8021/14016 (57%) battles, 112/h, ETA 53.5 h, 0 failed, skips 44.8/battle (last 100), aa +0.08, bm -0.87, bb +2.54
-04:13:52 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 04:13:52 start prep
 04:13:54 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
 04:15:09 prep exit=0 in 77 s
@@ -76,4 +71,9 @@ Stopping now would leave -420 battles unrun (about -14 min); every battle alread
 04:15:19 watching pilot: 3 stop rule(s)
 04:15:53 progress pilot: 519/400 (130%) battles, 1995/h, ETA -4 min, 0 failed, skips 19.5/battle (last 100), aa +0.03, hp +0.16, bm -6.31, bb +6.69
 04:26:20 pilot exit=1 in 660 s
+04:26:22 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1971
+04:26:22 skip scan (after pilot, which has not finished exit=0)
+04:26:22 skip read (after scan, which has not finished exit=0)
+04:26:22 skip pr (after read, which has not finished exit=0)
+04:26:22 ALLDONE
 ```
