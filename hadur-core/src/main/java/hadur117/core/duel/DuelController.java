@@ -233,6 +233,8 @@ public final class DuelController {
     private boolean trialRound;
     /** RAM-3: the arm this round plays, chosen at its start. */
     private EscapeTrial.Arm trialArm = EscapeTrial.Arm.FIGHT;
+    /** MOVE-150 test knob: never use the rammer escape (the surf fights on). */
+    private boolean ramFight;
     /** RAM-3: our energy at the last scan, for the round's margin. */
     private double lastOurEnergy = Double.NaN;
     /** RAM-2: the movement while the rammer response is active. */
@@ -761,6 +763,7 @@ public final class DuelController {
             && trialRound && trialArm == EscapeTrial.Arm.ESCAPE;
         // RAM-15: a slow charger the table names (one that closes in under RAM-1's 6 px/tick, so it is never
         // confirmed) is backed away from at full speed while it closes in, by the same escape; the power stays RAM-1's.
+        if (ramFight) ramEscaping = false;
         boolean escapeByPolicy = ramEscaping;
         if (ramFleeOn) {
             if (e.distance() < fleeStart && enemyClosingSpeed >= fleeRate) fleeing = true;
@@ -2097,6 +2100,7 @@ public final class DuelController {
         ramEscape.setWallBend(c.get(Knob.MOV_RAM_WALLBEND, 0.0), c.get(Knob.MOV_RAM_WALLBEND_PX, 90.0));
         ramEscape.setContact(c.get(Knob.MOV_RAM_CDEG, 0.0), c.get(Knob.MOV_RAM_CPX, 60.0));
         ramEscape.setLatch(c.get(Knob.MOV_RAM_LATCH, 0.0));
+        ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
         ramEscape.setKeep(c.get(Knob.MOV_RAM_KEEP, 0.0));
         ramEscape.setHold(c.get(Knob.MOV_RAM_HOLD, 0.0));
         ramEscape.setLeave(c.get(Knob.MOV_RAM_LEAVE, 0.0));
