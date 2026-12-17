@@ -1,8 +1,9 @@
-import sys,pickle,numpy as np
-sys.argv=[sys.argv[0]]+sys.argv[1:]
-import importlib.util
-spec=importlib.util.spec_from_file_location('r','/tmp/ac/aimcopy_run_16dec.py')
-src=open('/tmp/ac/aimcopy_run_16dec.py').read().replace("D=pickle.load(open('/tmp/rng/gx2.pkl','rb'))","D=pickle.load(open(%r,'rb'))"%sys.argv[1])
+# usage: aimcopy_gate_drv.py PICKLE NBATTLES  (PICKLE from aimcopy_extract.py; fixed-angle baseline is chosen in-sample, an upper bound)
+import sys,os,pickle,numpy as np
+OLD="D=pickle.load(open('/tmp/rng/gx2.pkl','rb'))"
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'aimcopy_run.py')).read()
+assert src.count(OLD)==1, 'pickle load line not found in aimcopy_run.py'
+src=src.replace(OLD,"D=pickle.load(open(%r,'rb'))"%sys.argv[1])
 ns={'__name__':'x'}; exec(compile(src,'run','exec'),ns)
 run=ns['run']; D=ns['D']
 nb=int(sys.argv[2])
