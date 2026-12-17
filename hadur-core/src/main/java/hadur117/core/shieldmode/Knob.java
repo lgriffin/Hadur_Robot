@@ -153,7 +153,7 @@ public enum Knob {
     /** RAM-28: the rammer escape swerves to the other side of the charger's bearing this many ticks before its gun is cool (0: on the cool tick); not set is off. */
     MOV_RAM_PRE("mov.ram-pre", 0, 5, true),
     /** RAM-28: with {@code mov.ram-pre}, the range in px inside which the timed swerve holds (100 when not set). */
-    MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 300, false),
+    MOV_RAM_PRE_RANGE("mov.ram-pre-range", 40, 1200, false),
     MOV_RAM_RULEDEG("mov.ram-ruledeg", 0.0, 180.0, false),
     MOV_RAM_POST("mov.ram-post", 0.0, 20.0, false),
     MOV_RAM_RIPPLE("mov.ram-ripple", 0.0, 6.0, false),
