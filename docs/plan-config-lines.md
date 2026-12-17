@@ -131,6 +131,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.lock-hold` | whole 30 to 600 | ticks a heavy hit counts toward `mov.lock-at` (150; no effect unless `mov.lock-at` is above 0) | none |
 | Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
 | Movement | `mov.ref` | 0 or 1 | REF-1: the reference drive (`hadur117.ref`, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark) orders the body in place of Hadur's movement; the gun, power and radar stay Hadur's (0, off) | none |
+| Movement | `mov.ref-aim` | 0 or 1 | REF-2: with `mov.ref`, the reference drive's aimer fires the gun at Hadur's chosen bullet power; Hadur's gun aims and learns without firing (0, off) | none |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |

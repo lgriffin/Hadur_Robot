@@ -41,6 +41,8 @@ public enum Knob {
     MOV_GHOST("mov.ghost", 0, 1, true),
     /** REF-1: a switch; the reference drive (hadur117.ref, BeepBoop's wave-surfing movement) owns the body against this opponent. */
     MOV_REF("mov.ref", 0, 1, true),
+    /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
+    MOV_REF_AIM("mov.ref-aim", 0, 1, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),

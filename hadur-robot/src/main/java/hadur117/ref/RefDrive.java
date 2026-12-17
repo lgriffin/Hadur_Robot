@@ -2,6 +2,7 @@ package hadur117.ref;
 
 import java.awt.geom.Point2D;
 
+import hadur117.ref.aim.Aimer;
 import hadur117.ref.aim.wave.AimWave;
 import hadur117.ref.game.BattleField;
 import hadur117.ref.game.GameState;
@@ -49,6 +50,11 @@ public final class RefDrive {
     private static Strategy strategy;
     private static Mover mover;
     private static Shielder shielder;
+    private static Aimer aimer;
+    /** REF-2: the ported aimer fires too (a {@code mov.ref-aim} line), at {@link #hadurPower}. */
+    private static boolean aimOn;
+    /** REF-2: the bullet power Hadur's policy chose on the last scan; NaN when none. */
+    private static double hadurPower = Double.NaN;
 
     /** The round whose start the ported subsystems have seen. */
     private static int roundSeen = -1;
@@ -65,6 +71,44 @@ public final class RefDrive {
      */
     public static void setActive(boolean on) {
         active = on;
+    }
+
+    /**
+     * REF-2: whether the ported aimer fires this battle.
+     *
+     * @param on true while a {@code mov.ref-aim} line holds
+     */
+    public static void setAim(boolean on) {
+        aimOn = on;
+    }
+
+    /**
+     * REF-2: the power Hadur's policy chose, for the ported aimer.
+     *
+     * @param power the power, NaN for none
+     */
+    public static void setHadurPower(double power) {
+        hadurPower = power;
+    }
+
+    /**
+     * REF-2: the power the ported aimer fires at: Hadur's choice while the pair is on, the ported selector's otherwise.
+     *
+     * @param ported the ported selector's power
+     * @return the power
+     */
+    public static double power(double ported) {
+        if (!aimOn || Double.isNaN(hadurPower)) return ported;
+        return Math.max(0.1, Math.min(3.0, hadurPower));
+    }
+
+    /**
+     * Whether the ported aim fires this battle.
+     *
+     * @return true while a {@code mov.ref-aim} line holds
+     */
+    public static boolean aiming() {
+        return active && aimOn;
     }
 
     /**
@@ -93,6 +137,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passGun() {
+        if (active && aimOn) return inRef;
         return inRef == (active && strategy != null && strategy.shield);
     }
 
@@ -159,7 +204,11 @@ public final class RefDrive {
                 shielder.shield();
             } else {
                 mover.move();
-                hadurFires();
+                if (aimOn && aimer != null) {
+                    aimer.aim();
+                } else {
+                    hadurFires();
+                }
             }
             streak = 0;
         } catch (RuntimeException ex) {
@@ -184,10 +233,12 @@ public final class RefDrive {
             strategy = new Strategy(bot, gs, waveManager, true);
             mover = new Mover(bot, strategy);
             shielder = new Shielder(bot, gs, waveManager.movementWaves);
+            aimer = new Aimer(bot, strategy, mover, false);
         }
         gs.onRoundStart();
         waveManager.onRoundStart();
         mover.onRoundStart();
+        if (aimer != null) aimer.onRoundStart();
         if (strategy.shield) shielder.onRoundStart();
     }
 
@@ -222,8 +273,8 @@ public final class RefDrive {
         // The bullet's shadows on the enemy waves in the air.
         waveManager.onFire(new Bullet(new Point2D.Double(shot[1], shot[2]), heading,
             Rules.getBulletSpeed(fired), (long) shot[0]));
-        // Hadur's shot becomes an aim wave, so later enemy waves get its shadow too.
-        if (gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
+        // Hadur's shot becomes an aim wave, so later enemy waves get its shadow too (the ported aimer adds its own).
+        if (!aimOn && gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
             waveManager.aimWaves.add((AimWave) new AimWave.Builder()
                 .gunHeading(heading)
                 .waves(waveManager.aimWaves)
@@ -280,6 +331,7 @@ public final class RefDrive {
         if (!active || gs == null) return;
         try {
             gs.onBulletHit(e);
+            if (aimOn && aimer != null && !strategy.shield) aimer.onBulletHit(e);
         } catch (RuntimeException ex) {
             fault("bullet-hit", ex);
         }
@@ -315,6 +367,7 @@ public final class RefDrive {
             }
             waveManager.onBulletHitBullet();
             mover.onBulletHitBullet(e);
+            if (aimOn && aimer != null) aimer.onBulletHitBullet(e);
         } catch (RuntimeException ex) {
             fault("bullet-hit-bullet", ex);
         }

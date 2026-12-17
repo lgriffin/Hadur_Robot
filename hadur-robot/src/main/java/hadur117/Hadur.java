@@ -172,6 +172,7 @@ public class Hadur extends TeamRobot {
             // REF-1: against an opponent a mov.ref line names, the reference drive orders the body (see execute()).
             if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
+        RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
             apply(orders);
             execute();
         }
@@ -472,6 +473,7 @@ public class Hadur extends TeamRobot {
     /** Runs the reference drive's turn, if it is on, then carries the turn's orders out. */
     @Override
     public void execute() {
+        if (RefDrive.aiming() && core != null && core.duel() != null) RefDrive.setHadurPower(core.duel().refPower());
         RefDrive.turn(this);
         super.execute();
     }
@@ -518,11 +520,15 @@ public class Hadur extends TeamRobot {
             return;
         }
         if (!RefDrive.passGun()) return;
+        if (RefDrive.aiming() && core != null && core.duel() != null && !core.duel().refMayFire()) return;
         double x = getX();
         double y = getY();
         double heading = getGunHeadingRadians();
         Bullet b = setFireBullet(power);
         if (b != null) RefDrive.shotFired(getTime(), x, y, heading, b.getPower());
+        if (b != null && RefDrive.aiming() && core != null && core.duel() != null) {
+            core.duel().refShotFired(getTime(), new java.awt.geom.Point2D.Double(x, y), heading, b.getPower());
+        }
     }
 
     // Events arrive during execute(), in the engine's priority order, and are handed to
