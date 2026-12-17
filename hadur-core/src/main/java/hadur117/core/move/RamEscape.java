@@ -232,6 +232,21 @@ public final class RamEscape {
                 Math.toDegrees(me.heading), Math.toDegrees(heading), me.velocity,
                 me.location.x, me.location.y));
         }
+        if (ruleOn && exitTicks > 0) {
+            // MOVE-151: from first contact (inside 45 px) for exitTicks ticks the drive never reverses: it keeps the direction
+            // it was travelling, turns toward the rule's heading at the engine's turn rate and runs ahead at full speed.
+            if (me.time >= exitUntil && me.time > exitCool && me.location.distance(enemy.location) < 45) {
+                exitUntil = me.time + exitTicks;
+                exitCool = exitUntil + 30;
+                exitDir = me.velocity < 0 ? -1 : 1;
+            }
+            if (me.time < exitUntil) {
+                double target = exitDir > 0 ? heading : heading + Math.PI;
+                orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
+                orders.ahead(exitDir * 100.0);
+                return;
+            }
+        }
         if (ruleOn && keepDeg > 0 && Math.abs(me.velocity) >= 1.0) {
             // MOVE-147: keep the direction of travel unless the order is more than 90 + keepDeg off it; turn the long way.
             double travel = me.velocity < 0 ? me.heading + Math.PI : me.heading;
@@ -279,6 +294,16 @@ public final class RamEscape {
 
     /** MOVE-147: degrees past 90 off the travel direction before a reverse is ordered inside the rule (0 off). */
     private double keepDeg;
+
+    /** MOVE-151: ticks after first contact the drive never reverses (0 off). */
+    private int exitTicks;
+    private long exitUntil = -1;
+    private long exitCool = -1;
+    private int exitDir = 1;
+
+    public void setExit(int ticks) {
+        exitTicks = ticks;
+    }
 
     public void setKeep(double d) {
         keepDeg = d;

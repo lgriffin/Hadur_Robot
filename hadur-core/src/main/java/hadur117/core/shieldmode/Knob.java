@@ -163,6 +163,8 @@ public enum Knob {
     MOV_RAM_HOLD("mov.ram-hold", 0.0, 40.0, false),
     MOV_RAM_LEAVE("mov.ram-leave", 0.0, 180.0, false),
     MOV_RAM_FIGHT("mov.ram-fight", 0, 1, true),
+    /** MOVE-151: ticks after first contact the rammer drive never reverses (off when not set). */
+    MOV_RAM_EXIT("mov.ram-exit", 0, 40, true),
     MOV_RAM_TRACE("mov.ram-trace", 0, 1, true),
     MOV_RAM_CDEG("mov.ram-cdeg", 0.0, 180.0, false),
     MOV_RAM_CPX("mov.ram-cpx", 20.0, 200.0, false),
