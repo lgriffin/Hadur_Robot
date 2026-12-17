@@ -235,7 +235,7 @@ public final class RamEscape {
         if (ruleOn && exitTicks > 0) {
             // MOVE-151: from first contact (inside 45 px) for exitTicks ticks the drive never reverses: it keeps the direction
             // it was travelling, turns toward the rule's heading at the engine's turn rate and runs ahead at full speed.
-            if (me.time >= exitUntil && me.time > exitCool && me.location.distance(enemy.location) < 45) {
+            if (me.time >= exitUntil && me.time > exitCool && me.location.distance(enemy.location) < exitPx) {
                 exitUntil = me.time + exitTicks;
                 exitCool = exitUntil + 30;
                 exitDir = me.velocity < 0 ? -1 : 1;
@@ -300,6 +300,11 @@ public final class RamEscape {
     private long exitUntil = -1;
     private long exitCool = -1;
     private int exitDir = 1;
+    private double exitPx = 45.0;
+
+    public void setExitPx(double px) {
+        exitPx = px;
+    }
 
     public void setExit(int ticks) {
         exitTicks = ticks;
