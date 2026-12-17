@@ -90,7 +90,9 @@ final class RamSim {
      *
      * @return {direction (-1, 0, 1), absolute heading to turn toward} of the best plan's first tick
      */
-    double[] plan(S me0, S en0) {
+    double[] plan(S me0, S en0, int fireIn, double power) {
+        int cool = (int) Math.max(4, Math.round((1.0 + power / 5.0) / 0.1));
+        double bspeed = 20.0 - 3.0 * power;
         double d0 = Math.hypot(me0.x - en0.x, me0.y - en0.y);
         double best = Double.POSITIVE_INFINITY;
         double[] out = {1, me0.h};
@@ -101,8 +103,15 @@ final class RamSim {
                 S en = en0.copy();
                 boolean contact = false;
                 double firstHeading = me.h;
+                java.util.ArrayList<double[]> bullets = new java.util.ArrayList<>();
+                int nextFire = Math.max(0, fireIn);
+                double hits = 0;
                 int nz = dir != 0 ? dir : (me0.v < 0 ? -1 : 1);
                 for (int t = 0; t < HORIZON; t++) {
+                    if (t == nextFire) {
+                        bullets.add(new double[] {en.x, en.y, bearing(en.x, en.y, me.x, me.y), t});
+                        nextFire += cool;
+                    }
                     stepCharger(en, me, contact);
                     double bear = bearing(en.x, en.y, me.x, me.y);
                     double dist = Math.hypot(me.x - en.x, me.y - en.y);
@@ -111,6 +120,16 @@ final class RamSim {
                     want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, nz * side, 160.0);
                     step(me, dir, norm(want - me.h));
                     if (t == 0) firstHeading = want;
+                    for (java.util.Iterator<double[]> it = bullets.iterator(); it.hasNext();) {
+                        double[] b = it.next();
+                        double travelled = bspeed * (t + 1 - b[3]);
+                        double bx = b[0] + Math.sin(b[2]) * travelled;
+                        double by = b[1] + Math.cos(b[2]) * travelled;
+                        if (Math.hypot(me.x - bx, me.y - by) < 26.0) {
+                            hits += 1;
+                            it.remove();
+                        }
+                    }
                     contact = Math.hypot(me.x - en.x, me.y - en.y) < 36.0;
                     if (contact) me.v = 0;
                 }
@@ -118,6 +137,7 @@ final class RamSim {
                 double dPred = Math.hypot(me.x - en.x, me.y - en.y);
                 double score = Math.exp(d0 / Math.max(1.0, dEnd)) / Math.sqrt(Math.max(1.0, dPred))
                     / Math.sqrt(18.0 + wallDist(me.x, me.y));
+                score *= 0.02 + hits;
                 if (score < best) {
                     best = score;
                     out[0] = dir;
