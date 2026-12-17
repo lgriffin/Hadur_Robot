@@ -81,6 +81,21 @@ final class RamSim {
         if (contact) e.v = 0;
     }
 
+    /** The aim of a linear (0), circular (1) or fixed-speed linear (2) charger: where we are when its bullet arrives. */
+    private double aim(double ex, double ey, S me, int mode, double bspeed, double turnRate) {
+        double x = me.x;
+        double y = me.y;
+        double h = me.h;
+        double v = mode == 2 ? (me.v < 0 ? -8.0 : 8.0) : me.v;
+        for (int k = 1; k < 100; k++) {
+            if (mode == 1) h += turnRate;
+            x = Math.max(R, Math.min(bf.width - R, x + Math.sin(h) * v));
+            y = Math.max(R, Math.min(bf.height - R, y + Math.cos(h) * v));
+            if (Math.hypot(x - ex, y - ey) <= bspeed * k) break;
+        }
+        return bearing(ex, ey, x, y);
+    }
+
     private double wallDist(double x, double y) {
         return Math.min(Math.min(x, bf.width - x), Math.min(y, bf.height - y));
     }
@@ -106,10 +121,13 @@ final class RamSim {
                 java.util.ArrayList<double[]> bullets = new java.util.ArrayList<>();
                 int nextFire = Math.max(0, fireIn);
                 double hits = 0;
+                double lastTurn = 0;
                 int nz = dir != 0 ? dir : (me0.v < 0 ? -1 : 1);
                 for (int t = 0; t < HORIZON; t++) {
                     if (t == nextFire) {
-                        bullets.add(new double[] {en.x, en.y, bearing(en.x, en.y, me.x, me.y), t});
+                        for (int mode = 0; mode < 3; mode++) {
+                            bullets.add(new double[] {en.x, en.y, aim(en.x, en.y, me, mode, bspeed, lastTurn), t});
+                        }
                         nextFire += cool;
                     }
                     stepCharger(en, me, contact);
@@ -118,7 +136,9 @@ final class RamSim {
                     double want = bear + side * Math.max(0.7, 1.5 - dist / 400.0);
                     if (nz < 0) want += Math.PI;
                     want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, nz * side, 160.0);
+                    double hBefore = me.h;
                     step(me, dir, norm(want - me.h));
+                    lastTurn = norm(me.h - hBefore);
                     if (t == 0) firstHeading = want;
                     for (java.util.Iterator<double[]> it = bullets.iterator(); it.hasNext();) {
                         double[] b = it.next();
@@ -126,7 +146,7 @@ final class RamSim {
                         double bx = b[0] + Math.sin(b[2]) * travelled;
                         double by = b[1] + Math.cos(b[2]) * travelled;
                         if (Math.hypot(me.x - bx, me.y - by) < 26.0) {
-                            hits += 1;
+                            hits += 1.0 / 3.0;
                             it.remove();
                         }
                     }
