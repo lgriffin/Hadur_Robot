@@ -1,13 +1,13 @@
 # Queue pc-pairing-2: progress
 
-Updated 2026-12-17 03:24:01 PC time (03:24 UTC), runner pid 174624.
+Updated 2026-12-17 03:34:45 PC time (03:34 UTC), runner pid 174624.
 
 - `prep` done, exit 0 in 12 min
 - `livematch` done, exit 0 in 23 min
 - `pilot` done, exit 0 in 22 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 3.0 h
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -62,41 +62,35 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**2080 of 2088 battles** (100%), 0 failed. Running 2.8 h, 684 battles/h, about 1 min left (ends ~03:24 PC time). Last battle 0 min ago.
-Skipped turns a battle: 30.4 overall, first 100 15.9, last 100 21.7; engine disables 121.
+**2088 of 2088 battles** (100%), 0 failed. Running 3.0 h, 478 battles/h, about 0 min left (ends ~03:34 PC time). Last battle 0 min ago.
+Skipped turns a battle: 30.4 overall, first 100 15.9, last 100 21.8; engine disables 121.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 347 | 0 | 75.30 | - | - | - | 18.1 |
-| aa | 347 | 0 | 74.50 | -0.80 (29 robots) | ±0.90 | -2.17 .. +0.57 | 18.3 |
-| bm | 346 | 0 | 73.29 | -1.61 (29 robots) | ±2.61 | -5.60 .. +2.38 | 34.7 |
-| bp | 345 | 0 | 75.22 | +0.32 (29 robots) | ±2.18 | -3.02 .. +3.66 | 32.2 |
-| bq | 347 | 0 | 79.75 | +4.85 (29 robots) | ±2.40 | +1.18 .. +8.52 | 69.7 |
-| bb | 348 | 0 | 81.89 | +6.99 (29 robots) | ±1.64 | +4.47 .. +9.50 | 9.7 |
+| c | 348 | 0 | 75.31 | - | - | - | 18.0 |
+| aa | 348 | 0 | 74.51 | -0.80 (29 robots) | ±0.90 | -2.17 .. +0.57 | 18.2 |
+| bm | 348 | 0 | 73.29 | -1.62 (29 robots) | ±2.61 | -5.62 .. +2.37 | 34.5 |
+| bp | 348 | 0 | 75.23 | +0.33 (29 robots) | ±2.19 | -3.03 .. +3.68 | 32.0 |
+| bq | 348 | 0 | 79.75 | +4.85 (29 robots) | ±2.40 | +1.18 .. +8.51 | 69.6 |
+| bb | 348 | 0 | 81.89 | +6.98 (29 robots) | ±1.64 | +4.47 .. +9.50 | 9.7 |
 
 APS = mean difference over the robots read x 29 panel robots / 29 pairings.
 A/A: aa - c -0.80 pts over 29 robots; 1% band ±0.63 (OUTSIDE: comparisons void).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 2080 |
+| `fails 30` | halt | ok | 0 failed of 2088 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 16.3 a battle over the last 200 (first 200: 19.3) |
+| `skips 60 over 200 arms c` | halt | ok | 16.4 a battle over the last 200 (first 200: 19.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 8 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 738 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-23:48:07 watching livematch: 3 stop rule(s)
-23:48:41 progress livematch: 0/248 (0%) battles, 0 failed
-00:11:32 livematch exit=0 in 1405 s
-00:11:32 start pilot
-00:11:32 watching pilot: 3 stop rule(s)
-00:18:56 progress pilot: 70/96 (73%) battles, 569/h, ETA 3 min, 0 failed, skips 44.9/battle (last 100), aa -2.08, bm +0.34, bp +2.32, bq +5.49, bb +12.34
 00:33:52 pilot exit=0 in 1339 s
 00:33:52 start scan
 00:33:52 watching scan: 4 stop rule(s)
@@ -106,4 +100,10 @@ Stopping now would leave 8 battles unrun (about 1 min); every battle already fou
 02:20:13 progress scan: 1250/2088 (60%) battles, 702/h, ETA 1.2 h, 0 failed, skips 22.5/battle (last 100), aa -0.80, bm -1.95, bp +0.03, bq +4.22, bb +6.73
 02:50:36 progress scan: 1699/2088 (81%) battles, 890/h, ETA 26 min, 0 failed, skips 19.6/battle (last 100), aa -0.82, bm -1.80, bp +0.24, bq +4.57, bb +6.82
 03:20:59 progress scan: 2066/2088 (99%) battles, 722/h, ETA 2 min, 0 failed, skips 21.3/battle (last 100), aa -0.78, bm -1.62, bp +0.30, bq +4.84, bb +6.98
+03:34:26 scan exit=0 in 10834 s
+03:34:26 start read
+03:34:37 read exit=0 in 11 s
+03:34:37 start pr
+03:34:45 pr exit=0 in 8 s
+03:34:45 ALLDONE
 ```
