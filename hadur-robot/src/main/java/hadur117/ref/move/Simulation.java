@@ -95,7 +95,8 @@ public class Simulation {
        enemyHistory = new ArrayList<>(gs.enemyHistory);
     }
 
-    int noWaveTicks = strategy.ram ? (int)state.distance(predictedEnemyState) / 20 :
+    // At least one tick, so a ram plan always has a next state (inside 20 px the original planned none and threw).
+    int noWaveTicks = strategy.ram ? Math.max(1, (int)state.distance(predictedEnemyState) / 20) :
       (predictRammer ? 20 : 5);
 
     while (!surfWavePassed || (tick < noWaveTicks && waves.size() <= (surfWave == null ? 0 : 1))) {

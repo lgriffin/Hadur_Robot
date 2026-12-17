@@ -161,7 +161,9 @@ public final class RefDrive {
                 mover.move();
                 hadurFires();
             }
+            streak = 0;
         } catch (RuntimeException ex) {
+            if (++streak >= MAX_STREAK) faulted = true;
             bot.out.println("REF,turn," + bot.getRoundNum() + "," + bot.getTime() + "," + ex
                 + (ex.getStackTrace().length > 0 ? " at " + ex.getStackTrace()[0] : ""));
         } finally {
@@ -242,6 +244,21 @@ public final class RefDrive {
     }
 
     private static int faults;
+    /** Consecutive turns the ported movement failed in; reset by a turn that ran. */
+    private static int streak;
+    /** Latched after {@link #MAX_STREAK} failed turns in a row: the drive hands the body back to Hadur. */
+    private static boolean faulted;
+    private static final int MAX_STREAK = 10;
+
+    /**
+     * Whether the ported movement has failed too often to steer: the robot then stops using it, and Hadur's own
+     * movement takes the body again for the rest of the battle.
+     *
+     * @return true once latched
+     */
+    public static boolean faulted() {
+        return faulted;
+    }
 
     // ---- events, as the ported movement handles them, after Hadur's own ---------------------------
 

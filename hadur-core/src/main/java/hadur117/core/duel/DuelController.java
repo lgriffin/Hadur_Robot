@@ -411,6 +411,11 @@ public final class DuelController {
         return refOn;
     }
 
+    /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
+    public void dropRefDrive() {
+        refOn = false;
+    }
+
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
     boolean flattenerOff() {
         return moveController.flattenerOff();

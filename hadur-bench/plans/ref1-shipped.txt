@@ -18,3 +18,6 @@ cs.Nene 1.1.0
 dft.Cardigan 1.09
 mn.Combat 3.25.0
 ebo.Tahoe 1.1.79
+bayen.UbaRamLT 1.0
+as.xbots 1.0
+pmc.SniperBot 1.0

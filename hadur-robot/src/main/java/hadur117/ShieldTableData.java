@@ -2003,7 +2003,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked, then nineteen REF-1 lines (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
+     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked, then twenty-two REF-1 lines (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2158,6 +2158,10 @@ final class ShieldTableData {
             "mov.ref=1 radnor.RamRod 1.0",
             "mov.ref=1 kc.micro.rammer.MaxRisk 0.6",
             "mov.ref=1 sul.Bicephal 1.2",
+            // three more chargers that cleared the lock bar (12 fresh seeds each, A/A copy within 0.14): UbaRamLT +3.1, xbots +2.9, SniperBot +2.1
+            "mov.ref=1 bayen.UbaRamLT 1.0",
+            "mov.ref=1 as.xbots 1.0",
+            "mov.ref=1 pmc.SniperBot 1.0",
             // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
             "mov.ref=1 ags.Midboss 1q.fast",
             "mov.ref=1 zen.Mirage 0.9.5",

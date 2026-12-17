@@ -170,6 +170,7 @@ public class Hadur extends TeamRobot {
             lastTickNanos = System.nanoTime() - start;
             ticked(in, orders);
             // REF-1: against an opponent a mov.ref line names, the reference drive orders the body (see execute()).
+            if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
             apply(orders);
             execute();
