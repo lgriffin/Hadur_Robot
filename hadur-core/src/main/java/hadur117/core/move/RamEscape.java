@@ -220,7 +220,7 @@ public final class RamEscape {
                 new RamSim.S(enemy.location.x, enemy.location.y, enemy.heading, enemy.velocity), fireIn, simLastPower);
             int dir = (int) pl[0];
             double target = pl[1];
-            if (trace != null) trace.accept(String.format(java.util.Locale.ROOT, "SIM,%d,%.0f,%d,%.1f,%.0f,%.0f", me.time, me.location.distance(enemy.location), dir, me.velocity, Math.toDegrees(me.heading), Math.toDegrees(target)));
+            if (trace != null) trace.accept(String.format(java.util.Locale.ROOT, "SIM,%d,%.0f,%d,%.1f,%.0f,%.0f,%.0f,%.0f", me.time, me.location.distance(enemy.location), dir, me.velocity, Math.toDegrees(me.heading), Math.toDegrees(target), me.location.x, me.location.y));
             orders.maxVelocity(8.0);
             orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
             orders.ahead(dir == 0 ? 0.0001 : dir * 100.0);
