@@ -219,7 +219,9 @@ public class PathSurfer {
       for (Map.Entry<MovementWave, Range> e : s.visitOffsetRanges.entrySet()) {
         MovementWave w = e.getKey();
         Range GFRange = w.getGFRange(e.getValue());
-        waveDanger += getWaveWeight(w) * dangerEstimator.getDanger(w, GFRange);
+        if (!(strategy.antiRam && (hadur117.ref.RefDrive.ABL & 64) != 0)) {
+          waveDanger += getWaveWeight(w) * dangerEstimator.getDanger(w, GFRange);
+        }
         visitRanges.add(w, GFRange);
       }
       baseDanger = parent.baseDanger + strategy.getAntiMirrorDanger(
