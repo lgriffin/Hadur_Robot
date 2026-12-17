@@ -170,7 +170,7 @@ public enum Knob {
     /** MOVE-156: 1 plans the rule's drive against a simulated charger (off when not set). */
     MOV_RAM_SIM("mov.ram-sim", 0, 80, true),
     /** MOVE-160: which aims the charger planner scores, bit 1 linear, 2 circular, 4 fixed-speed linear (7 when not set). */
-    MOV_RAM_SIMAIM("mov.ram-simaim", 1, 7, true),
+    MOV_RAM_SIMAIM("mov.ram-simaim", 1, 15, true),
     /** MOVE-165: percent a plan that changes the last plan's direction or side must beat it by (10 when not set). */
     MOV_RAM_SIMHYS("mov.ram-simhys", 0, 100, false),
     MOV_RAM_OPEN("mov.ram-open", 0, 2, true),

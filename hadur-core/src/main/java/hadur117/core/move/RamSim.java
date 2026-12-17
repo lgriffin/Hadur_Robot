@@ -177,7 +177,13 @@ final class RamSim {
                     double dist = Math.hypot(me.x - en.x, me.y - en.y);
                     double want = bear + side * Math.max(0.7, 1.5 - dist / 400.0);
                     // smooth the heading the body TRAVELS along (the nose is opposite when backing)
-                    want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, side, 160.0);
+                    if ((aimMask & 8) != 0) {
+                        double w = want % (2 * Math.PI);
+                        if (w < 0) w += 2 * Math.PI;
+                        want = fancy(w, 8.0, me.x, me.y, side);
+                    } else {
+                        want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, side, 160.0);
+                    }
                     if (nz < 0) want += Math.PI;
                     double hBefore = me.h;
                     step(me, dir, norm(want - me.h));
@@ -189,7 +195,7 @@ final class RamSim {
                         double bx = b[0] + Math.sin(b[2]) * travelled;
                         double by = b[1] + Math.cos(b[2]) * travelled;
                         if (Math.hypot(me.x - bx, me.y - by) < 26.0) {
-                            hits += 1.0 / Integer.bitCount(aimMask);
+                            hits += 1.0 / Integer.bitCount(aimMask & 7);
                             it.remove();
                         }
                     }
@@ -215,5 +221,35 @@ final class RamSim {
         lastDir = bestDir;
         lastSide = bestSide;
         return out;
+    }
+
+    private static final double TR = 91 * 8 / (2 * Math.PI);
+
+    private double fancy(double h, double speed, double x, double y, int o) {
+        double W = 18.1, S = 18.1, E = bf.width - 18.1, N = bf.height - 18.1;
+        if (h > Math.PI) {
+            if (should(h - Math.PI, speed, x - W, o)) h = smoothA(speed, x - W, o) + Math.PI;
+        } else if (h < Math.PI) {
+            if (should(h, speed, E - x, o)) h = smoothA(speed, E - x, o);
+        }
+        if (h < Math.PI / 2 || h > 3 * Math.PI / 2) {
+            if (should(h + Math.PI / 2, speed, N - y, o)) h = smoothA(speed, N - y, o) - Math.PI / 2;
+        } else if (h > Math.PI / 2 && h < 3 * Math.PI / 2) {
+            if (should(h - Math.PI / 2, speed, y - S, o)) h = smoothA(speed, y - S, o) + Math.PI / 2;
+        }
+        return h;
+    }
+
+    private static double smoothA(double speed, double wd, int o) {
+        if (wd < 0.01) return o == 1 ? Math.PI : 0;
+        double a = Math.acos(Math.max(-1, Math.min(1, (wd - TR) / Math.sqrt(TR * TR + speed * speed)))) + Math.atan(speed / TR);
+        return o == 1 ? a : Math.PI - a;
+    }
+
+    private static boolean should(double h, double speed, double wd, int o) {
+        wd -= speed * Math.sin(h);
+        if (wd < 0) return true;
+        wd -= (1 + Math.sin(h + o * Math.PI / 2)) * TR;
+        return wd < 0;
     }
 }
