@@ -145,8 +145,9 @@ final class RamSim {
                     double bear = bearing(en.x, en.y, me.x, me.y);
                     double dist = Math.hypot(me.x - en.x, me.y - en.y);
                     double want = bear + side * Math.max(0.7, 1.5 - dist / 400.0);
+                    // smooth the heading the body TRAVELS along (the nose is opposite when backing)
+                    want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, side, 160.0);
                     if (nz < 0) want += Math.PI;
-                    want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, nz * side, 160.0);
                     double hBefore = me.h;
                     step(me, dir, norm(want - me.h));
                     lastTurn = norm(me.h - hBefore);
