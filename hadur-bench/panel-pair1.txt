@@ -1,0 +1,14 @@
+# 1v1 cloud locks (BENCH-460): REF-2 aim pair (mov.ref=1 and mov.ref-aim=1) on 13 robots where cloud reads led, 24 fresh PC seeds, arm pa v c and its A/A copy aa
+abc.Shadow 3.83c | pair | abc.Shadow_3.83c.jar
+kc.serpent.WaveSerpent 2.11 | pair | kc.serpent.WaveSerpent_2.11.jar
+dsekercioglu.mega.Raven 3.56j8 | pair | dsekercioglu.mega.Raven_3.56j8.jar
+cb.fire.Firestarter 2.0f | pair | cb.fire.Firestarter_2.0f.jar
+jk.precise.Wintermute 0.8 | pair | jk.precise.Wintermute_0.8.jar
+kc.micro.Needle 0.101 | pair | kc.micro.Needle_0.101.jar
+sadoner.killer 0.2 | pair | sadoner.killer_0.2.jar
+cs.s2.Seraphim 2.4.0 | pair | cs.s2.Seraphim_2.4.0.jar
+dft.Immortal 1.40 | pair | dft.Immortal_1.40.jar
+ags.rougedc.RougeDC willow | pair | ags.rougedc.RougeDC_willow.jar
+jkong.JKHydra 1.4 | pair | jkong.JKHydra_1.4.jar
+voidious.Diamond 1.8.22 | pair | voidious.Diamond_1.8.22.jar
+lxx.Tomcat 3.68 | pair | lxx.Tomcat_3.68.jar
