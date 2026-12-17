@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant-2",
- "updated": 1797532042.1104627,
+ "updated": 1797532950.1057906,
  "steps": {
   "prep": {
    "status": "done",
@@ -225,8 +225,8 @@
   {
    "step": "scan",
    "started": 1797512139.013543,
-   "updated": 1797532040.984012,
-   "elapsed": 19901.970468997955,
+   "updated": 1797532949.0127923,
+   "elapsed": 20809.999249458313,
    "expected": 14016,
    "panel": 292,
    "field": 292,
@@ -234,83 +234,82 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 2501,
+     "battles": 2599,
      "failed": 0,
-     "level": 86.631870940323,
-     "skips": 19.14594162335066,
-     "fresh": 2501,
-     "scored": 2501,
+     "level": 86.61397825861353,
+     "skips": 20.017314351673722,
+     "fresh": 2599,
+     "scored": 2599,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 2501,
+     "battles": 2601,
      "failed": 0,
-     "level": 86.50656271743857,
-     "skips": 19.15593762495002,
-     "fresh": 2501,
-     "scored": 2501,
-     "diff": -0.12530822288442228,
+     "level": 86.5067451582854,
+     "skips": 20.220299884659745,
+     "fresh": 2601,
+     "scored": 2601,
+     "diff": -0.10723310032813549,
      "n": 292,
-     "ci95": 0.18079834648200663,
-     "half_stop": 0.27673216298266323,
+     "ci95": 0.17352427238433693,
+     "half_stop": 0.2655983760984749,
      "scale": 1.0
     },
     {
      "arm": "bm",
-     "battles": 2500,
+     "battles": 2601,
      "failed": 0,
-     "level": 86.9007124399573,
-     "skips": 23.8896,
-     "fresh": 2500,
-     "scored": 2500,
-     "diff": 0.33175797239134397,
+     "level": 86.91418518106703,
+     "skips": 24.662053056516726,
+     "fresh": 2601,
+     "scored": 2601,
+     "diff": 0.3517096781477734,
      "n": 292,
-     "ci95": 0.5013117727800737,
-     "half_stop": 0.7673139379286843,
+     "ci95": 0.5013096437974356,
+     "half_stop": 0.7673106792817891,
      "scale": 1.0
     },
     {
      "arm": "bb",
-     "battles": 2502,
+     "battles": 2603,
      "failed": 3,
-     "level": 89.39895723255056,
-     "skips": 1.496998799519808,
-     "fresh": 2502,
-     "scored": 2499,
-     "diff": 2.8300027649845965,
+     "level": 89.41060468184783,
+     "skips": 1.5246153846153847,
+     "fresh": 2603,
+     "scored": 2600,
+     "diff": 2.8481291789285765,
      "n": 292,
-     "ci95": 0.5017150295507037,
-     "half_stop": 0.7679311676796484,
+     "ci95": 0.5027602877710549,
+     "half_stop": 0.7695310527107981,
      "scale": 1.0
     }
    ],
    "aa": {
-    "diff": -0.12530822288442228,
-    "ci": 0.18079834648200663,
+    "diff": -0.10723310032813549,
+    "ci": 0.17352427238433693,
     "n": 292,
-    "band": 0.2334682544365896,
+    "band": 0.22898025793818483,
     "ok": true,
-    "band_stop": 0.27673216298266323,
-    "band_from": "observed spread"
+    "band_stop": 0.2662561138816103
    },
    "warnings": [
     "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 750 h before this step started: check it is not stale"
    ],
-   "battles": 10004,
+   "battles": 10404,
    "resumed": 0,
    "failed": 3,
-   "disables": 398,
-   "rate": 1838.0,
-   "eta": 7858.10663764962,
-   "fraction": 0.713755707762557,
-   "last_battle_age": 0.3995680809020996,
+   "disables": 533,
+   "rate": 1714.0,
+   "eta": 7586.464410735122,
+   "fraction": 0.7422945205479452,
+   "last_battle_age": 0.7012660503387451,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "3 failed of 10004"
+     "detail": "3 failed of 10404"
     },
     {
      "rule": "dead 8",
@@ -322,7 +321,7 @@
      "rule": "skips 60 over 200 arms c",
      "action": "halt",
      "state": "ok",
-     "detail": "19.7 a battle over the last 200 (first 200: 20.7)"
+     "detail": "32.7 a battle over the last 200 (first 200: 20.7)"
     },
     {
      "rule": "stall 30m",
@@ -331,8 +330,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 15.924207579242076,
-   "skips_last100": 18.77
+   "skips_mean": 16.606864724545716,
+   "skips_last100": 23.13
   }
  ]
 }
