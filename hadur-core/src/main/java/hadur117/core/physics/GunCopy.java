@@ -54,11 +54,15 @@ public final class GunCopy {
     private final List<Double> turns = new ArrayList<>();
     private double prevHeading = Double.NaN;
 
+    /** COPY-3: the pass family's state; null for the others. */
+    private PassCopy pass;
+
     private GunCopy(String family, Map<String, String> genes, double width, double height) {
         this.family = family;
         this.genes = genes;
         this.width = width;
         this.height = height;
+        if (family.equals("pass")) pass = new PassCopy(width, height, gi("k"), gi("near"));
         if (family.equals("hist")) {
             slices = new int[] {gi("s_lat"), 1, gi("s_dist"), gi("s_accel"), gi("s_since"), gi("s_wall")};
             int nseg = 1;
@@ -106,6 +110,9 @@ public final class GunCopy {
             case "pm":
                 need = new String[] {"round", "longest", "least", "lag"};
                 break;
+            case "pass":
+                need = new String[] {"k", "near", "lag"};
+                break;
             default:
                 return null;
         }
@@ -123,6 +130,7 @@ public final class GunCopy {
             }
             GunCopy c = new GunCopy(family, genes, width, height);
             boolean ok = c.lag() >= 0 && c.lag() < 10;
+            if (family.equals("pass")) return ok && c.gi("k") >= 1 && c.gi("near") >= 1 ? c : null;
             if (!family.equals("pm")) ok &= c.gi("ticks") == 0 || c.gi("ticks") == 1;
             if (family.equals("hist")) {
                 ok &= c.bins >= 2 && c.dmax > 0 && c.roll < 1;
@@ -138,7 +146,7 @@ public final class GunCopy {
         }
     }
 
-    /** The family: hist, knn or pm. */
+    /** The family: hist, knn, pm or pass. */
     public String family() {
         return family;
     }
@@ -158,7 +166,30 @@ public final class GunCopy {
 
     /** The number of ticks observed this battle; the index the next scan gets. */
     public int size() {
-        return ticks.size();
+        return pass != null ? pass.size() : ticks.size();
+    }
+
+    /**
+     * COPY-3: the engine tick of the scan about to be observed, so the pass family keeps time across a
+     * missed scan; the others ignore it.
+     */
+    public void tick(long time) {
+        if (pass != null) pass.tick(time);
+    }
+
+    /** COPY-3: one of our own bullets left (the pass family's gun counts them); the others ignore it. */
+    public void ourShot() {
+        if (pass != null) pass.ourShot();
+    }
+
+    /**
+     * COPY-3: the bullet of the shot aimed on scan {@code start} hit us or met one of ours, so a gun that
+     * learns only from its passes does not learn it; the other families ignore it.
+     *
+     * @param start the index {@link #shot} was given for it
+     */
+    public void spoil(int start) {
+        if (pass != null) pass.spoil(start);
     }
 
     /**
@@ -174,6 +205,10 @@ public final class GunCopy {
      * @param firedPower the power of a bullet the enemy is seen to fire on this scan, or 0
      */
     public void observe(int round, double mx, double my, double mh, double mv, double ex, double ey, double firedPower) {
+        if (pass != null) {
+            pass.observe(round, mx, my, mh, mv, ex, ey);
+            return;
+        }
         int i = ticks.size();
         boolean fresh = round != lastRound;
         if (fresh) {
@@ -242,6 +277,10 @@ public final class GunCopy {
      * @param power its power
      */
     public void shot(int start, double power) {
+        if (pass != null) {
+            pass.shot(start - lag(), start, power);
+            return;
+        }
         if (family.equals("pm") || gi("ticks") == 1 || start < 0 || start >= ticks.size()) return;
         // Labelled from the scan it was aimed on, as the breeder labels it (COPY-1).
         int aimed = start - lag();
@@ -281,6 +320,7 @@ public final class GunCopy {
      * @return the bearing
      */
     public double aim(int index, double power) {
+        if (pass != null) return pass.aim(index - lag(), index, power);
         int ta = index - lag();
         if (ta < 0 || ta >= ticks.size()) return Double.NaN;
         double[] q = ticks.get(ta);

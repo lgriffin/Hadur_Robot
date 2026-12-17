@@ -906,6 +906,7 @@ public final class DuelController {
         // COPY-2: this scan, as the enemy saw us, joins the copy's history (with the power of a shot seen on it).
         if (gunCopy != null) {
             copyIndexByTime.put(time, gunCopy.size());
+            gunCopy.tick(time);
             gunCopy.observe(round, myPos.x, myPos.y, myHead, myVel, enemyPos.x, enemyPos.y,
                 reading.shot() ? reading.corrected() : 0);
         }
@@ -1164,11 +1165,19 @@ public final class DuelController {
     private PatternMimic patternMimic;
     /** COPY-2: the bred copy of the enemy's gun the table names; null when off. */
     private hadur117.core.physics.GunCopy gunCopy;
+
+    /** COPY-3: tells the gun copy that this wave's bullet hit us or met ours. */
+    private void spoilCopy(Wave wave) {
+        if (gunCopy == null) return;
+        Integer at = copyIndexByTime.get(wave.fireTime);
+        if (at != null) gunCopy.spoil(at);
+    }
     /** COPY-2: the copy's history index of each recent scan, by tick. */
     private final java.util.LinkedHashMap<Long, Integer> copyIndexByTime = new java.util.LinkedHashMap<Long, Integer>() {
         @Override
         protected boolean removeEldestEntry(java.util.Map.Entry<Long, Integer> eldest) {
-            return size() > 64;
+            // COPY-3: long enough for the slowest bullet across the field, so a late hit still finds its scan.
+            return size() > 160;
         }
     };
     /** MOVE-67: whether the table put the simple aim members at weight 1.0 for this opponent. */
@@ -1391,6 +1400,8 @@ public final class DuelController {
         if (enemiesTotal <= 1) hitForensics(in, e, hitWave, bulletLoc, driving);
         if (hitWave != null) {
             hitWave.hitByBullet = true;
+            // COPY-3: a gun that learns only from its passes does not learn this one.
+            spoilCopy(hitWave);
             // DODGE-2: the bullet's heading says which simple aim fired it.
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.heading(), dodgeEscape(hitWave));
             // RAM-20: and teaches the escape's shot model, where the switch is on.
@@ -1499,6 +1510,7 @@ public final class DuelController {
                 stats.interceptsShadowed++;
             }
             hitWave.bulletHitBullet = true;
+            spoilCopy(hitWave);
             // MOVE-91: a shield catch was picked by our own prediction, so it is no evidence of their aim.
             if (!shieldShot) readSimpleAims(hitWave, e.enemyHeading());
             if (moveController.shotDodger() != null) shotDodger.observe(hitWave.simpleAims(), e.enemyHeading(), dodgeEscape(hitWave));
@@ -2611,6 +2623,7 @@ public final class DuelController {
                     aimJitter.shotFired();
                 }
                 if (folder != null) folder.ourShot(lastEnemyDistance);
+                if (gunCopy != null) gunCopy.ourShot();
                 // MOVE-1: it leaves from here along the gun's heading this tick.
                 moveController.ourBulletFired(new OurBullet(in.time(), me, in.gunHeading(),
                     firedPower));
@@ -2646,6 +2659,7 @@ public final class DuelController {
             lastRealBulletFireTime = in.time();
             stats.shotsFired++;
             if (folder != null) folder.ourShot(lastEnemyDistance);
+            if (gunCopy != null) gunCopy.ourShot();
             moveController.ourBulletFired(new OurBullet(in.time(), me, in.gunHeading(), c.firePower));
         }
         moveController.checkWaves(in.time(), me);
@@ -2758,6 +2772,7 @@ public final class DuelController {
             if (aimCarriesJitter) stats.jitteredShots++;
             if (aimIsMirror) stats.mirrorShots++;
             if (folder != null) folder.ourShot(lastEnemyDistance);
+            if (gunCopy != null) gunCopy.ourShot();
             return true;
         }
         return false;
