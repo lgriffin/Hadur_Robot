@@ -1,6 +1,6 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-17 21:34:59 PC time (21:34 UTC), runner pid 189084.
+Updated 2026-12-17 21:35:01 PC time (21:35 UTC), runner pid 189084.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -88,8 +88,6 @@ Stopping now would leave 3 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-15:27:53 progress scan: 4789/14016 (34%) battles, 1286/h, ETA 7.2 h, 1 failed, skips 17.7/battle (last 100), aa -0.03, bm +0.38, bb +2.72
-15:58:03 progress scan: 5654/14016 (40%) battles, 1722/h, ETA 4.9 h, 1 failed, skips 21.3/battle (last 100), aa -0.22, bm +0.42, bb +2.80
 16:28:16 progress scan: 6329/14016 (45%) battles, 1338/h, ETA 5.7 h, 1 failed, skips 13.5/battle (last 100), aa -0.20, bm +0.39, bb +2.81
 16:58:30 progress scan: 7307/14016 (52%) battles, 1936/h, ETA 3.5 h, 1 failed, skips 13.8/battle (last 100), aa -0.17, bm +0.34, bb +2.85
 17:28:46 progress scan: 8149/14016 (58%) battles, 1672/h, ETA 3.5 h, 2 failed, skips 12.1/battle (last 100), aa -0.20, bm +0.33, bb +2.83
@@ -103,4 +101,6 @@ Stopping now would leave 3 battles unrun (about 0 min); every battle already fou
 21:30:55 progress scan: 14013/14016 (100%) battles, 2/h, ETA 1.5 h, 9 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
 21:34:57 STOP scan by rule stall 30m: last battle 31 min ago; 14013 battles fought and kept, 3 battles left unrun (about 0 min)
 21:34:59 scan exit=75 in 31160 s (halted, stall 30m)
+21:35:01 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2048
+21:35:01 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 ```
