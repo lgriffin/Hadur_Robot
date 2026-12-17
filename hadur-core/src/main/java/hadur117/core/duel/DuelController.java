@@ -417,7 +417,16 @@ public final class DuelController {
      * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
      */
     public boolean refAim() {
-        return refOn && refAimOn;
+        return refOn && refAimOn && !ghostOn && (shield == null || !shield.active());
+    }
+
+    /**
+     * REF-2: whether a shot may leave this tick (the duel's firing permission), for the reference aim.
+     *
+     * @return true if the reference aim may fire
+     */
+    public boolean refMayFire() {
+        return refMayFire;
     }
 
     /**
@@ -1049,6 +1058,7 @@ public final class DuelController {
             orders.turnRadarRight(Double.POSITIVE_INFINITY);
             return;
         }
+        refMayFire = mayFire;
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
@@ -1374,6 +1384,7 @@ public final class DuelController {
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
     private boolean refAimOn;
+    private boolean refMayFire = true;
     private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */

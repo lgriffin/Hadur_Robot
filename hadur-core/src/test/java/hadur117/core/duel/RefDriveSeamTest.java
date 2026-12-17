@@ -54,6 +54,7 @@ class RefDriveSeamTest {
         HadurCore core = run(List.of("config: mov.ref=1 a.B", "config: mov.ref-aim=1 a.B"), 1);
         assertTrue(core.duel().refAim(), "both lines");
         assertTrue(core.duel().refPower() >= 0.1, "Hadur's power is published");
+        assertTrue(core.duel().refMayFire(), "a shot may leave");
         core.duel().refShotFired(5, new java.awt.geom.Point2D.Double(200, 300), 1.0, 1.5);
         core.duel().dropRefDrive();
         assertFalse(core.duel().refAim(), "dropped with the drive");

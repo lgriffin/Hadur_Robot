@@ -520,6 +520,7 @@ public class Hadur extends TeamRobot {
             return;
         }
         if (!RefDrive.passGun()) return;
+        if (RefDrive.aiming() && core != null && core.duel() != null && !core.duel().refMayFire()) return;
         double x = getX();
         double y = getY();
         double heading = getGunHeadingRadians();
