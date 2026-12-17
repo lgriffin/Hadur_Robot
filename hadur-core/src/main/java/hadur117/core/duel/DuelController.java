@@ -1384,6 +1384,12 @@ public final class DuelController {
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
     private boolean refAimOn;
+    private int refAbl;
+
+    /** REF-3: the reference drive ablation bits in force. */
+    public int refAblation() {
+        return refAbl;
+    }
     private boolean refMayFire = true;
     private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
@@ -2121,6 +2127,7 @@ public final class DuelController {
         ghostOn = c.on(Knob.MOV_GHOST, false);
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
+        refAbl = refOn ? (int) c.get(Knob.MOV_REF_ABL, 0.0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);

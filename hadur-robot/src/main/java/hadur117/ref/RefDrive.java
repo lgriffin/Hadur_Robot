@@ -53,6 +53,12 @@ public final class RefDrive {
     private static Aimer aimer;
     /** REF-2: the ported aimer fires too (a {@code mov.ref-aim} line), at {@link #hadurPower}. */
     private static boolean aimOn;
+    /** REF-3: ablation bits of the charger mode (1 anti-ram off, 2 no halt plans, 4 charger never backs up, 8 one evade side, 16 charger held still in the plan, 32 plain danger multiplier). */
+    public static int ABL;
+
+    public static void setAblation(int bits) {
+        ABL = bits;
+    }
     /** REF-2: the bullet power Hadur's policy chose on the last scan; NaN when none. */
     private static double hadurPower = Double.NaN;
 

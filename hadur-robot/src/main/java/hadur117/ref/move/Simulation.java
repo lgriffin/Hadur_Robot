@@ -84,7 +84,7 @@ public class Simulation {
     double distanceTraveled = 0;
     boolean surfWavePassed = surfWave == null;
 
-    boolean predictRammer = strategy.antiRam && gs.enemyIsAlive && precise;
+    boolean predictRammer = strategy.antiRam && gs.enemyIsAlive && precise && (hadur117.ref.RefDrive.ABL & 16) == 0;
     boolean ICollidedLastTick = gs.lastCollideTime == gs.gameTime;
     boolean enemyCollidedLastTick = gs.lastEnemyCollideTime == gs.gameTime;
 
@@ -254,7 +254,9 @@ public class Simulation {
     ramHeading += myState.velocity * Math.sin(myState.heading - ramHeading) / 15;
     double turn = FastTrig.normalRelativeAngle(ramHeading - enemyState.heading);
     int direction = 1;
-    if (turn < -Math.PI / 2) {
+    if ((hadur117.ref.RefDrive.ABL & 4) != 0) {
+      // ablation: the charger never backs up
+    } else if (turn < -Math.PI / 2) {
       turn += Math.PI;
       direction = -1;
     } else if (turn > Math.PI / 2) {

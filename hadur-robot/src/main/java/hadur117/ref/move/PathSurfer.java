@@ -270,7 +270,7 @@ public class PathSurfer {
       }
       if (!gs.enemyIsAlive) {
         mul = Math.pow(mul, 0.01);  // multiplier close to 1 if enemy is destroyed
-      } else if (strategy.antiRam) {  // avoid simulated enemy and walls against a rambot
+      } else if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 32) == 0) {  // avoid simulated enemy and walls against a rambot
         mul /= Math.sqrt(s.getEndLocation().distance(s.predictedEnemyState.location));
         mul /= Math.sqrt(18 + BattleField.INSTANCE.wallDistance(endLocation));
         mul /= Geom.wallRestriction(enemyLocation, endLocation, 9);
@@ -317,12 +317,14 @@ public class PathSurfer {
       } else {
         if (strategy.antiRam) {   // precise search on the two nearest waves
           // against rambots consider both turn directions as well as forward/backward/halt
-          addChild(Paths.HALT_PATH, 1, nextSurfWave);
-          addChild(Paths.HALT_PATH, -1, nextSurfWave);
+          if ((hadur117.ref.RefDrive.ABL & 2) == 0) {
+            addChild(Paths.HALT_PATH, 1, nextSurfWave);
+            addChild(Paths.HALT_PATH, -1, nextSurfWave);
+          }
           addChild(Paths.FORWARD_PATH, 1, nextSurfWave);
-          addChild(Paths.FORWARD_PATH, -1, nextSurfWave);
+          if ((hadur117.ref.RefDrive.ABL & 8) == 0) addChild(Paths.FORWARD_PATH, -1, nextSurfWave);
           addChild(Paths.BACKWARD_PATH, 1, nextSurfWave);
-          addChild(Paths.BACKWARD_PATH, -1, nextSurfWave);
+          if ((hadur117.ref.RefDrive.ABL & 8) == 0) addChild(Paths.BACKWARD_PATH, -1, nextSurfWave);
         } else {
           Node current = fromCurrentPlan && currentPlan.size() > depth ?
               addChild(currentPlan.get(depth).s.extension, nextSurfWave) : null;

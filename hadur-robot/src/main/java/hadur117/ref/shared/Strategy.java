@@ -70,6 +70,7 @@ public class Strategy {
       antiRamCount += antiRam ? 1 : -1;
     }
     antiRam = !ram && (ramScore.get() > 0.7 || (distance < (Math.max(advVel, 0) + 8) * 15));
+    if ((hadur117.ref.RefDrive.ABL & 1) != 0) antiRam = false;
     antiBasicSurfer = gs.roundNum == 0 || gs.myHitRateTracker.getMaxHitRate() > 0.2;
 
     HitRateTracker enemyHRT = gs.enemyHitRateTracker;
