@@ -2071,7 +2071,9 @@ final class ShieldTableData {
             "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 slugzilla.ButtHead 2.0", // +4.8 (with the close-start break and the close-range yield)
             "mov.cruise=1.5,mov.stop-go=0,pow.cap=2 paulk.PaulV3 1.7", // +1.3
             // pc-cigaret (PR #1406): 16 paired PC seeds at the live turn time
-            "shd.cross=1 cx.CigaretBH 1.03", // +20.7
+            // SHIELD-54 (PR #1879): the wild-round exit, leaves the shield for the battle after 2 rounds left on wild hits;
+            // cloud 3.27M 28 seeds +16.47 (lo +13.85) v c, 6.54M level; pc-locks88 (PR #1969) at the live turn time -0.3 (never fires on a fast host)
+            "shd.cross=1,shd.wild-exit=2 cx.CigaretBH 1.03", // +20.7
             "shd.cross=1 cx.mini.Cigaret 1.31", // +6.1
             // pc-locks round 70 (BENCH-388, PRs #1399, #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.cross=1 myl.micro.Avipes 1.00", // +2.0
