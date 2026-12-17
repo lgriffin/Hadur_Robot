@@ -1720,7 +1720,7 @@ final class ShieldTableData {
     /**
      * COPY-2: per-opponent bred copies of the gun, each line {@code "genome name"}: the genome as
      * {@code data/tools/copy_breed.py} writes it (COPY-1), grown from truth logs of the opponent's
-     * bullets. Empty until a line locks; build-ablation.sh copylist adds candidate lines here.
+     * bullets, or a {@code pass} line (COPY-3). build-ablation.sh copylist adds candidate lines here.
      *
      * @return a fresh array of lines
      */
@@ -1741,6 +1741,9 @@ final class ShieldTableData {
             "knn;cap=500;k=10;lag=1;ticks=0;w_accel=1;w_adv=4;w_dist=2;w_lat=4;w_since=1;w_wall=0;width=0.1 cz.libors.Ogi v1", // +4.3
             // pc-locks round 41 (BENCH-253, PR #1138): 48 fresh PC seeds at the live turn time; cloud lock held first
             "hist;bins=15;d_max=900;lag=1;roll=0.3;s_accel=1;s_dist=3;s_lat=1;s_since=1;s_wall=1;smooth=1;ticks=1 ultra.Defender 1.2", // +1.5
+            // pc-copy-scalarr (BENCH-457, PR #2052): 24 fresh PC seeds at the live turn time; cloud locks held first.
+            // COPY-3 pass family with two runner-up aims (COPY-4).
+            "pass;k=100;near=11;lag=1;alt=2 aaa.r.ScalarR 0.005h.053-noshield", // +23.9
         };
     }
 
