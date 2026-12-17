@@ -906,6 +906,7 @@ public final class DuelController {
         // COPY-2: this scan, as the enemy saw us, joins the copy's history (with the power of a shot seen on it).
         if (gunCopy != null) {
             copyIndexByTime.put(time, gunCopy.size());
+            gunCopy.tick(time);
             gunCopy.observe(round, myPos.x, myPos.y, myHead, myVel, enemyPos.x, enemyPos.y,
                 reading.shot() ? reading.corrected() : 0);
         }
@@ -1175,7 +1176,8 @@ public final class DuelController {
     private final java.util.LinkedHashMap<Long, Integer> copyIndexByTime = new java.util.LinkedHashMap<Long, Integer>() {
         @Override
         protected boolean removeEldestEntry(java.util.Map.Entry<Long, Integer> eldest) {
-            return size() > 64;
+            // COPY-3: long enough for the slowest bullet across the field, so a late hit still finds its scan.
+            return size() > 160;
         }
     };
     /** MOVE-67: whether the table put the simple aim members at weight 1.0 for this opponent. */

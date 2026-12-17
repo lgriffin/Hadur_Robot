@@ -274,4 +274,30 @@ class GunCopyTest {
         assertTrue(!Double.isNaN(c.aim(c.size() - 1, 3.0)));
         assertTrue(Double.isNaN(c.aim(c.size() + 4, 1.0)), "a scan not seen yet");
     }
+
+    @Test
+    @Tag("COPY-3")
+    @DisplayName("a pass copy keeps time by the engine tick: a missed scan does not change what a pass teaches")
+    void passKeepsTimeAcrossAMissedScan() {
+        GunCopy every = GunCopy.parse(PASS, 800, 600), gappy = GunCopy.parse(PASS, 800, 600);
+        double ex = 400, ey = 300, rad = 200, ang = 0;
+        for (int t = 0; t < 400; t++) {
+            ang += 8 / rad;
+            double x = ex + rad * Math.sin(ang), y = ey + rad * Math.cos(ang);
+            boolean seen = t % 45 != 30;
+            every.tick(t);
+            every.observe(0, x, y, ang + Math.PI / 2, 8, ex, ey, 0);
+            if (seen) {
+                gappy.tick(t);
+                gappy.observe(0, x, y, ang + Math.PI / 2, 8, ex, ey, 0);
+            }
+            if (t % 45 == 20) {
+                every.shot(every.size() - 2, 0.1);
+                gappy.shot(gappy.size() - 2, 0.1);
+            }
+        }
+        double a = every.aim(every.size() - 1, 0.1), b = gappy.aim(gappy.size() - 1, 0.1);
+        assertTrue(!Double.isNaN(a) && !Double.isNaN(b));
+        assertEquals(0, Angles.normalRelativeAngle(a - b), 0.03, "the wave crossed while a scan was missed");
+    }
 }

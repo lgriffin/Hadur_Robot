@@ -39,11 +39,14 @@ final class PassCopy {
     private final double width, height;
     private final int k, near;
 
-    /** Per scan: mx, my, mh, mv, ex, ey, round, acc, sinceBrake, latDir, shots. */
+    /** Per scan: mx, my, mh, mv, ex, ey, round, acc, sinceBrake, latDir, shots, tick. */
     private final List<double[]> ticks = new ArrayList<>();
     private int lastRound = Integer.MIN_VALUE;
     private double lastV, sinceBrake;
     private int velDir = 1, latDir = 1, shots;
+    /** The engine tick of the next scan; NaN while the caller gives none, and scans then count as ticks. */
+    private double nextTick = Double.NaN;
+    private double lastTick;
 
     private static final class Flying {
         int aim, src, doneAt = -1;
@@ -78,9 +81,18 @@ final class PassCopy {
         shots++;
     }
 
+    /** The engine tick of the scan about to be observed, so a missed scan does not shorten time. */
+    void tick(long time) {
+        nextTick = time;
+    }
+
     void observe(int round, double mx, double my, double mh, double mv, double ex, double ey) {
         int i = ticks.size();
         boolean fresh = round != lastRound;
+        double now = Double.isNaN(nextTick) ? (fresh ? 0 : lastTick + 1) : nextTick;
+        nextTick = Double.NaN;
+        double gap = fresh ? 1 : Math.max(1, now - lastTick);
+        lastTick = now;
         if (fresh) {
             flying.clear();
             settling.clear();
@@ -88,16 +100,16 @@ final class PassCopy {
             sinceBrake = 0;
             lastV = mv;
         }
-        double acc = mv - lastV;
+        double acc = (mv - lastV) / gap;
         lastV = mv;
         int nd = Math.abs(mv) < 1e-9 ? velDir : mv > 0 ? 1 : -1;
         int sg = acc > 1e-9 ? 1 : acc < -1e-9 ? -1 : 0;
-        sinceBrake = sg * nd < 0 ? 0 : sinceBrake + 1;
+        sinceBrake = sg * nd < 0 ? 0 : sinceBrake + gap;
         velDir = nd;
         double lat = mv * Math.sin(mh - Math.atan2(mx - ex, my - ey));
         if (lat > 1e-12) latDir = 1;
         else if (lat < -1e-12) latDir = -1;
-        ticks.add(new double[] {mx, my, mh, mv, ex, ey, round, acc, sinceBrake, latDir, shots});
+        ticks.add(new double[] {mx, my, mh, mv, ex, ey, round, acc, sinceBrake, latDir, shots, now});
         for (int w = 0; w < flying.size(); w++) {
             Flying f = flying.get(w);
             if (cross(f, i)) {
@@ -110,7 +122,7 @@ final class PassCopy {
         }
         for (int w = 0; w < settling.size(); w++) {
             Flying f = settling.get(w);
-            if (i - f.doneAt < SETTLE) continue;
+            if (now - ticks.get(f.doneAt)[11] < SETTLE) continue;
             settling.remove(w--);
             double a = gf(f, f.lo), b = gf(f, f.hi);
             double lo = Math.min(a, b), hi = Math.max(a, b);
@@ -231,9 +243,11 @@ final class PassCopy {
         f.ef = f.n2 > 0 ? cw : ccw;
         f.eb = f.n2 > 0 ? ccw : cw;
         double moved = 0;
-        if (aim >= 10 && ticks.get(aim - 10)[6] == q[6]) {
-            double[] b = ticks.get(aim - 10);
-            moved = Math.hypot(q[0] - b[0], q[1] - b[1]);
+        // The scan 10 ticks back, by the clock: the latest one at least that old, in this round.
+        for (int j = aim - 1; j >= 0 && ticks.get(j)[6] == q[6]; j--) {
+            if (q[11] - ticks.get(j)[11] < 10) continue;
+            moved = Math.hypot(q[0] - ticks.get(j)[0], q[1] - ticks.get(j)[1]);
+            break;
         }
         int n = learntBy(aim);
         double last = n == 0 ? 0 : passes.get(n - 1)[3] * f.n2;
@@ -249,18 +263,20 @@ final class PassCopy {
     /** Whether wave {@code f} has wholly passed us by scan {@code i}; widens its arrival range on the way. */
     private boolean cross(Flying f, int i) {
         double[] m = ticks.get(i), s = ticks.get(f.src);
-        double rad = f.speed * (i - f.src + 1);
+        double rad = f.speed * (m[11] - s[11] + 1);
         double dx = m[0] - s[4], dy = m[1] - s[5];
         double d = Math.hypot(dx, dy);
+        // The band the wave swept since the scan before: one tick wide, wider across a missed scan.
+        double back = i > f.src ? f.speed * (ticks.get(i - 1)[11] - s[11] + 1) : rad - f.speed;
         if (rad < d - 26) return false;
-        if (rad - f.speed > d + 26) return true;
+        if (back > d + 26) return true;
         for (int side = 0; side < 4; side++) {
             for (int j = 0; j < EDGE; j++) {
                 double u = -HALF + 2 * HALF * j / (EDGE - 1);
                 double px = dx + (side == 0 ? u : side == 1 ? u : side == 2 ? -HALF : HALF);
                 double py = dy + (side == 0 ? -HALF : side == 1 ? HALF : u);
                 double dd = Math.hypot(px, py);
-                if (dd > rad || dd < rad - f.speed) continue;
+                if (dd > rad || dd < back) continue;
                 double a = Angles.normalRelativeAngle(Math.atan2(px, py) - f.ref);
                 if (Double.isNaN(f.lo) || a < f.lo) f.lo = a;
                 if (Double.isNaN(f.hi) || a > f.hi) f.hi = a;

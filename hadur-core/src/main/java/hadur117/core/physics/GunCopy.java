@@ -169,6 +169,14 @@ public final class GunCopy {
         return pass != null ? pass.size() : ticks.size();
     }
 
+    /**
+     * COPY-3: the engine tick of the scan about to be observed, so the pass family keeps time across a
+     * missed scan; the others ignore it.
+     */
+    public void tick(long time) {
+        if (pass != null) pass.tick(time);
+    }
+
     /** COPY-3: one of our own bullets left (the pass family's gun counts them); the others ignore it. */
     public void ourShot() {
         if (pass != null) pass.ourShot();
