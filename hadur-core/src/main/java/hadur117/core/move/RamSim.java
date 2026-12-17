@@ -16,6 +16,12 @@ final class RamSim {
 
     private final int horizon;
 
+    private int aimMask = 7;
+
+    void setAimMask(int mask) {
+        aimMask = mask;
+    }
+
     RamSim(BattleField bf, int horizon) {
         this.bf = bf;
         this.horizon = horizon;
@@ -129,6 +135,7 @@ final class RamSim {
                 for (int t = 0; t < horizon; t++) {
                     if (t == nextFire) {
                         for (int mode = 0; mode < 3; mode++) {
+                            if ((aimMask & (1 << mode)) == 0) continue;
                             bullets.add(new double[] {en.x, en.y, aim(en.x, en.y, me, mode, bspeed, lastTurn), t});
                         }
                         nextFire += cool;
@@ -149,7 +156,7 @@ final class RamSim {
                         double bx = b[0] + Math.sin(b[2]) * travelled;
                         double by = b[1] + Math.cos(b[2]) * travelled;
                         if (Math.hypot(me.x - bx, me.y - by) < 26.0) {
-                            hits += 1.0 / 3.0;
+                            hits += 1.0 / Integer.bitCount(aimMask);
                             it.remove();
                         }
                     }
