@@ -1,6 +1,6 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-17 16:41:22 PC time (16:41 UTC), runner pid 189084.
+Updated 2026-12-17 16:56:30 PC time (16:56 UTC), runner pid 189084.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -61,27 +61,27 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**6774 of 14016 battles** (48%), 1 failed. Running 3.8 h, 1568 battles/h, about 4.6 h left (ends ~21:18 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.3 overall, first 100 17.5, last 100 15.3; engine disables 283.
+**7260 of 14016 battles** (52%), 1 failed. Running 4.0 h, 1980 battles/h, about 3.4 h left (ends ~20:21 PC time). Last battle 0 min ago.
+Skipped turns a battle: 16.2 overall, first 100 17.5, last 100 14.9; engine disables 301.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1692 | 0 | 86.62 | - | - | - | 19.7 |
-| aa | 1694 | 0 | 86.45 | -0.17 (292 robots) | ±0.23 | -0.52 .. +0.19 | 19.5 |
-| bm | 1693 | 0 | 86.89 | +0.36 (292 robots) | ±0.52 | -0.43 .. +1.15 | 24.3 |
-| bb | 1695 | 1 | 89.38 | +2.85 (292 robots) | ±0.52 | +2.05 .. +3.65 | 1.5 |
+| c | 1813 | 0 | 86.61 | - | - | - | 19.6 |
+| aa | 1814 | 0 | 86.44 | -0.17 (292 robots) | ±0.23 | -0.52 .. +0.17 | 19.4 |
+| bm | 1816 | 0 | 86.87 | +0.35 (292 robots) | ±0.52 | -0.45 .. +1.15 | 24.2 |
+| bb | 1817 | 1 | 89.37 | +2.85 (292 robots) | ±0.51 | +2.06 .. +3.64 | 1.5 |
 
 APS = mean difference over the robots read x 292 panel robots / 292 pairings.
-A/A: aa - c -0.17 pts over 292 robots; 1% band ±0.28 (inside).
+A/A: aa - c -0.17 pts over 292 robots; 1% band ±0.27 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 1 failed of 6774 |
+| `fails 30` | halt | ok | 1 failed of 7260 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 200 arms c` | halt | ok | 15.9 a battle over the last 200 (first 200: 20.7) |
+| `skips 60 over 200 arms c` | halt | ok | 17.5 a battle over the last 200 (first 200: 20.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 7242 battles unrun (about 4.6 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 6756 battles unrun (about 3.4 h); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 750 h before this step started: check it is not stale
 
