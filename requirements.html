@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 797 of 797 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 798 of 798 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2761,6 +2761,11 @@ traceability check reads. 797 of 797 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-457</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-copy-scalarr</code> card ([<code>hadur-bench/plans/pc-copy-scalarr.queue</code>](../../hadur-bench/plans/pc-copy-scalarr.queue)): <a class="req" href="requirements.html#COPY-3">COPY-3</a>&#x27;s pass family of the gun copy (<code>pass;k=100;near=11;lag=1</code>) on ScalarR as arm <code>cp</code> beside master and its A/A copy, 24 fresh seeds from 2210000 at the live turn time after a live-match check; its own panel, lines and arms files, per-robot reads against master and against the A/A copy, and a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcCopyScalarrPlanTest.java">PcCopyScalarrPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-458">
+<div class="req-head"><span class="rid">BENCH-458</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-locks90</code> card ([<code>hadur-bench/plans/pc-locks90.queue</code>](../../hadur-bench/plans/pc-locks90.queue)): a round 90 lock of <a class="req" href="requirements.html#SHIELD-35">SHIELD-35</a>&#x27;s close-range yield (a <code>closeYields</code> list entry, no config line) on NanoLauLectrikTheCannibal 1.1 and HedgehogP 1.2 (arm <code>ky</code>), 48 fresh seeds from 540000 at the live turn time, with eleven padding robots for the A/A check; its own panel, picks and arms files, and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLocks90PlanTest.java">PcLocks90PlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
