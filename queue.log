@@ -47,3 +47,6 @@
 12:25:34 start livematch
 12:25:34 watching livematch: 3 stop rule(s)
 12:25:58 progress livematch: 9/248 (4%) battles, 1337/h, ETA 11 min, 0 failed, skips 8.3/battle (last 100)
+12:39:17 livematch exit=0 in 823 s
+12:39:17 start pilot
+12:39:17 watching pilot: 3 stop rule(s)
