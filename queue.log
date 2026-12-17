@@ -13,3 +13,12 @@
 19:47:48 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/1908
 19:47:52 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 03:34:52 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+03:34:52 start prep
+03:34:54 progress pushed to origin claude/pc-locks88-progress (every 15 min)
+03:36:39 prep exit=0 in 107 s
+03:36:39 start livematch
+03:36:39 watching livematch: 3 stop rule(s)
+03:36:49 livematch exit=0 in 9 s
+03:36:49 start lock
+03:36:49 watching lock: 4 stop rule(s)
+03:36:53 progress lock: 25/1152 (2%) battles, 0 failed, aa +0.02
