@@ -2163,13 +2163,13 @@ final class ShieldTableData {
             "mov.ref=1 as.xbots 1.0",
             "mov.ref=1 pmc.SniperBot 1.0",
             // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
-            "mov.ref=1 ags.Midboss 1q.fast",
-            "mov.ref=1 zen.Mirage 0.9.5",
-            "mov.ref=1 abc.Shadow 3.83c",
+            "mov.flat-at=1 ags.Midboss 1q.fast", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 zen.Mirage 0.9.5", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits, level with the reference mover
             "mov.ref=1 cs.Nene 1.1.0",
-            "mov.ref=1 dft.Cardigan 1.09",
-            "mov.ref=1 mn.Combat 3.25.0",
-            "mov.ref=1 ebo.Tahoe 1.1.79",
+            "mov.flat-at=1 dft.Cardigan 1.09", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 mn.Combat 3.25.0", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 ebo.Tahoe 1.1.79", // own-code flattener views from the first hits, level with the reference mover
         };
     }
 }
