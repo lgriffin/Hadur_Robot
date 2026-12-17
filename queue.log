@@ -75,3 +75,7 @@
 21:34:59 scan exit=75 in 31160 s (halted, stall 30m)
 21:35:01 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2048
 21:35:01 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
+23:35:52 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+23:35:52 skip prep (already exit=0)
+23:35:52 skip livematch (already exit=0)
+23:35:52 skip pilot (already exit=0)
