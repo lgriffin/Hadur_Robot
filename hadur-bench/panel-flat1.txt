@@ -1,0 +1,7 @@
+# 1v1 cloud locks (BENCH-461): the six learners master moved to mov.flat-at=1 (PR 2041), 24 fresh PC seeds, flattener v the reference mover v the default mover
+ags.Midboss 1q.fast | flat | ags.Midboss_1q.fast.jar
+zen.Mirage 0.9.5 | flat | zen.Mirage_0.9.5.jar
+abc.Shadow 3.83c | flat | abc.Shadow_3.83c.jar
+dft.Cardigan 1.09 | flat | dft.Cardigan_1.09.jar
+mn.Combat 3.25.0 | flat | mn.Combat_3.25.0.jar
+ebo.Tahoe 1.1.79 | flat | ebo.Tahoe_1.1.79.jar
