@@ -10,6 +10,10 @@
  * training data) and the Manhattan tree is {@link hadur117.ref.utils.KdTree}; nothing else in the movement
  * path was changed. Credit for the movement, its danger models and its path surfing belongs to Kevin Clark.</p>
  *
+ * <p>BeepBoop is released under the RoboWiki Public Code Licence (RWPCL), which asks that the original author is
+ * credited and that a robot built on the code publishes its source. The credit is kept in every ported file and
+ * here, and Hadur's full source is published in this repository.</p>
+ *
  * <p>{@link hadur117.ref.RefDrive} is Hadur's own code: it runs BeepBoop's turn beside Hadur's, hands the
  * body orders to BeepBoop's movement and leaves the gun and radar to Hadur.</p>
  */

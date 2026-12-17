@@ -162,7 +162,8 @@ public final class RefDrive {
                 hadurFires();
             }
         } catch (RuntimeException ex) {
-            bot.out.println("REF,turn," + bot.getRoundNum() + "," + bot.getTime() + "," + ex);
+            bot.out.println("REF,turn," + bot.getRoundNum() + "," + bot.getTime() + "," + ex
+                + (ex.getStackTrace().length > 0 ? " at " + ex.getStackTrace()[0] : ""));
         } finally {
             inRef = false;
             pendingShot = null;
@@ -232,6 +233,16 @@ public final class RefDrive {
         }
     }
 
+    /** An event handler of the ported code failed: the robot's turn goes on, and the first few failures are told. */
+    private static void fault(String where, RuntimeException ex) {
+        if (faults++ < 5) {
+            System.err.println("REF," + where + "," + ex
+                + (ex.getStackTrace().length > 0 ? " at " + ex.getStackTrace()[0] : ""));
+        }
+    }
+
+    private static int faults;
+
     // ---- events, as the ported movement handles them, after Hadur's own ---------------------------
 
     /**
@@ -250,7 +261,11 @@ public final class RefDrive {
      */
     public static void onBulletHit(BulletHitEvent e) {
         if (!active || gs == null) return;
-        gs.onBulletHit(e);
+        try {
+            gs.onBulletHit(e);
+        } catch (RuntimeException ex) {
+            fault("bullet-hit", ex);
+        }
     }
 
     /**
@@ -260,9 +275,13 @@ public final class RefDrive {
      */
     public static void onHitByBullet(HitByBulletEvent e) {
         if (!active || gs == null) return;
-        gs.onHitByBullet(e);
-        if (strategy.shield) shielder.onHitByBullet(e);
-        else mover.onHitByBullet(e);
+        try {
+            gs.onHitByBullet(e);
+            if (strategy.shield) shielder.onHitByBullet(e);
+            else mover.onHitByBullet(e);
+        } catch (RuntimeException ex) {
+            fault("hit-by-bullet", ex);
+        }
     }
 
     /**
@@ -272,12 +291,16 @@ public final class RefDrive {
      */
     public static void onBulletHitBullet(BulletHitBulletEvent e) {
         if (!active || gs == null) return;
-        if (strategy.shield) {
-            shielder.onBulletHitBullet(e);
-            return;
+        try {
+            if (strategy.shield) {
+                shielder.onBulletHitBullet(e);
+                return;
+            }
+            waveManager.onBulletHitBullet();
+            mover.onBulletHitBullet(e);
+        } catch (RuntimeException ex) {
+            fault("bullet-hit-bullet", ex);
         }
-        waveManager.onBulletHitBullet();
-        mover.onBulletHitBullet(e);
     }
 
     /**
@@ -287,7 +310,11 @@ public final class RefDrive {
      */
     public static void onHitRobot(HitRobotEvent e) {
         if (!active || gs == null) return;
-        gs.onHitRobot(e);
+        try {
+            gs.onHitRobot(e);
+        } catch (RuntimeException ex) {
+            fault("hit-robot", ex);
+        }
     }
 
     /**
@@ -296,8 +323,13 @@ public final class RefDrive {
      * @param e the event
      */
     public static void onSkippedTurn(SkippedTurnEvent e) {
-        if (!active || gs == null) return;
-        gs.updateWithoutScan();
+        // Before the round's first scan the ported state has no enemy to age; the next scanned turn updates it.
+        if (!active || gs == null || lastScan == null) return;
+        try {
+            gs.updateWithoutScan();
+        } catch (RuntimeException ex) {
+            fault("skipped-turn", ex);
+        }
     }
 
     /**
@@ -308,6 +340,10 @@ public final class RefDrive {
     public static void onDeath(DeathEvent e) {
         if (!active || gs == null) return;
         hasDied = true;
-        if (!hasWon) gs.onRoundEnd(false);
+        try {
+            if (!hasWon) gs.onRoundEnd(false);
+        } catch (RuntimeException ex) {
+            fault("death", ex);
+        }
     }
 }
