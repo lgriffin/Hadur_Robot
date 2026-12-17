@@ -95,6 +95,7 @@ class PcLinesPlanTest {
         later.addAll(names("plans/locks-shield-shipped.txt")); // pc-cigaret (PR #1406) shipped the crossing shield to CigaretBH and Cigaret
         later.addAll(names("plans/shield33-shipped.txt")); // SHIELD-33 shield-tiny lines likewise
         later.addAll(names("plans/move58-shipped.txt")); // MOVE-58 pm-megas lines likewise
+        later.addAll(names("plans/ref1-shipped.txt")); // REF-1 mov.ref lines (PR 2011) likewise
         for (String n : panel) {
             assertTrue(!broken.contains(n), n + " loads on 1.11.2");
             if (shipped.contains(n)) {
