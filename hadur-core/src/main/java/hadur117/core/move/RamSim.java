@@ -121,6 +121,7 @@ final class RamSim {
         double best = Double.POSITIVE_INFINITY;
         double[] out = {1, me0.h};
         for (int dir = -1; dir <= 1; dir++) {
+            if (dir == 0) continue; // the reference's halt plan carries nothing (ablation), and a halted target dodges a lead aim
             for (int side = -1; side <= 1; side += 2) {
                 if (dir == 0 && side == 1) continue;
                 S me = me0.copy();
@@ -167,7 +168,7 @@ final class RamSim {
                 double dPred = Math.hypot(me.x - en.x, me.y - en.y);
                 double score = Math.exp(d0 / Math.max(1.0, dEnd)) / Math.sqrt(Math.max(1.0, dPred))
                     / Math.sqrt(18.0 + wallDist(me.x, me.y));
-                score *= 0.02 + hits;
+                score *= 1.0 + hits;
                 if (score < best) {
                     best = score;
                     out[0] = dir;
