@@ -1510,8 +1510,20 @@ public class MoveController {
         if (pattern) {
             // MOVE-56: the pattern-matcher mimic's kernel on its angle, NaN with no match.
             double angle = w.patternAngle();
-            out[out.length - 1] = Double.isNaN(angle) ? Double.NaN
+            double score = Double.isNaN(angle) ? Double.NaN
                 : kernel(DiaUtils.normalizeAngle(angle, dangerAngle), bandwidth, segments);
+            // COPY-4: the copy's runner-up aims take their shares of the member's kernel.
+            double[] alts = w.patternAlts();
+            if (!Double.isNaN(score) && alts.length > 0) {
+                double[] shares = w.patternAltShares();
+                double rest = 1, mix = 0;
+                for (int a = 0; a < alts.length; a++) {
+                    rest -= shares[a];
+                    mix += shares[a] * kernel(DiaUtils.normalizeAngle(alts[a], dangerAngle), bandwidth, segments);
+                }
+                score = rest * score + mix;
+            }
+            out[out.length - 1] = score;
         }
         return out;
     }
@@ -1569,7 +1581,19 @@ public class MoveController {
                 if (!Double.isNaN(aims[a])) aims[a] /= reachableShare(w, aimAngles[AimMembers.AIMS[a]], bandwidth);
             }
             if (aimMembers.pattern() && !Double.isNaN(aims[aims.length - 1])) {
-                aims[aims.length - 1] /= reachableShare(w, w.patternAngle(), bandwidth);
+                // COPY-4: with a runner-up aim the member's kernel is a mix, and so is its reachable share.
+                double reach = reachableShare(w, w.patternAngle(), bandwidth);
+                double[] alts = w.patternAlts();
+                if (alts.length > 0) {
+                    double[] shares = w.patternAltShares();
+                    double rest = 1, mix = 0;
+                    for (int a = 0; a < alts.length; a++) {
+                        rest -= shares[a];
+                        mix += shares[a] * reachableShare(w, alts[a], bandwidth);
+                    }
+                    reach = rest * reach + mix;
+                }
+                aims[aims.length - 1] /= reach;
             }
             System.arraycopy(aims, 0, scores, 1, aims.length);
             double escape = w.maxEscapeAngle();

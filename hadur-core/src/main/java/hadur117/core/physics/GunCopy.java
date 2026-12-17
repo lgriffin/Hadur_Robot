@@ -54,6 +54,10 @@ public final class GunCopy {
     private final List<Double> turns = new ArrayList<>();
     private double prevHeading = Double.NaN;
 
+    /** COPY-4: the most runner-up aims the {@code alt} gene may ask for. */
+    public static final int MAX_ALTS = 4;
+    private static final double[] NO_ALTS = {};
+
     /** COPY-3: the pass family's state; null for the others. */
     private PassCopy pass;
 
@@ -63,6 +67,7 @@ public final class GunCopy {
         this.width = width;
         this.height = height;
         if (family.equals("pass")) pass = new PassCopy(width, height, gi("k"), gi("near"));
+        if (pass != null) pass.seconds(genes.containsKey("alt") ? gi("alt") : 0);
         if (family.equals("hist")) {
             slices = new int[] {gi("s_lat"), 1, gi("s_dist"), gi("s_accel"), gi("s_since"), gi("s_wall")};
             int nseg = 1;
@@ -130,7 +135,12 @@ public final class GunCopy {
             }
             GunCopy c = new GunCopy(family, genes, width, height);
             boolean ok = c.lag() >= 0 && c.lag() < 10;
-            if (family.equals("pass")) return ok && c.gi("k") >= 1 && c.gi("near") >= 1 ? c : null;
+            if (family.equals("pass")) {
+                // COPY-4: a whole number from 0 to MAX_ALTS, written as one digit; anything else is malformed.
+                String alt = genes.get("alt");
+                boolean altOk = alt == null || (alt.length() == 1 && alt.charAt(0) >= '0' && alt.charAt(0) <= '0' + MAX_ALTS);
+                return ok && c.gi("k") >= 1 && c.gi("near") >= 1 && altOk ? c : null;
+            }
             if (!family.equals("pm")) ok &= c.gi("ticks") == 0 || c.gi("ticks") == 1;
             if (family.equals("hist")) {
                 ok &= c.bins >= 2 && c.dmax > 0 && c.roll < 1;
@@ -309,6 +319,29 @@ public final class GunCopy {
 
     private static int clamp(int s) {
         return Math.max(1, Math.min(127, s));
+    }
+
+    /**
+     * COPY-4: the pass family's runner-up aim from the last {@link #aim} call (gene {@code alt=1}),
+     * absolute radians; NaN when off, for the other families, or when there is none.
+     */
+    public double altAim() {
+        return pass == null ? Double.NaN : pass.secondAim();
+    }
+
+    /** COPY-4: every runner-up aim of the last {@link #aim} call (gene {@code alt=<n>}), heaviest first; empty when there are none. */
+    public double[] altAims() {
+        return pass == null ? NO_ALTS : pass.altAims();
+    }
+
+    /** COPY-4: the share of the copy's belief on each of {@link #altAims}; with the answer's they sum to 1. */
+    public double[] altShares() {
+        return pass == null ? NO_ALTS : pass.altShares();
+    }
+
+    /** COPY-4: the share of the copy's belief on {@link #altAim}, 0 to 0.5; 0 when there is none. */
+    public double altShare() {
+        return pass == null ? 0 : pass.secondShare();
     }
 
     /**

@@ -15,7 +15,7 @@ import java.util.List;
  * gets before the wave arrives. The inputs: bullet speed, our shots fired so far, lateral and
  * advancing speed, acceleration, flight time, the room ahead and behind, the ticks since we last
  * braked against the flight time, the distance moved in 10 ticks, and where the last learnt pass
- * found us. Each is scaled by {@link #SPREAD}, its spread over our own truth logs.</p>
+ * found us. Each is scaled by {@link #SPREAD}, fitted on our own truth logs.</p>
  *
  * <p>The aim: among the passes learnt by the aiming scan, the nearest {@code min(k, ceil(sqrt(n)))}
  * by summed absolute difference, weighted by a Gaussian of the distance over the mean distance of
@@ -26,18 +26,25 @@ import java.util.List;
  */
 final class PassCopy {
 
-    /** The spread of each input over our own truth logs: the inputs are divided by it. */
-    static final double[] SPREAD = {0.35, 3.0, 5.5, 2.5, 1.0, 0.045, 0.25, 0.25, 0.3, 25.0, 0.6};
+    /** The scale of each input, fitted on our own truth logs so the copy lands nearest the real bullets: the inputs are divided by it. */
+    static final double[] SPREAD = {1.4, 3.0, 3.85, 1.25, 1.4, 0.0315, 0.125, 0.175, 0.3, 25.0, 0.6};
     static final int NFEAT = SPREAD.length;
     /** A learnt wave waits this many scans after it has passed, so a hit seen late can still spoil it. */
     static final int SETTLE = 2;
     /** The overlap search runs over guess factors within this of 0. */
     static final double GF_BOUND = 1.01;
+    /** The runner-up aim lies at least this much guess factor from the answer. */
+    static final double SECOND_GAP = 0.15;
+    /** The runner-up's odds against the answer: their overlap weights' ratio to this power (fitted on truth logs). */
+    static final double SECOND_POWER = 5.0;
     private static final double HALF = 18.0;
     private static final int EDGE = 13;
 
     private final double width, height;
     private final int k, near;
+    private int seconds;
+    private static final double[] NONE = {};
+    private double[] altAims = NONE, altShares = NONE;
 
     /** Per scan: mx, my, mh, mv, ex, ey, round, acc, sinceBrake, latDir, shots, tick. */
     private final List<double[]> ticks = new ArrayList<>();
@@ -156,6 +163,8 @@ final class PassCopy {
 
     /** Where the gun fires the bullet that leaves on scan {@code src}, aimed on {@code aim}; NaN before any pass. */
     double aim(int aim, int src, double power) {
+        altAims = NONE;
+        altShares = NONE;
         if (aim < 0 || aim >= ticks.size()) return Double.NaN;
         int n = learntBy(aim);
         if (n == 0) return Double.NaN;
@@ -207,7 +216,100 @@ final class PassCopy {
         }
         if (Double.isNaN(lo) || Double.isNaN(hi)) return Double.NaN;
         double g = Math.max(-1, Math.min(1, 0.5 * (lo + hi)));
+        if (seconds > 0) {
+            // Each further aim keeps clear of the answer and of the aims found before it.
+            double[] answered = new double[seconds + 1];
+            double[] alts = new double[seconds], odds = new double[seconds];
+            answered[0] = g;
+            int found = 0;
+            double total = 1;
+            while (found < seconds) {
+                double[] r = runnerUp(ev, answered, found + 1);
+                if (r == null) break;
+                answered[found + 1] = r[0];
+                alts[found] = f.ref + (r[0] >= 0 ? r[0] * f.ef : r[0] * f.eb) * f.n2;
+                odds[found] = Math.pow(Math.min(1, r[1] / best), SECOND_POWER);
+                total += odds[found++];
+            }
+            altAims = Arrays.copyOf(alts, found);
+            altShares = new double[found];
+            for (int a = 0; a < found; a++) altShares[a] = odds[a] / total;
+        }
         return f.ref + (g >= 0 ? g * f.ef : g * f.eb) * f.n2;
+    }
+
+    /**
+     * The runner-up of the overlap search: where the weighted ranges overlap most at least
+     * {@link #SECOND_GAP} of guess factor away from the answer {@code g}, on a grid of 0.01.
+     *
+     * @param ev the range ends, {guess factor, +weight} at a low end and {guess factor, -weight} at a high end
+     * @param g the answer's guess factor
+     * @return {guess factor, overlap weight}, or null when no range lies that far from the answer
+     */
+    static double[] runnerUp(double[][] ev, double g) {
+        return runnerUp(ev, new double[] {g}, 1);
+    }
+
+    /**
+     * The runner-up that keeps {@link #SECOND_GAP} clear of each of the first {@code n} of {@code taken}.
+     *
+     * @param ev the range ends, as for {@link #runnerUp(double[][], double)}
+     * @param taken the guess factors already answered
+     * @param n how many of them count
+     * @return {guess factor, overlap weight}, or null when no range lies that far from them all
+     */
+    static double[] runnerUp(double[][] ev, double[] taken, int n) {
+        int cells = (int) Math.round(2 * GF_BOUND * 100) + 1;
+        double[] density = new double[cells + 1];
+        for (double[] x : ev) {
+            // A low end adds its weight from its cell on; a high end takes it off after its cell.
+            int at = x[1] > 0 ? (int) Math.ceil((x[0] + GF_BOUND) * 100 - 1e-9) : (int) Math.floor((x[0] + GF_BOUND) * 100 + 1e-9) + 1;
+            density[Math.max(0, Math.min(cells, at))] += x[1];
+        }
+        double cur = 0, best = 0;
+        int from = -1, to = -1;
+        for (int j = 0; j < cells; j++) {
+            cur += density[j];
+            double gf = j / 100.0 - GF_BOUND;
+            boolean clear = true;
+            for (int t = 0; t < n && clear; t++) clear = Math.abs(gf - taken[t]) >= SECOND_GAP;
+            if (!clear) continue;
+            if (cur > best + 1e-9) {
+                best = cur;
+                from = j;
+                to = j;
+            } else if (from >= 0 && to == j - 1 && Math.abs(cur - best) <= 1e-9) {
+                to = j;
+            }
+        }
+        if (from < 0) return null;
+        double gf = Math.max(-1, Math.min(1, 0.5 * (from + to) / 100.0 - GF_BOUND));
+        return new double[] {gf, best};
+    }
+
+    /** How many runner-up aims the copy gives beside its answer (the {@code alt} gene), 0 for none. */
+    void seconds(int n) {
+        seconds = Math.max(0, n);
+    }
+
+    /** The first runner-up aim of the last {@link #aim} call, absolute radians; NaN when off or there is none. */
+    double secondAim() {
+        return altAims.length == 0 ? Double.NaN : altAims[0];
+    }
+
+    /** The share of the copy's belief the first runner-up of the last {@link #aim} call takes, 0 to 0.5. */
+    double secondShare() {
+        return altShares.length == 0 ? 0 : altShares[0];
+    }
+
+    /** The runner-up aims of the last {@link #aim} call, heaviest first, absolute radians; empty when off or there are none. */
+    double[] altAims() {
+        return altAims;
+    }
+
+    /** The share of the copy's belief on each of {@link #altAims}; with the answer's they sum to 1. */
+    double[] altShares() {
+        return altShares;
     }
 
     private int learntBy(int scan) {

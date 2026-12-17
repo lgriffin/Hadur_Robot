@@ -334,7 +334,7 @@
 #   hoflist the robots named in $HEAD_ON_FLOOR get MOVE-71, a danger floor (half the kernel) on the head-on angle. Suffix hof.
 #   fglist the robots named in $FREE_GUN_LIST get GUN-12, the duel gun with GUN-9's free gun on. Suffix fgl.
 #   copylist the lines of $COPY_LIST ("genome name", as copy_breed.py writes them) give those robots COPY-2, a bred
-#         copy of their gun among the aim members. Suffix cpl.
+#         copy of their gun among the aim members. Suffix cpl, or $COPY_SUFFIX.
 #   aimwlist the robots named in $AIM_WEIGHT get MOVE-67, the simple aim members at standing weight 1.0 (aimp1's, MOVE-29's 0.1 otherwise). Suffix qw.
 #   pmxlist the robots named in $PM_MEGAS get MOVE-58, a mimic of the cw.megas-form pattern matcher (rounded lateral-velocity symbols, flight-time gap, symbol rebuild) among the aim members. Suffix pmx.
 #   ramlearn  RAM-20: the rammer escape dodges every rammer's shots by the aims learned in the battle from its own
@@ -1032,7 +1032,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == aimwlist ]]; then file="${AIM_WEIGHT:-}"; method="aimWeights"; version="${version}qw"
             elif [[ "$a" == hoflist ]]; then file="${HEAD_ON_FLOOR:-}"; method="headOnFloors"; version="${version}hof"
             elif [[ "$a" == fglist ]]; then file="${FREE_GUN_LIST:-}"; method="freeGuns"; version="${version}fgl"
-            elif [[ "$a" == copylist ]]; then file="${COPY_LIST:-}"; method="copies"; version="${version}cpl"
+            elif [[ "$a" == copylist ]]; then file="${COPY_LIST:-}"; method="copies"; version="${version}${COPY_SUFFIX:-cpl}"
             elif [[ "$a" == cfglist ]]; then file="${CONFIG:-}"; method="configs"; version="${version}${CONFIG_SUFFIX:-cfg}"
             elif [[ "$a" == rwlist ]]; then file="${RAM_WAIT:-}"; method="ramWaits"; version="${version}rwl"
             elif [[ "$a" == rflist ]]; then file="${RAM_FLEE:-}"; method="ramFlees"; version="${version}${RAM_FLEE_SUFFIX:-rf}"

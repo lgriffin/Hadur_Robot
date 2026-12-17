@@ -226,6 +226,8 @@ public class Wave implements Cloneable {
     public double patternBearing;
     public double patternDistance;
     private double patternAim = Double.NaN;
+    private static final double[] NO_ALTS = {};
+    private double[] patternAlts = NO_ALTS, patternAltShares = NO_ALTS;
     private double patternSpeed = Double.NaN;
 
     /** COPY-2: the bred gun copy and this wave's scan index in its history; null when off. */
@@ -241,6 +243,8 @@ public class Wave implements Cloneable {
             if (gunCopy == null) return Double.NaN;
             if (patternSpeed != bulletSpeed) {
                 patternAim = gunCopy.aim(copyIndex, (20 - bulletSpeed) / 3);
+                patternAlts = gunCopy.altAims();
+                patternAltShares = gunCopy.altShares();
                 patternSpeed = bulletSpeed;
             }
             return patternAim;
@@ -251,6 +255,30 @@ public class Wave implements Cloneable {
         }
         return patternAim;
     }
+    /** COPY-4: the gun copy's runner-up aim for this wave, absolute radians; NaN when there is none. */
+    public double patternAlt() {
+        patternAngle();
+        return patternAlts.length == 0 ? Double.NaN : patternAlts[0];
+    }
+
+    /** COPY-4: the share of the gun copy's belief on {@link #patternAlt}, 0 to 0.5. */
+    public double patternAltShare() {
+        patternAngle();
+        return patternAltShares.length == 0 ? 0 : patternAltShares[0];
+    }
+
+    /** COPY-4: every runner-up aim of the gun copy for this wave, heaviest first; empty when there are none. */
+    public double[] patternAlts() {
+        patternAngle();
+        return patternAlts;
+    }
+
+    /** COPY-4: the share of the gun copy's belief on each of {@link #patternAlts}. */
+    public double[] patternAltShares() {
+        patternAngle();
+        return patternAltShares;
+    }
+
     /** DODGE-1: the simple aims at {@link #aimSpeed}, once computed. */
     private double[] aims;
     /** DODGE-1: the bullet speed the cached aims were computed for. */

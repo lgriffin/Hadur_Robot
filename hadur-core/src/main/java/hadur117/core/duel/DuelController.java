@@ -401,6 +401,61 @@ public final class DuelController {
         return speedBandOn;
     }
 
+    /**
+     * REF-1: whether the reference drive owns the body this battle, so this duel skips its own movement branch and
+     * the robot shell runs {@code hadur117.ref.RefDrive} for the body orders instead.
+     *
+     * @return true against an opponent a {@code mov.ref} config line names, one on one
+     */
+    public boolean refDrive() {
+        return refOn;
+    }
+
+    /**
+     * REF-2: whether the reference drive's aim also fires, so this duel's gun aims and learns but never fires.
+     *
+     * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
+     */
+    public boolean refAim() {
+        return refOn && refAimOn && !ghostOn && (shield == null || !shield.active());
+    }
+
+    /**
+     * REF-2: whether a shot may leave this tick (the duel's firing permission), for the reference aim.
+     *
+     * @return true if the reference aim may fire
+     */
+    public boolean refMayFire() {
+        return refMayFire;
+    }
+
+    /**
+     * REF-2: the bullet power this duel's power policy chose on the last scan, for the reference aim to fire at.
+     *
+     * @return the power, or NaN before the first scan
+     */
+    public double refPower() {
+        return refPower;
+    }
+
+    /**
+     * REF-2: a bullet the reference aim fired, so the movement's shadows count it as ours.
+     *
+     * @param time the tick it left
+     * @param from where it left
+     * @param heading its heading in radians
+     * @param power its power
+     */
+    public void refShotFired(long time, Point2D.Double from, double heading, double power) {
+        moveController.ourBulletFired(new OurBullet(time, from, heading, power));
+    }
+
+    /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
+    public void dropRefDrive() {
+        refOn = false;
+        refAimOn = false;
+    }
+
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
     boolean flattenerOff() {
         return moveController.flattenerOff();
@@ -832,6 +887,7 @@ public final class DuelController {
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
+        refPower = bulletPower;
 
         // Our gun wave: from us to the enemy at the power we would fire. Every scan makes
         // one; only those a real shot left from become firing waves, but all of them teach
@@ -1002,6 +1058,7 @@ public final class DuelController {
             orders.turnRadarRight(Double.POSITIVE_INFINITY);
             return;
         }
+        refMayFire = mayFire;
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
@@ -1012,7 +1069,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire);
+            TickBudget.shadowAim(level) && !matchWon, mayFire && !refAim());
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1033,7 +1090,10 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (endgame == Endgame.State.RAM && !wavesInAir) {
+        if (refOn) {
+            // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
+            // movement branches below stay out of it, and its gun, power and radar go on as usual.
+        } else if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
             // MIR-1: a planned path, so the gun knows where the mirror image will be. It
@@ -1321,6 +1381,11 @@ public final class DuelController {
     private int fireGap;
     /** GHOST-1: whether the wall-bump drive holds body and gun against this opponent. */
     private boolean ghostOn;
+    /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
+    private boolean refOn;
+    private boolean refAimOn;
+    private boolean refMayFire = true;
+    private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
@@ -1931,6 +1996,8 @@ public final class DuelController {
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         ghostOn = false;
+        refOn = false;
+        refAimOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2052,6 +2119,8 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         ghostOn = c.on(Knob.MOV_GHOST, false);
+        refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
+        refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);

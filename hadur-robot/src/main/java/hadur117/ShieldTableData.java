@@ -2003,7 +2003,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
+     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked, then twenty-two REF-1 lines (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
      * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
@@ -2144,6 +2144,32 @@ final class ShieldTableData {
             "gun.peak-k=5 rsalesc.roborio.Roborio 1.2.4", // +2.0
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
+            // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
+            // on the chargers below it beat master on every robot, 16 fresh bench seeds each, low end above +1.3 (Sanguijuela +6.0, SabreuseNano +5.2, Sunderer +5.1, PureAggression +4.7, Sabreur +4.2, MaxRisk +3.9, Impact +3.3, SledgeHammer +3.3, NanoDeath +2.9, Bicephal +2.8, Caligula +2.7, RamRod +2.5)
+            "mov.ref=1 benhorner.PureAggression 0.2.6",
+            "mov.ref=1 jab.micro.Sanguijuela 0.8",
+            "mov.ref=1 ers.nano.sunderer.Sunderer 1.23a",
+            "mov.ref=1 demetrix.nano.SledgeHammer 0.22",
+            "mov.ref=1 mn.nano.perceptual.Impact 1.3.0",
+            "mov.ref=1 sheldor.nano.Sabreur 1.1.2",
+            "mov.ref=1 sheldor.nano.SabreuseNano 1.1",
+            "mov.ref=1 mz.NanoDeath 2.56",
+            "mov.ref=1 oog.nano.Caligula 1.15",
+            "mov.ref=1 radnor.RamRod 1.0",
+            "mov.ref=1 kc.micro.rammer.MaxRisk 0.6",
+            "mov.ref=1 sul.Bicephal 1.2",
+            // three more chargers that cleared the lock bar (12 fresh seeds each, A/A copy within 0.14): UbaRamLT +3.1, xbots +2.9, SniperBot +2.1
+            "mov.ref=1 bayen.UbaRamLT 1.0",
+            "mov.ref=1 as.xbots 1.0",
+            "mov.ref=1 pmc.SniperBot 1.0",
+            // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
+            "mov.flat-at=1 ags.Midboss 1q.fast", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 zen.Mirage 0.9.5", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits, level with the reference mover
+            "mov.ref=1 cs.Nene 1.1.0",
+            "mov.flat-at=1 dft.Cardigan 1.09", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 mn.Combat 3.25.0", // own-code flattener views from the first hits, level with the reference mover
+            "mov.flat-at=1 ebo.Tahoe 1.1.79", // own-code flattener views from the first hits, level with the reference mover
         };
     }
 }

@@ -300,4 +300,104 @@ class GunCopyTest {
         assertTrue(!Double.isNaN(a) && !Double.isNaN(b));
         assertEquals(0, Angles.normalRelativeAngle(a - b), 0.03, "the wave crossed while a scan was missed");
     }
+
+    @Test
+    @Tag("COPY-4")
+    @DisplayName("the runner-up of the overlap search is the heaviest overlap away from the answer, none when every range is at it")
+    void passRunnerUp() {
+        double[][] two = {{-0.5, 1.0}, {-0.3, -1.0}, {0.2, 0.8}, {0.4, -0.8}};
+        double[] r = PassCopy.runnerUp(two, -0.4);
+        assertEquals(0.3, r[0], 0.011);
+        assertEquals(0.8, r[1], 1e-9);
+        // Ranges that overlap away from the answer add up.
+        double[][] three = {{-0.5, 1.0}, {-0.3, -1.0}, {0.2, 0.5}, {0.3, 0.4}, {0.4, -0.5}, {0.6, -0.4}};
+        double[] t = PassCopy.runnerUp(three, -0.4);
+        assertEquals(0.35, t[0], 0.011);
+        assertEquals(0.9, t[1], 1e-9);
+        assertEquals(null, PassCopy.runnerUp(new double[][] {{-0.5, 1.0}, {-0.3, -1.0}}, -0.4));
+    }
+
+    @Test
+    @Tag("COPY-4")
+    @DisplayName("the alt gene adds a runner-up aim with at most half the belief and leaves the aim itself alone")
+    void passAlt() {
+        GunCopy plain = GunCopy.parse(PASS, 800, 600);
+        GunCopy alt = GunCopy.parse(PASS + ";alt=1", 800, 600);
+        passOrbit(plain, 900, 37, 0, 200, 0);
+        passOrbit(alt, 900, 37, 0, 200, 0);
+        double a = plain.aim(plain.size() - 1, 0.1), b = alt.aim(alt.size() - 1, 0.1);
+        assertEquals(a, b, 1e-12);
+        assertTrue(Double.isNaN(plain.altAim()));
+        assertEquals(0, plain.altShare(), 0);
+        int seen = 0;
+        for (int i = alt.size() - 200; i < alt.size(); i++) {
+            double aim = alt.aim(i, 0.1);
+            double share = alt.altShare();
+            assertTrue(share >= 0 && share <= 0.5, "share " + share);
+            if (Double.isNaN(alt.altAim())) {
+                assertEquals(0, share, 0);
+            } else {
+                seen++;
+                assertTrue(share > 0 && !Double.isNaN(aim));
+                assertTrue(Math.abs(Angles.normalRelativeAngle(alt.altAim() - aim)) > 1e-3);
+            }
+        }
+        assertTrue(seen > 0, "a runner-up on a reversing orbit");
+        // An aim that fails leaves no runner-up from the call before.
+        assertTrue(Double.isNaN(alt.aim(alt.size() + 4, 0.1)));
+        assertTrue(Double.isNaN(alt.altAim()));
+        assertEquals(0, alt.altShare(), 0);
+        // The other families have none.
+        GunCopy h = GunCopy.parse(HIST, 800, 600);
+        assertTrue(Double.isNaN(h.altAim()));
+        assertEquals(0, h.altShare(), 0);
+    }
+
+    @Test
+    @Tag("COPY-4")
+    @DisplayName("alt=<n> gives up to n runner-up aims, each clear of the others, with shares that leave the answer the rest; over 4 or under 0 is malformed")
+    void passAlts() {
+        assertNull(GunCopy.parse(PASS + ";alt=5", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=-1", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=x", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=1.5", 800, 600), "a fraction is not rounded");
+        assertNull(GunCopy.parse(PASS + ";alt=NaN", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=", 800, 600));
+        assertNotNull(GunCopy.parse(PASS + ";alt=4", 800, 600));
+        assertNotNull(GunCopy.parse(PASS + ";alt=0", 800, 600));
+        GunCopy one = GunCopy.parse(PASS + ";alt=1", 800, 600);
+        GunCopy three = GunCopy.parse(PASS + ";alt=3", 800, 600);
+        passOrbit(one, 900, 37, 0, 200, 0);
+        passOrbit(three, 900, 37, 0, 200, 0);
+        int most = 0;
+        for (int i = three.size() - 200; i < three.size(); i++) {
+            double a = one.aim(i, 0.1), b = three.aim(i, 0.1);
+            assertEquals(a, b, 1e-12);
+            double[] aims = three.altAims(), shares = three.altShares();
+            assertEquals(aims.length, shares.length);
+            assertTrue(aims.length <= 3);
+            most = Math.max(most, aims.length);
+            double sum = 0;
+            for (int k = 0; k < aims.length; k++) {
+                assertTrue(shares[k] > 0 && shares[k] <= 0.5, "share " + shares[k]);
+                if (k > 0) assertTrue(shares[k] <= shares[k - 1] + 1e-12, "heaviest first");
+                sum += shares[k];
+            }
+            assertTrue(sum < 1, "the answer keeps a share");
+            if (aims.length > 0) {
+                assertEquals(one.altAim(), aims[0], 1e-12, "the first runner-up is alt=1's");
+                assertEquals(three.altAim(), aims[0], 0);
+                assertEquals(three.altShare(), shares[0], 0);
+            }
+        }
+        assertTrue(most >= 2, "more than one runner-up on a reversing orbit");
+        assertEquals(0, GunCopy.parse(HIST, 800, 600).altAims().length);
+        assertEquals(0, GunCopy.parse(HIST, 800, 600).altShares().length);
+        // A third aim keeps clear of the first two.
+        double[][] ev = {{-0.5, 1.0}, {-0.3, -1.0}, {0.2, 0.8}, {0.4, -0.8}, {0.7, 0.5}, {0.9, -0.5}};
+        double[] r = PassCopy.runnerUp(ev, new double[] {-0.4, 0.3}, 2);
+        assertEquals(0.8, r[0], 0.011);
+        assertEquals(0.5, r[1], 1e-9);
+        assertNull(PassCopy.runnerUp(ev, new double[] {-0.4, 0.3, 0.8}, 3));
+    }
 }
