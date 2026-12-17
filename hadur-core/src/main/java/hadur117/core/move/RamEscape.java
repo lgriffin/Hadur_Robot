@@ -234,6 +234,27 @@ public final class RamEscape {
             orders.ahead(dir * 100.0);
             return;
         }
+        if (ruleOn && wiggle > 0 && me.location.distance(enemy.location) < wigglePx) {
+            // MOVE-154: the reference's measured turning: the side of the run flips every `wiggle` ticks, the drive keeps one
+            // direction and full speed (the engine's turn rate does the bending), so the charger's aim keeps changing sides.
+            double toEnemy = DiaUtils.absoluteBearing(me.location, enemy.location);
+            if (wigDir == 0) wigDir = me.velocity < -1.0 ? -1 : 1;
+            if (wigSide == 0) wigSide = ruleSide != 0 ? ruleSide : 1;
+            if (me.time - wigAt >= wiggle) {
+                wigSide = -wigSide;
+                wigAt = me.time;
+            }
+            double want = battleField.wallSmoothing(me.location, toEnemy + wigSide * Math.toRadians(126.0), wigSide, WALL_STICK);
+            double target = wigDir > 0 ? want : want + Math.PI;
+            orders.maxVelocity(8.0);
+            orders.turnRight(Angles.normalRelativeAngle(target - me.heading));
+            orders.ahead(wigDir * 100.0);
+            return;
+        }
+        if (ruleOn && wiggle > 0) {
+            wigDir = 0;
+            wigSide = 0;
+        }
         if (ruleOn && ripple > 0) {
             // MOVE-142: the top speed changes every third tick between 8 and 8 - ripple, in a fixed pseudo-random order, so
             // a shot led on our speed at its fire tick is led on a speed we no longer hold.
@@ -312,6 +333,17 @@ public final class RamEscape {
     private double keepDeg;
 
     /** MOVE-151: ticks after first contact the drive never reverses (0 off). */
+    private int wiggle;
+    private double wigglePx = 200.0;
+    private int wigDir;
+    private int wigSide;
+    private long wigAt;
+
+    public void setWiggle(int ticks, double px) {
+        wiggle = ticks;
+        wigglePx = px;
+    }
+
     private int exitTicks;
     private long exitUntil = -1;
     private long exitCool = -1;

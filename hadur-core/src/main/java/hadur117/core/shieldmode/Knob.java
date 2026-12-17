@@ -165,6 +165,8 @@ public enum Knob {
     MOV_RAM_FIGHT("mov.ram-fight", 0, 1, true),
     /** MOVE-151: ticks after first contact the rammer drive never reverses (off when not set). */
     /** MOVE-153: 1 plays the escape every round against a confirmed rammer (off when not set). */
+    MOV_RAM_WIGGLE("mov.ram-wiggle", 0.0, 20.0, false),
+    MOV_RAM_WIGGLE_PX("mov.ram-wiggle-px", 50.0, 400.0, false),
     MOV_RAM_FORCE("mov.ram-force", 0, 1, true),
     MOV_RAM_EXIT("mov.ram-exit", 0, 60, true),
     /** MOVE-151: the distance from the rammer inside which the no-reverse exit starts (45 when not set). */
