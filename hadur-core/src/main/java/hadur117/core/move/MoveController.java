@@ -1510,8 +1510,16 @@ public class MoveController {
         if (pattern) {
             // MOVE-56: the pattern-matcher mimic's kernel on its angle, NaN with no match.
             double angle = w.patternAngle();
-            out[out.length - 1] = Double.isNaN(angle) ? Double.NaN
+            double score = Double.isNaN(angle) ? Double.NaN
                 : kernel(DiaUtils.normalizeAngle(angle, dangerAngle), bandwidth, segments);
+            // COPY-4: the copy's runner-up aim takes its share of the member's kernel.
+            double alt = w.patternAlt();
+            double share = w.patternAltShare();
+            if (!Double.isNaN(score) && !Double.isNaN(alt) && share > 0) {
+                score = (1 - share) * score
+                    + share * kernel(DiaUtils.normalizeAngle(alt, dangerAngle), bandwidth, segments);
+            }
+            out[out.length - 1] = score;
         }
         return out;
     }
