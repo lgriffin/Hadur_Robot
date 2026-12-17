@@ -136,8 +136,10 @@ public final class GunCopy {
             GunCopy c = new GunCopy(family, genes, width, height);
             boolean ok = c.lag() >= 0 && c.lag() < 10;
             if (family.equals("pass")) {
-                int alts = genes.containsKey("alt") ? c.gi("alt") : 0;
-                return ok && c.gi("k") >= 1 && c.gi("near") >= 1 && alts >= 0 && alts <= MAX_ALTS ? c : null;
+                // COPY-4: a whole number from 0 to MAX_ALTS, written as one digit; anything else is malformed.
+                String alt = genes.get("alt");
+                boolean altOk = alt == null || (alt.length() == 1 && alt.charAt(0) >= '0' && alt.charAt(0) <= '0' + MAX_ALTS);
+                return ok && c.gi("k") >= 1 && c.gi("near") >= 1 && altOk ? c : null;
             }
             if (!family.equals("pm")) ok &= c.gi("ticks") == 0 || c.gi("ticks") == 1;
             if (family.equals("hist")) {

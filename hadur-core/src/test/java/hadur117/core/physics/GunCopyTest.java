@@ -360,6 +360,10 @@ class GunCopyTest {
         assertNull(GunCopy.parse(PASS + ";alt=5", 800, 600));
         assertNull(GunCopy.parse(PASS + ";alt=-1", 800, 600));
         assertNull(GunCopy.parse(PASS + ";alt=x", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=1.5", 800, 600), "a fraction is not rounded");
+        assertNull(GunCopy.parse(PASS + ";alt=NaN", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";alt=", 800, 600));
+        assertNotNull(GunCopy.parse(PASS + ";alt=4", 800, 600));
         assertNotNull(GunCopy.parse(PASS + ";alt=0", 800, 600));
         GunCopy one = GunCopy.parse(PASS + ";alt=1", 800, 600);
         GunCopy three = GunCopy.parse(PASS + ";alt=3", 800, 600);
