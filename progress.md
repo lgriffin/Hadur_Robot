@@ -1,11 +1,11 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-17 21:28:55 PC time (21:28 UTC), runner pid 189084.
+Updated 2026-12-17 21:34:59 PC time (21:34 UTC), runner pid 189084.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
 - `pilot` done, exit 0 in 16 min
-- `scan` running
+- `scan` halted, exit 75 in 8.7 h, HALTED by stall 30m: last battle 31 min ago
 - `read` pending
 - `pr` pending
 
@@ -61,7 +61,7 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**14013 of 14016 battles** (100%), 9 failed. Running 8.6 h, 2 battles/h, about 1.5 h left (ends ~22:58 PC time). Last battle 25 min ago.
+**14013 of 14016 battles** (100%), 9 failed. Running 8.7 h, 1619 battles/h, about 0 min left (ends ~21:35 PC time). Last battle 31 min ago.
 Skipped turns a battle: 16.5 overall, first 100 17.5, last 100 15.2; engine disables 754.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
@@ -79,18 +79,15 @@ A/A: aa - c -0.11 pts over 292 robots; 1% band ±0.20 (inside).
 | `fails 30` | halt | ok | 9 failed of 14013 |
 | `dead 8` | halt | ok | every arm scoring |
 | `skips 60 over 200 arms c` | halt | ok | 19.0 a battle over the last 200 (first 200: 20.7) |
-| `stall 30m` | halt | ok | last battle 25 min ago |
+| `stall 30m` | halt | TRIPPED | last battle 31 min ago |
 
-Stopping now would leave 3 battles unrun (about 1.5 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 3 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 750 h before this step started: check it is not stale
 
 ### Queue log (last lines)
 
 ```
-13:57:03 progress scan: 2063/14016 (15%) battles, 1888/h, ETA 6.3 h, 0 failed, skips 13.3/battle (last 100), aa +0.16, bm +0.15, bb +2.58
-14:27:27 progress scan: 3073/14016 (22%) battles, 1984/h, ETA 5.5 h, 1 failed, skips 14.9/battle (last 100), aa +0.03, bm +0.40, bb +2.68
-14:57:40 progress scan: 4140/14016 (30%) battles, 2116/h, ETA 4.7 h, 1 failed, skips 15.2/battle (last 100), aa -0.00, bm +0.34, bb +2.71
 15:27:53 progress scan: 4789/14016 (34%) battles, 1286/h, ETA 7.2 h, 1 failed, skips 17.7/battle (last 100), aa -0.03, bm +0.38, bb +2.72
 15:58:03 progress scan: 5654/14016 (40%) battles, 1722/h, ETA 4.9 h, 1 failed, skips 21.3/battle (last 100), aa -0.22, bm +0.42, bb +2.80
 16:28:16 progress scan: 6329/14016 (45%) battles, 1338/h, ETA 5.7 h, 1 failed, skips 13.5/battle (last 100), aa -0.20, bm +0.39, bb +2.81
@@ -103,4 +100,7 @@ Stopping now would leave 3 battles unrun (about 1.5 h); every battle already fou
 20:00:23 progress scan: 12749/14016 (91%) battles, 1916/h, ETA 40 min, 6 failed, skips 0.8/battle (last 100), aa -0.06, bm +0.35, bb +2.81
 20:30:34 progress scan: 13416/14016 (96%) battles, 1324/h, ETA 27 min, 6 failed, skips 22.0/battle (last 100), aa -0.09, bm +0.36, bb +2.83
 21:00:45 progress scan: 14012/14016 (100%) battles, 1184/h, ETA 0 min, 8 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
+21:30:55 progress scan: 14013/14016 (100%) battles, 2/h, ETA 1.5 h, 9 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
+21:34:57 STOP scan by rule stall 30m: last battle 31 min ago; 14013 battles fought and kept, 3 battles left unrun (about 0 min)
+21:34:59 scan exit=75 in 31160 s (halted, stall 30m)
 ```

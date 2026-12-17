@@ -70,3 +70,6 @@
 20:00:23 progress scan: 12749/14016 (91%) battles, 1916/h, ETA 40 min, 6 failed, skips 0.8/battle (last 100), aa -0.06, bm +0.35, bb +2.81
 20:30:34 progress scan: 13416/14016 (96%) battles, 1324/h, ETA 27 min, 6 failed, skips 22.0/battle (last 100), aa -0.09, bm +0.36, bb +2.83
 21:00:45 progress scan: 14012/14016 (100%) battles, 1184/h, ETA 0 min, 8 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
+21:30:55 progress scan: 14013/14016 (100%) battles, 2/h, ETA 1.5 h, 9 failed, skips 15.2/battle (last 100), aa -0.11, bm +0.35, bb +2.81
+21:34:57 STOP scan by rule stall 30m: last battle 31 min ago; 14013 battles fought and kept, 3 battles left unrun (about 0 min)
+21:34:59 scan exit=75 in 31160 s (halted, stall 30m)
