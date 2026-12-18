@@ -1,0 +1,2 @@
+# BENCH-467 pc-inc-cap: the one robot the power cap over the pass-rule gun leads on, in fetch-opponents set form (name | role | jar).
+frst.Incognito 1.1 | inccap | frst.Incognito_1.1.jar
