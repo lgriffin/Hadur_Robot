@@ -258,7 +258,7 @@ public class DangerEstimator {
           }
         }
       }
-      if (w.shadows == null) {
+      if (w.shadows == null || (hadur117.ref.RefDrive.ABL & 65536) != 0) {
         shadowedDangers = combinedDangers;
       } else {
         // remove dangers from https://robowiki.net/wiki/Bullet_Shadow
