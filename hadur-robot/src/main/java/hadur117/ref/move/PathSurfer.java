@@ -56,8 +56,24 @@ public class PathSurfer {
     planVisitRanges.ranges.clear();
   }
 
+  private Simulation lastBest;
+  private int lastIdx;
+  private int tickCounter;
+
   public void surf(List<MovementWave> waves) {
     this.waves = waves;
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 16384) != 0 && lastBest != null
+        && (tickCounter++ % 3) != 0 && lastIdx + 2 < lastBest.states.size() && lastIdx + 1 < lastBest.path.size()) {
+      // ablation: re-plan only every third tick; between searches follow the last plan
+      lastIdx++;
+      currentPlan.clear();
+      Simulation ls = lastBest;
+      bot.setTurnRightRadians(Utils.normalRelativeAngle(
+          ls.states.get(lastIdx + 1).heading - ls.states.get(lastIdx).heading));
+      bot.setAhead(ls.path.get(lastIdx) == 0 ? 0 : ls.path.get(lastIdx) * Double.POSITIVE_INFINITY);
+      bot.setMaxVelocity(8 - Math.random() / 1e12);
+      return;
+    }
 
     // update the best plan found last trick, which we reconsider as an option
     if (currentPlan.size() > 0) {
@@ -81,6 +97,8 @@ public class PathSurfer {
     Node root = new Node();
     Node best = root.search(Double.POSITIVE_INFINITY);
     Simulation s = best.s;
+    lastBest = s;
+    lastIdx = 0;
     clearState();
 
     root.updateVisitRange(visitRanges, true);
@@ -104,7 +122,7 @@ public class PathSurfer {
       bot.setMaxVelocity(Math.max(0, Math.abs(turn) < Math.PI / 9 ? 8 :
         8 - Math.abs(turn / (Math.PI / 6))));
     } else {
-      bot.setMaxVelocity(8 - Math.random() / 1e12);
+      bot.setMaxVelocity(strategy.antiRam && (hadur117.ref.RefDrive.ABL & 32768) != 0 ? 5.5 : 8 - Math.random() / 1e12);
     }
 
     // paint movement information
