@@ -2287,6 +2287,22 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 dummy.mini.Parakeet 2.40", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 muf.CrazyKitten 0.9", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 doka.KillerRabbit 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1 GarmBox.Oranges 1.0.1", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 ary.nano.ColorNanoP 1.1", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 axeBots.HataMoto 3.09", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 bts.mega.Gnarly 1.4", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 dft.Calliope 5.6", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 exauge.Leopard 1.1.019", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 hamilton.Hamilton 1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 jcz.linio.Linio 2.0.H", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 jk.nano.Machete 2.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 josago.Jorgito 0.16", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 kinsen.nano.Senticous 1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 lrem.micro.FalseProphet Alpha", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 mb.Monte 0.1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 rampancy.Durandal 2.2d", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 romz.robot.Test 0.1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            "mov.ref=1 suzushin7.nano.Galaxy03 1.01", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
         };
     }
 }

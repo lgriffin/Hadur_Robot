@@ -1,0 +1,17 @@
+# pc-transplant-2 (PR 2115) shipped the reference mover (mov.ref=1) on these robots: BeepBoop's mover under our gun held v master and its A/A copy on 12 PC seeds; a panel that names one of them reads a robot that now carries a line.
+GarmBox.Oranges 1.0.1
+ary.nano.ColorNanoP 1.1
+axeBots.HataMoto 3.09
+bts.mega.Gnarly 1.4
+dft.Calliope 5.6
+exauge.Leopard 1.1.019
+hamilton.Hamilton 1.0
+jcz.linio.Linio 2.0.H
+jk.nano.Machete 2.0
+josago.Jorgito 0.16
+kinsen.nano.Senticous 1.0
+lrem.micro.FalseProphet Alpha
+mb.Monte 0.1.0
+rampancy.Durandal 2.2d
+romz.robot.Test 0.1.0
+suzushin7.nano.Galaxy03 1.01
