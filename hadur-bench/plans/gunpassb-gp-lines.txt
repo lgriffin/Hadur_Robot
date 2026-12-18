@@ -1,4 +1,0 @@
-gun.pass=1 jk.precise.Wintermute 0.8
-gun.pass=1 ags.rougedc.RougeDC willow
-gun.pass=1 fromHell.CHCl3 1.4.2
-gun.pass=1 cb.fire.Firestarter 2.0f

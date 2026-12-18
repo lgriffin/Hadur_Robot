@@ -1,5 +1,0 @@
-# BENCH-464 pc-gun-pass-b: four more robots the pass-rule gun held on in the cloud, in fetch-opponents set form (name | role | jar).
-jk.precise.Wintermute 0.8 | gunpass | jk.precise.Wintermute_0.8.jar
-ags.rougedc.RougeDC willow | gunpass | ags.rougedc.RougeDC_willow.jar
-fromHell.CHCl3 1.4.2 | gunpass | fromHell.CHCl3_1.4.2.jar
-cb.fire.Firestarter 2.0f | gunpass | cb.fire.Firestarter_2.0f.jar
