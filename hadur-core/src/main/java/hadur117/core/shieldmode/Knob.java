@@ -242,6 +242,8 @@ public enum Knob {
     SHD_LATE_EXIT("shd.late-exit", 2, 100, true),
     /** SHIELD-55: the late-shot exit acts only up to this round (every round when not set). */
     SHD_LATE_BY("shd.late-by", 1, 34, true),
+    /** SHIELD-56: the share of the enemy's shots, in percent, that must come 3 or more ticks after its gun was cool before shield mode fires as on a fire line (off when not set). */
+    SHD_FIRE_LATE("shd.fire-late", 0.5, 50, false),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
