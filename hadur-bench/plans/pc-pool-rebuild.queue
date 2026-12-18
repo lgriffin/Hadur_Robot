@@ -1,5 +1,5 @@
 # 1v1, the surfed-learner pool on the PC (BENCH-462): the reference drive's mover and aim together (REF-2's pair, mov.ref=1 with mov.ref-aim=1) on all 156 pool robots, built with the KD-tree rebuild (REF-3, RES-4), and the rebuild alone; 12 fresh seeds at the live turn time.
-# Arms: c is master, aa its A/A copy, pq the rebuild source with the pair line on every pool robot (plans/poolrb-pair.cfg), rb the rebuild source with no line (plans/poolrb-core.cfg holds a dummy line so it builds the same way).
+# Arms: c is master, aa its A/A copy, pp master with the pair line on every pool robot and no rebuild (same lines file, built from master: the pair as it ships, skips as they are), pq the rebuild source with the pair line on every pool robot (plans/poolrb-pair.cfg), rb the rebuild source with no line (plans/poolrb-core.cfg holds a dummy line so it builds the same way).
 # The rebuild source is the head of branch claude/ref-kdtree-rebuild (set REF below); master does not carry it until this card's gate passes.
 # Cause: the size-limited KD trees (the reference drive's and our core's) drop old points but keep the emptied leaves and their old bounds, so in long battles every search slows down while the point count stays capped. On Knight 0.6.28 (cloud, constant 3272413, one battle at a time) the pair line skipped 1,003 to 1,396 turns a battle against 16 to 83 for master, climbing from about 5 a round to 70-120 a round by rounds 30-34; with the rebuild it skipped 189 to 459, 10 to 28 a round late, and scored 80.6 / 81.2 / 81.7 against master's 68.9 / 71.1 / 71.3 (seeds 1, 3, 6).
 # The pool rule (docs/bench/surfed-pool.md): a gap found on one robot is applied to the whole pool and the pool decides. pq asks whether the pair, at the rebuild's cost, wins across the pool; rb asks whether the rebuild alone costs or gains anything on master's own trees.
@@ -16,7 +16,7 @@
 #   git checkout master ; git pull
 #   .\queue.ps1 run pc-pool-rebuild --fresh
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
-# 124 live-match battles and 156 robots x 4 arms x 12 = 7488 lock battles: 124 + 7488 = 7612. Allow 4 hours.
+# 124 live-match battles and 156 robots x 4 arms x 12 = 9360 lock battles: 124 + 9360 = 9484. Allow 5 hours. The skips stop rule leaves out pp: the pair without the rebuild skips 1,000+ turns a battle on Knight by design of this comparison.
 #
 set V = 3.26
 set REF = a9d8f7aa47
@@ -26,7 +26,7 @@ set W = work/pc-pool-rebuild
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && git fetch -q origin claude/ref-kdtree-rebuild && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/poolrb-pair.cfg CONFIG_SUFFIX=pq bash ./build-ablation.sh --ref ${REF} cfglist && CONFIG=plans/poolrb-core.cfg CONFIG_SUFFIX=rb bash ./build-ablation.sh --ref ${REF} cfglist && test -f bisect/hadur117.Hadur_${V}aa.jar && test -f bisect/hadur117.Hadur_${V}pq.jar && test -f bisect/hadur117.Hadur_${V}rb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-surfed-pool.txt && for j in $(grep -hv "^#" panel-surfed-pool.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+prep | git checkout -q master && git fetch -q origin claude/ref-kdtree-rebuild && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/poolrb-pair.cfg CONFIG_SUFFIX=pq bash ./build-ablation.sh --ref ${REF} cfglist && CONFIG=plans/poolrb-core.cfg CONFIG_SUFFIX=rb bash ./build-ablation.sh --ref ${REF} cfglist && CONFIG=plans/poolrb-pair.cfg CONFIG_SUFFIX=pp bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}aa.jar && test -f bisect/hadur117.Hadur_${V}pq.jar && test -f bisect/hadur117.Hadur_${V}rb.jar && test -f bisect/hadur117.Hadur_${V}pp.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-surfed-pool.txt && for j in $(grep -hv "^#" panel-surfed-pool.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-pool-rebuild-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pool-rebuild-livematch.md
   after: prep
@@ -40,10 +40,10 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-surfed-pool.txt --seeds 12 --seed-
   watch: field=1217
   stop: fails 30
   stop: dead 8
-  stop: skips 200 over 24
+  stop: skips 200 over 24 arms c aa pq rb
   stop: stall 30m
 
-gate | for a in pq rb; do python3 tools/pool_gate.py ${W}/arms.tsv --panel panel-surfed-pool.txt --seeds 12 --arm $a --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-gate-$a.md; test $? -le 1 || exit 1; done && python3 tools/per_robot.py ${W}/arms.tsv --arms pq rb --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-per-robot.md --out-tsv ${OUT}/pc-pool-rebuild-per-robot.tsv
+gate | for a in pq rb pp; do python3 tools/pool_gate.py ${W}/arms.tsv --panel panel-surfed-pool.txt --seeds 12 --arm $a --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-gate-$a.md; test $? -le 1 || exit 1; done && python3 tools/per_robot.py ${W}/arms.tsv --arms pq rb pp --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-per-robot.md --out-tsv ${OUT}/pc-pool-rebuild-per-robot.tsv
   after: lock
 
 pr | bash tools/open_results_pr.sh claude/pc-pool-rebuild-results "1v1 surfed-learner pool, reference pair with the KD-tree rebuild and the rebuild alone, 12 fresh PC seeds" ${OUT}/pc-pool-rebuild-livematch.md ${OUT}/*_pc-pool-rebuild-*.md ${OUT}/pc-pool-rebuild-per-robot.tsv

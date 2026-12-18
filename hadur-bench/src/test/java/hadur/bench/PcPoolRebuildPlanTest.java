@@ -35,11 +35,13 @@ class PcPoolRebuildPlanTest {
         List<String> lines = Files.readAllLines(Path.of("plans/poolrb-pair.cfg")).stream().filter(l -> !l.isBlank()).toList();
         assertEquals(panel.stream().map(n -> "mov.ref=1,mov.ref-aim=1 " + n).toList(), lines, "one pair line per pool robot");
         String arms = Files.readString(Path.of("plans/pc-pool-rebuild.arms"));
-        for (String a : new String[] {"c", "aa", "pq", "rb"}) {
+        for (String a : new String[] {"c", "aa", "pp", "pq", "rb"}) {
             String sfx = a.equals("c") ? "" : a;
             assertTrue(arms.contains("\n" + a + " | hadur117.Hadur " + version + sfx + " |"), a);
         }
         assertTrue(queue.contains("CONFIG=plans/poolrb-pair.cfg CONFIG_SUFFIX=pq bash ./build-ablation.sh --ref ${REF} cfglist"));
+        assertTrue(queue.contains("CONFIG=plans/poolrb-pair.cfg CONFIG_SUFFIX=pp bash ./build-ablation.sh cfglist"), "the pair without the rebuild builds from master");
+        assertTrue(queue.contains("stop: skips 200 over 24 arms c aa pq rb"), "pp skips by design and is not watched");
         assertTrue(queue.contains("CONFIG=plans/poolrb-core.cfg CONFIG_SUFFIX=rb bash ./build-ablation.sh --ref ${REF} cfglist"));
         assertTrue(queue.contains("--set panel-surfed-pool.txt --seeds 12 --seed-base 1500000 --arms plans/pc-pool-rebuild.arms --out ${W} "));
         assertTrue(queue.contains("pool_gate.py ${W}/arms.tsv --panel panel-surfed-pool.txt --seeds 12 --arm $a"), "the pooled gate");
