@@ -308,7 +308,11 @@ public class PathSurfer {
       if (!gs.enemyIsAlive) {
         mul = Math.pow(mul, 0.01);  // multiplier close to 1 if enemy is destroyed
       } else if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 32) == 0) {  // avoid simulated enemy and walls against a rambot
-        mul /= Math.sqrt(s.getEndLocation().distance(s.predictedEnemyState.location));
+        {
+          double rd = s.getEndLocation().distance(s.predictedEnemyState.location);
+          int rb = hadur117.ref.RefDrive.ABL;
+          mul /= (rb & 1048576) != 0 ? rd : (rb & 2097152) != 0 ? rd * Math.sqrt(rd) : Math.sqrt(rd);  // REF-9: range price exponent 1 / 1.5
+        }
         mul /= Math.sqrt(18 + BattleField.INSTANCE.wallDistance(endLocation));
         mul /= Geom.wallRestriction(enemyLocation, endLocation, 9);
       } else {  // try to increase our max escape angle and decrease the enemy's
