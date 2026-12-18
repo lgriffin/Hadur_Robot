@@ -114,8 +114,21 @@ public class PathSurfer {
         state -> new BotState(state, gs.myState)).collect(Collectors.toList()));
     bot.setTurnRightRadians(Utils.normalRelativeAngle(
         s.states.get(1).heading - s.states.get(0).heading));
-    bot.setAhead(s.path.get(0) == 0 ? ((strategy.antiRam ? 0 : Math.random() - 0.5) / 1e12) :
-      s.path.get(0) * Double.POSITIVE_INFINITY);
+    int cmd = s.path.get(0);
+    if ((hadur117.ref.RefDrive.ABL & 262144) != 0 && strategy.antiRam && Math.abs(bot.getVelocity()) >= 4
+        && gs.enemyState.location.distance(gs.myState.location) < 100) {
+      // timed reversal: the tick after the enemy's shot leaves, turn round (a shot led on our velocity then misses)
+      for (MovementWave w : waves) {
+        if (!w.isVirtual && gs.myState.gameTime - w.fireTime <= 1) {
+          if (cmd == 0 || cmd * bot.getVelocity() > 0) {
+            cmd = bot.getVelocity() > 0 ? -1 : 1;
+          }
+          break;
+        }
+      }
+    }
+    bot.setAhead(cmd == 0 ? ((strategy.antiRam ? 0 : Math.random() - 0.5) / 1e12) :
+      cmd * Double.POSITIVE_INFINITY);
     if (strategy.ram) {
       double targetHeading = s.getTargetHeading(gs.myState, gs.enemyState, s.path.get(0));
       double turn = FastTrig.normalRelativeAngle(targetHeading - bot.getHeadingRadians());
