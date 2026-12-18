@@ -173,6 +173,7 @@ final class RamSim {
                 java.util.ArrayList<double[]> bullets = new java.util.ArrayList<>();
                 int nextFire = Math.max(0, fireIn);
                 double hits = 0;
+                int ctTicks = 0;
                 double lastTurn = 0;
                 for (int t = 0; t < horizon; t++) {
                     boolean seg2 = two && t >= horizon / 2;
@@ -222,6 +223,7 @@ final class RamSim {
                         }
                     }
                     contact = Math.hypot(me.x - en.x, me.y - en.y) < 36.0;
+                    if (contact) ctTicks++;
                     if (contact) me.v = 0;
                 }
                 double dEnd = Math.hypot(me.x - en0.x, me.y - en0.y);
@@ -230,6 +232,7 @@ final class RamSim {
                     / Math.sqrt(18.0 + wallDist(me.x, me.y))
                     / Math.max(0.05, restrictOn ? wallRestriction(en0.x, en0.y, me.x, me.y, 9.0) : 1.0);
                 score *= 1.0 + hits;
+                if ((aimMask & 128) != 0) score *= 1.0 + 0.15 * ctTicks;
                 if (lastDir != 0 && (dir != lastDir || side != lastSide)) score *= 1.0 + hysteresis;
                 if (score < best) {
                     best = score;
