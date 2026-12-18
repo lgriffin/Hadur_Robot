@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-467: the pc-ref3 card (the reference mover on the 22 pc-transplant-2 holders), plans/pc-ref3.queue. */
+/** BENCH-468: the pc-ref3 card (the reference mover on the 22 pc-transplant-2 holders), plans/pc-ref3.queue. */
 class PcRef3PlanTest {
 
     private static List<String> names(String file) throws IOException {
@@ -22,7 +22,7 @@ class PcRef3PlanTest {
     }
 
     @Test
-    @Tag("BENCH-467")
+    @Tag("BENCH-468")
     @DisplayName("pc-ref3: master-before-2121 twice, master, the shield-on arm and the shield-off arm on 24 fresh seeds after the live-match check; a 0-margin gate; a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-ref3.queue"));
