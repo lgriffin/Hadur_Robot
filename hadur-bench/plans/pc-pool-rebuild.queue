@@ -16,7 +16,7 @@
 #   git checkout master ; git pull
 #   .\queue.ps1 run pc-pool-rebuild --fresh
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
-# 124 live-match battles and 156 robots x 4 arms x 12 = 9360 lock battles: 124 + 9360 = 9484. Allow 5 hours. The skips stop rule leaves out pp: the pair without the rebuild skips 1,000+ turns a battle on Knight by design of this comparison.
+# 124 live-match battles and 156 robots x 5 arms x 12 = 9360 lock battles: 124 + 9360 = 9484. Allow 5 hours. The skips stop rule leaves out pp: the pair without the rebuild skips 1,000+ turns a battle on Knight by design of this comparison.
 #
 set V = 3.26
 set REF = a9d8f7aa47
@@ -43,8 +43,8 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-surfed-pool.txt --seeds 12 --seed-
   stop: skips 200 over 24 arms c aa pq rb
   stop: stall 30m
 
-gate | for a in pq rb pp; do python3 tools/pool_gate.py ${W}/arms.tsv --panel panel-surfed-pool.txt --seeds 12 --arm $a --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-gate-$a.md; test $? -le 1 || exit 1; done && python3 tools/per_robot.py ${W}/arms.tsv --arms pq rb pp --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-per-robot.md --out-tsv ${OUT}/pc-pool-rebuild-per-robot.tsv
+gate | for a in pq rb pp; do python3 tools/pool_gate.py ${W}/arms.tsv --panel panel-surfed-pool.txt --seeds 12 --arm $a --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-gate-$a.md; test $? -le 1 || exit 1; done && python3 tools/per_robot.py ${W}/arms.tsv --arms pq rb pp --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-per-robot.md --out-tsv ${OUT}/pc-pool-rebuild-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms pq rb pp --out ${OUT}/$(date +%Y-%m-%d)_pc-pool-rebuild-per-robot-$k.md --out-tsv ${OUT}/pc-pool-rebuild-per-robot-$k.tsv || exit 1; done
   after: lock
 
-pr | bash tools/open_results_pr.sh claude/pc-pool-rebuild-results "1v1 surfed-learner pool, reference pair with the KD-tree rebuild and the rebuild alone, 12 fresh PC seeds" ${OUT}/pc-pool-rebuild-livematch.md ${OUT}/*_pc-pool-rebuild-*.md ${OUT}/pc-pool-rebuild-per-robot.tsv
+pr | bash tools/open_results_pr.sh claude/pc-pool-rebuild-results "1v1 surfed-learner pool, reference pair with the KD-tree rebuild and the rebuild alone, 12 fresh PC seeds" ${OUT}/pc-pool-rebuild-livematch.md ${OUT}/*_pc-pool-rebuild-*.md ${OUT}/pc-pool-rebuild-per-robot.tsv ${OUT}/pc-pool-rebuild-per-robot-vc.tsv ${OUT}/pc-pool-rebuild-per-robot-vaa.tsv
   after: gate
