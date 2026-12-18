@@ -15,7 +15,7 @@
 #   git checkout master && git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-fire-late --fresh
-# 124 live-match battles, a pilot of 8 x 3 x 2 = 48 and the screen of 320 x 3 x 6 = 5760: about 5,930 battles. Allow 2 hours.
+# 124 live-match battles, a pilot of 8 x 3 x 2 = 48 and the screen of 319 x 3 x 6 = 5742: about 5,910 battles. Allow 2 hours.
 #
 set V = 3.26
 set P = --parallel 16 --failed-ok --no-truth-log

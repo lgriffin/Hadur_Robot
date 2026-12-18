@@ -36,7 +36,6 @@ shd.fire-late=2 rz.Apollon 0.23
 shd.fire-late=2 kenran.Bakko v1.0.1
 shd.fire-late=2 stelo.MatchupWS 1.2c
 shd.fire-late=2 kid.Gladiator .7.2
-shd.fire-late=2 mue.Hyperion 0.8
 shd.fire-late=2 stefw.Tigger 0.0.23
 shd.fire-late=2 nz.jdc.micro.HedgehogGF 1.5
 shd.fire-late=2 kc.micro.Thorn 1.252
