@@ -20,15 +20,19 @@ import statistics
 import sys
 
 
-def read(path, min_seeds=1):
-    shares = collections.defaultdict(list)
+def read(path, seeds=1):
+    """Mean share per robot and arm over seeds 1..seeds; a cell lacking any of them is left out."""
+    cells = collections.defaultdict(dict)
     with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if row.get("ok", "true") != "true":
                 continue
-            shares[(row["opponent"], row["arm"])].append(100 * float(row["score_share"]))
-    robots = sorted({o for o, _ in shares})
-    return {o: {a: statistics.mean(v) for (oo, a), v in shares.items() if oo == o and len(v) >= min_seeds} for o in robots}
+            cells[(row["opponent"], row["arm"])][int(row["seed"])] = 100 * float(row["score_share"])
+    means = collections.defaultdict(dict)
+    for (o, a), by_seed in cells.items():
+        if all(k in by_seed for k in range(1, seeds + 1)):
+            means[o][a] = statistics.mean(by_seed[k] for k in range(1, seeds + 1))
+    return dict(means)
 
 
 def panel_robots(path):
@@ -99,14 +103,18 @@ def main(argv=None):
     ap.add_argument("--arm", action="append", required=True)
     ap.add_argument("--out")
     ap.add_argument("--panel", required=True, help="the panel file the run used (panel-surfed-screen.txt or panel-surfed-pool.txt)")
-    ap.add_argument("--seeds", type=int, required=True, help="successful battles every robot must have on every arm")
+    ap.add_argument("--seeds", type=int, required=True, help="seeds 1..N every robot must have, successful, on every arm")
     a = ap.parse_args(argv)
     expected = panel_robots(a.panel)
     means = read(a.arms, a.seeds)
     short = [o for o in expected if not all(x in means.get(o, {}) for x in ("c", "aa", *a.arm))]
     if short:
-        print("# Surfed pool gate\n\nToo thin to judge: %d of %d panel robots lack %d successful seeds on c, aa and %s, e.g. %s.\n"
-              % (len(short), len(expected), a.seeds, "/".join(a.arm), short[0]))
+        text = ("# Surfed pool gate\n\nToo thin to judge: %d of %d panel robots lack seeds 1-%d on c, aa and %s, e.g. %s.\n"
+                % (len(short), len(expected), a.seeds, "/".join(a.arm), short[0]))
+        print(text)
+        if a.out:
+            with open(a.out, "w", encoding="utf-8") as f:
+                f.write(text)
         return 2
     means = {o: means[o] for o in expected}
     text, rc = "# Surfed pool gate\n\n", 0
