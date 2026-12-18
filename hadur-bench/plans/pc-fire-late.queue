@@ -1,0 +1,55 @@
+# pc-fire-late (BENCH-464): SHIELD-56 shd.fire-late=2 (shield mode fires once at least 2% of the enemy's shots came 3 or more ticks after its gun cooled, over 30+ shots; off by default) on the shield list. A screen: no robot change.
+# Arms (plans/pc-fire-late.arms): c master, aa its A/A copy, fl master with a shd.fire-late=2 config line for every panel robot (plans/fire-late-lines.txt).
+# Panel (panel-fire-late.txt): the 321 robots of the shield-power census less Fenrir 0.36l (cloud: -2.48, low end -6.45, over 12 fast seeds; damage taken 157 -> 282).
+# 6 seeds from 2440000, 35 rounds, no truth logs.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: the rule acts only where the shield is on and only once the enemy has fired late 2% of 30+ shots; every other robot plays as master.
+#   - Cause, from the cloud: on DuelistMicro (+6.1 / +5.7), Cigaret mini (+5.1 / +5.0) and CigaretBH (+5.7) the shield's own fire also cuts damage taken, while on most of the group the same fire raised it. Pooled on 28 shield robots P=2 is -0.06 at 3.27M and +0.34 at 6.54M v master, so the group rule is neutral on average and the gain sits on the off-cadence robots; this card reads the whole list at the live turn time.
+#   - Read rule (by hand on the results PR): a robot is a lock candidate when fl beats the pooled controls by more than the robot's c to aa swing.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over
+# master's last 100 battles, or no battle in 30 minutes. The pilot (the first 8 panel robots, 2 seeds) stops the card when fl is more than 5
+# share points under master. The live-match step stops the card if the PC no longer scores us and BeepBoop as live does. ALERT opens an issue.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-fire-late --fresh
+# 124 live-match battles, a pilot of 8 x 3 x 2 = 48 and the screen of 320 x 3 x 6 = 5760: about 5,930 battles. Allow 2 hours.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok --no-truth-log
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-fire-late
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work opponents && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/fire-late-lines.txt CONFIG_SUFFIX=fl bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}fl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-fire-late.txt && for j in $(grep -hv "^#" panel-fire-late.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && grep -v "^#" panel-fire-late.txt | head -8 > work/pc-fire-late-pilot.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22700 --arms plans/livematch.arms --out ${W}-livematch --label pc-fire-late-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-fire-late-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set work/pc-fire-late-pilot.txt --seeds 2 --seed-base 2439900 --arms plans/pc-fire-late.arms --out ${W}-pilot --label pc-fire-late-pilot --shuffle-jobs && python3 -c "import csv,sys; d={}; [d.setdefault((r['opponent'],r['seed']),{}).__setitem__(r['arm'],100*float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; p=[v['fl']-v['c'] for v in d.values() if 'c' in v and 'fl' in v]; m=sum(p)/max(len(p),1); print(len(p),'pairs, fl minus c',m); sys.exit('pilot: under 12 of 16 fl and c pairs finished' if len(p) < 12 else 'pilot: fl is over 5 share points under master' if m < -5 else 0)"
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-fire-late.txt --seeds 6 --seed-base 2440000 --arms plans/pc-fire-late.arms --out ${W}-screen --label pc-fire-late --shuffle-jobs
+  after: pilot
+  watch: field=320
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms c
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/pc-fire-late-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms fl --out ${OUT}/pc-fire-late-per-robot.md --out-tsv ${OUT}/pc-fire-late-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-screen/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-screen/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms fl --out ${OUT}/pc-fire-late-per-robot-$k.md --out-tsv ${OUT}/pc-fire-late-per-robot-$k.tsv || exit 1; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-fire-late-results "The shield fire-late rule (SHIELD-56, shd.fire-late=2) on 320 shield-listed robots beside master" ${OUT}/pc-fire-late-livematch.md ${OUT}/pc-fire-late-scores.md ${OUT}/pc-fire-late-per-robot.md ${OUT}/pc-fire-late-per-robot.tsv ${OUT}/pc-fire-late-per-robot-vc.md ${OUT}/pc-fire-late-per-robot-vc.tsv ${OUT}/pc-fire-late-per-robot-vaa.md ${OUT}/pc-fire-late-per-robot-vaa.tsv
+  after: read
