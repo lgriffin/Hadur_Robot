@@ -49,7 +49,7 @@ public class KdTree<T> {
     /** Root only, with a size limit: every point's value, parallel to {@link #locationStack}. */
     private final LinkedList<Object> valueStack;
     /** Root only, with a size limit: points added since the tree was last built from its points. */
-    private int addsSinceRebuild;
+    private long addsSinceRebuild;
     /** Root only: the most points kept, or null for no limit. */
     private final Integer sizeLimit;
     /** Root only (children read {@code root.weights}): one weight per dimension. */
@@ -230,16 +230,17 @@ public class KdTree<T> {
      * RES-4: how many points a size-limited tree takes between rebuilds.
      *
      * @param sizeLimit the tree's size limit
-     * @return twice the limit plus one bucket, so a rebuild's cost is spread over that many adds
+     * @return twice the limit plus one bucket, in long arithmetic so no limit overflows it; each rebuild
+     *         re-adds the points held in one go, at most one in that many adds
      */
-    static int rebuildEvery(int sizeLimit) {
-        return 2 * sizeLimit + BUCKET_SIZE;
+    static long rebuildEvery(int sizeLimit) {
+        return 2L * sizeLimit + BUCKET_SIZE;
     }
 
     /**
      * RES-4: builds this root again from the points it holds, oldest first, under the same weights. The
-     * point set, its order of eviction and every search's neighbours are unchanged; only the emptied nodes
-     * and stale bounds go.
+     * point set and its order of eviction are unchanged, so every search finds the same neighbours up to
+     * equal-distance ties, which may come back in another order; only the emptied nodes and stale bounds go.
      */
     @SuppressWarnings("unchecked")
     private void rebuild() {
@@ -257,7 +258,7 @@ public class KdTree<T> {
         this.singularity = true;
         this.status = null;
         // Re-adding counts no adds toward the next rebuild.
-        this.addsSinceRebuild = Integer.MIN_VALUE;
+        this.addsSinceRebuild = Long.MIN_VALUE;
         for (int i = 0; i < locs.size(); i++) {
             this.addPoint(locs.get(i), (T) vals.get(i));
         }

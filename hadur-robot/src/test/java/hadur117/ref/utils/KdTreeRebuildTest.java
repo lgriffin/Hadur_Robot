@@ -94,4 +94,9 @@ class KdTreeRebuildTest {
         assertEquals(Arrays.asList(500), Arrays.asList(
             tree.nearestNeighbor(new double[] {500, 500 % 7, 500 % 3}, 1, true).get(0).value));
     }
+
+    @Test
+    void rebuildIntervalDoesNotOverflowForHugeLimits() {
+        assertTrue(KdTree.rebuildEvery(Integer.MAX_VALUE) > Integer.MAX_VALUE);
+    }
 }
