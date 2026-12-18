@@ -19,7 +19,7 @@
 # 124 live-match battles and 156 robots x 4 arms x 12 = 7488 lock battles: 124 + 7488 = 7612. Allow 4 hours.
 #
 set V = 3.26
-set REF = REFSHA
+set REF = a9d8f7aa47
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pool-rebuild
