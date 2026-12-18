@@ -34,6 +34,12 @@ public class Aimer {
   private final AimWaves aimWaves;
   private final boolean TC;
   private final ShadowScorer shadowScorer;
+  /** REF-4: Hadur's surf plan as the shadows to score, where no ported mover runs. */
+  private ExternalShadows external;
+
+  public void setExternalShadows(ExternalShadows ext) {
+    this.external = ext;
+  }
   private final KNNAimModel antiRandomModel;
   private final KNNAimModel antiSurferModel;
 
@@ -145,9 +151,11 @@ public class Aimer {
           }
         }
         if (shadowScorer != null) GFs.addAll(shadowScorer.getHelpfulShadowGFs(w));
+        else if (external != null) GFs.addAll(external.helpfulGFs(w));
 
         // pick the highest-scoring guessfactor to aim at
         List<Double> dangers = shadowScorer != null ? shadowScorer.getDangersAfterNewShadows(GFs, w)
+            : external != null ? external.dangers(GFs, w)
             : new ArrayList<>(java.util.Collections.nCopies(GFs.size(), 1.0));
         double bodyTurn = gs.getMyState(1).heading - myState.heading;
         double[] maxGunTurn = {Utils.normalRelativeAngle(bodyTurn - Math.PI / 9.01),

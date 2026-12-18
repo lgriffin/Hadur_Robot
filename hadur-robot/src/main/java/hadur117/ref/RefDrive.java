@@ -55,6 +55,17 @@ public final class RefDrive {
     private static boolean aimOn;
     /** REF-4: whether the ported movement drives the body; false when only the ported aim runs. */
     private static boolean bodyOn = true;
+    /** REF-4: Hadur's surf plan as the aimer's shadows, while only the aim runs. */
+    private static hadur117.ref.aim.ExternalShadows external;
+
+    /**
+     * REF-4: Hadur's surf plan of this tick, as {@code {fireTime, power, low, high}} records.
+     *
+     * @param plan the records, null for none
+     */
+    public static void setExternalPlan(double[][] plan) {
+        if (external != null) external.set(plan);
+    }
     /** REF-2: the bullet power Hadur's policy chose on the last scan; NaN when none. */
     private static double hadurPower = Double.NaN;
 
@@ -288,6 +299,10 @@ public final class RefDrive {
             mover = new Mover(bot, strategy);
             shielder = new Shielder(bot, gs, waveManager.movementWaves);
             aimer = new Aimer(bot, strategy, bodyOn ? mover : null, false);
+            if (!bodyOn) {
+                external = new hadur117.ref.aim.ExternalShadows(() -> waveManager.movementWaves.getBulletWaves());
+                aimer.setExternalShadows(external);
+            }
         }
         gs.onRoundStart();
         waveManager.onRoundStart();

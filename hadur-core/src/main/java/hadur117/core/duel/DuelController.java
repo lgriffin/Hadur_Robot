@@ -421,6 +421,22 @@ public final class DuelController {
     }
 
     /**
+     * REF-4: the surf's plan of this tick as {@code {fireTime, power, low, high}} records, for the reference aim's
+     * shadows.
+     *
+     * @return the records, nearest wave first; empty when the surf has no plan
+     */
+    public double[][] planRecords() {
+        java.util.List<hadur117.core.move.PlanInterval> plan = moveController.planIntervals();
+        double[][] out = new double[plan.size()][];
+        for (int i = 0; i < out.length; i++) {
+            hadur117.core.move.PlanInterval p = plan.get(i);
+            out[i] = new double[] {p.wave.fireTime, p.wave.bulletPower(), p.low, p.high};
+        }
+        return out;
+    }
+
+    /**
      * REF-4: whether the reference aim fires on its own, with Hadur's movement driving the body.
      *
      * @return true when {@code gun.ref-aim} is set and no {@code mov.ref} line holds, one on one
