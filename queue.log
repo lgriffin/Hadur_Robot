@@ -8,3 +8,4 @@
 11:42:19 livematch exit=0 in 514 s
 11:42:19 start lock
 11:42:19 watching lock: 4 stop rule(s)
+12:04:50 progress lock: 658/9360 (7%) battles, 1754/h, ETA 5.0 h, 0 failed, skips 27.2/battle (last 100), aa -0.11, pq +0.43, rb -0.07, pp +0.45
