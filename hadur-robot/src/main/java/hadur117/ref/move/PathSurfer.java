@@ -57,6 +57,7 @@ public class PathSurfer {
   }
 
   private Simulation lastBest;
+  private int swerveStay, swerveHold, swerveSide;
   private int lastIdx;
   private int tickCounter;
 
@@ -125,6 +126,24 @@ public class PathSurfer {
           }
           break;
         }
+      }
+    }
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 33554432) != 0) {  // REF-12: once a stay inside 100 px has lasted 25 ticks, swerve 126 degrees off the bearing for 6 ticks
+      double sd = gs.enemyState.location.distance(gs.myState.location);
+      if (sd < 100) { swerveStay++; } else { swerveStay = 0; swerveHold = 0; }
+      if (swerveStay > 25 && swerveHold == 0 && swerveStay % 40 == 26) {
+        swerveHold = 6;
+        double cx = BattleField.INSTANCE.getWidth() / 2, cy = BattleField.INSTANCE.getHeight() / 2;
+        double away = Math.atan2(gs.myState.location.x - gs.enemyState.location.x, gs.myState.location.y - gs.enemyState.location.y);
+        double toC = Math.atan2(cx - gs.myState.location.x, cy - gs.myState.location.y);
+        swerveSide = Utils.normalRelativeAngle(toC - away) >= 0 ? 1 : -1;
+      }
+      if (swerveHold > 0) {
+        swerveHold--;
+        double away = Math.atan2(gs.myState.location.x - gs.enemyState.location.x, gs.myState.location.y - gs.enemyState.location.y);
+        double dir = away + swerveSide * Math.toRadians(54);
+        double hdg = bot.getVelocity() >= 0 ? dir : dir + Math.PI;
+        bot.setTurnRightRadians(Utils.normalRelativeAngle(hdg - bot.getHeadingRadians()));
       }
     }
     if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & (8388608 | 16777216)) != 0) {  // REF-11: first leg holds ground until the charger is at 150 px, second leg is the plan
