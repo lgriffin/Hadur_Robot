@@ -1,0 +1,7 @@
+# pc-gun-pass (BENCH-463) shipped the pass rule as our own gun (GUN-43 gun.pass=1) on these robots (PR 2090); a panel that names one of them reads a robot that now carries a line.
+EFD.AdvancedEFD 0.4.5a
+damij.mega.Boque aaah
+sheldor.mini.Foilist 1.3.1
+hope.mad.HadMatter .varBullSF
+suh.mega.WaveSurferPG 1.06
+frst.Incognito 1.1

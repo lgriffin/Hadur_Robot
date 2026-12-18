@@ -2109,7 +2109,7 @@ final class ShieldTableData {
             "shd.cross=1 TJ.Exupery 1.39", // +4.6
             // pc-peak-k and pc-peak-k-inc (BENCH-409, 410; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
             "gun.peak-k=5 jk.mega.DrussGT 3.1.20", // +4.1
-            "gun.peak-k=5 frst.Incognito 1.1", // +2.8
+            "gun.peak-k=5,gun.pass=1 frst.Incognito 1.1", // +2.8; gun.pass from pc-gun-pass below, +6.3
             // pc-peak-k7 (BENCH-413, PR #1579): the same gun at one of its seven strongest peaks; 24 PC seeds, Dookious +3.51 over master (low end +1.78) and +2.84 over its A/A copy (low +1.42), ScalarR +4.06 (low +1.52) and +5.14 (low +2.42)
             "gun.peak-k=7 voidious.Dookious 1.573c", // +3.5
             "gun.peak-k=7 aaa.r.ScalarR 0.005h.053-noshield", // +4.1
@@ -2151,6 +2151,14 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 oog.mega.saguaro.Saguaro 1.1.4", // +2.8
             // pc-cover-rob (BENCH-449, PR #1845): the peak pick alone on Roborio; 24 fresh PC seeds, +2.04 (low end +0.47) v master and +1.39 (+0.14) v its A/A copy, A/A copy +0.64 inside the card's band of +-2.38; cover with the peak pick did not clear (+1.33, low end -0.13)
             "gun.peak-k=5 rsalesc.roborio.Roborio 1.2.4", // +2.0
+            // pc-gun-pass (BENCH-463, PR #2090): the pass rule as our own gun (GUN-43 gun.pass=1); 24 fresh PC seeds a robot at the live turn time,
+            // each line over master's own lines, held v master and v its A/A copy (95% low ends above zero; A/A +0.41 inside its band, live-match PASS).
+            // R5's line carries it above (+6.3, low +3.7; +4.9 v A/A). DemonicRage and Durandal did not hold and are not here.
+            "gun.pass=1 EFD.AdvancedEFD 0.4.5a", // +7.2
+            "gun.pass=1 damij.mega.Boque aaah", // +4.7
+            "gun.pass=1 sheldor.mini.Foilist 1.3.1", // +4.5
+            "gun.pass=1 hope.mad.HadMatter .varBullSF", // +3.0
+            "gun.pass=1 suh.mega.WaveSurferPG 1.06", // +1.9
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
             // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
