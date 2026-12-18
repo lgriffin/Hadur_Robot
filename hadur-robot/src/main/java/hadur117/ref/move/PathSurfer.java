@@ -311,7 +311,11 @@ public class PathSurfer {
         {
           double rd = s.getEndLocation().distance(s.predictedEnemyState.location);
           int rb = hadur117.ref.RefDrive.ABL;
-          mul /= (rb & 1048576) != 0 ? rd : (rb & 2097152) != 0 ? rd * Math.sqrt(rd) : Math.sqrt(rd);  // REF-9: range price exponent 1 / 1.5
+          mul /= (rb & 1048576) != 0 ? rd : (rb & (2097152 | 4194304)) != 0 ? rd * Math.sqrt(rd) : Math.sqrt(rd);
+          if ((rb & 4194304) != 0 && rd < 110
+              && gs.enemyState.gunHeat < 3 * bot.getGunCoolingRate()) {  // REF-10: the charger's gun is cool within 3 ticks
+            mul *= 1 + (110 - rd) / 30;
+          }  // REF-9: range price exponent 1 / 1.5
         }
         mul /= Math.sqrt(18 + BattleField.INSTANCE.wallDistance(endLocation));
         mul /= Geom.wallRestriction(enemyLocation, endLocation, 9);
