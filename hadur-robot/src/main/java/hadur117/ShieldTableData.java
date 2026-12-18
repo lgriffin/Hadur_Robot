@@ -2159,6 +2159,10 @@ final class ShieldTableData {
             "gun.pass=1 sheldor.mini.Foilist 1.3.1", // +4.5
             "gun.pass=1 hope.mad.HadMatter .varBullSF", // +3.0
             "gun.pass=1 suh.mega.WaveSurferPG 1.06", // +1.9
+            // pc-inc-cap (BENCH-467, PR #2125): a power cap of 0.1 over R5's pass-rule gun line above; 24 fresh PC seeds at the live turn time,
+            // +11.76 v master (95% low end +8.97) and +11.80 v its A/A copy (+8.43), A/A -0.04 inside its band, live-match PASS; the cap of 0.15
+            // held too (+8.30) and is 3.46 below this one (low end +0.92).
+            "pow.cap=0.1 frst.Incognito 1.1", // +11.8
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
             // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
