@@ -155,6 +155,9 @@ final class RamSim {
             if (dir == 0) continue; // the reference's halt plan carries nothing (ablation), and a halted target dodges a lead aim
             for (int side = -1; side <= 1; side += 2) {
                 if (dir == 0 && side == 1) continue;
+                boolean two = (aimMask & 16) != 0;
+                for (int dir2 = two ? -1 : dir; dir2 <= (two ? 1 : dir); dir2 += 2) {
+                for (int side2 = two ? -1 : side; side2 <= (two ? 1 : side); side2 += 2) {
                 S me = me0.copy();
                 S en = en0.copy();
                 boolean contact = false;
@@ -163,8 +166,11 @@ final class RamSim {
                 int nextFire = Math.max(0, fireIn);
                 double hits = 0;
                 double lastTurn = 0;
-                int nz = dir != 0 ? dir : (me0.v < 0 ? -1 : 1);
                 for (int t = 0; t < horizon; t++) {
+                    boolean seg2 = two && t >= horizon / 2;
+                    int cdir = seg2 ? dir2 : dir;
+                    int cside = seg2 ? side2 : side;
+                    int nz = cdir != 0 ? cdir : (me0.v < 0 ? -1 : 1);
                     if (t == nextFire) {
                         for (int mode = 0; mode < 3; mode++) {
                             if ((aimMask & (1 << mode)) == 0) continue;
@@ -175,18 +181,18 @@ final class RamSim {
                     stepCharger(en, me, contact);
                     double bear = bearing(en.x, en.y, me.x, me.y);
                     double dist = Math.hypot(me.x - en.x, me.y - en.y);
-                    double want = bear + side * Math.max(0.7, 1.5 - dist / 400.0);
+                    double want = bear + cside * Math.max(0.7, 1.5 - dist / 400.0);
                     // smooth the heading the body TRAVELS along (the nose is opposite when backing)
                     if ((aimMask & 8) != 0) {
                         double w = want % (2 * Math.PI);
                         if (w < 0) w += 2 * Math.PI;
-                        want = fancy(w, 8.0, me.x, me.y, side);
+                        want = fancy(w, 8.0, me.x, me.y, cside);
                     } else {
-                        want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, side, 160.0);
+                        want = bf.wallSmoothing(new java.awt.geom.Point2D.Double(me.x, me.y), want, cside, 160.0);
                     }
                     if (nz < 0) want += Math.PI;
                     double hBefore = me.h;
-                    step(me, dir, norm(want - me.h));
+                    step(me, cdir, norm(want - me.h));
                     lastTurn = norm(me.h - hBefore);
                     if (t == 0) firstHeading = want;
                     for (java.util.Iterator<double[]> it = bullets.iterator(); it.hasNext();) {
@@ -215,6 +221,8 @@ final class RamSim {
                     out[1] = firstHeading;
                     bestDir = dir;
                     bestSide = side;
+                }
+                }
                 }
             }
         }
