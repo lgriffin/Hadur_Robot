@@ -858,7 +858,7 @@ public final class DuelController {
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
             bulletPower = Math.max(bulletPower, floor);
         }
-        // GUN-39: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
+        // GUN-43: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
         // least power that kills nor a POW-18 cap); the aim below then fires at the line.
         if (idleLine > 0 && enemiesTotal <= 1 && idleNow(time)) {
             double ip = idlePower;
@@ -970,6 +970,16 @@ public final class DuelController {
             gunCopy.tick(time);
             gunCopy.observe(round, myPos.x, myPos.y, myHead, myVel, enemyPos.x, enemyPos.y,
                 reading.shot() ? reading.corrected() : 0);
+        }
+        // GUN-43: the same scan with the roles swapped (the enemy is the target, we are the gun) joins the pass gun.
+        if (passGunOn && enemiesTotal <= 1) {
+            if (passGun == null) {
+                passGun = hadur117.core.physics.GunCopy.parse("pass;k=100;near=11;lag=1", battleField.width, battleField.height);
+            }
+            if (reading.shot()) passGun.ourShot();
+            passIndexByTime.put(time, passGun.size());
+            passGun.tick(time);
+            passGun.observe(round, enemyPos.x, enemyPos.y, enemyHead, enemyVel, myPos.x, myPos.y, 0);
         }
         if (reading.shot()) {
             // The drop shows on the scan after the shot, so the bullet left on an earlier
@@ -1231,6 +1241,35 @@ public final class DuelController {
     /** COPY-2: the bred copy of the enemy's gun the table names; null when off. */
     private hadur117.core.physics.GunCopy gunCopy;
 
+    /** GUN-43: the pass rule as our own gun (knob gun.pass); null until the first duel scan with the knob on. */
+    private hadur117.core.physics.GunCopy passGun;
+    private boolean passGunOn;
+    /** GUN-43: the pass gun's history index of each recent scan, by tick. */
+    private final java.util.LinkedHashMap<Long, Integer> passIndexByTime = new java.util.LinkedHashMap<Long, Integer>() {
+        @Override
+        protected boolean removeEldestEntry(java.util.Map.Entry<Long, Integer> eldest) {
+            return size() > 160;
+        }
+    };
+    /** GUN-43: our bullets in the air the pass gun is learning: {scan index, heading, power}. */
+    private final java.util.ArrayList<double[]> passShots = new java.util.ArrayList<>();
+
+    /**
+     * GUN-43: one of our bullets is gone. With {@code spoil} (it hit the enemy or met a bullet) the pass gun does
+     * not learn its wave; a miss only drops the record, so the list holds the bullets in the air alone.
+     */
+    private void passShotGone(double heading, double power, boolean spoil) {
+        if (passGun == null) return;
+        for (int i = 0; i < passShots.size(); i++) {
+            double[] b = passShots.get(i);
+            if (Math.abs(Angles.normalRelativeAngle(b[1] - heading)) < 1e-6 && Math.abs(b[2] - power) < 1e-6) {
+                if (spoil) passGun.spoil((int) b[0]);
+                passShots.remove(i);
+                return;
+            }
+        }
+    }
+
     /** COPY-3: tells the gun copy that this wave's bullet hit us or met ours. */
     private void spoilCopy(Wave wave) {
         if (gunCopy == null) return;
@@ -1324,11 +1363,11 @@ public final class DuelController {
     /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
     private double leadSlope = Double.NaN;
     private double leadBase = 0.1;
-    /** GUN-39: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
+    /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
     private double idlePower = 1.5;
 
-    /** GUN-39: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
+    /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
     private boolean idleNow(long now) {
         return idleLine > 0 && (roundEnemyShot == Long.MIN_VALUE || now - roundEnemyShot >= idleLine);
     }
@@ -1430,6 +1469,7 @@ public final class DuelController {
         // SHIELD-5: a bullet shot at an enemy bullet is no evidence about the enemy's aim.
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletHit();
             ourWindow.record(true);
@@ -1528,6 +1568,7 @@ public final class DuelController {
     public void bulletMissed(BotEvent.BulletMissed e, boolean ownOutcome) {
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
             ourWindow.record(false);
@@ -1549,6 +1590,7 @@ public final class DuelController {
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (shield != null) shield.onIntercepted(in.time(), e.enemyPower(), e.x(), e.y(), e.enemyHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), true);
         // SHIELD-1: in a duel, a bullet that meets ours may be a shield.
         if (ownOutcome && !shieldShot) {
             // SHIELD-3: an enemy that has not moved since the round began is a shield at once.
@@ -2070,6 +2112,8 @@ public final class DuelController {
         gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         // GUN-34: off (1) unless the line sets it.
         gunController.setPeakK((int) c.get(Knob.GUN_PEAK_K, 1));
+        // GUN-43: off (0) unless the line sets it.
+        passGunOn = c.get(Knob.GUN_PASS, 0) > 0;
         // GUN-35: off (0) unless the line sets it; from round 0 unless gun.sample-from names a later round.
         sampleT = c.get(Knob.GUN_SAMPLE_T, 0);
         sampleFrom = (int) c.get(Knob.GUN_SAMPLE_FROM, 0);
@@ -2567,6 +2611,14 @@ public final class DuelController {
             // MOVE-1: it leaves from here along the gun's heading this tick.
             moveController.ourBulletFired(new OurBullet(in.time(), in.location(), in.gunHeading(),
                 firedPower));
+            if (passGun != null) {
+                Integer at = passIndexByTime.get(in.time());
+                if (at != null) {
+                    passGun.shot(at, firedPower);
+                    passShots.add(new double[] {at, in.gunHeading(), firedPower});
+                    if (passShots.size() > 40) passShots.remove(0);
+                }
+            }
             if (aimCarriesJitter) aimJitter.shotFired();
         }
 
@@ -2601,6 +2653,17 @@ public final class DuelController {
                 }
             } else {
                 aimAngle = gunController.aim(lastGunWave, myNext, in.time(), shadow);
+            }
+            // GUN-43: the pass gun's answer for the bullet that leaves next tick, as an offset from the line to the
+            // enemy, replaces the main gun's angle once it has learnt a pass.
+            if (passGunOn && passGun != null && enemiesTotal <= 1) {
+                Integer at = passIndexByTime.get(in.time());
+                double angle = at == null ? Double.NaN : passGun.aim(at + 1, aimedBulletPower);
+                if (!Double.isNaN(angle)) {
+                    Point2D.Double target = lastGunWave.targetLocation;
+                    aimAngle = DiaUtils.absoluteBearing(myNext, target) + Angles.normalRelativeAngle(
+                        angle - DiaUtils.absoluteBearing(in.location(), target));
+                }
             }
         }
         // MIR-1: a mirror bot will be at the reflection of where our plan has us, a few

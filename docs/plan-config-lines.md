@@ -79,6 +79,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.k-div` | 5 to 20, whole | points in its view per neighbour (10) | none |
 | Gun | `gun.data-min` | 3 to 30, whole | points the main view needs before the gun aims by it (9) | none |
 | Gun | `gun.peak-k` | 1 to 12, whole | separate density peaks the main gun picks among by weight, per wave (1: best only) | none |
+| Gun | `gun.pass` | 0 or 1 | in a duel the pass rule (COPY-3), fed with the roles swapped so it learns from our own bullets that passed the enemy, gives the fire angle once it has learnt a pass (GUN-43) | none |
 | Gun | `gun.sample-t` | 0 to 1 | temperature the main gun draws its shot from its candidates at, weight (density / best) ^ (1 / T), per wave (0: best only) | none |
 | Gun | `gun.sample-from` | 0 to 34, whole | first round `gun.sample-t` plays; the best angle before it (0) | none |
 | Gun | `gun.learn-gate` | 0 to 2 | with `gun.sample-t` or `gun.peak-k`, spread the fired angle only once the best aim has out-scored the fired one by this margin over 40 waves (0, ungated) | none |

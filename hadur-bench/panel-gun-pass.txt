@@ -1,0 +1,7 @@
+# BENCH-463 pc-gun-pass: the six robots the pass-rule gun led on in the cloud, in fetch-opponents set form (name | role | jar).
+frst.Incognito 1.1 | gunpass | frst.Incognito_1.1.jar
+suh.mega.WaveSurferPG 1.06 | gunpass | suh.mega.WaveSurferPG_1.06.jar
+rampancy.Durandal 2.2d | gunpass | rampancy.Durandal_2.2d.jar
+justin.DemonicRage 3.20 | gunpass | justin.DemonicRage_3.20.jar
+EFD.AdvancedEFD 0.4.5a | gunpass | EFD.AdvancedEFD_0.4.5a.jar
+hope.mad.HadMatter .varBullSF | gunpass | hope.mad.HadMatter_.varBullSF.jar
