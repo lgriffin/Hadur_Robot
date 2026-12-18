@@ -165,6 +165,7 @@ public class Hadur extends TeamRobot {
             if (lastTickNanos >= 0) pending.add(0, new BotEvent.TickTime(lastTickNanos, TICK_ALLOWANCE_NANOS));
             BotInput in = input();
             // Only the guarded core call is timed: that is what the budget can change.
+            if (core != null && core.duel() != null && core.duel().refPlan()) core.duel().refPlanPut(RefDrive.takePlan());
             long start = System.nanoTime();
             BotOrders orders = guard.tick(in);
             lastTickNanos = System.nanoTime() - start;
@@ -172,8 +173,8 @@ public class Hadur extends TeamRobot {
             // REF-1: against an opponent a mov.ref line names, the reference drive orders the body (see execute()).
             if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
-        RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
-        RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
+            RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
+            RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
             apply(orders);
             execute();
         }

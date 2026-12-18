@@ -84,6 +84,14 @@ public final class RefDrive {
 
     /** REF-3: the drive leaves its plan's wave intervals for the duel's gun each turn. */
     private static boolean planOn;
+    private static double[][] pendingPlan = new double[0][];
+
+    /** REF-3: the plan the last turn left, taken once for the core. */
+    public static double[][] takePlan() {
+        double[][] p = pendingPlan;
+        pendingPlan = new double[0][];
+        return p;
+    }
 
     /**
      * REF-3: whether the drive publishes its plan to Hadur's gun (a {@code mov.ref-plan} line, Hadur's gun firing).
@@ -111,7 +119,7 @@ public final class RefDrive {
             out.add(new double[] {w.fireTime, w.power, Math.min(a, b), Math.max(a, b)});
         }
         out.sort((x, y) -> Double.compare(x[0], y[0]));
-        hadur117.core.RefPlanHook.put(out.toArray(new double[0][]));
+        pendingPlan = out.toArray(new double[0][]);
     }
 
     /**

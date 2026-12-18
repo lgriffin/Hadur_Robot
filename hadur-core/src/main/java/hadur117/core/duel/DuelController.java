@@ -1115,7 +1115,8 @@ public final class DuelController {
             // movement branches below stay out of it, and its gun, power and radar go on as usual.
             // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
             if (refPlanOn && !refAimOn) {
-                moveController.publishExternalPlan(hadur117.core.RefPlanHook.take());
+                moveController.publishExternalPlan(refPlanRecords);
+                refPlanRecords = new double[0][];
             }
         } else if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
@@ -1439,6 +1440,12 @@ public final class DuelController {
     private boolean refAimOn;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
+    private double[][] refPlanRecords = new double[0][];
+
+    /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
+    public void refPlanPut(double[][] records) {
+        refPlanRecords = records == null ? new double[0][] : records;
+    }
     private boolean refMayFire = true;
     private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
