@@ -1,6 +1,6 @@
 # Queue pc-pool-rebuild: progress
 
-Updated 2026-12-18 17:18:46 PC time (17:18 UTC), runner pid 121224.
+Updated 2026-12-18 17:33:59 PC time (17:33 UTC), runner pid 121224.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 9 min
@@ -34,28 +34,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**7853 of 9360 battles** (84%), 0 failed. Running 5.6 h, 1128 battles/h, about 1.3 h left (ends ~18:38 PC time). Last battle 0 min ago.
-Skipped turns a battle: 26.8 overall, first 100 22.6, last 100 26.8; engine disables 708.
+**8191 of 9360 battles** (88%), 0 failed. Running 5.9 h, 1114 battles/h, about 1.0 h left (ends ~18:36 PC time). Last battle 0 min ago.
+Skipped turns a battle: 26.8 overall, first 100 22.6, last 100 26.6; engine disables 725.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1569 | 0 | 80.17 | - | - | - | 20.9 |
-| aa | 1571 | 0 | 80.02 | -0.02 (156 robots) | ±0.03 | -0.07 .. +0.03 | 20.7 |
-| pq | 1574 | 0 | 84.11 | +0.51 (156 robots) | ±0.09 | +0.38 .. +0.65 | 37.1 |
-| rb | 1570 | 0 | 79.91 | -0.02 (156 robots) | ±0.05 | -0.10 .. +0.05 | 21.0 |
-| pp | 1569 | 0 | 84.01 | +0.50 (156 robots) | ±0.09 | +0.36 .. +0.64 | 34.3 |
+| c | 1635 | 0 | 80.16 | - | - | - | 20.8 |
+| aa | 1637 | 0 | 80.03 | -0.02 (156 robots) | ±0.03 | -0.06 .. +0.03 | 20.7 |
+| pq | 1639 | 0 | 84.10 | +0.51 (156 robots) | ±0.09 | +0.38 .. +0.65 | 37.1 |
+| rb | 1640 | 0 | 79.89 | -0.03 (156 robots) | ±0.05 | -0.10 .. +0.05 | 21.0 |
+| pp | 1640 | 0 | 84.00 | +0.50 (156 robots) | ±0.09 | +0.36 .. +0.64 | 34.5 |
 
 APS = mean difference over the robots read x 156 panel robots / 1217 pairings.
-A/A: aa - c -0.14 pts over 156 robots; 1% band ±0.29 (inside).
+A/A: aa - c -0.12 pts over 156 robots; 1% band ±0.29 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 7853 |
+| `fails 30` | halt | ok | 0 failed of 8191 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 200 over 24 arms c aa pq rb` | halt | ok | 29.2 a battle over the last 24 (first 24: 21.4) |
+| `skips 200 over 24 arms c aa pq rb` | halt | ok | 22.9 a battle over the last 24 (first 24: 21.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1507 battles unrun (about 1.3 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1169 battles unrun (about 1.0 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
