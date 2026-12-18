@@ -1,6 +1,6 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-18 18:53:21 PC time (18:53 UTC), runner pid 95564.
+Updated 2026-12-18 19:10:11 PC time (19:10 UTC), runner pid 73252.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -12,7 +12,6 @@ Updated 2026-12-18 18:53:21 PC time (18:53 UTC), runner pid 95564.
 ### Queue log (last lines)
 
 ```
-02:38:47 progress scan: 12428/14016 (89%) battles, 1588/h, ETA 1.0 h, 2 failed, skips 42.4/battle (last 100), aa -0.18, bm +0.19, bb +2.65
 03:09:06 progress scan: 13248/14016 (95%) battles, 1624/h, ETA 28 min, 2 failed, skips 42.5/battle (last 100), aa -0.23, bm +0.20, bb +2.66
 03:39:27 progress scan: 14009/14016 (100%) battles, 1504/h, ETA 0 min, 4 failed, skips 19.4/battle (last 100), aa -0.21, bm +0.21, bb +2.67
 04:09:39 progress scan: 14012/14016 (100%) battles, 6/h, ETA 40 min, 6 failed, skips 19.4/battle (last 100), aa -0.21, bm +0.21, bb +2.67
@@ -27,4 +26,5 @@ Updated 2026-12-18 18:53:21 PC time (18:53 UTC), runner pid 95564.
 18:53:21 read exit=1 in 6 s
 18:53:21 skip pr (after read, which has not finished exit=0)
 18:53:21 ALLDONE
+19:10:11 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 ```
