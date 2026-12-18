@@ -172,6 +172,9 @@ public class Aimer {
             bestInd = i;
           }
         }
+        if ((hadur117.ref.RefDrive.ABL & 131072) != 0) {
+          bestInd = 0; // ablation: never aim for a bullet shadow, take the model's best guessfactor
+        }
         pointGun(w, GFs.get(bestInd));
 
         isShadowing = Math.abs(GFs.get(bestInd) - GFs.get(0)) > 0.01;

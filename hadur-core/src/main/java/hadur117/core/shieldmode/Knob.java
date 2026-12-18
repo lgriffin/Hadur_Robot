@@ -44,7 +44,7 @@ public enum Knob {
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
     /** REF-3: a bit set of ablations of the reference drive's charger mode, for the bench (0 = none). */
-    MOV_REF_ABL("mov.ref-abl", 0, 131071, true),
+    MOV_REF_ABL("mov.ref-abl", 0, 262143, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
