@@ -173,6 +173,7 @@ public class Hadur extends TeamRobot {
             if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
         RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
+        RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
             apply(orders);
             execute();
         }

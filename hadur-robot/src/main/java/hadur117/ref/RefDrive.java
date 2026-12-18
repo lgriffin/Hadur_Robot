@@ -82,6 +82,38 @@ public final class RefDrive {
         aimOn = on;
     }
 
+    /** REF-3: the drive leaves its plan's wave intervals for the duel's gun each turn. */
+    private static boolean planOn;
+
+    /**
+     * REF-3: whether the drive publishes its plan to Hadur's gun (a {@code mov.ref-plan} line, Hadur's gun firing).
+     *
+     * @param on true while the plan goes to the gun
+     */
+    public static void setPlan(boolean on) {
+        planOn = on;
+    }
+
+    /**
+     * REF-3: the intervals the ported plan occupies on each wave in the air, as {@code {fireTime, power, low,
+     * high}} with the bearing interval in absolute radians, nearest wave first.
+     */
+    private static void publishPlan() {
+        java.util.Map<hadur117.ref.move.wave.MovementWave, hadur117.ref.utils.Range> ranges =
+            mover.surfer.planVisitRanges.ranges;
+        java.util.List<double[]> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<hadur117.ref.move.wave.MovementWave, hadur117.ref.utils.Range> e : ranges.entrySet()) {
+            hadur117.ref.move.wave.MovementWave w = e.getKey();
+            hadur117.ref.utils.Range gf = e.getValue();
+            if (w.isVirtual || gf.start > gf.end) continue;
+            double a = w.absoluteBearing + w.getOffset(gf.start);
+            double b = w.absoluteBearing + w.getOffset(gf.end);
+            out.add(new double[] {w.fireTime, w.power, Math.min(a, b), Math.max(a, b)});
+        }
+        out.sort((x, y) -> Double.compare(x[0], y[0]));
+        hadur117.core.RefPlanHook.put(out.toArray(new double[0][]));
+    }
+
     /**
      * REF-2: the power Hadur's policy chose, for the ported aimer.
      *
@@ -204,6 +236,7 @@ public final class RefDrive {
                 shielder.shield();
             } else {
                 mover.move();
+                if (planOn && !aimOn) publishPlan();
                 if (aimOn && aimer != null) {
                     aimer.aim();
                 } else {
