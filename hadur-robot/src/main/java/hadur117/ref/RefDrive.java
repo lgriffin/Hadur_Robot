@@ -53,6 +53,8 @@ public final class RefDrive {
     private static Aimer aimer;
     /** REF-2: the ported aimer fires too (a {@code mov.ref-aim} line), at {@link #hadurPower}. */
     private static boolean aimOn;
+    /** REF-4: whether the ported movement drives the body; false when only the ported aim runs. */
+    private static boolean bodyOn = true;
     /** REF-2: the bullet power Hadur's policy chose on the last scan; NaN when none. */
     private static double hadurPower = Double.NaN;
 
@@ -71,6 +73,16 @@ public final class RefDrive {
      */
     public static void setActive(boolean on) {
         active = on;
+    }
+
+    /**
+     * REF-4: whether the ported movement drives the body; false lets Hadur's own movement drive while only the
+     * ported aim runs (a {@code gun.ref-aim} line).
+     *
+     * @param on true while a {@code mov.ref} line holds
+     */
+    public static void setBody(boolean on) {
+        bodyOn = on;
     }
 
     /**
@@ -167,6 +179,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passBody() {
+        if (!bodyOn) return !inRef;
         return inRef == active;
     }
 
@@ -243,7 +256,7 @@ public final class RefDrive {
             if (strategy.shield) {
                 shielder.shield();
             } else {
-                mover.move();
+                if (bodyOn) mover.move();
                 if (planOn && !aimOn) publishPlan();
                 if (aimOn && aimer != null) {
                     aimer.aim();
@@ -274,7 +287,7 @@ public final class RefDrive {
             strategy = new Strategy(bot, gs, waveManager, true);
             mover = new Mover(bot, strategy);
             shielder = new Shielder(bot, gs, waveManager.movementWaves);
-            aimer = new Aimer(bot, strategy, mover, false);
+            aimer = new Aimer(bot, strategy, bodyOn ? mover : null, false);
         }
         gs.onRoundStart();
         waveManager.onRoundStart();

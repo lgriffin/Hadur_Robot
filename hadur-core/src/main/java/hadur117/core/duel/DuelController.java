@@ -417,7 +417,16 @@ public final class DuelController {
      * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
      */
     public boolean refAim() {
-        return refOn && refAimOn && !ghostOn && (shield == null || !shield.active());
+        return ((refOn && refAimOn) || refAimOnly) && !ghostOn && (shield == null || !shield.active());
+    }
+
+    /**
+     * REF-4: whether the reference aim fires on its own, with Hadur's movement driving the body.
+     *
+     * @return true when {@code gun.ref-aim} is set and no {@code mov.ref} line holds, one on one
+     */
+    public boolean refAimOnly() {
+        return refAimOnly;
     }
 
     /**
@@ -455,6 +464,7 @@ public final class DuelController {
         refOn = false;
         refAimOn = false;
         refPlanOn = false;
+        refAimOnly = false;
     }
 
     /**
@@ -1438,6 +1448,7 @@ public final class DuelController {
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
     private boolean refAimOn;
+    private boolean refAimOnly;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private double[][] refPlanRecords = new double[0][];
@@ -2189,6 +2200,7 @@ public final class DuelController {
         ghostOn = c.on(Knob.MOV_GHOST, false);
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
+        refAimOnly = !refOn && enemiesTotal <= 1 && c.on(Knob.GUN_REF_AIM, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
