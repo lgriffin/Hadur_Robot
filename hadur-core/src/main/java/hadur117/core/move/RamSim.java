@@ -233,6 +233,7 @@ final class RamSim {
                     / Math.max(0.05, restrictOn ? wallRestriction(en0.x, en0.y, me.x, me.y, 9.0) : 1.0);
                 score *= 1.0 + hits;
                 if ((aimMask & 128) != 0) score *= 1.0 + 0.15 * ctTicks;
+                if ((aimMask & 256) != 0 && Math.abs(me0.v) >= 3.0 && dir != (me0.v < 0 ? -1 : 1)) score *= 2.0;
                 if (lastDir != 0 && (dir != lastDir || side != lastSide)) score *= 1.0 + hysteresis;
                 if (score < best) {
                     best = score;
