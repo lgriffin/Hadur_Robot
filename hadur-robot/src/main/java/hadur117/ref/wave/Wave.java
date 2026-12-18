@@ -256,13 +256,13 @@ public class Wave {
     double distance = state.location.distance(source);
 
     if (radius <= 0) {
-      return new Foam(MIDAIR, null);
+      return FOAM_MIDAIR;
     }
     if (nextRadius < distance - Geom.MAX_BOT_HALF_WIDTH) {
-      return new Foam(MIDAIR, null);
+      return FOAM_MIDAIR;
     }
     if (radius > distance + Geom.MAX_BOT_HALF_WIDTH) {
-      return new Foam(PASSED, null);
+      return FOAM_PASSED;
     }
 
     double[] radiusSq_nextRadiusSq = new double[] {
@@ -274,11 +274,12 @@ public class Wave {
 
     for (int i = 0; i < 2; i++) {
       for (int j = 0; j < 2; j++) {
-        Point2D.Double corner = new Point2D.Double(xBounds[i], yBounds[j]);
-        double cornerDistance = corner.distanceSq(source);
+        double cornerDx = xBounds[i] - source.x;
+        double cornerDy = yBounds[j] - source.y;
+        double cornerDistance = cornerDx * cornerDx + cornerDy * cornerDy;
         if (cornerDistance >= radiusSq_nextRadiusSq[0] &&
             cornerDistance <= radiusSq_nextRadiusSq[1]) {
-          intercepts.add(corner);
+          intercepts.add(new Point2D.Double(xBounds[i], yBounds[j]));
         }
         if (cornerDistance > maxCornerDistanceSq) {
           maxCornerDistanceSq = cornerDistance;
@@ -287,7 +288,7 @@ public class Wave {
     }
 
     if (radius > Math.sqrt(maxCornerDistanceSq)) {
-      return new Foam(PASSED, null);
+      return FOAM_PASSED;
     }
 
     for (int beforeTick = 0; beforeTick < 2; beforeTick++) {
@@ -309,7 +310,7 @@ public class Wave {
     }
 
     if (intercepts.isEmpty()) {
-      return new Foam(MIDAIR, null);
+      return FOAM_MIDAIR;
     }
 
     Range range = new Range();
@@ -319,6 +320,10 @@ public class Wave {
     return new Foam(nextRadius > Math.sqrt(maxCornerDistanceSq) ?
         WILL_PASS_THIS_TICK: BREAKING, range);
   }
+
+  /** The two results that carry no hit range; Foam is immutable, so they are shared. */
+  private static final Foam FOAM_MIDAIR = new Foam(MIDAIR, null);
+  private static final Foam FOAM_PASSED = new Foam(PASSED, null);
 
   public static class Foam {
     public final int status;

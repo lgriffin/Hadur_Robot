@@ -10,6 +10,12 @@ final class SymbolHistory {
   private final char[] buf;
   private int start;
   private int len;
+  // A String copy of the history for the vectorised String.indexOf, rebuilt at most every
+  // SNAPSHOT_EVERY pushes; the newest `age` symbols are then missing from it, which the search
+  // allows for (a search never starts inside the newest 64 symbols).
+  private static final int SNAPSHOT_EVERY = 32;
+  private String snap;
+  private int age;
 
   SymbolHistory(int max) {
     this.max = max;
@@ -34,6 +40,7 @@ final class SymbolHistory {
     }
     buf[--start] = c;
     len = Math.min(len + 1, max);
+    age++;
   }
 
   /** Same result as {@code history.indexOf(pattern.substring(0, plen), from)} on the String form. */
@@ -46,6 +53,17 @@ final class SymbolHistory {
     }
     if (plen == 0) {
       return Math.min(from, len);
+    }
+    if (from >= age) {
+      if (snap == null || age >= SNAPSHOT_EVERY) {
+        snap = new String(buf, start, len);
+        age = 0;
+      }
+      int at = snap.indexOf(pattern.substring(0, plen), from - age);
+      if (at < 0 || at + age + plen > len) {
+        return -1;
+      }
+      return at + age;
     }
     int last = len - plen;
     char first = pattern.charAt(0);
