@@ -1,5 +1,3 @@
-# BENCH-465 pc-gun-pass-b: two more robots the pass-rule gun holds on in the cloud and two that leaned on the first card, in fetch-opponents set form (name | role | jar).
-rsalesc.roborio.Roborio 1.2.4 | gunpass | rsalesc.roborio.Roborio_1.2.4.jar
+# BENCH-465 pc-gun-pass-b: CHCl3, which the pass-rule gun holds on in the cloud, and Durandal, which leaned on the first card, in fetch-opponents set form (name | role | jar). Roborio and DemonicRage left the panel when master took the reference drive with its aim on them (the pass gun is silent there).
 fromHell.CHCl3 1.4.2 | gunpass | fromHell.CHCl3_1.4.2.jar
 rampancy.Durandal 2.2d | gunpass | rampancy.Durandal_2.2d.jar
-justin.DemonicRage 3.20 | gunpass | justin.DemonicRage_3.20.jar
