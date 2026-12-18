@@ -83,3 +83,4 @@
 23:35:52 watching scan: 4 stop rule(s)
 23:35:54 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
 23:36:54 progress scan: 7016/14016 (50%) battles, 0 failed, aa -0.35, bm -0.47, bb -0.24
+00:07:08 progress scan: 8069/14016 (58%) battles, 2144/h, ETA 2.8 h, 0 failed, skips 20.8/battle (last 100), aa -0.01, bm +0.30, bb +2.91
