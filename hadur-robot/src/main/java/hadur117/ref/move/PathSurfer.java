@@ -133,7 +133,7 @@ public class PathSurfer {
       if (sd < 100) { swerveStay++; } else { swerveStay = 0; swerveHold = 0; }
       if (swerveStay > 25 && swerveHold == 0 && swerveStay % 40 == 26) {
         swerveHold = 6;
-        double cx = BattleField.INSTANCE.getWidth() / 2, cy = BattleField.INSTANCE.getHeight() / 2;
+        double cx = BattleField.INSTANCE.getCenter().x, cy = BattleField.INSTANCE.getCenter().y;
         double away = Math.atan2(gs.myState.location.x - gs.enemyState.location.x, gs.myState.location.y - gs.enemyState.location.y);
         double toC = Math.atan2(cx - gs.myState.location.x, cy - gs.myState.location.y);
         swerveSide = Utils.normalRelativeAngle(toC - away) >= 0 ? 1 : -1;
