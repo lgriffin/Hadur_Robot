@@ -22,7 +22,7 @@ class PcFireLatePlanTest {
 
     @Test
     @Tag("BENCH-464")
-    @DisplayName("pc-fire-late: c, aa and shd.fire-late=2 on the shield-list panel less Fenrir 0.36l, 6 seeds, after the live-match check and a pilot; a results PR")
+    @DisplayName("pc-fire-late: c, aa and shd.fire-late=2 on the shield-list panel less Fenrir 0.36l and Hyperion 0.8, 6 seeds, after the live-match check and a pilot; a results PR")
     void screenCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-fire-late.queue"));
         String version = Files.readString(Path.of("../hadur-robot/pom.xml"))
@@ -31,6 +31,7 @@ class PcFireLatePlanTest {
         List<String> panel = names("panel-fire-late.txt");
         assertEquals(panel.size(), new HashSet<>(panel).size(), "no robot twice");
         assertTrue(!panel.contains("bvh.fnr.Fenrir 0.36l"), "Fenrir 0.36l is left out");
+        assertTrue(!panel.contains("mue.Hyperion 0.8"), "Hyperion 0.8 is left out");
         assertEquals(panel.stream().map(n -> "shd.fire-late=2 " + n).toList(), names("plans/fire-late-lines.txt"), "every panel robot gets the rule, only it");
         List<String> listed = names("panel-shield-listed-321.txt");
         for (String n : panel) assertTrue(listed.contains(n), n + " is on the shield list");
