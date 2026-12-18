@@ -309,14 +309,14 @@ public class PathSurfer {
     }
 
     private void addChildren() {
-      if (depth == 3) {  // maximum search depth
+      if (depth == 3 || (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 8192) != 0 && depth == 2)) {  // maximum search depth
         return;
       }
       MovementWave nextSurfWave = s.getSurfWave();
       if (nextSurfWave == null && depth > 0) {  // no waves left to surf
         return;
       }
-      if (depth == 2) {  // approximate search on third wave
+      if (depth == 2 || (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 4096) != 0 && depth == 1)) {  // approximate search on third wave
         if (!nextSurfWave.isVirtual) {
           children.add(new Node(this, nextSurfWave));
         }
