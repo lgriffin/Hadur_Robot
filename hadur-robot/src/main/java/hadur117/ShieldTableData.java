@@ -2172,13 +2172,30 @@ final class ShieldTableData {
             "mov.ref=1 as.xbots 1.0",
             "mov.ref=1 pmc.SniperBot 1.0",
             // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
-            "mov.flat-at=1 ags.Midboss 1q.fast", // own-code flattener views from the first hits, level with the reference mover
-            "mov.flat-at=1 zen.Mirage 0.9.5", // own-code flattener views from the first hits, level with the reference mover
+            "mov.ref=1 ags.Midboss 1q.fast", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
+            "mov.ref=1 zen.Mirage 0.9.5", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
             "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits, level with the reference mover
-            "mov.ref=1 cs.Nene 1.1.0",
-            "mov.flat-at=1 dft.Cardigan 1.09", // own-code flattener views from the first hits, level with the reference mover
-            "mov.flat-at=1 mn.Combat 3.25.0", // own-code flattener views from the first hits, level with the reference mover
-            "mov.flat-at=1 ebo.Tahoe 1.1.79", // own-code flattener views from the first hits, level with the reference mover
+            "mov.ref=1,mov.ref-aim=1 cs.Nene 1.1.0", // pc-pair1 (24 PC seeds): the reference drive moves and aims, +5.6 v master
+            "mov.ref=1 dft.Cardigan 1.09", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
+            "mov.ref=1 mn.Combat 3.25.0", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
+            "mov.ref=1 ebo.Tahoe 1.1.79", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
+            // REF-2 aim pair on sixteen more learners (pc-pair1, 24 PC seeds v master and its A/A copy, pooled +8.3): the reference drive moves and aims at the power Hadur chose
+            "mov.ref=1,mov.ref-aim=1 abc.Shadow 3.83c",
+            "mov.ref=1,mov.ref-aim=1 kc.serpent.WaveSerpent 2.11",
+            "mov.ref=1,mov.ref-aim=1 dsekercioglu.mega.Raven 3.56j8",
+            "mov.ref=1,mov.ref-aim=1 cb.fire.Firestarter 2.0f",
+            "mov.ref=1,mov.ref-aim=1 jk.precise.Wintermute 0.8",
+            "mov.ref=1,mov.ref-aim=1 kc.micro.Needle 0.101",
+            "mov.ref=1,mov.ref-aim=1 sadoner.killer 0.2",
+            "mov.ref=1,mov.ref-aim=1 cs.s2.Seraphim 2.4.0",
+            "mov.ref=1,mov.ref-aim=1 dft.Immortal 1.40",
+            "mov.ref=1,mov.ref-aim=1 ags.rougedc.RougeDC willow",
+            "mov.ref=1,mov.ref-aim=1 jkong.JKHydra 1.4",
+            "mov.ref=1,mov.ref-aim=1 voidious.Diamond 1.8.22",
+            "mov.ref=1,mov.ref-aim=1 lxx.Tomcat 3.68",
+            "mov.ref=1,mov.ref-aim=1 zyx.mega.YersiniaPestis 3.0",
+            "mov.ref=1,mov.ref-aim=1 pc.Wavelet 1.5",
+            "mov.ref=1,mov.ref-aim=1 davidalves.PhoenixOS 1.1",
         };
     }
 }
