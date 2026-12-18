@@ -1,0 +1,48 @@
+# 1v1, cloud locks to the PC (BENCH-467): the reference mover (mov.ref=1) on 22 robots where it held under our gun in pc-transplant-2 (PR 2115): 16 that master now carries as lines (PR 2121) and 6 on the shield list; 24 fresh seeds at the live turn time.
+# Arms: c and aa are two A/A copies of master with the 16 lines set to mov.ref=0 (master before 2121); rf is master (the 16 on mov.ref=1; the six shield robots as master has them); sm is master plus mov.ref=1 on the six with the shield on; so is the same six off the shield list (slistdrop), the reference mover driving from round 0.
+# Reads: rf v c and aa is the gain of the 16 lines and of nothing else (the six are identical to master in rf); sm v c and aa is the mover with the shield on; so v c and aa is the mover with the shield off, and so v sm says whether the shield is what blocks the gain (Musashi +11.7 v master as a hybrid). A robot's line ships only if its own PC read is above zero v c and v aa.
+# Cause: pc-transplant-2 read the bench hybrid (the reference mover under our gun, power and radar), not the port; on shield-list robots our shield drives the body first, so the line may not reproduce the hybrid there. Cloud reads: 16 holders +0.7 to +8.2 v master (mean +3.2, about +0.043 APS), six shield robots +0.7 to +11.7.
+# Known risk: skipped turns (the reference drive adds cost; pc-ref1 ran 25 a battle v 17 for its control). The skips rule watches the lock; the PC read at the live turn time decides.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: the lines name 22 robots; every other robot, team and melee play bit for bit as master.
+#   - Cause: stated above, from a 12-seed PC read with an A/A copy on every robot.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 200+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# Start it once the PC is free:
+#   git checkout master ; git pull
+#   .\queue.ps1 run pc-ref3 --fresh
+# A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
+# 124 live-match battles and 22 robots x 5 arms x 24 = 2640 lock battles: 124 + 2640 = 2764. Allow 1.5 hours.
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-ref3
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "mov.ref=1 mb.Monte 0.1.0" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/ref3-off.cfg CONFIG_SUFFIX=nc bash ./build-ablation.sh cfglist && CONFIG=plans/ref3-off.cfg CONFIG_SUFFIX=na bash ./build-ablation.sh cfglist && CONFIG=plans/ref3-shield.cfg CONFIG_SUFFIX=sm bash ./build-ablation.sh cfglist && SHIELD_DROP=plans/ref3-drop.txt CONFIG=plans/ref3-shield.cfg CONFIG_SUFFIX=so bash ./build-ablation.sh slistdrop,cfglist && for s in nc na sm mdso; do test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-ref3.txt && for j in $(grep -hv "^#" panel-ref3.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-ref3-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ref3-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+lock | ./bench-top20.sh ${C} ${P} --set panel-ref3.txt --seeds 24 --seed-base 1600000 --arms plans/pc-ref3.arms --out ${W} --label pc-ref3 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 200 over 24
+  stop: stall 30m
+
+gate | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-ref3.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','rf','sm','so') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref3-lock.md && grep -q 'the run stands' ${OUT}/$(date +%Y-%m-%d)_pc-ref3-lock.md && python3 ../data/tools/mode_table.py ${W}/arms.tsv --margin 0 --out-tsv ${OUT}/pc-ref3-lock-pick.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-ref3-lock-pick.md && python3 tools/per_robot.py ${W}/arms.tsv --arms rf sm so --out ${OUT}/$(date +%Y-%m-%d)_pc-ref3-lock-per-robot.md --out-tsv ${OUT}/pc-ref3-lock-per-robot.tsv && awk -F"\t" -v OFS="\t" 'NR==1 {print; next} $1=="sm" {$1="c"; print; next} $1=="so" {$1="x"; print}' ${W}/arms.tsv > ${W}/arms-so-v-sm.tsv && python3 tools/per_robot.py ${W}/arms-so-v-sm.tsv --arms x --out ${OUT}/$(date +%Y-%m-%d)_pc-ref3-lock-so-v-sm.md --out-tsv ${OUT}/pc-ref3-lock-so-v-sm.tsv
+  after: lock
+
+pr | bash tools/open_results_pr.sh claude/pc-ref3-results "1v1 cloud locks, reference mover on 16 shipped lines and 6 shield-list robots, 24 fresh PC seeds" ${OUT}/pc-ref3-livematch.md ${OUT}/*_pc-ref3-*.md ${OUT}/pc-ref3-lock-per-robot.tsv ${OUT}/pc-ref3-lock-so-v-sm.tsv $(find ${OUT} -maxdepth 1 -name 'pc-ref3-lock-pick.tsv' -size +0c)
+  after: gate

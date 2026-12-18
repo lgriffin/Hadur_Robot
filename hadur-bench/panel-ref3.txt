@@ -1,0 +1,23 @@
+# 1v1 cloud locks (BENCH-467): the reference mover on 22 robots where it held under our gun in pc-transplant-2: 16 that now carry mov.ref=1 and 6 on the shield list (mover with the shield on, and mover with the shield off); 24 fresh PC seeds
+GarmBox.Oranges 1.0.1 | ref3-line | GarmBox.Oranges_1.0.1.jar
+ary.nano.ColorNanoP 1.1 | ref3-line | ary.nano.ColorNanoP_1.1.jar
+axeBots.HataMoto 3.09 | ref3-line | axeBots.HataMoto_3.09.jar
+bts.mega.Gnarly 1.4 | ref3-line | bts.mega.Gnarly_1.4.jar
+dft.Calliope 5.6 | ref3-line | dft.Calliope_5.6.jar
+exauge.Leopard 1.1.019 | ref3-line | exauge.Leopard_1.1.019.jar
+hamilton.Hamilton 1.0 | ref3-line | hamilton.Hamilton_1.0.jar
+jcz.linio.Linio 2.0.H | ref3-line | jcz.linio.Linio_2.0.H.jar
+jk.nano.Machete 2.0 | ref3-line | jk.nano.Machete_2.0.jar
+josago.Jorgito 0.16 | ref3-line | josago.Jorgito_0.16.jar
+kinsen.nano.Senticous 1.0 | ref3-line | kinsen.nano.Senticous_1.0.jar
+lrem.micro.FalseProphet Alpha | ref3-line | lrem.micro.FalseProphet_Alpha.jar
+mb.Monte 0.1.0 | ref3-line | mb.Monte_0.1.0.jar
+rampancy.Durandal 2.2d | ref3-line | rampancy.Durandal_2.2d.jar
+romz.robot.Test 0.1.0 | ref3-line | romz.robot.Test_0.1.0.jar
+suzushin7.nano.Galaxy03 1.01 | ref3-line | suzushin7.nano.Galaxy03_1.01.jar
+Krabb.krabby.Krabby 1.18b | ref3-shield | Krabb.krabby.Krabby_1.18b.jar
+alpha.BlackIce 1.0 | ref3-shield | alpha.BlackIce_1.0.jar
+axeBots.Musashi 2.18 | ref3-shield | axeBots.Musashi_2.18.jar
+cuoq.Kakera 1.0 | ref3-shield | cuoq.Kakera_1.0.jar
+nz.jdc.nano.NeophytePRAL 1.4 | ref3-shield | nz.jdc.nano.NeophytePRAL_1.4.jar
+wiki.nano.RaikoNano 1.1 | ref3-shield | wiki.nano.RaikoNano_1.1.jar
