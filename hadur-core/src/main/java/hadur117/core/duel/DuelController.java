@@ -1254,13 +1254,16 @@ public final class DuelController {
     /** GUN-43: our bullets in the air the pass gun is learning: {scan index, heading, power}. */
     private final java.util.ArrayList<double[]> passShots = new java.util.ArrayList<>();
 
-    /** GUN-43: our bullet hit the enemy or met a bullet, so the pass gun does not learn its wave. */
-    private void spoilPassGun(double heading, double power) {
+    /**
+     * GUN-43: one of our bullets is gone. With {@code spoil} (it hit the enemy or met a bullet) the pass gun does
+     * not learn its wave; a miss only drops the record, so the list holds the bullets in the air alone.
+     */
+    private void passShotGone(double heading, double power, boolean spoil) {
         if (passGun == null) return;
         for (int i = 0; i < passShots.size(); i++) {
             double[] b = passShots.get(i);
             if (Math.abs(Angles.normalRelativeAngle(b[1] - heading)) < 1e-6 && Math.abs(b[2] - power) < 1e-6) {
-                passGun.spoil((int) b[0]);
+                if (spoil) passGun.spoil((int) b[0]);
                 passShots.remove(i);
                 return;
             }
@@ -1466,7 +1469,7 @@ public final class DuelController {
         // SHIELD-5: a bullet shot at an enemy bullet is no evidence about the enemy's aim.
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
-        spoilPassGun(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletHit();
             ourWindow.record(true);
@@ -1565,6 +1568,7 @@ public final class DuelController {
     public void bulletMissed(BotEvent.BulletMissed e, boolean ownOutcome) {
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
             ourWindow.record(false);
@@ -1586,7 +1590,7 @@ public final class DuelController {
         boolean shieldShot = shield != null && shield.ownBulletResolved(e.power(), e.bulletHeading());
         if (shield != null) shield.onIntercepted(in.time(), e.enemyPower(), e.x(), e.y(), e.enemyHeading());
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
-        spoilPassGun(e.bulletHeading(), e.power());
+        passShotGone(e.bulletHeading(), e.power(), true);
         // SHIELD-1: in a duel, a bullet that meets ours may be a shield.
         if (ownOutcome && !shieldShot) {
             // SHIELD-3: an enemy that has not moved since the round began is a shield at once.
@@ -2652,7 +2656,7 @@ public final class DuelController {
             }
             // GUN-43: the pass gun's answer for the bullet that leaves next tick, as an offset from the line to the
             // enemy, replaces the main gun's angle once it has learnt a pass.
-            if (passGun != null && enemiesTotal <= 1) {
+            if (passGunOn && passGun != null && enemiesTotal <= 1) {
                 Integer at = passIndexByTime.get(in.time());
                 double angle = at == null ? Double.NaN : passGun.aim(at + 1, aimedBulletPower);
                 if (!Double.isNaN(angle)) {
