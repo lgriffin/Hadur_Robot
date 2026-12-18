@@ -1,4 +1,4 @@
-# panel-surfed-screen: every third robot of panel-surfed-pool.txt sorted by the 11 Dec damage-taken gap (largest first): 52 robots spanning every gap size, the cloud size of the pool (about 3 h at 3 arms x 6 seeds on a 4-core box).
+# panel-surfed-screen: every third robot of panel-surfed-pool.txt sorted by the 11 Dec damage-taken gap (largest first): 51 robots (Seraphim 2.4.0 dropped, no jar) spanning every gap size, the cloud size of the pool (the pm1 run used 3 arms x 3 seeds on a 4-core box).
 jkong.JKHydra 1.4 | cover | jkong.JKHydra_1.4.jar
 oog.mega.saguaro.Saguaro 1.1.4 | learner | oog.mega.saguaro.Saguaro_1.1.4.jar
 zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
