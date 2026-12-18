@@ -1,6 +1,6 @@
 # Queue pc-pool-rebuild: progress
 
-Updated 2026-12-18 14:32:40 PC time (14:32 UTC), runner pid 121224.
+Updated 2026-12-18 14:47:47 PC time (14:47 UTC), runner pid 121224.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 9 min
@@ -34,33 +34,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### lock
 
-**4262 of 9360 battles** (46%), 0 failed. Running 2.8 h, 1434 battles/h, about 3.6 h left (ends ~18:05 PC time). Last battle 0 min ago.
-Skipped turns a battle: 24.7 overall, first 100 22.6, last 100 26.9; engine disables 308.
+**4619 of 9360 battles** (49%), 0 failed. Running 3.1 h, 1438 battles/h, about 3.3 h left (ends ~18:05 PC time). Last battle 0 min ago.
+Skipped turns a battle: 24.9 overall, first 100 22.6, last 100 25.5; engine disables 343.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 852 | 0 | 80.35 | - | - | - | 19.0 |
-| aa | 853 | 0 | 80.16 | -0.02 (156 robots) | ±0.04 | -0.09 .. +0.04 | 19.1 |
-| pq | 856 | 0 | 84.18 | +0.50 (156 robots) | ±0.09 | +0.36 .. +0.64 | 33.7 |
-| rb | 852 | 0 | 79.82 | -0.06 (156 robots) | ±0.06 | -0.15 .. +0.04 | 19.4 |
-| pp | 849 | 0 | 84.12 | +0.50 (156 robots) | ±0.09 | +0.35 .. +0.64 | 32.3 |
+| c | 925 | 0 | 80.32 | - | - | - | 19.1 |
+| aa | 923 | 0 | 80.10 | -0.03 (156 robots) | ±0.04 | -0.09 .. +0.03 | 19.2 |
+| pq | 922 | 0 | 84.20 | +0.51 (156 robots) | ±0.09 | +0.37 .. +0.65 | 34.2 |
+| rb | 923 | 0 | 79.83 | -0.05 (156 robots) | ±0.06 | -0.14 .. +0.04 | 19.3 |
+| pp | 926 | 0 | 84.08 | +0.50 (156 robots) | ±0.09 | +0.36 .. +0.64 | 32.5 |
 
 APS = mean difference over the robots read x 156 panel robots / 1217 pairings.
-A/A: aa - c -0.19 pts over 156 robots; 1% band ±0.40 (inside).
+A/A: aa - c -0.22 pts over 156 robots; 1% band ±0.38 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 4262 |
+| `fails 30` | halt | ok | 0 failed of 4619 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 200 over 24 arms c aa pq rb` | halt | ok | 27.0 a battle over the last 24 (first 24: 21.4) |
+| `skips 200 over 24 arms c aa pq rb` | halt | ok | 25.2 a battle over the last 24 (first 24: 21.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 5098 battles unrun (about 3.6 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 4741 battles unrun (about 3.3 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:30:31 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 11:30:31 start prep
 11:30:33 progress pushed to origin claude/pc-pool-rebuild-progress (every 15 min)
 11:33:45 prep exit=0 in 193 s
@@ -75,4 +74,5 @@ Stopping now would leave 5098 battles unrun (about 3.6 h); every battle already 
 13:05:33 progress lock: 2105/9360 (22%) battles, 1464/h, ETA 5.0 h, 0 failed, skips 20.6/battle (last 100), aa -0.08, pq +0.49, rb -0.06, pp +0.49
 13:35:57 progress lock: 2846/9360 (30%) battles, 1474/h, ETA 4.4 h, 0 failed, skips 25.7/battle (last 100), aa -0.06, pq +0.51, rb -0.05, pp +0.50
 14:06:23 progress lock: 3631/9360 (39%) battles, 1558/h, ETA 3.7 h, 0 failed, skips 25.5/battle (last 100), aa -0.03, pq +0.50, rb -0.05, pp +0.49
+14:36:41 progress lock: 4374/9360 (47%) battles, 1476/h, ETA 3.4 h, 0 failed, skips 26.2/battle (last 100), aa -0.03, pq +0.51, rb -0.05, pp +0.50
 ```
