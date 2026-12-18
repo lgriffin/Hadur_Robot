@@ -1,6 +1,6 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-18 19:10:13 PC time (19:10 UTC), runner pid 73252.
+Updated 2026-12-18 19:37:04 PC time (19:37 UTC), runner pid 166844.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -12,8 +12,6 @@ Updated 2026-12-18 19:10:13 PC time (19:10 UTC), runner pid 73252.
 ### Queue log (last lines)
 
 ```
-04:39:00 start read
-04:40:09 read exit=1 in 68 s
 04:40:09 skip pr (after read, which has not finished exit=0)
 04:40:09 ALLDONE
 18:53:14 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
@@ -27,4 +25,6 @@ Updated 2026-12-18 19:10:13 PC time (19:10 UTC), runner pid 73252.
 19:10:13 read exit=1 in 1 s
 19:10:13 skip pr (after read, which has not finished exit=0)
 19:10:13 ALLDONE
+19:10:14 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
+19:37:04 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 ```
