@@ -644,9 +644,13 @@ public final class RamEscape {
         simLastFire = fireTime;
         simLastPower = power;
         if (ramSim == null) ramSim = new RamSim(battleField, sim > 1 ? sim : RamSim.HORIZON);
-        ramSim.real.add(new double[] {enemyX, enemyY,
-            ramSim.aimAt(enemyX, enemyY, new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity), power),
-            Rules.getBulletSpeed(power), me.time - fireTime, fireTime});
+        boolean allModes = (simAim & 64) != 0;
+        for (int rm = 0; rm < 3; rm++) {
+            if (!allModes && rm != 2) continue;
+            ramSim.real.add(new double[] {enemyX, enemyY,
+                ramSim.aimAt(enemyX, enemyY, new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity), power, rm),
+                Rules.getBulletSpeed(power), me.time - fireTime, fireTime, allModes ? 1.0 / 3.0 : 1.0});
+        }
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
