@@ -1,0 +1,4 @@
+gun.pass=1 rsalesc.roborio.Roborio 1.2.4
+gun.pass=1 fromHell.CHCl3 1.4.2
+gun.pass=1 rampancy.Durandal 2.2d
+gun.pass=1 justin.DemonicRage 3.20
