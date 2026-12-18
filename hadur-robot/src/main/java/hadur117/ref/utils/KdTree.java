@@ -272,6 +272,25 @@ public class KdTree<T> {
     }
 
     /**
+     * {@link #pointDist} that stops adding once the sum has reached {@code bound}: the result is the exact
+     * distance when it is below {@code bound}, and some value at or above {@code bound} otherwise. The heap
+     * keeps a point only when its distance is below its worst kept distance, so what is kept is unchanged.
+     */
+    private double pointDistBelow(double[] p1, double[] p2, double bound) {
+        double d = 0.0;
+        for (int i = 0; i < p1.length; i++) {
+            double diff = p1[i] - p2[i];
+            if (!Double.isNaN(diff)) {
+                d += Math.abs(diff);
+                if (d >= bound) {
+                    return d;
+                }
+            }
+        }
+        return d;
+    }
+
+    /**
      * The Manhattan distance from {@code point} to the nearest point of the box {@code [min, max]}: zero on
      * an axis where the point lies within the box. A box further than the current k-th best is skipped.
      */
@@ -355,7 +374,7 @@ public class KdTree<T> {
                         }
                     } else {
                         for (int i = 0; i < cursor.locationCount; i++) {
-                            double dist = root.pointDist(cursor.locations[i], location);
+                            double dist = root.pointDistBelow(cursor.locations[i], location, resultHeap.getMaxDist());
                             resultHeap.addValue(dist, cursor.data[i]);
                         }
                     }
