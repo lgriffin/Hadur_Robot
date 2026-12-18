@@ -663,6 +663,13 @@ class Runner:
         secs = int(time.time() - act.started)
         suffix = f" ({reason})" if reason else ""
         log(self.paths, f"{name} exit={code} in {secs} s{suffix}")
+        if code not in (0, None) and reason is None:
+            # The step's own words (its error, the failing test) go to the console and the queue log, not only its step log.
+            try:
+                for line in self.paths.step_log(name).read_text(encoding="utf-8", errors="replace").splitlines()[-12:]:
+                    log(self.paths, f"  {name}: {line.rstrip()[:300]}")
+            except OSError:
+                pass
         state["steps"][name] = {
             "status": status or (TERMINAL_OK if code == 0 else ("interrupted" if reason == "stopped" else "failed")),
             "exit": code, "seconds": secs, "end": time.strftime("%Y-%m-%dT%H:%M:%S")}
@@ -1040,8 +1047,8 @@ def build_parser():
     r = sub.add_parser("run", help="run a plan, skipping steps that already exited 0")
     r.add_argument("plan")
     r.add_argument("--dry-run", action="store_true")
-    r.add_argument("--only", default="", help="comma-separated step names to run")
-    r.add_argument("--skip", default="", help="comma-separated step names to skip")
+    r.add_argument("--only", nargs="+", default=[], metavar="STEP", help="step names to run: --only read,pr or --only read pr (PowerShell splits a bare comma list into two arguments)")
+    r.add_argument("--skip", nargs="+", default=[], metavar="STEP", help="step names to skip, listed as for --only")
     r.add_argument("--fresh", action="store_true", help="ignore the saved state and run every step")
     r.add_argument("--stop-on-fail", action="store_true", help="stop the queue at the first failed step")
     r.add_argument("--min-free-gb", type=float, default=None,
@@ -1075,7 +1082,9 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     for attr in ("only", "skip"):
         if hasattr(args, attr):
-            setattr(args, attr, [x for x in getattr(args, attr).split(",") if x])
+            raw = getattr(args, attr)
+            raw = [raw] if isinstance(raw, str) else raw
+            setattr(args, attr, [x for item in raw for x in item.split(",") if x])
     try:
         return args.func(args)
     except PlanError as e:
