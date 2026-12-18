@@ -127,6 +127,10 @@ public class PathSurfer {
         }
       }
     }
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & (8388608 | 16777216)) != 0) {  // REF-11: first leg holds ground until the charger is at 150 px, second leg is the plan
+      double hd = gs.enemyState.location.distance(gs.myState.location);
+      if (hd > 150 && hd < ((hadur117.ref.RefDrive.ABL & 16777216) != 0 ? 200 : 260)) { cmd = 0; }
+    }
     bot.setAhead(cmd == 0 ? ((strategy.antiRam ? 0 : Math.random() - 0.5) / 1e12) :
       cmd * Double.POSITIVE_INFINITY);
     if (strategy.ram) {
