@@ -1,6 +1,6 @@
 {
  "plan": "pc-transplant-2",
- "updated": 1797619994.5668666,
+ "updated": 1797620001.4404278,
  "steps": {
   "prep": {
    "status": "done",
@@ -29,8 +29,8 @@
   "read": {
    "status": "failed",
    "exit": 1,
-   "seconds": 68,
-   "end": "2026-12-18T04:40:09"
+   "seconds": 6,
+   "end": "2026-12-18T18:53:21"
   },
   "pr": {
    "status": "skipped",
