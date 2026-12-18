@@ -173,6 +173,7 @@ public class Hadur extends TeamRobot {
             // REF-1: against an opponent a mov.ref line names, the reference drive orders the body (see execute()).
             if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
             RefDrive.setActive(core != null && core.duel() != null && (core.duel().refDrive() || core.duel().refAimOnly()));
+            hadur117.ref.aim.models.AimModels.setLite(core != null && core.duel() != null && core.duel().refAimLite());
             RefDrive.setBody(core != null && core.duel() != null && core.duel().refDrive());
             if (core != null && core.duel() != null && core.duel().refAimOnly()) RefDrive.setExternalPlan(core.duel().planRecords());
             RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());

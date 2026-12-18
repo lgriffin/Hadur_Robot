@@ -27,6 +27,7 @@ import robocode.util.Utils;
 /** Main class for aiming the turret and firing. */
 public class Aimer {
   private static final int ANGLES_TO_SCORE = 15;
+  private static final int ANGLES_TO_SCORE_LITE = 7;
 
   private final AdvancedRobot bot;
   private final GameState gs;
@@ -122,7 +123,7 @@ public class Aimer {
 
     bot.setTurnGunRightRadians(gs.getMyState(1).offset(gs.enemyState, bot.getGunHeadingRadians()));
     int ticksUntilFire = (int)Math.ceil(myState.gunHeat / bot.getGunCoolingRate());
-    if (!doFire && ticksUntilFire <= 3) {  // only aim when we are close to firing
+    if (!doFire && ticksUntilFire <= (AimModels.lite() ? 1 : 3)) {  // only aim when we are close to firing
       List<BotState> myNextHistory = new ArrayList<>(gs.myHistory);
       List<BotState> enemyNextHistory = new ArrayList<>(gs.enemyHistory);
       myNextHistory.add(0, gs.getMyState(1));
@@ -143,7 +144,7 @@ public class Aimer {
         // candidate aim guessfactors for active bullet shadowing
         List<Double> GFs = new ArrayList<>();
         if (gs.enemyIsAlive) {
-          GFs = firingModel.getAimGFs(w, ANGLES_TO_SCORE);
+          GFs = firingModel.getAimGFs(w, AimModels.lite() ? ANGLES_TO_SCORE_LITE : ANGLES_TO_SCORE);
         } else {
           GFs.add(0.0);
           for (int i = 0; i < ANGLES_TO_SCORE - 1; i++) {

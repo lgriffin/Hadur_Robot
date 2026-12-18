@@ -6,6 +6,17 @@ import hadur117.ref.utils.Range;
 
 /** Two KNN models - one trained to hit wave surfers and one trained for other bots. */
 public class AimModels {
+  /** REF-4 lite aimer: smaller trees and neighbourhoods, for a smaller per-tick cost. */
+  private static boolean lite;
+
+  public static void setLite(boolean on) {
+    lite = on;
+  }
+
+  public static boolean lite() {
+    return lite;
+  }
+
   public static KNNAimModel getMainModel() {
     return new KNNAimModel("Main", new WaveKNN.Builder<Range>()
         .features(new String[] {"power", "virtuality", "bft", "accel", "vel", "vel=8", "advDir", "dirChangeTimer", "decelTimer", "distanceLast20", "mirrorOffset", "maeWallAhead", "maeWallReverse", "stickWallAhead", "stickWallReverse", "stickWallAhead2", "stickWallReverse2", "stickWallAhead=0", "stickWallReverse=0", "shotsFired"})
@@ -33,8 +44,8 @@ public class AimModels {
         })
         .distanceScale(-0.6551)
         .neighborhoodSizeDivider(5.0)
-        .maxNeighbors(200)
-        .maxTreeSize(50000).build());
+        .maxNeighbors(lite ? 60 : 200)
+        .maxTreeSize(lite ? 8000 : 50000).build());
   }
 
   public static KNNAimModel getAntiSurferModel() {
@@ -110,7 +121,7 @@ public class AimModels {
             "-0.2281311 -0.46019837 0.1616849 0.23192707 0.30502823 0.11488136 0.33596548 -0.2748382 0.13724723 0.5396786 0.31009382 -0.009367908 -0.014475255 -0.14162497 -0.9506163 0.06337443 -0.45575115,")
         .distanceScale(-0.1824)
         .neighborhoodSizeDivider(5.0)
-        .maxNeighbors(100)
-        .maxTreeSize(50000).build());
+        .maxNeighbors(lite ? 40 : 100)
+        .maxTreeSize(lite ? 8000 : 50000).build());
   }
 }

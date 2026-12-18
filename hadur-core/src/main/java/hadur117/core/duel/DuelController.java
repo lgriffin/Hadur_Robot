@@ -441,6 +441,10 @@ public final class DuelController {
      *
      * @return true when {@code gun.ref-aim} is set and no {@code mov.ref} line holds, one on one
      */
+    public boolean refAimLite() {
+        return refAimLite;
+    }
+
     public boolean refAimOnly() {
         return refAimOnly;
     }
@@ -481,6 +485,7 @@ public final class DuelController {
         refAimOn = false;
         refPlanOn = false;
         refAimOnly = false;
+        refAimLite = false;
     }
 
     /**
@@ -1465,6 +1470,7 @@ public final class DuelController {
     private boolean refOn;
     private boolean refAimOn;
     private boolean refAimOnly;
+    private boolean refAimLite;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private double[][] refPlanRecords = new double[0][];
@@ -2217,6 +2223,7 @@ public final class DuelController {
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         refAimOnly = !refOn && enemiesTotal <= 1 && c.on(Knob.GUN_REF_AIM, false);
+        refAimLite = refAimOnly && c.get(Knob.GUN_REF_AIM, 0.0) >= 2;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
