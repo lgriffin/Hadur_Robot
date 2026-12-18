@@ -10,7 +10,7 @@ public class APMFlattener extends DangerModel {
   private static final int MAX_HISTORY_SIZE = 30000;
   private static final int MIN_TICKS_AHEAD = 64;
 
-  private String history = "";
+  private final SymbolHistory history = new SymbolHistory(MAX_HISTORY_SIZE);
   private long gameTime;
 
   private final GFBins bins;
@@ -23,10 +23,7 @@ public class APMFlattener extends DangerModel {
   @Override
   public void onTurn(GameState gs) {
     gameTime = gs.gameTime;
-    history = WaveWithFeatures.getPMSymbol(gs.enemyState, gs.myState) + history;
-    if (history.length() > MAX_HISTORY_SIZE) {
-      history = history.substring(0, MAX_HISTORY_SIZE);
-    }
+    history.push(WaveWithFeatures.getPMSymbol(gs.enemyState, gs.myState).charAt(0));
   }
 
   @Override
@@ -39,9 +36,8 @@ public class APMFlattener extends DangerModel {
     int matches = 0;
     int matchLen = Math.min(40, w.pattern.length());
     while (matches < maxMatches) {
-      String pattern = w.pattern.substring(0, matchLen);
       int matchPos = MIN_TICKS_AHEAD + (int)(gameTime - w.fireTime);
-      while (matches < maxMatches && (matchPos = history.indexOf(pattern, matchPos)) > 0) {
+      while (matches < maxMatches && (matchPos = history.indexOf(w.pattern, matchLen, matchPos)) > 0) {
         double offset = 0;
         double distanceRemaining = w.distance;
         int i = matchPos;
