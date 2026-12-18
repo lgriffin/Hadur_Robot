@@ -152,6 +152,22 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-43")
+    @DisplayName("the pass-rule gun is off unless a config sets it, fires when set, and the knob keeps its range")
+    void passGunIsOffUnlessSet() {
+        Seen plain = play(List.of(), 1, 8);
+        Seen other = play(List.of("config: gun.pass=1 a.Other"), 1, 8);
+        assertEquals(plain.orders(), other.orders(), "a line for another robot changes nothing");
+        Seen on = play(List.of("config: gun.pass=1 a.B"), 1, 8);
+        assertTrue(on.mostFired() > 0, "the duel still fires with the pass rule aiming");
+        Seen melee = play(List.of("config: gun.pass=1 a.B"), 2, 8);
+        assertTrue(melee.orders().size() == 300, "outside a duel the rule is not fed");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.pass=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.pass=2"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.pass=0.5"), "a whole number only");
+    }
+
+    @Test
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {
