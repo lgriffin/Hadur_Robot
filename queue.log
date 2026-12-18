@@ -21,3 +21,9 @@
 17:07:41 progress lock: 7696/9360 (82%) battles, 1178/h, ETA 1.4 h, 0 failed, skips 23.4/battle (last 100), aa -0.02, pq +0.51, rb -0.02, pp +0.50
 17:37:57 progress lock: 8229/9360 (88%) battles, 1062/h, ETA 1.1 h, 0 failed, skips 22.5/battle (last 100), aa -0.02, pq +0.51, rb -0.03, pp +0.50
 18:08:13 progress lock: 9006/9360 (96%) battles, 1550/h, ETA 14 min, 0 failed, skips 30.1/battle (last 100), aa -0.02, pq +0.51, rb -0.02, pp +0.50
+18:36:52 lock exit=0 in 24872 s
+18:36:52 start gate
+18:36:55 gate exit=0 in 2 s
+18:36:55 start pr
+18:37:03 pr exit=0 in 8 s
+18:37:03 ALLDONE
