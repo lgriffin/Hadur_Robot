@@ -95,6 +95,13 @@ final class RamSim {
     }
 
     /** The aim of a linear (0), circular (1) or fixed-speed linear (2) charger: where we are when its bullet arrives. */
+    double aimAt(double ex, double ey, S me, double power) {
+        return aim(ex, ey, me, 2, 20.0 - 3.0 * power, 0);
+    }
+
+    /** Bullets already in flight: {x, y, heading, speed, age in ticks now}. */
+    java.util.List<double[]> real = new java.util.ArrayList<>();
+
     private double aim(double ex, double ey, S me, int mode, double bspeed, double turnRate) {
         double x = me.x;
         double y = me.y;
@@ -156,6 +163,7 @@ final class RamSim {
             for (int side = -1; side <= 1; side += 2) {
                 if (dir == 0 && side == 1) continue;
                 boolean two = (aimMask & 16) != 0;
+                boolean realOn = (aimMask & 32) != 0;
                 for (int dir2 = two ? -1 : dir; dir2 <= (two ? 1 : dir); dir2 += 2) {
                 for (int side2 = two ? -1 : side; side2 <= (two ? 1 : side); side2 += 2) {
                 S me = me0.copy();
@@ -195,6 +203,14 @@ final class RamSim {
                     step(me, cdir, norm(want - me.h));
                     lastTurn = norm(me.h - hBefore);
                     if (t == 0) firstHeading = want;
+                    if (realOn) {
+                        for (double[] rb : real) {
+                            double travelled = rb[3] * (t + 1 + rb[4]);
+                            double bx = rb[0] + Math.sin(rb[2]) * travelled;
+                            double by = rb[1] + Math.cos(rb[2]) * travelled;
+                            if (Math.hypot(me.x - bx, me.y - by) < 26.0) hits += 1.0;
+                        }
+                    }
                     for (java.util.Iterator<double[]> it = bullets.iterator(); it.hasNext();) {
                         double[] b = it.next();
                         double travelled = bspeed * (t + 1 - b[3]);

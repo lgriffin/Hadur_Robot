@@ -215,6 +215,11 @@ public final class RamEscape {
             // MOVE-156: plan against a simulated charger every tick (six plans: ahead/back/halt x turn-away side).
             if (ramSim == null) ramSim = new RamSim(battleField, sim > 1 ? sim : RamSim.HORIZON);
             ramSim.setAimMask(simAim);
+            for (java.util.Iterator<double[]> rit = ramSim.real.iterator(); rit.hasNext();) {
+                double[] rb = rit.next();
+                rb[4] = me.time - (long) rb[5];
+                if (rb[4] < 0 || rb[3] * rb[4] > 1000) rit.remove();
+            }
             ramSim.hysteresis = simHys;
             int fireIn = simLastFire < 0 ? 5 : (int) Math.max(0, simLastFire + Math.round((1.0 + simLastPower / 5.0) / 0.1) - me.time);
             double[] pl = ramSim.plan(new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity),
@@ -638,6 +643,10 @@ public final class RamEscape {
         }
         simLastFire = fireTime;
         simLastPower = power;
+        if (ramSim == null) ramSim = new RamSim(battleField, sim > 1 ? sim : RamSim.HORIZON);
+        ramSim.real.add(new double[] {enemyX, enemyY,
+            ramSim.aimAt(enemyX, enemyY, new RamSim.S(me.location.x, me.location.y, me.heading, me.velocity), power),
+            Rules.getBulletSpeed(power), me.time - fireTime, fireTime});
         double speed = Rules.getBulletSpeed(power);
         double headOn = Math.atan2(me.location.x - enemyX, me.location.y - enemyY);
         double tx = me.location.x;
