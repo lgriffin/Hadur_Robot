@@ -1,17 +1,17 @@
 # Queue pc-transplant-2: progress
 
-Updated 2026-12-18 04:38:46 PC time (04:38 UTC), runner pid 173856.
+Updated 2026-12-18 04:40:09 PC time (04:40 UTC), runner pid 173856.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
 - `pilot` done, exit 0 in 16 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 5.1 h
+- `read` failed, exit 1 in 1 min
+- `pr` skipped
 
 ### scan
 
-**14016 of 14016 battles** (100%), 8 failed, 6997 read back from an earlier run. Running 5.0 h, 8 battles/h, about 0 min left (ends ~04:38 PC time). Last battle 5 min ago.
+**14016 of 14016 battles** (100%), 8 failed, 6997 read back from an earlier run. Running 5.1 h, 8 battles/h, about 0 min left (ends ~04:39 PC time). Last battle 5 min ago.
 Skipped turns a battle: 30.2 overall, first 100 21.1, last 100 19.3; engine disables 1554.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
@@ -38,11 +38,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-23:35:52 skip livematch (already exit=0)
-23:35:52 skip pilot (already exit=0)
-23:35:52 start scan
-23:35:52 watching scan: 4 stop rule(s)
-23:35:54 progress pushed to origin claude/pc-transplant-2-progress (every 15 min)
 23:36:54 progress scan: 7016/14016 (50%) battles, 0 failed, aa -0.35, bm -0.47, bb -0.24
 00:07:08 progress scan: 8069/14016 (58%) battles, 2144/h, ETA 2.8 h, 0 failed, skips 20.8/battle (last 100), aa -0.01, bm +0.30, bb +2.91
 00:37:23 progress scan: 8869/14016 (63%) battles, 1584/h, ETA 3.2 h, 0 failed, skips 39.4/battle (last 100), aa -0.07, bm +0.24, bb +2.73
@@ -53,4 +48,9 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 03:09:06 progress scan: 13248/14016 (95%) battles, 1624/h, ETA 28 min, 2 failed, skips 42.5/battle (last 100), aa -0.23, bm +0.20, bb +2.66
 03:39:27 progress scan: 14009/14016 (100%) battles, 1504/h, ETA 0 min, 4 failed, skips 19.4/battle (last 100), aa -0.21, bm +0.21, bb +2.67
 04:09:39 progress scan: 14012/14016 (100%) battles, 6/h, ETA 40 min, 6 failed, skips 19.4/battle (last 100), aa -0.21, bm +0.21, bb +2.67
+04:39:00 scan exit=0 in 18188 s
+04:39:00 start read
+04:40:09 read exit=1 in 68 s
+04:40:09 skip pr (after read, which has not finished exit=0)
+04:40:09 ALLDONE
 ```
