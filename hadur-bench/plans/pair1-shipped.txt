@@ -1,0 +1,17 @@
+# pc-pair1 (BENCH-460) shipped the REF-2 aim pair (mov.ref=1,mov.ref-aim=1) on these learners (PR 2091); a panel that names one of them reads a robot that now carries a line.
+abc.Shadow 3.83c
+kc.serpent.WaveSerpent 2.11
+dsekercioglu.mega.Raven 3.56j8
+cb.fire.Firestarter 2.0f
+jk.precise.Wintermute 0.8
+kc.micro.Needle 0.101
+sadoner.killer 0.2
+cs.s2.Seraphim 2.4.0
+dft.Immortal 1.40
+ags.rougedc.RougeDC willow
+jkong.JKHydra 1.4
+voidious.Diamond 1.8.22
+lxx.Tomcat 3.68
+zyx.mega.YersiniaPestis 3.0
+pc.Wavelet 1.5
+davidalves.PhoenixOS 1.1
