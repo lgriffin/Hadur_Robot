@@ -183,6 +183,8 @@ public enum Knob {
     GUN_MIX("gun.mix", 0, 1, true),
     /** GUN-34: the main gun fires at one of its K strongest separate density peaks, picked per wave by weight. */
     GUN_PEAK_K("gun.peak-k", 1, 12, true),
+    /** GUN-47: half-life in rounds of a neighbour's weight when the shot is heavy (0.5 or more); 0 is off. */
+    GUN_RECENT("gun.recent", 0, 50, false),
     /** GUN-43: the pass rule aims our gun in a duel (test knob). */
     GUN_PASS("gun.pass", 0, 1, true),
     /** GUN-35: the main gun draws its shot from its candidates at this density temperature. */

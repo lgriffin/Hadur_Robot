@@ -1053,6 +1053,11 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /** GUN-47: the half-life in rounds of a neighbour's weight on a heavy shot (0: off). */
+    public void setRecentHalfLife(double halfLife) {
+        mainGun.setRecentHalfLife(halfLife);
+    }
+
     /** GUN-35: the main gun's sampling temperature (0: best angle). */
     public double sampleT() {
         return mainGun.sampleT();

@@ -44,6 +44,27 @@ public class MainGun {
     private int peakK = 1;
     /** GUN-35: the sampling temperature over the candidates' density; 0 aims at the best only. */
     private double sampleT = 0;
+    /** GUN-47: the half-life in rounds of a sample's weight for a heavy shot; 0 keeps every sample at its weight. */
+    private double recentHalfLife = 0;
+    /** GUN-47: the power from which a shot counts as heavy. */
+    private static final double HEAVY_POWER = 0.5;
+
+    /**
+     * GUN-47: for a shot of {@value #HEAVY_POWER} power or more, a neighbour's weight falls by half for every
+     * {@code halfLife} rounds between the round it was learned in and the round of this wave, so the aim follows
+     * the enemy's present aim sooner.
+     *
+     * @param halfLife the half-life in rounds, 0 for none
+     */
+    public void setRecentHalfLife(double halfLife) {
+        this.recentHalfLife = Math.max(0, halfLife);
+    }
+
+    /** GUN-47: the factor on a sample learned in round {@code sampleRound} for a wave fired in {@code fireRound}. */
+    static double recency(int fireRound, int sampleRound, double halfLife) {
+        return Math.pow(0.5, Math.max(0, fireRound - sampleRound) / halfLife);
+    }
+
     /** GUN-36: false makes this aim deterministic (the best candidate), whatever peak-k and sample-t say. */
     private boolean spread = true;
 
@@ -199,6 +220,9 @@ public class MainGun {
 
         for (int i = 0; i < numScans; i++) {
             weights[i] = neighbors.get(i).value.weight();
+            if (recentHalfLife > 0 && w.bulletPower() >= HEAVY_POWER && neighbors.get(i).value.round >= 0) {
+                weights[i] *= recency(w.fireRound, neighbors.get(i).value.round, recentHalfLife);
+            }
             seeded |= weights[i] != 1.0;
             // RES-4: a faded seed is no longer a candidate angle.
             if (!(weights[i] > 0)) continue;

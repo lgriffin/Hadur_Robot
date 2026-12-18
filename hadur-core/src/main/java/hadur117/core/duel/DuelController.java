@@ -2112,6 +2112,8 @@ public final class DuelController {
         gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         // GUN-34: off (1) unless the line sets it.
         gunController.setPeakK((int) c.get(Knob.GUN_PEAK_K, 1));
+        // GUN-47: off (0) unless the line sets it.
+        gunController.setRecentHalfLife(c.get(Knob.GUN_RECENT, 0));
         // GUN-43: off (0) unless the line sets it.
         passGunOn = c.get(Knob.GUN_PASS, 0) > 0;
         // GUN-35: off (0) unless the line sets it; from round 0 unless gun.sample-from names a later round.

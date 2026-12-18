@@ -82,6 +82,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.pass` | 0 or 1 | in a duel the pass rule (COPY-3), fed with the roles swapped so it learns from our own bullets that passed the enemy, gives the fire angle once it has learnt a pass (GUN-43) | none |
 | Gun | `gun.sample-t` | 0 to 1 | temperature the main gun draws its shot from its candidates at, weight (density / best) ^ (1 / T), per wave (0: best only) | none |
 | Gun | `gun.sample-from` | 0 to 34, whole | first round `gun.sample-t` plays; the best angle before it (0) | none |
+| Gun | `gun.recent` | 0 to 50 | half-life in rounds of a neighbour's weight on a shot of 0.5 power or more; no recency weighting (0) | none |
 | Gun | `gun.learn-gate` | 0 to 2 | with `gun.sample-t` or `gun.peak-k`, spread the fired angle only once the best aim has out-scored the fired one by this margin over 40 waves (0, ungated) | none |
 | Gun | `gun.cover` | 0 to 5, whole | covering angles each published surf interval offers the shadow aim: firing angles whose bullet meets an enemy bullet bound for our planned place, scored by the shadow aim's own value rule (0: none) | none |
 | Gun | `gun.cover-w` | 0.05 to 1 | with `gun.cover`, the share of a covering angle's saving that counts against the hit it gives up (1) | none |
