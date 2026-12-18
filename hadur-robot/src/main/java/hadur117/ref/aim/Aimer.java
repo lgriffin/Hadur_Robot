@@ -144,10 +144,11 @@ public class Aimer {
             GFs.add(2 * Math.random() - 1);
           }
         }
-        GFs.addAll(shadowScorer.getHelpfulShadowGFs(w));
+        if (shadowScorer != null) GFs.addAll(shadowScorer.getHelpfulShadowGFs(w));
 
         // pick the highest-scoring guessfactor to aim at
-        List<Double> dangers = shadowScorer.getDangersAfterNewShadows(GFs, w);
+        List<Double> dangers = shadowScorer != null ? shadowScorer.getDangersAfterNewShadows(GFs, w)
+            : new ArrayList<>(java.util.Collections.nCopies(GFs.size(), 1.0));
         double bodyTurn = gs.getMyState(1).heading - myState.heading;
         double[] maxGunTurn = {Utils.normalRelativeAngle(bodyTurn - Math.PI / 9.01),
                                Utils.normalRelativeAngle(bodyTurn + Math.PI / 9.01)};
