@@ -2180,13 +2180,8 @@ final class ShieldTableData {
             "mov.ref=1 as.xbots 1.0",
             "mov.ref=1 pmc.SniperBot 1.0",
             // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
-            "mov.ref=1 ags.Midboss 1q.fast", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
-            "mov.ref=1 zen.Mirage 0.9.5", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
             "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits, level with the reference mover
             "mov.ref=1,mov.ref-aim=1 cs.Nene 1.1.0", // pc-pair1 (24 PC seeds): the reference drive moves and aims, +5.6 v master
-            "mov.ref=1 dft.Cardigan 1.09", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
-            "mov.ref=1 mn.Combat 3.25.0", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
-            "mov.ref=1 ebo.Tahoe 1.1.79", // pc-flat1 (24 PC seeds): the reference mover over the flattener line, 3.8 to 7.1 points on these six
             // REF-2 aim pair on sixteen more learners (pc-pair1, 24 PC seeds v master and its A/A copy, pooled +8.3): the reference drive moves and aims at the power Hadur chose
             "mov.ref=1,mov.ref-aim=1 abc.Shadow 3.83c",
             "mov.ref=1,mov.ref-aim=1 kc.serpent.WaveSerpent 2.11",
@@ -2204,6 +2199,94 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 zyx.mega.YersiniaPestis 3.0",
             "mov.ref=1,mov.ref-aim=1 pc.Wavelet 1.5",
             "mov.ref=1,mov.ref-aim=1 davidalves.PhoenixOS 1.1",
+            "mov.ref=1,mov.ref-aim=1 zen.Mirage 0.9.5", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cz.libors.Ogi v1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.PinkPanther 1.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 rsalesc.mega.Knight 0.6.28", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 zen.Ronin 1.0.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 damij.mega.Boque aaah", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 fnh.mega.DumDum 1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 Krabb.sliNk.Garm 0.9u", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 positive.Portia 1.26e", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 mue.Ascendant 1.2.27", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 EFD.AdvancedEFD 0.4.5a", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dft.Cardigan 1.09", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ags.Midboss 1q.fast", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 robar.micro.Topaz 0.25", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 mn.Combat 3.25.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 eem.EvBotNG v12.8", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 justin.DemonicRage 3.20", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 sheldor.mini.Foilist 1.3.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cx.Lacrimas 1.36", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cb.Domogled 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 axeBots.SilverSurfer 2.53.33fix", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cs.PumpkinPie 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ags.Glacier 0.3.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 pa3k.Viper 5.03", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ur4n0.UR4NO 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ebo.Tahoe 1.1.79", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 kawigi.sbf.Teancum 1.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 rh.Intra 2.1DomoKN", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 DM.mega.Regicide 2.0rrr", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dsekercioglu.mega.WhiteFang 2.8.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 sheldor.mini.FoilistMC 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 hope.mad.HadMatter .varBullSF", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 demetrix.ForceMajeure 0.75", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 hope.Identity .pope69", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 DTF.Kludgy 1.2b", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cx.BlestPain 1.41", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 rsalesc.roborio.Roborio 1.2.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 conscience.Bulldozer 1.0a", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 fromHell.BlackBox 0.0.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 gh.GresSuffurd 0.4.13", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 oog.mega.saguaro.Saguaro 1.1.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ara.Shera 0.88", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 bvh.fry.Freya 0.82", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 jab.DiamondStealer 5", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 wiki.WaveRammer 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 ds.Versatile RB1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 mahrgell.mahrram 1.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 suh.mega.WaveSurferPG 1.06", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 axeBots.Okami 1.04", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 paulk.PaulV3 1.7", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 nat.Samekh 0.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 alpha.RainingFire 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 sheldor.micro.Continuation 1.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 bts.wiki.RipCurl 0.9b", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 pe.SandboxDT 3.02", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 apc.LeeroyJenkins2 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 kvk.HebusLeTroll 0.41", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 fushi.PvP1.PvP1 2004-02-16", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 abc.tron3.Tron 3.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 eem.zapper v6.03", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 apv.ScruchiPu 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dz.GalbaMicro 0.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dz.GalbaMini 0.121", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dam.MogBot 2.9", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 pedersen.Ugluk 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 tad.Dalek98 0.98", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 apv.TheBrainPi 0.5fix", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 cbot.cbot.CBot 0.8", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 myl.nano.Kakuru 1.20", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 xander.cat.Mikey 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 darkcanuck.Gaff 1.50", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 whind.StrengthBee 0.6.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 lj.Dapps 0.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 oog.PricklyPear 1.0.6", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 simonton.micro.WeeklongObsession 3.4.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dcs.PM.Eater_of_Worlds_PM 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 synnalagma.NeuralPremier 0.51", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 emp.Yngwie 1.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 fromHell.C4H10O 1.5.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 lrem.Spectre 0.4.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 robar.nano.Assertive 0.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 drm.CobraBora 1.12", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 catcat20.atom.Atom 0.51", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 qohnil.blot.BlotBot 3.61", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 gf.Centaur.Centaur 0.6.7", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 dummy.mini.Parakeet 2.40", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 muf.CrazyKitten 0.9", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
+            "mov.ref=1,mov.ref-aim=1 doka.KillerRabbit 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
         };
     }
 }
