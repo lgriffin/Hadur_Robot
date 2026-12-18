@@ -37,7 +37,6 @@ rz.Apollon 0.23 | rank103-band3 | rz.Apollon_0.23.jar
 kenran.Bakko v1.0.1 | rank106-band3 | kenran.Bakko_v1.0.1.jar
 stelo.MatchupWS 1.2c | rank107-band3 | stelo.MatchupWS_1.2c.jar
 kid.Gladiator .7.2 | rank111-band3 | kid.Gladiator_.7.2.jar
-mue.Hyperion 0.8 | rank112-band3 | mue.Hyperion_0.8.jar
 stefw.Tigger 0.0.23 | rank113-band3 | stefw.Tigger_0.0.23.jar
 nz.jdc.micro.HedgehogGF 1.5 | rank114-band3 | nz.jdc.micro.HedgehogGF_1.5.jar
 kc.micro.Thorn 1.252 | rank116-band3 | kc.micro.Thorn_1.252.jar

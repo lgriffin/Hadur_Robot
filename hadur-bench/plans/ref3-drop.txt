@@ -1,0 +1,6 @@
+Krabb.krabby.Krabby 1.18b
+alpha.BlackIce 1.0
+axeBots.Musashi 2.18
+cuoq.Kakera 1.0
+nz.jdc.nano.NeophytePRAL 1.4
+wiki.nano.RaikoNano 1.1
