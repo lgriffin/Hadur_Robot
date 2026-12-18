@@ -886,6 +886,33 @@ public class MoveController {
     }
 
     /**
+     * REF-3: the reference drive's plan, as {@code {fireTime, power, low, high}} records, published as plan
+     * intervals on the enemy waves in the air they name (a wave matches within 2 ticks of fire time and 0.011
+     * of power). The danger is the enemy's normalised hit rate, as the surf adds it before its views.
+     *
+     * @param records the plan's records, nearest wave first; empty withdraws the plan
+     */
+    public void publishExternalPlan(double[][] records) {
+        if (records == null || records.length == 0) {
+            clearPlan();
+            return;
+        }
+        List<PlanInterval> out = new ArrayList<>();
+        double hitRate = normalizedEnemyHitRate();
+        for (double[] r : records) {
+            Wave[] found = new Wave[1];
+            waveManager.forAllWaves(w -> {
+                if (found[0] == null && Math.abs(w.fireTime - (long) r[0]) <= 2
+                        && Math.abs(w.bulletPower() - r[1]) < 0.011) {
+                    found[0] = w;
+                }
+            });
+            if (found[0] != null && r[3] >= r[2]) out.add(new PlanInterval(found[0], r[2], r[3], hitRate));
+        }
+        publishPlan(out);
+    }
+
+    /**
      * MOVE-9: the last interval the surf published for wave {@code w} this round, or null when
      * it never planned on it.
      */

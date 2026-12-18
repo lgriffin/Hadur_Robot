@@ -454,6 +454,16 @@ public final class DuelController {
     public void dropRefDrive() {
         refOn = false;
         refAimOn = false;
+        refPlanOn = false;
+    }
+
+    /**
+     * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
+     *
+     * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
+     */
+    public boolean refPlan() {
+        return refOn && refPlanOn && !refAimOn;
     }
 
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
@@ -1103,6 +1113,11 @@ public final class DuelController {
         if (refOn) {
             // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
             // movement branches below stay out of it, and its gun, power and radar go on as usual.
+            // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
+            if (refPlanOn && !refAimOn) {
+                moveController.publishExternalPlan(refPlanRecords);
+                refPlanRecords = new double[0][];
+            }
         } else if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
@@ -1423,6 +1438,14 @@ public final class DuelController {
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
     private boolean refAimOn;
+    /** REF-3: the reference drive's plan is published to the gun. */
+    private boolean refPlanOn;
+    private double[][] refPlanRecords = new double[0][];
+
+    /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
+    public void refPlanPut(double[][] records) {
+        refPlanRecords = records == null ? new double[0][] : records;
+    }
     private boolean refMayFire = true;
     private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
@@ -2040,6 +2063,7 @@ public final class DuelController {
         ghostOn = false;
         refOn = false;
         refAimOn = false;
+        refPlanOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2165,6 +2189,7 @@ public final class DuelController {
         ghostOn = c.on(Knob.MOV_GHOST, false);
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
+        refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);

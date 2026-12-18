@@ -59,4 +59,15 @@ class RefDriveSeamTest {
         core.duel().dropRefDrive();
         assertFalse(core.duel().refAim(), "dropped with the drive");
     }
+
+    @Test
+    @Tag("REF-3")
+    @DisplayName("the plan hand-over needs mov.ref-plan and mov.ref, and is off beside the reference aim")
+    void planOnlyWithItsLine() {
+        assertFalse(run(List.of("config: mov.ref=1 a.B"), 1).duel().refPlan(), "drive only");
+        assertFalse(run(List.of("config: mov.ref-plan=1 a.B"), 1).duel().refPlan(), "plan without the drive");
+        assertTrue(run(List.of("config: mov.ref=1 a.B", "config: mov.ref-plan=1 a.B"), 1).duel().refPlan(), "both lines");
+        assertFalse(run(List.of("config: mov.ref=1 a.B", "config: mov.ref-plan=1 a.B", "config: mov.ref-aim=1 a.B"), 1)
+                .duel().refPlan(), "the reference aim brings its own plan");
+    }
 }
