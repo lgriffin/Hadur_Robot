@@ -1,8 +1,8 @@
-# pc-gun-pass (BENCH-463): the pass rule as our own gun (GUN-43 gun.pass=1) on six robots, three arms, 24 seeds.
+# pc-gun-pass (BENCH-463): the pass rule as our own gun (GUN-43 gun.pass=1) on eight robots, three arms, 24 seeds.
 # Arms (plans/pc-gun-pass.arms): c master 3.26, aa its A/A copy, gp = gun.pass=1 on each robot (plans/gunpass-gp-lines.txt), laid over master's own lines for it.
-# Panel: panel-gun-pass.txt (6 robots), 24 seeds from 2430000, 35 rounds, no truth logs: 6 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1.5 hours.
+# Panel: panel-gun-pass.txt (8 robots), 24 seeds from 2430000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 2 hours.
 #
-# Why it should win (the PC card rule of 2026-11-03; ledger C6): our full-power shots hit R5 5.6 to 6.3% while its shots hit us 8%, and every power cut on it lost, so the open side is our hit rate. With the knob our hit rate on R5 rises to 9.3% (tiny) and 6.7% (full power) from 8.3 and 6.1%; share over 32 cloud seeds +2.32 v c (low end +0.20) and +5.22 v aa (low +3.33). On the 52-robot surfed-learner screen pool the knob is not a field-wide gun (pool gate not met), so it is carded per robot: the pool's leads rerun on 16 fresh seeds from 2425001 give WaveSurferPG +2.95 (low +1.68) v c and +1.70 (+0.50) v aa, Durandal +3.31 (+1.23) / +2.11 (0.00), DemonicRage +4.96 (+2.07) / +2.21 (-0.09), AdvancedEFD +4.16 (+1.70) / +1.94 (-0.31), HadMatter +2.47 (-0.01) / +2.43 (-0.36). A line is banked only for a robot that holds v c and v aa.
+# Why it should win (the PC card rule of 2026-11-03; ledger C6): our full-power shots hit R5 5.6 to 6.3% while its shots hit us 8%, and every power cut on it lost, so the open side is our hit rate. With the knob our hit rate on R5 rises to 9.3% (tiny) and 6.7% (full power) from 8.3 and 6.1%; share over 32 cloud seeds +2.32 v c (low end +0.20) and +5.22 v aa (low +3.33). On the 52-robot surfed-learner screen pool the knob is not a field-wide gun (pool gate not met), so it is carded per robot: the pool's leads rerun on 16 fresh seeds from 2425001 give WaveSurferPG +2.95 (low +1.68) v c and +1.70 (+0.50) v aa, Durandal +3.31 (+1.23) / +2.11 (0.00), DemonicRage +4.96 (+2.07) / +2.21 (-0.09), AdvancedEFD +4.16 (+1.70) / +1.94 (-0.31), HadMatter +2.47 (-0.01) / +2.43 (-0.36). A second screen on 52 more pool robots was flat as a pool; its leads rerun on 16 fresh seeds from 2427001 give Boque +6.22 (+3.96) / +3.56 (+1.54) and Foilist +3.74 (+1.67) / +2.75 (+0.35). A line is banked only for a robot that holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
@@ -31,7 +31,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-gun-pass.txt --seeds 24 --seed-base 2430000 --arms plans/pc-gun-pass.arms --out ${W}-scan --label pc-gun-pass --shuffle-jobs
   after: livematch
-  watch: field=6
+  watch: field=8
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24
@@ -40,5 +40,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-gun-pass.txt --seeds 24 --seed-bas
 read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gun-pass-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-gun-pass-multiarm.md && for a in gp; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-gun-pass-per-robot-$a.md --out-tsv ${OUT}/pc-gun-pass-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-gun-pass-per-robot-$a-$k.md --out-tsv ${OUT}/pc-gun-pass-per-robot-$a-$k.tsv || exit 1; done; done
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-gun-pass-results "The pass rule as our gun: gun.pass=1 on six robots, v master and its A/A copy" ${OUT}/pc-gun-pass-livematch.md ${OUT}/pc-gun-pass-multiarm.md ${OUT}/pc-gun-pass-per-robot-gp.md ${OUT}/pc-gun-pass-per-robot-gp-vc.tsv ${OUT}/pc-gun-pass-per-robot-gp-vaa.tsv ${OUT}/pc-gun-pass-arms.tsv.gz
+pr | bash tools/open_results_pr.sh claude/pc-gun-pass-results "The pass rule as our gun: gun.pass=1 on eight robots, v master and its A/A copy" ${OUT}/pc-gun-pass-livematch.md ${OUT}/pc-gun-pass-multiarm.md ${OUT}/pc-gun-pass-per-robot-gp.md ${OUT}/pc-gun-pass-per-robot-gp-vc.tsv ${OUT}/pc-gun-pass-per-robot-gp-vaa.tsv ${OUT}/pc-gun-pass-arms.tsv.gz
   after: read
