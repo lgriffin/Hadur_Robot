@@ -16,14 +16,15 @@ tweak is read against the shipped robot and any interaction shows.
 
 Arms: `c` master, `aa` its A/A copy, and the tweak (a jar or a config-line arm built as for any card).
 
+    cd hadur-bench
     ./fetch-opponents.sh --set panel-surfed-screen.txt
     ./bench-top20.sh --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log \
       --parallel 4 --failed-ok --set panel-surfed-screen.txt --seeds 6 --seed-base SEED --arms plans/NAME.arms \
       --out work/NAME --label NAME --shuffle-jobs
-    python3 tools/pool_gate.py work/NAME/arms.tsv --arm x --out ../docs/bench/local/NAME-pool-gate.md
+    python3 tools/pool_gate.py work/NAME/arms.tsv --panel panel-surfed-screen.txt --seeds 6 --arm x --out ../docs/bench/local/NAME-pool-gate.md
 
 About 52 x 3 x 6 = 936 battles. A PC card uses `--set panel-surfed-pool.txt --seeds 12` (156 x 3 x 12 = 5,616
-battles, `--parallel 16`) and the same gate. A rerun needs a new work directory and new seeds.
+battles, `--parallel 16`) and the same gate with `--panel panel-surfed-pool.txt --seeds 12`. A rerun needs a new work directory and new seeds.
 
 ## Pooled gate (`tools/pool_gate.py`)
 
@@ -34,4 +35,4 @@ All of these, over robots read on every arm:
 3. worst tenth (mean of the lowest tenth of robots) not below the A/A copy's own worst tenth (aa - c) by
    more than 0.5 points. Noise alone puts that tenth below zero, so it is judged against A/A.
 
-Exit 0 pass, 1 fail, 2 too thin to judge. A screen pass is a lead; credit follows the findings ledger's rule.
+Exit 0 pass, 1 fail, 2 too thin to judge (a robot of the panel without every seed on every arm). A screen pass is a lead; credit follows the findings ledger's rule.

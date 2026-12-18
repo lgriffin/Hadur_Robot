@@ -43,5 +43,17 @@ class PoolGateTest(unittest.TestCase):
         self.assertIn("only 5", why)
 
 
+class PanelCoverageTest(unittest.TestCase):
+    def test_a_missing_robot_is_too_thin(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = os.path.join(d, "a.tsv"); pn = os.path.join(d, "p.txt")
+            open(t, "w").write(table(3.0, n=30))
+            open(pn, "w").write("".join("r%d | surfed | x.jar\n" % i for i in range(31)))
+            self.assertEqual(pool_gate.main([t, "--panel", pn, "--seeds", "3", "--arm", "x"]), 2)
+            open(pn, "w").write("".join("r%d | surfed | x.jar\n" % i for i in range(30)))
+            self.assertEqual(pool_gate.main([t, "--panel", pn, "--seeds", "3", "--arm", "x"]), 0)
+            self.assertEqual(pool_gate.main([t, "--panel", pn, "--seeds", "4", "--arm", "x"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
