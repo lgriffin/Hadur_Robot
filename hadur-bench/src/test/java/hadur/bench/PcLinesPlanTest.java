@@ -97,6 +97,7 @@ class PcLinesPlanTest {
         later.addAll(names("plans/move58-shipped.txt")); // MOVE-58 pm-megas lines likewise
         later.addAll(names("plans/ref1-shipped.txt")); // REF-1 mov.ref lines (PR 2011) likewise
         later.addAll(names("plans/pair1-shipped.txt")); // REF-2 aim pair lines (pc-pair1, PR 2091) likewise
+        later.addAll(names("plans/poolrb-shipped.txt")); // REF-2 aim pair on the surfed pool (pc-pool-rebuild) likewise
         later.addAll(names("plans/gunpass-shipped.txt")); // GUN-43 gun.pass lines (pc-gun-pass, PR 2090) likewise
         for (String n : panel) {
             assertTrue(!broken.contains(n), n + " loads on 1.11.2");
