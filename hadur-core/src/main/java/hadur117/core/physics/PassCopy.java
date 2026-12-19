@@ -15,7 +15,10 @@ import java.util.List;
  * gets before the wave arrives. The inputs: bullet speed, our shots fired so far, lateral and
  * advancing speed, acceleration, flight time, the room ahead and behind, the ticks since we last
  * braked against the flight time, the distance moved in 10 ticks, and where the last learnt pass
- * found us. Each is scaled by {@link #SPREAD}, fitted on our own truth logs.</p>
+ * found us. With {@link #own} on (COPY-5) there is one more: the angle, seen from us, between the
+ * gun's place and the point where a wave of its bullet's speed sent from us would catch it on a
+ * straight run at its present velocity, over the escape angle. Each is scaled by {@link #SPREAD},
+ * fitted on our own truth logs.</p>
  *
  * <p>The aim: among the passes learnt by the aiming scan, the nearest {@code min(k, ceil(sqrt(n)))}
  * by summed absolute difference, weighted by a Gaussian of the distance over the mean distance of
@@ -27,7 +30,7 @@ import java.util.List;
 final class PassCopy {
 
     /** The scale of each input, fitted on our own truth logs so the copy lands nearest the real bullets: the inputs are divided by it. */
-    static final double[] SPREAD = {1.4, 3.0, 3.85, 1.25, 1.4, 0.0315, 0.125, 0.175, 0.3, 25.0, 0.6};
+    static final double[] SPREAD = {1.4, 3.0, 3.85, 1.25, 1.4, 0.0315, 0.125, 0.175, 0.3, 25.0, 0.6, 1.2};
     static final int NFEAT = SPREAD.length;
     /** A learnt wave waits this many scans after it has passed, so a hit seen late can still spoil it. */
     static final int SETTLE = 2;
@@ -41,6 +44,7 @@ final class PassCopy {
     private static final int EDGE = 13;
 
     private final double width, height;
+    private boolean own;
     private final int k, near;
     private int seconds;
     private static final double[] NONE = {};
@@ -287,6 +291,11 @@ final class PassCopy {
         return new double[] {gf, best};
     }
 
+    /** COPY-5: also read the gun's own straight run as an input (the {@code own} gene). */
+    void own(boolean on) {
+        own = on;
+    }
+
     /** How many runner-up aims the copy gives beside its answer (the {@code alt} gene), 0 for none. */
     void seconds(int n) {
         seconds = Math.max(0, n);
@@ -323,6 +332,27 @@ final class PassCopy {
         return Math.max(-2, Math.min(2, a >= 0 ? a / f.ef : a / f.eb));
     }
 
+    /**
+     * COPY-5: the angle, seen from us at the aiming scan, from the gun's place to where a wave of
+     * its bullet's speed sent from us would catch it if it kept its present velocity (its step
+     * since the scan before, held inside the field). 0 when it has no earlier scan this round.
+     */
+    double ownRun(int aim, double speed) {
+        double[] q = ticks.get(aim);
+        if (aim == 0 || ticks.get(aim - 1)[6] != q[6]) return 0;
+        double[] p = ticks.get(aim - 1);
+        double dt = Math.max(1, q[11] - p[11]);
+        double vx = (q[4] - p[4]) / dt, vy = (q[5] - p[5]) / dt;
+        double lx = q[4], ly = q[5];
+        for (int k = 1; k <= 120; k++) {
+            lx = Math.max(18, Math.min(width - 18, q[4] + vx * k));
+            ly = Math.max(18, Math.min(height - 18, q[5] + vy * k));
+            if (speed * (k + 1) > Math.hypot(lx - q[0], ly - q[1])) break;
+        }
+        double a = Math.atan2(lx - q[0], ly - q[1]) - Math.atan2(q[4] - q[0], q[5] - q[1]);
+        return Math.atan2(Math.sin(a), Math.cos(a));
+    }
+
     private Flying build(int aim, int src, double power) {
         double[] q = ticks.get(aim);
         double[] s = src < ticks.size() && ticks.get(src)[6] == q[6] ? ticks.get(src) : q;
@@ -355,7 +385,7 @@ final class PassCopy {
         double last = n == 0 ? 0 : passes.get(n - 1)[3] * f.n2;
         double[] raw = {
             f.speed - 11, Math.pow(q[10] + 1, 0.3), mv * latf * f.n2, mv * advf, acc * f.n2, 1 / (1 + bft / 20),
-            f.ef / mea, f.eb / mea, 1 / (1 + q[8] / (bft * 0.25)), moved, last
+            f.ef / mea, f.eb / mea, 1 / (1 + q[8] / (bft * 0.25)), moved, last, own ? ownRun(aim, f.speed) / mea * f.n2 : 0
         };
         f.feat = new double[NFEAT];
         for (int c = 0; c < NFEAT; c++) f.feat[c] = raw[c] / SPREAD[c];

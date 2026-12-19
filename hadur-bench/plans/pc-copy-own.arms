@@ -1,0 +1,4 @@
+# pc-copy-own (BENCH-480) arms: c master 3.26, aa its A/A copy, ow = master with the own-run input (COPY-5, own=1) on its ScalarR copy line.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ow | hadur117.Hadur 3.26cow | bisect/hadur117.Hadur_3.26cow.jar

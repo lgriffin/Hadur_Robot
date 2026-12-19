@@ -353,6 +353,56 @@ class GunCopyTest {
         assertEquals(0, h.altShare(), 0);
     }
 
+    /** As {@link #passOrbit}, with the gun itself on a straight run that turns round every {@code gunFlip} scans. */
+    static void passOrbitMovingGun(GunCopy c, int n, int flip, int gunFlip) {
+        double ex = 200, ey = 300, ang = 0, v = 0, gv = 6;
+        int want = 1;
+        for (int i = 0; i < n; i++) {
+            if (flip > 0 && i % flip == 0 && i > 0) want = -want;
+            if (i % gunFlip == 0 && i > 0) gv = -gv;
+            v = v * want >= 0 ? want * Math.min(8, Math.abs(v) + 1) : (Math.abs(v) >= 2 ? v + 2 * want : want * (1 - Math.abs(v) / 2));
+            ang += v / 200;
+            ex += gv;
+            double x = ex + 200 * Math.sin(ang), y = ey + 200 * Math.cos(ang);
+            c.observe(0, x, y, ang + Math.PI / 2, v, ex, ey, 0);
+            if (i % 15 == 0 && i > 1) c.shot(c.size() - 2, 0.1);
+            if (i % 20 == 0) c.ourShot();
+        }
+    }
+
+    @Test
+    @Tag("COPY-5")
+    @DisplayName("the own gene is 0 or 1; off it leaves the aim alone, on it reads the gun's own run only when the gun moves")
+    void passOwn() {
+        assertNull(GunCopy.parse(PASS + ";own=2", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";own=x", 800, 600));
+        assertNull(GunCopy.parse(PASS + ";own=", 800, 600));
+        assertNotNull(GunCopy.parse(PASS + ";own=0", 800, 600));
+        assertNotNull(GunCopy.parse(PASS + ";own=1;alt=2", 800, 600));
+        // A gun that stands still has no run: the input is 0 and the aim is the plain copy's.
+        GunCopy plain = GunCopy.parse(PASS, 800, 600), off = GunCopy.parse(PASS + ";own=0", 800, 600), on = GunCopy.parse(PASS + ";own=1", 800, 600);
+        passOrbit(plain, 900, 37, 0, 200, 0);
+        passOrbit(off, 900, 37, 0, 200, 0);
+        passOrbit(on, 900, 37, 0, 200, 0);
+        for (int i = plain.size() - 100; i < plain.size(); i++) {
+            assertEquals(plain.aim(i, 0.1), off.aim(i, 0.1), 1e-12);
+            assertEquals(plain.aim(i, 0.1), on.aim(i, 0.1), 1e-12);
+        }
+        // A gun on a run of its own: off still matches the plain copy, on picks other neighbours on some scans.
+        GunCopy plain2 = GunCopy.parse(PASS, 800, 600), off2 = GunCopy.parse(PASS + ";own=0", 800, 600), on2 = GunCopy.parse(PASS + ";own=1", 800, 600);
+        passOrbitMovingGun(plain2, 900, 37, 53);
+        passOrbitMovingGun(off2, 900, 37, 53);
+        passOrbitMovingGun(on2, 900, 37, 53);
+        int differ = 0;
+        for (int i = plain2.size() - 200; i < plain2.size(); i++) {
+            double a = plain2.aim(i, 0.1), b = on2.aim(i, 0.1);
+            assertEquals(a, off2.aim(i, 0.1), 1e-12);
+            assertTrue(!Double.isNaN(b));
+            if (Math.abs(Angles.normalRelativeAngle(a - b)) > 1e-6) differ++;
+        }
+        assertTrue(differ > 0, "the gun's run changes the neighbours on some scan");
+    }
+
     @Test
     @Tag("COPY-4")
     @DisplayName("alt=<n> gives up to n runner-up aims, each clear of the others, with shares that leave the answer the rest; over 4 or under 0 is malformed")
