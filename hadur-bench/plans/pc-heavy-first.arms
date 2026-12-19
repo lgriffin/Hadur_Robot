@@ -1,0 +1,4 @@
+# pc-heavy-first (BENCH-478): c is master, aa its A/A copy, hf master with SHIELD-57's shd.heavy-first=1 on for each panel robot (plans/heavy-first-lines.txt).
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+hf | hadur117.Hadur 3.26hf | bisect/hadur117.Hadur_3.26hf.jar
