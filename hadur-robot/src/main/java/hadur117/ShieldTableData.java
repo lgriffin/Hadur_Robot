@@ -2105,6 +2105,8 @@ final class ShieldTableData {
             "shd.stay=2000 cuoq.Kakera 1.0", // +1.8
             // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
+            // cloud lock (ledger C8): the same drive on NeuroVortex 1.0, whose duel engine follows the same design; 12 fresh seeds, 71.0 against 27.7, +43.4 over master (low end +41.5) and +46.5 over its A/A copy (low +44.1); a PC confirm at the live turn time is owed
+            "mov.ghost=1 stelo.NeuroVortex 1.0", // +43.4
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
             "shd.cross=1 TJ.Exupery 1.39", // +4.6
             // pc-peak-k and pc-peak-k-inc (BENCH-409, 410; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
