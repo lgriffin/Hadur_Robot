@@ -10,8 +10,9 @@ seeds from 2700000, 800x600, Robocode 1.12.0, truth logs on, set `hadur-bench/nv
 The published jar targets a newer Java than the bench runs, so the same source was compiled for
 Java 21. Cloud box, 4 cores, 2 battles at a time. NeuroVortex skipped 3,113 turns over the 20
 battles (1,945 of them in the four DrussGT battles, about 0.2% of turns), so read the DrussGT row
-with that in mind. Shot outcomes are from `data/tools/truth_shots.py`, which follows every
-bullet in the truth log to its end (hit, shot down by a bullet, or miss).
+with that in mind. Shot outcomes are from the bench's bullet walker
+(`hadur-bench/tools/bullet_outcomes.py`), which follows every bullet in the truth log to its end
+(hit, met a bullet, wall); its damage totals agree with the engine's bullet-damage shares.
 
 ## Who beats it
 
@@ -30,21 +31,21 @@ by 2 to 8 points of share.
 
 | Opponent | Shots | Mean power | Hit rate | Shot down | Damage dealt | Mean distance | Energy at round end |
 |---|---|---|---|---|---|---|---|
-| BeepBoop | 569 / 569 | 0.13 / 0.13 | 7.7 / 7.8 | 12.3 / 12.3 | 22.3 / 21.5 | 581 | 6.5 / 7.0 |
-| DrussGT | 698 / 703 | 0.12 / 0.11 | 9.1 / 8.4 | 12.3 / 12.2 | 29.9 / 24.8 | 533 | 5.0 / 3.7 |
-| ScalarR | 535 / 535 | 0.14 / 0.15 | 9.3 / 9.4 | 12.5 / 12.5 | 27.7 / 30.5 | 495 | 11.4 / 5.8 |
-| Incognito | 292 / 283 | 0.24 / 0.31 | 9.3 / 8.3 | 10.9 / 11.3 | 21.7 / 23.2 | 550 | 23.9 / 3.4 |
-| Saguaro | 84 / 49 | 0.80 / 1.58 | 13.1 / 7.5 | 5.3 / 9.5 | 32.9 / 25.2 | 554 | 28.2 / 5.6 |
+| BeepBoop | 570 / 570 | 0.13 / 0.13 | 6.7 / 6.8 | 12.4 / 12.4 | 18.6 / 18.3 | 581 | 6.5 / 7.0 |
+| DrussGT | 700 / 703 | 0.12 / 0.11 | 8.6 / 7.1 | 12.4 / 12.3 | 28.4 / 21.1 | 533 | 5.0 / 3.7 |
+| ScalarR | 537 / 535 | 0.14 / 0.15 | 8.9 / 7.9 | 12.5 / 12.6 | 25.3 / 25.5 | 495 | 11.4 / 5.8 |
+| Incognito | 294 / 283 | 0.24 / 0.31 | 8.7 / 7.0 | 11.0 / 11.4 | 18.7 / 18.9 | 550 | 23.9 / 3.4 |
+| Saguaro | 87 / 49 | 0.78 / 1.58 | 11.9 / 6.4 | 5.4 / 9.6 | 28.5 / 22.5 | 554 | 28.2 / 5.6 |
 
 - **BeepBoop** is a mirror match: the same power, the same shot count, the same hit rate, the
-  same share of bullets shot down. BeepBoop's margin is the first rounds (it hits 7.5% v 7.0% in
+  same share of bullets shot down. BeepBoop's margin is the first rounds (it hits 6.6% v 6.1% in
   rounds 0-4 and wins 12 of those 20 rounds) and survival (53 v 47).
 - **DrussGT** loses the first five rounds 20 to 0 and then learns: from round 15 the rounds split
-  40 to 40, and its hit rate climbs 7.8, 8.3, 8.6 by round bucket while NeuroVortex's stays 9.1.
-- **ScalarR** matches its hit rate and deals more damage, and still loses 73% of rounds on
-  energy: it spends on about 11 heavy shots a round that hit 7.9%, and NeuroVortex never lets a
-  shot take it below the opponent's energy late in a round.
-- **Incognito and Saguaro** are out-hit (9.3 v 8.3, 13.1 v 7.5). Against Saguaro it fires 0.8
+  40 to 40, and its hit rate climbs 6.6, 7.1, 7.2 by round bucket while NeuroVortex's stays 8.6.
+- **ScalarR** is out-hit (8.9 v 7.9) and keeps the damage level with about 12 heavy shots a
+  round that hit 6.6%, and still loses 73% of rounds on energy: those shots cost it, and
+  NeuroVortex never lets a shot take it below the opponent's energy late in a round.
+- **Incognito and Saguaro** are out-hit (8.7 v 7.0, 11.9 v 6.4). Against Saguaro it fires 0.78
   where Saguaro fires 1.58.
 
 ## What it is
