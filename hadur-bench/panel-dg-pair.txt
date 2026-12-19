@@ -1,0 +1,2 @@
+# BENCH-471 pc-dg-pair: the one robot of the card, in fetch-opponents set form (name | role | jar).
+jk.mega.DrussGT 3.1.20 | dgpair | jk.mega.DrussGT_3.1.20.jar
