@@ -8,3 +8,21 @@
 20:52:59 livematch exit=0 in 822 s
 20:52:59 start scan
 20:52:59 watching scan: 5 stop rule(s)
+21:09:44 progress scan: 58/72 (81%) battles, 208/h, ETA 4 min, 0 failed, skips 43.2/battle (last 100), aa +2.81, dq +18.38
+21:13:25 scan exit=0 in 1226 s
+21:13:25 start read
+21:13:26 read exit=1 in 1 s
+21:13:26   read: | Arm | Opponents | Level | vs ref | Field (census-weighted) | Skips a battle | Skips a round | Trusted | Disables /100 | Battles |
+21:13:26   read: |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+21:13:26   read: | aa | 1 | 56.97 | +3.27 | - | 15.1 | 0.43 | 100% | 0.0 | 24 of 24 |
+21:13:26   read: | c | 1 | 53.70 | ref | - | 15.5 | 0.44 | 100% | 0.0 | 24 of 24 |
+21:13:26   read: | dq | 1 | 74.09 | +18.75 | - | 95.2 | 2.72 | 4% | 0.0 | 24 of 24 |
+21:13:26   read: 
+21:13:26   read: Difference against the reference by band (points, opponents):
+21:13:26   read: 
+21:13:26   read: | Arm | Band 1 | Band 2 | Band 3 | Band 4 | Band 5 | Band 6 |
+21:13:26   read: |---|---:|---:|---:|---:|---:|---:|
+21:13:26   read: | aa | - | - | - | - | - | - |
+21:13:26   read: | dq | - | - | - | - | - | - |
+21:13:26 skip pr (after read, which has not finished exit=0)
+21:13:26 ALLDONE
