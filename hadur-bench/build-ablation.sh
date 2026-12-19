@@ -27,7 +27,7 @@
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
-#   mtwolegp MMOVE-35: mtwoleg with the destination's risk the mean of its own and its second leg's. Off on master. Suffix tp.
+#   mtwolegp MMOVE-35: mtwoleg with the destination's risk the mean of its own and its second leg's. Off on master. Suffix tk.
 #   mtwoleg MMOVE-34: off a team, the wave check prices a second leg (stay or one of eight points 140 px on) over 50 ticks. Off on master. Suffix tl.
 #   mtarget MMOVE-33: off a team, the closest-robot doubling is replaced by the likelihood Hadur is the opponent's target. Off on master. Suffix mtg.
 #   mline  MMOVE-32: off a team with 2 opponents left, the mover pays for the angle the two enemies make at a
@@ -1149,17 +1149,17 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
             # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures
             # bit for bit. Suffix tl.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean TWO_LEG = false;" "public static final boolean TWO_LEG = true;"
             version="${version}tl" ;;
         mtwolegp)
             # MMOVE-35 (docs/requirements/melee.md): MMOVE-34's two-leg wave check with the destination's risk
-            # the mean of its own and its second-leg point's. Duel and team fixtures bit for bit. Suffix tp.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            # the mean of its own and its second-leg point's. Duel and team fixtures bit for bit. Suffix tk.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean TWO_LEG = false;" "public static final boolean TWO_LEG = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean TWO_LEG_PRICE = false;" "public static final boolean TWO_LEG_PRICE = true;"
-            version="${version}tp" ;;
+            version="${version}tk" ;;
         mtarget)
             # MMOVE-33 (docs/requirements/melee.md): off a team, each opponent's risk weighs by how likely
             # Hadur is its target (nearest other / distance to Hadur, squared, 0.12 to 1), in place of the
