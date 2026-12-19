@@ -2109,6 +2109,8 @@ final class ShieldTableData {
             "mov.ghost=1 stelo.NeuroVortex 1.0", // +43.4
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
+            // pc-heavy1 (BENCH-479, PR #2214; SHIELD-57): the shield plans the heaviest crossing bullet first; 24 PC seeds at the live turn time, +2.18 over master (low end +1.65) and +2.13 over its A/A copy (low +1.47), damage taken 113 to 56 a battle; Exterminator only (the field screen of 28 shield robots was level)
+            "shd.heavy-first=1 tw.Exterminator 1.0", // +2.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
             "shd.cross=1 TJ.Exupery 1.39", // +4.6
             // pc-peak-k and pc-peak-k-inc (BENCH-409, 410; PRs #1546, #1547): the main gun fired at one of its five strongest peaks (GUN-34); 24 PC seeds each, DrussGT +4.06 over master (low end +1.73) and +3.49 over its A/A copy (low +0.94), Incognito +2.76 (low +0.53) and +4.48 (low +1.58)
