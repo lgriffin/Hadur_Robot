@@ -1,5 +1,6 @@
 package hadur117.core.duel;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -69,5 +70,14 @@ class RefDriveSeamTest {
         assertTrue(run(List.of("config: mov.ref=1 a.B", "config: mov.ref-plan=1 a.B"), 1).duel().refPlan(), "both lines");
         assertFalse(run(List.of("config: mov.ref=1 a.B", "config: mov.ref-plan=1 a.B", "config: mov.ref-aim=1 a.B"), 1)
                 .duel().refPlan(), "the reference aim brings its own plan");
+    }
+
+    @Test
+    @Tag("REF-8")
+    @DisplayName("the tree cap is read only with mov.ref and a mov.ref-cap line")
+    void capOnlyWithItsLine() {
+        assertEquals(0, run(List.of("config: mov.ref=1 a.B"), 1).duel().refCap(), "no cap line");
+        assertEquals(0, run(List.of("config: mov.ref-cap=2000 a.B"), 1).duel().refCap(), "cap without the drive");
+        assertEquals(2000, run(List.of("config: mov.ref=1 a.B", "config: mov.ref-cap=2000 a.B"), 1).duel().refCap(), "both lines");
     }
 }
