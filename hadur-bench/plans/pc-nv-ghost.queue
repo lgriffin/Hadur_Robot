@@ -1,0 +1,47 @@
+# pc-nv-ghost (BENCH-475): a PC confirm of the wall-bump drive (mov.ghost=1, GHOST-1) on stelo.NeuroVortex 1.0, the line PR 2176 added on a cloud lock.
+# Arms (plans/pc-nv-ghost.arms): c and aa = master with the line set off (plans/nv-off.cfg, two A/A copies), gh = master (the line on).
+# Panel: panel-nv.txt (1 robot), 24 seeds from 2604000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 40 minutes.
+# The robot's published jar is compiled for a newer Java than the bench runs and publishes its own source; prep rebuilds it unchanged for Java 21 (tools/rebuild_for_bench.py).
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): the robot's duel engine follows the same design as BeepBoop 2.0, where the drive holds +29.2 on 48 PC seeds (pc-ghost): it reads our energy drop at a wall as a wall hit, so the shot is not dodged.
+#   - Cloud screen, 4 seeds: master 26.8, the drive 71.5. Cloud lock, 12 fresh seeds from 2603000: 71.0 against 27.7, +43.35 over master (low end +41.45) and +46.52 over its A/A copy (low +44.07), 2 skipped turns a battle.
+#   - Per-opponent tailoring: one config line; master is unchanged elsewhere (CONF-2). The card asks whether the lead holds at the live turn time.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-nv-ghost --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-nv-ghost
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "mov.ghost=1 stelo.NeuroVortex 1.0" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in nc na; do CONFIG=plans/nv-off.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv.txt && python3 tools/rebuild_for_bench.py opponents/stelo.NeuroVortex_1.0.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv-ghost-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv-ghost-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-nv.txt --seeds 24 --seed-base 2604000 --arms plans/pc-nv-ghost.arms --out ${W}-scan --label pc-nv-ghost --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-nv.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','gh') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv-ghost-multiarm.md && for a in gh; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nv-ghost-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nv-ghost-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-nv-ghost-results "The wall-bump drive on NeuroVortex 1.0, v master without the line and its A/A copy, 24 PC seeds" ${OUT}/pc-nv-ghost-livematch.md ${OUT}/pc-nv-ghost-multiarm.md ${OUT}/pc-nv-ghost-per-robot-gh-vc.md ${OUT}/pc-nv-ghost-per-robot-gh-vaa.md ${OUT}/pc-nv-ghost-per-robot-gh-vc.tsv ${OUT}/pc-nv-ghost-per-robot-gh-vaa.tsv
+  after: read
