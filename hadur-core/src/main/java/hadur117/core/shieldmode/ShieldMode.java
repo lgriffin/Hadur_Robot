@@ -409,6 +409,8 @@ public final class ShieldMode {
     private int fireLateCount;
     /** SHIELD-56: the late share has turned the shield fire on. */
     private boolean fireByLate;
+    /** SHIELD-57: plan the heaviest crossing bullet first, not the earliest. */
+    private boolean heavyFirst;
     /** SHIELD-25: no shield shot under {@link #FLOOR_POWER} against this enemy. */
     private boolean floor;
     /** SHIELD-27: break off a close start against this enemy (per-opponent list). */
@@ -776,6 +778,7 @@ public final class ShieldMode {
             fireLateShots = 0;
             fireLateCount = 0;
             fireByLate = false;
+            heavyFirst = onList && cfg.on(Knob.SHD_HEAVY_FIRST, false);
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
@@ -1412,7 +1415,15 @@ public final class ShieldMode {
         }
 
         EnemyWave threat = nextThreat(s);
-        if (threat != null) plan = buildPlan(threat, s);
+        if (threat != null && heavyFirst && !cross && !crossv) {
+            // SHIELD-57: the earliest crossing bullet holds the plan only while no heavier one behind it
+            // can be met; a light bullet with no plan no longer leaves the heavy one unmet.
+            plan = null;
+            for (EnemyWave t : threatsHeaviestFirst(s)) {
+                plan = buildPlan(t, s);
+                if (plan != null) break;
+            }
+        } else if (threat != null) plan = buildPlan(threat, s);
         if (plan == null && threat != null && threat == overdue) {
             // SHIELD-48: a skipped shot that can no longer be planned gives way to the next threat.
             threat.shieldTried = true;
@@ -1494,6 +1505,27 @@ public final class ShieldMode {
             waves.remove(i);
         }
         if (plan != null && !waves.contains(plan.wave)) plan = null;
+    }
+
+    /**
+     * SHIELD-57: every enemy wave still in flight whose predicted heading crosses our body, heaviest first;
+     * waves of equal power keep their order, earliest first.
+     */
+    private java.util.List<EnemyWave> threatsHeaviestFirst(Situation s) {
+        int k = bestPredictor();
+        java.util.List<EnemyWave> out = new java.util.ArrayList<>();
+        for (EnemyWave w : waves) {
+            if (w.resolved || w.shieldTried) continue;
+            if (w.speed * (s.time - w.time) > Math.hypot(s.x - w.ox, s.y - w.oy)) continue;
+            if (crossesBody(w.ox, w.oy, predicted(w, k), s.x, s.y)) out.add(w);
+        }
+        out.sort((a, b) -> Double.compare(b.power, a.power));
+        return out;
+    }
+
+    /** The power of the bullet the current shield plan meets, or NaN with no plan (for tests). */
+    double planWavePower() {
+        return plan == null ? Double.NaN : plan.wave.power;
     }
 
     /** The earliest enemy wave still in flight whose predicted heading crosses our body. */
