@@ -1,0 +1,4 @@
+# pc-fire-late2 (BENCH-473) arms: c master 3.26, aa its A/A copy, fl = shd.fire-late=2 on Yuugao and DuelistMicro (plans/fire-late2-fl-lines.txt).
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+fl | hadur117.Hadur 3.26qfl | bisect/hadur117.Hadur_3.26qfl.jar
