@@ -26,4 +26,11 @@ class TwoLegTest {
     void pricingShipsOff() {
         assertFalse(MinimumRiskMovement.TWO_LEG_PRICE);
     }
+
+    @Test
+    @Tag("MMOVE-36")
+    @DisplayName("MMOVE-36: the driven second leg ships off")
+    void drivenLegShipsOff() {
+        assertFalse(MinimumRiskMovement.TWO_LEG_DRIVE);
+    }
 }
