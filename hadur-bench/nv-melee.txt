@@ -1,7 +1,6 @@
-# The MeleeRumble top 10 of 27 Sep 2026, less jd.Nullstride 2.2.4 (not in the archive).
-# Not a gate: the trend line across the melee milestones.
-# Jars from https://robocode-archive.strangeautomata.com/robots/<jar>; put them in opponents/.
-# Run with --set melee-top10.txt --melee true --field 1000x1000
+# One melee field for the NeuroVortex read (docs/bench/local/2026-12-19_neurovortex-top5.md):
+# the melee-top10.txt robots plus stelo.NeuroVortex 1.0 (its jar compiled for Java 21, in opponents/).
+# Run with --set nv-melee.txt --melee true --field 1000x1000
 aaa.r.ScalarR 0.005g.047 | melee | aaa.r.ScalarR_0.005g.047.jar
 jk.melee.Neuromancer 7.12 | melee | jk.melee.Neuromancer_7.12.jar
 cb.fire.Firestarter 2.0f | melee | cb.fire.Firestarter_2.0f.jar
