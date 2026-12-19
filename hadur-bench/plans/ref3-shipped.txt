@@ -1,0 +1,4 @@
+# pc-gun-pass-b (CHCl3 gun.pass=1) and pc-ref3 (BlackIce, NeophytePRAL mov.ref=1) shipped lines: a panel that names one of them reads a robot that now carries a line.
+fromHell.CHCl3 1.4.2
+alpha.BlackIce 1.0
+nz.jdc.nano.NeophytePRAL 1.4
