@@ -1,0 +1,1 @@
+shd.heavy-first=1 tw.Exterminator 1.0

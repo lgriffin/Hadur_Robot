@@ -1,0 +1,11 @@
+# BENCH-479 pc-heavy1: Exterminator (the heavy-first lead) and nine padding robots for the A/A check, in fetch-opponents set form (name | role | jar).
+tw.Exterminator 1.0 | heavy1 | tw.Exterminator_1.0.jar
+Fenix.FenixTrack 1.0 | heavy1 | Fenix.FenixTrack_1.0.jar
+alpha.BlackIce 1.0 | heavy1 | alpha.BlackIce_1.0.jar
+az.Ololobot 0.2.4 | heavy1 | az.Ololobot_0.2.4.jar
+bjl.LoneDragon 0.5 | heavy1 | bjl.LoneDragon_0.5.jar
+cuoq.Kakera 1.0 | heavy1 | cuoq.Kakera_1.0.jar
+davidalves.net.Duelist 0.1.6src | heavy1 | davidalves.net.Duelist_0.1.6src.jar
+dk.stable.Gorgatron 1.1 | heavy1 | dk.stable.Gorgatron_1.1.jar
+dmh.robocode.robot.GreenDragon 1.0 | heavy1 | dmh.robocode.robot.GreenDragon_1.0.jar
+drm.Magazine 0.39 | heavy1 | drm.Magazine_0.39.jar
