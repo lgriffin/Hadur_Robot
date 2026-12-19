@@ -1,0 +1,2 @@
+# BENCH-482 pc-inc-lead: the one robot the lead-lifted power cap is tested on, in fetch-opponents set form (name | role | jar).
+frst.Incognito 1.1 | inclead | frst.Incognito_1.1.jar

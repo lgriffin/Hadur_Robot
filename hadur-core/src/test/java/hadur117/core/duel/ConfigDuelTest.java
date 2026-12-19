@@ -209,6 +209,21 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-32")
+    @DisplayName("a cap lead lifts the power cap only at that energy lead, and is off unless set")
+    void capLeadLiftsTheCapOnlyAtTheLead() {
+        Seen capped = play(List.of("config: pow.cap=0.3,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 1);
+        assertTrue(capped.mostFired() <= 0.3 + 1e-9, "without the cap lead the cap holds: " + capped.mostFired());
+        Seen never = play(List.of("config: pow.cap=0.3,pow.cap-lead=100,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 1);
+        assertTrue(never.mostFired() <= 0.3 + 1e-9, "a lead never reached leaves the cap on: " + never.mostFired());
+        Seen lifted = play(List.of("config: pow.cap=0.3,pow.cap-lead=5,pow.lead-slope=0.05,pow.lead-base=1 a.B"), 1);
+        assertTrue(lifted.mostFired() > 0.3 + 1e-9, "at the lead the cap is lifted: " + lifted.mostFired());
+        Seen meleeCapped = play(List.of("config: pow.cap=0.3 a.B"), 2);
+        Seen melee = play(List.of("config: pow.cap=0.3,pow.cap-lead=5 a.B"), 2);
+        assertEquals(meleeCapped.mostFired(), melee.mostFired(), 1e-9, "the cap lead is a duel rule");
+    }
+
+    @Test
     @Tag("GUN-39")
     @DisplayName("the idle line is off unless a config sets it, raises the idle shot to its power, and the knobs keep their ranges")
     void idleLineIsOffUnlessSet() {
