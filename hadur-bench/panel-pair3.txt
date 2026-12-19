@@ -1,0 +1,7 @@
+# BENCH-470 pc-pair3: robots where the aim pair held a 12-seed cloud rerun after the screen of pc-transplant-2 BeepBoop holders with no reference line, in fetch-opponents set form (name | role | jar).
+alpha.BlackIce 1.0 | pair3 | alpha.BlackIce_1.0.jar
+davidalves.net.Duelist 0.1.6src | pair3 | davidalves.net.Duelist_0.1.6src.jar
+dk.stable.Gorgatron 1.1 | pair3 | dk.stable.Gorgatron_1.1.jar
+jk.melee.Neuromancer 7.12 | pair3 | jk.melee.Neuromancer_7.12.jar
+krzysiek.robbo2.Robbo 1.0.0 | pair3 | krzysiek.robbo2.Robbo_1.0.0.jar
+wcsv.Stampede2.Stampede2 1.1.0 | pair3 | wcsv.Stampede2.Stampede2_1.1.0.jar

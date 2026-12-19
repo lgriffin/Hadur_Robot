@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1 alpha.BlackIce 1.0
+mov.ref=1,mov.ref-aim=1 davidalves.net.Duelist 0.1.6src
+mov.ref=1,mov.ref-aim=1 dk.stable.Gorgatron 1.1
+mov.ref=1,mov.ref-aim=1 jk.melee.Neuromancer 7.12
+mov.ref=1,mov.ref-aim=1 krzysiek.robbo2.Robbo 1.0.0
+mov.ref=1,mov.ref-aim=1 wcsv.Stampede2.Stampede2 1.1.0
