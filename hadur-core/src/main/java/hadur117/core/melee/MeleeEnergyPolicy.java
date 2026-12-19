@@ -74,7 +74,7 @@ public final class MeleeEnergyPolicy {
      * shot that is not a finisher fires {@link #SMOOTH_SCALE} / (distance to the closest robot), at
      * most 3, capped by a sixth of Hadur's energy always, a fifteenth of it while the closest robot
      * is beyond {@link #SMOOTH_FAR} px, and the strongest opponent's energy; then by what kills the
-     * target and by own energy. Off on master; arm {@code msmooth}, read on the pc-melee-duel card.
+     * target and by own energy. Off on master; arm {@code msmooth} (suffix smp), offered for the pc-melee-duel card.
      */
     public static final boolean SMOOTH_POWER = false;
     static final double SMOOTH_SCALE = 1300.0;

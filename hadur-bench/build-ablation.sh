@@ -24,7 +24,7 @@
 #          lead cap. Off on master. Suffix hd.
 #   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   msmooth MGUN-30: off a team with 2+ opponents, power 1300 / closest robot's distance (max 3), capped by
-#          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix sm.
+#          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtarget MMOVE-33: off a team, the closest-robot doubling is replaced by the likelihood Hadur is the opponent's target. Off on master. Suffix mt.
@@ -1133,10 +1133,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # MGUN-30 smooth power (docs/requirements/melee.md): off a team with two or more opponents,
             # a non-finisher shot fires 1300 / the closest robot's distance, capped by own energy / 6,
             # / 15 beyond 325 px and the strongest opponent's energy, in place of the band table. Off on
-            # master. Duel and team fixtures bit for bit. Suffix sm.
+            # master. Duel and team fixtures bit for bit. Suffix smp.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
                 "public static final boolean SMOOTH_POWER = false;" "public static final boolean SMOOTH_POWER = true;"
-            version="${version}sm" ;;
+            version="${version}smp" ;;
         mline)
             # MMOVE-32 line-up (docs/requirements/melee.md): off a team with two opponents left, the mover
             # pays for the angle the two enemies make at a point. Duel and team fixtures bit for bit. Suffix ln.

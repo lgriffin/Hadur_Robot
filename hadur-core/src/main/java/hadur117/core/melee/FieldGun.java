@@ -164,11 +164,12 @@ public class FieldGun {
     public List<Solution> solutions(Point2D.Double me, double energy, int others,
                                     List<EnemyInfo> alive, long now) {
         List<Solution> out = new ArrayList<>();
-        // MGUN-30 (off): the closest robot's distance and the strongest opponent's energy.
+        // MGUN-30 (off): the closest robot's distance and the strongest opponent's energy, fresh scans only.
         double closest = Double.MAX_VALUE;
         double strongest = 0;
         if (MeleeEnergyPolicy.SMOOTH_POWER) {
             for (EnemyInfo o : alive) {
+                if (o.age(now) > MAX_AGE) continue; // the same freshness as a firing solution
                 closest = Math.min(closest, o.distance(me));
                 strongest = Math.max(strongest, o.energy);
             }
