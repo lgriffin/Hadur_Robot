@@ -156,8 +156,9 @@ public class KdTree<T> {
                 // The widest axis has no width, so every point is the same on it, and as it
                 // is the widest no other axis has any weighted width either: no split would
                 // separate the points. Double the bucket instead and stop here.
-                if (cursor.minLimit[cursor.splitDimension]
-                        == cursor.maxLimit[cursor.splitDimension]) {
+                // No positive width, a NaN bound included (NaN == NaN is false).
+                if (!(cursor.maxLimit[cursor.splitDimension]
+                        - cursor.minLimit[cursor.splitDimension] > 0.0)) {
                     double[][] newLoc = new double[cursor.locations.length * 2][];
                     System.arraycopy(cursor.locations, 0, newLoc, 0, cursor.locationCount);
                     cursor.locations = newLoc;
