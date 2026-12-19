@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 832 of 832 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 833 of 833 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1001,6 +1001,11 @@ traceability check reads. 832 of 832 live requirements have a tagged test. The r
 <article class="req-card" id="MMOVE-34">
 <div class="req-head"><span class="rid">MMOVE-34</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>TWO_LEG</code> switch is on, while in melee off a team, the wave check shall price each reranked destination&#x27;s damage as the least over stopping there or driving on to one of eight points 140 px from it (one whose risk is not worse by more than half its size), 50 ticks in all, in place of one straight leg for 30 ticks (off: the two-leg destination search of the 19 Dec melee study; arm <code>mtwoleg</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/TwoLegTest.java">TwoLegTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-35">
+<div class="req-head"><span class="rid">MMOVE-35</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>TWO_LEG_PRICE</code> switch is on with <code>TWO_LEG</code>, the risk of each reranked destination shall be the mean of its own risk sum and that of the second-leg point its wave damage chose (stopping leaves its own risk), so the second leg is priced from its own destination risk (off: the second-leg pricing of the 19 Dec melee study; arm <code>mtwolegp</code>).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/TwoLegTest.java">TwoLegTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
