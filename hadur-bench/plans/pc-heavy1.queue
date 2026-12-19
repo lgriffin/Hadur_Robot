@@ -1,4 +1,4 @@
-# pc-heavy1 (BENCH-477): a PC lock of the heaviest-first shield plan (SHIELD-57, shd.heavy-first=1, off by default) on tw.Exterminator 1.0, three arms, 24 seeds, padded with nine robots for the A/A check.
+# pc-heavy1 (BENCH-478): a PC lock of the heaviest-first shield plan (SHIELD-57, shd.heavy-first=1, off by default) on tw.Exterminator 1.0, three arms, 24 seeds, padded with nine robots for the A/A check.
 # Arms (plans/pc-heavy1.arms): c master 3.26, aa its A/A copy, hf = master with the line on Exterminator (plans/heavy1-hf-lines.txt); the nine padding robots play as master in every arm.
 # Panel: panel-heavy1.txt (10 robots), 24 seeds from 2530000, 35 rounds, no truth logs: 10 x 3 x 24 = 720 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
