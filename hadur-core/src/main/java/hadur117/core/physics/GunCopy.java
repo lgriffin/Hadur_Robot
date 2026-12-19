@@ -68,6 +68,7 @@ public final class GunCopy {
         this.height = height;
         if (family.equals("pass")) pass = new PassCopy(width, height, gi("k"), gi("near"));
         if (pass != null) pass.seconds(genes.containsKey("alt") ? gi("alt") : 0);
+        if (pass != null) pass.own("1".equals(genes.get("own")));
         if (family.equals("hist")) {
             slices = new int[] {gi("s_lat"), 1, gi("s_dist"), gi("s_accel"), gi("s_since"), gi("s_wall")};
             int nseg = 1;
@@ -139,7 +140,10 @@ public final class GunCopy {
                 // COPY-4: a whole number from 0 to MAX_ALTS, written as one digit; anything else is malformed.
                 String alt = genes.get("alt");
                 boolean altOk = alt == null || (alt.length() == 1 && alt.charAt(0) >= '0' && alt.charAt(0) <= '0' + MAX_ALTS);
-                return ok && c.gi("k") >= 1 && c.gi("near") >= 1 && altOk ? c : null;
+                // COPY-5: 0 or 1; anything else is malformed.
+                String own = genes.get("own");
+                boolean ownOk = own == null || own.equals("0") || own.equals("1");
+                return ok && c.gi("k") >= 1 && c.gi("near") >= 1 && altOk && ownOk ? c : null;
             }
             if (!family.equals("pm")) ok &= c.gi("ticks") == 0 || c.gi("ticks") == 1;
             if (family.equals("hist")) {

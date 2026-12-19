@@ -1,0 +1,1 @@
+pass;k=100;near=11;lag=1;alt=2;own=1 aaa.r.ScalarR 0.005h.053-noshield
