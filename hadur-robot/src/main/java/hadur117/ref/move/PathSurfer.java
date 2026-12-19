@@ -58,6 +58,8 @@ public class PathSurfer {
 
   private Simulation lastBest;
   private int swerveStay, swerveHold, swerveSide;
+  private final double[] dHist = new double[4];
+  private int dHistN;
   private int lastIdx;
   private int tickCounter;
 
@@ -153,6 +155,23 @@ public class PathSurfer {
         double dir = away + swerveSide * Math.toRadians(54);
         double hdg = bot.getVelocity() >= 0 ? dir : dir + Math.PI;
         bot.setTurnRightRadians(Utils.normalRelativeAngle(hdg - bot.getHeadingRadians()));
+      }
+    }
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 536870912) != 0) {  // REF-15: while a charger gains on us (closing 2.5+ px/tick, 90-260 px), leave side-on to it, toward the arena centre
+      double d15 = gs.enemyState.location.distance(gs.myState.location);
+      System.arraycopy(dHist, 1, dHist, 0, 3);
+      dHist[3] = d15;
+      if (dHistN < 4) { dHistN++; }
+      double closing = dHistN < 4 ? 0 : (dHist[0] - dHist[3]) / 3;
+      if (d15 > 90 && d15 < 260 && closing >= 2.5) {
+        double cx = BattleField.INSTANCE.getCenter().x, cy = BattleField.INSTANCE.getCenter().y;
+        double away = Math.atan2(gs.myState.location.x - gs.enemyState.location.x, gs.myState.location.y - gs.enemyState.location.y);
+        double toC = Math.atan2(cx - gs.myState.location.x, cy - gs.myState.location.y);
+        int side = Utils.normalRelativeAngle(toC - away) >= 0 ? 1 : -1;
+        double dir = away + side * Math.PI / 2;
+        double hdg = bot.getVelocity() >= 0 ? dir : dir + Math.PI;
+        bot.setTurnRightRadians(Utils.normalRelativeAngle(hdg - bot.getHeadingRadians()));
+        cmd = bot.getVelocity() >= 0 ? 1 : -1;
       }
     }
     if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & (8388608 | 16777216)) != 0) {  // REF-11: first leg holds ground until the charger is at 150 px, second leg is the plan
