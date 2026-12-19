@@ -33,4 +33,20 @@ class TwoLegTest {
     void drivenLegShipsOff() {
         assertFalse(MinimumRiskMovement.TWO_LEG_DRIVE);
     }
+
+    @Test
+    @Tag("MMOVE-36")
+    @DisplayName("MMOVE-36: a new round forgets a pending second leg")
+    void newRoundClearsPendingLeg() throws Exception {
+        MinimumRiskMovement m = new MinimumRiskMovement(Fixtures.field(1000, 1000));
+        java.lang.reflect.Field f = MinimumRiskMovement.class.getDeclaredField("secondLeg");
+        java.lang.reflect.Field g = MinimumRiskMovement.class.getDeclaredField("firstLeg");
+        f.setAccessible(true);
+        g.setAccessible(true);
+        f.set(m, new java.awt.geom.Point2D.Double(1, 1));
+        g.set(m, new java.awt.geom.Point2D.Double(2, 2));
+        m.newRound();
+        org.junit.jupiter.api.Assertions.assertNull(f.get(m));
+        org.junit.jupiter.api.Assertions.assertNull(g.get(m));
+    }
 }
