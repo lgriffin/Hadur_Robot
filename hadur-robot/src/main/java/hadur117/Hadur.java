@@ -456,7 +456,9 @@ public class Hadur extends TeamRobot {
         if (!Double.isNaN(o.ahead())) setAhead(jitter && o.ahead() == 0 ? (Math.random() - 0.5) / 1e12 : o.ahead());
         if (!Double.isNaN(o.gunTurn())) setTurnGunRightRadians(o.gunTurn());
         if (!Double.isNaN(o.radarTurn())) setTurnRadarRightRadians(o.radarTurn());
-        if (o.firePower() > 0) setFire(o.firePower());
+        // REF-14: no shot beyond 300 px (bit 134217728) or 400 px (bit 268435456)
+        double noFireBeyond = (RefDrive.ABL & 268435456) != 0 ? 400 : (RefDrive.ABL & 134217728) != 0 ? 300 : 1e9;
+        if (o.firePower() > 0 && lastScanDistance <= noFireBeyond) setFire(o.firePower());
         // A4: the tick's reports to teammates; the engine delivers them on the next tick.
         for (byte[] message : o.messages()) {
             try {
@@ -535,9 +537,12 @@ public class Hadur extends TeamRobot {
     // Events arrive during execute(), in the engine's priority order, and are handed to
     // the core with the next tick's input.
 
+    private double lastScanDistance = 0;
+
     /** A scan: bearing relative to our heading (radians), distance (px), and the robot's state. */
     @Override
     public void onScannedRobot(ScannedRobotEvent e) {
+        lastScanDistance = e.getDistance();
         pending.add(new BotEvent.Scan(e.getName(), e.getBearingRadians(), e.getDistance(),
             e.getEnergy(), e.getHeadingRadians(), e.getVelocity(), e.isSentryRobot()));
         RefDrive.onScanned(e);
