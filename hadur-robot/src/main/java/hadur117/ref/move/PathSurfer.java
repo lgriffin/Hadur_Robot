@@ -128,6 +128,15 @@ public class PathSurfer {
         }
       }
     }
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 67108864) != 0 && Math.abs(bot.getVelocity()) >= 1) {  // REF-13: no reversal while a charger shot fired from under 100 px is in flight
+      for (MovementWave w : waves) {
+        if (!w.isVirtual && w.source.distance(gs.myState.location) < 110 + 20
+            && gs.myState.gameTime - w.fireTime <= 8 && cmd * bot.getVelocity() < 0) {
+          cmd = bot.getVelocity() > 0 ? 1 : -1;
+          break;
+        }
+      }
+    }
     if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 33554432) != 0) {  // REF-12: once a stay inside 100 px has lasted 25 ticks, swerve 126 degrees off the bearing for 6 ticks
       double sd = gs.enemyState.location.distance(gs.myState.location);
       if (sd < 100) { swerveStay++; } else { swerveStay = 0; swerveHold = 0; }
