@@ -19,4 +19,11 @@ class TwoLegTest {
             new Point2D.Double(200, 100), new Point2D.Double(200, 240), 0, List.of()), 0.0);
         assertFalse(MinimumRiskMovement.TWO_LEG);
     }
+
+    @Test
+    @Tag("MMOVE-35")
+    @DisplayName("MMOVE-35: the second-leg pricing ships off")
+    void pricingShipsOff() {
+        assertFalse(MinimumRiskMovement.TWO_LEG_PRICE);
+    }
 }
