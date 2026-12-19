@@ -27,9 +27,6 @@
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
-#   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
-#   mtwolegp MMOVE-35: mtwoleg with the destination's risk the mean of its own and its second leg's. Off on master. Suffix tk.
-#   mtwoleg MMOVE-34: off a team, the wave check prices a second leg (stay or one of eight points 140 px on) over 50 ticks. Off on master. Suffix tl.
 #   mtarget MMOVE-33: off a team, the closest-robot doubling is replaced by the likelihood Hadur is the opponent's target. Off on master. Suffix mtg.
 #   mline  MMOVE-32: off a team with 2 opponents left, the mover pays for the angle the two enemies make at a
 #          candidate point, so it lines them up. Off on master. Suffix ln.
