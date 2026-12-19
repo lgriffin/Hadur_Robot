@@ -1,0 +1,7 @@
+# The five references of the NeuroVortex read (docs/bench/local/2026-12-19_neurovortex-top5.md).
+# Run with --robot-jar opponents/stelo.NeuroVortex_1.0.jar --robot "stelo.NeuroVortex 1.0" --set nv-top5.txt
+kc.mega.BeepBoop 2.0 | ref | kc.mega.BeepBoop_2.0.jar
+jk.mega.DrussGT 3.1.20 | ref | jk.mega.DrussGT_3.1.20.jar
+aaa.r.ScalarR 0.005h.053-noshield | ref | aaa.r.ScalarR_0.005h.053-noshield.jar
+frst.Incognito 1.1 | ref | frst.Incognito_1.1.jar
+oog.mega.saguaro.Saguaro 1.1.4 | ref | oog.mega.saguaro.Saguaro_1.1.4.jar
