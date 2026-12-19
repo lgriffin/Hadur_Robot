@@ -784,7 +784,7 @@ public class MinimumRiskMovement {
      * can make risks negative), times {@link #SWITCH_GAIN} for the held destination.
      */
     Point2D.Double waveBest(List<Point2D.Double> candidates, View v) {
-        return rerankBest(candidates, v, WAVE_RERANK, Wave.of(v.bullets), List.of(), false);
+        return rerankBest(candidates, v, WAVE_RERANK, Wave.of(v.bullets), List.of(), false, TWO_LEG);
     }
 
     /**
@@ -818,6 +818,12 @@ public class MinimumRiskMovement {
      */
     Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
                               List<VirtualBullet> mateBullets, boolean ownFire) {
+        return rerankBest(candidates, v, rerank, waves, mateBullets, ownFire, false);
+    }
+
+    /** As above; {@code twoLeg} (MMOVE-34) is set only by the off-team melee surfer, never by a team's dodge. */
+    Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
+                              List<VirtualBullet> mateBullets, boolean ownFire, boolean twoLeg) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
@@ -838,7 +844,7 @@ public class MinimumRiskMovement {
             r[k] = risk[picked.get(k)];
             double[][] path = v.momentum ? drivePath(v, p, Math.max(WAVE_TICKS, TeamRisk.PATH_TICKS)) : null;
             damage[k] = path != null ? waveDamage(path, v.now, waves) : waveDamage(v.me, p, v.now, waves);
-            if (TWO_LEG && path == null && !waves.isEmpty()) damage[k] = twoLegDamage(v, p, r[k], waves);
+            if (twoLeg && path == null && !waves.isEmpty()) damage[k] = twoLegDamage(v, p, r[k], waves);
             if (mateBullets.isEmpty()) continue;
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
