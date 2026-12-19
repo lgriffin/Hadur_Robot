@@ -1,0 +1,46 @@
+# pc-dg-cap (BENCH-475): the reference pair with a power cap of 0.1 on DrussGT 3.1.20 (mov.ref=1,mov.ref-aim=1,pow.cap=0.1), three arms, 24 seeds, at the live turn time, on a master that rebuilds its size-limited trees (REF-3).
+# Arms (plans/pc-dg-cap.arms): c master 3.26, aa its A/A copy, dq = the pair with pow.cap=0.1 (plans/dgpair-dq-lines.txt), laid over master's own lines for the robot. The pair alone is card pc-dg-pair-2.
+# Panel: panel-dg-pair.txt (1 robot), 24 seeds from 2510000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; capped battles last 300,000 turns, allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): DrussGT copies our shot power, so a cap of 0.1 keeps its replies tiny, and the reference pair takes least from learner guns. Cloud, 16 seeds from 2457001: pair with the cap +17.97 (90% low +15.59) v c and +17.10 (+14.72) v aa, 16 of 16 seeds up, share 71.7 v 53.7. The first PC run (pc-dg-pair) halted with this arm at 300 skipped turns a battle; the tree rebuild since cut it from 354 to 133 on cloud with the share kept.
+# Skip limit: a capped battle is twice as long as any other, so this arm is held to 150 skipped turns a battle (about 0.5 in 1,000 turns) and the controls to the usual 60; the read refuses a finished run whose arms average over those limits, and the results carry skipped turns beside the score. A line is banked only if it holds v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 16 control battles, 150+ over the last 8 battles of the cap arm, or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the tree rebuild):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-dg-cap --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-dg-cap
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'gun.cover=3,gun.cover-keep=0.5 jk.mega.DrussGT 3.1.20' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && grep -q 'rebuild' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in dq; do CONFIG=plans/dgpair-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-dg-pair.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-dg-cap-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dg-cap-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-dg-pair.txt --seeds 24 --seed-base 2510000 --arms plans/pc-dg-cap.arms --out ${W}-scan --label pc-dg-cap --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 16 arms c aa
+  stop: skips 150 over 8 arms dq
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{exit !(o && k && n["c"]>=23 && n["aa"]>=23 && n["dq"]>=23 && s["c"]/n["c"]<60 && s["aa"]/n["aa"]<60 && s["dq"]/n["dq"]<150)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-dg-cap-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-dg-cap-multiarm.md && for a in dq; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-dg-cap-per-robot-$a.md --out-tsv ${OUT}/pc-dg-cap-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-dg-cap-per-robot-$a-$k.md --out-tsv ${OUT}/pc-dg-cap-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-dg-cap-results "The reference pair with a cap of 0.1 on DrussGT, v master and its A/A copy, skipped turns beside the score" ${OUT}/pc-dg-cap-livematch.md ${OUT}/pc-dg-cap-multiarm.md ${OUT}/pc-dg-cap-per-robot-dq.md ${OUT}/pc-dg-cap-per-robot-dq-vc.tsv ${OUT}/pc-dg-cap-per-robot-dq-vaa.tsv ${OUT}/pc-dg-cap-arms.tsv.gz
+  after: read

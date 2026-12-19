@@ -47,6 +47,8 @@ public enum Knob {
     MOV_REF_POW("mov.ref-pow", 0, 1, true),
     /** REF-3: a switch, with {@code mov.ref} and without {@code mov.ref-aim}; the reference drive publishes the intervals its plan occupies on each enemy wave, so this gun's shadow and cover aim read them (off, they read none and are inert under the reference drive). */
     MOV_REF_PLAN("mov.ref-plan", 0, 1, true),
+    /** REF-8: with {@code mov.ref}; the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time (off when not set). */
+    MOV_REF_CAP("mov.ref-cap", 100, 50000, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
@@ -248,6 +250,8 @@ public enum Knob {
     SHD_LATE_BY("shd.late-by", 1, 34, true),
     /** SHIELD-56: the share of the enemy's shots, in percent, that must come 3 or more ticks after its gun was cool before shield mode fires as on a fire line (off when not set). */
     SHD_FIRE_LATE("shd.fire-late", 0.5, 50, false),
+    /** SHIELD-57: 1 plans the heaviest enemy bullet in flight that crosses our body first, not the earliest (off when not set). */
+    SHD_HEAVY_FIRST("shd.heavy-first", 0, 1, true),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);

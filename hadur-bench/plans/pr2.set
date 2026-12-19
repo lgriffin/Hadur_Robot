@@ -1,3 +1,3 @@
-# the three learners where the BeepBoop mover alone takes more hits
+# the two learners (of the three in ref.set) where the BeepBoop mover alone takes more hits
 pulsar.PulsarMax 0.8.9 | learner | pulsar.PulsarMax_0.8.9.jar
 jam.RaikoMX 0.32 | learner | jam.RaikoMX_0.32.jar

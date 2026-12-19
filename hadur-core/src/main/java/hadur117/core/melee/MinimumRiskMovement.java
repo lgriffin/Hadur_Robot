@@ -193,6 +193,50 @@ public class MinimumRiskMovement {
     public static final boolean LINE_UP = false;
     static final double LINEUP_K = 1.0;
 
+    /**
+     * MMOVE-33: off a team, each opponent's term weighs by how likely Hadur is its target, in place of
+     * the closest-robot doubling: (the distance from the opponent to its nearest other robot over its
+     * distance to Hadur at the candidate) squared, from {@link #TARGET_MIN} to 1, times the closest
+     * factor. Hadur is the likely target where nobody else is nearer; a far shooter with a neighbour
+     * close by is likely aiming at the neighbour. Off: the screen arm {@code mtarget}.
+     */
+    public static final boolean TARGET_WEIGHT = false;
+
+    /**
+     * MMOVE-34: off a team, the wave check prices a second leg. Each of the {@link #WAVE_RERANK}
+     * destinations is driven to and then, for {@link #TWO_LEG_TICKS} ticks in all, on to the safest of
+     * stopping there or eight points {@link #TWO_LEG_STEP} px from it (one the risk sum does not
+     * make worse by more than {@link #TWO_LEG_SLACK}); the waves' damage along both legs is that
+     * destination's damage. Master prices one straight leg for {@link #WAVE_TICKS} ticks. Melee only:
+     * the duel never reaches this class. Off: the screen arm {@code mtwoleg}.
+     */
+    public static final boolean TWO_LEG = false;
+    /**
+     * MMOVE-35: with {@link #TWO_LEG} on, a destination's risk is the mean of its own risk sum and its
+     * chosen second-leg point's, so the second leg is priced from its own destination risk and not only
+     * by the waves on the way. Off: the arm {@code mtwolegp} (suffix tk) turns both on.
+     */
+    public static final boolean TWO_LEG_PRICE = false;
+    /**
+     * MMOVE-36: with {@link #TWO_LEG} on, the second leg is driven. The point the wave check chose for the
+     * picked destination is remembered, and on the first decision after Hadur reaches that destination it
+     * becomes the destination, in place of a fresh pick from the ring. Off: the arm {@code mtwolegd}
+     * (suffix tj) turns it on with TWO_LEG.
+     */
+    public static final boolean TWO_LEG_DRIVE = false;
+    private Point2D.Double firstLeg, secondLeg, lastSecond;
+    static final int TWO_LEG_TICKS = 50;
+    static final double TWO_LEG_STEP = 140;
+    static final double TWO_LEG_SLACK = 0.5;
+    static final double TWO_LEG_MARGIN = 36;
+    static final double TARGET_MIN = 0.12;
+
+    /** MMOVE-33: the likelihood weight, (nearestOther / d)^2 clamped to {@link #TARGET_MIN}..1. */
+    static double targetWeight(double nearestOther, double d) {
+        double q = nearestOther / Math.max(1.0, d);
+        return Math.min(1.0, Math.max(TARGET_MIN, q * q));
+    }
+
     public static final class View {
         final Point2D.Double me;
         final double energy;
@@ -382,6 +426,8 @@ public class MinimumRiskMovement {
 
     public void newRound() {
         destination = null;
+        firstLeg = null;
+        secondLeg = null;
         openingSpot = null;
         bullets.clear();
         mateBullets.clear();
@@ -655,6 +701,12 @@ public class MinimumRiskMovement {
         lastCandidates = candidates.size();
         if (surf && !onTeam(mates)) {
             // MMOVE-15: the melee surfer picks by the wave check.
+            if (TWO_LEG_DRIVE && TWO_LEG && secondLeg != null && firstLeg != null && me.distance(firstLeg) <= REACHED) {
+                destination = secondLeg;
+                firstLeg = null;
+                secondLeg = null;
+                return destination;
+            }
             destination = waveBest(candidates, v);
             return destination;
         }
@@ -754,7 +806,7 @@ public class MinimumRiskMovement {
      * can make risks negative), times {@link #SWITCH_GAIN} for the held destination.
      */
     Point2D.Double waveBest(List<Point2D.Double> candidates, View v) {
-        return rerankBest(candidates, v, WAVE_RERANK, Wave.of(v.bullets), List.of(), false);
+        return rerankBest(candidates, v, WAVE_RERANK, Wave.of(v.bullets), List.of(), false, TWO_LEG);
     }
 
     /**
@@ -788,6 +840,12 @@ public class MinimumRiskMovement {
      */
     Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
                               List<VirtualBullet> mateBullets, boolean ownFire) {
+        return rerankBest(candidates, v, rerank, waves, mateBullets, ownFire, false);
+    }
+
+    /** As above; {@code twoLeg} (MMOVE-34) is set only by the off-team melee surfer, never by a team's dodge. */
+    Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
+                              List<VirtualBullet> mateBullets, boolean ownFire, boolean twoLeg) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
@@ -803,11 +861,18 @@ public class MinimumRiskMovement {
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         double[] damage = new double[picked.size()];
         double[] r = new double[picked.size()];
+        Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
             r[k] = risk[picked.get(k)];
             double[][] path = v.momentum ? drivePath(v, p, Math.max(WAVE_TICKS, TeamRisk.PATH_TICKS)) : null;
             damage[k] = path != null ? waveDamage(path, v.now, waves) : waveDamage(v.me, p, v.now, waves);
+            if (twoLeg && path == null && !waves.isEmpty()) {
+                double[] second = new double[1];
+                damage[k] = twoLegDamage(v, p, r[k], waves, second);
+                seconds[k] = lastSecond;
+                if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
+            }
             if (mateBullets.isEmpty()) continue;
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
@@ -815,6 +880,7 @@ public class MinimumRiskMovement {
         }
         double[] score = waveScores(r, damage);
         Point2D.Double best = null;
+        Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (int k = 0; k < picked.size(); k++) {
             double sc = score[k];
@@ -822,7 +888,12 @@ public class MinimumRiskMovement {
             if (sc < bestScore) {
                 bestScore = sc;
                 best = pool.get(picked.get(k));
+                bestSecond = seconds[k];
             }
+        }
+        if (twoLeg && TWO_LEG_DRIVE) {
+            firstLeg = bestSecond == null ? null : best;
+            secondLeg = bestSecond;
         }
         return best;
     }
@@ -866,6 +937,61 @@ public class MinimumRiskMovement {
         double x = me.x, y = me.y, speed = 0;
         for (int t = 1; t <= WAVE_TICKS; t++) {
             double left = Math.hypot(to.x - x, to.y - y);
+            if (left > 0.5) {
+                speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
+                x += (to.x - x) / left * speed;
+                y += (to.y - y) / left * speed;
+            }
+            total += waveHits(x, y, now + t, waves, done);
+        }
+        return total;
+    }
+
+    /**
+     * MMOVE-34: the least damage the {@code waves} do Hadur driving from {@code v.me} to {@code p}
+     * and on, to stopping at {@code p} or to a point {@link #TWO_LEG_STEP} px from it, for
+     * {@link #TWO_LEG_TICKS} ticks. A second-leg point is allowed only if its risk is within
+     * {@link #TWO_LEG_SLACK} of {@code pRisk}'s size above it.
+     */
+    double twoLegDamage(View v, Point2D.Double p, double pRisk, List<Wave> waves) {
+        return twoLegDamage(v, p, pRisk, waves, new double[1]);
+    }
+
+    /** As above; {@code qRisk[0]} gets the chosen second-leg point's risk, NaN where stopping at {@code p} was least. */
+    double twoLegDamage(View v, Point2D.Double p, double pRisk, List<Wave> waves, double[] qRisk) {
+        qRisk[0] = Double.NaN;
+        lastSecond = null;
+        double best = legsDamage(v.me, p, null, v.now, waves);
+        double limit = pRisk + TWO_LEG_SLACK * (Math.abs(pRisk) + 1e-9);
+        for (int a = 0; a < 8; a++) {
+            double ang = a * Math.PI / 4;
+            double qx = Math.min(field.width - TWO_LEG_MARGIN, Math.max(TWO_LEG_MARGIN, p.x + TWO_LEG_STEP * Math.sin(ang)));
+            double qy = Math.min(field.height - TWO_LEG_MARGIN, Math.max(TWO_LEG_MARGIN, p.y + TWO_LEG_STEP * Math.cos(ang)));
+            Point2D.Double q = new Point2D.Double(qx, qy);
+            double rq = q.distance(p) < 40 ? Double.NaN : risk(q, v);
+            if (Double.isNaN(rq) || rq > limit) continue;
+            double d = legsDamage(v.me, p, q, v.now, waves);
+            if (d < best) {
+                best = d;
+                qRisk[0] = rq;
+                lastSecond = q;
+            }
+        }
+        return best;
+    }
+
+    /** MMOVE-34: the waves' damage driving {@code me} to {@code a} and then {@code b} (if not null), {@link #TWO_LEG_TICKS} ticks, speed carried over the corner. */
+    static double legsDamage(Point2D.Double me, Point2D.Double a, Point2D.Double b, long now, List<Wave> waves) {
+        boolean[] done = new boolean[waves.size()];
+        double total = 0;
+        double x = me.x, y = me.y, speed = 0;
+        Point2D.Double to = a;
+        for (int t = 1; t <= TWO_LEG_TICKS; t++) {
+            double left = Math.hypot(to.x - x, to.y - y);
+            if (left <= 0.5 && to == a && b != null) {
+                to = b;
+                left = Math.hypot(to.x - x, to.y - y);
+            }
             if (left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
                 x += (to.x - x) / left * speed;
@@ -1199,8 +1325,19 @@ public class MinimumRiskMovement {
 
     /** As above with {@code others} opponents left; MEND-3 may raise the factor off a team. */
     double closestFactor(Point2D.Double p, EnemyInfo e, double nearestOther, long now, int others, boolean onTeam) {
+        return closestFactor(p, e, nearestOther, now, others, onTeam, TARGET_WEIGHT);
+    }
+
+    /** As above; {@code target} is MMOVE-33's switch, passed for tests. */
+    double closestFactor(Point2D.Double p, EnemyInfo e, double nearestOther, long now, int others, boolean onTeam,
+                         boolean target) {
         double c = 1.0;
-        if (p.distance(e.location) < nearestOther) {
+        double d = p.distance(e.location);
+        if (target && !onTeam) {
+            c = MeleeEndgame.closestFactor(CLOSEST_FACTOR, others, onTeam, MeleeEndgame.THREE_FAR)
+                * targetWeight(nearestOther, d);
+            if (d < nearestOther && now < OPENING_TICKS) c *= 2;
+        } else if (d < nearestOther) {
             c = MeleeEndgame.closestFactor(CLOSEST_FACTOR, others, onTeam,
                 MeleeEndgame.THREE_FAR);
             if (now < OPENING_TICKS) c *= 2;

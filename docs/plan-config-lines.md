@@ -112,6 +112,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.late-exit` | 2 to 100 | SHIELD-55: with the crossing shield, leave shield mode for the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off) | none |
 | Shield mode | `shd.late-by` | 1 to 34 | SHIELD-55: the last round (from 0) in which `shd.late-exit` may end the shield; later late shots never do (every round) | none |
 | Shield mode | `shd.fire-late` | 0.5 to 50 | SHIELD-56: once 30 enemy shots are in and this percent of them came 3 or more ticks after its gun was cool (pauses count), shield mode fires as on a SHIELD-40 fire line while the share holds (off) | none |
+| Shield mode | `shd.heavy-first` | 0 or 1 | SHIELD-57: 1 plans the heaviest crossing enemy bullet that can still be met first, not the earliest (not on the crossing shields) (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
 | Movement | `mov.dist-hard` | 0 or 1 | the pin is hard | `dist-pin-hard:` |
 | Movement | `mov.head-on` | 0 to 1 | danger floor on the fire bearing | `head-on-floor:` 0.5 |
@@ -135,6 +136,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.ref` | 0 or 1 | REF-1: the reference drive (`hadur117.ref`, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark) orders the body in place of Hadur's movement; the gun, power and radar stay Hadur's (0, off) | none |
 | Movement | `mov.ref-aim` | 0 or 1 | REF-2: with `mov.ref`, the reference drive's aimer fires the gun at Hadur's chosen bullet power; Hadur's gun aims and learns without firing (0, off) | none |
 | Movement | `mov.ref-plan` | 0 or 1 | REF-3: with `mov.ref` (and without `mov.ref-aim`), the reference drive publishes the intervals its plan occupies on each enemy wave in the air, so Hadur's shadow aim and `gun.cover` read them; without it they read no plan under the reference drive and do nothing. Off by default. |
+| Movement | `mov.ref-cap` | 100 to 50000 | REF-8: with `mov.ref`, the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time. Off when not set. |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |

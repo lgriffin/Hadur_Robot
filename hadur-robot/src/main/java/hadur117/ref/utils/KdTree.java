@@ -30,6 +30,10 @@ public class KdTree<T> {
     private final KdTree<T> parent;
     /** Root only, and only with a size limit: every point's location, oldest first. */
     private final LinkedList<double[]> locationStack;
+    /** Root only, with a size limit: every point's value, parallel to {@link #locationStack}. */
+    private final LinkedList<Object> valueStack;
+    /** Root only, with a size limit: points added since the tree was last built from its points. */
+    private long addsSinceRebuild;
     /** Root only: the most points kept, or null for no limit. */
     private final Integer sizeLimit;
 
@@ -71,6 +75,7 @@ public class KdTree<T> {
         this.parent = null;
         this.sizeLimit = sizeLimit;
         this.locationStack = sizeLimit != null ? new LinkedList<>() : null;
+        this.valueStack = sizeLimit != null ? new LinkedList<>() : null;
     }
 
     /**
@@ -86,6 +91,7 @@ public class KdTree<T> {
         this.root = parent.root;
         this.parent = parent;
         this.locationStack = null;
+        this.valueStack = null;
         this.sizeLimit = null;
     }
 
@@ -178,10 +184,66 @@ public class KdTree<T> {
         // RES-2: over the limit, the oldest point goes.
         if (this.sizeLimit != null) {
             this.locationStack.add(location);
+            this.valueStack.add(value);
             if (this.locationCount > this.sizeLimit) {
                 this.removeOld();
             }
+            // REF-3: eviction leaves emptied leaves and stale bounds behind, so a tree that keeps evicting
+            // grows in nodes and search time while its point count stays capped. Once twice its limit has
+            // been added since the last build, it is built again from the points it holds.
+            if (++this.addsSinceRebuild >= rebuildEvery(this.sizeLimit)) {
+                this.rebuild();
+            }
         }
+    }
+
+    /**
+     * REF-3: how many points a size-limited tree takes between rebuilds.
+     *
+     * @param sizeLimit the tree's size limit
+     * @return twice the limit plus one bucket, in long arithmetic so no limit overflows it; each rebuild
+     *         re-adds the points held in one go, at most one in that many adds
+     */
+    static long rebuildEvery(int sizeLimit) {
+        return 2L * sizeLimit + BUCKET_SIZE;
+    }
+
+    /**
+     * REF-3: builds this root again from the points it holds, oldest first. The point set and its order of
+     * eviction are unchanged, so every search finds the same neighbours up to equal-distance ties, which
+     * may come back in another order; only the emptied nodes and stale bounds go.
+     */
+    @SuppressWarnings("unchecked")
+    private void rebuild() {
+        List<double[]> locs = new ArrayList<>(this.locationStack);
+        List<Object> vals = new ArrayList<>(this.valueStack);
+        this.locationStack.clear();
+        this.valueStack.clear();
+        this.locations = new double[BUCKET_SIZE][];
+        this.data = new Object[BUCKET_SIZE];
+        this.locationCount = 0;
+        this.left = null;
+        this.right = null;
+        this.minLimit = null;
+        this.maxLimit = null;
+        this.singularity = true;
+        this.status = null;
+        // Re-adding counts no adds toward the next rebuild.
+        this.addsSinceRebuild = Long.MIN_VALUE;
+        for (int i = 0; i < locs.size(); i++) {
+            this.addPoint(locs.get(i), (T) vals.get(i));
+        }
+        this.addsSinceRebuild = 0;
+    }
+
+    /**
+     * The nodes in this subtree, for tests: a tree built from its points has about one leaf a bucket.
+     *
+     * @return the node count, this one included
+     */
+    int nodeCount() {
+        return 1 + (this.left == null ? 0 : this.left.nodeCount())
+                + (this.right == null ? 0 : this.right.nodeCount());
     }
 
     /**
@@ -238,6 +300,7 @@ public class KdTree<T> {
      */
     private void removeOld() {
         double[] location = this.locationStack.removeFirst();
+        this.valueStack.removeFirst();
         KdTree<T> cursor = this;
         while (cursor.locations == null) {
             cursor = location[cursor.splitDimension] > cursor.splitValue

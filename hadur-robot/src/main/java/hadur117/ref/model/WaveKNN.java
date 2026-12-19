@@ -44,7 +44,7 @@ public class WaveKNN<T> {
   }
 
   public WaveKNN(Builder<T> builder) {
-    tree = new KdTree.Manhattan<>(builder.features.length, builder.maxTreeSize);
+    tree = new KdTree.Manhattan<>(builder.features.length, hadur117.ref.utils.TreeCap.apply(builder.maxTreeSize));
     this.features = builder.features;
     this.params = builder.params;
     this.distanceScale = builder.distanceScale;

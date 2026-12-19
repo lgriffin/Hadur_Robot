@@ -1,0 +1,6 @@
+# pair losers: c master, aa A/A, ms mover only, mt pair, mk pair with trees capped at 2000
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ms | hadur117.Hadur 3.26ms | bisect/hadur117.Hadur_3.26ms.jar
+mt | hadur117.Hadur 3.26mt | bisect/hadur117.Hadur_3.26mt.jar
+mk | hadur117.Hadur 3.26mk | bisect/hadur117.Hadur_3.26mk.jar
