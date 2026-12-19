@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild an opponent jar that publishes its own source so the bench engine loads it (BENCH-475).
+"""Rebuild an opponent jar that publishes its own source so the bench engine loads it (BENCH-476).
 
 A jar compiled for a newer Java than the bench runs, or stamped with a newer Robocode than the bench
 engine, is refused as an invalid robot. Where the jar carries its .java files, this compiles them

@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-475: the pc-nv-ghost card (plans/pc-nv-ghost.queue): a PC confirm of the wall-bump line on NeuroVortex 1.0. */
+/** BENCH-476: the pc-nv-ghost card (plans/pc-nv-ghost.queue): a PC confirm of the wall-bump line on NeuroVortex 1.0. */
 class PcNvGhostPlanTest {
 
     @Test
-    @Tag("BENCH-475")
+    @Tag("BENCH-476")
     @DisplayName("pc-nv-ghost: master without the line twice and master on 24 fresh seeds after the live-match check, the robot rebuilt for the bench's Java, a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-nv-ghost.queue"));

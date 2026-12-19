@@ -1,4 +1,4 @@
-# pc-nv-ghost (BENCH-475): a PC confirm of the wall-bump drive (mov.ghost=1, GHOST-1) on stelo.NeuroVortex 1.0, the line PR 2176 added on a cloud lock.
+# pc-nv-ghost (BENCH-476): a PC confirm of the wall-bump drive (mov.ghost=1, GHOST-1) on stelo.NeuroVortex 1.0, the line PR 2176 added on a cloud lock.
 # Arms (plans/pc-nv-ghost.arms): c and aa = master with the line set off (plans/nv-off.cfg, two A/A copies), gh = master (the line on).
 # Panel: panel-nv.txt (1 robot), 24 seeds from 2604000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 40 minutes.
 # The robot's published jar is compiled for a newer Java than the bench runs and publishes its own source; prep rebuilds it unchanged for Java 21 (tools/rebuild_for_bench.py).
