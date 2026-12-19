@@ -11,12 +11,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-470: the aim pair lock (plans/pc-pair3.queue): c, its A/A copy and the pair arm on six robots. */
+/** BENCH-470: the aim pair lock (plans/pc-pair3.queue): c, its A/A copy and the pair arm on 36 robots. */
 class PcPair3PlanTest {
 
     @Test
     @Tag("BENCH-470")
-    @DisplayName("pc-pair3: three arms, six robots x 24 seeds from 2470000, live-match first, per-robot reads v c and v A/A, a results PR")
+    @DisplayName("pc-pair3: three arms, 36 robots x 24 seeds from 2470000, live-match first, per-robot reads v c and v A/A, a results PR")
     void pair3CardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-pair3.queue"));
         String arms = Files.readString(Path.of("plans/pc-pair3.arms"));
@@ -36,7 +36,7 @@ class PcPair3PlanTest {
         assertTrue(queue.contains("under 22 of 24 finished battles on an arm") && queue.indexOf("under 22 of 24") < queue.indexOf("multiarm.py"), "read checks every robot and arm finished 22 of 24 before any report");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-pair3.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
-        assertEquals(6, robots, "six robots");
+        assertEquals(36, robots, "36 robots");
         for (String a : lineArms) {
             List<String> lines = Files.readAllLines(Path.of("plans/pair3-" + a + "-lines.txt"));
             String knobs = "mov.ref=1,mov.ref-aim=1 ";
