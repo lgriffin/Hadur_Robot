@@ -1,0 +1,55 @@
+# pc-heavy-first (BENCH-478): SHIELD-57 shd.heavy-first=1 (shield mode plans the heaviest crossing enemy bullet that can still be met first, not the earliest; off by default) on the shield list. A screen: no robot change.
+# Arms (plans/pc-heavy-first.arms): c master, aa its A/A copy, hf master with a shd.heavy-first=1 config line for every panel robot (plans/heavy-first-lines.txt).
+# Panel (panel-heavy-first.txt): the 321 robots of the shield-power census (panel-shield-listed-321.txt), every one.
+# 6 seeds from 2540000, 35 rounds, no truth logs.
+#
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: the order changes only where the shield is on and two or more crossing bullets are in the air with different powers; an enemy that fires one power plays as master.
+#   - Cause, from the cloud: against Exterminator 1.0 (power 0.1-0.3 shots with a 1.33 one 11-13 ticks after another shot) about 70 damage a battle came from heavy bullets that never got a shield shot because a lighter one ahead held the plan. Heaviest first cut damage taken 163 -> 95 and held on 16 fresh seeds (+2.15, low end +1.58 v master; +2.47, +1.81 v its A/A copy). On the 28 shield robots the cloud screens it was level pooled (+0.24, low end -0.53), so the gain sits on enemies that mix light and heavy shots; this card reads the whole list at the live turn time to find them.
+#   - Read rule (by hand on the results PR): a robot is a lock candidate when hf beats the pooled controls by more than the robot's c to aa swing; candidates get a fresh-seed lock before any line.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over
+# master's last 100 battles, or no battle in 30 minutes. The pilot (the first 8 panel robots, 2 seeds) stops the card when hf is more than 5
+# share points under master. The live-match step stops the card if the PC no longer scores us and BeepBoop as live does. ALERT opens an issue.
+# Start it once the PC is free:
+#   git checkout master && git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-heavy-first --fresh
+# 124 live-match battles, a pilot of 8 x 3 x 2 = 48 and the screen of 321 x 3 x 6 = 5778: about 5,950 battles. Allow 2 hours.
+#
+set V = 3.26
+set P = --parallel 16 --failed-ok --no-truth-log
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-heavy-first
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work opponents && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/heavy-first-lines.txt CONFIG_SUFFIX=hf bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}hf.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-heavy-first.txt && for j in $(grep -hv "^#" panel-heavy-first.txt | cut -d"|" -f3); do test -f opponents/$j || { echo "missing jar $j"; exit 1; }; done && grep -v "^#" panel-heavy-first.txt | head -8 > work/pc-heavy-first-pilot.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22700 --arms plans/livematch.arms --out ${W}-livematch --label pc-heavy-first-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-heavy-first-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+pilot | ./bench-top20.sh ${C} ${P} --set work/pc-heavy-first-pilot.txt --seeds 2 --seed-base 2539900 --arms plans/pc-heavy-first.arms --out ${W}-pilot --label pc-heavy-first-pilot --shuffle-jobs && python3 -c "import csv,sys; d={}; [d.setdefault((r['opponent'],r['seed']),{}).__setitem__(r['arm'],100*float(r['score_share'])) for r in csv.DictReader(open('${W}-pilot/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; p=[v['hf']-v['c'] for v in d.values() if 'c' in v and 'hf' in v]; m=sum(p)/max(len(p),1); print(len(p),'pairs, hf minus c',m); sys.exit('pilot: under 12 of 16 hf and c pairs finished' if len(p) < 12 else 'pilot: hf is over 5 share points under master' if m < -5 else 0)"
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-heavy-first.txt --seeds 6 --seed-base 2540000 --arms plans/pc-heavy-first.arms --out ${W}-screen --label pc-heavy-first --shuffle-jobs
+  after: pilot
+  watch: field=321
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms c
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --out ${OUT}/pc-heavy-first-scores.md && python3 tools/per_robot.py ${W}-screen/arms.tsv --arms hf --out ${OUT}/pc-heavy-first-per-robot.md --out-tsv ${OUT}/pc-heavy-first-per-robot.tsv && awk -F"\t" 'NR==1 || $1 != "aa"' ${W}-screen/arms.tsv > ${W}/arms-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 != "c" {if ($1 == "aa") $1 = "c"; print}' ${W}-screen/arms.tsv > ${W}/arms-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$k.tsv --arms hf --out ${OUT}/pc-heavy-first-per-robot-$k.md --out-tsv ${OUT}/pc-heavy-first-per-robot-$k.tsv || exit 1; done
+  after: screen
+
+pr | bash tools/open_results_pr.sh claude/pc-heavy-first-results "The heaviest-first shield plan (SHIELD-57, shd.heavy-first=1) on 321 shield-listed robots beside master" ${OUT}/pc-heavy-first-livematch.md ${OUT}/pc-heavy-first-scores.md ${OUT}/pc-heavy-first-per-robot.md ${OUT}/pc-heavy-first-per-robot.tsv ${OUT}/pc-heavy-first-per-robot-vc.md ${OUT}/pc-heavy-first-per-robot-vc.tsv ${OUT}/pc-heavy-first-per-robot-vaa.md ${OUT}/pc-heavy-first-per-robot-vaa.tsv
+  after: read
