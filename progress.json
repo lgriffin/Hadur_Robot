@@ -1,0 +1,25 @@
+{
+ "plan": "pc-heavy-first",
+ "updated": 1797716611.7706735,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "pilot": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
