@@ -2163,6 +2163,40 @@ final class ShieldTableData {
             // +11.76 v master (95% low end +8.97) and +11.80 v its A/A copy (+8.43), A/A -0.04 inside its band, live-match PASS; the cap of 0.15
             // held too (+8.30) and is 3.46 below this one (low end +0.92).
             "pow.cap=0.1 frst.Incognito 1.1", // +11.8
+            // pc-gun-pass-b (BENCH-465, PR #2135): gun.pass=1 on CHCl3, where our own gun still fires; 24 fresh PC seeds, +4.34 (95% low end +2.17) v master, +5.43 (+2.97) v its A/A copy.
+            "gun.pass=1 fromHell.CHCl3 1.4.2", // +4.3
+            // pc-ref3 (BENCH-468, PR #2139): the reference mover with the shield on (arm sm, 24 fresh PC seeds, mode-table pick, 95% low end above zero v master and its A/A copy): BlackIce +6.83 (low +5.88), NeophytePRAL +2.27 (low +1.07).
+            "mov.ref=1 nz.jdc.nano.NeophytePRAL 1.4", // +2.3
+            // pc-pair3 (BENCH-470, PR #2152): the aim pair mov.ref=1,mov.ref-aim=1 on 27 more robots; 24 fresh PC seeds a robot at the live turn time, each with its 95% low end above zero v master and v its A/A copy (A/A +0.02 inside its band, live-match PASS); +0.7 to +7.7 share points.
+            "mov.ref=1,mov.ref-aim=1 Fenix.FenixTrack 1.0",
+            "mov.ref=1,mov.ref-aim=1 alpha.BlackIce 1.0",
+            "mov.ref=1,mov.ref-aim=1 bjl.LoneDragon 0.5",
+            "mov.ref=1,mov.ref-aim=1 davidalves.net.Duelist 0.1.6src",
+            "mov.ref=1,mov.ref-aim=1 dk.stable.Gorgatron 1.1",
+            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.GreenDragon 1.0",
+            "mov.ref=1,mov.ref-aim=1 drm.Magazine 0.39",
+            "mov.ref=1,mov.ref-aim=1 eem.EvBot v4.6.4",
+            "mov.ref=1,mov.ref-aim=1 fire219.cymba.Cymba 1.8",
+            "mov.ref=1,mov.ref-aim=1 hlavko.micro.Flex 1.5",
+            "mov.ref=1,mov.ref-aim=1 jk.melee.Neuromancer 7.12",
+            "mov.ref=1,mov.ref-aim=1 jmcd.BeoWulf 2.8",
+            "mov.ref=1,mov.ref-aim=1 kawam.kmBot9 1.0",
+            "mov.ref=1,mov.ref-aim=1 kneels.ToNoone 0.2",
+            "mov.ref=1,mov.ref-aim=1 krzysiek.robbo2.Robbo 1.0.0",
+            "mov.ref=1,mov.ref-aim=1 ms.Ares 0.19",
+            "mov.ref=1,mov.ref-aim=1 nz.jdc.nano.AralT 1.1",
+            "mov.ref=1,mov.ref-aim=1 panzer.Panzer 0.2",
+            "mov.ref=1,mov.ref-aim=1 pb.Oscillator 1.0",
+            "mov.ref=1,mov.ref-aim=1 robar.nano.Scytodes 0.3",
+            "mov.ref=1,mov.ref-aim=1 romz.robot.guessfactor.TeasingFox 0.2",
+            "mov.ref=1,mov.ref-aim=1 rus.vv.Snezhok 1.1",
+            "mov.ref=1,mov.ref-aim=1 suh.nano.CornerRL 1.00",
+            "mov.ref=1,mov.ref-aim=1 ultra.Defender 1.2",
+            "mov.ref=1,mov.ref-aim=1 unarmedlad.nano.VirginSteele 2.2",
+            "mov.ref=1,mov.ref-aim=1 vft.Valkyrie 1.0",
+            "mov.ref=1,mov.ref-aim=1 wcsv.Stampede2.Stampede2 1.1.0",
+            // pc-inc-ref (BENCH-469, PR #2153): the pair on Incognito, +16.53 (95% low end +13.59) v master and +17.04 (+13.93) v its A/A copy, 24 seeds; the mover alone was +7.8 (+4.3).
+            "mov.ref=1,mov.ref-aim=1 frst.Incognito 1.1",
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
             // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
