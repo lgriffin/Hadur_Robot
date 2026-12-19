@@ -1143,6 +1143,29 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LINE_UP = false;" "public static final boolean LINE_UP = true;"
             version="${version}ln" ;;
+        mtwoleg)
+            # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
+            # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures
+            # bit for bit. Suffix tl.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean TWO_LEG = false;" "public static final boolean TWO_LEG = true;"
+            version="${version}tl" ;;
+        mtwolegp)
+            # MMOVE-35 (docs/requirements/melee.md): MMOVE-34's two-leg wave check with the destination's risk
+            # the mean of its own and its second-leg point's. Duel and team fixtures bit for bit. Suffix tk.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean TWO_LEG = false;" "public static final boolean TWO_LEG = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean TWO_LEG_PRICE = false;" "public static final boolean TWO_LEG_PRICE = true;"
+            version="${version}tk" ;;
+        mtwolegd)
+            # MMOVE-36 (docs/requirements/melee.md): MMOVE-34's two-leg wave check with the chosen second
+            # leg driven once the first destination is reached. Duel and team fixtures bit for bit. Suffix tj.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean TWO_LEG = false;" "public static final boolean TWO_LEG = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean TWO_LEG_DRIVE = false;" "public static final boolean TWO_LEG_DRIVE = true;"
+            version="${version}tj" ;;
         mtarget)
             # MMOVE-33 (docs/requirements/melee.md): off a team, each opponent's risk weighs by how likely
             # Hadur is its target (nearest other / distance to Hadur, squared, 0.12 to 1), in place of the
@@ -1285,7 +1308,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mline, mhard, msmooth, mtarget, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mline, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

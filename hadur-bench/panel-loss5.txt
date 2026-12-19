@@ -1,0 +1,6 @@
+# check5 losses, five worst after the 8-seed re-read
+fromHell.C22H30N2O2S 2.2 | loss16 | fromHell.C22H30N2O2S_2.2.jar
+learn.ISmart 2.0s | loss16 | learn.ISmart_2.0s.jar
+amk.ChumbaMini 0.2 | loss16 | amk.ChumbaMini_0.2.jar
+de.erdega.robocode.Polyphemos 0.4 | loss16 | de.erdega.robocode.Polyphemos_0.4.jar
+pez.mini2.Pugilist 2.5.15 | loss16 | pez.mini2.Pugilist_2.5.15.jar

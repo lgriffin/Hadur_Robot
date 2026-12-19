@@ -10,12 +10,14 @@
 #   mz    mswing, MEND-7: the final duel's energy race plays for 150
 #   mtg   mtarget, MMOVE-33: each wave weighs by how likely Hadur is its target, in place of the closest-robot doubling
 #   smp   msmooth, MGUN-30: melee power 1300 / distance to the closest robot, capped (off a team, 2+ opponents, non-finisher shots)
-# Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles, 1,104 in all)
+#   tk    mtwolegp, MMOVE-35: the wave check prices a second leg (stay or a point 140 px on, 50 ticks) and the destination's risk is the mean of its own and the second leg's (the unpriced two-leg screen read -0.7 +-1.5 on 30 cloud pairs, PR 2198)
+#   tj    mtwolegd, MMOVE-36: the wave check's chosen second leg is driven (the destination becomes it once the first leg is reached); with the unpriced two-leg check on
+# Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles an arm)
 # alone at the machine's melee width and CPU constant. The read pairs bb with aa (A/A, within +-0.25)
 # and mz with the mean of aa and bb (--base2), battle for battle.
 # Verdict: each of mz, mtg and smp passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of
 # others outlived no more than 1 point lower and the 1-30 endgame wins no more than 3 points lower.
-# A pass turns that line on in master (MEND-7 at 150, MMOVE-33, or MGUN-30). The card ends in a results PR on claude/pc-melee-duel-results
+# A pass turns that line on in master (MEND-7 at 150, MMOVE-33, MGUN-30, or MMOVE-35 with MMOVE-34). The card ends in a results PR on claude/pc-melee-duel-results
 # whatever the verdict.
 #   ./queue.sh run pc-melee-duel        (or  .\queue.ps1 run pc-melee-duel)
 # Run it from master, one bench queue at a time:
