@@ -873,6 +873,8 @@ public final class DuelController {
         // one rule that holds a shot we could pay for, and it holds where the shot leaves, in
         // fireIfGunTurned: every scan still makes its wave, which teaches the gun.
         // POW-18: against an opponent the table names, every shot is capped, after every rule above.
+        // POW-32: where a config sets the cap lead, the cap does not hold while our energy leads the enemy's by that much.
+        final double powerCap = !Double.isNaN(capLead) && in.energy() - e.energy() >= capLead ? Double.NaN : this.powerCap;
         if (!Double.isNaN(powerCap) && enemiesTotal <= 1) bulletPower = Math.min(bulletPower, powerCap);
         // POW-19: against an opponent the table names, while our energy is high, never under its hard power (never
         // past the least power that kills): BeepBoop fires hard while its energy is high, light once it is low.
@@ -1380,6 +1382,7 @@ public final class DuelController {
     private boolean ramKnown;
     /** POW-18: the cap the table sets on our power against this opponent, NaN for none. */
     private double powerCap = Double.NaN;
+    private double capLead = Double.NaN;
     /**
      * POW-18: the most the duel fires at an opponent the table names with a power-cap line. In a
      * long war of low-power shots where both guns hit about one bullet in eight, a heavier shot
@@ -2198,6 +2201,7 @@ public final class DuelController {
             powerBand = merged;
         }
         powerCap = c.get(Knob.POW_CAP, powerCap);
+        capLead = c.get(Knob.POW_CAP_LEAD, Double.NaN);
         hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
         hardAt = c.get(Knob.POW_HARD_AT, hardAt);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);

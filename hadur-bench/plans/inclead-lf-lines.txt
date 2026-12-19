@@ -1,0 +1,1 @@
+pow.cap-lead=50,pow.lead-slope=0.03,pow.lead-base=0.1 frst.Incognito 1.1
