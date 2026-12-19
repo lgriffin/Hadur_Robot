@@ -193,6 +193,22 @@ public class MinimumRiskMovement {
     public static final boolean LINE_UP = false;
     static final double LINEUP_K = 1.0;
 
+    /**
+     * MMOVE-33: off a team, each opponent's term weighs by how likely Hadur is its target, in place of
+     * the closest-robot doubling: (the distance from the opponent to its nearest other robot over its
+     * distance to Hadur at the candidate) squared, from {@link #TARGET_MIN} to 1, times the closest
+     * factor. Hadur is the likely target where nobody else is nearer; a far shooter with a neighbour
+     * close by is likely aiming at the neighbour. Off: the screen arm {@code mtarget}.
+     */
+    public static final boolean TARGET_WEIGHT = false;
+    static final double TARGET_MIN = 0.12;
+
+    /** MMOVE-33: the likelihood weight, (nearestOther / d)^2 clamped to {@link #TARGET_MIN}..1. */
+    static double targetWeight(double nearestOther, double d) {
+        double q = nearestOther / Math.max(1.0, d);
+        return Math.min(1.0, Math.max(TARGET_MIN, q * q));
+    }
+
     public static final class View {
         final Point2D.Double me;
         final double energy;
@@ -1199,8 +1215,19 @@ public class MinimumRiskMovement {
 
     /** As above with {@code others} opponents left; MEND-3 may raise the factor off a team. */
     double closestFactor(Point2D.Double p, EnemyInfo e, double nearestOther, long now, int others, boolean onTeam) {
+        return closestFactor(p, e, nearestOther, now, others, onTeam, TARGET_WEIGHT);
+    }
+
+    /** As above; {@code target} is MMOVE-33's switch, passed for tests. */
+    double closestFactor(Point2D.Double p, EnemyInfo e, double nearestOther, long now, int others, boolean onTeam,
+                         boolean target) {
         double c = 1.0;
-        if (p.distance(e.location) < nearestOther) {
+        double d = p.distance(e.location);
+        if (target && !onTeam) {
+            c = MeleeEndgame.closestFactor(CLOSEST_FACTOR, others, onTeam, MeleeEndgame.THREE_FAR)
+                * targetWeight(nearestOther, d);
+            if (d < nearestOther && now < OPENING_TICKS) c *= 2;
+        } else if (d < nearestOther) {
             c = MeleeEndgame.closestFactor(CLOSEST_FACTOR, others, onTeam,
                 MeleeEndgame.THREE_FAR);
             if (now < OPENING_TICKS) c *= 2;
