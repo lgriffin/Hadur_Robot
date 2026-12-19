@@ -1,6 +1,6 @@
 # Gap table, 19 Dec: where the reference mover and aim still lead master on 40 learners that carry a pair line
 
-Master v kc.mega.BeepBoop 2.0, 6 seeds each (2512000 for ranks 1-20, 2511001 for ranks 21-40), 35 rounds, live CPU constant 3272413, master 3.26 with the pair line; score share, points. Gap = BeepBoop less master; the half-width is 2.2 standard errors. The A/A copy of master sat within 2.6 of master on every robot. It replaces the 15 Dec table (gaps of +3.6 to +9.1 on the same robots); the pair lines took most of it.
+Master v kc.mega.BeepBoop 2.0, 6 seeds each (2512000 for ranks 1-20, 2511001 for ranks 21-40), 35 rounds, live CPU constant 3272413, master 3.26 with the pair line; score share, points. Gap = BeepBoop less master; the half-width is 2.2 standard errors. The A/A copy of master sat within 2.6 of master on every robot. It replaces the 15 Dec table (docs/bench/gap-table-15dec.md), where these robots stood at about +9 to +19 on the first 25 and lower below; the pair lines took most of it. Per-battle data: docs/bench/local/2026-12-19_gap20-arms.tsv (ranks 1-20) and docs/bench/local/2026-12-19_gap2140-arms.tsv (ranks 21-40, arms file plans/gap.arms, set g2140).
 
 | Rank | Robot | Master | BeepBoop | Gap | ± | Master skips/battle |
 |---|---|---|---|---|---|---|
