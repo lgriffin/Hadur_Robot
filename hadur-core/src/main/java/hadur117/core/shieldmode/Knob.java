@@ -43,6 +43,8 @@ public enum Knob {
     MOV_REF("mov.ref", 0, 1, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
+    /** REF-17: a switch, with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */
+    MOV_REF_POW("mov.ref-pow", 0, 1, true),
     /** REF-3: a switch, with {@code mov.ref} and without {@code mov.ref-aim}; the reference drive publishes the intervals its plan occupies on each enemy wave, so this gun's shadow and cover aim read them (off, they read none and are inert under the reference drive). */
     MOV_REF_PLAN("mov.ref-plan", 0, 1, true),
     /** REF-8: with {@code mov.ref}; the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time (off when not set). */

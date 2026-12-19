@@ -55,6 +55,12 @@ public final class RefDrive {
     private static boolean aimOn;
     /** REF-2: the bullet power Hadur's policy chose on the last scan; NaN when none. */
     private static double hadurPower = Double.NaN;
+    /** REF-17: the pair fires at the ported selector's power ({@code mov.ref-pow}). */
+    private static boolean portedPower;
+
+    public static void setPortedPower(boolean on) {
+        portedPower = on;
+    }
 
     /** The round whose start the ported subsystems have seen. */
     private static int roundSeen = -1;
@@ -138,7 +144,7 @@ public final class RefDrive {
      * @return the power
      */
     public static double power(double ported) {
-        if (!aimOn || Double.isNaN(hadurPower)) return ported;
+        if (!aimOn || portedPower || Double.isNaN(hadurPower)) return ported;
         return Math.max(0.1, Math.min(3.0, hadurPower));
     }
 
