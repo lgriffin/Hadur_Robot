@@ -458,6 +458,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-8: the most points each of the reference drive's learning trees keeps.
+     *
+     * @return the {@code mov.ref-cap} value while the reference drive owns the body, else 0 (no cap)
+     */
+    public int refCap() {
+        return refOn ? refCap : 0;
+    }
+
+    /**
      * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
      *
      * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
@@ -1440,6 +1449,7 @@ public final class DuelController {
     private boolean refAimOn;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
+    private int refCap;
     private double[][] refPlanRecords = new double[0][];
 
     /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
@@ -2190,6 +2200,7 @@ public final class DuelController {
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
+        refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
