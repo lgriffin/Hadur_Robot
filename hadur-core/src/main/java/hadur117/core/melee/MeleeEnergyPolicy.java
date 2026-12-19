@@ -68,6 +68,20 @@ public final class MeleeEnergyPolicy {
     static final double OPENING_HARD_ENERGY = 50.0;
     static final double OPENING_HARD_POWER = 3.0;
 
+    /**
+     * MGUN-30 (off): power as a smooth function of the distance to the closest robot, in place of
+     * the band table and the crowd rules after it. Off a team with two or more opponents alive, a
+     * shot that is not a finisher fires {@link #SMOOTH_SCALE} / (distance to the closest robot), at
+     * most 3, capped by a sixth of Hadur's energy always, a fifteenth of it while the closest robot
+     * is beyond {@link #SMOOTH_FAR} px, and the strongest opponent's energy; then by what kills the
+     * target and by own energy. Off on master; arm {@code msmooth}, read on the pc-melee-duel card.
+     */
+    public static final boolean SMOOTH_POWER = false;
+    static final double SMOOTH_SCALE = 1300.0;
+    static final double SMOOTH_FAR = 325.0;
+    static final double SMOOTH_ALWAYS_SHARE = 6.0;
+    static final double SMOOTH_FAR_SHARE = 15.0;
+
     private MeleeEnergyPolicy() {}
 
     /** The power to fire at a target {@code distance} away with {@code targetEnergy}, or 0 to hold. */
@@ -152,6 +166,32 @@ public final class MeleeEnergyPolicy {
         if (ownEnergy > targetEnergy) p = Math.min(p, ownEnergy - targetEnergy);
         p = Math.max(p, MIN_POWER);
         return Math.min(p, ownEnergy);
+    }
+
+    /** MGUN-30 with the switch as set. */
+    public static double smoothPower(double p, double closest, double ownEnergy, double targetEnergy,
+                                     double strongest, int others) {
+        return smoothPower(p, closest, ownEnergy, targetEnergy, strongest, others, SMOOTH_POWER);
+    }
+
+    /**
+     * MGUN-30: where the switch is {@code on}, two or more opponents are alive and the target is
+     * not a finisher, the power that replaces {@code p} (the rules so far): {@link #SMOOTH_SCALE} /
+     * {@code closest}, at most 3, capped by own energy / {@link #SMOOTH_ALWAYS_SHARE}, own energy /
+     * {@link #SMOOTH_FAR_SHARE} while {@code closest} is beyond {@link #SMOOTH_FAR} px, the
+     * {@code strongest} opponent's energy and what kills the target; at least the lightest shot and
+     * never more than own energy. A hold (0) stands.
+     */
+    static double smoothPower(double p, double closest, double ownEnergy, double targetEnergy,
+                              double strongest, int others, boolean on) {
+        if (!on || p <= 0 || others < 2 || targetEnergy <= FINISHER_ENERGY) return p;
+        double q = Math.min(MAX_POWER, SMOOTH_SCALE / Math.max(1.0, closest));
+        q = Math.min(q, ownEnergy / SMOOTH_ALWAYS_SHARE);
+        if (closest > SMOOTH_FAR) q = Math.min(q, ownEnergy / SMOOTH_FAR_SHARE);
+        q = Math.min(q, strongest);
+        q = Math.min(q, killPower(targetEnergy));
+        q = Math.max(q, MIN_POWER);
+        return Math.min(q, ownEnergy);
     }
 
     /** MGUN-29 with the switch and thresholds as set. */

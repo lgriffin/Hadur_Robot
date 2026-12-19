@@ -164,6 +164,15 @@ public class FieldGun {
     public List<Solution> solutions(Point2D.Double me, double energy, int others,
                                     List<EnemyInfo> alive, long now) {
         List<Solution> out = new ArrayList<>();
+        // MGUN-30 (off): the closest robot's distance and the strongest opponent's energy.
+        double closest = Double.MAX_VALUE;
+        double strongest = 0;
+        if (MeleeEnergyPolicy.SMOOTH_POWER) {
+            for (EnemyInfo o : alive) {
+                closest = Math.min(closest, o.distance(me));
+                strongest = Math.max(strongest, o.energy);
+            }
+        }
         for (EnemyInfo e : alive) {
             if (e.age(now) > MAX_AGE) continue;
             double distance = e.distance(me);
@@ -174,6 +183,9 @@ public class FieldGun {
             if (onTeam) power = MeleeEnergyPolicy.teamPower(power, energy, e.energy);
             else power = MeleeEnergyPolicy.openingHard(
                 MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others);
+            if (!onTeam && MeleeEnergyPolicy.SMOOTH_POWER) {
+                power = MeleeEnergyPolicy.smoothPower(power, closest, energy, e.energy, strongest, others);
+            }
             if (onTeam && concord && TeamConcord.POWER && power > CONCORD_POWER && distance > CONCORD_CLOSE && !readsWell(e.name)) {
                 power = CONCORD_POWER;
             }

@@ -103,4 +103,31 @@ class MeleeEnergyPolicyTest {
         assertEquals(1.92, MeleeEnergyPolicy.farPower(1.92, 600, 81, 80, 5, true, 3.0), 1e-9, "never lowers the power");
         assertEquals(1.92, MeleeEnergyPolicy.farPower(1.92, 600, 70, 50, 5, false, 3.0), 1e-9, "switched off: unchanged");
     }
+
+    @Test
+    @Tag("MGUN-30")
+    @DisplayName("MGUN-30: off on master; on, 1300 over the closest robot's distance with the energy caps")
+    void smoothPower() {
+        assertFalse(MeleeEnergyPolicy.SMOOTH_POWER);
+        // Off: the rules so far stand.
+        assertEquals(1.5, MeleeEnergyPolicy.smoothPower(1.5, 200, 100, 80, 100, 5, false), 1e-9);
+        // Close: capped at 3; at 650 px 1300 / 650 = 2.
+        assertEquals(3.0, MeleeEnergyPolicy.smoothPower(1.5, 200, 100, 80, 100, 5, true), 1e-9);
+        assertEquals(2.0, MeleeEnergyPolicy.smoothPower(1.0, 650, 100, 80, 100, 5, true), 1e-9);
+        // A sixth of own energy always: 12 / 6 = 2.
+        assertEquals(2.0, MeleeEnergyPolicy.smoothPower(3.0, 100, 12, 80, 100, 5, true), 1e-9);
+        // A fifteenth beyond 325 px: 30 / 15 = 2 at 400 px, where 1300 / 400 would be 3.
+        assertEquals(2.0, MeleeEnergyPolicy.smoothPower(1.5, 400, 30, 80, 100, 5, true), 1e-9);
+        assertEquals(3.0, MeleeEnergyPolicy.smoothPower(1.5, 320, 30, 80, 100, 5, true), 1e-9);
+        // The strongest opponent's energy caps it.
+        assertEquals(1.2, MeleeEnergyPolicy.smoothPower(1.5, 200, 100, 80, 1.2, 5, true), 1e-9);
+        // Never below the lightest shot (a non-finisher needs more than 3 to kill, so the kill cap never binds).
+        assertEquals(MeleeEnergyPolicy.MIN_POWER, MeleeEnergyPolicy.smoothPower(1.5, 400, 1.2, 80, 100, 5, true), 1e-9);
+        // A hold, a finisher and the duel (one opponent) are left alone.
+        assertEquals(0, MeleeEnergyPolicy.smoothPower(0, 200, 100, 80, 100, 5, true));
+        assertEquals(1.1, MeleeEnergyPolicy.smoothPower(1.1, 200, 100, 10, 100, 5, true), 1e-9);
+        assertEquals(1.95, MeleeEnergyPolicy.smoothPower(1.95, 200, 100, 80, 100, 1, true), 1e-9);
+        // The public form follows the switch (off).
+        assertEquals(1.5, MeleeEnergyPolicy.smoothPower(1.5, 200, 100, 80, 100, 5), 1e-9);
+    }
 }
