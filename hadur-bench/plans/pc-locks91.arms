@@ -1,0 +1,4 @@
+# pc-locks91 (BENCH-481) round 91: c is master, aa its A/A copy; pw puts JKHydra 1.4 on the aim pair with the ported bullet power (mov.ref-pow=1, REF-17).
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+pw | hadur117.Hadur 3.26pw | bisect/hadur117.Hadur_3.26pw.jar
