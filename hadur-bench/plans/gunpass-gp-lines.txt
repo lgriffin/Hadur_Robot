@@ -1,0 +1,8 @@
+gun.pass=1 frst.Incognito 1.1
+gun.pass=1 suh.mega.WaveSurferPG 1.06
+gun.pass=1 rampancy.Durandal 2.2d
+gun.pass=1 justin.DemonicRage 3.20
+gun.pass=1 EFD.AdvancedEFD 0.4.5a
+gun.pass=1 hope.mad.HadMatter .varBullSF
+gun.pass=1 damij.mega.Boque aaah
+gun.pass=1 sheldor.mini.Foilist 1.3.1

@@ -158,6 +158,19 @@ class RunTest(QueueCase):
         self.run_queue("t", "--only", "b,c", "--skip", "c")
         self.assertEqual(list(self.state()), ["b"])
 
+    def test_only_as_powershell_splits_it(self):
+        # PowerShell turns `--only read,pr` into two arguments: `--only read pr`.
+        self.plan(f"a | {py('print(1)')}\nb | {py('print(2)')}\nc | {py('print(3)')}\n")
+        self.run_queue("t", "--only", "b", "c", "--skip", "c")
+        self.assertEqual(list(self.state()), ["b"])
+        self.run_queue("t", "--fresh", "--only", "b", "c")
+        self.assertEqual(sorted(self.state()), ["b", "c"])
+
+    def test_a_failed_step_echoes_its_own_words(self):
+        self.plan(f"a | {py('import sys;print(chr(66)+chr(79)+chr(79)+chr(77));sys.exit(1)')}\n")
+        self.run_queue("t")
+        self.assertIn("a: BOOM", self.logtext())
+
     def test_unknown_step_name_is_an_error(self):
         self.plan(f"a | {py('print(1)')}\n")
         code, _ = self.run_queue("t", "--only", "zzz")

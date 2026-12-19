@@ -1,0 +1,4 @@
+# 1v1 cloud locks (BENCH-466): the aim pair added to the two chargers that already carry mov.ref=1, and the reference mover alone on PinkPanther; 24 fresh PC seeds, arm pa v c and its A/A copy aa
+kc.micro.rammer.MaxRisk 0.6 | pair | kc.micro.rammer.MaxRisk_0.6.jar
+demetrix.nano.SledgeHammer 0.22 | pair | demetrix.nano.SledgeHammer_0.22.jar
+dmh.robocode.robot.PinkPanther 1.1 | mover | dmh.robocode.robot.PinkPanther_1.1.jar

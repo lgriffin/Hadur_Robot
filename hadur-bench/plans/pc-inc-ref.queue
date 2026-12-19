@@ -1,0 +1,44 @@
+# pc-inc-ref (BENCH-469): the reference drive moving under our own pass-rule gun on R5 (mov.ref=1 on the robot of panel-inc-ref.txt), and the same drive with its own aim (mov.ref=1,mov.ref-aim=1), four arms, 24 seeds.
+# Arms (plans/pc-inc-ref.arms): c master 3.26, aa its A/A copy, pr = mov.ref=1 (plans/incref-pr-lines.txt) and pb = mov.ref=1,mov.ref-aim=1 (plans/incref-pb-lines.txt), each laid over master's own lines for the robot (gun.peak-k=5,gun.pass=1 and pow.cap=0.1); in pr mov.ref-aim stays off, so our gun fires; in pb the reference aim fires under the cap and the pass gun is silent.
+# Panel: panel-inc-ref.txt (1 robot), 24 seeds from 2460000, 35 rounds, no truth logs: 1 x 4 x 24 = 96 battles, plus 248 live-match battles; capped rounds run long, allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): with the cap of 0.1 and the pass gun banked (pc-inc-cap, +11.8) R5 answers our tiny shots with 31 full-power shots a round, which hit us 6.3% and are most of the damage we still take; the reference drive is the mover that takes least from learner guns across the surfed pool. Cloud, 12 seeds from 2438001, arms over the pair: reference drive with our gun +7.29 (90% low +5.27) v the pair and +9.79 (+7.77) v its A/A copy, 11 and 12 of 12 seeds up, share 57.5; the flattener arm was flat. A line is banked only if it holds v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the pow.cap=0.1 line on the robot):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-inc-ref --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-inc-ref
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'pow.cap=0.1 frst.Incognito 1.1' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pr pb; do CONFIG=plans/incref-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-inc-ref.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-inc-ref-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-inc-ref-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-inc-ref.txt --seeds 24 --seed-base 2460000 --arms plans/pc-inc-ref.arms --out ${W}-scan --label pc-inc-ref --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-inc-ref-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-inc-ref-multiarm.md && for a in pr pb; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-inc-ref-per-robot-$a.md --out-tsv ${OUT}/pc-inc-ref-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-inc-ref-per-robot-$a-$k.md --out-tsv ${OUT}/pc-inc-ref-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-inc-ref-results "The reference drive on R5 under our pass-rule gun and under its own aim, v master and its A/A copy" ${OUT}/pc-inc-ref-livematch.md ${OUT}/pc-inc-ref-multiarm.md ${OUT}/pc-inc-ref-per-robot-pr.md ${OUT}/pc-inc-ref-per-robot-pr-vc.tsv ${OUT}/pc-inc-ref-per-robot-pr-vaa.tsv ${OUT}/pc-inc-ref-per-robot-pb.md ${OUT}/pc-inc-ref-per-robot-pb-vc.tsv ${OUT}/pc-inc-ref-per-robot-pb-vaa.tsv ${OUT}/pc-inc-ref-arms.tsv.gz
+  after: read

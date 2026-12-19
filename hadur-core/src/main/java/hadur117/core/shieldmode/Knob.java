@@ -26,9 +26,9 @@ public enum Knob {
     POW_LEAD_SLOPE("pow.lead-slope", 0.002, 0.05, false),
     /** POW-29: the least that lead-linked floor, at no lead (0.1 when not set). */
     POW_LEAD_BASE("pow.lead-base", 0.1, 1.0, false),
-    /** GUN-39 at any value: ticks since the enemy last fired after which the main gun aims at the line (off when 0). */
+    /** GUN-43 at any value: ticks since the enemy last fired after which the main gun aims at the line (off when 0). */
     GUN_IDLE_LINE("gun.idle-line", 0, 200, false),
-    /** GUN-39: the power the main gun fires at in that idle state (1.5 when not set). */
+    /** GUN-43: the power the main gun fires at in that idle state (1.5 when not set). */
     GUN_IDLE_POWER("gun.idle-power", 0.1, 3.0, false),
     /** POW-23 at any value: the most the main gun fires once the round has cost {@link #POW_HARD_AT} damage. */
     POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
@@ -43,6 +43,10 @@ public enum Knob {
     MOV_REF("mov.ref", 0, 1, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
+    /** REF-3: a switch, with {@code mov.ref} and without {@code mov.ref-aim}; the reference drive publishes the intervals its plan occupies on each enemy wave, so this gun's shadow and cover aim read them (off, they read none and are inert under the reference drive). */
+    MOV_REF_PLAN("mov.ref-plan", 0, 1, true),
+    /** REF-8: with {@code mov.ref}; the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time (off when not set). */
+    MOV_REF_CAP("mov.ref-cap", 100, 50000, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
@@ -183,6 +187,8 @@ public enum Knob {
     GUN_MIX("gun.mix", 0, 1, true),
     /** GUN-34: the main gun fires at one of its K strongest separate density peaks, picked per wave by weight. */
     GUN_PEAK_K("gun.peak-k", 1, 12, true),
+    /** GUN-43: the pass rule aims our gun in a duel (test knob). */
+    GUN_PASS("gun.pass", 0, 1, true),
     /** GUN-35: the main gun draws its shot from its candidates at this density temperature. */
     GUN_SAMPLE_T("gun.sample-t", 0, 1, false),
     /** GUN-35: with gun.sample-t, the first round the sampled aim plays (0, from the start, when not set). */
@@ -240,6 +246,8 @@ public enum Knob {
     SHD_LATE_EXIT("shd.late-exit", 2, 100, true),
     /** SHIELD-55: the late-shot exit acts only up to this round (every round when not set). */
     SHD_LATE_BY("shd.late-by", 1, 34, true),
+    /** SHIELD-56: the share of the enemy's shots, in percent, that must come 3 or more ticks after its gun was cool before shield mode fires as on a fire line (off when not set). */
+    SHD_FIRE_LATE("shd.fire-late", 0.5, 50, false),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);

@@ -1,0 +1,5 @@
+# bm per-robot lock: pool-screen leaders (rank66-band3 HadMatter, rank315-band4 Wodan, rank115-band3 UR4NO, rank385-band4 PinkPanther)
+hope.mad.HadMatter .varBullSF | learner | hope.mad.HadMatter_.varBullSF.jar
+bvh.mini.Wodan 0.50 | learner | bvh.mini.Wodan_0.50.jar
+ur4n0.UR4NO 1.0 | learner | ur4n0.UR4NO_1.0.jar
+dmh.robocode.robot.PinkPanther 1.1 | learner | dmh.robocode.robot.PinkPanther_1.1.jar

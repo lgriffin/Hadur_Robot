@@ -1,0 +1,2 @@
+shd.fire-late=2 tm.Yuugao 1.0
+shd.fire-late=2 davidalves.net.DuelistMicro 1.22

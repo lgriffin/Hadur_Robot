@@ -396,6 +396,19 @@ public final class ShieldMode {
     private boolean still;
     /** SHIELD-40: attack shots allowed while shielding against this opponent. */
     private boolean fire;
+    /** SHIELD-56: the share of enemy shots off its cadence, in percent, from which the shield fires as on a fire line (0 = never). */
+    private double fireLate;
+    /** SHIELD-56: on master the rule is off unless a config line sets it. */
+    static final double FIRE_LATE_DEFAULT = 0;
+    /** SHIELD-56: the enemy shots the battle needs before the late share may turn the fire on. */
+    static final int FIRE_LATE_MIN_SHOTS = 30;
+    /** SHIELD-56: a shot this many ticks or more after the enemy's gun was cool is off its cadence (a pause counts; a steady one or two ticks does not). */
+    static final int FIRE_LATE_TICKS = 3;
+    /** SHIELD-56: the battle's enemy shots and those off its cadence (3 or more ticks after its gun was cool). */
+    private int fireLateShots;
+    private int fireLateCount;
+    /** SHIELD-56: the late share has turned the shield fire on. */
+    private boolean fireByLate;
     /** SHIELD-25: no shield shot under {@link #FLOOR_POWER} against this enemy. */
     private boolean floor;
     /** SHIELD-27: break off a close start against this enemy (per-opponent list). */
@@ -759,6 +772,10 @@ public final class ShieldMode {
             wildRounds = 0;
             lateExit = cross ? (int) cfg.get(Knob.SHD_LATE_EXIT, 0) : 0;
             lateShots = 0;
+            fireLate = onList ? cfg.get(Knob.SHD_FIRE_LATE, FIRE_LATE_DEFAULT) : 0; // never on an opponent on trial
+            fireLateShots = 0;
+            fireLateCount = 0;
+            fireByLate = false;
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
@@ -832,7 +849,7 @@ public final class ShieldMode {
 
     /** SHIELD-40: whether shield mode keeps its attack shots (the hold lifted) against this opponent. */
     public boolean fire() {
-        return listed && fire;
+        return listed && (fire || fireByLate);
     }
 
     public void onEnemyFired() {
@@ -873,6 +890,14 @@ public final class ShieldMode {
             if (lateExit > 0 && fireTime - enemyNextFire <= LATE_EXIT_WINDOW && ++lateShots >= lateExit && !battleOff && round <= lateBy) {
                 leaveBattle(fireTime, "late");
             }
+        }
+        // SHIELD-56: an enemy whose shots come late often enough is fired at from the shield.
+        if (fireLate > 0) {
+            if (lastEnemyShot > 0) {
+                fireLateShots++;
+                if (fireTime >= enemyNextFire + FIRE_LATE_TICKS) fireLateCount++;
+            }
+            fireByLate = fireLateShots >= FIRE_LATE_MIN_SHOTS && fireLateCount * 100.0 >= fireLate * fireLateShots;
         }
         lastEnemyShot = fireTime;
         enemyFiredThisRound = true;
@@ -1707,7 +1732,7 @@ public final class ShieldMode {
         // SHIELD-8: no shot at a living enemy while shielding; a disabled one cannot fire back.
         // SHIELD-53: at close range no shield plan flies in time; a silent gun loses the round without a shot.
         boolean closeNow = closeFire > 0 && Math.hypot(s.enemyX - s.x, s.enemyY - s.y) < closeFire;
-        if (design.hold && !fire && s.enemyEnergy > 0 && !closeNow) return 0;
+        if (design.hold && !fire && !fireByLate && s.enemyEnergy > 0 && !closeNow) return 0;
         if (!s.mayFire || s.gunHeat > 0 || !s.gunOnTarget || s.attackPower < 0.1) return 0;
         double power = Math.min(s.attackPower, s.energy - 1);
         if (power < 0.1) return 0;
