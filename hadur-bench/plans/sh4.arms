@@ -1,0 +1,4 @@
+# shield-on reference mover on four shield-list robots: c master, aa A/A, mh mov.ref=1 (shield stays on)
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+mh | hadur117.Hadur 3.26mh | bisect/hadur117.Hadur_3.26mh.jar
