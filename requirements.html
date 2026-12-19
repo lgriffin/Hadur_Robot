@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 816 of 816 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 817 of 817 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -2831,6 +2831,11 @@ traceability check reads. 816 of 816 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-470</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-pair3</code> card ([<code>hadur-bench/plans/pc-pair3.queue</code>](../../hadur-bench/plans/pc-pair3.queue)): a lock of the aim pair (<code>mov.ref=1,mov.ref-aim=1</code>, from <code>plans/pair3-pa-lines.txt</code>) on the 36 robots of <code>panel-pair3.txt</code>, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and a jar with the line on each robot (<code>pa</code>) fight them for 24 seeds from 2470000 without truth logs, after the live-match check, and a per-robot read of the pair arm against <code>c</code> and against <code>aa</code> and a pooled read go into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcPair3PlanTest.java">PcPair3PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-471">
+<div class="req-head"><span class="rid">BENCH-471</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-dg-pair</code> card ([<code>hadur-bench/plans/pc-dg-pair.queue</code>](../../hadur-bench/plans/pc-dg-pair.queue)): a test of the reference pair (<code>mov.ref=1,mov.ref-aim=1</code>) with and without a power cap of 0.1 on the robot of <code>panel-dg-pair.txt</code>, in which master (<code>c</code>), its A/A copy (<code>aa</code>), a jar with the pair (<code>dp</code>) and a jar with the pair and <code>pow.cap=0.1</code> (<code>dq</code>) fight it for 24 seeds from 2480000 at the live turn time without truth logs, after the live-match check, and a per-robot read of each line arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcDgPairPlanTest.java">PcDgPairPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
