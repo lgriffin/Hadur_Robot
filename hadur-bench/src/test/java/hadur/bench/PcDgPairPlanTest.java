@@ -16,13 +16,13 @@ class PcDgPairPlanTest {
 
     @Test
     @Tag("BENCH-471")
-    @DisplayName("pc-dg-pair: four arms, one robot x 24 seeds from 2470000, live-match first, per-robot reads v c and v A/A, a results PR")
+    @DisplayName("pc-dg-pair: four arms, one robot x 24 seeds from 2480000, live-match first, per-robot reads v c and v A/A, a results PR")
     void dgPairCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dg-pair.queue"));
         String arms = Files.readString(Path.of("plans/pc-dg-pair.arms"));
         List<String> lineArms = List.of("dp", "dq");
         for (String a : List.of("c", "aa", "dp", "dq")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(queue.contains("--set panel-dg-pair.txt --seeds 24 --seed-base 2470000 --arms plans/pc-dg-pair.arms"));
+        assertTrue(queue.contains("--set panel-dg-pair.txt --seeds 24 --seed-base 2480000 --arms plans/pc-dg-pair.arms"));
         assertTrue(queue.contains("for a in dp dq") && queue.contains("plans/dgpair-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-dg-pair.queue", queue), "BENCH-245 timing rule");
