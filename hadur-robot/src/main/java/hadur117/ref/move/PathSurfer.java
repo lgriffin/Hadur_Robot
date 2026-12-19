@@ -174,6 +174,26 @@ public class PathSurfer {
         cmd = bot.getVelocity() >= 0 ? 1 : -1;
       }
     }
+    if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & 1073741824) != 0) {  // REF-16: reach the charger's 150 px at speed: from 320 px, while it closes (1.5+ px/tick) and we are under 6 px/tick, run straight away from it (toward the centre if a wall is within 120 px that way)
+      double d16 = gs.enemyState.location.distance(gs.myState.location);
+      System.arraycopy(dHist, 1, dHist, 0, 3);
+      dHist[3] = d16;
+      if (dHistN < 4) { dHistN++; }
+      double closing16 = dHistN < 4 ? 0 : (dHist[0] - dHist[3]) / 3;
+      if (d16 > 150 && d16 < 320 && closing16 >= 1.5 && Math.abs(bot.getVelocity()) < 6) {
+        double away = Math.atan2(gs.myState.location.x - gs.enemyState.location.x, gs.myState.location.y - gs.enemyState.location.y);
+        double fx = gs.myState.location.x + 120 * Math.sin(away), fy = gs.myState.location.y + 120 * Math.cos(away);
+        double cx = BattleField.INSTANCE.getCenter().x, cy = BattleField.INSTANCE.getCenter().y;
+        double dir = away;
+        if (Math.abs(fx - cx) > 2 * cx - 50 || Math.abs(fy - cy) > 2 * cy - 50 || fx < 50 || fy < 50) {
+          double toC = Math.atan2(cx - gs.myState.location.x, cy - gs.myState.location.y);
+          dir = away + Math.signum(Utils.normalRelativeAngle(toC - away)) * Math.toRadians(60);
+        }
+        double hdg = bot.getVelocity() >= 0 ? dir : dir + Math.PI;
+        bot.setTurnRightRadians(Utils.normalRelativeAngle(hdg - bot.getHeadingRadians()));
+        cmd = bot.getVelocity() >= 0 ? 1 : -1;
+      }
+    }
     if (strategy.antiRam && (hadur117.ref.RefDrive.ABL & (8388608 | 16777216)) != 0) {  // REF-11: first leg holds ground until the charger is at 150 px, second leg is the plan
       double hd = gs.enemyState.location.distance(gs.myState.location);
       if (hd > 150 && hd < ((hadur117.ref.RefDrive.ABL & 16777216) != 0 ? 200 : 260)) { cmd = 0; }
