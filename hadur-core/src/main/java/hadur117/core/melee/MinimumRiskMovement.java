@@ -211,6 +211,12 @@ public class MinimumRiskMovement {
      * the duel never reaches this class. Off: the screen arm {@code mtwoleg}.
      */
     public static final boolean TWO_LEG = false;
+    /**
+     * MMOVE-35: with {@link #TWO_LEG} on, a destination's risk is the mean of its own risk sum and its
+     * chosen second-leg point's, so the second leg is priced from its own destination risk and not only
+     * by the waves on the way. Off: the arm {@code mtwolegp} (suffix tp) turns both on.
+     */
+    public static final boolean TWO_LEG_PRICE = false;
     static final int TWO_LEG_TICKS = 50;
     static final double TWO_LEG_STEP = 140;
     static final double TWO_LEG_SLACK = 0.5;
@@ -844,7 +850,11 @@ public class MinimumRiskMovement {
             r[k] = risk[picked.get(k)];
             double[][] path = v.momentum ? drivePath(v, p, Math.max(WAVE_TICKS, TeamRisk.PATH_TICKS)) : null;
             damage[k] = path != null ? waveDamage(path, v.now, waves) : waveDamage(v.me, p, v.now, waves);
-            if (twoLeg && path == null && !waves.isEmpty()) damage[k] = twoLegDamage(v, p, r[k], waves);
+            if (twoLeg && path == null && !waves.isEmpty()) {
+                double[] second = new double[1];
+                damage[k] = twoLegDamage(v, p, r[k], waves, second);
+                if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
+            }
             if (mateBullets.isEmpty()) continue;
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
@@ -920,6 +930,12 @@ public class MinimumRiskMovement {
      * {@link #TWO_LEG_SLACK} of {@code pRisk}'s size above it.
      */
     double twoLegDamage(View v, Point2D.Double p, double pRisk, List<Wave> waves) {
+        return twoLegDamage(v, p, pRisk, waves, new double[1]);
+    }
+
+    /** As above; {@code qRisk[0]} gets the chosen second-leg point's risk, NaN where stopping at {@code p} was least. */
+    double twoLegDamage(View v, Point2D.Double p, double pRisk, List<Wave> waves, double[] qRisk) {
+        qRisk[0] = Double.NaN;
         double best = legsDamage(v.me, p, null, v.now, waves);
         double limit = pRisk + TWO_LEG_SLACK * (Math.abs(pRisk) + 1e-9);
         for (int a = 0; a < 8; a++) {
@@ -927,8 +943,13 @@ public class MinimumRiskMovement {
             double qx = Math.min(field.width - TWO_LEG_MARGIN, Math.max(TWO_LEG_MARGIN, p.x + TWO_LEG_STEP * Math.sin(ang)));
             double qy = Math.min(field.height - TWO_LEG_MARGIN, Math.max(TWO_LEG_MARGIN, p.y + TWO_LEG_STEP * Math.cos(ang)));
             Point2D.Double q = new Point2D.Double(qx, qy);
-            if (q.distance(p) < 40 || risk(q, v) > limit) continue;
-            best = Math.min(best, legsDamage(v.me, p, q, v.now, waves));
+            double rq = q.distance(p) < 40 ? Double.NaN : risk(q, v);
+            if (Double.isNaN(rq) || rq > limit) continue;
+            double d = legsDamage(v.me, p, q, v.now, waves);
+            if (d < best) {
+                best = d;
+                qRisk[0] = rq;
+            }
         }
         return best;
     }

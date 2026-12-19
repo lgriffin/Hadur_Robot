@@ -10,12 +10,13 @@
 #   mz    mswing, MEND-7: the final duel's energy race plays for 150
 #   mtg   mtarget, MMOVE-33: each wave weighs by how likely Hadur is its target, in place of the closest-robot doubling
 #   smp   msmooth, MGUN-30: melee power 1300 / distance to the closest robot, capped (off a team, 2+ opponents, non-finisher shots)
-# Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles, 1,104 in all)
+#   tp    mtwolegp, MMOVE-35: the wave check prices a second leg (stay or a point 140 px on, 50 ticks) and the destination's risk is the mean of its own and the second leg's (the unpriced two-leg screen read -0.7 +-1.5 on 30 cloud pairs, PR 2198)
+# Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles an arm)
 # alone at the machine's melee width and CPU constant. The read pairs bb with aa (A/A, within +-0.25)
 # and mz with the mean of aa and bb (--base2), battle for battle.
-# Verdict: each of mz, mtg and smp passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of
+# Verdict: each of mz, mtg, smp and tp passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of
 # others outlived no more than 1 point lower and the 1-30 endgame wins no more than 3 points lower.
-# A pass turns that line on in master (MEND-7 at 150, MMOVE-33, or MGUN-30). The card ends in a results PR on claude/pc-melee-duel-results
+# A pass turns that line on in master (MEND-7 at 150, MMOVE-33, MGUN-30, or MMOVE-35 with MMOVE-34). The card ends in a results PR on claude/pc-melee-duel-results
 # whatever the verdict.
 #   ./queue.sh run pc-melee-duel        (or  .\queue.ps1 run pc-melee-duel)
 # Run it from master, one bench queue at a time:
@@ -23,7 +24,7 @@
 
 set OUT = ../docs/bench/local
 
-duelprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mz mtg smp; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mswing && bash ./build-ablation.sh mtarget && bash ./build-ablation.sh msmooth && mkdir -p work && for a in aa bb mz mtg smp; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-duel.args > work/melee-duel-$a.args || exit 1; done && rm -f ${OUT}/melee-duel-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+duelprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mz mtg smp tp; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mswing && bash ./build-ablation.sh mtarget && bash ./build-ablation.sh msmooth && bash ./build-ablation.sh mtwolegp && mkdir -p work && for a in aa bb mz mtg smp tp; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-duel.args > work/melee-duel-$a.args || exit 1; done && rm -f ${OUT}/melee-duel-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
 duelaa  | mvn -q exec:java "-Dexec.args=@work/melee-duel-aa.args"
   after: duelprep
 duelbb  | mvn -q exec:java "-Dexec.args=@work/melee-duel-bb.args"
@@ -34,7 +35,9 @@ duelmtg | mvn -q exec:java "-Dexec.args=@work/melee-duel-mtg.args"
   after: duelmz
 duelsmp | mvn -q exec:java "-Dexec.args=@work/melee-duel-smp.args"
   after: duelmtg
-duelread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-duel-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mz="$W"-mz --arm mtg="$W"-mtg --arm smp="$W"-smp --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-duel-read.md --title "Melee: the last duel's prize, 150 v 80, $V" || true; } && test -s ${OUT}/melee-duel-read.md
+dueltp  | mvn -q exec:java "-Dexec.args=@work/melee-duel-tp.args"
   after: duelsmp
-duelpr  | bash tools/open_results_pr.sh claude/pc-melee-duel-results "Melee: the last duel's prize (MEND-7)" ${OUT}/melee-duel-read.md $(ls ${OUT}/melee-duel-aa.md ${OUT}/melee-duel-bb.md ${OUT}/melee-duel-mz.md ${OUT}/melee-duel-mtg.md ${OUT}/melee-duel-smp.md 2>/dev/null)
+duelread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-duel-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mz="$W"-mz --arm mtg="$W"-mtg --arm smp="$W"-smp --arm tp="$W"-tp --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-duel-read.md --title "Melee: the last duel's prize, 150 v 80, $V" || true; } && test -s ${OUT}/melee-duel-read.md
+  after: dueltp
+duelpr  | bash tools/open_results_pr.sh claude/pc-melee-duel-results "Melee: the last duel's prize (MEND-7)" ${OUT}/melee-duel-read.md $(ls ${OUT}/melee-duel-aa.md ${OUT}/melee-duel-bb.md ${OUT}/melee-duel-mz.md ${OUT}/melee-duel-mtg.md ${OUT}/melee-duel-smp.md ${OUT}/melee-duel-tp.md 2>/dev/null)
   after: duelread
