@@ -18,8 +18,8 @@ class PcMeleeDuelPlanTest {
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-melee-duel.queue"));
         String args = Files.readString(Path.of("plans/melee-duel.args"));
-        assertTrue(queue.contains("bash ./build-ablation.sh mswing") && queue.contains("for a in aa bb mz mt") && queue.contains("build-ablation.sh mtarget"));
-        assertTrue(queue.contains("--base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm mz=\"$W\"-mz --arm mt=\"$W\"-mt --census melee-census-317.txt --seeds 8"));
+        assertTrue(queue.contains("bash ./build-ablation.sh mswing") && queue.contains("for a in aa bb mz mt smp") && queue.contains("build-ablation.sh msmooth") && queue.contains("build-ablation.sh mtarget"));
+        assertTrue(queue.contains("--base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm mz=\"$W\"-mz --arm mt=\"$W\"-mt --arm smp=\"$W\"-smp --census melee-census-317.txt --seeds 8"));
         assertTrue(queue.contains("open_results_pr.sh claude/pc-melee-duel-results") && queue.contains("Why it should win"));
         assertTrue(args.contains("melee-census-317.txt\n--seeds\n8\n--seed-base\n3300\n"), "46 fields x 8 seeds from 3301");
         assertTrue(args.contains("--robot-jar\nbisect/hadur117.Hadur_@V@@A@.jar"));
