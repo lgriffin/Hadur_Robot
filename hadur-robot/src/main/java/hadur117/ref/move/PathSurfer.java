@@ -13,6 +13,7 @@ import hadur117.ref.utils.Painter;
 import hadur117.ref.utils.Range;
 
 import java.awt.Color;
+import hadur117.ref.game.PredictState;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -330,6 +331,12 @@ public class PathSurfer {
         }
         visitRanges.add(w, GFRange);
       }
+      int nsBits = hadur117.ref.RefDrive.ABL & (512 | 1024 | 2048);
+      if (strategy.antiRam && nsBits != 0 && depth == 1 && gs.enemyIsAlive) {
+        // REF-18: the charger's next shot, priced inside the scorer: a linear lead of our state is a hit where this
+        // path keeps going, a miss where it turns or stops (weights 0.003 / 0.01 / 0.03 by bits 512 / 1024 / 2048)
+        waveDanger += (nsBits == 512 ? 0.003 : nsBits == 1024 ? 0.01 : 0.03) * nextShotCost(s);
+      }
       baseDanger = parent.baseDanger + strategy.getAntiMirrorDanger(
           s.states, waveDanger - parent.waveDanger);
       dangerMultiplier =
@@ -361,6 +368,40 @@ public class PathSurfer {
       visitRanges.add(surfWave, new Range(
           Math.max(GFRange.start - approximateWaveLoc.width/2, -0.99999),
           Math.min(GFRange.end + approximateWaveLoc.width/2, 0.99999)));
+    }
+
+    /** REF-18: 0..1, how closely a linear lead on our state at the charger's next fire tick hits this path. */
+    private double nextShotCost(Simulation sim) {
+      Point2D.Double me = gs.myState.location;
+      Point2D.Double en = gs.enemyState.location;
+      if (me.distance(en) > 130) return 0;
+      double cool = bot.getGunCoolingRate();
+      int f = Math.max(1, (int) Math.ceil(gs.enemyState.gunHeat / cool));
+      if (f + 4 >= sim.states.size()) return 0;
+      double ex = en.x + Math.sin(gs.enemyState.heading) * gs.enemyState.velocity * f;
+      double ey = en.y + Math.cos(gs.enemyState.heading) * gs.enemyState.velocity * f;
+      double p = Double.isNaN(gs.lastEnemyBulletPower) ? 3.0 : gs.lastEnemyBulletPower;
+      double bs = 20 - 3 * p;
+      PredictState seen = sim.states.get(f - 1);
+      double vx = Math.sin(seen.heading) * seen.velocity, vy = Math.cos(seen.heading) * seen.velocity;
+      double tx = seen.location.x, ty = seen.location.y;
+      for (int t = 1; t < 60; t++) {
+        tx += vx;
+        ty += vy;
+        if (Math.hypot(tx - ex, ty - ey) <= bs * t) break;
+      }
+      double ax = tx - ex, ay = ty - ey, al = Math.hypot(ax, ay);
+      if (al < 1e-6) return 0;
+      double best = 0;
+      for (int j = 1; f + j < sim.states.size() && j < 30; j++) {
+        Point2D.Double l = sim.states.get(f + j).location;
+        double d = Math.hypot(l.x - ex, l.y - ey);
+        if (Math.abs(d - bs * j) <= 18) {
+          double off = Math.abs((l.x - ex) * ay - (l.y - ey) * ax) / al;
+          best = Math.max(best, Math.exp(-(off / 18) * (off / 18)));
+        }
+      }
+      return best;
     }
 
     private double getDanger() {
