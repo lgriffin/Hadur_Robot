@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-478: the heavy-first lock (plans/pc-heavy1.queue): c, its A/A copy and the heavy-first arm on 10 robots. */
+/** BENCH-479: the heavy-first lock (plans/pc-heavy1.queue): c, its A/A copy and the heavy-first arm on 10 robots. */
 class PcHeavy1PlanTest {
 
     @Test
-    @Tag("BENCH-478")
+    @Tag("BENCH-479")
     @DisplayName("pc-heavy1: three arms, 10 robots x 24 seeds from 2530000, live-match first, per-robot reads v c and v A/A, a results PR")
     void heavy1CardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-heavy1.queue"));

@@ -1,4 +1,4 @@
-# BENCH-478 pc-heavy1: Exterminator (the heavy-first lead) and nine padding robots for the A/A check, in fetch-opponents set form (name | role | jar).
+# BENCH-479 pc-heavy1: Exterminator (the heavy-first lead) and nine padding robots for the A/A check, in fetch-opponents set form (name | role | jar).
 tw.Exterminator 1.0 | heavy1 | tw.Exterminator_1.0.jar
 Fenix.FenixTrack 1.0 | heavy1 | Fenix.FenixTrack_1.0.jar
 alpha.BlackIce 1.0 | heavy1 | alpha.BlackIce_1.0.jar
