@@ -1,0 +1,44 @@
+# pc-copy-own (BENCH-480): the gun copy's own-run input (COPY-5, gene `own=1`) on the banked ScalarR copy line (`pass;k=100;near=11;lag=1;alt=2`), three arms, 24 seeds, at the live turn time.
+# Arms (plans/pc-copy-own.arms): c master 3.26, aa its A/A copy, ow = the same copy line with `own=1` (plans/copyown-lines.txt), which stands over master's line for the robot.
+# Panel: panel-copy-scalarr.txt (1 robot), 24 seeds from 2520000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C10): the copy says where ScalarR's next bullet goes from the passes it has learnt, and the one state it did not read is the gun's own motion. With the gun's own straight run as an input the copy's first aim holds the real bullet within our half-width on 45.0% of shots against 41.1% on four held-out truth battles. Cloud, three fresh sets at the live turn time (12 seeds from 2466001, 16 from 2467001, 24 from 2468001): share 78.83 against 75.45 (c) and 77.19 (aa) over the 52 seeds, +3.37 (90% low +2.21, 38 of 52 up) v c and +1.64 (low +0.01, 30 of 52 up) v aa; the A/A copy itself read +1.74 over c, so the lead over the copy is the cautious one. The line is banked only if it holds v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with COPY-5):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-copy-own --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-copy-own
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q ownRun ../hadur-core/src/main/java/hadur117/core/physics/PassCopy.java && grep -q 'alt=2 aaa.r.ScalarR' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && COPY_LIST=plans/copyown-lines.txt COPY_SUFFIX=cow bash ./build-ablation.sh copylist && test -f bisect/hadur117.Hadur_${V}cow.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-copy-scalarr.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-copy-own-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-copy-own-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-copy-scalarr.txt --seeds 24 --seed-base 2520000 --arms plans/pc-copy-own.arms --out ${W}-scan --label pc-copy-own --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) if ($i=="ok") o=i; next} $o=="true"{n[$1]++} END{exit !(o && n["c"]>=23 && n["aa"]>=23 && n["ow"]>=23)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-copy-own-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-copy-own-multiarm.md && for a in ow; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-copy-own-per-robot-$a.md --out-tsv ${OUT}/pc-copy-own-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-copy-own-per-robot-$a-$k.md --out-tsv ${OUT}/pc-copy-own-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-copy-own-results "Gun copy with the own-run input on ScalarR v master and its A/A copy" ${OUT}/pc-copy-own-livematch.md ${OUT}/pc-copy-own-multiarm.md ${OUT}/pc-copy-own-per-robot-ow.md ${OUT}/pc-copy-own-per-robot-ow-vc.tsv ${OUT}/pc-copy-own-per-robot-ow-vaa.tsv ${OUT}/pc-copy-own-arms.tsv.gz
+  after: read
