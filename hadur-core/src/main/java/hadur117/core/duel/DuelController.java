@@ -412,6 +412,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-17: whether the ported aimer fires at the ported selector's power.
+     *
+     * @return true when {@code mov.ref-pow} is set with the pair
+     */
+    public boolean refPow() {
+        return refAim() && refPowOn;
+    }
+
+    /**
      * REF-2: whether the reference drive's aim also fires, so this duel's gun aims and learns but never fires.
      *
      * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
@@ -454,6 +463,7 @@ public final class DuelController {
     public void dropRefDrive() {
         refOn = false;
         refAimOn = false;
+        refPowOn = false;
         refPlanOn = false;
     }
 
@@ -1438,6 +1448,7 @@ public final class DuelController {
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
     private boolean refAimOn;
+    private boolean refPowOn;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private double[][] refPlanRecords = new double[0][];
@@ -2063,6 +2074,7 @@ public final class DuelController {
         ghostOn = false;
         refOn = false;
         refAimOn = false;
+        refPowOn = false;
         refPlanOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
@@ -2189,6 +2201,7 @@ public final class DuelController {
         ghostOn = c.on(Knob.MOV_GHOST, false);
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
+        refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
