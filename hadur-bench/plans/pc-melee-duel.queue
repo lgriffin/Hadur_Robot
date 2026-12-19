@@ -1,3 +1,4 @@
+# battle: melee
 # Melee: the last duel's prize (MEND-7, BENCH-477). Melee only: nothing here reaches 1v1 or team play.
 # Why it should win: master hands the melee's last two robots to the duel engine, whose energy race
 # (MEND-6, +0.28 +-0.13 since 3.24) plays for a swing of 80. A melee last duel is worth more than that
