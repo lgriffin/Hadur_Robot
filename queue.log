@@ -22,3 +22,9 @@
 18:22:47 progress census: 6018/7272 (83%) battles, 930/h, ETA 1.3 h, 0 failed, skips 41.4/battle (last 100), aa +0.06, m +0.91
 18:52:52 progress census: 6471/7272 (89%) battles, 904/h, ETA 53 min, 0 failed, skips 42.3/battle (last 100), aa +0.02, m +0.91
 19:23:04 progress census: 6922/7272 (95%) battles, 886/h, ETA 24 min, 0 failed, skips 36.2/battle (last 100), aa +0.02, m +0.89
+19:46:41 census exit=0 in 26351 s
+19:46:41 start gate
+19:46:43 gate exit=0 in 2 s
+19:46:43 start pr
+19:46:53 pr exit=0 in 10 s
+19:46:53 ALLDONE
