@@ -27,8 +27,8 @@
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
-#   mtarget MMOVE-33: off a team, the closest-robot doubling is replaced by the likelihood Hadur is the opponent's target. Off on master. Suffix mt.
 #   mtwoleg MMOVE-34: off a team, the wave check prices a second leg (stay or one of eight points 140 px on) over 50 ticks. Off on master. Suffix tl.
+#   mtarget MMOVE-33: off a team, the closest-robot doubling is replaced by the likelihood Hadur is the opponent's target. Off on master. Suffix mtg.
 #   mline  MMOVE-32: off a team with 2 opponents left, the mover pays for the angle the two enemies make at a
 #          candidate point, so it lines them up. Off on master. Suffix ln.
 #   mdmg   MMOVE-22: each opponent's risk weighs by the damage it has done to Hadur this battle x its mean distance (Diamond). Suffix dm. Ships on from 3.21, so on master dm is the robot as it is.
@@ -1154,10 +1154,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mtarget)
             # MMOVE-33 (docs/requirements/melee.md): off a team, each opponent's risk weighs by how likely
             # Hadur is its target (nearest other / distance to Hadur, squared, 0.12 to 1), in place of the
-            # closest-robot doubling. Duel and team fixtures bit for bit. Suffix mt.
+            # closest-robot doubling. Duel and team fixtures bit for bit. Suffix mtg.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean TARGET_WEIGHT = false;" "public static final boolean TARGET_WEIGHT = true;"
-            version="${version}mt" ;;
+            version="${version}mtg" ;;
         mlane)
             # MMOVE-31 fire lanes (docs/requirements/melee.md): off a team with three or more opponents,
             # the mover pays for standing in a lane from an opponent through the robot it likely aims
