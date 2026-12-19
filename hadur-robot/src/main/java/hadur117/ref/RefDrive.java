@@ -104,7 +104,8 @@ public final class RefDrive {
      * @return the power
      */
     public static double power(double ported) {
-        if (!aimOn || Double.isNaN(hadurPower)) return ported;
+        // REF-17 (ablation bit 1048576): the pair fires at the ported selector's power, not Hadur's.
+        if (!aimOn || Double.isNaN(hadurPower) || (ABL & 1048576) != 0) return ported;
         return Math.max(0.1, Math.min(3.0, hadurPower));
     }
 
