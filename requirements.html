@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 828 of 828 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 829 of 829 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1068,6 +1068,11 @@ traceability check reads. 828 of 828 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">MGUN-29</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>OPENING_HARD</code> switch is on, while in melee off a team with seven or more opponents alive and 50 or more own energy, a shot at a target that is not a finisher shall fire power 3 at any distance, capped by own energy but not by the lead over the target, and shall never fire lighter than the rules before it (off: cloud screens at 7+ alive about +0.14 and at 5+ alive +0.05 over 120 battles, inside noise; arm <code>mhard</code>, read on the <code>pc-melee-open</code> card).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeEnergyPolicy.html" title="hadur117.core.melee.MeleeEnergyPolicy">MeleeEnergyPolicy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/OpeningHardTest.java">OpeningHardTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MGUN-30">
+<div class="req-head"><span class="rid">MGUN-30</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>SMOOTH_POWER</code> switch is on, while in melee off a team with two or more opponents alive, a shot at a target that is not a finisher shall fire 1300 divided by the distance to the closest robot, at most 3, capped by a sixth of own energy, by a fifteenth of own energy while the closest robot is beyond 325 px, by the strongest opponent&#x27;s energy and by the power that kills the target, in place of the distance-band table and the crowd rules (off: untested; arm <code>msmooth</code>, suffix <code>smp</code>; no card carries it yet, offered as an extra arm for <code>pc-melee-duel</code>). Only opponents scanned within the gun&#x27;s freshness limit count as the closest robot or the strongest opponent.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/FieldGun.html" title="hadur117.core.melee.FieldGun">FieldGun</a>, <a href="api/hadur117/core/melee/MeleeEnergyPolicy.html" title="hadur117.core.melee.MeleeEnergyPolicy">MeleeEnergyPolicy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeEnergyPolicyTest.java">MeleeEnergyPolicyTest.java</a></dd></dl>
 </article>
 <h2 id="group-MMEM">Melee memory</h2>
 <article class="req-card" id="MMEM-1">
