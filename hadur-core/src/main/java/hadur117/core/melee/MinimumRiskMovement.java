@@ -426,6 +426,8 @@ public class MinimumRiskMovement {
 
     public void newRound() {
         destination = null;
+        firstLeg = null;
+        secondLeg = null;
         openingSpot = null;
         bullets.clear();
         mateBullets.clear();
