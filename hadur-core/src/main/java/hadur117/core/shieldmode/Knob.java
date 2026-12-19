@@ -19,7 +19,7 @@ public enum Knob {
     /** POW-18 at any value: the most the main gun fires. */
     POW_CAP("pow.cap", 0.1, 3.0, false),
     /** POW-32 at any value: the energy lead over the enemy at which a POW-18 cap stops holding (off when not set). */
-    POW_CAP_LEAD("pow.cap-lead", 5, 100, false),
+    POW_CAP_LEAD("pow.cap-lead", 0, 100, false),
     /** POW-19 at any value: the least the main gun fires while our energy is at {@link #POW_FLOOR_ENERGY} or more. */
     POW_FLOOR("pow.floor", 0.1, 3.0, false),
     /** POW-19's energy threshold (60 when not set). */

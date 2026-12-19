@@ -93,7 +93,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Power | `pow.lead-slope` | 0.002 to 0.05 | power added per point of energy lead over the enemy (off) | none |
-| Power | `pow.cap-lead` | 5 to 100 | energy lead over the enemy at which the `pow.cap` cap stops holding (off) | none |
+| Power | `pow.cap-lead` | 0 to 100 | energy lead over the enemy at which the `pow.cap` cap stops holding (off) | none |
 | Gun | `gun.idle-line` | 0 to 200 | ticks of enemy silence after which the gun aims at the line (off) | none |
 | Gun | `gun.idle-power` | 0.1 to 3.0 | power fired in that idle state (1.5) | none |
 | Power | `pow.lead-base` | 0.1 to 1.0 | the lead-linked floor at no lead (0.1) | none |
