@@ -214,9 +214,17 @@ public class MinimumRiskMovement {
     /**
      * MMOVE-35: with {@link #TWO_LEG} on, a destination's risk is the mean of its own risk sum and its
      * chosen second-leg point's, so the second leg is priced from its own destination risk and not only
-     * by the waves on the way. Off: the arm {@code mtwolegp} (suffix tp) turns both on.
+     * by the waves on the way. Off: the arm {@code mtwolegp} (suffix tk) turns both on.
      */
     public static final boolean TWO_LEG_PRICE = false;
+    /**
+     * MMOVE-36: with {@link #TWO_LEG} on, the second leg is driven. The point the wave check chose for the
+     * picked destination is remembered, and on the first decision after Hadur reaches that destination it
+     * becomes the destination, in place of a fresh pick from the ring. Off: the arm {@code mtwolegd}
+     * (suffix tj) turns it on with TWO_LEG.
+     */
+    public static final boolean TWO_LEG_DRIVE = false;
+    private Point2D.Double firstLeg, secondLeg, lastSecond;
     static final int TWO_LEG_TICKS = 50;
     static final double TWO_LEG_STEP = 140;
     static final double TWO_LEG_SLACK = 0.5;
@@ -691,6 +699,12 @@ public class MinimumRiskMovement {
         lastCandidates = candidates.size();
         if (surf && !onTeam(mates)) {
             // MMOVE-15: the melee surfer picks by the wave check.
+            if (TWO_LEG_DRIVE && TWO_LEG && secondLeg != null && firstLeg != null && me.distance(firstLeg) <= REACHED) {
+                destination = secondLeg;
+                firstLeg = null;
+                secondLeg = null;
+                return destination;
+            }
             destination = waveBest(candidates, v);
             return destination;
         }
@@ -845,6 +859,7 @@ public class MinimumRiskMovement {
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         double[] damage = new double[picked.size()];
         double[] r = new double[picked.size()];
+        Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
             r[k] = risk[picked.get(k)];
@@ -853,6 +868,7 @@ public class MinimumRiskMovement {
             if (twoLeg && path == null && !waves.isEmpty()) {
                 double[] second = new double[1];
                 damage[k] = twoLegDamage(v, p, r[k], waves, second);
+                seconds[k] = lastSecond;
                 if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
             }
             if (mateBullets.isEmpty()) continue;
@@ -862,6 +878,7 @@ public class MinimumRiskMovement {
         }
         double[] score = waveScores(r, damage);
         Point2D.Double best = null;
+        Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (int k = 0; k < picked.size(); k++) {
             double sc = score[k];
@@ -869,7 +886,12 @@ public class MinimumRiskMovement {
             if (sc < bestScore) {
                 bestScore = sc;
                 best = pool.get(picked.get(k));
+                bestSecond = seconds[k];
             }
+        }
+        if (twoLeg && TWO_LEG_DRIVE) {
+            firstLeg = bestSecond == null ? null : best;
+            secondLeg = bestSecond;
         }
         return best;
     }
@@ -936,6 +958,7 @@ public class MinimumRiskMovement {
     /** As above; {@code qRisk[0]} gets the chosen second-leg point's risk, NaN where stopping at {@code p} was least. */
     double twoLegDamage(View v, Point2D.Double p, double pRisk, List<Wave> waves, double[] qRisk) {
         qRisk[0] = Double.NaN;
+        lastSecond = null;
         double best = legsDamage(v.me, p, null, v.now, waves);
         double limit = pRisk + TWO_LEG_SLACK * (Math.abs(pRisk) + 1e-9);
         for (int a = 0; a < 8; a++) {
@@ -949,6 +972,7 @@ public class MinimumRiskMovement {
             if (d < best) {
                 best = d;
                 qRisk[0] = rq;
+                lastSecond = q;
             }
         }
         return best;
