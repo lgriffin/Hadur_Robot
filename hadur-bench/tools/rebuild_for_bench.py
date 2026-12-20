@@ -16,7 +16,7 @@ MAX_MAJOR = 65  # Java 21
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jar")
-    ap.add_argument("--engine", default="1.12.0")
+    ap.add_argument("--engine", default="1.13.0")
     a = ap.parse_args()
     with zipfile.ZipFile(a.jar) as z:
         names = z.namelist()
