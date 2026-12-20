@@ -625,6 +625,7 @@ public final class DuelController {
         ghost.reset();
         lastScanTime = 0;
         lastEnemyAbsBearing = 0;
+        reacquireRun = 0;
         radarLock = Double.NaN;
     }
 
@@ -689,6 +690,7 @@ public final class DuelController {
         Point2D.Double enemyPos = DiaUtils.project(myPos, absBearing, e.distance());
         long previousScanTime = lastScanTime;
         lastScanTime = time;
+        reacquireRun = 0;
         lastEnemyAbsBearing = absBearing;
         lastEnemyLocation = enemyPos;
         lastEnemyEnergy = e.energy();
@@ -2989,9 +2991,27 @@ public final class DuelController {
      */
     private void reacquire(BotInput in, BotOrders.Builder orders) {
         double toEnemy = Angles.normalRelativeAngle(lastEnemyAbsBearing - in.radarHeading());
-        orders.turnRadarRight(toEnemy < 0 ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY);
+        boolean left = toEnemy < 0;
+        // RADAR-2: the sweep turns back each time it passes the last bearing, so it only covers the 45 degrees
+        // around it. An enemy that left that arc while turns were skipped is never found that way: after a few
+        // sweeps with no scan the radar keeps its direction and goes all the way round. Not once the enemy is dead
+        // (nothing is left to find), nor on a field with sentry robots, whose scans the Duel does not take.
+        if (reacquireRun >= REACQUIRE_COMMIT && in.others() > 0 && in.numSentries() == 0) {
+            left = reacquireLeft;
+        } else {
+            reacquireLeft = left;
+        }
+        reacquireRun++;
+        orders.turnRadarRight(left ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY);
         stats.radarReacquired++;
     }
+
+    /** RADAR-2: the sweeps toward the last bearing before the radar keeps one direction. */
+    static final int REACQUIRE_COMMIT = 4;
+    /** RADAR-2: the reacquire ticks since the last scan. */
+    private int reacquireRun;
+    /** RADAR-2: the direction of the last free sweep, which the full turn keeps. */
+    private boolean reacquireLeft;
 
     /**
      * The profile of this battle's opponent, or null before the first scan or without memory.

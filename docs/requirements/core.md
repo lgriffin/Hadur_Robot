@@ -14,6 +14,7 @@ EARS requirements, one row each; [README](README.md) gives the rules. IDs never 
 | NAME-1 | Ubiquitous | The solo robot, the team, the recorder and the core shall be in package `hadur117` (`hadur117.Hadur`, `hadur117.HadurTeam` of `hadur117.Hadur` and its four members of TMODE-65, `hadur117.core`), with jars named `hadur117.Hadur_<release>.jar` and `hadur117.HadurTeam_<release>.jar`, and the rename shall change no decision: every duel, melee and team fixture replays bit for bit. | R9 |
 | PHYS-1 | Ubiquitous | The movement predictor shall stop a predicted robot at a wall as the engine does. | R6 |
 | RADAR-1 | Unwanted | If no scan of the enemy arrived on the previous tick, then the core shall turn the radar toward the enemy's last known bearing until it scans the enemy again. | S2 |
+| RADAR-2 | Unwanted | If four sweeps toward the enemy's last known bearing in a row bring no scan while an opponent is alive on a field with no sentry robots, then the core shall keep the radar turning in the fourth sweep's direction until it scans the enemy again. | S2 |
 | REL-1 | Ubiquitous | The robot jar shall contain only class files that a Java 11 runtime can load, so that every RoboRumble client can run it. | S2 |
 | RES-1 | Unwanted | If the core throws on any tick, then the adapter shall issue the safe order set for that tick and record the fault. | S1 |
 | ROLE-1 | Event | When a battle starts, the core shall fix the battle's charter from the battle facts before the first tick. | A1 |
