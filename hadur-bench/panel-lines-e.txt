@@ -1,0 +1,7 @@
+# BENCH-493 pc-lines-e: six robots scoring 85 to 97 against the live release where the aim pair, laid over master's own lines, held the cloud lock on 12 fresh seeds with the radar fix (RADAR-2) on master, in fetch-opponents set form (name | role | jar).
+stelo.FretNano 1.1 | linese | stelo.FretNano_1.1.jar
+dmh.robocode.robot.BlueBerry 0.5 | linese | dmh.robocode.robot.BlueBerry_0.5.jar
+rcp.Kuramatron 1.0 | linese | rcp.Kuramatron_1.0.jar
+ar.TheoryOfEverything 1.2.1 | linese | ar.TheoryOfEverything_1.2.1.jar
+lrem.micro.MoggFanatic 0.2 | linese | lrem.micro.MoggFanatic_0.2.jar
+kc.nano.Splinter 1.2 | linese | kc.nano.Splinter_1.2.jar
