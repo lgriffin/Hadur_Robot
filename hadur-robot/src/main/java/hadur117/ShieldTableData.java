@@ -2400,6 +2400,10 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 doka.Shinigami 2.2", // +1.0, low end +0.02 v master
             "mov.ref=1,mov.ref-aim=1 lunchie.Lunchbox 0.93", // +0.8
             "mov.ref=1 tornyil.Lajcsi2.Lajcsi2sm 1.0", // +1.5
+            // pc-lines-d (BENCH-491, PR #2272): the aim pair on robots that held the cloud lock after the radar fix; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Czolgzilla did not: +/-0, low end -1.16 v master)
+            "mov.ref=1,mov.ref-aim=1 pez.mini.ChironexFleckeri 0.5", // +2.4
+            "mov.ref=1,mov.ref-aim=1 EH.Fusion 0.32", // +1.5
+            "mov.ref=1,mov.ref-aim=1 TCMI.Enyo 0.4", // +1.3
         };
     }
 }
