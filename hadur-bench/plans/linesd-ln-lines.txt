@@ -1,0 +1,4 @@
+mov.ref=1,mov.ref-aim=1 EH.Fusion 0.32
+mov.ref=1,mov.ref-aim=1 TCMI.Enyo 0.4
+mov.ref=1,mov.ref-aim=1 deith.Czolgzilla 0.11
+mov.ref=1,mov.ref-aim=1 pez.mini.ChironexFleckeri 0.5

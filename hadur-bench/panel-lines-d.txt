@@ -1,0 +1,5 @@
+# BENCH-491 pc-lines-d: four robots scoring 85 to 99 against the live release where the aim pair held the cloud lock on fresh seeds once the radar fix (RADAR-2) was on master, in fetch-opponents set form (name | role | jar).
+EH.Fusion 0.32 | linesd | EH.Fusion_0.32.jar
+TCMI.Enyo 0.4 | linesd | TCMI.Enyo_0.4.jar
+deith.Czolgzilla 0.11 | linesd | deith.Czolgzilla_0.11.jar
+pez.mini.ChironexFleckeri 0.5 | linesd | pez.mini.ChironexFleckeri_0.5.jar
