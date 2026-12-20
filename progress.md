@@ -1,21 +1,17 @@
 # Queue pc-engine13: progress
 
-Updated 2026-12-20 16:03:43 PC time (16:03 UTC), runner pid 148484.
+Updated 2026-12-20 16:03:49 PC time (16:03 UTC), runner pid 148484.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 14 min
 - `e113` done, exit 0 in 25 min
 - `e112` done, exit 0 in 25 min
 - `read` done, exit 0 in 0 min
-- `pr` failed, exit 2 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### Queue log (last lines)
 
 ```
-14:58:52 watching e112: 4 stop rule(s)
-15:21:57 progress e112: 381/384 (99%) battles, 990/h, ETA 0 min, 0 failed, skips 23.0/battle (last 100)
-15:23:36 e112 exit=0 in 1484 s
-15:23:36 start read
 15:23:38 read exit=0 in 1 s
 15:23:38 start pr
 15:23:39 pr exit=2 in 1 s
@@ -27,4 +23,8 @@ Updated 2026-12-20 16:03:43 PC time (16:03 UTC), runner pid 148484.
 16:03:43 skip e113 (already exit=0)
 16:03:43 skip e112 (already exit=0)
 16:03:43 skip read (already exit=0)
+16:03:43 start pr
+16:03:45 progress pushed to origin claude/pc-engine13-progress (every 15 min)
+16:03:49 pr exit=0 in 6 s
+16:03:49 ALLDONE
 ```
