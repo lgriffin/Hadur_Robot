@@ -1,0 +1,2 @@
+# BENCH-488 pc-pair4: bvh.mini.Wodan 0.50, the one robot of the 70 to 85 no-line band whose pair held at the cloud lock, in fetch-opponents set form (name | role | jar).
+bvh.mini.Wodan 0.50 | pair4 | bvh.mini.Wodan_0.50.jar
