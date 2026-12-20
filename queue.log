@@ -8,3 +8,9 @@
 11:10:12 livematch exit=0 in 759 s
 11:10:12 start scan
 11:10:12 watching scan: 4 stop rule(s)
+11:12:40 scan exit=0 in 147 s
+11:12:40 start read
+11:12:42 read exit=0 in 2 s
+11:12:42 start pr
+11:12:48 pr exit=0 in 6 s
+11:12:48 ALLDONE
