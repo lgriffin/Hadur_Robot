@@ -8,3 +8,7 @@
 14:34:12 livematch exit=0 in 817 s
 14:34:12 start e113
 14:34:12 watching e113: 4 stop rule(s)
+14:51:41 progress e113: 331/384 (86%) battles, 1135/h, ETA 3 min, 0 failed, skips 20.4/battle (last 100)
+14:58:52 e113 exit=0 in 1480 s
+14:58:52 start e112
+14:58:52 watching e112: 4 stop rule(s)

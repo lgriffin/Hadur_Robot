@@ -1,11 +1,11 @@
 # Queue pc-engine13: progress
 
-Updated 2026-12-20 14:49:40 PC time (14:49 UTC), runner pid 155636.
+Updated 2026-12-20 15:04:48 PC time (15:04 UTC), runner pid 155636.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 14 min
-- `e113` running
-- `e112` pending
+- `e113` done, exit 0 in 25 min
+- `e112` running
 - `read` pending
 - `pr` pending
 
@@ -35,24 +35,45 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### e113
 
-**290 of 384 battles** (76%), 0 failed. Running 15 min, 1125 battles/h, about 5 min left (ends ~14:54 PC time). Last battle 0 min ago.
-Skipped turns a battle: 19.5 overall, first 100 19.4, last 100 21.4; engine disables 0.
+**384 of 384 battles** (100%), 0 failed. Running 25 min, 934 battles/h, about 0 min left (ends ~14:58 PC time). Last battle 0 min ago.
+Skipped turns a battle: 20.7 overall, first 100 19.4, last 100 24.6; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c13 | 145 | 0 | 86.58 | - | - | - | 19.3 |
-| aa13 | 145 | 0 | 86.75 | - | - | - | 19.7 |
+| c13 | 192 | 0 | 86.46 | - | - | - | 20.8 |
+| aa13 | 192 | 0 | 86.71 | - | - | - | 20.7 |
 
 APS = mean difference over the robots read x 16 panel robots / 16 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 290 |
+| `fails 30` | halt | ok | 0 failed of 384 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 20.0 a battle over the last 24 (first 24: 20.0) |
+| `skips 60 over 24` | halt | ok | 33.2 a battle over the last 24 (first 24: 20.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 94 battles unrun (about 5 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### e112
+
+**120 of 384 battles** (31%), 0 failed. Running 6 min, 1213 battles/h, about 13 min left (ends ~15:17 PC time). Last battle 0 min ago.
+Skipped turns a battle: 18.6 overall, first 100 19.3, last 100 18.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c12 | 58 | 0 | 86.91 | - | - | - | 18.4 |
+| aa12 | 62 | 0 | 87.46 | - | - | - | 18.7 |
+
+APS = mean difference over the robots read x 16 panel robots / 16 pairings.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 120 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24` | halt | ok | 14.6 a battle over the last 24 (first 24: 19.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 264 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -67,4 +88,8 @@ Stopping now would leave 94 battles unrun (about 5 min); every battle already fo
 14:34:12 livematch exit=0 in 817 s
 14:34:12 start e113
 14:34:12 watching e113: 4 stop rule(s)
+14:51:41 progress e113: 331/384 (86%) battles, 1135/h, ETA 3 min, 0 failed, skips 20.4/battle (last 100)
+14:58:52 e113 exit=0 in 1480 s
+14:58:52 start e112
+14:58:52 watching e112: 4 stop rule(s)
 ```
