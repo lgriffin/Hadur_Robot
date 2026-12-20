@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1 stelo.FretNano 1.1
+mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.BlueBerry 0.5
+mov.ref=1,mov.ref-aim=1 rcp.Kuramatron 1.0
+mov.ref=1,mov.ref-aim=1 ar.TheoryOfEverything 1.2.1
+mov.ref=1,mov.ref-aim=1 lrem.micro.MoggFanatic 0.2
+mov.ref=1,mov.ref-aim=1 kc.nano.Splinter 1.2
