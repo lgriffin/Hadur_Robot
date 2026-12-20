@@ -1,6 +1,6 @@
 {
  "plan": "pc-engine13",
- "updated": 1797777272.2304568,
+ "updated": 1797778180.5970707,
  "steps": {
   "prep": {
    "status": "done",
@@ -103,8 +103,8 @@
   {
    "step": "e113",
    "started": 1797777252.0907338,
-   "updated": 1797777272.2221763,
-   "elapsed": 20.131442546844482,
+   "updated": 1797778180.5027592,
+   "elapsed": 928.4120254516602,
    "expected": 384,
    "panel": 16,
    "field": 16,
@@ -112,41 +112,41 @@
    "arms": [
     {
      "arm": "c13",
-     "battles": 0,
+     "battles": 145,
      "failed": 0,
-     "level": null,
-     "skips": null,
-     "fresh": 0,
-     "scored": 0,
+     "level": 86.58115088383838,
+     "skips": 19.33103448275862,
+     "fresh": 145,
+     "scored": 145,
      "diff": null
     },
     {
      "arm": "aa13",
-     "battles": 0,
+     "battles": 145,
      "failed": 0,
-     "level": null,
-     "skips": null,
-     "fresh": 0,
-     "scored": 0,
+     "level": 86.74712734487734,
+     "skips": 19.689655172413794,
+     "fresh": 145,
+     "scored": 145,
      "diff": null
     }
    ],
    "aa": null,
    "warnings": [],
-   "battles": 0,
+   "battles": 290,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": null,
-   "eta": null,
-   "fraction": 0.0,
-   "last_battle_age": 20.131442546844482,
+   "rate": 1124.5007296109804,
+   "eta": 300.9335530774346,
+   "fraction": 0.7552083333333334,
+   "last_battle_age": 7.963244438171387,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 0"
+     "detail": "0 failed of 290"
     },
     {
      "rule": "dead 8",
@@ -157,8 +157,8 @@
     {
      "rule": "skips 60 over 24",
      "action": "halt",
-     "state": "waiting",
-     "detail": "0 of 24 battles to read"
+     "state": "ok",
+     "detail": "20.0 a battle over the last 24 (first 24: 20.0)"
     },
     {
      "rule": "stall 30m",
@@ -167,8 +167,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": null,
-   "skips_last100": null
+   "skips_mean": 19.510344827586206,
+   "skips_last100": 21.4
   }
  ]
 }
