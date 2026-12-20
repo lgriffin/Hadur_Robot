@@ -1,0 +1,4 @@
+# pc-lines97 (BENCH-484) arms: c master 3.26, aa its A/A copy, ln = one line a robot (plans/lines97-ln-lines.txt) on the robots of panel-lines97.txt.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ln | hadur117.Hadur 3.26qln | bisect/hadur117.Hadur_3.26qln.jar

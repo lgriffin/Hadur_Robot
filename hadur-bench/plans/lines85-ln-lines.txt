@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1 rdt.Wraith.Wraith 0.3
+mov.ref=1,mov.ref-aim=1 ajs.Solveit 1.3
+mov.ref=1,mov.ref-aim=1 md.Pasta 1.1
+mov.ref=1,mov.ref-aim=1 strider.Mer 1.1.0
+mov.ref=1,mov.ref-aim=1 stelo.MirrorMicro 1.1
+gun.pass=1 jp.Perpy 16.0

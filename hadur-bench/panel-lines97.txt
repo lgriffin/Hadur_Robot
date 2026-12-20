@@ -1,0 +1,8 @@
+# BENCH-484 pc-lines97: the seven robots scoring 95 to 97 against the live release, with no line of their own, where the aim pair held the cloud lock, in fetch-opponents set form (name | role | jar).
+e32.Omni 0.06 | lines97 | e32.Omni_0.06.jar
+serenity.serenityFire 1.29 | lines97 | serenity.serenityFire_1.29.jar
+gjr.Cephalosporin 0.2 | lines97 | gjr.Cephalosporin_0.2.jar
+mld.LittleBlackBook 1.69e | lines97 | mld.LittleBlackBook_1.69e.jar
+com.arsenic.NewTest 1.0 | lines97 | com.arsenic.NewTest_1.0.jar
+hapiel.Spiral 0.1 | lines97 | hapiel.Spiral_0.1.jar
+supersample.SuperSpinBot 1.0 | lines97 | supersample.SuperSpinBot_1.0.jar

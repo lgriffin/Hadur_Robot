@@ -1,0 +1,7 @@
+# BENCH-483 pc-lines85: the six robots scoring 85 to 95 against the live release, with no line of their own, where a line held the cloud lock, in fetch-opponents set form (name | role | jar).
+rdt.Wraith.Wraith 0.3 | lines85 | rdt.Wraith.Wraith_0.3.jar
+ajs.Solveit 1.3 | lines85 | ajs.Solveit_1.3.jar
+md.Pasta 1.1 | lines85 | md.Pasta_1.1.jar
+strider.Mer 1.1.0 | lines85 | strider.Mer_1.1.0.jar
+stelo.MirrorMicro 1.1 | lines85 | stelo.MirrorMicro_1.1.jar
+jp.Perpy 16.0 | lines85 | jp.Perpy_16.0.jar

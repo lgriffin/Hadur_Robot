@@ -1,0 +1,9 @@
+mov.ref=1,mov.ref-aim=1 bvh.tyr.Tyr 1.74
+mov.ref=1,mov.ref-aim=1 nic.Nicator 2.4
+mov.ref=1,mov.ref-aim=1 marksteam.Phoenix 1.0
+mov.ref=1,mov.ref-aim=1 bzdp.BoxCar 2.0
+mov.ref=1,mov.ref-aim=1 asd.Cthulhu 1.2
+mov.ref=1,mov.ref-aim=1 suh.nano.AngularMirrorC 1.00
+mov.ref=1,mov.ref-aim=1 projectx.ProjectNano 2.0
+mov.ref=1,mov.ref-aim=1 ender.EnderRobot 1.1
+mov.ref=1,mov.ref-aim=1 ethdsy.Malacka 2.4
