@@ -1,0 +1,9 @@
+# BENCH-489 pc-lines-c: eight robots scoring 85 to 98 against the live release where a reference line held the cloud lock on a second run of fresh seeds, in fetch-opponents set form (name | role | jar).
+Grystrion.RandomTrackerNOREV 1.0 | linesc | Grystrion.RandomTrackerNOREV_1.0.jar
+amk.ShizzleStiX.ShizzleStiX 0.6 | linesc | amk.ShizzleStiX.ShizzleStiX_0.6.jar
+bvh.loki.Loki 0.5 | linesc | bvh.loki.Loki_0.5.jar
+doka.Shinigami 2.2 | linesc | doka.Shinigami_2.2.jar
+fullsail.TimbotNoPrediction 1.0 | linesc | fullsail.TimbotNoPrediction_1.0.jar
+lunchie.Lunchbox 0.93 | linesc | lunchie.Lunchbox_0.93.jar
+matt.BlueMind 0.8.00 | linesc | matt.BlueMind_0.8.00.jar
+tornyil.Lajcsi2.Lajcsi2sm 1.0 | linesc | tornyil.Lajcsi2.Lajcsi2sm_1.0.jar
