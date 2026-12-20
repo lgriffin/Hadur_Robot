@@ -42,6 +42,8 @@ public final class RefDrive {
 
     /** Whether the drive owns the body this battle (set each tick from the duel's {@code refDrive()}). */
     private static boolean active;
+    /** REF-18: while Hadur's shield drives, body and gun orders are Hadur's even with the drive on. */
+    private static boolean yieldToShield;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
 
@@ -69,6 +71,15 @@ public final class RefDrive {
     private static ScannedRobotEvent lastScan;
     /** Hadur's shot of this tick, waiting for the ported turn: {time, x, y, heading, power}. */
     private static double[] pendingShot;
+
+    /**
+     * REF-18: whether Hadur's shield drives this tick, so the drive's body and gun orders hold back.
+     *
+     * @param on true while the shield is active on a {@code mov.ref-yield} line
+     */
+    public static void setYield(boolean on) {
+        yieldToShield = on;
+    }
 
     /**
      * Sets whether the drive owns the body, from the duel's setting for this opponent.
@@ -173,6 +184,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passBody() {
+        if (active && yieldToShield) return !inRef;
         return inRef == active;
     }
 
@@ -183,6 +195,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passGun() {
+        if (active && yieldToShield) return !inRef;
         if (active && aimOn) return inRef;
         return inRef == (active && strategy != null && strategy.shield);
     }
@@ -248,6 +261,8 @@ public final class RefDrive {
             strategy.strategize();
             if (strategy.shield) {
                 shielder.shield();
+                // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.
+                if (yieldToShield && pendingShot != null) registerShot(pendingShot, true);
             } else {
                 mover.move();
                 if (planOn && !aimOn) publishPlan();
