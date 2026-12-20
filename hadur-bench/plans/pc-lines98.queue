@@ -1,0 +1,44 @@
+# pc-lines98 (BENCH-487): the aim pair on eight robots that score 97 to 98 against the live release and carry no reference-mover line, three arms, 24 seeds.
+# Arms (plans/pc-lines98.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 added for each robot (plans/lines98-ln-lines.txt; config lines for one robot merge, the robot's other lines stay).
+# Panel: panel-lines98.txt (8 robots), 24 seeds from 2590000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): 61 robots between 97 and 98 carry no reference-mover line and were in no pair run. The aim pair on them at 4 seeds averages -1.3 (it loses 4 or more on nine), so it is a per-robot line; it leads by 0.9 to 1.9 on fourteen. Those rerun on 12 fresh seeds; eight hold v master and v its A/A copy (cloud, share points, 90% low ends): Sim2 +1.68 (+1.19) / +2.16 (+1.71); Syzygy +1.65 (+1.18) / +1.84 (+1.53); BagPuss +1.48 (+0.87) / +0.91 (+0.56); Piyane +1.40 (+0.90) / +1.43 (+0.84); AgentSmithRedux +1.40 (+0.64) / +1.34 (+0.81); IotaCT +1.29 (+0.31) / +0.83 (+0.05); ShinigamiKNN +0.67 (+0.05) / +0.77 (+0.15); Lucky +0.49 (+0.17) / +0.50 (+0.13). A line is banked only where it holds v c and v aa on the PC.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with no reference-mover line on the eight robots yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines98 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines98
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref[^ ]* \(EBBU.Sim2 1.02\|rdt.AgentSmith.AgentSmithRedux 0.02\|maribo.IotaCT 1.0\|acid.Syzygy 1.0.4\|doka.ShinigamiKNN 1.0\|Polkwane.Piyane 0.7b\|jje.BagPuss 1.2\|robots.Lucky 1.2\)' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lines98-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines98.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines98-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines98-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines98.txt --seeds 24 --seed-base 2590000 --arms plans/pc-lines98.arms --out ${W}-scan --label pc-lines98 --shuffle-jobs
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines98-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-lines98-multiarm.md && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines98-per-robot-$a.md --out-tsv ${OUT}/pc-lines98-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines98-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines98-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines98-results "The aim pair laid over the lines of eight robots scoring 97 to 98, v master and its A/A copy" ${OUT}/pc-lines98-livematch.md ${OUT}/pc-lines98-multiarm.md ${OUT}/pc-lines98-per-robot-ln.md ${OUT}/pc-lines98-per-robot-ln-vc.tsv ${OUT}/pc-lines98-per-robot-ln-vaa.tsv ${OUT}/pc-lines98-arms.tsv.gz
+  after: read

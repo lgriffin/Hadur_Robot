@@ -1,0 +1,9 @@
+# BENCH-487 pc-lines98: the eight robots scoring 97 to 98 against the live release, with no reference-mover line, where the aim pair held the cloud lock, in fetch-opponents set form (name | role | jar).
+EBBU.Sim2 1.02 | lines98 | EBBU.Sim2_1.02.jar
+rdt.AgentSmith.AgentSmithRedux 0.02 | lines98 | rdt.AgentSmith.AgentSmithRedux_0.02.jar
+maribo.IotaCT 1.0 | lines98 | maribo.IotaCT_1.0.jar
+acid.Syzygy 1.0.4 | lines98 | acid.Syzygy_1.0.4.jar
+doka.ShinigamiKNN 1.0 | lines98 | doka.ShinigamiKNN_1.0.jar
+Polkwane.Piyane 0.7b | lines98 | Polkwane.Piyane_0.7b.jar
+jje.BagPuss 1.2 | lines98 | jje.BagPuss_1.2.jar
+robots.Lucky 1.2 | lines98 | robots.Lucky_1.2.jar
