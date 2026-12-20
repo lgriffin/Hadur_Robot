@@ -1,6 +1,6 @@
 # Queue pc-dg-cap2: progress
 
-Updated 2026-12-20 16:57:02 PC time (16:57 UTC), runner pid 141272.
+Updated 2026-12-20 16:57:06 PC time (16:57 UTC), runner pid 141272.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -71,4 +71,6 @@ Stopping now would leave 19 battles unrun (about 6 min); every battle already fo
 16:40:32 watching scan: 5 stop rule(s)
 16:57:01 STOP scan by rule skips 60 over 16 arms c aa: 60.1 a battle over the last 16 (first 16: 36.8); 53 battles fought and kept, 19 battles left unrun (about 6 min)
 16:57:02 scan exit=75 in 989 s (halted, skips 60 over 16 arms c aa)
+16:57:06 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2276
+16:57:06 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 ```
