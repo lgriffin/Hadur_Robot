@@ -2119,6 +2119,14 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 md.Pasta 1.1", // +1.3
             "mov.ref=1,mov.ref-aim=1 stelo.MirrorMicro 1.1", // +1.1
             "mov.ref=1,mov.ref-aim=1 strider.Mer 1.1.0", // +1.3
+            // pc-lines97 (BENCH-484, PR #2242): the aim pair on seven robots that scored 95 to 97 with no line; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1 supersample.SuperSpinBot 1.0", // +2.2
+            "mov.ref=1,mov.ref-aim=1 com.arsenic.NewTest 1.0", // +1.9
+            "mov.ref=1,mov.ref-aim=1 hapiel.Spiral 0.1", // +1.5
+            "mov.ref=1,mov.ref-aim=1 e32.Omni 0.06", // +1.2
+            "mov.ref=1,mov.ref-aim=1 mld.LittleBlackBook 1.69e", // +1.1
+            "mov.ref=1,mov.ref-aim=1 gjr.Cephalosporin 0.2", // +1.1
+            "mov.ref=1,mov.ref-aim=1 serenity.serenityFire 1.29", // +0.9
             // pc-heavy1 (BENCH-479, PR #2214; SHIELD-57): the shield plans the heaviest crossing bullet first; 24 PC seeds at the live turn time, +2.18 over master (low end +1.65) and +2.13 over its A/A copy (low +1.47), damage taken 113 to 56 a battle; Exterminator only (the field screen of 28 shield robots was level)
             "shd.heavy-first=1 tw.Exterminator 1.0", // +2.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
