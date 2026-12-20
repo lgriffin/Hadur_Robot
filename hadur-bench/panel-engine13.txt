@@ -1,0 +1,17 @@
+# pc-engine13 panel (BENCH-490): 8 bullet-shield robots and 8 pair-line robots, the two classes that react to turn time and engine load.
+darkcanuck.Holden 1.13a | shield | darkcanuck.Holden_1.13a.jar
+axeBots.Musashi 2.18 | shield | axeBots.Musashi_2.18.jar
+cx.CigaretBH 1.03 | shield | cx.CigaretBH_1.03.jar
+rz.GlowBlow 2.31 | shield | rz.GlowBlow_2.31.jar
+cx.mini.BlackSwans 0.60 | shield | cx.mini.BlackSwans_0.60.jar
+mnt.AHEB 0.6a | shield | mnt.AHEB_0.6a.jar
+stelo.MatchupMicro 1.2 | shield | stelo.MatchupMicro_1.2.jar
+tobe.calypso.Calypso 4.1 | shield | tobe.calypso.Calypso_4.1.jar
+abc.Shadow 3.83c | pair | abc.Shadow_3.83c.jar
+dsekercioglu.mega.Raven 3.56j8 | pair | dsekercioglu.mega.Raven_3.56j8.jar
+cb.fire.Firestarter 2.0f | pair | cb.fire.Firestarter_2.0f.jar
+jk.precise.Wintermute 0.8 | pair | jk.precise.Wintermute_0.8.jar
+ags.rougedc.RougeDC willow | pair | ags.rougedc.RougeDC_willow.jar
+jkong.JKHydra 1.4 | pair | jkong.JKHydra_1.4.jar
+voidious.Diamond 1.8.22 | pair | voidious.Diamond_1.8.22.jar
+cs.Nene 1.1.0 | pair | cs.Nene_1.1.0.jar
