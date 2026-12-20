@@ -2404,6 +2404,16 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 pez.mini.ChironexFleckeri 0.5", // +2.4
             "mov.ref=1,mov.ref-aim=1 EH.Fusion 0.32", // +1.5
             "mov.ref=1,mov.ref-aim=1 TCMI.Enyo 0.4", // +1.3
+            // pc-lines-e (BENCH-493, PR #2278): the aim pair laid over the lines of robots that held the cloud lock with the radar fix; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Splinter did not: low end -0.44 v master)
+            "mov.ref=1,mov.ref-aim=1 ar.TheoryOfEverything 1.2.1", // +2.9
+            "mov.ref=1,mov.ref-aim=1 stelo.FretNano 1.1", // +2.4
+            "mov.ref=1,mov.ref-aim=1 lrem.micro.MoggFanatic 0.2", // +1.9
+            "mov.ref=1,mov.ref-aim=1 rcp.Kuramatron 1.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.BlueBerry 0.5", // +0.9
+            // pc-lines-g (BENCH-495, PR #2288): the aim pair laid over the lines of robots at 97 to 98 that held the cloud lock on a second 12 seeds; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (MostlyHarmlessNano did not: low end -0.16 v master)
+            "mov.ref=1,mov.ref-aim=1 ndn.DyslexicMonkey 1.1", // +1.0
+            "mov.ref=1,mov.ref-aim=1 awesomeness.Elite 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1 hvilela.HVilela 0.9", // +0.8
         };
     }
 }
