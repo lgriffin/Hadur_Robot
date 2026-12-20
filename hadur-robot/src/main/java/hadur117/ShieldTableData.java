@@ -2070,6 +2070,9 @@ final class ShieldTableData {
             "shd.aim-bail=2 darkcanuck.Holden 1.13a", // +9.1
             // pc-locks rounds 67 to 69 (BENCH-384, 385 and 387, PRs #1405, #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.cross=1 davidalves.net.DuelistMicro 1.22", // +6.7
+            // pc-fire-late2 (BENCH-473, PR #2226; SHIELD-56): the late-shot rule (shd.fire-late=2) laid over the crossing shield; 24 PC seeds at the live turn time, Yuugao +3.53 over master (low end +1.97) and +4.31 over its A/A copy (low +2.50), DuelistMicro +5.75 (low +4.90) and +5.74 (low +4.94)
+            "shd.fire-late=2 tm.Yuugao 1.0", // +3.5
+            "shd.fire-late=2 davidalves.net.DuelistMicro 1.22", // +5.7
             "shd.cross=1 kenran.Bakko v1.0.1", // +8.5
             "pow.cap=0.3 legrande.Grande 1.8", // +10.1
             "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 tw.Exterminator 1.0", // +4.1 (with the close-start break and the close-range yield)
