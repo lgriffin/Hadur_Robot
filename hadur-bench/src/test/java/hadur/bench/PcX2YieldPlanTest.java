@@ -24,7 +24,8 @@ class PcX2YieldPlanTest {
         assertTrue(queue.contains("--set panel-x2-yield.txt --seeds 24 --seed-base 4260000 --arms plans/pc-x2-yield.arms"));
         assertTrue(queue.contains("for a in py") && queue.contains("plans/x2yield-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
         assertTrue(queue.contains("MOV_REF_YIELD(\"mov.ref-yield\"") && Files.exists(Path.of("../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java")), "prep checks master has REF-18");
-        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("pc-x2-yield-skips.txt") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
+        assertTrue(queue.contains("> ${W}/arms-paired.tsv") && queue.contains("pc-x2-yield-paired.txt") && queue.contains("n>=22"), "the read keeps only seeds finished in all three arms");
+        assertTrue(queue.contains("multiarm.py ${W}/arms-paired.tsv --require-aa") && queue.contains("pc-x2-yield-skips.txt") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-x2-yield.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-x2-yield-results"));
