@@ -20,3 +20,9 @@
 15:23:39 pr exit=2 in 1 s
 15:23:39   pr: open_results_pr: missing report ../docs/bench/local/pc-engine13-livematch.md
 15:23:39 ALLDONE
+16:03:43 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
+16:03:43 skip prep (already exit=0)
+16:03:43 skip livematch (already exit=0)
+16:03:43 skip e113 (already exit=0)
+16:03:43 skip e112 (already exit=0)
+16:03:43 skip read (already exit=0)
