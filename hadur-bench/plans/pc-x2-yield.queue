@@ -1,0 +1,49 @@
+# pc-x2-yield (BENCH-496): shield first, then the aim pair, on X2 0.17 (mov.ref=1,mov.ref-aim=1,mov.ref-yield=1, REF-18), three arms, 24 fresh seeds, at the live turn time.
+# Arms (plans/pc-x2-yield.arms): c master 3.26 (X2 on the shield list, no other line), aa its A/A copy, py = the line of plans/x2yield-py-lines.txt, laid over master's shield entry for the robot.
+# Panel: panel-x2-yield.txt (1 robot), 24 seeds from 4260000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger rows for X2 and for shield first, then the aim pair):
+#   - Cause: X2's surf counts each bullet-on-bullet collision as one of our hits, so against the shield it learns to dodge head-on only and keeps doing so for the battle. The shield holds it in the opening; once the shield leaves on its budget exit, our own surf and gun meet a mover tuned against head-on aim. Before REF-18 the reference drive took the body even in shield rounds (the shield never played with a mov.ref line); with mov.ref-yield=1 the shield drives while it is on and the aim pair takes over only once it is off.
+#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): a first screen of 19 shield robots x 3 seeds from 2715000 led on X2; a fresh rerun of 12 seeds from 2716000 held on X2 alone: +1.45 (95% low +0.21) v c and +1.78 (+0.13) v aa. The line arm skipped 28 turns a battle on X2 v 3 for the controls. It is a pick of four first-screen leaders, so only this 24-seed PC run can bank the line.
+#   - Per-opponent tailoring: the line names one robot; every other robot, team and melee play bit for bit as master.
+# Shield reads on the cloud move with host load, which is why this runs at the PC's live turn time before it banks.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 (all arms, and the line arm on its own) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with REF-18 mov.ref-yield and no reference-mover line on X2 yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-x2-yield --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-x2-yield
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'MOV_REF_YIELD("mov.ref-yield"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && ! grep -q 'mov.ref[^ ]* florent.XSeries.X2 0.17' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in py; do CONFIG=plans/x2yield-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-x2-yield.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-x2-yield-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-x2-yield-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-x2-yield.txt --seeds 24 --seed-base 4260000 --arms plans/pc-x2-yield.arms --out ${W}-scan --label pc-x2-yield --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: skips 60 over 24 arms py
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i}; next} $o=="true"{n[$1]++} END{exit !(o && n["c"]>=22 && n["aa"]>=22 && n["py"]>=22)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-x2-yield-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-x2-yield-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv > ${OUT}/pc-x2-yield-skips.txt && for a in py; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-x2-yield-per-robot-$a.md --out-tsv ${OUT}/pc-x2-yield-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-x2-yield-per-robot-$a-$k.md --out-tsv ${OUT}/pc-x2-yield-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-x2-yield-results "Shield first, then the aim pair, on X2, v master and its A/A copy" ${OUT}/pc-x2-yield-livematch.md ${OUT}/pc-x2-yield-multiarm.md ${OUT}/pc-x2-yield-per-robot-py.md ${OUT}/pc-x2-yield-per-robot-py-vc.tsv ${OUT}/pc-x2-yield-per-robot-py-vaa.tsv ${OUT}/pc-x2-yield-arms.tsv.gz ${OUT}/pc-x2-yield-skips.txt
+  after: read

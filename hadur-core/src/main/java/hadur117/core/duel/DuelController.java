@@ -416,6 +416,17 @@ public final class DuelController {
      *
      * @return true when {@code mov.ref-pow} is set with the pair
      */
+    /**
+     * REF-18: whether the reference drive steps aside this tick because shield mode drives.
+     *
+     * @return true when {@code mov.ref-yield} is set and shield mode gave this tick's orders (a shield that
+     *         is on but steps back for a tick, for a break-off or a close-range yield, leaves the body to the
+     *         reference drive)
+     */
+    public boolean refYield() {
+        return refOn && refYieldOn && shieldDrove;
+    }
+
     public boolean refPow() {
         return refAim() && refPowOn;
     }
@@ -465,6 +476,7 @@ public final class DuelController {
         refAimOn = false;
         refPowOn = false;
         refPlanOn = false;
+        refYieldOn = false;
     }
 
     /**
@@ -1094,6 +1106,7 @@ public final class DuelController {
      * @param mayFire WEAVE-3: whether a shot may leave this tick
      */
     public void drive(BotInput in, BotOrders.Builder orders, int level, boolean mayFire) {
+        shieldDrove = false;
         // The lock a scan asked for this tick, where the scan used to write it.
         if (!Double.isNaN(radarLock)) orders.turnRadarRight(radarLock);
         if (lastGunWave == null) {
@@ -1105,7 +1118,8 @@ public final class DuelController {
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
-        if (shield != null && shield.active() && shieldDrive(in, orders, level, mayFire)) return;
+        shieldDrove = shield != null && shield.active() && shieldDrive(in, orders, level, mayFire);
+        if (shieldDrove) return;
         // GHOST-1: against an opponent whose config line sets mov.ghost, the wall-bump drive holds body and gun.
         if (ghostOn && enemiesTotal <= 1 && ghostDrive(in, orders, mayFire)) return;
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
@@ -1463,6 +1477,10 @@ public final class DuelController {
     private boolean refOn;
     private boolean refAimOn;
     private boolean refPowOn;
+    /** REF-18: the reference drive yields to an active shield. */
+    private boolean refYieldOn;
+    /** REF-18: whether shield mode gave this tick's orders. */
+    private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private int refCap;
@@ -2091,6 +2109,7 @@ public final class DuelController {
         refAimOn = false;
         refPowOn = false;
         refPlanOn = false;
+        refYieldOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2218,6 +2237,7 @@ public final class DuelController {
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
+        refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
