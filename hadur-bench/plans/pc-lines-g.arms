@@ -1,0 +1,4 @@
+# pc-lines-g (BENCH-495) arms: c master 3.26, aa its A/A copy, ln = the aim pair laid over the robot's own lines (plans/linesg-ln-lines.txt) on the robots of panel-lines-g.txt.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ln | hadur117.Hadur 3.26qln | bisect/hadur117.Hadur_3.26qln.jar
