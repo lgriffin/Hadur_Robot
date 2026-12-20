@@ -1,0 +1,2 @@
+# ChumbaMini alone, 24 more seeds
+amk.ChumbaMini 0.2 | loss16 | amk.ChumbaMini_0.2.jar
