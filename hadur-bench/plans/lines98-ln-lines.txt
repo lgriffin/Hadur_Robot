@@ -1,0 +1,8 @@
+mov.ref=1,mov.ref-aim=1 EBBU.Sim2 1.02
+mov.ref=1,mov.ref-aim=1 rdt.AgentSmith.AgentSmithRedux 0.02
+mov.ref=1,mov.ref-aim=1 maribo.IotaCT 1.0
+mov.ref=1,mov.ref-aim=1 acid.Syzygy 1.0.4
+mov.ref=1,mov.ref-aim=1 doka.ShinigamiKNN 1.0
+mov.ref=1,mov.ref-aim=1 Polkwane.Piyane 0.7b
+mov.ref=1,mov.ref-aim=1 jje.BagPuss 1.2
+mov.ref=1,mov.ref-aim=1 robots.Lucky 1.2
