@@ -19,3 +19,9 @@
 19:49:24 watching scan: 5 stop rule(s)
 19:49:26 progress pushed to origin claude/pc-dg-cap2-progress (every 15 min)
 19:50:24 progress scan: 16/72 (22%) battles, 0 failed
+20:06:24 scan exit=0 in 1019 s
+20:06:24 start read
+20:06:26 read exit=0 in 2 s
+20:06:26 start pr
+20:06:35 pr exit=0 in 8 s
+20:06:35 ALLDONE
