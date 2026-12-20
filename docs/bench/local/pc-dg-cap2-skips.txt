@@ -1,0 +1,3 @@
+dq skips 87.2 a battle (limit 60: OVER)
+c skips 7.9 a battle (limit 60: PASS)
+aa skips 9.4 a battle (limit 60: PASS)
