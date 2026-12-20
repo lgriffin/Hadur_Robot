@@ -34,6 +34,7 @@ class PcEngine13PlanTest {
         assertTrue(queue.contains("--engine 1.12.0 --set panel-engine13.txt --seeds 12 --seed-base 3100000 --arms plans/pc-engine13-12.arms"));
         assertTrue(queue.contains("tools/engine13_gate.py") && Files.exists(Path.of("tools/engine13_gate.py")));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-engine13.queue", queue), "BENCH-245 timing rule");
+        assertTrue(queue.contains("tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-engine13-livematch.md"), "live_match writes the .md the pr step lists");
         assertTrue(queue.contains("set W = work/pc-engine13") && queue.contains("open_results_pr.sh claude/pc-engine13-results"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
     }
