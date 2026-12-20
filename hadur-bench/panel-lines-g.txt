@@ -1,0 +1,5 @@
+# BENCH-495 pc-lines-g: four robots scoring 97 to 98 against the live release that missed one control narrowly in a first 12-seed cloud read of the aim pair and held both on 12 more fresh seeds, in fetch-opponents set form (name | role | jar).
+awesomeness.Elite 1.0 | linesg | awesomeness.Elite_1.0.jar
+ndn.DyslexicMonkey 1.1 | linesg | ndn.DyslexicMonkey_1.1.jar
+dz.MostlyHarmlessNano 2.1 | linesg | dz.MostlyHarmlessNano_2.1.jar
+hvilela.HVilela 0.9 | linesg | hvilela.HVilela_0.9.jar

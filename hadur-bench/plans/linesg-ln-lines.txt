@@ -1,0 +1,4 @@
+mov.ref=1,mov.ref-aim=1 awesomeness.Elite 1.0
+mov.ref=1,mov.ref-aim=1 ndn.DyslexicMonkey 1.1
+mov.ref=1,mov.ref-aim=1 dz.MostlyHarmlessNano 2.1
+mov.ref=1,mov.ref-aim=1 hvilela.HVilela 0.9
