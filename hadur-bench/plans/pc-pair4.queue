@@ -1,0 +1,44 @@
+# pc-pair4 (BENCH-488): a lock of the aim pair (mov.ref=1,mov.ref-aim=1) on bvh.mini.Wodan 0.50 (panel-pair4.txt), read per robot, three arms, 48 fresh seeds.
+# Arms (plans/pc-pair4.arms): c master 3.26, aa its A/A copy, pa = the pair line on Wodan (plans/pair4-pa-lines.txt); master has no reference line for Wodan.
+# Panel: panel-pair4.txt (1 robot), 48 seeds from 3210000, 35 rounds, no truth logs: 1 x 3 x 48 = 144 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C7, C8): the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was found to recover about 92% of BeepBoop's lead on Wodan. Cloud, live turn time, ledger rows of 19 and 20 Dec: 6-seed screen +3.46 pooled over four BB holders (Wodan among them); lock 12 fresh seeds from 10800000, pair v c / v aa (low ends) +3.87 (+0.36) / +2.17 (+0.46); second lock 12 fresh seeds from 2516000 on the current master, +4.8 (+2.9) / +3.1 (+0.3). Wodan is the one of 27 no-line robots at 70 to 85 against live 3.26 that held at the lock bar. The line names one robot, so every other robot, team and melee play bit for bit as master. A line ships only on the PC's own read.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-pair4 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-pair4
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pa; do CONFIG=plans/pair4-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-pair4.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22910 --arms plans/livematch.arms --out ${W}-livematch --label pc-pair4-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pair4-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-pair4.txt --seeds 48 --seed-base 3210000 --arms plans/pc-pair4.arms --out ${W}-scan --label pc-pair4 --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-pair4.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','pa') if o[(a,n)] < 44]; sys.exit('a robot has under 44 of 48 finished battles on an arm: %s' % bad if bad else 0)" && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-pair4-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-pair4-multiarm.md && for a in pa; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-pair4-per-robot-$a.md --out-tsv ${OUT}/pc-pair4-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-pair4-per-robot-$a-$k.md --out-tsv ${OUT}/pc-pair4-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-pair4-results "The aim pair on Wodan, v master and its A/A copy, 48 fresh PC seeds" ${OUT}/pc-pair4-livematch.md ${OUT}/pc-pair4-multiarm.md ${OUT}/pc-pair4-per-robot-pa.md ${OUT}/pc-pair4-per-robot-pa-vc.tsv ${OUT}/pc-pair4-per-robot-pa-vaa.tsv ${OUT}/pc-pair4-arms.tsv.gz
+  after: read
