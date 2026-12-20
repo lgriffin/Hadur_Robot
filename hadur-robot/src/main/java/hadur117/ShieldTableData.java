@@ -2112,6 +2112,13 @@ final class ShieldTableData {
             "mov.ghost=1 stelo.NeuroVortex 1.0", // +43.4
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
+            // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jkong.JKHydra 1.4", // +4.5
+            // pc-lines85 (BENCH-483, PR #2239): the aim pair on four robots that scored 85 to 95 with no line; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0 (Solveit +1.88 low +1.20, Pasta +1.25 low +0.07, MirrorMicro +1.07 low +0.13, Mer +1.25 low +0.71 over master)
+            "mov.ref=1,mov.ref-aim=1 ajs.Solveit 1.3", // +1.9
+            "mov.ref=1,mov.ref-aim=1 md.Pasta 1.1", // +1.3
+            "mov.ref=1,mov.ref-aim=1 stelo.MirrorMicro 1.1", // +1.1
+            "mov.ref=1,mov.ref-aim=1 strider.Mer 1.1.0", // +1.3
             // pc-heavy1 (BENCH-479, PR #2214; SHIELD-57): the shield plans the heaviest crossing bullet first; 24 PC seeds at the live turn time, +2.18 over master (low end +1.65) and +2.13 over its A/A copy (low +1.47), damage taken 113 to 56 a battle; Exterminator only (the field screen of 28 shield robots was level)
             "shd.heavy-first=1 tw.Exterminator 1.0", // +2.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
