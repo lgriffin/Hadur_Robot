@@ -2393,6 +2393,13 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 robots.Lucky 1.2", // +0.8
             // pc-pair4 (PR #2254): the aim pair on Wodan; 48 fresh PC seeds, +4.77 over master (low end +3.34) and +4.02 over its A/A copy (low +2.96)
             "mov.ref=1,mov.ref-aim=1 bvh.mini.Wodan 0.50", // +4.8
+            // pc-lines-c (BENCH-489, PR #2259): lines that held on a second cloud run, confirmed on 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (RandomTrackerNOREV low -0.03 and TimbotNoPrediction low -0.17 v master did not hold); Lajcsi2sm takes the reference mover under our own gun
+            "mov.ref=1,mov.ref-aim=1 amk.ShizzleStiX.ShizzleStiX 0.6", // +1.4
+            "mov.ref=1,mov.ref-aim=1 bvh.loki.Loki 0.5", // +1.3
+            "mov.ref=1,mov.ref-aim=1 matt.BlueMind 0.8.00", // +1.2
+            "mov.ref=1,mov.ref-aim=1 doka.Shinigami 2.2", // +1.0, low end +0.02 v master
+            "mov.ref=1,mov.ref-aim=1 lunchie.Lunchbox 0.93", // +0.8
+            "mov.ref=1 tornyil.Lajcsi2.Lajcsi2sm 1.0", // +1.5
         };
     }
 }
