@@ -1,0 +1,45 @@
+# pc-lines-f (BENCH-494): the aim pair on eight robots that score 95 to 98 against the live release and held the cloud lock on 12 seeds with the radar fix on master, three arms, 24 seeds.
+# Arms (plans/pc-lines-f.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesf-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Flower 0.1r1, Thinker 0.2.5, TrackerWO 1.0, Dharok 1.0, Eater_of_Worlds 1.1.3-A, Hmm 1.0, MicroMacro 1.0 and Shiz 1.1 (config lines for one robot merge, so the pair is laid over master's own lines).
+# Panel: panel-lines-f.txt (8 robots), 24 seeds from 3560000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1 hour 15 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8, C9): the 4-seed pair screens at 95 to 97 and 97 to 98 left 60 robots within about two points of master either way, too close for four seeds to call, and they ran while the cloud pair arm still lost a whole round 0 in about 5% of its battles (ledger C9, RADAR-2, fixed on master). Both sets were run on the fixed master (engine 1.13.0, 12 seeds each, c / aa / pair): 26 robots at 95 to 97 (936 battles, seeds from 2600000) and 34 at 97 to 98 (1,224 battles, seeds from 3555000). Eight hold v master and v its A/A copy (cloud, share points, 90% low ends): Flower +2.25 (+1.05) / +0.92 (+0.33); Dharok +1.58 (+0.90) / +1.37 (+0.73); Eater_of_Worlds +1.15 (+0.68) / +0.80 (+0.12); Thinker +1.08 (+0.38) / +1.61 (+1.05); Hmm +0.70 (+0.36) / +0.86 (+0.55); MicroMacro +0.61 (+0.12) / +0.41 (+0.02); TrackerWO +0.31 (+0.05) / +1.07 (+0.26); Shiz +0.28 (+0.11) / +0.32 (+0.11). The groups are not lifted (95 to 97: -0.40 v master, -0.29 v the A/A copy; 97 to 98: +0.17, +0.06) and some low ends sit just above zero, so the eight are picks from 12-seed reads: the cloud runs select them and only this 24-seed PC run can bank a line. The pair arm skipped about 33 turns a battle on cloud against 4 for master, most of them in the opening of round 0 (ledger C9); the scan halts if the line arm alone averages 60 a battle.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with no reference-mover line on the eight robots yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-f --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-f
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref[^ ]* \(elloco.Flower 0.1r1\|ph.Thinker 0.2.5\|Grystrion.TrackerWO 1.0\|kjc.etc.Dharok 1.0\|dcs.Eater_of_Worlds 1.1.3-A\|eld.Hmm 1.0\|winamp32.micro.MicroMacro 1.0\|kawigi.micro.Shiz 1.1\)' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/linesf-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-f.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-f-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-f-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-f.txt --seeds 24 --seed-base 3560000 --arms plans/pc-lines-f.arms --out ${W}-scan --label pc-lines-f --shuffle-jobs
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-f-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-lines-f-multiarm.md && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-f-per-robot-$a.md --out-tsv ${OUT}/pc-lines-f-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-f-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-f-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-f-results "The aim pair on eight robots scoring 95 to 98 that held on cloud on 12 seeds, v master and its A/A copy" ${OUT}/pc-lines-f-livematch.md ${OUT}/pc-lines-f-multiarm.md ${OUT}/pc-lines-f-per-robot-ln.md ${OUT}/pc-lines-f-per-robot-ln-vc.tsv ${OUT}/pc-lines-f-per-robot-ln-vaa.tsv ${OUT}/pc-lines-f-arms.tsv.gz
+  after: read

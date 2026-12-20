@@ -1,0 +1,9 @@
+# BENCH-494 pc-lines-f: eight robots scoring 95 to 98 against the live release where the aim pair, laid over master's own lines where it has any, held the cloud lock on 12 seeds with the radar fix (RADAR-2) on master, in fetch-opponents set form (name | role | jar).
+elloco.Flower 0.1r1 | linesf | elloco.Flower_0.1r1.jar
+ph.Thinker 0.2.5 | linesf | ph.Thinker_0.2.5.jar
+Grystrion.TrackerWO 1.0 | linesf | Grystrion.TrackerWO_1.0.jar
+kjc.etc.Dharok 1.0 | linesf | kjc.etc.Dharok_1.0.jar
+dcs.Eater_of_Worlds 1.1.3-A | linesf | dcs.Eater_of_Worlds_1.1.3-A.jar
+eld.Hmm 1.0 | linesf | eld.Hmm_1.0.jar
+winamp32.micro.MicroMacro 1.0 | linesf | winamp32.micro.MicroMacro_1.0.jar
+kawigi.micro.Shiz 1.1 | linesf | kawigi.micro.Shiz_1.1.jar
