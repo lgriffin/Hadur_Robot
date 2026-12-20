@@ -1,0 +1,54 @@
+# pc-engine13 (BENCH-490): does the move from Robocode 1.12.0 to 1.13.0 change what the bench measures? Master (c) and its A/A copy (aa) fight the same 16 robots at the same seeds on each engine, at the live turn time (--cpu-constant live).
+# Panel: panel-engine13.txt, 8 bullet-shield robots (Holden, Musashi, CigaretBH, GlowBlow, BlackSwans, AHEB, MatchupMicro, Calypso) and 8 pair-line robots (Shadow, Raven, Firestarter, Wintermute, RougeDC, JKHydra, Diamond, Nene).
+# 12 fresh seeds from 3100000, 35 rounds, no truth logs: 16 robots x 2 arms x 12 seeds x 2 engines = 768 battles, plus 248 live-match battles; allow about 2 hours.
+# The 1.12.0 run needs robocode 1.12.0 from Maven Central; the first step fetches it. Both runs use --skip-build, so build the engine jars once with the 1.13.0 default first (prep does).
+#
+# Why it should win (the PC card rule of 2026-11-03): 1.13.0 fixes robots losing round score or being disabled under heavy CPU load (#130), and shield robots are the class that lost points to skipped turns and host load (ledger notes on shield robots: the bullet shield breaks under load). If the engines read the same, every earlier baseline still carries; if shield or pair-line robots read higher or lower on 1.13.0, baselines on those classes need a re-read on the new engine before they are compared with it.
+#   - Not a lever: this card builds no new robot. It reads the same two jars on two engines; the low end of the engine difference, v the A/A pair, says whether it is real.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-engine13 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-engine13
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23960 --arms plans/livematch.arms --out ${W}-livematch --label pc-engine13-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-engine13-livematch
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+e113 | ./bench-top20.sh ${C} ${P} --engine 1.13.0 --set panel-engine13.txt --seeds 12 --seed-base 3100000 --arms plans/pc-engine13-13.arms --out ${W}-113 --label pc-engine13-113 --shuffle-jobs
+  after: livematch
+  watch: field=16
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+e112 | ./bench-top20.sh ${C} ${P} --engine 1.12.0 --set panel-engine13.txt --seeds 12 --seed-base 3100000 --arms plans/pc-engine13-12.arms --out ${W}-112 --label pc-engine13-112 --shuffle-jobs
+  after: e113
+  watch: field=16
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${OUT} && python3 tools/engine13_gate.py ${W}-112/arms.tsv ${W}-113/arms.tsv --panel panel-engine13.txt --min 10 --out ${OUT}/pc-engine13-gate.md && python3 ../data/tools/multiarm.py ${W}-112/arms.tsv ${W}-113/arms.tsv --control c12 --aa aa12 --out ${OUT}/pc-engine13-multiarm.md
+  after: e112
+
+pr | bash tools/open_results_pr.sh claude/pc-engine13-results "Robocode 1.12.0 v 1.13.0 on 8 shield and 8 pair-line robots, master and its A/A copy, 12 PC seeds" ${OUT}/pc-engine13-livematch.md ${OUT}/pc-engine13-gate.md ${OUT}/pc-engine13-multiarm.md
+  after: read

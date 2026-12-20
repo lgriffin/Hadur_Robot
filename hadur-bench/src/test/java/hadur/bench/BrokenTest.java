@@ -47,15 +47,16 @@ class BrokenTest {
 
     @Test
     @Tag("BENCH-267")
-    @DisplayName("the list follows the engine: 1.11.x reads broken-1.11.2.txt, 1.12.0 (the default) broken-1.12.0.txt")
+    @DisplayName("the list follows the engine: 1.11.x reads broken-1.11.2.txt, 1.12.0 and 1.13.0 (the default) broken-1.12.0.txt")
     void listFollowsEngine() throws IOException {
         assertEquals("broken-1.11.2.txt", Broken.file("1.11.2"));
         assertEquals("broken-1.11.2.txt", Broken.file("1.11.1"));
         assertEquals("broken-1.11.2.txt", Broken.file("1.10.0"));
         assertEquals("broken-1.11.2.txt", Broken.file("1.9.5.6"));
         assertEquals("broken-1.12.0.txt", Broken.file("1.12.0"));
+        assertEquals("broken-1.12.0.txt", Broken.file("1.13.0"));
         assertEquals("broken-1.12.0.txt", Broken.file("unknown"));
-        assertTrue(Files.readString(Path.of("pom.xml")).contains("<robocode.version>1.12.0</robocode.version>"),
+        assertTrue(Files.readString(Path.of("pom.xml")).contains("<robocode.version>1.13.0</robocode.version>"),
             "the default engine is the live clients'");
         assertEquals(Broken.file(Report.ENGINE), Broken.FILE, "the list follows the engine this run is on");
         List<String> lines = Files.readAllLines(Path.of(Broken.FILE_112)).stream()

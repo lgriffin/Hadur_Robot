@@ -31,8 +31,8 @@ if [ ! -f "$BEEP_JAR" ]; then
         https://robocode-archive.strangeautomata.com/robots/kc.mega.BeepBoop_2.0.jar
 fi
 
-API=$(find "$HOME/.m2/repository/net/sf/robocode/robocode.api" -name 'robocode.api-1.12.0.jar' | head -1)
-[ -n "$API" ] || { echo "robocode.api 1.12.0 not in ~/.m2: run mvn package once" >&2; exit 1; }
+API=$(find "$HOME/.m2/repository/net/sf/robocode/robocode.api" -name "robocode.api-${ROBOCODE_API_VERSION:-1.13.0}.jar" | head -1)
+[ -n "$API" ] || { echo "robocode.api ${ROBOCODE_API_VERSION:-1.13.0} not in ~/.m2: run mvn package once" >&2; exit 1; }
 
 # Native tools (javac, jar, python) on Windows want Windows paths and ';' in a classpath, while the
 # shell's paths look like /tmp/... or /d/...; cygpath (Git Bash) converts, and is absent elsewhere.

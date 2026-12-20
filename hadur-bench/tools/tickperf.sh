@@ -10,7 +10,7 @@
 # Columns: docs/bench/tick-time.md.
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-API=$(ls "$HOME"/.m2/repository/net/sf/robocode/robocode.api/1.12.0/robocode.api-1.12.0.jar 2>/dev/null || true)
-[ -n "$API" ] || { echo "robocode.api 1.12.0 not in ~/.m2: run the bench once first" >&2; exit 2; }
+API=$(ls "$HOME"/.m2/repository/net/sf/robocode/robocode.api/${ROBOCODE_API_VERSION:-1.13.0}/robocode.api-${ROBOCODE_API_VERSION:-1.13.0}.jar 2>/dev/null || true)
+[ -n "$API" ] || { echo "robocode.api ${ROBOCODE_API_VERSION:-1.13.0} not in ~/.m2: run the bench once first" >&2; exit 2; }
 CP="$ROOT/hadur-robot/target/test-classes:$ROOT/hadur-robot/target/classes:$ROOT/hadur-core/target/classes:$API"
 exec java -Xmx2g -XX:ActiveProcessorCount=2 $TICKPERF_JVM -cp "$CP" hadur117.TickPerf "$@"
