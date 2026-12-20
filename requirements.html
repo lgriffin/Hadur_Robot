@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 844 of 844 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 845 of 845 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -113,6 +113,11 @@ traceability check reads. 844 of 844 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">RADAR-1</span><span class="badge">Unwanted</span><span class="badge stage">S2</span></div>
 <p>If no scan of the enemy arrived on the previous tick, then the core shall turn the radar toward the enemy&#x27;s last known bearing until it scans the enemy again.</p>
 <dl><dt>Implemented in</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/main/java/hadur/bench/BattleResult.java" title="hadur.bench.BattleResult">BattleResult</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/main/java/hadur/bench/LogHarvester.java" title="hadur.bench.LogHarvester">LogHarvester</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/main/java/hadur/bench/Report.java" title="hadur.bench.Report">Report</a>, <a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/model/BotOrders.html" title="hadur117.core.model.BotOrders">BotOrders</a>, <a href="api/hadur117/core/model/RoundStats.html" title="hadur117.core.model.RoundStats">RoundStats</a>, <a href="api/hadur117/core/package-summary.html" title="hadur117.core.package-info">core (package)</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/RadarReacquireTest.java">RadarReacquireTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/resources/features/waves.feature">waves.feature</a></dd></dl>
+</article>
+<article class="req-card" id="RADAR-2">
+<div class="req-head"><span class="rid">RADAR-2</span><span class="badge">Unwanted</span><span class="badge stage">S2</span></div>
+<p>If four sweeps toward the enemy&#x27;s last known bearing in a row bring no scan while an opponent is alive on a field with no sentry robots, then the core shall keep the radar turning in the fourth sweep&#x27;s direction until it scans the enemy again.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/RadarReacquireTest.java">RadarReacquireTest.java</a></dd></dl>
 </article>
 <h2 id="group-MEM">Memory</h2>
 <article class="req-card" id="MEM-1">
