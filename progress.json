@@ -1,6 +1,6 @@
 {
  "plan": "pc-locks91",
- "updated": 1797755553.762693,
+ "updated": 1797755616.409537,
  "steps": {
   "prep": {
    "status": "done",
@@ -27,14 +27,22 @@
    "end": "2026-12-20T08:28:46"
   },
   "lock-pw": {
-   "status": "running",
-   "start": "2026-12-20T08:28:46"
+   "status": "done",
+   "exit": 0,
+   "seconds": 279,
+   "end": "2026-12-20T08:33:26"
   },
   "gate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2,
+   "end": "2026-12-20T08:33:28"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-20T08:33:36"
   }
  },
  "watched": [
@@ -194,8 +202,8 @@
   {
    "step": "lock-pw",
    "started": 1797755326.8542016,
-   "updated": 1797755553.6569808,
-   "elapsed": 226.80277919769287,
+   "updated": 1797755606.535821,
+   "elapsed": 279.68161940574646,
    "expected": 96,
    "panel": 1,
    "field": 1217,
@@ -213,13 +221,13 @@
     },
     {
      "arm": "pw",
-     "battles": 32,
+     "battles": 48,
      "failed": 0,
-     "level": 77.310625,
-     "skips": 37.09375,
-     "fresh": 32,
-     "scored": 32,
-     "diff": 4.518541666666664,
+     "level": 77.33291666666666,
+     "skips": 35.416666666666664,
+     "fresh": 48,
+     "scored": 48,
+     "diff": 4.540833333333325,
      "n": 1,
      "ci95": null,
      "half_stop": null,
@@ -228,20 +236,20 @@
    ],
    "aa": null,
    "warnings": [],
-   "battles": 80,
+   "battles": 96,
    "resumed": 48,
    "failed": 0,
    "disables": 0,
-   "rate": 507.93028378010223,
-   "eta": 113.40138959884642,
-   "fraction": 0.8333333333333334,
-   "last_battle_age": 38.65326642990112,
+   "rate": 617.8453927975561,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 4.53061580657959,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 80"
+     "detail": "0 failed of 96"
     },
     {
      "rule": "dead 8",
@@ -253,17 +261,17 @@
      "rule": "skips 60 over 24",
      "action": "halt",
      "state": "ok",
-     "detail": "36.7 a battle over the last 24 (first 24: 37.3)"
+     "detail": "33.5 a battle over the last 24 (first 24: 37.3)"
     },
     {
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 1 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 37.09375,
-   "skips_last100": 37.09375
+   "skips_mean": 35.416666666666664,
+   "skips_last100": 35.416666666666664
   }
  ]
 }

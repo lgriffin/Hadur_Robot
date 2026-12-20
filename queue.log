@@ -14,3 +14,9 @@
 08:28:46 stage exit=0 in 1 s
 08:28:46 start lock-pw
 08:28:46 watching lock-pw: 4 stop rule(s)
+08:33:26 lock-pw exit=0 in 279 s
+08:33:26 start gate
+08:33:28 gate exit=0 in 2 s
+08:33:28 start pr
+08:33:36 pr exit=0 in 7 s
+08:33:36 ALLDONE
