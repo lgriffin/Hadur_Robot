@@ -419,10 +419,12 @@ public final class DuelController {
     /**
      * REF-18: whether the reference drive steps aside this tick because shield mode drives.
      *
-     * @return true when {@code mov.ref-yield} is set and the shield is active
+     * @return true when {@code mov.ref-yield} is set and shield mode gave this tick's orders (a shield that
+     *         is on but steps back for a tick, for a break-off or a close-range yield, leaves the body to the
+     *         reference drive)
      */
     public boolean refYield() {
-        return refOn && refYieldOn && shield != null && shield.active();
+        return refOn && refYieldOn && shieldDrove;
     }
 
     public boolean refPow() {
@@ -1104,6 +1106,7 @@ public final class DuelController {
      * @param mayFire WEAVE-3: whether a shot may leave this tick
      */
     public void drive(BotInput in, BotOrders.Builder orders, int level, boolean mayFire) {
+        shieldDrove = false;
         // The lock a scan asked for this tick, where the scan used to write it.
         if (!Double.isNaN(radarLock)) orders.turnRadarRight(radarLock);
         if (lastGunWave == null) {
@@ -1115,7 +1118,8 @@ public final class DuelController {
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
-        if (shield != null && shield.active() && shieldDrive(in, orders, level, mayFire)) return;
+        shieldDrove = shield != null && shield.active() && shieldDrive(in, orders, level, mayFire);
+        if (shieldDrove) return;
         // GHOST-1: against an opponent whose config line sets mov.ghost, the wall-bump drive holds body and gun.
         if (ghostOn && enemiesTotal <= 1 && ghostDrive(in, orders, mayFire)) return;
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
@@ -1475,6 +1479,8 @@ public final class DuelController {
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
     private boolean refYieldOn;
+    /** REF-18: whether shield mode gave this tick's orders. */
+    private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private int refCap;

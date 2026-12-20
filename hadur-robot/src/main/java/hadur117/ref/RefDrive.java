@@ -261,6 +261,8 @@ public final class RefDrive {
             strategy.strategize();
             if (strategy.shield) {
                 shielder.shield();
+                // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.
+                if (yieldToShield && pendingShot != null) registerShot(pendingShot, true);
             } else {
                 mover.move();
                 if (planOn && !aimOn) publishPlan();
