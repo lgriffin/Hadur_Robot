@@ -135,11 +135,12 @@ class HarnessGapsTest {
     @Test
     @Tag("BENCH-79")
     @Tag("BENCH-267")
-    @DisplayName("the default engine is 1.12.0, the live clients' release, with kotlin-stdlib as they have it; others are flagged")
+    @DisplayName("the default engine is 1.13.0, the live clients' release, with kotlin-stdlib as they have it; others are flagged")
     void defaultEngineIsARumbleRelease() throws Exception {
         String pom = Files.readString(Path.of("pom.xml"));
-        assertTrue(pom.contains("<robocode.version>1.12.0</robocode.version>"));
+        assertTrue(pom.contains("<robocode.version>1.13.0</robocode.version>"));
         assertTrue(pom.contains("<artifactId>kotlin-stdlib</artifactId>"), "the Kotlin robots load, as on the live client");
+        assertEquals("", Report.engineNote("1.13.0"));
         assertEquals("", Report.engineNote("1.12.0"));
         assertTrue(Report.engineNote("1.11.2").contains("not a release the rumble accepts"), "the server rejects 1.11.2 clients");
         assertTrue(Report.engineNote("1.11.1").contains("not a release the rumble accepts"), "the server rejects 1.11.1 clients");

@@ -159,7 +159,7 @@ final class Report {
      * the 3.23 release (2026-11-16) it no longer took 1.11.2 either (docs/bench/live-3.23.md), so 1.12.0 is the one
      * live engine and a 1.11.2 report is flagged (BENCH-267).
      */
-    static final java.util.List<String> RUMBLE_ENGINES = java.util.List.of("1.12.0");
+    static final java.util.List<String> RUMBLE_ENGINES = java.util.List.of("1.13.0", "1.12.0");
 
     /** BENCH-79: "" for an engine the rumble accepts, else a warning to follow the version. */
     static String engineNote(String version) {
