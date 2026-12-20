@@ -1,0 +1,10 @@
+# BENCH-486 pc-lines97b: the nine robots scoring 95 to 97 against the live release that carry a line other than a reference-mover line and where the aim pair, laid over it, held the cloud lock, in fetch-opponents set form (name | role | jar).
+bvh.tyr.Tyr 1.74 | lines97b | bvh.tyr.Tyr_1.74.jar
+nic.Nicator 2.4 | lines97b | nic.Nicator_2.4.jar
+marksteam.Phoenix 1.0 | lines97b | marksteam.Phoenix_1.0.jar
+bzdp.BoxCar 2.0 | lines97b | bzdp.BoxCar_2.0.jar
+asd.Cthulhu 1.2 | lines97b | asd.Cthulhu_1.2.jar
+suh.nano.AngularMirrorC 1.00 | lines97b | suh.nano.AngularMirrorC_1.00.jar
+projectx.ProjectNano 2.0 | lines97b | projectx.ProjectNano_2.0.jar
+ender.EnderRobot 1.1 | lines97b | ender.EnderRobot_1.1.jar
+ethdsy.Malacka 2.4 | lines97b | ethdsy.Malacka_2.4.jar
