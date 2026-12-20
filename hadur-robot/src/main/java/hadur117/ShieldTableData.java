@@ -2365,6 +2365,24 @@ final class ShieldTableData {
             "mov.ref=1 rampancy.Durandal 2.2d", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
             "mov.ref=1 romz.robot.Test 0.1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
             "mov.ref=1 suzushin7.nano.Galaxy03 1.01", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
+            // pc-lines85b (BENCH-485, PR #2244): the aim pair laid over the existing lines of seven robots that scored 85 to 95; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1 seed.Weed 3.0.2", // +4.2
+            "mov.ref=1,mov.ref-aim=1 xander.cat.Fiona 1.4", // +3.6
+            "mov.ref=1,mov.ref-aim=1 suh.nano.RammingC 1.00", // +2.7
+            "mov.ref=1,mov.ref-aim=1 ghent.ArthurPanzergon 1.0.0", // +1.5
+            "mov.ref=1,mov.ref-aim=1 dev.kurtw.KurtBot 0.2", // +3.2
+            "mov.ref=1,mov.ref-aim=1 kano.gamma.KanoGamma 1.8", // +2.4
+            "mov.ref=1,mov.ref-aim=1 maribo.FollowFire 1.11", // +1.8
+            // pc-lines97b (BENCH-486, PR #2248): the same on nine robots that scored 95 to 97; 24 PC seeds, all nine held over master and its A/A copy with the low end above 0
+            "mov.ref=1,mov.ref-aim=1 bvh.tyr.Tyr 1.74", // +3.4
+            "mov.ref=1,mov.ref-aim=1 nic.Nicator 2.4", // +2.2
+            "mov.ref=1,mov.ref-aim=1 marksteam.Phoenix 1.0", // +2.3
+            "mov.ref=1,mov.ref-aim=1 bzdp.BoxCar 2.0", // +1.8
+            "mov.ref=1,mov.ref-aim=1 asd.Cthulhu 1.2", // +2.7
+            "mov.ref=1,mov.ref-aim=1 suh.nano.AngularMirrorC 1.00", // +1.9
+            "mov.ref=1,mov.ref-aim=1 projectx.ProjectNano 2.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1 ender.EnderRobot 1.1", // +2.9
+            "mov.ref=1,mov.ref-aim=1 ethdsy.Malacka 2.4", // +1.6
         };
     }
 }
