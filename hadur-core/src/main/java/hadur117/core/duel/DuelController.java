@@ -416,6 +416,15 @@ public final class DuelController {
      *
      * @return true when {@code mov.ref-pow} is set with the pair
      */
+    /**
+     * REF-18: whether the reference drive steps aside this tick because shield mode drives.
+     *
+     * @return true when {@code mov.ref-yield} is set and the shield is active
+     */
+    public boolean refYield() {
+        return refOn && refYieldOn && shield != null && shield.active();
+    }
+
     public boolean refPow() {
         return refAim() && refPowOn;
     }
@@ -465,6 +474,7 @@ public final class DuelController {
         refAimOn = false;
         refPowOn = false;
         refPlanOn = false;
+        refYieldOn = false;
     }
 
     /**
@@ -1463,6 +1473,8 @@ public final class DuelController {
     private boolean refOn;
     private boolean refAimOn;
     private boolean refPowOn;
+    /** REF-18: the reference drive yields to an active shield. */
+    private boolean refYieldOn;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
     private int refCap;
@@ -2091,6 +2103,7 @@ public final class DuelController {
         refAimOn = false;
         refPowOn = false;
         refPlanOn = false;
+        refYieldOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2218,6 +2231,7 @@ public final class DuelController {
         refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
+        refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;

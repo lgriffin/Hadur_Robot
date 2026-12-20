@@ -80,4 +80,18 @@ class RefDriveSeamTest {
         assertEquals(0, run(List.of("config: mov.ref-cap=2000 a.B"), 1).duel().refCap(), "cap without the drive");
         assertEquals(2000, run(List.of("config: mov.ref=1 a.B", "config: mov.ref-cap=2000 a.B"), 1).duel().refCap(), "both lines");
     }
+
+    @Test
+    @Tag("REF-18")
+    @DisplayName("the drive yields to the shield only with mov.ref-yield and mov.ref, against a shield-listed opponent while the shield drives")
+    void yieldOnlyWithItsLineAndAShield() {
+        assertFalse(run(List.of("a.B 1.0", "config: mov.ref=1 a.B"), 1).duel().refYield(), "no yield line");
+        assertFalse(run(List.of("a.B 1.0", "config: mov.ref-yield=1 a.B"), 1).duel().refYield(), "yield without the drive");
+        assertFalse(run(List.of("config: mov.ref=1 a.B", "config: mov.ref-yield=1 a.B"), 1).duel().refYield(),
+                "not shield-listed");
+        HadurCore core = run(List.of("a.B 1.0", "config: mov.ref=1 a.B", "config: mov.ref-yield=1 a.B"), 1);
+        assertTrue(core.duel().refYield(), "shield-listed, shield on, both lines");
+        core.duel().dropRefDrive();
+        assertFalse(core.duel().refYield(), "dropped with the drive");
+    }
 }
