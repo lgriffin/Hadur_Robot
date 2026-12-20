@@ -17,10 +17,10 @@
     <description>Headless Robocode battles for measuring Hadur: cold and warm runs, seeded, with console and ground-truth logs.</description>
 
     <properties>
-        <!-- The full engine, from Maven Central: 1.12.0, the release every live rumble client runs (BENCH-267; the
-             server refuses 1.11.2 clients since mid November 2026, issue #151, BENCH-79). Robots compiled against the
+        <!-- The full engine, from Maven Central: 1.13.0, the release the live rumble clients move to (it fixes
+             bugs for robots under load; 1.12.0 clients are still taken; the server refuses 1.11.2 since mid November 2026, issue #151, BENCH-79, BENCH-267). Robots compiled against the
              1.9.3.0 API run on it. -Drobocode.version=... swaps it (an older engine drops broken-1.11.2.txt's robots). -->
-        <robocode.version>1.12.0</robocode.version>
+        <robocode.version>1.13.0</robocode.version>
         <!-- The bench never ships, so it keeps Java 17. -->
         <maven.compiler.release>17</maven.compiler.release>
     </properties>

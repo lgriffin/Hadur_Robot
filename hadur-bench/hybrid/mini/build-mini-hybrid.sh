@@ -21,8 +21,8 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-API=$(find "$HOME/.m2/repository/net/sf/robocode" -name 'robocode.api-1.12.0.jar' | head -1)
-[ -n "$API" ] || { echo "robocode.api 1.12.0 not in ~/.m2: run mvn package once" >&2; exit 1; }
+API=$(find "$HOME/.m2/repository/net/sf/robocode" -name "robocode.api-${ROBOCODE_API_VERSION:-1.13.0}.jar" | head -1)
+[ -n "$API" ] || { echo "robocode.api ${ROBOCODE_API_VERSION:-1.13.0} not in ~/.m2: run mvn package once" >&2; exit 1; }
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
