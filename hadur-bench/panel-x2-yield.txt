@@ -1,0 +1,2 @@
+# BENCH-496 pc-x2-yield: the one robot of the card, in fetch-opponents set form (name | role | jar).
+florent.XSeries.X2 0.17 | shield | florent.XSeries.X2_0.17.jar
