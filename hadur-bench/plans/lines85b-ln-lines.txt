@@ -1,0 +1,7 @@
+mov.ref=1,mov.ref-aim=1 seed.Weed 3.0.2
+mov.ref=1,mov.ref-aim=1 xander.cat.Fiona 1.4
+mov.ref=1,mov.ref-aim=1 suh.nano.RammingC 1.00
+mov.ref=1,mov.ref-aim=1 ghent.ArthurPanzergon 1.0.0
+mov.ref=1,mov.ref-aim=1 dev.kurtw.KurtBot 0.2
+mov.ref=1,mov.ref-aim=1 kano.gamma.KanoGamma 1.8
+mov.ref=1,mov.ref-aim=1 maribo.FollowFire 1.11

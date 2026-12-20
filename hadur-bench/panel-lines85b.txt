@@ -1,0 +1,8 @@
+# BENCH-485 pc-lines85b: the seven robots scoring 85 to 95 against the live release that carry a line other than a reference-mover line and where the aim pair, laid over it, held the cloud lock, in fetch-opponents set form (name | role | jar).
+seed.Weed 3.0.2 | lines85b | seed.Weed_3.0.2.jar
+xander.cat.Fiona 1.4 | lines85b | xander.cat.Fiona_1.4.jar
+suh.nano.RammingC 1.00 | lines85b | suh.nano.RammingC_1.00.jar
+ghent.ArthurPanzergon 1.0.0 | lines85b | ghent.ArthurPanzergon_1.0.0.jar
+dev.kurtw.KurtBot 0.2 | lines85b | dev.kurtw.KurtBot_0.2.jar
+kano.gamma.KanoGamma 1.8 | lines85b | kano.gamma.KanoGamma_1.8.jar
+maribo.FollowFire 1.11 | lines85b | maribo.FollowFire_1.11.jar
