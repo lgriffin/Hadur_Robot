@@ -12,3 +12,11 @@
 14:58:52 e113 exit=0 in 1480 s
 14:58:52 start e112
 14:58:52 watching e112: 4 stop rule(s)
+15:21:57 progress e112: 381/384 (99%) battles, 990/h, ETA 0 min, 0 failed, skips 23.0/battle (last 100)
+15:23:36 e112 exit=0 in 1484 s
+15:23:36 start read
+15:23:38 read exit=0 in 1 s
+15:23:38 start pr
+15:23:39 pr exit=2 in 1 s
+15:23:39   pr: open_results_pr: missing report ../docs/bench/local/pc-engine13-livematch.md
+15:23:39 ALLDONE
