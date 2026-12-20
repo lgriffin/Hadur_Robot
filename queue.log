@@ -8,3 +8,5 @@
 16:40:32 livematch exit=0 in 836 s
 16:40:32 start scan
 16:40:32 watching scan: 5 stop rule(s)
+16:57:01 STOP scan by rule skips 60 over 16 arms c aa: 60.1 a battle over the last 16 (first 16: 36.8); 53 battles fought and kept, 19 battles left unrun (about 6 min)
+16:57:02 scan exit=75 in 989 s (halted, skips 60 over 16 arms c aa)
