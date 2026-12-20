@@ -1,0 +1,8 @@
+mov.ref=1,mov.ref-aim=1 Grystrion.RandomTrackerNOREV 1.0
+mov.ref=1,mov.ref-aim=1 amk.ShizzleStiX.ShizzleStiX 0.6
+mov.ref=1,mov.ref-aim=1 bvh.loki.Loki 0.5
+mov.ref=1,mov.ref-aim=1 doka.Shinigami 2.2
+mov.ref=1,mov.ref-aim=1 fullsail.TimbotNoPrediction 1.0
+mov.ref=1,mov.ref-aim=1 lunchie.Lunchbox 0.93
+mov.ref=1,mov.ref-aim=1 matt.BlueMind 0.8.00
+mov.ref=1 tornyil.Lajcsi2.Lajcsi2sm 1.0

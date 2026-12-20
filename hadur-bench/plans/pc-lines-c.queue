@@ -1,0 +1,44 @@
+# pc-lines-c (BENCH-489): a reference line on eight robots that score 85 to 98 against the live release, each of which held the cloud lock only on a second run of fresh seeds, three arms, 24 seeds.
+# Arms (plans/pc-lines-c.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesc-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on TimbotNoPrediction 1.0, ShizzleStiX 0.6, Shinigami 2.2, RandomTrackerNOREV 1.0, Lunchbox 0.93, BlueMind 0.8.00 and Loki 0.5; the reference mover under our own gun mov.ref=1 on Lajcsi2sm 1.0 (config lines for one robot merge, the robot's other lines stay).
+# Panel: panel-lines-c.txt (8 robots), 24 seeds from 2610000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): sixteen robots led with the aim pair in the 4-seed screens and missed the cloud lock bar on one control in their first 12-seed rerun. A second rerun on 12 fresh seeds, judged alone, holds v master and v its A/A copy on seven (cloud, share points, 90% low ends): TimbotNoPrediction +2.08 (+0.98) / +2.34 (+0.73); ShizzleStiX +2.06 (+1.45) / +1.36 (+1.01); Shinigami +1.53 (+0.12) / +2.38 (+1.32); RandomTrackerNOREV +1.25 (+0.37) / +1.47 (+0.47); Lunchbox +1.15 (+0.31) / +0.86 (+0.32); BlueMind +0.90 (+0.31) / +1.58 (+1.03); Loki +0.87 (+0.03) / +0.91 (+0.03). Lajcsi2sm is the one robot where the reference mover under our own gun holds (+2.28 (+0.85) / +1.28 (+0.14)). These are the weakest cloud leads carded so far; the PC decides, and a line is banked only where it holds v c and v aa.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with no reference-mover line on the eight robots yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-c --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-c
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref[^ ]* \(Grystrion.RandomTrackerNOREV 1.0\|amk.ShizzleStiX.ShizzleStiX 0.6\|bvh.loki.Loki 0.5\|doka.Shinigami 2.2\|fullsail.TimbotNoPrediction 1.0\|lunchie.Lunchbox 0.93\|matt.BlueMind 0.8.00\|tornyil.Lajcsi2.Lajcsi2sm 1.0\)' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/linesc-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-c.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-c-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-c-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-c.txt --seeds 24 --seed-base 2610000 --arms plans/pc-lines-c.arms --out ${W}-scan --label pc-lines-c --shuffle-jobs
+  after: livematch
+  watch: field=8
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-c-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-lines-c-multiarm.md && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-c-per-robot-$a.md --out-tsv ${OUT}/pc-lines-c-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-c-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-c-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-c-results "A reference line on eight robots scoring 85 to 98 that held on a second cloud run, v master and its A/A copy" ${OUT}/pc-lines-c-livematch.md ${OUT}/pc-lines-c-multiarm.md ${OUT}/pc-lines-c-per-robot-ln.md ${OUT}/pc-lines-c-per-robot-ln-vc.tsv ${OUT}/pc-lines-c-per-robot-ln-vaa.tsv ${OUT}/pc-lines-c-arms.tsv.gz
+  after: read
