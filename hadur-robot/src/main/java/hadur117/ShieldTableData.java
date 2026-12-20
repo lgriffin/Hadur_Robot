@@ -2383,6 +2383,16 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 projectx.ProjectNano 2.0", // +1.4
             "mov.ref=1,mov.ref-aim=1 ender.EnderRobot 1.1", // +2.9
             "mov.ref=1,mov.ref-aim=1 ethdsy.Malacka 2.4", // +1.6
+            // pc-lines98 (BENCH-487, PR #2252): the aim pair laid over the lines of seven robots that scored 97 to 98; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0 (ShinigamiKNN did not: low end -0.06 v master)
+            "mov.ref=1,mov.ref-aim=1 EBBU.Sim2 1.02", // +2.2
+            "mov.ref=1,mov.ref-aim=1 maribo.IotaCT 1.0", // +2.2
+            "mov.ref=1,mov.ref-aim=1 Polkwane.Piyane 0.7b", // +2.1
+            "mov.ref=1,mov.ref-aim=1 acid.Syzygy 1.0.4", // +1.7
+            "mov.ref=1,mov.ref-aim=1 rdt.AgentSmith.AgentSmithRedux 0.02", // +1.6
+            "mov.ref=1,mov.ref-aim=1 jje.BagPuss 1.2", // +1.1
+            "mov.ref=1,mov.ref-aim=1 robots.Lucky 1.2", // +0.8
+            // pc-pair4 (PR #2254): the aim pair on Wodan; 48 fresh PC seeds, +4.77 over master (low end +3.34) and +4.02 over its A/A copy (low +2.96)
+            "mov.ref=1,mov.ref-aim=1 bvh.mini.Wodan 0.50", // +4.8
         };
     }
 }
