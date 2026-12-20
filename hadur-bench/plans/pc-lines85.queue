@@ -1,0 +1,44 @@
+# pc-lines85 (BENCH-483): one line a robot on six robots that score 85 to 95 against the live release and have no line of their own, three arms, 24 seeds.
+# Arms (plans/pc-lines85.arms): c master 3.26, aa its A/A copy, ln = the lines of plans/lines85-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Wraith 0.3, Solveit 1.3, Pasta 1.1, Mer 1.1.0 and MirrorMicro 1.1, the pass-rule gun gun.pass=1 on Perpy 16.0.
+# Panel: panel-lines85.txt (6 robots), 24 seeds from 2550000, 35 rounds, no truth logs: 6 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): the field check against the live release left 45 robots between 85 and 95 with no line and off the shield list. Three existing lines (aim pair, reference mover alone, pass-rule gun) were screened on all 45 at 4 seeds and the 19 leaders rerun on 12 fresh seeds. Six hold v master and v its A/A copy (cloud, share points, 90% low ends): Wraith pair +3.15 (+1.67) / +2.36 (+0.58); Solveit pair +2.41 (+1.02) / +1.90 (+0.78); Mer pair +1.81 (+1.18) / +1.34 (+0.72); MirrorMicro pair over 24 seeds +1.29 (+0.53) / +1.24 (+0.32); Pasta pair +1.12 (+0.03) / +1.52 (+0.88); Perpy pass gun +2.12 (+0.34) / +1.99 (+0.13). A line is banked only where it holds v c and v aa on the PC.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with none of the six robots lined yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines85 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines85
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'rdt.Wraith.Wraith 0.3\|ajs.Solveit 1.3\|md.Pasta 1.1\|strider.Mer 1.1.0\|stelo.MirrorMicro 1.1\|jp.Perpy 16.0' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lines85-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines85.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines85-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines85-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines85.txt --seeds 24 --seed-base 2550000 --arms plans/pc-lines85.arms --out ${W}-scan --label pc-lines85 --shuffle-jobs
+  after: livematch
+  watch: field=6
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines85-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-lines85-multiarm.md && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines85-per-robot-$a.md --out-tsv ${OUT}/pc-lines85-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines85-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines85-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines85-results "One line a robot on six robots scoring 85 to 95 with no line, v master and its A/A copy" ${OUT}/pc-lines85-livematch.md ${OUT}/pc-lines85-multiarm.md ${OUT}/pc-lines85-per-robot-ln.md ${OUT}/pc-lines85-per-robot-ln-vc.tsv ${OUT}/pc-lines85-per-robot-ln-vaa.tsv ${OUT}/pc-lines85-arms.tsv.gz
+  after: read
