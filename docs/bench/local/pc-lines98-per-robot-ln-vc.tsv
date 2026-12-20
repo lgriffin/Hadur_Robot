@@ -1,0 +1,9 @@
+opponent	control	control_n	ln_minus_c	ln_n
+maribo.IotaCT 1.0	97.38	24	2.24	24
+EBBU.Sim2 1.02	97.04	24	2.20	24
+Polkwane.Piyane 0.7b	97.79	24	2.12	24
+acid.Syzygy 1.0.4	97.91	24	1.70	24
+rdt.AgentSmith.AgentSmithRedux 0.02	97.63	24	1.59	24
+jje.BagPuss 1.2	98.57	24	1.09	24
+robots.Lucky 1.2	97.92	24	0.82	24
+doka.ShinigamiKNN 1.0	98.45	24	0.38	24
