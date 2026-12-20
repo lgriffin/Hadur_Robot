@@ -1,0 +1,7 @@
+mov.ref=1,mov.ref-aim=1 e32.Omni 0.06
+mov.ref=1,mov.ref-aim=1 serenity.serenityFire 1.29
+mov.ref=1,mov.ref-aim=1 gjr.Cephalosporin 0.2
+mov.ref=1,mov.ref-aim=1 mld.LittleBlackBook 1.69e
+mov.ref=1,mov.ref-aim=1 com.arsenic.NewTest 1.0
+mov.ref=1,mov.ref-aim=1 hapiel.Spiral 0.1
+mov.ref=1,mov.ref-aim=1 supersample.SuperSpinBot 1.0
