@@ -1,0 +1,49 @@
+# pc-lines-j (BENCH-502): the ported bullet power under the aim pair on Neuromancer 7.12 and Ogi v1, where the reference's remaining lead is rounds survived, three arms, 24 seeds.
+# Arms (plans/pc-lines-j.arms): c master 3.26 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesj-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
+# Panel: panel-lines-j.txt (2 robots), 24 seeds from 3620000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1.5 hours (Neuromancer's rounds run long).
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): a map of master against the reference on 87 strong robots, then 8 seeds with truth logs on the 18 widest gaps, left three robots where the reference holds a lead over master and its A/A copy; on all three damage dealt and taken are level and the lead is rounds survived (Neuromancer 84% v 96%, Ogi 65% v 81%), with the reference firing at half our mean power (0.20 v 0.44, 0.78 v 1.42). The ported bullet power under the pair (`mov.ref-pow=1`) on 12 cloud seeds: Neuromancer +8.28 (90% low +6.04) v master, +10.83 (+8.53) v its A/A copy; Ogi +3.38 (-0.17) / +3.88 (+0.21), then on 12 more +2.22 (-1.23) / +5.12 (+1.53), over all 24 +2.80 (+0.56) / +4.50 (+2.18). Ogi is a noisy robot and holds only over the 24, so this 24-seed PC run decides it; AdvancedEFD did not hold and is not on the card.
+#
+# Skips: the ported power fires low, so its battles run long (Neuromancer about 4,900 ticks a round v 1,950 on master) and skips rise with the length: on cloud, three battles at a time, the line arm skipped 312 turns a battle on Neuromancer (master 82; 1.8 v 1.2 per 1,000 ticks) and 62 to 72 on Ogi (master 38 to 49). The read prints each arm's skipped turns a battle on each robot beside the limit of 60 (PASS under 60, OVER above it). A line is banked only if it holds v c and v aa and its skips are under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the six arm and robot cells has at least 22 of its 24 battles finished.
+# A/A rule: these two robots swing 4 to 6 points of share a battle (a field's default is 3.2), so the band is set from 5; if the A/A copy still lands outside it the read writes the table, flagged void in its header, and the results PR opens so the numbers are kept; a void run earns no credit.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 100+ skipped
+# turns a battle over the last 16 control battles, 400+ over the last 8 battles of the line arm (a long battle is not a fault; the read judges the line against 60) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these two lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-j --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-j
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref-pow=1 jk.melee.Neuromancer 7.12\|mov.ref-pow=1 cz.libors.Ogi v1' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/linesj-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-j.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-j-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-j-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-j.txt --seeds 24 --seed-base 3620000 --arms plans/pc-lines-j.arms --out ${W}-scan --label pc-lines-j --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 100 over 16 arms c aa
+  stop: skips 400 over 8 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-j-arms.tsv.gz && { python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 5 --out ${OUT}/pc-lines-j-multiarm.md || python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --battle-sd 5 --out ${OUT}/pc-lines-j-multiarm.md; } && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-j-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-j-per-robot-$a.md --out-tsv ${OUT}/pc-lines-j-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-j-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-j-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-j-results "The ported bullet power under the pair on Neuromancer and Ogi, v master and its A/A copy, skipped turns beside the score" ${OUT}/pc-lines-j-livematch.md ${OUT}/pc-lines-j-multiarm.md ${OUT}/pc-lines-j-per-robot-ln.md ${OUT}/pc-lines-j-per-robot-ln-vc.tsv ${OUT}/pc-lines-j-per-robot-ln-vaa.tsv ${OUT}/pc-lines-j-arms.tsv.gz ${OUT}/pc-lines-j-skips.txt
+  after: read

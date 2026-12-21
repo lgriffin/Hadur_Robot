@@ -1,0 +1,3 @@
+# BENCH-502 pc-lines-j: the two robots of the ported-power card, in fetch-opponents set form (name | role | jar).
+jk.melee.Neuromancer 7.12 | linesj | jk.melee.Neuromancer_7.12.jar
+cz.libors.Ogi v1 | linesj | cz.libors.Ogi_v1.jar
