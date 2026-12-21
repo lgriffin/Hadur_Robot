@@ -10,7 +10,8 @@ public class APMFlattener extends DangerModel {
   private static final int MAX_HISTORY_SIZE = 30000;
   private static final int MIN_TICKS_AHEAD = 64;
 
-  private String history = "";
+  // REF-21: one buffer; a new string of the whole history every turn was 39% of the memory the robot allocated.
+  private final SymbolHistory history = new SymbolHistory(MAX_HISTORY_SIZE);
   private long gameTime;
 
   private final GFBins bins;
@@ -23,10 +24,7 @@ public class APMFlattener extends DangerModel {
   @Override
   public void onTurn(GameState gs) {
     gameTime = gs.gameTime;
-    history = WaveWithFeatures.getPMSymbol(gs.enemyState, gs.myState) + history;
-    if (history.length() > MAX_HISTORY_SIZE) {
-      history = history.substring(0, MAX_HISTORY_SIZE);
-    }
+    history.push(WaveWithFeatures.getPMSymbol(gs.enemyState, gs.myState));
   }
 
   @Override
