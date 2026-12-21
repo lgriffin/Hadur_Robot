@@ -2414,6 +2414,14 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 ndn.DyslexicMonkey 1.1", // +1.0
             "mov.ref=1,mov.ref-aim=1 awesomeness.Elite 1.0", // +0.8
             "mov.ref=1,mov.ref-aim=1 hvilela.HVilela 0.9", // +0.8
+            // pc-lines-f (BENCH-497, PR #2299): the aim pair on robots at 95 to 98 that held the cloud lock on 12 seeds; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Eater_of_Worlds, TrackerWO and MicroMacro did not)
+            "mov.ref=1,mov.ref-aim=1 elloco.Flower 0.1r1", // +2.0
+            "mov.ref=1,mov.ref-aim=1 ph.Thinker 0.2.5", // +1.9
+            "mov.ref=1,mov.ref-aim=1 kjc.etc.Dharok 1.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1 eld.Hmm 1.0", // +0.5
+            "mov.ref=1,mov.ref-aim=1 kawigi.micro.Shiz 1.1", // +0.3
+            // pc-x2-yield (BENCH-496, PR #2300): shield first, then the aim pair on X2; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 florent.XSeries.X2 0.17", // +1.6
         };
     }
 }
