@@ -2422,6 +2422,15 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 kawigi.micro.Shiz 1.1", // +0.3
             // pc-x2-yield (BENCH-496, PR #2300): shield first, then the aim pair on X2; 24 PC seeds over master and its A/A copy with the 95% low end above 0
             "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 florent.XSeries.X2 0.17", // +1.6
+            // pc-lines-h (BENCH-497, PR #2307): the aim added to the reference mover on mover-only robots; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (twelve others did not)
+            "mov.ref=1,mov.ref-aim=1 as.xbots 1.0", // +1.5
+            "mov.ref=1,mov.ref-aim=1 axeBots.HataMoto 3.09", // +1.8
+            "mov.ref=1,mov.ref-aim=1 dft.Calliope 5.6", // +1.0
+            "mov.ref=1,mov.ref-aim=1 ers.nano.sunderer.Sunderer 1.23a", // +0.6
+            "mov.ref=1,mov.ref-aim=1 jcz.linio.Linio 2.0.H", // +0.9
+            "mov.ref=1,mov.ref-aim=1 josago.Jorgito 0.16", // +0.9
+            "mov.ref=1,mov.ref-aim=1 kc.micro.rammer.MaxRisk 0.6", // +3.1
+            "mov.ref=1,mov.ref-aim=1 romz.robot.Test 0.1.0", // +1.9
         };
     }
 }
