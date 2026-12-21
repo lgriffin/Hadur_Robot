@@ -1,0 +1,2 @@
+# BENCH-504 pc-squirrel-idle: the one robot of the card, in fetch-opponents set form (name | role | jar).
+bayen.nut.Squirrel 1.621 | shield | bayen.nut.Squirrel_1.621.jar
