@@ -26,7 +26,7 @@ anything on a cause listed here (see `CLAUDE.md`).
 - **Update rule.** Every new result on a cause adds a row to its lever table in the same PR (or
   the next) that reports it. A new cause gets a new entry before it is built on.
 
-Last updated 20 Dec 2026 (C8: JKHydra power pair and four 85-95 pair lines).
+Last updated 21 Dec 2026 (C11: team entry added).
 
 ## Index
 
@@ -42,6 +42,7 @@ Last updated 20 Dec 2026 (C8: JKHydra power pair and four 85-95 pair lines).
 | [C8](#c8-per-robot-lines-and-the-beepboop-wall-bump-drive) | Per-robot lines and the BeepBoop-only wall-bump drive | paid, ongoing |
 | [C9](#c9-load-and-skipped-turns) | Load and skipped turns (live below bench) | partly paid |
 | [C10](#c10-own-bullet-cover-our-shots-stop-fewer-on-course-enemy-bullets) | Own-bullet cover: our shots stop fewer on-course enemy bullets than BeepBoop's | open, design untried |
+| [C11](#c11-team-where-hadurteam-loses-share) | Team: where HadurTeam loses share, by opposing team | open, approach design untried |
 
 ---
 
@@ -1386,3 +1387,41 @@ bullets master did not stop, 65% had a real shot within 0.072 rad of a covering 
 | `mov.ref-lean` (REF-18 test knob, dropped: master's own gun aim not computed while the ported aimer fires, its answer is never used) on 12 pair-line robots (JKHydra, Saguaro, Mirage, HadMatter, Ascendant, Midboss, Intra, Shera, Domogled, BlestPain, Tron, YersiniaPestis), arms master / same-tree control / lean, 4 seeds from 3300000, 144 battles | 20 Dec, cloud, constant 3272413 | lean v control: share -0.07 (95% low end -1.48), skips 104.4 v 112.3 (-7.9, within the spread: Domogled alone is 420-490 a battle); turn median 0.878 v 0.889 ms; control v master +0.36 (low -1.37) | not held: the 14% of samples in the unused aim does not become fewer skips, since the skips come from the heavy robots' reference turn. Next untried as above |
 | Where the skipped turns of a long pair battle come from, and the rebuild spread over turns (REF-20, RES-16) with the pattern history in one buffer (REF-21). Profile first: Neuromancer 7.12 under the pair with the ported bullet power, per-turn timers, the collector's pause log and a flight recording, one battle an arm, three times. Then control, its A/A copy and the fix on Neuromancer (ported power) and DrussGT 3.1.20 (cap 0.1), 2 x 4 seeds from 3662001, 24 battles | 21 Dec, cloud, constant 3272413, two battles at a time. Skip read, not a score test | Profile, 95 skipped turns in 156,560: 36 follow a size-limited tree's rebuild done inside one add (the mover's 20,000-point tree 8 ms, 14 times a battle; the aimer's 100,000-point tree 94 ms once, a run of 19), 11 one 53 ms stall in master's own tick, 20 plain heavy turns of 2.5 to 6 ms, 15 collector pauses (most paused turns do not skip), 12 the opening turn. The pattern model's history string, rebuilt twice a turn, is 39% of the robot's allocation (the 27.6% of the 18 Dec row, longer battle). Fix: the points held at a rebuild are the last `sizeLimit` added, so a second tree fed each new point over those adds is the rebuilt tree node for node and is swapped in at the same add count; the history in one buffer. Identity: unit tests compare the two trees node for node and search for search across four rebuilds, ties included; the recorded-input replay of the core plays 66,204 turns with no differing turn and the same digest on old and new code; of three same-seed battle replays with the tick time pinned one matches a control battle on every round (164,767 turns), and control battles differ from each other as much (whole battles are not repeatable here). Skipped turns a battle c / aa / fix: Neuromancer 103.0 / 108.0 / 50.2 (per 1,000 turns 0.61 / 0.59 / 0.29), DrussGT with the cap 158.0 / 166.2 / 90.8 (0.52 / 0.55 / 0.30); share fix v c -1.9 and -0.2, inside the A/A spread (-1.2, -3.2) | the one-turn rebuild was the largest single source of skips in long battles, which is why skips followed battle length; spread out it halves them with the same play. No credit (skip read). Next: the PC skip read of the two held lines (Neuromancer ported power 81.7, DrussGT cap 87 against the limit of 60). Left: heavy turns and collector pauses, about 0.3 a 1,000 turns |
 | The skipped turns left after the spread rebuild, and the reference drive's subsystems built before the first turn (REF-22). Profile first on a master with REF-20, RES-16 and REF-21: Neuromancer 7.12 (pair with the ported bullet power) and DrussGT 3.1.20 (cap 0.1), per-turn timers and the collector's pause log, 2 seeds from 3663001. Then master, its A/A copy and the pre-build on the same two lines, 2 x 4 seeds from 3664001 (24 battles); then the same three builds on five robots with no `mov.ref` line (Parallax 0.1, NanoSatanMelee Beta, Silhouette 1.1, Lynx 1.09, BaronTrozo 1.7.6), 5 x 6 seeds from 3665001 (90 battles) | 21 Dec, cloud, constant 3272413, two battles at a time (three for the five robots). Skip read, not a score test | Profile: no run of skips follows a tree rebuild any more. Left in a battle (counts raised by the timers and the pause log): one opening turn of 74 to 87 ms that costs 11 to 16 skips in every battle, the time outside the timed parts of the turn, which is the tables' construction of the 20 Dec row above; turns of 4 to 8 ms with no pause, 20 to 50 in the ported mover, 7 to 31 in master's own tick, 1 to 15 in the ported aim; collector pauses of 10 to 20 ms, 9 to 25. Pre-build, skips in the first 30 turns of a battle: Neuromancer 14.0 / 14.8 v 0.5, DrussGT 14.0 / 14.8 v 0.3; round 0: 17.3 / 15.8 v 3.5 and 18.0 / 20.0 v 2.8. Whole battle (wide spread between like arms on this box, 48 to 220): Neuromancer 76.2 / 69.0 v 68.0, DrussGT 151.8 / 104.2 v 99.2. Share: Neuromancer 82.4 / 82.8 v 81.8, DrussGT 74.0 / 74.3 v 75.3, four battles a cell, no claim. Robots with no line: skips in the first 30 turns 0.13 / 0.13 v 0.03, a battle 5.1 / 5.8 v 5.9; share v master +0.37, v its A/A copy -1.08, A/A +1.45 over the 30 pairs | shipped as a load fix (REF-22), no APS credit. The 20 Dec row left the same build unshipped because the opening skips cost no share; the reason it is taken up now is that a line is only kept with fewer than 60 skips a battle on the reference machine, and the opening run is a fixed 14 of them on two held lines. The reference machine's count is read by `pc-lines-n` or a rerun of it. Next untried for the skips still left: a finer timing of the ported mover's 4 to 8 ms turns |
+
+## C11. Team: where HadurTeam loses share
+
+**Statement.** In the team rumble master gives away 616 share points over 45 pairings (13.7 a pairing).
+Eight teams hold 283 of them: Ogi 50, Nightmare 43, Polylunar 39, Firestarter 36, Combat 34, Aleph 31,
+Shadow 28, Xmen 22. The eight split into two causes that need different levers (a) teams whose guns
+learn and kill our members (Ogi survival 24%, Combat 57%, Firestarter 50%, Aleph 67%, Shadow 73%: the
+dodge gap, parked behind the 1v1 danger model) and (b) teams that we outlive but score level or under
+(Nightmare survival 83% share 57%, Polylunar 86% share 61%; Impact and TeamDeath at 100% survival)
+whose guns are head-on, linear or circular and hit us 41-59% inside 200 px against 14-20% at 200-399 px.
+
+**Evidence (10 Dec, PC, 540 battles, 12 seeds a team, master's A/A copy, constant 3272413;
+`docs/bench/local/team-anatomy-hadur.md`, `team-anatomy-gun-hadur.md`, `team-anatomy-phases-hadur.md`).**
+Hit rate on us by range (their shots): Polylunar 55.6% of 7,422 shots under 200 px (ours 83.4% of 4,689),
+Nightmare 50.7% of 6,279 (ours 71.5% of 4,092), Impact 59.1% of 4,690 (ours 86.6% of 4,477), TeamDeath
+44.4% of 4,661 (ours 89.1% of 4,278). An offline damage proxy (shots x hit rate x bullet damage at the
+mean power, per range band, from the same tables; ramming and bonuses not counted) puts 88% of
+Polylunar's damage on us inside 200 px and shows the close band a net loss on Polylunar only (54.9k v
+42.2k); on Nightmare, Impact, TeamDeath and Enjambre our close-band damage is the larger, so bullet damage
+in the close band does not explain their share. The unexplained part of cause (b) is the ramming and
+bonus share of the score, not yet split out.
+
+| Lever | When, where | Result | Status |
+|---|---|---|---|
+| Per-team mode table (TMODE-12 default, per-team entries), off v on | 10 Dec, PC, 18 teams, 1,728 battles (`pc-team-recheck`) | table off -1.31 +-0.22 team APS (Firestarter -10.8, Xmen -8.0, Shadow -7.2, Ogi -4.8) | shipped, earns +1.31 |
+| CPU constant for team runs (tight pin v live constant v 2.66M) | 10 Dec, PC (`pc-team-cpu`) | no move: master -0.28 +-1.01, Ogi -0.27 +-0.80 | closed |
+| LEADER (shoot the enemy leader first), FLOOR (power floor 1.9), EYES (radar members first), SHELTER (wounded members back away) | 13 Nov, cloud, 5-14 teams x 2 seeds | -6.5 / -0.91 +-1.88 / -1.4 +-1.5 / -1.4 +-3.4; every one raises our deaths a round | closed, removed |
+| RANGE 450 (hunt place and radius) on four close-range teams | 13 Nov, cloud | -0.29 +-1.93 | closed |
+| Class-pooled gun (five class names) `fn` v one-radar-four-droids `f4` v droids `fd` | 29-30 Nov, PC, whole field, 12 seeds a block, two blocks | fn -0.13 +-0.39; f4 -1.46 +-0.46; fd +0.57 +-0.40 (pooled +0.58 +-0.28) | fd shipped (members: leader, one radar, three droids); fn, f4 closed |
+| Per-member movement style `mv` and range `mr` (TMODE-66) | 1 Dec, PC, pilot and whole field | mr -1.21 +-0.40 at pilot; mv -1.43 +-0.40 on the field (own-bullet hits on members +15%, collisions 6 -> 16) | closed |
+| Run, volley, bait tactics | 25 Nov, cloud | all failed (`docs/bench/local` team tactics notes) | closed |
+
+**Status.** Open. **Next untried design:** an approach by opposing-team class rather than a mode
+swap. For cause (b) teams, a member with an enemy inside 200 px plays the 1v1 charger escape (C5) on
+that enemy while the rest of the team keeps its mode; for Polylunar first, the one team where the
+close band is a net loss. Gate before any battle arm: split the score of Nightmare, Polylunar, Impact
+and TeamDeath into bullet damage, ram damage and survival bonus on a small read run, and keep the arm
+only where the ram share is large enough to move share points.
