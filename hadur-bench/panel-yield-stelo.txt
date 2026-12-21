@@ -1,0 +1,2 @@
+# BENCH-508 pc-yield-stelo: the robot of the card, in fetch-opponents set form (name | role | jar).
+stelo.SteloTestNano 1.0 | shield | stelo.SteloTestNano_1.0.jar

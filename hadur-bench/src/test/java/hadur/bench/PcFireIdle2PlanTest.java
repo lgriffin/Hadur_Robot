@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-507: idle-path shield fire on Cigaret 1.31, GrubbmGrb 1.2.4 and Hubris 2.4 (plans/pc-fire-idle2.queue): c, its A/A copy and one fire-and-line arm on two robots. */
+/** BENCH-507: idle-path shield fire on Cigaret 1.31, GrubbmGrb 1.2.4 and Hubris 2.4 (plans/pc-fire-idle2.queue): c, its A/A copy and one fire-and-line arm on three robots. */
 class PcFireIdle2PlanTest {
 
     @Test
