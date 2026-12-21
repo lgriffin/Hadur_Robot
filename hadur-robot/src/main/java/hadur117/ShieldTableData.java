@@ -2437,6 +2437,11 @@ final class ShieldTableData {
             "gun.pass=1 jab.avk.ManuelGallegus 0.6", // +1.2
             // pc-preaim (BENCH-499, PR #2312): the shield gun waits on the line to the enemy before it is cool (SHIELD-58); 24 PC seeds over master and its A/A copy with the 95% low end above 0 (Vespa did not)
             "shd.pre-aim=2,shd.edge=0.5 gh.GrubbmGrb 1.2.4", // +3.7
+            // pc-lines-j, pc-lines-k, pc-lines-l (BENCH-502, 503, 505; PRs #2326 to #2328): the ported bullet power under the aim pair where the rounds were lost to our own spend, and the aim pair on Dookious; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 and skips under 60 (Neuromancer held but skipped 82 turns a battle, so it is not here)
+            "mov.ref-pow=1 cz.libors.Ogi v1", // +6.3
+            "mov.ref=1,mov.ref-aim=1 voidious.Dookious 1.573c", // +4.9
+            "mov.ref-pow=1 davidalves.PhoenixOS 1.1", // +4.3
+            "mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a", // +2.6
         };
     }
 }
