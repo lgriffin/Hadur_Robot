@@ -1,0 +1,48 @@
+# 1v1, APS gain check 6 (BENCH-510): master against the robot live on the rumble (v3.26), over the live field, to price everything banked since that release, and the release gate for the next 1v1 version. Leigh starts it
+# once the PC is free (one card at a time, from master, AFTER the open cards pc-flower-pair, pc-fire-idle2, pc-yield-stelo and the skip-fix card are run and their lines banked, so that m carries them):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-aps-check6 --fresh
+# One bench queue, RoboRumble workers at 0, unpinned, 16 workers, truth log off. Every step resumes; no step needs a decision. 1,212 robots x 3 arms x 2 fresh seeds from 3900000 =
+# 7,272 battles plus 124 live-match battles, about 7.5 to 8 hours (the same size as checks 3 to 5). Fresh seeds and a new work directory: a rerun of check 5's would read its battles back.
+#
+# Why it should win (the PC card rule): it measures, it ships nothing. c and aa are v3.26 built from its tag under two names (the A/A pair), and m is master as the next release would ship it:
+# every line and switch banked since check 5 (19 Dec): about 80 PC-confirmed lines (the aim pair over lines on 95 to 98 robots, the X2 yield pair, JKHydra pair with ref-pow, power, cap and pass-gun lines, the quiet-phase shield lines),
+# on top of everything check 5 priced (+0.91 over live, 95.26 v 94.34, projecting about 94.9 live at 80% carry). The sum of the per-line estimates is about +0.15 APS gross, +0.12 after carry, which puts the release
+# at about 95.0, on Leigh's 95 bar: this is the one read of the whole of master on fresh seeds over every robot, with no adding up, and it also checks that the pair lines (about 1.7 to 2.3 times master's skipped turns) cost nothing at the live turn time.
+# Projection: the gate's gain over the live read of v3.26 (the carry is stated with its interval in the results PR) is the projected live APS of the release; the bar is 95.
+# gate: m at +0.0 APS, the arm minus pooled c and aa over the 1,212 robots / 1,217 pairings, 95% low end above 0, A/A inside its band; per-robot differences beside it.
+# Stop rules (docs/bench/watch.md): the census step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its
+# z 3 band after 20%; every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
+
+
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-check6
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh --ref v3.26 aa && bash ./build-ablation.sh --ref v3.26 bb && test -f bisect/hadur117.Hadur_3.26aa.jar && test -f bisect/hadur117.Hadur_3.26bb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set census-live.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 23900 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-check6-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-check6-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+census | ./bench-top20.sh ${C} ${P} --set census-live.txt --seeds 2 --seed-base 3900000 --arms plans/pc-aps-check6.arms --out ${W} --label pc-aps-check6 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c aa
+  stop: stall 30m
+  stop: aa after 20%
+
+gate | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check6.md && python3 tools/shield_s2.py gate ${W}/arms.tsv --arm m --panel census-live.txt --field 1217 --bar 0.0 --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check6-gate.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check6-per-robot.md --out-tsv ${OUT}/pc-aps-check6-per-robot.tsv
+  after: census
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-check6-results "1v1 APS gain check: master against live v3.26 over the live field, sixth read" ${OUT}/*_pc-aps-check6*.md ${OUT}/pc-aps-check6-livematch.md ${OUT}/pc-aps-check6-per-robot.tsv
+  after: gate

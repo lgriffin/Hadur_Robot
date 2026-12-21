@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-507: idle-path shield fire on Cigaret 1.31, GrubbmGrb 1.2.4 and Hubris 2.4 (plans/pc-fire-idle2.queue): c, its A/A copy and one fire-and-line arm on two robots. */
+/** BENCH-507: idle-path shield fire on Cigaret 1.31, GrubbmGrb 1.2.4 and Hubris 2.4 (plans/pc-fire-idle2.queue): c, its A/A copy and one fire-and-line arm on three robots. */
 class PcFireIdle2PlanTest {
 
     @Test
@@ -25,7 +25,7 @@ class PcFireIdle2PlanTest {
         assertTrue(queue.contains("for a in fi; do SHIELD_FIRE=plans/fidle2-fire.txt CONFIG=plans/fidle2-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh sfirelist,cfglist"), "one jar puts the three robots on the fire list and carries the lines");
         assertTrue(queue.contains("grep -q 'SHD_FIRE_IDLE(\"shd.fire-idle\"'") && queue.contains("grep -q '\"cx.mini.Cigaret 1.31\",' ../hadur-robot/src/main/java/hadur117/ShieldListData.java && grep -q '\"gh.GrubbmGrb 1.2.4\",'") && queue.contains("grep -q '\"pedersen.Hubris 2.4\",'") && queue.contains("for b in cx.mini.Cigaret gh.GrubbmGrb pedersen.Hubris; do") && queue.contains("shieldFires") && queue.contains("! grep -qE \"shd.fire-idle[^ ]* $b( [^\\\"]*)?\\\"\""), "prep checks master has SHIELD-59 and has not banked any of the three lines");
         assertTrue(queue.contains("n[$1 \"|\" $p]++") && queue.contains("split(\"c aa fi\", A, \" \")") && queue.contains("split(\"cx.mini.Cigaret 1.31|gh.GrubbmGrb 1.2.4|pedersen.Hubris 2.4\", R, \"|\")") && queue.contains("< 22) exit 1"), "read gate: 22 of 24 seeds an arm on each robot");
-        assertTrue(queue.contains("last 24 battles, arm fi") && queue.contains("exit (la >= 60 || lf >= 60)"), "read checks the last 24 battles against the skip limit, as the scan stop does");
+        assertTrue(queue.contains("over its %d battles (limit 60: %s)") && queue.contains("if (m >= 60) bad=1}; exit bad}") && !queue.contains("last 24 battles"), "read checks every arm's skipped turns (arms.tsv is sorted by arm, so a tail window would read one arm only)");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("pc-fire-idle2-skips.txt") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-fire-idle2.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
