@@ -235,7 +235,12 @@ public final class RefDrive {
      * @param bot the robot
      */
     public static void turn(AdvancedRobot bot) {
-        if (!active) return;
+        if (!active) {
+            // REF-22: the first scan has named an opponent with no reference line.
+            if (spare && lastScan != null) release();
+            return;
+        }
+        spare = false;
         // The ported run loop ends every turn with Painter.paint, which empties its per-tick shape lists; this
         // robot's loop never calls it, so without this they pile up until memory runs out. With painting off
         // the graphics argument is never touched, so null is safe.
@@ -283,20 +288,67 @@ public final class RefDrive {
         }
     }
 
+    /** Builds the ported subsystems for the battle. */
+    private static void build(AdvancedRobot bot) {
+        BattleField.INSTANCE.onBattleStart(bot);
+        gs = new GameState(bot);
+        waveManager = new WaveManager();
+        strategy = new Strategy(bot, gs, waveManager, true);
+        mover = new Mover(bot, strategy);
+        shielder = new Shielder(bot, gs, waveManager.movementWaves);
+        aimer = new Aimer(bot, strategy, mover, false);
+    }
+
+    /** REF-22: the subsystems were built before the battle's first turn and no opponent has claimed them yet. */
+    private static boolean spare;
+
+    /**
+     * REF-22: builds the battle's ported subsystems before its first turn. Built on the first scanned turn,
+     * their tables cost a run of skipped turns there. They are the same objects the first scanned turn would
+     * have built, so the drive plays as before; against an opponent with no {@code mov.ref} line they are let
+     * go at its first scan.
+     *
+     * @param bot the robot, in the first round of a duel
+     */
+    public static void prepare(AdvancedRobot bot) {
+        release();
+        roundSeen = -1;
+        lastScan = null;
+        try {
+            build(bot);
+            spare = true;
+        } catch (RuntimeException ex) {
+            // The first scanned turn builds them, as it did before.
+            release();
+        }
+    }
+
+    /**
+     * REF-22, for tests: whether subsystems built ahead of the first turn are waiting for an opponent.
+     *
+     * @return true between {@link #prepare} and the first turn that claims or releases them
+     */
+    static boolean prepared() {
+        return spare && gs != null;
+    }
+
+    /** REF-22: lets the subsystems go; a later round with the drive on builds its own. */
+    private static void release() {
+        spare = false;
+        gs = null;
+        waveManager = null;
+        strategy = null;
+        mover = null;
+        shielder = null;
+        aimer = null;
+    }
+
     private static void startRound(AdvancedRobot bot) {
         roundSeen = bot.getRoundNum();
         hasWon = false;
         hasDied = false;
         lastScan = null;
-        if (gs == null) {
-            BattleField.INSTANCE.onBattleStart(bot);
-            gs = new GameState(bot);
-            waveManager = new WaveManager();
-            strategy = new Strategy(bot, gs, waveManager, true);
-            mover = new Mover(bot, strategy);
-            shielder = new Shielder(bot, gs, waveManager.movementWaves);
-            aimer = new Aimer(bot, strategy, mover, false);
-        }
+        if (gs == null) build(bot);
         gs.onRoundStart();
         waveManager.onRoundStart();
         mover.onRoundStart();
