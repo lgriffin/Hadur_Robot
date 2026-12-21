@@ -11,6 +11,7 @@ import hadur117.ref.shared.Strategy;
 import hadur117.ref.shared.WaveManager;
 import hadur117.ref.shield.Shielder;
 import hadur117.ref.utils.Painter;
+import hadur117.ref.utils.TreeCap;
 import hadur117.ref.wave.Bullet;
 import robocode.AdvancedRobot;
 import robocode.BulletHitBulletEvent;
@@ -240,6 +241,9 @@ public final class RefDrive {
             if (spare && lastScan != null) release();
             return;
         }
+        // REF-22: trees fix their size when made, so a set built under another cap than this opponent's
+        // (mov.ref-cap) is let go and the round start below builds it under the right one, as before.
+        if (spare && builtCap != TreeCap.current()) release();
         spare = false;
         // The ported run loop ends every turn with Painter.paint, which empties its per-tick shape lists; this
         // robot's loop never calls it, so without this they pile up until memory runs out. With painting off
@@ -290,6 +294,7 @@ public final class RefDrive {
 
     /** Builds the ported subsystems for the battle. */
     private static void build(AdvancedRobot bot) {
+        builtCap = TreeCap.current();
         BattleField.INSTANCE.onBattleStart(bot);
         gs = new GameState(bot);
         waveManager = new WaveManager();
@@ -301,6 +306,17 @@ public final class RefDrive {
 
     /** REF-22: the subsystems were built before the battle's first turn and no opponent has claimed them yet. */
     private static boolean spare;
+    /** REF-22: the tree cap (REF-8) the subsystems were built under. */
+    private static int builtCap;
+
+    /**
+     * REF-22, for tests: the tree cap the battle's subsystems were built under.
+     *
+     * @return the cap, 0 for none
+     */
+    static int builtCap() {
+        return builtCap;
+    }
 
     /**
      * REF-22: builds the battle's ported subsystems before its first turn. Built on the first scanned turn,
@@ -309,17 +325,20 @@ public final class RefDrive {
      * go at its first scan.
      *
      * @param bot the robot, in the first round of a duel
+     * @return null when they are built, else the failure, for the robot's log
      */
-    public static void prepare(AdvancedRobot bot) {
+    public static String prepare(AdvancedRobot bot) {
         release();
         roundSeen = -1;
         lastScan = null;
         try {
             build(bot);
             spare = true;
+            return null;
         } catch (RuntimeException ex) {
             // The first scanned turn builds them, as it did before.
             release();
+            return ex.toString();
         }
     }
 

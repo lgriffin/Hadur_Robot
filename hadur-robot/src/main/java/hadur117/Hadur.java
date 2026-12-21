@@ -125,7 +125,10 @@ public class Hadur extends TeamRobot {
             // the real one's first tick pays for it.
             warmUp(getBattleFieldWidth(), getBattleFieldHeight(), getOthers());
             // REF-22: the reference drive's tables too, in a duel (a mov.ref line is only read in one).
-            if (getOthers() == 1) RefDrive.prepare(this);
+            if (getOthers() == 1) {
+                String refFailure = RefDrive.prepare(this);
+                if (refFailure != null) console.println("REFPREP,failed," + refFailure);
+            }
             long warmed = System.nanoTime();
             // First round of the battle. The telemetry lambdas go through the static
             // console rather than capturing this round's `out`.

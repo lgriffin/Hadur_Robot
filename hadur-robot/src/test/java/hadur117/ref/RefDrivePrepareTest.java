@@ -1,8 +1,10 @@
 package hadur117.ref;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import hadur117.ref.utils.TreeCap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -57,6 +59,7 @@ class RefDrivePrepareTest {
 
     @AfterEach
     void drop() {
+        TreeCap.set(0);
         RefDrive.setActive(false);
         RefDrive.prepare(new NoFieldRobot());
     }
@@ -82,6 +85,25 @@ class RefDrivePrepareTest {
         RefDrive.onScanned(new ScannedRobotEvent("sample.Enemy", 100, 0, 300, 0, 0, false));
         RefDrive.turn(bot);
         assertFalse(RefDrive.prepared(), "let go once a scan shows the drive is off");
+    }
+
+    @Test
+    @DisplayName("a set built under another tree cap than the opponent's is let go on its first turn")
+    void releasedWhenTheOpponentsTreeCapDiffers() {
+        AdvancedRobot bot = new FieldRobot();
+        TreeCap.set(0);
+        RefDrive.prepare(bot);
+        RefDrive.onScanned(new ScannedRobotEvent("sample.Enemy", 100, 0, 300, 0, 0, false));
+        TreeCap.set(5000);
+        RefDrive.setActive(true);
+        assertTrue(RefDrive.prepared(), "still waiting before the drive's first turn");
+        try {
+            RefDrive.turn(bot);
+        } catch (RuntimeException | Error offEngine) {
+            // The stub robot cannot play a turn; the hand-over is decided before the turn's own work.
+        }
+        assertFalse(RefDrive.prepared(), "not kept as a spare once the drive has taken or dropped it");
+        assertEquals(5000, RefDrive.builtCap(), "the drive's set was made under this opponent's cap");
     }
 
     @Test
