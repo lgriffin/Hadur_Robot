@@ -87,7 +87,6 @@ shd.fire-late=2 spinnercat.mega.Tardis 1.2
 shd.fire-late=2 jekl.Jekyl .70
 shd.fire-late=2 mladjo.Grrrrr 0.9
 shd.fire-late=2 ak.Fermat 2.0
-shd.fire-late=2 deo.FlowerBot 1.0
 shd.fire-late=2 chase.pm.Pytko 1.0
 shd.fire-late=2 rz.GlowBlowAPM 1.0
 shd.fire-late=2 pez.gloom.GloomyDark 0.9.2

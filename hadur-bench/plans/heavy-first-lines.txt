@@ -88,7 +88,6 @@ shd.heavy-first=1 spinnercat.mega.Tardis 1.2
 shd.heavy-first=1 jekl.Jekyl .70
 shd.heavy-first=1 mladjo.Grrrrr 0.9
 shd.heavy-first=1 ak.Fermat 2.0
-shd.heavy-first=1 deo.FlowerBot 1.0
 shd.heavy-first=1 chase.pm.Pytko 1.0
 shd.heavy-first=1 rz.GlowBlowAPM 1.0
 shd.heavy-first=1 pez.gloom.GloomyDark 0.9.2

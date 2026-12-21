@@ -89,7 +89,6 @@ spinnercat.mega.Tardis 1.2 | rank213-band4 | spinnercat.mega.Tardis_1.2.jar
 jekl.Jekyl .70 | rank215-band4 | jekl.Jekyl_.70.jar
 mladjo.Grrrrr 0.9 | rank217-band4 | mladjo.Grrrrr_0.9.jar
 ak.Fermat 2.0 | rank218-band4 | ak.Fermat_2.0.jar
-deo.FlowerBot 1.0 | rank223-band4 | deo.FlowerBot_1.0.jar
 chase.pm.Pytko 1.0 | rank224-band4 | chase.pm.Pytko_1.0.jar
 rz.GlowBlowAPM 1.0 | rank229-band4 | rz.GlowBlowAPM_1.0.jar
 pez.gloom.GloomyDark 0.9.2 | rank230-band4 | pez.gloom.GloomyDark_0.9.2.jar
