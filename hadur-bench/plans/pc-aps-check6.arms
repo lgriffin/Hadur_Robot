@@ -1,0 +1,5 @@
+# pc-aps-check6 (BENCH-510): c and aa are the 1v1 robot live on the rumble (v3.26, built from its tag under two names),
+# m is master as the next release would ship it: every line and switch banked since v3.26.
+c | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+aa | hadur117.Hadur 3.26bb | bisect/hadur117.Hadur_3.26bb.jar
+m | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar

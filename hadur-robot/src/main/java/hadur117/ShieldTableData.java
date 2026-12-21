@@ -62,7 +62,6 @@ final class ShieldTableData {
             "voidious.micro.Jen 1.11",
             "amk.ChumbaMini 0.2",
             "cf.star.Star2 1.23",
-            "deo.FlowerBot 1.0",
             "ers.nano.meroka.Meroka 1.8a",
             "satan.White 0.26",
             "stelo.MatchupWS 1.2c",
@@ -330,7 +329,6 @@ final class ShieldTableData {
             "0 0.000000000 zen.Lindada 0.2",
             "0 0.000000000 cf.star.Star2 1.23",
             "0 0.000000000 cw.megas.Blade 0.8",
-            "0 0.000000000 deo.FlowerBot 1.0",
             "0 0.000000000 kawigi.sbf.FloodHT 0.9.2",
             "0 0.000000000 stelo.MatchupWS 1.2c",
             "0 0.000000000 wiki.mako.MakoHT 1.2.2.1",
@@ -874,6 +872,8 @@ final class ShieldTableData {
             "sL300.Mozart life",             // +2.6
             // pc-squirrel-idle (BENCH-504, PR #2329): with shd.fire-idle=1 (configs()), the shield fire on the idle path only; 24 PC seeds at the live turn time, +3.23 over master (low end +1.96) and +3.16 over its A/A copy (low +2.00)
             "bayen.nut.Squirrel 1.621",      // +3.2
+            // pc-fire-idle2 (BENCH-507, PR #2343): with shd.fire-idle=1 (configs()), the shield fire on the idle path only on Cigaret 1.31; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            "cx.mini.Cigaret 1.31",          // +7.1
         };
     }
 
@@ -2448,6 +2448,13 @@ final class ShieldTableData {
             "mov.ref-pow=1 ebo.Tahoe 1.1.79", // +1.8
             // pc-squirrel-idle (BENCH-504, PR #2329): SHIELD-59 with the shield fire of shieldFires(); 24 PC seeds over master and its A/A copy
             "shd.fire-idle=1 bayen.nut.Squirrel 1.621", // +3.2
+            // pc-fire-idle2 (BENCH-507, PR #2343): SHIELD-59 with the shield fire of shieldFires() on Cigaret 1.31; 24 PC seeds over master and its A/A copy with the 95% low end above 0 (GrubbmGrb and Hubris did not)
+            "shd.fire-idle=1 cx.mini.Cigaret 1.31", // +7.1
+            // pc-flower-pair (BENCH-505-series card, PR #2341): FlowerBot leaves the shield list (ShieldListData) and takes the aim pair; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1 deo.FlowerBot 1.0", // +8.0
+            // pc-lines-n (BENCH-509, PR #2347): the two lines held for their skipped turns, read again on a master that spreads its tree rebuilds (REF-20); 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 37 and 40 a battle (limit 60)
+            "mov.ref-pow=1 jk.melee.Neuromancer 7.12", // +10.0
+            "pow.cap=0.1 jk.mega.DrussGT 3.1.20", // +8.9
         };
     }
 }
