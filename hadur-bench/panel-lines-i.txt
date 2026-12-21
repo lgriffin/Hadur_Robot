@@ -1,0 +1,5 @@
+# BENCH-498 pc-lines-i: the four robots of the single-line card, in fetch-opponents set form (name | role | jar).
+dummy.mini.Parakeet 2.40 | linesi | dummy.mini.Parakeet_2.40.jar
+stelo.MirrorMicro 1.1 | linesi | stelo.MirrorMicro_1.1.jar
+jab.avk.ManuelGallegus 0.6 | linesi | jab.avk.ManuelGallegus_0.6.jar
+romz.robot.circular.WildRabbit 0.9.6 | linesi | romz.robot.circular.WildRabbit_0.9.6.jar
