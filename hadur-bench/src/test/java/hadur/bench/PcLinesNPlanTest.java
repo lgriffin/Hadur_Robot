@@ -50,6 +50,7 @@ class PcLinesNPlanTest {
         assertTrue(queue.contains("grep -q 'adoptShadow' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java"), "prep checks master has the spread rebuild");
         assertTrue(queue.contains("--set panel-lines-n-fix.txt --seeds 8 --seed-base 3671000 --arms plans/pc-lines-n-fix.arms") && queue.contains("  after: fixscan"), "scan 2 runs before the read");
         assertTrue(queue.contains("if (n[a] < 88) exit 1") && queue.contains("pc-lines-n-fix-skips.txt") && queue.contains("--arms pf "), "scan 2 has its own count gate, skip table and per-robot read");
+        assertTrue(queue.contains("fix-pf-vc.tsv") && queue.contains("fix-pf-vaa.tsv") && queue.contains("pc-lines-n-fix-per-robot-pf-vc.tsv") && queue.contains("pc-lines-n-fix-per-robot-pf-vaa.tsv"), "scan 2 reads master before the change against c and against the A/A copy apart");
         assertEquals(12, Files.readString(Path.of("panel-lines-n-fix.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count(), "twelve pair robots");
         String shipped = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
         for (String l : Files.readAllLines(Path.of("plans/linesn-pf-lines.txt"))) assertTrue(shipped.contains("\"" + l + "\""), "the pre-change arm's line is one master carries: " + l);
