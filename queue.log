@@ -13,3 +13,10 @@
 20:19:44 start fixscan
 20:19:44 watching fixscan: 4 stop rule(s)
 20:34:29 progress fixscan: 108/288 (38%) battles, 439/h, ETA 25 min, 0 failed, skips 33.2/battle (last 100), aa +0.66, pf -0.48
+21:04:43 progress fixscan: 287/288 (100%) battles, 356/h, ETA 0 min, 0 failed, skips 33.1/battle (last 100), aa +0.38, pf -0.37
+21:05:16 fixscan exit=0 in 2732 s
+21:05:16 start read
+21:05:18 read exit=0 in 2 s
+21:05:18 start pr
+21:05:28 pr exit=0 in 9 s
+21:05:28 ALLDONE
