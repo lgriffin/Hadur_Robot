@@ -1,0 +1,2 @@
+# BENCH-501 pc-flower-pair: the one robot of the card, in fetch-opponents set form (name | role | jar).
+deo.FlowerBot 1.0 | shield | deo.FlowerBot_1.0.jar
