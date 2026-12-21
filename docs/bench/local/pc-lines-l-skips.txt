@@ -1,0 +1,6 @@
+aa v EFD.AdvancedEFD 0.4.5a skips 24.8 a battle (limit 60: PASS)
+aa v davidalves.PhoenixOS 1.1 skips 24.3 a battle (limit 60: PASS)
+c v EFD.AdvancedEFD 0.4.5a skips 24.0 a battle (limit 60: PASS)
+c v davidalves.PhoenixOS 1.1 skips 24.0 a battle (limit 60: PASS)
+ln v EFD.AdvancedEFD 0.4.5a skips 25.5 a battle (limit 60: PASS)
+ln v davidalves.PhoenixOS 1.1 skips 26.7 a battle (limit 60: PASS)

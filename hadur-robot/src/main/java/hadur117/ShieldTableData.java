@@ -2431,6 +2431,12 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 josago.Jorgito 0.16", // +0.9
             "mov.ref=1,mov.ref-aim=1 kc.micro.rammer.MaxRisk 0.6", // +3.1
             "mov.ref=1,mov.ref-aim=1 romz.robot.Test 0.1.0", // +1.9
+            // pc-lines-i (BENCH-498, PR #2310): single lines laid over master's own lines; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (WildRabbit gun.pass did not)
+            "mov.ref-pow=1 dummy.mini.Parakeet 2.40", // +1.9
+            "pow.cap=1.5 stelo.MirrorMicro 1.1", // +2.0
+            "gun.pass=1 jab.avk.ManuelGallegus 0.6", // +1.2
+            // pc-preaim (BENCH-499, PR #2312): the shield gun waits on the line to the enemy before it is cool (SHIELD-58); 24 PC seeds over master and its A/A copy with the 95% low end above 0 (Vespa did not)
+            "shd.pre-aim=2,shd.edge=0.5 gh.GrubbmGrb 1.2.4", // +3.7
         };
     }
 }

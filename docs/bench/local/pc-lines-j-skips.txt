@@ -1,0 +1,6 @@
+aa v cz.libors.Ogi v1 skips 23.6 a battle (limit 60: PASS)
+aa v jk.melee.Neuromancer 7.12 skips 24.0 a battle (limit 60: PASS)
+c v cz.libors.Ogi v1 skips 23.1 a battle (limit 60: PASS)
+c v jk.melee.Neuromancer 7.12 skips 28.8 a battle (limit 60: PASS)
+ln v cz.libors.Ogi v1 skips 28.4 a battle (limit 60: PASS)
+ln v jk.melee.Neuromancer 7.12 skips 81.7 a battle (limit 60: OVER)
