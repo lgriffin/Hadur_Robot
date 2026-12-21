@@ -478,6 +478,8 @@ public final class ShieldMode {
     private static final int LATE_EXIT_WINDOW = 11;
     /** SHIELD-55: the battle's late enemy shots so far. */
     private int lateShots;
+    /** SHIELD-58: ticks before the enemy's gun is cool from which, with no plan, the gun waits on the line to the enemy (0: off). */
+    private int preAim;
     /** SHIELD-55: the last round the late-shot exit may act in. */
     private int lateBy = Integer.MAX_VALUE;
     private int enemyShotsThisRound;
@@ -779,6 +781,7 @@ public final class ShieldMode {
             fireLateCount = 0;
             fireByLate = false;
             heavyFirst = onList && cfg.on(Knob.SHD_HEAVY_FIRST, false);
+            preAim = onList ? (int) cfg.get(Knob.SHD_PRE_AIM, 0) : 0;
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
@@ -1442,6 +1445,12 @@ public final class ShieldMode {
 
         double gunTurn = Angles.normalRelativeAngle(s.attackAngle - s.gunHeading);
         double power = attackPower(s);
+        // SHIELD-58: an enemy shot is due and no plan holds the gun: wait on the line to the enemy, so a close
+        // shot can be met the tick after it leaves instead of after a turn of more than a tick's reach.
+        if (preAim > 0 && s.time >= enemyNextFire - preAim && s.enemyEnergy > 0) {
+            double line = ShieldGeometry.bearing(s.x, s.y, s.enemyX, s.enemyY);
+            return new Command(towardParallel(s), back, Angles.normalRelativeAngle(line - s.gunHeading), 0, false);
+        }
         if (power > 0) {
             attackShotsThisRound++;
             return new Command(towardParallel(s), back, gunTurn, power, true);
