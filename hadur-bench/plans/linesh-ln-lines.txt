@@ -1,0 +1,17 @@
+mov.ref=1,mov.ref-aim=1 ary.nano.ColorNanoP 1.1
+mov.ref=1,mov.ref-aim=1 axeBots.HataMoto 3.09
+mov.ref=1,mov.ref-aim=1 lrem.micro.FalseProphet Alpha
+mov.ref=1,mov.ref-aim=1 bayen.UbaRamLT 1.0
+mov.ref=1,mov.ref-aim=1 suzushin7.nano.Galaxy03 1.01
+mov.ref=1,mov.ref-aim=1 mb.Monte 0.1.0
+mov.ref=1,mov.ref-aim=1 as.xbots 1.0
+mov.ref=1,mov.ref-aim=1 oog.nano.Caligula 1.15
+mov.ref=1,mov.ref-aim=1 romz.robot.Test 0.1.0
+mov.ref=1,mov.ref-aim=1 hamilton.Hamilton 1.0
+mov.ref=1,mov.ref-aim=1 josago.Jorgito 0.16
+mov.ref=1,mov.ref-aim=1 exauge.Leopard 1.1.019
+mov.ref=1,mov.ref-aim=1 jcz.linio.Linio 2.0.H
+mov.ref=1,mov.ref-aim=1 tornyil.Lajcsi2.Lajcsi2sm 1.0
+mov.ref=1,mov.ref-aim=1 pmc.SniperBot 1.0
+mov.ref=1,mov.ref-aim=1 dft.Calliope 5.6
+mov.ref=1,mov.ref-aim=1 GarmBox.Oranges 1.0.1

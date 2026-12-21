@@ -1,0 +1,18 @@
+# BENCH-497 pc-lines-h: the seventeen robots scoring 85 to 98 against the live release that carry the reference mover without its aim, in fetch-opponents set form (name | role | jar).
+ary.nano.ColorNanoP 1.1 | linesh | ary.nano.ColorNanoP_1.1.jar
+axeBots.HataMoto 3.09 | linesh | axeBots.HataMoto_3.09.jar
+lrem.micro.FalseProphet Alpha | linesh | lrem.micro.FalseProphet_Alpha.jar
+bayen.UbaRamLT 1.0 | linesh | bayen.UbaRamLT_1.0.jar
+suzushin7.nano.Galaxy03 1.01 | linesh | suzushin7.nano.Galaxy03_1.01.jar
+mb.Monte 0.1.0 | linesh | mb.Monte_0.1.0.jar
+as.xbots 1.0 | linesh | as.xbots_1.0.jar
+oog.nano.Caligula 1.15 | linesh | oog.nano.Caligula_1.15.jar
+romz.robot.Test 0.1.0 | linesh | romz.robot.Test_0.1.0.jar
+hamilton.Hamilton 1.0 | linesh | hamilton.Hamilton_1.0.jar
+josago.Jorgito 0.16 | linesh | josago.Jorgito_0.16.jar
+exauge.Leopard 1.1.019 | linesh | exauge.Leopard_1.1.019.jar
+jcz.linio.Linio 2.0.H | linesh | jcz.linio.Linio_2.0.H.jar
+tornyil.Lajcsi2.Lajcsi2sm 1.0 | linesh | tornyil.Lajcsi2.Lajcsi2sm_1.0.jar
+pmc.SniperBot 1.0 | linesh | pmc.SniperBot_1.0.jar
+dft.Calliope 5.6 | linesh | dft.Calliope_5.6.jar
+GarmBox.Oranges 1.0.1 | linesh | GarmBox.Oranges_1.0.1.jar
