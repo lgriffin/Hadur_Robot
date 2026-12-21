@@ -1,0 +1,3 @@
+# BENCH-509 pc-lines-n: the two robots whose lines were held for skipped turns, in fetch-opponents set form (name | role | jar).
+jk.melee.Neuromancer 7.12 | linesn | jk.melee.Neuromancer_7.12.jar
+jk.mega.DrussGT 3.1.20 | linesn | jk.mega.DrussGT_3.1.20.jar
