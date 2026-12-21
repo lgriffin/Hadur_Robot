@@ -41,6 +41,7 @@ class PcLinesKPlanTest {
         List<String> lines = Files.readAllLines(Path.of("plans/linesk-ln-lines.txt"));
         assertEquals(1, lines.stream().filter(l -> l.startsWith("mov.ref=1,mov.ref-aim=1 ")).count(), "one line");
         assertTrue(queue.contains("n[\"ln\"] >= 22"), "the read needs 22 of 24 battles in each arm");
+        assertTrue(queue.contains("pc-lines-k-skips.txt") && queue.contains("(limit 60: %s)") && pr.contains("pc-lines-k-skips.txt"), "the read prints skips by arm against the limit of 60 into the results PR");
         String panel = Files.readString(Path.of("panel-lines-k.txt"));
         for (String l : lines) assertTrue(panel.contains("\n" + l.substring(l.indexOf(' ') + 1) + " | "), "panel carries " + l);
     }
