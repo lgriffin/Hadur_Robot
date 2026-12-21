@@ -31,6 +31,7 @@ class PcLinesJPlanTest {
         assertTrue(queue.contains("  stop: skips 100 over 16 arms c aa") && queue.contains("  stop: skips 400 over 8 arms ln"), "skip stops sized for long battles: the controls and the line arm apart");
         assertTrue(queue.contains("pc-lines-j-skips.txt") && queue.contains("(limit 60: %s)"), "the read prints skips by arm and robot against the limit of 60");
         assertTrue(queue.contains("--require-aa --battle-sd 5"), "A/A band sized for two noisy robots");
+        assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 6"), "the read needs 22 of 24 battles in each arm and robot cell");
         assertTrue(!queue.contains("  stop: skips 60 over 24\n"), "no skip stop that counts the control arms");
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String a : lineArms) assertTrue(pr.contains("pc-lines-j-per-robot-" + a + "-vc.tsv") && pr.contains("pc-lines-j-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
