@@ -872,6 +872,8 @@ final class ShieldTableData {
             "kawigi.sbf.FloodHT 0.9.2",      // +2.8
             // pc-locks86 (BENCH-450, PR #1859): the shield fire on Mozart, already shield-listed; 48 fresh PC seeds at the live turn time, +2.57 over master
             "sL300.Mozart life",             // +2.6
+            // pc-squirrel-idle (BENCH-504, PR #2329): with shd.fire-idle=1 (configs()), the shield fire on the idle path only; 24 PC seeds at the live turn time, +3.23 over master (low end +1.96) and +3.16 over its A/A copy (low +2.00)
+            "bayen.nut.Squirrel 1.621",      // +3.2
         };
     }
 
@@ -2444,6 +2446,8 @@ final class ShieldTableData {
             "mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a", // +2.6
             // pc-lines-m (BENCH-506, PR #2331): the same ported power on Tahoe; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 31 a battle
             "mov.ref-pow=1 ebo.Tahoe 1.1.79", // +1.8
+            // pc-squirrel-idle (BENCH-504, PR #2329): SHIELD-59 with the shield fire of shieldFires(); 24 PC seeds over master and its A/A copy
+            "shd.fire-idle=1 bayen.nut.Squirrel 1.621", // +3.2
         };
     }
 }
