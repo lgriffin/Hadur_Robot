@@ -11,6 +11,7 @@ import hadur117.ref.shared.Strategy;
 import hadur117.ref.shared.WaveManager;
 import hadur117.ref.shield.Shielder;
 import hadur117.ref.utils.Painter;
+import hadur117.ref.utils.TreeCap;
 import hadur117.ref.wave.Bullet;
 import robocode.AdvancedRobot;
 import robocode.BulletHitBulletEvent;
@@ -235,7 +236,15 @@ public final class RefDrive {
      * @param bot the robot
      */
     public static void turn(AdvancedRobot bot) {
-        if (!active) return;
+        if (!active) {
+            // REF-22: the first scan has named an opponent with no reference line.
+            if (spare && lastScan != null) release();
+            return;
+        }
+        // REF-22: trees fix their size when made, so a set built under another cap than this opponent's
+        // (mov.ref-cap) is let go and the round start below builds it under the right one, as before.
+        if (spare && builtCap != TreeCap.current()) release();
+        spare = false;
         // The ported run loop ends every turn with Painter.paint, which empties its per-tick shape lists; this
         // robot's loop never calls it, so without this they pile up until memory runs out. With painting off
         // the graphics argument is never touched, so null is safe.
@@ -283,20 +292,82 @@ public final class RefDrive {
         }
     }
 
+    /** Builds the ported subsystems for the battle. */
+    private static void build(AdvancedRobot bot) {
+        builtCap = TreeCap.current();
+        BattleField.INSTANCE.onBattleStart(bot);
+        gs = new GameState(bot);
+        waveManager = new WaveManager();
+        strategy = new Strategy(bot, gs, waveManager, true);
+        mover = new Mover(bot, strategy);
+        shielder = new Shielder(bot, gs, waveManager.movementWaves);
+        aimer = new Aimer(bot, strategy, mover, false);
+    }
+
+    /** REF-22: the subsystems were built before the battle's first turn and no opponent has claimed them yet. */
+    private static boolean spare;
+    /** REF-22: the tree cap (REF-8) the subsystems were built under. */
+    private static int builtCap;
+
+    /**
+     * REF-22, for tests: the tree cap the battle's subsystems were built under.
+     *
+     * @return the cap, 0 for none
+     */
+    static int builtCap() {
+        return builtCap;
+    }
+
+    /**
+     * REF-22: builds the battle's ported subsystems before its first turn. Built on the first scanned turn,
+     * their tables cost a run of skipped turns there. They are the same objects the first scanned turn would
+     * have built, so the drive plays as before; against an opponent with no {@code mov.ref} line they are let
+     * go at its first scan.
+     *
+     * @param bot the robot, in the first round of a duel
+     * @return null when they are built, else the failure, for the robot's log
+     */
+    public static String prepare(AdvancedRobot bot) {
+        release();
+        roundSeen = -1;
+        lastScan = null;
+        try {
+            build(bot);
+            spare = true;
+            return null;
+        } catch (RuntimeException ex) {
+            // The first scanned turn builds them, as it did before.
+            release();
+            return ex.toString();
+        }
+    }
+
+    /**
+     * REF-22, for tests: whether subsystems built ahead of the first turn are waiting for an opponent.
+     *
+     * @return true between {@link #prepare} and the first turn that claims or releases them
+     */
+    static boolean prepared() {
+        return spare && gs != null;
+    }
+
+    /** REF-22: lets the subsystems go; a later round with the drive on builds its own. */
+    private static void release() {
+        spare = false;
+        gs = null;
+        waveManager = null;
+        strategy = null;
+        mover = null;
+        shielder = null;
+        aimer = null;
+    }
+
     private static void startRound(AdvancedRobot bot) {
         roundSeen = bot.getRoundNum();
         hasWon = false;
         hasDied = false;
         lastScan = null;
-        if (gs == null) {
-            BattleField.INSTANCE.onBattleStart(bot);
-            gs = new GameState(bot);
-            waveManager = new WaveManager();
-            strategy = new Strategy(bot, gs, waveManager, true);
-            mover = new Mover(bot, strategy);
-            shielder = new Shielder(bot, gs, waveManager.movementWaves);
-            aimer = new Aimer(bot, strategy, mover, false);
-        }
+        if (gs == null) build(bot);
         gs.onRoundStart();
         waveManager.onRoundStart();
         mover.onRoundStart();
