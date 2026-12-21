@@ -1,0 +1,49 @@
+# pc-fire-idle2 (BENCH-507): shield fire on the idle path only (shield-fire line plus shd.fire-idle=1, SHIELD-59) on Cigaret 1.31 and GrubbmGrb 1.2.4, three arms, 24 fresh seeds, at the live turn time.
+# Arms (plans/pc-fire-idle2.arms): c master 3.26 (both robots on the shield list with their banked lines, no shield fire), aa its A/A copy, fi = one jar with both robots on the shield-fire list (plans/fidle2-fire.txt, sfirelist) and the lines of plans/fidle2-fi-lines.txt (cfglist).
+# Panel: panel-fire-idle2.txt (2 robots), 24 seeds from 4320000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger rows for the fire-idle screens):
+#   - Cause: the shield never shoots back while these robots hold fire, so it deals almost nothing in quiet phases. Firing only on the idle path (enemy silent for IDLE_TICKS and its gun cool) puts damage on them without sending our bullets down the line of their next shot. On GrubbmGrb damage taken falls from 110 to 45 a battle, on Cigaret 1.31 from 326 to 151, while damage dealt rises.
+#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): a screen of 78 shield robots (2 seeds from 2742000) gave eleven leads; a fresh rerun of 12 seeds from 2743000 held on these two only: Cigaret 1.31 +8.28 (95% low +3.67) v c, +9.96 (+5.88) v aa; GrubbmGrb +5.35 (+2.99) v c, +5.71 (+3.03) v aa. Squirrel, the first robot with this form, held on PC (PR 2329, +3.23 / +3.16) and is banked.
+#   - Per-opponent tailoring: the fire entries and lines name two robots; every other robot, team and melee play bit for bit as master.
+# Shield reads on the cloud move with host load, which is why this runs at the PC's live turn time before it banks.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 (all arms, and the line arm on its own) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with SHIELD-59 and neither robot on the shield-fire list yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-fire-idle2 --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-fire-idle2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'SHD_FIRE_IDLE("shd.fire-idle"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q '"cx.mini.Cigaret 1.31",' ../hadur-robot/src/main/java/hadur117/ShieldListData.java && grep -q '"gh.GrubbmGrb 1.2.4",' ../hadur-robot/src/main/java/hadur117/ShieldListData.java && for b in cx.mini.Cigaret gh.GrubbmGrb; do ! awk '/static String\[\] shieldFires\(\)/,/};/' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java | grep -qE "\"$b( [^\"]*)?\"" || exit 1; ! grep -qE "shd.fire-idle[^ ]* $b( [^\"]*)?\"" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java || exit 1; done && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in fi; do SHIELD_FIRE=plans/fidle2-fire.txt CONFIG=plans/fidle2-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh sfirelist,cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}sfiq$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-fire-idle2.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-fire-idle2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-fire-idle2-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-fire-idle2.txt --seeds 24 --seed-base 4320000 --arms plans/pc-fire-idle2.arms --out ${W}-scan --label pc-fire-idle2 --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: skips 60 over 24 arms fi
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 "|" $p]++} END{split("c aa fi", A, " "); split("cx.mini.Cigaret 1.31|gh.GrubbmGrb 1.2.4", R, "|"); for (a in A) for (r in R) if (n[A[a] "|" R[r]] < 22) exit 1; exit !(o && p)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-fire-idle2-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-fire-idle2-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k; A[++na]=$k; if ($1=="fi") F[++nf]=$k} function last(X, m,   i, t, c) {for (i=m; i>0 && i>m-24; i--) {t+=X[i]; c++}; return c ? t/c : 0} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER"); la=last(A, na); lf=last(F, nf); printf "last 24 battles, all arms: %.1f a battle (limit 60: %s)\nlast 24 battles, arm fi: %.1f a battle (limit 60: %s)\n", la, (la < 60 ? "PASS" : "OVER"), lf, (lf < 60 ? "PASS" : "OVER"); exit (la >= 60 || lf >= 60)}' ${W}-scan/arms.tsv > ${OUT}/pc-fire-idle2-skips.txt && for a in fi; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-fire-idle2-per-robot-$a.md --out-tsv ${OUT}/pc-fire-idle2-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-fire-idle2-per-robot-$a-$k.md --out-tsv ${OUT}/pc-fire-idle2-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-fire-idle2-results "Idle-path shield fire on Cigaret 1.31 and GrubbmGrb, v master and its A/A copy" ${OUT}/pc-fire-idle2-livematch.md ${OUT}/pc-fire-idle2-multiarm.md ${OUT}/pc-fire-idle2-per-robot-fi.md ${OUT}/pc-fire-idle2-per-robot-fi-vc.tsv ${OUT}/pc-fire-idle2-per-robot-fi-vaa.tsv ${OUT}/pc-fire-idle2-arms.tsv.gz ${OUT}/pc-fire-idle2-skips.txt
+  after: read

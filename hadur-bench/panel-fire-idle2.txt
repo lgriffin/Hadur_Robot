@@ -1,0 +1,3 @@
+# BENCH-507 pc-fire-idle2: the two robots of the card, in fetch-opponents set form (name | role | jar).
+cx.mini.Cigaret 1.31 | shield | cx.mini.Cigaret_1.31.jar
+gh.GrubbmGrb 1.2.4 | shield | gh.GrubbmGrb_1.2.4.jar
