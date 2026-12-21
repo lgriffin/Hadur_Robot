@@ -321,7 +321,6 @@ final class ShieldListData {
             "amk.ChumbaMini 0.2",
             "cf.star.Star2 1.23",
             "cw.megas.Blade 0.8",
-            "deo.FlowerBot 1.0",
             "ers.nano.meroka.Meroka 1.8a",
             "kawigi.sbf.FloodHT 0.9.2",
             "satan.White 0.26",
