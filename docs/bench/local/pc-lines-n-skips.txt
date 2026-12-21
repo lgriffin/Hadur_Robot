@@ -1,0 +1,6 @@
+aa v jk.mega.DrussGT 3.1.20 skips 19.9 a battle (limit 60: PASS)
+aa v jk.melee.Neuromancer 7.12 skips 18.5 a battle (limit 60: PASS)
+c v jk.mega.DrussGT 3.1.20 skips 18.7 a battle (limit 60: PASS)
+c v jk.melee.Neuromancer 7.12 skips 17.8 a battle (limit 60: PASS)
+ln v jk.mega.DrussGT 3.1.20 skips 39.6 a battle (limit 60: PASS)
+ln v jk.melee.Neuromancer 7.12 skips 36.8 a battle (limit 60: PASS)
