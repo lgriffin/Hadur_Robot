@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-509: the pc-aps-check6 card (plans/pc-aps-check6.queue), master against live v3.26 over the live field. */
+/** BENCH-510: the pc-aps-check6 card (plans/pc-aps-check6.queue), master against live v3.26 over the live field. */
 class PcApsCheck6PlanTest {
 
     @Test
-    @Tag("BENCH-509")
+    @Tag("BENCH-510")
     @DisplayName("pc-aps-check6: v3.26 twice (c, aa) and master (m) on the live field, 2 fresh seeds, after the live-match check; stop rules; a gate; a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-aps-check6.queue"));

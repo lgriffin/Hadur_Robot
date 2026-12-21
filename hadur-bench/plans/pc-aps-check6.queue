@@ -1,4 +1,4 @@
-# 1v1, APS gain check 6 (BENCH-509): master against the robot live on the rumble (v3.26), over the live field, to price everything banked since that release, and the release gate for the next 1v1 version. Leigh starts it
+# 1v1, APS gain check 6 (BENCH-510): master against the robot live on the rumble (v3.26), over the live field, to price everything banked since that release, and the release gate for the next 1v1 version. Leigh starts it
 # once the PC is free (one card at a time, from master, AFTER the open cards pc-flower-pair, pc-fire-idle2, pc-yield-stelo and the skip-fix card are run and their lines banked, so that m carries them):
 #   git checkout master; git pull
 #   cd hadur-bench
