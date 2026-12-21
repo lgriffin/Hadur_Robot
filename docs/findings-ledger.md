@@ -1419,9 +1419,17 @@ bonus share of the score, not yet split out.
 | Per-member movement style `mv` and range `mr` (TMODE-66) | 1 Dec, PC, pilot and whole field | mr -1.21 +-0.40 at pilot; mv -1.43 +-0.40 on the field (own-bullet hits on members +15%, collisions 6 -> 16) | closed |
 | Run, volley, bait tactics | 25 Nov, cloud | all failed (`docs/bench/local` team tactics notes) | closed |
 
+**Score split (21 Dec, cloud, master's team build 3.26bb, 2 seeds x 12 rounds on Nightmare, Polylunar,
+Impact, TeamDeath, 8 battles, constant 3272413; `docs/bench/local/2026-12-21_team-ram4.md`).** Ramming
+and bonuses favour us 2.6 to 7 to 1 on all four (rest of score after survival and bullet damage: Polylunar
+5,903 v 2,254, Nightmare 5,607 v 2,968, Impact 8,006 v 1,113, TeamDeath 7,798 v 1,286), so ramming is not
+the cause. Polylunar and Nightmare take 44-46% of the bullet damage and Nightmare keeps 13.4k of survival
+score to our 16.6k. Impact and TeamDeath score 81-87% here and are not loss teams. In the close band
+Polylunar fires 1,319 shots inside 200 px to our 851 (power 2.63 v 2.61) and Nightmare 1,177 to 711
+(power 2.80 v 2.75): the close-band deficit is a count of shots, not their power or aim.
+
 **Status.** Open. **Next untried design:** an approach by opposing-team class rather than a mode
 swap. For cause (b) teams, a member with an enemy inside 200 px plays the 1v1 charger escape (C5) on
 that enemy while the rest of the team keeps its mode; for Polylunar first, the one team where the
-close band is a net loss. Gate before any battle arm: split the score of Nightmare, Polylunar, Impact
-and TeamDeath into bullet damage, ram damage and survival bonus on a small read run, and keep the arm
-only where the ram share is large enough to move share points.
+close band is a net loss. The score split is done (above): ram is not the cause, so the arm is built around the shots count in the
+close band: more of their guns stand inside 200 px of our members than ours stand inside 200 px of theirs.
