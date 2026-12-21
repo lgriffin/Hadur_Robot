@@ -872,6 +872,8 @@ final class ShieldTableData {
             "kawigi.sbf.FloodHT 0.9.2",      // +2.8
             // pc-locks86 (BENCH-450, PR #1859): the shield fire on Mozart, already shield-listed; 48 fresh PC seeds at the live turn time, +2.57 over master
             "sL300.Mozart life",             // +2.6
+            // pc-squirrel-idle (BENCH-504, PR #2329): with shd.fire-idle=1 (configs()), the shield fire on the idle path only; 24 PC seeds at the live turn time, +3.23 over master (low end +1.96) and +3.16 over its A/A copy (low +2.00)
+            "bayen.nut.Squirrel 1.621",      // +3.2
         };
     }
 
@@ -2442,6 +2444,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 voidious.Dookious 1.573c", // +4.9
             "mov.ref-pow=1 davidalves.PhoenixOS 1.1", // +4.3
             "mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a", // +2.6
+            // pc-squirrel-idle (BENCH-504, PR #2329): SHIELD-59 with the shield fire of shieldFires(); 24 PC seeds over master and its A/A copy
+            "shd.fire-idle=1 bayen.nut.Squirrel 1.621", // +3.2
         };
     }
 }
