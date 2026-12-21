@@ -99,4 +99,48 @@ class KdTreeRebuildTest {
     void rebuildIntervalDoesNotOverflowForHugeLimits() {
         assertTrue(KdTree.rebuildEvery(Integer.MAX_VALUE) > Integer.MAX_VALUE);
     }
+
+    @Test
+    @DisplayName("REF-20: the rebuild spread over the adds before it leaves the same tree, node for node, as the rebuild in one go")
+    void spreadRebuildIsTheSameTree() {
+        Random rnd = new Random(3661000L);
+        KdTree<Integer> spread = new KdTree.Manhattan<>(DIMS, LIMIT);
+        KdTree<Integer> whole = new KdTree.Manhattan<>(DIMS, LIMIT);
+        whole.oneShotRebuild = true;
+        long every = KdTree.rebuildEvery(LIMIT);
+        for (int n = 0; n < 4 * every + 57; n++) {
+            // Repeated and tied points too: every third point repeats one of forty locations.
+            double[] p = n % 3 == 0
+                ? new double[] {(n / 3) % 40 * 0.025, 0.5, 0.25}
+                : new double[] {rnd.nextDouble() + n * 1e-3, rnd.nextDouble() * 4, rnd.nextGaussian()};
+            spread.addPoint(p, n);
+            whole.addPoint(p.clone(), n);
+            long sinceRebuild = (n + 1) % every;
+            if (sinceRebuild < 3 || sinceRebuild > every - 3 || n % 61 == 0) {
+                StringBuilder a = new StringBuilder();
+                StringBuilder b = new StringBuilder();
+                spread.describe(a);
+                whole.describe(b);
+                assertEquals(b.toString(), a.toString(), "tree after " + (n + 1) + " points");
+                double[] q = {rnd.nextDouble() + n * 1e-3, rnd.nextDouble() * 4, rnd.nextGaussian()};
+                List<Integer> want = new ArrayList<>();
+                for (KdTree.Entry<Integer> e : whole.nearestNeighbor(q, 12, true)) want.add(e.value);
+                List<Integer> got = new ArrayList<>();
+                for (KdTree.Entry<Integer> e : spread.nearestNeighbor(q, 12, true)) got.add(e.value);
+                assertEquals(want, got, "neighbours, in order, after " + (n + 1) + " points");
+            }
+        }
+        assertEquals(LIMIT, spread.size());
+    }
+
+    @Test
+    @DisplayName("REF-20: no single add re-adds the held points once the tree is full")
+    void noAddPaysForTheWholeRebuild() {
+        Random rnd = new Random(3661001L);
+        KdTree<Integer> tree = new KdTree.Manhattan<>(DIMS, LIMIT);
+        for (int n = 0; n < 5 * KdTree.rebuildEvery(LIMIT); n++) {
+            tree.addPoint(new double[] {rnd.nextDouble(), rnd.nextDouble(), rnd.nextDouble()}, n);
+        }
+        assertEquals(0, tree.wholeRebuilds, "rebuilds done in one go");
+    }
 }

@@ -27,7 +27,7 @@ public class KdTree<T> {
     private final int dimensions;
     private final KdTree<T> root;
     /** Null at the root. */
-    private final KdTree<T> parent;
+    private KdTree<T> parent;
     /** Root only, and only with a size limit: every point's location, oldest first. */
     private final LinkedList<double[]> locationStack;
     /** Root only, with a size limit: every point's value, parallel to {@link #locationStack}. */
@@ -36,6 +36,15 @@ public class KdTree<T> {
     private long addsSinceRebuild;
     /** Root only: the most points kept, or null for no limit. */
     private final Integer sizeLimit;
+    /**
+     * REF-20: root only, with a size limit: the tree the next rebuild will swap in, fed each new point over
+     * the last {@code sizeLimit} adds before it; null outside that stretch.
+     */
+    private KdTree<T> shadow;
+    /** REF-20: root only, for tests: rebuild in one go at the rebuild point, as before the shadow tree. */
+    boolean oneShotRebuild;
+    /** REF-20: root only, for tests: rebuilds done in one go since the tree was made. */
+    int wholeRebuilds;
 
     /** A leaf's points; null once the node has split. */
     private double[][] locations;
@@ -95,6 +104,23 @@ public class KdTree<T> {
         this.sizeLimit = null;
     }
 
+    /**
+     * REF-20: the root of a shadow tree: an empty leaf as a new tree's root is, whose nodes answer to
+     * {@code owner} as their root, so that the owner can take the built tree over as its own.
+     */
+    private KdTree(KdTree<T> owner, boolean shadowRoot) {
+        this.dimensions = owner.dimensions;
+        this.locations = new double[BUCKET_SIZE][];
+        this.data = new Object[BUCKET_SIZE];
+        this.locationCount = 0;
+        this.singularity = true;
+        this.root = owner;
+        this.parent = null;
+        this.locationStack = null;
+        this.valueStack = null;
+        this.sizeLimit = null;
+    }
+
     /** The number of points held, after any eviction. */
     public int size() {
         return this.locationCount;
@@ -109,7 +135,13 @@ public class KdTree<T> {
      */
     @SuppressWarnings("unchecked")
     public void addPoint(double[] location, T value) {
-        KdTree<T> cursor = this;
+        insert(this, location, value);
+        this.afterAdd(location, value);
+    }
+
+    /** Puts a point in the tree under {@code top}, splitting full leaves on the way down. */
+    private static <T> void insert(KdTree<T> top, double[] location, T value) {
+        KdTree<T> cursor = top;
         // Walk down to a leaf with room. A full leaf met on the way is split first and
         // then walked through like any internal node.
         while (cursor.locations == null || cursor.locationCount >= cursor.locations.length) {
@@ -181,6 +213,10 @@ public class KdTree<T> {
         cursor.data[cursor.locationCount] = value;
         cursor.locationCount++;
         cursor.extendBounds(location);
+    }
+
+    /** The size limit's work after an add: eviction (RES-2), the shadow tree and the rebuild (REF-20). */
+    private void afterAdd(double[] location, T value) {
         // RES-2: over the limit, the oldest point goes.
         if (this.sizeLimit != null) {
             this.locationStack.add(location);
@@ -191,10 +227,48 @@ public class KdTree<T> {
             // REF-3: eviction leaves emptied leaves and stale bounds behind, so a tree that keeps evicting
             // grows in nodes and search time while its point count stays capped. Once twice its limit has
             // been added since the last build, it is built again from the points it holds.
-            if (++this.addsSinceRebuild >= rebuildEvery(this.sizeLimit)) {
-                this.rebuild();
+            long adds = ++this.addsSinceRebuild;
+            long every = rebuildEvery(this.sizeLimit);
+            // REF-20: the points held at the rebuild are the last sizeLimit added, and the rebuild adds them
+            // to an empty tree oldest first. A shadow tree given each new point over those adds is that same
+            // tree, node for node, so the rebuild's cost is spread over them and no turn pays for it whole.
+            if (!this.oneShotRebuild && adds > every - this.sizeLimit) {
+                if (adds == every - this.sizeLimit + 1) {
+                    this.shadow = new KdTree<>(this, true);
+                }
+                if (this.shadow != null) {
+                    insert(this.shadow, location, value);
+                }
+            }
+            if (adds >= every) {
+                if (this.shadow != null && this.shadow.locationCount == this.locationCount
+                        && this.locationCount == this.locationStack.size()) {
+                    this.adoptShadow();
+                } else {
+                    this.rebuild();
+                }
             }
         }
+    }
+
+    /** REF-20: makes the shadow tree this root's own: its nodes already name this root as theirs. */
+    private void adoptShadow() {
+        KdTree<T> s = this.shadow;
+        this.shadow = null;
+        this.locations = s.locations;
+        this.data = s.data;
+        this.locationCount = s.locationCount;
+        this.left = s.left;
+        this.right = s.right;
+        this.splitDimension = s.splitDimension;
+        this.splitValue = s.splitValue;
+        this.minLimit = s.minLimit;
+        this.maxLimit = s.maxLimit;
+        this.singularity = s.singularity;
+        this.status = null;
+        if (this.left != null) this.left.parent = this;
+        if (this.right != null) this.right.parent = this;
+        this.addsSinceRebuild = 0;
     }
 
     /**
@@ -215,6 +289,8 @@ public class KdTree<T> {
      */
     @SuppressWarnings("unchecked")
     private void rebuild() {
+        this.wholeRebuilds++;
+        this.shadow = null;
         List<double[]> locs = new ArrayList<>(this.locationStack);
         List<Object> vals = new ArrayList<>(this.valueStack);
         this.locationStack.clear();
@@ -234,6 +310,29 @@ public class KdTree<T> {
             this.addPoint(locs.get(i), (T) vals.get(i));
         }
         this.addsSinceRebuild = 0;
+    }
+
+    /**
+     * REF-20, for tests: this subtree written out node by node, with every split, count, bound and point, so
+     * that two trees can be compared for being the same tree.
+     *
+     * @param out where the description goes
+     */
+    void describe(StringBuilder out) {
+        out.append('[').append(this.locationCount).append(' ').append(this.singularity).append(' ')
+            .append(Arrays.toString(this.minLimit)).append(Arrays.toString(this.maxLimit));
+        if (this.locations != null) {
+            out.append(" leaf ").append(this.locations.length);
+            for (int i = 0; i < this.locationCount; i++) {
+                out.append(' ').append(this.data[i]).append(Arrays.toString(this.locations[i]));
+            }
+        } else {
+            out.append(" split ").append(this.splitDimension).append(' ')
+                .append(Double.doubleToLongBits(this.splitValue));
+            this.left.describe(out);
+            this.right.describe(out);
+        }
+        out.append(']');
     }
 
     /**
