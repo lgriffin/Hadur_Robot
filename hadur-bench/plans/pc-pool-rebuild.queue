@@ -18,7 +18,7 @@
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
 # 124 live-match battles and 156 robots x 5 arms x 12 = 9360 lock battles: 124 + 9360 = 9484. Allow 5 hours. The skips stop rule leaves out pp: the pair without the rebuild skips 1,000+ turns a battle on Knight by design of this comparison.
 #
-set V = 3.26
+set V = 3.27
 set REF = a9d8f7aa47
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G

@@ -1,4 +1,4 @@
 # pc-revauto arms: c master, aa its A/A copy, ra master with MOVE-98's in-battle reversal-timing detector on for every panel robot (mov.rev-auto=8).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-ra | hadur117.Hadur 3.26ra8 | bisect/hadur117.Hadur_3.26ra8.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+ra | hadur117.Hadur 3.27ra8 | bisect/hadur117.Hadur_3.27ra8.jar

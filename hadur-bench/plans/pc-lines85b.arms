@@ -1,4 +1,4 @@
-# pc-lines85b (BENCH-485) arms: c master 3.26, aa its A/A copy, ln = the aim pair laid over the robot's own lines (plans/lines85b-ln-lines.txt) on the robots of panel-lines85b.txt.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-ln | hadur117.Hadur 3.26qln | bisect/hadur117.Hadur_3.26qln.jar
+# pc-lines85b (BENCH-485) arms: c master 3.27, aa its A/A copy, ln = the aim pair laid over the robot's own lines (plans/lines85b-ln-lines.txt) on the robots of panel-lines85b.txt.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+ln | hadur117.Hadur 3.27qln | bisect/hadur117.Hadur_3.27qln.jar

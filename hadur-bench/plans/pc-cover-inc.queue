@@ -1,5 +1,5 @@
 # pc-cover-inc (BENCH-424): covering angles joined with the K7 peak line (gun.cover=3, gun.cover-keep=0.5, gun.peak-k=7) on Incognito 1.1, three arms, 48 seeds.
-# Arms (plans/pc-cover-inc.arms): c master 3.26, aa its A/A copy, cp = the three knobs on Incognito 1.1 (plans/cover-inc-cp-lines.txt).
+# Arms (plans/pc-cover-inc.arms): c master 3.27, aa its A/A copy, cp = the three knobs on Incognito 1.1 (plans/cover-inc-cp-lines.txt).
 # Panel: panel-cover-inc.txt (1 robot), 48 seeds from 1660000, 35 rounds, no truth logs: 3 x 48 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (PC card rule; ledger C10): pc-cover (#1626) read Incognito at +1.74 (low -1.02) v master, not held. The truth-log read shows why: we fire about 2.1k tiny shots a battle at Incognito against 7.6k at ScalarR, so few shots can move onto covering angles (on-course tiny bullets shot down 18.5 to 20.2% against 19.7 to 26.5% on ScalarR). Joining the cover with the K7 peak line was the one variant above zero on fresh cloud seeds: +2.78 (low +0.21) v c and +6.34 (low +3.33) v aa on 16 seeds from 980000 (12-seed screen from 970000: +2.46, low -0.17). The cloud A/A copy sat 3.6 below c, so the card decides.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-inc --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-inc

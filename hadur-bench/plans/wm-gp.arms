@@ -1,6 +1,6 @@
 # Wintermute gun/power split under our movement: c master, aa its A/A copy, hp wrapper control, bg BeepBoop's aim with our power, bw BeepBoop's bullet power with our aim. Bench only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
 hp | hybrid.HadurPlain 1.0 | bisect/hybrid.HadurPlain_1.0.jar
 bg | hybrid.HadurMoveBeepAimHadurPower 1.0 | bisect/hybrid.HadurMoveBeepAimHadurPower_1.0.jar
 bw | hybrid.HadurMoveBeepPowerHadurAim 1.0 | bisect/hybrid.HadurMoveBeepPowerHadurAim_1.0.jar

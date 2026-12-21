@@ -1,5 +1,5 @@
 # pc-ramrod (BENCH-422): the charger escape runs the timed rule inside 150 px (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool) on RamRod alone, three arms, 48 seeds.
-# Arms (plans/pc-ramrod.arms): c master 3.26, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ramrod-rb-lines.txt, one line).
+# Arms (plans/pc-ramrod.arms): c master 3.27, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ramrod-rb-lines.txt, one line).
 # Panel: panel-ramrod.txt (1 robot), 48 fresh seeds from 960000, 35 rounds, truth logs on: 3 x 1 x 48 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): RamRod's close aim is closed-form (linear 43%, circular 36%, any closed form 80% under 100 px) and past 100 px it is a visit-count GF gun on our own end GFs, so its 60-100 px hit rate climbs with the rounds (23% in rounds 0-2, 50% in 3-9, 62% from 10) because our escape ends at the same lead every flight. The rule's swerve breaks a closed-form aim fired from our velocity at the fire tick and ends each flight at the mirror line, which removes the climb: on the cloud the 60-100 px hit rate in rounds 10+ was 5% v 15% for master. Share v master and v its A/A copy on the cloud: +2.18 (low end +0.76) / +1.80 (+0.09) over 12 seeds, then +1.19 (-0.03) / +0.59 (-0.76) over 16 fresh seeds and +1.20 (-0.11) / +0.97 (-0.12) over 24 more, 40 fresh seeds pooled +1.19 (+0.28) / +0.81 (-0.02): the same sign in three independent batches, short of the cloud bar only on the A/A low end. The same rule on the nine plain chargers held on the PC (pc-ram-rule, results PR #1601). The PC adds 48 seeds at the live turn time to settle it.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ramrod --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ramrod

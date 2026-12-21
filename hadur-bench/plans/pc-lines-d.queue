@@ -1,5 +1,5 @@
 # pc-lines-d (BENCH-491): the aim pair on four robots that score 85 to 99 against the live release and held the cloud lock on fresh seeds once the radar fix was on master, three arms, 24 seeds.
-# Arms (plans/pc-lines-d.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesd-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Fusion 0.32, Enyo 0.4, Czolgzilla 0.11 and ChironexFleckeri 0.5 (config lines for one robot merge, so the pair is laid over master's own lines).
+# Arms (plans/pc-lines-d.arms): c master 3.27 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesd-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Fusion 0.32, Enyo 0.4, Czolgzilla 0.11 and ChironexFleckeri 0.5 (config lines for one robot merge, so the pair is laid over master's own lines).
 # Panel: panel-lines-d.txt (4 robots), 24 seeds from 2620000, 35 rounds, no truth logs: 4 x 3 x 24 = 288 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C9): the cloud pair arm lost a whole round 0 in about 5% of its battles to a radar fault (ledger C9, RADAR-2, fixed on master), about 0.15 share against the pair. The nine nearest misses of the earlier reruns were run again on the fixed master (engine 1.13.0, 12 fresh seeds from 2597000, c / aa / pair); four hold v master and v its A/A copy (cloud, share points, 90% low ends): ChironexFleckeri +2.90 (+1.17) / +2.44 (+0.54); Fusion +1.94 (+1.14) / +1.09 (+0.13); Czolgzilla +1.25 (+0.51) / +1.31 (+0.31); Enyo +1.13 (+0.88) / +1.40 (+1.00). The other five do not (GPBotB, Strafer, Swim, MrFreeze, taqbot). A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-d --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-d

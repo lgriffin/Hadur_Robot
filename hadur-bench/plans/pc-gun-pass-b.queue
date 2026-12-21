@@ -1,5 +1,5 @@
 # pc-gun-pass-b (BENCH-465): the pass rule as our own gun (GUN-43 gun.pass=1) on two more robots, three arms, 24 seeds.
-# Arms (plans/pc-gun-pass-b.arms): c master 3.26, aa its A/A copy, gp = gun.pass=1 on each robot (plans/gunpassb-gp-lines.txt), laid over master's own lines for it.
+# Arms (plans/pc-gun-pass-b.arms): c master 3.27, aa its A/A copy, gp = gun.pass=1 on each robot (plans/gunpassb-gp-lines.txt), laid over master's own lines for it.
 # Panel: panel-gun-pass-b.txt (2 robots), 24 seeds from 2440000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): the first card (pc-gun-pass, 24 PC seeds) held the line on six of eight robots, so the rule pays where a surfer has learned our main gun's fired angles. CHCl3 1.4.2 holds on 16 fresh cloud seeds from 2431001: +2.47 (90% low +0.19) v c and +2.76 (+0.90) v aa. Durandal 2.2d leaned on the first card without a low end above 0 on both sides (+2.02 (+0.12) / +2.30 (-0.32)): 24 more seeds here settle it, read pooled with the first card's 24. Neither robot carries the reference drive (it loses 8.6 on Durandal and does not hold on CHCl3), so our own gun fires on both. Roborio and DemonicRage were on this card until master took the reference drive with its aim on them, where the pass gun never fires. A line is banked only for a robot that holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-gun-pass-b --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gun-pass-b

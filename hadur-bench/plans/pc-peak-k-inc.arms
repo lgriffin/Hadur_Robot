@@ -1,5 +1,5 @@
-# pc-peak-k-inc (BENCH-410) arms: c master 3.26, aa its A/A copy, k3/k5 = gun.peak-k=3/5 (GUN-34), config line on Incognito 1.1 only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-k3 | hadur117.Hadur 3.26ik3 | bisect/hadur117.Hadur_3.26ik3.jar
-k5 | hadur117.Hadur 3.26ik5 | bisect/hadur117.Hadur_3.26ik5.jar
+# pc-peak-k-inc (BENCH-410) arms: c master 3.27, aa its A/A copy, k3/k5 = gun.peak-k=3/5 (GUN-34), config line on Incognito 1.1 only.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+k3 | hadur117.Hadur 3.27ik3 | bisect/hadur117.Hadur_3.27ik3.jar
+k5 | hadur117.Hadur 3.27ik5 | bisect/hadur117.Hadur_3.27ik5.jar

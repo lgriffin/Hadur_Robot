@@ -1,5 +1,5 @@
-# pc-dg-pair (BENCH-471) arms: c master 3.26, aa its A/A copy, dp = mov.ref=1,mov.ref-aim=1 and dq = the same with pow.cap=0.1 on the robot of panel-dg-pair.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-dp | hadur117.Hadur 3.26qdp | bisect/hadur117.Hadur_3.26qdp.jar
-dq | hadur117.Hadur 3.26qdq | bisect/hadur117.Hadur_3.26qdq.jar
+# pc-dg-pair (BENCH-471) arms: c master 3.27, aa its A/A copy, dp = mov.ref=1,mov.ref-aim=1 and dq = the same with pow.cap=0.1 on the robot of panel-dg-pair.txt, laid over master's own lines for it.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+dp | hadur117.Hadur 3.27qdp | bisect/hadur117.Hadur_3.27qdp.jar
+dq | hadur117.Hadur 3.27qdq | bisect/hadur117.Hadur_3.27qdq.jar

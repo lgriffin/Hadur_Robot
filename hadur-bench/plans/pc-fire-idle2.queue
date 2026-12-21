@@ -1,5 +1,5 @@
 # pc-fire-idle2 (BENCH-507): shield fire on the idle path only (shield-fire line plus shd.fire-idle=1, SHIELD-59) on Cigaret 1.31, GrubbmGrb 1.2.4 and Hubris 2.4, three arms, 24 fresh seeds, at the live turn time.
-# Arms (plans/pc-fire-idle2.arms): c master 3.26 (all three robots on the shield list with their banked lines, no shield fire), aa its A/A copy, fi = one jar with the three robots on the shield-fire list (plans/fidle2-fire.txt, sfirelist) and the lines of plans/fidle2-fi-lines.txt (cfglist).
+# Arms (plans/pc-fire-idle2.arms): c master 3.27 (all three robots on the shield list with their banked lines, no shield fire), aa its A/A copy, fi = one jar with the three robots on the shield-fire list (plans/fidle2-fire.txt, sfirelist) and the lines of plans/fidle2-fi-lines.txt (cfglist).
 # Panel: panel-fire-idle2.txt (3 robots), 24 seeds from 4320000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 2 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the fire-idle screens):
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-fire-idle2 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-fire-idle2

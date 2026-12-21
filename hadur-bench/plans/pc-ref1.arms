@@ -1,4 +1,4 @@
 # pc-ref1 (BENCH-459): c and aa are the pre-REF-1 master (commit 4dbe4a77, built as two A/A copies); rf is master with REF-1's per-robot mov.ref lines.
-c | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-aa | hadur117.Hadur 3.26bb | bisect/hadur117.Hadur_3.26bb.jar
-rf | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+c | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+aa | hadur117.Hadur 3.27bb | bisect/hadur117.Hadur_3.27bb.jar
+rf | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar

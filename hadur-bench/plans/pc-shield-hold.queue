@@ -1,8 +1,8 @@
-# pc-shield-hold (BENCH-370): how often does our bullet shield hold a whole battle, and does that depend on the CPU constant? A measurement: master 3.26 alone, no robot change, nothing ships.
-# Master 3.26 and its A/A copy fight the 150 robots of panel-shield-hold.txt (the shield-listed robots it scores under 97 on pc-aps-check3, plus the robots live reads showed bimodal or low) for 6 seeds from 770000 at each of three CPU constants:
+# pc-shield-hold (BENCH-370): how often does our bullet shield hold a whole battle, and does that depend on the CPU constant? A measurement: master 3.27 alone, no robot change, nothing ships.
+# Master 3.27 and its A/A copy fight the 150 robots of panel-shield-hold.txt (the shield-listed robots it scores under 97 on pc-aps-check3, plus the robots live reads showed bimodal or low) for 6 seeds from 770000 at each of three CPU constants:
 # 3,272,413 ns (the 1v1 PC pin, rarely skips), 2,660,000 ns (a live-like turn time) and 1,500,000 ns (a tight turn time). Same robots, seeds and jar at each, so only the turn time differs; 35 rounds, no truth logs.
 #
-# Why it should win (the PC card rule of 2026-11-03): the live read of 3.26 (94.06) sat 0.2 under the PC's 94.26, and the shield robots are where: on Musashi the shield intercepts 2059 of 2063 shots at 3.27M and 1368 of 1925 at 1.5M, and BlackSwans and GlowBlow
+# Why it should win (the PC card rule of 2026-11-03): the live read of 3.27 (94.06) sat 0.2 under the PC's 94.26, and the shield robots are where: on Musashi the shield intercepts 2059 of 2063 shots at 3.27M and 1368 of 1925 at 1.5M, and BlackSwans and GlowBlow
 # flip between a held battle (about 94) and a broken one (about 72). On Holden (cold, 10 live battles) the shield held in 3 and broke in round 1 or 2 in 6, after a shield shot missed the first 2.0-power bullet at about 390-400 px, and the damage exit never re-entered the shield.
 # So a shield robot's score is a mixture of two modes, and the PC at its pin reads the held mode. No fix for it can be judged until it is known which robots are bimodal, how far the held share falls as the turn time tightens, and how many skipped turns come with it.
 # tools/shield_hold.py gives each robot's held share (battle score share 85 or more), broke share (under 75) and mean skipped turns at each constant, and lists the robots that lose 25 points or more of held share from the first constant to each later one.
@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-shield-hold --fresh
 # 124 live-match battles and 150 robots x 2 arms x 6 seeds x 3 constants = 5,400 scan battles: about 3.4 hours. If a first run stopped at the pin step with the live-match check done, run it WITHOUT --fresh: the finished prep and livematch are kept and the new aajar step builds the A/A jar. When it ends the card opens the results PR claude/pc-shield-hold-results.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-shield-hold

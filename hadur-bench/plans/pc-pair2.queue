@@ -17,7 +17,7 @@
 # A rerun needs a new work dir (set W) and a new seed base: the bench resumes finished battles in an old dir.
 # 124 live-match battles and 3 robots x 3 arms x 24 = 216 lock battles: 124 + 216 = 340. Allow 1.5 hours.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pair2

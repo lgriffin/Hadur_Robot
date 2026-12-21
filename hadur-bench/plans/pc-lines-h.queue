@@ -1,5 +1,5 @@
 # pc-lines-h (BENCH-497): the aim added to the reference mover on twenty robots that carry the mover alone (the seventeen scoring 85 to 98 against the live release and three more that held alone), three arms, 24 seeds.
-# Arms (plans/pc-lines-h.arms): c master 3.26 (with its `mov.ref=1` line and any other lines for these robots), aa its A/A copy, ln = the lines of plans/linesh-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on the twenty robots of the panel (config lines for one robot merge, so the aim is laid over master's own lines).
+# Arms (plans/pc-lines-h.arms): c master 3.27 (with its `mov.ref=1` line and any other lines for these robots), aa its A/A copy, ln = the lines of plans/linesh-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on the twenty robots of the panel (config lines for one robot merge, so the aim is laid over master's own lines).
 # Panel: panel-lines-h.txt (20 robots), 24 seeds from 3590000, 35 rounds, no truth logs: 20 x 3 x 24 = 1,440 battles, plus 248 live-match battles; allow about 2.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): a map of master against the reference itself on 53 robots at 85 to 98 that hold an older reference-mover line found the reference ahead by +1.32 (90% low +0.85) v master and +0.94 (+0.55) v its A/A copy, and on 8 fresh seeds three of the four robots that kept a gap carry the mover without its aim. So the aim was added on all seventeen mover-only robots of the band (engine 1.13.0, 12 seeds from 3581000, c / aa / pair, 612 battles). As a group the pair is up +1.20 (90% low +0.87) v master and +0.94 (+0.66) v its A/A copy, up v master on all seventeen, with skipped turns level (32 a battle v 30.5). Four hold both controls alone (cloud, share points, 90% low ends): xbots +3.66 (+2.30) / +2.42 (+1.31); ColorNanoP +1.14 (+0.32) / +1.94 (+0.42); Calliope +1.45 (+0.95) / +0.78 (+0.34); Linio +0.80 (+0.44) / +0.95 (+0.46). The same screen on the fourteen other mover-only lines of master (12 seeds from 3582000, 504 battles) is up +0.63 (+0.33) / +0.52 (+0.26) as a group but down on three, so only the three that hold both controls alone join the panel: MaxRisk +3.33 (+2.67) / +2.81 (+1.79); NanoDeath +1.03 (+0.07) / +1.49 (+0.40); Sunderer +0.73 (+0.10) / +0.72 (+0.06). For the seventeen the group result is the claim; the per-robot read of this 24-seed PC run decides which lines can bank.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-h --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-h

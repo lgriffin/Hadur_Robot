@@ -1,5 +1,5 @@
 # pc-flat1 (BENCH-461): c is master (the six on mov.flat-at=1), aa its A/A copy; pr is the six back on the reference mover (mov.ref=1, flattener at its default); nm is the six on the default mover (no mov.ref, flattener at its default 4.5).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-pr | hadur117.Hadur 3.26pr | bisect/hadur117.Hadur_3.26pr.jar
-nm | hadur117.Hadur 3.26nm | bisect/hadur117.Hadur_3.26nm.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+pr | hadur117.Hadur 3.27pr | bisect/hadur117.Hadur_3.27pr.jar
+nm | hadur117.Hadur 3.27nm | bisect/hadur117.Hadur_3.27nm.jar

@@ -1,7 +1,7 @@
 # battle: melee
 # Melee: what the CPU constant does to master's melee, BENCH-361. No robot change.
 # Why: the 1v1 cards pin 3,272,413 ns and the live rumble runs about 2.66M, and 1v1 reads over-read live for that reason
-# (the 9 Dec live 3.26 check). The melee cards are different: they pass `--cpu-constant auto`, which on the PC pinned
+# (the 9 Dec live 3.27 check). The melee cards are different: they pass `--cpu-constant auto`, which on the PC pinned
 # 1,544,834 ns in the last melee card (docs/bench/local/melee-open-aa.md), tighter than live, and master skipped 36.7 turns
 # a battle there. So melee on the PC may under-read live, the opposite of 1v1, and nobody has measured by how much. A
 # ten-robot melee is also the most CPU-hungry battle we fight. Every melee gain so far (surfer, damage memory, far power,
