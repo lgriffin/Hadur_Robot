@@ -8,3 +8,10 @@
 08:58:56 livematch exit=0 in 837 s
 08:58:56 start scan
 08:58:56 watching scan: 4 stop rule(s)
+09:16:10 progress scan: 1382/1440 (96%) battles, 4812/h, ETA 1 min, 0 failed, skips 26.7/battle (last 100), aa -0.00, ln +0.76
+09:17:12 scan exit=0 in 1096 s
+09:17:12 start read
+09:17:14 read exit=0 in 2 s
+09:17:14 start pr
+09:17:21 pr exit=0 in 7 s
+09:17:21 ALLDONE
