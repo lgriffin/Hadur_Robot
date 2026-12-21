@@ -4,7 +4,7 @@
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the close-yield reads of 21 Dec):
 #   - Cause: SteloTestNano closes to 50-80 px of our still shield in some rounds; there no shield shot meets its bullets in time and our gun holds, so every bullet lands and the round is lost (30+ damage rounds hold most of the damage we take). The reference leader is ahead by +4.5 on the leader map. Handing the drive to the duel inside 90 px (it moves and shoots) and taking it back past 160 px ends those rounds while the shield still works at 100-150 px.
-#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): over 32 fresh seeds (2746000 and 2747000) +2.61 (95% low +1.24) v c and +2.53 (+0.84) v aa; rounds lost 10 and 12 to 1. The plain 150 / 250 yield read +2.79 (low +0.95) v c and +2.14 (-0.16) v aa over 28 seeds.
+#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): over the 32 fresh seeds that played no part in picking the form (2747000 and 2748000) +2.81 (95% low +1.32) v c and +3.49 (+1.73) v aa, the second 16 alone +4.03 (+1.25) / +4.72 (+1.63); rounds lost 14 and 16 to 0. The plain 150 / 250 yield read +2.79 (low +0.95) v c and +2.14 (-0.16) v aa over 28 seeds.
 #   - Per-opponent tailoring: the yield entry and line name one robot; every other robot, team and melee play bit for bit as master.
 # Shield reads on the cloud move with host load, which is why this runs at the PC's live turn time before it banks.
 #
