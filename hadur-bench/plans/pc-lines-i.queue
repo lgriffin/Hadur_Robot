@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): against Parakeet, which carries the aim pair, the reference keeps about two points, all of it rounds lost in energy races: we fire 28 full-power shots a round beyond 450 px that hit 12%, the reference fires mostly power 1.1 that hits 19%, at two thirds of our energy cost per point of damage. The ported bullet power under the pair (`mov.ref-pow=1`) held both controls on Parakeet on two separate sets of 12 cloud seeds: +2.57 (90% low +1.08) / +3.09 (+1.84), then +1.97 (+0.90) / +1.25 (+0.26). A cap of 1.5 is not a group line on the 82 pair-line robots at 85 to 98 (-1.45 over 4 seeds), but MirrorMicro led the screen and held on 12 fresh seeds: +2.67 (+1.76) / +2.27 (+1.80). The pass-rule gun held on 12 fresh seeds on ManuelGallegus +1.22 (+0.23) / +1.31 (+0.52) and WildRabbit +0.66 (+0.05) / +0.86 (+0.31). They are picks from screens, so only this 24-seed PC run can bank a line.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 on the line arm (the control carries the reference mover too, so its skips do not stop the scan) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master without these four lines yet):
@@ -34,7 +34,6 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-lines-i.txt --seeds 24 --seed-base
   watch: field=4
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24
   stop: skips 60 over 24 arms ln
   stop: stall 30m
 

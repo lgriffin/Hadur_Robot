@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): a map of master against the reference itself on 53 robots at 85 to 98 that hold an older reference-mover line found the reference ahead by +1.32 (90% low +0.85) v master and +0.94 (+0.55) v its A/A copy, and on 8 fresh seeds three of the four robots that kept a gap carry the mover without its aim. So the aim was added on all seventeen mover-only robots of the band (engine 1.13.0, 12 seeds from 3581000, c / aa / pair, 612 battles). As a group the pair is up +1.20 (90% low +0.87) v master and +0.94 (+0.66) v its A/A copy, up v master on all seventeen, with skipped turns level (32 a battle v 30.5). Four hold both controls alone (cloud, share points, 90% low ends): xbots +3.66 (+2.30) / +2.42 (+1.31); ColorNanoP +1.14 (+0.32) / +1.94 (+0.42); Calliope +1.45 (+0.95) / +0.78 (+0.34); Linio +0.80 (+0.44) / +0.95 (+0.46). The same screen on the fourteen other mover-only lines of master (12 seeds from 3582000, 504 battles) is up +0.63 (+0.33) / +0.52 (+0.26) as a group but down on three, so only the three that hold both controls alone join the panel: MaxRisk +3.33 (+2.67) / +2.81 (+1.79); NanoDeath +1.03 (+0.07) / +1.49 (+0.40); Sunderer +0.73 (+0.10) / +0.72 (+0.06). For the seventeen the group result is the claim; the per-robot read of this 24-seed PC run decides which lines can bank.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 on the line arm (the control carries the reference mover too, so its skips do not stop the scan) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the mover-only line and no aim line on the twenty robots yet):
@@ -34,7 +34,6 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-lines-h.txt --seeds 24 --seed-base
   watch: field=20
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24
   stop: skips 60 over 24 arms ln
   stop: stall 30m
 
