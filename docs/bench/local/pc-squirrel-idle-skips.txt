@@ -1,0 +1,3 @@
+c skips 16.5 a battle (limit 60: PASS)
+si skips 16.6 a battle (limit 60: PASS)
+aa skips 15.8 a battle (limit 60: PASS)
