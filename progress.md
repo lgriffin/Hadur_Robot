@@ -59,7 +59,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-12:47:12 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1544834; work D:\code\Hadur_Robot\hadur-bench\work
 12:47:12 start prep
 12:47:16 progress pushed to origin claude/pc-lines-j-progress (every 15 min)
 12:49:07 prep exit=0 in 115 s
@@ -74,4 +73,5 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 13:17:22 read exit=0 in 2 s
 13:17:22 start pr
 13:17:30 pr exit=0 in 7 s
+13:17:30 ALLDONE
 ```
