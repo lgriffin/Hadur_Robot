@@ -313,6 +313,8 @@
 #   cfglist the lines in $CONFIG ("key=value,key=value name") become CONF-1 config lines (ShieldTableData.configs()): one
 #         opponent's values for any knobs of core/shieldmode/Knob.java (power, movement, gun, shield mode, radar), laid
 #         over its other lines. Suffix cfg, or $CONFIG_SUFFIX (one suffix an arm, so a card builds several).
+#         With $SHIELD_DROP=<file> set as well, the robots it names also leave the shield list (as slistdrop), so one
+#         jar carries an off-shield line arm (BENCH-500).
 #   fgaplist the lines in $FIRE_GAP ("ticks name") set POW-21's least gap between real duel shots per opponent. Suffix fgp, or $FIRE_GAP_SUFFIX.
 #   sgflist the lines in $STATIC_GF ("waves name") turn on GUN-28's static guess-factor gun per opponent after that many
 #         broken firing waves. Suffix sgf, or $STATIC_GF_SUFFIX.
@@ -413,6 +415,20 @@ edit() {
     n="$(grep -cF -- "$2" "$1" || true)"
     [[ "$n" == 1 ]] || { echo "ablation does not apply: found '$2' $n times in $1" >&2; exit 1; }
     python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); open(p,"w").write(s.replace(a,b,1))' "$1" "$2" "$3"
+}
+
+# shield_drop FILE: the robots named one per line in FILE (or a pick TSV's first column) leave ShieldListData,
+# matched by name alone (SHIELD-26: the entry may record another version of the robot).
+shield_drop() {
+    python3 -c 'import sys,re
+p,f=sys.argv[1:]
+names=[l.split("\t")[0].strip() for l in open(f) if l.strip() and not l.startswith("#")]
+s=open(p).read()
+for n in names:
+    found=re.findall(r"^            \"%s(?: [^\"\n]*)?\",[^\n]*\n" % re.escape(n.split(" ",1)[0]), s, re.M)
+    if len(found)!=1: sys.exit("slistdrop: %s is not on the shield list exactly once" % n)
+    s=s.replace(found[0],"")
+open(p,"w").write(s)' "$listdata" "$1" || exit 2
 }
 
 # edit_or_on FILE OLD NEW: like edit, but a no-op where NEW is already there (a switch master now ships on, such as
@@ -938,16 +954,7 @@ for a in "${list[@]}"; do
         slistdrop)
             # Gap to 2nd re-pick: the robots named one per line in $SHIELD_DROP leave ShieldListData.
             [[ -n "${SHIELD_DROP:-}" && -f "$SHIELD_DROP" ]] || { echo "slistdrop needs SHIELD_DROP=<file>" >&2; exit 2; }
-            # Matched by name alone (SHIELD-26): the entry may record another version of the robot.
-            python3 -c 'import sys,re
-p,f=sys.argv[1:]
-names=[l.split("\t")[0].strip() for l in open(f) if l.strip() and not l.startswith("#")]
-s=open(p).read()
-for n in names:
-    found=re.findall(r"^            \"%s(?: [^\"\n]*)?\",[^\n]*\n" % re.escape(n.split(" ",1)[0]), s, re.M)
-    if len(found)!=1: sys.exit("slistdrop: %s is not on the shield list exactly once" % n)
-    s=s.replace(found[0],"")
-open(p,"w").write(s)' "$listdata" "$SHIELD_DROP" || exit 2
+            shield_drop "$SHIELD_DROP"
             version="${version}md" ;;
         slistadd)
             # Mode table v1 (docs/plan-shield-quality.md): the robots named one per line in the file
@@ -1040,6 +1047,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == fglist ]]; then file="${FREE_GUN_LIST:-}"; method="freeGuns"; version="${version}fgl"
             elif [[ "$a" == copylist ]]; then file="${COPY_LIST:-}"; method="copies"; version="${version}${COPY_SUFFIX:-cpl}"
             elif [[ "$a" == cfglist ]]; then file="${CONFIG:-}"; method="configs"; version="${version}${CONFIG_SUFFIX:-cfg}"
+                # BENCH-500: with $SHIELD_DROP set, its robots also leave the shield list in the same jar (off-shield line arms).
+                if [[ -n "${SHIELD_DROP:-}" ]]; then
+                    [[ -f "$SHIELD_DROP" ]] || { echo "cfglist: SHIELD_DROP=$SHIELD_DROP is not a file" >&2; exit 2; }
+                    shield_drop "$SHIELD_DROP"
+                fi
             elif [[ "$a" == rwlist ]]; then file="${RAM_WAIT:-}"; method="ramWaits"; version="${version}rwl"
             elif [[ "$a" == rflist ]]; then file="${RAM_FLEE:-}"; method="ramFlees"; version="${version}${RAM_FLEE_SUFFIX:-rf}"
             elif [[ "$a" == orlist ]]; then file="${STEADY_ORBIT:-}"; method="steadyOrbits"; version="${version}or"
