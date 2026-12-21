@@ -480,6 +480,8 @@ public final class ShieldMode {
     private int lateShots;
     /** SHIELD-58: ticks before the enemy's gun is cool from which, with no plan, the gun waits on the line to the enemy (0: off). */
     private int preAim;
+    /** SHIELD-59: attack shots only on the idle path (a config line sets it). */
+    private boolean fireIdle;
     /** SHIELD-55: the last round the late-shot exit may act in. */
     private int lateBy = Integer.MAX_VALUE;
     private int enemyShotsThisRound;
@@ -782,6 +784,7 @@ public final class ShieldMode {
             fireByLate = false;
             heavyFirst = onList && cfg.on(Knob.SHD_HEAVY_FIRST, false);
             preAim = onList ? (int) cfg.get(Knob.SHD_PRE_AIM, 0) : 0;
+            fireIdle = onList && cfg.get(Knob.SHD_FIRE_IDLE, 0) > 0;
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
             if (crossv && !cfg.has(Knob.SHD_STAY)) stayDamage = CROSSV_STAY;
             if (listed) seedAim(list.aimFor(name));
@@ -1780,6 +1783,8 @@ public final class ShieldMode {
         if (closeNow) return power;
         if (nextThreat(s) != null) return 0;
         if (s.time - lastEnemyShot >= IDLE_TICKS && s.time >= enemyNextFire) return power;
+        // SHIELD-59: a shot squeezed in before the shield deadline can meet the next enemy bullet on the line.
+        if (fireIdle) return 0;
         long deadline = latestShieldTimeForNextShot(s);
         for (double p = power; p >= 0.1 - 1e-9; p -= 0.1) {
             long cool = ticksUntilCool(1 + p / 5, s.coolingRate);
