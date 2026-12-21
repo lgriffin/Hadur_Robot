@@ -1,0 +1,3 @@
+# BENCH-505 pc-lines-l: the two robots of the second ported-power card, in fetch-opponents set form (name | role | jar).
+davidalves.PhoenixOS 1.1 | linesl | davidalves.PhoenixOS_1.1.jar
+EFD.AdvancedEFD 0.4.5a | linesl | EFD.AdvancedEFD_0.4.5a.jar

@@ -1,0 +1,2 @@
+mov.ref-pow=1 davidalves.PhoenixOS 1.1
+mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a
