@@ -12,6 +12,11 @@ public final class TreeCap {
         cap = size;
     }
 
+    /** @return the cap in force, 0 for none */
+    public static int current() {
+        return cap;
+    }
+
     /**
      * @param size the size the reference code asked for
      * @return the size, or the cap where that is lower
