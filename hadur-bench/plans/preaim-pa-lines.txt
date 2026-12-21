@@ -1,0 +1,2 @@
+shd.pre-aim=2,shd.edge=0.5 gh.GrubbmGrb 1.2.4
+shd.pre-aim=3,shd.edge=0.5 robar.nano.Vespa 0.95
