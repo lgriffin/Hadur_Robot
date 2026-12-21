@@ -257,10 +257,10 @@ public enum Knob {
     /** SHIELD-57: 1 plans the heaviest enemy bullet in flight that crosses our body first, not the earliest (off when not set). */
     SHD_HEAVY_FIRST("shd.heavy-first", 0, 1, true),
 
-    /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     /** SHIELD-58: with no shield plan, from this many ticks before the enemy's gun is cool, hold fire and point the gun along the line to the enemy (off when not set). */
     SHD_PRE_AIM("shd.pre-aim", 1, 6, true),
 
+    /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
 
     /** The key a line names the knob by. */
