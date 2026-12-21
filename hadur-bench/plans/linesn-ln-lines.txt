@@ -1,0 +1,2 @@
+mov.ref-pow=1 jk.melee.Neuromancer 7.12
+pow.cap=0.1 jk.mega.DrussGT 3.1.20

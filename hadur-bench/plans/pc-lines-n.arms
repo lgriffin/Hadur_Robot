@@ -1,0 +1,4 @@
+# pc-lines-n (BENCH-509) arms, scan 1: c master 3.26, aa its A/A copy, ln = the two lines of plans/linesn-ln-lines.txt laid over the robot's own lines, on the robots of panel-lines-n.txt.
+c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+ln | hadur117.Hadur 3.26qln | bisect/hadur117.Hadur_3.26qln.jar
