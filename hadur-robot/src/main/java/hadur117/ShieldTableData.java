@@ -2442,6 +2442,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 voidious.Dookious 1.573c", // +4.9
             "mov.ref-pow=1 davidalves.PhoenixOS 1.1", // +4.3
             "mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a", // +2.6
+            // pc-lines-m (BENCH-506, PR #2331): the same ported power on Tahoe; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 31 a battle
+            "mov.ref-pow=1 ebo.Tahoe 1.1.79", // +1.8
         };
     }
 }
