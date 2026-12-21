@@ -24,7 +24,8 @@ class PcPreAimPlanTest {
         assertTrue(queue.contains("--set panel-preaim.txt --seeds 24 --seed-base 4290000 --arms plans/pc-preaim.arms"));
         assertTrue(queue.contains("for a in pa") && queue.contains("plans/preaim-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
         assertTrue(queue.contains("SHD_PRE_AIM(\"shd.pre-aim\"") && Files.exists(Path.of("../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java")), "prep checks master has SHIELD-58");
-        assertTrue(queue.contains("n[\"c\"]>=44 && n[\"aa\"]>=44 && n[\"pa\"]>=44"), "read gate: 22 of 24 seeds on each of two robots");
+        assertTrue(queue.contains("n[$1 \"|\" $p]++") && queue.contains("split(\"c aa pa\", A, \" \")") && queue.contains("split(\"gh.GrubbmGrb 1.2.4|robar.nano.Vespa 0.95\", R, \"|\")") && queue.contains("< 22) exit 1"), "read gate: 22 of 24 seeds an arm on each robot");
+        assertTrue(queue.contains("! grep -qE 'shd.pre-aim[^ ]* (gh.GrubbmGrb 1.2.4|robar.nano.Vespa 0.95)'"), "prep stops only on a pre-aim line for these two robots");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("pc-preaim-skips.txt") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-preaim.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
