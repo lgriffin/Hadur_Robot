@@ -11,6 +11,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** REF-3: a size-limited tree that keeps evicting is rebuilt from its points, with the same neighbours. */
@@ -101,6 +102,7 @@ class KdTreeRebuildTest {
     }
 
     @Test
+    @Tag("REF-20")
     @DisplayName("REF-20: the rebuild spread over the adds before it leaves the same tree, node for node, as the rebuild in one go")
     void spreadRebuildIsTheSameTree() {
         Random rnd = new Random(3661000L);
@@ -134,6 +136,7 @@ class KdTreeRebuildTest {
     }
 
     @Test
+    @Tag("REF-20")
     @DisplayName("REF-20: no single add re-adds the held points once the tree is full")
     void noAddPaysForTheWholeRebuild() {
         Random rnd = new Random(3661001L);
