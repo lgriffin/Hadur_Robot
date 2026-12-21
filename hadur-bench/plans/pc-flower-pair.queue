@@ -1,0 +1,49 @@
+# pc-flower-pair (BENCH-501): FlowerBot 1.0 off the shield list, fought with the aim pair (mov.ref=1,mov.ref-aim=1), three arms, 24 fresh seeds, at the live turn time.
+# Arms (plans/pc-flower-pair.arms): c master 3.26 (FlowerBot on the shield list), aa its A/A copy, pd = one jar with FlowerBot dropped from the shield list (plans/flowerpair-drop.txt, slistdrop then cfglist in one build) and the line of plans/flowerpair-pd-lines.txt.
+# Panel: panel-flower-pair.txt (1 robot), 24 seeds from 4300000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger rows for the leader map, the FlowerBot truth read and its fight forms):
+#   - Cause: the leader leads FlowerBot on damage dealt, not taken. It fights and kills FlowerBot in about 320 ticks a round (2,800 dealt a battle); our shield holds about 800 ticks while FlowerBot shoots itself dry, so we win the round with about 280 dealt. Our own surf and gun off the shield take 750 a battle; the aim pair kills it while taking no more than the shield does.
+#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): screen 12 seeds from 2732000 +4.14 v c / +5.86 v aa; fresh reruns 16 seeds from 2733000 and 16 from 2734000, all 32: +4.22 (95% low +1.71) v c and +5.24 (+2.13) v aa; dealt 1,580 a battle v about 300, taken about 260 v 210-310. The pair skips about 21 turns a battle v 2 for the controls.
+#   - Per-opponent tailoring: the drop and the line name one robot; every other robot, team and melee play bit for bit as master.
+# Shield reads on the cloud move with host load, which is why this runs at the PC's live turn time before it banks.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 (all arms, and the line arm on its own) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with FlowerBot still on the shield list with no reference-mover line):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-flower-pair --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-flower-pair
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q '"deo.FlowerBot 1.0",' ../hadur-robot/src/main/java/hadur117/ShieldListData.java && ! grep -qE 'mov.ref[^ ]* deo.FlowerBot( [^"]*)?"' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pd; do SHIELD_DROP=plans/flowerpair-drop.txt CONFIG=plans/flowerpair-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh slistdrop,cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}mdq$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-flower-pair.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-flower-pair-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-flower-pair-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-flower-pair.txt --seeds 24 --seed-base 4300000 --arms plans/pc-flower-pair.arms --out ${W}-scan --label pc-flower-pair --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: skips 60 over 24 arms pd
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i}; next} $o=="true"{n[$1]++} END{exit !(o && n["c"]>=22 && n["aa"]>=22 && n["pd"]>=22)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-flower-pair-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-flower-pair-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv > ${OUT}/pc-flower-pair-skips.txt && for a in pd; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-flower-pair-per-robot-$a.md --out-tsv ${OUT}/pc-flower-pair-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-flower-pair-per-robot-$a-$k.md --out-tsv ${OUT}/pc-flower-pair-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-flower-pair-results "FlowerBot off the shield with the aim pair, v master and its A/A copy" ${OUT}/pc-flower-pair-livematch.md ${OUT}/pc-flower-pair-multiarm.md ${OUT}/pc-flower-pair-per-robot-pd.md ${OUT}/pc-flower-pair-per-robot-pd-vc.tsv ${OUT}/pc-flower-pair-per-robot-pd-vaa.tsv ${OUT}/pc-flower-pair-arms.tsv.gz ${OUT}/pc-flower-pair-skips.txt
+  after: read
