@@ -1,0 +1,11 @@
+arthord.MannyPacquiao Delta2 | rank722-band6 | arthord.MannyPacquiao_Delta2.jar
+cbot.cbot.CBot 0.8 | rank496-band5 | cbot.cbot.CBot_0.8.jar
+cs.PumpkinPie 1.0 | rank375-band4 | cs.PumpkinPie_1.0.jar
+dz.OthoMini 0.15 | rank379-band4 | dz.OthoMini_0.15.jar
+gadsky.Gadsky 1.01 | rank332-band4 | gadsky.Gadsky_1.01.jar
+gre.svman4.Morfeas 1.4.3 | rank177-band3 | gre.svman4.Morfeas_1.4.3.jar
+paulk.PaulV3 1.7 | rank170-band3 | paulk.PaulV3_1.7.jar
+pi.Dark 10 | rank506-band5 | pi.Dark_10.jar
+wcsv.Stampede2.Stampede2 1.1.0 | rank119-band3 | wcsv.Stampede2.Stampede2_1.1.0.jar
+whind.StrengthBee 0.6.4 | rank135-band3 | whind.StrengthBee_0.6.4.jar
+whind.Wisdom 0.5.1 | rank573-band5 | whind.Wisdom_0.5.1.jar
