@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 865 of 865 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 868 of 868 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -75,6 +75,11 @@ traceability check reads. 865 of 865 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">RES-15</span><span class="badge">Event</span><span class="badge stage">R9</span></div>
 <p>When a battle ends, the health record shall add the setup time, the first turn the main loop ran and the longest run of consecutive skipped turns, and stay within 64 bytes.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/Hadur.html" title="hadur117.Hadur">Hadur</a>, <a href="api/hadur117/HadurRecorder.html" title="hadur117.HadurRecorder">HadurRecorder</a>, <a href="api/hadur117/core/HadurCore.html" title="hadur117.core.HadurCore">HadurCore</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/BattleHealthTest.java">BattleHealthTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="RES-16">
+<div class="req-head"><span class="rid">RES-16</span><span class="badge">Ubiquitous</span><span class="badge stage">R9</span></div>
+<p>A size-limited k-nearest-neighbour tree shall be rebuilt from the points it holds without any one add re-adding them all: over the last <code>sizeLimit</code> adds before the rebuild point each new point also goes to a second tree, which the root takes over at the rebuild point, the same tree node for node as a rebuild in one go; if the weights change while the second tree is being fed, the rebuild is done in one go.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/knn/KdTree.html" title="hadur117.core.knn.KdTree">KdTree</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/knn/KdTreeRebuildTest.java">KdTreeRebuildTest.java</a></dd></dl>
 </article>
 <h2 id="group-REL">Release</h2>
 <article class="req-card" id="REL-1">
@@ -3751,6 +3756,16 @@ traceability check reads. 865 of 865 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">REF-18</span><span class="badge">Optional</span><span class="badge stage">REF</span></div>
 <p>Where an opponent&#x27;s config line sets <code>mov.ref-yield</code> beside <code>mov.ref</code> (<a class="req" href="requirements.html#CONF-1">CONF-1</a>), in a duel against a shield-listed opponent, the robot shall give the body and gun orders to shield mode on every tick that shield mode drives, and let the reference drive take the body only once shield mode is off for the round or the battle; with no such line the reference drive owns the body throughout.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a>, <a href="api/hadur117/ref/RefDrive.html" title="hadur117.ref.RefDrive">RefDrive</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/duel/RefDriveSeamTest.java">RefDriveSeamTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="REF-20">
+<div class="req-head"><span class="rid">REF-20</span><span class="badge">Ubiquitous</span><span class="badge stage">REF</span></div>
+<p>A size-limited learning tree of the reference drive shall be rebuilt from the points it holds without any one add re-adding them all: over the last <code>sizeLimit</code> adds before the rebuild point each new point also goes to a second tree, which is then the same tree node for node as the rebuild would build, and the root takes it over at the rebuild point; searches return the same neighbours in the same order as with a rebuild done in one go.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/ref/utils/KdTree.html" title="hadur117.ref.utils.KdTree">KdTree</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-robot/src/test/java/hadur117/ref/utils/KdTreeRebuildTest.java">KdTreeRebuildTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="REF-21">
+<div class="req-head"><span class="rid">REF-21</span><span class="badge">Ubiquitous</span><span class="badge stage">REF</span></div>
+<p>The reference drive&#x27;s pattern-matching danger model shall keep its symbol history in one buffer, newest first and at most 30,000 symbols, and search it as it searched the string it replaces, so that no new history is allocated each turn.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/ref/move/models/APMFlattener.html" title="hadur117.ref.move.models.APMFlattener">APMFlattener</a>, <a href="api/hadur117/ref/move/models/SymbolHistory.html" title="hadur117.ref.move.models.SymbolHistory">SymbolHistory</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-robot/src/test/java/hadur117/ref/move/models/SymbolHistoryTest.java">SymbolHistoryTest.java</a></dd></dl>
 </article>
 <h2 id="group-ROLE">ROLE</h2>
 <article class="req-card" id="ROLE-1">
