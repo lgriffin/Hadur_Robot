@@ -468,6 +468,8 @@ public final class ShieldMode {
     private int attackShotsThisRound;
     /** SHIELD-53: the range inside which the held gun fires the main gun's shot when no shield plan exists, px (0 off). */
     private double closeFire;
+    /** SHIELD-60: the gaps, px, at which a close-yield opponent's drive is handed to the duel and taken back. */
+    private double yieldNear = BREAK_RANGE, yieldBack = YIELD_BACK;
     /** SHIELD-54: the rounds left on wild hits that end the crossing shield for the battle (0 = never). */
     private int wildExit;
     /** SHIELD-54: the battle's rounds left on wild hits so far. */
@@ -751,6 +753,9 @@ public final class ShieldMode {
             step = Double.isNaN(st) ? WIGGLE : st;
             // CONF-2: a config line's shd.floor, shd.step and shd.bail-hits stand over the lists.
             OpponentConfig cfg = list.configFor(name);
+            // SHIELD-60: a config line's yield range stands over SHIELD-35's 150 / 250 px.
+            yieldNear = cfg.get(Knob.SHD_YIELD_NEAR, BREAK_RANGE);
+            yieldBack = Math.max(yieldNear, cfg.get(Knob.SHD_YIELD_BACK, YIELD_BACK));
             floorPower = cfg.get(Knob.SHD_FLOOR, FLOOR_POWER);
             if (cfg.has(Knob.SHD_FLOOR)) floor = true;
             step = cfg.get(Knob.SHD_STEP, step);
@@ -1483,8 +1488,8 @@ public final class ShieldMode {
         double gap = Math.hypot(s.enemyX - s.x, s.enemyY - s.y);
         // SHIELD-42, SHIELD-43: the crossing shields hand over later and take the drive back sooner.
         boolean second = crossv && !closeYield;
-        if (gap < (cross ? CROSS_NEAR : second ? CROSSV_NEAR : BREAK_RANGE)) yielded = true;
-        else if (gap > (cross ? CROSS_BACK : second ? CROSSV_NEAR_BACK : YIELD_BACK)) yielded = false;
+        if (gap < (cross ? CROSS_NEAR : second ? CROSSV_NEAR : yieldNear)) yielded = true;
+        else if (gap > (cross ? CROSS_BACK : second ? CROSSV_NEAR_BACK : yieldBack)) yielded = false;
         return yielded;
     }
 

@@ -261,6 +261,10 @@ public enum Knob {
     SHD_FIRE_IDLE("shd.fire-idle", 0, 1, true),
     /** SHIELD-58: with no shield plan, from this many ticks before the enemy's gun is cool, hold fire and point the gun along the line to the enemy (off when not set). */
     SHD_PRE_AIM("shd.pre-aim", 1, 6, true),
+    /** SHIELD-60: against a SHIELD-35 close-yield opponent, the duel takes the drive when the gap falls under this many px (BREAK_RANGE, 150, when not set). */
+    SHD_YIELD_NEAR("shd.yield-near", 50, 600, false),
+    /** SHIELD-60: against a SHIELD-35 close-yield opponent, shield mode takes the drive back when the gap passes this many px (YIELD_BACK, 250, when not set; never under shd.yield-near). */
+    SHD_YIELD_BACK("shd.yield-back", 100, 800, false),
 
     /** The radar lock: how many times the angle to the enemy the radar lock turns (2 when not set). */
     RAD_LOCK("rad.lock", 1.0, 3.0, false);
