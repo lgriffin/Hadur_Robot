@@ -1,0 +1,47 @@
+# pc-lines-l (BENCH-505): the ported bullet power under the aim pair on PhoenixOS 1.1 and AdvancedEFD 0.4.5a, where the reference's remaining lead is rounds survived, three arms, 24 seeds.
+# Arms (plans/pc-lines-l.arms): c master 3.26 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesl-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
+# Panel: panel-lines-l.txt (2 robots), 24 seeds from 3640000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): on both robots the reference's lead over master is rounds survived with damage level, and the truth read puts it in our own spend: by tick 200 we have fired 27 energy at mean power 2.3 where the reference fired 20 at 1.5 to 1.6 for the same damage, so we are 15 or more energy behind in 14 to 21% of rounds (the reference 5 to 8%) and lose a third of those. The ported bullet power (`mov.ref-pow=1`) fires as the reference does: rounds lost fall from 15.7 to 4.5% on AdvancedEFD and from 9.5 to 3.8% on PhoenixOS. Share is noisy on both, so the line is judged over every cloud run of it, none left out: AdvancedEFD 28 seeds +1.98 (90% low +0.37) v master, 24 seeds +2.96 (+1.30) v its A/A copy; PhoenixOS 40 seeds +1.98 (+0.66) / 36 seeds +2.24 (+0.69). Single 12-seed runs held on AdvancedEFD once in two and on PhoenixOS not at all, so this 24-seed PC run decides. Skips on cloud 44 to 48 a battle, level with master.
+#
+# A/A band: both robots swing about 4 points of share a battle on cloud (a field's default is 3.2), so the band is set from 4.
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the six arm and robot cells has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the control carries the reference mover too, so its skips do not stop the scan) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these two lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-l --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-l
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref-pow=1 davidalves.PhoenixOS 1.1\|mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/linesl-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-l.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-l-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-l-livematch.md
+  after: prep
+  watch: field=2217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-l.txt --seeds 24 --seed-base 3640000 --arms plans/pc-lines-l.arms --out ${W}-scan --label pc-lines-l --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-l-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-l-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-l-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-l-per-robot-$a.md --out-tsv ${OUT}/pc-lines-l-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-l-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-l-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-l-results "The ported bullet power under the pair on PhoenixOS and AdvancedEFD, v master and its A/A copy" ${OUT}/pc-lines-l-livematch.md ${OUT}/pc-lines-l-multiarm.md ${OUT}/pc-lines-l-per-robot-ln.md ${OUT}/pc-lines-l-per-robot-ln-vc.tsv ${OUT}/pc-lines-l-per-robot-ln-vaa.tsv ${OUT}/pc-lines-l-arms.tsv.gz ${OUT}/pc-lines-l-skips.txt
+  after: read
