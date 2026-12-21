@@ -1,0 +1,49 @@
+# pc-yield-stelo (BENCH-508): SHIELD-35's close yield with SHIELD-60's tighter gaps (the duel takes the drive inside 90 px, shield mode takes it back past 160 px) on SteloTestNano 1.0, three arms, 24 fresh seeds, at the live turn time.
+# Arms (plans/pc-yield-stelo.arms): c master 3.26 (SteloTestNano on the shield list, no close yield), aa its A/A copy, yr = one jar with SteloTestNano on the close-yield list (plans/ystelo-yield.txt, syldlist) and the line of plans/ystelo-yr-lines.txt (cfglist).
+# Panel: panel-yield-stelo.txt (1 robot), 24 seeds from 4330000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1.5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger rows for the close-yield reads of 21 Dec):
+#   - Cause: SteloTestNano closes to 50-80 px of our still shield in some rounds; there no shield shot meets its bullets in time and our gun holds, so every bullet lands and the round is lost (30+ damage rounds hold most of the damage we take). The reference leader is ahead by +4.5 on the leader map. Handing the drive to the duel inside 90 px (it moves and shoots) and taking it back past 160 px ends those rounds while the shield still works at 100-150 px.
+#   - Cloud (engine 1.13.0, one battle at a time, constant 3.27M): over the 32 fresh seeds that played no part in picking the form (2747000 and 2748000) +2.81 (95% low +1.32) v c and +3.49 (+1.73) v aa, the second 16 alone +4.03 (+1.25) / +4.72 (+1.63); rounds lost 14 and 16 to 0. The plain 150 / 250 yield read +2.79 (low +0.95) v c and +2.14 (-0.16) v aa over 28 seeds.
+#   - Per-opponent tailoring: the yield entry and line name one robot; every other robot, team and melee play bit for bit as master.
+# Shield reads on the cloud move with host load, which is why this runs at the PC's live turn time before it banks.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 (all arms, and the line arm on its own) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with SHIELD-60 and SteloTestNano not yet on the close-yield list):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-yield-stelo --fresh
+#
+set V = 3.26
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-yield-stelo
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'SHD_YIELD_NEAR("shd.yield-near"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q 'SHD_YIELD_BACK("shd.yield-back"' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q '"stelo.SteloTestNano 1.0",' ../hadur-robot/src/main/java/hadur117/ShieldListData.java && ! awk '/static String\[\] closeYields\(\)/,/};/' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java | grep -qE '"stelo.SteloTestNano( [^"]*)?"' && ! grep -qE 'shd.yield-(near|back)[^ ]* stelo.SteloTestNano( [^"]*)?"' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in yr; do SHIELD_YIELD=plans/ystelo-yield.txt CONFIG=plans/ystelo-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh syldlist,cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}kyq$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-yield-stelo.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-yield-stelo-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-yield-stelo-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-yield-stelo.txt --seeds 24 --seed-base 4330000 --arms plans/pc-yield-stelo.arms --out ${W}-scan --label pc-yield-stelo --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: skips 60 over 24 arms yr
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 "|" $p]++} END{split("c aa yr", A, " "); split("stelo.SteloTestNano 1.0", R, "|"); for (a in A) for (r in R) if (n[A[a] "|" R[r]] < 22) exit 1; exit !(o && p)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-yield-stelo-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-yield-stelo-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{bad=0; for (a in n) {m=s[a]/n[a]; printf "%s skips %.1f a battle over its %d battles (limit 60: %s)\n", a, m, n[a], (m < 60 ? "PASS" : "OVER"); if (m >= 60) bad=1}; exit bad}' ${W}-scan/arms.tsv > ${OUT}/pc-yield-stelo-skips.txt && for a in yr; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-yield-stelo-per-robot-$a.md --out-tsv ${OUT}/pc-yield-stelo-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-yield-stelo-per-robot-$a-$k.md --out-tsv ${OUT}/pc-yield-stelo-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-yield-stelo-results "Close yield at 90 / 160 px on SteloTestNano, v master and its A/A copy" ${OUT}/pc-yield-stelo-livematch.md ${OUT}/pc-yield-stelo-multiarm.md ${OUT}/pc-yield-stelo-per-robot-yr.md ${OUT}/pc-yield-stelo-per-robot-yr-vc.tsv ${OUT}/pc-yield-stelo-per-robot-yr-vaa.tsv ${OUT}/pc-yield-stelo-arms.tsv.gz ${OUT}/pc-yield-stelo-skips.txt
+  after: read
