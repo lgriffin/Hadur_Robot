@@ -1,4 +1,4 @@
-# BENCH-497 pc-lines-h: the seventeen robots scoring 85 to 98 against the live release that carry the reference mover without its aim, in fetch-opponents set form (name | role | jar).
+# BENCH-497 pc-lines-h: the seventeen robots scoring 85 to 98 against the live release that carry the reference mover without its aim, and three more mover-only robots below that band that held the cloud lock alone, in fetch-opponents set form (name | role | jar).
 ary.nano.ColorNanoP 1.1 | linesh | ary.nano.ColorNanoP_1.1.jar
 axeBots.HataMoto 3.09 | linesh | axeBots.HataMoto_3.09.jar
 lrem.micro.FalseProphet Alpha | linesh | lrem.micro.FalseProphet_Alpha.jar
@@ -16,3 +16,6 @@ tornyil.Lajcsi2.Lajcsi2sm 1.0 | linesh | tornyil.Lajcsi2.Lajcsi2sm_1.0.jar
 pmc.SniperBot 1.0 | linesh | pmc.SniperBot_1.0.jar
 dft.Calliope 5.6 | linesh | dft.Calliope_5.6.jar
 GarmBox.Oranges 1.0.1 | linesh | GarmBox.Oranges_1.0.1.jar
+kc.micro.rammer.MaxRisk 0.6 | linesh | kc.micro.rammer.MaxRisk_0.6.jar
+ers.nano.sunderer.Sunderer 1.23a | linesh | ers.nano.sunderer.Sunderer_1.23a.jar
+mz.NanoDeath 2.56 | linesh | mz.NanoDeath_2.56.jar

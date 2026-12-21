@@ -11,12 +11,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-497: the aim added to the reference mover on seventeen mover-only robots scoring 85 to 98 (plans/pc-lines-h.queue): c, its A/A copy and the line arm. */
+/** BENCH-497: the aim added to the reference mover on twenty mover-only robots (plans/pc-lines-h.queue): c, its A/A copy and the line arm. */
 class PcLinesHPlanTest {
 
     @Test
     @Tag("BENCH-497")
-    @DisplayName("pc-lines-h: three arms, seventeen robots x 24 seeds from 3590000, live-match first, per-robot reads v c and v A/A, a results PR")
+    @DisplayName("pc-lines-h: three arms, twenty robots x 24 seeds from 3590000, live-match first, per-robot reads v c and v A/A, a results PR")
     void linesHCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-h.queue"));
         String arms = Files.readString(Path.of("plans/pc-lines-h.arms"));
@@ -36,9 +36,9 @@ class PcLinesHPlanTest {
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-lines-h.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
-        assertEquals(17, robots, "seventeen robots");
+        assertEquals(20, robots, "twenty robots");
         List<String> lines = Files.readAllLines(Path.of("plans/linesh-ln-lines.txt"));
-        assertEquals(17, lines.stream().filter(l -> l.startsWith("mov.ref=1,mov.ref-aim=1 ")).count(), "seventeen pair lines");
+        assertEquals(20, lines.stream().filter(l -> l.startsWith("mov.ref=1,mov.ref-aim=1 ")).count(), "twenty pair lines");
         String panel = Files.readString(Path.of("panel-lines-h.txt"));
         for (String l : lines) assertTrue(panel.contains("\n" + l.substring(l.indexOf(' ') + 1) + " | "), "panel carries " + l);
     }

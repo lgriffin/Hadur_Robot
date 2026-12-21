@@ -15,3 +15,6 @@ mov.ref=1,mov.ref-aim=1 tornyil.Lajcsi2.Lajcsi2sm 1.0
 mov.ref=1,mov.ref-aim=1 pmc.SniperBot 1.0
 mov.ref=1,mov.ref-aim=1 dft.Calliope 5.6
 mov.ref=1,mov.ref-aim=1 GarmBox.Oranges 1.0.1
+mov.ref=1,mov.ref-aim=1 kc.micro.rammer.MaxRisk 0.6
+mov.ref=1,mov.ref-aim=1 ers.nano.sunderer.Sunderer 1.23a
+mov.ref=1,mov.ref-aim=1 mz.NanoDeath 2.56
