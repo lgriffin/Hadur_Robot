@@ -28,7 +28,7 @@ class PcYieldSteloPlanTest {
             && queue.contains("closeYields") && queue.contains("! grep -qE 'shd.yield-(near|back)[^ ]* stelo.SteloTestNano( [^\"]*)?\"'"),
             "prep checks master has SHIELD-60 and has not banked the yield or the line");
         assertTrue(queue.contains("n[$1 \"|\" $p]++") && queue.contains("split(\"c aa yr\", A, \" \")") && queue.contains("split(\"stelo.SteloTestNano 1.0\", R, \"|\")") && queue.contains("< 22) exit 1"), "read gate: 22 of 24 seeds an arm on the robot");
-        assertTrue(queue.contains("last 24 battles, arm yr") && queue.contains("exit (la >= 60 || lf >= 60)"), "read checks the last 24 battles against the skip limit, as the scan stop does");
+        assertTrue(queue.contains("over its %d battles (limit 60: %s)") && queue.contains("if (m >= 60) bad=1}; exit bad}") && !queue.contains("last 24 battles"), "read checks every arm's skipped turns (arms.tsv is sorted by arm, so a tail window would read one arm only)");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("pc-yield-stelo-skips.txt") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-yield-stelo.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
