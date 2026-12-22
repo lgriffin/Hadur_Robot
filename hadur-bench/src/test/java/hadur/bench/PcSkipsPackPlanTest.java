@@ -26,7 +26,7 @@ class PcSkipsPackPlanTest {
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-skips-pack-results"));
         assertTrue(queue.contains("  stop: skips 300 over 24"), "a skip stop sized for the panel's heaviest skipper");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.26qpf.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar the arms file names");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27qpf.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar the arms file names");
         assertTrue(queue.matches("(?s).*CONFIG=plans/linesn-pf-lines.txt CONFIG_SUFFIX=qpf bash ./build-ablation.sh --ref [0-9a-f]{40} cfglist.*"), "master before the fixes is built from a pinned commit");
         assertTrue(queue.contains("grep -q 'packedDist' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java")
             && queue.contains("test -f ../hadur-robot/src/main/java/hadur117/ref/move/models/PrefixSearch.java"), "prep checks master has both fixes");
