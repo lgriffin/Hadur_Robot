@@ -1148,6 +1148,14 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LINE_UP = false;" "public static final boolean LINE_UP = true;"
             version="${version}ln" ;;
+        mclose)
+            # Melee closest-robot factor 4 in place of 2 (MMOVE-37 ledger row, nearest-shooter read): a candidate
+            # where Hadur would be an opponent's nearest robot pays double what master charges. The constant is
+            # shared with the team's closest-robot risk, so a team fixture is NOT unchanged: use this arm on
+            # melee benches only. Duel fixtures bit for bit. Suffix cq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double CLOSEST_FACTOR = 2.0;" "static final double CLOSEST_FACTOR = 4.0;"
+            version="${version}cq" ;;
         mtwoleg)
             # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
             # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures
