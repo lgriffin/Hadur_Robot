@@ -77,6 +77,11 @@ public final class TeamModes {
          */
         QUARTERS,
         /**
+         * TMODE-69, opening hold: HUNT's place is {@link TeamRisk#HOLD_RADIUS} px from the prey for the first
+         * {@link TeamRisk#HOLD_TICKS} ticks of a round, then the usual place. Off in the shipped build (ablation tmhold).
+         */
+        HOLD,
+        /**
          * TMODE-47, last enemy: with one enemy left and a teammate alive the members keep the
          * melee role (spacing, teammates' bullets, PATH, DODGE) instead of each handing over to
          * the duel, and close on it to {@link TeamRisk#FINISH_FLOOR}. The last member alone still
