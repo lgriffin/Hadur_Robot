@@ -3,7 +3,7 @@
 # Why it should win: pc-melee-crowd's crowd aim arm passed on score (+0.60 +-0.17 APS) but skipped 218 turns a battle
 # against the baseline's 38, about 5x on every field. On the cloud the same builds skip only 5-7% more, at both this
 # machine's CPU constant and the cloud's, and a timed build puts crowd aim's cost at 0.917 ms a turn against 0.877
-# (+5%) with no more turns over 2 or 4 ms. Splitting this machine's skips by round, round start and slow ticks tells a
+# (+5%) with no more turns over 2 or 4 ms. Splitting this machine's skips by round, round start and slow-tick runs tells a
 # steady per-turn cost from one that grows with the battle or sits at round start, which sets the fix before crowd
 # aim (and pc-melee-target on top of it) runs again.
 # Needs pc-melee-crowd's run folders (work/melee-crowd-<version>-{aa,bb,mc}); run pc-melee-crowd first if they are gone.
