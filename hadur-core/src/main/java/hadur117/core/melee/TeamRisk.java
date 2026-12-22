@@ -90,6 +90,10 @@ final class TeamRisk {
     static final double HUNT_RADIUS = 350;
     /** TMODE-42: HUNT's place with CLOSE, px from the prey. */
     static final double HUNT_CLOSE = 250;
+    /** TMODE-69, HOLD: HUNT's place, px from the prey, while the round is younger than {@link #HOLD_TICKS}. */
+    static final double HOLD_RADIUS = 500;
+    /** TMODE-69, HOLD: ticks of a round the members keep {@link #HOLD_RADIUS} before closing to the usual place. */
+    static final long HOLD_TICKS = 400;
 
     /**
      * TMODE-21, TMODE-22: the weight of a shot's one virtual bullet against a team that aims
@@ -240,6 +244,8 @@ final class TeamRisk {
             // TMODE-42: CLOSE brings the place in; TMODE-60: NEAR brings it nearer still.
             double radius = near(modes) ? HUNT_NEAR
                 : modes.contains(TeamModes.Mode.CLOSE) ? HUNT_CLOSE : HUNT_RADIUS;
+            // TMODE-69: HOLD keeps the members out at HOLD_RADIUS while the round is young, so they close as a pack.
+            if (modes.contains(TeamModes.Mode.HOLD) && now < HOLD_TICKS) radius = HOLD_RADIUS;
             Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius);
             // TMODE-59: TIGHT, while it plays, draws the member to its place at full strength.
             double strength = tight(modes, TeamModes.TIGHT_ON) ? HUNT_TIGHT_PULL : HUNT_PULL;
