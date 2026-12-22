@@ -24,13 +24,13 @@ set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
 tbprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in aa bb nb; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-break-aa.md ${OUT}/team-break-bb.md && mkdir -p work && rm -rf work/team-break-"$V"-* && rm -f work/team-break-*.args && ./fetch-opponents.sh --set plans/team-break-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmnobreak && for a in aa bb; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" plans/team-break-screen.args > work/team-break-$a.args || exit 1; done && for a in aa bb nb; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
-tbaa | mvn -q exec:java "-Dexec.args=@work/team-break-aa.args"
+tbaa | mvn -q exec:java "-Dexec.args=@work/team-break-aa.args" || test $? -eq 1
   after: tbprep
   watch: battles=48
   stop: fails 10
   stop: stall 30m
   stop: skips 60 over 200
-tbbb | mvn -q exec:java "-Dexec.args=@work/team-break-bb.args"
+tbbb | mvn -q exec:java "-Dexec.args=@work/team-break-bb.args" || test $? -eq 1
   after: tbaa
   watch: battles=48
   stop: fails 10
