@@ -172,14 +172,33 @@ public final class EnemyHistory {
         float[] t = new float[points.size() * 3];
         for (int k = 0; k < points.size(); k++) System.arraycopy(points.get(k), 0, t, 3 * k, 3);
         tree.addPoint(s.attributes, t);
+        version++;
         if (pool != null) pool.addPoint(s.attributes, t);
     }
 
     /** The {@code k} situations most like {@code attributes}, nearest first. */
     public List<KdTree.Entry<float[]>> neighbours(double[] attributes, int k) {
         if (tree.size() == 0) return new ArrayList<>();
-        return tree.nearestNeighbor(attributes, Math.min(k, tree.size()), true);
+        // MGUN-33: the tree changes only on a commit, and the attributes only on a scan, so
+        // between this opponent's scans every query is the last one: answer it from the cache.
+        if (attributes == cachedAttributes && k == cachedK && version == cachedVersion) {
+            return new ArrayList<>(cachedNear);
+        }
+        List<KdTree.Entry<float[]>> near = tree.nearestNeighbor(attributes, Math.min(k, tree.size()), true);
+        cachedAttributes = attributes;
+        cachedK = k;
+        cachedVersion = version;
+        cachedNear = new ArrayList<>(near);
+        return near;
     }
+
+    /** MGUN-33: the last query's answer, and the tree's version it was made on. */
+    private double[] cachedAttributes;
+    private int cachedK = -1;
+    private long cachedVersion = -1;
+    private List<KdTree.Entry<float[]>> cachedNear;
+    /** MGUN-33: commits since the history was made; the tree's version. */
+    private long version;
 
     static double[] attributes(double distance, double velocity, double turnRate,
                                long sinceReverse, double wallDistance) {

@@ -1,0 +1,27 @@
+# battle: melee
+# Melee: crowd aim's skipped turns after the neighbour cache (MGUN-33, BENCH-520). Melee off a team only.
+# Why it should win: pc-melee-crowd's crowd aim arm passed on score (+0.60 +-0.17 APS, and +1.23 with the target
+# weight) but skipped 218 turns a battle against master's 38, and pc-melee-skips showed the skips growing through the
+# battle (0.8 a round early, 8.9 after round 25; master flat). A timed search costs 8 us with master's 5 attributes and
+# 40 rising to 80 us with crowd aim's 15 as the history turns over. MGUN-33 answers every repeat of an opponent's search
+# between its scans from the last result (same answers), so the 15-attribute search runs once a scan instead of on
+# every aim and every targeting wave. This card measures the skips that are left, on the first 2 of pc-melee-crowd's
+# seeds, against a fresh master copy and against pc-melee-crowd's own crowd aim run on the same battles.
+#   aa    master (with MGUN-33)
+#   mc    mcrowd on master (with MGUN-33)
+# Needs pc-melee-crowd's run folders (work/melee-crowd-<version>-{aa,mc}) for the before column.
+#   ./queue.sh run pc-melee-cost        (or  .\queue.ps1 run pc-melee-cost)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+costprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa mc; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh mcrowd && mkdir -p work && for a in aa mc; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-cost.args > work/melee-cost-$a.args || exit 1; done && rm -f ${OUT}/melee-cost-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+costaa | mvn -q exec:java "-Dexec.args=@work/melee-cost-aa.args"
+  after: costprep
+costmc | mvn -q exec:java "-Dexec.args=@work/melee-cost-mc.args"
+  after: costaa
+costread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-cost-"$V" && O=work/melee-crowd-"$V" && for a in aa mc; do test -d "$O"-$a || { echo "run pc-melee-crowd first: $O-$a is missing"; exit 1; }; done && python3 tools/melee_skip_read.py --max-slot 2 --same-battles --out ${OUT}/melee-cost-read.md aa-now="$W"-aa mc-now="$W"-mc aa-before="$O"-aa mc-before="$O"-mc && test -s ${OUT}/melee-cost-read.md
+  after: costmc
+costpr | bash tools/open_results_pr.sh claude/pc-melee-cost-results "Melee: crowd aim's skipped turns after the neighbour cache" ${OUT}/melee-cost-read.md $(ls ${OUT}/melee-cost-aa.md ${OUT}/melee-cost-mc.md 2>/dev/null)
+  after: costread

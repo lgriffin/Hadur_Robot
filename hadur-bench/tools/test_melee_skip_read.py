@@ -48,5 +48,23 @@ class MeleeSkipReadTest(unittest.TestCase):
             self.assertEqual(m.main(["--out", out, "x=" + os.path.join(t, "none")]), 1)
 
 
+class SlotFilterTest(unittest.TestCase):
+    def test_max_slot_and_same_battles(self):
+        with tempfile.TemporaryDirectory() as t:
+            old = os.path.join(t, "old")
+            new = os.path.join(t, "new")
+            for k in (1, 2, 3, 4):
+                battle(old, "F01/battles/melee-%d" % k, [(0, k)], [])
+            for k in (1, 2):
+                battle(new, "F01/battles/melee-%d" % k, [(0, 0)], [])
+            n, tot = m.read_arm(old, 2)
+            self.assertEqual(n, 2)
+            self.assertEqual(tot["skips"], 3)
+            out = os.path.join(t, "r.md")
+            self.assertEqual(m.main(["--out", out, "--same-battles", "now=" + new, "before=" + old]), 1)
+            self.assertEqual(m.main(["--out", out, "--same-battles", "--max-slot", "2", "now=" + new, "before=" + old]), 0)
+            self.assertIn("| before | 2 | 1.5 |", open(out).read())
+
+
 if __name__ == "__main__":
     unittest.main()
