@@ -28,16 +28,16 @@ window recounts within about 3%.
 
 | Host | Battles | Share |
 |---|---:|---:|
-| PC | ~588,000 | 69% |
+| PC | ~589,000 | 69% |
 | Cloud boxes | ~181,000 | 21% |
 | Host not stated in the report | ~83,000 | 10% |
-| **Total since 2026-10-06** | **~852,000** | |
+| **Total since 2026-10-06** | **~853,000** | |
 
 | Month | PC | Cloud |
 |---|---:|---:|
 | 2026-10 | ~255,000 | ~21,000 |
 | 2026-11 | ~231,000 | ~94,000 |
-| 2026-12 (to 22 Dec) | ~101,000 | ~67,000 |
+| 2026-12 (to 22 Dec) | ~102,000 | ~67,000 |
 
 The cloud share of stated-host battles grew from about 8% in October to about 40% in December. Not counted:
 battles that never got a report, battles in CI tests, and live RoboRumble battles. A re-rendered report can count
@@ -47,14 +47,14 @@ twice, so read the totals as a close estimate, not a ledger.
 
 ## Merged PRs
 
-2,285 PRs have merged to master (first-parent history, 2026-05-06 to 2026-12-22). Each is placed in one bucket by
+2,287 PRs have merged to master (first-parent history, 2026-05-06 to 2026-12-22). Each is placed in one bucket by
 the files it touched, taking the first match from the top:
 
 | Bucket | PRs |
 |---|---:|
-| Hadur's own source (`hadur-core`, `hadur-robot`): lines, levers, fixes, releases | 504 |
+| Hadur's own source (`hadur-core`, `hadur-robot`): lines, levers, fixes, releases | 505 |
 | Other robots' source (Deise, Eveimear, JayLexi, Saor, Sepia, Sanara, Sanaro, Kaizen) | 41 |
-| Bench tooling and cards (`hadur-bench`) | 659 |
+| Bench tooling and cards (`hadur-bench`) | 660 |
 | Results PRs (`docs/bench`, `data`) | 609 |
 | Docs, ledger rows, README | 469 |
 | Unclassified | 3 |
