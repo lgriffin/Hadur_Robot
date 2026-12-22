@@ -7,7 +7,7 @@ free-for-alls, a five-robot team entry, and a core that has no idea it is inside
 **Hadur 3.27 is ranked 1st of 1,219 in the RoboRumble 1v1** (95.30 APS, PWIN 100, its best ever), 2nd of 48 in the
 TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 7th of 416 in the MeleeRumble (3.25, 69.67), the highest-ranked
 robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
-of them 1st in their rumbles (Sanaro joint 1st). All of it was designed, written, tested and tuned by AI
+of them have ranked 1st in their rumbles. All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
 ## In homage to Deep7
