@@ -42,7 +42,7 @@ Last updated 21 Dec 2026 (C11: team entry added).
 | [C8](#c8-per-robot-lines-and-the-beepboop-wall-bump-drive) | Per-robot lines and the BeepBoop-only wall-bump drive | paid, ongoing |
 | [C9](#c9-load-and-skipped-turns) | Load and skipped turns (live below bench) | partly paid |
 | [C10](#c10-own-bullet-cover-our-shots-stop-fewer-on-course-enemy-bullets) | Own-bullet cover: our shots stop fewer on-course enemy bullets than BeepBoop's | open, design untried |
-| [C11](#c11-team-the-last-member-plays-the-default-duel) | Team: the last member plays the default duel | open, first lever null |
+| [C12](#c12-team-the-last-member-plays-the-default-duel) | Team: the last member plays the default duel | open, first levers null |
 | [C11](#c11-team-where-hadurteam-loses-share) | Team: where HadurTeam loses share, by opposing team | open, approach design untried |
 
 ---
@@ -1445,7 +1445,7 @@ close band: more of their guns stand inside 200 px of our members than ours stan
 
 ---
 
-## C11. Team: the last member plays the default duel
+## C12. Team: the last member plays the default duel
 
 **Statement.** When one member of our team is left against the enemy team, it hands over to the duel, but every
 per-opponent config line is read only in a battle that starts with one enemy (`DuelController`, `enemiesTotal <= 1`),
@@ -1460,6 +1460,8 @@ Each of the five fields five copies of one solo robot, and the 1v1 table has lin
 | Lever | When, where | Result | Reading |
 |---|---|---|---|
 | TMODE-67 `tmend`: the last member, with no teammate alive and one enemy left, plays that robot's 1v1 config line (the reference drive pair, power and gun lines); off by default, ablation suffix en | 22 Dec, cloud, constant 3272413, 12 rounds | pilot v master, 6 seeds a team, 60 battles: OgiTeam -2.2 +- 10.9, CombatTeam +2.5 +- 6.8, FirestarterTeam -1.2 +- 8.0, ShadowTeam -0.0 +- 7.0, AlephTeam -1.6 +- 6.8 pp share; skipped turns 213/318/332/255/184 v 84/292/128/149/113 | NO SIGNAL at this size, not credited. A wire check (TEND records, 2 battles) shows the line applying on ShadowTeam and not on AlephTeam, which has no pair line, so the gate works but a team's last-member duel is 130-360 ticks of a 1000-tick round and one line is a small share of the round. Skipped turns rise where the pair runs |
+| `tmend` with the 1v1 pair line (`mov.ref=1,mov.ref-aim=1`) written under version-free names on all five teams, so Aleph, which has none in 1v1, and the versioned Firestarter and Shadow lines are all matched | 22 Dec, cloud, constant 3272413, 12 rounds, 6 seeds a team from 42000, 60 battles, v master in the same run | pp share v master: OgiTeam -1.4 +- 12.0, CombatTeam +3.9 +- 7.7, FirestarterTeam +2.7 +- 7.6, ShadowTeam -3.2 +- 9.1, AlephTeam +0.9 +- 10.5; all five +0.6 +- 3.3 | NO SIGNAL, not credited; the version-key mismatch of the first row is not what held it back |
+| `tmend` with `pow.cap=1.1` on all five (keeps energy for the endgame) | 22 Dec, same run shape, seeds from 42000, 60 battles | OgiTeam +1.5 +- 4.9, CombatTeam +1.9 +- 5.1, FirestarterTeam +1.5 +- 9.5, ShadowTeam +1.3 +- 6.4, AlephTeam -1.6 +- 5.4; all five +0.9 +- 2.2 | NO SIGNAL at 6 seeds (four of five teams positive); not credited. A lock needs 12+ fresh seeds v master and its A/A copy |
 
-**Status.** Open. First lever null, parked pending design: an Aleph-class line (none exists in 1v1), power and gun lines tried one at a time on
+**Status.** Open. First levers null, parked pending design: an Aleph-class line (none exists in 1v1), power and gun lines tried one at a time on
 the five teams, and the pair's turn cost in a battle of ten robots, before any more seeds on the pair.
