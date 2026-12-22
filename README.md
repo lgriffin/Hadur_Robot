@@ -28,15 +28,9 @@ The server still flags the rankings as not stable, because stelo.NeuroVortex 1.2
 
 ![Bot details of hadur117.Hadur 3.27 in the RoboRumble: APS 95.30, PWIN 100.00, 1,218 pairings, 2,832 battles](docs/img/live-3.27-botdetails.png)
 
-**3.26 was released on 2026-12-09** for the 1v1 rumble. Its settled live read on 2026-12-10 (02:16 UTC, after all 1,217 fightable pairings were in and the live client had stopped) is **2nd of 1,218 at 94.17 ± 0.13** (1,217 pairings, 3,551 battles), 0.65 behind kc.mega.BeepBoop at 94.82 and 1.34 ahead of DrussGT 3.1.20 in 3rd at 92.83 ([live notes](docs/bench/live-3.26.md); pages saved in [data/rumble/pages/](data/rumble/pages/)). The team and melee entries below are still 3.25.1 and 3.25.
-
-Live read of every Hadur entry on 2026-12-22 (1v1 at 21:05 UTC, melee at about 17:30 UTC, team as last fought on 2026-11-27; the team page is stable) ([live notes](docs/bench/live-3.27.md); pages saved in [data/rumble/pages/](data/rumble/pages/)):
-
-| Rumble | Entry | Rank | APS | Pairings | Battles |
-|---|---|---|---|---|---|
-| 1v1 | `hadur117.Hadur 3.27` | **1st of 1,219** | **95.30** ± 0.14 | 1,218 | 2,832 |
-| Team | `hadur117.HadurTeam 3.25.1` | **2nd of 48** | **85.77** ± 0.42 | 47 | 265 |
-| Melee | `hadur117.Hadur 3.25` | **9th of 413** | **69.60** ± 0.21 | 412 | 1,510 |
+| Rumble | Entry | Rank | APS | PWIN | Pairings | Battles |
+|---|---|---|---|---|---|---|
+| 1v1 | `hadur117.Hadur 3.27` | **1st of 1,219** | **95.30** ± 0.14 | **100.00%** | 1,218 | 2,832 |
 
 Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and its saved pages in
 [data/rumble/](data/rumble/).
