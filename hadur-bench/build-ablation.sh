@@ -1169,12 +1169,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}lp" ;;
         mlpool)
             # MMOVE-40: the lane price (mlpath) over a spread rerank set: the reranked destinations are at least 0.6 rad
-            # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lo.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_POOL = false;" "public static final boolean LANE_POOL = true;"
-            version="${version}lo" ;;
+            version="${version}lq" ;;
         mlready)
             # MMOVE-39: the time-resolved lane price (mlpath) with each shooter's shots timed from its last seen shot
             # and its gun cooling, in place of six uniform fire ticks. Duel and team fixtures bit for bit. Suffix lr.
