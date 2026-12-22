@@ -34,3 +34,14 @@ aa 51, mt 56, td 9.
 
 Reading: the pairing is about 50 on the bench, consistent with the live 49.4. The shipped lines are worth 8 to 14 points here.
 No existing lever beats master and its A/A copy; the 0.2 and 0.5 power caps harm. Ledger C6 has the row.
+
+## Head-on exposure and the pair line (later the same night)
+
+Truth logs on master: 64% of the damage taken is heavy shots fired head-on. Master is hit on 19.0% of DumDum 1.6's heavy shots
+(aa 16.4%) and 45% of them arrive at our lateral speed under 2.5. With the reference-pair line dropped (arm dp) the heavy-shot hit
+rate is 6.0% and the low-lateral share 23%, round wins rise from 17 to 21 of 35, and bullet damage dealt falls from 1,383 to 986
+(the reference aim goes with the line).
+
+Share points v c / v aa (95% low end): dp +2.5 (-5.7) / +5.3 (-5.5) on 12 seeds from 2920000; +4.1 (-2.5) / +6.8 (-4.2) on 12 from 2940000;
+pooled 23 +3.28 (-1.93) / +4.31 (-3.56). Own-gun levers on top of dp, second 12 seeds: peak-k 5 -0.7 / -1.2, peak-k 7 +1.8 / +1.1,
+cover +2.9 / +2.0. None clears; PC card `hadur-bench/plans/pc-dd16.queue` runs c, aa, dp and dp plus cover on 96 seeds.
