@@ -1282,6 +1282,8 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}nk"
             sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
             edit "$trisk" "static final double BREAK_STEP = 220;" "static final double BREAK_STEP = 350;"
+            # BREAK_STEP is shared by every BREAK user, Polylunar's members included: fight this arm on Nightmare only.
+            grep -q 'ustimaw.Nightmare", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmnbreak did not apply" >&2; exit 1; }
             ;;
         tmnobreak)
             # TMODE-67 off (team only): BREAK, which ships in Polylunar's five table entries, is taken out of them, GANG with it. Suffix nb.
