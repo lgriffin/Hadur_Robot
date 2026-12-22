@@ -213,6 +213,7 @@
 #         energy fires at most 0.5 (lc). Off on master.
 #   tmlead (team only) TMODE-69: power x1.25 with more members than enemies left, x0.75 with fewer. Suffix ld.
 #   tmfar (team only) TMODE-71: hold fire at a target farther than 450 px. Suffix fh.
+#   tmrerank (team only) TMODE-72: the dodge drives 40 candidates for every wave, not 12. Suffix rr.
 #   tmlog (team only) TMODE-70: a TE record every 25 ticks (own energy, enemies left, mates). Suffix tl.
 #   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
 #         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
@@ -1397,6 +1398,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # TMODE-71: a member holds fire at a target farther than 450 px. Suffix fh.
             version="${version}fh"
             edit "$modes" "public static final double FAR_HOLD = 0;" "public static final double FAR_HOLD = 450;"
+            ;;
+        tmrerank)
+            # TMODE-72: the dodge drives 40 candidates for every wave, not 12 (bench only). Suffix rr.
+            version="${version}rr"
+            edit "$dodge" "static final int RERANK = 12;" "static final int RERANK = 40;"
             ;;
         tmlog)
             # TMODE-70 telemetry on: TE records every 25 ticks. Suffix tl.
