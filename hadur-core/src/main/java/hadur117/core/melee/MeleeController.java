@@ -579,7 +579,8 @@ public class MeleeController {
             power = Math.min(power, Math.max(MeleeEnergyPolicy.MIN_POWER, TeamModes.LOW_FIRE_POWER));
             lowHold = TeamModes.LOW_FIRE_POWER <= 0;
         }
-        boolean hold = lowHold || target.age(s.time) > MAX_FIRE_AGE
+        boolean farHold = onTeam && TeamModes.FAR_HOLD > 0 && target.distance(s.me) > TeamModes.FAR_HOLD;
+        boolean hold = lowHold || farHold || target.age(s.time) > MAX_FIRE_AGE
             || s.energy < MeleeEnergyPolicy.MIN_OWN_ENERGY
             || s.energy <= power + 0.1;
         c.firePower = hold ? 0 : power;

@@ -145,6 +145,8 @@ public final class TeamModes {
     public static final double LEAD_SCALE = 0;
     /** TMODE-70 telemetry: a TE record every 25 ticks (own energy, enemies left, teammates alive). Records only. */
     public static final boolean ENERGY_LOG = false;
+    /** TMODE-71: a team member holds fire at a target farther than this many pixels (long shots miss most and spend the team's energy); 0 is off. */
+    public static final double FAR_HOLD = 0;
 
     /**
      * TMODE-67: the last member of a team, alone against the last enemy, plays the 1v1 config line of that
