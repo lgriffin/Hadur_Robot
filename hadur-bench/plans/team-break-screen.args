@@ -1,0 +1,31 @@
+# PC card pc-team-break (BENCH-513): the screen, arm @A@ (aa, master with BREAK, or bb, its A/A copy) on Polylunar, 24 seeds from 4340000, 12 rounds, against nb (BREAK taken out of master). Template: the card's prep writes the work copy with @V@ and @A@.
+--team
+true
+--seeds
+24
+--seed-base
+4340000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+auto
+--set
+plans/team-break-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@@A@.jar
+--robot
+hadur117.HadurTeam @V@@A@
+--member
+hadur117.Hadur
+--out
+work/team-break-@V@-@A@
+--report
+../docs/bench/local/team-break-@A@.md
+--baseline
+bisect/hadur117.HadurTeam_@V@nb.jar
+--baseline-robot
+hadur117.HadurTeam @V@nb
