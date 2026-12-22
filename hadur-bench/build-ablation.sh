@@ -207,6 +207,7 @@
 #         build before MOMENTUM shipped (FORCE_MOMENTUM, and Mode.MOMENTUM off every shipped entry). Suffix nmo.
 #   tmlowhold / tmlowcap (team only) TMODE-68: a member with a living teammate and under 15 energy holds fire (lh) / under 30
 #         energy fires at most 0.5 (lc). Off on master.
+#   tmlead (team only) TMODE-69: power x1.25 with more members than enemies left, x0.75 with fewer. Suffix ld.
 #   tmnolast (team only) TMODE-47 off: with one enemy left each member hands over to the duel,
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
@@ -1284,6 +1285,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}lc"
             edit "$modes" "public static final double LOW_FIRE_ENERGY = 0;" "public static final double LOW_FIRE_ENERGY = 30;"
             edit "$modes" "public static final double LOW_FIRE_POWER = 0;" "public static final double LOW_FIRE_POWER = 0.5;"
+            ;;
+        tmlead)
+            # TMODE-69: power scaled by the member-count lead. Suffix ld.
+            version="${version}ld"
+            edit "$modes" "public static final double LEAD_SCALE = 0;" "public static final double LEAD_SCALE = 0.25;"
             ;;
         tmnoclose)
             # TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE shipped. Suffix ncl.

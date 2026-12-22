@@ -134,6 +134,8 @@ public final class TeamModes {
     public static final double LOW_FIRE_ENERGY = 0;
     /** TMODE-68: the most a member below {@link #LOW_FIRE_ENERGY} fires; 0 holds fire. */
     public static final double LOW_FIRE_POWER = 0;
+    /** TMODE-69: power is scaled by 1 + LEAD_SCALE when the team has more members than the enemies left, and 1 - LEAD_SCALE when fewer; 0 is off. */
+    public static final double LEAD_SCALE = 0;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 

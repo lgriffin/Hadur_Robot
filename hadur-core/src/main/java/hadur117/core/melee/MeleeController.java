@@ -542,6 +542,14 @@ public class MeleeController {
         double power = Math.min(aim.power, MeleeEnergyPolicy.killPower(target.energy));
         // TMODE-68: a member with a living teammate and little energy fires at most LOW_FIRE_POWER (0: not at all),
         // so the shots do not spend the life a hit would take. Off in the shipped build (LOW_FIRE_ENERGY 0).
+        // TMODE-69: fire harder when the team has more members alive than the enemies left, softer when fewer.
+        if (onTeam && TeamModes.LEAD_SCALE > 0) {
+            int lead = s.teammates.size() + 1 - s.others;
+            if (lead != 0) {
+                double scaled = power * (lead > 0 ? 1 + TeamModes.LEAD_SCALE : 1 - TeamModes.LEAD_SCALE);
+                power = Math.min(3.0, Math.max(MeleeEnergyPolicy.MIN_POWER, scaled));
+            }
+        }
         boolean lowHold = false;
         if (onTeam && TeamModes.LOW_FIRE_ENERGY > 0 && !s.teammates.isEmpty() && s.energy < TeamModes.LOW_FIRE_ENERGY) {
             power = Math.min(power, Math.max(MeleeEnergyPolicy.MIN_POWER, TeamModes.LOW_FIRE_POWER));
