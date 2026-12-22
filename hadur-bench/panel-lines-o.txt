@@ -1,0 +1,2 @@
+# BENCH-514 pc-lines-o: the robot of the PointInLineRRAL pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+sheldor.micro.PointInLineRRAL 1.0 | lineso | sheldor.micro.PointInLineRRAL_1.0.jar
