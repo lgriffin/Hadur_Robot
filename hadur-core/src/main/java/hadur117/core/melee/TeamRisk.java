@@ -90,6 +90,10 @@ final class TeamRisk {
     static final double HUNT_RADIUS = 350;
     /** TMODE-42: HUNT's place with CLOSE, px from the prey. */
     static final double HUNT_CLOSE = 250;
+    /** TMODE-69, HOLD: HUNT's place, px from the prey, while the round is younger than {@link #HOLD_TICKS}. */
+    static final double HOLD_RADIUS = 500;
+    /** TMODE-69, HOLD: ticks of a round the members keep {@link #HOLD_RADIUS} before closing to the usual place. */
+    static final long HOLD_TICKS = 400;
 
     /**
      * TMODE-21, TMODE-22: the weight of a shot's one virtual bullet against a team that aims
@@ -165,13 +169,19 @@ final class TeamRisk {
         return modes.contains(TeamModes.Mode.NEAR);
     }
 
+    /** TMODE-67: how far from the enemies' centre the break-off place lies. */
+    static final double BREAK_STEP = 220;
+    /** TMODE-67: the break-off place is kept this far inside the walls. */
+    static final double BREAK_MARGIN = 60;
+
     /**
      * TMODE-3, TMODE-4: the point a team member is drawn to, or null. With
      * {@link TeamModes.Mode#FINISH}, one enemy left by the engine's count ({@code others} less
      * the teammates in view), seen lately, and at least {@link #FINISH_ENERGY}, that enemy, to
      * {@link #FINISH_FLOOR}: early in a round the tracker holds only the enemies scanned so far. Else with {@link TeamModes.Mode#GANG}: when
      * {@link #GANG_SIZE} enemies are within {@link #GANG_RANGE} of Hadur, its nearest teammate;
-     * when they are of a teammate, the nearest such teammate, to {@link #HELP_FLOOR}.
+     * when they are of a teammate, the nearest such teammate, to {@link #HELP_FLOOR}. With {@link TeamModes.Mode#BREAK} (TMODE-67), before the hunt place: when {@link #GANG_SIZE} enemies are
+     * within {@link #GANG_RANGE} of Hadur, a place {@link #BREAK_STEP} from their centre, away from them.
      */
     static Pull pull(Point2D.Double me, double energy, int others, List<EnemyInfo> enemies, long now,
                      List<Roster.Mate> mates, Set<TeamModes.Mode> modes) {
@@ -181,6 +191,13 @@ final class TeamRisk {
     /** As above, with {@code name} this member's name for TMODE-13's order (null: first). */
     static Pull pull(Point2D.Double me, String name, double energy, int others, List<EnemyInfo> enemies,
                      long now, List<Roster.Mate> mates, Set<TeamModes.Mode> modes) {
+        return pull(me, name, energy, others, enemies, now, mates, modes, null);
+    }
+
+    /** As above, with {@code field} the battlefield TMODE-67's break-off place is kept inside (null: not clamped). */
+    static Pull pull(Point2D.Double me, String name, double energy, int others, List<EnemyInfo> enemies,
+                     long now, List<Roster.Mate> mates, Set<TeamModes.Mode> modes,
+                     hadur117.core.physics.BattleField field) {
         // TMODE-47: under LAST the members close on the one enemy left as FINISH would.
         if (modes.contains(TeamModes.Mode.LAST) && others == 1 && enemies.size() == 1
                 && enemies.get(0).age(now) < CAP_MAX_AGE && energy >= FINISH_ENERGY) {
@@ -190,10 +207,45 @@ final class TeamRisk {
                 && enemies.get(0).age(now) < CAP_MAX_AGE && energy >= FINISH_ENERGY) {
             return new Pull(enemies.get(0).location, FINISH_FLOOR, FINISH_PULL);
         }
+        // TMODE-67: a member with GANG_SIZE enemies inside GANG_RANGE steps away from them, before the hunt place is read.
+        if (modes.contains(TeamModes.Mode.BREAK) && enemiesNear(me, enemies, now) >= GANG_SIZE) {
+            double cx = 0, cy = 0;
+            int k = 0;
+            for (EnemyInfo e : enemies) {
+                if (e.age(now) < CAP_MAX_AGE && e.location.distance(me) <= GANG_RANGE) {
+                    cx += e.location.x;
+                    cy += e.location.y;
+                    k++;
+                }
+            }
+            cx /= k;
+            cy /= k;
+            double dx = me.x - cx;
+            double dy = me.y - cy;
+            if (Math.hypot(dx, dy) < 1) {
+                // Enemies on both sides: the centre is the member itself. Leave toward the middle of the field (or +x without one).
+                dx = field != null ? field.width / 2 - me.x : 1;
+                dy = field != null ? field.height / 2 - me.y : 0;
+                if (Math.hypot(dx, dy) < 1) {
+                    dx = 1;
+                    dy = 0;
+                }
+            }
+            double d = Math.hypot(dx, dy);
+            double bx = me.x + dx / d * BREAK_STEP;
+            double by = me.y + dy / d * BREAK_STEP;
+            if (field != null) {
+                bx = Math.max(BREAK_MARGIN, Math.min(field.width - BREAK_MARGIN, bx));
+                by = Math.max(BREAK_MARGIN, Math.min(field.height - BREAK_MARGIN, by));
+            }
+            return new Pull(new Point2D.Double(bx, by), 0, GANG_PULL);
+        }
         if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {
             // TMODE-42: CLOSE brings the place in; TMODE-60: NEAR brings it nearer still.
             double radius = near(modes) ? HUNT_NEAR
                 : modes.contains(TeamModes.Mode.CLOSE) ? HUNT_CLOSE : HUNT_RADIUS;
+            // TMODE-69: HOLD keeps the members out at HOLD_RADIUS while the round is young, so they close as a pack.
+            if (modes.contains(TeamModes.Mode.HOLD) && now < HOLD_TICKS) radius = HOLD_RADIUS;
             Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius);
             // TMODE-59: TIGHT, while it plays, draws the member to its place at full strength.
             double strength = tight(modes, TeamModes.TIGHT_ON) ? HUNT_TIGHT_PULL : HUNT_PULL;

@@ -25,6 +25,8 @@ public final class TeamModes {
     public enum Mode {
         /** TMODE-3: a member near two or more enemies is drawn to a teammate; a free one to a ganged teammate. */
         GANG,
+        /** TMODE-67: a member with two or more enemies inside 250 px steps 220 px away from them instead of closing on a teammate (Polylunar). */
+        BREAK,
         /** TMODE-4: against the last enemy, with energy to spare, close in. */
         FINISH,
         /** TMODE-9: the teammates' bullets in flight count as danger, as an enemy's do (CombatTeam). */
@@ -74,6 +76,11 @@ public final class TeamModes {
          * (ablation tmquarters).
          */
         QUARTERS,
+        /**
+         * TMODE-69, opening hold: HUNT's place is {@link TeamRisk#HOLD_RADIUS} px from the prey for the first
+         * {@link TeamRisk#HOLD_TICKS} ticks of a round, then the usual place. Off in the shipped build (ablation tmhold).
+         */
+        HOLD,
         /**
          * TMODE-47, last enemy: with one enemy left and a teammate alive the members keep the
          * melee role (spacing, teammates' bullets, PATH, DODGE) instead of each handing over to
@@ -136,6 +143,14 @@ public final class TeamModes {
     public static final double LOW_FIRE_POWER = 0;
     /** TMODE-69: power is scaled by 1 + LEAD_SCALE when the team has more members than the enemies left, and 1 - LEAD_SCALE when fewer; 0 is off. */
     public static final double LEAD_SCALE = 0;
+    /** TMODE-70 telemetry: a TE record every 25 ticks (own energy, enemies left, teammates alive). Records only. */
+    public static final boolean ENERGY_LOG = false;
+
+    /**
+     * TMODE-67: the last member of a team, alone against the last enemy, plays the 1v1 config line of that
+     * enemy's robot (ablation tmend turns it on). Off in the shipped build; duel and melee never read it.
+     */
+    public static final boolean FORCE_END_LINES = false;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 
@@ -254,11 +269,11 @@ public final class TeamModes {
         t.put("mn.nano.perceptual.Impact", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack4 (PR #1042): the default modes with QUARTERS against Polylunar, +1.6 ± 2.6 on 24 seeds and
         // +3.3 ± 1.8 on 48 cloud seeds, and against TeamDeathTeam, +1.4 ± 1.2 (+1.3 ± 1.3 after the A/A).
-        t.put("ags.polylunar.Charon", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Europa", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Io", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Luna", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Phobos", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Charon", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Europa", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Io", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Luna", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Phobos", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         t.put("amz.TeamDeath", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         // pc-team-noconcord (PR #538), 24 fresh seeds: CONCORD off (TMODE-35), OgiTeam +4.2 ± 3.0,
         // CombatTeam +2.6 ± 3.8, FirestarterTeam +1.7 ± 3.3; +0.24 ± 0.16 APS with NightmareTeam.

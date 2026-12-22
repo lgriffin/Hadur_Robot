@@ -1,5 +1,5 @@
 # pc-lines-e (BENCH-493): the aim pair on six robots that score 85 to 97 against the live release and held the cloud lock on 12 fresh seeds with the radar fix on master, three arms, 24 seeds.
-# Arms (plans/pc-lines-e.arms): c master 3.26 (with its own lines for these robots), aa its A/A copy, ln = the lines of plans/linese-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on FretNano 1.1, BlueBerry 0.5, Kuramatron 1.0, TheoryOfEverything 1.2.1, MoggFanatic 0.2 and Splinter 1.2 (config lines for one robot merge, so the pair is laid over master's own lines).
+# Arms (plans/pc-lines-e.arms): c master 3.27 (with its own lines for these robots), aa its A/A copy, ln = the lines of plans/linese-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on FretNano 1.1, BlueBerry 0.5, Kuramatron 1.0, TheoryOfEverything 1.2.1, MoggFanatic 0.2 and Splinter 1.2 (config lines for one robot merge, so the pair is laid over master's own lines).
 # Panel: panel-lines-e.txt (6 robots), 24 seeds from 2630000, 35 rounds, no truth logs: 6 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C9): the 4-seed screen of the pair over robots that already carry lines left 23 robots within about two points of master either way, too close for four seeds to call, and it ran while the cloud pair arm still lost a whole round 0 in about 5% of its battles (ledger C9, RADAR-2, fixed on master). The 23 were run on the fixed master (engine 1.13.0, 12 fresh seeds from 2599000, c / aa / pair, 828 battles); five hold v master and v its A/A copy (cloud, share points, 90% low ends): FretNano +2.29 (+1.41) / +2.47 (+1.22); BlueBerry +1.73 (+0.50) / +1.42 (+0.45); Kuramatron +1.43 (+0.61) / +0.77 (+0.13); TheoryOfEverything +1.47 (+0.03) / +1.77 (+0.19); MoggFanatic +0.99 (+0.08) / +0.87 (+0.06). Splinter held the same bar in the rerun of fourteen lock non-holders (12 fresh seeds from 2598000): +3.17 (+1.54) / +1.73 (+0.34). The 23 as a group are level (+0.06 v master, -0.14 v the A/A copy) and some low ends sit just above zero, so the six are picks from 12-seed reads: the cloud runs select them and only this 24-seed PC run can bank a line. The pair arm skipped 35.6 turns a battle on cloud against 3.7 for master, most of them in the opening of round 0 (ledger C9); the scan halts if the line arm alone averages 60 a battle. A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-e --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-e

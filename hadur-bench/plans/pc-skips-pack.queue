@@ -1,0 +1,47 @@
+# pc-skips-pack (BENCH-512): the skipped turns of master's pair lines after two load fixes with identical answers, the pattern model's one-pass search (REF-23) and the reference tree's packed leaves (REF-24), read against master as it was before them.
+# Arms (plans/pc-skips-pack.arms): c master 3.27, aa its A/A copy and pf = master as it was before the two fixes (built from commit 6ceb272f47d2318f84f7d98e5566db9a37a04c1c, the parent of the commit that brought the two fixes to master; prep checks that it has neither fix and carries the same version, with a line master already carries so the jar builds the same way). Panel panel-skips-pack.txt (14 robots: the twelve pair-line robots of pc-lines-n's second scan, and Neuromancer 7.12 and DrussGT 3.1.20, whose power lines make the longest battles), 8 seeds from 3680000: 14 x 3 x 8 = 336 battles. Here c is the changed master and pf the control: the read gives pf v c and v aa (score) and skipped turns a battle by arm and by robot.
+# Plus 248 live-match battles; the capped DrussGT battles last 300,000 turns, allow about 3 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9): a line is kept only with fewer than 60 skipped turns a battle on this machine, and on 21 Dec Roborio 1.2.4 read 72 on master with the panel at 28.6. A profile put the ported aim's cost on its neighbour search, 1.1 to 1.2 ms on each of the three aiming ticks before a shot: with 200 neighbours in 20 dimensions the search visits nearly every leaf and spent its time fetching points scattered in memory. Master now keeps each leaf's coordinates once more in one array for the search, and finds the pattern model's matches in one pass; both return what the old code returned (unit tests entry for entry). On cloud at the live turn time, 8 seeds, two battles at a time, skipped turns a battle master-before / its copy / master-after: Roborio 124.2 / 115.0 / 41.0, DrussGT with the cap 61.0 / 49.4 / 33.6, Neuromancer with the ported power 57.6 / 43.2 / 24.5; score level.
+#
+# Skips: the read prints each arm's skipped turns a battle over the panel and on each robot. The card earns no credit: it checks that the fixes leave the score level (pf v c inside the A/A band) and shows the skip count this machine reads after them.
+# Count rule: the read stops, and no results PR opens, unless each arm has at least 103 of its 112 battles finished.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 300+ skipped
+# turns a battle over the last 24 battles (Domogled alone skips over 400) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the two fixes):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-skips-pack --fresh
+#
+set V = 3.27
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-skips-pack
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'packedDist' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java && test -f ../hadur-robot/src/main/java/hadur117/ref/move/models/PrefixSearch.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && ! git show 6ceb272f47d2318f84f7d98e5566db9a37a04c1c:hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java | grep -q 'packedDist' && ! git cat-file -e 6ceb272f47d2318f84f7d98e5566db9a37a04c1c:hadur-robot/src/main/java/hadur117/ref/move/models/PrefixSearch.java 2>/dev/null && git show 6ceb272f47d2318f84f7d98e5566db9a37a04c1c:hadur-robot/pom.xml | grep -q "<robot.release>${V}</robot.release>" && CONFIG=plans/linesn-pf-lines.txt CONFIG_SUFFIX=qpf bash ./build-ablation.sh --ref 6ceb272f47d2318f84f7d98e5566db9a37a04c1c cfglist && test -f bisect/hadur117.Hadur_${V}qpf.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-skips-pack.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-skips-pack-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-skips-pack-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-skips-pack.txt --seeds 8 --seed-base 3680000 --arms plans/pc-skips-pack.arms --out ${W}-scan --label pc-skips-pack --shuffle-jobs
+  after: livematch
+  watch: field=14
+  stop: fails 30
+  stop: dead 8
+  stop: skips 300 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) if ($i=="ok") o=i; next} $o=="true"{n[$1]++} END{c=0; for (a in n) {c++; if (n[a] < 103) exit 1}; exit !(o && c == 3)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-skips-pack-arms.tsv.gz && { python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-skips-pack-multiarm.md || python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-skips-pack-multiarm.md; } && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1]++; s[$1]+=$k; m[$1 " v " $p]++; t[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle over the panel\n", a, s[a]/n[a]; for (a in m) printf "%s skips %.1f a battle (limit 60: %s)\n", a, t[a]/m[a], (t[a]/m[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-skips-pack-skips.txt && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms pf --out ${OUT}/pc-skips-pack-per-robot-pf.md --out-tsv ${OUT}/pc-skips-pack-per-robot-pf.tsv && awk -F"\t" 'NR==1 || $1 == "c" || $1 == "pf"' ${W}-scan/arms.tsv > ${W}/pf-vc.tsv && awk -F"\t" -v OFS="\t" 'NR==1 || $1 == "aa" || $1 == "pf" {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/pf-vaa.tsv && for k in vc vaa; do python3 tools/per_robot.py ${W}/pf-$k.tsv --arms pf --out ${OUT}/pc-skips-pack-per-robot-pf-$k.md --out-tsv ${OUT}/pc-skips-pack-per-robot-pf-$k.tsv || exit 1; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-skips-pack-results "Skipped turns of master's pair lines after the one-pass pattern search and the packed leaves, against master before them on fourteen robots" ${OUT}/pc-skips-pack-livematch.md ${OUT}/pc-skips-pack-multiarm.md ${OUT}/pc-skips-pack-skips.txt ${OUT}/pc-skips-pack-per-robot-pf.md ${OUT}/pc-skips-pack-per-robot-pf.tsv ${OUT}/pc-skips-pack-per-robot-pf-vc.md ${OUT}/pc-skips-pack-per-robot-pf-vc.tsv ${OUT}/pc-skips-pack-per-robot-pf-vaa.md ${OUT}/pc-skips-pack-per-robot-pf-vaa.tsv ${OUT}/pc-skips-pack-arms.tsv.gz
+  after: read

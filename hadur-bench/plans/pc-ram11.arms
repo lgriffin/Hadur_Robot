@@ -1,4 +1,4 @@
 # BENCH-248 pc-ram11: master (c), its A/A copy (aa) and rcl, master with the RAM-11 line on every panel robot.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-rcl | hadur117.Hadur 3.26rcl | bisect/hadur117.Hadur_3.26rcl.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+rcl | hadur117.Hadur 3.27rcl | bisect/hadur117.Hadur_3.27rcl.jar

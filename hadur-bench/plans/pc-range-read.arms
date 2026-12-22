@@ -1,4 +1,4 @@
-# pc-range-read (BENCH-420) arms: master 3.26, its A/A copy (aa) and BeepBoop 2.0 played whole, as bench subjects. No robot changes.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+# pc-range-read (BENCH-420) arms: master 3.27, its A/A copy (aa) and BeepBoop 2.0 played whole, as bench subjects. No robot changes.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
 bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar

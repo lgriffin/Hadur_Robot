@@ -1,5 +1,5 @@
 # pc-gun-pass (BENCH-463): the pass rule as our own gun (GUN-43 gun.pass=1) on eight robots, three arms, 24 seeds.
-# Arms (plans/pc-gun-pass.arms): c master 3.26, aa its A/A copy, gp = gun.pass=1 on each robot (plans/gunpass-gp-lines.txt), laid over master's own lines for it.
+# Arms (plans/pc-gun-pass.arms): c master 3.27, aa its A/A copy, gp = gun.pass=1 on each robot (plans/gunpass-gp-lines.txt), laid over master's own lines for it.
 # Panel: panel-gun-pass.txt (8 robots), 24 seeds from 2430000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 2 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): our full-power shots hit R5 5.6 to 6.3% while its shots hit us 8%, and every power cut on it lost, so the open side is our hit rate. With the knob our hit rate on R5 rises to 9.3% (tiny) and 6.7% (full power) from 8.3 and 6.1%; share over 32 cloud seeds +2.32 v c (low end +0.20) and +5.22 v aa (low +3.33). On the 52-robot surfed-learner screen pool the knob is not a field-wide gun (pool gate not met), so it is carded per robot: the pool's leads rerun on 16 fresh seeds from 2425001 give WaveSurferPG +2.95 (low +1.68) v c and +1.70 (+0.50) v aa, Durandal +3.31 (+1.23) / +2.11 (0.00), DemonicRage +4.96 (+2.07) / +2.21 (-0.09), AdvancedEFD +4.16 (+1.70) / +1.94 (-0.31), HadMatter +2.47 (-0.01) / +2.43 (-0.36). A second screen on 52 more pool robots was flat as a pool; its leads rerun on 16 fresh seeds from 2427001 give Boque +6.22 (+3.96) / +3.56 (+1.54) and Foilist +3.74 (+1.67) / +2.75 (+0.35). A line is banked only for a robot that holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-gun-pass --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gun-pass

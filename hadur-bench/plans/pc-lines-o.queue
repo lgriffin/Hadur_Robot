@@ -1,0 +1,46 @@
+# pc-lines-o (BENCH-514): the aim pair with the ported bullet power on PointInLineRRAL 1.0, three arms, 24 seeds.
+# Arms (plans/pc-lines-o.arms): c master 3.27 (no line for this robot), aa its A/A copy, ln = the line of plans/lineso-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`, laid over master's own lines).
+# Panel: panel-lines-o.txt (1 robot), 24 seeds from 3700000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): of the 40 lowest-scoring robots that no earlier map read, the reference leads master and its A/A copy on fresh seeds on this one alone (+2.9 / +2.8 over 6 seeds). Master wins 99% of the rounds either way; the reference deals 40 damage a round to master's 36 and takes 10 to master's 12, in rounds 45 turns shorter. The aim pair alone missed its lock (+1.6, low end under zero); with the ported bullet power on top, the reference's whole drive, aim and power, the line reads +1.98 (90% low +1.12) v master and +1.96 (+0.47) v its A/A copy on 12 cloud seeds, then +3.17 (+0.58) / +2.00 (+0.64) on 12 fresh seeds. Skips on cloud 8 a battle v 3 on master.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the three arms has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-o --fresh
+#
+set V = 3.27
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-o
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'sheldor.micro.PointInLineRRAL 1.0"' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lineso-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-o.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-o-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-o-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-o.txt --seeds 24 --seed-base 3700000 --arms plans/pc-lines-o.arms --out ${W}-scan --label pc-lines-o --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) if ($i=="ok") o=i; next} $o=="true"{n[$1]++} END{exit !(o && n["c"] >= 22 && n["aa"] >= 22 && n["ln"] >= 22)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-o-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-lines-o-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-o-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-o-per-robot-$a.md --out-tsv ${OUT}/pc-lines-o-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-o-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-o-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-o-results "The aim pair with the ported bullet power on PointInLineRRAL, v master and its A/A copy" ${OUT}/pc-lines-o-livematch.md ${OUT}/pc-lines-o-multiarm.md ${OUT}/pc-lines-o-per-robot-ln.md ${OUT}/pc-lines-o-per-robot-ln-vc.tsv ${OUT}/pc-lines-o-per-robot-ln-vaa.tsv ${OUT}/pc-lines-o-arms.tsv.gz ${OUT}/pc-lines-o-skips.txt
+  after: read

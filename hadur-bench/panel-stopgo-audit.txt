@@ -1,4 +1,4 @@
-# POISON-2 stop-go audit (BENCH-373): the 90 opponents with a stop-and-go table entry (ShieldTableData.stopGos, stopGoShifts) on master 3.26
+# POISON-2 stop-go audit (BENCH-373): the 90 opponents with a stop-and-go table entry (ShieldTableData.stopGos, stopGoShifts) on master 3.27
 DM.Mijit .3 | stopgo | DM.Mijit_.3.jar
 EBBU.Sim2 1.02 | stopgo | EBBU.Sim2_1.02.jar
 EE.LittleBig 1.0 | stopgo | EE.LittleBig_1.0.jar

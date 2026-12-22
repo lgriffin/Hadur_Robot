@@ -1,5 +1,5 @@
 # pc-lines-l (BENCH-505): the ported bullet power under the aim pair on PhoenixOS 1.1 and AdvancedEFD 0.4.5a, where the reference's remaining lead is rounds survived, three arms, 24 seeds.
-# Arms (plans/pc-lines-l.arms): c master 3.26 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesl-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
+# Arms (plans/pc-lines-l.arms): c master 3.27 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesl-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
 # Panel: panel-lines-l.txt (2 robots), 24 seeds from 3640000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): on both robots the reference's lead over master is rounds survived with damage level, and the truth read puts it in our own spend: by tick 200 we have fired 27 energy at mean power 2.3 where the reference fired 20 at 1.5 to 1.6 for the same damage, so we are 15 or more energy behind in 14 to 21% of rounds (the reference 5 to 8%) and lose a third of those. The ported bullet power (`mov.ref-pow=1`) fires as the reference does: rounds lost fall from 15.7 to 4.5% on AdvancedEFD and from 9.5 to 3.8% on PhoenixOS. Share is noisy on both, so the line is judged over every cloud run of it, none left out: AdvancedEFD 28 seeds +1.98 (90% low +0.37) v master, 24 seeds +2.96 (+1.30) v its A/A copy; PhoenixOS 40 seeds +1.98 (+0.66) / 36 seeds +2.24 (+0.69). Single 12-seed runs held on AdvancedEFD once in two and on PhoenixOS not at all, so this 24-seed PC run decides. Skips on cloud 44 to 48 a battle, level with master.
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-l --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-l

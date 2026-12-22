@@ -1,5 +1,5 @@
 # pc-preaim (BENCH-499): the shield gun waits on the line to the enemy before its gun is cool (shd.pre-aim, SHIELD-58) on GrubbmGrb 1.2.4 and Vespa 0.95, three arms, 24 fresh seeds, at the live turn time.
-# Arms (plans/pc-preaim.arms): c master 3.26 (both robots on the shield list, no pre-aim line), aa its A/A copy, pa = the lines of plans/preaim-pa-lines.txt (GrubbmGrb shd.pre-aim=2,shd.edge=0.5; Vespa shd.pre-aim=3,shd.edge=0.5), laid over master's shield entries.
+# Arms (plans/pc-preaim.arms): c master 3.27 (both robots on the shield list, no pre-aim line), aa its A/A copy, pa = the lines of plans/preaim-pa-lines.txt (GrubbmGrb shd.pre-aim=2,shd.edge=0.5; Vespa shd.pre-aim=3,shd.edge=0.5), laid over master's shield entries.
 # Panel: panel-preaim.txt (2 robots), 24 seeds from 4290000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the shield leader map and pre-aim):
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-preaim --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-preaim

@@ -1,5 +1,5 @@
 # pc-pairing-2 (BENCH-455): a rerun of pc-pairing (BENCH-454), whose mover arms ran on a build from before the debug-shape leak fix (PR 1898): the robot ran out of memory from about round 13 and played dead, so bm, bp and bq of that run are void (bb, c and aa stand). The pairing bisect of the learner plan (ledger C7, stage 3). A measurement: no robot change, nothing ships, nothing is uploaded.
-# Arms (plans/pc-pairing-2.arms): c master 3.26, aa its A/A copy, bm BeepBoop 2.0's movement under our aim and power, bp its movement and bullet power under our aim, bq its movement and aim under our bullet power, bb BeepBoop played whole.
+# Arms (plans/pc-pairing-2.arms): c master 3.27, aa its A/A copy, bm BeepBoop 2.0's movement under our aim and power, bp its movement and bullet power under our aim, bq its movement and aim under our bullet power, bb BeepBoop played whole.
 # The hybrids (hadur-bench/hybrid, a bench-only measuring stick built by prep into git-ignored bisect/) are wire-checked on the cloud: power distribution from truth logs, skips 30 to 45 a battle. Panel: panel-pairing.txt, 29 robots = the 24 where BeepBoop's
 # whole play led by 5 or more and its mover alone carried at most 7% of the lead on the 7 Dec transplant, plus five no-gain learners of the gap read. 12 fresh seeds from 2200000, 35 rounds, the live turn time.
 #
@@ -18,7 +18,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pairing-2 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
 set W = work/pc-pairing-2

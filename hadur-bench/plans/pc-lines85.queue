@@ -1,5 +1,5 @@
 # pc-lines85 (BENCH-483): one line a robot on six robots that score 85 to 95 against the live release and have no line of their own, three arms, 24 seeds.
-# Arms (plans/pc-lines85.arms): c master 3.26, aa its A/A copy, ln = the lines of plans/lines85-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Wraith 0.3, Solveit 1.3, Pasta 1.1, Mer 1.1.0 and MirrorMicro 1.1, the pass-rule gun gun.pass=1 on Perpy 16.0.
+# Arms (plans/pc-lines85.arms): c master 3.27, aa its A/A copy, ln = the lines of plans/lines85-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Wraith 0.3, Solveit 1.3, Pasta 1.1, Mer 1.1.0 and MirrorMicro 1.1, the pass-rule gun gun.pass=1 on Perpy 16.0.
 # Panel: panel-lines85.txt (6 robots), 24 seeds from 2550000, 35 rounds, no truth logs: 6 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the field check against the live release left 45 robots between 85 and 95 with no line and off the shield list. Three existing lines (aim pair, reference mover alone, pass-rule gun) were screened on all 45 at 4 seeds and the 19 leaders rerun on 12 fresh seeds. Six hold v master and v its A/A copy (cloud, share points, 90% low ends): Wraith pair +3.15 (+1.67) / +2.36 (+0.58); Solveit pair +2.41 (+1.02) / +1.90 (+0.78); Mer pair +1.81 (+1.18) / +1.34 (+0.72); MirrorMicro pair over 24 seeds +1.29 (+0.53) / +1.24 (+0.32); Pasta pair +1.12 (+0.03) / +1.52 (+0.88); Perpy pass gun +2.12 (+0.34) / +1.99 (+0.13). A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines85 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines85

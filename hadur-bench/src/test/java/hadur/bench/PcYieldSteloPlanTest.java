@@ -36,7 +36,7 @@ class PcYieldSteloPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-yield-stelo-per-robot-yr-vc.tsv") && pr.contains("pc-yield-stelo-per-robot-yr-vaa.tsv"), "results PR lists arm yr");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}kyq$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.26kyqyr.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27kyqyr.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("  stop: skips 60 over 24\n") && queue.contains("  stop: skips 60 over 24 arms yr"), "skip limits");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-yield-stelo.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

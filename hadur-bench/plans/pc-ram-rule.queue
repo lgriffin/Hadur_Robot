@@ -1,5 +1,5 @@
 # pc-ram-rule (BENCH-418): the charger escape runs the timed rule inside 150 px (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool), on the seven plain chargers plus Caligula and Kowari, three arms, 24 seeds.
-# Arms (plans/pc-ram-rule.arms): c master 3.26, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ram-rule-rb-lines.txt, nine lines).
+# Arms (plans/pc-ram-rule.arms): c master 3.27, aa its A/A copy, rb = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=150 (plans/ram-rule-rb-lines.txt, nine lines).
 # Panel: panel-ram-pre.txt (9 robots), 24 fresh seeds from 950000, 35 rounds, truth logs on (the read counts their shots by distance): 3 x 9 x 24 = 648 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): the plain chargers fire on the first tick their gun is cool and aim from our velocity then, so the next shot is known 14 to 16 ticks ahead, and master turns on seeing the shot. Timing alone lost on the PC (pc-ram-pre: -3.5 to -7.1, every robot negative) and on the cloud (the full rule -1.7 to -2.7): the diagnosis from the truth logs is that a timed swerve that also runs outside the closing range loses speed in the approach (the charger is 23 px closer by tick 40) and that a run line steeper than 126 degrees sends us back across the charger's path. Limited to 150 px with a 126 degree run line the same rule won on the cloud: +1.14 +- 0.50 over 10 seeds a charger, 90 paired battles over the nine (A/A +0.03), then +1.34 +- 0.41 over c and +0.98 +- 0.44 over its A/A copy on 108 fresh paired battles (12 seeds a charger), all nine chargers positive, with the 144 degree arm -1.2 and the 108 degree arm -0.7 beside it. The PC adds 24 seeds at the live turn time to confirm the lock before it is banked as per-robot config lines.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ram-rule --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ram-rule

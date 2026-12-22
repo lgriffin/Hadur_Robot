@@ -1,5 +1,5 @@
 # pc-fire-late2 (BENCH-473): a PC lock of the shield late-shot rule (SHIELD-56, shd.fire-late=2) on tm.Yuugao 1.0 and davidalves.net.DuelistMicro 1.22, three arms, 24 seeds, padded with eight robots for the A/A check.
-# Arms (plans/pc-fire-late2.arms): c master 3.26, aa its A/A copy, fl = master with the line on the two robots (plans/fire-late2-fl-lines.txt); the eight padding robots play as master in every arm.
+# Arms (plans/pc-fire-late2.arms): c master 3.27, aa its A/A copy, fl = master with the line on the two robots (plans/fire-late2-fl-lines.txt); the eight padding robots play as master in every arm.
 # Panel: panel-fire-late2.txt (10 robots), 24 seeds from 2500000, 35 rounds, no truth logs: 10 x 3 x 24 = 720 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03): pc-fire-late (PR 2133, 320 shield-listed robots, 6 PC seeds) was -0.29 field-wide but led on four robots, and the rule fires on the shield's late-shot cadence only where the enemy's gun cools off-beat. Cloud, fresh seeds, live constant: Yuugao +5.52 (low +3.00) v master, +5.35 (+2.70) v A/A, dealt 27 to 667 a battle and taken 274 to 225 (12 seeds from 2197000); DuelistMicro +6.13 (+4.96) / +5.81 (+4.69) (12 seeds from 2173000). PC screen at 6 seeds: Yuugao +3.6/+3.6, DuelistMicro +4.6/+3.2. PointInLineRRAL and Mako did not hold on the cloud and are not here. A line ships only on this card's own read: master and its A/A copy, low end above zero.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-fire-late2 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-fire-late2

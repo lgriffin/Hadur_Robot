@@ -1,6 +1,6 @@
 # pc-class-1 (BENCH-241), gun class: c is master, aa its A/A copy; each other arm is master with one candidate line per
 # robot of plans/class-gun-add.txt. Each line acts on its own robot only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-gl | hadur117.Hadur 3.26gl | bisect/hadur117.Hadur_3.26gl.jar
-x5 | hadur117.Hadur 3.26x5 | bisect/hadur117.Hadur_3.26x5.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+gl | hadur117.Hadur 3.27gl | bisect/hadur117.Hadur_3.27gl.jar
+x5 | hadur117.Hadur 3.27x5 | bisect/hadur117.Hadur_3.27x5.jar

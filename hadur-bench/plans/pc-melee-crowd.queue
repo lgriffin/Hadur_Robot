@@ -1,0 +1,33 @@
+# battle: melee
+# Melee: crowd attributes in the melee gun (MGUN-31, BENCH-511). Melee off a team only: nothing here reaches 1v1 or team play.
+# Why it should win: Hadur's crowd shots hit 23.5% against the leader's 27.4% at equal range, and the leader's lead
+# is in its aim model. Matching each opponent's situation on the crowd around it too (nearest robot, walls along
+# its motion, acceleration, crowd size and centre) lifted an offline replay of 16,554 crowd shots from 28.3% to 30.6%
+# and the live crowd hit per shot from 23.5% to 25.1% on traced fields. The cloud census against a fresh master copy
+# read +0.69 +-0.33 APS over 92 pairs and +0.59 +-0.31 on a fresh-seed rerun (184 pairs +0.64 +-0.23).
+#   aa    the baseline (master)
+#   bb    its A/A copy
+#   mc    mcrowd, MGUN-31: crowd attributes join the melee gun's five, off a team
+# Each build fights the 46 census fields x 8 fresh seeds (3341-3348; 368 battles an arm)
+# alone at the machine's melee width and CPU constant. The read pairs bb with aa (A/A, within +-0.25)
+# and mc with the mean of aa and bb (--base2), battle for battle.
+# Verdict: mc passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of others
+# outlived no more than 1 point lower and the 1-30 endgame wins no more than 3 points lower.
+# A pass turns MGUN-31 on in master. The card ends in a results PR on claude/pc-melee-crowd-results whatever the verdict.
+#   ./queue.sh run pc-melee-crowd        (or  .\queue.ps1 run pc-melee-crowd)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+crowdprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mc; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mcrowd && mkdir -p work && for a in aa bb mc; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-crowd.args > work/melee-crowd-$a.args || exit 1; done && rm -f ${OUT}/melee-crowd-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+crowdaa | mvn -q exec:java "-Dexec.args=@work/melee-crowd-aa.args"
+  after: crowdprep
+crowdbb | mvn -q exec:java "-Dexec.args=@work/melee-crowd-bb.args"
+  after: crowdaa
+crowdmc | mvn -q exec:java "-Dexec.args=@work/melee-crowd-mc.args"
+  after: crowdbb
+crowdread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-crowd-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mc="$W"-mc --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-crowd-read.md --title "Melee: crowd attributes in the melee gun (MGUN-31), $V" || true; } && test -s ${OUT}/melee-crowd-read.md
+  after: crowdmc
+crowdpr | bash tools/open_results_pr.sh claude/pc-melee-crowd-results "Melee: crowd attributes in the melee gun (MGUN-31)" ${OUT}/melee-crowd-read.md $(ls ${OUT}/melee-crowd-aa.md ${OUT}/melee-crowd-bb.md ${OUT}/melee-crowd-mc.md 2>/dev/null)
+  after: crowdread

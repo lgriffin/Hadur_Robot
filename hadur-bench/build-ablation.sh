@@ -25,6 +25,10 @@
 #   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   msmooth MGUN-30: off a team with 2+ opponents, power 1300 / closest robot's distance (max 3), capped by
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
+#   mcrowd MGUN-31: off a team, crowd attributes (nearest robot, walls along the motion, acceleration,
+#          crowd size and centre) join the melee gun's situations. Off on master. Suffix mc.
+#   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
+#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -208,6 +212,9 @@
 #   tmlowhold / tmlowcap (team only) TMODE-68: a member with a living teammate and under 15 energy holds fire (lh) / under 30
 #         energy fires at most 0.5 (lc). Off on master.
 #   tmlead (team only) TMODE-69: power x1.25 with more members than enemies left, x0.75 with fewer. Suffix ld.
+#   tmlog (team only) TMODE-70: a TE record every 25 ticks (own energy, enemies left, mates). Suffix tl.
+#   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
+#         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
 #   tmnolast (team only) TMODE-47 off: with one enemy left each member hands over to the duel,
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
@@ -1149,6 +1156,23 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LINE_UP = false;" "public static final boolean LINE_UP = true;"
             version="${version}ln" ;;
+        mclose)
+            # Melee closest-robot factor 4 in place of 2 (MMOVE-37 ledger row, nearest-shooter read): a candidate
+            # where Hadur would be an opponent's nearest robot pays double what master charges. The constant is
+            # shared with the team's closest-robot risk, so a team fixture is NOT unchanged: use this arm on
+            # melee benches only. Duel fixtures bit for bit. Suffix cq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double CLOSEST_FACTOR = 2.0;" "static final double CLOSEST_FACTOR = 4.0;"
+            version="${version}cq" ;;
+        mperim)
+            # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
+            # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
+            # team's risk, so a team fixture is NOT unchanged: melee benches only. Duel fixtures bit for bit. Suffix pe.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double CENTRE_K = 0.25;" "static final double CENTRE_K = 0.75;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_K = 0.3;" "static final double WALL_K = 0.15;"
+            version="${version}pe" ;;
         mtwoleg)
             # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
             # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures
@@ -1186,6 +1210,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
+        mtdmg)
+            # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+                "public static final boolean DAMAGE_TARGETS = false;" "public static final boolean DAMAGE_TARGETS = true;"
+            version="${version}dw" ;;
+        mcrowd)
+            # MGUN-31 crowd attributes in the melee gun's situations, off a team. Suffix mc.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+                "public static final boolean CROWD_AIM = false;" "public static final boolean CROWD_AIM = true;"
+            version="${version}mc" ;;
         msurf)
             # The melee surfer (MMOVE-15), off a team only; duel and team fixtures bit for bit. It ships
             # on from 3.21, so on master msurf builds the robot as it is.
@@ -1223,6 +1257,58 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$modes" "public static final boolean FORCE_CLOSE = false;" "public static final boolean FORCE_CLOSE = true;"
             sed -i -E '/^        t\.put\(/{/Mode\.CLOSE/!s/\)\);$/, Mode.CLOSE));/}' "$modes"
             fi
+            ;;
+        tmgang)
+            # TMODE-3 on the two teams that gang us (exposure read, 22 Dec): GANG joins the table entries of NightmareTeam (Nightmare
+            # and the NigitmareDroid spelling its droid carries) and Polylunar, and the help pull is taken before HUNT's place while this
+            # member or a teammate has GANG_SIZE enemies inside GANG_RANGE (the pull otherwise returns HUNT's place first and GANG never
+            # plays). Suffix gg.
+            version="${version}gg"
+            sed -i -E '/^        t\.put\("(ustimaw\.(Nightmare|Nigitmare)|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            edit "$trisk" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY && !(modes.contains(TeamModes.Mode.GANG) && (enemiesNear(me, enemies, now) >= GANG_SIZE || mates.stream().anyMatch(m -> enemiesNear(m.at(now), enemies, now) >= GANG_SIZE)))) {"
+            ;;
+        tmbreak)
+            # Break off (22 Dec, ledger C11 after tmgang lost): a member with GANG_SIZE enemies inside GANG_RANGE steps away from them (220 px
+            # from their centre, kept 60 px inside the walls) instead of closing on a mate, so friendly fire does not rise as it did when
+            # GANG pulled members together. Table entries of Nightmare, its droid and Polylunar get GANG so the branch plays. Suffix bk.
+            version="${version}bk"
+            sed -i -E '/^        t\.put\("(ustimaw\.(Nightmare|Nigitmare)|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            edit "$trisk" "        if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {" "        if (modes.contains(TeamModes.Mode.GANG) && enemiesNear(me, enemies, now) >= GANG_SIZE) {
+            double cx = 0, cy = 0; int k = 0;
+            for (EnemyInfo e : enemies) {
+                if (e.age(now) < CAP_MAX_AGE && e.location.distance(me) <= GANG_RANGE) { cx += e.location.x; cy += e.location.y; k++; }
+            }
+            cx /= k; cy /= k;
+            double d = Math.max(1, Math.hypot(me.x - cx, me.y - cy));
+            double bx = Math.max(60, Math.min(1140, me.x + (me.x - cx) / d * 220));
+            double by = Math.max(60, Math.min(1140, me.y + (me.y - cy) / d * 220));
+            return new Pull(new Point2D.Double(bx, by), 0, GANG_PULL);
+        }
+        if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {"
+            ;;
+        tmnbreak)
+            # Nightmare's break-off (ledger C11): BREAK, shipped on Polylunar's members, joins the table entries of NightmareTeam and its droid
+            # (with GANG), and the step is 350 px, not 220 (the 220 px read +0.1 +-5.7 on Nightmare: still inside its 350 px pack ring).
+            # Suffix nk.
+            version="${version}nk"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
+            edit "$trisk" "static final double BREAK_STEP = 220;" "static final double BREAK_STEP = 350;"
+            # BREAK_STEP is shared by every BREAK user, Polylunar's members included: fight this arm on Nightmare only.
+            grep -q 'ustimaw.Nightmare", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmnbreak did not apply" >&2; exit 1; }
+            ;;
+        tmhold)
+            # TMODE-69 on (team only): HOLD joins the table entries of NightmareTeam and its droid, so HUNT's place is 500 px from the prey
+            # for the first 400 ticks of a round (ledger C11, opening hold). Suffix ho.
+            version="${version}ho"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.HOLD/!s/of\(Mode\./of(Mode.HOLD, Mode./}' "$modes"
+            grep -q 'ustimaw.Nightmare", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply" >&2; exit 1; }
+            grep -q 'ustimaw.NigitmareDroid", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply to droid" >&2; exit 1; }
+            ;;
+        tmnobreak)
+            # TMODE-67 off (team only): BREAK, which ships in Polylunar's five table entries, is taken out of them, GANG with it. Suffix nb.
+            version="${version}nb"
+            sed -i -E '/^        t\.put\("ags\.polylunar\./s/of\(Mode\.GANG, Mode\.BREAK, Mode\./of(Mode./' "$modes"
+            grep -q 'ags.polylunar.Charon", of(Mode.GANG' "$modes" && { echo "tmnobreak did not apply" >&2; exit 1; }
             ;;
         tmquarters)
             # TMODE-45 on every team: the default and every shipped entry play QUARTERS. Suffix qt.
@@ -1291,6 +1377,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}ld"
             edit "$modes" "public static final double LEAD_SCALE = 0;" "public static final double LEAD_SCALE = 0.25;"
             ;;
+        tmlog)
+            # TMODE-70 telemetry on: TE records every 25 ticks. Suffix tl.
+            version="${version}tl"
+            edit "$modes" "public static final boolean ENERGY_LOG = false;" "public static final boolean ENERGY_LOG = true;"
+            ;;
+        tmend)
+            # TMODE-67 on: the team's last member, alone against the last enemy, plays that robot's 1v1 config line. Suffix en.
+            version="${version}en"
+            edit "$modes" "public static final boolean FORCE_END_LINES = false;" "public static final boolean FORCE_END_LINES = true;"
+            ;;
         tmnoclose)
             # TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE shipped. Suffix ncl.
             version="${version}ncl"
@@ -1330,7 +1426,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mline, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mlane, mline, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

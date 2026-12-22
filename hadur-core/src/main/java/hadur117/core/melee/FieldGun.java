@@ -46,6 +46,13 @@ public class FieldGun {
     public static final long MAX_AGE = 8;
     static final double ISOLATED_RANGE = 350;
     static final double FINISHER_BOOST = 2.0;
+    /**
+     * MGUN-32: off a team, an opponent's solutions weigh the damage of the power it would be shot
+     * at times the square root of 100/distance ({@link #damageWeight}), in place of
+     * {@link #weight}'s 1/distance, energy lean and boosts. Off on master; with MGUN-31 on it
+     * gained +0.63 +- 0.18 APS over 184 census pairs (docs/findings-ledger.md).
+     */
+    public static final boolean DAMAGE_TARGETS = false;
     static final double ISOLATED_BOOST = 1.3;
     static final double SHOOTER_BOOST = 1.5;
     static final long SHOOTER_WINDOW = 200;
@@ -143,10 +150,15 @@ public class FieldGun {
 
     /** An opponent was scanned {@code distance} from Hadur. */
     public void onScan(EnemyInfo e, double distance, long time) {
+        onScan(e, distance, time, null);
+    }
+
+    /** As above, with every other robot's last known place for MGUN-31 (null on a team). */
+    public void onScan(EnemyInfo e, double distance, long time, List<Point2D.Double> others) {
         EnemyHistory h = history(e.name);
         if (h != null) {
             h.onScan(time, e.location.x, e.location.y, e.heading, e.velocity, distance,
-                e.turnRate(), field);
+                e.turnRate(), field, others);
         }
     }
 
@@ -191,7 +203,7 @@ public class FieldGun {
                 power = CONCORD_POWER;
             }
             if (power <= 0) continue;
-            double weight = weight(e, me, alive, now);
+            double weight = DAMAGE_TARGETS && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
             EnemyHistory h = history(e.name);
             double[] attributes = h == null ? null : h.current();
             List<KdTree.Entry<float[]>> near;
@@ -262,6 +274,14 @@ public class FieldGun {
             }
         }
         return best;
+    }
+
+    /**
+     * MGUN-32: the weight of an opponent shot at {@code power} from {@code distance}: the bullet's
+     * damage times the square root of 100/distance (distance floored at 50).
+     */
+    static double damageWeight(double power, double distance) {
+        return (4 * power + 2 * Math.max(0, power - 1)) * Math.sqrt(100.0 / Math.max(50.0, distance));
     }
 
     /**

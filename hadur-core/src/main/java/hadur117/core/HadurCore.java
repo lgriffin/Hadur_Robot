@@ -291,6 +291,8 @@ public final class HadurCore {
         this.duel = new DuelController(facts.width(), facts.height(), enemiesTotal, telemetry,
             library, survivorLibrary, stats, charter == Charter.TEAM ? ShieldList.NONE : shieldList, facts.rounds());
         duel.meleeCharter(charter == Charter.MELEE);
+        // TMODE-67: the team's last member reads the opponent's config line (off in the shipped build).
+        if (charter == Charter.TEAM && TeamModes.FORCE_END_LINES) duel.teamLines(shieldList);
         this.duelSeam = new DuelSeam(this, duel);
         // ROLE-6: only the charter's roles are built.
         if (charter.has(RoleId.MELEE)) {
@@ -433,6 +435,10 @@ public final class HadurCore {
             handOffPending = in.others() == 1;
         }
         inMelee = melee;
+        // TMODE-67: no teammate lives, one enemy is left and the duel drives: the config line applies.
+        if (teamLink != null && in.others() == 1) duel.onePhase(in.time(), in.energy(), teamLink.living().size());
+        if (teamLink != null && hadur117.core.melee.TeamModes.ENERGY_LOG) duel.teamEnergy(in.time(), in.energy(), in.others(), teamLink.living().size());
+        if (teamLink != null) duel.teamEnd(!melee && in.others() == 1 && !teamLink.hasLivingTeammate(), in.time(), in.energy());
         // A duel with several opponents alive fights one of them (GATE-3, GATE-4); the focus
         // is dropped once that stops, so the next focusing starts from the closest robot.
         boolean wasFocusing = focusing;

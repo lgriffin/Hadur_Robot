@@ -73,4 +73,67 @@ class TeamGuardTest {
             assertTrue(e.getValue().contains(TeamModes.Mode.LAST), e.getKey());
         }
     }
+
+    @Test
+    @Tag("TMODE-69")
+    @DisplayName("TMODE-69: under HOLD the hunt place is 500 px from the prey in the first 400 ticks of a round and the usual place after; no change without HOLD")
+    void openingHold() {
+        Point2D.Double me = pt(500, 300);
+        List<Roster.Mate> m = mates(pt(200, 300));
+        Set<TeamModes.Mode> hold = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.HOLD);
+        Set<TeamModes.Mode> plain = EnumSet.of(TeamModes.Mode.HUNT);
+        for (long now : new long[] {100, 399, 400, 900}) {
+            EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+            scan(t, "e 1.0", 500, 700, 100, now);
+            List<EnemyInfo> prey = t.alive();
+            TeamRisk.Pull h = TeamRisk.pull(me, 100, 2, prey, now, m, hold);
+            TeamRisk.Pull p = TeamRisk.pull(me, 100, 2, prey, now, m, plain);
+            assertNotNull(h);
+            assertNotNull(p);
+            if (now < TeamRisk.HOLD_TICKS) {
+                assertEquals(TeamRisk.HOLD_RADIUS, h.at.distance(pt(500, 700)), 1.0, "held at " + now);
+            } else {
+                assertEquals(p.at, h.at, "after the opening HOLD changes nothing, tick " + now);
+            }
+            assertEquals(TeamRisk.HUNT_RADIUS, p.at.distance(pt(500, 700)), 1.0, "without HOLD the usual place at " + now);
+        }
+    }
+
+    @Test
+    @Tag("TMODE-67")
+    @DisplayName("TMODE-67: under BREAK a member with two enemies inside 250 px is drawn 220 px away from their centre, before the hunt place; never with one enemy near or without BREAK, and kept 60 px inside the walls")
+    void breakOff() {
+        EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(t, "e 1.0", 500, 700, 100, NOW);
+        scan(t, "e 2.0", 560, 700, 100, NOW);
+        List<EnemyInfo> two = t.alive();
+        List<Roster.Mate> m = mates(pt(850, 150));
+        Set<TeamModes.Mode> brk = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.BREAK);
+        TeamRisk.Pull p = TeamRisk.pull(ME, 100, 2, two, NOW, m, brk);
+        assertNotNull(p);
+        assertTrue(p.at.y < ME.y, "away from the enemies");
+        assertEquals(TeamRisk.BREAK_STEP, p.at.distance(ME), 1.0);
+        TeamRisk.Pull hunt = TeamRisk.pull(ME, 100, 2, two, NOW, m, EnumSet.of(TeamModes.Mode.HUNT));
+        assertFalse(hunt != null && hunt.at.y < ME.y && Math.abs(hunt.at.distance(ME) - TeamRisk.BREAK_STEP) < 1, "without BREAK no break-off");
+        TeamRisk.Pull oneB = TeamRisk.pull(ME, 100, 1, north(100), NOW, m, brk);
+        TeamRisk.Pull oneH = TeamRisk.pull(ME, 100, 1, north(100), NOW, m, EnumSet.of(TeamModes.Mode.HUNT));
+        assertEquals(oneH == null, oneB == null, "one enemy near: BREAK changes nothing");
+        if (oneH != null) assertEquals(oneH.at, oneB.at, "one enemy near: BREAK changes nothing");
+        hadur117.core.physics.BattleField f = new hadur117.core.physics.BattleField(1000, 1000);
+        EnemyTracker w = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(w, "e 1.0", 480, 200, 100, NOW);
+        scan(w, "e 2.0", 540, 200, 100, NOW);
+        Point2D.Double nearWall = new Point2D.Double(500, 100);
+        TeamRisk.Pull wall = TeamRisk.pull(nearWall, null, 100, 2, w.alive(), NOW, m, brk, f);
+        assertNotNull(wall);
+        assertEquals(TeamRisk.BREAK_MARGIN, wall.at.y, 1e-9, "the place that would cross the wall is kept 60 px inside it");
+        TeamRisk.Pull free = TeamRisk.pull(nearWall, null, 100, 2, w.alive(), NOW, m, brk);
+        assertTrue(free.at.y < TeamRisk.BREAK_MARGIN, "unclamped, the place lies past the wall");
+        EnemyTracker sides = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(sides, "e 1.0", 400, 300, 100, NOW);
+        scan(sides, "e 2.0", 600, 300, 100, NOW);
+        TeamRisk.Pull around = TeamRisk.pull(new Point2D.Double(500, 300), null, 100, 2, sides.alive(), NOW, m, brk, f);
+        assertNotNull(around);
+        assertEquals(TeamRisk.BREAK_STEP, around.at.distance(new Point2D.Double(500, 300)), 1.0, "enemies on both sides: still a place 220 px off");
+    }
 }

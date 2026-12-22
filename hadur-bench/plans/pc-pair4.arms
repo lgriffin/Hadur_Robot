@@ -1,4 +1,4 @@
-# pc-pair4 (BENCH-470) arms: c master 3.26, aa its A/A copy, pa = the aim pair mov.ref=1,mov.ref-aim=1 on each robot of panel-pair4.txt (plans/pair4-pa-lines.txt).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-pa | hadur117.Hadur 3.26qpa | bisect/hadur117.Hadur_3.26qpa.jar
+# pc-pair4 (BENCH-470) arms: c master 3.27, aa its A/A copy, pa = the aim pair mov.ref=1,mov.ref-aim=1 on each robot of panel-pair4.txt (plans/pair4-pa-lines.txt).
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+pa | hadur117.Hadur 3.27qpa | bisect/hadur117.Hadur_3.27qpa.jar

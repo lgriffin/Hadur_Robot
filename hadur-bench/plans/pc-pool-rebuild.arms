@@ -1,6 +1,6 @@
 # pc-pool-rebuild (BENCH-462): c is master, aa its A/A copy; pp is master with the same pair lines and no rebuild; pq is the tree-rebuild source with mov.ref=1,mov.ref-aim=1 on every pool robot (plans/poolrb-pair.cfg); rb is the tree-rebuild source alone (a dummy line, plans/poolrb-core.cfg).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-pq | hadur117.Hadur 3.26pq | bisect/hadur117.Hadur_3.26pq.jar
-rb | hadur117.Hadur 3.26rb | bisect/hadur117.Hadur_3.26rb.jar
-pp | hadur117.Hadur 3.26pp | bisect/hadur117.Hadur_3.26pp.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+pq | hadur117.Hadur 3.27pq | bisect/hadur117.Hadur_3.27pq.jar
+rb | hadur117.Hadur 3.27rb | bisect/hadur117.Hadur_3.27rb.jar
+pp | hadur117.Hadur 3.27pp | bisect/hadur117.Hadur_3.27pp.jar

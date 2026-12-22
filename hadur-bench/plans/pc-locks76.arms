@@ -1,4 +1,4 @@
 # pc-locks76 (BENCH-414) round 76: c is master, aa its A/A copy; ho adds the mov.head-on=1 line for ms.Ares 0.19.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-ho | hadur117.Hadur 3.26ho | bisect/hadur117.Hadur_3.26ho.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+ho | hadur117.Hadur 3.27ho | bisect/hadur117.Hadur_3.27ho.jar

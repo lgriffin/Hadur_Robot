@@ -1,5 +1,5 @@
 # pc-lines-j (BENCH-502): the ported bullet power under the aim pair on Neuromancer 7.12 and Ogi v1, where the reference's remaining lead is rounds survived, three arms, 24 seeds.
-# Arms (plans/pc-lines-j.arms): c master 3.26 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesj-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
+# Arms (plans/pc-lines-j.arms): c master 3.27 (with its pair line and other lines for these robots), aa its A/A copy, ln = the lines of plans/linesj-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
 # Panel: panel-lines-j.txt (2 robots), 24 seeds from 3620000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 1.5 hours (Neuromancer's rounds run long).
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): a map of master against the reference on 87 strong robots, then 8 seeds with truth logs on the 18 widest gaps, left three robots where the reference holds a lead over master and its A/A copy; on all three damage dealt and taken are level and the lead is rounds survived (Neuromancer 84% v 96%, Ogi 65% v 81%), with the reference firing at half our mean power (0.20 v 0.44, 0.78 v 1.42). The ported bullet power under the pair (`mov.ref-pow=1`) on 12 cloud seeds: Neuromancer +8.28 (90% low +6.04) v master, +10.83 (+8.53) v its A/A copy; Ogi +3.38 (-0.17) / +3.88 (+0.21), then on 12 more +2.22 (-1.23) / +5.12 (+1.53), over all 24 +2.80 (+0.56) / +4.50 (+2.18). Ogi is a noisy robot and holds only over the 24, so this 24-seed PC run decides it; AdvancedEFD did not hold and is not on the card.
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-j --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-j

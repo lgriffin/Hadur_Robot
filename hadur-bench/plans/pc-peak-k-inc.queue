@@ -1,5 +1,5 @@
 # pc-peak-k-inc (BENCH-410): firing at one of the main gun's K strongest separate peaks (GUN-34 gun.peak-k) on Incognito 1.1, four arms, 24 seeds.
-# Arms (plans/pc-peak-k-inc.arms): c master 3.26, aa its A/A copy, k3/k5 = gun.peak-k=3/5. Lines: plans/peakinc-k<K>-lines.txt, a config line on Incognito only.
+# Arms (plans/pc-peak-k-inc.arms): c master 3.27, aa its A/A copy, k3/k5 = gun.peak-k=3/5. Lines: plans/peakinc-k<K>-lines.txt, a config line on Incognito only.
 # Panel: panel-peak-inc.txt (Incognito 1.1), 24 seeds from 850000, 35 rounds, no truth logs: 4 x 24 = 96 battles, plus 248 live-match battles; allow about 30 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): cloud lead on Incognito, 12 seeds from 830500 then 16 fresh from 831500 (c 31.3, aa 32.1, K=5 34.8): K=5 +3.5 +-1.5 (lo +0.5) v c, +2.7 +-1.7 (lo -0.6) v aa; the 12-seed screen K=5 +2.5 / +5.6. Not a lock on 28 seeds, so the card reads 24 more on the PC. Incognito does not learn our fired angles (hit rate flat by round, 5.4-6.1%), so the cause here is not the learning-spread one pc-peak-k tests on DrussGT and ScalarR; K=5 may pay through the same variation of aim at a different learner. Closed levers on Incognito (not rerun): pow.cap, light-shot style, shield add.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k-inc --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k-inc-b

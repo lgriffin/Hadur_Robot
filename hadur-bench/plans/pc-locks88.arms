@@ -1,4 +1,4 @@
 # pc-locks88 (BENCH-453) round 88: c is master, aa its A/A copy; wx gives cx.CigaretBH 1.03 SHIELD-54's wild-round exit on top of its crossing shield.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-wx | hadur117.Hadur 3.26wx | bisect/hadur117.Hadur_3.26wx.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+wx | hadur117.Hadur 3.27wx | bisect/hadur117.Hadur_3.27wx.jar

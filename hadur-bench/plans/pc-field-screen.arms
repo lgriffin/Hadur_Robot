@@ -1,11 +1,11 @@
 # pc-field-screen (BENCH-251) round 2: c is master, aa its A/A copy; each other arm is master with one lever's line on every
 # robot of plans/field-m-add.txt (hof MOVE-71 head-on floor, rwl MOVE-46 ram wait, qw MOVE-67 aim weight, sb speed band,
 # vj velocity jitter, or MOVE-47 steady orbit).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-hof | hadur117.Hadur 3.26hof | bisect/hadur117.Hadur_3.26hof.jar
-rwl | hadur117.Hadur 3.26rwl | bisect/hadur117.Hadur_3.26rwl.jar
-qw | hadur117.Hadur 3.26qw | bisect/hadur117.Hadur_3.26qw.jar
-sb | hadur117.Hadur 3.26sb | bisect/hadur117.Hadur_3.26sb.jar
-vj | hadur117.Hadur 3.26vj | bisect/hadur117.Hadur_3.26vj.jar
-or | hadur117.Hadur 3.26or | bisect/hadur117.Hadur_3.26or.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+hof | hadur117.Hadur 3.27hof | bisect/hadur117.Hadur_3.27hof.jar
+rwl | hadur117.Hadur 3.27rwl | bisect/hadur117.Hadur_3.27rwl.jar
+qw | hadur117.Hadur 3.27qw | bisect/hadur117.Hadur_3.27qw.jar
+sb | hadur117.Hadur 3.27sb | bisect/hadur117.Hadur_3.27sb.jar
+vj | hadur117.Hadur 3.27vj | bisect/hadur117.Hadur_3.27vj.jar
+or | hadur117.Hadur 3.27or | bisect/hadur117.Hadur_3.27or.jar

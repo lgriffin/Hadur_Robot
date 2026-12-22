@@ -2,6 +2,7 @@ package hadur117.core.melee;
 
 import hadur117.core.knn.KdTree;
 import hadur117.core.physics.BattleField;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,9 +24,22 @@ public final class EnemyHistory {
     static final int TREE_LIMIT = 2000;
     /** Scans kept per round (RES-2). */
     static final int MAX_SCANS = 2500;
-    static final int DIMENSIONS = 5;
-    /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance. */
-    static final double[] WEIGHTS = {1.0, 1.5, 1.2, 0.8, 1.0};
+    /**
+     * MGUN-31 (off): crowd attributes join the five, off a team: the nearest other robot's
+     * distance and bearing from the opponent's motion, the wall distance ahead and behind along
+     * it, its acceleration, the robots within 300 px and the robots alive, and the bearing of
+     * the others' centre. On a team the crowd attributes stay 0, so distances are the five's.
+     */
+    public static final boolean CROWD_AIM = false;
+    static final int CROWD_DIMENSIONS = 10;
+    static final int DIMENSIONS = CROWD_AIM ? 5 + CROWD_DIMENSIONS : 5;
+    /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's). */
+    static final double[] WEIGHTS = CROWD_AIM
+        ? new double[]{1.0, 1.5, 1.2, 0.8, 1.0, 1.0, 0.7, 0.7, 1.0, 0.5, 0.8, 0.6, 0.6, 0.6, 0.6}
+        : new double[]{1.0, 1.5, 1.2, 0.8, 1.0};
+    /** MGUN-31: the speed at the previous scan, and its time, for the acceleration. */
+    private double prevSpeed = Double.NaN;
+    private long prevSpeedTime = -1;
 
     /** One scan of the opponent. */
     static final class Scan {
@@ -89,6 +103,15 @@ public final class EnemyHistory {
      */
     public void onScan(long time, double x, double y, double heading, double velocity,
                        double distance, double turnRate, BattleField field) {
+        onScan(time, x, y, heading, velocity, distance, turnRate, field, null);
+    }
+
+    /**
+     * As above; with MGUN-31 on, {@code others} holds every other robot's last known place,
+     * Hadur's included (null on a team, where the crowd attributes stay 0).
+     */
+    public void onScan(long time, double x, double y, double heading, double velocity,
+                       double distance, double turnRate, BattleField field, List<Point2D.Double> others) {
         double sign = Math.signum(velocity);
         if (sign != 0 && sign != lastSign) {
             if (lastSign != 0) lastReverse = time;
@@ -97,6 +120,13 @@ public final class EnemyHistory {
         if (lastReverse < 0 && scans.isEmpty()) lastReverse = time;
         double[] a = attributes(distance, velocity, turnRate,
             lastReverse < 0 ? 0 : time - lastReverse, wallDistance(x, y, field));
+        if (CROWD_AIM) {
+            double acc = Double.isNaN(prevSpeed) || time <= prevSpeedTime ? 0
+                : (Math.abs(velocity) - prevSpeed) / (time - prevSpeedTime);
+            a = withCrowd(a, x, y, heading, velocity, acc, field, others);
+            prevSpeed = Math.abs(velocity);
+            prevSpeedTime = time;
+        }
         if (scans.size() >= MAX_SCANS) {
             scans.remove(0);
             pending = Math.max(0, pending - 1);
@@ -119,6 +149,8 @@ public final class EnemyHistory {
         pending = 0;
         lastReverse = -1;
         lastSign = 0;
+        prevSpeed = Double.NaN;
+        prevSpeedTime = -1;
     }
 
     private void commit(int i) {
@@ -159,6 +191,56 @@ public final class EnemyHistory {
             Math.min(sinceReverse, 100) / 100.0,
             Math.min(wallDistance, 400) / 400.0,
         };
+    }
+
+    /** MGUN-31: the five attributes followed by the crowd's (all 0 without {@code others}). */
+    static double[] withCrowd(double[] base, double x, double y, double heading, double velocity,
+                              double acc, BattleField field, List<Point2D.Double> others) {
+        double[] a = new double[base.length + CROWD_DIMENSIONS];
+        System.arraycopy(base, 0, a, 0, base.length);
+        if (others == null) return a;
+        int i = base.length;
+        double m = velocity < 0 ? heading + Math.PI : heading;
+        double nearest = Double.MAX_VALUE, nearBearing = 0, cx = 0, cy = 0;
+        int within = 0;
+        for (Point2D.Double o : others) {
+            double d = Math.hypot(o.x - x, o.y - y);
+            if (d < nearest) {
+                nearest = d;
+                nearBearing = Math.atan2(o.x - x, o.y - y) - m;
+            }
+            if (d < 300) within++;
+            cx += o.x;
+            cy += o.y;
+        }
+        if (others.isEmpty()) {
+            a[i] = 1;
+        } else {
+            a[i] = Math.min(nearest, 800) / 800.0;
+            a[i + 1] = Math.cos(nearBearing);
+            a[i + 2] = Math.sin(nearBearing);
+        }
+        a[i + 3] = Math.min(wallAhead(x, y, m, field), 400) / 400.0;
+        a[i + 4] = Math.min(wallAhead(x, y, m + Math.PI, field), 400) / 400.0;
+        a[i + 5] = Math.max(-1, Math.min(1, acc / 2));
+        a[i + 6] = Math.min(within, 4) / 4.0;
+        a[i + 7] = others.size() / 9.0;
+        if (!others.isEmpty()) {
+            double b = Math.atan2(cx / others.size() - x, cy / others.size() - y) - m;
+            a[i + 8] = Math.cos(b);
+            a[i + 9] = Math.sin(b);
+        }
+        return a;
+    }
+
+    /** MGUN-31: how far along {@code m} from (x, y) a robot's centre can go before a wall. */
+    static double wallAhead(double x, double y, double m, BattleField field) {
+        double s = Math.sin(m), c = Math.cos(m), best = Double.MAX_VALUE;
+        if (s > 1e-9) best = Math.min(best, (field.width - 18 - x) / s);
+        if (s < -1e-9) best = Math.min(best, (18 - x) / s);
+        if (c > 1e-9) best = Math.min(best, (field.height - 18 - y) / c);
+        if (c < -1e-9) best = Math.min(best, (18 - y) / c);
+        return Math.max(0, best);
     }
 
     static double wallDistance(double x, double y, BattleField field) {
