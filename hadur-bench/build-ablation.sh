@@ -1287,8 +1287,8 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             ;;
         tmhold)
             # TMODE-69 on (team only): HOLD joins the table entries of NightmareTeam and its droid, so HUNT's place is 500 px from the prey
-            # for the first 400 ticks of a round (ledger C11, opening hold). Suffix hd.
-            version="${version}hd"
+            # for the first 400 ticks of a round (ledger C11, opening hold). Suffix th.
+            version="${version}th"
             sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.HOLD/!s/of\(Mode\./of(Mode.HOLD, Mode./}' "$modes"
             grep -q 'ustimaw.Nightmare", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply" >&2; exit 1; }
             grep -q 'ustimaw.NigitmareDroid", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply to droid" >&2; exit 1; }
