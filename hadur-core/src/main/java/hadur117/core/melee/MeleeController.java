@@ -540,7 +540,14 @@ public class MeleeController {
         // MGUN-5: the energy table's power stands whatever the posture; the posture shapes
         // where Hadur goes, never whether or how hard it fires.
         double power = Math.min(aim.power, MeleeEnergyPolicy.killPower(target.energy));
-        boolean hold = target.age(s.time) > MAX_FIRE_AGE
+        // TMODE-68: a member with a living teammate and little energy fires at most LOW_FIRE_POWER (0: not at all),
+        // so the shots do not spend the life a hit would take. Off in the shipped build (LOW_FIRE_ENERGY 0).
+        boolean lowHold = false;
+        if (onTeam && TeamModes.LOW_FIRE_ENERGY > 0 && !s.teammates.isEmpty() && s.energy < TeamModes.LOW_FIRE_ENERGY) {
+            power = Math.min(power, Math.max(MeleeEnergyPolicy.MIN_POWER, TeamModes.LOW_FIRE_POWER));
+            lowHold = TeamModes.LOW_FIRE_POWER <= 0;
+        }
+        boolean hold = lowHold || target.age(s.time) > MAX_FIRE_AGE
             || s.energy < MeleeEnergyPolicy.MIN_OWN_ENERGY
             || s.energy <= power + 0.1;
         c.firePower = hold ? 0 : power;

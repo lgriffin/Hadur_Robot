@@ -126,6 +126,14 @@ public final class TeamModes {
     public static final boolean FORCE_QUARTERS = false;
     /** TMODE-47: LAST on every team, as pc-team-guard measured it (PR #790). */
     public static final boolean FORCE_LAST = true;
+
+    /**
+     * TMODE-68: below this own energy, with a living teammate, a member fires at most {@link #LOW_FIRE_POWER}
+     * (0: holds fire). 0 is off, as shipped; the tmlowfire ablations set both.
+     */
+    public static final double LOW_FIRE_ENERGY = 0;
+    /** TMODE-68: the most a member below {@link #LOW_FIRE_ENERGY} fires; 0 holds fire. */
+    public static final double LOW_FIRE_POWER = 0;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 
