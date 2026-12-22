@@ -3,3 +3,4 @@ mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 xiongan.Xiongan 1.1
 mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ratosh.Wesco 1.4
 mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 myl.micro.Troodon 1.10
 mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 winamp32.micro.MicroMacro 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dhn.Immortal 1.0
