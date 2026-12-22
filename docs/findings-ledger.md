@@ -26,7 +26,7 @@ anything on a cause listed here (see `CLAUDE.md`).
 - **Update rule.** Every new result on a cause adds a row to its lever table in the same PR (or
   the next) that reports it. A new cause gets a new entry before it is built on.
 
-Last updated 21 Dec 2026 (C11: team entry added).
+Last updated 22 Dec 2026 (C12: team last-member duel lines added).
 
 ## Index
 
@@ -1461,7 +1461,7 @@ Each of the five fields five copies of one solo robot, and the 1v1 table has lin
 |---|---|---|---|
 | TMODE-67 `tmend`: the last member, with no teammate alive and one enemy left, plays that robot's 1v1 config line (the reference drive pair, power and gun lines); off by default, ablation suffix en | 22 Dec, cloud, constant 3272413, 12 rounds | pilot v master, 6 seeds a team, 60 battles: OgiTeam -2.2 +- 10.9, CombatTeam +2.5 +- 6.8, FirestarterTeam -1.2 +- 8.0, ShadowTeam -0.0 +- 7.0, AlephTeam -1.6 +- 6.8 pp share; skipped turns 213/318/332/255/184 v 84/292/128/149/113 | NO SIGNAL at this size, not credited. A wire check (TEND records, 2 battles) shows the line applying on ShadowTeam and not on AlephTeam, which has no pair line, so the gate works but a team's last-member duel is 130-360 ticks of a 1000-tick round and one line is a small share of the round. Skipped turns rise where the pair runs |
 | `tmend` with the 1v1 pair line (`mov.ref=1,mov.ref-aim=1`) written under version-free names on all five teams, so Aleph, which has none in 1v1, and the versioned Firestarter and Shadow lines are all matched | 22 Dec, cloud, constant 3272413, 12 rounds, 6 seeds a team from 42000, 60 battles, v master in the same run | pp share v master: OgiTeam -1.4 +- 12.0, CombatTeam +3.9 +- 7.7, FirestarterTeam +2.7 +- 7.6, ShadowTeam -3.2 +- 9.1, AlephTeam +0.9 +- 10.5; all five +0.6 +- 3.3 | NO SIGNAL, not credited; the version-key mismatch of the first row is not what held it back |
-| `tmend` with `pow.cap=1.1` on all five (keeps energy for the endgame) | 22 Dec, same run shape, seeds from 42000, 60 battles | OgiTeam +1.5 +- 4.9, CombatTeam +1.9 +- 5.1, FirestarterTeam +1.5 +- 9.5, ShadowTeam +1.3 +- 6.4, AlephTeam -1.6 +- 5.4; all five +0.9 +- 2.2 | NO SIGNAL at 6 seeds (four of five teams positive); not credited. A lock needs 12+ fresh seeds v master and its A/A copy |
+| `tmend` with `pow.cap=1.1` on all five (keeps energy for the endgame); the build's power rules were still gated to one-enemy battles, so this arm changed no shot and reads as a noise draw (corrected arm below, once read) | 22 Dec, same run shape, seeds from 42000, 60 battles | OgiTeam +1.5 +- 4.9, CombatTeam +1.9 +- 5.1, FirestarterTeam +1.5 +- 9.5, ShadowTeam +1.3 +- 6.4, AlephTeam -1.6 +- 5.4; all five +0.9 +- 2.2 | NO SIGNAL at 6 seeds (four of five teams positive); not credited. A lock needs 12+ fresh seeds v master and its A/A copy |
 
 **Status.** Open. First levers null, parked pending design: an Aleph-class line (none exists in 1v1), power and gun lines tried one at a time on
 the five teams, and the pair's turn cost in a battle of ten robots, before any more seeds on the pair.
