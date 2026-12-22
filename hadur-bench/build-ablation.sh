@@ -1172,7 +1172,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lq.
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_POOL = false;" "public static final boolean LANE_POOL = true;"
             version="${version}lq" ;;
         mlready)
@@ -1186,10 +1186,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mlpoolk)
             # MMOVE-41: the spread lane price (mlpool) with the wave score's damage weight 4.5 in place of 3. Duel and
             # team fixtures bit for bit. Suffix lk.
-            for k in "LANE_PATH" "LANE_POOL" "LANE_POOL_K"; do
-                edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            for k in "LANE_PATH" "LANE_POOL"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                     "public static final boolean $k = false;" "public static final boolean $k = true;"
             done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_POOL_K = false;" "public static final boolean LANE_POOL_K = true;"
             version="${version}lk" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
