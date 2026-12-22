@@ -73,4 +73,30 @@ class TeamGuardTest {
             assertTrue(e.getValue().contains(TeamModes.Mode.LAST), e.getKey());
         }
     }
+
+    @Test
+    @Tag("TMODE-67")
+    @DisplayName("TMODE-67: under BREAK a member with two enemies inside 250 px is drawn 220 px away from their centre, before the hunt place; never with one enemy near or without BREAK, and kept 60 px inside the walls")
+    void breakOff() {
+        EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(t, "e 1.0", 500, 700, 100, NOW);
+        scan(t, "e 2.0", 560, 700, 100, NOW);
+        List<EnemyInfo> two = t.alive();
+        List<Roster.Mate> m = mates(pt(850, 150));
+        Set<TeamModes.Mode> brk = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.BREAK);
+        TeamRisk.Pull p = TeamRisk.pull(ME, 100, 2, two, NOW, m, brk);
+        assertNotNull(p);
+        assertTrue(p.at.y < ME.y, "away from the enemies");
+        assertEquals(TeamRisk.BREAK_STEP, p.at.distance(ME), 1.0);
+        TeamRisk.Pull hunt = TeamRisk.pull(ME, 100, 2, two, NOW, m, EnumSet.of(TeamModes.Mode.HUNT));
+        assertFalse(hunt != null && hunt.at.y < ME.y && Math.abs(hunt.at.distance(ME) - TeamRisk.BREAK_STEP) < 1, "without BREAK no break-off");
+        TeamRisk.Pull oneB = TeamRisk.pull(ME, 100, 1, north(100), NOW, m, brk);
+        TeamRisk.Pull oneH = TeamRisk.pull(ME, 100, 1, north(100), NOW, m, EnumSet.of(TeamModes.Mode.HUNT));
+        assertEquals(oneH == null, oneB == null, "one enemy near: BREAK changes nothing");
+        if (oneH != null) assertEquals(oneH.at, oneB.at, "one enemy near: BREAK changes nothing");
+        TeamRisk.Pull wall = TeamRisk.pull(new Point2D.Double(500, 100), null, 100, 2, two, NOW, m, brk,
+            new hadur117.core.physics.BattleField(1000, 1000));
+        assertNotNull(wall);
+        assertTrue(wall.at.y >= TeamRisk.BREAK_MARGIN, "kept inside the wall");
+    }
 }
