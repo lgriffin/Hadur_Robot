@@ -1,6 +1,6 @@
 # Team bench
 
-hadur117.HadurTeam 3.27th against each team in turn, 12 rounds a battle, 1200x1200.
+hadur117.HadurTeam 3.27ho against each team in turn, 12 rounds a battle, 1200x1200.
 
 robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.80GHz, 4 logical cores, Linux 6.18.44-fc-v4990, no other Robocode JVMs running, parallel 2. Battle JVM flags: -XX:ActiveProcessorCount=2 -Xmx2G.
 
@@ -25,7 +25,7 @@ Focus fire: per round, the share of our bullet damage that landed on the most-hi
 
 Data files written (any battle): hadur117/Hadur.data/health.hc
 
-## Paired A/B: hadur117.HadurTeam 3.27th vs hadur117.HadurTeam 3.27bb
+## Paired A/B: hadur117.HadurTeam 3.27ho vs hadur117.HadurTeam 3.27bb
 
 Each row pairs the candidate's and the baseline's battle against the same team at the same seed (BENCH-2). Score shares are mean ± 95% interval over seeds; positive is better for the candidate.
 
