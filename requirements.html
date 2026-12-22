@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 883 of 883 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 885 of 885 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1046,6 +1046,11 @@ traceability check reads. 883 of 883 live requirements have a tagged test. The r
 <article class="req-card" id="MMOVE-38">
 <div class="req-head"><span class="rid">MMOVE-38</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>LANE_PATH</code> switch is on, while in melee off a team with three or more opponents, each reranked destination&#x27;s wave damage shall add the expected damage of lane shots met driving there: for each opponent and each of its fire lanes, the share of six fire ticks (0 to 25 ticks ahead) whose bullet is inside Hadur&#x27;s box on some tick of the 30-tick drive, times the lane&#x27;s weight and 8 (off: the time-resolved lane price of the 22 Dec melee study; arm <code>mlpath</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-39">
+<div class="req-head"><span class="rid">MMOVE-39</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>LANE_PATH_READY</code> switch is on with <code>LANE_PATH</code>, each opponent&#x27;s lane shots shall fire when its gun is ready (its last seen shot&#x27;s fire tick plus 10 + 2 x power ticks, within 6 ticks, and again a cooling later) in place of six uniform fire ticks; an opponent with no shot seen is ready now (off: the gun-ready lane price of the 22 Dec melee study; arm <code>mlready</code>).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
@@ -3106,6 +3111,11 @@ traceability check reads. 883 of 883 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-516</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lines-p</code> card ([<code>hadur-bench/plans/pc-lines-p.queue</code>](../../hadur-bench/plans/pc-lines-p.queue)): a test of the ported bullet power under the aim pair, <code>mov.ref-pow=1</code> (<code>plans/linesp-ln-lines.txt</code>), laid over master&#x27;s own lines, on FlowerBot 1.0 (<code>panel-lines-p.txt</code>), in which master (<code>c</code>), its A/A copy (<code>aa</code>) and the line jar (<code>ln</code>) fight it for 24 seeds from 3710000 without truth logs, after the live-match check, with a skip stop that counts the line arm alone and a read that needs 22 of 24 battles in each arm, and a per-robot read of the line arm against <code>c</code> and against <code>aa</code> goes into a results PR beside each arm&#x27;s skipped turns against the limit of 60.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesPPlanTest.java">PcLinesPPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-517">
+<div class="req-head"><span class="rid">BENCH-517</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-melee-skips</code> card ([<code>hadur-bench/plans/pc-melee-skips.queue</code>](../../hadur-bench/plans/pc-melee-skips.queue)): a read of the <code>pc-melee-crowd</code> run folders (<code>aa</code>, <code>bb</code>, <code>mc</code>) with <code>tools/melee_skip_read.py</code>, which splits each arm&#x27;s skipped turns per battle by round (0-4, 5-14, 15-24, 25+), counts those in a round&#x27;s first 10 turns and the <a class="req" href="requirements.html#TIME-1">TIME-1</a> budget raises, and ends in a results PR on <code>claude/pc-melee-skips-results</code>; it stops if a folder is missing.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMeleeSkipsPlanTest.java">PcMeleeSkipsPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-469">
 <div class="req-head"><span class="rid">BENCH-469</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
