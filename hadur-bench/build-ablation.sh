@@ -1161,12 +1161,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
-            # team's risk, so a team fixture is NOT unchanged: melee benches only. Duel fixtures bit for bit. Suffix pm.
+            # team's risk, so a team fixture is NOT unchanged: melee benches only. Duel fixtures bit for bit. Suffix pe.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "static final double CENTRE_K = 0.25;" "static final double CENTRE_K = 0.75;"
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "static final double WALL_K = 0.3;" "static final double WALL_K = 0.15;"
-            version="${version}pm" ;;
+            version="${version}pe" ;;
         mtwoleg)
             # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
             # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures

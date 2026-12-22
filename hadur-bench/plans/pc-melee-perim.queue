@@ -1,5 +1,5 @@
 # battle: melee
-# Melee: the perimeter pull (arm mperim, suffix pm, BENCH-512). Melee only: nothing here reaches 1v1.
+# Melee: the perimeter pull (arm mperim, suffix pe, BENCH-512). Melee only: nothing here reaches 1v1.
 # Cause (ledger entry for the 22 Dec nearest-robot read): Hadur is the shooter's nearest robot on 19.1% of shots in
 # the crowd against 14.5% for the reference melee robot, and takes 52% of its bullet damage when nearest. The
 # closest-robot risk factor (4 in place of 2) and the MMOVE-33 weight do not move it (18.7%, 19.2%): the cause is
@@ -10,9 +10,9 @@
 # 24 battles cannot read APS, so this card is the instrument).
 #   aa    the baseline (master)
 #   bb    its A/A copy
-#   pm    mperim: the centre term 0.75 and the wall term 0.15 (shared with the team's risk; melee benches only)
+#   pe    mperim: the centre term 0.75 and the wall term 0.15 (shared with the team's risk; melee benches only)
 # Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles an arm).
-# Verdict: pm passes at +0.3 census APS with the 95% low end above 0, Hadur's share of others outlived no more than
+# Verdict: pe passes at +0.3 census APS with the 95% low end above 0, Hadur's share of others outlived no more than
 # 1 point lower and the 1-30 endgame wins no more than 3 points lower. A pass is rebuilt off a team only before it
 # turns on in master. The card ends in a results PR on claude/pc-melee-perim-results whatever the verdict.
 #   ./queue.sh run pc-melee-perim        (or  .\queue.ps1 run pc-melee-perim)
@@ -21,14 +21,14 @@
 
 set OUT = ../docs/bench/local
 
-perimprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && test -n "$C" && for a in aa bb pm; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mperim && mkdir -p work && rm -rf work/melee-perim-"$V"-aa work/melee-perim-"$V"-bb work/melee-perim-"$V"-pm && for a in aa bb pm; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-perim.args > work/melee-perim-$a.args || exit 1; done && rm -f ${OUT}/melee-perim-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+perimprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && test -n "$C" && for a in aa bb pe; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mperim && mkdir -p work && rm -rf work/melee-perim-"$V"-aa work/melee-perim-"$V"-bb work/melee-perim-"$V"-pe && for a in aa bb pe; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-perim.args > work/melee-perim-$a.args || exit 1; done && rm -f ${OUT}/melee-perim-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
 perimaa  | mvn -q exec:java "-Dexec.args=@work/melee-perim-aa.args"; test -s ${OUT}/melee-perim-aa.md
   after: perimprep
 perimbb  | mvn -q exec:java "-Dexec.args=@work/melee-perim-bb.args"; test -s ${OUT}/melee-perim-bb.md
   after: perimaa
-perimpm  | mvn -q exec:java "-Dexec.args=@work/melee-perim-pm.args"; test -s ${OUT}/melee-perim-pm.md
+perimpm  | mvn -q exec:java "-Dexec.args=@work/melee-perim-pe.args"; test -s ${OUT}/melee-perim-pe.md
   after: perimbb
-perimread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-perim-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm pm="$W"-pm --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-perim-read.md --title "Melee: the perimeter pull for the last three, $V" || true; } && test -s ${OUT}/melee-perim-read.md
+perimread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-perim-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm pe="$W"-pe --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-perim-read.md --title "Melee: the perimeter pull for the last three, $V" || true; } && test -s ${OUT}/melee-perim-read.md
   after: perimpm
-perimpr  | bash tools/open_results_pr.sh claude/pc-melee-perim-results "Melee: the perimeter pull (mperim)" ${OUT}/melee-perim-read.md $(ls ${OUT}/melee-perim-aa.md ${OUT}/melee-perim-bb.md ${OUT}/melee-perim-pm.md 2>/dev/null)
+perimpr  | bash tools/open_results_pr.sh claude/pc-melee-perim-results "Melee: the perimeter pull (mperim)" ${OUT}/melee-perim-read.md $(ls ${OUT}/melee-perim-aa.md ${OUT}/melee-perim-bb.md ${OUT}/melee-perim-pe.md 2>/dev/null)
   after: perimread
