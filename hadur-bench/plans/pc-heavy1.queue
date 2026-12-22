@@ -1,5 +1,5 @@
 # pc-heavy1 (BENCH-479): a PC lock of the heaviest-first shield plan (SHIELD-57, shd.heavy-first=1, off by default) on tw.Exterminator 1.0, three arms, 24 seeds, padded with nine robots for the A/A check.
-# Arms (plans/pc-heavy1.arms): c master 3.26, aa its A/A copy, hf = master with the line on Exterminator (plans/heavy1-hf-lines.txt); the nine padding robots play as master in every arm.
+# Arms (plans/pc-heavy1.arms): c master 3.27, aa its A/A copy, hf = master with the line on Exterminator (plans/heavy1-hf-lines.txt); the nine padding robots play as master in every arm.
 # Panel: panel-heavy1.txt (10 robots), 24 seeds from 2530000, 35 rounds, no truth logs: 10 x 3 x 24 = 720 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03): the shield plans the earliest crossing bullet first; on Exterminator the heaviest-first order cuts the damage it takes from 163 to 95 a battle. Cloud, fresh seeds, live constant, one battle at a time: 16 seeds from 2205000 +2.15 (95% low end +1.58) v master, +2.47 (+1.81) v its A/A copy; with the 12-seed screen, 28 seeds +1.95 (+1.43) / +2.07 (+1.52). Level pooled over 28 shield robots (+0.24, low end -0.53) and failed on its three group leads (Fenrir 0.36l, Fuatisha, DuelistMicro) on fresh seeds, so this is Exterminator only. A line ships only on this card's own read: master and its A/A copy, low end above zero.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-heavy1 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-heavy1

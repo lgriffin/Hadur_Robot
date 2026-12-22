@@ -1,5 +1,5 @@
 # pc-lines-n (BENCH-509): the two lines held for skipped turns, read again on a master that spreads its tree rebuilds (REF-20, RES-16, REF-21), and a check of that change itself on twelve pair-line robots.
-# Scan 1, arms (plans/pc-lines-n.arms): c master 3.26, aa its A/A copy, ln = the lines of plans/linesn-ln-lines.txt (`mov.ref-pow=1` on Neuromancer 7.12, `pow.cap=0.1` on DrussGT 3.1.20, laid over master's own lines). Panel panel-lines-n.txt (2 robots), 24 seeds from 3670000: 2 x 3 x 24 = 144 battles.
+# Scan 1, arms (plans/pc-lines-n.arms): c master 3.27, aa its A/A copy, ln = the lines of plans/linesn-ln-lines.txt (`mov.ref-pow=1` on Neuromancer 7.12, `pow.cap=0.1` on DrussGT 3.1.20, laid over master's own lines). Panel panel-lines-n.txt (2 robots), 24 seeds from 3670000: 2 x 3 x 24 = 144 battles.
 # Scan 2, arms (plans/pc-lines-n-fix.arms): c, aa and pf = master as it was before the change (built from commit 198458717f7ec5e896726993bfde9c5c07690d83, with a line master already carries so the jar builds the same way). Panel panel-lines-n-fix.txt (12 robots with a pair line), 8 seeds from 3671000: 12 x 3 x 8 = 288 battles. Here c is the changed master and pf the control: the read gives pf v c and v aa (score) and skipped turns a battle by arm.
 # Plus 248 live-match battles; the capped DrussGT battles last 300,000 turns, allow about 3 hours.
 #
@@ -18,7 +18,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-n --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-n

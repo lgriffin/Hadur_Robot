@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-391: the wall-bump card (plans/pc-ghost.queue): the drive on BeepBoop 2.0 on 48 seeds and on the other three pairings 3.26 loses. */
+/** BENCH-391: the wall-bump card (plans/pc-ghost.queue): the drive on BeepBoop 2.0 on 48 seeds and on the other three pairings 3.27 loses. */
 class PcGhostPlanTest {
 
     @Test

@@ -1,5 +1,5 @@
 # pc-gap-read (BENCH-447): a trusted truth-log read of master v BeepBoop on the 20 learner robots with the largest gaps. A measurement: no robot change, nothing ships.
-# Arms (plans/pc-gap-read.arms): c master 3.26, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, at the live turn time, on panel-gap-read.txt (WaveSerpent, Shadow, Tron, Mirage, Intra, Raven, RougeDC, Wintermute, JKHydra, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, Seraphim, SilverSurfer, PhoenixOS, Nene, Wavelet). 36 seeds from 1960000, 35 rounds, the same seeds for all arms.
+# Arms (plans/pc-gap-read.arms): c master 3.27, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, at the live turn time, on panel-gap-read.txt (WaveSerpent, Shadow, Tron, Mirage, Intra, Raven, RougeDC, Wintermute, JKHydra, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, Seraphim, SilverSurfer, PhoenixOS, Nene, Wavelet). 36 seeds from 1960000, 35 rounds, the same seeds for all arms.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C7, C10): the cloud gap table (PR 1807) puts 35 of the top 42 gaps to BeepBoop on learner robots, 12 to 23 points each, and the cloud reads are two to four seeds a robot at a host load that made today's shield leads artefacts. The range read (pc-range-read, 12 seeds a robot over 192 robots)
 # showed the gap is not range or volume (hit per enemy shot 7.0 v 6.1%); this card spends the width on the 20 largest gaps, 36 seeds a robot (a standard error of about 1.3 points on the gap, down from 3 to 6 on the cloud), so every per-robot table of tools/range_read.py (time in each band, bullets by fire distance, power class and outcome, rounds, battles) is read on the robots that carry the points, with the A/A copy as the noise floor per cell.
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-gap-read --fresh
 # Truth logs stay under ${W}-scan until the last step deletes them once the results PR is open (the tables are what the read keeps).
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gap-read

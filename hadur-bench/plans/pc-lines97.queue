@@ -1,5 +1,5 @@
 # pc-lines97 (BENCH-484): the aim pair on seven robots that score 95 to 97 against the live release and have no line of their own, three arms, 24 seeds.
-# Arms (plans/pc-lines97.arms): c master 3.26, aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 on each robot (plans/lines97-ln-lines.txt).
+# Arms (plans/pc-lines97.arms): c master 3.27, aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 on each robot (plans/lines97-ln-lines.txt).
 # Panel: panel-lines97.txt (7 robots), 24 seeds from 2560000, 35 rounds, no truth logs: 7 x 3 x 24 = 504 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the field check against the live release left 31 robots between 95 and 97 with no line and off the shield list. The aim pair and the pass-rule gun were screened on all 31 at 4 seeds (the pass-rule gun led on none) and the 12 pair leaders rerun on 12 fresh seeds. Seven hold v master and v its A/A copy (cloud, share points, 90% low ends): NewTest +2.64 (+1.59) / +1.92 (+1.18); SuperSpinBot +2.32 (+0.92) / +2.33 (+1.16); Spiral +1.36 (+0.79) / +1.35 (+0.87); Omni +1.00 (+0.18) / +1.62 (+0.67); Cephalosporin +0.90 (+0.28) / +1.10 (+0.31); LittleBlackBook 1.69e +0.74 (+0.20) / +0.96 (+0.31); serenityFire +0.63 (+0.08) / +1.07 (+0.16). A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines97 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines97

@@ -30,7 +30,7 @@ class PcSabreurPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-sabreur-per-robot-rs-vc.tsv") && pr.contains("pc-sabreur-per-robot-rs-vaa.tsv") && pr.contains("antiram"), "results PR lists the arm and the hit-rate read");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.26qrs.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27qrs.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("arm_pair.py ${W}-scan/arms.tsv --candidate rs --baseline $b --robots Sabreur SabreuseNano") && pr.contains("pc-sabreur-pairs.md"), "paired intervals for the pass rule, published");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-sabreur.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

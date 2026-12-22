@@ -1,6 +1,6 @@
 # 1v1, cloud locks to the PC (BENCH-442), round 82: 48 fresh seeds at the live turn time.
 # Round 82 carries one lever, the crossing shield's starting guess (SHIELD-51, shd.cross=1,shd.cross-pick=3, arm cp): the first crossing shots are aimed by the third head-on guess until the opponent's errors are learned. One robot, already on the shield list with the crossing line; the arm adds shd.cross-pick=3 on top. No shd.cross-early (it harmed Gilgalad -3 to -4).
-#   aw.Gilgalad 1.99.5c   cloud 44 seeds (2050000, 2051000, 2052000): +3.26 (95% low end +1.11) vs c, +0.99 (-1.00) vs aa, ahead on 29 of 44; damage taken 174-187 against 190-272 in the controls. A near miss against aa, so this is read on the PC: a line ships only if both low ends clear 0.
+#   aw.Gilgalad 1.99.5c   cloud 44 seeds (2050000, 2051000, 2052000): +3.27 (95% low end +1.11) vs c, +0.99 (-1.00) vs aa, ahead on 29 of 44; damage taken 174-187 against 190-272 in the controls. A near miss against aa, so this is read on the PC: a line ships only if both low ends clear 0.
 # Cigaret (mini) rides the panel as padding on arm aa (the A/A check).
 # Eleven padding robots feed the A/A check on arm aa.
 # The PC reads 48 fresh seeds from 460000 and a line ships only on the PC's own read.
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-locks82 --fresh
 # 124 live-match battles and 12 robots x 2 arms x 48 = 1152 lock battles, plus two robots on one lever (96): 124 + 1152 + 96 = 1372. Allow 3 hours.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks82

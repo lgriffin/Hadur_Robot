@@ -1,8 +1,8 @@
 # pc-locks (BENCH-253) round 38: c is master, aa its A/A copy; each lever arm is master with its line on the panel robots
 # picked for it (plans/locks-pick.tsv; rp POW-17 rplist, p5 POW-18 pcap5list, fq MOVE-32 fllist, gl GUN-11 gslist).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-rp | hadur117.Hadur 3.26rp | bisect/hadur117.Hadur_3.26rp.jar
-p5 | hadur117.Hadur 3.26p5 | bisect/hadur117.Hadur_3.26p5.jar
-fq | hadur117.Hadur 3.26fq | bisect/hadur117.Hadur_3.26fq.jar
-gl | hadur117.Hadur 3.26gl | bisect/hadur117.Hadur_3.26gl.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+rp | hadur117.Hadur 3.27rp | bisect/hadur117.Hadur_3.27rp.jar
+p5 | hadur117.Hadur 3.27p5 | bisect/hadur117.Hadur_3.27p5.jar
+fq | hadur117.Hadur 3.27fq | bisect/hadur117.Hadur_3.27fq.jar
+gl | hadur117.Hadur 3.27gl | bisect/hadur117.Hadur_3.27gl.jar

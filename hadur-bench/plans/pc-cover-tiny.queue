@@ -1,5 +1,5 @@
 # pc-cover-tiny (BENCH-432): covering angles on tiny shots only (gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7) on Incognito 1.1 over its banked gun.peak-k=5 line, three arms, 48 seeds.
-# Arms (plans/pc-cover-tiny.arms): c master 3.26, aa its A/A copy, tn = the three knobs on Incognito 1.1 (plans/cover-tiny-tn-lines.txt).
+# Arms (plans/pc-cover-tiny.arms): c master 3.27, aa its A/A copy, tn = the three knobs on Incognito 1.1 (plans/cover-tiny-tn-lines.txt).
 # Panel: panel-cover-tiny.txt (1 robot), 48 seeds from 1670000, 35 rounds, no truth logs: 3 x 48 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (PC card rule; ledger C10): pc-cover-inc (#1648) read cover + peak-k 7 on Incognito at +2.42 (low +0.66) v master but +1.41 (low -0.32) v its A/A copy. About 39% of our shots at Incognito are full power and hit 6.6%, and a covering angle there gives up a hit chance that does not come back, while on tiny shots the cover is what shoots enemy bullets down (18.5 to 20.2% on course). gun.cover-pmax=0.7 offers covering angles only to bullets up to power 0.7. Cloud, 16 fresh seeds from 990000, arms c / aa / three variants (tiny-only was one of three, a pick, so this card is its lock): +2.64 (low +0.41) v c and +3.72 (low +0.17) v aa; the peak-k 3 variants were -0.39 and -1.76 v c.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-tiny --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-tiny

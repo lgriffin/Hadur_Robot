@@ -34,7 +34,7 @@ class PcNearmissPlanTest {
         assertTrue(queue.contains("set W = work/pc-nearmiss"));
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         for (String a : List.of("cp", "tp", "v3", "v15")) {
-            assertTrue(arms.contains("bisect/hadur117.Hadur_3.26n" + a + ".jar"), "jar " + a);
+            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27n" + a + ".jar"), "jar " + a);
             assertTrue(Files.exists(Path.of("plans/nearmiss-" + a + "-lines.txt")), "lines " + a);
         }
         assertTrue(queue.contains("CONFIG_SUFFIX=n$a") && queue.contains("test -f bisect/hadur117.Hadur_${V}n$a.jar"));

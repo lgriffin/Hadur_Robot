@@ -1,6 +1,6 @@
-# pc-ghost (BENCH-391): the wall-bump drive (mov.ghost, GHOST-1) against BeepBoop 2.0, the pairing 3.26 wins on rounds and loses on score, and the three other pairings it loses.
+# pc-ghost (BENCH-391): the wall-bump drive (mov.ghost, GHOST-1) against BeepBoop 2.0, the pairing 3.27 wins on rounds and loses on score, and the three other pairings it loses.
 # Cloud lead (11 Dec, 4 seeds, live constant): g1 72.3 (and a variant aiming with Hadur's own gun 71.9, dropped) against master 41.8 and its copy 42.0 on BeepBoop, +30.5 +- 1.4 paired over master; a 3-round truth-log battle shows 290 shots a round at power 1.59 landing 79%.
-# Arms: c master 3.26, aa its A/A copy and g1 (the wall-bump drive) on BeepBoop 2.0 only, 48 seeds from 830000 at the live constant;
+# Arms: c master 3.27, aa its A/A copy and g1 (the wall-bump drive) on BeepBoop 2.0 only, 48 seeds from 830000 at the live constant;
 # then c, aa and g1t (the drive on Incognito 1.1, ScalarR and DrussGT 3.1.20) on those three, 12 seeds from 832000. One config line per arm (plans/ghost-*.txt): master plays every other robot as before (CONF-2).
 #
 # Why it should win (the PC card rule of 2026-11-03):
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-ghost --fresh
 # 124 live-match battles + 144 + 108 = 376 battles. Allow about 2 hours. When it ends the card opens the results PR claude/pc-ghost-results.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ghost

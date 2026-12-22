@@ -1,9 +1,9 @@
 # pc-shelf screen U (BENCH-180): c master, aa its A/A copy; each other arm turns one per-opponent switch on
 # against every robot of plans/shelf-u.list: mt shield mode (slistadd), wl stop-and-go (sgolist, POISON-2),
 # hl stop-and-start (hjlist, MOVE-28), gl the gun stack (gslist, GUN-11).
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-mt | hadur117.Hadur 3.26mt | bisect/hadur117.Hadur_3.26mt.jar
-wl | hadur117.Hadur 3.26wl | bisect/hadur117.Hadur_3.26wl.jar
-hl | hadur117.Hadur 3.26hl | bisect/hadur117.Hadur_3.26hl.jar
-gl | hadur117.Hadur 3.26gl | bisect/hadur117.Hadur_3.26gl.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+mt | hadur117.Hadur 3.27mt | bisect/hadur117.Hadur_3.27mt.jar
+wl | hadur117.Hadur 3.27wl | bisect/hadur117.Hadur_3.27wl.jar
+hl | hadur117.Hadur 3.27hl | bisect/hadur117.Hadur_3.27hl.jar
+gl | hadur117.Hadur 3.27gl | bisect/hadur117.Hadur_3.27gl.jar

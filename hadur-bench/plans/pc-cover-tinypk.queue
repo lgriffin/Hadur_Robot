@@ -1,5 +1,5 @@
 # pc-cover-tinypk (BENCH-440): tiny-shot covering angles over the peak pick (gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7, gun.peak-k=5) on Wavelet 1.5, Saguaro 1.1.4, Knight 0.6.28 and YersiniaPestis 3.0, three arms, 24 seeds.
-# Arms (plans/pc-cover-tinypk.arms): c master 3.26, aa its A/A copy, tp = the four knobs on the four robots (plans/cover-tinypk-tp-lines.txt); none of the four has a banked peak line.
+# Arms (plans/pc-cover-tinypk.arms): c master 3.27, aa its A/A copy, tp = the four knobs on the four robots (plans/cover-tinypk-tp-lines.txt); none of the four has a banked peak line.
 # Panel: panel-cover-tinypk.txt (4 robots), 24 seeds from 1900000, 35 rounds, no truth logs: 4 x 3 x 24 = 288 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (PC card rule; ledger C10): cover alone leaned on these learners without holding; paired with the peak pick it held on five surfers on the cloud (PR 1714). Cloud, 12 fresh seeds from 1030000, arms c / aa / tp / peak-k 5 alone, pooled over the four robots (48 pairs): tp +1.86 (95% low end +0.07) v c and +2.15 (+0.42) v aa; the peak pick alone +1.38 (-0.62) and +1.68 (-0.40), so the pairing is what clears both low ends, narrowly (tp v peak pick alone +0.48, low -1.34). By robot v c: Wavelet +3.35, Saguaro +3.07, Knight +0.57, Yersinia +0.43. The card decides, pooled over the four and per robot.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-tinypk --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-tinypk

@@ -1,5 +1,5 @@
 # pc-copy-own (BENCH-480): the gun copy's own-run input (COPY-5, gene `own=1`) on the banked ScalarR copy line (`pass;k=100;near=11;lag=1;alt=2`), three arms, 24 seeds, at the live turn time.
-# Arms (plans/pc-copy-own.arms): c master 3.26, aa its A/A copy, ow = the same copy line with `own=1` (plans/copyown-lines.txt), which stands over master's line for the robot.
+# Arms (plans/pc-copy-own.arms): c master 3.27, aa its A/A copy, ow = the same copy line with `own=1` (plans/copyown-lines.txt), which stands over master's line for the robot.
 # Panel: panel-copy-scalarr.txt (1 robot), 24 seeds from 2520000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): the copy says where ScalarR's next bullet goes from the passes it has learnt, and the one state it did not read is the gun's own motion. With the gun's own straight run as an input the copy's first aim holds the real bullet within our half-width on 45.0% of shots against 41.1% on four held-out truth battles. Cloud, three fresh sets at the live turn time (12 seeds from 2466001, 16 from 2467001, 24 from 2468001): share 78.83 against 75.45 (c) and 77.19 (aa) over the 52 seeds, +3.37 (90% low +2.21, 38 of 52 up) v c and +1.64 (low +0.01, 30 of 52 up) v aa; the A/A copy itself read +1.74 over c, so the lead over the copy is the cautious one. The line is banked only if it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-copy-own --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-copy-own

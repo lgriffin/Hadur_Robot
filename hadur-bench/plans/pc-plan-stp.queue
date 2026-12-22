@@ -1,5 +1,5 @@
 # pc-plan-stp (BENCH-383): a short plan-surf run on the 24 strong learners whose logs carry the stop ticks (the STP record), so the truth read can split flights by what the surf did and not by a proxy.
-# Arms (plans/pc-plan-stp.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pls the same plan surf with no stop option (mov.plan=1), so pla minus pls is what the stop decision adds and pls minus c what the plan paths add. 6 seeds from 711000, 35 rounds, truth logs on.
+# Arms (plans/pc-plan-stp.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.27, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pls the same plan surf with no stop option (mov.plan=1), so pla minus pls is what the stop decision adds and pls minus c what the plan paths add. 6 seeds from 711000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): this card is a measurement, not a candidate. The plan surf's chosen price has no rank power for hits (AUC 0.498 over 353,318 pla flights of pc-plan-tie), and the flights that ended on the stop (hit 0.6-1.9%) look
 # nothing like the ones that ended moving (hit 27-37%); but stop ticks were not in the trace, so that split was a proxy (no plan record in the last four ticks). The footprint pad (#1363), the floor and the tie-break (#1335) all lost by changing which path wins on price alone.
@@ -13,7 +13,7 @@
 #   .\queue.ps1 run pc-plan-stp --fresh
 # 124 live-match battles and 24 x 4 x 6 = 576 scan battles; the truth logs take about 1.5 GB under ${W}.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-stp

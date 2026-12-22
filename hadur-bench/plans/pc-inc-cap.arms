@@ -1,5 +1,5 @@
-# pc-inc-cap (BENCH-467) arms: c master 3.26, aa its A/A copy, pc = pow.cap=0.15 and pd = pow.cap=0.1 on the robot of panel-inc-cap.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-pc | hadur117.Hadur 3.26qpc | bisect/hadur117.Hadur_3.26qpc.jar
-pd | hadur117.Hadur 3.26qpd | bisect/hadur117.Hadur_3.26qpd.jar
+# pc-inc-cap (BENCH-467) arms: c master 3.27, aa its A/A copy, pc = pow.cap=0.15 and pd = pow.cap=0.1 on the robot of panel-inc-cap.txt, laid over master's own lines for it.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+pc | hadur117.Hadur 3.27qpc | bisect/hadur117.Hadur_3.27qpc.jar
+pd | hadur117.Hadur 3.27qpd | bisect/hadur117.Hadur_3.27qpd.jar

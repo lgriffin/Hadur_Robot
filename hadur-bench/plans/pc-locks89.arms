@@ -1,4 +1,4 @@
 # pc-locks89 (BENCH-456) round 89: c is master, aa its A/A copy; le gives cx.mini.Cigaret 1.31 SHIELD-55's late-shot battle exit on top of its banked late dodge and crossing shield.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-le | hadur117.Hadur 3.26le | bisect/hadur117.Hadur_3.26le.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+le | hadur117.Hadur 3.27le | bisect/hadur117.Hadur_3.27le.jar
