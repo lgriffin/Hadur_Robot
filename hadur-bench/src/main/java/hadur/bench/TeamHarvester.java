@@ -73,6 +73,8 @@ public class TeamHarvester extends BattleAdaptor {
     private final Map<Integer, Double> damageByEnemy = new HashMap<>();
     private final BufferedWriter debug;
     private final BufferedWriter bulletLog;
+    /** team-exposure.csv: every fifth turn, round,turn,our members alive,enemies alive,ours with an enemy inside 200 px,enemies with one of ours inside 200 px. */
+    private final BufferedWriter exposureLog;
     private final Set<Integer> hits = new HashSet<>();
     /** TMODE-48 read: each robot's energy when first seen this round (200 marks a team leader) and the dead. */
     private final Map<Integer, Double> startEnergy = new HashMap<>();
@@ -89,6 +91,7 @@ public class TeamHarvester extends BattleAdaptor {
         rounds.write(HEADER + "\n");
         this.debug = Files.newBufferedWriter(dir.resolve("friendly.log"), StandardCharsets.UTF_8);
         this.bulletLog = Files.newBufferedWriter(dir.resolve("bullets.log"), StandardCharsets.UTF_8);
+        this.exposureLog = Files.newBufferedWriter(dir.resolve("team-exposure.csv"), StandardCharsets.UTF_8);
         this.deathLog = Files.newBufferedWriter(dir.resolve("deaths.log"), StandardCharsets.UTF_8);
     }
 
@@ -131,6 +134,20 @@ public class TeamHarvester extends BattleAdaptor {
             boolean mine = r.getTeamIndex() == ourTeam;
             if (alive && mine) mates++;
             if (alive && !mine && !r.isSentryRobot()) enemies++;
+        }
+        if (turn % 5 == 0) {
+            int ourNear = 0, enemyNear = 0;
+            for (IRobotSnapshot a : robots) {
+                if (!a.getState().isAlive() || a.isSentryRobot()) continue;
+                boolean mineA = a.getTeamIndex() == ourTeam;
+                boolean near = false;
+                for (IRobotSnapshot b : robots) {
+                    if (b == a || !b.getState().isAlive() || b.isSentryRobot() || (b.getTeamIndex() == ourTeam) == mineA) continue;
+                    if (Math.hypot(a.getX() - b.getX(), a.getY() - b.getY()) < 200) { near = true; break; }
+                }
+                if (near) { if (mineA) ourNear++; else enemyNear++; }
+            }
+            write(exposureLog, String.format(Locale.ROOT, "%d,%d,%d,%d,%d,%d%n", round, turn, mates, enemies, ourNear, enemyNear));
         }
         for (IRobotSnapshot r : robots) {
             if (r.getTeamIndex() != ourTeam) continue;
@@ -314,6 +331,7 @@ public class TeamHarvester extends BattleAdaptor {
         rounds.close();
         debug.close();
         bulletLog.close();
+        exposureLog.close();
         deathLog.close();
         for (BufferedWriter w : logs.values()) w.close();
     }
