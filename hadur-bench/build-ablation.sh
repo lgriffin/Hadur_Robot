@@ -1222,9 +1222,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             fi
             ;;
         tmgang)
-            # TMODE-3 on the two teams that gang us (ExposureRead 22 Dec): GANG joins the table entries of NightmareTeam and Polylunar. Suffix gg.
+            # TMODE-3 on the two teams that gang us (exposure read, 22 Dec): GANG joins the table entries of NightmareTeam (Nightmare
+            # and the NigitmareDroid spelling its droid carries) and Polylunar, and the help pull is taken before HUNT's place while this
+            # member or a teammate has GANG_SIZE enemies inside GANG_RANGE (the pull otherwise returns HUNT's place first and GANG never
+            # plays). Suffix gg.
             version="${version}gg"
-            sed -i -E '/^        t\.put\("(ustimaw\.Nightmare|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            sed -i -E '/^        t\.put\("(ustimaw\.(Nightmare|Nigitmare)|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            edit "$trisk" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY && !(modes.contains(TeamModes.Mode.GANG) && (enemiesNear(me, enemies, now) >= GANG_SIZE || mates.stream().anyMatch(m -> enemiesNear(m.at(now), enemies, now) >= GANG_SIZE)))) {"
             ;;
         tmquarters)
             # TMODE-45 on every team: the default and every shipped entry play QUARTERS. Suffix qt.
