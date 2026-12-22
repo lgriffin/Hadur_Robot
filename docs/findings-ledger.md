@@ -42,8 +42,8 @@ Last updated 21 Dec 2026 (C11: team entry added).
 | [C8](#c8-per-robot-lines-and-the-beepboop-wall-bump-drive) | Per-robot lines and the BeepBoop-only wall-bump drive | paid, ongoing |
 | [C9](#c9-load-and-skipped-turns) | Load and skipped turns (live below bench) | partly paid |
 | [C10](#c10-own-bullet-cover-our-shots-stop-fewer-on-course-enemy-bullets) | Own-bullet cover: our shots stop fewer on-course enemy bullets than BeepBoop's | open, design untried |
-| [C12](#c12-team-the-last-member-plays-the-default-duel) | Team: the last member plays the default duel | open, first levers null |
 | [C11](#c11-team-where-hadurteam-loses-share) | Team: where HadurTeam loses share, by opposing team | open, approach design untried |
+| [C12](#c12-team-the-last-member-plays-the-default-duel) | Team: the last member plays the default duel | open, first levers null |
 
 ---
 
