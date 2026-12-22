@@ -63,7 +63,7 @@ Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and it
 | 3.23 | 2026-11-16 | 93.04 | 98.0% | 3rd (7th melee on 3.22, 2nd team) | The shadow fix (MOVE-43) and 48 per-opponent lines (+0.49 APS over 3.22 on the same opponents); team MOMENTUM drive ([live notes](docs/bench/live-3.23.md)) |
 | 3.24 | 2026-11-22 | 93.44 | 98.0% | 2nd (7th melee on 3.22, 2nd team at 84.57) | MOVE-52 intercept views and per-opponent lines (+0.58 APS over 3.23 on the same opponents); team fitted enemy aims and close-range dodge rerank |
 | 3.25 | 2026-11-27 | 93.93 | 98.3% | **2nd** (7th melee at 69.67, **2nd team** at 85.77 on 3.25.1) | Per-opponent lines from 16 PC rounds, bred gun copies and fewer skipped turns (+0.49 APS over 3.24 on the same opponents); team tight pack; melee final-duel energy race ([live notes](docs/bench/live-3.25.md)) |
-| 3.26 | 2026-12-09 | 94.17 | n/a | 2nd (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
+| 3.26 | 2026-12-09 | 94.17 | 98.3% (read at 94.06) | 2nd (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
 | 3.27 | 2026-12-22 | **95.30** (PWIN 100.00) | 99.10% | **1st** (1v1 only; melee and team still on 3.25) | Pair lines (reference mover and aim) on about ninety robots, race power and gun-pass lines, shield fire-idle and crossing lines ([live notes](docs/bench/live-3.27.md)) |
 
 3.0 and 3.1 slid 5 to 8 APS within hours on live clients; a one-JVM session bench traced it to a
