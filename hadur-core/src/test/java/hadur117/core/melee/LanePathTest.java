@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-40")
+    @DisplayName("MMOVE-40: the spread rerank set is off by default")
+    void poolOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_POOL);
+    }
+
+    @Test
     @Tag("MMOVE-39")
     @DisplayName("MMOVE-39: the gun-ready lane timing is off by default")
     void readyOffByDefault() {
