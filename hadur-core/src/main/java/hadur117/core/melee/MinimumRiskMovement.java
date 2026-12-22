@@ -183,6 +183,19 @@ public class MinimumRiskMovement {
     static final double LANE_POWER = 2.0;
     static final double LANE_HALF_WIDTH = 18.0;
     /**
+     * MMOVE-38: off a team with three or more opponents, the time-resolved lane price. A reranked
+     * destination's drive is checked against the shots each opponent could fire down each of its
+     * {@link #lanes} on any of {@link #LANE_PATH_FIRES} ticks of the next {@link #WAVE_TICKS}: the
+     * shot is a bullet flying the lane at {@link #LANE_POWER}'s speed, and it counts where Hadur's box
+     * is on it on the tick it passes. The expected hits, times {@link #LANE_PATH_DAMAGE} and the
+     * lane's weight, join the drive's wave damage. A candidate that crosses a lane at a time no shot
+     * can be there pays nothing, one that drives along it pays. Off: the screen arm {@code mlpath}.
+     */
+    public static final boolean LANE_PATH = false;
+    static final int LANE_PATH_FIRES = 6;
+    static final int LANE_PATH_STEP = 5;
+    static final double LANE_PATH_DAMAGE = 8.0;
+    /**
      * MMOVE-32: off a team with two opponents left, the line-up. In the traced census (BENCH-362)
      * Hadur takes 2.25 times the damage a tick when the two enemies stand more than 90 degrees apart
      * as it does when they stand within 45: two shooters in one direction can be dodged as one. A
@@ -873,6 +886,7 @@ public class MinimumRiskMovement {
                 seconds[k] = lastSecond;
                 if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
             }
+            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) damage[k] += lanePathDamage(v, p);
             if (mateBullets.isEmpty()) continue;
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
@@ -1225,6 +1239,59 @@ public class MinimumRiskMovement {
         double gap = Math.abs(DiaUtils.normalizeAngle(DiaUtils.absoluteBearing(p, a.location)
             - DiaUtils.absoluteBearing(p, b.location), 0));
         return LINEUP_K * gap / Math.PI * Math.min(a.freshness(v.now), b.freshness(v.now));
+    }
+
+    /**
+     * MMOVE-38: the expected damage of lane shots met driving from {@code v.me} straight to
+     * {@code to} (1 px a tick up to 8) for {@link #WAVE_TICKS} ticks: per lane, the share of the
+     * {@link #LANE_PATH_FIRES} fire ticks whose bullet is inside Hadur's box on some tick, times the
+     * lane's weight and {@link #LANE_PATH_DAMAGE}.
+     */
+    double lanePathDamage(View v, Point2D.Double to) {
+        if (v.laneBearing == null) lanes(v);
+        double[] px = new double[WAVE_TICKS + 1], py = new double[WAVE_TICKS + 1];
+        double x = v.me.x, y = v.me.y, speed = 0;
+        px[0] = x;
+        py[0] = y;
+        for (int t = 1; t <= WAVE_TICKS; t++) {
+            double left = Math.hypot(to.x - x, to.y - y);
+            if (left > 0.5) {
+                speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
+                x += (to.x - x) / left * speed;
+                y += (to.y - y) / left * speed;
+            }
+            px[t] = x;
+            py[t] = y;
+        }
+        double bulletSpeed = 20 - 3 * LANE_POWER;
+        double total = 0;
+        for (int s = 0; s < v.enemies.size(); s++) {
+            double[] bearing = v.laneBearing[s];
+            if (bearing == null) continue;
+            EnemyInfo shooter = v.enemies.get(s);
+            double fresh = shooter.freshness(v.now);
+            for (int j = 0; j < bearing.length; j++) {
+                double w = v.laneWeight[s][j];
+                if (w <= 0) continue;
+                double sx = Math.sin(bearing[j]), sy = Math.cos(bearing[j]);
+                int hits = 0;
+                for (int f = 0; f < LANE_PATH_FIRES; f++) {
+                    int fire = f * LANE_PATH_STEP;
+                    for (int t = fire + 1; t <= WAVE_TICKS; t++) {
+                        double run = bulletSpeed * (t - fire);
+                        double dx = px[t] - (shooter.location.x + sx * run);
+                        double dy = py[t] - (shooter.location.y + sy * run);
+                        if (Math.abs(dx) < WAVE_HALF + bulletSpeed / 2 && Math.abs(dy) < WAVE_HALF + bulletSpeed / 2
+                            && dx * dx + dy * dy < (WAVE_HALF + bulletSpeed / 2) * (WAVE_HALF + bulletSpeed / 2)) {
+                            hits++;
+                            break;
+                        }
+                    }
+                }
+                total += fresh * w * hits / LANE_PATH_FIRES;
+            }
+        }
+        return LANE_PATH_DAMAGE * total;
     }
 
     double laneRisk(Point2D.Double p, View v) {
