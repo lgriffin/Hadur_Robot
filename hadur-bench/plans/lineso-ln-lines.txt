@@ -1,0 +1,1 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sheldor.micro.PointInLineRRAL 1.0
