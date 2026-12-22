@@ -514,6 +514,16 @@ public final class DuelController {
         telemetry.emit("TEND," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + (on ? 1 : 0) + "," + clean(name) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
     }
 
+    /**
+     * TMODE-67 telemetry: the first tick of a round with one enemy left on a team, with our energy, the enemy's last
+     * known energy and the teammates alive. Records only.
+     */
+    public void onePhase(long time, double ourEnergy, int mates) {
+        if (teamLines == null || onePhaseRound == round) return;
+        onePhaseRound = round;
+        telemetry.emit("ONE," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + mates);
+    }
+
     /** TMODE-67: whether the config's duel-only knobs act: a one-enemy battle, or a team's last member on the last enemy. */
     private boolean duelLike() {
         return enemiesTotal <= 1 || teamEndOn;
@@ -1530,6 +1540,7 @@ public final class DuelController {
     /** TMODE-67: whether the team's last member is dueling the last enemy now, so the config line is applied. */
     private boolean teamEndOn;
     private String teamEndName;
+    private int onePhaseRound = -1;
     private boolean refAimOn;
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
