@@ -2471,6 +2471,12 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ratosh.Wesco 1.4", // +1.2
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 myl.micro.Troodon 1.10", // +1.0
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dhn.Immortal 1.0", // +0.4
+            // pc-lines-s (BENCH-521, PR #2446): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 26 to 36 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 deo.virtual.RainbowBot 1.0", // +4.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 step.NanoBidu 1.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gtf.robocode.Strafer 2.1.1", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Fuzzer 1.0.1", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tobe.mini.Charon 0.9", // +0.6
         };
     }
 }
