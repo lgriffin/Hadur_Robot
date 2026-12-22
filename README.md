@@ -20,6 +20,8 @@ learned Java, and it was the original inspiration for everything on this page.
 
 ## Standing
 
+**3.27 is the next 1v1 release** ([notes](docs/releases/v3.27.md)): the sixth whole-field PC read has it at 95.53 against 94.42 for 3.26, +1.13 ± 0.20 APS. The ranking and score above are still the 3.26 live read until 3.27 has fought its pairings.
+
 **3.26 was released on 2026-12-09** for the 1v1 rumble. Its live read on 2026-12-10 (02:16 UTC, after all 1,217 fightable pairings were in and the live client had stopped) is **2nd of 1,218 at 94.17 ± 0.13** (1,217 pairings, 3,551 battles), 0.65 behind kc.mega.BeepBoop at 94.82 and 1.34 ahead of DrussGT 3.1.20 in 3rd at 92.83 ([live notes](docs/bench/live-3.26.md); pages saved in [data/rumble/pages/](data/rumble/pages/)). The team and melee entries below are still 3.25.1 and 3.25.
 
 **3.25 was released on 2026-11-27** ([notes](docs/releases/v3.25.md)) for all three rumbles: 1v1 adds every
