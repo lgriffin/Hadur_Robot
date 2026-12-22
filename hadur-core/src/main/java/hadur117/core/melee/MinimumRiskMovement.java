@@ -202,6 +202,13 @@ public class MinimumRiskMovement {
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
     /**
+     * MMOVE-41: with {@link #LANE_POOL}, the damage term of the wave score weighs {@link #POOL_DAMAGE_K}
+     * in place of {@link #WAVE_DAMAGE_K}, so the aimed shots in flight price as heavily against the lane
+     * term as they do against risk. Off: the screen arm {@code mlpoolk}.
+     */
+    public static final boolean LANE_POOL_K = false;
+    static final double POOL_DAMAGE_K = 4.5;
+    /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
      * {@link #LANE_PATH_FIRES} ticks: from its last seen shot, power p heats the gun 1 + p/5 and the
      * default cooling takes 10 + 2p ticks to clear it; the next shot comes within {@link #READY_SLACK}
@@ -926,7 +933,8 @@ public class MinimumRiskMovement {
             if (ownFire) r[k] += PATH_K * own;
             else damage[k] += own;
         }
-        double[] score = waveScores(r, damage);
+        double[] score = LANE_POOL_K && LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)
+            ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage);
         Point2D.Double best = null;
         Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
@@ -952,6 +960,10 @@ public class MinimumRiskMovement {
      * order and gives the median a positive scale.
      */
     static double[] waveScores(double[] risk, double[] damage) {
+        return waveScores(risk, damage, WAVE_DAMAGE_K);
+    }
+
+    static double[] waveScores(double[] risk, double[] damage, double damageK) {
         double least = Double.POSITIVE_INFINITY;
         for (double x : risk) least = Math.min(least, x);
         double[] shifted = new double[risk.length];
@@ -960,7 +972,7 @@ public class MinimumRiskMovement {
         double damageMedian = Math.max(WAVE_MEDIAN_FLOOR, median(damage));
         double[] out = new double[risk.length];
         for (int k = 0; k < risk.length; k++) {
-            out[k] = shifted[k] / riskMedian + WAVE_DAMAGE_K * damage[k] / damageMedian;
+            out[k] = shifted[k] / riskMedian + damageK * damage[k] / damageMedian;
         }
         return out;
     }
