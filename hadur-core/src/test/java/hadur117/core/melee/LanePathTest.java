@@ -46,4 +46,11 @@ class LanePathTest {
     void offByDefault() {
         assertFalse(MinimumRiskMovement.LANE_PATH);
     }
+
+    @Test
+    @Tag("MMOVE-39")
+    @DisplayName("MMOVE-39: the gun-ready lane timing is off by default")
+    void readyOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_PATH_READY);
+    }
 }
