@@ -75,6 +75,31 @@ class TeamGuardTest {
     }
 
     @Test
+    @Tag("TMODE-69")
+    @DisplayName("TMODE-69: under HOLD the hunt place is 500 px from the prey in the first 400 ticks of a round and the usual place after; no change without HOLD")
+    void openingHold() {
+        Point2D.Double me = pt(500, 300);
+        List<Roster.Mate> m = mates(pt(200, 300));
+        Set<TeamModes.Mode> hold = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.HOLD);
+        Set<TeamModes.Mode> plain = EnumSet.of(TeamModes.Mode.HUNT);
+        for (long now : new long[] {100, 399, 400, 900}) {
+            EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+            scan(t, "e 1.0", 500, 700, 100, now);
+            List<EnemyInfo> prey = t.alive();
+            TeamRisk.Pull h = TeamRisk.pull(me, 100, 2, prey, now, m, hold);
+            TeamRisk.Pull p = TeamRisk.pull(me, 100, 2, prey, now, m, plain);
+            assertNotNull(h);
+            assertNotNull(p);
+            if (now < TeamRisk.HOLD_TICKS) {
+                assertEquals(TeamRisk.HOLD_RADIUS, h.at.distance(pt(500, 700)), 1.0, "held at " + now);
+            } else {
+                assertEquals(p.at, h.at, "after the opening HOLD changes nothing, tick " + now);
+            }
+            assertEquals(TeamRisk.HUNT_RADIUS, p.at.distance(pt(500, 700)), 1.0, "without HOLD the usual place at " + now);
+        }
+    }
+
+    @Test
     @Tag("TMODE-67")
     @DisplayName("TMODE-67: under BREAK a member with two enemies inside 250 px is drawn 220 px away from their centre, before the hunt place; never with one enemy near or without BREAK, and kept 60 px inside the walls")
     void breakOff() {
