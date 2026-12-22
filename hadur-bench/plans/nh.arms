@@ -1,5 +1,5 @@
 # No-help learners: c master, bm BeepBoop mover under our gun and power, bq BeepBoop mover+aim, bb BeepBoop whole. Truth logs on. Bench only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
 bm | hybrid.BeepMoveHadurGun 1.0 | bisect/hybrid.BeepMoveHadurGun_1.0.jar
 bq | hybrid.BeepMoveAimHadurPower 1.0 | bisect/hybrid.BeepMoveAimHadurPower_1.0.jar
 bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar

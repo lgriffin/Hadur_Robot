@@ -5,7 +5,7 @@
 #   nt      TeamModes.TABLE emptied and FORCE_FITTED off: the 18 teams the table or the fitted aims name play the same
 #           default modes as the other 29 (ablation tmnotable)
 # Why it should find something: every shipped line was locked on five Hadurs, most of them on PC cards at the tight turn time (1488498 or
-# 1544834 ns, `--cpu-constant auto`). 3.26 changed the roster to two Hadurs and three Droids (+0.58 APS on the field) and
+# 1544834 ns, `--cpu-constant auto`). 3.27 changed the roster to two Hadurs and three Droids (+0.58 APS on the field) and
 # the lines were never read on it. A line that now costs is free APS to remove, and one that earns more than it was
 # credited is worth knowing before new lines are stacked on it. The 14 table lines earned +4 to +12 points on their
 # teams on the old roster (the tight pack, near place, close quarters, the dodge classes) and the eight fitted aims +0.32

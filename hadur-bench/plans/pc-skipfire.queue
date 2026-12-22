@@ -1,5 +1,5 @@
 # pc-skipfire (BENCH-428): SHIELD-48 shd.skip-fire=1 (keep the shield through skipped turns) at a tight turn time, on ahf.r2d2.R2d2 and kenran.mega.Pantheist, oog.nano.Fuatisha, stelo.MatchupWS, cf.mini.Chiva, TJ.Exupery, rdt199.Warlord and shinh.Entangled (the eight leads) and bvh.mini.Mjolnir (a near miss riding along), one arm, 48 seeds.
-# Arms (plans/pc-skipfire.arms): c master 3.26, aa its A/A copy, sf = shd.skip-fire=1 on all nine robots (plans/skipfire-sf-lines.txt, one line each).
+# Arms (plans/pc-skipfire.arms): c master 3.27, aa its A/A copy, sf = shd.skip-fire=1 on all nine robots (plans/skipfire-sf-lines.txt, one line each).
 # Panel: panel-skipfire.txt (9 robots), 48 fresh seeds from 976000, 35 rounds at a CPU constant of 1,500,000 ns (the tight turn time where the shield loses intercepts to skipped turns), no truth logs: 3 x 9 x 48 = 1296 battles, plus the live-match check; allow about 4.5 hours.
 #
 # Why it should win (PC card rule of 2026-11-03; ledger C3 shield): at 1.5M the shield on R2d2, Musashi and the like loses intercepts because skipped turns drop the fire tick; the knob keeps the shield mode through a skipped turn. Cloud at the 1.5M constant, R2d2 over 28 seeds (12 + 16 fresh): +2.03 (low end +1.13) v master, +1.12 (+0.25) v its A/A copy. Across all 8 shield robots there was no field lock (+0.72, lo -0.34), so only R2d2, Pantheist, Fuatisha, MatchupWS, Chiva, Exupery, Warlord and Entangled are leads (Exupery, Warlord and Entangled over 28 seeds at 1.5M: +1.56 / +1.76 / +1.25 v c, +1.79 / +1.64 / +1.70 v A/A, each low end above 0; Exupery on top of its banked shd.cross=1 line) (Chiva over 60 seeds: +2.01, lo +1.00 v c; +1.16, lo +0.45 v A/A) (Fuatisha over 44 seeds: +2.78, lo +1.02 v c; +2.13, lo +0.28 v A/A; MatchupWS: +2.75, lo +1.25 v c; +2.14, lo +0.63 v A/A) (Pantheist over 28 seeds at 1.5M: +2.22, lo +0.90 v c; +2.48, lo +1.39 v A/A; its rerun alone lo -0.13 v c); Mjolnir (+2.4 v A/A) and Holden (+2.3) were near misses and Mjolnir rides along as a free read. At the pin (3.27M) there are almost no skips, so the knob cannot show there: the live-like constant is the test.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-skipfire --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-skipfire

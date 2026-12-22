@@ -1,5 +1,5 @@
 # pc-range-read (BENCH-420): where we stand and what happens to bullets fired from each range, master v BeepBoop on all 192 target robots. A measurement: no robot change, nothing ships.
-# Arms (plans/pc-range-read.arms): c master 3.26, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, on panel-range-read.txt (the 192-robot danger target set, ledger C7). 12 seeds from 1100000, 35 rounds, the same seeds for both arms.
+# Arms (plans/pc-range-read.arms): c master 3.27, aa its A/A copy and bb BeepBoop 2.0 played whole, with truth logs, on panel-range-read.txt (the 192-robot danger target set, ledger C7). 12 seeds from 1100000, 35 rounds, the same seeds for both arms.
 #
 # Why it should win (the PC card rule of 2026-11-03): the earlier timing reads (pc-stage0-ext, ledger C1/C7) found master shot at 5.7 more times a battle in the 250-450 px band than BeepBoop on 105 of 119 mid-field robots,
 # but they counted geometric near-misses, not real hits, and they did not see bullets that met bullets. Two questions stay open and decide the next movement design: (1) is master's extra time in 250-450 px
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-range-read --fresh
 # Truth logs take about 14 GB under ${W}-scan; the last step deletes them once the results PR is open (the tables are what the read keeps).
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-range-read

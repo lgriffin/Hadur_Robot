@@ -1,5 +1,5 @@
 # pc-lines-i (BENCH-498): four single lines that held the cloud lock twice or on fresh seeds: the ported bullet power on Parakeet 2.40, a power cap of 1.5 on MirrorMicro 1.1, and the pass-rule gun on ManuelGallegus 0.6 and WildRabbit 0.9.6, three arms, 24 seeds.
-# Arms (plans/pc-lines-i.arms): c master 3.26 (with its own lines for these robots), aa its A/A copy, ln = the lines of plans/linesi-ln-lines.txt (config lines for one robot merge, so each line is laid over master's own lines).
+# Arms (plans/pc-lines-i.arms): c master 3.27 (with its own lines for these robots), aa its A/A copy, ln = the lines of plans/linesi-ln-lines.txt (config lines for one robot merge, so each line is laid over master's own lines).
 # Panel: panel-lines-i.txt (4 robots), 24 seeds from 3610000, 35 rounds, no truth logs: 4 x 3 x 24 = 288 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): against Parakeet, which carries the aim pair, the reference keeps about two points, all of it rounds lost in energy races: we fire 28 full-power shots a round beyond 450 px that hit 12%, the reference fires mostly power 1.1 that hits 19%, at two thirds of our energy cost per point of damage. The ported bullet power under the pair (`mov.ref-pow=1`) held both controls on Parakeet on two separate sets of 12 cloud seeds: +2.57 (90% low +1.08) / +3.09 (+1.84), then +1.97 (+0.90) / +1.25 (+0.26). A cap of 1.5 is not a group line on the 82 pair-line robots at 85 to 98 (-1.45 over 4 seeds), but MirrorMicro led the screen and held on 12 fresh seeds: +2.67 (+1.76) / +2.27 (+1.80). The pass-rule gun held on 12 fresh seeds on ManuelGallegus +1.22 (+0.23) / +1.31 (+0.52) and WildRabbit +0.66 (+0.05) / +0.86 (+0.31). They are picks from screens, so only this 24-seed PC run can bank a line.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-i --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-i

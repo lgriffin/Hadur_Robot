@@ -1,5 +1,5 @@
 # pc-posture-read (BENCH-369): F0 of the 1v1 final push, the read that gives each opponent master scores under 90 against its posture (RAIL, TEMPO, KEEP-OUT, SHIELD or HOLD) and the anchor values a posture line copies. No robot change, nothing ships.
-# Arms (plans/pc-leader-trace.arms, the same three): c master 3.26, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, on the opponents of panel-posture-gap.txt that no committed trace holds, for 4 seeds from 760000, 35 rounds, truth logs on.
+# Arms (plans/pc-leader-trace.arms, the same three): c master 3.27, bb BeepBoop 2.0 and dg DrussGT 3.1.20 played whole, on the opponents of panel-posture-gap.txt that no committed trace holds, for 4 seeds from 760000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): the push to first needs master to take 21% less bullet damage on the hardest opponents, as BeepBoop does (pc-transplant: 21.2 against 26.8 a round on the 40 with most APS at stake), and a leader's mover under our gun
 # does not carry that, so the posture has to be built from our own surf, robot by robot, on the robots where the leader's edge is where it stands (RAIL), where it is stops and reversals (TEMPO) or where a charger is in our face (KEEP-OUT). Every card after this one
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-posture-read --fresh
 # 124 live-match battles and 60 x 3 x 4 = 720 scan battles, then the read: about 40 minutes. When it ends the card opens the results PR claude/pc-posture-read-results.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-posture-read

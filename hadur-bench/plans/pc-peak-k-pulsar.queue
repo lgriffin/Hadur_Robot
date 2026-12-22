@@ -1,5 +1,5 @@
 # pc-peak-k-pulsar (BENCH-416): firing the main gun at one of its 5 strongest separate peaks (GUN-34 gun.peak-k=5) on PulsarMax 0.8.9, three arms, 144 seeds.
-# Arms (plans/pc-peak-k-pulsar.arms): c master 3.26, aa its A/A copy, pk5 = gun.peak-k=5 on PulsarMax 0.8.9 only (plans/peakpulsar-pk5-lines.txt).
+# Arms (plans/pc-peak-k-pulsar.arms): c master 3.27, aa its A/A copy, pk5 = gun.peak-k=5 on PulsarMax 0.8.9 only (plans/peakpulsar-pk5-lines.txt).
 # Panel: panel-peak-pulsar.txt (1 robot), 144 seeds from 965000, 35 rounds, no truth logs: 1 x 3 x 144 = 432 battles, plus 248 live-match battles; allow about 45 minutes.
 # A/A band: multiarm assumes a field's 3.2 points of share per battle; PulsarMax swings about 11-12 a battle (the first PC run read the same-code arm +2.97 over c, 1.3 standard errors, and the 1.69 band voided it), so the read passes --battle-sd 11.5.
 #
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k-pulsar --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k-pulsar

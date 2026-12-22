@@ -32,7 +32,7 @@ class PcPeakKPulsarPlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-peak-k-pulsar-per-robot-" + a + "-vc.tsv") && pr.contains("pc-peak-k-pulsar-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("k3") && !pr.contains("b20"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}p$a.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26p" + a + ".jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27p" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-peak-k-pulsar-arms.tsv.gz &&"), "gzip writes only the arms archive");
         assertTrue(queue.contains("--robots PulsarMax > ${OUT}/pc-peak-k-pulsar-pair-$a-v$b.md"), "pair tables are written fresh, not appended");
         assertTrue(queue.contains("arm_pair.py ${W}-scan/arms.tsv --candidate $a --baseline $b --robots PulsarMax") && queue.contains("pc-peak-k-pulsar-pair-pk5-vc.md") && queue.contains("pc-peak-k-pulsar-pair-pk5-vaa.md"), "paired 95% intervals on PulsarMax v c and v aa");

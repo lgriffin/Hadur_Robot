@@ -1,5 +1,5 @@
 # pc-lines-k (BENCH-503): the aim pair on Dookious 1.573c, where the reference keeps a lead over master and its A/A copy, three arms, 24 seeds.
-# Arms (plans/pc-lines-k.arms): c master 3.26 (with its own lines for Dookious), aa its A/A copy, ln = the line of plans/linesk-ln-lines.txt (config lines for one robot merge, so the pair is laid over master's own lines).
+# Arms (plans/pc-lines-k.arms): c master 3.27 (with its own lines for Dookious), aa its A/A copy, ln = the line of plans/linesk-ln-lines.txt (config lines for one robot merge, so the pair is laid over master's own lines).
 # Panel: panel-lines-k.txt (1 robot), 24 seeds from 3630000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C7): on 20 cloud seeds the reference leads master on Dookious by +3.70 (90% low +1.51) and its A/A copy by +4.94 (+2.08), and the lead is damage taken (22 a round v 26), so it is the mover and aim, not the power. An earlier 12-seed lock of the pair read +2.7 (-0.4) / +2.4 (-0.5) and was left. Two more runs of 12 fresh seeds each: +2.66 (-0.32) / +3.66 (-0.63), then +5.50 (+3.05) / +5.88 (+3.35); the two together +4.08 (+2.27) / +4.77 (+2.49). The pair with the ported bullet power adds nothing over the pair (+3.58 / +4.28 over the same 24), so the card carries the plain pair. Skips on cloud 41 a battle v 8 on master.
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-k --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-k

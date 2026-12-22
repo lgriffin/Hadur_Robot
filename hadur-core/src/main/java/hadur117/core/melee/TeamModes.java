@@ -126,6 +126,12 @@ public final class TeamModes {
     public static final boolean FORCE_QUARTERS = false;
     /** TMODE-47: LAST on every team, as pc-team-guard measured it (PR #790). */
     public static final boolean FORCE_LAST = true;
+
+    /**
+     * TMODE-67: the last member of a team, alone against the last enemy, plays the 1v1 config line of that
+     * enemy's robot (ablation tmend turns it on). Off in the shipped build; duel and melee never read it.
+     */
+    public static final boolean FORCE_END_LINES = false;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 

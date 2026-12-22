@@ -1,4 +1,4 @@
 # pc-simplelock (BENCH-313): c is master, aa its A/A copy, sk MOVE-91's simple-gun lock.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-sk | hadur117.Hadur 3.26sk | bisect/hadur117.Hadur_3.26sk.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+sk | hadur117.Hadur 3.27sk | bisect/hadur117.Hadur_3.27sk.jar

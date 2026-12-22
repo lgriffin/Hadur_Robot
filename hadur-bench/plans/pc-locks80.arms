@@ -1,4 +1,4 @@
 # pc-locks80 (BENCH-438) round 80: c is master, aa its A/A copy; vl adds mov.view-learn=1.5 (MOVE-110, views weighted by the share of their mass on the hit angles) for jkong.JKHydra 1.4 and voidious.Diamond 1.8.22.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-vl | hadur117.Hadur 3.26vl | bisect/hadur117.Hadur_3.26vl.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+vl | hadur117.Hadur 3.27vl | bisect/hadur117.Hadur_3.27vl.jar

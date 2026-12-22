@@ -1,5 +1,5 @@
 # pc-cover-pk (BENCH-430): covering angles (GUN-37 gun.cover=3, gun.cover-keep=0.5) paired with the peak pick (GUN-34 gun.peak-k=5) on Raven, Tomcat, Shadow, Nene and Pris, four arms, 24 seeds.
-# Arms (plans/pc-cover-pk.arms): c master 3.26, aa its A/A copy, cp = the three knobs on Raven 3.56j8, Tomcat 3.68, Shadow 3.83c, Nene 1.1.0 and Pris 0.92 (plans/coverpk-cp-lines.txt), pk = gun.peak-k=5 alone on the same five (plans/coverpk-pk-lines.txt, to tell the pair from the peak pick), both laid over master's own lines for them.
+# Arms (plans/pc-cover-pk.arms): c master 3.27, aa its A/A copy, cp = the three knobs on Raven 3.56j8, Tomcat 3.68, Shadow 3.83c, Nene 1.1.0 and Pris 0.92 (plans/coverpk-cp-lines.txt), pk = gun.peak-k=5 alone on the same five (plans/coverpk-pk-lines.txt, to tell the pair from the peak pick), both laid over master's own lines for them.
 # Panel: panel-cover-pk.txt (5 robots), 24 seeds from 1830000, 35 rounds, no truth logs: 5 x 4 x 24 = 480 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): the cover line alone leaned on these five without holding (cloud screens and reruns: Nene +2.0 / +1.7 over 28 pairs and +0.65 / +1.59 on the PC, Shadow +2.0 / +0.7 over 32 fresh pairs, Tomcat +1.6 / +1.2, Raven +1.1 / +2.2, Pris +1.9 / +1.9), and a covering angle is a fixed function of the enemy's wave, so a learner can read it as it reads our other fired angles; the peak pick takes that away. Paired, cloud screen of 12 seeds from 1800001: pooled 60 pairs +3.53 v c (low end +1.91) and +2.16 v aa (low +0.50); peak-k=7 the same (+3.41 / +2.04). Rerun of the peak-k=5 pair on 16 fresh seeds from 1820001: pooled 80 pairs +2.93 (low +1.56) v c and +3.12 (low +1.75) v aa, all five positive against both controls on both seed sets (fresh set v c / v aa: Shadow +3.91 / +3.80, Raven +3.30 / +4.61, Tomcat +3.16 / +2.02, Pris +3.06 / +2.60, Nene +1.23 / +2.56). A line is banked per robot only where it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-pk --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-pk

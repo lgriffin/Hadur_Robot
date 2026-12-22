@@ -1,5 +1,5 @@
 # pc-nanodeath (BENCH-423): the charger escape runs the timed rule (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool) out to 250 px instead of 150 px on NanoDeath alone, three arms, 48 seeds.
-# Arms (plans/pc-nanodeath.arms): c master 3.26, aa its A/A copy, rn = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 (plans/nanodeath-rn-lines.txt, one line).
+# Arms (plans/pc-nanodeath.arms): c master 3.27, aa its A/A copy, rn = mov.ram-rule=4,mov.ram-pre=1,mov.ram-pre-range=250 (plans/nanodeath-rn-lines.txt, one line).
 # Panel: panel-nanodeath.txt (1 robot), 48 fresh seeds from 968000, 35 rounds, truth logs on: 3 x 1 x 48 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): NanoDeath takes 19 of its damage a battle beyond 100 px against 17 under 60 px and 14 at 60-100 px, so a swerve zone that stops at 150 px leaves a third of its hits alone, and on the PC card for the nine plain chargers (pc-ram-rule, results PR #1601) the 150 px rule left NanoDeath at +0.77 (low end -0.14). Out to 250 px the swerve also breaks the aim of shots fired from 150-250 px. Share v master and v its A/A copy on the cloud: +2.45 (low end +0.48) / +1.95 (+0.20) over 12 seeds, then +0.90 (+0.13) / +0.90 (-0.19) over 24 fresh seeds; the same sign in both batches, short of the cloud bar only on the A/A low end. At 350 px the fresh batch read +0.04 (-0.66), so 250 px is the zone. The PC adds 48 seeds at the live turn time to settle it.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-nanodeath --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-nanodeath

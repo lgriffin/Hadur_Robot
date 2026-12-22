@@ -1,4 +1,4 @@
-# pc-gun-pass (BENCH-463) arms: c master 3.26, aa its A/A copy, gp = gun.pass=1 (GUN-43) on each robot of panel-gun-pass.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-gp | hadur117.Hadur 3.26qgp | bisect/hadur117.Hadur_3.26qgp.jar
+# pc-gun-pass (BENCH-463) arms: c master 3.27, aa its A/A copy, gp = gun.pass=1 (GUN-43) on each robot of panel-gun-pass.txt, laid over master's own lines for it.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+gp | hadur117.Hadur 3.27qgp | bisect/hadur117.Hadur_3.27qgp.jar

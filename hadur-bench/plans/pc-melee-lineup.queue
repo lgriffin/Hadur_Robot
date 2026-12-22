@@ -1,0 +1,33 @@
+# battle: melee
+# Melee: the line-up for the last three (MMOVE-32, BENCH-511). Melee only: nothing here reaches 1v1 or team play.
+# Cause: the traced census (BENCH-362, docs/bench/local/melee-scene-read.md) reads 3,220 rounds: Hadur wins 63.1%,
+# dies with three or more left in 12.5%, dies with two left in 9.1% and loses the final duel in 15.3%. With two
+# enemies left the damage a tick is 0.075 when they stand more than 90 degrees apart against 0.033 to 0.035 when
+# they are under 90 degrees apart (ratio 2.25, premise MET). MMOVE-32 prices that angle at a destination
+# (mline, suffix ln, off on master) and was built from that read but has never been fought.
+# Why it should win: a quarter of the point loss is the two-left stage, and the line-up is the only built lever
+# aimed at it. The earlier melee arms (pc-melee-duel, PR 2231) all read level, so this is the one untried build.
+#   aa    the baseline (master)
+#   bb    its A/A copy
+#   ln    mline, MMOVE-32: off a team with two opponents left the mover pays for the angle the two enemies make
+# Each build fights the 46 census fields x 8 fresh seeds (3301-3308; 368 battles an arm).
+# Verdict: ln passes at +0.3 census APS with the 95% low end above 0, Hadur's share of others outlived no more than
+# 1 point lower and the 1-30 endgame wins no more than 3 points lower. A pass turns LINE_UP on in master.
+# The card ends in a results PR on claude/pc-melee-lineup-results whatever the verdict.
+#   ./queue.sh run pc-melee-lineup        (or  .\queue.ps1 run pc-melee-lineup)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+lineprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && test -n "$C" && for a in aa bb ln; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mline && mkdir -p work && rm -rf work/melee-lineup-"$V"-aa work/melee-lineup-"$V"-bb work/melee-lineup-"$V"-ln && for a in aa bb ln; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-lineup.args > work/melee-lineup-$a.args || exit 1; done && rm -f ${OUT}/melee-lineup-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+lineaa  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-aa.args"; test -s ${OUT}/melee-lineup-aa.md
+  after: lineprep
+linebb  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-bb.args"; test -s ${OUT}/melee-lineup-bb.md
+  after: lineaa
+lineln  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-ln.args"; test -s ${OUT}/melee-lineup-ln.md
+  after: linebb
+lineread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-lineup-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm ln="$W"-ln --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-lineup-read.md --title "Melee: the line-up for the last three, $V" || true; } && test -s ${OUT}/melee-lineup-read.md
+  after: lineln
+linepr  | bash tools/open_results_pr.sh claude/pc-melee-lineup-results "Melee: the line-up for the last three (MMOVE-32)" ${OUT}/melee-lineup-read.md $(ls ${OUT}/melee-lineup-aa.md ${OUT}/melee-lineup-bb.md ${OUT}/melee-lineup-ln.md 2>/dev/null)
+  after: lineread

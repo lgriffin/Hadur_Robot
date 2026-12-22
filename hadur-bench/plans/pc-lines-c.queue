@@ -1,5 +1,5 @@
 # pc-lines-c (BENCH-489): a reference line on eight robots that score 85 to 98 against the live release, each of which held the cloud lock only on a second run of fresh seeds, three arms, 24 seeds.
-# Arms (plans/pc-lines-c.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesc-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on TimbotNoPrediction 1.0, ShizzleStiX 0.6, Shinigami 2.2, RandomTrackerNOREV 1.0, Lunchbox 0.93, BlueMind 0.8.00 and Loki 0.5; the reference mover under our own gun mov.ref=1 on Lajcsi2sm 1.0 (config lines for one robot merge, the robot's other lines stay).
+# Arms (plans/pc-lines-c.arms): c master 3.27 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesc-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on TimbotNoPrediction 1.0, ShizzleStiX 0.6, Shinigami 2.2, RandomTrackerNOREV 1.0, Lunchbox 0.93, BlueMind 0.8.00 and Loki 0.5; the reference mover under our own gun mov.ref=1 on Lajcsi2sm 1.0 (config lines for one robot merge, the robot's other lines stay).
 # Panel: panel-lines-c.txt (8 robots), 24 seeds from 2610000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): sixteen robots led with the aim pair in the 4-seed screens and missed the cloud lock bar on one control in their first 12-seed rerun. A second rerun on 12 fresh seeds, judged alone, holds v master and v its A/A copy on seven (cloud, share points, 90% low ends): TimbotNoPrediction +2.08 (+0.98) / +2.34 (+0.73); ShizzleStiX +2.06 (+1.45) / +1.36 (+1.01); Shinigami +1.53 (+0.12) / +2.38 (+1.32); RandomTrackerNOREV +1.25 (+0.37) / +1.47 (+0.47); Lunchbox +1.15 (+0.31) / +0.86 (+0.32); BlueMind +0.90 (+0.31) / +1.58 (+1.03); Loki +0.87 (+0.03) / +0.91 (+0.03). Lajcsi2sm is the one robot where the reference mover under our own gun holds (+2.28 (+0.85) / +1.28 (+0.14)). These are the weakest cloud leads carded so far; the PC decides, and a line is banked only where it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-c --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-c

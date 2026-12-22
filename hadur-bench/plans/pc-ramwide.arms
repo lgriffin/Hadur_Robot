@@ -1,4 +1,4 @@
 # pc-ramwide (BENCH-431): c is master, aa its A/A copy; rwd widens the rule 4 swerve zone to 250 px (mov.ram-pre-range=250) on seven chargers banked at 150.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-rwd | hadur117.Hadur 3.26rwd | bisect/hadur117.Hadur_3.26rwd.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+rwd | hadur117.Hadur 3.27rwd | bisect/hadur117.Hadur_3.27rwd.jar

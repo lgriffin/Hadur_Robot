@@ -1,8 +1,8 @@
-# pc-pow-bait (BENCH-408) arms: c master 3.26, aa its A/A copy, b20/b40/b80 = pow.bait=20/40/80 and r2/r4 = pow.rhythm=2/4 (POW-28), config lines on DrussGT 3.1.20 and ScalarR noshield only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-b20 | hadur117.Hadur 3.26b20 | bisect/hadur117.Hadur_3.26b20.jar
-b40 | hadur117.Hadur 3.26b40 | bisect/hadur117.Hadur_3.26b40.jar
-b80 | hadur117.Hadur 3.26b80 | bisect/hadur117.Hadur_3.26b80.jar
-r2 | hadur117.Hadur 3.26r2 | bisect/hadur117.Hadur_3.26r2.jar
-r4 | hadur117.Hadur 3.26r4 | bisect/hadur117.Hadur_3.26r4.jar
+# pc-pow-bait (BENCH-408) arms: c master 3.27, aa its A/A copy, b20/b40/b80 = pow.bait=20/40/80 and r2/r4 = pow.rhythm=2/4 (POW-28), config lines on DrussGT 3.1.20 and ScalarR noshield only.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+b20 | hadur117.Hadur 3.27b20 | bisect/hadur117.Hadur_3.27b20.jar
+b40 | hadur117.Hadur 3.27b40 | bisect/hadur117.Hadur_3.27b40.jar
+b80 | hadur117.Hadur 3.27b80 | bisect/hadur117.Hadur_3.27b80.jar
+r2 | hadur117.Hadur 3.27r2 | bisect/hadur117.Hadur_3.27r2.jar
+r4 | hadur117.Hadur 3.27r4 | bisect/hadur117.Hadur_3.27r4.jar

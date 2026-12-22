@@ -1,4 +1,4 @@
-# pc-fire-idle2 (BENCH-507) arms: c master 3.26, aa its A/A copy, fi = Cigaret 1.31 and GrubbmGrb 1.2.4 on the shield-fire list (plans/fidle2-fire.txt) with the lines of plans/fidle2-fi-lines.txt (SHIELD-59), in one jar.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-fi | hadur117.Hadur 3.26sfiqfi | bisect/hadur117.Hadur_3.26sfiqfi.jar
+# pc-fire-idle2 (BENCH-507) arms: c master 3.27, aa its A/A copy, fi = Cigaret 1.31 and GrubbmGrb 1.2.4 on the shield-fire list (plans/fidle2-fire.txt) with the lines of plans/fidle2-fi-lines.txt (SHIELD-59), in one jar.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+fi | hadur117.Hadur 3.27sfiqfi | bisect/hadur117.Hadur_3.27sfiqfi.jar

@@ -1,5 +1,5 @@
 # pc-ram25 (BENCH-407): the rammer escape without reversals at close range, on the 14 chargers, five arms, 24 seeds.
-# Arms (plans/pc-ram25.arms): c master 3.26, aa its A/A copy, n1 = mov.ram-norev=200 (RAM-25: the escape never picks a path that turns us round while the charger is within 200 px), n2 = n1 + mov.ram-wall=100 (RAM-23), n3 = n2 + mov.ram-arc=0.075,mov.ram-arc-only=1 (RAM-22). Lines: plans/ram25-n1-lines.txt, -n2-, -n3-. Config lines on the 14 chargers only; no other robot changes.
+# Arms (plans/pc-ram25.arms): c master 3.27, aa its A/A copy, n1 = mov.ram-norev=200 (RAM-25: the escape never picks a path that turns us round while the charger is within 200 px), n2 = n1 + mov.ram-wall=100 (RAM-23), n3 = n2 + mov.ram-arc=0.075,mov.ram-arc-only=1 (RAM-22). Lines: plans/ram25-n1-lines.txt, -n2-, -n3-. Config lines on the 14 chargers only; no other robot changes.
 # Panel: panel-ram25-ch14.txt (14 chargers), 24 seeds from 790000, 35 rounds, no truth logs: 14 x 5 x 24 = 1680 battles, plus 124 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5):
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ram25 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ram25

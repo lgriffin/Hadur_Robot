@@ -1,5 +1,5 @@
 # pc-pair3 (BENCH-470): a lock of the aim pair (mov.ref=1,mov.ref-aim=1) on the 36 robots of panel-pair3.txt, read per robot and pooled, three arms, 24 seeds.
-# Arms (plans/pc-pair3.arms): c master 3.26, aa its A/A copy, pa = the pair line on each robot (plans/pair3-pa-lines.txt); none of the 36 has a reference line on master.
+# Arms (plans/pc-pair3.arms): c master 3.27, aa its A/A copy, pa = the pair line on each robot (plans/pair3-pa-lines.txt); none of the 36 has a reference line on master.
 # Panel: panel-pair3.txt (36 robots), 24 seeds from 2470000, 35 rounds, no truth logs: 36 x 3 x 24 = 2592 battles, plus 248 live-match battles; allow about 6 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C7; the 17 Dec rule that a change is judged across a whole pool): pc-transplant-2 found BeepBoop whole ahead of master on these robots and master has no reference line for them, so the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was never tried there. Cloud, live turn time: a 4-seed screen of the 38 such robots pooled +1.14 (low end +0.35) v master and +1.25 (+0.43) v its A/A copy, harmed only on the ScalarR no-shield build (-13.3) and Devil (-4.9), which are left out. 12-seed rerun of seven leaders from 2189000, pa v c / v aa (low ends): Neuromancer +8.51 (+2.99) / +8.76 (+6.04), BlackIce +4.40 (+0.22) / +4.46 (+0.31), Robbo +3.29 (+1.55) / +4.81 (+3.16), Gorgatron +2.88 (+1.17) / +2.15 (+1.23), Duelist +2.75 (+1.06) / +2.72 (+0.43), Stampede2 +2.44 (+0.40) / +5.88 (+2.37), Flex +1.93 (-0.79). 12-seed pooled read of the 23 other robots from 2191000: +1.56 (low end +1.23) v master, +1.31 (+0.98) v its A/A copy, up on all 23 v master. A line is banked only if it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pair3 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pair3

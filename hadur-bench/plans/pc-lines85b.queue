@@ -1,5 +1,5 @@
 # pc-lines85b (BENCH-485): the aim pair laid over the existing lines of seven robots that score 85 to 95 against the live release, three arms, 24 seeds.
-# Arms (plans/pc-lines85b.arms): c master 3.26 (with its own lines for these robots), aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 added for each robot (plans/lines85b-ln-lines.txt; config lines for one robot merge, the robot's other lines stay).
+# Arms (plans/pc-lines85b.arms): c master 3.27 (with its own lines for these robots), aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 added for each robot (plans/lines85b-ln-lines.txt; config lines for one robot merge, the robot's other lines stay).
 # Panel: panel-lines85b.txt (7 robots), 24 seeds from 2570000, 35 rounds, no truth logs: 7 x 3 x 24 = 504 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): 55 robots between 85 and 95 carry a line that is not a reference-mover line and were in no pair run. The aim pair laid over them at 4 seeds leads on eleven and loses 5 to 17 on about fifteen (their own line is worth more than the pair), so it is a per-robot line, not a field one. The eleven leaders rerun on 12 fresh seeds; seven hold v master and v its A/A copy (cloud, share points, 90% low ends): Fiona +3.47 (+2.62) / +3.42 (+2.63); KanoGamma +2.85 (+1.73) / +3.07 (+2.11); KurtBot +2.83 (+2.08) / +1.48 (+0.49); Weed +2.46 (+1.41) / +2.90 (+1.95); ArthurPanzergon +2.42 (+1.47) / +1.52 (+0.28); FollowFire +1.94 (+0.70) / +2.49 (+1.68); RammingC +1.86 (+1.32) / +2.54 (+1.94). A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines85b --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines85b

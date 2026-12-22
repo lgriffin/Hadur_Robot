@@ -1,5 +1,5 @@
 # pc-lines-f (BENCH-494): the aim pair on eight robots that score 95 to 98 against the live release and held the cloud lock on 12 seeds with the radar fix on master, three arms, 24 seeds.
-# Arms (plans/pc-lines-f.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesf-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Flower 0.1r1, Thinker 0.2.5, TrackerWO 1.0, Dharok 1.0, Eater_of_Worlds 1.1.3-A, Hmm 1.0, MicroMacro 1.0 and Shiz 1.1 (config lines for one robot merge, so the pair is laid over master's own lines).
+# Arms (plans/pc-lines-f.arms): c master 3.27 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesf-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Flower 0.1r1, Thinker 0.2.5, TrackerWO 1.0, Dharok 1.0, Eater_of_Worlds 1.1.3-A, Hmm 1.0, MicroMacro 1.0 and Shiz 1.1 (config lines for one robot merge, so the pair is laid over master's own lines).
 # Panel: panel-lines-f.txt (8 robots), 24 seeds from 3560000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1 hour 15 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C9): the 4-seed pair screens at 95 to 97 and 97 to 98 left 60 robots within about two points of master either way, too close for four seeds to call, and they ran while the cloud pair arm still lost a whole round 0 in about 5% of its battles (ledger C9, RADAR-2, fixed on master). Both sets were run on the fixed master (engine 1.13.0, 12 seeds each, c / aa / pair): 26 robots at 95 to 97 (936 battles, seeds from 2600000) and 34 at 97 to 98 (1,224 battles, seeds from 3555000). Eight hold v master and v its A/A copy (cloud, share points, 90% low ends): Flower +2.25 (+1.05) / +0.92 (+0.33); Dharok +1.58 (+0.90) / +1.37 (+0.73); Eater_of_Worlds +1.15 (+0.68) / +0.80 (+0.12); Thinker +1.08 (+0.38) / +1.61 (+1.05); Hmm +0.70 (+0.36) / +0.86 (+0.55); MicroMacro +0.61 (+0.12) / +0.41 (+0.02); TrackerWO +0.31 (+0.05) / +1.07 (+0.26); Shiz +0.28 (+0.11) / +0.32 (+0.11). The groups are not lifted (95 to 97: -0.40 v master, -0.29 v the A/A copy; 97 to 98: +0.17, +0.06) and some low ends sit just above zero, so the eight are picks from 12-seed reads: the cloud runs select them and only this 24-seed PC run can bank a line. The pair arm skipped about 33 turns a battle on cloud against 4 for master, most of them in the opening of round 0 (ledger C9); the scan halts if the line arm alone averages 60 a battle.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-f --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-f

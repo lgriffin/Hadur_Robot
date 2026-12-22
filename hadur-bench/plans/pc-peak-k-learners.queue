@@ -1,5 +1,5 @@
 # pc-peak-k-learners (BENCH-412): firing the main gun at one of its 5 strongest separate peaks (GUN-34 gun.peak-k=5) on five learners, three arms, 24 seeds.
-# Arms (plans/pc-peak-k-learners.arms): c master 3.26, aa its A/A copy, pk5 = gun.peak-k=5 on JKHydra 1.4, Nene 1.1.0, Neuromancer 7.12, Knight 0.6.28 and Wavelet 1.5 (plans/peaklearn-pk5-lines.txt).
+# Arms (plans/pc-peak-k-learners.arms): c master 3.27, aa its A/A copy, pk5 = gun.peak-k=5 on JKHydra 1.4, Nene 1.1.0, Neuromancer 7.12, Knight 0.6.28 and Wavelet 1.5 (plans/peaklearn-pk5-lines.txt).
 # Panel: panel-peak-learners.txt (5 robots), 24 seeds from 870000, 35 rounds, no truth logs: 5 x 3 x 24 = 360 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): learners learn where our real bullets go and our main gun is deterministic, so the angles it fires hit about 10% while the same gun's next-tick angle hits 15-17% (the cause the DrussGT and ScalarR peak-k cards test). Cloud lead on learners: pk5 pooled +2.2 v c and +2.9 v aa on three of these robots, 12 seeds; this card reads 24 seeds on all five.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k-learners --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k-learners
