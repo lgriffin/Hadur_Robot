@@ -1,0 +1,23 @@
+# PC card pc-melee-lineup (MMOVE-32, the line-up for the last three, BENCH-511): one build alone on today's whole melee field, 46 fields x 8 seeds (3301-3308) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: lineprep writes work/melee-lineup-<arm>.args with @V@ = the robot.release in hadur-robot/pom.xml and @A@ = the arm suffix (aa, bb, ln)./
+--suite
+melee-census-317.txt
+--seeds
+8
+--seed-base
+3300
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+auto
+--robot-jar
+bisect/hadur117.Hadur_@V@@A@.jar
+--robot
+hadur117.Hadur @V@@A@
+--out
+work/melee-lineup-@V@-@A@
+--report
+../docs/bench/local/melee-lineup-@A@.md
