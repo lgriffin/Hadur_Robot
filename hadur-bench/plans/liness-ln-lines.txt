@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dans.Cinnamon 1.2
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 deo.virtual.RainbowBot 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tobe.mini.Charon 0.9
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gtf.robocode.Strafer 2.1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Fuzzer 1.0.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 step.NanoBidu 1.0
