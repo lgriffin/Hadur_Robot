@@ -22,6 +22,7 @@ class PcMeleeCostPlanTest {
         assertTrue(queue.contains("plans/melee-cost.args > work/melee-cost-$a.args"));
         assertTrue(args.contains("melee-census-317.txt") && args.contains("--seeds\n2\n--seed-base\n3340\n--rounds\n35"),
             "pc-melee-crowd's fields, first 2 seeds, 35 rounds");
+        assertTrue(queue.contains("melee_skip_read.py --max-slot 2 --same-battles"), "the before arms read only the same first 2 seeds");
         assertTrue(queue.contains("aa-now=\"$W\"-aa mc-now=\"$W\"-mc aa-before=\"$O\"-aa mc-before=\"$O\"-mc"));
         assertTrue(queue.contains("run pc-melee-crowd first") && queue.contains("test -s ${OUT}/melee-cost-read.md"));
         assertTrue(queue.contains("open_results_pr.sh claude/pc-melee-cost-results") && queue.contains("Why it should win"));

@@ -21,7 +21,7 @@ costaa | mvn -q exec:java "-Dexec.args=@work/melee-cost-aa.args"
   after: costprep
 costmc | mvn -q exec:java "-Dexec.args=@work/melee-cost-mc.args"
   after: costaa
-costread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-cost-"$V" && O=work/melee-crowd-"$V" && for a in aa mc; do test -d "$O"-$a || { echo "run pc-melee-crowd first: $O-$a is missing"; exit 1; }; done && python3 tools/melee_skip_read.py --out ${OUT}/melee-cost-read.md aa-now="$W"-aa mc-now="$W"-mc aa-before="$O"-aa mc-before="$O"-mc && test -s ${OUT}/melee-cost-read.md
+costread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-cost-"$V" && O=work/melee-crowd-"$V" && for a in aa mc; do test -d "$O"-$a || { echo "run pc-melee-crowd first: $O-$a is missing"; exit 1; }; done && python3 tools/melee_skip_read.py --max-slot 2 --same-battles --out ${OUT}/melee-cost-read.md aa-now="$W"-aa mc-now="$W"-mc aa-before="$O"-aa mc-before="$O"-mc && test -s ${OUT}/melee-cost-read.md
   after: costmc
 costpr | bash tools/open_results_pr.sh claude/pc-melee-cost-results "Melee: crowd aim's skipped turns after the neighbour cache" ${OUT}/melee-cost-read.md $(ls ${OUT}/melee-cost-aa.md ${OUT}/melee-cost-mc.md 2>/dev/null)
   after: costread
