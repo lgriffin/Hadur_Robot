@@ -207,6 +207,14 @@ public class MinimumRiskMovement {
      * term as they do against risk. Off: the screen arm {@code mlpoolk}.
      */
     public static final boolean LANE_POOL_K = false;
+    /**
+     * MMOVE-42: with {@link #LANE_PATH}, each reranked destination is also priced with the drive held back
+     * {@link #TIMED_HOLD} ticks (the lane shots in flight go by before it moves). When a held drive scores
+     * least, Hadur stays where it is this tick and decides again next tick. Off: the screen arm
+     * {@code mltimed}.
+     */
+    public static final boolean LANE_TIMED = false;
+    static final int TIMED_HOLD = 10;
     static final double POOL_DAMAGE_K = 4.5;
     /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
@@ -913,8 +921,9 @@ public class MinimumRiskMovement {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
-        double[] damage = new double[picked.size()];
-        double[] r = new double[picked.size()];
+        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates);
+        double[] damage = new double[picked.size() * (timed ? 2 : 1)];
+        double[] r = new double[damage.length];
         Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
@@ -927,8 +936,16 @@ public class MinimumRiskMovement {
                 seconds[k] = lastSecond;
                 if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
             }
-            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) damage[k] += lanePathDamage(v, p);
+            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
+                if (timed) {
+                    int h = picked.size() + k;
+                    r[h] = r[k];
+                    damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD);
+                }
+                damage[k] += lanePathDamage(v, p, 0);
+            }
             if (mateBullets.isEmpty()) continue;
+            if (timed) damage[picked.size() + k] += pathDamage(v.me, p, v.now, mateBullets);
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
             else damage[k] += own;
@@ -938,6 +955,13 @@ public class MinimumRiskMovement {
         Point2D.Double best = null;
         Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
+        if (timed) {
+            double least = Double.POSITIVE_INFINITY;
+            for (int k = 0; k < picked.size(); k++) least = Math.min(least, score[k]);
+            for (int k = 0; k < picked.size(); k++) {
+                if (score[picked.size() + k] < least) return v.me;
+            }
+        }
         for (int k = 0; k < picked.size(); k++) {
             double sc = score[k];
             if (hold && picked.get(k) == pool.size() - 1) sc *= SWITCH_GAIN;
@@ -1294,6 +1318,10 @@ public class MinimumRiskMovement {
      * lane's weight and {@link #LANE_PATH_DAMAGE}.
      */
     double lanePathDamage(View v, Point2D.Double to) {
+        return lanePathDamage(v, to, 0);
+    }
+
+    double lanePathDamage(View v, Point2D.Double to, int delay) {
         if (v.laneBearing == null) lanes(v);
         double[] px = new double[WAVE_TICKS + 1], py = new double[WAVE_TICKS + 1];
         double x = v.me.x, y = v.me.y, speed = 0;
@@ -1301,7 +1329,7 @@ public class MinimumRiskMovement {
         py[0] = y;
         for (int t = 1; t <= WAVE_TICKS; t++) {
             double left = Math.hypot(to.x - x, to.y - y);
-            if (left > 0.5) {
+            if (t > delay && left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
                 x += (to.x - x) / left * speed;
                 y += (to.y - y) / left * speed;

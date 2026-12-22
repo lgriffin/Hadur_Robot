@@ -73,4 +73,11 @@ class LanePathTest {
         assertEquals(a[0], b[0], 1e-9);
         assertTrue(b[2] > a[2]);
     }
+
+    @Test
+    @Tag("MMOVE-42")
+    @DisplayName("MMOVE-42: the timed route price is off by default")
+    void timedOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_TIMED);
+    }
 }
