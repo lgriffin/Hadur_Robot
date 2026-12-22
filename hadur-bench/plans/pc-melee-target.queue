@@ -6,12 +6,12 @@
 # each opponent weighs the damage of the power it would be shot at times sqrt(100/distance) (24 of 24 battles up).
 # Live on top of MGUN-31: crowd damage per shot +14% on traced fields (3.03 to 3.46); the cloud census against
 # MGUN-31 alone read +0.70 +-0.28 APS over 92 pairs and +0.56 +-0.23 on a fresh-seed rerun (184 pairs +0.63 +-0.18).
-#   mctd  mcrowd,mtdmg: MGUN-31 crowd attributes and MGUN-32 target weight, off a team
+#   mcdw  mcrowd,mtdmg: MGUN-31 crowd attributes and MGUN-32 target weight, off a team
 # Runs AFTER pc-melee-crowd on the same release: it reuses that card's aa, bb and mc battles (46 census fields x
-# 8 seeds, 3341-3348) and adds mctd on the same fields and seeds (368 battles). Prep stops unless all three are
-# there. Two reads: mctd against mc battle for battle (the MGUN-32 question, --gain 0.3), and mctd against the
+# 8 seeds, 3341-3348) and adds mcdw on the same fields and seeds (368 battles). Prep stops unless all three are
+# there. Two reads: mcdw against mc battle for battle (the MGUN-32 question, --gain 0.3), and mcdw against the
 # mean of aa and bb (both switches against master).
-# Verdict: mctd passes against mc at +0.3 census APS with the 95% low end above 0, Hadur's share of others outlived
+# Verdict: mcdw passes against mc at +0.3 census APS with the 95% low end above 0, Hadur's share of others outlived
 # no more than 1 point lower and the 1-30 endgame wins no more than 3 points lower.
 # The card ends in a results PR on claude/pc-melee-target-results whatever the verdict.
 #   ./queue.sh run pc-melee-target        (or  .\queue.ps1 run pc-melee-target)
@@ -20,10 +20,10 @@
 
 set OUT = ../docs/bench/local
 
-targetprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mc; do test -s ${OUT}/melee-crowd-$a.md && test -d work/melee-crowd-"$V"-$a || { echo "run pc-melee-crowd first ($a missing for $V)"; exit 1; }; done && rm -f bisect/hadur117.Hadur_"$V"mctd.jar && bash ./build-ablation.sh mcrowd,mtdmg && test -f bisect/hadur117.Hadur_"$V"mctd.jar && mkdir -p work && sed -e "s/@V@/$V/g" -e "s/@A@/mctd/g" -e "s/@C@/$C/g" plans/melee-crowd.args > work/melee-target-mctd.args && rm -f ${OUT}/melee-target-*.md ${OUT}/melee-crowd-mctd.md && mvn -q compile
-targetmctd | mvn -q exec:java "-Dexec.args=@work/melee-target-mctd.args"
+targetprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mc; do test -s ${OUT}/melee-crowd-$a.md && test -d work/melee-crowd-"$V"-$a || { echo "run pc-melee-crowd first ($a missing for $V)"; exit 1; }; done && rm -f bisect/hadur117.Hadur_"$V"mcdw.jar && bash ./build-ablation.sh mcrowd,mtdmg && test -f bisect/hadur117.Hadur_"$V"mcdw.jar && mkdir -p work && sed -e "s/@V@/$V/g" -e "s/@A@/mcdw/g" -e "s/@C@/$C/g" plans/melee-crowd.args > work/melee-target-mcdw.args && rm -f ${OUT}/melee-target-*.md ${OUT}/melee-crowd-mcdw.md && mvn -q compile
+targetmcdw | mvn -q exec:java "-Dexec.args=@work/melee-target-mcdw.args"
   after: targetprep
-targetread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-crowd-"$V" && { python3 tools/melee_s0.py screen "$W"-mc --arm mctd="$W"-mctd --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-target-read.md --title "Melee: target weight over crowd attributes (MGUN-32 v MGUN-31), $V" || true; } && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mctd="$W"-mctd --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-target-master.md --title "Melee: MGUN-31 and MGUN-32 against master, $V" || true; } && test -s ${OUT}/melee-target-read.md
-  after: targetmctd
-targetpr | bash tools/open_results_pr.sh claude/pc-melee-target-results "Melee: target weight over crowd attributes (MGUN-32)" ${OUT}/melee-target-read.md $(ls ${OUT}/melee-target-master.md ${OUT}/melee-crowd-mctd.md 2>/dev/null)
+targetread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-crowd-"$V" && { python3 tools/melee_s0.py screen "$W"-mc --arm mcdw="$W"-mcdw --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-target-read.md --title "Melee: target weight over crowd attributes (MGUN-32 v MGUN-31), $V" || true; } && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mcdw="$W"-mcdw --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-target-master.md --title "Melee: MGUN-31 and MGUN-32 against master, $V" || true; } && test -s ${OUT}/melee-target-read.md && test -s ${OUT}/melee-target-master.md
+  after: targetmcdw
+targetpr | bash tools/open_results_pr.sh claude/pc-melee-target-results "Melee: target weight over crowd attributes (MGUN-32)" ${OUT}/melee-target-read.md ${OUT}/melee-target-master.md $(ls ${OUT}/melee-crowd-mcdw.md 2>/dev/null)
   after: targetread

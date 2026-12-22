@@ -18,9 +18,10 @@ class PcMeleeTargetPlanTest {
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-melee-target.queue"));
         assertTrue(queue.contains("bash ./build-ablation.sh mcrowd,mtdmg") && queue.contains("run pc-melee-crowd first"));
-        assertTrue(queue.contains("plans/melee-crowd.args > work/melee-target-mctd.args"), "same fields, seeds and width as pc-melee-crowd");
-        assertTrue(queue.contains("screen \"$W\"-mc --arm mctd=\"$W\"-mctd --census melee-census-317.txt --seeds 8 --gain 0.3"));
-        assertTrue(queue.contains("--base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm mctd=\"$W\"-mctd"));
+        assertTrue(queue.contains("plans/melee-crowd.args > work/melee-target-mcdw.args"), "same fields, seeds and width as pc-melee-crowd");
+        assertTrue(queue.contains("screen \"$W\"-mc --arm mcdw=\"$W\"-mcdw --census melee-census-317.txt --seeds 8 --gain 0.3"));
+        assertTrue(queue.contains("--base2 \"$W\"-bb --arm bb=\"$W\"-bb --arm mcdw=\"$W\"-mcdw"));
+        assertTrue(queue.contains("test -s ${OUT}/melee-target-read.md && test -s ${OUT}/melee-target-master.md"), "both reads or no PR");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-melee-target-results") && queue.contains("Why it should win"));
     }
 }

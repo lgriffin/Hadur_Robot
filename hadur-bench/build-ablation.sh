@@ -28,7 +28,7 @@
 #   mcrowd MGUN-31: off a team, crowd attributes (nearest robot, walls along the motion, acceleration,
 #          crowd size and centre) join the melee gun's situations. Off on master. Suffix mc.
 #   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
-#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix td.
+#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -1207,10 +1207,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
         mtdmg)
-            # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix td.
+            # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
                 "public static final boolean DAMAGE_TARGETS = false;" "public static final boolean DAMAGE_TARGETS = true;"
-            version="${version}td" ;;
+            version="${version}dw" ;;
         mcrowd)
             # MGUN-31 crowd attributes in the melee gun's situations, off a team. Suffix mc.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
