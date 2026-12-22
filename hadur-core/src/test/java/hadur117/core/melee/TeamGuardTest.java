@@ -94,9 +94,21 @@ class TeamGuardTest {
         TeamRisk.Pull oneH = TeamRisk.pull(ME, 100, 1, north(100), NOW, m, EnumSet.of(TeamModes.Mode.HUNT));
         assertEquals(oneH == null, oneB == null, "one enemy near: BREAK changes nothing");
         if (oneH != null) assertEquals(oneH.at, oneB.at, "one enemy near: BREAK changes nothing");
-        TeamRisk.Pull wall = TeamRisk.pull(new Point2D.Double(500, 100), null, 100, 2, two, NOW, m, brk,
-            new hadur117.core.physics.BattleField(1000, 1000));
+        hadur117.core.physics.BattleField f = new hadur117.core.physics.BattleField(1000, 1000);
+        EnemyTracker w = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(w, "e 1.0", 480, 200, 100, NOW);
+        scan(w, "e 2.0", 540, 200, 100, NOW);
+        Point2D.Double nearWall = new Point2D.Double(500, 100);
+        TeamRisk.Pull wall = TeamRisk.pull(nearWall, null, 100, 2, w.alive(), NOW, m, brk, f);
         assertNotNull(wall);
-        assertTrue(wall.at.y >= TeamRisk.BREAK_MARGIN, "kept inside the wall");
+        assertEquals(TeamRisk.BREAK_MARGIN, wall.at.y, 1e-9, "the place that would cross the wall is kept 60 px inside it");
+        TeamRisk.Pull free = TeamRisk.pull(nearWall, null, 100, 2, w.alive(), NOW, m, brk);
+        assertTrue(free.at.y < TeamRisk.BREAK_MARGIN, "unclamped, the place lies past the wall");
+        EnemyTracker sides = new EnemyTracker(Fixtures.field(1000, 1000));
+        scan(sides, "e 1.0", 400, 300, 100, NOW);
+        scan(sides, "e 2.0", 600, 300, 100, NOW);
+        TeamRisk.Pull around = TeamRisk.pull(new Point2D.Double(500, 300), null, 100, 2, sides.alive(), NOW, m, brk, f);
+        assertNotNull(around);
+        assertEquals(TeamRisk.BREAK_STEP, around.at.distance(new Point2D.Double(500, 300)), 1.0, "enemies on both sides: still a place 220 px off");
     }
 }

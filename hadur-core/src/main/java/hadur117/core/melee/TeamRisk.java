@@ -216,9 +216,20 @@ final class TeamRisk {
             }
             cx /= k;
             cy /= k;
-            double d = Math.max(1, Math.hypot(me.x - cx, me.y - cy));
-            double bx = me.x + (me.x - cx) / d * BREAK_STEP;
-            double by = me.y + (me.y - cy) / d * BREAK_STEP;
+            double dx = me.x - cx;
+            double dy = me.y - cy;
+            if (Math.hypot(dx, dy) < 1) {
+                // Enemies on both sides: the centre is the member itself. Leave toward the middle of the field (or +x without one).
+                dx = field != null ? field.width / 2 - me.x : 1;
+                dy = field != null ? field.height / 2 - me.y : 0;
+                if (Math.hypot(dx, dy) < 1) {
+                    dx = 1;
+                    dy = 0;
+                }
+            }
+            double d = Math.hypot(dx, dy);
+            double bx = me.x + dx / d * BREAK_STEP;
+            double by = me.y + dy / d * BREAK_STEP;
             if (field != null) {
                 bx = Math.max(BREAK_MARGIN, Math.min(field.width - BREAK_MARGIN, bx));
                 by = Math.max(BREAK_MARGIN, Math.min(field.height - BREAK_MARGIN, by));
