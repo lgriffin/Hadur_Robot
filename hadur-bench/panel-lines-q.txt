@@ -1,0 +1,9 @@
+# BENCH-518 pc-lines-q: the eight robots of the pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+cre.Karolos 0.32 | linesq | cre.Karolos_0.32.jar
+strider.Festis 1.2.1 | linesq | strider.Festis_1.2.1.jar
+sos.SOS 1.0 | linesq | sos.SOS_1.0.jar
+kc.nano.Splinter 1.2 | linesq | kc.nano.Splinter_1.2.jar
+pl.Drum 0.1 | linesq | pl.Drum_0.1.jar
+tlp.ThreeLeggedPig 1 | linesq | tlp.ThreeLeggedPig_1.jar
+blir.nano.Bruce R1.0.0 | linesq | blir.nano.Bruce_R1.0.0.jar
+da.NewBGank 1.4 | linesq | da.NewBGank_1.4.jar
