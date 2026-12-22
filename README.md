@@ -6,8 +6,8 @@ free-for-alls, a five-robot team entry, and a core that has no idea it is inside
 
 **Hadur 3.27 is ranked 1st of 1,219 in the RoboRumble 1v1** (95.30 APS, PWIN 100, its best ever), 2nd of 48 in the
 TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 9th of 413 in the MeleeRumble (3.25, 69.60), the highest-ranked
-robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all but one
-of them 1st in their rumbles (Deise is 2nd in MiniMelee). All of it was designed, written, tested and tuned by AI
+robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all
+of them have taken 1st in their rumbles (Deise's MiniMelee 1st was its 2026-11-02 read, and it is 0.07 behind kc.mini.Mirage on today's page). All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
 ## In homage to Deep7
@@ -83,7 +83,7 @@ Live results as of 2026-12-22 (Hadur 1v1 at 21:05 UTC, every other rumble at 17:
 | [**HadurTeam**](hadur-robot/) `hadur117.HadurTeam` | TeamRumble | five Hadurs | **2nd of 48**, 85.77 ± 0.42 (3.25.1), 2.12 behind cz.libors.OgiTeam | [standing](#standing) |
 | [**TwinSaor**](twinsaor/) `hadur117.twin.TwinSaor` | Twin Duel (2v2) | 1,995 B of 1,999 | **1st of 28**, 70.26 ± 0.48 (0.2), 0.89 ahead of ags.lunartwins.LunarTwins | [README](twinsaor/README.md) |
 | [**Saor**](saor/) `hadur117.micro.Saor` | MicroMelee | 723 B of 749 | **1st of 155**, 69.19 ± 0.26 (0.3), 0.09 ahead of kc.micro.Figment; 3rd of 203 in MiniMelee | [README](saor/README.md) |
-| [**Deise**](deise/) `hadur117.mini.Deise` | MiniMelee | 1,499 B of 1,499 | **2nd of 203**, 70.96 ± 0.21 (0.5), 0.07 behind kc.mini.Mirage; 14th of 413 in MeleeRumble | [README](deise/README.md) |
+| [**Deise**](deise/) `hadur117.mini.Deise` | MiniMelee | 1,499 B of 1,499 | **1st of 206** (2026-11-02 read, 71.18 ± 0.22, 0.04 ahead of kc.mini.Mirage; 2nd of 203 at 70.96, 0.07 behind, on 2026-12-22); 14th of 413 in MeleeRumble | [README](deise/README.md) |
 | [**Sanaro**](sanaro/) `hadur117.nano.Sanaro` | NanoMelee | 246 B of 249 | **1st of 88**, 66.20 ± 0.26 (0.5), 0.04 ahead of d414.nano.Quantum; PWIN 98.85% | [README](sanaro/README.md) |
 | [**JayLexi**](jaylexi/) `hadur117.mini.JayLexi` | MiniRumble (1v1) | 1,486 B of 1,499 | **1st of 671**, 89.28 ± 0.08 (1.3), 0.34 ahead of sheldor.mini.FoilistMC | [README](jaylexi/README.md) |
 | [**Eveimear**](eveimear/) `hadur117.micro.Eveimear` | MicroRumble (1v1) | 749 B of 749 | **1st of 516**, 86.21 ± 0.07 (0.6), 0.65 ahead of jk.micro.Cotillion | [README](eveimear/README.md) |
@@ -93,7 +93,7 @@ Live results as of 2026-12-22 (Hadur 1v1 at 21:05 UTC, every other rumble at 17:
   mode table per opposing team ([docs/twinsaor.md](docs/twinsaor.md)).
 - **Saor** is a Markov-gun micro melee bot that learns from every scan ([docs/saor.md](docs/saor.md)).
 - **Deise** is a least-risk mini melee bot with seen-shot waves that shoots the robot it hits best
-  for its distance; 0.5 took MiniMelee 1st from kc.mini.Mirage on release and now sits 0.07 behind it ([docs/deise.md](docs/deise.md)).
+  for its distance; 0.5 took MiniMelee 1st from kc.mini.Mirage on release ([docs/deise.md](docs/deise.md)).
 - **Sanaro** is a nano melee bot: anti-gravity, a branch-free radar, a gun that fires only on its lead
   and holds its target by name until a robot dies, with bullet power falling with distance ([docs/sanaro.md](docs/sanaro.md)).
 - **JayLexi** (a wave surfer with a GuessFactor gun) and **Eveimear** (Cotillion's stop-and-go movement and multiple-choice pattern matcher, with a per-robot mode table)
