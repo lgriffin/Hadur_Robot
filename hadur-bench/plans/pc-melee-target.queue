@@ -1,5 +1,5 @@
 # battle: melee
-# Melee: damage-and-range target weight in the melee gun with crowd attributes on (MGUN-32 over MGUN-31, BENCH-514).
+# Melee: damage-and-range target weight in the melee gun with crowd attributes on (MGUN-32 over MGUN-31, BENCH-515).
 # Melee off a team only: nothing here reaches 1v1 or team play.
 # Why it should win: the melee gun weights each opponent by 1/distance, leans toward weak opponents and doubles a
 # finisher. Replaying 16,554 crowd shots with every opponent's learned solutions, damage dealt per shot rose 9% when
