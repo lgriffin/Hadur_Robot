@@ -496,6 +496,7 @@ public final class DuelController {
             config = OpponentConfig.NONE;
         }
         applyConfig(opponentName);
+        telemetry.emit("TEND," + round + "," + (on ? 1 : 0) + "," + clean(opponentName) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
     }
 
     /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
