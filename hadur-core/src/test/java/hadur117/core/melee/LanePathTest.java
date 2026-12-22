@@ -48,9 +48,29 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-40")
+    @DisplayName("MMOVE-40: the spread rerank set is off by default")
+    void poolOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_POOL);
+    }
+
+    @Test
     @Tag("MMOVE-39")
     @DisplayName("MMOVE-39: the gun-ready lane timing is off by default")
     void readyOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_PATH_READY);
+    }
+
+    @Test
+    @Tag("MMOVE-41")
+    @DisplayName("MMOVE-41: the heavier damage weight is off by default, and weighs the damage term more when given")
+    void damageWeight() {
+        assertFalse(MinimumRiskMovement.LANE_POOL_K);
+        double[] risk = {1, 2, 3};
+        double[] damage = {0, 1, 2};
+        double[] a = MinimumRiskMovement.waveScores(risk, damage);
+        double[] b = MinimumRiskMovement.waveScores(risk, damage, 4.5);
+        assertEquals(a[0], b[0], 1e-9);
+        assertTrue(b[2] > a[2]);
     }
 }

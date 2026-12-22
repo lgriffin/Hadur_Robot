@@ -16,6 +16,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 import sys
 from collections import defaultdict
 
@@ -65,14 +66,24 @@ def read_rounds(path):
     return out
 
 
-def battle_dirs(run_dir):
-    """Battle folders of a run: <run>/battles/* for one field, <run>/F*/battles/* for a suite."""
+def slot(path):
+    """The seed slot of a melee battle folder (melee-<slot>), or None."""
+    m = re.match(r"melee-(\d+)$", os.path.basename(path))
+    return int(m.group(1)) if m else None
+
+
+def battle_dirs(run_dir, max_slot=None):
+    """Battle folders of a run: <run>/battles/* for one field, <run>/F*/battles/* for a suite; with
+    max_slot, only melee-<slot> folders with slot <= max_slot (the first max_slot seeds)."""
     found = glob.glob(os.path.join(run_dir, "battles", "*")) + glob.glob(os.path.join(run_dir, "F*", "battles", "*"))
-    return sorted(d for d in found if os.path.isfile(os.path.join(d, "rounds.csv")))
+    out = [d for d in found if os.path.isfile(os.path.join(d, "rounds.csv"))]
+    if max_slot is not None:
+        out = [d for d in out if slot(d) is not None and slot(d) <= max_slot]
+    return sorted(out)
 
 
-def read_arm(run_dir):
-    dirs = battle_dirs(run_dir)
+def read_arm(run_dir, max_slot=None):
+    dirs = battle_dirs(run_dir, max_slot)
     tot = defaultdict(int)
     for d in dirs:
         for k, v in read_rounds(os.path.join(d, "rounds.csv")).items():
@@ -87,12 +98,16 @@ def read_arm(run_dir):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--max-slot", type=int, default=None,
+                    help="read only melee-<slot> battles with slot <= this (the first seeds of each run)")
+    ap.add_argument("--same-battles", action="store_true",
+                    help="fail unless every arm read the same number of battles")
     ap.add_argument("arms", nargs="+", help="LABEL=RUN_DIR")
     a = ap.parse_args(argv)
     rows = []
     for spec in a.arms:
         label, _, run_dir = spec.partition("=")
-        n, t = read_arm(run_dir)
+        n, t = read_arm(run_dir, a.max_slot)
         if n == 0:
             print("no battles with rounds.csv under " + run_dir, file=sys.stderr)
             return 1
@@ -102,6 +117,10 @@ def main(argv=None):
             per_round.append("%.2f" % (t["r" + name] / r) if r else "-")
         rows.append("| %s | %d | %.1f | %s | %.1f | %.1f |" % (
             label, n, t["skips"] / n, " / ".join(per_round), t["start"] / n, t["raises"] / n))
+    counts = sorted({int(r.split("|")[2]) for r in rows})
+    if a.same_battles and len(counts) > 1:
+        print("arms read different battle counts: " + ", ".join(r.split("|")[1].strip() + " " + r.split("|")[2].strip() for r in rows), file=sys.stderr)
+        return 1
     with open(a.out, "w") as f:
         f.write("# Melee skipped turns by round and slow ticks\n\n")
         f.write("Per battle: skips (rounds.csv), skips per completed round in rounds 0-4 / 5-14 / 15-24 / 25+, skips in a round's first 10 turns, "
