@@ -11,12 +11,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-519: the aim pair with the ported bullet power on five more robots (plans/pc-lines-r.queue): c, its A/A copy and the line arm. */
+/** BENCH-519: the aim pair with the ported bullet power on six more robots (plans/pc-lines-r.queue): c, its A/A copy and the line arm. */
 class PcLinesRPlanTest {
 
     @Test
     @Tag("BENCH-519")
-    @DisplayName("pc-lines-r: three arms, five robots x 24 seeds from 3730000, live-match first, per-robot reads v c and v A/A, a results PR")
+    @DisplayName("pc-lines-r: three arms, six robots x 24 seeds from 3730000, live-match first, per-robot reads v c and v A/A, a results PR")
     void linesRCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-r.queue"));
         String arms = Files.readString(Path.of("plans/pc-lines-r.arms"));
@@ -37,10 +37,10 @@ class PcLinesRPlanTest {
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-lines-r.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
-        assertEquals(5, robots, "five robots");
+        assertEquals(6, robots, "six robots");
         List<String> lines = Files.readAllLines(Path.of("plans/linesr-ln-lines.txt"));
-        assertEquals(5, lines.stream().filter(l -> l.startsWith("mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ")).count(), "five lines");
-        assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 15"), "the read needs 22 of 24 battles in each arm and robot cell");
+        assertEquals(6, lines.stream().filter(l -> l.startsWith("mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ")).count(), "six lines");
+        assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 18"), "the read needs 22 of 24 battles in each arm and robot cell");
         assertTrue(queue.contains("pc-lines-r-skips.txt") && queue.contains("(limit 60: %s)") && pr.contains("pc-lines-r-skips.txt"), "the read prints skips by arm against the limit of 60 into the results PR");
         String panel = Files.readString(Path.of("panel-lines-r.txt"));
         for (String l : lines) assertTrue(panel.contains("\n" + l.substring(l.indexOf(' ') + 1) + " | "), "panel carries " + l);
