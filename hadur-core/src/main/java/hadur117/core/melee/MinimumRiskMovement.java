@@ -192,6 +192,15 @@ public class MinimumRiskMovement {
      * can be there pays nothing, one that drives along it pays. Off: the screen arm {@code mlpath}.
      */
     public static final boolean LANE_PATH = false;
+    /**
+     * MMOVE-40: with {@link #LANE_PATH}, off a team with three or more opponents, the reranked
+     * destinations are spread: walking the candidates from least risk up, one whose bearing from Hadur
+     * is within {@link #POOL_SPREAD} of one already taken is passed over, so the drives the wave and
+     * lane checks choose among head different ways. Short of {@link #WAVE_RERANK} spread picks, the
+     * passed-over candidates fill in by risk. Off: the screen arm {@code mlpool}.
+     */
+    public static final boolean LANE_POOL = false;
+    static final double POOL_SPREAD = 0.6;
     static final int LANE_PATH_FIRES = 6;
     static final int LANE_PATH_STEP = 5;
     static final double LANE_PATH_DAMAGE = 8.0;
@@ -870,7 +879,22 @@ public class MinimumRiskMovement {
         }
         java.util.Arrays.sort(order, (a, b) -> Double.compare(risk[a], risk[b]));
         List<Integer> picked = new ArrayList<>();
-        for (int i = 0; i < order.length && picked.size() < rerank; i++) picked.add(order[i]);
+        if (LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
+            for (int i = 0; i < order.length && picked.size() < rerank; i++) {
+                double b = DiaUtils.absoluteBearing(v.me, pool.get(order[i]));
+                boolean near = false;
+                for (int k : picked) {
+                    if (Math.abs(DiaUtils.normalizeAngle(b - DiaUtils.absoluteBearing(v.me, pool.get(k)), 0)) < POOL_SPREAD) {
+                        near = true;
+                        break;
+                    }
+                }
+                if (!near) picked.add(order[i]);
+            }
+        }
+        for (int i = 0; i < order.length && picked.size() < rerank; i++) {
+            if (!picked.contains(order[i])) picked.add(order[i]);
+        }
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         double[] damage = new double[picked.size()];
         double[] r = new double[picked.size()];
