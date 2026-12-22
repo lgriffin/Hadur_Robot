@@ -1,5 +1,5 @@
 # pc-flower-pair (BENCH-501): FlowerBot 1.0 off the shield list, fought with the aim pair (mov.ref=1,mov.ref-aim=1), three arms, 24 fresh seeds, at the live turn time.
-# Arms (plans/pc-flower-pair.arms): c master 3.26 (FlowerBot on the shield list), aa its A/A copy, pd = one jar with FlowerBot dropped from the shield list (plans/flowerpair-drop.txt, slistdrop then cfglist in one build) and the line of plans/flowerpair-pd-lines.txt.
+# Arms (plans/pc-flower-pair.arms): c master 3.27 (FlowerBot on the shield list), aa its A/A copy, pd = one jar with FlowerBot dropped from the shield list (plans/flowerpair-drop.txt, slistdrop then cfglist in one build) and the line of plans/flowerpair-pd-lines.txt.
 # Panel: panel-flower-pair.txt (1 robot), 24 seeds from 4300000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the leader map, the FlowerBot truth read and its fight forms):
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-flower-pair --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-flower-pair

@@ -1,5 +1,5 @@
 # Gun-box learner pairs (Shadow, WaveSerpent, Raven; opponents in plans/gb3.set): c master, aa A/A copy, bq BeepBoop movement and aim with our bullet power, bp BeepBoop movement and bullet power with our aim. Bench only.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
 bq | hybrid.BeepMoveAimHadurPower 1.0 | bisect/hybrid.BeepMoveAimHadurPower_1.0.jar
 bp | hybrid.BeepMoveBeepPowerHadurAim 1.0 | bisect/hybrid.BeepMoveBeepPowerHadurAim_1.0.jar

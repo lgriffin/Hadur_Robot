@@ -1,7 +1,7 @@
 # 1v1, RAIL plus steady-orbit joint search (BENCH-381): the second RAIL card, queued behind pc-rail (BENCH-379), on the same 25 robots (panel-rail.txt). Every b-arm turns MOVE-47's steady orbit on for the panel (no stop option,
 # a reversal only when the other way is under mov.reverse-share of the current way's danger; mov.reverse-share does nothing without it, which the first version of this card missed) and the twelve draws (plans/railb-b01.txt to b12.txt) vary what rides on it:
 # b01 the steady orbit alone at its 0.5 share (the control for the rest), b02-b03 reverse-share 0.3 and 0.4, b04 rail 0.3, b05-b07 rail 0.3/0.45 with reverse-share 0.3/0.4, b08-b10 orbit-lead 10 and 20 on rail plus 0.3, b11 reverse-share 0.3 with orbit-lead 10 and no rail,
-# b12 rail 0.45 with reverse-share 0.3 and wall-stick 130. Beside c and its A/A copy aa. Jars are built with the steady-orbit list and the config lines together (ablation orlist,cfglist; plans/railb-steady.txt names the panel), so they are Hadur_3.26orbNN.
+# b12 rail 0.45 with reverse-share 0.3 and wall-stick 130. Beside c and its A/A copy aa. Jars are built with the steady-orbit list and the config lines together (ablation orlist,cfglist; plans/railb-steady.txt names the panel), so they are Hadur_3.27orbNN.
 #
 # Why it should win (the PC card rule of 2026-11-03): truth logs of BeepBoop and master on the ten robots of the 10 Dec shot-down read (1.1M ticks an arm): BB is within 40 px of a wall on 32% of ticks against our 10% (median visit 39 ticks v 26),
 # reverses at the wall about as often as master per tick (4.4 v 3.9 per 100) but in open space 2.7 v 6.3 per 100, and with no enemy bullet in the air about 1.1 v 3.9 per 100: master dithers while nothing threatens, BB holds its way until a wave forces a turn.
@@ -17,7 +17,7 @@
 # 124 live-match battles + 2800 = 2924. Allow about 1.7 hours.
 #
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-railb-run2

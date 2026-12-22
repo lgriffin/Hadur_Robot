@@ -1,5 +1,5 @@
 # pc-cover (BENCH-421): covering angles as shadow-aim candidates (GUN-37 gun.cover=3, gun.cover-keep=0.5) on DrussGT, ScalarR and Incognito, three arms, 24 seeds.
-# Arms (plans/pc-cover.arms): c master 3.26, aa its A/A copy, cv = the two knobs on DrussGT 3.1.20, ScalarR 0.005h.053-noshield and Incognito 1.1 (plans/cover3-cv-lines.txt), laid over master's own lines for them (gun.peak-k 5 or 7 still plays).
+# Arms (plans/pc-cover.arms): c master 3.27, aa its A/A copy, cv = the two knobs on DrussGT 3.1.20, ScalarR 0.005h.053-noshield and Incognito 1.1 (plans/cover3-cv-lines.txt), laid over master's own lines for them (gun.peak-k 5 or 7 still plays).
 # Panel: panel-cover3.txt (3 robots), 24 seeds from 1640000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): against ScalarR a reference robot's own bullets stop 30% of the tiny bullets that are on course for it and ours 22%, with the same 10% for bullets off course, and that gap is the size of the energy gap a round; the shadow aim's fixed offsets cross an on-course bullet only by chance. GUN-37 offers the aim the angles that meet such a bullet, and gun.cover-keep=0.5 admits one only if it keeps half the gun's own hit chance. Cloud, ScalarR: 4 seeds with truth logs, on-course bullets shot down 21.0% to 28.5%, its hit rate on us 10.4% to 9.2%, ours on it 8.6% to 8.3% (cover without the keep share dropped ours to 6.9% and gained nothing); lock on 16 fresh seeds from 1620001 +8.16 v c (low end +3.92) and +5.67 v aa (low +1.68). DrussGT and Incognito are untested on cloud: they fight the same tiny-shot war, so the card reads them beside ScalarR and a line is banked per robot only where it holds.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover

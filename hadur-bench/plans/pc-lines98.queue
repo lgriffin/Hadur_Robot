@@ -1,5 +1,5 @@
 # pc-lines98 (BENCH-487): the aim pair on eight robots that score 97 to 98 against the live release and carry no reference-mover line, three arms, 24 seeds.
-# Arms (plans/pc-lines98.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 added for each robot (plans/lines98-ln-lines.txt; config lines for one robot merge, the robot's other lines stay).
+# Arms (plans/pc-lines98.arms): c master 3.27 (with its own lines for these robots, where it has any), aa its A/A copy, ln = mov.ref=1,mov.ref-aim=1 added for each robot (plans/lines98-ln-lines.txt; config lines for one robot merge, the robot's other lines stay).
 # Panel: panel-lines98.txt (8 robots), 24 seeds from 2590000, 35 rounds, no truth logs: 8 x 3 x 24 = 576 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): 61 robots between 97 and 98 carry no reference-mover line and were in no pair run. The aim pair on them at 4 seeds averages -1.3 (it loses 4 or more on nine), so it is a per-robot line; it leads by 0.9 to 1.9 on fourteen. Those rerun on 12 fresh seeds; eight hold v master and v its A/A copy (cloud, share points, 90% low ends): Sim2 +1.68 (+1.19) / +2.16 (+1.71); Syzygy +1.65 (+1.18) / +1.84 (+1.53); BagPuss +1.48 (+0.87) / +0.91 (+0.56); Piyane +1.40 (+0.90) / +1.43 (+0.84); AgentSmithRedux +1.40 (+0.64) / +1.34 (+0.81); IotaCT +1.29 (+0.31) / +0.83 (+0.05); ShinigamiKNN +0.67 (+0.05) / +0.77 (+0.15); Lucky +0.49 (+0.17) / +0.50 (+0.13). A line is banked only where it holds v c and v aa on the PC.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines98 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines98

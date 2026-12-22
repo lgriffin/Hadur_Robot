@@ -1,4 +1,4 @@
 # pc-nv-ghost (BENCH-476) arms: c and aa are two A/A copies of master with the NeuroVortex wall-bump line set to mov.ghost=0 (plans/nv-off.cfg), i.e. master before PR 2176; gh is master (the line on).
-c | hadur117.Hadur 3.26nc | bisect/hadur117.Hadur_3.26nc.jar
-aa | hadur117.Hadur 3.26na | bisect/hadur117.Hadur_3.26na.jar
-gh | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
+c | hadur117.Hadur 3.27nc | bisect/hadur117.Hadur_3.27nc.jar
+aa | hadur117.Hadur 3.27na | bisect/hadur117.Hadur_3.27na.jar
+gh | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar

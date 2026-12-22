@@ -1,5 +1,5 @@
 # pc-inc-ref (BENCH-469): the reference drive moving under our own pass-rule gun on R5 (mov.ref=1 on the robot of panel-inc-ref.txt), and the same drive with its own aim (mov.ref=1,mov.ref-aim=1), four arms, 24 seeds.
-# Arms (plans/pc-inc-ref.arms): c master 3.26, aa its A/A copy, pr = mov.ref=1 (plans/incref-pr-lines.txt) and pb = mov.ref=1,mov.ref-aim=1 (plans/incref-pb-lines.txt), each laid over master's own lines for the robot (gun.peak-k=5,gun.pass=1 and pow.cap=0.1); in pr mov.ref-aim stays off, so our gun fires; in pb the reference aim fires under the cap and the pass gun is silent.
+# Arms (plans/pc-inc-ref.arms): c master 3.27, aa its A/A copy, pr = mov.ref=1 (plans/incref-pr-lines.txt) and pb = mov.ref=1,mov.ref-aim=1 (plans/incref-pb-lines.txt), each laid over master's own lines for the robot (gun.peak-k=5,gun.pass=1 and pow.cap=0.1); in pr mov.ref-aim stays off, so our gun fires; in pb the reference aim fires under the cap and the pass gun is silent.
 # Panel: panel-inc-ref.txt (1 robot), 24 seeds from 2460000, 35 rounds, no truth logs: 1 x 4 x 24 = 96 battles, plus 248 live-match battles; capped rounds run long, allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): with the cap of 0.1 and the pass gun banked (pc-inc-cap, +11.8) R5 answers our tiny shots with 31 full-power shots a round, which hit us 6.3% and are most of the damage we still take; the reference drive is the mover that takes least from learner guns across the surfed pool. Cloud, 12 seeds from 2438001, arms over the pair: reference drive with our gun +7.29 (90% low +5.27) v the pair and +9.79 (+7.77) v its A/A copy, 11 and 12 of 12 seeds up, share 57.5; the flattener arm was flat. A line is banked only if it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-inc-ref --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-inc-ref

@@ -1,5 +1,5 @@
 # pc-cover-rob (BENCH-449): covering angles (GUN-37 gun.cover=3, gun.cover-keep=0.5) paired with the peak pick (GUN-34 gun.peak-k=5) on Roborio 1.2.4, four arms, 24 seeds.
-# Arms (plans/pc-cover-rob.arms): c master 3.26, aa its A/A copy, cp = the three knobs on Roborio 1.2.4 (plans/coverrob-cp-lines.txt), pk = gun.peak-k=5 alone on it (plans/coverrob-pk-lines.txt, to tell the pair from the peak pick), both laid over master's own lines for it.
+# Arms (plans/pc-cover-rob.arms): c master 3.27, aa its A/A copy, cp = the three knobs on Roborio 1.2.4 (plans/coverrob-cp-lines.txt), pk = gun.peak-k=5 alone on it (plans/coverrob-pk-lines.txt, to tell the pair from the peak pick), both laid over master's own lines for it.
 # Panel: panel-cover-rob.txt (1 robot), 24 seeds from 1870000, 35 rounds, no truth logs: 1 x 4 x 24 = 96 battles, plus 248 live-match battles; allow about 45 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): the pair holds on Raven and Tomcat on the PC (pc-cover-pk) and the tiny-shot form on Knight (pc-cover-tinypk); Roborio is the same family of surfer and learns fired angles the same way. Cloud screen of the pair on 13 more surfers, 12 seeds from 1840001: Roborio +2.31 v c (low end +0.20) and +1.84 v aa (low -0.11). Rerun on 16 fresh seeds from 1860001: +1.54 v c (low +0.02) and +1.94 v aa (low +0.47); all 28 pairs +1.87 (low +0.63) v c and +1.90 (low +0.73) v aa, A/A -0.03. The line is banked only if it holds v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-rob --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-rob

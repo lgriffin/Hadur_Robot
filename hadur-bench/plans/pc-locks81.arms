@@ -1,4 +1,4 @@
 # pc-locks81 (BENCH-441) round 81: c is master, aa its A/A copy; ce adds shd.cross=1,shd.cross-early=1 (SHIELD-50) for stelo.MatchupMicro 1.2.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-ce | hadur117.Hadur 3.26ce | bisect/hadur117.Hadur_3.26ce.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+ce | hadur117.Hadur 3.27ce | bisect/hadur117.Hadur_3.27ce.jar

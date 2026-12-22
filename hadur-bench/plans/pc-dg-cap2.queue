@@ -1,5 +1,5 @@
 # pc-dg-cap2 (BENCH-492): the rerun of pc-dg-cap, the reference pair with a power cap of 0.1 on DrussGT 3.1.20 (mov.ref=1,mov.ref-aim=1,pow.cap=0.1), three arms, 24 fresh seeds, at the live turn time, on a master with the radar fix (RADAR-2, PR 2261) and the Robocode 1.13.0 engine (the bench default since PR 2258).
-# Arms (plans/pc-dg-cap2.arms): c master 3.26, aa its A/A copy, dq = the pair with pow.cap=0.1 (plans/dgpair-dq-lines.txt), laid over master's own lines for the robot. The pair alone is card pc-dg-pair-2.
+# Arms (plans/pc-dg-cap2.arms): c master 3.27, aa its A/A copy, dq = the pair with pow.cap=0.1 (plans/dgpair-dq-lines.txt), laid over master's own lines for the robot. The pair alone is card pc-dg-pair-2.
 # Panel: panel-dg-pair.txt (1 robot), 24 seeds from 2650000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; capped battles last 300,000 turns, allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): the first run (pc-dg-cap, seeds 2510000) read dq +20.38 (95% low +18.20) v c and +17.11 (+14.61) v aa, but its A/A copy sat +3.27 above master against a band of 2.38, so the bench voided it, and the cap arm skipped 95.2 turns a battle (max 128) with 4% of its battles trusted. Since then the lost radar keeps one direction after four sweeps (RADAR-2), and the bench moved to Robocode 1.13.0. Cloud rerun on 12 fresh seeds from 3600000 (see the ledger row) is the lead. This card reads whether the capped pair holds v master and v its A/A copy on 24 new seeds with a clean A/A, and what the cap arm skips against the limit of 60 a battle.
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-dg-cap2 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dg-cap2

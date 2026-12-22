@@ -1,4 +1,4 @@
-# pc-cover-inc arms: c master 3.26, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5,gun.peak-k=7 (GUN-37 over the K7 peak line) on Incognito 1.1.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-cp | hadur117.Hadur 3.26qcp | bisect/hadur117.Hadur_3.26qcp.jar
+# pc-cover-inc arms: c master 3.27, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5,gun.peak-k=7 (GUN-37 over the K7 peak line) on Incognito 1.1.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+cp | hadur117.Hadur 3.27qcp | bisect/hadur117.Hadur_3.27qcp.jar

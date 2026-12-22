@@ -1,5 +1,5 @@
 # pc-keepout (BENCH-376): the KEEP-OUT joint search of the 1v1 final push, the first run of its F4 stage. Six config lines drawn across the plan's KEEP-OUT brackets, with the ram flee on, on the 34 robots tools/posture_read.py places KEEP-OUT plus the 13-robot charger panel and WaveRammer (35 robots; they overlap).
-# Arms (plans/pc-keepout.arms): c master 3.26 and aa its A/A copy (every arm carries mov.plan-trace=1, which drives nothing), rf the ram flee alone at its defaults on every robot, and k1 to k6 the flee plus the lines of plans/pc-keepout-lines.txt:
+# Arms (plans/pc-keepout.arms): c master 3.27 and aa its A/A copy (every arm carries mov.plan-trace=1, which drives nothing), rf the ram flee alone at its defaults on every robot, and k1 to k6 the flee plus the lines of plans/pc-keepout-lines.txt:
 # mov.flee-start 150 to 350, mov.flee-rate 0.5 to 3.5, mov.flee-release 275 to 500, mov.close-cost 2.5 to 4, pow.close-range 100 to 250, pow.close-power 2 to 3, rad.reacquire 1 to 3. 8 seeds from 770000, 35 rounds, truth logs on.
 #
 # Why it should win (the PC card rule of 2026-11-03): BeepBoop beats master by 4.5 +- 1.2 points on pc-antiram's 21 chargers, and the ledger classes 34 of the 227 opponents master scores under 90 against as close fighters, where the leaders' edge is how far out they stand and where.
@@ -14,7 +14,7 @@
 #   .\queue.ps1 run pc-keepout --fresh
 # 124 live-match battles and 35 x 9 x 8 = 2,520 scan battles (about 1.6 h at 1,600 battles an hour); the truth logs take about 3 GB under ${W}.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-keepout

@@ -1,5 +1,5 @@
 # pc-shield-fire (BENCH-357): does a power cap on the main gun close part of the gap to the rival on shield-class robots? A per-robot test (CONF-1 pow.cap lines for five robots, master elsewhere), nothing ships.
-# Arms (plans/pc-shield-fire.arms): c master 3.26, aa its A/A copy, cp2 pow.cap=0.2 and cp5 pow.cap=0.5 on Kakera, Meroka, MagicD3, MatchupWS and MirrorPM only.
+# Arms (plans/pc-shield-fire.arms): c master 3.27, aa its A/A copy, cp2 pow.cap=0.2 and cp5 pow.cap=0.5 on Kakera, Meroka, MagicD3, MatchupWS and MirrorPM only.
 # 12 seeds from 660000, 35 rounds: 124 live-match battles and 5 robots x 4 arms x 12 = 240 scan battles.
 #
 # Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on these five (4 seeds each, 35 rounds) both win nearly every round and the enemy dies at the same pace, but the rival leaves a round with 86-95 energy against master's 36-77 and scores
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-shield-fire --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-shield-fire

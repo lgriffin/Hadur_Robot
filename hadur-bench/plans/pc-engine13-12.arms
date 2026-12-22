@@ -1,3 +1,3 @@
 # pc-engine13 (BENCH-490), the Robocode 1.12.0 run: c12 and aa12 are the same master jar under two names (an A/A pair).
-c12 | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa12 | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
+c12 | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa12 | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar

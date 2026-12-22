@@ -1,5 +1,5 @@
 # pc-sabreur (BENCH-427): the timed charger escape (RAM-29 mov.ram-rule=4, 126 degrees off the bearing, one swerve a shot, one tick before the gun is cool) on the two Sabreur nano rammers, one arm, 48 seeds.
-# Arms (plans/pc-sabreur.arms): c master 3.26, aa its A/A copy, rs = rule 4 out to 250 px on Sabreur 1.1.2 and out to 150 px on SabreuseNano 1.1 (plans/sabreur-rs-lines.txt, one line each).
+# Arms (plans/pc-sabreur.arms): c master 3.27, aa its A/A copy, rs = rule 4 out to 250 px on Sabreur 1.1.2 and out to 150 px on SabreuseNano 1.1 (plans/sabreur-rs-lines.txt, one line each).
 # Panel: panel-sabreur.txt (2 robots), 48 fresh seeds from 972000, 35 rounds, truth logs on: 3 x 2 x 48 = 288 battles, plus 248 live-match battles; allow about 60 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): both are nano rammers that master already beats 80-82%, and the timed escape that banked on six plain chargers (pc-ram-rule, results PR #1601) was not tried on them. Cloud, 8 seeds then 16 fresh seeds each (24 pooled), share v master / v its A/A copy: Sabreur 250 px +1.43 (low end +0.54) / +1.50 (+0.57), fresh alone +1.2 (+0.4) / +1.7 (+0.9); SabreuseNano 150 px +1.34 (+0.36) / +1.13 (+0.38), fresh alone +1.3 (-0.0) / +1.1 (+0.1). The same rule lost on six other rammers of the field in the same screen, failed a fresh rerun on two more and was flat on the rest, so these two are picked leads and the PC's 48 seeds at the live turn time decide them.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-sabreur --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sabreur

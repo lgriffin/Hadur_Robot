@@ -1,5 +1,5 @@
 # pc-inc-lead (BENCH-482): the power cap on R5 lifted while our energy lead is large (POW-32 pow.cap-lead with the POW-29 lead-linked floor), four arms, 24 seeds.
-# Arms (plans/pc-inc-lead.arms): c master 3.26, aa its A/A copy, lf = pow.cap-lead=50,pow.lead-slope=0.03,pow.lead-base=0.1 (plans/inclead-lf-lines.txt), lg = the same with pow.cap-lead=30 (plans/inclead-lg-lines.txt), each laid over master's own lines for the robot (the aim pair and pow.cap=0.1).
+# Arms (plans/pc-inc-lead.arms): c master 3.27, aa its A/A copy, lf = pow.cap-lead=50,pow.lead-slope=0.03,pow.lead-base=0.1 (plans/inclead-lf-lines.txt), lg = the same with pow.cap-lead=30 (plans/inclead-lg-lines.txt), each laid over master's own lines for the robot (the aim pair and pow.cap=0.1).
 # Panel: panel-inc-lead.txt (1 robot), 24 seeds from 2530000, 35 rounds, no truth logs: 1 x 4 x 24 = 96 battles, plus 248 live-match battles; capped rounds run long, allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): with the aim pair and the 0.1 cap master wins 91% of rounds against R5 and ends a won round with 67 energy unspent, yet scores 65 to 67% because R5 deals 935 bullet damage a battle to our 184: our capped shots carry no damage. Lifting the cap alone changes nothing (the normal pick is still about 0.17) and lifting it from a lead of 15 loses 5.7 (rounds lost). Lifting it only from a lead of 50, with a floor of 0.1 + 0.03 a point of lead (1.6 at a lead of 50), spends energy the round can afford. Cloud, 12 seeds from 2517001: lead 50 +7.65 (90% low +4.97) v c and +9.30 (+7.66) v aa, share 72.6 v 64.9; lead 30 +3.93 (+1.03) and +5.58 (+3.91). The rerun on 16 fresh seeds from 2518001 is in the ledger row. A line is banked only if it holds v c and v aa; if both hold, the larger one.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-inc-lead --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-inc-lead

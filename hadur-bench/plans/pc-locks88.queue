@@ -1,7 +1,7 @@
 # 1v1, cloud locks to the PC (BENCH-453), round 88: 48 fresh seeds at the live turn time.
 # Round 88 carries one lever: SHIELD-54's wild-round exit (arm wx, `shd.cross=1,shd.wild-exit=2`, replacing CigaretBH's banked `shd.cross=1`) on one shield-listed robot:
 #   cx.CigaretBH 1.03   cloud, one battle at a time, c and aa as controls: constant 3.27M 28 seeds +16.47 (95% low end +13.85) vs c, +15.10 (+12.82) vs aa; 4.905M 12 seeds +6.55 (+3.65) vs c, +5.55 (+1.41) vs aa; 6.54M level (no exits, shield kept)
-# Cause: CigaretBH skips turns on slow hosts, its late off-centre shots make the crossing shield leave round after round; the knob leaves the shield for the battle after two such rounds. Live clients sit between the constants (live 3.26 v CigaretBH 78.5), so the PC at the live constant should read level or better.
+# Cause: CigaretBH skips turns on slow hosts, its late off-centre shots make the crossing shield leave round after round; the knob leaves the shield for the battle after two such rounds. Live clients sit between the constants (live 3.27 v CigaretBH 78.5), so the PC at the live constant should read level or better.
 # Eleven padding robots (round 67's) feed the A/A check on arm aa.
 # The PC reads 48 fresh seeds from 520000 and a line ships only on the PC's own read.
 #
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-locks88 --fresh
 # 124 live-match battles and 12 robots x 2 arms x 48 = 1152 lock battles, plus one robot on one lever (48): 124 + 1152 + 48 = 1324. Allow 3 hours.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks88

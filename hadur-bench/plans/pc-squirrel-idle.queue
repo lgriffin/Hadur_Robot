@@ -1,5 +1,5 @@
 # pc-squirrel-idle (BENCH-504): shield fire on the idle path only (shield-fire line plus shd.fire-idle=1, SHIELD-59) on Squirrel 1.621, three arms, 24 fresh seeds, at the live turn time.
-# Arms (plans/pc-squirrel-idle.arms): c master 3.26 (Squirrel on the shield list, no shield fire), aa its A/A copy, si = one jar with Squirrel on the shield-fire list (plans/sqidle-fire.txt, sfirelist) and the line of plans/sqidle-si-lines.txt (cfglist).
+# Arms (plans/pc-squirrel-idle.arms): c master 3.27 (Squirrel on the shield list, no shield fire), aa its A/A copy, si = one jar with Squirrel on the shield-fire list (plans/sqidle-fire.txt, sfirelist) and the line of plans/sqidle-si-lines.txt (cfglist).
 # Panel: panel-squirrel-idle.txt (1 robot), 24 seeds from 4310000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the damage-dealt truth read and the shield fire forms):
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-squirrel-idle --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-squirrel-idle

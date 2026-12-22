@@ -1,5 +1,5 @@
 # pc-copy-scalarr (BENCH-457): the gun copy's pass family (COPY-3, `pass;k=100;near=11;lag=1`) against ScalarR, with and without its runner-up aim (COPY-4, `alt=1`), five arms, 24 seeds.
-# Arms (plans/pc-copy-scalarr.arms): c master 3.26, aa its A/A copy, cp = the copy line on ScalarR (plans/copyscalarr-lines.txt), ca = the same line with `alt=1` (plans/copyscalarr-alt-lines.txt), c2 = with `alt=2` (plans/copyscalarr-alt2-lines.txt), each laid over master's own lines for it.
+# Arms (plans/pc-copy-scalarr.arms): c master 3.27, aa its A/A copy, cp = the copy line on ScalarR (plans/copyscalarr-lines.txt), ca = the same line with `alt=1` (plans/copyscalarr-alt-lines.txt), c2 = with `alt=2` (plans/copyscalarr-alt2-lines.txt), each laid over master's own lines for it.
 # Panel: panel-copy-scalarr.txt (1 robot), 24 seeds from 2210000, 35 rounds, no truth logs: 1 x 5 x 24 = 120 battles, plus 248 live-match battles; allow about 55 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): ScalarR's gun learns only from its real bullets that passed us and fires where its nearest earlier passes overlap most, so a copy fed the same passes says where its next bullet goes. Replayed on truth logs the copy puts the real bullet within our half-width on 43% of shots. Cloud gate, 4 truth-logged seeds from 2190001: its hit rate on us 8.59% (c) and 8.94% (aa) against 7.36% with the copy. Cloud lock, 28 seeds from 2200001: share 61.53 against 49.77 (c) and 50.28 (aa), +11.75 (low end +9.59) v c and +11.25 (low +9.13) v aa, A/A +0.51. A second fresh cloud set, 12 seeds from 2230001 on the build with the tick-time fix: 58.97 against 52.15, +6.82 (low +2.78). After the copy's input scaling was refit on truth logs (held-out match 38.8% to 42.8%), 12 seeds from 2320001: 65.14 against 59.24 for the line as first merged and 59.56 for its A/A copy; 16 more from 2330001: 65.11 against 59.62 and 58.99. Arm ca: the copy's error is two-peaked, and its runner-up aim holds the real bullet on a further 21% of shots (63% with both); 12 truth-logged seeds from 2340001: 72.10 against 65.95 for the refit line and 65.12 for its A/A copy (+6.15, low end +3.42; +6.98, low +2.94), its hit rate on us 6.43% against 7.35%. On 16 clean seeds from 2370001 `alt=1` held again (73.23 against 64.69 and 61.97). Arm c2: the copy's third aim holds a further 13% of shots carrying 21% of its hits; `alt=2` less `alt=1` +2.62 over 16 seeds from 2370001 and +2.07 (low end +0.59) over 16 fresh from 2380001. A line is banked only if it holds v c and v aa; ca over cp, and c2 over ca, only if it also leads that arm.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-copy-scalarr --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-copy-scalarr

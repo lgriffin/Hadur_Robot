@@ -1,10 +1,10 @@
-# 1v1, stop-go table audit (BENCH-373): is each POISON-2 stop-and-go entry still paying on 3.26?
+# 1v1, stop-go table audit (BENCH-373): is each POISON-2 stop-and-go entry still paying on 3.27?
 # The 90 opponents with a stop-and-go table entry (ShieldTableData.stopGos 33, stopGoShifts 57; panel-stopgo-audit.txt), each read with the
 # entry on (c, and its A/A copy aa) and off (arm off: the config line mov.stop-go=0 for every one of them, plans/stopgo-audit-off.txt;
 # CONF-2: master plays every other robot, team and melee bit for bit as before).
 #
 # Why it should win (the PC card rule of 2026-11-03):
-#   - Diagnosis: marksteam.Phoenix 1.0's stop-go entry, banked on an older build, now costs it: on 3.26 the off line scored +0.92 (95% low end
+#   - Diagnosis: marksteam.Phoenix 1.0's stop-go entry, banked on an older build, now costs it: on 3.27 the off line scored +0.92 (95% low end
 #     +0.38) v c and +0.93 (+0.29) v aa on 16 cloud seeds (880000+), and Ender's the other way (off -2.5), so an old entry can stop paying
 #     but is not always stale. Ender, Phoenix and Chironex all run a 14-tick stop-go cycle at 300 to 395 px where BeepBoop and DrussGT
 #     run 410 to 540 px with a reversal about every 15 ticks.
@@ -24,7 +24,7 @@
 # 124 live-match battles + 90 robots x 3 arms x 16 seeds = 4444. Allow about 2 hours.
 #
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-stopgo-audit

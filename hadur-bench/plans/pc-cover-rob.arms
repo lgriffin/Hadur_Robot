@@ -1,5 +1,5 @@
-# pc-cover-rob (BENCH-449) arms: c master 3.26, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5 (GUN-37) with gun.peak-k=5 (GUN-34) on Roborio, pk = gun.peak-k=5 alone on Roborio.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-cp | hadur117.Hadur 3.26qcp | bisect/hadur117.Hadur_3.26qcp.jar
-pk | hadur117.Hadur 3.26qpk | bisect/hadur117.Hadur_3.26qpk.jar
+# pc-cover-rob (BENCH-449) arms: c master 3.27, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5 (GUN-37) with gun.peak-k=5 (GUN-34) on Roborio, pk = gun.peak-k=5 alone on Roborio.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+cp | hadur117.Hadur 3.27qcp | bisect/hadur117.Hadur_3.27qcp.jar
+pk | hadur117.Hadur 3.27qpk | bisect/hadur117.Hadur_3.27qpk.jar
