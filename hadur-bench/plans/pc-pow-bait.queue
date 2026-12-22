@@ -1,5 +1,5 @@
 # pc-pow-bait (BENCH-408): holding fire after a heavy shot (POW-28 pow.bait / pow.rhythm) on DrussGT 3.1.20 and ScalarR noshield, seven arms, 24 seeds.
-# Arms (plans/pc-pow-bait.arms): c master 3.26, aa its A/A copy, b20/b40/b80 = pow.bait=20/40/80, r2/r4 = pow.rhythm=2/4. Lines: plans/pow28-<arm>-lines.txt, config lines on the two robots only.
+# Arms (plans/pc-pow-bait.arms): c master 3.27, aa its A/A copy, b20/b40/b80 = pow.bait=20/40/80, r2/r4 = pow.rhythm=2/4. Lines: plans/pow28-<arm>-lines.txt, config lines on the two robots only.
 # Panel: panel-pow28.txt (2 robots), 24 seeds from 800000, 35 rounds, no truth logs: 2 x 7 x 24 = 336 battles, plus 124 live-match battles; allow about 40 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6):
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pow-bait --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pow-bait

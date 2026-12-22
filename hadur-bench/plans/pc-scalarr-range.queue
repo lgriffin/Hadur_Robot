@@ -1,8 +1,8 @@
 # pc-scalarr-range (BENCH-411): hold ScalarR at a fixed range with mov.dist=260/300/350 and mov.dist-hard=1 (existing knobs, config lines only), five arms, 24 seeds.
-# Arms (plans/pc-scalarr-range.arms): c master 3.26, aa its A/A copy, d260/d300/d350. Lines: plans/scalarr-d<D>-lines.txt, a config line on ScalarR 0.005h.053-noshield only.
+# Arms (plans/pc-scalarr-range.arms): c master 3.27, aa its A/A copy, d260/d300/d350. Lines: plans/scalarr-d<D>-lines.txt, a config line on ScalarR 0.005h.053-noshield only.
 # Panel: panel-scalarr-range.txt (ScalarR), 24 seeds from 860000, 35 rounds, no truth logs: 5 x 24 = 120 battles, plus 248 live-match battles; allow about 30 minutes.
 #
-# Why it should win (the PC card rule of 2026-11-03; ledger C6): ScalarR is one of the four robots 3.26 still loses to. Holding a fixed range keeps its gun on one distance bin and cuts the variety it learns from; the range-hold lead came from the cloud screen the coordinator relayed (config lines on existing knobs). This card reads 24 seeds on the PC.
+# Why it should win (the PC card rule of 2026-11-03; ledger C6): ScalarR is one of the four robots 3.27 still loses to. Holding a fixed range keeps its gun on one distance bin and cuts the variety it learns from; the range-hold lead came from the cloud screen the coordinator relayed (config lines on existing knobs). This card reads 24 seeds on the PC.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-scalarr-range --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-scalarr-range

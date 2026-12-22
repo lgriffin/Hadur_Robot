@@ -14,6 +14,11 @@ public class APMFlattener extends DangerModel {
   private final SymbolHistory history = new SymbolHistory(MAX_HISTORY_SIZE);
   private long gameTime;
 
+  // REF-23: every pattern length answered by one pass over the history.
+  private final PrefixSearch search = new PrefixSearch();
+  private final int[] matchPos = new int[PrefixSearch.MAX_MATCHES];
+  private final int[] matchLen = new int[PrefixSearch.MAX_MATCHES];
+
   private final GFBins bins;
 
   public APMFlattener(GFBins bins) {
@@ -33,25 +38,18 @@ public class APMFlattener extends DangerModel {
     if (history.length() <= MIN_TICKS_AHEAD) {
       return dangers;
     }
-    int maxMatches = Math.min(10, history.length() / 10);
-    int matches = 0;
-    int matchLen = Math.min(40, w.pattern.length());
-    while (matches < maxMatches) {
-      String pattern = w.pattern.substring(0, matchLen);
-      int matchPos = MIN_TICKS_AHEAD + (int)(gameTime - w.fireTime);
-      while (matches < maxMatches && (matchPos = history.indexOf(pattern, matchPos)) > 0) {
-        double offset = 0;
-        double distanceRemaining = w.distance;
-        int i = matchPos;
-        do {
-          offset += ((short)history.charAt(--i)) / w.distance;
-        } while ((distanceRemaining -= w.speed) > 0 && i > 0);
-        matches++;
-        matchPos++;
-        dangers[bins.getBin(w.getGF(w.prevAbsoluteBearing + offset - w.absoluteBearing))] +=
-            matchLen / matches;
-      };
-      matchLen--;
+    int maxMatches = Math.min(PrefixSearch.MAX_MATCHES, history.length() / 10);
+    int from = MIN_TICKS_AHEAD + (int)(gameTime - w.fireTime);
+    int found = search.matches(history, w.pattern, from, maxMatches, matchPos, matchLen);
+    for (int m = 0; m < found; m++) {
+      double offset = 0;
+      double distanceRemaining = w.distance;
+      int i = matchPos[m];
+      do {
+        offset += ((short)history.charAt(--i)) / w.distance;
+      } while ((distanceRemaining -= w.speed) > 0 && i > 0);
+      dangers[bins.getBin(w.getGF(w.prevAbsoluteBearing + offset - w.absoluteBearing))] +=
+          matchLen[m] / (m + 1);
     }
     return dangers;
   }

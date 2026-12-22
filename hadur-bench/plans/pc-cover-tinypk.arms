@@ -1,4 +1,4 @@
-# pc-cover-tinypk arms: c master 3.26, aa its A/A copy, tp = gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7, gun.peak-k=5 (GUN-37 on tiny shots over the peak pick) on Wavelet, Saguaro, Knight and YersiniaPestis.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-tp | hadur117.Hadur 3.26qtp | bisect/hadur117.Hadur_3.26qtp.jar
+# pc-cover-tinypk arms: c master 3.27, aa its A/A copy, tp = gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7, gun.peak-k=5 (GUN-37 on tiny shots over the peak pick) on Wavelet, Saguaro, Knight and YersiniaPestis.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+tp | hadur117.Hadur 3.27qtp | bisect/hadur117.Hadur_3.27qtp.jar

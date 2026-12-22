@@ -1,5 +1,5 @@
 # pc-s3-sd (BENCH-396): stage S3 of the 1v1 danger plan, the first battle screen of a shadow-discounted danger price.
-# Arms (plans/pc-s3-sd.arms): c master 3.26 and aa its A/A copy, both with the per-tick surf record on (mov.plan-trace=1, it logs and changes no decision), and sd the same with mov.shadow-disc=0.95 (MOVE-102): each option's raw surf danger is multiplied by exp(-0.95 x cover^2), cover being the share of our width that our own bullets' shadows hide at pricing time. The price order is kept, so a wave's choice changes only through cover.
+# Arms (plans/pc-s3-sd.arms): c master 3.27 and aa its A/A copy, both with the per-tick surf record on (mov.plan-trace=1, it logs and changes no decision), and sd the same with mov.shadow-disc=0.95 (MOVE-102): each option's raw surf danger is multiplied by exp(-0.95 x cover^2), cover being the share of our width that our own bullets' shadows hide at pricing time. The price order is kept, so a wave's choice changes only through cover.
 # Panel: panel-danger-s3.txt, 60 robots weighted to stand for the 192 danger-target robots (weights sum 183, totals scale by 192/183), 12 seeds from 830000, 35 rounds, truth logs on: 60 x 3 x 12 = 2160 scan battles.
 #
 # Why it should win (the PC card rule of 2026-11-03): on 440k surfed learner flights, at equal price, flights whose shadows cover half of us or more are hit 4.7% against 9.2% uncovered (-3.3 points, interval -3.7 to -2.8), so the price discounts shadow too little, and the offline shadow discount lifts held-out pair AUC from the raw price. The decile-table version of this price lost badly in the cloud smoke (it preferred options with ten times the raw danger), so only the discount is carried. Cloud smoke, 8 learners x 2 seeds: share +0.13 against c, A/A -0.08, damage taken -3.1% against -2.3%, hit 6.97% against 7.06%: level, runs clean. The expected gain is small; this card prices it on 60 robots.
@@ -13,7 +13,7 @@
 #   .\queue.ps1 run pc-s3-sd --fresh
 # 124 live-match battles and 2160 scan battles, then a read of the truth logs; allow about 3 hours. The truth logs take several GB under ${W}.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-s3-sd

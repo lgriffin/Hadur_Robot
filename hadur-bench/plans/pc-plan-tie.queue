@@ -1,5 +1,5 @@
 # pc-plan-tie (BENCH-360): the price floor card (pc-plan-floor, #1294) was confounded, so this reruns it cleanly. Stage 3a.1 of the movement rebuild, read on the 24 strong learners.
-# Arms (plans/pc-plan-tie.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.26, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pt0 pla with bit 512 (floor ties go to
+# Arms (plans/pc-plan-tie.arms), every one with the per-tick record on (mov.plan-trace=1): c master 3.27, aa its A/A copy, pla the plan surf (mov.plan=257, margin 0.1), pt0 pla with bit 512 (floor ties go to
 # the plan on the current side with the fewest flips, and the stop must beat the best plan strictly), pt5 and pt10 the same with mov.plan-floor 0.05 and 0.10. Bit 512 is off by default and changes nothing without it.
 # 12 seeds from 691000, 35 rounds, truth logs on.
 #
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-plan-tie --fresh
 # 124 live-match battles and 24 x 6 x 12 = 1,728 scan battles; the truth logs take about 3.5 GB under ${W}.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-tie

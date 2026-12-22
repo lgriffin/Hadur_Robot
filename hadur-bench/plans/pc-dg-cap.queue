@@ -1,5 +1,5 @@
 # pc-dg-cap (BENCH-475): the reference pair with a power cap of 0.1 on DrussGT 3.1.20 (mov.ref=1,mov.ref-aim=1,pow.cap=0.1), three arms, 24 seeds, at the live turn time, on a master that rebuilds its size-limited trees (REF-3).
-# Arms (plans/pc-dg-cap.arms): c master 3.26, aa its A/A copy, dq = the pair with pow.cap=0.1 (plans/dgpair-dq-lines.txt), laid over master's own lines for the robot. The pair alone is card pc-dg-pair-2.
+# Arms (plans/pc-dg-cap.arms): c master 3.27, aa its A/A copy, dq = the pair with pow.cap=0.1 (plans/dgpair-dq-lines.txt), laid over master's own lines for the robot. The pair alone is card pc-dg-pair-2.
 # Panel: panel-dg-pair.txt (1 robot), 24 seeds from 2510000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; capped battles last 300,000 turns, allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): DrussGT copies our shot power, so a cap of 0.1 keeps its replies tiny, and the reference pair takes least from learner guns. Cloud, 16 seeds from 2457001: pair with the cap +17.97 (90% low +15.59) v c and +17.10 (+14.72) v aa, 16 of 16 seeds up, share 71.7 v 53.7. The first PC run (pc-dg-pair) halted with this arm at 300 skipped turns a battle; the tree rebuild since cut it from 354 to 133 on cloud with the share kept.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-dg-cap --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dg-cap

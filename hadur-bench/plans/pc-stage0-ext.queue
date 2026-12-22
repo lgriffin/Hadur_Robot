@@ -1,5 +1,5 @@
 # pc-stage0-ext (BENCH-417): the Stage 0 timing read, extended. A measurement: no robot change, nothing ships.
-# Arms (plans/pc-stage0-ext.arms): c master 3.26 and bb BeepBoop 2.0 played whole, on panel-stage0-ext.txt: the 139 robots of the 192-robot danger target set the first Stage 0 read had no
+# Arms (plans/pc-stage0-ext.arms): c master 3.27 and bb BeepBoop 2.0 played whole, on panel-stage0-ext.txt: the 139 robots of the 192-robot danger target set the first Stage 0 read had no
 # BeepBoop logs for (192 - 53), plus the 14 chargers (11 further robots: 3 chargers are in the 139 already), 150 robots in all. 6 seeds from 990000, 35 rounds, truth logs on, the same seeds for both arms.
 #
 # Why it should win (the PC card rule of 2026-11-03): Stage 0 read 640 truth logs of master against BeepBoop on 53 robots and found neither timing nor skips behind the gap, but 53 of the
@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-stage0-ext --fresh
 # 124 live-match battles and 150 x 2 x 6 = 1,800 scan battles; truth logs take about 4 GB under ${W}-scan. When it ends the card opens the results PR claude/pc-stage0-ext-results.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-stage0-ext

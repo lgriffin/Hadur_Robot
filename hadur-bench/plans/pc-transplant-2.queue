@@ -1,5 +1,5 @@
 # pc-transplant-2 (BENCH-451): the 7 December transplant (pc-transplant) rerun on today's master, per robot, with the held-out portfolio read. A measurement: no robot change, nothing ships, nothing is uploaded.
-# Arms (plans/pc-transplant-2.arms): c master 3.26, aa its A/A copy, bm BeepBoop 2.0's movement under Hadur's gun, power and radar (hadur-bench/hybrid, a bench-only measuring stick built by prep from the rumble jar into
+# Arms (plans/pc-transplant-2.arms): c master 3.27, aa its A/A copy, bm BeepBoop 2.0's movement under Hadur's gun, power and radar (hadur-bench/hybrid, a bench-only measuring stick built by prep from the rumble jar into
 # git-ignored bisect/), bb BeepBoop played whole. The reverse hybrid (our mover under its gun and power) is left out until its energy read is done. Panel: panel-transplant-2.txt, 292 robots = the 145 where bm led master by 2 or more
 # on the 7 Dec run (3-seed mean), the 116 where bb led by 5 or more, and the learner class (panel-learners-flat.txt and the 20 of panel-gap-read.txt) that run played. 12 fresh seeds from 2220000, 35 rounds, the live turn time.
 #
@@ -20,7 +20,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-transplant-2 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
 set W = work/pc-transplant-3

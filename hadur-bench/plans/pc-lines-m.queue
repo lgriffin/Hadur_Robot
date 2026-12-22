@@ -1,5 +1,5 @@
 # pc-lines-m (BENCH-506): the ported bullet power under the aim pair on Tahoe 1.1.79, three arms, 24 seeds.
-# Arms (plans/pc-lines-m.arms): c master 3.26 (with its pair line for Tahoe), aa its A/A copy, ln = the line of plans/linesm-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
+# Arms (plans/pc-lines-m.arms): c master 3.27 (with its pair line for Tahoe), aa its A/A copy, ln = the line of plans/linesm-ln-lines.txt (`mov.ref-pow=1`, laid over master's own lines).
 # Panel: panel-lines-m.txt (1 robot), 24 seeds from 3650000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 45 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C6): on the pair robots that still lose rounds the loss is our own spend (we open at mean power 2.3, the reference at 1.5 to 1.6, for the same damage). Of five more pair robots that lose 3 to 9% of rounds, the ported bullet power (`mov.ref-pow=1`) moves only Tahoe: rounds 15 or more energy behind at tick 200 fall from 19 to 6%, rounds lost from 8.8 to 2.9%, share +2.77 (90% low +0.95) v master and +3.27 (+0.70) v its A/A copy on 12 cloud seeds, then +3.50 (+2.18) / +2.77 (+0.52) on 12 fresh seeds. Skips on cloud 39 a battle v 33 on master.
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-m --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-m

@@ -1,8 +1,8 @@
 # pc-pair4 (BENCH-488): a lock of the aim pair (mov.ref=1,mov.ref-aim=1) on bvh.mini.Wodan 0.50 (panel-pair4.txt), read per robot, three arms, 48 fresh seeds.
-# Arms (plans/pc-pair4.arms): c master 3.26, aa its A/A copy, pa = the pair line on Wodan (plans/pair4-pa-lines.txt); master has no reference line for Wodan.
+# Arms (plans/pc-pair4.arms): c master 3.27, aa its A/A copy, pa = the pair line on Wodan (plans/pair4-pa-lines.txt); master has no reference line for Wodan.
 # Panel: panel-pair4.txt (1 robot), 48 seeds from 3210000, 35 rounds, no truth logs: 1 x 3 x 48 = 144 battles, plus 248 live-match battles; allow about 1 hour.
 #
-# Why it should win (the PC card rule of 2026-11-03; ledger C7, C8): the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was found to recover about 92% of BeepBoop's lead on Wodan. Cloud, live turn time, ledger rows of 19 and 20 Dec: 6-seed screen +3.46 pooled over four BB holders (Wodan among them); lock 12 fresh seeds from 10800000, pair v c / v aa (low ends) +3.87 (+0.36) / +2.17 (+0.46); second lock 12 fresh seeds from 2516000 on the current master, +4.8 (+2.9) / +3.1 (+0.3). Wodan is the one of 27 no-line robots at 70 to 85 against live 3.26 that held at the lock bar. The line names one robot, so every other robot, team and melee play bit for bit as master. A line ships only on the PC's own read.
+# Why it should win (the PC card rule of 2026-11-03; ledger C7, C8): the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was found to recover about 92% of BeepBoop's lead on Wodan. Cloud, live turn time, ledger rows of 19 and 20 Dec: 6-seed screen +3.46 pooled over four BB holders (Wodan among them); lock 12 fresh seeds from 10800000, pair v c / v aa (low ends) +3.87 (+0.36) / +2.17 (+0.46); second lock 12 fresh seeds from 2516000 on the current master, +4.8 (+2.9) / +3.1 (+0.3). Wodan is the one of 27 no-line robots at 70 to 85 against live 3.27 that held at the lock bar. The line names one robot, so every other robot, team and melee play bit for bit as master. A line ships only on the PC's own read.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pair4 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pair4

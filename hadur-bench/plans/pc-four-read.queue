@@ -1,5 +1,5 @@
-# pc-four-read (BENCH-375): the read that opens "the road to 100 PWIN" for the four 1v1 pairings 3.26 still loses (Incognito 1.1, ScalarR, DrussGT 3.1.20, BeepBoop 2.0) and the three new or thin ones (Grande 1.8, DumDum 1.4, KurtBot 0.3). No robot change, nothing ships.
-# Arms: c master 3.26 and aa its A/A copy against the seven (panel-four-read.txt), 24 seeds from 790000, 35 rounds, truth logs on; then Incognito 1.1 played whole (and c) against BeepBoop 2.0 and DrussGT 3.1.20 played whole (and c) against
+# pc-four-read (BENCH-375): the read that opens "the road to 100 PWIN" for the four 1v1 pairings 3.27 still loses (Incognito 1.1, ScalarR, DrussGT 3.1.20, BeepBoop 2.0) and the three new or thin ones (Grande 1.8, DumDum 1.4, KurtBot 0.3). No robot change, nothing ships.
+# Arms: c master 3.27 and aa its A/A copy against the seven (panel-four-read.txt), 24 seeds from 790000, 35 rounds, truth logs on; then Incognito 1.1 played whole (and c) against BeepBoop 2.0 and DrussGT 3.1.20 played whole (and c) against
 # Incognito 1.1, 12 seeds each (plans/pc-four-read-inc.arms, plans/pc-four-read-dg.arms; a multi-arm run needs two arms, and c gives the paired master score on the same seeds). tools/duel_ledger.py reads every cell: shots and power a round, hit rate by power class both ways, bullets met in the air, energy spent and refunded, power by energy state
 # (the table a power line is solved against) and the score split, plus the wall-bump signature (power 1.59, speed up to 4.1, at a wall line).
 #
@@ -18,7 +18,7 @@
 #   .\queue.ps1 run pc-four-read --fresh
 # 124 live-match battles + 7 x 24 x 2 + 12 x 2 + 12 x 2 = 384 read battles. Allow about 1.5 hours. When it ends the card opens the results PR claude/pc-four-read-results.
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-four-read

@@ -1,5 +1,5 @@
 # pc-yield-stelo (BENCH-508): SHIELD-35's close yield with SHIELD-60's tighter gaps (the duel takes the drive inside 90 px, shield mode takes it back past 160 px) on SteloTestNano 1.0, three arms, 24 fresh seeds, at the live turn time.
-# Arms (plans/pc-yield-stelo.arms): c master 3.26 (SteloTestNano on the shield list, no close yield), aa its A/A copy, yr = one jar with SteloTestNano on the close-yield list (plans/ystelo-yield.txt, syldlist) and the line of plans/ystelo-yr-lines.txt (cfglist).
+# Arms (plans/pc-yield-stelo.arms): c master 3.27 (SteloTestNano on the shield list, no close yield), aa its A/A copy, yr = one jar with SteloTestNano on the close-yield list (plans/ystelo-yield.txt, syldlist) and the line of plans/ystelo-yr-lines.txt (cfglist).
 # Panel: panel-yield-stelo.txt (1 robot), 24 seeds from 4330000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger rows for the close-yield reads of 21 Dec):
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-yield-stelo --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-yield-stelo

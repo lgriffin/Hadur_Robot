@@ -1,5 +1,5 @@
 # pc-nearmiss (BENCH-446): resolve the lean-positive learners on many PC seeds. Seven robots, six arms, 96 seeds from 1950000 at the live turn time.
-# Arms (plans/pc-nearmiss.arms): c master 3.26, aa its A/A copy, and four line arms, each carrying its lines for only its own robots (plans/nearmiss-*-lines.txt):
+# Arms (plans/pc-nearmiss.arms): c master 3.27, aa its A/A copy, and four line arms, each carrying its lines for only its own robots (plans/nearmiss-*-lines.txt):
 #   cp  gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 on Pris 0.92 and Nene 1.1.0      (pc-cover-pk, 24 PC seeds: Pris +1.86 (-0.17) v c, +3.05 (+0.67) v aa; Nene +1.71 (-0.70) / +2.31 (+0.05))
 #   tp  gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5 on Saguaro 1.1.4, Wavelet 1.5, Yersinia 3.0   (pc-cover-tinypk: Saguaro +2.93 (-0.16) / +3.24 (+0.15), Wavelet +1.73 (-0.95) / +3.17 (+0.71), Yersinia -0.39 / +1.39)
 #   v3  mov.view-learn=3 on Tron 3.11 and Midboss 1q.fast   (cloud: Tron w30 +3.5 (+0.5) v c but +0.8 (-2.1) v aa with its A/A copy +2.7 above c; Midboss +3.8 v c, low -1.1 v aa)
@@ -19,7 +19,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-nearmiss --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-nearmiss

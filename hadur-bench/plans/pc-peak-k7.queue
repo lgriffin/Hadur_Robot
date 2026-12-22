@@ -1,5 +1,5 @@
 # pc-peak-k7 (BENCH-413): firing the main gun at one of its 5 or 7 strongest separate peaks (GUN-34 gun.peak-k=5 and 7) on DrussGT, ScalarR and Incognito, four arms, 24 seeds.
-# Arms (plans/pc-peak-k7.arms): c master 3.26, aa its A/A copy, pk5 and pk7 = gun.peak-k=5 and 7 on DrussGT 3.1.20, ScalarR 0.005h.053-noshield, Incognito 1.1 and Dookious 1.573c (plans/peak7-pk5-lines.txt, plans/peak7-pk7-lines.txt).
+# Arms (plans/pc-peak-k7.arms): c master 3.27, aa its A/A copy, pk5 and pk7 = gun.peak-k=5 and 7 on DrussGT 3.1.20, ScalarR 0.005h.053-noshield, Incognito 1.1 and Dookious 1.573c (plans/peak7-pk5-lines.txt, plans/peak7-pk7-lines.txt).
 # Panel: panel-peak7.txt (4 robots), 24 seeds from 910000, 35 rounds, no truth logs: 4 x 4 x 24 = 384 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): these surfers learn where our deterministic main gun fires (fired angles hit about 10% while the gun's own next-tick angle hits 16-17%), and spreading fire over its strong modes widens what they must dodge. Cloud: Incognito K7 +5.7 (low end +3.6) v c over 28 seeds, K5 +3.1 (low +0.8), K10 +3.3 (low -1.1); DrussGT K7 +4.5 and ScalarR K7 +6.5 on 12 seeds (K5 held on PC for DrussGT +4.1 and Incognito +2.8, ScalarR K5 +2.6 low -0.4). Dookious 1.573c joins from the 85-97 box's cloud read over 28 seeds: K7 +2.7 v master and v its A/A copy, K5 +2.0, low ends above zero on both. K7 needs the range lift of GUN-34 (gun.peak-k up to 12).
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k7 --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k7

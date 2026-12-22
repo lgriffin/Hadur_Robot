@@ -1,5 +1,5 @@
 # pc-stopgo-gun (BENCH-358): does one of master's gun knobs close the hit-rate gap to the rival on the two stop-and-go robots where the rival's gun is better? A per-robot test (CONF-1 gun lines for OldMan and NaN, master elsewhere), nothing ships.
-# Arms (plans/pc-stopgo-gun.arms): c master 3.26, aa its A/A copy, gt gun.trip=1, gf gun.free=1, gm gun.mix=1, gk gun.k=30, each on OldMan and NaN only.
+# Arms (plans/pc-stopgo-gun.arms): c master 3.27, aa its A/A copy, gt gun.trip=1, gf gun.free=1, gm gun.mix=1, gk gun.k=30, each on OldMan and NaN only.
 # 24 seeds from 667000, 35 rounds: 124 live-match battles and 2 robots x 6 arms x 24 = 288 scan battles.
 #
 # Why it should win (the PC card rule of 2026-11-03): in truth logs of master v the rival on the four stop-and-go robots (4 seeds each, 35 rounds) the gun gap is on OldMan and NaN only (raw hit rates over all shots, not matched by power) (BaronTrozo and Crisis: hit rates 16.3 v 16.8 and 30.6 v 28.2, no gap there, their loss is movement).
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-stopgo-gun --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-stopgo-gun

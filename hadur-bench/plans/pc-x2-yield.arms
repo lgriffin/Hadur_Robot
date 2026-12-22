@@ -1,4 +1,4 @@
-# pc-x2-yield (BENCH-496) arms: c master 3.26, aa its A/A copy, py = mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 on the robot of panel-x2-yield.txt, laid over master's shield entry for it.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-py | hadur117.Hadur 3.26qpy | bisect/hadur117.Hadur_3.26qpy.jar
+# pc-x2-yield (BENCH-496) arms: c master 3.27, aa its A/A copy, py = mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 on the robot of panel-x2-yield.txt, laid over master's shield entry for it.
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+py | hadur117.Hadur 3.27qpy | bisect/hadur117.Hadur_3.27qpy.jar

@@ -1,5 +1,5 @@
 # pc-ram-pre (BENCH-415): the charger escape swerves a set number of ticks before the charger's gun is cool (RAM-28 mov.ram-pre), on the seven plain chargers plus Caligula and Kowari, six arms, 24 seeds.
-# Arms (plans/pc-ram-pre.arms): c master 3.26, aa its A/A copy, p1a/p1b/p2a/p0a = mov.ram-pre=1 within 100 px, 1 within 150 px, 2 within 100 px, 0 (the cool tick) within 100 px (plans/ram-pre-<arm>-lines.txt, nine lines each).
+# Arms (plans/pc-ram-pre.arms): c master 3.27, aa its A/A copy, p1a/p1b/p2a/p0a = mov.ram-pre=1 within 100 px, 1 within 150 px, 2 within 100 px, 0 (the cool tick) within 100 px (plans/ram-pre-<arm>-lines.txt, nine lines each).
 # Panel: panel-ram-pre.txt (9 robots), 24 seeds from 930000, 35 rounds, truth logs on (the read counts their shots by distance): 6 x 9 x 24 = 1,296 battles, plus 248 live-match battles; allow about 1.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): the plain chargers fire on the first tick their gun is cool and aim from our velocity on that tick, so the next shot is known 14 to 16 ticks ahead. On 6 cloud seeds of master's truth logs against these nine (13,292 shots fired under 100 px) our nearest turn sits one tick AFTER the shot shows for 46% of shots and at two or three ticks for under 1%: master turns on seeing the shot. In a test with simple dodge robots against the real charger jars (490 rounds a rule, one escape shape, only the swerve tick changed) the hit rate at 60 to 100 px fell from 41% (on seeing the shot) to 15% (one tick before the gun is cool), under 60 px from 79% to 62%, their damage a round from 49.6 to 37.3, our share from 70.7 to 74.4; the ledger has master hit 78% / 33% there and BeepBoop 56% / 19%. Gate: hit rate under 60 px at 68% or less (from 78%) with the share low end above 0 v c and v aa.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ram-pre --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ram-pre

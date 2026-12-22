@@ -48,6 +48,12 @@ public class KdTree<T> {
 
     /** A leaf's points; null once the node has split. */
     private double[][] locations;
+    /**
+     * REF-24: a leaf's coordinates once more, point after point in one array in the order of
+     * {@link #locations}, for the search to read: the points themselves lie scattered over the heap, and a
+     * search that visits most leaves spent its time fetching them.
+     */
+    private double[] packed;
     /** A leaf's values, parallel to {@link #locations}. */
     private Object[] data;
     /** Points in this node's subtree (in its bucket, for a leaf). */
@@ -77,6 +83,7 @@ public class KdTree<T> {
     public KdTree(int dimensions, Integer sizeLimit) {
         this.dimensions = dimensions;
         this.locations = new double[BUCKET_SIZE][];
+        this.packed = new double[BUCKET_SIZE * dimensions];
         this.data = new Object[BUCKET_SIZE];
         this.locationCount = 0;
         this.singularity = true;
@@ -94,6 +101,7 @@ public class KdTree<T> {
     private KdTree(KdTree<T> parent) {
         this.dimensions = parent.dimensions;
         this.locations = new double[Math.max(BUCKET_SIZE, parent.locationCount)][];
+        this.packed = new double[this.locations.length * this.dimensions];
         this.data = new Object[Math.max(BUCKET_SIZE, parent.locationCount)];
         this.locationCount = 0;
         this.singularity = true;
@@ -111,6 +119,7 @@ public class KdTree<T> {
     private KdTree(KdTree<T> owner, boolean shadowRoot) {
         this.dimensions = owner.dimensions;
         this.locations = new double[BUCKET_SIZE][];
+        this.packed = new double[BUCKET_SIZE * this.dimensions];
         this.data = new Object[BUCKET_SIZE];
         this.locationCount = 0;
         this.singularity = true;
@@ -170,6 +179,7 @@ public class KdTree<T> {
                     double[][] newLoc = new double[cursor.locations.length * 2][];
                     System.arraycopy(cursor.locations, 0, newLoc, 0, cursor.locationCount);
                     cursor.locations = newLoc;
+                    cursor.packed = Arrays.copyOf(cursor.packed, newLoc.length * cursor.dimensions);
                     Object[] newData = new Object[newLoc.length];
                     System.arraycopy(cursor.data, 0, newData, 0, cursor.locationCount);
                     cursor.data = newData;
@@ -188,11 +198,13 @@ public class KdTree<T> {
                     Object oldData = cursor.data[i];
                     if (oldLoc[cursor.splitDimension] > cursor.splitValue) {
                         newRight.locations[newRight.locationCount] = oldLoc;
+                        newRight.pack(newRight.locationCount, oldLoc);
                         newRight.data[newRight.locationCount] = oldData;
                         newRight.locationCount++;
                         newRight.extendBounds(oldLoc);
                     } else {
                         newLeft.locations[newLeft.locationCount] = oldLoc;
+                        newLeft.pack(newLeft.locationCount, oldLoc);
                         newLeft.data[newLeft.locationCount] = oldData;
                         newLeft.locationCount++;
                         newLeft.extendBounds(oldLoc);
@@ -201,6 +213,7 @@ public class KdTree<T> {
                 cursor.left = newLeft;
                 cursor.right = newRight;
                 cursor.locations = null;
+                cursor.packed = null;
                 cursor.data = null;
             }
             // An internal node counts and bounds the new point, then passes it down.
@@ -210,6 +223,7 @@ public class KdTree<T> {
                     ? cursor.right : cursor.left;
         }
         cursor.locations[cursor.locationCount] = location;
+        cursor.pack(cursor.locationCount, location);
         cursor.data[cursor.locationCount] = value;
         cursor.locationCount++;
         cursor.extendBounds(location);
@@ -256,6 +270,7 @@ public class KdTree<T> {
         KdTree<T> s = this.shadow;
         this.shadow = null;
         this.locations = s.locations;
+        this.packed = s.packed;
         this.data = s.data;
         this.locationCount = s.locationCount;
         this.left = s.left;
@@ -296,6 +311,7 @@ public class KdTree<T> {
         this.locationStack.clear();
         this.valueStack.clear();
         this.locations = new double[BUCKET_SIZE][];
+        this.packed = new double[BUCKET_SIZE * this.dimensions];
         this.data = new Object[BUCKET_SIZE];
         this.locationCount = 0;
         this.left = null;
@@ -411,6 +427,8 @@ public class KdTree<T> {
                 System.arraycopy(cursor.locations, i + 1, cursor.locations, i,
                         cursor.locationCount - i - 1);
                 cursor.locations[cursor.locationCount - 1] = null;
+                System.arraycopy(cursor.packed, (i + 1) * cursor.dimensions, cursor.packed,
+                        i * cursor.dimensions, (cursor.locationCount - i - 1) * cursor.dimensions);
                 System.arraycopy(cursor.data, i + 1, cursor.data, i,
                         cursor.locationCount - i - 1);
                 cursor.data[cursor.locationCount - 1] = null;
@@ -422,6 +440,26 @@ public class KdTree<T> {
                 return;
             }
         }
+    }
+
+    /** REF-24: writes {@code location} as this leaf's point {@code index} in {@link #packed}. */
+    private void pack(int index, double[] location) {
+        System.arraycopy(location, 0, this.packed, index * this.dimensions, this.dimensions);
+    }
+
+    /**
+     * REF-24: {@link #pointDist} from the point that starts at {@code offset} of a leaf's packed coordinates:
+     * the same terms added in the same order, so the same distance to the last bit.
+     */
+    private static double packedDist(double[] packed, int offset, double[] p2) {
+        double d = 0.0;
+        for (int i = 0; i < p2.length; i++) {
+            double diff = packed[offset + i] - p2[i];
+            if (!Double.isNaN(diff)) {
+                d += Math.abs(diff);
+            }
+        }
+        return d;
     }
 
     /** The Manhattan distance between two points; NaN axes are skipped. */
@@ -488,6 +526,15 @@ public class KdTree<T> {
      */
     @SuppressWarnings("unchecked")
     public List<Entry<T>> nearestNeighbor(double[] location, int count, boolean ordered) {
+        return search(location, count, true);
+    }
+
+    /** The search that fetches every point itself, as before REF-24: the reference for its test. */
+    List<Entry<T>> nearestNeighborFromPoints(double[] location, int count) {
+        return search(location, count, false);
+    }
+
+    private List<Entry<T>> search(double[] location, int count, boolean fromPacked) {
         KdTree<T> cursor = this;
         cursor.status = Status.NONE;
         // The k-th best distance so far; infinite until the heap holds count points.
@@ -520,7 +567,9 @@ public class KdTree<T> {
                         }
                     } else {
                         for (int i = 0; i < cursor.locationCount; i++) {
-                            double dist = root.pointDist(cursor.locations[i], location);
+                            double dist = fromPacked
+                                    ? packedDist(cursor.packed, i * cursor.dimensions, location)
+                                    : root.pointDist(cursor.locations[i], location);
                             resultHeap.addValue(dist, cursor.data[i]);
                         }
                     }

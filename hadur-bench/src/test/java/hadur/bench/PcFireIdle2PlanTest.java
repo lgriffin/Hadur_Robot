@@ -33,7 +33,7 @@ class PcFireIdle2PlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-fire-idle2-per-robot-fi-vc.tsv") && pr.contains("pc-fire-idle2-per-robot-fi-vaa.tsv"), "results PR lists arm fi");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}sfiq$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.26sfiqfi.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27sfiqfi.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("  stop: skips 60 over 24\n") && queue.contains("  stop: skips 60 over 24 arms fi"), "skip limits");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-fire-idle2.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

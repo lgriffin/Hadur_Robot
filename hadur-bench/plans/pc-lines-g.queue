@@ -1,5 +1,5 @@
 # pc-lines-g (BENCH-495): the aim pair on four robots that score 97 to 98 against the live release, missed one control narrowly on a first 12 cloud seeds and held both on 12 more fresh seeds, three arms, 24 seeds.
-# Arms (plans/pc-lines-g.arms): c master 3.26 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesg-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Elite 1.0, DyslexicMonkey 1.1, MostlyHarmlessNano 2.1 and HVilela 0.9 (config lines for one robot merge, so the pair is laid over master's own lines).
+# Arms (plans/pc-lines-g.arms): c master 3.27 (with its own lines for these robots, where it has any), aa its A/A copy, ln = the lines of plans/linesg-ln-lines.txt: the aim pair mov.ref=1,mov.ref-aim=1 on Elite 1.0, DyslexicMonkey 1.1, MostlyHarmlessNano 2.1 and HVilela 0.9 (config lines for one robot merge, so the pair is laid over master's own lines).
 # Panel: panel-lines-g.txt (4 robots), 24 seeds from 3570000, 35 rounds, no truth logs: 4 x 3 x 24 = 288 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the 12-seed pair reads of the three rows before this card's ledger row left twelve robots that held one control and missed the other by a narrow low end. The twelve were run again (engine 1.13.0, 12 fresh seeds from 3556000, c / aa / pair, 432 battles) and judged on those seeds alone. As a group the pair is up +0.48 (90% low +0.30) v master and +0.54 (+0.35) v its A/A copy, and four hold both controls (cloud, share points, 90% low ends): DyslexicMonkey +1.28 (+0.55) / +0.82 (+0.32); Elite +1.07 (+0.47) / +0.96 (+0.27); MostlyHarmlessNano +0.86 (+0.19) / +1.05 (+0.16); HVilela +0.68 (+0.24) / +0.79 (+0.45). They are picks of twelve from a second look, so the cloud runs select them and only this 24-seed PC run can bank a line. The pair arm skipped about 31 turns a battle on cloud against 4 for master, most of them in the opening of round 0 (ledger C9); the scan halts if the line arm alone averages 60 a battle.
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-g --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-g

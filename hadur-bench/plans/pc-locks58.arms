@@ -1,4 +1,4 @@
 # pc-locks58 (BENCH-344) round 58: c is master, aa its A/A copy; pg takes the POISON-3 config line (mov.stop-go-adapt=1) for BaronTrozo and Crisis.
-c | hadur117.Hadur 3.26 | bisect/hadur117.Hadur_3.26.jar
-aa | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
-pg | hadur117.Hadur 3.26pg | bisect/hadur117.Hadur_3.26pg.jar
+c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
+pg | hadur117.Hadur 3.27pg | bisect/hadur117.Hadur_3.27pg.jar

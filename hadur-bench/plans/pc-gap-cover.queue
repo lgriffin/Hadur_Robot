@@ -1,5 +1,5 @@
 # pc-gap-cover (BENCH-448): the covering angle with the peak pick, read on the 20 largest-gap learners it has not been read on. Four arms, 24 seeds from 1970000.
-# Arms (plans/pc-gap-cover.arms): c master 3.26, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 (plans/gapcover-cp-lines.txt) and tp = the same with gun.cover-pmax=0.7, tiny shots only (plans/gapcover-tp-lines.txt), on WaveSerpent, Mirage, Intra, RougeDC, Wintermute, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, SilverSurfer, PhoenixOS, PricklyPear, Domogled, NeuralPremier, TimVA, Teancum, Cardigan and BlestPain.
+# Arms (plans/pc-gap-cover.arms): c master 3.27, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 (plans/gapcover-cp-lines.txt) and tp = the same with gun.cover-pmax=0.7, tiny shots only (plans/gapcover-tp-lines.txt), on WaveSerpent, Mirage, Intra, RougeDC, Wintermute, Ronin, Firestarter, Continuation, SandboxDT, AdvancedEFD, UR4NO, SilverSurfer, PhoenixOS, PricklyPear, Domogled, NeuralPremier, TimVA, Teancum, Cardigan and BlestPain.
 # Panel: panel-gap-cover.txt (20 robots), 24 seeds from 1970000, 35 rounds, no truth logs: 20 x 4 x 24 = 1,920 battles, plus 248 live-match battles; allow about 2 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C10, C7): the cloud gap table (PR 1807) puts these 20 among the largest learner gaps to BeepBoop (7 to 23 points). The covering angle is the one lever that has held on a learner gun by a diagnosed mechanism: our own bullet stops the enemy's on-course bullet (C10 own-bullet cover read, BeepBoop's bullets stop more of the enemy's than ours do),
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-gap-cover --fresh
 #
-set V = 3.26
+set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gap-cover

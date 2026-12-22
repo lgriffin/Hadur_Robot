@@ -32,7 +32,7 @@ class PcPair4PlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-pair4-per-robot-" + a + "-vc.tsv") && pr.contains("pc-pair4-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26q" + a + ".jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("under 44 of 48 finished battles on an arm") && queue.indexOf("under 44 of 48") < queue.indexOf("multiarm.py"), "read checks every robot and arm finished 22 of 24 before any report");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-pair4.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

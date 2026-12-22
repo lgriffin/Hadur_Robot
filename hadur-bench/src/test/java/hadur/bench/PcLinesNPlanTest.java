@@ -37,7 +37,7 @@ class PcLinesNPlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-lines-n-per-robot-" + a + "-vc.tsv") && pr.contains("pc-lines-n-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.26q" + a + ".jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-lines-n.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(2, robots, "two robots");
@@ -45,7 +45,7 @@ class PcLinesNPlanTest {
         assertEquals(List.of("mov.ref-pow=1 jk.melee.Neuromancer 7.12", "pow.cap=0.1 jk.mega.DrussGT 3.1.20"), lines, "the two held lines");
         String fixArms = Files.readString(Path.of("plans/pc-lines-n-fix.arms"));
         for (String x : List.of("c", "aa", "pf")) assertTrue(fixArms.contains("\n" + x + " | "), "scan 2 arm " + x);
-        assertTrue(fixArms.contains("bisect/hadur117.Hadur_3.26qpf.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar scan 2 names");
+        assertTrue(fixArms.contains("bisect/hadur117.Hadur_3.27qpf.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar scan 2 names");
         assertTrue(queue.matches("(?s).*CONFIG=plans/linesn-pf-lines.txt CONFIG_SUFFIX=qpf bash ./build-ablation.sh --ref [0-9a-f]{40} cfglist.*"), "master before the change is built from a pinned commit");
         assertTrue(queue.contains("grep -q 'adoptShadow' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java"), "prep checks master has the spread rebuild");
         assertTrue(queue.contains("--set panel-lines-n-fix.txt --seeds 8 --seed-base 3671000 --arms plans/pc-lines-n-fix.arms") && queue.contains("  after: fixscan"), "scan 2 runs before the read");
