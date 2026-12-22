@@ -201,6 +201,7 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
+    /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
      * {@link #LANE_PATH_FIRES} ticks: from its last seen shot, power p heats the gun 1 + p/5 and the
      * default cooling takes 10 + 2p ticks to clear it; the next shot comes within {@link #READY_SLACK}
