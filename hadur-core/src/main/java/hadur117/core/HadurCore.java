@@ -436,7 +436,7 @@ public final class HadurCore {
         }
         inMelee = melee;
         // TMODE-67: no teammate lives, one enemy is left and the duel drives: the config line applies.
-        if (teamLink != null) duel.teamEnd(!melee && in.others() == 1 && !teamLink.hasLivingTeammate());
+        if (teamLink != null) duel.teamEnd(!melee && in.others() == 1 && !teamLink.hasLivingTeammate(), in.time(), in.energy());
         // A duel with several opponents alive fights one of them (GATE-3, GATE-4); the focus
         // is dropped once that stops, so the next focusing starts from the closest robot.
         boolean wasFocusing = focusing;

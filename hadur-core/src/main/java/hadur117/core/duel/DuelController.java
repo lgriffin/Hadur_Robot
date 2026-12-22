@@ -485,9 +485,14 @@ public final class DuelController {
      * opponent's config line from {@link #teamLines} is laid over the duel's state, or taken off again.
      *
      * @param on true while no teammate lives, one enemy is left and the duel drives
+     * @param time the tick, for the telemetry
+     * @param ourEnergy our energy, for the telemetry
      */
-    public void teamEnd(boolean on) {
+    public void teamEnd(boolean on, long time, double ourEnergy) {
         if (teamLines == null) return;
+        if (on && teamEndOn && time % 100 == 0) {
+            telemetry.emit("TENDT," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy);
+        }
         String name = duelOpponent != null ? duelOpponent : opponentName;
         if (on && name == null) return;
         if (on == teamEndOn && (!on || name.equals(teamEndName))) return;
@@ -506,7 +511,7 @@ public final class DuelController {
             powerBand = null;
         }
         applyConfig(name == null ? "" : name);
-        telemetry.emit("TEND," + round + "," + (on ? 1 : 0) + "," + clean(name) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
+        telemetry.emit("TEND," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + (on ? 1 : 0) + "," + clean(name) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
     }
 
     /** TMODE-67: whether the config's duel-only knobs act: a one-enemy battle, or a team's last member on the last enemy. */
@@ -599,7 +604,7 @@ public final class DuelController {
      * @param stats the round's counters
      */
     public void newRound(int round, RoundStats stats) {
-        if (teamEndOn) teamEnd(false);
+        if (teamEndOn) teamEnd(false, 0, 0);
         this.round = round;
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
