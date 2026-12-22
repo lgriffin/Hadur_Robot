@@ -9,11 +9,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-514: the pc-melee-target card (plans/pc-melee-target.queue): MGUN-32 over MGUN-31 on the melee census. */
+/** BENCH-515: the pc-melee-target card (plans/pc-melee-target.queue): MGUN-32 over MGUN-31 on the melee census. */
 class PcMeleeTargetPlanTest {
 
     @Test
-    @Tag("BENCH-514")
+    @Tag("BENCH-515")
     @DisplayName("pc-melee-target: mcrowd,mtdmg on pc-melee-crowd's fields and seeds, read against mc and against the A/A mean, and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-melee-target.queue"));
