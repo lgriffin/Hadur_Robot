@@ -2,6 +2,7 @@ package hadur117.core.melee;
 
 import hadur117.core.model.RobotState;
 import hadur117.core.model.RobotStateLog;
+import hadur117.core.physics.Angles;
 import hadur117.core.physics.BattleField;
 import hadur117.core.physics.DiaUtils;
 import hadur117.core.world.EnemyShot;
@@ -65,6 +66,16 @@ final class TeamDodge {
      */
     private final Map<EnemyShot, MinimumRiskMovement.Wave> profiles = new LinkedHashMap<>();
 
+    /** TMODE-73: per shooter class, where our members stood (guess-factor bins) when its waves reached them, across the battle. */
+    private final Map<String, double[]> visits = new java.util.HashMap<>();
+    /** TMODE-73: per profiled shot, the wave's centre bearing, our lateral direction at fire, the most we could escape, and whether it is counted. */
+    private final Map<EnemyShot, double[]> flatInfo = new IdentityHashMap<>();
+    static final int FLAT_BINS = 15;
+
+    private static String flatKey(String shooter) {
+        return shooter == null ? "" : shooter.replaceAll("\\s*\\(\\d+\\)$", "");
+    }
+
     TeamDodge(BattleField field) {
         this.field = field;
     }
@@ -75,6 +86,7 @@ final class TeamDodge {
 
     void newRound() {
         profiles.clear();
+        flatInfo.clear();
     }
 
     /**
@@ -95,14 +107,57 @@ final class TeamDodge {
             if (profiles.containsKey(s)) continue;
             profiles.put(s, maker.apply(s));
         }
+        if (TeamModes.FLATTEN_SHARE > 0) recordCrossings(me, now);
         for (Iterator<Map.Entry<EnemyShot, MinimumRiskMovement.Wave>> it = profiles.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<EnemyShot, MinimumRiskMovement.Wave> e = it.next();
             EnemyShot s = e.getKey();
             if (!live.containsKey(s)
                     || Math.max(0, now - (s.fireTime + s.window)) * s.speed() > s.source.distance(me) + GONE) {
                 it.remove();
+                flatInfo.remove(s);
             }
         }
+    }
+
+    /** TMODE-73: counts each profiled shot once, on the tick its front reaches {@code me}, into its shooter class's bins. */
+    private void recordCrossings(Point2D.Double me, long now) {
+        for (Map.Entry<EnemyShot, double[]> e : flatInfo.entrySet()) {
+            double[] f = e.getValue();
+            if (f[3] != 0) continue;
+            EnemyShot s = e.getKey();
+            if (s.speed() * (now - s.fireTime) < s.source.distance(me)) continue;
+            f[3] = 1;
+            double off = Angles.normalRelativeAngle(DiaUtils.absoluteBearing(s.source, me) - f[0]);
+            double gf = Math.max(-1, Math.min(1, off * f[1] / f[2]));
+            int bin = (int) Math.round((gf + 1) / 2 * (FLAT_BINS - 1));
+            visits.computeIfAbsent(flatKey(s.shooter), k -> new double[FLAT_BINS])[bin] += 1;
+        }
+    }
+
+    /** TMODE-73: {@code wave} with the bins our members were found in, as headings, at {@link TeamModes#FLATTEN_SHARE} of its mass. */
+    private MinimumRiskMovement.Wave withFlat(MinimumRiskMovement.Wave wave, EnemyShot s, double hot, double dir, double esc) {
+        double[] bins = visits.get(flatKey(s.shooter));
+        if (bins == null) return wave;
+        double total = 0;
+        int used = 0;
+        for (double b : bins) {
+            total += b;
+            if (b > 0) used++;
+        }
+        if (total < 3 || used == 0) return wave;
+        int n = wave.headings.length;
+        double[] headings = java.util.Arrays.copyOf(wave.headings, n + used);
+        double[] shares = new double[n + used];
+        double keep = 1 - TeamModes.FLATTEN_SHARE;
+        for (int i = 0; i < n; i++) shares[i] = wave.shares[i] * keep;
+        int k = n;
+        for (int b = 0; b < FLAT_BINS; b++) {
+            if (bins[b] <= 0) continue;
+            double gf = b * 2.0 / (FLAT_BINS - 1) - 1;
+            headings[k] = hot + gf * dir * esc;
+            shares[k++] = TeamModes.FLATTEN_SHARE * bins[b] / total;
+        }
+        return new MinimumRiskMovement.Wave(s, wave.aimed, headings, shares, wave.centre);
     }
 
     private static RobotState at(RobotStateLog path, EnemyShot s) {
@@ -132,6 +187,19 @@ final class TeamDodge {
                                      RobotStateLog path, TeamDanger danger, VirtualBullet.Aim only) {
         if (aimed < MinimumRiskMovement.SOFT_FLOOR) return null;
         double hot = DiaUtils.absoluteBearing(s.source, target);
+        if (TeamModes.FLATTEN_SHARE > 0 && at != null) {
+            double lat = at.velocity * Math.sin(at.heading - hot);
+            double dir = lat < 0 ? -1 : 1;
+            double esc = Math.asin(Math.min(1.0, 8.0 / s.speed()));
+            flatInfo.put(s, new double[] {hot, dir, esc, 0});
+            MinimumRiskMovement.Wave base = profileBase(s, at, target, aimed, path, danger, only, hot);
+            return withFlat(base, s, hot, dir, esc);
+        }
+        return profileBase(s, at, target, aimed, path, danger, only, hot);
+    }
+
+    private MinimumRiskMovement.Wave profileBase(EnemyShot s, RobotState at, Point2D.Double target, double aimed,
+                                                 RobotStateLog path, TeamDanger danger, VirtualBullet.Aim only, double hot) {
         if (at == null) return new MinimumRiskMovement.Wave(s, aimed, new double[] {hot}, new double[] {1.0}, hot);
         double[] h = AimExperts.headings(s, at, path, field);
         TeamModes.FittedAim fit = TeamModes.fitted(s.shooter);

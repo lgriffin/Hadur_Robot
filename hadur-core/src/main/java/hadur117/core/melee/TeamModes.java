@@ -147,6 +147,8 @@ public final class TeamModes {
     public static final boolean ENERGY_LOG = false;
     /** TMODE-71: a team member holds fire at a target farther than this many pixels (long shots miss most and spend the team's energy); 0 is off. */
     public static final double FAR_HOLD = 0;
+    /** TMODE-73: the share of a wave's mass put where our members stood when this shooter class's earlier waves reached them (a flattener); 0 is off. */
+    public static final double FLATTEN_SHARE = 0;
 
     /**
      * TMODE-67: the last member of a team, alone against the last enemy, plays the 1v1 config line of that
