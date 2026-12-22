@@ -487,16 +487,31 @@ public final class DuelController {
      * @param on true while no teammate lives, one enemy is left and the duel drives
      */
     public void teamEnd(boolean on) {
-        if (teamLines == null || on == teamEndOn || opponentName == null) return;
+        if (teamLines == null) return;
+        String name = duelOpponent != null ? duelOpponent : opponentName;
+        if (on && name == null) return;
+        if (on == teamEndOn && (!on || name.equals(teamEndName))) return;
         teamEndOn = on;
+        teamEndName = on ? name : null;
         if (on) {
-            config = teamLines.configFor(opponentName);
+            config = teamLines.configFor(name);
         } else {
             dropRefDrive();
             config = OpponentConfig.NONE;
+            // The power settings a config line sets are not undone by an empty config.
+            powerCap = Double.NaN;
+            hardPower = Double.NaN;
+            leadSlope = Double.NaN;
+            idleLine = 0;
+            powerBand = null;
         }
-        applyConfig(opponentName);
-        telemetry.emit("TEND," + round + "," + (on ? 1 : 0) + "," + clean(opponentName) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
+        applyConfig(name == null ? "" : name);
+        telemetry.emit("TEND," + round + "," + (on ? 1 : 0) + "," + clean(name) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
+    }
+
+    /** TMODE-67: whether the config's duel-only knobs act: a one-enemy battle, or a team's last member on the last enemy. */
+    private boolean duelLike() {
+        return enemiesTotal <= 1 || teamEndOn;
     }
 
     /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
@@ -584,6 +599,7 @@ public final class DuelController {
      * @param stats the round's counters
      */
     public void newRound(int round, RoundStats stats) {
+        if (teamEndOn) teamEnd(false);
         this.round = round;
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
@@ -918,15 +934,15 @@ public final class DuelController {
         // POW-18: against an opponent the table names, every shot is capped, after every rule above.
         // POW-32: where a config sets the cap lead, the cap does not hold while our energy leads the enemy's by that much.
         final double powerCap = !Double.isNaN(capLead) && in.energy() - e.energy() >= capLead ? Double.NaN : this.powerCap;
-        if (!Double.isNaN(powerCap) && enemiesTotal <= 1) bulletPower = Math.min(bulletPower, powerCap);
+        if (!Double.isNaN(powerCap) && duelLike()) bulletPower = Math.min(bulletPower, powerCap);
         // POW-19: against an opponent the table names, while our energy is high, never under its hard power (never
         // past the least power that kills): BeepBoop fires hard while its energy is high, light once it is low.
-        if (!Double.isNaN(hardPower) && enemiesTotal <= 1 && in.energy() >= hardEnergy) {
+        if (!Double.isNaN(hardPower) && duelLike() && in.energy() >= hardEnergy) {
             bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
         }
         // POW-29: where a config sets the lead slope, the shot is never under a floor that rises with our energy lead
         // over the enemy, never past the least power that kills nor a POW-18 cap.
-        if (!Double.isNaN(leadSlope) && enemiesTotal <= 1) {
+        if (!Double.isNaN(leadSlope) && duelLike()) {
             double floor = PowerPolicy.leadFloor(leadBase, leadSlope, in.energy(), e.energy());
             if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
@@ -934,7 +950,7 @@ public final class DuelController {
         }
         // GUN-43: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
         // least power that kills nor a POW-18 cap); the aim below then fires at the line.
-        if (idleLine > 0 && enemiesTotal <= 1 && idleNow(time)) {
+        if (idleLine > 0 && duelLike() && idleNow(time)) {
             double ip = idlePower;
             if (!Double.isNaN(killPower)) ip = Math.min(ip, killPower);
             if (!Double.isNaN(powerCap)) ip = Math.min(ip, powerCap);
@@ -943,7 +959,7 @@ public final class DuelController {
         // POW-20: against an opponent the table names, while our energy is 20 or more, the power is scaled by its band's
         // multiplier (BeepBoop's power over ours there), kept within 0.1 to 3.0 and never raised past the least power
         // that kills nor past a POW-18 cap. Under 20 energy the endgame rules decide alone.
-        if (powerBand != null && enemiesTotal <= 1 && in.energy() >= 20) {
+        if (powerBand != null && duelLike() && in.energy() >= 20) {
             double e0 = in.energy();
             double m = powerBand[e0 < 40 ? 0 : e0 < 60 ? 1 : e0 < 80 ? 2 : 3];
             double scaled = Math.max(0.1, Math.min(3.0, bulletPower * m));
@@ -1508,6 +1524,7 @@ public final class DuelController {
     private ShieldList teamLines;
     /** TMODE-67: whether the team's last member is dueling the last enemy now, so the config line is applied. */
     private boolean teamEndOn;
+    private String teamEndName;
     private boolean refAimOn;
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
