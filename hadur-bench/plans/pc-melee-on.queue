@@ -14,7 +14,9 @@
 # and mcdw with the mean of aa and bb (--base2), battle for battle, and reads skipped turns by round for all three.
 # Verdict: mcdw passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of others
 # outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower, and mcdw's skips a battle
-# no more than twice the A/A mean plus 40. A pass turns MGUN-31 and MGUN-32 on in master.
+# no more than 20% over master's (melee_s0.py's BENCH-287 rule, read against aa). On pc-melee-cost's battles crowd aim
+# alone ran 30% over (58.2 against 44.9), so the skip read sits beside the score read: a score pass that fails only
+# on skips goes back for a skip decision, not straight to master. A full pass turns MGUN-31 and MGUN-32 on in master.
 # The card ends in a results PR on claude/pc-melee-on-results whatever the verdict.
 #   ./queue.sh run pc-melee-on        (or  .\queue.ps1 run pc-melee-on)
 # Run it from master, one bench queue at a time:
