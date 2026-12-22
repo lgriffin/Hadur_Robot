@@ -20,34 +20,37 @@ Hadur itself, and how both line up with live APS, live rank and release versions
 
 ## Battles run
 
-Counted from the run reports in `docs/bench/local/` (5,277 files), dated by the commit that added each report, with
-the host taken from the report's conditions line. A single-run report counts its `Skipped turns: S over N battles`
-line; a multi-arm report counts the first table's `Battles` column. This is the method of
-[hadur-bench/battle-count.md](../hadur-bench/battle-count.md), which stopped on 2026-10-25 at about 334,000; the same
-window recounts within about 3%.
+Counted from the run reports in `docs/bench/local/` (about 5,000 files), dated by the commit that added each report.
+A multi-arm report counts the first arm table's `Battles` column (cells like `2424 of 2424` count the played
+number), a single-run report counts its `Skipped turns: S over N battles` line (a repeated identical line is a copy of
+the full report and counts once, two different lines are two runs), and pooled, gate, pick and combined reports are
+skipped because they read battles already counted. The host comes from the report's conditions line; multi-arm
+reports do not state one. This is the method of [hadur-bench/battle-count.md](../hadur-bench/battle-count.md), which
+stopped on 2026-10-25 at about 334,000; the same window recounts to about 330,000.
 
 | Host | Battles | Share |
 |---|---:|---:|
-| PC | ~589,000 | 69% |
-| Cloud boxes | ~181,000 | 21% |
-| Host not stated in the report | ~83,000 | 10% |
-| **Total since 2026-10-06** | **~853,000** | |
+| PC (stated in the report) | ~617,000 | 38% |
+| Cloud boxes (stated in the report) | ~187,000 | 12% |
+| Multi-arm and other reports with no host line | ~820,000 | 50% |
+| **Total since 2026-10-06** | **~1,624,000** | |
 
-| Month | PC | Cloud |
-|---|---:|---:|
-| 2026-10 | ~255,000 | ~21,000 |
-| 2026-11 | ~231,000 | ~94,000 |
-| 2026-12 (to 22 Dec) | ~102,000 | ~67,000 |
+| Month | PC | Cloud | No host line |
+|---|---:|---:|---:|
+| 2026-10 (from 6 Oct) | ~301,000 | ~26,000 | ~101,000 |
+| 2026-11 | ~217,000 | ~95,000 | ~438,000 |
+| 2026-12 (to 22 Dec) | ~99,000 | ~67,000 | ~281,000 |
 
-The cloud share of stated-host battles grew from about 8% in October to about 40% in December. Not counted:
-battles that never got a report, battles in CI tests, and live RoboRumble battles. A re-rendered report can count
-twice, so read the totals as a close estimate, not a ledger.
+Among reports that state a host, the cloud share grew from about 8% in October to about 40% in December. The
+no-host group is mostly multi-arm cards from November on, run on both PC and cloud, so the PC and cloud rows are
+floors. Not counted: battles that never got a report, battles in CI tests, and live RoboRumble battles. A re-render
+that is not byte-identical can count twice, so read the total as a close estimate (within about 10%), not a ledger.
 
 ![Cumulative battles by host and merged Hadur-code PRs](bench-system/volume.png)
 
 ## Merged PRs
 
-2,287 PRs have merged to master (first-parent history, 2026-05-06 to 2026-12-22). Each is placed in one bucket by
+2,288 PRs have merged to master (first-parent history, 2026-05-06 to 2026-12-22). Each is placed in one bucket by
 the files it touched, taking the first match from the top:
 
 | Bucket | PRs |
@@ -56,7 +59,7 @@ the files it touched, taking the first match from the top:
 | Other robots' source (Deise, Eveimear, JayLexi, Saor, Sepia, Sanara, Sanaro, Kaizen) | 41 |
 | Bench tooling and cards (`hadur-bench`) | 660 |
 | Results PRs (`docs/bench`, `data`) | 609 |
-| Docs, ledger rows, README | 469 |
+| Docs, ledger rows, README | 470 |
 | Unclassified | 3 |
 
 Hadur-code PRs per month: 22 (Sep), 110 (Oct), 184 (Nov), 188 (Dec to date), about six a day since November. A PR in
@@ -77,17 +80,17 @@ to 0.5 APS. The 3.18 dip is a first read from a single client, not a code change
 
 | Pair | r |
 |---|---:|
-| Cumulative battles vs live APS across 20 releases | +0.91 |
-| Battles since the previous release vs the APS change | -0.22 |
-| Hadur-code PRs since the previous release vs the APS change | -0.23 |
+| Cumulative battles vs live APS across 20 releases | +0.86 |
+| Battles since the previous release vs the APS change | -0.18 |
+| Hadur-code PRs since the previous release vs the APS change | -0.14 |
 
 Both rise together over time, but that is mostly the clock. Release by release, more battles or more PRs between
 releases do not predict a bigger live gain: the late releases carry the most PRs and the smallest steps. The
 reason is that the remaining gap sits in per-robot causes. Volume buys proof that a line holds, not size of gain,
 so the closed-lever table in the ledger, not the battle count, is the guide for where to spend the next run.
 
-Limits: 20 releases is a small sample; releases less than a day apart share their interval (3.8 and 3.8.5, 3.18
-and 3.18.1 show zero effort); the live APS of two releases differ in opponent pool and settle time.
+Limits: 20 releases is a small sample; the scatter skips 3.8 and 3.8.5 (the start of the window) and 3.18 (its code
+is 3.18.1's), and compares 3.18.1 with 3.17 over both intervals; the live APS of two releases differ in opponent pool and settle time.
 
 ## Regenerating
 

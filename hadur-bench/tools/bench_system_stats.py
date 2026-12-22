@@ -28,31 +28,42 @@ for blk in git("log", "--diff-filter=A", "--name-only", "--format=@@%ad", "--dat
         if f:
             added[f] = ls[0]
 
+seen_tables = set()
+
 def report_battles(t):
     lines = t.split("\n")
     for i, l in enumerate(lines):
-        if l.startswith("|") and re.search(r"\|\s*Battles\s*\|", l):
+        if l.startswith("|") and re.search(r"\|\s*Battles\s*\|", l) and re.match(r"\|\s*Arm\s*\|", l):
             hdr = [c.strip() for c in l.strip("|").split("|")]
             j = hdr.index("Battles"); s = 0; k = i + 2
             while k < len(lines) and lines[k].startswith("|"):
                 c = [x.strip() for x in lines[k].strip("|").split("|")]
-                try: s += int(c[j].replace(",", ""))
-                except (ValueError, IndexError): pass
+                try: s += int(re.match(r"[\d,]+", c[j]).group(0).replace(",", ""))  # "2424 of 2424" -> 2424
+                except (AttributeError, ValueError, IndexError): pass
                 k += 1
+            key = "\n".join(lines[i:k])
+            if key in seen_tables:   # a re-render or screen copy of a run already counted
+                return 0
+            seen_tables.add(key)
             return s
-    return sum(int(m.group(1).replace(",", "")) for m in re.finditer(r"Skipped turns: \d+ over ([\d,]+) battles", t))
+    # Single-run reports: one line per played run; an identical line repeated in a file is a copy of the full report.
+    lines_ = {m.group(0): int(m.group(1).replace(",", "")) for m in re.finditer(r"Skipped turns: \d+ over ([\d,]+) battles", t)}
+    return sum(lines_.values())
 
 bat = collections.defaultdict(lambda: collections.Counter())
-for fn in os.listdir(LOCAL):
+for fn in sorted(os.listdir(LOCAL), key=lambda f: (added.get(f"{LOCAL}/{f}", ""), f)):
     if not fn.endswith(".md"): continue
     p = f"{LOCAL}/{fn}"
     day = added.get(p)
-    if not day: continue
+    if not day or os.path.isdir(p): continue
+    DERIVED = re.search(r"pooled|gate|pick|combined|half[12]", fn)  # read battles that are already in another report
     t = open(p, errors="ignore").read()
-    cloud = bool(re.search(r"\b4 logical cores", t))
+    cloud = bool(re.search(r"\b4 (?:logical )?cores", t))
     pc = bool(re.search(r"Threadripper|\b(24|32|48|64) logical cores", t))
     host = "cloud" if cloud and not pc else "pc" if pc else "unstated"
-    bat[day][host] += report_battles(t)
+    n = report_battles(t)
+    if DERIVED and re.search(r"\|\s*Arm\s*\|", t): n = 0
+    bat[day][host] += n
 
 # ---- merged PRs per day by what they touched ----
 def bucket(files):
@@ -66,7 +77,7 @@ def bucket(files):
     for k in ("hadur", "other", "tooling", "results", "docs"):
         if k in c: return k
 prs = collections.defaultdict(collections.Counter)
-for blk in git("log", "--first-parent", "--name-only", "--format=@@%ad", "--date=short").split("@@")[1:]:
+for blk in git("log", "--first-parent", "-m", "--name-only", "--format=@@%ad", "--date=short").split("@@")[1:]:
     ls = blk.strip("\n").split("\n")
     prs[ls[0]][bucket([x for x in ls[1:] if x])] += 1
 
@@ -141,8 +152,14 @@ fig.tight_layout(); fig.savefig(f"{OUT}/aps-rank-versions.png", dpi=130); plt.cl
 # 3 per-release: battles and Hadur PRs vs APS change
 import statistics as st
 pairs = []
-for i in range(1, len(rows)):
-    pairs.append((rows[i][0][0], rows[i][1], rows[i][2], rows[i][0][2] - rows[i - 1][0][2]))
+# 3.18 is a first read from a single client (its code is 3.18.1's); same-day releases carry no interval.
+# Compare 3.18.1 with 3.17 and skip 3.8/3.8.5 (the start of the window).
+use = [r for r in rows if r[0][0] not in ("3.8", "3.8.5", "3.18")]
+for i in range(1, len(use)):
+    prev = use[i - 1]
+    b = use[i][1] + (rows[[x[0][0] for x in rows].index("3.18")][1] if use[i][0][0] == "3.18.1" else 0)
+    n = use[i][2] + (rows[[x[0][0] for x in rows].index("3.18")][2] if use[i][0][0] == "3.18.1" else 0)
+    pairs.append((use[i][0][0], b, n, use[i][0][2] - prev[0][2]))
 fig, axs = plt.subplots(1, 2, figsize=(9, 4))
 for ax, k, lab in ((axs[0], 1, "battles reported since previous release"), (axs[1], 2, "Hadur-code PRs merged since previous release")):
     x = [p[k] for p in pairs]; y = [p[3] for p in pairs]
