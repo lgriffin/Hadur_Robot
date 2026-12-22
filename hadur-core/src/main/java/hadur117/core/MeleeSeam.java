@@ -1,6 +1,7 @@
 package hadur117.core;
 
 import hadur117.core.link.Report;
+import hadur117.core.melee.EnemyHistory;
 import hadur117.core.melee.MeleeController;
 import hadur117.core.melee.MeleeRadar;
 import hadur117.core.melee.TeamDanger;
@@ -200,6 +201,7 @@ final class MeleeSeam implements Role {
             EnemyInfo info = core.scanInfo();
             if (worldFed && info != null && info.name.equals(e.name())) {
                 guard(() -> {
+                    if (EnemyHistory.CROWD_AIM) melee.scanContext(in.location(), !core.livingTeammates().isEmpty());
                     melee.scanned(info, core.scanShot(), e.distance(), e.velocity(), time);
                 });
             }

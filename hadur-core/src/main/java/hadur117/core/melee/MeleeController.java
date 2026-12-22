@@ -108,8 +108,9 @@ public class MeleeController {
     private final TeamDanger danger;
     /** Whether the last tick had a living teammate. */
     private boolean onTeam;
-    /** MGUN-31: Hadur's place at the last tick, for the crowd around a scan. */
-    private Point2D.Double lastMe;
+    /** MGUN-31: Hadur's place and whether it has a living teammate, as of this tick's scans. */
+    private Point2D.Double scanMe;
+    private boolean scanOnTeam;
     /** T7: the team's modes against this team (TMODE-1) as of the last tick; none off a team. */
     private Set<TeamModes.Mode> modes = TeamModes.NONE;
     /** TMODE-33: the team brain's battle-long state; read only while CONCORD plays. */
@@ -147,6 +148,8 @@ public class MeleeController {
     }
 
     public void newRound() {
+        scanMe = null;
+        scanOnTeam = false;
         tracker.newRound();
         radar.newRound();
         mover.newRound();
@@ -183,9 +186,18 @@ public class MeleeController {
         profiles.scanned(name, distance);
         if (shot != null) profiles.shotInferred(name, shot.power);
         book.get(name).recordScan(distance, velocity, info.turnRate());
-        gun.onScan(info, distance, time, EnemyHistory.CROWD_AIM && !onTeam ? crowdAround(info) : null);
+        gun.onScan(info, distance, time, EnemyHistory.CROWD_AIM && !scanOnTeam ? crowdAround(info) : null);
         waves.onScan(info, time);
         if (cross && !onTeam && mover.surfing()) crossHit(info, time);
+    }
+
+    /**
+     * MGUN-31: Hadur's place and whether it has a living teammate this tick, set before the
+     * tick's scans reach {@link #scanned}, so the crowd around each scan is this tick's.
+     */
+    public void scanContext(Point2D.Double me, boolean onTeamNow) {
+        this.scanMe = me;
+        this.scanOnTeam = onTeamNow;
     }
 
     /** MGUN-31: every other robot's last known place around {@code info}, Hadur's included. */
@@ -194,7 +206,7 @@ public class MeleeController {
         for (EnemyInfo o : tracker.alive()) {
             if (o != info) out.add(o.location);
         }
-        if (lastMe != null) out.add(lastMe);
+        if (scanMe != null) out.add(scanMe);
         return out;
     }
 
@@ -487,7 +499,6 @@ public class MeleeController {
     }
 
     public Command tick(Situation s) {
-        lastMe = s.me;
         lastEnergy = s.energy;
         myPath.addState(RobotState.newBuilder().setLocation(s.me).setHeading(s.heading)
             .setVelocity(s.velocity).setTime(s.time).build());
