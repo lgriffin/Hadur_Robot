@@ -73,7 +73,7 @@ public class TeamHarvester extends BattleAdaptor {
     private final Map<Integer, Double> damageByEnemy = new HashMap<>();
     private final BufferedWriter debug;
     private final BufferedWriter bulletLog;
-    /** exposure.csv: every fifth turn, round,turn,our members alive,enemies alive,ours with an enemy inside 200 px,enemies with one of ours inside 200 px. */
+    /** team-exposure.csv: every fifth turn, round,turn,our members alive,enemies alive,ours with an enemy inside 200 px,enemies with one of ours inside 200 px. */
     private final BufferedWriter exposureLog;
     private final Set<Integer> hits = new HashSet<>();
     /** TMODE-48 read: each robot's energy when first seen this round (200 marks a team leader) and the dead. */
@@ -91,7 +91,7 @@ public class TeamHarvester extends BattleAdaptor {
         rounds.write(HEADER + "\n");
         this.debug = Files.newBufferedWriter(dir.resolve("friendly.log"), StandardCharsets.UTF_8);
         this.bulletLog = Files.newBufferedWriter(dir.resolve("bullets.log"), StandardCharsets.UTF_8);
-        this.exposureLog = Files.newBufferedWriter(dir.resolve("exposure.csv"), StandardCharsets.UTF_8);
+        this.exposureLog = Files.newBufferedWriter(dir.resolve("team-exposure.csv"), StandardCharsets.UTF_8);
         this.deathLog = Files.newBufferedWriter(dir.resolve("deaths.log"), StandardCharsets.UTF_8);
     }
 
