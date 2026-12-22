@@ -470,6 +470,34 @@ public final class DuelController {
         moveController.ourBulletFired(new OurBullet(time, from, heading, power));
     }
 
+    /**
+     * TMODE-67: the table whose config lines the last member of a team plays against the last enemy. Off a team,
+     * or with none set, nothing changes. Only the config line is read from it; no other per-opponent switch.
+     *
+     * @param lines the robot's list, or null for none
+     */
+    public void teamLines(ShieldList lines) {
+        this.teamLines = enemiesTotal > 1 ? lines : null;
+    }
+
+    /**
+     * TMODE-67: the team's last member is (or stops being) alone against the last enemy. On the change, the
+     * opponent's config line from {@link #teamLines} is laid over the duel's state, or taken off again.
+     *
+     * @param on true while no teammate lives, one enemy is left and the duel drives
+     */
+    public void teamEnd(boolean on) {
+        if (teamLines == null || on == teamEndOn || opponentName == null) return;
+        teamEndOn = on;
+        if (on) {
+            config = teamLines.configFor(opponentName);
+        } else {
+            dropRefDrive();
+            config = OpponentConfig.NONE;
+        }
+        applyConfig(opponentName);
+    }
+
     /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
     public void dropRefDrive() {
         refOn = false;
@@ -1475,6 +1503,10 @@ public final class DuelController {
     private boolean ghostOn;
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
+    /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
+    private ShieldList teamLines;
+    /** TMODE-67: whether the team's last member is dueling the last enemy now, so the config line is applied. */
+    private boolean teamEndOn;
     private boolean refAimOn;
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
@@ -2234,7 +2266,7 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         ghostOn = c.on(Knob.MOV_GHOST, false);
-        refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
+        refOn = (enemiesTotal <= 1 || teamEndOn) && c.on(Knob.MOV_REF, false);
         refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
         refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
         refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false);
