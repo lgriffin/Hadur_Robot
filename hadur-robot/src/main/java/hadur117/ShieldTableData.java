@@ -2452,6 +2452,8 @@ final class ShieldTableData {
             "shd.fire-idle=1 cx.mini.Cigaret 1.31", // +7.1
             // pc-flower-pair (BENCH-505-series card, PR #2341): FlowerBot leaves the shield list (ShieldListData) and takes the aim pair; 24 PC seeds over master and its A/A copy with the 95% low end above 0
             "mov.ref=1,mov.ref-aim=1 deo.FlowerBot 1.0", // +8.0
+            // pc-lines-p (BENCH-516, PR #2420): the ported bullet power over that pair line; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 21 a battle
+            "mov.ref-pow=1 deo.FlowerBot 1.0", // +2.0
             // pc-lines-n (BENCH-509, PR #2347): the two lines held for their skipped turns, read again on a master that spreads its tree rebuilds (REF-20); 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 37 and 40 a battle (limit 60)
             "mov.ref-pow=1 jk.melee.Neuromancer 7.12", // +10.0
             "pow.cap=0.1 jk.mega.DrussGT 3.1.20", // +8.9
