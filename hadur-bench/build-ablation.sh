@@ -29,6 +29,8 @@
 #          crowd size and centre) join the melee gun's situations. Off on master. Suffix mc.
 #   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
 #          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
+#   mwall  MGUN-34: off a team, melee gun solutions whose played-forward path leaves the field get no
+#          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -1300,6 +1302,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
+        mwall)
+            # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+                "public static final boolean WALL_PATHS = false;" "public static final boolean WALL_PATHS = true;"
+            version="${version}wq" ;;
         mtdmg)
             # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
@@ -1511,7 +1518,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 
