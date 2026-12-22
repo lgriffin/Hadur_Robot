@@ -26,7 +26,14 @@ class PcSkipsPackPlanTest {
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-skips-pack-results"));
         assertTrue(queue.contains("  stop: skips 300 over 24"), "a skip stop sized for the panel's heaviest skipper");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.26qpf.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar the arms file names");
+        java.util.regex.Matcher v = java.util.regex.Pattern.compile("(?m)^set V = (\\S+)$").matcher(queue);
+        assertTrue(v.find(), "the queue sets the version");
+        String ver = v.group(1);
+        assertTrue(arms.contains("\nc | hadur117.Hadur " + ver + " | bisect/hadur117.Hadur_" + ver + ".jar")
+            && arms.contains("\naa | hadur117.Hadur " + ver + "aa | bisect/hadur117.Hadur_" + ver + "aa.jar")
+            && arms.contains("\npf | hadur117.Hadur " + ver + "qpf | bisect/hadur117.Hadur_" + ver + "qpf.jar"), "every arm is the queue's version");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}qpf.jar"), "prep builds the jar the arms file names");
+        assertTrue(queue.matches("(?s).*! git show ([0-9a-f]{40}):hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java \\| grep -q 'packedDist' && ! git cat-file -e \\1:hadur-robot/src/main/java/hadur117/ref/move/models/PrefixSearch.java 2>/dev/null && git show \\1:hadur-robot/pom.xml \\| grep -q \"<robot.release>\\$\\{V\\}</robot.release>\" && CONFIG=plans/linesn-pf-lines.txt CONFIG_SUFFIX=qpf bash ./build-ablation.sh --ref \\1 cfglist.*"), "the control's commit has neither fix and the same version");
         assertTrue(queue.matches("(?s).*CONFIG=plans/linesn-pf-lines.txt CONFIG_SUFFIX=qpf bash ./build-ablation.sh --ref [0-9a-f]{40} cfglist.*"), "master before the fixes is built from a pinned commit");
         assertTrue(queue.contains("grep -q 'packedDist' ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java")
             && queue.contains("test -f ../hadur-robot/src/main/java/hadur117/ref/move/models/PrefixSearch.java"), "prep checks master has both fixes");
