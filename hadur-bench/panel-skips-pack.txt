@@ -1,0 +1,15 @@
+# BENCH-512 pc-skips-pack: twelve robots with a pair line on master, the heaviest skippers among them, and the two robots whose power lines make the longest battles, in fetch-opponents set form (name | role | jar).
+cb.Domogled 1.2 | pair | cb.Domogled_1.2.jar
+jkong.JKHydra 1.4 | pair | jkong.JKHydra_1.4.jar
+oog.mega.saguaro.Saguaro 1.1.4 | pair | oog.mega.saguaro.Saguaro_1.1.4.jar
+rsalesc.mega.Knight 0.6.28 | pair | rsalesc.mega.Knight_0.6.28.jar
+cb.fire.Firestarter 2.0f | pair | cb.fire.Firestarter_2.0f.jar
+jk.precise.Wintermute 0.8 | pair | jk.precise.Wintermute_0.8.jar
+ebo.Tahoe 1.1.79 | pair | ebo.Tahoe_1.1.79.jar
+rsalesc.roborio.Roborio 1.2.4 | pair | rsalesc.roborio.Roborio_1.2.4.jar
+voidious.Diamond 1.8.22 | pair | voidious.Diamond_1.8.22.jar
+abc.Shadow 3.83c | pair | abc.Shadow_3.83c.jar
+pc.Wavelet 1.5 | pair | pc.Wavelet_1.5.jar
+voidious.Dookious 1.573c | pair | voidious.Dookious_1.573c.jar
+jk.melee.Neuromancer 7.12 | pair | jk.melee.Neuromancer_7.12.jar
+jk.mega.DrussGT 3.1.20 | pair | jk.mega.DrussGT_3.1.20.jar
