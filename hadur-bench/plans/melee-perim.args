@@ -1,0 +1,23 @@
+# PC card pc-melee-perim (mperim, the perimeter pull, BENCH-512): one build alone on today's whole melee field, 46 fields x 8 seeds (3301-3308) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: perimprep writes work/melee-perim-<arm>.args with @V@ = the robot.release in hadur-robot/pom.xml and @A@ = the arm suffix (aa, bb, pm).
+--suite
+melee-census-317.txt
+--seeds
+8
+--seed-base
+3300
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+auto
+--robot-jar
+bisect/hadur117.Hadur_@V@@A@.jar
+--robot
+hadur117.Hadur @V@@A@
+--out
+work/melee-perim-@V@-@A@
+--report
+../docs/bench/local/melee-perim-@A@.md
