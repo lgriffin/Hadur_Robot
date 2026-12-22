@@ -1,6 +1,6 @@
 {
  "plan": "pc-aps-check6",
- "updated": 1797907077.8005896,
+ "updated": 1797907985.515607,
  "steps": {
   "prep": {
    "status": "done",
@@ -100,8 +100,8 @@
   {
    "step": "census",
    "started": 1797893204.1272027,
-   "updated": 1797907077.362087,
-   "elapsed": 13873.234884262085,
+   "updated": 1797907985.0023992,
+   "elapsed": 14780.87519645691,
    "expected": 7272,
    "panel": 1212,
    "field": 1217,
@@ -109,66 +109,66 @@
    "arms": [
     {
      "arm": "c",
-     "battles": 1406,
+     "battles": 1476,
      "failed": 0,
-     "level": 94.44624003984063,
-     "skips": 38.85490753911807,
-     "fresh": 1406,
-     "scored": 1406,
+     "level": 94.49764450867052,
+     "skips": 38.929539295392956,
+     "fresh": 1476,
+     "scored": 1476,
      "diff": null
     },
     {
      "arm": "aa",
-     "battles": 1402,
+     "battles": 1477,
      "failed": 0,
-     "level": 94.3849750499002,
-     "skips": 39.20613409415121,
-     "fresh": 1402,
-     "scored": 1402,
-     "diff": -0.05008000000000003,
-     "n": 1000,
-     "ci95": 0.18028487099311127,
-     "half_stop": 0.27594623111190497,
+     "level": 94.43070809248555,
+     "skips": 39.29113067027759,
+     "fresh": 1477,
+     "scored": 1477,
+     "diff": -0.062249034749034725,
+     "n": 1036,
+     "ci95": 0.17576301184589224,
+     "half_stop": 0.26902501813146773,
      "scale": 0.9958915365653246
     },
     {
      "arm": "m",
-     "battles": 1407,
+     "battles": 1475,
      "failed": 0,
-     "level": 95.45492039800995,
-     "skips": 40.165600568585646,
-     "fresh": 1407,
-     "scored": 1407,
-     "diff": 1.0358074999999998,
-     "n": 1000,
-     "ci95": 0.24200301378649355,
-     "half_stop": 0.3704127762038167,
+     "level": 95.48321118611379,
+     "skips": 40.07593220338983,
+     "fresh": 1475,
+     "scored": 1475,
+     "diff": 1.0230257648953298,
+     "n": 1035,
+     "ci95": 0.23558987995947564,
+     "half_stop": 0.36059675504001376,
      "scale": 0.9958915365653246
     }
    ],
    "aa": {
-    "diff": -0.05008000000000003,
-    "ci": 0.18028487099311127,
-    "n": 1000,
-    "band": 0.31193616252125345,
+    "diff": -0.062249034749034725,
+    "ci": 0.17576301184589224,
+    "n": 1036,
+    "band": 0.30406211961411495,
     "ok": true,
-    "band_stop": 0.3627164680479691
+    "band_stop": 0.35356060420245927
    },
    "warnings": [],
-   "battles": 4215,
+   "battles": 4428,
    "resumed": 0,
    "failed": 0,
-   "disables": 1671,
-   "rate": 818.0,
-   "eta": 13453.789731051345,
-   "fraction": 0.5796204620462047,
-   "last_battle_age": 22.770607233047485,
+   "disables": 1758,
+   "rate": 834.0,
+   "eta": 12276.258992805755,
+   "fraction": 0.6089108910891089,
+   "last_battle_age": 8.139202117919922,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 4215"
+     "detail": "0 failed of 4428"
     },
     {
      "rule": "dead 8",
@@ -180,7 +180,7 @@
      "rule": "skips 60 over 200 arms c aa",
      "action": "halt",
      "state": "ok",
-     "detail": "44.2 a battle over the last 200 (first 200: 37.8)"
+     "detail": "41.7 a battle over the last 200 (first 200: 37.8)"
     },
     {
      "rule": "stall 30m",
@@ -192,11 +192,11 @@
      "rule": "aa after 20%",
      "action": "halt",
      "state": "ok",
-     "detail": "aa - c -0.05 pts over 1000 robots, stop band \u00b10.36"
+     "detail": "aa - c -0.06 pts over 1036 robots, stop band \u00b10.35"
     }
    ],
-   "skips_mean": 39.40925266903915,
-   "skips_last100": 41.84
+   "skips_mean": 39.432023486901535,
+   "skips_last100": 37.77
   }
  ]
 }
