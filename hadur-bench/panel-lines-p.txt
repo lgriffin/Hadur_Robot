@@ -1,0 +1,2 @@
+# BENCH-516 pc-lines-p: the robot of the FlowerBot ported-power card, in fetch-opponents set form (name | role | jar).
+deo.FlowerBot 1.0 | linesp | deo.FlowerBot_1.0.jar
