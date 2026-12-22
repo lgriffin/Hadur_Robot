@@ -201,6 +201,15 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
+     * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
+     * {@link #LANE_PATH_FIRES} ticks: from its last seen shot, power p heats the gun 1 + p/5 and the
+     * default cooling takes 10 + 2p ticks to clear it; the next shot comes within {@link #READY_SLACK}
+     * ticks of that and the one after a cooling later, over the drive's ticks. A shooter with no shot
+     * seen is ready now. Off: the screen arm {@code mlready}.
+     */
+    public static final boolean LANE_PATH_READY = false;
+    static final int READY_SLACK = 6;
+    static final int READY_STEP = 3;
     static final int LANE_PATH_FIRES = 6;
     static final int LANE_PATH_STEP = 5;
     static final double LANE_PATH_DAMAGE = 8.0;
@@ -1289,6 +1298,19 @@ public class MinimumRiskMovement {
         }
         double bulletSpeed = 20 - 3 * LANE_POWER;
         double total = 0;
+        int[] ready = new int[v.enemies.size()], cool = new int[v.enemies.size()];
+        for (int s = 0; s < v.enemies.size(); s++) {
+            cool[s] = (int) Math.round(10 + 2 * LANE_POWER);
+            if (!LANE_PATH_READY) continue;
+            VirtualBullet last = null;
+            for (VirtualBullet b : v.bullets) {
+                if (b.shot.shooter.equals(v.enemies.get(s).name) && (last == null || b.shot.fireTime > last.shot.fireTime)) last = b;
+            }
+            if (last != null) {
+                cool[s] = (int) Math.round(10 + 2 * last.shot.power);
+                ready[s] = (int) Math.max(0, last.shot.fireTime + cool[s] - v.now);
+            }
+        }
         for (int s = 0; s < v.enemies.size(); s++) {
             double[] bearing = v.laneBearing[s];
             if (bearing == null) continue;
@@ -1299,8 +1321,13 @@ public class MinimumRiskMovement {
                 if (w <= 0) continue;
                 double sx = Math.sin(bearing[j]), sy = Math.cos(bearing[j]);
                 int hits = 0;
-                for (int f = 0; f < LANE_PATH_FIRES; f++) {
+                for (int f = 0; f < LANE_PATH_FIRES || LANE_PATH_READY; f++) {
                     int fire = f * LANE_PATH_STEP;
+                    if (LANE_PATH_READY) {
+                        int cycle = f / (READY_SLACK / READY_STEP);
+                        fire = ready[s] + f % (READY_SLACK / READY_STEP) * READY_STEP + cycle * cool[s];
+                        if (fire >= WAVE_TICKS || cycle > 2) break;
+                    }
                     for (int t = fire + 1; t <= WAVE_TICKS; t++) {
                         double run = bulletSpeed * (t - fire);
                         double dx = px[t] - (shooter.location.x + sx * run);
@@ -1312,7 +1339,8 @@ public class MinimumRiskMovement {
                         }
                     }
                 }
-                total += fresh * w * hits / LANE_PATH_FIRES;
+                if (LANE_PATH_READY) total += fresh * w * hits / (double) (READY_SLACK / READY_STEP);
+                else total += fresh * w * hits / LANE_PATH_FIRES;
             }
         }
         return LANE_PATH_DAMAGE * total;
