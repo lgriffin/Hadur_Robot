@@ -143,10 +143,15 @@ public class FieldGun {
 
     /** An opponent was scanned {@code distance} from Hadur. */
     public void onScan(EnemyInfo e, double distance, long time) {
+        onScan(e, distance, time, null);
+    }
+
+    /** As above, with every other robot's last known place for MGUN-31 (null on a team). */
+    public void onScan(EnemyInfo e, double distance, long time, List<Point2D.Double> others) {
         EnemyHistory h = history(e.name);
         if (h != null) {
             h.onScan(time, e.location.x, e.location.y, e.heading, e.velocity, distance,
-                e.turnRate(), field);
+                e.turnRate(), field, others);
         }
     }
 
