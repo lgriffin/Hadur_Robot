@@ -5,9 +5,9 @@ a 1v1 duelist that remembers each opponent across battles, with a melee brain fo
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
 **Hadur 3.27 is ranked 1st of 1,219 in the RoboRumble 1v1** (95.30 APS, PWIN 100, its best ever), 2nd of 48 in the
-TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 9th of 413 in the MeleeRumble (3.25, 69.60), the highest-ranked
-robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all but one
-of them 1st in their rumbles (Deise is 2nd in MiniMelee). All of it was designed, written, tested and tuned by AI
+TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 7th of 416 in the MeleeRumble (3.25, 69.67), the highest-ranked
+robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
+of them 1st in their rumbles (Sanaro joint 1st). All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
 ## In homage to Deep7
@@ -74,20 +74,20 @@ round-end profile save that grew with every opponent on disk, fixed in 3.4
 
 Hadur has siblings, one for each size class and format it can win. Each is a separate robot with
 its own folder, build, requirements and README, and none shares code with Hadur.
-Live results as of 2026-12-22 (Hadur 1v1 at 21:05 UTC, every other rumble at 17:50 UTC or earlier; HadurTeam as last fought on 2026-11-27) (each robot's README keeps its full history):
+Each live result is shown at the time it was read (UTC), because rankings move afterwards as other robots update and re-fight their pairings, which is outside our control. Each robot's README keeps its full dated history:
 
 | Robot | Rumble | Size | Live result | |
 |---|---|---|---|---|
-| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **1st of 1,219**, 95.30 ± 0.14 (3.27), PWIN 100, 0.57 ahead of kc.mega.BeepBoop | [standing](#standing) |
-| | MeleeRumble | | **9th of 413**, 69.60 ± 0.21 (3.25) | |
-| [**HadurTeam**](hadur-robot/) `hadur117.HadurTeam` | TeamRumble | five Hadurs | **2nd of 48**, 85.77 ± 0.42 (3.25.1), 2.12 behind cz.libors.OgiTeam | [standing](#standing) |
-| [**TwinSaor**](twinsaor/) `hadur117.twin.TwinSaor` | Twin Duel (2v2) | 1,995 B of 1,999 | **1st of 28**, 70.26 ± 0.48 (0.2), 0.89 ahead of ags.lunartwins.LunarTwins | [README](twinsaor/README.md) |
-| [**Saor**](saor/) `hadur117.micro.Saor` | MicroMelee | 723 B of 749 | **1st of 155**, 69.19 ± 0.26 (0.3), 0.09 ahead of kc.micro.Figment; 3rd of 203 in MiniMelee | [README](saor/README.md) |
-| [**Deise**](deise/) `hadur117.mini.Deise` | MiniMelee | 1,499 B of 1,499 | **2nd of 203**, 70.96 ± 0.21 (0.5), 0.07 behind kc.mini.Mirage; 14th of 413 in MeleeRumble | [README](deise/README.md) |
-| [**Sanaro**](sanaro/) `hadur117.nano.Sanaro` | NanoMelee | 246 B of 249 | **1st of 88**, 66.20 ± 0.26 (0.5), 0.04 ahead of d414.nano.Quantum; PWIN 98.85% | [README](sanaro/README.md) |
-| [**JayLexi**](jaylexi/) `hadur117.mini.JayLexi` | MiniRumble (1v1) | 1,486 B of 1,499 | **1st of 671**, 89.28 ± 0.08 (1.3), 0.34 ahead of sheldor.mini.FoilistMC | [README](jaylexi/README.md) |
-| [**Eveimear**](eveimear/) `hadur117.micro.Eveimear` | MicroRumble (1v1) | 749 B of 749 | **1st of 516**, 86.21 ± 0.07 (0.6), 0.65 ahead of jk.micro.Cotillion | [README](eveimear/README.md) |
-| [**Sanara**](sanara/) `hadur117.nano.Sanara` | NanoRumble (1v1) | 248 B of 249 | **1st of 300**, 81.23 ± 0.11 (0.2), 0.52 ahead of jk.sheldor.nano.Yatagan; PWIN 96.66% | [README](sanara/README.md) |
+| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **1st of 1,219**, 95.30 ± 0.14 (3.27), PWIN 100, 0.57 ahead of kc.mega.BeepBoop (read 2026-12-22 21:05 UTC) | [standing](#standing) |
+| | MeleeRumble | | **7th of 416**, 69.67 ± 0.23 (3.25) (read 2026-11-27 18:51 UTC) | |
+| [**HadurTeam**](hadur-robot/) `hadur117.HadurTeam` | TeamRumble | five Hadurs | **2nd of 48**, 85.77 ± 0.42 (3.25.1), 2.12 behind cz.libors.OgiTeam (read 2026-11-27 17:31 UTC) | [standing](#standing) |
+| [**TwinSaor**](twinsaor/) `hadur117.twin.TwinSaor` | Twin Duel (2v2) | 1,995 B of 1,999 | **1st of 28**, 70.28 ± 0.50 (0.2), 0.91 ahead of ags.lunartwins.LunarTwins (read 2026-10-28 17:40 UTC) | [README](twinsaor/README.md) |
+| [**Saor**](saor/) `hadur117.micro.Saor` | MicroMelee | 723 B of 749 | **1st of 158**, 69.51 ± 0.27 (0.3), 0.24 ahead of kc.micro.Figment; 3rd of 206 in MiniMelee (read 2026-11-02 16:00 UTC) | [README](saor/README.md) |
+| [**Deise**](deise/) `hadur117.mini.Deise` | MiniMelee | 1,499 B of 1,499 | **1st of 206**, 71.18 ± 0.22 (0.5), 0.04 ahead of kc.mini.Mirage; 12th of 418 in MeleeRumble (read 2026-11-02 16:00 UTC) | [README](deise/README.md) |
+| [**Sanaro**](sanaro/) `hadur117.nano.Sanaro` | NanoMelee | 246 B of 249 | **joint 1st of 90**, 66.40 ± 0.39 (0.5), tied with d414.nano.Quantum (66.40), PWIN 100% (read 2026-11-27 18:51 UTC) | [README](sanaro/README.md) |
+| [**JayLexi**](jaylexi/) `hadur117.mini.JayLexi` | MiniRumble (1v1) | 1,486 B of 1,499 | **1st of 670**, 89.26 ± 0.11 (1.3), 0.32 ahead of sheldor.mini.FoilistMC (read 2026-11-23 07:00 UTC) | [README](jaylexi/README.md) |
+| [**Eveimear**](eveimear/) `hadur117.micro.Eveimear` | MicroRumble (1v1) | 749 B of 749 | **1st of 515**, 86.20 ± 0.17 (0.6), 0.64 ahead of jk.micro.Cotillion (read 2026-11-21 14:03 UTC) | [README](eveimear/README.md) |
+| [**Sanara**](sanara/) `hadur117.nano.Sanara` | NanoRumble (1v1) | 248 B of 249 | **1st of 300**, 81.23 ± 0.11 (0.2), 0.52 ahead of jk.sheldor.nano.Yatagan; PWIN 96.66% (read 2026-12-22 21:10 UTC) | [README](sanara/README.md) |
 
 - **TwinSaor** is two copies of one Saor-derived robot sharing radar and targets, with a range and
   mode table per opposing team ([docs/twinsaor.md](docs/twinsaor.md)).
