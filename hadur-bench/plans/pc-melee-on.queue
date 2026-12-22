@@ -1,0 +1,35 @@
+# battle: melee
+# Melee: crowd attributes and damage-and-range target weight in the melee gun together, on master with the
+# neighbour cache (MGUN-31 + MGUN-32 over MGUN-33, BENCH-522). Melee off a team only: nothing here reaches 1v1 or team play.
+# Why it should win: on the PC, both switches read +1.23 +-0.19 census APS against master's A/A mean (pc-melee-target)
+# and crowd aim alone +0.60 +-0.17 (pc-melee-crowd), but crowd aim skipped 218 turns a battle against 38, growing
+# through the battle. The neighbour cache (MGUN-33, now on master) answers repeat searches between scans; on the PC
+# crowd aim's skips fell from 220 to 58 a battle against master's 45 on the same battles (pc-melee-cost). This card
+# scores both switches again with the cache, from fresh seeds, before they are turned on.
+#   aa    the baseline (master)
+#   bb    its A/A copy
+#   mcdw  mcrowd,mtdmg: MGUN-31 crowd attributes and MGUN-32 target weight, off a team
+# Each build fights the 46 census fields x 8 fresh seeds (3401-3408; 368 battles an arm)
+# alone at the machine's melee width and CPU constant. The read pairs bb with aa (A/A, within +-0.25)
+# and mcdw with the mean of aa and bb (--base2), battle for battle, and reads skipped turns by round for all three.
+# Verdict: mcdw passes at +0.3 census APS with the 95% low end above 0 (--gain 0.3), Hadur's share of others
+# outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower, and mcdw's skips a battle
+# no more than twice the A/A mean plus 40. A pass turns MGUN-31 and MGUN-32 on in master.
+# The card ends in a results PR on claude/pc-melee-on-results whatever the verdict.
+#   ./queue.sh run pc-melee-on        (or  .\queue.ps1 run pc-melee-on)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+onprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mcdw; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mcrowd,mtdmg && mkdir -p work && for a in aa bb mcdw; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-on.args > work/melee-on-$a.args || exit 1; done && rm -f ${OUT}/melee-on-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+onaa | mvn -q exec:java "-Dexec.args=@work/melee-on-aa.args"
+  after: onprep
+onbb | mvn -q exec:java "-Dexec.args=@work/melee-on-bb.args"
+  after: onaa
+onmcdw | mvn -q exec:java "-Dexec.args=@work/melee-on-mcdw.args"
+  after: onbb
+onread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-on-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mcdw="$W"-mcdw --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-on-read.md --title "Melee: MGUN-31 and MGUN-32 with the neighbour cache, against master, $V" || true; } && python3 tools/melee_skip_read.py --same-battles --out ${OUT}/melee-on-skips.md aa="$W"-aa bb="$W"-bb mcdw="$W"-mcdw && test -s ${OUT}/melee-on-read.md && test -s ${OUT}/melee-on-skips.md
+  after: onmcdw
+onpr | bash tools/open_results_pr.sh claude/pc-melee-on-results "Melee: crowd aim and target weight with the neighbour cache (MGUN-31 + MGUN-32)" ${OUT}/melee-on-read.md ${OUT}/melee-on-skips.md $(ls ${OUT}/melee-on-aa.md ${OUT}/melee-on-bb.md ${OUT}/melee-on-mcdw.md 2>/dev/null)
+  after: onread
