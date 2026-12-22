@@ -20,12 +20,12 @@
 
 set OUT = ../docs/bench/local
 
-lineprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb ln; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mline && mkdir -p work && for a in aa bb ln; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-lineup.args > work/melee-lineup-$a.args || exit 1; done && rm -f ${OUT}/melee-lineup-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
-lineaa  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-aa.args"
+lineprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && test -n "$C" && for a in aa bb ln; do rm -f bisect/hadur117.Hadur_"$V"$a.jar; done && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh mline && mkdir -p work && rm -rf work/melee-lineup-"$V"-aa work/melee-lineup-"$V"-bb work/melee-lineup-"$V"-ln && for a in aa bb ln; do test -f bisect/hadur117.Hadur_"$V"$a.jar && sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-lineup.args > work/melee-lineup-$a.args || exit 1; done && rm -f ${OUT}/melee-lineup-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+lineaa  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-aa.args"; test -s ${OUT}/melee-lineup-aa.md
   after: lineprep
-linebb  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-bb.args"
+linebb  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-bb.args"; test -s ${OUT}/melee-lineup-bb.md
   after: lineaa
-lineln  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-ln.args"
+lineln  | mvn -q exec:java "-Dexec.args=@work/melee-lineup-ln.args"; test -s ${OUT}/melee-lineup-ln.md
   after: linebb
 lineread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-lineup-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm ln="$W"-ln --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-lineup-read.md --title "Melee: the line-up for the last three, $V" || true; } && test -s ${OUT}/melee-lineup-read.md
   after: lineln
