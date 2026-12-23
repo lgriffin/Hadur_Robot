@@ -9,4 +9,4 @@ master 60.3; A/A 60.3; hard fire 57.5; race-power cap 56.1; shield list 53.8; sh
 Lock (12 fresh seeds from 2970000): master 58.7, A/A 59.0, pair 74.6, mover 65.3. Share points v master / v A/A (95% low end):
 pair +15.9 (+12.9) / +15.6 (+11.9); mover +6.6 (+1.6) / +6.2 (+2.2); A/A v master +0.4 (-3.0).
 
-Card `hadur-bench/plans/pc-grande.queue` is queued to confirm on 48 PC seeds (not yet run). Ledger C8 has the row.
+Card `hadur-bench/plans/pc-grande.queue` ran on 48 PC seeds (PR 2526): pair +14.6 (low +13.3) v master, +14.8 (+13.6) v A/A; banked. Ledger C8 has the row.
