@@ -34,3 +34,4 @@
 00:17:52 skip gate (after lock, which has not finished exit=0)
 00:17:52 skip pr (after gate, which has not finished exit=0)
 00:17:52 ALLDONE
+00:19:21 host vm: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores / 4 threads, 15.7 GB RAM; workers duel 1 team 1 melee 1 (auto); cpu constant calibrated; work /home/user/Hadur_Robot/hadur-bench/work

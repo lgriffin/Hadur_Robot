@@ -1,6 +1,6 @@
 {
  "plan": "dry-dd16",
- "updated": 1797985072.5597572,
+ "updated": 1797985161.6606445,
  "steps": {
   "prep": {
    "status": "done",
@@ -27,74 +27,5 @@
    "reason": "after gate"
   }
  },
- "watched": [
-  {
-   "step": "livematch",
-   "started": 1797984733.8256133,
-   "updated": 1797985072.5564396,
-   "elapsed": 338.73082637786865,
-   "expected": 4,
-   "panel": 2,
-   "field": 1217,
-   "multiarm": true,
-   "arms": [
-    {
-     "arm": "c",
-     "battles": 2,
-     "failed": 0,
-     "level": 60.84,
-     "skips": 8,
-     "fresh": 2,
-     "scored": 2,
-     "diff": null
-    },
-    {
-     "arm": "bb",
-     "battles": 2,
-     "failed": 0,
-     "level": 80.985,
-     "skips": 267.5,
-     "fresh": 2,
-     "scored": 2,
-     "diff": 20.145,
-     "n": 2,
-     "ci95": 5.556599999999994,
-     "half_stop": 8.504999999999992,
-     "scale": 0.0016433853738701725
-    }
-   ],
-   "aa": null,
-   "warnings": [],
-   "battles": 4,
-   "resumed": 0,
-   "failed": 0,
-   "disables": 0,
-   "rate": 42.511631297283195,
-   "eta": 0.0,
-   "fraction": 1.0,
-   "last_battle_age": 0.47563672065734863,
-   "rules": [
-    {
-     "rule": "fails 30",
-     "action": "halt",
-     "state": "ok",
-     "detail": "0 failed of 4"
-    },
-    {
-     "rule": "dead 8",
-     "action": "halt",
-     "state": "ok",
-     "detail": "every arm scoring"
-    },
-    {
-     "rule": "stall 30m",
-     "action": "halt",
-     "state": "ok",
-     "detail": "last battle 0 min ago"
-    }
-   ],
-   "skips_mean": 137.75,
-   "skips_last100": 137.75
-  }
- ]
+ "watched": []
 }
