@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rdt.Wraith.Wraith 0.3
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 labg.Cataclysm 2.05
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kinsen.melee.Angsaichmophobia 1.8c
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sam.ChipmunkDuelist 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mc2.enemy.Original 0.9
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 acid.Bl4ck 1.0

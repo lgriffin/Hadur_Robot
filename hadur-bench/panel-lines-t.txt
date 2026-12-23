@@ -1,0 +1,7 @@
+# BENCH-523 pc-lines-t: the six robots of the fourth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+rdt.Wraith.Wraith 0.3 | linest | rdt.Wraith.Wraith_0.3.jar
+labg.Cataclysm 2.05 | linest | labg.Cataclysm_2.05.jar
+kinsen.melee.Angsaichmophobia 1.8c | linest | kinsen.melee.Angsaichmophobia_1.8c.jar
+sam.ChipmunkDuelist 1.0 | linest | sam.ChipmunkDuelist_1.0.jar
+mc2.enemy.Original 0.9 | linest | mc2.enemy.Original_0.9.jar
+acid.Bl4ck 1.0 | linest | acid.Bl4ck_1.0.jar
