@@ -436,7 +436,7 @@ public final class DuelController {
     }
 
     /**
-     * REF-20: whether this duel's own drive keeps the body while the reference drive owns the gun.
+     * REF-25: whether this duel's own drive keeps the body while the reference drive owns the gun.
      *
      * @return true when {@code mov.ref-body} is set with the pair and the reference drive plays
      */
@@ -1566,7 +1566,7 @@ public final class DuelController {
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
     private boolean refYieldOn;
-    /** REF-20: this duel keeps the body under the reference aim. */
+    /** REF-25: this duel keeps the body under the reference aim. */
     private boolean refBodyOn;
     /** REF-18: whether shield mode gave this tick's orders. */
     private boolean shieldDrove;

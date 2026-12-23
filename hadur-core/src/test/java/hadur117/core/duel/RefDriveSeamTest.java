@@ -123,7 +123,7 @@ class RefDriveSeamTest {
     }
 
     @Test
-    @Tag("REF-20")
+    @Tag("REF-25")
     @DisplayName("mov.ref-body=1 with the pair keeps this duel's own drive on the body while the reference aim plays; without the pair it does nothing")
     void ownBodyUnderTheReferenceAim() {
         HadurCore on = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-body=1 a.B"), 1);
