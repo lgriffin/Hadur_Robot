@@ -98,10 +98,10 @@ public final class EnemyHistory {
     private final KdTree<float[]> tree = new KdTree<>(DIMENSIONS, TREE_LIMIT);
     /**
      * MGUN-40: the tree's points packed end to end, {@link #DIMENSIONS} to a point, the oldest overwritten
-     * first; searched only with {@link #FLAT_SEARCH}.
+     * first; searched only with {@link #FLAT_SEARCH}, and null without it (or a test's ask).
      */
-    private final double[] flatPacked = new double[TREE_LIMIT * DIMENSIONS];
-    private final float[][] flatValue = new float[TREE_LIMIT][];
+    private final double[] flatPacked;
+    private final float[][] flatValue;
     private int flatCount;
     private int flatNext;
     private final List<Scan> scans = new ArrayList<>();
@@ -119,8 +119,15 @@ public final class EnemyHistory {
 
     /** As above, where each committed situation also joins {@code pool}, its class's tree (TMODE-33). */
     EnemyHistory(KdTree<float[]> pool) {
+        this(pool, FLAT_SEARCH);
+    }
+
+    /** MGUN-40: as above, keeping the flat list of situations when {@code flat}, as the switch does. */
+    EnemyHistory(KdTree<float[]> pool, boolean flat) {
         tree.setWeights(WEIGHTS);
         this.pool = pool;
+        this.flatPacked = flat ? new double[TREE_LIMIT * DIMENSIONS] : null;
+        this.flatValue = flat ? new float[TREE_LIMIT][] : null;
     }
 
     /** TMODE-33: a tree for a class of robots, weighted as each robot's own. */
@@ -252,10 +259,12 @@ public final class EnemyHistory {
         float[] t = new float[points.size() * 3];
         for (int k = 0; k < points.size(); k++) System.arraycopy(points.get(k), 0, t, 3 * k, 3);
         tree.addPoint(s.attributes, t);
-        System.arraycopy(s.attributes, 0, flatPacked, flatNext * DIMENSIONS, DIMENSIONS);
-        flatValue[flatNext] = t;
-        flatNext = (flatNext + 1) % TREE_LIMIT;
-        if (flatCount < TREE_LIMIT) flatCount++;
+        if (flatPacked != null) {
+            System.arraycopy(s.attributes, 0, flatPacked, flatNext * DIMENSIONS, DIMENSIONS);
+            flatValue[flatNext] = t;
+            flatNext = (flatNext + 1) % TREE_LIMIT;
+            if (flatCount < TREE_LIMIT) flatCount++;
+        }
         version++;
         if (pool != null) pool.addPoint(s.attributes, t);
     }
@@ -284,7 +293,7 @@ public final class EnemyHistory {
      * then only tie, and the tree keeps a tie out too.
      */
     List<KdTree.Entry<float[]>> flatNearest(double[] at, int k) {
-        if (k <= 0) return new ArrayList<>();
+        if (k <= 0 || flatPacked == null) return new ArrayList<>();
         double[] w = WEIGHTS;
         double[] dist = new double[k];
         int[] index = new int[k];

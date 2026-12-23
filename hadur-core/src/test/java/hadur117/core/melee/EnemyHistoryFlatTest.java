@@ -50,7 +50,7 @@ class EnemyHistoryFlatTest {
     @Tag("MGUN-40")
     @DisplayName("MGUN-40: the flat search finds the tree's neighbours, before and after the tree is full")
     void sameAsTree() {
-        EnemyHistory h = new EnemyHistory();
+        EnemyHistory h = new EnemyHistory(null, true);
         feed(h, field, 0, 160, false);
         assertTrue(h.size() < 24);
         assertSame(h.neighbours(h.current(), Math.min(24, h.size())), h.flatNearest(h.current(), Math.min(24, h.size())), true);
@@ -69,8 +69,18 @@ class EnemyHistoryFlatTest {
     @Tag("MGUN-40")
     @DisplayName("MGUN-40: on attributes piled on a few values the flat search finds the tree's distances")
     void tiedValues() {
-        EnemyHistory h = new EnemyHistory();
+        EnemyHistory h = new EnemyHistory(null, true);
         feed(h, field, 0, 4 * (EnemyHistory.TREE_LIMIT + 800), true);
         for (int k : new int[] {1, 12, 24}) assertSame(h.neighbours(h.current(), k), h.flatNearest(h.current(), k), false);
+    }
+
+    @Test
+    @Tag("MGUN-40")
+    @DisplayName("MGUN-40: with the switch off a history keeps no flat list")
+    void offKeepsNothing() {
+        EnemyHistory h = new EnemyHistory(null, false);
+        feed(h, field, 0, 2000, false);
+        assertTrue(h.size() > 0);
+        assertTrue(h.flatNearest(h.current(), 12).isEmpty());
     }
 }
