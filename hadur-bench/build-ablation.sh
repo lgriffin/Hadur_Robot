@@ -1223,6 +1223,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_FAR = false;" "public static final boolean LANE_FAR = true;"
             version="${version}lf" ;;
+        mlfar5)
+            # The far-only timed route price (mlfar) with the held drive 5 ticks in place of 10. A build-script edit of
+            # TIMED_HOLD only. Duel and team fixtures bit for bit. Suffix l5.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED" "LANE_FAR"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final int TIMED_HOLD = 10;" "static final int TIMED_HOLD = 5;"
+            version="${version}l5" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
