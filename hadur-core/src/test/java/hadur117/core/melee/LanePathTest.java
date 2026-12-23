@@ -80,4 +80,11 @@ class LanePathTest {
     void timedOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_TIMED);
     }
+
+    @Test
+    @Tag("MMOVE-43")
+    @DisplayName("MMOVE-43: the sideways held drive is off by default")
+    void sideOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_SIDE);
+    }
 }

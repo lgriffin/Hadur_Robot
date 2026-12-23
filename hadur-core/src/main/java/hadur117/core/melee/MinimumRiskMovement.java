@@ -215,6 +215,14 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_TIMED = false;
     static final int TIMED_HOLD = 10;
+    /**
+     * MMOVE-43: with {@link #LANE_TIMED}, the held drive slides {@link #SIDE_STEP} px to the side of the
+     * line to its destination (the side whose lane price is less) for the held ticks in place of standing
+     * still, and Hadur drives to that spot when the held drive scores least. Off: the screen arm
+     * {@code mlside}.
+     */
+    public static final boolean LANE_SIDE = false;
+    static final double SIDE_STEP = 80;
     static final double POOL_DAMAGE_K = 4.5;
     /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
@@ -924,6 +932,7 @@ public class MinimumRiskMovement {
         boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates);
         double[] damage = new double[picked.size() * (timed ? 2 : 1)];
         double[] r = new double[damage.length];
+        Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
         Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
@@ -940,9 +949,18 @@ public class MinimumRiskMovement {
                 if (timed) {
                     int h = picked.size() + k;
                     r[h] = r[k];
-                    damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD);
+                    if (LANE_SIDE) {
+                        double a = DiaUtils.absoluteBearing(v.me, p);
+                        Point2D.Double left = clip(DiaUtils.project(v.me, a - Math.PI / 2, SIDE_STEP));
+                        Point2D.Double right = clip(DiaUtils.project(v.me, a + Math.PI / 2, SIDE_STEP));
+                        double dl = lanePathDamage(v, p, TIMED_HOLD, left), dr = lanePathDamage(v, p, TIMED_HOLD, right);
+                        sideTo[k] = dl <= dr ? left : right;
+                        damage[h] = damage[k] + Math.min(dl, dr);
+                    } else {
+                        damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD, null);
+                    }
                 }
-                damage[k] += lanePathDamage(v, p, 0);
+                damage[k] += lanePathDamage(v, p, 0, null);
             }
             if (mateBullets.isEmpty()) continue;
             if (timed) damage[picked.size() + k] += pathDamage(v.me, p, v.now, mateBullets);
@@ -959,7 +977,7 @@ public class MinimumRiskMovement {
             double least = Double.POSITIVE_INFINITY;
             for (int k = 0; k < picked.size(); k++) least = Math.min(least, score[k]);
             for (int k = 0; k < picked.size(); k++) {
-                if (score[picked.size() + k] < least) return v.me;
+                if (score[picked.size() + k] < least) return LANE_SIDE && sideTo[k] != null ? sideTo[k] : v.me;
             }
         }
         for (int k = 0; k < picked.size(); k++) {
@@ -1318,21 +1336,22 @@ public class MinimumRiskMovement {
      * lane's weight and {@link #LANE_PATH_DAMAGE}.
      */
     double lanePathDamage(View v, Point2D.Double to) {
-        return lanePathDamage(v, to, 0);
+        return lanePathDamage(v, to, 0, null);
     }
 
-    double lanePathDamage(View v, Point2D.Double to, int delay) {
+    double lanePathDamage(View v, Point2D.Double to, int delay, Point2D.Double via) {
         if (v.laneBearing == null) lanes(v);
         double[] px = new double[WAVE_TICKS + 1], py = new double[WAVE_TICKS + 1];
         double x = v.me.x, y = v.me.y, speed = 0;
         px[0] = x;
         py[0] = y;
         for (int t = 1; t <= WAVE_TICKS; t++) {
-            double left = Math.hypot(to.x - x, to.y - y);
-            if (t > delay && left > 0.5) {
+            Point2D.Double aim = t <= delay ? via : to;
+            double left = aim == null ? 0 : Math.hypot(aim.x - x, aim.y - y);
+            if (left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
-                x += (to.x - x) / left * speed;
-                y += (to.y - y) / left * speed;
+                x += (aim.x - x) / left * speed;
+                y += (aim.y - y) / left * speed;
             }
             px[t] = x;
             py[t] = y;
