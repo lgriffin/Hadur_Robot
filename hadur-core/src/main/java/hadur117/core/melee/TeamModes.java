@@ -139,6 +139,14 @@ public final class TeamModes {
      * enemy's robot (ablation tmend turns it on). Off in the shipped build; duel and melee never read it.
      */
     public static final boolean FORCE_END_LINES = false;
+    /**
+     * TMODE-74: the 1v1 wave-danger pricing ({@link TeamSurfPrice}) in the team dodge: 0 off, 1 prices shots
+     * fired from {@link #WAVE_PORT_FAR} px or more, 2 prices every shot, once the shooter class has
+     * {@link #WAVE_PORT_MIN} broken waves. Off in the shipped build (ablation tmport).
+     */
+    public static final int WAVE_PORT = 0;
+    public static final double WAVE_PORT_FAR = 600;
+    public static final int WAVE_PORT_MIN = 20;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 

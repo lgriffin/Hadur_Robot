@@ -73,7 +73,16 @@ final class TeamDodge {
         return experts;
     }
 
+    /** TMODE-74: the 1v1 pricing, built only when {@link TeamModes#WAVE_PORT} is on. */
+    private WavePricer price;
+    private RobotStateLog pathOf;
+
+    void setPricer(WavePricer p) {
+        price = p;
+    }
+
     void newRound() {
+        if (price != null) price.newRound();
         profiles.clear();
     }
 
@@ -84,6 +93,7 @@ final class TeamDodge {
      */
     void update(List<EnemyShot> shots, RobotStateLog path, Point2D.Double me, long now,
                 List<Point2D.Double> mates, TeamDanger danger, boolean own, VirtualBullet.Aim only) {
+        pathOf = path;
         update(shots, me, now, s -> profile(s, path, me, mates, danger, own, only));
     }
 
@@ -93,8 +103,15 @@ final class TeamDodge {
         for (EnemyShot s : shots) {
             live.put(s, Boolean.TRUE);
             if (profiles.containsKey(s)) continue;
-            profiles.put(s, maker.apply(s));
+            MinimumRiskMovement.Wave made = maker.apply(s);
+            if (TeamModes.WAVE_PORT > 0 && price != null) {
+                RobotState at = pathOf == null ? null : at(pathOf, s);
+                price.register(s, at);
+                if (made != null) made.price = price;
+            }
+            profiles.put(s, made);
         }
+        if (price != null) price.tick(now, me);
         for (Iterator<Map.Entry<EnemyShot, MinimumRiskMovement.Wave>> it = profiles.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<EnemyShot, MinimumRiskMovement.Wave> e = it.next();
             EnemyShot s = e.getKey();

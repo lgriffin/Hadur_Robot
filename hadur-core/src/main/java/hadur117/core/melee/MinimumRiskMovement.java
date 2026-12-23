@@ -455,6 +455,11 @@ public class MinimumRiskMovement {
     }
 
     /** TMODE-27: the dodge's profiles and experts. */
+    /** TMODE-74: the 1v1 pricing the team dodge uses, from outside the strand. */
+    public void setWavePricer(WavePricer p) {
+        dodge.setPricer(p);
+    }
+
     TeamDodge dodge() {
         return dodge;
     }
@@ -1161,8 +1166,12 @@ public class MinimumRiskMovement {
         final double[] shares;
         final double centre;
         final double escape;
+        /** TMODE-74: the shot, and the 1v1 pricing that replaces its profile's mass when set (else null). */
+        EnemyShot shot;
+        WavePricer price;
 
         Wave(EnemyShot shot, List<VirtualBullet> bullets) {
+            this.shot = shot;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1195,6 +1204,7 @@ public class MinimumRiskMovement {
          * part centred on {@code centre}, the head-on heading.
          */
         Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre) {
+            this.shot = shot;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1227,6 +1237,12 @@ public class MinimumRiskMovement {
 
         /** The expected damage to a box at {@code bearing} from the source, {@code half} radians each side. */
         double mass(double bearing, double half) {
+            if (price != null && TeamModes.WAVE_PORT > 0
+                    && (TeamModes.WAVE_PORT > 1 || half <= Math.atan(WAVE_HALF / TeamModes.WAVE_PORT_FAR))
+                    && price.ready(shot, TeamModes.WAVE_PORT_MIN)) {
+                double d = price.danger(shot, bearing, half);
+                if (!Double.isNaN(d)) return aimed * d * damage;
+            }
             double m = 0;
             double sigma = Math.max(1e-3, half / 2);
             for (int i = 0; i < headings.length; i++) {

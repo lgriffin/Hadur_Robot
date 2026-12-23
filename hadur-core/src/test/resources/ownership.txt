@@ -24,3 +24,4 @@ hadur117.core.shield    | duel
 hadur117.core.shieldmode | duel
 hadur117.core.duel      | duel
 hadur117.core.melee     | melee
+hadur117.core.teamport  | conductor

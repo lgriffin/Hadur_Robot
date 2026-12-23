@@ -139,6 +139,11 @@ public class MeleeController {
      * {@code bulletHit}, {@code hitByBullet} and {@code died} handlers below leave it alone;
      * the {@code on...} handlers feed it themselves, for a melee brain on its own.
      */
+    /** TMODE-74: the team dodge's wave pricer (null: none). */
+    public void setWavePricer(WavePricer p) {
+        mover.setWavePricer(p);
+    }
+
     public MeleeController(BattleField field, EnemyTracker world) {
         this.tracker = world;
         this.field = field;
