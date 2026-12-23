@@ -2483,6 +2483,12 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 labg.Cataclysm 2.05", // +1.2
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mc2.enemy.Original 0.9", // +0.9
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 acid.Bl4ck 1.0", // +0.6
+            // pc-lines-u (BENCH-524, PR #2502): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 alk.lap.LoudAndProud 2.23", // +3.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Patton.GeneralPatton 1.54", // +2.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 am.Miedzix 3.0", // +1.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 boe.Minerva 0.80", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds 1.1.3-A", // +0.7
         };
     }
 }
