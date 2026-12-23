@@ -22,6 +22,14 @@ public class MeleeRadar {
 
     /** Opponents alive from which the radar just spins (MRADAR-1). */
     public static final int SPIN_OTHERS = 4;
+    /**
+     * MRADAR-4 switch: with four or more opponents alive and every one seen, the radar turns
+     * toward the opponent scanned longest ago (MRADAR-2's rule) in place of the steady spin,
+     * and spins again while that opponent's scan is older than {@link #SWEEP_STALE} ticks.
+     * Off on master.
+     */
+    public static final boolean SWEEP_ALL = false;
+    static final long SWEEP_STALE = 10;
     /** A finisher's scan this old is refreshed first (others at most 3). */
     static final long FINISHER_RESCAN = 2;
     /** ...unless the stalest opponent's scan is this old: one full sweep. */
@@ -50,9 +58,16 @@ public class MeleeRadar {
      */
     public double radarTurn(Point2D.Double me, double radarHeading, EnemyTracker tracker,
                             int others, String finisher, long now) {
+        return radarTurn(me, radarHeading, tracker, others, finisher, now, SWEEP_ALL);
+    }
+
+    /** As above, with {@code sweepAll} in place of the {@link #SWEEP_ALL} switch (for tests). */
+    double radarTurn(Point2D.Double me, double radarHeading, EnemyTracker tracker,
+                     int others, String finisher, long now, boolean sweepAll) {
         EnemyInfo stalest = tracker.stalest();
         boolean allSeen = stalest != null && tracker.alive().size() == others;
-        if (others >= SPIN_OTHERS || !allSeen) {
+        boolean sweep = sweepAll && allSeen && stalest.age(now) <= SWEEP_STALE;
+        if ((others >= SPIN_OTHERS && !sweep) || !allSeen) {
             // MRADAR-1: a steady spin sweeps 360 degrees in 8 ticks.
             return direction * Double.POSITIVE_INFINITY;
         }
