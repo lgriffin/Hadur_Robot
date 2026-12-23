@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 912 of 912 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 913 of 913 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -930,6 +930,11 @@ traceability check reads. 912 of 912 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">MRADAR-2</span><span class="badge">State</span><span class="badge stage">M2</span></div>
 <p>While in melee with two or three opponents alive, the radar shall turn toward the opponent scanned longest ago.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeRadar.html" title="hadur117.core.melee.MeleeRadar">MeleeRadar</a>, <a href="api/hadur117/core/package-summary.html" title="hadur117.core.package-info">core (package)</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeRadarTest.java">MeleeRadarTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/world/EnemyTrackerTest.java">EnemyTrackerTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MRADAR-4">
+<div class="req-head"><span class="rid">MRADAR-4</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>SWEEP_ALL</code> switch is on, while in melee with four or more opponents alive and every living opponent seen, the radar shall turn toward the opponent scanned longest ago in place of <a class="req" href="requirements.html#MRADAR-1">MRADAR-1</a>&#x27;s spin, with <a class="req" href="requirements.html#MRADAR-2">MRADAR-2</a>&#x27;s rule whole (a weak target the gun wants to finish rescanned first while no one is 8 ticks out of date), and spin while the stalest scan is more than 10 ticks old (off: arm <code>msweep</code>, suffix <code>rsw</code>; the cloud builds used suffix rs).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MeleeRadar.html" title="hadur117.core.melee.MeleeRadar">MeleeRadar</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeRadarTest.java">MeleeRadarTest.java</a></dd></dl>
 </article>
 <h2 id="group-MSENSE">Melee sensing</h2>
 <article class="req-card" id="MSENSE-1">
@@ -3230,7 +3235,7 @@ traceability check reads. 912 of 912 live requirements have a tagged test. The r
 <article class="req-card" id="BENCH-530">
 <div class="req-head"><span class="rid">BENCH-530</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lines-z</code> card ([<code>hadur-bench/plans/pc-lines-z.queue</code>](../../hadur-bench/plans/pc-lines-z.queue)): a test of the aim pair with the ported bullet power, <code>mov.ref=1,mov.ref-aim=1,mov.ref-pow=1</code> (<code>plans/linesz-ln-lines.txt</code>), laid over master&#x27;s own lines, on a tenth set of ten robots with no reference line (<code>panel-lines-z.txt</code>), in which master (<code>c</code>), its A/A copy (<code>aa</code>) and the line jar (<code>ln</code>) fight them for 24 seeds from 3797000 without truth logs, after the live-match check, with a skip stop that counts the line arm alone and a read that needs 22 of 24 battles in each arm and robot cell, and a per-robot read of the line arm against <code>c</code> and against <code>aa</code> goes into a results PR beside each arm&#x27;s skipped turns on each robot against the limit of 60.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZPlanTest.java">PcLinesZPlanTest.java</a></dd></dl>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZPlanTest.java">PcLinesZPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-531">
 <div class="req-head"><span class="rid">BENCH-531</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
