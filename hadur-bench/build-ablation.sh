@@ -1164,7 +1164,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # MMOVE-38 time-resolved lane price: off a team with three or more opponents, a reranked destination's
             # drive is checked against lane shots fired on each of six ticks (0-25) of the next 30; the expected
             # hits join its wave damage. Duel and team fixtures bit for bit. Suffix lp.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
         mlpool)
@@ -1178,9 +1178,9 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mlready)
             # MMOVE-39: the time-resolved lane price (mlpath) with each shooter's shots timed from its last seen shot
             # and its gun cooling, in place of six uniform fire ticks. Duel and team fixtures bit for bit. Suffix lr.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH_READY = false;" "public static final boolean LANE_PATH_READY = true;"
             version="${version}lr" ;;
         mlpoolk)
@@ -1200,7 +1200,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
                 edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                     "public static final boolean $k = false;" "public static final boolean $k = true;"
             done
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_TIMED = false;" "public static final boolean LANE_TIMED = true;"
             version="${version}lt" ;;
         mlside)
