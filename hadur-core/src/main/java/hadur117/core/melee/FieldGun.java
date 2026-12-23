@@ -52,7 +52,9 @@ public class FieldGun {
      * {@link #weight}'s 1/distance, energy lean and boosts. Off on master; with MGUN-31 on it
      * gained +0.63 +- 0.18 APS over 184 census pairs (docs/findings-ledger.md).
      */
-    public static final boolean DAMAGE_TARGETS = false;
+    public static final boolean DAMAGE_TARGETS = true;
+    /** MGUN-32 as this gun plays it: {@link #DAMAGE_TARGETS}, or MGUN-1's weights where a test sets it off. */
+    private boolean damageTargets = DAMAGE_TARGETS;
     /**
      * MGUN-34: off a team, a solution whose played-forward path left the field before the bullet
      * reached it gets no weight, while at least one of that opponent's solutions stayed inside;
@@ -216,7 +218,7 @@ public class FieldGun {
                 power = CONCORD_POWER;
             }
             if (power <= 0) continue;
-            double weight = DAMAGE_TARGETS && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
+            double weight = damageTargets && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
             EnemyHistory h = history(e.name);
             double[] attributes = h == null ? null : h.current();
             List<KdTree.Entry<float[]>> near;
@@ -305,6 +307,11 @@ public class FieldGun {
      * MGUN-32: the weight of an opponent shot at {@code power} from {@code distance}: the bullet's
      * damage times the square root of 100/distance (distance floored at 50).
      */
+    /** MGUN-32 on or off for this gun; tests of MGUN-1's weights off a team set it off. */
+    void damageTargets(boolean on) {
+        damageTargets = on;
+    }
+
     static double damageWeight(double power, double distance) {
         return (4 * power + 2 * Math.max(0, power - 1)) * Math.sqrt(100.0 / Math.max(50.0, distance));
     }

@@ -26,9 +26,9 @@
 #   msmooth MGUN-30: off a team with 2+ opponents, power 1300 / closest robot's distance (max 3), capped by
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
 #   mcrowd MGUN-31: off a team, crowd attributes (nearest robot, walls along the motion, acceleration,
-#          crowd size and centre) join the melee gun's situations. Off on master. Suffix mc.
+#          crowd size and centre) join the melee gun's situations. On on master since pc-melee-on (no-op there). Suffix mc.
 #   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
-#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
+#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. On on master since pc-melee-on (no-op there). Suffix dw.
 #   mwall  MGUN-34: off a team, melee gun solutions whose played-forward path leaves the field get no
 #          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
 #   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
@@ -1323,12 +1323,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}wq" ;;
         mtdmg)
             # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
                 "public static final boolean DAMAGE_TARGETS = false;" "public static final boolean DAMAGE_TARGETS = true;"
             version="${version}dw" ;;
         mcrowd)
             # MGUN-31 crowd attributes in the melee gun's situations, off a team. Suffix mc.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean CROWD_AIM = false;" "public static final boolean CROWD_AIM = true;"
             version="${version}mc" ;;
         msurf)

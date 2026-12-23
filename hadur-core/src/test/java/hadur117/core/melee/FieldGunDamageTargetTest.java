@@ -1,7 +1,6 @@
 package hadur117.core.melee;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -32,8 +31,8 @@ class FieldGunDamageTargetTest {
 
     @Test
     @Tag("MGUN-32")
-    @DisplayName("off on master")
-    void offOnMaster() {
-        assertFalse(FieldGun.DAMAGE_TARGETS);
+    @DisplayName("on on master since pc-melee-on")
+    void onOnMaster() {
+        assertTrue(FieldGun.DAMAGE_TARGETS);
     }
 }

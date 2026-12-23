@@ -108,4 +108,17 @@ class RefDriveSeamTest {
         core.tick(new BotInput(1, 0, 200, 300, 0, 0, 100, 1.0, 0.1, 0, 0, 0, 1, new ArrayList<>()));
         assertFalse(core.duel().refYield(), "no shield orders on a tick with nothing scanned");
     }
+
+    @Test
+    @Tag("REF-19")
+    @DisplayName("mov.ref-yield=2 keeps the reference drive off while the shield is listed and has not left the battle; value 1 and no value are unchanged")
+    void battleYieldKeepsTheDriveOffUntilTheBattleExit() {
+        HadurCore two = run(List.of("a.B 1.0", "config: mov.ref=1 a.B", "config: mov.ref-yield=2 a.B"), 1);
+        assertFalse(two.duel().refDrive(), "shield listed, not left the battle: own drive");
+        assertFalse(two.duel().refYield(), "value 2 is not the per-tick yield");
+        HadurCore one = run(List.of("a.B 1.0", "config: mov.ref=1 a.B", "config: mov.ref-yield=1 a.B"), 1);
+        assertTrue(one.duel().refDrive(), "value 1: the drive is on for the battle");
+        HadurCore none = run(List.of("config: mov.ref=1 a.B", "config: mov.ref-yield=2 a.B"), 1);
+        assertTrue(none.duel().refDrive(), "not shield-listed: the drive plays");
+    }
 }

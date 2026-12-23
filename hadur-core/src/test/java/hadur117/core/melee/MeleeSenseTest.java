@@ -23,6 +23,7 @@ class MeleeSenseTest {
     @Tag("MSENSE-1")
     @DisplayName("MSENSE-1: a dead target is dropped from targeting at once")
     void deadTargetDropped() {
+        controller.damageTargets(false); // MGUN-2's finisher weight picks "weak" first
         controller.onScan("weak", pt(500, 700), 200, 5, 0, 0, 1);
         controller.onScan("b", pt(800, 500), 300, 100, 0, 0, 1);
         controller.onScan("c", pt(200, 500), 300, 100, 0, 0, 1);

@@ -2483,6 +2483,57 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 labg.Cataclysm 2.05", // +1.2
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mc2.enemy.Original 0.9", // +0.9
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 acid.Bl4ck 1.0", // +0.6
+            // pc-lines-u (BENCH-524, PR #2502): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 alk.lap.LoudAndProud 2.23", // +3.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Patton.GeneralPatton 1.54", // +2.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 am.Miedzix 3.0", // +1.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 boe.Minerva 0.80", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds 1.1.3-A", // +0.7
+            // pc-lines-v (BENCH-525, PR #2504): the same line on two more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 17 to 19 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 supersample.SuperRamFire 1.0", // +1.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kms.Royal 0.15M", // +1.1
+            // pc-lines-w (BENCH-526, PR #2507): the same line on twelve robots at 98 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 18 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jw.Booring 1.11", // +1.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3_ATR 1.1", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mz.NanoGod 2.02", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.AntiRebel 1.1", // +1.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv301 1.1", // +1.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv400 1.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 csm.NthGeneration 0.04", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 joe.ADinosaur 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pa.Improved 1.1", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 uccc.Dorito 1.12", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3a 1.0", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.superstrike.SuperStrike 0.3", // +0.6
+            // pc-lines-x (BENCH-527, PR #2512): the same line on thirteen robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 22 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lazarecki.mega.PinkerStinker 0.7", // +4.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 florent.FloatingTadpole 1.2.6", // +2.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nan.Ihivatar_Mk_1 1.0", // +1.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ar.QuantumChromodynamics 1.2.1", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds_Mini 1.0", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 krillr.mega.Psyche 0.0.3", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rapture.Rapture 2.13", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.mini.oops.Splooshlu 2.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 js.PinBall 1.6", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 testantiswapgun.AntiSwap 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv300 1.1", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sp.AstherNano 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 PSW.Relentless 0.1", // +0.4
+            // pc-lines-y (BENCH-528, PR #2514): the same line on fourteen robots at 97 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 15 to 19 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 fullsail.LaxativeTeaTwo 1.0", // +1.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dy.LevelOne 2.0", // +1.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jdw.Hornet 1.0", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 froh.micro.Aversari 0.31", // +1.1
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jeremyreeder.Vincent 2011.12.09", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hlavko.nano.Phoenix 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.jointstrike.JointStrike 0.2", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Plains 0.9", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jcs.Seth 1.8", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 matt.UnderDark4 0.4.00", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Legend.BoulderZY 1.4.9", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oa.weak.FlyMk1 0.1", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dittman.BlindSquirl Retired", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nosteel.Welby 0.0.3", // +0.4
         };
     }
 }
