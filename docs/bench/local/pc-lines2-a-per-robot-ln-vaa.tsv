@@ -1,0 +1,8 @@
+opponent	control	control_n	ln_minus_c	ln_n
+maribo.melee.BMV 0.1	99.26	24	0.60	24
+ao.T100 0.9	99.44	24	0.45	24
+sample.Walls 1.0	99.58	24	0.39	24
+robar.nano.Mosquito 1.1	99.51	24	0.31	24
+maye.SlashBot 1.0	99.75	24	0.24	24
+traker.Eraser 1	99.76	24	0.20	24
+robo.PartsBot 1.1	99.47	24	0.17	24

@@ -1,0 +1,45 @@
+# 1v1, APS gain check 7 (BENCH-535): master against the robot live on the rumble (v3.27), over the live field, to price everything banked since that release (the 82 lines and switches added to the shield table since the v3.27 tag, plus the REF-19 knob, off by default). Leigh decides whether to run it, once the PC is free (one card at a time, from master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-aps-check7 --fresh
+# One bench queue, RoboRumble workers at 0, unpinned, 16 workers, truth log off. Every step resumes; no step needs a decision. 1,212 robots x 3 arms x 2 fresh seeds from 3910000 =
+# 7,272 battles plus 124 live-match battles, about 7.5 to 8 hours (the same size as checks 3 to 6). Fresh seeds and a new work directory: a rerun of check 6's would read its battles back.
+#
+# Why it should win (the PC card rule): it measures, it ships nothing. c and aa are v3.27 built from its tag under two names (the A/A pair), and m is master as the next release would ship it: every line banked since 3.27
+# (the 82 new shield-table lines: the aim pair and triple on 70 to 99 robots, pair and power lines, the lines from cards pc-lines-x and pc-lines-za), the melee and team work on master (which cannot touch a 1v1 battle: this read shows that it does not).
+# It is the one read of the whole of master on fresh seeds over every robot, with no adding up, and it also checks that the pair lines cost nothing at the live turn time (skips v the 3.27 pair).
+# Projection: the gate's gain over the live read of v3.27 (the carry is stated with its interval in the results PR) is the projected live APS of the next 1v1 release.
+# gate: m at +0.0 APS, the arm minus pooled c and aa over the 1,212 robots / 1,217 pairings, 95% low end above 0, A/A inside its band; per-robot differences beside it.
+# Stop rules (docs/bench/watch.md): the census step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its
+# z 3 band after 20%; every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
+
+set V = 3.27
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-check7
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh --ref v3.27 aa && bash ./build-ablation.sh --ref v3.27 bb && test -f bisect/hadur117.Hadur_3.27aa.jar && test -f bisect/hadur117.Hadur_3.27bb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set census-live.txt && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 23900 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-check7-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-check7-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+census | ./bench-top20.sh ${C} ${P} --set census-live.txt --seeds 2 --seed-base 3910000 --arms plans/pc-aps-check7.arms --out ${W} --label pc-aps-check7 --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 200 arms c aa
+  stop: stall 30m
+  stop: aa after 20%
+
+gate | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7.md && python3 tools/shield_s2.py gate ${W}/arms.tsv --arm m --panel census-live.txt --field 1217 --bar 0.0 --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7-gate.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7-per-robot.md --out-tsv ${OUT}/pc-aps-check7-per-robot.tsv
+  after: census
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-check7-results "1v1 APS gain check: master against live v3.27 over the live field, seventh read" ${OUT}/*_pc-aps-check7*.md ${OUT}/pc-aps-check7-livematch.md ${OUT}/pc-aps-check7-per-robot.tsv
+  after: gate
