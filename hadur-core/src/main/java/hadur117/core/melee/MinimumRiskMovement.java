@@ -207,6 +207,38 @@ public class MinimumRiskMovement {
      * term as they do against risk. Off: the screen arm {@code mlpoolk}.
      */
     public static final boolean LANE_POOL_K = false;
+    /**
+     * MMOVE-42: with {@link #LANE_PATH}, each reranked destination is also priced with the drive held back
+     * {@link #TIMED_HOLD} ticks (the lane shots in flight go by before it moves). When a held drive scores
+     * least, Hadur stays where it is this tick and decides again next tick. Off: the screen arm
+     * {@code mltimed}.
+     */
+    public static final boolean LANE_TIMED = false;
+    static final int TIMED_HOLD = 10;
+    /**
+     * MMOVE-43: with {@link #LANE_TIMED}, the held drive slides {@link #SIDE_STEP} px to the side of the
+     * line to its destination (the side whose lane price is less) for the held ticks in place of standing
+     * still, and Hadur drives to that spot when the held drive scores least. Off: the screen arm
+     * {@code mlside}.
+     */
+    public static final boolean LANE_SIDE = false;
+    static final double SIDE_STEP = 80;
+    /**
+     * MMOVE-44: with {@link #LANE_TIMED}, a held drive is priced only while every opponent is at least
+     * {@link #FAR_HOLD} px away, so the held ticks give no near shooter a settled target. Off: the screen
+     * arm {@code mlfar}.
+     */
+    public static final boolean LANE_FAR = false;
+    static final double FAR_HOLD = 350;
+    /**
+     * MMOVE-45: with {@link #LANE_TIMED}, a held drive is not priced while a shot fired in the last
+     * {@link #LIFT_AGE} ticks is in flight at Hadur: Hadur is the shooter's nearest robot, or the shot's
+     * assumed heading is within {@link #LIFT_ARC} rad of the line from the shooter to Hadur. Off: the
+     * screen arm {@code mllift}.
+     */
+    public static final boolean LANE_LIFT = false;
+    static final int LIFT_AGE = 20;
+    static final double LIFT_ARC = 0.25;
     static final double POOL_DAMAGE_K = 4.5;
     /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
@@ -913,8 +945,10 @@ public class MinimumRiskMovement {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
-        double[] damage = new double[picked.size()];
-        double[] r = new double[picked.size()];
+        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
+        double[] damage = new double[picked.size() * (timed ? 2 : 1)];
+        double[] r = new double[damage.length];
+        Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
         Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
@@ -927,8 +961,25 @@ public class MinimumRiskMovement {
                 seconds[k] = lastSecond;
                 if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
             }
-            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) damage[k] += lanePathDamage(v, p);
+            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
+                if (timed) {
+                    int h = picked.size() + k;
+                    r[h] = r[k];
+                    if (LANE_SIDE) {
+                        double a = DiaUtils.absoluteBearing(v.me, p);
+                        Point2D.Double left = clip(DiaUtils.project(v.me, a - Math.PI / 2, SIDE_STEP));
+                        Point2D.Double right = clip(DiaUtils.project(v.me, a + Math.PI / 2, SIDE_STEP));
+                        double dl = lanePathDamage(v, p, TIMED_HOLD, left), dr = lanePathDamage(v, p, TIMED_HOLD, right);
+                        sideTo[k] = dl <= dr ? left : right;
+                        damage[h] = damage[k] + Math.min(dl, dr);
+                    } else {
+                        damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD, null);
+                    }
+                }
+                damage[k] += lanePathDamage(v, p, 0, null);
+            }
             if (mateBullets.isEmpty()) continue;
+            if (timed) damage[picked.size() + k] += pathDamage(v.me, p, v.now, mateBullets);
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
             else damage[k] += own;
@@ -938,6 +989,21 @@ public class MinimumRiskMovement {
         Point2D.Double best = null;
         Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
+        if (timed) {
+            double least = Double.POSITIVE_INFINITY;
+            for (int k = 0; k < picked.size(); k++) {
+                least = Math.min(least, hold && picked.get(k) == pool.size() - 1 ? score[k] * SWITCH_GAIN : score[k]);
+            }
+            for (int k = 0; k < picked.size(); k++) {
+                if (score[picked.size() + k] < least) {
+                    if (twoLeg && TWO_LEG_DRIVE) {
+                        firstLeg = null;
+                        secondLeg = null;
+                    }
+                    return LANE_SIDE && sideTo[k] != null ? sideTo[k] : v.me;
+                }
+            }
+        }
         for (int k = 0; k < picked.size(); k++) {
             double sc = score[k];
             if (hold && picked.get(k) == pool.size() - 1) sc *= SWITCH_GAIN;
@@ -1293,18 +1359,47 @@ public class MinimumRiskMovement {
      * {@link #LANE_PATH_FIRES} fire ticks whose bullet is inside Hadur's box on some tick, times the
      * lane's weight and {@link #LANE_PATH_DAMAGE}.
      */
+    boolean shotAtMe(View v) {
+        for (VirtualBullet b : v.bullets) {
+            if (v.now - b.shot.fireTime > LIFT_AGE) continue;
+            double d = b.shot.source.distance(v.me);
+            double off = Math.abs(DiaUtils.normalizeAngle(b.heading - DiaUtils.absoluteBearing(b.shot.source, v.me), 0));
+            boolean nearest = true;
+            for (EnemyInfo e : v.enemies) {
+                if (!e.name.equals(b.shot.shooter) && e.location.distance(b.shot.source) < d) {
+                    nearest = false;
+                    break;
+                }
+            }
+            if (nearest || off < LIFT_ARC) return true;
+        }
+        return false;
+    }
+
+    boolean farFrom(View v) {
+        for (EnemyInfo e : v.enemies) {
+            if (e.location.distance(v.me) < FAR_HOLD) return false;
+        }
+        return true;
+    }
+
     double lanePathDamage(View v, Point2D.Double to) {
+        return lanePathDamage(v, to, 0, null);
+    }
+
+    double lanePathDamage(View v, Point2D.Double to, int delay, Point2D.Double via) {
         if (v.laneBearing == null) lanes(v);
         double[] px = new double[WAVE_TICKS + 1], py = new double[WAVE_TICKS + 1];
         double x = v.me.x, y = v.me.y, speed = 0;
         px[0] = x;
         py[0] = y;
         for (int t = 1; t <= WAVE_TICKS; t++) {
-            double left = Math.hypot(to.x - x, to.y - y);
+            Point2D.Double aim = t <= delay ? via : to;
+            double left = aim == null ? 0 : Math.hypot(aim.x - x, aim.y - y);
             if (left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
-                x += (to.x - x) / left * speed;
-                y += (to.y - y) / left * speed;
+                x += (aim.x - x) / left * speed;
+                y += (aim.y - y) / left * speed;
             }
             px[t] = x;
             py[t] = y;
