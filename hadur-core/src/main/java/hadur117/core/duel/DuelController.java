@@ -435,6 +435,15 @@ public final class DuelController {
         return refOn && refYieldOn && shieldDrove;
     }
 
+    /**
+     * REF-25: whether this duel's own drive keeps the body while the reference drive owns the gun.
+     *
+     * @return true when {@code mov.ref-body} is set with the pair and the reference drive plays
+     */
+    public boolean refKeepBody() {
+        return refLive() && refBodyOn;
+    }
+
     public boolean refPow() {
         return refAim() && refPowOn;
     }
@@ -545,6 +554,7 @@ public final class DuelController {
         refPowOn = false;
         refPlanOn = false;
         refYieldOn = false;
+        refBodyOn = false;
     }
 
     /**
@@ -1216,7 +1226,7 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (refLive()) {
+        if (refLive() && !refBodyOn) {
             // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
             // movement branches below stay out of it, and its gun, power and radar go on as usual.
             // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
@@ -1556,6 +1566,8 @@ public final class DuelController {
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
     private boolean refYieldOn;
+    /** REF-25: this duel keeps the body under the reference aim. */
+    private boolean refBodyOn;
     /** REF-18: whether shield mode gave this tick's orders. */
     private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
@@ -2183,6 +2195,7 @@ public final class DuelController {
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         ghostOn = false;
         refOn = false;
+        refBodyOn = false;
         refYieldBattle = false;
         refAimOn = false;
         refPowOn = false;
@@ -2317,6 +2330,7 @@ public final class DuelController {
         refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
         refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false) && c.get(Knob.MOV_REF_YIELD, 0) < 2;
         refYieldBattle = refOn && c.get(Knob.MOV_REF_YIELD, 0) >= 2;
+        refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
