@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 920 of 920 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 921 of 921 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -4000,6 +4000,11 @@ traceability check reads. 920 of 920 live requirements have a tagged test. The r
 <article class="req-card" id="REF-25">
 <div class="req-head"><span class="rid">REF-25</span><span class="badge">Optional</span><span class="badge stage">REF</span></div>
 <p>Where an opponent&#x27;s config line sets <code>mov.ref-body=1</code> beside <code>mov.ref</code> and <code>mov.ref-aim</code> (<a class="req" href="requirements.html#CONF-1">CONF-1</a>), in a duel against it, the robot shall keep its own drive on the body (stop-and-go, surf or any other branch) and give only the gun, and with <code>mov.ref-pow</code> the bullet power, to the ported code; without the pair the knob shall do nothing.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a>, <a href="api/hadur117/ref/RefDrive.html" title="hadur117.ref.RefDrive">RefDrive</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/duel/RefDriveSeamTest.java">RefDriveSeamTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="REF-26">
+<div class="req-head"><span class="rid">REF-26</span><span class="badge">Optional</span><span class="badge stage">REF</span></div>
+<p>Where an opponent&#x27;s config line sets <code>mov.ref-body=2</code> beside <code>mov.ref</code> and <code>mov.ref-aim</code> (<a class="req" href="requirements.html#CONF-1">CONF-1</a>), the robot shall do as <a class="req" href="requirements.html#REF-25">REF-25</a> except on the ticks the ported shield shields, when the ported code shall order both body and gun, so that its shots are fired with the movement they were planned for; value 1 shall be unchanged.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a>, <a href="api/hadur117/ref/RefDrive.html" title="hadur117.ref.RefDrive">RefDrive</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/duel/RefDriveSeamTest.java">RefDriveSeamTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="REF-20">
