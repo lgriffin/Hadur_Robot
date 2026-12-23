@@ -2534,6 +2534,15 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oa.weak.FlyMk1 0.1", // +0.5
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dittman.BlindSquirl Retired", // +0.5
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nosteel.Welby 0.0.3", // +0.4
+            // pc-lines-z (BENCH-530, PR #2517): the same line on eight robots at 98 to 99.5; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 14 to 17 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gg.Wolverine 2.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.RamFire 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 geep.mini.GPBotA 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.ScheroBot 2.3", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lundal.Mark8 2012.09.15", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 EH.nano.NightBird M", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ha2.T2b 0.2b", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Evader 1.2", // +0.4
         };
     }
 }
