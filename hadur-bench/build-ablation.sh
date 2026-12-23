@@ -29,6 +29,10 @@
 #          crowd size and centre) join the melee gun's situations. Off on master. Suffix mc.
 #   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
 #          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
+#   mwall  MGUN-34: off a team, melee gun solutions whose played-forward path leaves the field get no
+#          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
+#   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
+#          and 12 ticks back join the melee gun's situations. Off on master. Suffix sq.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -1244,6 +1248,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_LIFT = false;" "public static final boolean LANE_LIFT = true;"
             version="${version}ll" ;;
+        mlholdk)
+            # MMOVE-46: the far-only timed route price (mlfar) with the aimed fire a still target draws added to the held
+            # drive's price. Duel and team fixtures bit for bit. Suffix lh.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED" "LANE_FAR"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_HOLDK = false;" "public static final boolean LANE_HOLDK = true;"
+            version="${version}lh" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
@@ -1290,6 +1304,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
+        mseq)
+            # MGUN-35 the opponent's recent speed and turn sequence in the melee gun's situations, off a team. Suffix sq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+                "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
+            version="${version}sq" ;;
+        mwall)
+            # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+                "public static final boolean WALL_PATHS = false;" "public static final boolean WALL_PATHS = true;"
+            version="${version}wq" ;;
         mtdmg)
             # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
@@ -1400,6 +1424,14 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             grep -q 'ustimaw.Nightmare", of(Mode.FOCUS' "$modes" || { echo "tmfocus did not apply" >&2; exit 1; }
             grep -q 'ustimaw.NigitmareDroid", of(Mode.FOCUS' "$modes" || { echo "tmfocus did not apply to droid" >&2; exit 1; }
             ;;
+        tmbrkid)
+            # BREAK (TMODE-67, 220 px) with GANG joins the table entries of ImpactTeam (mn.nano.perceptual.Impact) and TeamDeathTeam (amz.TeamDeath),
+            # the two head-on/linear teams we outlive at level share (ledger C11, break-off on the untouched teams). Suffix tbd.
+            version="${version}tbd"
+            sed -i -E '/^        t\.put\("(mn\.nano\.perceptual\.Impact|amz\.TeamDeath)"/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
+            grep -q 'mn.nano.perceptual.Impact", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmbrkid did not apply to Impact" >&2; exit 1; }
+            grep -q 'amz.TeamDeath", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmbrkid did not apply to TeamDeath" >&2; exit 1; }
+            ;;
         tmnobreak)
             # TMODE-67 off (team only): BREAK, which ships in Polylunar's five table entries, is taken out of them, GANG with it. Suffix nb.
             version="${version}nb"
@@ -1501,7 +1533,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

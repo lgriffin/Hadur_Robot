@@ -1,0 +1,15 @@
+# lines2 stop-go diagnostic: the 14 lowest-scoring stop-and-go robots (name | role | jar)
+pez.mini2.Pugilist 2.5.15 | lines2sg | pez.mini2.Pugilist_2.5.15.jar
+pez.mini.VertiLeach 0.4.0 | lines2sg | pez.mini.VertiLeach_0.4.0.jar
+stelo.PastFuture 2.3.2 | lines2sg | stelo.PastFuture_2.3.2.jar
+da.NewBGank 1.4 | lines2sg | da.NewBGank_1.4.jar
+gh.mini.Grimmig 0.3.6 | lines2sg | gh.mini.Grimmig_0.3.6.jar
+slugzilla.Basilisk 3.9 | lines2sg | slugzilla.Basilisk_3.9.jar
+demetrix.nano.Neutrino 0.27 | lines2sg | demetrix.nano.Neutrino_0.27.jar
+penguin.Joker .611wr | lines2sg | penguin.Joker_.611wr.jar
+areb.Union 1.06 | lines2sg | areb.Union_1.06.jar
+pez.mini.Tityus 0.9.1 | lines2sg | pez.mini.Tityus_0.9.1.jar
+oog.melee.Capulet 1.2 | lines2sg | oog.melee.Capulet_1.2.jar
+nat.micro.Reepicheep 0.1a | lines2sg | nat.micro.Reepicheep_0.1a.jar
+rh.abs.Xwing 2.1 | lines2sg | rh.abs.Xwing_2.1.jar
+arthord.micro.Muffin 0.6.1 | lines2sg | arthord.micro.Muffin_0.6.1.jar

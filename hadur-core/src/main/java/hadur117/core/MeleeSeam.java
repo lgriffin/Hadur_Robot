@@ -201,7 +201,7 @@ final class MeleeSeam implements Role {
             EnemyInfo info = core.scanInfo();
             if (worldFed && info != null && info.name.equals(e.name())) {
                 guard(() -> {
-                    if (EnemyHistory.CROWD_AIM) melee.scanContext(in.location(), !core.livingTeammates().isEmpty());
+                    if (EnemyHistory.CROWD_AIM || EnemyHistory.SEQ_AIM) melee.scanContext(in.location(), !core.livingTeammates().isEmpty());
                     melee.scanned(info, core.scanShot(), e.distance(), e.velocity(), time);
                 });
             }
