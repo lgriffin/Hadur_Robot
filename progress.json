@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-learners",
- "updated": 1798050225.7201467,
+ "updated": 1798050348.186707,
  "steps": {
   "tlprep": {
    "status": "done",
@@ -9,8 +9,11 @@
    "end": "2026-12-23T17:55:52"
   },
   "tltbl": {
-   "status": "running",
-   "start": "2026-12-23T17:55:52"
+   "status": "halted",
+   "exit": 75,
+   "seconds": 1795,
+   "end": "2026-12-23T18:25:48",
+   "halted_by": "skips 60 over 200: 248.4 a battle over the last 200 (first 200: 247.9)"
   },
   "tlaa": {
    "status": "pending"
@@ -23,8 +26,8 @@
   {
    "step": "tltbl",
    "started": 1798048552.306753,
-   "updated": 1798050225.7132967,
-   "elapsed": 1673.4065437316895,
+   "updated": 1798050348.180161,
+   "elapsed": 1795.8734080791473,
    "expected": 288,
    "panel": null,
    "field": null,
@@ -32,20 +35,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 184,
+   "battles": 203,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 395.8392552492659,
-   "eta": 945.8384812396505,
-   "fraction": 0.6388888888888888,
-   "last_battle_age": 12.434467554092407,
+   "rate": 406.93291448736255,
+   "eta": 751.966697964175,
+   "fraction": 0.7048611111111112,
+   "last_battle_age": 6.188693523406982,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 184"
+     "detail": "0 failed of 203"
     },
     {
      "rule": "stall 30m",
@@ -56,12 +59,12 @@
     {
      "rule": "skips 60 over 200",
      "action": "halt",
-     "state": "waiting",
-     "detail": "184 of 200 battles to read"
+     "state": "TRIPPED",
+     "detail": "248.4 a battle over the last 200 (first 200: 247.9)"
     }
    ],
-   "skips_mean": 245.41847826086956,
-   "skips_last100": 195.7
+   "skips_mean": 248.04926108374383,
+   "skips_last100": 192.48
   }
  ]
 }

@@ -1,24 +1,24 @@
 # Queue pc-team-learners: progress
 
-Updated 2026-12-23 18:23:45 PC time (18:23 UTC), runner pid 205528.
+Updated 2026-12-23 18:25:48 PC time (18:25 UTC), runner pid 205528.
 
 - `tlprep` done, exit 0 in 2 min
-- `tltbl` running
+- `tltbl` halted, exit 75 in 30 min, HALTED by skips 60 over 200: 248.4 a battle over the last 200 (first 200: 247.9)
 - `tlaa` pending
 - `tlpr` pending
 
 ### tltbl
 
-**184 of 288 battles** (64%), 0 failed. Running 28 min, 396 battles/h, about 16 min left (ends ~18:39 PC time). Last battle 0 min ago.
-Skipped turns a battle: 245.4 overall, first 100 308.2, last 100 195.7.
+**203 of 288 battles** (70%), 0 failed. Running 30 min, 407 battles/h, about 13 min left (ends ~18:38 PC time). Last battle 0 min ago.
+Skipped turns a battle: 248.0 overall, first 100 308.2, last 100 192.5.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 184 |
+| `fails 10` | halt | ok | 0 failed of 203 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 184 of 200 battles to read |
+| `skips 60 over 200` | halt | TRIPPED | 248.4 a battle over the last 200 (first 200: 247.9) |
 
-Stopping now would leave 104 battles unrun (about 16 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 85 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -30,4 +30,6 @@ Stopping now would leave 104 battles unrun (about 16 min); every battle already 
 17:55:52 start tltbl
 17:55:52 watching tltbl: 3 stop rule(s)
 17:56:31 progress tltbl: 0/288 (0%) battles, 0 failed
+18:25:46 STOP tltbl by rule skips 60 over 200: 248.4 a battle over the last 200 (first 200: 247.9); 203 battles fought and kept, 85 battles left unrun (about 13 min)
+18:25:48 tltbl exit=75 in 1795 s (halted, skips 60 over 200)
 ```
