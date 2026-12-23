@@ -1,0 +1,10 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.ScheroBot 2.3
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.RamFire 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ha2.T2b 0.2b
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Evader 1.2
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gg.Wolverine 2.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 geep.mini.GPBotA 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lundal.Mark8 2012.09.15
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 EH.nano.NightBird M
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dragonbyte.Neutrino 4
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.Punbot.Punbot 0.01

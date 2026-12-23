@@ -1,0 +1,11 @@
+# BENCH-530 pc-lines-z: the ten robots of the tenth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+scheronimus.ScheroBot 2.3 | linesz | scheronimus.ScheroBot_2.3.jar
+sample.RamFire 1.0 | linesz | sample.RamFire_1.0.jar
+ha2.T2b 0.2b | linesz | ha2.T2b_0.2b.jar
+ntc.Evader 1.2 | linesz | ntc.Evader_1.2.jar
+gg.Wolverine 2.0 | linesz | gg.Wolverine_2.0.jar
+geep.mini.GPBotA 1.0 | linesz | geep.mini.GPBotA_1.0.jar
+lundal.Mark8 2012.09.15 | linesz | lundal.Mark8_2012.09.15.jar
+EH.nano.NightBird M | linesz | EH.nano.NightBird_M.jar
+dragonbyte.Neutrino 4 | linesz | dragonbyte.Neutrino_4.jar
+amk.Punbot.Punbot 0.01 | linesz | amk.Punbot.Punbot_0.01.jar
