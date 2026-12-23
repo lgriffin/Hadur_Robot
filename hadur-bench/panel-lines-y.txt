@@ -1,0 +1,15 @@
+# BENCH-528 pc-lines-y: the fourteen robots of the ninth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+fullsail.LaxativeTeaTwo 1.0 | linesy | fullsail.LaxativeTeaTwo_1.0.jar
+jeremyreeder.Vincent 2011.12.09 | linesy | jeremyreeder.Vincent_2011.12.09.jar
+froh.micro.Aversari 0.31 | linesy | froh.micro.Aversari_0.31.jar
+dy.LevelOne 2.0 | linesy | dy.LevelOne_2.0.jar
+dittman.BlindSquirl Retired | linesy | dittman.BlindSquirl_Retired.jar
+Legend.BoulderZY 1.4.9 | linesy | Legend.BoulderZY_1.4.9.jar
+amk.jointstrike.JointStrike 0.2 | linesy | amk.jointstrike.JointStrike_0.2.jar
+jdw.Hornet 1.0 | linesy | jdw.Hornet_1.0.jar
+nosteel.Welby 0.0.3 | linesy | nosteel.Welby_0.0.3.jar
+jcs.Seth 1.8 | linesy | jcs.Seth_1.8.jar
+oa.weak.FlyMk1 0.1 | linesy | oa.weak.FlyMk1_0.1.jar
+hlavko.nano.Phoenix 1.0 | linesy | hlavko.nano.Phoenix_1.0.jar
+matt.UnderDark4 0.4.00 | linesy | matt.UnderDark4_0.4.00.jar
+ntc.Plains 0.9 | linesy | ntc.Plains_0.9.jar
