@@ -1,0 +1,12 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3_ATR 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.AntiRebel 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jw.Booring 1.11
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv301 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 csm.NthGeneration 0.04
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mz.NanoGod 2.02
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pa.Improved 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv400 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 joe.ADinosaur 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 uccc.Dorito 1.12
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.superstrike.SuperStrike 0.3
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3a 1.0
