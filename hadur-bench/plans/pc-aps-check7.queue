@@ -41,5 +41,5 @@ census | ./bench-top20.sh ${C} ${P} --set census-live.txt --seeds 2 --seed-base 
 gate | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7.md && python3 tools/shield_s2.py gate ${W}/arms.tsv --arm m --panel census-live.txt --field 1217 --bar 0.0 --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7-gate.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check7-per-robot.md --out-tsv ${OUT}/pc-aps-check7-per-robot.tsv
   after: census
 
-pr | bash tools/open_results_pr.sh claude/pc-aps-check7-results "1v1 APS gain check: master against live v3.27 over the live field, sixth read" ${OUT}/*_pc-aps-check7*.md ${OUT}/pc-aps-check7-livematch.md ${OUT}/pc-aps-check7-per-robot.tsv
+pr | bash tools/open_results_pr.sh claude/pc-aps-check7-results "1v1 APS gain check: master against live v3.27 over the live field, seventh read" ${OUT}/*_pc-aps-check7*.md ${OUT}/pc-aps-check7-livematch.md ${OUT}/pc-aps-check7-per-robot.tsv
   after: gate
