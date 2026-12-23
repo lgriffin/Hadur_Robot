@@ -47,6 +47,8 @@ public final class RefDrive {
     private static boolean yieldToShield;
     /** REF-25: the duel's own drive keeps the body; only the gun is the ported code's. */
     private static boolean keepBody;
+    /** REF-26: the ported shield owns the body on the ticks it shields. */
+    private static boolean shieldBody;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
 
@@ -80,6 +82,10 @@ public final class RefDrive {
      *
      * @param on true while the shield is active on a {@code mov.ref-yield} line
      */
+    public static void setShieldBody(boolean on) {
+        shieldBody = on;
+    }
+
     public static void setKeepBody(boolean on) {
         keepBody = on;
     }
@@ -191,7 +197,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passBody() {
-        if (active && keepBody) return !inRef;
+        if (active && keepBody) return shieldBody && strategy != null && strategy.shield ? inRef : !inRef;
         if (active && yieldToShield) return !inRef;
         return inRef == active;
     }
