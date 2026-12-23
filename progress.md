@@ -31,10 +31,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-00:12:16 progress pushed to origin claude/dry-dd16-progress (every 15 min)
-00:13:13 progress livematch: 2/4 (50%) battles, 120/h, ETA 1 min, 0 failed, skips 4.5/battle (last 100), bb +0.04
-00:17:52 livematch exit=3 in 338 s
-00:17:52   livematch: | | Us | BeepBoop | Gap |
 00:17:52   livematch: |---|---:|---:|---:|
 00:17:52   livematch: | Bench | 60.8 | 81.0 | +20.14 |
 00:17:52   livematch: | Live | 56.1 | 78.5 | +22.35 |
@@ -46,4 +42,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 00:17:52   livematch: - 29 panel robots have no seed both arms finished, or no live score: abc.Shadow, aw.Gilgalad, cb.fire.Firestarter, sheldor.mini.Foilist, mue.Ascendant, axeBots.Musashi, nat.Samekh, kc.serpent.WaveSerpent ...
 00:17:52   livematch: - BeepBoop skips 268 turns a battle (at most 100.0)
 00:17:52   livematch: 
+00:17:52 skip lock (after livematch, which has not finished exit=0)
+00:17:52 skip gate (after lock, which has not finished exit=0)
+00:17:52 skip pr (after gate, which has not finished exit=0)
+00:17:52 ALLDONE
 ```

@@ -30,3 +30,7 @@
 00:17:52   livematch: - 29 panel robots have no seed both arms finished, or no live score: abc.Shadow, aw.Gilgalad, cb.fire.Firestarter, sheldor.mini.Foilist, mue.Ascendant, axeBots.Musashi, nat.Samekh, kc.serpent.WaveSerpent ...
 00:17:52   livematch: - BeepBoop skips 268 turns a battle (at most 100.0)
 00:17:52   livematch: 
+00:17:52 skip lock (after livematch, which has not finished exit=0)
+00:17:52 skip gate (after lock, which has not finished exit=0)
+00:17:52 skip pr (after gate, which has not finished exit=0)
+00:17:52 ALLDONE
