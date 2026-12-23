@@ -14,7 +14,11 @@
 #   screen. Credit needs both arms' pooled low end above zero and the A/A copy level.
 # Size: 3 x 144 battles (tbl, aa, bb paired): about 430 battles, about 1 hour at the team rate. It resumes where it stopped.
 # Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
-# battle in 30 minutes, or 60+ skipped turns a battle over the last 200.
+# battle in 30 minutes, or 500+ skipped turns a battle over the last 200. The skips rule is a runaway guard, not a quality bar:
+#   six learner teams of five heavy robots at the PC's auto constant (1756609) read about 250 skipped turns a battle on both arms
+#   (first run, 203 battles, 248 a battle; the same PC read 80 to 88 on pc-team-break's lighter teams). Both arms and bb pay the same
+#   turn time, and the paired share difference is read against the A/A copy, so the skips themselves are not the measurement; the
+#   report lists them per arm. 60 over 200 halted the first run for that reason; the 203 battles it fought are kept on a rerun.
 # The team thread reads claude/pc-team-learners-results.
 #   ./queue.sh run pc-team-learners        (or  .\queue.ps1 run pc-team-learners)
 # Run it from master (one bench queue at a time, RoboRumble workers at 0):
@@ -29,12 +33,12 @@ tltbl | rm -f ${OUT}/team-learners-tbl.md; mvn -q exec:java "-Dexec.args=@work/t
   watch: battles=288
   stop: fails 10
   stop: stall 30m
-  stop: skips 60 over 200
+  stop: skips 500 over 200
 tlaa | rm -f ${OUT}/team-learners-aa.md; mvn -q exec:java "-Dexec.args=@work/team-learners-aa.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-learners-aa.md
   after: tltbl
   watch: battles=288
   stop: fails 10
   stop: stall 30m
-  stop: skips 60 over 200
+  stop: skips 500 over 200
 tlpr | test -s ${OUT}/team-learners-tbl.md && test -s ${OUT}/team-learners-aa.md && bash tools/open_results_pr.sh claude/pc-team-learners-results "Team: BREAK on the learner teams" $(ls ${OUT}/team-learners-*.md 2>/dev/null | grep -v smoke)
   after: tlaa
