@@ -69,6 +69,14 @@ public final class TeamSurfPrice implements WavePricer {
 
     /** Whether the class's views hold at least {@code min} samples, so the price is worth using. */
     @Override
+    public void hit(EnemyShot s, Point2D.Double at, long now) {
+        Wave w = waves.get(s);
+        if (w == null) return;
+        w.hitByBullet = true;
+        controller(s.shooter).logBulletHit(w, at, round, now);
+    }
+
+    @Override
     public boolean ready(EnemyShot s, int min) {
         MoveController c = byClass.get(classOf(s.shooter));
         if (c == null) return false;

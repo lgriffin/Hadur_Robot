@@ -19,6 +19,9 @@ public interface WavePricer {
     /** Lets the waves that have passed {@code me} by {@code now} be learned from. */
     void tick(long now, Point2D.Double me);
 
+    /** Shot {@code s} hit Hadur at {@code at} on tick {@code now}. */
+    void hit(EnemyShot s, Point2D.Double at, long now);
+
     /** Whether the shooter's class holds at least {@code min} learned waves. */
     boolean ready(EnemyShot s, int min);
 

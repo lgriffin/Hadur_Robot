@@ -139,8 +139,11 @@ public class MeleeController {
      * {@code bulletHit}, {@code hitByBullet} and {@code died} handlers below leave it alone;
      * the {@code on...} handlers feed it themselves, for a melee brain on its own.
      */
+    private WavePricer pricer;
+
     /** TMODE-74: the team dodge's wave pricer (null: none). */
     public void setWavePricer(WavePricer p) {
+        pricer = p;
         mover.setWavePricer(p);
     }
 
@@ -346,6 +349,10 @@ public class MeleeController {
         OpponentStats stats = book.get(name);
         double damage = Rules.getBulletDamage(power);
         EnemyInfo shooter = tracker.get(name);
+        if (onTeam && pricer != null) {
+            EnemyShot hitShot = match(name, power, me, now);
+            if (hitShot != null) pricer.hit(hitShot, me, now);
+        }
         if (!onTeam) {
             // MMOVE-26: what the surfer saw of the shot that hit, for the MH record. The shot is
             // matched first: a dead shooter's bullet still flies, and its shot is still tracked.
