@@ -1,0 +1,2 @@
+oog.nano.Caligula 1.15 | lines2r | oog.nano.Caligula_1.15.jar
+demetrix.nano.SledgeHammer 0.22 | lines2r | demetrix.nano.SledgeHammer_0.22.jar
