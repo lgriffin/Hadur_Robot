@@ -1,0 +1,40 @@
+# battle: team
+# Team: BREAK on the learner teams (TMODE-67 entries, BENCH-533), read on the PC clock and constant.
+# Team thread: team-only, duel and melee untouched (the arm acts in the team movement pull only, in the six learner teams' table entries).
+#   tbl     master with BREAK and GANG added to the table entries of OgiTeam, CombatTeam, FirestarterTeam, ShadowTeam, XmenTeam, AlephTeam (tmbrklrn)
+#   aa      master's A/A copy
+#   bb      master: the baseline both arms are paired against
+# Screen: tbl and aa against bb on the six teams, 24 fresh seeds from 4350000, 12 rounds. tbl beats master when its paired share
+#   difference has its 95% low end above zero on the pooled field or on a team, and aa (master's copy) reads level with bb.
+# Why it should win: these six teams hold 50 + 34 + 36 + 28 + 22 + 31 = 201 of the 616 share points master gives away (ledger C11,
+#   cause (a)): their guns learn and kill our members (Ogi survival 24%, Combat 57%, Firestarter 50%). The same break-off, a member with
+#   two enemies inside 250 px stepping 220 px away from them, HELD on Polylunar on the PC (+5.9 +- 3.3 and +4.5 +- 2.5 share points
+#   v the build without it, 24 seeds) and read nothing on Nightmare (+0.3 .. +0.9), ImpactTeam and TeamDeathTeam (+0.3 +- 1.0). No cloud
+#   lead for the learner teams yet: the cloud screen (`bl`) is crawling under box restarts, 13 of 144 battles done, so this card is the
+#   screen. Credit needs both arms' pooled low end above zero and the A/A copy level.
+# Size: 3 x 144 battles (tbl, aa, bb paired): about 430 battles, about 1 hour at the team rate. It resumes where it stopped.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
+# battle in 30 minutes, or 60+ skipped turns a battle over the last 200.
+# The team thread reads claude/pc-team-learners-results.
+#   ./queue.sh run pc-team-learners        (or  .\queue.ps1 run pc-team-learners)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+tlprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in tbl aa bb; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-learners-tbl.md ${OUT}/team-learners-aa.md && mkdir -p work && rm -rf work/team-learners-"$V"-* && rm -f work/team-learners-*.args && ./fetch-opponents.sh --set plans/team-learners-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmbrklrn && for a in tbl aa; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" plans/team-learners-screen.args > work/team-learners-$a.args || exit 1; done && for a in tbl aa bb; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
+tltbl | rm -f ${OUT}/team-learners-tbl.md; mvn -q exec:java "-Dexec.args=@work/team-learners-tbl.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-learners-tbl.md
+  after: tlprep
+  watch: battles=288
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tlaa | rm -f ${OUT}/team-learners-aa.md; mvn -q exec:java "-Dexec.args=@work/team-learners-aa.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-learners-aa.md
+  after: tltbl
+  watch: battles=288
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tlpr | test -s ${OUT}/team-learners-tbl.md && test -s ${OUT}/team-learners-aa.md && bash tools/open_results_pr.sh claude/pc-team-learners-results "Team: BREAK on the learner teams" $(ls ${OUT}/team-learners-*.md 2>/dev/null | grep -v smoke)
+  after: tlaa

@@ -1,0 +1,31 @@
+# PC card pc-team-learners (BENCH-533): the screen, arm @A@ (tbl, master with BREAK on the learner teams, or aa, master's A/A copy) on the six learner teams, 24 seeds from 4350000, 12 rounds, against bb (master). Template: the card's prep writes the work copy with @V@ and @A@.
+--team
+true
+--seeds
+24
+--seed-base
+4350000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+auto
+--set
+plans/team-learners-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@@A@.jar
+--robot
+hadur117.HadurTeam @V@@A@
+--member
+hadur117.Hadur
+--out
+work/team-learners-@V@-@A@
+--report
+../docs/bench/local/team-learners-@A@.md
+--baseline
+bisect/hadur117.HadurTeam_@V@bb.jar
+--baseline-robot
+hadur117.HadurTeam @V@bb
