@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 918 of 918 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 920 of 920 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1193,6 +1193,11 @@ traceability check reads. 918 of 918 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">MGUN-35</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the sequence switch is on (<code>EnemyHistory.SEQ_AIM</code>, off on master), off a team, the melee gun&#x27;s situations shall carry the opponent&#x27;s speed (over 8) and turn per tick (over 10 degrees, within 1 either way) at the scan in force at the situation and at the scans in force 4, 8 and 12 ticks before it (0 where none is), so that a robot in the middle of a speed change matches past situations with the same change.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/EnemyHistory.html" title="hadur117.core.melee.EnemyHistory">EnemyHistory</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/EnemyHistorySeqTest.java">EnemyHistorySeqTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MGUN-40">
+<div class="req-head"><span class="rid">MGUN-40</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the flat search switch is on (<code>EnemyHistory.FLAT_SEARCH</code>, off on master), the melee gun shall find an opponent&#x27;s nearest situations by scanning the last 2,000 committed situations packed end to end, by the same weighted squared distance as the k-d tree and keeping the oldest among equals, so that it returns the tree&#x27;s neighbours (an exact tie at the k-th place may settle on another point) at a cost that does not grow as the attributes pile onto a few values.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/EnemyHistory.html" title="hadur117.core.melee.EnemyHistory">EnemyHistory</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/EnemyHistoryFlatTest.java">EnemyHistoryFlatTest.java</a></dd></dl>
 </article>
 <h2 id="group-MMEM">Melee memory</h2>
 <article class="req-card" id="MMEM-1">
@@ -3271,6 +3276,11 @@ traceability check reads. 918 of 918 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-537</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lines-zb</code> card ([<code>hadur-bench/plans/pc-lines-zb.queue</code>](../../hadur-bench/plans/pc-lines-zb.queue)): a test of the aim pair with the ported bullet power, <code>mov.ref=1,mov.ref-aim=1,mov.ref-pow=1</code> (<code>plans/lineszb-ln-lines.txt</code>), laid over master&#x27;s own lines, on a twelfth set of six robots with no reference line (<code>panel-lines-zb.txt</code>), in which master (<code>c</code>), its A/A copy (<code>aa</code>) and the line jar (<code>ln</code>) fight them for 24 seeds from 4120000 without truth logs, after the live-match check, with a skip stop that counts the line arm alone and a read that needs 22 of 24 battles in each arm and robot cell, and a per-robot read of the line arm against <code>c</code> and against <code>aa</code> goes into a results PR beside each arm&#x27;s skipped turns on each robot against the limit of 60.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZBPlanTest.java">PcLinesZBPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-538">
+<div class="req-head"><span class="rid">BENCH-538</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-melee-fast</code> card ([<code>hadur-bench/plans/pc-melee-fast.queue</code>](../../hadur-bench/plans/pc-melee-fast.queue)): run after <code>pc-melee-on</code> and <code>pc-melee-seq</code> on the same release, it adds <code>pc-melee-seq</code>&#x27;s arm with the flat neighbour search (<code>mcrowd,mtdmg,mwall,mseq,mflat</code>, <code>mcdwwqsqfx</code>) on their 46 melee census fields x 8 seeds (from 3400, 35 rounds), read with <code>tools/melee_s0.py</code> against <code>mcdw</code> and against <code>mcdwwqsq</code> battle for battle (<code>--gain 0.3</code>), and with <code>tools/melee_skip_read.py</code> for all five arms, ending in a results PR on <code>claude/pc-melee-fast-results</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMeleeFastPlanTest.java">PcMeleeFastPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-469">
 <div class="req-head"><span class="rid">BENCH-469</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
