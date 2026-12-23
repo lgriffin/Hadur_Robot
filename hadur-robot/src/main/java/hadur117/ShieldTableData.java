@@ -2477,6 +2477,12 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gtf.robocode.Strafer 2.1.1", // +1.4
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Fuzzer 1.0.1", // +0.9
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tobe.mini.Charon 0.9", // +0.6
+            // pc-lines-t (BENCH-523, PR #2494): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 13 to 15 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rdt.Wraith.Wraith 0.3", // +3.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kinsen.melee.Angsaichmophobia 1.8c", // +2.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 labg.Cataclysm 2.05", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mc2.enemy.Original 0.9", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 acid.Bl4ck 1.0", // +0.6
         };
     }
 }
