@@ -2552,10 +2552,9 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.nano.Grofvuil 0.2", // +0.3
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 is.fon.rs.Kamikaza 1.0", // +0.2
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 agrach.RobotSlayer 1.0", // +0.2
-            // pc-lines2-a (BENCH-532, PR #2524): the same line on six robots at 99.5 and above; 24 PC seeds over master and its A/A copy with the 95% low end above 0
+            // pc-lines2-a (BENCH-532, PR #2524): the same line on five robots at 99.5 and above (Walls 1.0 held too and waits on a re-recorded replay fixture); 24 PC seeds over master and its A/A copy with the 95% low end above 0
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 maribo.melee.BMV 0.1", // +0.7
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ao.T100 0.9", // +0.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Walls 1.0", // +0.4
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 robar.nano.Mosquito 1.1", // +0.3
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 maye.SlashBot 1.0", // +0.3
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 traker.Eraser 1", // +0.2
