@@ -124,11 +124,15 @@ class RefDriveSeamTest {
 
     @Test
     @Tag("REF-25")
+    @Tag("REF-26")
     @DisplayName("mov.ref-body=1 with the pair keeps this duel's own drive on the body while the reference aim plays; without the pair it does nothing")
     void ownBodyUnderTheReferenceAim() {
         HadurCore on = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-body=1 a.B"), 1);
         assertTrue(on.duel().refKeepBody(), "the pair with the body knob: own body");
         assertTrue(on.duel().refAim(), "the reference aim still fires");
+        assertFalse(on.duel().refBodyShield(), "value 1: the ported shield does not own the body");
+        HadurCore two = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-body=2 a.B"), 1);
+        assertTrue(two.duel().refBodyShield(), "value 2: the ported shield owns the body while it shields");
         HadurCore noAim = run(List.of("config: mov.ref=1,mov.ref-body=1 a.B"), 1);
         assertFalse(noAim.duel().refKeepBody(), "without the aim the knob is inert");
         HadurCore off = run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1);

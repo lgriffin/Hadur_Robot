@@ -1,0 +1,13 @@
+ar.horizon.Horizon 1.2.2 | lines3sg | ar.horizon.Horizon_1.2.2.jar
+arthord.micro.Apoptygma 0.4 | lines3sg | arthord.micro.Apoptygma_0.4.jar
+pe.SandboxLump 1.52 | lines3sg | pe.SandboxLump_1.52.jar
+pez.mini.Tityus 0.9.1 | lines3sg | pez.mini.Tityus_0.9.1.jar
+sheldor.micro.EpeeistDC 3.0 | lines3sg | sheldor.micro.EpeeistDC_3.0.jar
+slugzilla.Basilisk 3.9 | lines3sg | slugzilla.Basilisk_3.9.jar
+stelo.PastFuture 2.3.2 | lines3sg | stelo.PastFuture_2.3.2.jar
+tjk.deBroglie rev0108 | lines3sg | tjk.deBroglie_rev0108.jar
+xander.cat.XanderCat 12.9 | lines3sg | xander.cat.XanderCat_12.9.jar
+ags.polished.PolishedRuby 1 | lines3sg | ags.polished.PolishedRuby_1.jar
+non.mega.NaN 0.1 | lines3sg | non.mega.NaN_0.1.jar
+tobe.Relativity 3.9 | lines3sg | tobe.Relativity_3.9.jar
+zyx.nano.EscherichiaColi 1.0 | lines3sg | zyx.nano.EscherichiaColi_1.0.jar

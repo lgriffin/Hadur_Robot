@@ -1,0 +1,33 @@
+# battle: melee
+# Melee: the speed sequence and wall drop again, with the melee gun's neighbour search made flat (MGUN-40 over
+# MGUN-35 + MGUN-34, MGUN-31 + MGUN-32 and the MGUN-33 cache, BENCH-538). Melee off a team only: nothing here
+# reaches 1v1 or team play.
+# Why it should win: pc-melee-seq scored mcdwwqsq +0.30 +-0.17 APS over mcdw but failed the skip bar (68.3 skips a
+# battle against 45.2, +51%), the rise late in a battle (1.95 a round from round 25 against 0.65). The cause: each
+# opponent's situation store fills to its 2,000 cap only around rounds 15-20, so every neighbour search gets dearer
+# through the battle, and the 8 speed-sequence attributes make each search about 1.7x dearer (cloud timing, rounds
+# 28+: 86 us against 50 on master). MGUN-40 scans the same points packed end to end and finds the same neighbours:
+# rounds 28+ 39 us a search, ticks over 1 ms 1.5% against 3.7% (master 3.0%). The score should stay at mcdwwqsq's.
+#   mcdwwqsqfx  mcrowd,mtdmg,mwall,mseq,mflat: pc-melee-seq's arm with the flat search
+# Runs AFTER pc-melee-on and pc-melee-seq on the same release: it reuses their aa, bb, mcdw and mcdwwqsq battles
+# (46 census fields x 8 seeds, 3401-3408) and adds mcdwwqsqfx on the same fields and seeds (368 battles). Prep stops
+# unless all four are there. Three reads: mcdwwqsqfx against mcdw battle for battle (--gain 0.3), against mcdwwqsq
+# (the same aim, so level: read at --gain 0, its paired APS should sit within its interval of 0 and its
+# PASS/FAIL line is not the card's verdict), and skipped turns by round for all five arms.
+# Verdict: mcdwwqsqfx passes against mcdw at +0.3 census APS with the 95% low end above 0, Hadur's share of others
+# outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower and skips no more than 20%
+# over mcdw's (melee_s0.py's BENCH-287 rule, read against mcdw).
+# The card ends in a results PR on claude/pc-melee-fast-results whatever the verdict.
+#   ./queue.sh run pc-melee-fast        (or  .\queue.ps1 run pc-melee-fast)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+fastprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mcdw mcdwwqsq; do test -d work/melee-on-"$V"-$a || { echo "run pc-melee-on and pc-melee-seq first ($a missing for $V)"; exit 1; }; done && rm -f bisect/hadur117.Hadur_"$V"mcdwwqsqfx.jar && bash ./build-ablation.sh mcrowd,mtdmg,mwall,mseq,mflat && test -f bisect/hadur117.Hadur_"$V"mcdwwqsqfx.jar && mkdir -p work && sed -e "s:melee-on-@A@.md:melee-fast-arm.md:" -e "s/@V@/$V/g" -e "s/@A@/mcdwwqsqfx/g" -e "s/@C@/$C/g" plans/melee-on.args > work/melee-fast-mcdwwqsqfx.args && rm -f ${OUT}/melee-fast-*.md && mvn -q compile
+fastarm | mvn -q exec:java "-Dexec.args=@work/melee-fast-mcdwwqsqfx.args"
+  after: fastprep
+fastread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-on-"$V" && { python3 tools/melee_s0.py screen "$W"-mcdw --arm mcdwwqsqfx="$W"-mcdwwqsqfx --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-fast-read.md --title "Melee: flat neighbour search with speed sequence and wall drop, against crowd aim and target weight (MGUN-40), $V" || true; } && { python3 tools/melee_s0.py screen "$W"-mcdwwqsq --arm mcdwwqsqfx="$W"-mcdwwqsqfx --census melee-census-317.txt --seeds 8 --gain 0 --survival-slack 1 --out ${OUT}/melee-fast-same.md --title "Melee: flat neighbour search against the tree search, same aim (MGUN-40), $V" || true; } && python3 tools/melee_skip_read.py --same-battles --out ${OUT}/melee-fast-skips.md aa="$W"-aa bb="$W"-bb mcdw="$W"-mcdw mcdwwqsq="$W"-mcdwwqsq mcdwwqsqfx="$W"-mcdwwqsqfx && test -s ${OUT}/melee-fast-read.md && test -s ${OUT}/melee-fast-same.md && test -s ${OUT}/melee-fast-skips.md
+  after: fastarm
+fastpr | bash tools/open_results_pr.sh claude/pc-melee-fast-results "Melee: flat neighbour search for the speed sequence (MGUN-40)" ${OUT}/melee-fast-read.md ${OUT}/melee-fast-same.md ${OUT}/melee-fast-skips.md $(ls ${OUT}/melee-fast-arm.md 2>/dev/null)
+  after: fastread

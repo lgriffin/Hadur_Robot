@@ -444,6 +444,15 @@ public final class DuelController {
         return refLive() && refBodyOn;
     }
 
+    /**
+     * REF-26: whether the ported shield owns the body on the ticks it shields, beside {@link #refKeepBody()}.
+     *
+     * @return true when {@code mov.ref-body=2} is set and the reference drive plays
+     */
+    public boolean refBodyShield() {
+        return refKeepBody() && refBodyShield;
+    }
+
     public boolean refPow() {
         return refAim() && refPowOn;
     }
@@ -555,6 +564,7 @@ public final class DuelController {
         refPlanOn = false;
         refYieldOn = false;
         refBodyOn = false;
+        refBodyShield = false;
     }
 
     /**
@@ -1568,6 +1578,8 @@ public final class DuelController {
     private boolean refYieldOn;
     /** REF-25: this duel keeps the body under the reference aim. */
     private boolean refBodyOn;
+    /** REF-26: the ported shield owns body and gun on the ticks it shields. */
+    private boolean refBodyShield;
     /** REF-18: whether shield mode gave this tick's orders. */
     private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
@@ -2196,6 +2208,7 @@ public final class DuelController {
         ghostOn = false;
         refOn = false;
         refBodyOn = false;
+        refBodyShield = false;
         refYieldBattle = false;
         refAimOn = false;
         refPowOn = false;
@@ -2331,6 +2344,7 @@ public final class DuelController {
         refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false) && c.get(Knob.MOV_REF_YIELD, 0) < 2;
         refYieldBattle = refOn && c.get(Knob.MOV_REF_YIELD, 0) >= 2;
         refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
+        refBodyShield = refBodyOn && c.get(Knob.MOV_REF_BODY, 0) >= 2;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
