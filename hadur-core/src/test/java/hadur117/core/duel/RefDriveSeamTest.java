@@ -121,4 +121,17 @@ class RefDriveSeamTest {
         HadurCore none = run(List.of("config: mov.ref=1 a.B", "config: mov.ref-yield=2 a.B"), 1);
         assertTrue(none.duel().refDrive(), "not shield-listed: the drive plays");
     }
+
+    @Test
+    @Tag("REF-25")
+    @DisplayName("mov.ref-body=1 with the pair keeps this duel's own drive on the body while the reference aim plays; without the pair it does nothing")
+    void ownBodyUnderTheReferenceAim() {
+        HadurCore on = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-body=1 a.B"), 1);
+        assertTrue(on.duel().refKeepBody(), "the pair with the body knob: own body");
+        assertTrue(on.duel().refAim(), "the reference aim still fires");
+        HadurCore noAim = run(List.of("config: mov.ref=1,mov.ref-body=1 a.B"), 1);
+        assertFalse(noAim.duel().refKeepBody(), "without the aim the knob is inert");
+        HadurCore off = run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1);
+        assertFalse(off.duel().refKeepBody(), "no knob, no change");
+    }
 }
