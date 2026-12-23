@@ -32,11 +32,37 @@ public final class EnemyHistory {
      */
     public static final boolean CROWD_AIM = false;
     static final int CROWD_DIMENSIONS = 10;
-    static final int DIMENSIONS = CROWD_AIM ? 5 + CROWD_DIMENSIONS : 5;
-    /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's). */
-    static final double[] WEIGHTS = CROWD_AIM
-        ? new double[]{1.0, 1.5, 1.2, 0.8, 1.0, 1.0, 0.7, 0.7, 1.0, 0.5, 0.8, 0.6, 0.6, 0.6, 0.6}
-        : new double[]{1.0, 1.5, 1.2, 0.8, 1.0};
+    /**
+     * MGUN-35 (off): the opponent's own recent speed and turning join the attributes, off a team: its
+     * speed and turn per tick at the scans in force now and 4, 8 and 12 ticks ago, so situations match on
+     * the shape of a speed change as well as its state.
+     */
+    public static final boolean SEQ_AIM = false;
+    static final int SEQ_SAMPLES = 4;
+    static final int SEQ_GAP = 4;
+    static final int SEQ_DIMENSIONS = 2 * SEQ_SAMPLES;
+    static final int DIMENSIONS = 5 + (CROWD_AIM ? CROWD_DIMENSIONS : 0) + (SEQ_AIM ? SEQ_DIMENSIONS : 0);
+    /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's, then MGUN-35's). */
+    static final double[] WEIGHTS = weights();
+
+    private static double[] weights() {
+        double[] five = {1.0, 1.5, 1.2, 0.8, 1.0};
+        double[] crowd = {1.0, 0.7, 0.7, 1.0, 0.5, 0.8, 0.6, 0.6, 0.6, 0.6};
+        double[] w = new double[DIMENSIONS];
+        System.arraycopy(five, 0, w, 0, 5);
+        int at = 5;
+        if (CROWD_AIM) {
+            System.arraycopy(crowd, 0, w, at, CROWD_DIMENSIONS);
+            at += CROWD_DIMENSIONS;
+        }
+        if (SEQ_AIM) {
+            for (int k = 0; k < SEQ_SAMPLES; k++) {
+                w[at++] = 1.0;
+                w[at++] = 0.7;
+            }
+        }
+        return w;
+    }
     /** MGUN-31: the speed at the previous scan, and its time, for the acceleration. */
     private double prevSpeed = Double.NaN;
     private long prevSpeedTime = -1;
@@ -127,6 +153,7 @@ public final class EnemyHistory {
             prevSpeed = Math.abs(velocity);
             prevSpeedTime = time;
         }
+        if (SEQ_AIM) a = withSequence(a, time, heading, velocity, others == null);
         if (scans.size() >= MAX_SCANS) {
             scans.remove(0);
             pending = Math.max(0, pending - 1);
@@ -135,6 +162,44 @@ public final class EnemyHistory {
         while (pending < scans.size() - 1 && time - scans.get(pending).time >= HORIZON) {
             commit(pending++);
         }
+    }
+
+    /**
+     * MGUN-35: {@code a} followed by the speed (over 8) and turn per tick (over 10 degrees, within +-1) at the
+     * scan in force now and {@link #SEQ_GAP}, 2 and 3 gaps ago; 0 where no scan is in force, and all 0 on a
+     * team ({@code team}).
+     */
+    double[] withSequence(double[] a, long time, double heading, double velocity, boolean team) {
+        double[] out = java.util.Arrays.copyOf(a, a.length + SEQ_DIMENSIONS);
+        if (team) return out;
+        int at = a.length;
+        for (int k = 0; k < SEQ_SAMPLES; k++, at += 2) {
+            long when = time - (long) SEQ_GAP * k;
+            double v, h;
+            long t;
+            int i = scans.size() - 1;
+            if (k == 0) {
+                v = velocity;
+                h = heading;
+                t = time;
+            } else {
+                while (i >= 0 && scans.get(i).time > when) i--;
+                if (i < 0) continue;
+                v = scans.get(i).velocity;
+                h = scans.get(i).heading;
+                t = scans.get(i).time;
+            }
+            // The scan before the one in force gives its turn per tick.
+            int j = k == 0 ? scans.size() - 1 : i - 1;
+            double turn = 0;
+            if (j >= 0 && t > scans.get(j).time) {
+                turn = hadur117.core.physics.Angles.normalRelativeAngle(h - scans.get(j).heading)
+                    / (t - scans.get(j).time);
+            }
+            out[at] = Math.abs(v) / 8.0;
+            out[at + 1] = Math.max(-1, Math.min(1, turn / Math.toRadians(10)));
+        }
+        return out;
     }
 
     /** The attributes of the latest scan, or null before any. */

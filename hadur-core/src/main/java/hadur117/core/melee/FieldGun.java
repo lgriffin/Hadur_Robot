@@ -53,6 +53,19 @@ public class FieldGun {
      * gained +0.63 +- 0.18 APS over 184 census pairs (docs/findings-ledger.md).
      */
     public static final boolean DAMAGE_TARGETS = false;
+    /**
+     * MGUN-34: off a team, a solution whose played-forward path left the field before the bullet
+     * reached it gets no weight, while at least one of that opponent's solutions stayed inside;
+     * otherwise every path is clamped to the walls as before. Off on master.
+     */
+    public static final boolean WALL_PATHS = false;
+    /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
+    private boolean leftField;
+
+    /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
+    boolean leftField() {
+        return leftField;
+    }
     static final double ISOLATED_BOOST = 1.3;
     static final double SHOOTER_BOOST = 1.5;
     static final long SHOOTER_WINDOW = 200;
@@ -221,12 +234,24 @@ public class FieldGun {
             }
             double total = 0;
             double[] w = new double[near.size()];
+            Point2D.Double[] at = new Point2D.Double[near.size()];
+            boolean wallPaths = WALL_PATHS && !onTeam;
+            boolean[] left = wallPaths ? new boolean[near.size()] : null;
+            boolean anyInside = false;
             for (int i = 0; i < near.size(); i++) {
-                w[i] = 1.0 / (0.01 + near.get(i).distance);
+                at[i] = playForward(me, e, near.get(i).value, power, now);
+                if (wallPaths) {
+                    left[i] = leftField;
+                    anyInside |= !leftField;
+                }
+            }
+            for (int i = 0; i < near.size(); i++) {
+                w[i] = wallPaths && anyInside && left[i] ? 0 : 1.0 / (0.01 + near.get(i).distance);
                 total += w[i];
             }
             for (int i = 0; i < near.size(); i++) {
-                Point2D.Double p = playForward(me, e, near.get(i).value, power, now);
+                if (w[i] == 0) continue;
+                Point2D.Double p = at[i];
                 out.add(new Solution(e.name, DiaUtils.absoluteBearing(me, p), tolerance(me, p),
                     weight * w[i] / total, power, p));
             }
@@ -373,11 +398,13 @@ public class FieldGun {
         // TIME-12: one offset buffer and plain coordinates; the point is built once, at the end.
         double[] o = new double[2];
         boolean moved = false;
+        leftField = false;
         double px = 0, py = 0;
         for (int tick = 1; tick <= EnemyHistory.HORIZON + MAX_AGE; tick++) {
             EnemyHistory.offset(t, elapsed + tick, o);
             double x = e.location.x + o[0] * sin + o[1] * cos;
             double y = e.location.y + o[0] * cos - o[1] * sin;
+            if (x < 18 || x > field.width - 18 || y < 18 || y > field.height - 18) leftField = true;
             px = DiaUtils.limit(18, x, field.width - 18);
             py = DiaUtils.limit(18, y, field.height - 18);
             moved = true;
