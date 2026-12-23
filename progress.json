@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-learners",
- "updated": 1798048410.203711,
+ "updated": 1798049318.027935,
  "steps": {
   "tlprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 142,
+   "end": "2026-12-23T17:55:52"
   },
   "tltbl": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-23T17:55:52"
   },
   "tlaa": {
    "status": "pending"
@@ -15,5 +19,49 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tltbl",
+   "started": 1798048552.306753,
+   "updated": 1798049318.0211103,
+   "elapsed": 765.7143573760986,
+   "expected": 288,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 72,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 338.5074310062699,
+   "eta": 2297.143072128296,
+   "fraction": 0.25,
+   "last_battle_age": 15.346007823944092,
+   "rules": [
+    {
+     "rule": "fails 10",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 72"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    },
+    {
+     "rule": "skips 60 over 200",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "72 of 200 battles to read"
+    }
+   ],
+   "skips_mean": 289.77777777777777,
+   "skips_last100": 289.77777777777777
+  }
+ ]
 }
