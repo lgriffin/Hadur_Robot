@@ -31,6 +31,8 @@
 #          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. Off on master. Suffix dw.
 #   mwall  MGUN-34: off a team, melee gun solutions whose played-forward path leaves the field get no
 #          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
+#   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
+#          and 12 ticks back join the melee gun's situations. Off on master. Suffix sq.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
