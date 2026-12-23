@@ -1,0 +1,3 @@
+sigterm.Sigterm 1.0 | lines3 | sigterm.Sigterm_1.0.jar
+mld.jdc.nano.LittleBlackBook 1.0 | lines3 | mld.jdc.nano.LittleBlackBook_1.0.jar
+synapse.Geomancy 15 | lines3 | synapse.Geomancy_15.jar
