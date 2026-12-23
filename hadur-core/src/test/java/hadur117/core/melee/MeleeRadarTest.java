@@ -44,6 +44,32 @@ class MeleeRadarTest {
     }
 
     @Test
+    @Tag("MRADAR-4")
+    void sweepSwitchTurnsTowardTheStalestWithFourOrMore() {
+        EnemyTracker tracker = new EnemyTracker();
+        // Everyone seen; the stalest is anticlockwise and 6 ticks old at tick 6.
+        scan(tracker, "west", 100, 300, 100, 0);
+        scan(tracker, "a", 700, 300, 100, 5);
+        scan(tracker, "b", 400, 600, 100, 5);
+        scan(tracker, "c", 400, 50, 100, 5);
+        MeleeRadar radar = new MeleeRadar();
+        assertEquals(Double.NEGATIVE_INFINITY, radar.radarTurn(pt(400, 300), 0, tracker, 4, null, 6, true));
+        assertEquals(Double.POSITIVE_INFINITY, new MeleeRadar().radarTurn(pt(400, 300), 0, tracker, 4, null, 6, false));
+    }
+
+    @Test
+    @Tag("MRADAR-4")
+    void sweepSwitchSpinsWhileTheStalestIsOverdue() {
+        EnemyTracker tracker = new EnemyTracker();
+        scan(tracker, "west", 100, 300, 100, 0);
+        scan(tracker, "a", 700, 300, 100, 5);
+        scan(tracker, "b", 400, 600, 100, 5);
+        scan(tracker, "c", 400, 50, 100, 5);
+        // At tick 11 the stalest scan is 11 ticks old, past SWEEP_STALE: spin.
+        assertEquals(Double.POSITIVE_INFINITY, new MeleeRadar().radarTurn(pt(400, 300), 0, tracker, 4, null, 11, true));
+    }
+
+    @Test
     @Tag("MRADAR-1")
     void everyOpponentIsScannedAtLeastOnceEveryEightTicks() {
         Map<String, java.awt.geom.Point2D.Double> layouts[] = new Map[] {
