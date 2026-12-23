@@ -11,6 +11,7 @@ import hadur117.core.world.EnemyShot;
 import java.awt.geom.Point2D;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.function.Consumer;
 import java.util.Map;
 
 /**
@@ -28,8 +29,16 @@ public final class TeamSurfPrice implements WavePricer {
     private final Map<EnemyShot, Wave> waves = new IdentityHashMap<>();
     private int round;
 
+    /** TMODE-74d: where a sample line goes for each hit on a member, or null (measurement only). */
+    private final Consumer<String> sampleLog;
+
     public TeamSurfPrice(BattleField field) {
+        this(field, null);
+    }
+
+    public TeamSurfPrice(BattleField field, Consumer<String> sampleLog) {
         this.field = field;
+        this.sampleLog = sampleLog;
         this.predictor = new MovementPredictor(field);
     }
 
@@ -47,7 +56,17 @@ public final class TeamSurfPrice implements WavePricer {
     }
 
     private MoveController controller(String shooter) {
-        return byClass.computeIfAbsent(classOf(shooter), k -> new MoveController(field, predictor));
+        return byClass.computeIfAbsent(classOf(shooter), k -> {
+            MoveController c = new MoveController(field, predictor);
+            if (sampleLog != null) {
+                c.setSampleSink(v -> {
+                    StringBuilder b = new StringBuilder("PS,").append(k);
+                    for (double x : v) b.append(',').append(Math.round(x * 1e5) / 1e5);
+                    sampleLog.accept(b.toString());
+                });
+            }
+            return c;
+        });
     }
 
     /** Registers shot {@code s}, fired while Hadur was in state {@code at} (null: not priced). */

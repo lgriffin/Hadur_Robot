@@ -299,7 +299,8 @@ public final class HadurCore {
             if (melee == null) {
                 BattleField field = new BattleField(facts.width(), facts.height());
                 melee = new MeleeController(field, new EnemyTracker(field));
-                if (TeamModes.WAVE_PORT > 0) melee.setWavePricer(new hadur117.core.teamport.TeamSurfPrice(field));
+                if (TeamModes.WAVE_PORT > 0 || TeamModes.PORT_LOG) melee.setWavePricer(new hadur117.core.teamport.TeamSurfPrice(field,
+                    TeamModes.PORT_LOG ? telemetry::emit : null));
             }
             this.world = melee.tracker;
             this.meleeSeam = new MeleeSeam(this, melee, meleeMemory, archive.writes(RoleId.MELEE), stats);

@@ -155,6 +155,8 @@ public final class TeamModes {
      * {@link #WAVE_PORT_MIN} broken waves. Off in the shipped build (ablation tmport).
      */
     public static final int WAVE_PORT = 0;
+    /** TMODE-74d: log each hit on a member as a PS sample line (the seed table's source); measurement only. */
+    public static final boolean PORT_LOG = false;
     public static final double WAVE_PORT_FAR = 600;
     public static final int WAVE_PORT_MIN = 20;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */

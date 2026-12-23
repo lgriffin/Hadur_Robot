@@ -104,7 +104,7 @@ final class TeamDodge {
             live.put(s, Boolean.TRUE);
             if (profiles.containsKey(s)) continue;
             MinimumRiskMovement.Wave made = maker.apply(s);
-            if (TeamModes.WAVE_PORT > 0 && price != null) {
+            if ((TeamModes.WAVE_PORT > 0 || TeamModes.PORT_LOG) && price != null) {
                 RobotState at = pathOf == null ? null : at(pathOf, s);
                 price.register(s, at);
                 if (made != null) made.price = price;
