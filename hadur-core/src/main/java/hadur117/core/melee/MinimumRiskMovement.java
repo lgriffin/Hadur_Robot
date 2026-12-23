@@ -975,9 +975,17 @@ public class MinimumRiskMovement {
         double bestScore = Double.POSITIVE_INFINITY;
         if (timed) {
             double least = Double.POSITIVE_INFINITY;
-            for (int k = 0; k < picked.size(); k++) least = Math.min(least, score[k]);
             for (int k = 0; k < picked.size(); k++) {
-                if (score[picked.size() + k] < least) return LANE_SIDE && sideTo[k] != null ? sideTo[k] : v.me;
+                least = Math.min(least, hold && picked.get(k) == pool.size() - 1 ? score[k] * SWITCH_GAIN : score[k]);
+            }
+            for (int k = 0; k < picked.size(); k++) {
+                if (score[picked.size() + k] < least) {
+                    if (twoLeg && TWO_LEG_DRIVE) {
+                        firstLeg = null;
+                        secondLeg = null;
+                    }
+                    return LANE_SIDE && sideTo[k] != null ? sideTo[k] : v.me;
+                }
             }
         }
         for (int k = 0; k < picked.size(); k++) {
