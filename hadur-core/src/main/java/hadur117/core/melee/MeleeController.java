@@ -186,7 +186,7 @@ public class MeleeController {
         profiles.scanned(name, distance);
         if (shot != null) profiles.shotInferred(name, shot.power);
         book.get(name).recordScan(distance, velocity, info.turnRate());
-        gun.onScan(info, distance, time, EnemyHistory.CROWD_AIM && !scanOnTeam ? crowdAround(info) : null);
+        gun.onScan(info, distance, time, (EnemyHistory.CROWD_AIM || EnemyHistory.SEQ_AIM) && !scanOnTeam ? crowdAround(info) : null);
         waves.onScan(info, time);
         if (cross && !onTeam && mover.surfing()) crossHit(info, time);
     }

@@ -1,0 +1,32 @@
+# battle: melee
+# Melee: the opponent's own recent speed and turning in the melee gun's situations, with wall-crossing paths
+# dropped (MGUN-35 + MGUN-34, over MGUN-31 + MGUN-32 with the MGUN-33 cache, BENCH-523). Melee off a team only:
+# nothing here reaches 1v1 or team play.
+# Why it should win: at 250-350 px Hadur's crowd shots at robots changing speed (1-6 px a turn) hit 21.6% against
+# the leader's 37.9%, and no aim attribute, frame or speed scaling closed it. Matching on the target's own speed and
+# turn at the scans 0, 4, 8 and 12 ticks back, and dropping played-forward paths that run through a wall, lifted a
+# replay of 16,554 crowd shots from 30.6% to 32.0% (+1.34 +-0.32 points a battle, 19 of 24 up). On traced fields
+# with the leader seated, hits at 250-350 px rose 29.4% to 33.0% and on robots changing speed there 21.6% to 32.1%.
+# The cloud census against crowd aim and damage targets read +0.39 +-0.29 APS over 92 pairs.
+#   mcdwwqsq  mcrowd,mtdmg,mwall,mseq: crowd attributes, target weight, wall drop and the speed sequence
+# Runs AFTER pc-melee-on on the same release: it reuses that card's aa, bb and mcdw battles (46 census fields x
+# 8 seeds, 3401-3408) and adds mcdwwqsq on the same fields and seeds (368 battles). Prep stops unless all three are
+# there. Two reads: mcdwwqsq against mcdw battle for battle (the MGUN-34/35 question, --gain 0.3), and mcdwwqsq
+# against the mean of aa and bb (all four switches against master), with skipped turns by round for all four.
+# Verdict: mcdwwqsq passes against mcdw at +0.3 census APS with the 95% low end above 0, Hadur's share of others
+# outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower and skips no more than 20%
+# over mcdw's (melee_s0.py's BENCH-287 rule, read against mcdw).
+# The card ends in a results PR on claude/pc-melee-seq-results whatever the verdict.
+#   ./queue.sh run pc-melee-seq        (or  .\queue.ps1 run pc-melee-seq)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+seqprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && for a in aa bb mcdw; do test -s ${OUT}/melee-on-$a.md && test -d work/melee-on-"$V"-$a || { echo "run pc-melee-on first ($a missing for $V)"; exit 1; }; done && rm -f bisect/hadur117.Hadur_"$V"mcdwwqsq.jar && bash ./build-ablation.sh mcrowd,mtdmg,mwall,mseq && test -f bisect/hadur117.Hadur_"$V"mcdwwqsq.jar && mkdir -p work && sed -e "s/@V@/$V/g" -e "s/@A@/mcdwwqsq/g" -e "s/@C@/$C/g" plans/melee-on.args > work/melee-seq-mcdwwqsq.args && rm -f ${OUT}/melee-seq-*.md ${OUT}/melee-on-mcdwwqsq.md && mvn -q compile
+seqarm | mvn -q exec:java "-Dexec.args=@work/melee-seq-mcdwwqsq.args"
+  after: seqprep
+seqread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-on-"$V" && { python3 tools/melee_s0.py screen "$W"-mcdw --arm mcdwwqsq="$W"-mcdwwqsq --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-seq-read.md --title "Melee: speed sequence and wall drop over crowd aim and target weight (MGUN-35 + MGUN-34), $V" || true; } && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm mcdwwqsq="$W"-mcdwwqsq --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-seq-master.md --title "Melee: MGUN-31, 32, 34 and 35 against master, $V" || true; } && python3 tools/melee_skip_read.py --same-battles --out ${OUT}/melee-seq-skips.md aa="$W"-aa bb="$W"-bb mcdw="$W"-mcdw mcdwwqsq="$W"-mcdwwqsq && test -s ${OUT}/melee-seq-read.md && test -s ${OUT}/melee-seq-master.md && test -s ${OUT}/melee-seq-skips.md
+  after: seqarm
+seqpr | bash tools/open_results_pr.sh claude/pc-melee-seq-results "Melee: speed sequence and wall drop in the melee gun (MGUN-35 + MGUN-34)" ${OUT}/melee-seq-read.md ${OUT}/melee-seq-master.md ${OUT}/melee-seq-skips.md $(ls ${OUT}/melee-on-mcdwwqsq.md 2>/dev/null)
+  after: seqread

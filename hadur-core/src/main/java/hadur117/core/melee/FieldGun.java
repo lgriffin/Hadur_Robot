@@ -61,6 +61,11 @@ public class FieldGun {
     public static final boolean WALL_PATHS = false;
     /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
     private boolean leftField;
+
+    /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
+    boolean leftField() {
+        return leftField;
+    }
     static final double ISOLATED_BOOST = 1.3;
     static final double SHOOTER_BOOST = 1.5;
     static final long SHOOTER_WINDOW = 200;
