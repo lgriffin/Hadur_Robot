@@ -1,0 +1,8 @@
+# lines2 lock on 7 triple leaders (name | role | jar)
+cb.mega.RandomBot 1.0 | lines2l | cb.mega.RandomBot_1.0.jar
+pi.Dark 10 | lines2l | pi.Dark_10.jar
+timmit.mini.TimVA 0.43 | lines2l | timmit.mini.TimVA_0.43.jar
+lazarecki.mega.PinkerStinker 0.7 | lines2l | lazarecki.mega.PinkerStinker_0.7.jar
+florent.FloatingTadpole 1.2.6 | lines2l | florent.FloatingTadpole_1.2.6.jar
+gadsky.Gadsky 1.01 | lines2l | gadsky.Gadsky_1.01.jar
+arthord.MannyPacquiao Delta2 | lines2l | arthord.MannyPacquiao_Delta2.jar
