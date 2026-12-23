@@ -8,3 +8,9 @@
 17:37:08 livematch exit=0 in 520 s
 17:37:08 start lock
 17:37:08 watching lock: 4 stop rule(s)
+17:53:07 lock exit=0 in 958 s
+17:53:07 start gate
+17:53:08 gate exit=0 in 1 s
+17:53:08 start pr
+17:53:17 pr exit=0 in 8 s
+17:53:17 ALLDONE
