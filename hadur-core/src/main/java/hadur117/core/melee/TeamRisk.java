@@ -94,6 +94,8 @@ final class TeamRisk {
     static final double HOLD_RADIUS = 500;
     /** TMODE-69, HOLD: ticks of a round the members keep {@link #HOLD_RADIUS} before closing to the usual place. */
     static final long HOLD_TICKS = 400;
+    /** TMODE-70, SPREAD: the angle between members sharing a prey while the round is younger than {@link #HOLD_TICKS}. */
+    static final double OPEN_SPREAD = Math.toRadians(110);
 
     /**
      * TMODE-21, TMODE-22: the weight of a shot's one virtual bullet against a team that aims
@@ -246,7 +248,8 @@ final class TeamRisk {
                 : modes.contains(TeamModes.Mode.CLOSE) ? HUNT_CLOSE : HUNT_RADIUS;
             // TMODE-69: HOLD keeps the members out at HOLD_RADIUS while the round is young, so they close as a pack.
             if (modes.contains(TeamModes.Mode.HOLD) && now < HOLD_TICKS) radius = HOLD_RADIUS;
-            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius);
+            double spreadAngle = modes.contains(TeamModes.Mode.SPREAD) && now < HOLD_TICKS ? OPEN_SPREAD : PACK_SPREAD;
+            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius, spreadAngle);
             // TMODE-59: TIGHT, while it plays, draws the member to its place at full strength.
             double strength = tight(modes, TeamModes.TIGHT_ON) ? HUNT_TIGHT_PULL : HUNT_PULL;
             if (slot != null) return new Pull(slot, PACK_FLOOR, strength, false);
@@ -311,6 +314,12 @@ final class TeamRisk {
     /** As above, at {@code radius} from the prey. */
     static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
                                    List<Roster.Mate> mates, double radius) {
+        return huntSlot(me, name, enemies, now, mates, radius, PACK_SPREAD);
+    }
+
+    /** As above, with {@code between} radians between members that share a prey. */
+    static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
+                                   List<Roster.Mate> mates, double radius, double between) {
         List<Roster.Mate> sorted = new ArrayList<>(mates);
         sorted.sort((a, b) -> a.name.compareTo(b.name));
         List<Point2D.Double> pack = new ArrayList<>(mates.size() + 1);
@@ -342,7 +351,7 @@ final class TeamRisk {
             if (off < mine || (off == mine && m < self)) rank++;
         }
         int n = group.size();
-        double spread = Math.min(PACK_SPREAD, 2 * Math.PI / n);
+        double spread = Math.min(between, 2 * Math.PI / n);
         double angle = mean + (rank - (n - 1) / 2.0) * spread;
         return DiaUtils.project(t, angle, radius);
     }
