@@ -571,6 +571,11 @@ public class MeleeController {
         return c;
     }
 
+    /** MGUN-32 on or off for this brain's gun (tests of MGUN-1's weights off a team). */
+    void damageTargets(boolean on) {
+        gun.damageTargets(on);
+    }
+
     /** A shot left from {@code at} on {@code time} along {@code gunHeading}, at the last target. */
     public void shotFired(Point2D.Double at, long time, double gunHeading, double power) {
         shotFired(at, time, gunHeading, power, lastTarget);
