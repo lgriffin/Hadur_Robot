@@ -96,8 +96,11 @@ public final class EnemyHistory {
     }
 
     private final KdTree<float[]> tree = new KdTree<>(DIMENSIONS, TREE_LIMIT);
-    /** MGUN-40: the tree's points, the oldest overwritten first; searched only with {@link #FLAT_SEARCH}. */
-    private final double[][] flatAt = new double[TREE_LIMIT][];
+    /**
+     * MGUN-40: the tree's points packed end to end, {@link #DIMENSIONS} to a point, the oldest overwritten
+     * first; searched only with {@link #FLAT_SEARCH}.
+     */
+    private final double[] flatPacked = new double[TREE_LIMIT * DIMENSIONS];
     private final float[][] flatValue = new float[TREE_LIMIT][];
     private int flatCount;
     private int flatNext;
@@ -249,7 +252,7 @@ public final class EnemyHistory {
         float[] t = new float[points.size() * 3];
         for (int k = 0; k < points.size(); k++) System.arraycopy(points.get(k), 0, t, 3 * k, 3);
         tree.addPoint(s.attributes, t);
-        flatAt[flatNext] = s.attributes;
+        System.arraycopy(s.attributes, 0, flatPacked, flatNext * DIMENSIONS, DIMENSIONS);
         flatValue[flatNext] = t;
         flatNext = (flatNext + 1) % TREE_LIMIT;
         if (flatCount < TREE_LIMIT) flatCount++;
@@ -288,13 +291,15 @@ public final class EnemyHistory {
         int held = 0;
         int start = flatCount < TREE_LIMIT ? 0 : flatNext;
         for (int n = 0; n < flatCount; n++) {
-            int i = (start + n) % TREE_LIMIT;
-            double[] p = flatAt[i];
+            int i = start + n;
+            if (i >= TREE_LIMIT) i -= TREE_LIMIT;
+            double[] p = flatPacked;
+            int o = i * DIMENSIONS;
             double limit = held < k ? Double.POSITIVE_INFINITY : dist[0];
             double d = 0;
-            for (int a = 0; a < p.length && d < limit; a++) {
-                double diff = (p[a] - at[a]) * w[a];
-                if (!Double.isNaN(diff)) d += diff * diff;
+            for (int a = 0; a < DIMENSIONS && d < limit; a++) {
+                double diff = (p[o + a] - at[a]) * w[a];
+                if (diff == diff) d += diff * diff;
             }
             if (d >= limit) continue;
             if (held < k) {
