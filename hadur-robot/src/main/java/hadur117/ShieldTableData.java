@@ -2489,6 +2489,22 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 am.Miedzix 3.0", // +1.8
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 boe.Minerva 0.80", // +1.4
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds 1.1.3-A", // +0.7
+            // pc-lines-v (BENCH-525, PR #2504): the same line on two more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 17 to 19 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 supersample.SuperRamFire 1.0", // +1.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kms.Royal 0.15M", // +1.1
+            // pc-lines-w (BENCH-526, PR #2507): the same line on twelve robots at 98 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 18 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jw.Booring 1.11", // +1.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3_ATR 1.1", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mz.NanoGod 2.02", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.AntiRebel 1.1", // +1.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv301 1.1", // +1.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv400 1.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 csm.NthGeneration 0.04", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 joe.ADinosaur 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pa.Improved 1.1", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 uccc.Dorito 1.12", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3a 1.0", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.superstrike.SuperStrike 0.3", // +0.6
         };
     }
 }
