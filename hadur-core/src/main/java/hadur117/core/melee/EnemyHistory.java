@@ -41,6 +41,13 @@ public final class EnemyHistory {
     static final int SEQ_SAMPLES = 4;
     static final int SEQ_GAP = 4;
     static final int SEQ_DIMENSIONS = 2 * SEQ_SAMPLES;
+    /**
+     * MGUN-40 (off): the neighbour search runs over a flat list of the tree's points, the last
+     * {@link #TREE_LIMIT} situations, instead of the k-d tree. It finds the same k nearest by the same
+     * weighted distance (only an exact tie at the k-th place may settle on another point), at a cost that
+     * does not grow as the situations crowd onto a few values, as MGUN-35's speed and turn do late in a battle.
+     */
+    public static final boolean FLAT_SEARCH = false;
     static final int DIMENSIONS = 5 + (CROWD_AIM ? CROWD_DIMENSIONS : 0) + (SEQ_AIM ? SEQ_DIMENSIONS : 0);
     /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's, then MGUN-35's). */
     static final double[] WEIGHTS = weights();
@@ -89,6 +96,11 @@ public final class EnemyHistory {
     }
 
     private final KdTree<float[]> tree = new KdTree<>(DIMENSIONS, TREE_LIMIT);
+    /** MGUN-40: the tree's points, the oldest overwritten first; searched only with {@link #FLAT_SEARCH}. */
+    private final double[][] flatAt = new double[TREE_LIMIT][];
+    private final float[][] flatValue = new float[TREE_LIMIT][];
+    private int flatCount;
+    private int flatNext;
     private final List<Scan> scans = new ArrayList<>();
     /** Index of the first scan whose situation is not yet in the tree. */
     private int pending;
@@ -237,6 +249,10 @@ public final class EnemyHistory {
         float[] t = new float[points.size() * 3];
         for (int k = 0; k < points.size(); k++) System.arraycopy(points.get(k), 0, t, 3 * k, 3);
         tree.addPoint(s.attributes, t);
+        flatAt[flatNext] = s.attributes;
+        flatValue[flatNext] = t;
+        flatNext = (flatNext + 1) % TREE_LIMIT;
+        if (flatCount < TREE_LIMIT) flatCount++;
         version++;
         if (pool != null) pool.addPoint(s.attributes, t);
     }
@@ -249,12 +265,72 @@ public final class EnemyHistory {
         if (attributes == cachedAttributes && k == cachedK && version == cachedVersion) {
             return new ArrayList<>(cachedNear);
         }
-        List<KdTree.Entry<float[]>> near = tree.nearestNeighbor(attributes, Math.min(k, tree.size()), true);
+        List<KdTree.Entry<float[]>> near = FLAT_SEARCH
+            ? flatNearest(attributes, Math.min(k, tree.size()))
+            : tree.nearestNeighbor(attributes, Math.min(k, tree.size()), true);
         cachedAttributes = attributes;
         cachedK = k;
         cachedVersion = version;
         cachedNear = new ArrayList<>(near);
         return near;
+    }
+
+    /**
+     * MGUN-40: the {@code k} nearest of the flat list by the tree's weighted squared distance (NaN axes
+     * skipped), oldest first among equals. A point's sum stops once it reaches the k-th best, since it can
+     * then only tie, and the tree keeps a tie out too.
+     */
+    List<KdTree.Entry<float[]>> flatNearest(double[] at, int k) {
+        if (k <= 0) return new ArrayList<>();
+        double[] w = WEIGHTS;
+        double[] dist = new double[k];
+        int[] index = new int[k];
+        int held = 0;
+        int start = flatCount < TREE_LIMIT ? 0 : flatNext;
+        for (int n = 0; n < flatCount; n++) {
+            int i = (start + n) % TREE_LIMIT;
+            double[] p = flatAt[i];
+            double limit = held < k ? Double.POSITIVE_INFINITY : dist[0];
+            double d = 0;
+            for (int a = 0; a < p.length && d < limit; a++) {
+                double diff = (p[a] - at[a]) * w[a];
+                if (!Double.isNaN(diff)) d += diff * diff;
+            }
+            if (d >= limit) continue;
+            if (held < k) {
+                // A max-heap on distance: the worst kept is at 0.
+                int c = held++;
+                dist[c] = d;
+                index[c] = i;
+                while (c > 0 && dist[c] > dist[(c - 1) / 2]) {
+                    int q = (c - 1) / 2;
+                    swap(dist, index, c, q);
+                    c = q;
+                }
+            } else {
+                dist[0] = d;
+                index[0] = i;
+                int q = 0;
+                for (int c = 1; c < held; c = 2 * q + 1) {
+                    if (c + 1 < held && dist[c] < dist[c + 1]) c++;
+                    if (dist[q] >= dist[c]) break;
+                    swap(dist, index, q, c);
+                    q = c;
+                }
+            }
+        }
+        List<KdTree.Entry<float[]>> out = new ArrayList<>(held);
+        for (int n = 0; n < held; n++) out.add(new KdTree.Entry<>(dist[n], flatValue[index[n]]));
+        return out;
+    }
+
+    private static void swap(double[] d, int[] x, int a, int b) {
+        double t = d[a];
+        d[a] = d[b];
+        d[b] = t;
+        int u = x[a];
+        x[a] = x[b];
+        x[b] = u;
     }
 
     /** MGUN-33: the last query's answer, and the tree's version it was made on. */
