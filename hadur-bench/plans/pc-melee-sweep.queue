@@ -1,0 +1,33 @@
+# battle: melee
+# Melee: the radar turns to the opponent scanned longest ago with four or more opponents, in place of the spin
+# (MRADAR-4, BENCH-534). Nothing here reaches 1v1 play. The melee radar also turns a team member's radar, so a
+# team battle with four or more opponents left would see it too; this card reads melee only.
+# Why it should win: the top three melee robots all run their radar this way at every crowd size, where Hadur
+# spins (a full sweep every 8 ticks). On the cloud census it read +0.32 +-0.21 APS over 92 pairs (low end +0.10),
+# then +0.12 +-0.28 v the control and +0.18 +-0.29 v an A/A copy on fresh seeds; both runs pooled +0.22 +-0.18 over
+# 184 pairs. A steady lean the size of one cloud census's noise: 368 pairs an arm settle it. Traced, shots +3%
+# with the hit rate level (26.9% to 27.1%), so the gain is fresher scans and more shots, not a new aim.
+#   rsw msweep: MRADAR-4 on (spin again while the stalest scan is over 10 ticks old)
+# Arms on master as it is (MGUN-31 and MGUN-32 on since pc-melee-on): aa, bb (A/A copy) and rsw, on the 46 census
+# fields x 8 seeds (3411-3418), 368 battles an arm.
+# Verdict: rsw passes against the mean of aa and bb at +0.3 census APS with the 95% low end above 0, Hadur's share of
+# others outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower and skips no more
+# than 20% over aa's (melee_s0.py's BENCH-287 rule); the bb copy reads clean within +-0.25.
+# The card ends in a results PR on claude/pc-melee-sweep-results whatever the verdict.
+#   ./queue.sh run pc-melee-sweep        (or  .\queue.ps1 run pc-melee-sweep)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+swprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && rm -f bisect/hadur117.Hadur_"$V"aa.jar bisect/hadur117.Hadur_"$V"bb.jar bisect/hadur117.Hadur_"$V"rsw.jar && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh msweep && test -f bisect/hadur117.Hadur_"$V"aa.jar && test -f bisect/hadur117.Hadur_"$V"bb.jar && test -f bisect/hadur117.Hadur_"$V"rsw.jar && mkdir -p work && for a in aa bb rsw; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-sweep.args > work/melee-sweep-$a.args || exit 1; done && rm -f ${OUT}/melee-sweep-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+swaa | mvn -q exec:java "-Dexec.args=@work/melee-sweep-aa.args"
+  after: swprep
+swbb | mvn -q exec:java "-Dexec.args=@work/melee-sweep-bb.args"
+  after: swaa
+swrsw | mvn -q exec:java "-Dexec.args=@work/melee-sweep-rsw.args"
+  after: swbb
+swread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-sweep-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm rsw="$W"-rsw --census melee-census-317.txt --seeds 8 --gain 0.3 --survival-slack 1 --out ${OUT}/melee-sweep-read.md --title "Melee: oldest-scan radar with four or more opponents (MRADAR-4), $V" || true; } && python3 tools/melee_skip_read.py --same-battles --out ${OUT}/melee-sweep-skips.md aa="$W"-aa bb="$W"-bb rsw="$W"-rsw && test -s ${OUT}/melee-sweep-read.md && test -s ${OUT}/melee-sweep-skips.md
+  after: swrsw
+swpr | bash tools/open_results_pr.sh claude/pc-melee-sweep-results "Melee: oldest-scan radar with four or more opponents (MRADAR-4)" ${OUT}/melee-sweep-read.md ${OUT}/melee-sweep-skips.md $(ls ${OUT}/melee-sweep-aa.md ${OUT}/melee-sweep-bb.md ${OUT}/melee-sweep-rsw.md 2>/dev/null)
+  after: swread
