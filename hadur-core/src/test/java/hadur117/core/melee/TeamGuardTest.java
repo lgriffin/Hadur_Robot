@@ -128,6 +128,27 @@ class TeamGuardTest {
     }
 
     @Test
+    @Tag("TMODE-71")
+    @DisplayName("TMODE-71: under FOCUS four members all take the one nearest prey in the first 400 ticks; later, and without FOCUS, the crowd factor sends the fourth to the other enemy")
+    void openingFocus() {
+        Set<TeamModes.Mode> focus = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.FOCUS);
+        Set<TeamModes.Mode> plain = EnumSet.of(TeamModes.Mode.HUNT);
+        for (long now : new long[] {100, 900}) {
+            EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+            scan(t, "e 1.0", 300, 700, 100, now);
+            scan(t, "e 2.0", 500, 700, 100, now);
+            List<EnemyInfo> e = t.alive();
+            List<Point2D.Double> pack = new java.util.ArrayList<>();
+            for (int i = 0; i < 4; i++) pack.add(pt(280 + 10 * i, 300));
+            int[] open = TeamRisk.huntAssign(pack, e, now, now < TeamRisk.HOLD_TICKS ? 4 : TeamRisk.HUNT_MAX_GROUP);
+            int[] usual = TeamRisk.huntAssign(pack, e, now);
+            if (now < TeamRisk.HOLD_TICKS) for (int m = 0; m < 4; m++) assertEquals(open[0], open[m], "focus: one prey at " + now + ", member " + m);
+            if (now >= TeamRisk.HOLD_TICKS) assertEquals(usual[3], open[3]);
+            assertTrue(usual[0] != usual[3], "without FOCUS the crowd factor sends the fourth member to the other enemy");
+        }
+    }
+
+    @Test
     @Tag("TMODE-67")
     @DisplayName("TMODE-67: under BREAK a member with two enemies inside 250 px is drawn 220 px away from their centre, before the hunt place; never with one enemy near or without BREAK, and kept 60 px inside the walls")
     void breakOff() {

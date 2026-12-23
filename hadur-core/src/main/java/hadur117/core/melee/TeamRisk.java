@@ -249,7 +249,9 @@ final class TeamRisk {
             // TMODE-69: HOLD keeps the members out at HOLD_RADIUS while the round is young, so they close as a pack.
             if (modes.contains(TeamModes.Mode.HOLD) && now < HOLD_TICKS) radius = HOLD_RADIUS;
             double spreadAngle = modes.contains(TeamModes.Mode.SPREAD) && now < HOLD_TICKS ? OPEN_SPREAD : PACK_SPREAD;
-            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius, spreadAngle);
+            // TMODE-71: FOCUS lets every member take the same prey while the round is young (no crowd factor below the pack's size).
+            int cap = modes.contains(TeamModes.Mode.FOCUS) && now < HOLD_TICKS ? mates.size() + 1 : HUNT_MAX_GROUP;
+            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius, spreadAngle, cap);
             // TMODE-59: TIGHT, while it plays, draws the member to its place at full strength.
             double strength = tight(modes, TeamModes.TIGHT_ON) ? HUNT_TIGHT_PULL : HUNT_PULL;
             if (slot != null) return new Pull(slot, PACK_FLOOR, strength, false);
@@ -278,6 +280,11 @@ final class TeamRisk {
      * into {@code enemies}, in the order of {@code pack}; -1 with no fresh enemy.
      */
     static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now) {
+        return huntAssign(pack, enemies, now, HUNT_MAX_GROUP);
+    }
+
+    /** As above, with {@code maxGroup} members on an enemy before the crowd factor applies. */
+    static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now, int maxGroup) {
         int[] group = new int[enemies.size()];
         int[] prey = new int[pack.size()];
         for (int m = 0; m < pack.size(); m++) {
@@ -288,7 +295,7 @@ final class TeamRisk {
                 if (e.age(now) >= CAP_MAX_AGE) continue;
                 double c = e.location.distance(pack.get(m)) + PACK_ENERGY_WEIGHT * e.energy;
                 c *= c;
-                if (group[i] >= HUNT_MAX_GROUP) c *= HUNT_CROWD;
+                if (group[i] >= maxGroup) c *= HUNT_CROWD;
                 // Ties go to the name, so every member makes the same choice.
                 if (c < bestCost || (c == bestCost && e.name.compareTo(enemies.get(best).name) < 0)) {
                     bestCost = c;
@@ -320,6 +327,12 @@ final class TeamRisk {
     /** As above, with {@code between} radians between members that share a prey. */
     static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
                                    List<Roster.Mate> mates, double radius, double between) {
+        return huntSlot(me, name, enemies, now, mates, radius, between, HUNT_MAX_GROUP);
+    }
+
+    /** As above, with {@code maxGroup} members on a prey before the crowd factor applies. */
+    static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
+                                   List<Roster.Mate> mates, double radius, double between, int maxGroup) {
         List<Roster.Mate> sorted = new ArrayList<>(mates);
         sorted.sort((a, b) -> a.name.compareTo(b.name));
         List<Point2D.Double> pack = new ArrayList<>(mates.size() + 1);
@@ -329,7 +342,7 @@ final class TeamRisk {
             pack.add(m.at(now));
         }
         pack.add(self, me);
-        int[] prey = huntAssign(pack, enemies, now);
+        int[] prey = huntAssign(pack, enemies, now, maxGroup);
         if (prey[self] < 0) return null;
         Point2D.Double t = enemies.get(prey[self]).location;
         List<Integer> group = new ArrayList<>();
