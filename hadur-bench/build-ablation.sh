@@ -34,7 +34,7 @@
 #   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
 #          and 12 ticks back join the melee gun's situations. Off on master. Suffix sq.
 #   msweep MRADAR-4: with 4+ opponents the radar turns to the opponent scanned longest ago in place of the
-#          spin, spinning while that scan is over 10 ticks old. Off on master. Suffix rs.
+#          spin, spinning while that scan is over 10 ticks old. Off on master. Suffix rsw.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -1312,10 +1312,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
                 "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
             version="${version}sq" ;;
         msweep)
-            # MRADAR-4 oldest-scan radar at any crowd size (spin while the stalest is over 10 ticks). Suffix rs.
+            # MRADAR-4 oldest-scan radar at any crowd size (spin while the stalest is over 10 ticks). Suffix rsw.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeRadar.java" \
                 "public static final boolean SWEEP_ALL = false;" "public static final boolean SWEEP_ALL = true;"
-            version="${version}rs" ;;
+            version="${version}rsw" ;;
         mwall)
             # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \

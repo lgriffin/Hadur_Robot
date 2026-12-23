@@ -24,7 +24,8 @@ public class MeleeRadar {
     public static final int SPIN_OTHERS = 4;
     /**
      * MRADAR-4 switch: with four or more opponents alive and every one seen, the radar turns
-     * toward the opponent scanned longest ago (MRADAR-2's rule) in place of the steady spin,
+     * toward the opponent scanned longest ago (MRADAR-2's rule, finisher rescan included, as
+     * screened) in place of the steady spin,
      * and spins again while that opponent's scan is older than {@link #SWEEP_STALE} ticks.
      * Off on master.
      */
