@@ -18,3 +18,11 @@
 02:51:42   livematch: - gap off live by +4.08 +- 16.70 points: past the tolerance 4.0, but the 95% interval reaches it, so seed noise
 02:51:42   livematch: - BeepBoop off its live level by +3.62 +- 4.47 points: past the tolerance 3.0, but the 95% interval reaches it, so seed noise
 02:51:42   livematch: 
+02:51:42 start lock
+02:51:42 watching lock: 4 stop rule(s)
+02:57:57 lock exit=0 in 375 s
+02:57:57 start gate
+02:57:57 gate exit=0 in 0 s
+02:57:57 start pr
+02:57:57 pr exit=0 in 0 s
+02:57:57 ALLDONE
