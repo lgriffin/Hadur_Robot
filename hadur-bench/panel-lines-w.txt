@@ -1,0 +1,13 @@
+# BENCH-526 pc-lines-w: the twelve robots of the seventh pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+dsx724.VSAB_EP3_ATR 1.1 | linesw | dsx724.VSAB_EP3_ATR_1.1.jar
+scheronimus.AntiRebel 1.1 | linesw | scheronimus.AntiRebel_1.1.jar
+jw.Booring 1.11 | linesw | jw.Booring_1.11.jar
+amc.ROBv301 1.1 | linesw | amc.ROBv301_1.1.jar
+csm.NthGeneration 0.04 | linesw | csm.NthGeneration_0.04.jar
+mz.NanoGod 2.02 | linesw | mz.NanoGod_2.02.jar
+pa.Improved 1.1 | linesw | pa.Improved_1.1.jar
+amc.ROBv400 1.0 | linesw | amc.ROBv400_1.0.jar
+joe.ADinosaur 1.0 | linesw | joe.ADinosaur_1.0.jar
+uccc.Dorito 1.12 | linesw | uccc.Dorito_1.12.jar
+amk.superstrike.SuperStrike 0.3 | linesw | amk.superstrike.SuperStrike_0.3.jar
+dsx724.VSAB_EP3a 1.0 | linesw | dsx724.VSAB_EP3a_1.0.jar

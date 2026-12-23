@@ -1,0 +1,14 @@
+# BENCH-527 pc-lines-x: the thirteen robots of the eighth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+nan.Ihivatar_Mk_1 1.0 | linesx | nan.Ihivatar_Mk_1_1.0.jar
+krillr.mega.Psyche 0.0.3 | linesx | krillr.mega.Psyche_0.0.3.jar
+ar.QuantumChromodynamics 1.2.1 | linesx | ar.QuantumChromodynamics_1.2.1.jar
+testantiswapgun.AntiSwap 1.0 | linesx | testantiswapgun.AntiSwap_1.0.jar
+blir.mini.oops.Splooshlu 2.0 | linesx | blir.mini.oops.Splooshlu_2.0.jar
+rapture.Rapture 2.13 | linesx | rapture.Rapture_2.13.jar
+sp.AstherNano 1.0 | linesx | sp.AstherNano_1.0.jar
+js.PinBall 1.6 | linesx | js.PinBall_1.6.jar
+PSW.Relentless 0.1 | linesx | PSW.Relentless_0.1.jar
+dcs.Eater_of_Worlds_Mini 1.0 | linesx | dcs.Eater_of_Worlds_Mini_1.0.jar
+amc.ROBv300 1.1 | linesx | amc.ROBv300_1.1.jar
+lazarecki.mega.PinkerStinker 0.7 | linesx | lazarecki.mega.PinkerStinker_0.7.jar
+florent.FloatingTadpole 1.2.6 | linesx | florent.FloatingTadpole_1.2.6.jar
