@@ -2543,6 +2543,13 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 EH.nano.NightBird M", // +0.5
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ha2.T2b 0.2b", // +0.5
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Evader 1.2", // +0.4
+            // pc-lines-za (BENCH-531, PR #2521): the same line on six robots at 99 and above; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 17 to 19 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mme.NikeEnhanced 2.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.micro.blixi.Blixi 1.2", // +0.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kb.PingPong 1.0", // +0.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.nano.Grofvuil 0.2", // +0.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 is.fon.rs.Kamikaza 1.0", // +0.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 agrach.RobotSlayer 1.0", // +0.2
         };
     }
 }
