@@ -1,1 +1,8 @@
 00:07:57 host vm: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores / 4 threads, 15.7 GB RAM; workers duel 1 team 1 melee 1 (auto); cpu constant calibrated; work /home/user/Hadur_Robot/hadur-bench/work
+00:07:57 start prep
+00:07:59 progress pushed to origin claude/dry-dd16-progress (every 15 min)
+00:09:50 prep exit=0 in 112 s
+00:09:50 start livematch
+00:09:50 watching livematch: 3 stop rule(s)
+00:09:50 livematch exit=126 in 0 s
+00:09:50   livematch: /usr/bin/bash: line 1: ./bench-top20.sh: Permission denied
