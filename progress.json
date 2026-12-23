@@ -1,12 +1,18 @@
 {
  "plan": "dry-grande",
- "updated": 1797993901.5224972,
+ "updated": 1797994302.7481375,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 114,
+   "end": "2026-12-23T02:46:55"
   },
   "livematch": {
-   "status": "pending"
+   "status": "failed",
+   "exit": 3,
+   "seconds": 286,
+   "end": "2026-12-23T02:51:42"
   },
   "lock": {
    "status": "pending"
@@ -18,5 +24,74 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1797994015.8401937,
+   "updated": 1797994302.7460542,
+   "elapsed": 286.90586042404175,
+   "expected": 4,
+   "panel": 2,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 2,
+     "failed": 0,
+     "level": 55.69,
+     "skips": 4.5,
+     "fresh": 2,
+     "scored": 2,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 2,
+     "failed": 0,
+     "level": 82.12,
+     "skips": 128.5,
+     "fresh": 2,
+     "scored": 2,
+     "diff": 26.429999999999996,
+     "n": 2,
+     "ci95": 5.23320000000001,
+     "half_stop": 8.010000000000014,
+     "scale": 0.0016433853738701725
+    }
+   ],
+   "aa": null,
+   "warnings": [],
+   "battles": 4,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 50.19067919601592,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 0.5075647830963135,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 4"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 66.5,
+   "skips_last100": 66.5
+  }
+ ]
 }
