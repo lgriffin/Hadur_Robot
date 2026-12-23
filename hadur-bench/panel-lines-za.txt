@@ -1,0 +1,8 @@
+# BENCH-531 pc-lines-za: the seven robots of the eleventh pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+mme.NikeEnhanced 2.0 | linesza | mme.NikeEnhanced_2.0.jar
+is.fon.rs.Kamikaza 1.0 | linesza | is.fon.rs.Kamikaza_1.0.jar
+wit.Chuliath 1.0 | linesza | wit.Chuliath_1.0.jar
+blir.micro.blixi.Blixi 1.2 | linesza | blir.micro.blixi.Blixi_1.2.jar
+gh.nano.Grofvuil 0.2 | linesza | gh.nano.Grofvuil_0.2.jar
+agrach.RobotSlayer 1.0 | linesza | agrach.RobotSlayer_1.0.jar
+kb.PingPong 1.0 | linesza | kb.PingPong_1.0.jar
