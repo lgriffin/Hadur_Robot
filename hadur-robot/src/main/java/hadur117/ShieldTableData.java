@@ -2223,6 +2223,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 wcsv.Stampede2.Stampede2 1.1.0",
             // pc-inc-ref (BENCH-469, PR #2153): the pair on Incognito, +16.53 (95% low end +13.59) v master and +17.04 (+13.93) v its A/A copy, 24 seeds; the mover alone was +7.8 (+4.3).
             "mov.ref=1,mov.ref-aim=1 frst.Incognito 1.1",
+            // pc-grande (PR #2526): the reference pair on Grande 1.8, laid over its shipped pow.cap=0.3 line; 48 fresh PC seeds, +14.61 (95% low end +13.34) v master and +14.80 (+13.61) v its A/A copy; the mover alone was +5.1 (+3.6).
+            "mov.ref=1,mov.ref-aim=1 legrande.Grande 1.8", // +14.6
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
             // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
