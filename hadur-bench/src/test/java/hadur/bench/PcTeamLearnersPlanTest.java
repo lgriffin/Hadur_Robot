@@ -28,7 +28,7 @@ class PcTeamLearnersPlanTest {
             assertTrue(at > 0, step);
             int end = q.indexOf("\ntl", at + 1);
             String body = q.substring(at, end < 0 ? q.length() : end);
-            assertTrue(body.contains("stop: fails 10") && body.contains("stop: stall 30m") && body.contains("stop: skips 60 over 200")
+            assertTrue(body.contains("stop: fails 10") && body.contains("stop: stall 30m") && body.contains("stop: skips 500 over 200")
                 && body.contains("  after: "), step);
         }
         assertTrue(q.contains("open_results_pr.sh claude/pc-team-learners-results") && q.contains("set ALERT = lgriffin"));

@@ -1,0 +1,2 @@
+# BENCH-536 pc-lines3-a: the robot of the card, in fetch-opponents set form (name | role | jar).
+mld.jdc.nano.LittleBlackBook 1.0 | lines3a | mld.jdc.nano.LittleBlackBook_1.0.jar
