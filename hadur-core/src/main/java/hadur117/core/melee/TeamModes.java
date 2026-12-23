@@ -157,6 +157,8 @@ public final class TeamModes {
     public static final int WAVE_PORT = 0;
     /** TMODE-74d: log each hit on a member as a PS sample line (the seed table's source); measurement only. */
     public static final boolean PORT_LOG = false;
+    /** TMODE-74d: the seed weight for the per-class hit samples of earlier battles ({@code teamport/seeds.csv}); 0 off. */
+    public static final double WAVE_SEED = 0;
     public static final double WAVE_PORT_FAR = 600;
     public static final int WAVE_PORT_MIN = 20;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */

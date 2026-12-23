@@ -1,7 +1,9 @@
 package hadur117.core.teamport;
 
+import hadur117.core.melee.TeamModes;
 import hadur117.core.melee.WavePricer;
 import hadur117.core.model.RobotState;
+import hadur117.core.model.SeedWeight;
 import hadur117.core.model.Wave;
 import hadur117.core.move.MoveController;
 import hadur117.core.physics.BattleField;
@@ -9,7 +11,11 @@ import hadur117.core.physics.MovementPredictor;
 import hadur117.core.world.EnemyShot;
 
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.IdentityHashMap;
 import java.util.function.Consumer;
 import java.util.Map;
@@ -28,6 +34,24 @@ public final class TeamSurfPrice implements WavePricer {
     private final Map<String, MoveController> byClass = new HashMap<>();
     private final Map<EnemyShot, Wave> waves = new IdentityHashMap<>();
     private int round;
+    private final Set<String> seeded = new HashSet<>();
+
+    /** TMODE-74d: the per-class hit samples of earlier battles ({@link SeedTable}); empty if none ships. */
+    private static List<double[]> seedRows(String shooterClass) {
+        String[] chunks = SeedTable.DATA.get(shooterClass);
+        List<double[]> out = new ArrayList<>();
+        if (chunks == null) return out;
+        for (String chunk : chunks) {
+            for (String row : chunk.split(";")) {
+                String[] f = row.split(",");
+                if (f.length != MoveController.SAMPLE_WIDTH) continue;
+                double[] v = new double[f.length];
+                for (int i = 0; i < f.length; i++) v[i] = Double.parseDouble(f[i]);
+                out.add(v);
+            }
+        }
+        return out;
+    }
 
     /** TMODE-74d: where a sample line goes for each hit on a member, or null (measurement only). */
     private final Consumer<String> sampleLog;
@@ -65,6 +89,14 @@ public final class TeamSurfPrice implements WavePricer {
                     sampleLog.accept(b.toString());
                 });
             }
+            if (TeamModes.WAVE_SEED > 0) {
+                List<double[]> rows = seedRows(k);
+                if (!rows.isEmpty()) {
+                    SeedWeight w = new SeedWeight(TeamModes.WAVE_SEED);
+                    for (double[] v : rows) c.seed(v, w);
+                    seeded.add(k);
+                }
+            }
             return c;
         });
     }
@@ -100,6 +132,7 @@ public final class TeamSurfPrice implements WavePricer {
     public boolean ready(EnemyShot s, int min) {
         MoveController c = byClass.get(classOf(s.shooter));
         if (c == null) return false;
+        if (seeded.contains(classOf(s.shooter))) return true;
         return c.enemyFiringWaves() >= min;
     }
 
