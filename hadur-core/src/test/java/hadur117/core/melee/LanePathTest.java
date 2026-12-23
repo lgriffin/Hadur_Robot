@@ -73,4 +73,25 @@ class LanePathTest {
         assertEquals(a[0], b[0], 1e-9);
         assertTrue(b[2] > a[2]);
     }
+
+    @Test
+    @Tag("MMOVE-42")
+    @DisplayName("MMOVE-42: the timed route price is off by default")
+    void timedOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_TIMED);
+    }
+
+    @Test
+    @Tag("MMOVE-43")
+    @DisplayName("MMOVE-43: the sideways held drive is off by default")
+    void sideOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_SIDE);
+    }
+
+    @Test
+    @Tag("MMOVE-44")
+    @DisplayName("MMOVE-44: the far-only timed route is off by default")
+    void farOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_FAR);
+    }
 }

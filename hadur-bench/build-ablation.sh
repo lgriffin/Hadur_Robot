@@ -1193,6 +1193,36 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_POOL_K = false;" "public static final boolean LANE_POOL_K = true;"
             version="${version}lk" ;;
+        mltimed)
+            # MMOVE-42: the spread lane price (mlpool) with each destination also priced held back 10 ticks; a held drive
+            # that scores least stays put this tick. Duel and team fixtures bit for bit. Suffix lt.
+            for k in "LANE_PATH" "LANE_POOL"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_TIMED = false;" "public static final boolean LANE_TIMED = true;"
+            version="${version}lt" ;;
+        mlside)
+            # MMOVE-43: the timed route price (mltimed) with the held drive sliding 80 px to the cheaper side of the line to
+            # its destination in place of standing still. Duel and team fixtures bit for bit. Suffix ls.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_SIDE = false;" "public static final boolean LANE_SIDE = true;"
+            version="${version}ls" ;;
+        mlfar)
+            # MMOVE-44: the timed route price (mltimed) priced only while every opponent is 350 px or more away. Duel and
+            # team fixtures bit for bit. Suffix lf.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_FAR = false;" "public static final boolean LANE_FAR = true;"
+            version="${version}lf" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
