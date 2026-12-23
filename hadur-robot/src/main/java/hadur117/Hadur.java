@@ -180,6 +180,7 @@ public class Hadur extends TeamRobot {
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
             RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
             RefDrive.setYield(core != null && core.duel() != null && core.duel().refYield());
+            RefDrive.setKeepBody(core != null && core.duel() != null && core.duel().refKeepBody());
             RefDrive.setPortedPower(core != null && core.duel() != null && core.duel().refPow());
             RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
             if (core != null && core.duel() != null) hadur117.ref.utils.TreeCap.set(core.duel().refCap());

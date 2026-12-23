@@ -45,6 +45,8 @@ public final class RefDrive {
     private static boolean active;
     /** REF-18: while Hadur's shield drives, body and gun orders are Hadur's even with the drive on. */
     private static boolean yieldToShield;
+    /** REF-20: the duel's own drive keeps the body; only the gun is the ported code's. */
+    private static boolean keepBody;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
 
@@ -78,6 +80,10 @@ public final class RefDrive {
      *
      * @param on true while the shield is active on a {@code mov.ref-yield} line
      */
+    public static void setKeepBody(boolean on) {
+        keepBody = on;
+    }
+
     public static void setYield(boolean on) {
         yieldToShield = on;
     }
@@ -185,6 +191,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passBody() {
+        if (active && keepBody) return !inRef;
         if (active && yieldToShield) return !inRef;
         return inRef == active;
     }
