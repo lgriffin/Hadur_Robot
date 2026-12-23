@@ -100,6 +100,34 @@ class TeamGuardTest {
     }
 
     @Test
+    @Tag("TMODE-70")
+    @DisplayName("TMODE-70: under SPREAD two members sharing a prey sit OPEN_SPREAD apart in the first 400 ticks and PACK_SPREAD apart after; no change without SPREAD")
+    void openingSpread() {
+        Set<TeamModes.Mode> spread = EnumSet.of(TeamModes.Mode.HUNT, TeamModes.Mode.SPREAD);
+        Set<TeamModes.Mode> plain = EnumSet.of(TeamModes.Mode.HUNT);
+        Point2D.Double prey = pt(500, 700);
+        for (long now : new long[] {100, 900}) {
+            EnemyTracker t = new EnemyTracker(Fixtures.field(1000, 1000));
+            scan(t, "e 1.0", 500, 700, 100, now);
+            List<EnemyInfo> e = t.alive();
+            Point2D.Double a = pt(450, 300);
+            Point2D.Double b = pt(550, 300);
+            TeamRisk.Pull pa = TeamRisk.pull(a, "a", 100, 2, e, now, mates(b), spread);
+            TeamRisk.Pull pb = TeamRisk.pull(b, "b", 100, 2, e, now, mates(a), spread);
+            TeamRisk.Pull qa = TeamRisk.pull(a, "a", 100, 2, e, now, mates(b), plain);
+            TeamRisk.Pull qb = TeamRisk.pull(b, "b", 100, 2, e, now, mates(a), plain);
+            double want = now < TeamRisk.HOLD_TICKS ? TeamRisk.OPEN_SPREAD : TeamRisk.PACK_SPREAD;
+            assertEquals(want, angleBetween(prey, pa.at, pb.at), 0.02, "spread at " + now);
+            assertEquals(TeamRisk.PACK_SPREAD, angleBetween(prey, qa.at, qb.at), 0.02, "plain spread at " + now);
+        }
+    }
+
+    private static double angleBetween(Point2D.Double c, Point2D.Double p, Point2D.Double q) {
+        double d = Math.atan2(p.x - c.x, p.y - c.y) - Math.atan2(q.x - c.x, q.y - c.y);
+        return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+    }
+
+    @Test
     @Tag("TMODE-67")
     @DisplayName("TMODE-67: under BREAK a member with two enemies inside 250 px is drawn 220 px away from their centre, before the hunt place; never with one enemy near or without BREAK, and kept 60 px inside the walls")
     void breakOff() {
