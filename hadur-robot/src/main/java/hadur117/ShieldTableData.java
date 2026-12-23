@@ -2505,6 +2505,20 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 uccc.Dorito 1.12", // +0.7
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3a 1.0", // +0.6
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.superstrike.SuperStrike 0.3", // +0.6
+            // pc-lines-x (BENCH-527, PR #2512): the same line on thirteen robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 22 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lazarecki.mega.PinkerStinker 0.7", // +4.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 florent.FloatingTadpole 1.2.6", // +2.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nan.Ihivatar_Mk_1 1.0", // +1.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ar.QuantumChromodynamics 1.2.1", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds_Mini 1.0", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 krillr.mega.Psyche 0.0.3", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rapture.Rapture 2.13", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.mini.oops.Splooshlu 2.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 js.PinBall 1.6", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 testantiswapgun.AntiSwap 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv300 1.1", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sp.AstherNano 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 PSW.Relentless 0.1", // +0.4
         };
     }
 }
