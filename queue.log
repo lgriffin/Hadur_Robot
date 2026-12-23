@@ -13,3 +13,20 @@
 00:09:50 ALLDONE
 00:12:13 host vm: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores / 4 threads, 15.7 GB RAM; workers duel 1 team 1 melee 1 (auto); cpu constant calibrated; work /home/user/Hadur_Robot/hadur-bench/work
 00:12:13 skip prep (already exit=0)
+00:12:13 start livematch
+00:12:13 watching livematch: 3 stop rule(s)
+00:12:16 progress pushed to origin claude/dry-dd16-progress (every 15 min)
+00:13:13 progress livematch: 2/4 (50%) battles, 120/h, ETA 1 min, 0 failed, skips 4.5/battle (last 100), bb +0.04
+00:17:52 livematch exit=3 in 338 s
+00:17:52   livematch: | | Us | BeepBoop | Gap |
+00:17:52   livematch: |---|---:|---:|---:|
+00:17:52   livematch: | Bench | 60.8 | 81.0 | +20.14 |
+00:17:52   livematch: | Live | 56.1 | 78.5 | +22.35 |
+00:17:52   livematch: | Bench minus live, paired | +4.69 +- 13.27 | +2.48 +- 7.36 | -2.21 +- 5.91 |
+00:17:52   livematch: | Skipped turns a battle | 8.0 | 267.5 | |
+00:17:52   livematch: 
+00:17:52   livematch: Why it fails:
+00:17:52   livematch: 
+00:17:52   livematch: - 29 panel robots have no seed both arms finished, or no live score: abc.Shadow, aw.Gilgalad, cb.fire.Firestarter, sheldor.mini.Foilist, mue.Ascendant, axeBots.Musashi, nat.Samekh, kc.serpent.WaveSerpent ...
+00:17:52   livematch: - BeepBoop skips 268 turns a battle (at most 100.0)
+00:17:52   livematch: 
