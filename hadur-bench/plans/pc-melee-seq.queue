@@ -1,6 +1,6 @@
 # battle: melee
 # Melee: the opponent's own recent speed and turning in the melee gun's situations, with wall-crossing paths
-# dropped (MGUN-35 + MGUN-34, over MGUN-31 + MGUN-32 with the MGUN-33 cache, BENCH-523). Melee off a team only:
+# dropped (MGUN-35 + MGUN-34, over MGUN-31 + MGUN-32 with the MGUN-33 cache, BENCH-529). Melee off a team only:
 # nothing here reaches 1v1 or team play.
 # Why it should win: at 250-350 px Hadur's crowd shots at robots changing speed (1-6 px a turn) hit 21.6% against
 # the leader's 37.9%, and no aim attribute, frame or speed scaling closed it. Matching on the target's own speed and
