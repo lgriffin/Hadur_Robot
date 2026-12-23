@@ -2519,6 +2519,21 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv300 1.1", // +0.8
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sp.AstherNano 1.0", // +0.7
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 PSW.Relentless 0.1", // +0.4
+            // pc-lines-y (BENCH-528, PR #2514): the same line on fourteen robots at 97 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 15 to 19 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 fullsail.LaxativeTeaTwo 1.0", // +1.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dy.LevelOne 2.0", // +1.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jdw.Hornet 1.0", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 froh.micro.Aversari 0.31", // +1.1
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jeremyreeder.Vincent 2011.12.09", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hlavko.nano.Phoenix 1.0", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.jointstrike.JointStrike 0.2", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Plains 0.9", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jcs.Seth 1.8", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 matt.UnderDark4 0.4.00", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Legend.BoulderZY 1.4.9", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oa.weak.FlyMk1 0.1", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dittman.BlindSquirl Retired", // +0.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nosteel.Welby 0.0.3", // +0.4
         };
     }
 }
