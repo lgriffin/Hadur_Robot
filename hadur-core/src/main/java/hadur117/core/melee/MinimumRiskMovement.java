@@ -223,6 +223,13 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_SIDE = false;
     static final double SIDE_STEP = 80;
+    /**
+     * MMOVE-44: with {@link #LANE_TIMED}, a held drive is priced only while every opponent is at least
+     * {@link #FAR_HOLD} px away, so the held ticks give no near shooter a settled target. Off: the screen
+     * arm {@code mlfar}.
+     */
+    public static final boolean LANE_FAR = false;
+    static final double FAR_HOLD = 350;
     static final double POOL_DAMAGE_K = 4.5;
     /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
@@ -929,7 +936,7 @@ public class MinimumRiskMovement {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
-        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates);
+        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v));
         double[] damage = new double[picked.size() * (timed ? 2 : 1)];
         double[] r = new double[damage.length];
         Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
@@ -1343,6 +1350,13 @@ public class MinimumRiskMovement {
      * {@link #LANE_PATH_FIRES} fire ticks whose bullet is inside Hadur's box on some tick, times the
      * lane's weight and {@link #LANE_PATH_DAMAGE}.
      */
+    boolean farFrom(View v) {
+        for (EnemyInfo e : v.enemies) {
+            if (e.location.distance(v.me) < FAR_HOLD) return false;
+        }
+        return true;
+    }
+
     double lanePathDamage(View v, Point2D.Double to) {
         return lanePathDamage(v, to, 0, null);
     }

@@ -1213,6 +1213,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_SIDE = false;" "public static final boolean LANE_SIDE = true;"
             version="${version}ls" ;;
+        mlfar)
+            # MMOVE-44: the timed route price (mltimed) priced only while every opponent is 350 px or more away. Duel and
+            # team fixtures bit for bit. Suffix lf.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_FAR = false;" "public static final boolean LANE_FAR = true;"
+            version="${version}lf" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the

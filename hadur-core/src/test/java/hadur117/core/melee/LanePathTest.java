@@ -87,4 +87,11 @@ class LanePathTest {
     void sideOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_SIDE);
     }
+
+    @Test
+    @Tag("MMOVE-44")
+    @DisplayName("MMOVE-44: the far-only timed route is off by default")
+    void farOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_FAR);
+    }
 }
