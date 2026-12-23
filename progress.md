@@ -4,9 +4,9 @@ Updated 2026-12-23 00:09:50 PC time (00:09 UTC), runner pid 29428.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` failed, exit 126 in 0 min
-- `lock` pending
-- `gate` pending
-- `pr` pending
+- `lock` skipped
+- `gate` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -38,4 +38,9 @@ Stopping now would leave 4 battles unrun; every battle already fought is kept an
 00:09:50 watching livematch: 3 stop rule(s)
 00:09:50 livematch exit=126 in 0 s
 00:09:50   livematch: /usr/bin/bash: line 1: ./bench-top20.sh: Permission denied
+00:09:50 alert FAILED (gh exit 1): HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...). To open a pull request, where this session may: push the branch, then gh api re
+00:09:50 skip lock (after livematch, which has not finished exit=0)
+00:09:50 skip gate (after lock, which has not finished exit=0)
+00:09:50 skip pr (after gate, which has not finished exit=0)
+00:09:50 ALLDONE
 ```

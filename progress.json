@@ -1,6 +1,6 @@
 {
  "plan": "dry-dd16",
- "updated": 1797984590.0974386,
+ "updated": 1797984590.2561028,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,13 +15,16 @@
    "end": "2026-12-23T00:09:50"
   },
   "lock": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after livematch"
   },
   "gate": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after lock"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after gate"
   }
  },
  "watched": [
