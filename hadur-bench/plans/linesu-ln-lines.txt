@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Patton.GeneralPatton 1.54
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 boe.Minerva 0.80
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 alk.lap.LoudAndProud 2.23
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 seed.Anastasia 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 am.Miedzix 3.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds 1.1.3-A
