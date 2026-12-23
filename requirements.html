@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 899 of 899 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 900 of 900 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1076,6 +1076,11 @@ traceability check reads. 899 of 899 live requirements have a tagged test. The r
 <article class="req-card" id="MMOVE-44">
 <div class="req-head"><span class="rid">MMOVE-44</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>LANE_FAR</code> switch is on with <code>LANE_TIMED</code>, a held drive shall be priced only while every opponent is 350 px or more from Hadur (off: the timed route of <a class="req" href="requirements.html#MMOVE-42">MMOVE-42</a> at any range; arm <code>mlfar</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-45">
+<div class="req-head"><span class="rid">MMOVE-45</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>LANE_LIFT</code> switch is on with <code>LANE_TIMED</code>, a held drive shall not be priced while a shot fired in the last 20 ticks is in flight at Hadur: Hadur is the shooter&#x27;s nearest robot, or the shot&#x27;s assumed heading is within 0.25 rad of the line from the shooter to Hadur (off: the timed route of <a class="req" href="requirements.html#MMOVE-42">MMOVE-42</a> at any time; arm <code>mllift</code>).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
