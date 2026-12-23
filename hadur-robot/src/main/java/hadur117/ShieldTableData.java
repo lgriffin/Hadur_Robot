@@ -2452,9 +2452,31 @@ final class ShieldTableData {
             "shd.fire-idle=1 cx.mini.Cigaret 1.31", // +7.1
             // pc-flower-pair (BENCH-505-series card, PR #2341): FlowerBot leaves the shield list (ShieldListData) and takes the aim pair; 24 PC seeds over master and its A/A copy with the 95% low end above 0
             "mov.ref=1,mov.ref-aim=1 deo.FlowerBot 1.0", // +8.0
+            // pc-lines-p (BENCH-516, PR #2420): the ported bullet power over that pair line; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 21 a battle
+            "mov.ref-pow=1 deo.FlowerBot 1.0", // +2.0
             // pc-lines-n (BENCH-509, PR #2347): the two lines held for their skipped turns, read again on a master that spreads its tree rebuilds (REF-20); 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 37 and 40 a battle (limit 60)
             "mov.ref-pow=1 jk.melee.Neuromancer 7.12", // +10.0
             "pow.cap=0.1 jk.mega.DrussGT 3.1.20", // +8.9
+            // pc-lines-q (BENCH-518, PR #2432): the aim pair with the ported bullet power on robots with no reference line; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 20 to 34 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kc.nano.Splinter 1.2", // +3.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Drum 0.1", // +2.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 cre.Karolos 0.32", // +2.5
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.nano.Bruce R1.0.0", // +1.3
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sos.SOS 1.0", // +1.1
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tlp.ThreeLeggedPig 1", // +0.8
+            // pc-lines-r (BENCH-519, PR #2436): the same line on six more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 19 to 24 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hp.Athena 0.1", // +2.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 xiongan.Xiongan 1.1", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 winamp32.micro.MicroMacro 1.0", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ratosh.Wesco 1.4", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 myl.micro.Troodon 1.10", // +1.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dhn.Immortal 1.0", // +0.4
+            // pc-lines-s (BENCH-521, PR #2446): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 26 to 36 a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 deo.virtual.RainbowBot 1.0", // +4.0
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 step.NanoBidu 1.0", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gtf.robocode.Strafer 2.1.1", // +1.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Fuzzer 1.0.1", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tobe.mini.Charon 0.9", // +0.6
         };
     }
 }

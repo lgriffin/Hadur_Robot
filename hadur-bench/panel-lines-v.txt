@@ -1,0 +1,5 @@
+# BENCH-525 pc-lines-v: the four robots of the sixth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+Legend.X_FireFly 1.3 | linesv | Legend.X_FireFly_1.3.jar
+supersample.SuperRamFire 1.0 | linesv | supersample.SuperRamFire_1.0.jar
+kms.Royal 0.15M | linesv | kms.Royal_0.15M.jar
+tjk.AFlatNatural 1.0 | linesv | tjk.AFlatNatural_1.0.jar

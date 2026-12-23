@@ -1,0 +1,8 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 cre.Karolos 0.32
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 strider.Festis 1.2.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sos.SOS 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kc.nano.Splinter 1.2
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Drum 0.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tlp.ThreeLeggedPig 1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.nano.Bruce R1.0.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 da.NewBGank 1.4

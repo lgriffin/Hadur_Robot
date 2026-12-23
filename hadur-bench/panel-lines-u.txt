@@ -1,0 +1,7 @@
+# BENCH-524 pc-lines-u: the six robots of the fifth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+pl.Patton.GeneralPatton 1.54 | linesu | pl.Patton.GeneralPatton_1.54.jar
+boe.Minerva 0.80 | linesu | boe.Minerva_0.80.jar
+alk.lap.LoudAndProud 2.23 | linesu | alk.lap.LoudAndProud_2.23.jar
+seed.Anastasia 1.0 | linesu | seed.Anastasia_1.0.jar
+am.Miedzix 3.0 | linesu | am.Miedzix_3.0.jar
+dcs.Eater_of_Worlds 1.1.3-A | linesu | dcs.Eater_of_Worlds_1.1.3-A.jar

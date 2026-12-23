@@ -1,0 +1,7 @@
+# BENCH-519 pc-lines-r: the five robots of the second pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+hp.Athena 0.1 | linesr | hp.Athena_0.1.jar
+xiongan.Xiongan 1.1 | linesr | xiongan.Xiongan_1.1.jar
+ratosh.Wesco 1.4 | linesr | ratosh.Wesco_1.4.jar
+myl.micro.Troodon 1.10 | linesr | myl.micro.Troodon_1.10.jar
+winamp32.micro.MicroMacro 1.0 | linesr | winamp32.micro.MicroMacro_1.0.jar
+dhn.Immortal 1.0 | linesr | dhn.Immortal_1.0.jar

@@ -1,0 +1,7 @@
+# BENCH-521 pc-lines-s: the six robots of the third pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+dans.Cinnamon 1.2 | liness | dans.Cinnamon_1.2.jar
+deo.virtual.RainbowBot 1.0 | liness | deo.virtual.RainbowBot_1.0.jar
+tobe.mini.Charon 0.9 | liness | tobe.mini.Charon_0.9.jar
+gtf.robocode.Strafer 2.1.1 | liness | gtf.robocode.Strafer_2.1.1.jar
+test.Fuzzer 1.0.1 | liness | test.Fuzzer_1.0.1.jar
+step.NanoBidu 1.0 | liness | step.NanoBidu_1.0.jar
