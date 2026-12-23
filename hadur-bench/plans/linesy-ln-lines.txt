@@ -1,0 +1,14 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 fullsail.LaxativeTeaTwo 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jeremyreeder.Vincent 2011.12.09
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 froh.micro.Aversari 0.31
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dy.LevelOne 2.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dittman.BlindSquirl Retired
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Legend.BoulderZY 1.4.9
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.jointstrike.JointStrike 0.2
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jdw.Hornet 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nosteel.Welby 0.0.3
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jcs.Seth 1.8
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oa.weak.FlyMk1 0.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hlavko.nano.Phoenix 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 matt.UnderDark4 0.4.00
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Plains 0.9
