@@ -5,3 +5,12 @@
 16:19:18 start livematch
 16:19:18 watching livematch: 3 stop rule(s)
 16:19:25 progress livematch: 0/248 (0%) battles, 0 failed
+16:32:55 livematch exit=0 in 817 s
+16:32:55 start scan
+16:32:55 watching scan: 4 stop rule(s)
+16:43:32 scan exit=0 in 636 s
+16:43:32 start read
+16:43:34 read exit=0 in 1 s
+16:43:34 start pr
+16:43:43 pr exit=0 in 9 s
+16:43:43 ALLDONE
