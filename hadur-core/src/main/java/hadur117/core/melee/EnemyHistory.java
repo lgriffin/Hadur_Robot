@@ -30,7 +30,7 @@ public final class EnemyHistory {
      * it, its acceleration, the robots within 300 px and the robots alive, and the bearing of
      * the others' centre. On a team the crowd attributes stay 0, so distances are the five's.
      */
-    public static final boolean CROWD_AIM = false;
+    public static final boolean CROWD_AIM = true;
     static final int CROWD_DIMENSIONS = 10;
     /**
      * MGUN-35 (off): the opponent's own recent speed and turning join the attributes, off a team: its
