@@ -231,6 +231,15 @@ public class MinimumRiskMovement {
     public static final boolean LANE_FAR = false;
     static final double FAR_HOLD = 350;
     /**
+     * MMOVE-46: with {@link #LANE_TIMED}, a held drive also costs the aimed fire a still target draws: per
+     * opponent that has Hadur for its nearest robot, the shots its gun fires over the held ticks, times
+     * {@link #HOLD_NEAR} for the chance it aims at Hadur and {@link #HOLD_HIT} for a still target being hit,
+     * at {@link #LANE_PATH_DAMAGE} a hit. Off: the screen arm {@code mlholdk}.
+     */
+    public static final boolean LANE_HOLDK = false;
+    static final double HOLD_NEAR = 0.44;
+    static final double HOLD_HIT = 0.5;
+    /**
      * MMOVE-45: with {@link #LANE_TIMED}, a held drive is not priced while a shot fired in the last
      * {@link #LIFT_AGE} ticks is in flight at Hadur: Hadur is the shooter's nearest robot, or the shot's
      * assumed heading is within {@link #LIFT_ARC} rad of the line from the shooter to Hadur. Off: the
@@ -975,6 +984,7 @@ public class MinimumRiskMovement {
                     } else {
                         damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD, null);
                     }
+                    if (LANE_HOLDK) damage[h] += holdAimed(v);
                 }
                 damage[k] += lanePathDamage(v, p, 0, null);
             }
@@ -1374,6 +1384,23 @@ public class MinimumRiskMovement {
             if (nearest || off < LIFT_ARC) return true;
         }
         return false;
+    }
+
+    double holdAimed(View v) {
+        double shots = TIMED_HOLD / (10 + 2 * LANE_POWER);
+        double total = 0;
+        for (EnemyInfo e : v.enemies) {
+            double d = e.location.distance(v.me);
+            boolean nearest = true;
+            for (EnemyInfo o : v.enemies) {
+                if (o != e && o.location.distance(e.location) < d) {
+                    nearest = false;
+                    break;
+                }
+            }
+            if (nearest) total += e.freshness(v.now);
+        }
+        return LANE_PATH_DAMAGE * total * shots * HOLD_NEAR * HOLD_HIT;
     }
 
     boolean farFrom(View v) {
