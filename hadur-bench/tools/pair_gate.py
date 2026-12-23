@@ -18,7 +18,7 @@ for r in rows:
         a, b = float(r["score"]), float(r["theirScore"])
     except (KeyError, ValueError):
         continue
-    share[r["arm"]][r.get("seed", r.get("seedIndex", ""))] = 100 * a / (a + b)
+    share[r["arm"]][(r.get("opponent", ""), r.get("seed", ""))] = 100 * a / (a + b)
 
 
 def paired(x, y):
@@ -32,10 +32,12 @@ def paired(x, y):
 
 
 with open(sys.argv[2], "w") as out:
-    out.write("| Arm | v c | low | v aa | low | n |\n|---|---:|---:|---:|---:|---:|\n")
+    out.write("| Arm | v c | low | v aa | low | n (c / aa) |\n|---|---:|---:|---:|---:|---:|\n")
     for arm in sys.argv[3:]:
         c, a = paired(arm, "c"), paired(arm, "aa")
         if c and a:
-            out.write("| %s | %+.2f | %+.2f | %+.2f | %+.2f | %d |\n" % (arm, c[0], c[1], a[0], a[1], c[3]))
+            out.write("| %s | %+.2f | %+.2f | %+.2f | %+.2f | %d / %d |\n" % (arm, c[0], c[1], a[0], a[1], c[3], a[3]))
+        else:
+            out.write("| %s | insufficient paired battles (v c %s, v aa %s) | | | | |\n" % (arm, c[3] if c else 0, a[3] if a else 0))
     out.write("\nA/A (aa v c): %s\n" % (paired("aa", "c"),))
 print(open(sys.argv[2]).read())
