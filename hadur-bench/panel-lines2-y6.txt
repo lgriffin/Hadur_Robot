@@ -1,0 +1,6 @@
+ry.LightningBug 1.0 | lines2s | ry.LightningBug_1.0.jar
+aw.Gilgalad 1.99.5c | lines2s | aw.Gilgalad_1.99.5c.jar
+tm.Yuugao 1.0 | lines2s | tm.Yuugao_1.0.jar
+kenran.mega.Pantheist 1.1 | lines2s | kenran.mega.Pantheist_1.1.jar
+spinnercat.Robovirus 2.718 | lines2s | spinnercat.Robovirus_2.718.jar
+cuoq.Kakera 1.0 | lines2s | cuoq.Kakera_1.0.jar
