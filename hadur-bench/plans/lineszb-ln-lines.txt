@@ -1,0 +1,6 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 KiraNL.SpaceKees 0.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dft.Krazy 1.5
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 braaropolis.Abot 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mb.Beast 0.4.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv203 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dks.MicroDanMK2 1.0
