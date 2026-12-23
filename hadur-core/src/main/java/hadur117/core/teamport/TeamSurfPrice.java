@@ -37,6 +37,7 @@ public final class TeamSurfPrice implements WavePricer {
     public void newRound() {
         round++;
         waves.clear();
+        grids.clear();
         for (MoveController c : byClass.values()) c.initRound();
     }
 
@@ -83,11 +84,38 @@ public final class TeamSurfPrice implements WavePricer {
         return c.enemyFiringWaves() >= min;
     }
 
+    /** TMODE-74c: bins across a wave's escape range; each wave is priced once, on first ask, then read from its grid. */
+    static final int GRID = 33;
+    private final Map<EnemyShot, double[]> grids = new IdentityHashMap<>();
+
+    private double[] gridOf(EnemyShot s, Wave w) {
+        double[] g = grids.get(s);
+        if (g != null) return g;
+        g = new double[GRID];
+        double esc = Math.asin(Math.min(1.0, 8.0 / s.speed()));
+        double half = Math.atan(18.0 / Math.max(18.0, s.source.distance(w.targetLocation)));
+        MoveController c = controller(s.shooter);
+        for (int i = 0; i < GRID; i++) {
+            double off = esc * (2.0 * i / (GRID - 1) - 1.0);
+            g[i] = c.getDangerScore(w, new Wave.Intersection(w.absBearing + off, half), 0);
+        }
+        grids.put(s, g);
+        return g;
+    }
+
     /** The danger, in [0, 1], on shot {@code s} for a box at {@code bearing}, {@code half} radians each side; NaN if not priced. */
     @Override
     public double danger(EnemyShot s, double bearing, double half) {
         Wave w = waves.get(s);
         if (w == null) return Double.NaN;
-        return controller(s.shooter).getDangerScore(w, new Wave.Intersection(bearing, half), 0);
+        double[] g = gridOf(s, w);
+        double esc = Math.asin(Math.min(1.0, 8.0 / s.speed()));
+        double off = hadur117.core.physics.Angles.normalRelativeAngle(bearing - w.absBearing);
+        double x = (off / esc + 1.0) * 0.5 * (GRID - 1);
+        if (x < 0 || x > GRID - 1) return 0;
+        int i = (int) Math.floor(x);
+        int j = Math.min(GRID - 1, i + 1);
+        double f = x - i;
+        return g[i] * (1 - f) + g[j] * f;
     }
 }
