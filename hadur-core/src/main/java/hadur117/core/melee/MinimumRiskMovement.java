@@ -230,6 +230,15 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_FAR = false;
     static final double FAR_HOLD = 350;
+    /**
+     * MMOVE-45: with {@link #LANE_TIMED}, a held drive is not priced while a shot fired in the last
+     * {@link #LIFT_AGE} ticks is in flight at Hadur: Hadur is the shooter's nearest robot, or the shot's
+     * assumed heading is within {@link #LIFT_ARC} rad of the line from the shooter to Hadur. Off: the
+     * screen arm {@code mllift}.
+     */
+    public static final boolean LANE_LIFT = false;
+    static final int LIFT_AGE = 20;
+    static final double LIFT_ARC = 0.25;
     static final double POOL_DAMAGE_K = 4.5;
     /**
      * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
@@ -936,7 +945,7 @@ public class MinimumRiskMovement {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
-        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v));
+        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
         double[] damage = new double[picked.size() * (timed ? 2 : 1)];
         double[] r = new double[damage.length];
         Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
@@ -1350,6 +1359,23 @@ public class MinimumRiskMovement {
      * {@link #LANE_PATH_FIRES} fire ticks whose bullet is inside Hadur's box on some tick, times the
      * lane's weight and {@link #LANE_PATH_DAMAGE}.
      */
+    boolean shotAtMe(View v) {
+        for (VirtualBullet b : v.bullets) {
+            if (v.now - b.shot.fireTime > LIFT_AGE) continue;
+            double d = b.shot.source.distance(v.me);
+            double off = Math.abs(DiaUtils.normalizeAngle(b.heading - DiaUtils.absoluteBearing(b.shot.source, v.me), 0));
+            boolean nearest = true;
+            for (EnemyInfo e : v.enemies) {
+                if (!e.name.equals(b.shot.shooter) && e.location.distance(b.shot.source) < d) {
+                    nearest = false;
+                    break;
+                }
+            }
+            if (nearest || off < LIFT_ARC) return true;
+        }
+        return false;
+    }
+
     boolean farFrom(View v) {
         for (EnemyInfo e : v.enemies) {
             if (e.location.distance(v.me) < FAR_HOLD) return false;
