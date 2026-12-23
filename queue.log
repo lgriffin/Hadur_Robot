@@ -35,3 +35,13 @@
 00:17:52 skip pr (after gate, which has not finished exit=0)
 00:17:52 ALLDONE
 00:19:21 host vm: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores / 4 threads, 15.7 GB RAM; workers duel 1 team 1 melee 1 (auto); cpu constant calibrated; work /home/user/Hadur_Robot/hadur-bench/work
+00:19:21 start lock
+00:19:21 watching lock: 4 stop rule(s)
+00:19:24 progress pushed to origin claude/dry-dd16-progress (every 15 min)
+00:20:21 progress lock: 0/4 (0%) battles, 0 failed
+00:28:21 lock exit=0 in 539 s
+00:28:21 start gate
+00:28:21 gate exit=0 in 0 s
+00:28:21 start pr
+00:28:21 pr exit=0 in 0 s
+00:28:21 ALLDONE
