@@ -1,0 +1,8 @@
+# BENCH-532 pc-lines2-a: the seven robots of the twelfth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+ao.T100 0.9 | lines2a | ao.T100_0.9.jar
+robar.nano.Mosquito 1.1 | lines2a | robar.nano.Mosquito_1.1.jar
+sample.Walls 1.0 | lines2a | sample.Walls_1.0.jar
+robo.PartsBot 1.1 | lines2a | robo.PartsBot_1.1.jar
+maribo.melee.BMV 0.1 | lines2a | maribo.melee.BMV_0.1.jar
+maye.SlashBot 1.0 | lines2a | maye.SlashBot_1.0.jar
+traker.Eraser 1 | lines2a | traker.Eraser_1.jar
