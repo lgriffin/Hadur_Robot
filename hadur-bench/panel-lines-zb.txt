@@ -1,0 +1,7 @@
+# BENCH-537 pc-lines-zb: the six robots of the twelfth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+KiraNL.SpaceKees 0.1 | lineszb | KiraNL.SpaceKees_0.1.jar
+dft.Krazy 1.5 | lineszb | dft.Krazy_1.5.jar
+braaropolis.Abot 1.0 | lineszb | braaropolis.Abot_1.0.jar
+mb.Beast 0.4.1 | lineszb | mb.Beast_0.4.1.jar
+amc.ROBv203 1.0 | lineszb | amc.ROBv203_1.0.jar
+dks.MicroDanMK2 1.0 | lineszb | dks.MicroDanMK2_1.0.jar
