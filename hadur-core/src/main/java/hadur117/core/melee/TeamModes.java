@@ -82,6 +82,16 @@ public final class TeamModes {
          */
         HOLD,
         /**
+         * TMODE-70, opening spread: members that share a prey sit {@link TeamRisk#OPEN_SPREAD} apart round it, not
+         * {@link TeamRisk#PACK_SPREAD}, for the first {@link TeamRisk#HOLD_TICKS} ticks of a round. Off in the shipped build (ablation tmspread).
+         */
+        SPREAD,
+        /**
+         * TMODE-71, opening focus: for the first {@link TeamRisk#HOLD_TICKS} ticks of a round every member takes the same
+         * prey (HUNT's crowd factor is off), then the usual groups of two or three. Off in the shipped build (ablation tmfocus).
+         */
+        FOCUS,
+        /**
          * TMODE-47, last enemy: with one enemy left and a teammate alive the members keep the
          * melee role (spacing, teammates' bullets, PATH, DODGE) instead of each handing over to
          * the duel, and close on it to {@link TeamRisk#FINISH_FLOOR}. The last member alone still

@@ -94,4 +94,18 @@ class LanePathTest {
     void farOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_FAR);
     }
+
+    @Test
+    @Tag("MMOVE-45")
+    @DisplayName("MMOVE-45: the in-flight lift of the timed route is off by default")
+    void liftOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_LIFT);
+    }
+
+    @Test
+    @Tag("MMOVE-46")
+    @DisplayName("MMOVE-46: the aimed-fire cost of a held drive is off by default")
+    void holdAimedOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_HOLDK);
+    }
 }

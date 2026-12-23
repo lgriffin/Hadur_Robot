@@ -1,0 +1,13 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nan.Ihivatar_Mk_1 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 krillr.mega.Psyche 0.0.3
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ar.QuantumChromodynamics 1.2.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 testantiswapgun.AntiSwap 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.mini.oops.Splooshlu 2.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rapture.Rapture 2.13
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sp.AstherNano 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 js.PinBall 1.6
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 PSW.Relentless 0.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds_Mini 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv300 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lazarecki.mega.PinkerStinker 0.7
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 florent.FloatingTadpole 1.2.6
