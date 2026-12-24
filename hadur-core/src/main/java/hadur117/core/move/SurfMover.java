@@ -226,14 +226,30 @@ public class SurfMover {
     }
 
     /** The orbit direction held when a heavy wave is within {@code commitHeavy} ticks of arriving; {@code pick} otherwise. */
-    private boolean heavyNear(Wave w, long now, Point2D.Double me) {
-        if (!(commitHeavy > 0) || w.bulletPower() < 1.0) return false;
-        double left = w.sourceLocation.distance(me) / w.bulletSpeed() - (now - w.fireTime);
-        return left >= 0 && left <= commitHeavy;
+    private long dbgCalls, dbgSurfed, dbgAny;
+
+    /** Whether any wave in flight (of the first {@code horizon} surfable) carries power 1 or more and arrives within the hold window. */
+    private boolean heavyNear(MoveController moveCtrl, RobotState me, Wave surfed, int horizon) {
+        if (!(commitHeavy > 0)) return false;
+        boolean any = false;
+        for (int i = 0; i < Math.max(horizon, 1); i++) {
+            Wave w = moveCtrl.findSurfableWave(i, me);
+            if (w == null) break;
+            if (w.bulletPower() < 1.0) continue;
+            double left = w.sourceLocation.distance(me.location) / w.bulletSpeed() - (me.time - w.fireTime);
+            if (left >= 0 && left <= commitHeavy) { any = true; break; }
+        }
+        if (System.getenv("HADUR_DBG_COMMIT") != null) {
+            dbgCalls++;
+            if (any) dbgAny++;
+            if (surfed != null && surfed.bulletPower() >= 1.0) dbgSurfed++;
+            if (dbgCalls % 2000 == 0) System.err.println("COMMITDBG calls=" + dbgCalls + " any=" + dbgAny + " surfedHeavy=" + dbgSurfed);
+        }
+        return any;
     }
 
-    private SurfOption commit(SurfOption pick, Wave w, long now, Point2D.Double me) {
-        if (!heavyNear(w, now, me)) return pick;
+    private SurfOption commit(SurfOption pick, MoveController moveCtrl, RobotState me, Wave w, int horizon) {
+        if (!heavyNear(moveCtrl, me, w, horizon)) return pick;
         return lastSurfOption == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
     }
 
@@ -786,7 +802,7 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = commit(farEnd(choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias), surfWave), surfWave, myState.time, myState.location);
+        SurfOption pick = commit(farEnd(choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias), surfWave), moveCtrl, myState, surfWave, wavesToSurf);
         if (planTrace != null) {
             // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
             planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","
@@ -1299,7 +1315,7 @@ public class SurfMover {
         double bestSteady = Double.POSITIVE_INFINITY;
         double bestScore = Double.POSITIVE_INFINITY;
         for (CommittedPlan candidate : CommittedPlan.family(horizon, (planMode & PLAN_TWO_FLIPS) != 0, myState.time)) {
-            if (((planMode & PLAN_STEADY_ONLY) != 0 || heavyNear(surfWave, myState.time, myState.location)) && candidate.flipCount() > 0) continue;
+            if (((planMode & PLAN_STEADY_ONLY) != 0 || heavyNear(moveCtrl, myState, surfWave, wavesToSurf)) && candidate.flipCount() > 0) continue;
             double d = planDanger(myState, moveCtrl, surfWave, candidate, destCw, destCcw, wavesToSurf);
             if (planTrace != null && planTraceAll && planTraceAllWave != surfWave) {
                 // PLA,time,waveFireTime,firstSide,flips(;),price,low,high: the path's price and the firing angles it leaves hit
@@ -1346,7 +1362,7 @@ public class SurfMover {
             }
             List<PlanInterval> stopChain = lastChain;
             Point2D.Double held = surfOptionDestinations.get(SurfOption.STOP);
-            boolean stopWins = !heavyNear(surfWave, myState.time, myState.location) && (tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned);
+            boolean stopWins = !heavyNear(moveCtrl, myState, surfWave, wavesToSurf) && (tie ? Math.max(stopDanger, planFloor) < Math.max(planned, planFloor) : Math.max(stopDanger, planFloor) <= planned);
             if (stopWins && (stopDestination != null || held != null)) {
                 if (stopDestination == null) stopDestination = held;
                 if (planTrace != null) {
