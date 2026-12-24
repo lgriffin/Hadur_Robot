@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-forensics",
- "updated": 1798138610.332583,
+ "updated": 1798139519.7767355,
  "steps": {
   "tfprep": {
    "status": "done",
@@ -23,8 +23,8 @@
   {
    "step": "tfrun",
    "started": 1798137757.4922743,
-   "updated": 1798138610.3264835,
-   "elapsed": 852.8342092037201,
+   "updated": 1798139519.775309,
+   "elapsed": 1762.2830348014832,
    "expected": 270,
    "panel": null,
    "field": null,
@@ -32,30 +32,30 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 75,
+   "battles": 168,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 316.59142783694784,
-   "eta": 2217.3689439296722,
-   "fraction": 0.2777777777777778,
-   "last_battle_age": 14.216067790985107,
+   "rate": 343.19118328692826,
+   "eta": 1069.9575568437576,
+   "fraction": 0.6222222222222222,
+   "last_battle_age": 145.34554862976074,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 75"
+     "detail": "0 failed of 168"
     },
     {
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 0 min ago"
+     "detail": "last battle 2 min ago"
     }
    ],
-   "skips_mean": 203.13333333333333,
-   "skips_last100": 203.13333333333333
+   "skips_mean": 163.83928571428572,
+   "skips_last100": 133.5
   }
  ]
 }
