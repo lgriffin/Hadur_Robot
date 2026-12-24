@@ -1,0 +1,3 @@
+# BENCH-544 pc-lines-zg: the two robots of the seventeenth pair-alone card, in fetch-opponents set form (name | role | jar).
+catcat20.Rabbit 0.001 | lineszg | catcat20.Rabbit_0.001.jar
+pak.JakeTheTestingRobot .1b | lineszg | pak.JakeTheTestingRobot_.1b.jar

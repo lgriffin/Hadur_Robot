@@ -1,0 +1,2 @@
+mov.ref=1,mov.ref-aim=1 catcat20.Rabbit 0.001
+mov.ref=1,mov.ref-aim=1 pak.JakeTheTestingRobot .1b
