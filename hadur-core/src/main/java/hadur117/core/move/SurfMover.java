@@ -219,6 +219,20 @@ public class SurfMover {
     /** The share above the cheapest option within which a heavy wave takes the furthest end point (0 off). */
     private double farHeavy;
 
+    private double commitHeavy;
+
+    public void setCommitHeavy(double ticks) {
+        commitHeavy = Math.max(0.0, ticks);
+    }
+
+    /** The orbit direction held when a heavy wave is within {@code commitHeavy} ticks of arriving; {@code pick} otherwise. */
+    private SurfOption commit(SurfOption pick, Wave w, long now, Point2D.Double me) {
+        if (!(commitHeavy > 0) || w.bulletPower() < 1.0) return pick;
+        double left = w.sourceLocation.distance(me) / w.bulletSpeed() - (now - w.fireTime);
+        if (left > commitHeavy || left < 0) return pick;
+        return lastSurfOption == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+    }
+
     public void setFarHeavy(double share) {
         farHeavy = Math.max(0.0, share);
     }
@@ -768,7 +782,7 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = farEnd(choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias), surfWave);
+        SurfOption pick = commit(farEnd(choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias), surfWave), surfWave, myState.time, myState.location);
         if (planTrace != null) {
             // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
             planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","

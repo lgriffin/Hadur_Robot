@@ -132,6 +132,8 @@ public enum Knob {
     MOV_LOCK_HOLD("mov.lock-hold", 30, 600, true),
     MOV_FLIP_BIAS("mov.flip-bias", 0.5, 2.0, false),
     /** On a wave of bullet power 1 or more, the surf picks the option whose end point lies furthest from the head-on line among those priced within this share above the cheapest (off when not set). */
+    /** Within this many ticks of a heavy wave (power 1 or more) arriving, the surf holds its orbit direction at full speed: no stop, no reversal (off when not set). */
+    MOV_COMMIT_HEAVY("mov.commit-heavy", 1, 80, false),
     MOV_FAR_HEAVY("mov.far-heavy", 0.01, 20.0, false),
     /** MOVE-97: the weight of the reversal-timed aim prior on an enemy wave (0, off, when not set). */
     MOV_REV_PRIOR("mov.rev-prior", 0.0, 16.0, false),
