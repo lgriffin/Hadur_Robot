@@ -1,23 +1,23 @@
 # Queue pc-team-forensics: progress
 
-Updated 2026-12-24 19:11:59 PC time (19:11 UTC), runner pid 202572.
+Updated 2026-12-24 19:27:08 PC time (19:27 UTC), runner pid 202572.
 
 - `tfprep` done, exit 0 in 1 min
-- `tfrun` running
-- `tfread` pending
+- `tfrun` done, exit 0 in 43 min
+- `tfread` running
 - `tfpr` pending
 
 ### tfrun
 
-**168 of 270 battles** (62%), 0 failed. Running 29 min, 343 battles/h, about 18 min left (ends ~19:29 PC time). Last battle 2 min ago.
-Skipped turns a battle: 163.8 overall, first 100 183.1, last 100 133.5.
+**270 of 270 battles** (100%), 0 failed. Running 43 min, 377 battles/h, about 0 min left (ends ~19:25 PC time). Last battle 0 min ago.
+Skipped turns a battle: 136.7 overall, first 100 183.1, last 100 91.4.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 168 |
-| `stall 30m` | halt | ok | last battle 2 min ago |
+| `fails 20` | halt | ok | 0 failed of 270 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 102 battles unrun (about 18 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -29,4 +29,7 @@ Stopping now would leave 102 battles unrun (about 18 min); every battle already 
 18:42:37 start tfrun
 18:42:37 watching tfrun: 2 stop rule(s)
 18:42:41 progress tfrun: 0/270 (0%) battles, 0 failed
+19:13:00 progress tfrun: 168/270 (62%) battles, 332/h, ETA 18 min, 0 failed, skips 133.5/battle (last 100)
+19:25:33 tfrun exit=0 in 2575 s
+19:25:33 start tfread
 ```

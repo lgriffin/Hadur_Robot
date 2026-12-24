@@ -5,3 +5,6 @@
 18:42:37 start tfrun
 18:42:37 watching tfrun: 2 stop rule(s)
 18:42:41 progress tfrun: 0/270 (0%) battles, 0 failed
+19:13:00 progress tfrun: 168/270 (62%) battles, 332/h, ETA 18 min, 0 failed, skips 133.5/battle (last 100)
+19:25:33 tfrun exit=0 in 2575 s
+19:25:33 start tfread

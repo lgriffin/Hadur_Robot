@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-forensics",
- "updated": 1798139519.7767355,
+ "updated": 1798140428.8072453,
  "steps": {
   "tfprep": {
    "status": "done",
@@ -9,11 +9,14 @@
    "end": "2026-12-24T18:42:37"
   },
   "tfrun": {
-   "status": "running",
-   "start": "2026-12-24T18:42:37"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2575,
+   "end": "2026-12-24T19:25:33"
   },
   "tfread": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-24T19:25:33"
   },
   "tfpr": {
    "status": "pending"
@@ -23,8 +26,8 @@
   {
    "step": "tfrun",
    "started": 1798137757.4922743,
-   "updated": 1798139519.775309,
-   "elapsed": 1762.2830348014832,
+   "updated": 1798140333.0716858,
+   "elapsed": 2575.579411506653,
    "expected": 270,
    "panel": null,
    "field": null,
@@ -32,30 +35,30 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 168,
+   "battles": 270,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 343.19118328692826,
-   "eta": 1069.9575568437576,
-   "fraction": 0.6222222222222222,
-   "last_battle_age": 145.34554862976074,
+   "rate": 377.3908098727203,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 3.5426735877990723,
    "rules": [
     {
      "rule": "fails 20",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 168"
+     "detail": "0 failed of 270"
     },
     {
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 2 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 163.83928571428572,
-   "skips_last100": 133.5
+   "skips_mean": 136.71851851851852,
+   "skips_last100": 91.43
   }
  ]
 }
