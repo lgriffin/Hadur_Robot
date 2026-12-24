@@ -149,6 +149,11 @@ public final class TeamModes {
      * enemy's robot (ablation tmend turns it on). Off in the shipped build; duel and melee never read it.
      */
     public static final boolean FORCE_END_LINES = false;
+    /**
+     * TMODE-75: the team dodge writes one {@code PR} record for every shot it profiles (ablation tmprof turns it on), for the
+     * forensic read of each hit on a member against what the dodge priced. Off in the shipped build; changes no play.
+     */
+    public static final boolean LOG_PROFILES = false;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 

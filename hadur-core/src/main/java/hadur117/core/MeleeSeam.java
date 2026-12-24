@@ -337,6 +337,9 @@ final class MeleeSeam implements Role {
         MeleeController.Command c = melee.tick(new MeleeController.Situation(
             in.location(), in.gunHeading(), in.radarHeading(), in.energy(), in.time(),
             in.others(), in.heading(), in.velocity(), in.gunHeat(), core.livingTeammates()));
+        if (hadur117.core.melee.TeamModes.LOG_PROFILES) {
+            for (String record : melee.drainProfileProbe()) core.emit(record);
+        }
         // M2's check: a tick aimed at a robot that has died is a ghost tick.
         if (c.target != null && core.diedThisRound(c.target)) ghostTicks++;
         orders.turnRadarRight(c.radarTurn);
