@@ -5,3 +5,18 @@
 20:43:40 start livematch
 20:43:40 watching livematch: 3 stop rule(s)
 20:43:54 progress livematch: 3/248 (1%) battles, 763/h, ETA 19 min, 0 failed, skips 0.0/battle (last 100)
+20:57:28 livematch exit=0 in 827 s
+20:57:28 start half
+20:57:28 watching half: 3 stop rule(s)
+21:00:50 half exit=0 in 202 s
+21:00:50 start quarter
+21:00:50 watching quarter: 3 stop rule(s)
+21:03:05 quarter exit=0 in 135 s
+21:03:05 start live
+21:03:05 watching live: 3 stop rule(s)
+21:06:38 live exit=0 in 213 s
+21:06:38 start read
+21:06:42 read exit=0 in 3 s
+21:06:42 start pr
+21:06:52 pr exit=0 in 10 s
+21:06:52 ALLDONE
