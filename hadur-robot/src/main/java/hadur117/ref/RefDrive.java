@@ -94,11 +94,9 @@ public final class RefDrive {
     }
 
     /**
-     * REF-27: the ported selector's latest power for the duel's own gun.
+     * REF-28: whether only the bullet takes the ported power this battle.
      *
-     * @param round the round now running; a power made in an earlier round is not current
-     * @return the power the last turn chose while {@code mov.ref-pow=2} holds; NaN when none is current,
-     *     and below 0.1 when the selector declined to fire
+     * @param on true while a {@code mov.ref-pow=3} line holds
      */
     public static void setPowerSwap(boolean on) {
         powerSwap = on;
@@ -116,6 +114,13 @@ public final class RefDrive {
         return powerSwap && !Double.isNaN(p) && p >= 0.1 ? Math.min(3.0, p) : own;
     }
 
+    /**
+     * REF-27: the ported selector's latest power for the duel's own gun.
+     *
+     * @param round the round now running; a power made in an earlier round is not current
+     * @return the power the last turn chose while {@code mov.ref-pow=2} or {@code 3} holds; NaN when none is
+     *     current, and below 0.1 when the selector declined to fire
+     */
     public static double alonePower(int round) {
         return active && powerAlone && aloneRound == round ? alonePower : Double.NaN;
     }
