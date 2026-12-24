@@ -1,0 +1,2 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Grystrion.RandomTrackerNOREV 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mld.jdc.nano.LittleBlackBook 1.0

@@ -1,0 +1,3 @@
+# BENCH-539 pc-lines-zc: the two robots of the thirteenth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+Grystrion.RandomTrackerNOREV 1.0 | lineszc | Grystrion.RandomTrackerNOREV_1.0.jar
+mld.jdc.nano.LittleBlackBook 1.0 | lineszc | mld.jdc.nano.LittleBlackBook_1.0.jar
