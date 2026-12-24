@@ -1312,12 +1312,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}ml" ;;
         mseq)
             # MGUN-35 the opponent's recent speed and turn sequence in the melee gun's situations, off a team. Suffix sq.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
             version="${version}sq" ;;
         mflat)
             # MGUN-40 flat neighbour search in the melee gun. Suffix fx.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean FLAT_SEARCH = false;" "public static final boolean FLAT_SEARCH = true;"
             version="${version}fx" ;;
         msweep)
@@ -1327,7 +1327,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}rsw" ;;
         mwall)
             # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
                 "public static final boolean WALL_PATHS = false;" "public static final boolean WALL_PATHS = true;"
             version="${version}wq" ;;
         mtdmg)

@@ -50,8 +50,8 @@ class FieldGunWallPathsTest {
 
     @Test
     @Tag("MGUN-34")
-    @DisplayName("off on master")
-    void offOnMaster() {
-        assertFalse(FieldGun.WALL_PATHS);
+    @DisplayName("on on master since pc-melee-fast")
+    void onOnMaster() {
+        assertTrue(FieldGun.WALL_PATHS);
     }
 }

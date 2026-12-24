@@ -33,21 +33,21 @@ public final class EnemyHistory {
     public static final boolean CROWD_AIM = true;
     static final int CROWD_DIMENSIONS = 10;
     /**
-     * MGUN-35 (off): the opponent's own recent speed and turning join the attributes, off a team: its
+     * MGUN-35 (on since the pc-melee-fast card): the opponent's own recent speed and turning join the attributes, off a team: its
      * speed and turn per tick at the scans in force now and 4, 8 and 12 ticks ago, so situations match on
      * the shape of a speed change as well as its state.
      */
-    public static final boolean SEQ_AIM = false;
+    public static final boolean SEQ_AIM = true;
     static final int SEQ_SAMPLES = 4;
     static final int SEQ_GAP = 4;
     static final int SEQ_DIMENSIONS = 2 * SEQ_SAMPLES;
     /**
-     * MGUN-40 (off): the neighbour search runs over a flat list of the tree's points, the last
+     * MGUN-40 (on since the pc-melee-fast card): the neighbour search runs over a flat list of the tree's points, the last
      * {@link #TREE_LIMIT} situations, instead of the k-d tree. It finds the same k nearest by the same
      * weighted distance (only an exact tie at the k-th place may settle on another point), at a cost that
      * does not grow as the situations crowd onto a few values, as MGUN-35's speed and turn do late in a battle.
      */
-    public static final boolean FLAT_SEARCH = false;
+    public static final boolean FLAT_SEARCH = true;
     static final int DIMENSIONS = 5 + (CROWD_AIM ? CROWD_DIMENSIONS : 0) + (SEQ_AIM ? SEQ_DIMENSIONS : 0);
     /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's, then MGUN-35's). */
     static final double[] WEIGHTS = weights();
