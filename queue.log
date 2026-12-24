@@ -5,3 +5,6 @@
 19:37:57 start tslive
 19:37:57 watching tslive: 2 stop rule(s)
 19:38:17 progress tslive: 0/144 (0%) battles, 0 failed
+19:53:32 tslive exit=0 in 935 s
+19:53:32 start tsslow
+19:53:32 watching tsslow: 2 stop rule(s)
