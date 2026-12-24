@@ -1,6 +1,6 @@
 # Queue pc-team-learners: progress
 
-Updated 2026-12-24 10:52:43 PC time (10:52 UTC), runner pid 147204.
+Updated 2026-12-24 11:07:51 PC time (11:07 UTC), runner pid 147204.
 
 - `tlprep` done, exit 0 in 2 min
 - `tltbl` done, exit 0 in 14 min
@@ -22,15 +22,16 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tlaa
 
-**0 of 288 battles** (0%), 0 failed. Running 2 min. Last battle 2 min ago.
+**85 of 288 battles** (30%), 0 failed. Running 17 min, 307 battles/h, about 40 min left (ends ~11:47 PC time). Last battle 0 min ago.
+Skipped turns a battle: 283.0 overall, first 85 283.0, last 85 283.0.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 0 |
-| `stall 30m` | halt | ok | last battle 2 min ago |
-| `skips 500 over 200` | halt | waiting | 0 of 200 battles to read |
+| `fails 10` | halt | ok | 0 failed of 85 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 500 over 200` | halt | waiting | 85 of 200 battles to read |
 
-Stopping now would leave 288 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 203 battles unrun (about 40 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
