@@ -5,7 +5,7 @@
 
 Battles are paired by opponent and seed (the number after the last dash in the battle directory).
 For each ARM_DIR: mean share difference v the control and v its A/A twin, with the 95% interval and its low
-end. Battles with 150 or more skipped turns are left out. Always exits 0."""
+end. Failed battles (ok not true) and battles with 150 or more skipped turns are left out. Always exits 0."""
 import csv, glob, math, os, re, sys
 
 
@@ -16,10 +16,14 @@ def shares(path):
         if not rows:
             continue
         r = rows[0]
+        if r.get("ok") != "true":
+            continue
         try:
             if float(r.get("skippedTurns", r.get("skipped", 0)) or 0) >= 150:
                 continue
             a, b = float(r["score"]), float(r["theirScore"])
+            if a + b <= 0:
+                continue
         except (KeyError, ValueError):
             continue
         key = re.sub(r"^.*battles[/\\]", "", os.path.dirname(f))
