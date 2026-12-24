@@ -1,0 +1,1 @@
+mov.ref=1,mov.ref-pow=3 pez.mini2.Pugilist 2.5.15

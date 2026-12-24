@@ -182,6 +182,7 @@ public class Hadur extends TeamRobot {
             RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
             RefDrive.setYield(core != null && core.duel() != null && core.duel().refYield());
             RefDrive.setPowerAlone(core != null && core.duel() != null && core.duel().refPowerAlone());
+            RefDrive.setPowerSwap(core != null && core.duel() != null && core.duel().refPowerSwap());
             RefDrive.setShieldBody(core != null && core.duel() != null && core.duel().refBodyShield());
             RefDrive.setKeepBody(core != null && core.duel() != null && core.duel().refKeepBody());
             RefDrive.setPortedPower(core != null && core.duel() != null && core.duel().refPow());
@@ -538,7 +539,7 @@ public class Hadur extends TeamRobot {
         double x = getX();
         double y = getY();
         double heading = getGunHeadingRadians();
-        Bullet b = setFireBullet(power);
+        Bullet b = setFireBullet(RefDrive.swapPower(power, getRoundNum()));
         if (b != null) RefDrive.shotFired(getTime(), x, y, heading, b.getPower());
         if (b != null && RefDrive.aiming() && core != null && core.duel() != null) {
             core.duel().refShotFired(getTime(), new java.awt.geom.Point2D.Double(x, y), heading, b.getPower());
