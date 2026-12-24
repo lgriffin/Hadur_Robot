@@ -12,3 +12,9 @@
 20:06:46 start tsbb
 20:06:46 watching tsbb: 2 stop rule(s)
 20:08:36 progress tsbb: 5/144 (3%) battles, 163/h, ETA 51 min, 0 failed, skips 3.2/battle (last 100)
+20:22:40 tsbb exit=0 in 953 s
+20:22:40 start tsread
+20:22:42 tsread exit=0 in 1 s
+20:22:42 start tspr
+20:22:50 tspr exit=0 in 8 s
+20:22:50 ALLDONE
