@@ -1,0 +1,2 @@
+ags.polished.PolishedRuby 1 | lines4 | ags.polished.PolishedRuby_1.jar
+non.mega.NaN 0.1 | lines4 | non.mega.NaN_0.1.jar
