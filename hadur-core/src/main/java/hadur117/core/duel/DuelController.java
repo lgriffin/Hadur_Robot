@@ -1208,6 +1208,7 @@ public final class DuelController {
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
         shieldDrove = shield != null && shield.active() && shieldDrive(in, orders, level, mayFire);
+        telemetry.emit("FLG," + round + "," + in.time() + "," + shieldDrove + "," + ghostOn + "," + refLive() + "," + refBodyOn + "," + endgame + "," + ramEscaping + "," + (stopAndGo != null));
         if (shieldDrove) return;
         // GHOST-1: against an opponent whose config line sets mov.ghost, the wall-bump drive holds body and gun.
         if (ghostOn && enemiesTotal <= 1 && ghostDrive(in, orders, mayFire)) return;
@@ -1265,15 +1266,18 @@ public final class DuelController {
                 planned = surfMover.tryDodgePlan(orders, currentState(in), moveController, TickBudget.goToAllowed(level));
             }
             if (!planned) {
+                telemetry.emit("DRV," + round + "," + in.time() + ",ram," + String.format(java.util.Locale.ROOT, "%.1f", in.velocity()));
                 stats.ramEscapeTicks++;
                 ramEscape.setReady((int) Math.ceil(enemyGunHeat(in).at(in.time()) / in.gunCoolingRate() - 1e-9));
                 ramEscape.move(orders, currentState(in), lastEnemyState, duelOnly(MoveDesign.RAM_BREAK, enemiesTotal));
             }
         } else if (clinchOn) {
             // MOVE-75: touching the enemy, nothing can be dodged; leave on the heading that ends furthest from it.
+            telemetry.emit("DRV," + round + "," + in.time() + ",clinch," + String.format(java.util.Locale.ROOT, "%.1f", in.velocity()));
             clinchBreak.move(orders, currentState(in), lastEnemyLocation);
         } else if (stopAndGo != null) {
             // POISON-1: stop while the enemy's gun cools, go once it has fired; the waves still teach the views.
+            telemetry.emit("DRV," + round + "," + in.time() + ",stopgo," + String.format(java.util.Locale.ROOT, "%.1f", in.velocity()));
             stopAndGo.move(orders, currentState(in), lastEnemyLocation, enemyGunHeat(in).at(in.time()),
                 in.gunCoolingRate(), roundEnemyShot);
         } else {
@@ -1286,6 +1290,7 @@ public final class DuelController {
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
                 TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            telemetry.emit("DRV," + round + "," + in.time() + "," + surfMover.lastPath + "," + String.format(java.util.Locale.ROOT, "%.1f", in.velocity()));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);

@@ -676,6 +676,7 @@ public class SurfMover {
                 return;
             }
             if (dodgePlanner != null) dodgePlanner.reset();
+            lastPath = "orbit";
             orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
@@ -694,13 +695,19 @@ public class SurfMover {
         // The mode changes only between waves, never under a wave half-dodged (MOVE-2).
         if (surfWave != lastWaveSurfed) mode = nextMode;
         if ((planMode & PLAN_ON) != 0 && mode != Mode.GO_TO && goToAllowed) {
+            lastPath = "plan";
             planSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         } else if (mode == Mode.GO_TO && goToAllowed) {
+            lastPath = "goto";
             goToSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         } else {
+            lastPath = "surf3";
             surf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         }
     }
+
+    /** Which drive path gave the last tick's orders (debug). */
+    public String lastPath = "-";
 
     /**
      * {@link #move(BotOrders.Builder, RobotState, MoveController, Point2D.Double, int, boolean)}
