@@ -1,0 +1,43 @@
+# battle: team
+# Team: does a slow turn clock widen the gap between the bench and the ladder (BENCH-548). A read that ships nothing and changes no robot code.
+# Why: the team plan reads HadurTeam 1.0 APS lower on the ladder than on the PC over 43 shared teams, and the 1v1 thread's read of
+#   24 December found its live shortfall repeats on the bench only at a tight clock. pc-team-cpu (BENCH-363) moved the clock from the PC's
+#   auto (1756609) to 3272413 and 2660000 and read nothing (-0.28 +- 1.01 for us, -0.27 +- 0.80 for OgiTeam); this card goes the other way,
+#   to a quarter of the live constant, 900000, where a heavy five-robot team has the least time to think. A client that runs hot reads like that.
+#   live   master's A/A copy aa at 3272413
+#   slow   master's A/A copy aa at 900000
+#   bb     master's A/A copy bb at 3272413: the noise band
+# 12 teams of plans/team-cpu-set.txt, 12 seeds from 4410000, 12 rounds, no baseline: 3 x 144 = 432 battles, about 1.2 h at the team rate.
+# What decides: tools/team_cpu.py gives each team's share and skips at each clock and the mean change with its 95% interval. A slow clock
+#   that moves the mean by more than the bb band is the explanation for part of the ladder shortfall and gets its own card; one that does
+#   not closes this read.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 20 failed battles or no battle in 30 minutes. No skips rule:
+#   the skipped turns at the slow clock are the measurement. A battle step's exit 1 (some battles failed) lets the card go on.
+# The team thread reads claude/pc-team-slowclock-results.
+#   ./queue.sh run pc-team-slowclock        (or  .\queue.ps1 run pc-team-slowclock)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+tsprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for x in aa bb; do rm -f bisect/hadur117.HadurTeam_"$V"$x.jar; done && rm -f ${OUT}/team-slowclock*.md && mkdir -p work && for a in live slow bb; do rm -rf work/team-slowclock-"$V"-$a; done && rm -f work/team-slowclock-*.args && ./fetch-opponents.sh --set plans/team-cpu-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && for a in live slow bb; do sed "s/@V@/$V/g" plans/team-slowclock-$a.args > work/team-slowclock-$a.args || exit 1; done && test -f bisect/hadur117.HadurTeam_"$V"aa.jar && test -f bisect/hadur117.HadurTeam_"$V"bb.jar && mvn -q compile
+tslive | mvn -q exec:java "-Dexec.args=@work/team-slowclock-live.args" || test $? -eq 1
+  after: tsprep
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tsslow | mvn -q exec:java "-Dexec.args=@work/team-slowclock-slow.args" || test $? -eq 1
+  after: tslive
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tsbb | mvn -q exec:java "-Dexec.args=@work/team-slowclock-bb.args" || test $? -eq 1
+  after: tsslow
+  watch: battles=144
+  stop: fails 20
+  stop: stall 30m
+tsread | python3 tools/team_cpu.py --arm live=${OUT}/team-slowclock-live.md --arm slow=${OUT}/team-slowclock-slow.md --arm bb=${OUT}/team-slowclock-bb.md --ref live --out-md ${OUT}/team-slowclock.md
+  after: tsbb
+tspr | bash tools/open_results_pr.sh claude/pc-team-slowclock-results "Team: the slow turn clock against the ladder" ${OUT}/team-slowclock.md ${OUT}/team-slowclock-live.md ${OUT}/team-slowclock-slow.md ${OUT}/team-slowclock-bb.md
+  after: tsread
