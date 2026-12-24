@@ -1,0 +1,19 @@
+{
+ "plan": "pc-team-forensics",
+ "updated": 1798137701.1306987,
+ "steps": {
+  "tfprep": {
+   "status": "pending"
+  },
+  "tfrun": {
+   "status": "pending"
+  },
+  "tfread": {
+   "status": "pending"
+  },
+  "tfpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
