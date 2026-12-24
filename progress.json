@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-slowclock",
- "updated": 1798140976.7828326,
+ "updated": 1798141886.0130725,
  "steps": {
   "tsprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 100,
+   "end": "2026-12-24T19:37:57"
   },
   "tslive": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-24T19:37:57"
   },
   "tsslow": {
    "status": "pending"
@@ -21,5 +25,43 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tslive",
+   "started": 1798141077.3245099,
+   "updated": 1798141886.0064268,
+   "elapsed": 808.6819169521332,
+   "expected": 144,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 113,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 503.04080191776933,
+   "eta": 221.85079137624894,
+   "fraction": 0.7847222222222222,
+   "last_battle_age": 2.2917609214782715,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 113"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 1.8584070796460177,
+   "skips_last100": 1.72
+  }
+ ]
 }
