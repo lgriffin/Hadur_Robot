@@ -1,0 +1,4 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 whitesquare.robots.SkynetAdvanced 1.1
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Podgy 4.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 TCMI.nano.Copper 0.2
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Crazy 1.0

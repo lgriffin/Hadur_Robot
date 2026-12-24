@@ -1,0 +1,4 @@
+# BENCH-540 pc-lines-zd: the three robots of the fourteenth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+robar.nano.Vespa 0.95 | lineszd | robar.nano.Vespa_0.95.jar
+slugzilla.SquirmyToad 3.9 | lineszd | slugzilla.SquirmyToad_3.9.jar
+de.erdega.robocode.Polyphemos 0.4 | lineszd | de.erdega.robocode.Polyphemos_0.4.jar

@@ -1,0 +1,46 @@
+# pc-lines-zd (BENCH-540): the aim pair with the ported bullet power on a fourteenth set of three robots, three arms, 24 seeds.
+# Arms (plans/pc-lines-zd.arms): c master 3.27 (no reference line for these robots), aa its A/A copy, ln = the lines of plans/lineszd-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`, laid over master's own lines).
+# Panel: panel-lines-zd.txt (3 robots), 24 seeds from 4140000, 35 rounds, no truth logs: 3 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8, C4): the same line as the cards pc-lines-q to pc-lines-zb, here on three shield-listed robots with no per-robot line, where the line takes over from the shield. A 2-seed screen of the 85 such robots at 90 to 98 that no earlier read covered lost on average (-3.96 on the 24 lowest, -2.08 on the other 61), as on the shield-lined robots, but fourteen led; locks on 12 fresh seeds, one battle at a time at the bench's fixed turn time, v master / v its A/A copy with the 90% low end: Vespa 0.95 +5.68 (+3.53) / +5.81 (+3.21), then on 12 more +5.78 (+3.60) / +6.20 (+3.97); Polyphemos 0.4 +2.26 (+0.64) / +1.95 (+0.49), then +1.97 (+0.14) / +1.36 (-0.47), all 24 seeds +2.12 (+1.01) / +1.65 (+0.59); SquirmyToad 3.9 over its two later sets of 12 (24 seeds fresh after the first lock) +2.88 (+0.41) / +3.51 (+0.86), with a battle spread of 8 points. Master scores 92.7, 97.0 and 93.3 on them. Skips 1 a battle on the line in the cloud. Shield robots read differently by turn time, so the reference machine's read at the live turn time is the bar.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the 9 arm and robot cells has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zd --fresh
+#
+set V = 3.27
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zd
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 robar.nano.Vespa 0.95\|mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 slugzilla.SquirmyToad 3.9\|mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 de.erdega.robocode.Polyphemos 0.4' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lineszd-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zd.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zd-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zd-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zd.txt --seeds 24 --seed-base 4140000 --arms plans/pc-lines-zd.arms --out ${W}-scan --label pc-lines-zd --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 9)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zd-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zd-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zd-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zd-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zd-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zd-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zd-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zd-results "The aim pair with the ported bullet power on a fourteenth set of three robots, v master and its A/A copy" ${OUT}/pc-lines-zd-livematch.md ${OUT}/pc-lines-zd-multiarm.md ${OUT}/pc-lines-zd-per-robot-ln.md ${OUT}/pc-lines-zd-per-robot-ln-vc.tsv ${OUT}/pc-lines-zd-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zd-arms.tsv.gz ${OUT}/pc-lines-zd-skips.txt
+  after: read
