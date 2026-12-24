@@ -53,6 +53,7 @@ public final class RefDrive {
     /** REF-27: own body and gun; the ported selector sets the power. */
     private static boolean powerAlone;
     private static double alonePower = Double.NaN;
+    private static int aloneRound = -1;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
 
@@ -88,17 +89,18 @@ public final class RefDrive {
      */
     public static void setPowerAlone(boolean on) {
         powerAlone = on;
+        if (!on) alonePower = Double.NaN;
     }
 
     /**
-     * REF-27: the power a shot is fired at.
+     * REF-27: the ported selector's latest power for the duel's own gun.
      *
-     * @param own the power this duel chose
-     * @return the ported selector's power while {@code mov.ref-pow=2} holds, else {@code own}
+     * @param round the round now running; a power made in an earlier round is not current
+     * @return the power the last turn chose while {@code mov.ref-pow=2} holds; NaN when none is current,
+     *     and below 0.1 when the selector declined to fire
      */
-    public static double fireAlone(double own) {
-        if (!active || !powerAlone || Double.isNaN(alonePower) || alonePower < 0.1) return own;
-        return Math.min(3.0, alonePower);
+    public static double alonePower(int round) {
+        return active && powerAlone && aloneRound == round ? alonePower : Double.NaN;
     }
 
     public static void setShieldBody(boolean on) {
@@ -302,11 +304,14 @@ public final class RefDrive {
                 gs.updateWithoutScan();
             }
             strategy.strategize();
-            if (powerAlone) alonePower = BulletPowerSelector.bestBulletPower(gs, strategy);
+            if (powerAlone) {
+                alonePower = BulletPowerSelector.bestBulletPower(gs, strategy);
+                aloneRound = bot.getRoundNum();
+            }
             if (strategy.shield) {
                 shielder.shield();
                 // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.
-                if (yieldToShield && pendingShot != null) registerShot(pendingShot, true);
+                if ((yieldToShield || powerAlone) && pendingShot != null) registerShot(pendingShot, true);
             } else {
                 mover.move();
                 if (planOn && !aimOn) publishPlan();
@@ -402,6 +407,7 @@ public final class RefDrive {
         hasWon = false;
         hasDied = false;
         lastScan = null;
+        alonePower = Double.NaN;
         if (gs == null) build(bot);
         gs.onRoundStart();
         waveManager.onRoundStart();

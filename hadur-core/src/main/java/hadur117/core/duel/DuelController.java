@@ -1029,6 +1029,13 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // REF-27: under mov.ref-pow=2 the ported selector's power (the last turn's, one tick old at most) is the
+        // power this tick aims, waves and fires at; a no-fire answer (below the 0.1 floor) holds this tick's shot.
+        refNoFire = false;
+        if (refLive() && refPowerAlone && !Double.isNaN(refPowerIn)) {
+            if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
+            else refNoFire = true;
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
         refPower = bulletPower;
@@ -1592,6 +1599,15 @@ public final class DuelController {
     private boolean refBodyShield;
     /** REF-27: own body and gun, the ported selector's bullet power. */
     private boolean refPowerAlone;
+    /** REF-27: the ported selector's power from the last turn (NaN until one is made this round). */
+    private double refPowerIn = Double.NaN;
+    /** REF-27: the selector declined to fire this tick. */
+    private boolean refNoFire;
+
+    /** REF-27: the ported selector's latest power for the duel's own gun, NaN when none is current. */
+    public void refPowerPut(double power) {
+        refPowerIn = power;
+    }
     /** REF-18: whether shield mode gave this tick's orders. */
     private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
@@ -2798,7 +2814,7 @@ public final class DuelController {
         // The power this tick's wave was made for: the next aim's, whatever the shot below went
         // out at (a fired wave takes the fired power on, POW-10).
         double wavePower = lastGunWave.bulletPower();
-        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire)) {
+        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire && !refNoFire)) {
             // The power the engine will actually fire: clamped to [0.1, 3.0] and to our
             // energy, as Robocode clamps it. Its heat is 1 + power / 5.
             double firedPower = Math.min(in.energy(), Math.min(
