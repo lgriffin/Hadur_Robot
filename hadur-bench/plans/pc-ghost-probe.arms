@@ -1,3 +1,3 @@
 # BENCH-394 pc-ghost-probe: master 3.27 (c) and the same robot with the wall-bump drive on for every robot in the live field (gall: plans/ghost-all.txt, one config line a robot).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-gall | hadur117.Hadur 3.27gall | bisect/hadur117.Hadur_3.27gall.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+gall | hadur117.Hadur 3.27.1gall | bisect/hadur117.Hadur_3.27.1gall.jar

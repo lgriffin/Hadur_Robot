@@ -2,4 +2,4 @@
 # m is master as the next release would ship it: every line and switch banked since v3.26.
 c | hadur117.Hadur 3.26aa | bisect/hadur117.Hadur_3.26aa.jar
 aa | hadur117.Hadur 3.26bb | bisect/hadur117.Hadur_3.26bb.jar
-m | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
+m | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar

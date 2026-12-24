@@ -32,7 +32,7 @@ class PcDgPair2PlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-dg-pair-2-per-robot-" + a + "-vc.tsv") && pr.contains("pc-dg-pair-2-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27q" + a + ".jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-dg-pair.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "one robot");

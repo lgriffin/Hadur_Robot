@@ -1,4 +1,4 @@
 # pc-sample-r3 (BENCH-419) arms: c master 3.27, aa its A/A copy, sr = gun.sample-t=0.35,gun.sample-from=3 (GUN-35) on DrussGT, ScalarR and Incognito.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-sr | hadur117.Hadur 3.27qsr | bisect/hadur117.Hadur_3.27qsr.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+sr | hadur117.Hadur 3.27.1qsr | bisect/hadur117.Hadur_3.27.1qsr.jar

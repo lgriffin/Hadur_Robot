@@ -1,5 +1,5 @@
 # pc-gap-cover (BENCH-448) arms: c master 3.27, aa its A/A copy, cp = gun.cover=3,gun.cover-keep=0.5 with gun.peak-k=5 on the 20 panel robots (plans/gapcover-cp-lines.txt), tp = the same with gun.cover-pmax=0.7 (tiny shots only; plans/gapcover-tp-lines.txt).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cp | hadur117.Hadur 3.27gcp | bisect/hadur117.Hadur_3.27gcp.jar
-tp | hadur117.Hadur 3.27gtp | bisect/hadur117.Hadur_3.27gtp.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cp | hadur117.Hadur 3.27.1gcp | bisect/hadur117.Hadur_3.27.1gcp.jar
+tp | hadur117.Hadur 3.27.1gtp | bisect/hadur117.Hadur_3.27.1gtp.jar

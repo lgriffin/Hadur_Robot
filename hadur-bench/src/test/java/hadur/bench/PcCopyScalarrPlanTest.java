@@ -23,12 +23,12 @@ class PcCopyScalarrPlanTest {
         for (String a : List.of("c", "aa", "cp", "ca", "c2")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(queue.contains("--set panel-copy-scalarr.txt --seeds 24 --seed-base 2210000 --arms plans/pc-copy-scalarr.arms"));
         assertTrue(queue.contains("COPY_LIST=plans/copyscalarr-lines.txt bash ./build-ablation.sh copylist"));
-        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cpl.jar") && arms.contains("bisect/hadur117.Hadur_3.27cpl.jar"), "prep checks the jar the arms file names");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cpl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.1cpl.jar"), "prep checks the jar the arms file names");
         assertTrue(queue.contains("COPY_LIST=plans/copyscalarr-alt-lines.txt COPY_SUFFIX=cal bash ./build-ablation.sh copylist"));
-        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cal.jar") && arms.contains("bisect/hadur117.Hadur_3.27cal.jar"), "prep checks the runner-up jar the arms file names");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cal.jar") && arms.contains("bisect/hadur117.Hadur_3.27.1cal.jar"), "prep checks the runner-up jar the arms file names");
         assertTrue(queue.contains("grep -q runnerUp ../hadur-core/src/main/java/hadur117/core/physics/PassCopy.java && grep -q MAX_ALTS ../hadur-core/src/main/java/hadur117/core/physics/GunCopy.java"), "prep needs a master with COPY-4's alt=<n>");
         assertTrue(queue.contains("COPY_LIST=plans/copyscalarr-alt2-lines.txt COPY_SUFFIX=ca2 bash ./build-ablation.sh copylist"));
-        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}ca2.jar") && arms.contains("bisect/hadur117.Hadur_3.27ca2.jar"), "prep checks the two-aim jar the arms file names");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}ca2.jar") && arms.contains("bisect/hadur117.Hadur_3.27.1ca2.jar"), "prep checks the two-aim jar the arms file names");
         assertEquals(1, Files.readAllLines(Path.of("plans/copyscalarr-alt2-lines.txt")).stream().filter(l -> l.startsWith("pass;k=100;near=11;lag=1;alt=2 aaa.r.ScalarR ")).count(), "one two-aim line");
         assertTrue(queue.contains("for a in cp ca c2; do"), "every copy arm is read");
         assertTrue(Files.readString(Path.of("build-ablation.sh")).contains("${COPY_SUFFIX:-cpl}"), "a second copy list builds under its own suffix");

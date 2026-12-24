@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-plan-exec --fresh
 # 124 live-match battles and 24 x 2 x 12 = 576 scan battles; the truth logs take about 1.5 GB under ${W}.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-exec

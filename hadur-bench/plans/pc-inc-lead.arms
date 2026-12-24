@@ -1,5 +1,5 @@
 # pc-inc-lead (BENCH-482) arms: c master 3.27, aa its A/A copy, lf = cap lifted at an energy lead of 50 and lg = at a lead of 30 (each with the lead-linked floor) on the robot of panel-inc-lead.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-lf | hadur117.Hadur 3.27qlf | bisect/hadur117.Hadur_3.27qlf.jar
-lg | hadur117.Hadur 3.27qlg | bisect/hadur117.Hadur_3.27qlg.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+lf | hadur117.Hadur 3.27.1qlf | bisect/hadur117.Hadur_3.27.1qlf.jar
+lg | hadur117.Hadur 3.27.1qlg | bisect/hadur117.Hadur_3.27.1qlg.jar

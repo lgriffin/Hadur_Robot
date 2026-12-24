@@ -23,7 +23,7 @@ class PcCopyOwnPlanTest {
         for (String a : List.of("c", "aa", "ow")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(queue.contains("--set panel-copy-scalarr.txt --seeds 24 --seed-base 2520000 --arms plans/pc-copy-own.arms"));
         assertTrue(queue.contains("COPY_LIST=plans/copyown-lines.txt COPY_SUFFIX=cow bash ./build-ablation.sh copylist"));
-        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cow.jar") && arms.contains("bisect/hadur117.Hadur_3.27cow.jar"), "prep checks the jar the arms file names");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}cow.jar") && arms.contains("bisect/hadur117.Hadur_3.27.1cow.jar"), "prep checks the jar the arms file names");
         assertTrue(queue.contains("grep -q ownRun"), "prep refuses a master without COPY-5");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertTrue(queue.contains("n[\"c\"]>=23 && n[\"aa\"]>=23 && n[\"ow\"]>=23"), "the read needs 23 good battles an arm");

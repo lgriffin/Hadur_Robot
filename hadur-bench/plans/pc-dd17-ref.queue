@@ -18,7 +18,7 @@
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd17-ref --fresh
 # 124 live-match battles and 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dd17-ref

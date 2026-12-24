@@ -1,4 +1,4 @@
 # pc-locks53 (BENCH-326) round 53: c is master, aa its A/A copy; ta is master with SHIELD-41 on (three sub-0.1 hits switch the tiny-shot waves on against a shield-listed opponent).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ta | hadur117.Hadur 3.27ta | bisect/hadur117.Hadur_3.27ta.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ta | hadur117.Hadur 3.27.1ta | bisect/hadur117.Hadur_3.27.1ta.jar

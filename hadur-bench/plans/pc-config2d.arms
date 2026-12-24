@@ -1,6 +1,6 @@
 # pc-config2 (BENCH-317) derived screen: c is master, aa its A/A copy; kdd is master with a DrussGT-derived mov.dist config line a derived-panel robot, kdp the same with a pow.* line, kdb with both (plans/config2-<arm>.txt)
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-kdd | hadur117.Hadur 3.27kdd | bisect/hadur117.Hadur_3.27kdd.jar
-kdp | hadur117.Hadur 3.27kdp | bisect/hadur117.Hadur_3.27kdp.jar
-kdb | hadur117.Hadur 3.27kdb | bisect/hadur117.Hadur_3.27kdb.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+kdd | hadur117.Hadur 3.27.1kdd | bisect/hadur117.Hadur_3.27.1kdd.jar
+kdp | hadur117.Hadur 3.27.1kdp | bisect/hadur117.Hadur_3.27.1kdp.jar
+kdb | hadur117.Hadur 3.27.1kdb | bisect/hadur117.Hadur_3.27.1kdb.jar

@@ -1,4 +1,4 @@
 # pc-dg-pair-2 (BENCH-474) arms: c master 3.27, aa its A/A copy, dp = mov.ref=1,mov.ref-aim=1 on the robot of panel-dg-pair.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-dp | hadur117.Hadur 3.27qdp | bisect/hadur117.Hadur_3.27qdp.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+dp | hadur117.Hadur 3.27.1qdp | bisect/hadur117.Hadur_3.27.1qdp.jar

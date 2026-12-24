@@ -1,5 +1,5 @@
 # pc-class-2 (BENCH-242), wall class: c is master, aa its A/A copy; wh is master with a wall-hug line (MOVE-40) per
 # robot of plans/class-wall-add.txt. Each line acts on its own robot only.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-wh | hadur117.Hadur 3.27wh | bisect/hadur117.Hadur_3.27wh.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+wh | hadur117.Hadur 3.27.1wh | bisect/hadur117.Hadur_3.27.1wh.jar

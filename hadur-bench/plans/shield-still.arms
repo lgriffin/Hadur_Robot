@@ -1,5 +1,5 @@
 # Shield step (pc-shield-still): c is master (3.20 with MOVE-30/31 on), aa its A/A copy, sz the shield shot plan
 # from where we stand first (SHIELD-20).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-sz | hadur117.Hadur 3.27sz | bisect/hadur117.Hadur_3.27sz.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+sz | hadur117.Hadur 3.27.1sz | bisect/hadur117.Hadur_3.27.1sz.jar

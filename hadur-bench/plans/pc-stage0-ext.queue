@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-stage0-ext --fresh
 # 124 live-match battles and 150 x 2 x 6 = 1,800 scan battles; truth logs take about 4 GB under ${W}-scan. When it ends the card opens the results PR claude/pc-stage0-ext-results.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-stage0-ext

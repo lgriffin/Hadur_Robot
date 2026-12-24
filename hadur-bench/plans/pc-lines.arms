@@ -1,5 +1,5 @@
 # pc-lines (BENCH-238): c is master, aa its A/A copy, pk master with a POW-18 power-cap: line (every main-gun shot
 # at most 0.2) for each robot of plans/lines-cap-add.txt. Each line acts on its own robot only.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-pk | hadur117.Hadur 3.27pk | bisect/hadur117.Hadur_3.27pk.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pk | hadur117.Hadur 3.27.1pk | bisect/hadur117.Hadur_3.27.1pk.jar

@@ -1,6 +1,6 @@
 # pc-scalarr-range (BENCH-411) arms: c master 3.27, aa its A/A copy, d260/d300/d350 = mov.dist=260/300/350 with mov.dist-hard=1, config line on ScalarR 0.005h.053-noshield only.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-d260 | hadur117.Hadur 3.27rd260 | bisect/hadur117.Hadur_3.27rd260.jar
-d300 | hadur117.Hadur 3.27rd300 | bisect/hadur117.Hadur_3.27rd300.jar
-d350 | hadur117.Hadur 3.27rd350 | bisect/hadur117.Hadur_3.27rd350.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+d260 | hadur117.Hadur 3.27.1rd260 | bisect/hadur117.Hadur_3.27.1rd260.jar
+d300 | hadur117.Hadur 3.27.1rd300 | bisect/hadur117.Hadur_3.27.1rd300.jar
+d350 | hadur117.Hadur 3.27.1rd350 | bisect/hadur117.Hadur_3.27.1rd350.jar
