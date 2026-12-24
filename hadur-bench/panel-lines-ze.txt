@@ -1,0 +1,5 @@
+# BENCH-541 pc-lines-ze: the four robots of the fifteenth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+whitesquare.robots.SkynetAdvanced 1.1 | linesze | whitesquare.robots.SkynetAdvanced_1.1.jar
+test.Podgy 4.0 | linesze | test.Podgy_4.0.jar
+TCMI.nano.Copper 0.2 | linesze | TCMI.nano.Copper_0.2.jar
+sample.Crazy 1.0 | linesze | sample.Crazy_1.0.jar

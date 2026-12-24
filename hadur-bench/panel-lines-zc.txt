@@ -1,0 +1,2 @@
+# BENCH-539 pc-lines-zc: the robot of the card, in fetch-opponents set form (name | role | jar).
+Grystrion.RandomTrackerNOREV 1.0 | lineszc | Grystrion.RandomTrackerNOREV_1.0.jar

@@ -45,8 +45,8 @@ public enum Knob {
     MOV_REF("mov.ref", 0, 1, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
-    /** REF-17: a switch, with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */
-    MOV_REF_POW("mov.ref-pow", 0, 1, true),
+    /** REF-17, REF-27: 1 (with {@code mov.ref-aim}) as below; 2 without {@code mov.ref-aim} keeps this duel's own body and gun and fires at the ported power selector's power. REF-17: with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */
+    MOV_REF_POW("mov.ref-pow", 0, 2, true),
     /** REF-18, REF-19: 1 (with {@code mov.ref}) yields as below; 2 keeps the reference drive off until the shield's battle exit. REF-18: while shield mode drives (a shield-listed opponent, before its exits), body and gun orders are this duel's, and the reference drive takes the body only once the shield is off. */
     MOV_REF_YIELD("mov.ref-yield", 0, 2, true),
     /** REF-25, REF-26: 1 (with {@code mov.ref} and {@code mov.ref-aim}) as below; 2 also hands the body to the ported shield on the ticks it shields, so its shots are fired with the movement they were planned for. REF-25: with {@code mov.ref} and {@code mov.ref-aim}; this duel's own drive keeps the body (stop-and-go, surf or any other branch) while the reference drive owns the gun. */

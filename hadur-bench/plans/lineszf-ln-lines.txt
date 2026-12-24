@@ -1,0 +1,2 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 synnalagma.NeuralPremier 0.51
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jk.precise.Wintermute 0.8
