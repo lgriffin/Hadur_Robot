@@ -11,12 +11,13 @@
 #   - Per-opponent tailoring: one config line for one version; every other robot, team and melee play bit for bit as master.
 #   - Cause: stated above from the config dump and a per-tick drive trace.
 #   - Cloud lead: passed the lock bar on fresh seeds against both controls; the PC run checks it at the live turn time.
+# One robot name cannot appear twice in an arms file, so each arm is its own run (single-arm, --robot-jar) and tools/plain_gate.py pairs them by seed.
 # All three arms carry the plain name 3.27 (tools/plain_name.py): a renamed A/A reads about 10 points higher against DumDum 1.7.
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
 # Start it once the PC is free (PowerShell):
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd17-ref --fresh
-# 3 arms x 48 seeds = 144 battles against one robot. Allow 1 hour.
+# 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
 set V = 3.27
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
@@ -24,9 +25,9 @@ set W = work/pc-dd17-ref
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/dd17-ref-on.cfg CONFIG_SUFFIX=co bash ./build-ablation.sh cfglist && CONFIG=plans/dd17-ref-on.cfg CONFIG_SUFFIX=ca bash ./build-ablation.sh cfglist && CONFIG=plans/dd17-ref-off.cfg CONFIG_SUFFIX=po bash ./build-ablation.sh cfglist && for s in co ca po; do python3 tools/plain_name.py bisect/hadur117.Hadur_${V}${s}.jar bisect/plain-${s}.jar ${V}; done && printf 'c | hadur117.Hadur %s | bisect/plain-co.jar\naa | hadur117.Hadur %s | bisect/plain-ca.jar\npo | hadur117.Hadur %s | bisect/plain-po.jar\n' ${V} ${V} ${V} > plans/pc-dd17-ref.arms && ./fetch-opponents.sh --set panel-dd17.txt && test -f opponents/fnh.mega.DumDum_1.7.jar && mvn -q compile
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/dd17-ref-on.cfg CONFIG_SUFFIX=co bash ./build-ablation.sh cfglist && CONFIG=plans/dd17-ref-on.cfg CONFIG_SUFFIX=ca bash ./build-ablation.sh cfglist && CONFIG=plans/dd17-ref-off.cfg CONFIG_SUFFIX=po bash ./build-ablation.sh cfglist && for s in co ca po; do python3 tools/plain_name.py bisect/hadur117.Hadur_${V}${s}.jar bisect/plain-${s}.jar ${V}; done && ./fetch-opponents.sh --set panel-dd17.txt && test -f opponents/fnh.mega.DumDum_1.7.jar && mvn -q compile
 
-lock | ./bench-top20.sh ${C} ${P} --set panel-dd17.txt --seeds 48 --seed-base 4200000 --arms plans/pc-dd17-ref.arms --out ${W} --label pc-dd17-ref --shuffle-jobs
+c | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-co.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4200000 --out ${W}-c --label pc-dd17-c --shuffle-jobs
   after: prep
   watch: field=1217
   stop: fails 30
@@ -34,8 +35,24 @@ lock | ./bench-top20.sh ${C} ${P} --set panel-dd17.txt --seeds 48 --seed-base 42
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | python3 tools/pair_gate.py ${W}/arms.tsv ${OUT}/pc-dd17-ref-gate.md po
-  after: lock
+aa | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ca.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4200000 --out ${W}-aa --label pc-dd17-aa --shuffle-jobs
+  after: c
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
 
-pr | bash tools/open_results_pr.sh claude/pc-dd17-ref-results "1v1 DumDum 1.7: reference pair off, 48 fresh PC seeds" ${OUT}/pc-dd17-ref-gate.md ${OUT}/*_pc-dd17-ref*.md
+po | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-po.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4200000 --out ${W}-po --label pc-dd17-po --shuffle-jobs
+  after: aa
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | python3 tools/plain_gate.py ${OUT}/pc-dd17-ref-gate.md ${W}-c ${W}-aa ${W}-po
+  after: po
+
+pr | bash tools/open_results_pr.sh claude/pc-dd17-ref-results "1v1 DumDum 1.7: reference pair off, 48 fresh PC seeds" ${OUT}/pc-dd17-ref-gate.md ${OUT}/*_pc-dd17-*.md
   after: gate
