@@ -108,4 +108,11 @@ class LanePathTest {
     void holdAimedOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_HOLDK);
     }
+
+    @Test
+    @Tag("MMOVE-61")
+    @DisplayName("MMOVE-61: pricing only near shooters' fire lanes is off by default")
+    void laneNearOffByDefault() {
+        assertFalse(MinimumRiskMovement.LANE_NEAR);
+    }
 }

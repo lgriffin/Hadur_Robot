@@ -179,6 +179,13 @@ public class MinimumRiskMovement {
      */
     public static final boolean FIRE_LANES = false;
     static final double LANE_K = 1.0;
+    /**
+     * MMOVE-61: with {@link #FIRE_LANES}, only the lanes of opponents within {@link #LANE_NEAR_RANGE} px of the
+     * candidate point are priced: 84% of Hadur's extra stray damage comes from shooters that close, and the
+     * far-shooter form priced the other band. Off by default.
+     */
+    public static final boolean LANE_NEAR = false;
+    static final double LANE_NEAR_RANGE = 350;
     /** MMOVE-31: the crowd shot the lanes assume, for the escape angle. */
     static final double LANE_POWER = 2.0;
     static final double LANE_HALF_WIDTH = 18.0;
@@ -1491,6 +1498,7 @@ public class MinimumRiskMovement {
             EnemyInfo shooter = v.enemies.get(s);
             double d = p.distance(shooter.location);
             if (d < 1) continue;
+            if (LANE_NEAR && d > LANE_NEAR_RANGE) continue;
             double half = Math.atan(LANE_HALF_WIDTH / d);
             double b = DiaUtils.absoluteBearing(shooter.location, p);
             double cover = Math.min(1.0, half / mea);

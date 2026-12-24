@@ -1262,6 +1262,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_HOLDK = false;" "public static final boolean LANE_HOLDK = true;"
             version="${version}lh" ;;
+        mlnear)
+            # MMOVE-61: the fire lanes (MMOVE-31, FIRE_LANES) with LANE_K 5, priced only for opponents within 350 px of the
+            # candidate point. Duel and team fixtures bit for bit. Suffix lz.
+            for k in "FIRE_LANES" "LANE_NEAR"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double LANE_K = 1.0;" "static final double LANE_K = 5.0;"
+            version="${version}lz" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
