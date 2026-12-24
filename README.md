@@ -20,6 +20,12 @@ learned Java, and it was the original inspiration for everything on this page.
 
 ## Standing
 
+Hadur is the reigning [RoboRumble king](https://robowiki.net/wiki/RoboRumble/Kings).
+
+![The RoboWiki RoboRumble Kings page naming Hadur as the currently reigning king](docs/img/robowiki-kings.png)
+
+![The last two rows of the Historic Kings table: BeepBoop 1.0 (2021-07-19 to 2026-12-22, 94.73 APS) and Hadur 3.27 (from 2026-12-22, 95.30 APS, reigning)](docs/img/robowiki-kings-row.png)
+
 **3.27 was released on 2026-12-22** for the 1v1 rumble ([notes](docs/releases/v3.27.md)). Its live read at 21:05 UTC that day, with all 1,218 fightable pairings in and 2,832 battles, is **1st of 1,219 at 95.30 ± 0.14 with a PWIN of 100.00%** (survival 99.10%): 0.57 ahead of kc.mega.BeepBoop at 94.73 and 2.81 ahead of DrussGT 3.1.20 in 3rd at 92.49 ([live notes](docs/bench/live-3.27.md); pages saved in [data/rumble/pages/](data/rumble/pages/)).
 
 The server still flags the rankings as not stable, because stelo.NeuroVortex 1.2 (7th, 90.74) has fought only 1,059 of its pairings; that does not move Hadur's position.
@@ -475,3 +481,10 @@ feel. Hadur 2 started as a pure duelist rebuilt around a measured bench; release
 the 1.x melee work into the core's `melee`
 package for the MeleeRumble. The 1.x feature files are kept in
 [docs/legacy-features](docs/legacy-features).
+
+## License
+
+Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE). You are welcome
+to use the code in part or in full, provided that you credit the original author and publish the
+full source of your own system under the same licence. Code that came from other robots keeps its
+original credit and its original licence terms; see [LICENSE](LICENSE).
