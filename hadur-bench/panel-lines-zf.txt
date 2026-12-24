@@ -1,0 +1,3 @@
+# BENCH-542 pc-lines-zf: the two robots of the sixteenth pair-with-ported-power card, in fetch-opponents set form (name | role | jar).
+synnalagma.NeuralPremier 0.51 | lineszf | synnalagma.NeuralPremier_0.51.jar
+jk.precise.Wintermute 0.8 | lineszf | jk.precise.Wintermute_0.8.jar
