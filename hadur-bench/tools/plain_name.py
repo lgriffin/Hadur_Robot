@@ -11,14 +11,16 @@ src, dst, version = sys.argv[1:4]
 zin = zipfile.ZipFile(src)
 zout = zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED)
 patched = 0
+seen = 0
 for item in zin.infolist():
     data = zin.read(item.filename)
     if item.filename.endswith("Hadur.properties"):
         text = data.decode()
         new = re.sub(r"(robot\.version\s*=\s*).*", r"\g<1>" + version, text)
+        seen += 1
         patched += new != text
         data = new.encode()
     zout.writestr(item, data)
 zout.close()
-if not patched:
-    sys.exit("robot.version was not changed in " + src)
+if not seen:
+    sys.exit("no Hadur.properties found in " + src)
