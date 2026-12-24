@@ -3,6 +3,7 @@ package hadur117.ref;
 import java.awt.geom.Point2D;
 
 import hadur117.ref.aim.Aimer;
+import hadur117.ref.aim.BulletPowerSelector;
 import hadur117.ref.aim.wave.AimWave;
 import hadur117.ref.game.BattleField;
 import hadur117.ref.game.GameState;
@@ -49,6 +50,9 @@ public final class RefDrive {
     private static boolean keepBody;
     /** REF-26: the ported shield owns the body on the ticks it shields. */
     private static boolean shieldBody;
+    /** REF-27: own body and gun; the ported selector sets the power. */
+    private static boolean powerAlone;
+    private static double alonePower = Double.NaN;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
 
@@ -82,6 +86,21 @@ public final class RefDrive {
      *
      * @param on true while the shield is active on a {@code mov.ref-yield} line
      */
+    public static void setPowerAlone(boolean on) {
+        powerAlone = on;
+    }
+
+    /**
+     * REF-27: the power a shot is fired at.
+     *
+     * @param own the power this duel chose
+     * @return the ported selector's power while {@code mov.ref-pow=2} holds, else {@code own}
+     */
+    public static double fireAlone(double own) {
+        if (!active || !powerAlone || Double.isNaN(alonePower) || alonePower < 0.1) return own;
+        return Math.min(3.0, alonePower);
+    }
+
     public static void setShieldBody(boolean on) {
         shieldBody = on;
     }
@@ -197,6 +216,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passBody() {
+        if (active && powerAlone) return !inRef;
         if (active && keepBody) return shieldBody && strategy != null && strategy.shield ? inRef : !inRef;
         if (active && yieldToShield) return !inRef;
         return inRef == active;
@@ -209,6 +229,7 @@ public final class RefDrive {
      * @return true if the order passes
      */
     public static boolean passGun() {
+        if (active && powerAlone) return !inRef;
         if (active && yieldToShield) return !inRef;
         if (active && aimOn) return inRef;
         return inRef == (active && strategy != null && strategy.shield);
@@ -281,6 +302,7 @@ public final class RefDrive {
                 gs.updateWithoutScan();
             }
             strategy.strategize();
+            if (powerAlone) alonePower = BulletPowerSelector.bestBulletPower(gs, strategy);
             if (strategy.shield) {
                 shielder.shield();
                 // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.

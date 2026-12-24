@@ -138,4 +138,18 @@ class RefDriveSeamTest {
         HadurCore off = run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1);
         assertFalse(off.duel().refKeepBody(), "no knob, no change");
     }
+
+    @Test
+    @Tag("REF-27")
+    @DisplayName("mov.ref-pow=2 without the aim keeps this duel's own body and gun and takes the ported power; with the aim it acts as value 1")
+    void portedPowerAlone() {
+        HadurCore alone = run(List.of("config: mov.ref=1,mov.ref-pow=2 a.B"), 1);
+        assertTrue(alone.duel().refPowerAlone(), "pow=2 without the aim: own body and gun, ported power");
+        assertFalse(alone.duel().refAim(), "the ported aim does not fire");
+        HadurCore withAim = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-pow=2 a.B"), 1);
+        assertFalse(withAim.duel().refPowerAlone(), "with the aim it is the pair's power switch");
+        assertTrue(withAim.duel().refPow(), "the pair takes the ported power");
+        HadurCore off = run(List.of("config: mov.ref=1 a.B"), 1);
+        assertFalse(off.duel().refPowerAlone(), "no knob, no change");
+    }
 }
