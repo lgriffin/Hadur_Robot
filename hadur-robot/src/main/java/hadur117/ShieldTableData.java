@@ -2560,6 +2560,16 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 maye.SlashBot 1.0", // +0.3
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 traker.Eraser 1", // +0.2
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Walls 1.0", // +0.4
+            // pc-lines-zc to pc-lines-zf (BENCH-539 to 542, PRs #2590, #2592, #2594, #2596): the same line on robots found by 4-seed rescreens of the near-level middle of the earlier screens; 24 PC seeds each over master and its A/A copy with the 95% low end above 0. Vespa and SquirmyToad are shield-listed: the line plays them in place of the shield
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Grystrion.RandomTrackerNOREV 1.0", // +1.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 robar.nano.Vespa 0.95", // +3.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 slugzilla.SquirmyToad 3.9", // +4.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 whitesquare.robots.SkynetAdvanced 1.1", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Podgy 4.0", // +3.2
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 TCMI.nano.Copper 0.2", // +0.6
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Crazy 1.0", // +0.5
+            // pc-lines-zf: the ported bullet power over the aim pair NeuralPremier already carries
+            "mov.ref-pow=1 synnalagma.NeuralPremier 0.51", // +1.4
         };
     }
 }
