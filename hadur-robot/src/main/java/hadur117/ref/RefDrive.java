@@ -53,6 +53,7 @@ public final class RefDrive {
     /** REF-27: own body and gun; the ported selector sets the power. */
     private static boolean powerAlone;
     private static double alonePower = Double.NaN;
+    private static boolean powerSwap;
     private static int aloneRound = -1;
     /** True only while the ported code runs inside {@link #turn}: its orders pass, Hadur's do not. */
     private static boolean inRef;
@@ -99,6 +100,22 @@ public final class RefDrive {
      * @return the power the last turn chose while {@code mov.ref-pow=2} holds; NaN when none is current,
      *     and below 0.1 when the selector declined to fire
      */
+    public static void setPowerSwap(boolean on) {
+        powerSwap = on;
+    }
+
+    /**
+     * REF-28: the power the bullet leaves at under {@code mov.ref-pow=3}: the ported selector's, else the duel's.
+     *
+     * @param own the power the duel chose
+     * @param round the round now running
+     * @return the ported power while it holds and is current and at least 0.1, else {@code own}
+     */
+    public static double swapPower(double own, int round) {
+        double p = alonePower(round);
+        return powerSwap && !Double.isNaN(p) && p >= 0.1 ? Math.min(3.0, p) : own;
+    }
+
     public static double alonePower(int round) {
         return active && powerAlone && aloneRound == round ? alonePower : Double.NaN;
     }
