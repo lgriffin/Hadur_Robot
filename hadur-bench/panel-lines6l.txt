@@ -1,0 +1,3 @@
+sigterm.Sigterm 1.0 | lines3 | sigterm.Sigterm_1.0.jar
+md.November 1.0 | lines3 | md.November_1.0.jar
+pez.mini2.Pugilist 2.5.15 | lines3 | pez.mini2.Pugilist_2.5.15.jar

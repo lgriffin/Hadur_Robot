@@ -1,0 +1,2 @@
+mov.ref=1 jp.Perpy 16.0
+mov.ref=1 satan.R0 0.2
