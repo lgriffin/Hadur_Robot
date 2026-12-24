@@ -1,0 +1,34 @@
+# battle: team
+# Team: the hit forensics of the per-team plan (BENCH-545, TMODE-75). A read that ships nothing and changes no play.
+# What it runs: master's team build with the tmprof knob on (the team dodge writes one PR record, the headings and shares it priced,
+#   for each enemy shot it profiles; nothing else changes) against the 45 teams of team-census46.txt, 6 seeds from 4400000, 12 rounds,
+#   270 battles, about 40 minutes at the team rate. Every step resumes where it stopped.
+# What it reads (tools/team_forensics.py, tools/team_aimfit.py):
+#   1. Each hit on a member sorted into: unseen (no record, the shot was not detected before it arrived), not for me (the dodge put
+#      the shot on a teammate), priced wrong (under 0.10 of the weight on the true line) and priced right (0.10 or more, member hit
+#      anyway), per team, with the hit rate by the weight put on the true line. This says whether the gap to OgiTeam (enemy guns land
+#      14.1% on us v 11.4% on it) is in what the dodge sees, how it prices what it sees, or which spot it picks.
+#   2. Each team's best simple aim (head-on, linear, circular, averaged lead at a lag) and the share of its shots that aim puts within
+#      half a bot width of the true heading, against a null control. That is the fidelity read that admits a formula gun twin.
+# Why now: the team plan (artifact "HadurTeam: clearing OgiTeam for first") asks for these reads before any line is built, and its
+#   dodge arms are ranked on the third arm this read names. Nothing here repeats TMODE-67..74 (ledger C12): those changed play, this changes none.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 20 failed battles, no battle in 30 minutes.
+#   No skips rule: the read is about what the dodge priced, and the card's own logging adds a little work to each profiled shot.
+# The team thread reads claude/pc-team-forensics-results.
+#   ./queue.sh run pc-team-forensics        (or  .\queue.ps1 run pc-team-forensics)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+tfprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && rm -f bisect/hadur117.HadurTeam_"$V"pr.jar && rm -f ${OUT}/team-forensics*.md ${OUT}/team-aimfit-fidelity.md && mkdir -p work && rm -rf work/team-forensics-pr-"$V" && rm -f work/team-forensics-pr.args && ./fetch-opponents.sh --set team-census46.txt && bash ./build-ablation.sh tmprof && sed "s/@V@/$V/g" plans/team-forensics-pr.args > work/team-forensics-pr.args && test -f bisect/hadur117.HadurTeam_"$V"pr.jar && test -f opponents/cz.libors.OgiTeam_v1.jar && mvn -q compile
+tfrun | mvn -q exec:java "-Dexec.args=@work/team-forensics-pr.args" || test $? -eq 1
+  after: tfprep
+  watch: battles=270
+  stop: fails 20
+  stop: stall 30m
+tfread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && python3 tools/team_forensics.py --out ${OUT}/team-forensics.md work/team-forensics-pr-"$V" && python3 tools/team_aimfit.py hadur117 work/team-forensics-pr-"$V"/battles/*/ > ${OUT}/team-aimfit-fidelity.md && test -s ${OUT}/team-forensics.md
+  after: tfrun
+tfpr | bash tools/open_results_pr.sh claude/pc-team-forensics-results "Team: hit forensics and gun fidelity read" ${OUT}/team-forensics.md ${OUT}/team-aimfit-fidelity.md ${OUT}/team-forensics-run.md
+  after: tfread
