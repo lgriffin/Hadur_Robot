@@ -1,0 +1,25 @@
+{
+ "plan": "pc-team-slowclock",
+ "updated": 1798140976.7828326,
+ "steps": {
+  "tsprep": {
+   "status": "pending"
+  },
+  "tslive": {
+   "status": "pending"
+  },
+  "tsslow": {
+   "status": "pending"
+  },
+  "tsbb": {
+   "status": "pending"
+  },
+  "tsread": {
+   "status": "pending"
+  },
+  "tspr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
