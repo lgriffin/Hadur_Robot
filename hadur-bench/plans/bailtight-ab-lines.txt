@@ -1,0 +1,2 @@
+shd.aim-bail=2 rz.GlowBlow 2.31
+shd.aim-bail=2 cx.Princess 1.0
