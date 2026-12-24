@@ -8,3 +8,7 @@
 19:53:32 tslive exit=0 in 935 s
 19:53:32 start tsslow
 19:53:32 watching tsslow: 2 stop rule(s)
+20:06:46 tsslow exit=0 in 794 s
+20:06:46 start tsbb
+20:06:46 watching tsbb: 2 stop rule(s)
+20:08:36 progress tsbb: 5/144 (3%) battles, 163/h, ETA 51 min, 0 failed, skips 3.2/battle (last 100)

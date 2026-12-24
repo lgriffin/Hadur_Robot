@@ -1,11 +1,11 @@
 # Queue pc-team-slowclock: progress
 
-Updated 2026-12-24 20:06:35 PC time (20:06 UTC), runner pid 181944.
+Updated 2026-12-24 20:21:44 PC time (20:21 UTC), runner pid 181944.
 
 - `tsprep` done, exit 0 in 2 min
 - `tslive` done, exit 0 in 16 min
-- `tsslow` running
-- `tsbb` pending
+- `tsslow` done, exit 0 in 13 min
+- `tsbb` running
 - `tsread` pending
 - `tspr` pending
 
@@ -23,15 +23,27 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### tsslow
 
-**142 of 144 battles** (99%), 0 failed. Running 13 min, 652 battles/h, about 0 min left (ends ~20:06 PC time). Last battle 0 min ago.
-Skipped turns a battle: 3598.9 overall, first 100 3634.0, last 100 3583.3.
+**144 of 144 battles** (100%), 0 failed. Running 13 min, 653 battles/h, about 0 min left (ends ~20:06 PC time). Last battle 0 min ago.
+Skipped turns a battle: 3593.9 overall, first 100 3634.0, last 100 3564.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 20` | halt | ok | 0 failed of 142 |
+| `fails 20` | halt | ok | 0 failed of 144 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### tsbb
+
+**132 of 144 battles** (92%), 0 failed. Running 15 min, 529 battles/h, about 1 min left (ends ~20:23 PC time). Last battle 0 min ago.
+Skipped turns a battle: 1.8 overall, first 100 2.1, last 100 1.6.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 20` | halt | ok | 0 failed of 132 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 12 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -46,4 +58,8 @@ Stopping now would leave 2 battles unrun (about 0 min); every battle already fou
 19:53:32 tslive exit=0 in 935 s
 19:53:32 start tsslow
 19:53:32 watching tsslow: 2 stop rule(s)
+20:06:46 tsslow exit=0 in 794 s
+20:06:46 start tsbb
+20:06:46 watching tsbb: 2 stop rule(s)
+20:08:36 progress tsbb: 5/144 (3%) battles, 163/h, ETA 51 min, 0 failed, skips 3.2/battle (last 100)
 ```
