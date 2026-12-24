@@ -21,6 +21,8 @@ public final class OpponentConfig {
 
     private final Map<Knob, Double> values;
 
+    public String dump() { return values.toString(); }
+
     private OpponentConfig(Map<Knob, Double> values) {
         this.values = values;
     }

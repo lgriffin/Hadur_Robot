@@ -2320,6 +2320,7 @@ public final class DuelController {
         distance.setBand(distMin, distMax);
         finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
         finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
+        telemetry.emit("CFG," + round + "," + c.dump());
         if (c.isEmpty()) return;
         // POW-20 by number: a band knob sets its multiplier over the older band line (or over 1.0 where there is none).
         Knob[] bands = {Knob.POW_B0, Knob.POW_B1, Knob.POW_B2, Knob.POW_B3};
