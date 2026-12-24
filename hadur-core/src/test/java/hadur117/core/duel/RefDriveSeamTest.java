@@ -138,4 +138,40 @@ class RefDriveSeamTest {
         HadurCore off = run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1);
         assertFalse(off.duel().refKeepBody(), "no knob, no change");
     }
+
+    @Test
+    @Tag("REF-27")
+    @DisplayName("mov.ref-pow=2 without the aim keeps this duel's own body and gun and takes the ported power; with the aim it acts as value 1")
+    void portedPowerAlone() {
+        HadurCore alone = run(List.of("config: mov.ref=1,mov.ref-pow=2 a.B"), 1);
+        assertTrue(alone.duel().refPowerAlone(), "pow=2 without the aim: own body and gun, ported power");
+        assertFalse(alone.duel().refAim(), "the ported aim does not fire");
+        HadurCore withAim = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-pow=2 a.B"), 1);
+        assertFalse(withAim.duel().refPowerAlone(), "with the aim it is the pair's power switch");
+        assertTrue(withAim.duel().refPow(), "the pair takes the ported power");
+        HadurCore off = run(List.of("config: mov.ref=1 a.B"), 1);
+        assertFalse(off.duel().refPowerAlone(), "no knob, no change");
+    }
+
+    @Test
+    @Tag("REF-27")
+    @DisplayName("mov.ref-pow=2 aims, waves and fires at the ported selector's power; a no-fire answer holds the shot")
+    void portedPowerReachesTheGun() {
+        HadurCore core = run(List.of("config: mov.ref=1,mov.ref-pow=2 a.B"), 1);
+        core.duel().refPowerPut(2.4);
+        tick(core, 6);
+        assertEquals(2.4, core.duel().refPower(), 1e-9, "the wave and the shot take the ported power");
+        core.duel().refPowerPut(Double.NaN);
+        tick(core, 7);
+        assertTrue(core.duel().refPower() != 2.4, "no current ported power: the duel's own power");
+        core.duel().refPowerPut(0.05);
+        tick(core, 8);
+        assertTrue(core.duel().refPower() != 0.05, "a no-fire answer is not a power");
+    }
+
+    private static void tick(HadurCore core, long t) {
+        List<BotEvent> events = new ArrayList<>();
+        events.add(new BotEvent.Scan("a.B 1.0", Math.PI / 2, 400, 100, 8, 0));
+        core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, 1.0, 0.1, 0, 0, 0, 1, events));
+    }
 }

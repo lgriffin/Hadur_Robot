@@ -171,6 +171,7 @@ public class Hadur extends TeamRobot {
             BotInput in = input();
             // Only the guarded core call is timed: that is what the budget can change.
             if (core != null && core.duel() != null && core.duel().refPlan()) core.duel().refPlanPut(RefDrive.takePlan());
+            if (core != null && core.duel() != null && core.duel().refPowerAlone()) core.duel().refPowerPut(RefDrive.alonePower(getRoundNum()));
             long start = System.nanoTime();
             BotOrders orders = guard.tick(in);
             lastTickNanos = System.nanoTime() - start;
@@ -180,6 +181,7 @@ public class Hadur extends TeamRobot {
             RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
             RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
             RefDrive.setYield(core != null && core.duel() != null && core.duel().refYield());
+            RefDrive.setPowerAlone(core != null && core.duel() != null && core.duel().refPowerAlone());
             RefDrive.setShieldBody(core != null && core.duel() != null && core.duel().refBodyShield());
             RefDrive.setKeepBody(core != null && core.duel() != null && core.duel().refKeepBody());
             RefDrive.setPortedPower(core != null && core.duel() != null && core.duel().refPow());
