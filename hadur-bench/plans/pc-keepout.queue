@@ -14,7 +14,7 @@
 #   .\queue.ps1 run pc-keepout --fresh
 # 124 live-match battles and 35 x 9 x 8 = 2,520 scan battles (about 1.6 h at 1,600 battles an hour); the truth logs take about 3 GB under ${W}.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-keepout

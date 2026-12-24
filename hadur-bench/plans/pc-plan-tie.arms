@@ -1,7 +1,7 @@
 # pc-plan-tie (BENCH-360) arms, every one with the per-tick record on (mov.plan-trace=1): c master 3.27, aa its A/A copy, pla the committed-plan surf (mov.plan=257, margin 0.1), pt0 pla with bit 512 (tie-break, strict stop), pt5 and pt10 the same with mov.plan-floor 0.05 and 0.10.
-c | hadur117.Hadur 3.27c | bisect/hadur117.Hadur_3.27c.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-pla | hadur117.Hadur 3.27pla | bisect/hadur117.Hadur_3.27pla.jar
-pt0 | hadur117.Hadur 3.27pt0 | bisect/hadur117.Hadur_3.27pt0.jar
-pt5 | hadur117.Hadur 3.27pt5 | bisect/hadur117.Hadur_3.27pt5.jar
-pt10 | hadur117.Hadur 3.27pt10 | bisect/hadur117.Hadur_3.27pt10.jar
+c | hadur117.Hadur 3.27.1c | bisect/hadur117.Hadur_3.27.1c.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pla | hadur117.Hadur 3.27.1pla | bisect/hadur117.Hadur_3.27.1pla.jar
+pt0 | hadur117.Hadur 3.27.1pt0 | bisect/hadur117.Hadur_3.27.1pt0.jar
+pt5 | hadur117.Hadur 3.27.1pt5 | bisect/hadur117.Hadur_3.27.1pt5.jar
+pt10 | hadur117.Hadur 3.27.1pt10 | bisect/hadur117.Hadur_3.27.1pt10.jar

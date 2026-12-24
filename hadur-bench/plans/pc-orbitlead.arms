@@ -1,5 +1,5 @@
 # pc-orbitlead (BENCH-318): c is master, aa its A/A copy; kol8 and kol20 are master with mov.orbit-lead=8 or 20 on every panel robot (plans/orbitlead-<arm>.txt)
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-kol8 | hadur117.Hadur 3.27kol8 | bisect/hadur117.Hadur_3.27kol8.jar
-kol20 | hadur117.Hadur 3.27kol20 | bisect/hadur117.Hadur_3.27kol20.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+kol8 | hadur117.Hadur 3.27.1kol8 | bisect/hadur117.Hadur_3.27.1kol8.jar
+kol20 | hadur117.Hadur 3.27.1kol20 | bisect/hadur117.Hadur_3.27.1kol20.jar

@@ -1,4 +1,4 @@
 # pc-locks90 (BENCH-458) round 90: c is master, aa its A/A copy; ky gives NanoLauLectrikTheCannibal 1.1 SHIELD-35's close-range yield (a shield-list entry, no config line).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ky | hadur117.Hadur 3.27ky | bisect/hadur117.Hadur_3.27ky.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ky | hadur117.Hadur 3.27.1ky | bisect/hadur117.Hadur_3.27.1ky.jar

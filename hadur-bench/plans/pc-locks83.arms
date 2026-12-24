@@ -1,4 +1,4 @@
 # pc-locks83 (BENCH-443) round 83: c is master, aa its A/A copy; ce adds shd.cross-early=1 (SHIELD-50) for cx.mini.Cigaret 1.31.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ce | hadur117.Hadur 3.27ce | bisect/hadur117.Hadur_3.27ce.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ce | hadur117.Hadur 3.27.1ce | bisect/hadur117.Hadur_3.27.1ce.jar

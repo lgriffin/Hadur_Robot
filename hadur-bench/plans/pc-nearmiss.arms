@@ -1,7 +1,7 @@
 # pc-nearmiss (BENCH-446) arms: c master 3.27, aa its A/A copy, cp = cover with the peak pick (Pris, Nene), tp = tiny-shot cover with the peak pick (Saguaro, Wavelet, Yersinia), v3 = mov.view-learn=3 (Tron, Midboss), v15 = mov.view-learn=1.5 (Yersinia); each lines file names only its own robots, so an arm plays as master on the other panel robots.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cp | hadur117.Hadur 3.27ncp | bisect/hadur117.Hadur_3.27ncp.jar
-tp | hadur117.Hadur 3.27ntp | bisect/hadur117.Hadur_3.27ntp.jar
-v3 | hadur117.Hadur 3.27nv3 | bisect/hadur117.Hadur_3.27nv3.jar
-v15 | hadur117.Hadur 3.27nv15 | bisect/hadur117.Hadur_3.27nv15.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cp | hadur117.Hadur 3.27.1ncp | bisect/hadur117.Hadur_3.27.1ncp.jar
+tp | hadur117.Hadur 3.27.1ntp | bisect/hadur117.Hadur_3.27.1ntp.jar
+v3 | hadur117.Hadur 3.27.1nv3 | bisect/hadur117.Hadur_3.27.1nv3.jar
+v15 | hadur117.Hadur 3.27.1nv15 | bisect/hadur117.Hadur_3.27.1nv15.jar

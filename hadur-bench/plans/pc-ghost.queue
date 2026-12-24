@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-ghost --fresh
 # 124 live-match battles + 144 + 108 = 376 battles. Allow about 2 hours. When it ends the card opens the results PR claude/pc-ghost-results.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ghost
