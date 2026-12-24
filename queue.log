@@ -11,3 +11,10 @@
 18:25:50 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 10:37:37 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
 10:37:37 skip tlprep (already exit=0)
+10:37:37 start tltbl
+10:37:37 watching tltbl: 3 stop rule(s)
+10:37:42 progress pushed to origin claude/pc-team-learners-progress (every 15 min)
+10:38:37 progress tltbl: 203/288 (70%) battles, 12091/h, ETA 0 min, 0 failed, skips 196.2/battle (last 100)
+10:51:13 tltbl exit=0 in 815 s
+10:51:13 start tlaa
+10:51:13 watching tlaa: 3 stop rule(s)
