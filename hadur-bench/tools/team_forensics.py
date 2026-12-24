@@ -5,7 +5,7 @@ TeamHarvester's bullets.log. Usage:
     python3 tools/team_forensics.py --out report.md work/RUN [work/RUN2 ...]
 
 Each enemy bullet (F row, with the true heading and every member's state) is matched to the PR records the members
-wrote for it: the same round, the shooter's class, a fire tick within 3 and a source within 60 px. A member's record
+wrote for it: the same round, the shooter's class, the nearest fire tick (within 6) and a source within 80 px, nearest in time and place when several fit. A member's record
 is matched to its member by the position it logged. For every bullet and member the weight on the true line is the
 sum of the shares of the priced headings within the member's half-width angle of the true heading. A hit on a member
 is then sorted:
@@ -96,10 +96,14 @@ def analyse(root, out):
         opp = os.path.basename(d).rsplit('-', 1)[0]
         fires, hits = read_fires(d)
         recs = read_records(d)
+        if not recs:
+            # No member wrote a profile record: the dodge was not playing against this team (no DODGE in its table entry).
+            out[opp]['nododge'] += 1
+            continue
         for key, b in fires.items():
             rnd = key[0]
             cands = recs.get((rnd, klass(b['owner'])), [])
-            near = [r for r in cands if abs(r[0] - b['turn']) <= 3 and math.hypot(r[1] - b['x'], r[2] - b['y']) <= 60]
+            near = [r for r in cands if abs(r[0] - b['turn']) <= 6 and math.hypot(r[1] - b['x'], r[2] - b['y']) <= 80]
             for name, (mx, my) in b['members'].items():
                 mine = [r for r in near if math.hypot(r[5] - mx, r[6] - my) <= 40]
                 victim = hits.get(key) == name
@@ -110,7 +114,7 @@ def analyse(root, out):
                     if victim:
                         out[opp]['unseen'] += 1
                     continue
-                r = max(mine, key=lambda x: x[0])
+                r = min(mine, key=lambda x: (abs(x[0] - b['turn']), math.hypot(x[1] - b['x'], x[2] - b['y'])))
                 d_to = math.hypot(mx - b['x'], my - b['y'])
                 half = math.atan2(HALF_WIDTH, max(d_to, 1.0))
                 weight = sum(w for h, w in r[4] if abs(norm(h - b['heading'])) < half)
@@ -145,8 +149,12 @@ def main():
         tot.update(c)
         lines.append('| %s | %d | %d | %s | %s | %s | %s |' % (opp, c['bullets'], c['hits'], *(share(c, k) for k in
                      ('unseen', 'notforme', 'wrong', 'right'))))
+    skipped = sorted(o for o, c in out.items() if c['nododge'])
     lines.append('| **All** | %d | %d | %s | %s | %s | %s |' % (tot['bullets'], tot['hits'], *(share(tot, k) for k in
                  ('unseen', 'notforme', 'wrong', 'right'))))
+    if skipped:
+        lines += ['', 'Battles left out because no member wrote a profile record (the team dodge was not playing against them): '
+                  + ', '.join('%s (%d)' % (o, out[o]['nododge']) for o in skipped) + '.']
     lines += ['', 'Hit rate by the weight the dodge put on the bullet\'s true line (seen, meant-for-me pairs only):', '',
               '| Weight on true line | Pairs | Hit rate |', '|---|---|---|']
     for i, (lo, hi) in enumerate(BUCKETS):
