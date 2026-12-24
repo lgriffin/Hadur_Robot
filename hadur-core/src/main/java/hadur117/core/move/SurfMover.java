@@ -216,6 +216,33 @@ public class SurfMover {
      * CONF-3: sets the multiplier on the danger of the way the surf is going when it weighs the two ways:
      * over 1 the surf turns round sooner, under 1 it holds its way longer.
      */
+    /** The share above the cheapest option within which a heavy wave takes the furthest end point (0 off). */
+    private double farHeavy;
+
+    public void setFarHeavy(double share) {
+        farHeavy = Math.max(0.0, share);
+    }
+
+    /**
+     * On a heavy first wave, of the options priced within {@code farHeavy} above the cheapest, the one whose
+     * destination is furthest from the head-on line (largest |guess factor|); {@code pick} when off or not heavy.
+     */
+    private SurfOption farEnd(SurfOption pick, Wave w) {
+        if (!(farHeavy > 0) || w.bulletPower() < 1.0) return pick;
+        double best = Double.POSITIVE_INFINITY;
+        for (SurfOption o : SurfOption.values()) best = Math.min(best, surfOptionDangers.getOrDefault(o, 0.0));
+        double limit = best * (1.0 + farHeavy) + 1e-12;
+        SurfOption far = pick;
+        double farGf = -1;
+        for (SurfOption o : SurfOption.values()) {
+            Point2D.Double d = surfOptionDestinations.get(o);
+            if (d == null || surfOptionDangers.getOrDefault(o, 0.0) > limit) continue;
+            double gf = Math.abs(w.guessFactor(d));
+            if (gf > farGf) { farGf = gf; far = o; }
+        }
+        return far;
+    }
+
     public void setFlipBias(double bias) {
         flipBias = bias;
     }
@@ -741,7 +768,7 @@ public class SurfMover {
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
         double cwDanger = surfOptionDangers.getOrDefault(SurfOption.CLOCKWISE, 0.0);
 
-        SurfOption pick = choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias);
+        SurfOption pick = farEnd(choose(ccwDanger, stopDanger, cwDanger, lastSurfOption, steadyOrbit, reverseShare, flipBias), surfWave);
         if (planTrace != null) {
             // SRF,time,waveFireTime,ccwDanger,stopDanger,cwDanger,pick: always the raw prices (MOVE-102).
             planTrace.accept("SRF," + myState.time + "," + surfWave.fireTime + ","
