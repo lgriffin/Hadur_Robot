@@ -23,7 +23,7 @@ class PcLines3CPlanTest {
         List<String> lineArms = List.of("ln");
         for (String a : List.of("c", "aa", "ln")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(queue.contains("--set panel-lines3c.txt --seeds 24 --seed-base 3830000 --arms plans/pc-lines3-c.arms"));
-        assertTrue(queue.contains("for a in ln") && queue.contains("plans/lines3c-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=w$a"));
+        assertTrue(queue.contains("for a in ln") && queue.contains("plans/lines3c-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-lines3-c.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
@@ -33,7 +33,7 @@ class PcLines3CPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String a : lineArms) assertTrue(pr.contains("pc-lines3-c-per-robot-" + a + "-vc.tsv") && pr.contains("pc-lines3-c-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
-        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}w$a.jar"), "prep checks the jar its suffix builds");
+        assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1q" + a + ".jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-lines3c.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
