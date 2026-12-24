@@ -13,7 +13,7 @@
 #   - Cloud lead: passed the lock bar on fresh seeds against both controls; the PC run checks it at the live turn time.
 # One robot name cannot appear twice in an arms file, so each arm is its own run (single-arm, --robot-jar) and tools/plain_gate.py pairs them by seed.
 # All three arms carry the plain name 3.27 (tools/plain_name.py): a renamed A/A reads about 10 points higher against DumDum 1.7.
-# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles (the dead-arm rule needs a multi-arm step, so the single-arm runs omit it), 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
 # Start it once the PC is free (PowerShell):
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd17-ref --fresh
@@ -38,7 +38,6 @@ c | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-co.jar --robot "hadur117
   after: livematch
   watch: field=1217
   stop: fails 30
-  stop: dead 8
   stop: skips 60 over 24
   stop: stall 30m
 
@@ -46,7 +45,6 @@ aa | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ca.jar --robot "hadur11
   after: c
   watch: field=1217
   stop: fails 30
-  stop: dead 8
   stop: skips 60 over 24
   stop: stall 30m
 
@@ -54,7 +52,6 @@ po | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-po.jar --robot "hadur11
   after: aa
   watch: field=1217
   stop: fails 30
-  stop: dead 8
   stop: skips 60 over 24
   stop: stall 30m
 
