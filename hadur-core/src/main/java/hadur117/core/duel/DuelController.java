@@ -453,6 +453,15 @@ public final class DuelController {
         return refKeepBody() && refBodyShield;
     }
 
+    /**
+     * REF-27: whether this duel keeps its own body and gun and fires at the ported selector's power.
+     *
+     * @return true when {@code mov.ref-pow=2} is set without the aim and the reference drive plays
+     */
+    public boolean refPowerAlone() {
+        return refLive() && refPowerAlone;
+    }
+
     public boolean refPow() {
         return refAim() && refPowOn;
     }
@@ -565,6 +574,7 @@ public final class DuelController {
         refYieldOn = false;
         refBodyOn = false;
         refBodyShield = false;
+        refPowerAlone = false;
     }
 
     /**
@@ -1019,6 +1029,13 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // REF-27: under mov.ref-pow=2 the ported selector's power (the last turn's, one tick old at most) is the
+        // power this tick aims, waves and fires at; a no-fire answer (below the 0.1 floor) holds this tick's shot.
+        refNoFire = false;
+        if (refLive() && refPowerAlone && !Double.isNaN(refPowerIn)) {
+            if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
+            else refNoFire = true;
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
         refPower = bulletPower;
@@ -1236,7 +1253,7 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (refLive() && !refBodyOn) {
+        if (refLive() && !refBodyOn && !refPowerAlone) {
             // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
             // movement branches below stay out of it, and its gun, power and radar go on as usual.
             // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
@@ -1580,6 +1597,17 @@ public final class DuelController {
     private boolean refBodyOn;
     /** REF-26: the ported shield owns body and gun on the ticks it shields. */
     private boolean refBodyShield;
+    /** REF-27: own body and gun, the ported selector's bullet power. */
+    private boolean refPowerAlone;
+    /** REF-27: the ported selector's power from the last turn (NaN until one is made this round). */
+    private double refPowerIn = Double.NaN;
+    /** REF-27: the selector declined to fire this tick. */
+    private boolean refNoFire;
+
+    /** REF-27: the ported selector's latest power for the duel's own gun, NaN when none is current. */
+    public void refPowerPut(double power) {
+        refPowerIn = power;
+    }
     /** REF-18: whether shield mode gave this tick's orders. */
     private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
@@ -2209,6 +2237,7 @@ public final class DuelController {
         refOn = false;
         refBodyOn = false;
         refBodyShield = false;
+        refPowerAlone = false;
         refYieldBattle = false;
         refAimOn = false;
         refPowOn = false;
@@ -2345,6 +2374,7 @@ public final class DuelController {
         refYieldBattle = refOn && c.get(Knob.MOV_REF_YIELD, 0) >= 2;
         refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
         refBodyShield = refBodyOn && c.get(Knob.MOV_REF_BODY, 0) >= 2;
+        refPowerAlone = refOn && !refAimOn && c.get(Knob.MOV_REF_POW, 0) >= 2;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
@@ -2784,7 +2814,7 @@ public final class DuelController {
         // The power this tick's wave was made for: the next aim's, whatever the shot below went
         // out at (a fired wave takes the fired power on, POW-10).
         double wavePower = lastGunWave.bulletPower();
-        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire)) {
+        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire && !refNoFire)) {
             // The power the engine will actually fire: clamped to [0.1, 3.0] and to our
             // energy, as Robocode clamps it. Its heat is 1 + power / 5.
             double firedPower = Math.min(in.energy(), Math.min(
