@@ -1,0 +1,5 @@
+jp.Perpy 16.0 | lines3 | jp.Perpy_16.0.jar
+bwbaugh.nano.Tirunculus 0.0.0a | lines3 | bwbaugh.nano.Tirunculus_0.0.0a.jar
+non.mega.NoName 0.0 | lines3 | non.mega.NoName_0.0.jar
+satan.R0 0.2 | lines3 | satan.R0_0.2.jar
+mn.micro.perceptual.Mimic 1.0.0 | lines3 | mn.micro.perceptual.Mimic_1.0.0.jar
