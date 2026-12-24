@@ -1,4 +1,4 @@
 # pc-locks44 (BENCH-306) round 44: c is master, aa its A/A copy; vj is master with MOVE-44's velocity jitter on for cf.proto.Shiva 2.2 alone (plans/locks44-pick.tsv).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-vj | hadur117.Hadur 3.27vj | bisect/hadur117.Hadur_3.27vj.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+vj | hadur117.Hadur 3.27.1vj | bisect/hadur117.Hadur_3.27.1vj.jar

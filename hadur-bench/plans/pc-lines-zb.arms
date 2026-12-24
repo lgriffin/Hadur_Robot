@@ -1,4 +1,4 @@
 # pc-lines-zb (BENCH-537) arms: c master 3.27, aa its A/A copy, ln = the line of plans/lineszb-ln-lines.txt laid over the robot's own lines, on the robots of panel-lines-o.txt.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ln | hadur117.Hadur 3.27qln | bisect/hadur117.Hadur_3.27qln.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ln | hadur117.Hadur 3.27.1qln | bisect/hadur117.Hadur_3.27.1qln.jar

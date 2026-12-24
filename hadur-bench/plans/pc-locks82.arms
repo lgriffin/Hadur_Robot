@@ -1,4 +1,4 @@
 # pc-locks82 (BENCH-442) round 82: c is master, aa its A/A copy; cp adds shd.cross=1,shd.cross-pick=3 (SHIELD-51) for aw.Gilgalad 1.99.5c.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cp | hadur117.Hadur 3.27cp | bisect/hadur117.Hadur_3.27cp.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cp | hadur117.Hadur 3.27.1cp | bisect/hadur117.Hadur_3.27.1cp.jar

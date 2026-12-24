@@ -1,4 +1,4 @@
 # pc-sabreur (BENCH-427) arms: c master 3.27, aa its A/A copy, rs = mov.ram-rule=4 (RAM-29), 126 degrees off the bearing, out to 250 px on Sabreur 1.1.2 and 150 px on SabreuseNano 1.1.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-rs | hadur117.Hadur 3.27qrs | bisect/hadur117.Hadur_3.27qrs.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+rs | hadur117.Hadur 3.27.1qrs | bisect/hadur117.Hadur_3.27.1qrs.jar

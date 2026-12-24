@@ -2570,6 +2570,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Crazy 1.0", // +0.5
             // pc-lines-zf: the ported bullet power over the aim pair NeuralPremier already carries
             "mov.ref-pow=1 synnalagma.NeuralPremier 0.51", // +1.4
+            // pc-lines3-a (BENCH-538, PR #2588): the same line on LittleBlackBook 1.0; 24 PC seeds over master and its A/A copy, 95% low +0.09 / +0.15.
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mld.jdc.nano.LittleBlackBook 1.0", // +0.7
         };
     }
 }

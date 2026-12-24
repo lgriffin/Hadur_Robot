@@ -1,4 +1,4 @@
 # pc-locks79 (BENCH-437) round 79: c is master, aa its A/A copy; ld adds shd.late-dodge=48 (SHIELD-49) for cx.mini.Cigaret 1.31 and cx.CigaretBH 1.03.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ld | hadur117.Hadur 3.27ld | bisect/hadur117.Hadur_3.27ld.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ld | hadur117.Hadur 3.27.1ld | bisect/hadur117.Hadur_3.27.1ld.jar

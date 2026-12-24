@@ -1,5 +1,5 @@
 # pc-locks78 (BENCH-435) round 78: c is master, aa its A/A copy; ah1 adds shd.aim-bail=1 (SHIELD-45) for cx.Princess 1.0, ah2 adds shd.aim-bail=2 for florent.test.Toad 0.14t.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-ah1 | hadur117.Hadur 3.27ah1 | bisect/hadur117.Hadur_3.27ah1.jar
-ah2 | hadur117.Hadur 3.27ah2 | bisect/hadur117.Hadur_3.27ah2.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+ah1 | hadur117.Hadur 3.27.1ah1 | bisect/hadur117.Hadur_3.27.1ah1.jar
+ah2 | hadur117.Hadur 3.27.1ah2 | bisect/hadur117.Hadur_3.27.1ah2.jar

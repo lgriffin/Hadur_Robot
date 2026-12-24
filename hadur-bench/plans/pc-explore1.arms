@@ -1,5 +1,5 @@
 # pc-explore1 (BENCH-406) arms: c master 3.27, aa its A/A copy, em the same with mov.escape-mul=2 (MOVE-108) and hc with pow.hard-cap=1.5,pow.hard-at=40 (POW-23), each a config line on every robot of the panel.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-em | hadur117.Hadur 3.27em | bisect/hadur117.Hadur_3.27em.jar
-hc | hadur117.Hadur 3.27hc | bisect/hadur117.Hadur_3.27hc.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+em | hadur117.Hadur 3.27.1em | bisect/hadur117.Hadur_3.27.1em.jar
+hc | hadur117.Hadur 3.27.1hc | bisect/hadur117.Hadur_3.27.1hc.jar

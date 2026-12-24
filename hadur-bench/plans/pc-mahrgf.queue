@@ -20,7 +20,7 @@
 #   .\queue.ps1 run pc-mahrgf --fresh
 # 124 live-match battles and 7 robots x 2 arms x 48 = 672 lock battles, plus one robot on gfm (48): 124 + 672 + 48 = 844. Allow 3 hours.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-mahrgf

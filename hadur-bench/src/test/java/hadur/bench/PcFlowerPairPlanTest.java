@@ -31,7 +31,7 @@ class PcFlowerPairPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-flower-pair-per-robot-pd-vc.tsv") && pr.contains("pc-flower-pair-per-robot-pd-vaa.tsv"), "results PR lists arm pd");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}mdq$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27mdqpd.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1mdqpd.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("  stop: skips 60 over 24\n") && queue.contains("  stop: skips 60 over 24 arms pd"), "skip limits");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-flower-pair.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

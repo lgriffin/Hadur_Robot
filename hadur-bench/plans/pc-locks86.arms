@@ -1,6 +1,6 @@
 # pc-locks86 (BENCH-450) round 86: c is master, aa its A/A copy; cf gives Mozart shd.close-fire=150 (SHIELD-53) and NeophytePRAL shd.close-fire=100, ed gives NeophytePRAL and NanoLauLectrik shd.edge=0.5,shd.edge-fb=1 (SHIELD-52), sfi gives Mozart SHIELD-40's shield fire.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cf | hadur117.Hadur 3.27cf | bisect/hadur117.Hadur_3.27cf.jar
-ed | hadur117.Hadur 3.27ed | bisect/hadur117.Hadur_3.27ed.jar
-sfi | hadur117.Hadur 3.27sfi | bisect/hadur117.Hadur_3.27sfi.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cf | hadur117.Hadur 3.27.1cf | bisect/hadur117.Hadur_3.27.1cf.jar
+ed | hadur117.Hadur 3.27.1ed | bisect/hadur117.Hadur_3.27.1ed.jar
+sfi | hadur117.Hadur 3.27.1sfi | bisect/hadur117.Hadur_3.27.1sfi.jar

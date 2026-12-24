@@ -34,7 +34,7 @@
 #      the total gap of each reference to master (APS), the top 15 opponents by APS at stake and the opponents where two or more references beat master.
 #   Nothing is uploaded live and no robot changes.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sixref

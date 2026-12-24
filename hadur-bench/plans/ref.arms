@@ -1,6 +1,6 @@
 # ref-mover on the pair-fails learners: c master, aa A/A, mr ref mover (our gun), mc ref mover + gun.cover, mp ref mover + ref aim. Truth logs on. Bench only.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-mr | hadur117.Hadur 3.27mr | bisect/hadur117.Hadur_3.27mr.jar
-mc | hadur117.Hadur 3.27mc | bisect/hadur117.Hadur_3.27mc.jar
-mp | hadur117.Hadur 3.27mp | bisect/hadur117.Hadur_3.27mp.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+mr | hadur117.Hadur 3.27.1mr | bisect/hadur117.Hadur_3.27.1mr.jar
+mc | hadur117.Hadur 3.27.1mc | bisect/hadur117.Hadur_3.27.1mc.jar
+mp | hadur117.Hadur 3.27.1mp | bisect/hadur117.Hadur_3.27.1mp.jar

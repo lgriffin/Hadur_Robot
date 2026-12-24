@@ -16,7 +16,7 @@
 #   .\queue.ps1 run pc-shield-hold --fresh
 # 124 live-match battles and 150 robots x 2 arms x 6 seeds x 3 constants = 5,400 scan battles: about 3.4 hours. If a first run stopped at the pin step with the live-match check done, run it WITHOUT --fresh: the finished prep and livematch are kept and the new aajar step builds the A/A jar. When it ends the card opens the results PR claude/pc-shield-hold-results.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-shield-hold

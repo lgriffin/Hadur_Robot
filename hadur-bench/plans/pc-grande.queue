@@ -17,7 +17,7 @@
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-grande --fresh
 # 124 live-match battles and 4 arms x 48 seeds = 192 lock battles. Allow 1 hour.
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-grande

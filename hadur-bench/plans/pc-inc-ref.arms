@@ -1,5 +1,5 @@
 # pc-inc-ref (BENCH-469) arms: c master 3.27, aa its A/A copy, pr = mov.ref=1 and pb = mov.ref=1,mov.ref-aim=1 on the robot of panel-inc-ref.txt, laid over master's own lines for it.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-pr | hadur117.Hadur 3.27qpr | bisect/hadur117.Hadur_3.27qpr.jar
-pb | hadur117.Hadur 3.27qpb | bisect/hadur117.Hadur_3.27qpb.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pr | hadur117.Hadur 3.27.1qpr | bisect/hadur117.Hadur_3.27.1qpr.jar
+pb | hadur117.Hadur 3.27.1qpb | bisect/hadur117.Hadur_3.27.1qpb.jar

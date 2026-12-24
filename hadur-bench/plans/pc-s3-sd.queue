@@ -13,7 +13,7 @@
 #   .\queue.ps1 run pc-s3-sd --fresh
 # 124 live-match battles and 2160 scan battles, then a read of the truth logs; allow about 3 hours. The truth logs take several GB under ${W}.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-s3-sd

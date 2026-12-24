@@ -1,4 +1,4 @@
 # pc-flower-pair (BENCH-501) arms: c master 3.27, aa its A/A copy, pd = FlowerBot off the shield list (plans/flowerpair-drop.txt) with the aim pair of plans/flowerpair-pd-lines.txt, in one jar.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-pd | hadur117.Hadur 3.27mdqpd | bisect/hadur117.Hadur_3.27mdqpd.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pd | hadur117.Hadur 3.27.1mdqpd | bisect/hadur117.Hadur_3.27.1mdqpd.jar

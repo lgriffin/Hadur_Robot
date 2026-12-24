@@ -1,4 +1,4 @@
 # pc-squirrel-idle (BENCH-504) arms: c master 3.27, aa its A/A copy, si = Squirrel on the shield-fire list (plans/sqidle-fire.txt) with the line of plans/sqidle-si-lines.txt (SHIELD-59), in one jar.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-si | hadur117.Hadur 3.27sfiqsi | bisect/hadur117.Hadur_3.27sfiqsi.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+si | hadur117.Hadur 3.27.1sfiqsi | bisect/hadur117.Hadur_3.27.1sfiqsi.jar
