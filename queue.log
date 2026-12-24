@@ -9,3 +9,14 @@
 14:17:41 start c
 14:17:41 watching c: 3 stop rule(s)
 14:20:39 c exit=0 in 177 s
+14:20:39 start aa
+14:20:39 watching aa: 3 stop rule(s)
+14:23:33 aa exit=0 in 173 s
+14:23:33 start po
+14:23:33 watching po: 3 stop rule(s)
+14:26:37 po exit=0 in 184 s
+14:26:37 start gate
+14:26:39 gate exit=0 in 2 s
+14:26:39 start pr
+14:26:47 pr exit=0 in 7 s
+14:26:47 ALLDONE

@@ -1,14 +1,14 @@
 # Queue pc-dd17-ref: progress
 
-Updated 2026-12-24 14:20:39 PC time (14:20 UTC), runner pid 200244.
+Updated 2026-12-24 14:26:47 PC time (14:26 UTC), runner pid 200244.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 9 min
 - `c` done, exit 0 in 3 min
-- `aa` pending
-- `po` pending
-- `gate` pending
-- `pr` pending
+- `aa` done, exit 0 in 3 min
+- `po` done, exit 0 in 3 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -45,18 +45,44 @@ Skipped turns a battle: 8.1 overall, first 48 8.1, last 48 8.1.
 | `skips 60 over 24` | halt | ok | 7.3 a battle over the last 24 (first 24: 8.9) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
+### aa
+
+**48 battles**, 0 failed. Running 3 min, 997 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 8.4 overall, first 48 8.4, last 48 8.4.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 7.4 a battle over the last 24 (first 24: 9.3) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### po
+
+**48 battles**, 0 failed. Running 3 min, 936 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 14.7 overall, first 48 14.7, last 48 14.7.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 10.4 a battle over the last 24 (first 24: 19.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
 ### Queue log (last lines)
 
 ```
-14:05:30 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-14:05:30 start prep
-14:05:33 progress pushed to origin claude/pc-dd17-ref-progress (every 15 min)
-14:09:04 prep exit=0 in 213 s
-14:09:04 start livematch
-14:09:04 watching livematch: 3 stop rule(s)
-14:09:32 progress livematch: 9/124 (7%) battles, 1147/h, ETA 6 min, 0 failed, skips 9.3/battle (last 100), bb -0.08
 14:17:41 livematch exit=0 in 517 s
 14:17:41 start c
 14:17:41 watching c: 3 stop rule(s)
 14:20:39 c exit=0 in 177 s
+14:20:39 start aa
+14:20:39 watching aa: 3 stop rule(s)
+14:23:33 aa exit=0 in 173 s
+14:23:33 start po
+14:23:33 watching po: 3 stop rule(s)
+14:26:37 po exit=0 in 184 s
+14:26:37 start gate
+14:26:39 gate exit=0 in 2 s
+14:26:39 start pr
+14:26:47 pr exit=0 in 7 s
+14:26:47 ALLDONE
 ```
