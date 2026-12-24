@@ -1,0 +1,2 @@
+# BENCH-545 pc-lines3-c: the robot of the card, in fetch-opponents set form (name | role | jar).
+pez.mini2.Pugilist 2.5.15 | lines3c | pez.mini2.Pugilist_2.5.15.jar

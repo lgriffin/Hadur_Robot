@@ -1,4 +1,4 @@
-# pc-bail-tight (BENCH-545): SHIELD-45 shd.aim-bail=2 on two robots of the shield list (GlowBlow and Princess) at two tight turn times and at the live one, three arms, 24 seeds a leg.
+# pc-bail-tight (BENCH-546): SHIELD-45 shd.aim-bail=2 on two robots of the shield list (GlowBlow and Princess) at two tight turn times and at the live one, three arms, 24 seeds a leg.
 # Arms (plans/pc-bail-tight.arms): c master 3.27.1, aa its A/A copy, ab = the lines of plans/bailtight-ab-lines.txt (`shd.aim-bail=2`, laid over master's own lines).
 # Panel: panel-bail-tight.txt (2 robots), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4190000), a quarter (818,103 ns, from 4191000) and the live constant (from 4192000): 3 x 2 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1 hour 15 minutes.
 #

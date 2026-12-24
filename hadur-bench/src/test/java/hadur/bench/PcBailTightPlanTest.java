@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-545: shd.aim-bail=2 on two robots at two tight turn times and the live one (plans/pc-bail-tight.queue): c, its A/A copy and the line arm. */
+/** BENCH-546: shd.aim-bail=2 on two robots at two tight turn times and the live one (plans/pc-bail-tight.queue): c, its A/A copy and the line arm. */
 class PcBailTightPlanTest {
 
     @Test
-    @Tag("BENCH-545")
+    @Tag("BENCH-546")
     @DisplayName("pc-bail-tight: three arms, two robots x 24 seeds on each of three legs (half, quarter and live turn time), live-match first, per-robot reads v c and v A/A, a results PR")
     void bailTightCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-bail-tight.queue"));
