@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-forensics",
- "updated": 1798137701.1306987,
+ "updated": 1798138610.332583,
  "steps": {
   "tfprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 56,
+   "end": "2026-12-24T18:42:37"
   },
   "tfrun": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-24T18:42:37"
   },
   "tfread": {
    "status": "pending"
@@ -15,5 +19,43 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tfrun",
+   "started": 1798137757.4922743,
+   "updated": 1798138610.3264835,
+   "elapsed": 852.8342092037201,
+   "expected": 270,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 75,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 316.59142783694784,
+   "eta": 2217.3689439296722,
+   "fraction": 0.2777777777777778,
+   "last_battle_age": 14.216067790985107,
+   "rules": [
+    {
+     "rule": "fails 20",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 75"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 203.13333333333333,
+   "skips_last100": 203.13333333333333
+  }
+ ]
 }
