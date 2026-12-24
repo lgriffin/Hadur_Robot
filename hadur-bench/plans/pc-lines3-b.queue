@@ -1,4 +1,4 @@
-# pc-lines3-b (BENCH-539): the reference mover alone (master's own gun) on Perpy 16.0 and satan.R0 0.2, three arms, 24 seeds.
+# pc-lines3-b (BENCH-543): the reference mover alone (master's own gun) on Perpy 16.0 and satan.R0 0.2, three arms, 24 seeds.
 # Arms (plans/pc-lines3-b.arms): c master 3.27 (no reference line for this robot), aa its A/A copy, ln = the line of plans/lines3b-ln-lines.txt (`mov.ref=1`, laid over master's own lines).
 # Panel: panel-lines3b.txt (2 robots), 24 seeds from 3801000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 70 minutes.
 #

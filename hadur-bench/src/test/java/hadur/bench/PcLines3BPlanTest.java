@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-539: the aim pair with the ported bullet power on Perpy 16.0 and satan.R0 0.2 (plans/pc-lines3-b.queue): c, its A/A copy and the line arm. */
+/** BENCH-543: the aim pair with the ported bullet power on Perpy 16.0 and satan.R0 0.2 (plans/pc-lines3-b.queue): c, its A/A copy and the line arm. */
 class PcLines3BPlanTest {
 
     @Test
-    @Tag("BENCH-539")
+    @Tag("BENCH-543")
     @DisplayName("pc-lines3-b: three arms, two robots x 24 seeds from 3801000, live-match first, per-robot reads v c and v A/A, a results PR")
     void linesThreeBCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines3-b.queue"));
