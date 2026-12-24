@@ -9,3 +9,5 @@
 18:25:48 tltbl exit=75 in 1795 s (halted, skips 60 over 200)
 18:25:50 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2530
 18:25:50 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
+10:37:37 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+10:37:37 skip tlprep (already exit=0)

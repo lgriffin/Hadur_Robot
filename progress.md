@@ -1,24 +1,11 @@
 # Queue pc-team-learners: progress
 
-Updated 2026-12-23 18:25:50 PC time (18:25 UTC), runner pid 205528.
+Updated 2026-12-24 10:37:37 PC time (10:37 UTC), runner pid 147204.
 
 - `tlprep` done, exit 0 in 2 min
 - `tltbl` halted, exit 75 in 30 min, HALTED by skips 60 over 200: 248.4 a battle over the last 200 (first 200: 247.9)
 - `tlaa` pending
 - `tlpr` pending
-
-### tltbl
-
-**203 of 288 battles** (70%), 0 failed. Running 30 min, 407 battles/h, about 13 min left (ends ~18:38 PC time). Last battle 0 min ago.
-Skipped turns a battle: 248.0 overall, first 100 308.2, last 100 192.5.
-
-| stop rule | on trip | state | now |
-|---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 203 |
-| `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | TRIPPED | 248.4 a battle over the last 200 (first 200: 247.9) |
-
-Stopping now would leave 85 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -34,4 +21,6 @@ Stopping now would leave 85 battles unrun (about 13 min); every battle already f
 18:25:48 tltbl exit=75 in 1795 s (halted, skips 60 over 200)
 18:25:50 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2530
 18:25:50 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
+10:37:37 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+10:37:37 skip tlprep (already exit=0)
 ```
