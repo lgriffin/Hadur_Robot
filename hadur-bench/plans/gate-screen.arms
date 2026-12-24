@@ -1,4 +1,4 @@
 # GUN-36 screen: c master (branch jar, knobs off = identical), gst = learn-gate 0.10 + sample-t 0.2, gpk = learn-gate 0.10 + peak-k 7
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-gst | hadur117.Hadur 3.27qgst | bisect/hadur117.Hadur_3.27qgst.jar
-gpk | hadur117.Hadur 3.27qgpk7 | bisect/hadur117.Hadur_3.27qgpk7.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+gst | hadur117.Hadur 3.27.1qgst | bisect/hadur117.Hadur_3.27.1qgst.jar
+gpk | hadur117.Hadur 3.27.1qgpk7 | bisect/hadur117.Hadur_3.27.1qgpk7.jar

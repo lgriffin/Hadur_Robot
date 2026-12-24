@@ -1,7 +1,7 @@
 # ref2: c, aa, mr (ref mover, our gun), mw (+ plan to the gun), mq (+ plan and cover line); same seeds as ref1 so its mr/c/aa battles are reused.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-mr | hadur117.Hadur 3.27mr | bisect/hadur117.Hadur_3.27mr.jar
-mc | hadur117.Hadur 3.27mc | bisect/hadur117.Hadur_3.27mc.jar
-mw | hadur117.Hadur 3.27mw | bisect/hadur117.Hadur_3.27mw.jar
-mq | hadur117.Hadur 3.27mq | bisect/hadur117.Hadur_3.27mq.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+mr | hadur117.Hadur 3.27.1mr | bisect/hadur117.Hadur_3.27.1mr.jar
+mc | hadur117.Hadur 3.27.1mc | bisect/hadur117.Hadur_3.27.1mc.jar
+mw | hadur117.Hadur 3.27.1mw | bisect/hadur117.Hadur_3.27.1mw.jar
+mq | hadur117.Hadur 3.27.1mq | bisect/hadur117.Hadur_3.27.1mq.jar

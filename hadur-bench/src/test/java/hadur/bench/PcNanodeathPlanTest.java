@@ -30,7 +30,7 @@ class PcNanodeathPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-nanodeath-per-robot-rn-vc.tsv") && pr.contains("pc-nanodeath-per-robot-rn-vaa.tsv") && pr.contains("antiram"), "results PR lists the arm and the hit-rate read");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27qrn.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1qrn.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("arm_pair.py ${W}-scan/arms.tsv --candidate rn --baseline $b --robots NanoDeath") && pr.contains("pc-nanodeath-pairs.md"), "paired intervals for the pass rule, published");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-nanodeath.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

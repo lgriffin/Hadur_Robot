@@ -1,4 +1,4 @@
 # pc-lines-n (BENCH-509) arms, scan 2: c master 3.27, aa its A/A copy, pf = master before the spread rebuild, on the robots of panel-lines-n-fix.txt.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-pf | hadur117.Hadur 3.27qpf | bisect/hadur117.Hadur_3.27qpf.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pf | hadur117.Hadur 3.27.1qpf | bisect/hadur117.Hadur_3.27.1qpf.jar

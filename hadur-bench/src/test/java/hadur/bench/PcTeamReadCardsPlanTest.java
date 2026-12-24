@@ -10,11 +10,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-545, BENCH-546: the two read-only team cards of the per-team plan (pc-team-forensics, pc-team-slowclock). */
+/** BENCH-547, BENCH-548: the two read-only team cards of the per-team plan (pc-team-forensics, pc-team-slowclock). */
 class PcTeamReadCardsPlanTest {
 
     @Test
-    @Tag("BENCH-545")
+    @Tag("BENCH-547")
     @DisplayName("pc-team-forensics: the tmprof build on the 45 teams of the census, 6 seeds from 4400000, a read, a results PR")
     void forensicsCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-team-forensics.queue"));
@@ -30,7 +30,7 @@ class PcTeamReadCardsPlanTest {
     }
 
     @Test
-    @Tag("BENCH-546")
+    @Tag("BENCH-548")
     @DisplayName("pc-team-slowclock: A/A copy at 3272413 and 900000 and a second copy as the band, 12 teams x 12 seeds, a results PR")
     void slowclockCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-team-slowclock.queue"));

@@ -1,4 +1,4 @@
-# PC card pc-team-forensics (BENCH-545): the tmprof build (TMODE-75, no play changed) against the 45 teams of team-census46.txt, 6 seeds from 4400000, 12 rounds, no baseline. Template: the card's prep writes the work copy with @V@.
+# PC card pc-team-forensics (BENCH-547): the tmprof build (TMODE-75, no play changed) against the 45 teams of team-census46.txt, 6 seeds from 4400000, 12 rounds, no baseline. Template: the card's prep writes the work copy with @V@.
 --team
 true
 --seeds

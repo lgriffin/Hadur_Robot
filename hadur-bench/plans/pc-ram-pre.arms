@@ -1,7 +1,7 @@
 # pc-ram-pre (BENCH-415) arms: c master 3.27, aa its A/A copy, p1a/p1b/p2a/p0a = mov.ram-pre (RAM-28) 1 tick before the gun is cool within 100 px, 1 within 150 px, 2 within 100 px, 0 (the cool tick) within 100 px.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-p1a | hadur117.Hadur 3.27qp1a | bisect/hadur117.Hadur_3.27qp1a.jar
-p1b | hadur117.Hadur 3.27qp1b | bisect/hadur117.Hadur_3.27qp1b.jar
-p2a | hadur117.Hadur 3.27qp2a | bisect/hadur117.Hadur_3.27qp2a.jar
-p0a | hadur117.Hadur 3.27qp0a | bisect/hadur117.Hadur_3.27qp0a.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+p1a | hadur117.Hadur 3.27.1qp1a | bisect/hadur117.Hadur_3.27.1qp1a.jar
+p1b | hadur117.Hadur 3.27.1qp1b | bisect/hadur117.Hadur_3.27.1qp1b.jar
+p2a | hadur117.Hadur 3.27.1qp2a | bisect/hadur117.Hadur_3.27.1qp2a.jar
+p0a | hadur117.Hadur 3.27.1qp0a | bisect/hadur117.Hadur_3.27.1qp0a.jar

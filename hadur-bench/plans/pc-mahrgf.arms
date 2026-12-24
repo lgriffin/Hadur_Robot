@@ -1,4 +1,4 @@
 # pc-mahrgf (BENCH-434): c is master, aa its A/A copy; gfm prices the rammer escape by the learned shot density (mov.ram-gf=30,mov.ram-gf-seg=1) on mahrram.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-gfm | hadur117.Hadur 3.27gfm | bisect/hadur117.Hadur_3.27gfm.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+gfm | hadur117.Hadur 3.27.1gfm | bisect/hadur117.Hadur_3.27.1gfm.jar

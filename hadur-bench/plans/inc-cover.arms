@@ -1,7 +1,7 @@
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cv | hadur117.Hadur 3.27qcv | bisect/hadur117.Hadur_3.27qcv.jar
-c5 | hadur117.Hadur 3.27qc5 | bisect/hadur117.Hadur_3.27qc5.jar
-k3 | hadur117.Hadur 3.27qk3 | bisect/hadur117.Hadur_3.27qk3.jar
-c5k3 | hadur117.Hadur 3.27qc5k3 | bisect/hadur117.Hadur_3.27qc5k3.jar
-cpk7 | hadur117.Hadur 3.27qcpk7 | bisect/hadur117.Hadur_3.27qcpk7.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cv | hadur117.Hadur 3.27.1qcv | bisect/hadur117.Hadur_3.27.1qcv.jar
+c5 | hadur117.Hadur 3.27.1qc5 | bisect/hadur117.Hadur_3.27.1qc5.jar
+k3 | hadur117.Hadur 3.27.1qk3 | bisect/hadur117.Hadur_3.27.1qk3.jar
+c5k3 | hadur117.Hadur 3.27.1qc5k3 | bisect/hadur117.Hadur_3.27.1qc5k3.jar
+cpk7 | hadur117.Hadur 3.27.1qcpk7 | bisect/hadur117.Hadur_3.27.1qcpk7.jar

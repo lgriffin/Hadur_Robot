@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-posture-read --fresh
 # 124 live-match battles and 60 x 3 x 4 = 720 scan battles, then the read: about 40 minutes. When it ends the card opens the results PR claude/pc-posture-read-results.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-posture-read

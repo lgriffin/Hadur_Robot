@@ -31,7 +31,7 @@ class PcX2YieldPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-x2-yield-per-robot-py-vc.tsv") && pr.contains("pc-x2-yield-per-robot-py-vaa.tsv"), "results PR lists arm py");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27qpy.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1qpy.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("  stop: skips 60 over 24\n") && queue.contains("  stop: skips 60 over 24 arms py"), "skip limits");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-x2-yield.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

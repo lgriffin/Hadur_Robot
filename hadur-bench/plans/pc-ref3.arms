@@ -1,6 +1,6 @@
 # pc-ref3 (BENCH-468): c and aa are two A/A copies of master with the 16 shipped mov.ref=1 lines set to mov.ref=0 (plans/ref3-off.cfg), i.e. master before PR 2121; rf is master (the 16 on mov.ref=1, the six shield robots as on master); sm is master plus mov.ref=1 on the six shield robots with the shield on (plans/ref3-shield.cfg); so is the same lines with the six off the shield list (slistdrop, plans/ref3-drop.txt, plans/ref3-shield.cfg).
-c | hadur117.Hadur 3.27nc | bisect/hadur117.Hadur_3.27nc.jar
-aa | hadur117.Hadur 3.27na | bisect/hadur117.Hadur_3.27na.jar
-rf | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-sm | hadur117.Hadur 3.27sm | bisect/hadur117.Hadur_3.27sm.jar
-so | hadur117.Hadur 3.27mdso | bisect/hadur117.Hadur_3.27mdso.jar
+c | hadur117.Hadur 3.27.1nc | bisect/hadur117.Hadur_3.27.1nc.jar
+aa | hadur117.Hadur 3.27.1na | bisect/hadur117.Hadur_3.27.1na.jar
+rf | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+sm | hadur117.Hadur 3.27.1sm | bisect/hadur117.Hadur_3.27.1sm.jar
+so | hadur117.Hadur 3.27.1mdso | bisect/hadur117.Hadur_3.27.1mdso.jar

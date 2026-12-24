@@ -1,4 +1,4 @@
 # pc-s3-sd (BENCH-396) arms, every one with the per-tick surf record on (mov.plan-trace=1): c master 3.27, aa its A/A copy, sd the same with the shadow discount on the danger price (mov.shadow-disc=0.95, MOVE-102).
-c | hadur117.Hadur 3.27s0 | bisect/hadur117.Hadur_3.27s0.jar
-aa | hadur117.Hadur 3.27s9 | bisect/hadur117.Hadur_3.27s9.jar
-sd | hadur117.Hadur 3.27sd | bisect/hadur117.Hadur_3.27sd.jar
+c | hadur117.Hadur 3.27.1s0 | bisect/hadur117.Hadur_3.27.1s0.jar
+aa | hadur117.Hadur 3.27.1s9 | bisect/hadur117.Hadur_3.27.1s9.jar
+sd | hadur117.Hadur 3.27.1sd | bisect/hadur117.Hadur_3.27.1sd.jar

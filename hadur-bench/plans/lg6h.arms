@@ -1,4 +1,4 @@
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-mt | hadur117.Hadur 3.27mt | bisect/hadur117.Hadur_3.27mt.jar
-mtr4 | hadur117.Hadur 3.27mtr4 | bisect/hadur117.Hadur_3.27mtr4.jar
-mtr8 | hadur117.Hadur 3.27mtr8 | bisect/hadur117.Hadur_3.27mtr8.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+mt | hadur117.Hadur 3.27.1mt | bisect/hadur117.Hadur_3.27.1mt.jar
+mtr4 | hadur117.Hadur 3.27.1mtr4 | bisect/hadur117.Hadur_3.27.1mtr4.jar
+mtr8 | hadur117.Hadur 3.27.1mtr8 | bisect/hadur117.Hadur_3.27.1mtr8.jar

@@ -1,4 +1,4 @@
 # pc-heavy1 (BENCH-479) arms: c master 3.27, aa its A/A copy, hf = shd.heavy-first=1 on Exterminator (plans/heavy1-hf-lines.txt).
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-hf | hadur117.Hadur 3.27qhf | bisect/hadur117.Hadur_3.27qhf.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+hf | hadur117.Hadur 3.27.1qhf | bisect/hadur117.Hadur_3.27.1qhf.jar

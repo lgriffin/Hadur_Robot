@@ -1,4 +1,4 @@
 # pc-cover-b (BENCH-426) arms: c master 3.27, aa its A/A copy, cv = gun.cover=3,gun.cover-keep=0.5 (GUN-37) on JKHydra, Diamond and Nene.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-cv | hadur117.Hadur 3.27qcv | bisect/hadur117.Hadur_3.27qcv.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+cv | hadur117.Hadur 3.27.1qcv | bisect/hadur117.Hadur_3.27.1qcv.jar

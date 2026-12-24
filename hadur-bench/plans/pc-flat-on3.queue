@@ -18,7 +18,7 @@
 # Stop rules (docs/bench/watch.md): both battle steps halt on 30 failed battles, an arm scoring nothing in 8, 40+ skipped turns a battle over the last 200, or no
 # battle in 30 minutes; the screen also halts on its A/A outside its band after 20%. ALERT opens an issue for Leigh on any stop.
 # Nothing here ships: on a pass a PR adds the confirmed robots' flat-on lines.
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/flat-on3

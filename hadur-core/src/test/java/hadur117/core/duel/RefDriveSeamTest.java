@@ -174,4 +174,18 @@ class RefDriveSeamTest {
         events.add(new BotEvent.Scan("a.B 1.0", Math.PI / 2, 400, 100, 8, 0));
         core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, 1.0, 0.1, 0, 0, 0, 1, events));
     }
+
+    @Test
+    @Tag("REF-28")
+    @DisplayName("mov.ref-pow=3 keeps the duel's aim and wave at its own power; only the bullet takes the ported power")
+    void portedPowerSwapLeavesTheDuelAlone() {
+        HadurCore swap = run(List.of("config: mov.ref=1,mov.ref-pow=3 a.B"), 1);
+        assertTrue(swap.duel().refPowerAlone(), "own body and gun");
+        assertTrue(swap.duel().refPowerSwap(), "the bullet alone takes the ported power");
+        swap.duel().refPowerPut(2.4);
+        tick(swap, 6);
+        assertTrue(swap.duel().refPower() != 2.4, "the duel's own power stays its own");
+        HadurCore two = run(List.of("config: mov.ref=1,mov.ref-pow=2 a.B"), 1);
+        assertFalse(two.duel().refPowerSwap(), "value 2 is the whole-duel form");
+    }
 }

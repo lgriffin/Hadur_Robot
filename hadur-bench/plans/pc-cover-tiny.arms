@@ -1,4 +1,4 @@
 # pc-cover-tiny arms: c master 3.27, aa its A/A copy, tn = gun.cover=3, gun.cover-keep=0.5, gun.cover-pmax=0.7 (covering angles on tiny shots only, GUN-37) on Incognito 1.1 over its banked gun.peak-k=5 line.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-tn | hadur117.Hadur 3.27qtn | bisect/hadur117.Hadur_3.27qtn.jar
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+tn | hadur117.Hadur 3.27.1qtn | bisect/hadur117.Hadur_3.27.1qtn.jar

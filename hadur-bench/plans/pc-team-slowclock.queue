@@ -1,5 +1,5 @@
 # battle: team
-# Team: does a slow turn clock widen the gap between the bench and the ladder (BENCH-546). A read that ships nothing and changes no robot code.
+# Team: does a slow turn clock widen the gap between the bench and the ladder (BENCH-548). A read that ships nothing and changes no robot code.
 # Why: the team plan reads HadurTeam 1.0 APS lower on the ladder than on the PC over 43 shared teams, and the 1v1 thread's read of
 #   24 December found its live shortfall repeats on the bench only at a tight clock. pc-team-cpu (BENCH-363) moved the clock from the PC's
 #   auto (1756609) to 3272413 and 2660000 and read nothing (-0.28 +- 1.01 for us, -0.27 +- 0.80 for OgiTeam); this card goes the other way,

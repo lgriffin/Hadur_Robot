@@ -1,4 +1,4 @@
-# PC card pc-team-slowclock (BENCH-546): arm bb, subject master's A/A copy bb, robocode.cpu.constant 3272413, 12 teams of plans/team-cpu-set.txt, 12 seeds from 4410000, 12 rounds, no baseline. Template: the card's prep writes the work copy with @V@.
+# PC card pc-team-slowclock (BENCH-548): arm bb, subject master's A/A copy bb, robocode.cpu.constant 3272413, 12 teams of plans/team-cpu-set.txt, 12 seeds from 4410000, 12 rounds, no baseline. Template: the card's prep writes the work copy with @V@.
 --team
 true
 --seeds

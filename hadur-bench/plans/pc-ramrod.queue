@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ramrod --fresh
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ramrod

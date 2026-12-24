@@ -26,7 +26,7 @@
 #      Comment on the PR with the movement recovery on damage taken and its interval, the gun recovery, and whether hp matched c.
 #   Nothing is uploaded live and no robot changes.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G --no-truth-log
 set W = work/pc-transplant-2

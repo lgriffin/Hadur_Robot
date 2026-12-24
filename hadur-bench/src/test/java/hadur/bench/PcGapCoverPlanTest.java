@@ -34,7 +34,7 @@ class PcGapCoverPlanTest {
         assertTrue(queue.contains("set W = work/pc-gap-cover"));
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         for (String a : List.of("cp", "tp")) {
-            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27g" + a + ".jar"), "jar " + a);
+            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1g" + a + ".jar"), "jar " + a);
             List<String> lines = Files.readAllLines(Path.of("plans/gapcover-" + a + "-lines.txt")).stream().filter(l -> !l.startsWith("#")).toList();
             assertEquals(robots, lines.size(), "one line per robot in " + a);
         }

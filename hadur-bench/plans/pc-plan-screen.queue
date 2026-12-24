@@ -26,7 +26,7 @@
 # This is the rerun after the first pilot (7 Dec, issue 1255) stopped the old arms (plan 1, 65, 129 without the stop option); it has a new work directory and new seeds so none of
 # the first run's battles, which carry the same arm names under other builds, are read back.
 #
-set V = 3.27
+set V = 3.27.1
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-plan-screen-2

@@ -453,6 +453,11 @@ public final class DuelController {
         return refKeepBody() && refBodyShield;
     }
 
+    /** REF-28: whether only the bullet's power is the ported one (mov.ref-pow=3). */
+    public boolean refPowerSwap() {
+        return refLive() && refPowerAlone && refPowerSwap;
+    }
+
     /**
      * REF-27: whether this duel keeps its own body and gun and fires at the ported selector's power.
      *
@@ -575,6 +580,7 @@ public final class DuelController {
         refBodyOn = false;
         refBodyShield = false;
         refPowerAlone = false;
+        refPowerSwap = false;
     }
 
     /**
@@ -1032,7 +1038,7 @@ public final class DuelController {
         // REF-27: under mov.ref-pow=2 the ported selector's power (the last turn's, one tick old at most) is the
         // power this tick aims, waves and fires at; a no-fire answer (below the 0.1 floor) holds this tick's shot.
         refNoFire = false;
-        if (refLive() && refPowerAlone && !Double.isNaN(refPowerIn)) {
+        if (refLive() && refPowerAlone && !refPowerSwap && !Double.isNaN(refPowerIn)) {
             if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
             else refNoFire = true;
         }
@@ -1599,6 +1605,8 @@ public final class DuelController {
     private boolean refBodyShield;
     /** REF-27: own body and gun, the ported selector's bullet power. */
     private boolean refPowerAlone;
+    /** REF-28: under {@code mov.ref-pow=3} only the bullet's power is the ported one; the duel's aim, wave and accounting keep its own. */
+    private boolean refPowerSwap;
     /** REF-27: the ported selector's power from the last turn (NaN until one is made this round). */
     private double refPowerIn = Double.NaN;
     /** REF-27: the selector declined to fire this tick. */
@@ -2238,6 +2246,7 @@ public final class DuelController {
         refBodyOn = false;
         refBodyShield = false;
         refPowerAlone = false;
+        refPowerSwap = false;
         refYieldBattle = false;
         refAimOn = false;
         refPowOn = false;
@@ -2375,6 +2384,7 @@ public final class DuelController {
         refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
         refBodyShield = refBodyOn && c.get(Knob.MOV_REF_BODY, 0) >= 2;
         refPowerAlone = refOn && !refAimOn && c.get(Knob.MOV_REF_POW, 0) >= 2;
+        refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;

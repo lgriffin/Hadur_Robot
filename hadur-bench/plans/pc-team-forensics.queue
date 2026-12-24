@@ -1,5 +1,5 @@
 # battle: team
-# Team: the hit forensics of the per-team plan (BENCH-545, TMODE-75). A read that ships nothing and changes no play.
+# Team: the hit forensics of the per-team plan (BENCH-547, TMODE-75). A read that ships nothing and changes no play.
 # What it runs: master's team build with the tmprof knob on (the team dodge writes one PR record, the headings and shares it priced,
 #   for each enemy shot it profiles; nothing else changes) against the 45 teams of team-census46.txt, 6 seeds from 4400000, 12 rounds,
 #   270 battles, about 40 minutes at the team rate. Every step resumes where it stopped.
