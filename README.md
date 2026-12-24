@@ -485,4 +485,4 @@ package for the MeleeRumble. The 1.x feature files are kept in
 Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE). You are welcome
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
-original credit.
+original credit and its original licence terms; see [LICENSE](LICENSE).
