@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-forensics",
- "updated": 1798140428.8072453,
+ "updated": 1798140970.2971041,
  "steps": {
   "tfprep": {
    "status": "done",
@@ -15,11 +15,16 @@
    "end": "2026-12-24T19:25:33"
   },
   "tfread": {
-   "status": "running",
-   "start": "2026-12-24T19:25:33"
+   "status": "done",
+   "exit": 0,
+   "seconds": 628,
+   "end": "2026-12-24T19:36:01"
   },
   "tfpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-12-24T19:36:10"
   }
  },
  "watched": [

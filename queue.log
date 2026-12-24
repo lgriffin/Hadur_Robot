@@ -8,3 +8,7 @@
 19:13:00 progress tfrun: 168/270 (62%) battles, 332/h, ETA 18 min, 0 failed, skips 133.5/battle (last 100)
 19:25:33 tfrun exit=0 in 2575 s
 19:25:33 start tfread
+19:36:01 tfread exit=0 in 628 s
+19:36:01 start tfpr
+19:36:10 tfpr exit=0 in 8 s
+19:36:10 ALLDONE

@@ -1,11 +1,11 @@
 # Queue pc-team-forensics: progress
 
-Updated 2026-12-24 19:27:08 PC time (19:27 UTC), runner pid 202572.
+Updated 2026-12-24 19:36:10 PC time (19:36 UTC), runner pid 202572.
 
 - `tfprep` done, exit 0 in 1 min
 - `tfrun` done, exit 0 in 43 min
-- `tfread` running
-- `tfpr` pending
+- `tfread` done, exit 0 in 10 min
+- `tfpr` done, exit 0 in 0 min
 
 ### tfrun
 
@@ -32,4 +32,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 19:13:00 progress tfrun: 168/270 (62%) battles, 332/h, ETA 18 min, 0 failed, skips 133.5/battle (last 100)
 19:25:33 tfrun exit=0 in 2575 s
 19:25:33 start tfread
+19:36:01 tfread exit=0 in 628 s
+19:36:01 start tfpr
+19:36:10 tfpr exit=0 in 8 s
+19:36:10 ALLDONE
 ```
