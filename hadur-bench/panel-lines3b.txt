@@ -1,0 +1,3 @@
+# BENCH-543 pc-lines3-b: the robots of the card, in fetch-opponents set form (name | role | jar).
+jp.Perpy 16.0 | lines3b | jp.Perpy_16.0.jar
+satan.R0 0.2 | lines3b | satan.R0_0.2.jar
