@@ -1262,6 +1262,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_HOLDK = false;" "public static final boolean LANE_HOLDK = true;"
             version="${version}lh" ;;
+        mlsteady)
+            # MMOVE-60: with four or more opponents alive a drive that has held full speed for 10 ticks is capped at 6 px a
+            # tick for the next tick (a speed change for a shooter that leads by current velocity). Duel and team fixtures
+            # bit for bit. Suffix sy.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean STEADY_BREAK = false;" "public static final boolean STEADY_BREAK = true;"
+            version="${version}sy" ;;
         mperim)
             # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
             # the destination choice sits nearer the walls and away from the middle. The constants are shared with the

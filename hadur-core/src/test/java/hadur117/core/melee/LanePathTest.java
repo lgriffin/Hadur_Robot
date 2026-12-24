@@ -108,4 +108,15 @@ class LanePathTest {
     void holdAimedOffByDefault() {
         assertFalse(MinimumRiskMovement.LANE_HOLDK);
     }
+
+    @Test
+    @Tag("MMOVE-60")
+    @DisplayName("MMOVE-60: the steady-run speed cap is off by default and caps only after ten full-speed ticks")
+    void steadyBreak() {
+        assertFalse(MinimumRiskMovement.STEADY_BREAK);
+        assertEquals(8.0, MinimumRiskMovement.steadyLimit(false, 50, 8.0));
+        assertEquals(8.0, MinimumRiskMovement.steadyLimit(true, 9, 8.0));
+        assertEquals(6.0, MinimumRiskMovement.steadyLimit(true, 10, 8.0));
+        assertEquals(4.0, MinimumRiskMovement.steadyLimit(true, 10, 4.0));
+    }
 }

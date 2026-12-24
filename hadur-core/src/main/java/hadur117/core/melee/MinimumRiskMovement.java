@@ -214,6 +214,21 @@ public class MinimumRiskMovement {
      * {@code mltimed}.
      */
     public static final boolean LANE_TIMED = false;
+
+    /**
+     * MMOVE-60: with four or more opponents alive, a drive that has held full speed for {@link #STEADY_TICKS}
+     * ticks is capped at {@link #STEADY_CAP} px a tick for the next tick, so a shooter that leads Hadur by its
+     * current velocity meets a speed change. Off by default.
+     */
+    public static final boolean STEADY_BREAK = false;
+    static final int STEADY_TICKS = 10;
+    static final double STEADY_CAP = 6.0;
+    public static final double STEADY_FULL = 7.9;
+
+    /** MMOVE-60: the speed limit for this tick, given how many ticks the drive has held full speed. */
+    public static double steadyLimit(boolean on, int fullHeld, double limit) {
+        return on && fullHeld >= STEADY_TICKS ? Math.min(limit, STEADY_CAP) : limit;
+    }
     static final int TIMED_HOLD = 10;
     /**
      * MMOVE-43: with {@link #LANE_TIMED}, the held drive slides {@link #SIDE_STEP} px to the side of the

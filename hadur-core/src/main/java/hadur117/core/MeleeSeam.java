@@ -4,6 +4,7 @@ import hadur117.core.link.Report;
 import hadur117.core.melee.EnemyHistory;
 import hadur117.core.melee.MeleeController;
 import hadur117.core.melee.MeleeRadar;
+import hadur117.core.melee.MinimumRiskMovement;
 import hadur117.core.melee.TeamDanger;
 import hadur117.core.model.Baton;
 import hadur117.core.model.BotEvent;
@@ -48,6 +49,8 @@ final class MeleeSeam implements Role {
     private final boolean writes;
     /** What the melee brain asked for last tick; its fire power goes out this tick if the gun is there. */
     private MeleeController.Command lastCommand;
+    /** MMOVE-60: consecutive ticks the body has moved at full speed. */
+    private int fullHeld;
     /** The first exception a melee event handler threw this tick (GATE-4). */
     private RuntimeException eventFault;
     /** Melee memory failures this battle, for the M record (RES-5). */
@@ -341,7 +344,9 @@ final class MeleeSeam implements Role {
         if (c.target != null && core.diedThisRound(c.target)) ghostTicks++;
         orders.turnRadarRight(c.radarTurn);
         orders.turnGunRight(c.gunTurn);
-        if (c.destination != null) goTo(in, c.destination, orders, c.quarters);
+        // MMOVE-60: ticks the drive has held full speed.
+        fullHeld = Math.abs(in.velocity()) >= MinimumRiskMovement.STEADY_FULL ? fullHeld + 1 : 0;
+        if (c.destination != null) goTo(in, c.destination, orders, c.quarters, in.others() >= 4 ? fullHeld : 0);
         lastCommand = c;
     }
 
@@ -351,7 +356,7 @@ final class MeleeSeam implements Role {
      * This is where melee lowers the speed limit that MELEE-2 lifts on hand-over.
      * With {@code quarters} (TMODE-45) a sharp turn is driven at full speed.
      */
-    private static void goTo(BotInput in, Point2D.Double destination, BotOrders.Builder orders, boolean quarters) {
+    private static void goTo(BotInput in, Point2D.Double destination, BotOrders.Builder orders, boolean quarters, int fullHeld) {
         Point2D.Double me = in.location();
         double turn = Angles.normalRelativeAngle(
             DiaUtils.absoluteBearing(me, destination) - in.heading());
@@ -364,7 +369,8 @@ final class MeleeSeam implements Role {
         // Slow down for sharp turns so the robot doesn't swing wide.
         // (Robocode turns a body slower the faster it goes: 10 - 0.75 * |velocity| degrees a tick.)
         // TMODE-45: with a chaser at close quarters, speed is worth more than a tight turn.
-        orders.maxVelocity(!quarters && Math.abs(turn) > Math.PI / 4 ? 4.0 : Rules.MAX_VELOCITY);
+        orders.maxVelocity(MinimumRiskMovement.steadyLimit(MinimumRiskMovement.STEADY_BREAK, fullHeld,
+            !quarters && Math.abs(turn) > Math.PI / 4 ? 4.0 : Rules.MAX_VELOCITY));
         orders.ahead(distance);
     }
 
