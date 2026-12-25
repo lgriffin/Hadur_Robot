@@ -1,0 +1,2 @@
+# BENCH-552 pc-pair-pr: the robot of the card, in fetch-opponents set form (name | role | jar).
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar

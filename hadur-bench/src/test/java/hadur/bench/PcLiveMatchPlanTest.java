@@ -174,7 +174,7 @@ class PcLiveMatchPlanTest {
             for (Path p : s.sorted().toList()) {
                 String f = p.getFileName().toString();
                 if (!f.startsWith("pc-") || !f.endsWith(".queue") || legacy.contains(f) || f.equals("pc-livematch.queue")
-                        || f.equals("pc-shield-hold.queue") || f.equals("pc-skipfire.queue") || f.equals("pc-bail-tight.queue") || f.equals("pc-late-aim.queue") || f.equals("pc-pair-bs.queue")) continue; // these vary the constant on purpose; each has its own plan test
+                        || f.equals("pc-shield-hold.queue") || f.equals("pc-skipfire.queue") || f.equals("pc-bail-tight.queue") || f.equals("pc-late-aim.queue") || f.equals("pc-pair-bs.queue") || f.equals("pc-pair-pr.queue")) continue; // these vary the constant on purpose; each has its own plan test
                 bad.addAll(violations(f, Files.readString(p)));
             }
         }
