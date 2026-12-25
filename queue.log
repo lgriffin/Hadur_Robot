@@ -8,3 +8,15 @@
 21:48:44 livematch exit=0 in 560 s
 21:48:44 start c
 21:48:44 watching c: 3 stop rule(s)
+21:53:51 c exit=0 in 307 s
+21:53:51 start aa
+21:53:51 watching aa: 3 stop rule(s)
+21:59:20 aa exit=0 in 328 s
+21:59:20 start pc
+21:59:20 watching pc: 3 stop rule(s)
+22:03:15 pc exit=0 in 234 s
+22:03:15 start gate
+22:03:17 gate exit=0 in 2 s
+22:03:17 start pr
+22:03:25 pr exit=0 in 7 s
+22:03:25 ALLDONE

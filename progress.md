@@ -1,14 +1,14 @@
 # Queue pc-dd17-cap: progress
 
-Updated 2026-12-25 21:52:37 PC time (21:52 UTC), runner pid 212448.
+Updated 2026-12-25 22:03:25 PC time (22:03 UTC), runner pid 212448.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
-- `c` running
-- `aa` pending
-- `pc` pending
-- `gate` pending
-- `pr` pending
+- `c` done, exit 0 in 5 min
+- `aa` done, exit 0 in 5 min
+- `pc` done, exit 0 in 4 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -36,26 +36,53 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### c
 
-**32 battles**, 0 failed. Running 4 min, 494 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 11.0 overall, first 32 11.0, last 32 11.0.
+**48 battles**, 0 failed. Running 5 min, 562 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 10.7 overall, first 48 10.7, last 48 10.7.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 32 |
-| `skips 60 over 24` | halt | ok | 10.3 a battle over the last 24 (first 24: 11.4) |
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 10.0 a battle over the last 24 (first 24: 11.4) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### aa
+
+**48 battles**, 0 failed. Running 5 min, 526 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 11.0 overall, first 48 11.0, last 48 11.0.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 9.5 a battle over the last 24 (first 24: 12.6) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### pc
+
+**48 battles**, 0 failed. Running 4 min, 737 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 11.6 overall, first 48 11.6, last 48 11.6.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 10.3 a battle over the last 24 (first 24: 12.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-21:37:28 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-21:37:28 start prep
-21:37:32 progress pushed to origin claude/pc-dd17-cap-progress (every 15 min)
-21:39:23 prep exit=0 in 115 s
-21:39:23 start livematch
-21:39:23 watching livematch: 3 stop rule(s)
-21:39:30 progress livematch: 0/124 (0%) battles, 0 failed
 21:48:44 livematch exit=0 in 560 s
 21:48:44 start c
 21:48:44 watching c: 3 stop rule(s)
+21:53:51 c exit=0 in 307 s
+21:53:51 start aa
+21:53:51 watching aa: 3 stop rule(s)
+21:59:20 aa exit=0 in 328 s
+21:59:20 start pc
+21:59:20 watching pc: 3 stop rule(s)
+22:03:15 pc exit=0 in 234 s
+22:03:15 start gate
+22:03:17 gate exit=0 in 2 s
+22:03:17 start pr
+22:03:25 pr exit=0 in 7 s
+22:03:25 ALLDONE
 ```
