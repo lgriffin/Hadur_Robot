@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-68")
+    @DisplayName("MMOVE-68: the behind-an-opponent destinations are off by default")
+    void behindOffByDefault() {
+        assertFalse(MinimumRiskMovement.BEHIND);
+    }
+
+    @Test
     @Tag("MMOVE-40")
     @DisplayName("MMOVE-40: the spread rerank set is off by default")
     void poolOffByDefault() {
