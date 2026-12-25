@@ -30,4 +30,12 @@ class MeleeEndgameTest {
         assertEquals(160.0, hadur117.core.duel.DuelController.meleeEndWallStick(220.0, false, 9, 1, 160.0), 0.0, "a team");
         assertEquals(160.0, hadur117.core.duel.DuelController.meleeEndWallStick(220.0, true, 1, 1, 160.0), 0.0, "a 1v1");
     }
+
+    @Test
+    @Tag("MEND-18")
+    @DisplayName("MEND-18: the final duel's gun settings are off as shipped")
+    void duelGun() {
+        assertEquals(0, hadur117.core.duel.DuelController.MEND_GUN_K, "off as shipped");
+        assertEquals(0, hadur117.core.duel.DuelController.MEND_GUN_DATA_MIN, "off as shipped");
+    }
 }

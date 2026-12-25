@@ -1148,6 +1148,17 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
                 "public static final double MEND_WALL_STICK = 0.0;" "public static final double MEND_WALL_STICK = 220.0;"
             version="${version}wd" ;;
+        mendk)
+            # MEND-18 (docs/requirements/melee.md): the melee final duel's gun averages over 200 neighbours, not its own.
+            # Off a team, after the hand-off only. Off on master (0). Suffix wk.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_K = 0;" "public static final int MEND_GUN_K = 200;"
+            version="${version}wk" ;;
+        mendd)
+            # MEND-18: the melee final duel's gun needs 20 points before it aims by its data. Suffix wm.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_DATA_MIN = 0;" "public static final int MEND_GUN_DATA_MIN = 20;"
+            version="${version}wm" ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).

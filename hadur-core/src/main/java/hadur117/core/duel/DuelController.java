@@ -697,6 +697,10 @@ public final class DuelController {
 
     /** Forgets the duel's view of the enemy, at a round's start and when the Duel takes over mid-round. */
     public void resetTracking() {
+        if (meleeGunSet) {
+            meleeGunSet = false;
+            gunController.setMainGun(gunK, gunKDiv, gunDataMin);
+        }
         ledger.newRound();
         rammer.newRound();
         ramActive = false;
@@ -1493,6 +1497,20 @@ public final class DuelController {
      */
     public static final double MEND_WALL_STICK = 0.0;
 
+    /**
+     * MEND-18: the neighbours the duel's gun averages over in a melee's final duel; 0 keeps the gun's own. The duel
+     * starts with a few shots of data of its own, so far-offset peaks rest on little; a wider average is the test.
+     * The arm {@code mendk} (suffix {@code wk}) sets 200, the arm {@code mendd} (suffix {@code wm}) raises the data
+     * threshold to 20.
+     */
+    public static final int MEND_GUN_K = 0;
+
+    /** MEND-18: the points the duel's gun needs before it aims by its data in a melee's final duel; 0 keeps its own. */
+    public static final int MEND_GUN_DATA_MIN = 0;
+
+    /** MEND-18: whether the final duel's gun settings are in force, so the next round's start gives them back. */
+    private boolean meleeGunSet;
+
     /** MEND-17: the surf's own wall smoothing reach, kept so a later round's duel with several opponents gets it back. */
     private double baseWallStick = Double.NaN;
 
@@ -1862,6 +1880,12 @@ public final class DuelController {
             if (Double.isNaN(baseWallStick)) baseWallStick = surfMover.wallStick();
             double stick = meleeEndWallStick(MEND_WALL_STICK, true, enemiesTotal, in.others(), baseWallStick);
             if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
+        }
+        // MEND-18: a melee's final duel aims with its own k and data threshold (off at 0).
+        if ((MEND_GUN_K > 0 || MEND_GUN_DATA_MIN > 0) && !meleeGunSet && meleeCharter && enemiesTotal > 1 && in.others() == 1) {
+            meleeGunSet = true;
+            gunController.setMainGun(MEND_GUN_K > 0 ? MEND_GUN_K : gunK, gunKDiv,
+                MEND_GUN_DATA_MIN > 0 ? MEND_GUN_DATA_MIN : gunDataMin);
         }
     }
 
