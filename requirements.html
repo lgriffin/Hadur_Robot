@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 943 of 943 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 944 of 944 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1101,6 +1101,11 @@ traceability check reads. 943 of 943 live requirements have a tagged test. The r
 <article class="req-card" id="MMOVE-68">
 <div class="req-head"><span class="rid">MMOVE-68</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>BEHIND</code> switch is on, off a team with three or more opponents, up to two points 80 px behind an opponent within 450 px (seen from the opponent nearest Hadur) shall join the destinations driven to and always be among the reranked ones (off: the ring destinations alone; arm <code>mbehind</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-69">
+<div class="req-head"><span class="rid">MMOVE-69</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>KEEP_APART</code> switch is on, off a team with three or four opponents alive, a destination within 450 px of an opponent shall pay a pull of (1 - distance / 450) squared, scaled by that opponent&#x27;s gun readiness (full when its last seen shot&#x27;s cooling ends within 12 ticks, 0.3 otherwise) and its energy over 50, at most 1 (off: no pull; arm <code>mkeep</code>).</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
