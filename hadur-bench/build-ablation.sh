@@ -1220,10 +1220,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mwallhold)
             # MMOVE-73: off a team with three or more opponents alive, a wall-hold drive state: the destinations are a line
             # of points 50 px off the nearest wall (entered with a wall within 350 px and the nearest opponent 400 px or
-            # more away, left when one is within 300 px) in place of the ring. Duel and team fixtures bit for bit. Suffix wk.
+            # more away, left when one is within 300 px) in place of the ring. Duel and team fixtures bit for bit. Suffix whd.
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean WALL_HOLD = false;" "public static final boolean WALL_HOLD = true;"
-            version="${version}wk" ;;
+            version="${version}whd" ;;
         mwallgate)
             # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
             # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
