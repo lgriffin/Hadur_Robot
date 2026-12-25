@@ -58,9 +58,9 @@ public class FieldGun {
     /**
      * MGUN-34: off a team, a solution whose played-forward path left the field before the bullet
      * reached it gets no weight, while at least one of that opponent's solutions stayed inside;
-     * otherwise every path is clamped to the walls as before. Off on master.
+     * otherwise every path is clamped to the walls as before. On since the pc-melee-fast card.
      */
-    public static final boolean WALL_PATHS = false;
+    public static final boolean WALL_PATHS = true;
     /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
     private boolean leftField;
 

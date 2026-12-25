@@ -2,7 +2,7 @@ package hadur117.core.melee;
 
 import static hadur117.core.melee.Fixtures.field;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.physics.BattleField;
 import java.awt.geom.Point2D;
@@ -55,8 +55,8 @@ class EnemyHistorySeqTest {
 
     @Test
     @Tag("MGUN-35")
-    @DisplayName("off on master")
-    void offOnMaster() {
-        assertFalse(EnemyHistory.SEQ_AIM);
+    @DisplayName("on on master since pc-melee-fast")
+    void onOnMaster() {
+        assertTrue(EnemyHistory.SEQ_AIM);
     }
 }

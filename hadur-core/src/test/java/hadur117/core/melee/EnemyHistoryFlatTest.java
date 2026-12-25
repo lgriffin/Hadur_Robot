@@ -53,16 +53,16 @@ class EnemyHistoryFlatTest {
         EnemyHistory h = new EnemyHistory(null, true);
         feed(h, field, 0, 160, false);
         assertTrue(h.size() < 24);
-        assertSame(h.neighbours(h.current(), Math.min(24, h.size())), h.flatNearest(h.current(), Math.min(24, h.size())), true);
+        assertSame(h.treeNearest(h.current(), Math.min(24, h.size())), h.flatNearest(h.current(), Math.min(24, h.size())), true);
         // Past the size limit, the oldest situations have left both.
         feed(h, field, 160, 4 * (EnemyHistory.TREE_LIMIT + 800), false);
         assertEquals(EnemyHistory.TREE_LIMIT, h.size());
         for (long t = 0; t < 400; t += 40) {
             double[] q = EnemyHistory.attributes(200 + t, 8 * Math.cos(t), 0.03, t / 4, 100 + t);
             q = java.util.Arrays.copyOf(q, h.current().length);
-            for (int k : new int[] {1, 12, 24}) assertSame(h.neighbours(q, k), h.flatNearest(q, k), true);
+            for (int k : new int[] {1, 12, 24}) assertSame(h.treeNearest(q, k), h.flatNearest(q, k), true);
         }
-        for (int k : new int[] {1, 12, 24}) assertSame(h.neighbours(h.current(), k), h.flatNearest(h.current(), k), true);
+        for (int k : new int[] {1, 12, 24}) assertSame(h.treeNearest(h.current(), k), h.flatNearest(h.current(), k), true);
     }
 
     @Test
@@ -71,7 +71,22 @@ class EnemyHistoryFlatTest {
     void tiedValues() {
         EnemyHistory h = new EnemyHistory(null, true);
         feed(h, field, 0, 4 * (EnemyHistory.TREE_LIMIT + 800), true);
-        for (int k : new int[] {1, 12, 24}) assertSame(h.neighbours(h.current(), k), h.flatNearest(h.current(), k), false);
+        for (int k : new int[] {1, 12, 24}) assertSame(h.treeNearest(h.current(), k), h.flatNearest(h.current(), k), false);
+    }
+
+    @Test
+    @Tag("MGUN-40")
+    @DisplayName("MGUN-40: on master the gun's neighbour search is the flat search")
+    void neighboursUseFlatSearch() {
+        assertTrue(EnemyHistory.FLAT_SEARCH);
+        EnemyHistory h = new EnemyHistory(null, true);
+        feed(h, field, 0, 4 * (EnemyHistory.TREE_LIMIT + 800), false);
+        for (int k : new int[] {1, 12, 24}) {
+            List<KdTree.Entry<float[]>> near = h.neighbours(h.current(), k);
+            List<KdTree.Entry<float[]>> flat = h.flatNearest(h.current(), k);
+            assertEquals(flat.size(), near.size());
+            for (int i = 0; i < near.size(); i++) assertTrue(near.get(i).value == flat.get(i).value);
+        }
     }
 
     @Test
