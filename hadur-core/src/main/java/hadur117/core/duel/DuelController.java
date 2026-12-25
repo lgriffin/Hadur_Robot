@@ -1882,10 +1882,9 @@ public final class DuelController {
             if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
         }
         // MEND-18: a melee's final duel aims with its own k and data threshold (off at 0).
-        if ((MEND_GUN_K > 0 || MEND_GUN_DATA_MIN > 0) && !meleeGunSet && meleeCharter && enemiesTotal > 1 && in.others() == 1) {
+        if (meleeEndGunApplies(MEND_GUN_K, MEND_GUN_DATA_MIN, meleeGunSet, meleeCharter, enemiesTotal, in.others())) {
             meleeGunSet = true;
-            gunController.setMainGun(MEND_GUN_K > 0 ? MEND_GUN_K : gunK, gunKDiv,
-                MEND_GUN_DATA_MIN > 0 ? MEND_GUN_DATA_MIN : gunDataMin);
+            gunController.setMainGun(meleeEndGunK(MEND_GUN_K, gunK), gunKDiv, meleeEndGunK(MEND_GUN_DATA_MIN, gunDataMin));
         }
     }
 
@@ -1901,6 +1900,33 @@ public final class DuelController {
      */
     public static double meleeEndWallStick(double reach, boolean meleeCharter, int enemiesTotal, int others, double current) {
         return reach > 0 && meleeCharter && enemiesTotal > 1 && others == 1 ? reach : current;
+    }
+
+    /**
+     * MEND-18: whether the duel's gun settings change now.
+     *
+     * @param k the switch's neighbour count, 0 off
+     * @param dataMin the switch's data threshold, 0 off
+     * @param alreadySet whether the settings already changed this round
+     * @param meleeCharter whether the battle is a melee off a team
+     * @param enemiesTotal the opponents at the battle's start
+     * @param others the opponents alive now
+     * @return true once, when one of several opponents is left in a melee and either switch is on
+     */
+    public static boolean meleeEndGunApplies(int k, int dataMin, boolean alreadySet, boolean meleeCharter,
+                                             int enemiesTotal, int others) {
+        return (k > 0 || dataMin > 0) && !alreadySet && meleeCharter && enemiesTotal > 1 && others == 1;
+    }
+
+    /**
+     * MEND-18: the value the final duel's gun takes for one setting.
+     *
+     * @param override the switch's value, 0 off
+     * @param own the gun's own value
+     * @return {@code override} when it is on, otherwise {@code own}
+     */
+    public static int meleeEndGunK(int override, int own) {
+        return override > 0 ? override : own;
     }
 
     /** WAVE-1: a collision with the duel's enemy costs it energy too. */
