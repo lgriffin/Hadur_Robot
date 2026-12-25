@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-72")
+    @DisplayName("MMOVE-72: the wall-side destinations are off by default")
+    void wallPointsOffByDefault() {
+        assertFalse(MinimumRiskMovement.WALL_POINTS);
+    }
+
+    @Test
     @Tag("MMOVE-71")
     @DisplayName("MMOVE-71: the wall cut gated on the nearest opponent is off by default")
     void wallGateOffByDefault() {

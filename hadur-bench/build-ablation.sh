@@ -1195,6 +1195,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
+        mwallpts)
+            # MMOVE-72: off a team with three or more opponents alive, up to two points 50 px off the nearest wall (straight
+            # out and 150 px along it either way, when the wall is within 350 px and no opponent within 250 px of the
+            # point) join the destinations driven. Duel and team fixtures bit for bit. Suffix wp.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_POINTS = false;" "public static final boolean WALL_POINTS = true;"
+            version="${version}wp" ;;
         mwallgate)
             # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
             # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
