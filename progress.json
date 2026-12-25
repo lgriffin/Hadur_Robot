@@ -1,0 +1,28 @@
+{
+ "plan": "pc-pair-pr",
+ "updated": 1798198904.6556795,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "half": {
+   "status": "pending"
+  },
+  "quarter": {
+   "status": "pending"
+  },
+  "live": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
