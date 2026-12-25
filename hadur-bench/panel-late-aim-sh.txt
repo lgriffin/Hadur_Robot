@@ -1,0 +1,26 @@
+# BENCH-555 pc-late-aim-sh: the 25 lined shield robots with a live shortfall of about 4 or more under the bench (3.9 and up; FloodHT is at 3.9) (lines-22dec table of 25 Dec) plus BlackSwans, in fetch-opponents set form (name | role | jar).
+cx.CigaretBH 1.03 | rank199-band3 | cx.CigaretBH_1.03.jar
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar
+pez.mako.Mako 1.5 | rank373-band4 | pez.mako.Mako_1.5.jar
+cx.mini.Cigaret 1.31 | rank186-band3 | cx.mini.Cigaret_1.31.jar
+bvh.fnr.Fenrir 0.36l | rank338-band4 | bvh.fnr.Fenrir_0.36l.jar
+tango.Recrimpo 2.51 | rank669-band5 | tango.Recrimpo_2.51.jar
+ds.OoV4 0.3b | rank405-band5 | ds.OoV4_0.3b.jar
+djc.Aardvark 0.3.6 | rank678-band5 | djc.Aardvark_0.3.6.jar
+lechu.Ala 0.0.4 | rank516-band5 | lechu.Ala_0.0.4.jar
+wcsv.mega.PowerHouse2 0.2 | rank79-band3 | wcsv.mega.PowerHouse2_0.2.jar
+intruder.PrairieWolf 2.61 | rank272-band4 | intruder.PrairieWolf_2.61.jar
+fnc.bandit2002.Bandit2002 4.0.2 | rank649-band5 | fnc.bandit2002.Bandit2002_4.0.2.jar
+pez.gloom.GloomyDark 0.9.2 | rank232-band4 | pez.gloom.GloomyDark_0.9.2.jar
+dmp.micro.Aurora 1.41 | rank629-band5 | dmp.micro.Aurora_1.41.jar
+SHAM.WOW 1.4 | rank260-band4 | SHAM.WOW_1.4.jar
+ers.nano.gokdeniz.Gokdeniz 1.5b | rank348-band4 | ers.nano.gokdeniz.Gokdeniz_1.5b.jar
+cjm.Che 1.2 | rank256-band4 | cjm.Che_1.2.jar
+sL300.Mozart life | rank526-band5 | sL300.Mozart_life.jar
+rz.GlowBlowMelee 1.4 | rank265-band4 | rz.GlowBlowMelee_1.4.jar
+darkcanuck.Holden 1.13a | rank54-band3 | darkcanuck.Holden_1.13a.jar
+rz.GlowBlowAPM 1.0 | rank233-band4 | rz.GlowBlowAPM_1.0.jar
+CharlieN.Omega.Omega 1.03 | rank459-band5 | CharlieN.Omega.Omega_1.03.jar
+kawigi.sbf.FloodHT 0.9.2 | rank142-band3 | kawigi.sbf.FloodHT_0.9.2.jar
+nz.jdc.nano.NeophytePRAL 1.4 | rank336-band4 | nz.jdc.nano.NeophytePRAL_1.4.jar
+cx.mini.BlackSwans 0.60 | both | cx.mini.BlackSwans_0.60.jar

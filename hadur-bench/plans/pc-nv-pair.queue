@@ -1,6 +1,6 @@
 # pc-nv-pair (BENCH-553): a PC confirm of the reference pair (mov.ref=1,mov.ref-aim=1) on stelo.NeuroVortex 1.4, the line PR 2682 put in place of the wall-bump drive.
 # Arms (plans/pc-nv-pair.arms): c and aa = master with the pair set off (plans/nv-pair-off.cfg, two A/A copies; the drive is off on both), pr = master (the pair on).
-# Panel: panel-nv14.txt (1 robot), 24 seeds from 2613000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 50 minutes.
+# Panel: panel-nv14.txt (1 robot), 24 seeds from 2613000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles at 12 battles at a time (16 did not fit the free memory on 25 Dec); allow about 65 minutes.
 # The robot's jar is compiled for Java 8 and loads on the bench as published.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): NeuroVortex 1.3 on counts a shot hidden in a wall hit, so the drive scores 0.0-0.6 against about 28; its duel engine follows BeepBoop's design, and the pair (BeepBoop's mover and aim) out-plays its own copy.
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-nv-pair --fresh
 #
 set V = 3.27.1
-set P = --parallel 16 --no-truth-log --failed-ok
+set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-nv-pair
 set OUT = ../docs/bench/local

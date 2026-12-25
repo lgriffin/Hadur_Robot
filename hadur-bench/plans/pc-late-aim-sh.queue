@@ -1,0 +1,51 @@
+# pc-late-aim-sh (BENCH-555): SHIELD-61 shd.late-aim=1 on the 25 lined shield robots with a live shortfall (live 3.27.1 about 4 or more under the bench, 3.9 and up, in the lines-22dec table of 25 Dec, committed as plans/late-aim-sh-bench.tsv with its live and bench columns from the live board and cloud bench of 25 Dec; one live battle rests some rows; BlackSwans added), at half the live turn time and at the live one, three arms, 16 seeds on the live leg and 6 on the half leg.
+# Arms (plans/pc-late-aim-sh.arms): c master 3.27.1, aa its A/A copy, sh = the lines of plans/lateaim-sh-lines.txt (`shd.late-aim=1`, laid over master's own lines).
+# Panel: panel-late-aim-sh.txt (25 robots), 35 rounds, no truth logs, two legs: the live constant, 16 seeds from 4291000 (25 x 3 x 16 = 1,200 battles), and half the live CPU constant (1,636,206 ns), 6 seeds from 4290000 (450), plus 248 live-match battles; allow about 5 hours 30.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9): pc-late-aim banked `shd.late-aim=1` on Musashi from this machine's own legs (PR 2704: live leg c 83.4, aa 87.0, line 99.3; half leg 79.5 / 78.4 / 97.9; quarter level), where the cloud read master at 98 on the same robot. The cloud's 27-robot screen of the line (two seeds at half the constant, then 12 seeds on five leads) held on none of the other robots, but on this machine master sits 10 to 15 points under the cloud on shield robots, so the cloud cannot rule them out. These 25 are the lined shield robots whose live 3.27.1 result sits about 4 or more points under the bench (CigaretBH -29, Princess -24, Mako -20, Cigaret 1.31 -18, Fenrir -15 and the rest of the table), plus BlackSwans, named for its half-constant misses. The line dates a late enemy shot's aim back by its lateness and is inert against a shot on its cadence, so it costs nothing where the opponent is never late.
+#
+# Pass rule, fixed before any PC battle, per robot: (1) the collapse shows on this machine: master's mean share on the live leg is at least 3 points under its bench level in plans/late-aim-sh-bench.tsv (column bench; BlackSwans has no row and uses the half-leg clause), or its half-leg mean is at least 3 under its live-leg mean; (2) on the live leg the line beats c and aa with the 95% low end above 0 on both; (3) on the half leg (6 seeds) the line is not clearly below c or aa: its mean is not more than 5 points under either. A pick whose live-leg low end is under 1 is confirmed on fresh seeds before a bank (25 picks make one false pass likely). A robot that misses any of the three stays off; a robot that passes gets `shd.late-aim=1 <name>` at the end of ShieldTableData.configs(). If (1) fails on every robot the card says only that this machine does not reproduce the collapse on them, and nothing is banked.
+# Count rule: the read stops, and no results PR opens, unless each of the 75 arm and robot cells of the live leg has at least 14 of its 16 battles finished and of the half leg at least 5 of its 6.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the tight leg, so no leg has a skips rule. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with SHIELD-61 and without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-late-aim-sh --fresh
+#
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-late-aim-sh
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'shd.late-aim' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && ! grep -q 'shd.late-aim=1 cx.Princess 1.0' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in sh; do CONFIG=plans/lateaim-sh-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-late-aim-sh.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-late-aim-sh-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-late-aim-sh-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-late-aim-sh.txt --seeds 6 --seed-base 4290000 --arms plans/pc-late-aim-sh.arms --out ${W}-half --label pc-late-aim-sh-half --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-late-aim-sh.txt --seeds 16 --seed-base 4291000 --arms plans/pc-late-aim-sh.arms --out ${W}-live --label pc-late-aim-sh-live --shuffle-jobs
+  after: half
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && rm -f ${OUT}/pc-late-aim-sh-levels.txt && for g in half live; do awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < (g == "live" ? 14 : 5)) exit 1}; exit !(o && p && c == 75)}' ${W}-$g/arms.tsv || exit 1; gzip -c ${W}-$g/arms.tsv > ${OUT}/pc-late-aim-sh-$g-arms.tsv.gz || exit 1; python3 ../data/tools/multiarm.py ${W}-$g/arms.tsv --require-aa --battle-sd 12 --out ${OUT}/pc-late-aim-sh-$g-multiarm.md || exit 1; awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i; if ($i=="score_share") s=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1 " v " $p]++; t[$1 " v " $p]+=$s; z[$1 " v " $p]+=$k} END{for (a in n) printf "%s leg, %s: share %.2f, skips %.1f a battle, %d battles\n", g, a, 100*t[a]/n[a], z[a]/n[a], n[a]}' ${W}-$g/arms.tsv > ${W}/levels-$g.txt || exit 1; test -s ${W}/levels-$g.txt || exit 1; sort ${W}/levels-$g.txt >> ${OUT}/pc-late-aim-sh-levels.txt || exit 1; for a in sh; do python3 tools/per_robot.py ${W}-$g/arms.tsv --arms $a --out ${OUT}/pc-late-aim-sh-$g-per-robot-$a.md --out-tsv ${OUT}/pc-late-aim-sh-$g-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$g-$a-$k.tsv --arms $a --out ${OUT}/pc-late-aim-sh-$g-per-robot-$a-$k.md --out-tsv ${OUT}/pc-late-aim-sh-$g-per-robot-$a-$k.tsv || exit 1; done; done; done
+  after: live
+
+pr | bash tools/open_results_pr.sh claude/pc-late-aim-sh-results "Shield: a late shot aimed from its stale line (shd.late-aim=1) on 25 lined shield robots at the live turn time and at half of it, v master and its A/A copy" ${OUT}/pc-late-aim-sh-livematch.md ${OUT}/pc-late-aim-sh-levels.txt ${OUT}/pc-late-aim-sh-half-multiarm.md ${OUT}/pc-late-aim-sh-half-per-robot-sh.md ${OUT}/pc-late-aim-sh-half-per-robot-sh-vc.tsv ${OUT}/pc-late-aim-sh-half-per-robot-sh-vaa.tsv ${OUT}/pc-late-aim-sh-half-arms.tsv.gz ${OUT}/pc-late-aim-sh-live-multiarm.md ${OUT}/pc-late-aim-sh-live-per-robot-sh.md ${OUT}/pc-late-aim-sh-live-per-robot-sh-vc.tsv ${OUT}/pc-late-aim-sh-live-per-robot-sh-vaa.tsv ${OUT}/pc-late-aim-sh-live-arms.tsv.gz
+  after: read
