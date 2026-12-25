@@ -1493,6 +1493,9 @@ public final class DuelController {
      */
     public static final double MEND_WALL_STICK = 0.0;
 
+    /** MEND-17: the surf's own wall smoothing reach, kept so a later round's duel with several opponents gets it back. */
+    private double baseWallStick = Double.NaN;
+
     private boolean meleeCharter;
     /** RAM-11: whether this opponent has a {@code ram-circ:} line. */
     private boolean ramCirc;
@@ -1855,8 +1858,11 @@ public final class DuelController {
     public void ourTick(BotInput in, boolean explained) {
         ledger.ourTick(in.time(), in.energy(), explained);
         // MEND-17: a melee's final duel keeps its wall smoothing's reach (off at 0).
-        double stick = meleeEndWallStick(MEND_WALL_STICK, meleeCharter, enemiesTotal, in.others(), surfMover.wallStick());
-        if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
+        if (MEND_WALL_STICK > 0 && meleeCharter && enemiesTotal > 1) {
+            if (Double.isNaN(baseWallStick)) baseWallStick = surfMover.wallStick();
+            double stick = meleeEndWallStick(MEND_WALL_STICK, true, enemiesTotal, in.others(), baseWallStick);
+            if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
+        }
     }
 
     /**
