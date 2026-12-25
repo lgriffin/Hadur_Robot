@@ -1,0 +1,2 @@
+# BENCH-557 pc-dg4-cap: the one robot of the card, in fetch-opponents set form (name | role | jar).
+jk.mega.DrussGT 4.0.0 | dg4 | jk.mega.DrussGT_4.0.0.jar

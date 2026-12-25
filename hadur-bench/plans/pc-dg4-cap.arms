@@ -1,0 +1,4 @@
+# pc-dg4-cap (BENCH-557) arms: c master 3.27.1, aa its A/A copy, nc = master with the line pow.cap=0.1 for DrussGT removed (tdrop, suffix td).
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+nc | hadur117.Hadur 3.27.1td | bisect/hadur117.Hadur_3.27.1td.jar
