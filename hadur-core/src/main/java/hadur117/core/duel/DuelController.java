@@ -1487,6 +1487,12 @@ public final class DuelController {
      */
     public static final double ENDGAME_RACE_SWING = 80.0;
 
+    /**
+     * MEND-17: the wall smoothing's reach, px, the surf holds in a melee's final duel (the duel's own is 160); 0 leaves
+     * it. The arm {@code mendwall} (suffix {@code wd}) sets 220.
+     */
+    public static final double MEND_WALL_STICK = 0.0;
+
     private boolean meleeCharter;
     /** RAM-11: whether this opponent has a {@code ram-circ:} line. */
     private boolean ramCirc;
@@ -1848,6 +1854,23 @@ public final class DuelController {
      */
     public void ourTick(BotInput in, boolean explained) {
         ledger.ourTick(in.time(), in.energy(), explained);
+        // MEND-17: a melee's final duel keeps its wall smoothing's reach (off at 0).
+        double stick = meleeEndWallStick(MEND_WALL_STICK, meleeCharter, enemiesTotal, in.others(), surfMover.wallStick());
+        if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
+    }
+
+    /**
+     * MEND-17: the wall smoothing's reach the surf holds in a melee's final duel.
+     *
+     * @param reach the switch's reach in px; 0 is off
+     * @param meleeCharter whether the battle is a melee off a team
+     * @param enemiesTotal the opponents at the battle's start
+     * @param others the opponents alive now
+     * @param current the reach the surf holds now
+     * @return {@code reach} once one of several opponents is left in a melee, otherwise {@code current}
+     */
+    public static double meleeEndWallStick(double reach, boolean meleeCharter, int enemiesTotal, int others, double current) {
+        return reach > 0 && meleeCharter && enemiesTotal > 1 && others == 1 ? reach : current;
     }
 
     /** WAVE-1: a collision with the duel's enemy costs it energy too. */
