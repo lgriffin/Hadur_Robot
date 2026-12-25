@@ -1105,8 +1105,8 @@ traceability check reads. 945 of 945 live requirements have a tagged test. The r
 </article>
 <article class="req-card" id="MMOVE-69">
 <div class="req-head"><span class="rid">MMOVE-69</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
-<p>Where the <code>KEEP_APART</code> switch is on, off a team with three or four opponents alive, a destination within 450 px of an opponent shall pay a pull of (1 - distance / 450) squared, scaled by that opponent&#x27;s gun readiness (full when its last seen shot&#x27;s cooling ends within 12 ticks, 0.3 otherwise) and its energy over 50, at most 1 (off: no pull; arm <code>mkeep</code>).</p>
-<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
+<p>Where the <code>KEEP_APART</code> switch is on, off a team with three or four opponents alive, a destination within 450 px of an opponent shall pay a pull of (1 - distance / 450) squared, scaled by that opponent&#x27;s gun readiness (full when the cooling of its last inferred shot, from the latest tick it could have fired, ends within 12 ticks or none was seen, 0.3 otherwise) and its energy over 50, at most 1 (off: no pull; arm <code>mkeep</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a>, <a href="api/hadur117/core/world/EnemyInfo.html" title="hadur117.core.world.EnemyInfo">EnemyInfo</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
 <article class="req-card" id="MGUN-1">
