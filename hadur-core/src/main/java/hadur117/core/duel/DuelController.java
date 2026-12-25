@@ -416,7 +416,7 @@ public final class DuelController {
      * the shield has left the battle (a shield that is only off for a round leaves the body to this duel's own drive).
      */
     private boolean refLive() {
-        return refOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
+        return refOn && !baitOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
     }
 
     /**
@@ -1575,6 +1575,18 @@ public final class DuelController {
     private boolean baitDropped = false;
     private double idlePower = 1.5;
 
+    /**
+     * GUN-44: the bait is dropped for the battle once fewer than half of our last 20 resolved bullets were shot
+     * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines.
+     */
+    private void baitCheck() {
+        if (baitOn && shieldDetector.windowSize() >= ShieldDetector.WINDOW
+                && 2 * shieldDetector.windowIntercepts() < ShieldDetector.WINDOW) {
+            baitOn = false;
+            baitDropped = true;
+        }
+    }
+
     /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
     private boolean idleNow(long now) {
         return idleLine > 0 && (roundEnemyShot == Long.MIN_VALUE || now - roundEnemyShot >= idleLine);
@@ -1719,6 +1731,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletHit();
+            baitCheck();
             ourWindow.record(true);
             countOurs(e.power(), true);
         }
@@ -1818,6 +1831,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
+            baitCheck();
             ourWindow.record(false);
             countOurs(e.power(), false);
         }
@@ -1846,6 +1860,7 @@ public final class DuelController {
             // ours is a coincidence more often than a shield.
             boolean byStillEnemy = shieldDetector.bulletIntercepted(
                 enemiesTotal <= 1 && !stillness.movedThisRound() && !matchWon);
+            baitCheck();
             if (byStillEnemy && !shieldAnnounced) {
                 shieldAnnounced = true;
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
