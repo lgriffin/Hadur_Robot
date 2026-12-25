@@ -1569,6 +1569,8 @@ public final class DuelController {
     private double leadBase = 0.1;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
+    /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
+    private static final long BAIT_LEARN_TICKS = 400;
     /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
     private boolean baitOn = false;
     /** GUN-44: set for the battle once a round has passed without the enemy found shooting our bullets down. */
@@ -1577,10 +1579,12 @@ public final class DuelController {
 
     /**
      * GUN-44: the bait is dropped for the battle once fewer than half of our last 20 resolved bullets were shot
-     * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines.
+     * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines. Not
+     * judged in the first round's first {@link #BAIT_LEARN_TICKS} ticks, while a shield is still learning the shot.
      */
     private void baitCheck() {
-        if (baitOn && shieldDetector.windowSize() >= ShieldDetector.WINDOW
+        if (baitOn && (round >= 1 || lastScanTime >= BAIT_LEARN_TICKS)
+                && shieldDetector.windowSize() >= ShieldDetector.WINDOW
                 && 2 * shieldDetector.windowIntercepts() < ShieldDetector.WINDOW) {
             baitOn = false;
             baitDropped = true;
