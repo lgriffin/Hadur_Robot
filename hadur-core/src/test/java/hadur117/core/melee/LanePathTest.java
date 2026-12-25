@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-71")
+    @DisplayName("MMOVE-71: the wall cut gated on the nearest opponent is off by default")
+    void wallGateOffByDefault() {
+        assertFalse(MinimumRiskMovement.WALL_GATE);
+    }
+
+    @Test
     @Tag("MMOVE-70")
     @DisplayName("MMOVE-70: the real-drive wave check off a team is off by default")
     void momentumSoloOffByDefault() {
