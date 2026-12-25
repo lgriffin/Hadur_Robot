@@ -184,6 +184,43 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-44")
+    @DisplayName("the bait drops for the battle once under a quarter of the last 20 bullets are shot down after the first 400 ticks, and after a round with no shielder")
+    void baitDropsWhenNotShotDown() {
+        // Shot down while the shield learns, then every bullet missing from tick 420: the bait holds until then and drops after.
+        double[] most = baitRun(true);
+        assertEquals(0.1, most[0], 1e-9, "the bait fires the least power while its bullets are shot down");
+        assertTrue(most[1] > 0.1, "dropped, the duel's own gun fires over the least power: " + most[1]);
+        // No bullet ever shot down: the first round plays the bait, the next round has dropped it.
+        double[] none = baitRun(false);
+        assertEquals(0.1, none[0], 1e-9, "the first round plays the bait");
+        assertTrue(none[2] > 0.1, "the round after a round with no shielder plays the duel's own gun: " + none[2]);
+    }
+
+    /** Most power fired: [0] round one to tick 400, [1] round one after tick 470, [2] round two. */
+    private static double[] baitRun(boolean shotDown) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 2);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: gun.bait=1 a.B")));
+        double[] most = new double[3];
+        for (int round = 0; round < 2; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 600; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 0, 0));
+                if (round == 0 && t > 30 && t % 2 == 0) {
+                    if (shotDown && t < 420) events.add(new BotEvent.BulletHitBullet(0.1, 400, 300, 0.1));
+                    else events.add(new BotEvent.BulletMissed(0.1));
+                }
+                BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+                if (Double.isNaN(o.firePower())) continue;
+                int slot = round == 1 ? 2 : t <= 400 ? 0 : t > 470 ? 1 : -1;
+                if (slot >= 0) most[slot] = Math.max(most[slot], o.firePower());
+            }
+        }
+        return most;
+    }
+
+    @Test
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {
