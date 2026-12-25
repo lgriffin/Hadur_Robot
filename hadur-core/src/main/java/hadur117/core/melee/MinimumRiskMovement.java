@@ -938,7 +938,7 @@ public class MinimumRiskMovement {
     }
 
     /** MMOVE-72: points at the nearest wall that no opponent stands near, least risk first. */
-    private List<Point2D.Double> wallPoints(View v) {
+    List<Point2D.Double> wallPoints(View v) {
         double w = field.width, h = field.height;
         double dl = v.me.x, dr = w - v.me.x, db = v.me.y, dt = h - v.me.y;
         double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
