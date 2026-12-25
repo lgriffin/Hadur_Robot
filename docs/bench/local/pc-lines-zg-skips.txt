@@ -1,0 +1,6 @@
+aa v catcat20.Rabbit 0.001 skips 11.9 a battle (limit 60: PASS)
+aa v pak.JakeTheTestingRobot .1b skips 12.3 a battle (limit 60: PASS)
+c v catcat20.Rabbit 0.001 skips 12.9 a battle (limit 60: PASS)
+c v pak.JakeTheTestingRobot .1b skips 13.6 a battle (limit 60: PASS)
+ln v catcat20.Rabbit 0.001 skips 14.5 a battle (limit 60: PASS)
+ln v pak.JakeTheTestingRobot .1b skips 13.1 a battle (limit 60: PASS)
