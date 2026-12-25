@@ -18,7 +18,7 @@ public final class VirtualBullet {
     public final double heading;
     /** Its share of the shot's danger: 1 for MMOVE-3's two guesses; a learned aim's kernel weight (MMOVE-10). */
     public final double weight;
-    /** The sine and cosine of {@link #heading}, worked out once for {@link #closestApproach} (TIME-16). */
+    /** The sine and cosine of {@link #heading}, worked out once for {@link #closestApproach} (TIME-17). */
     private final double sin, cos;
 
     public VirtualBullet(EnemyShot shot, Aim aim, double heading) {
@@ -62,7 +62,7 @@ public final class VirtualBullet {
      * {@code to}; the bullet moves in a straight line, so this is a point-to-segment distance.
      */
     public double closestApproach(Point2D.Double p, double from, double to) {
-        // TIME-16: position(from) and position(to) with the heading's sine and cosine kept, and no
+        // TIME-17: position(from) and position(to) with the heading's sine and cosine kept, and no
         // points built; the same arithmetic, so the same distance to the last bit.
         double speed = shot.speed();
         double fa = Math.max(0, from - shot.fireTime) * speed;

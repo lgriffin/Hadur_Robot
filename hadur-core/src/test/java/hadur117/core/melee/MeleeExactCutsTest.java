@@ -9,11 +9,11 @@ import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TIME-16: the melee speed cuts give the same doubles, bit for bit, as the arithmetic they replace. */
+/** TIME-17: the melee speed cuts give the same doubles, bit for bit, as the arithmetic they replace. */
 class MeleeExactCutsTest {
 
     @Test
-    @DisplayName("TIME-16: the density's angle test folds exactly as normalRelativeAngle")
+    @DisplayName("TIME-17: the density's angle test folds exactly as normalRelativeAngle")
     void relativeMatchesNormalRelativeAngle() {
         Random r = new Random(16);
         double[] edges = {0.0, -0.0, Math.PI, -Math.PI, Angles.TWO_PI, -Angles.TWO_PI,
@@ -27,7 +27,7 @@ class MeleeExactCutsTest {
     }
 
     @Test
-    @DisplayName("TIME-16: a virtual bullet's closest approach matches the point-built form")
+    @DisplayName("TIME-17: a virtual bullet's closest approach matches the point-built form")
     void closestApproachMatchesPointForm() {
         Random r = new Random(1600);
         for (int i = 0; i < 200_000; i++) {
@@ -41,7 +41,7 @@ class MeleeExactCutsTest {
         }
     }
 
-    /** The form before TIME-16. */
+    /** The form before TIME-17. */
     private static double pointForm(VirtualBullet v, Point2D.Double p, double from, double to) {
         Point2D.Double a = v.position(from);
         Point2D.Double b = v.position(to);
