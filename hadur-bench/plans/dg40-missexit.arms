@@ -1,0 +1,6 @@
+# miss-triggered shield exit screen: c / aa dummy-line controls, m1 m2 m3 = leave the battle after 1 / 2 / 3 missed-bullet hits
+c | hadur117.Hadur 3.27.1mxc | bisect/hadur117.Hadur_3.27.1mxc.jar
+aa | hadur117.Hadur 3.27.1mxa | bisect/hadur117.Hadur_3.27.1mxa.jar
+m1 | hadur117.Hadur 3.27.1mx1 | bisect/hadur117.Hadur_3.27.1mx1.jar
+m2 | hadur117.Hadur 3.27.1mx2 | bisect/hadur117.Hadur_3.27.1mx2.jar
+m3 | hadur117.Hadur 3.27.1mx3 | bisect/hadur117.Hadur_3.27.1mx3.jar
