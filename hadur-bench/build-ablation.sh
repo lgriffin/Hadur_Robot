@@ -1201,13 +1201,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         mwallpts)
             # MMOVE-72: off a team with three or more opponents alive, up to two points 50 px off the nearest wall (straight
             # out and 150 px along it either way, when the wall is within 350 px and no opponent within 250 px of the
-            # point) join the destinations driven. Duel and team fixtures bit for bit. Suffix wp.
+            # point) join the destinations driven. Duel and team fixtures bit for bit. Suffix wpt.
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean WALL_POINTS = false;" "public static final boolean WALL_POINTS = true;"
-            version="${version}wp" ;;
+            version="${version}wpt" ;;
         mwallpts2)
             # MMOVE-72 with the gated wall cut (MMOVE-71 at 60% within 250 px): the wall points join the destinations and
-            # their enemy risk is cut while no opponent is near. Suffix wq.
+            # their enemy risk is cut while no opponent is near. Suffix wpq.
             for k in "WALL_POINTS" "WALL_GATE"; do
                 edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                     "public static final boolean $k = false;" "public static final boolean $k = true;"
@@ -1216,7 +1216,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
                 "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
-            version="${version}wq" ;;
+            version="${version}wpq" ;;
         mwallgate)
             # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
             # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
