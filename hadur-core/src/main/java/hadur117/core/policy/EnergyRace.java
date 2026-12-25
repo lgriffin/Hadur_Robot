@@ -54,11 +54,32 @@ public final class EnergyRace {
     /** Full sweeps from the starting guess before the race decides. */
     static final int WARMUP_SWEEPS = 4;
 
+    /**
+     * POW-34: the race models their fire as the shot mix they have shown, in three power classes (under 0.2, 0.2 to 1.2,
+     * above 1.2), each with its own share, mean power and hit rate, in place of one mean power and one hit rate. Off
+     * ({@code false}) as shipped: the single mean. The arm {@code racemix} sets it (suffix {@code rq}).
+     */
+    public static final boolean SHOT_MIX = false;
+    /** The class edges of the shot mix, and the weight in shots of the overall rate each class starts from. */
+    static final double[] MIX_EDGES = {0.2, 1.2};
+    static final double MIX_PRIOR_SHOTS = 6.0;
+
     private static final int N = GRID.length;
 
     private int minShots = MIN_SHOTS;
     private double ourShots, ourHits, ourPowerSum;
     private double theirShots, theirHits, theirPowerSum;
+    private final double[] modelShare = new double[3], modelPow = new double[3], modelRate = new double[3];
+    private int mixCount = 1;
+    private boolean shotMix = SHOT_MIX;
+
+    /** For tests: the shot mix on or off whatever {@link #SHOT_MIX} says. */
+    void shotMix(boolean on) {
+        shotMix = on;
+        dirty = true;
+        solved = false;
+    }
+    private final double[] mixShots = new double[3], mixHits = new double[3], mixPower = new double[3];
     private final double[][] value = new double[N][N];
     private boolean solved;
     private boolean dirty = true;
@@ -78,6 +99,10 @@ public final class EnergyRace {
         theirShots++;
         theirPowerSum += power;
         if (hit) theirHits++;
+        int c = power < MIX_EDGES[0] ? 0 : power < MIX_EDGES[1] ? 1 : 2;
+        mixShots[c]++;
+        mixPower[c] += power;
+        if (hit) mixHits[c]++;
         dirty = true;
     }
 
@@ -85,6 +110,9 @@ public final class EnergyRace {
     public void clear() {
         ourShots = ourHits = ourPowerSum = 0;
         theirShots = theirHits = theirPowerSum = 0;
+        java.util.Arrays.fill(mixShots, 0);
+        java.util.Arrays.fill(mixHits, 0);
+        java.util.Arrays.fill(mixPower, 0);
         solved = false;
         dirty = true;
     }
@@ -188,12 +216,18 @@ public final class EnergyRace {
     /** What the race is built from: both hit rates at the powers fired, and their power. */
     private static final class Model {
         final double ourRate, ourMeanPower, theirRate, theirPower;
+        /** Their shot classes: share of their shots, mean power, hit rate (one class holding the mean when the mix is off). */
+        final double[] mixShare, mixPow, mixRate;
 
-        Model(double ourRate, double ourMeanPower, double theirRate, double theirPower) {
+        Model(double ourRate, double ourMeanPower, double theirRate, double theirPower,
+              double[] mixShare, double[] mixPow, double[] mixRate) {
             this.ourRate = ourRate;
             this.ourMeanPower = ourMeanPower;
             this.theirRate = theirRate;
             this.theirPower = theirPower;
+            this.mixShare = mixShare;
+            this.mixPow = mixPow;
+            this.mixRate = mixRate;
         }
 
         /** Our hit chance at a power. */
@@ -207,7 +241,22 @@ public final class EnergyRace {
         double theirMean = theirShots > 0 ? theirPowerSum / theirShots : 1.95;
         double ourRate = (ourHits + OUR_PRIOR * PRIOR_SHOTS) / (ourShots + PRIOR_SHOTS);
         double theirRate = (theirHits + THEIR_PRIOR * PRIOR_SHOTS) / (theirShots + PRIOR_SHOTS);
-        return new Model(ourRate, ourMean, clampRate(theirRate), theirMean);
+        double[] share = modelShare;
+        double[] pow = modelPow;
+        double[] rate = modelRate;
+        mixCount = 1;
+        share[0] = 1.0;
+        pow[0] = theirMean;
+        rate[0] = clampRate(theirRate);
+        if (shotMix && theirShots > 0) {
+            mixCount = 3;
+            for (int c = 0; c < 3; c++) {
+                share[c] = mixShots[c] / theirShots;
+                pow[c] = mixShots[c] > 0 ? mixPower[c] / mixShots[c] : theirMean;
+                rate[c] = clampRate((mixHits[c] + MIX_PRIOR_SHOTS * clampRate(theirRate)) / (mixShots[c] + MIX_PRIOR_SHOTS));
+            }
+        }
+        return new Model(ourRate, ourMean, clampRate(theirRate), theirMean, share, pow, rate);
     }
 
     /** Maximum escape angle of a bullet of this power. */
@@ -228,6 +277,26 @@ public final class EnergyRace {
     private static double theirPowerAt(Model m, double theirEnergy) {
         double q = Math.min(m.theirPower, theirEnergy - 0.01);
         return q >= Rules.MIN_BULLET_POWER ? q : Double.NaN;
+    }
+
+    /** The share of their shots in classes they can pay for at this energy (1 with one class). */
+    private double liveShare(Model m, double theirEnergy) {
+        double sum = 0;
+        for (int c = 0; c < mixCount; c++) {
+            if (Math.min(m.mixPow[c], theirEnergy - 0.01) >= Rules.MIN_BULLET_POWER) sum += m.mixShare[c];
+        }
+        return sum > 0 ? sum : 1.0;
+    }
+
+    /** Their shots a tick at this energy: the mix's mean gap between shots, inverted (one class: {@link #coolTicks}). */
+    private double theirFireRate(Model m, double theirEnergy) {
+        double ticks = 0;
+        double live = liveShare(m, theirEnergy);
+        for (int c = 0; c < mixCount; c++) {
+            double qc = Math.min(m.mixPow[c], theirEnergy - 0.01);
+            if (qc >= Rules.MIN_BULLET_POWER) ticks += m.mixShare[c] / live * coolTicks(qc);
+        }
+        return ticks > 0 ? 1.0 / ticks : 0.0;
     }
 
     // ---- the solve ----------------------------------------------------------------------
@@ -265,7 +334,7 @@ public final class EnergyRace {
         double eu = GRID[i];
         double et = GRID[j];
         double ru = Double.isNaN(p) ? 0 : 1.0 / coolTicks(p);
-        double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
+        double rt = Double.isNaN(q) ? 0 : theirFireRate(m, et);
         double total = ru + rt;
         if (total <= 0) return 0.0;
         double self = 0;
@@ -284,14 +353,19 @@ public final class EnergyRace {
         }
         if (rt > 0) {
             double w = rt / total;
-            double g = m.theirRate;
-            double dmg = Math.min(Rules.getBulletDamage(q), eu);
-            part(eu - Rules.getBulletDamage(q), et + 2 * q, i, j);
-            rest += w * g * (-dmg + partRest);
-            self += w * g * partSelf;
-            part(eu, et - q, i, j);
-            rest += w * (1 - g) * partRest;
-            self += w * (1 - g) * partSelf;
+            for (int c = 0; c < mixCount; c++) {
+                double qc = Math.min(m.mixPow[c], et - 0.01);
+                if (!(qc >= Rules.MIN_BULLET_POWER) || m.mixShare[c] <= 0) continue;
+                double wc = w * m.mixShare[c] / liveShare(m, et);
+                double g = m.mixRate[c];
+                double dmg = Math.min(Rules.getBulletDamage(qc), eu);
+                part(eu - Rules.getBulletDamage(qc), et + 2 * qc, i, j);
+                rest += wc * g * (-dmg + partRest);
+                self += wc * g * partSelf;
+                part(eu, et - qc, i, j);
+                rest += wc * (1 - g) * partRest;
+                self += wc * (1 - g) * partSelf;
+            }
         }
         if (self >= 1 - 1e-9) return 0.0;
         return rest / (1 - self);
@@ -336,17 +410,21 @@ public final class EnergyRace {
     private double qValue(Model m, double eu, double et, double p) {
         double q = theirPowerAt(m, et);
         double ru = 1.0 / coolTicks(p);
-        double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
+        double rt = Double.isNaN(q) ? 0 : theirFireRate(m, et);
         double total = ru + rt;
         double h = m.ourHit(p);
         double v = ru / total * (h * (Math.min(Rules.getBulletDamage(p), et)
                 + interp(eu + 2 * p, et - Rules.getBulletDamage(p)))
             + (1 - h) * interp(eu - p, et));
         if (rt > 0) {
-            double g = m.theirRate;
-            v += rt / total * (g * (-Math.min(Rules.getBulletDamage(q), eu)
-                    + interp(eu - Rules.getBulletDamage(q), et + 2 * q))
-                + (1 - g) * interp(eu, et - q));
+            for (int c = 0; c < mixCount; c++) {
+                double qc = Math.min(m.mixPow[c], et - 0.01);
+                if (!(qc >= Rules.MIN_BULLET_POWER) || m.mixShare[c] <= 0) continue;
+                double g = m.mixRate[c];
+                v += rt / total * (m.mixShare[c] / liveShare(m, et)) * (g * (-Math.min(Rules.getBulletDamage(qc), eu)
+                        + interp(eu - Rules.getBulletDamage(qc), et + 2 * qc))
+                    + (1 - g) * interp(eu, et - qc));
+            }
         }
         return v;
     }

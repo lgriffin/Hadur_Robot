@@ -106,4 +106,24 @@ class EnergyRaceTest {
         rich.swing(Double.NaN);
         assertTrue(rich.valueAt(80, 20) > shipped.valueAt(80, 20), "a prize that is not above 0 changes nothing");
     }
+
+    @Test
+    @Tag("POW-34")
+    @DisplayName("POW-34: off as shipped; with one shot class the mix picks as the single mean does, and it still decides")
+    void shotMixEqualsMeanOnOneClass() {
+        assertTrue(!EnergyRace.SHOT_MIX);
+        EnergyRace plain = race(20, 2, 1.95, 30, 3, 2.0);
+        EnergyRace mix = new EnergyRace();
+        mix.shotMix(true);
+        for (int k = 0; k < 20; k++) mix.ours(1.95, k < 2);
+        for (int k = 0; k < 30; k++) mix.theirs(2.0, k < 3);
+        mix.converge();
+        assertTrue(plain.choose(60, 60) == mix.choose(60, 60), "all their shots in one class: the same pick");
+        EnergyRace two = new EnergyRace();
+        two.shotMix(true);
+        for (int k = 0; k < 20; k++) two.ours(1.95, k < 2);
+        for (int k = 0; k < 30; k++) two.theirs(k % 2 == 0 ? 0.1 : 2.95, k % 5 == 0);
+        two.converge();
+        assertTrue(!Double.isNaN(two.choose(60, 60)));
+    }
 }
