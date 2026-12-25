@@ -53,6 +53,8 @@ final class TeamDodge {
     static final int CLOSE_RERANK = 40;
     /** TMODE-52: ticks to arrival under which a wave counts as close. */
     static final int CLOSE_TICKS = 35;
+    /** TMODE-76: the part of a calibrated profile's weight spread evenly over its aims. */
+    static final double CALIB_FLOOR = 0.5;
     /** Past this, px, beyond Hadur a wave is gone. */
     static final double GONE = 100;
 
@@ -210,7 +212,17 @@ final class TeamDodge {
                 shares[k++] = w[li] * (total > 0 ? a.weight / total : 1.0 / learned.size());
             }
         }
-        return withFitted(new MinimumRiskMovement.Wave(s, aimed, headings, shares, hot), fit, s, at, path);
+        MinimumRiskMovement.Wave wave = TeamModes.calibrated(s.shooter)
+            ? new MinimumRiskMovement.Wave(s, aimed, headings, floored(shares), hot, true)
+            : new MinimumRiskMovement.Wave(s, aimed, headings, shares, hot);
+        return withFitted(wave, fit, s, at, path);
+    }
+
+    /** TMODE-76: {@code shares} (summing to 1) with {@link #CALIB_FLOOR} of the whole spread evenly over them. */
+    static double[] floored(double[] shares) {
+        double[] out = new double[shares.length];
+        for (int i = 0; i < out.length; i++) out[i] = (1 - CALIB_FLOOR) * shares[i] + CALIB_FLOOR / out.length;
+        return out;
     }
 
     /**
@@ -226,7 +238,7 @@ final class TeamDodge {
         for (int i = 0; i < n; i++) shares[i] = wave.shares[i] * (1 - fit.share);
         headings[n] = fittedHeading(fit, s, at, path);
         shares[n] = fit.share;
-        return new MinimumRiskMovement.Wave(s, wave.aimed, headings, shares, wave.centre);
+        return new MinimumRiskMovement.Wave(s, wave.aimed, headings, shares, wave.centre, wave.calibrated);
     }
 
     /** TMODE-50: where {@code fit} aims {@code s} at the member, {@code at} its state at the fire tick. */

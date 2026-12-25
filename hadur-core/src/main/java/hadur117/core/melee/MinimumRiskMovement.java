@@ -156,6 +156,8 @@ public class MinimumRiskMovement {
     /** TMODE-11: the share of a shot spread evenly over its escape angle, and the least median damage. */
     static final double WAVE_UNIFORM = 0.3;
     static final double WAVE_MEDIAN_FLOOR = 0.1;
+    /** TMODE-76: on a calibrated wave the uniform share's standard deviation about head-on, as a share of the escape angle. */
+    static final double CALIB_SPREAD = 0.4;
     /** TMODE-11: a robot's half-width, px: a wave hits the box it crosses. */
     static final double WAVE_HALF = 18;
     /** The ring never shrinks below a robot's width, so Hadur can always move. */
@@ -1321,8 +1323,11 @@ public class MinimumRiskMovement {
         final double[] shares;
         final double centre;
         final double escape;
+        /** TMODE-76: priced with the wider kernel, the uniform part thickest at {@link #centre}. */
+        final boolean calibrated;
 
         Wave(EnemyShot shot, List<VirtualBullet> bullets) {
+            calibrated = false;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1355,6 +1360,12 @@ public class MinimumRiskMovement {
          * part centred on {@code centre}, the head-on heading.
          */
         Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre) {
+            this(shot, aimed, headings, shares, centre, false);
+        }
+
+        /** TMODE-76: as above, {@code calibrated} choosing how {@link #mass} spreads the profile. */
+        Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre, boolean calibrated) {
+            this.calibrated = calibrated;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1388,13 +1399,17 @@ public class MinimumRiskMovement {
         /** The expected damage to a box at {@code bearing} from the source, {@code half} radians each side. */
         double mass(double bearing, double half) {
             double m = 0;
-            double sigma = Math.max(1e-3, half / 2);
+            double sigma = Math.max(1e-3, calibrated ? half : half / 2);
             for (int i = 0; i < headings.length; i++) {
                 double off = Angles.normalRelativeAngle(bearing - headings[i]);
                 m += shares[i] * (phi((off + half) / sigma) - phi((off - half) / sigma));
             }
             m *= 1 - WAVE_UNIFORM;
             double off = Math.abs(Angles.normalRelativeAngle(bearing - centre));
+            if (calibrated) {
+                double sd = CALIB_SPREAD * escape;
+                return aimed * (m + WAVE_UNIFORM * (phi((off + half) / sd) - phi((off - half) / sd))) * damage;
+            }
             double lo = Math.max(off - half, -escape), hi = Math.min(off + half, escape);
             if (hi > lo) m += WAVE_UNIFORM * (hi - lo) / (2 * escape);
             return aimed * m * damage;

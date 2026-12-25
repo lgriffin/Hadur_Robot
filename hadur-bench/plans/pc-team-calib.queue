@@ -1,0 +1,50 @@
+# battle: team
+# Team: a calibrated shot profile in the dodge against the six learner teams (TMODE-76, BENCH-560).
+# Team thread: team-only, duel and melee untouched (one switch in the team dodge, off in the shipped build).
+#   ca      master with TeamModes.CALIB_ON (ablation tmcalib): against the six teams' member classes a shot's profile has half its
+#           weight spread evenly over its aims, a kernel twice as wide, and its uniform 30% thickest at head-on
+#   aa      master's A/A copy
+#   bb      master: the baseline both arms are paired against
+# Targets: OgiTeam, CombatTeam, ShadowTeam, FirestarterTeam, AlephTeam, Xmen (the six learner teams).
+# Diagnosed cause: the dodge prices these teams' shots with too much confidence in one aim.
+#   Each hit of the forensics battles (6 seeds a team) that the dodge priced wrong was read against its own aims. In 65 to 73% of
+#   them one of its aims was within a robot's half-width of the true line, but carried under a tenth of the weight (OgiTeam 980 of
+#   1,335 hits, CombatTeam 924 of 1,411, ShadowTeam 779 of 1,096, FirestarterTeam 663 of 923, AlephTeam 838 of 1,154, Xmen 666 of
+#   915). The weights learn from hits alone, so they pile onto the aim that hit last, and a member steps onto the one next to it.
+# Why it should win: the right aim is already in the profile, so no new prediction is needed, only honest weights. On the same
+#   records the calibrated profile gives the true line more probability on all six teams (mean log mass +0.29 to +0.36, about a
+#   third more) at about the same mean price. It is an in-sample read, so the card is the test.
+# Not a closed lever: BREAK (pc-team-learners) and the 40-candidate drive (TMODE-72) moved the choice of path, and the flattener and the
+#   duel's views (TMODE-73, 74) added a new predictor. This one changes how sure the dodge is of the aims it already has.
+# Screen: ca and aa against bb on the six teams, 48 fresh seeds from 4500000, 12 rounds, at the live turn time.
+# Read: team_modes.py gate, ca's gain less half the A/A, per team and over 47 pairings. Credit: the low end above zero against master and
+#   against its A/A copy. Level or worse: the switch stays off and the ledger closes the dodge's weights as a cause.
+# Size: 2 x 576 = 1,152 battles (each pair a candidate and a master battle), about 1.9 h at the team rate. It resumes where it stopped.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
+# battle in 30 minutes, or 60+ skipped turns a battle over the last 200 (pc-team-recheck read 1.5 at this turn time).
+# The team thread reads claude/pc-team-calib-results.
+#   ./queue.sh run pc-team-calib        (or  .\queue.ps1 run pc-team-calib)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+set T = python3 tools/team_modes.py
+
+tcprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in ca aa bb; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-calib-ca.md ${OUT}/team-calib-aa.md ${OUT}/team-calib-verdict.md && mkdir -p work && rm -rf work/team-calib-"$V"-* && rm -f work/team-calib-*.args && ./fetch-opponents.sh --set plans/team-calib-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmcalib && for a in ca aa; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" plans/team-calib-screen.args > work/team-calib-$a.args || exit 1; done && for a in ca aa bb; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
+tcca | rm -f ${OUT}/team-calib-ca.md; mvn -q exec:java "-Dexec.args=@work/team-calib-ca.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-calib-ca.md
+  after: tcprep
+  watch: battles=576
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tcaa | rm -f ${OUT}/team-calib-aa.md; mvn -q exec:java "-Dexec.args=@work/team-calib-aa.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-calib-aa.md
+  after: tcca
+  watch: battles=576
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tcgate | ${T} gate --report ${OUT}/team-calib-ca.md --control ${OUT}/team-calib-aa.md --set plans/team-calib-set.txt --seeds 48 --teams 47 --min-aps 0 --out-md ${OUT}/team-calib-verdict.md
+  after: tcaa
+tcpr | test -s ${OUT}/team-calib-verdict.md && bash tools/open_results_pr.sh claude/pc-team-calib-results "Team: a calibrated dodge profile on the learner teams" $(ls ${OUT}/team-calib-*.md 2>/dev/null | grep -v smoke)
+  after: tcgate
