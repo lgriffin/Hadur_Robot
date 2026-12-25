@@ -76,6 +76,19 @@ class LanePathTest {
         assertFalse(move.wallPoints(view(faraway(), 900, 200)).isEmpty());
         assertFalse(move.wallPoints(view(faraway(), 200, 100)).isEmpty());
         assertFalse(move.wallPoints(view(faraway(), 200, 860)).isEmpty());
+        // a corner clips the along-wall points onto each other: no two destinations coincide
+        List<java.awt.geom.Point2D.Double> corner = move.wallPoints(view(faraway(), 80, 80));
+        for (int i = 0; i < corner.size(); i++) {
+            for (int j = i + 1; j < corner.size(); j++) assertTrue(corner.get(i).distance(corner.get(j)) >= 1);
+        }
+        // a scan too old to trust does not block a wall point
+        EnemyTracker stale = new EnemyTracker();
+        scan(stale, "a", 100, 150, 100, 1);
+        scan(stale, "b", 900, 900, 100, 1);
+        scan(stale, "c", 900, 600, 100, 1);
+        MinimumRiskMovement.View old = new MinimumRiskMovement.View(pt(100, 300), 100, 500, 3, stale.alive(), List.of(),
+            MeleeStrategy.Plan.normal());
+        assertFalse(move.wallPoints(old).isEmpty());
     }
 
     @Test

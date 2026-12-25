@@ -253,7 +253,7 @@ public class MinimumRiskMovement {
      * {@link #WALL_PTS_GAP} px off the nearest wall (straight out from Hadur and {@link #WALL_PTS_ALONG} px along the wall
      * either way) join the destinations driven, by least risk, when that wall is within {@link #WALL_PTS_REACH} px and
      * no opponent is within {@link #WALL_PTS_NEAR} px of the point. The ring never offers a point at the wall, and the
-     * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Off: the screen arm {@code mwallpts}.
+     * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Only the melee surfer's wave check (rerankBest) offers them, as for {@link #BEHIND}. Off: the screen arm {@code mwallpts}.
      */
     public static final boolean WALL_POINTS = false;
     static final int WALL_PTS_MAX = 2;
@@ -955,12 +955,15 @@ public class MinimumRiskMovement {
             Point2D.Double p = clip(new Point2D.Double(r[0], r[1]));
             boolean near = false;
             for (EnemyInfo e : v.enemies) {
+                if (e.age(v.now) >= CAP_MAX_AGE) continue;
                 if (e.location.distance(p) < WALL_PTS_NEAR) {
                     near = true;
                     break;
                 }
             }
-            if (!near && p.distance(v.me) > REACHED) out.add(p);
+            boolean same = false;
+            for (Point2D.Double q : out) same |= q.distance(p) < 1;
+            if (!near && !same && p.distance(v.me) > REACHED) out.add(p);
         }
         out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
         return out.size() > WALL_PTS_MAX ? new ArrayList<>(out.subList(0, WALL_PTS_MAX)) : out;
@@ -1812,7 +1815,9 @@ public class MinimumRiskMovement {
         if (edge <= 0) return 1;
         double near = Double.POSITIVE_INFINITY;
         for (int i = 0; i < v.enemies.size(); i++) {
-            near = Math.min(near, p.distance(v.enemies.get(i).location));
+            EnemyInfo e = v.enemies.get(i);
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            near = Math.min(near, p.distance(e.location));
         }
         double gate = DiaUtils.limit(0, (near - WALL_GATE_NEAR) / (WALL_GATE_FAR - WALL_GATE_NEAR), 1);
         return 1 - WALL_GATE_K * edge * gate;
