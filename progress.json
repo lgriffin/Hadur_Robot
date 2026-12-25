@@ -1,12 +1,16 @@
 {
  "plan": "pc-team-formula",
- "updated": 1798239596.6012497,
+ "updated": 1798240504.6332493,
  "steps": {
   "tfprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 146,
+   "end": "2026-12-25T23:02:23"
   },
   "tffm": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-25T23:02:23"
   },
   "tfaa": {
    "status": "pending"
@@ -18,5 +22,49 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "tffm",
+   "started": 1798239743.0956032,
+   "updated": 1798240504.626512,
+   "elapsed": 761.5309088230133,
+   "expected": 384,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 260,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 1229.1030989755072,
+   "eta": 363.1916642078986,
+   "fraction": 0.6770833333333334,
+   "last_battle_age": 0.6489913463592529,
+   "rules": [
+    {
+     "rule": "fails 10",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 260"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    },
+    {
+     "rule": "skips 60 over 200",
+     "action": "halt",
+     "state": "ok",
+     "detail": "1.4 a battle over the last 200 (first 200: 1.6)"
+    }
+   ],
+   "skips_mean": 1.5576923076923077,
+   "skips_last100": 1.22
+  }
+ ]
 }

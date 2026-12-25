@@ -1,1 +1,7 @@
 22:59:56 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+22:59:56 start tfprep
+23:00:00 progress pushed to origin claude/pc-team-formula-progress (every 15 min)
+23:02:23 tfprep exit=0 in 146 s
+23:02:23 start tffm
+23:02:23 watching tffm: 3 stop rule(s)
+23:02:57 progress tffm: 0/384 (0%) battles, 0 failed
