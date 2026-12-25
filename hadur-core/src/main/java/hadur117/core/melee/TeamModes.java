@@ -154,6 +154,12 @@ public final class TeamModes {
      * forensic read of each hit on a member against what the dodge priced. Off in the shipped build; changes no play.
      */
     public static final boolean LOG_PROFILES = false;
+    /**
+     * TMODE-76: against the {@link #CALIBRATED} classes the team dodge prices a shot with half its aims' weight spread evenly
+     * over them, a kernel as wide as the robot and the rest thickest at head-on. Off in the shipped build; ablation tmcalib
+     * turns it on.
+     */
+    public static final boolean CALIB_ON = false;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 
@@ -217,6 +223,15 @@ public final class TeamModes {
         t.put("jeremyreeder.collective.Prophet", new FittedAim(0, 13, 1.0, 0.0, 0.6));
         t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));
         return Collections.unmodifiableMap(t);
+    }
+
+    /** TMODE-76: the member classes of the six learner teams whose hits the dodge had an aim near but priced low. */
+    static final Set<String> CALIBRATED = Set.of("cz.libors.Ogi", "mn.Combat", "abc.Shadow", "cb.fire.Firestarter",
+        "rz.Aleph", "florent.XSeries.X2");
+
+    /** TMODE-76: whether {@code shooter}'s shots take the calibrated profile. */
+    static boolean calibrated(String shooter) {
+        return CALIB_ON && CALIBRATED.contains(key(shooter));
     }
 
     /** TMODE-50: the fitted aim of {@code shooter}'s class, or null (none, or FITTED off). */
