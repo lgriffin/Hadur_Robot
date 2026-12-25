@@ -1,0 +1,67 @@
+# 1v1, PC card for DumDum 1.7 (fnh.mega.DumDum 1.7; live pairing 53.3 against 3.27.1, the lowest pairing with no lever out).
+# Cause (C6, findings ledger): DumDum picks its bullet power by an energy-race rule. In truth-logged battles under the
+#   plain name 3.27.1 (pair off, master's own mover and gun) the rounds it loses are the ones where it fires heavy early,
+#   misses and drains; the rounds it wins are long light-power wars. Holding our power up (floors 1.5 and 2.0) drops the
+#   share to 39.8 and 38.2; holding it down keeps our energy ahead in the long rounds and wins more of them.
+# Lever: pow.cap=0.5 on fnh.mega.DumDum 1.7 (arm pc, plans/dd17-pc.cfg), laid over master's lines for this robot.
+#   Control c is master and aa its A/A copy; all three carry the plain name.
+# Why it is not the 23 Dec cap row (18.7 v 39.3): that read was at the name 3.27 with the reference pair still driving
+#   this pairing; the pair is off on master now and the robot answers the name 3.27.1 differently.
+# Cloud result (live constant, 35 rounds, all arms under the plain name 3.27.1; share points, paired by seed):
+#   12 seeds from 4267001: master 50.2, A/A 51.0, cap 56.9; +6.68 v master (90% low +2.98), +5.84 v A/A (+1.78); rounds won 27.5 v 20 of 35
+#   lock, 12 fresh seeds from 4272001: master 51.6, A/A 49.9, cap 56.0; +4.34 (+1.12), +6.08 (+0.37)
+#   cap 1.0 on the first seeds: 50.6, level.
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: one config line for one robot name; every other robot, team and melee play bit for bit as master.
+#     A line matches every version of its robot by name, so it also reaches DumDum 1.0.1 and 1.6; 1.7 is the only version
+#     on the participants list and the only one this card reads.
+#   - Cause: stated above from truth logs.
+#   - Cloud lead: holds against both controls on two seed sets; the PC run checks it at the live turn time.
+# One robot name cannot appear twice in an arms file, so each arm is its own run (single-arm, --robot-jar) and tools/plain_gate.py pairs them by seed.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles (the dead-arm rule needs a multi-arm step, so the single-arm runs omit it), 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
+# Start it once the PC is free (PowerShell):
+#   cd hadur-bench; git checkout master; git pull
+#   .\queue.ps1 run pc-dd17-cap --fresh
+# 124 live-match battles and 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-dd17-cap
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/dd17-pc.cfg CONFIG_SUFFIX=dpc bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}.jar bisect/plain-dc.jar ${V} && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}aa.jar bisect/plain-da.jar ${V} && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}dpc.jar bisect/plain-dpc.jar ${V} && ./fetch-opponents.sh --set panel-dd17.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && test -f opponents/fnh.mega.DumDum_1.7.jar && mvn -q compile
+
+livematch | bash ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-dd17-cap-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dd17-cap-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+c | bash ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-dc.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4310000 --out ${W}-c --label pc-dd17-cap-c --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+aa | bash ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-da.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4310000 --out ${W}-aa --label pc-dd17-cap-aa --shuffle-jobs
+  after: c
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+pc | bash ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-dpc.jar --robot "hadur117.Hadur ${V}" --set panel-dd17.txt --seeds 48 --seed-base 4310000 --out ${W}-pc --label pc-dd17-cap-pc --shuffle-jobs
+  after: aa
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | python3 tools/plain_gate.py ${OUT}/pc-dd17-cap-gate.md ${W}-c ${W}-aa ${W}-pc
+  after: pc
+
+pr | bash tools/open_results_pr.sh claude/pc-dd17-cap-results "1v1 DumDum 1.7: bullet power capped at 0.5 under the plain name, 48 fresh PC seeds" ${OUT}/pc-dd17-cap-livematch.md ${OUT}/pc-dd17-cap-gate.md ${OUT}/*_pc-dd17-cap-*.md
+  after: gate

@@ -1,4 +1,4 @@
-# BENCH-555 pc-late-aim-sh: the 25 lined shield robots with a live shortfall of 4 or more under the bench (lines-22dec table of 25 Dec) plus BlackSwans, in fetch-opponents set form (name | role | jar).
+# BENCH-555 pc-late-aim-sh: the 25 lined shield robots with a live shortfall of about 4 or more under the bench (3.9 and up; FloodHT is at 3.9) (lines-22dec table of 25 Dec) plus BlackSwans, in fetch-opponents set form (name | role | jar).
 cx.CigaretBH 1.03 | rank199-band3 | cx.CigaretBH_1.03.jar
 cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar
 pez.mako.Mako 1.5 | rank373-band4 | pez.mako.Mako_1.5.jar
