@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 942 of 942 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 943 of 943 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3366,6 +3366,11 @@ traceability check reads. 942 of 942 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-553</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-nv-pair</code> card ([<code>hadur-bench/plans/pc-nv-pair.queue</code>](../../hadur-bench/plans/pc-nv-pair.queue)): a PC confirm of the reference pair line (<code>mov.ref=1,mov.ref-aim=1</code>, <a class="req" href="requirements.html#REF-1">REF-1</a>, <a class="req" href="requirements.html#REF-2">REF-2</a>) on <code>stelo.NeuroVortex 1.4</code>, in which two A/A copies of master with the line set off (<code>c</code>, <code>aa</code>, from <code>plans/nv-pair-off.cfg</code>) and master (<code>pr</code>) fight the robot of <code>panel-nv14.txt</code> for 24 seeds from 2613000 without truth logs, after the live-match check; reads of <code>pr</code> against <code>c</code> and against <code>aa</code> go into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcNvPairPlanTest.java">PcNvPairPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-554">
+<div class="req-head"><span class="rid">BENCH-554</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-lines-zh</code> card ([<code>hadur-bench/plans/pc-lines-zh.queue</code>](../../hadur-bench/plans/pc-lines-zh.queue)): the aim pair on PineappleBot 1.6, three arms (master, its A/A copy and the line), 24 seeds from 4270000, after the live-match check, with per-robot reads against master and its A/A copy, a skip read against the limit of 60 and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZHPlanTest.java">PcLinesZHPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-469">
 <div class="req-head"><span class="rid">BENCH-469</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
