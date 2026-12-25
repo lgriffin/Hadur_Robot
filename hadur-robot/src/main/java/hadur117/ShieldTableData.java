@@ -2583,6 +2583,12 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6", // +6.2
             // pc-late-aim (BENCH-550, PR #2704): a late enemy shot is predicted from the head-on line of the ticks before it (SHIELD-61) on Musashi; 24 PC seeds a leg over master and its A/A copy: live turn time +15.9 (95% low +13.3) / +12.3 (+9.4), half +18.3 / +19.5, a quarter level
             "shd.late-aim=1 axeBots.Musashi 2.18", // +15.9
+            // pc-lines-zb (BENCH-537, PR #2706): the aim pair with the ported bullet power on five of six near-miss robots; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 17 to 19 skipped turns a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dft.Krazy 1.5", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 braaropolis.Abot 1.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv203 1.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dks.MicroDanMK2 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mb.Beast 0.4.1", // +0.6
         };
     }
 }
