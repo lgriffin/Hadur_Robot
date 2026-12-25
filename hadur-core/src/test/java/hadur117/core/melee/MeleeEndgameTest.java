@@ -38,4 +38,19 @@ class MeleeEndgameTest {
         assertEquals(0, hadur117.core.duel.DuelController.MEND_GUN_K, "off as shipped");
         assertEquals(0, hadur117.core.duel.DuelController.MEND_GUN_DATA_MIN, "off as shipped");
     }
+
+    @Test
+    @Tag("MEND-18")
+    @DisplayName("MEND-18: only a melee's final duel takes the switches, once")
+    void duelGunGate() {
+        assertTrue(hadur117.core.duel.DuelController.meleeEndGunApplies(200, 0, false, true, 9, 1));
+        assertTrue(hadur117.core.duel.DuelController.meleeEndGunApplies(0, 20, false, true, 9, 1));
+        assertFalse(hadur117.core.duel.DuelController.meleeEndGunApplies(0, 0, false, true, 9, 1), "off");
+        assertFalse(hadur117.core.duel.DuelController.meleeEndGunApplies(200, 0, true, true, 9, 1), "once");
+        assertFalse(hadur117.core.duel.DuelController.meleeEndGunApplies(200, 0, false, true, 9, 2), "two left");
+        assertFalse(hadur117.core.duel.DuelController.meleeEndGunApplies(200, 0, false, false, 9, 1), "a team");
+        assertFalse(hadur117.core.duel.DuelController.meleeEndGunApplies(200, 0, false, true, 1, 1), "a 1v1");
+        assertEquals(200, hadur117.core.duel.DuelController.meleeEndGunK(200, 100));
+        assertEquals(100, hadur117.core.duel.DuelController.meleeEndGunK(0, 100));
+    }
 }
