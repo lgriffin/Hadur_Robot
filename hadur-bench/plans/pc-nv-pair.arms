@@ -1,0 +1,4 @@
+# pc-nv-pair (BENCH-553) arms: c and aa are two A/A copies of master with the NeuroVortex pair line set off (plans/nv-pair-off.cfg), i.e. master with no NeuroVortex line; pr is master (the pair on).
+c | hadur117.Hadur 3.27.1nc | bisect/hadur117.Hadur_3.27.1nc.jar
+aa | hadur117.Hadur 3.27.1na | bisect/hadur117.Hadur_3.27.1na.jar
+pr | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar

@@ -1,0 +1,2 @@
+# BENCH-554 pc-lines-zh: the robot of the card, in fetch-opponents set form (name | role | jar).
+pi.PineappleBot 1.6 | lineszh | pi.PineappleBot_1.6.jar

@@ -202,6 +202,18 @@ public class MinimumRiskMovement {
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
     /**
+     * MMOVE-68: off a team with three or more opponents, the destinations driven to also include up to
+     * {@link #BEHIND_MAX} points just behind another opponent as seen from the opponent nearest Hadur
+     * ({@link #BEHIND_OFFSET} px past it on that line), taken by least risk and always among the reranked
+     * destinations, so the wave check can choose a spot whose nearest shooter has another robot in its line.
+     * The ring candidates the lane prices (MMOVE-38 to 46) chose among differed too little to separate.
+     * Off: the screen arm {@code mbehind}.
+     */
+    public static final boolean BEHIND = false;
+    static final int BEHIND_MAX = 2;
+    static final double BEHIND_OFFSET = 80;
+    static final double BEHIND_RANGE = 450;
+    /**
      * MMOVE-41: with {@link #LANE_POOL}, the damage term of the wave score weighs {@link #POOL_DAMAGE_K}
      * in place of {@link #WAVE_DAMAGE_K}, so the aimed shots in flight price as heavily against the lane
      * term as they do against risk. Off: the screen arm {@code mlpoolk}.
@@ -869,6 +881,30 @@ public class MinimumRiskMovement {
         return out;
     }
 
+    /** MMOVE-68: points just behind another opponent as seen from the opponent nearest Hadur, least risk first. */
+    private List<Point2D.Double> behindPoints(View v) {
+        EnemyInfo s0 = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            double d = e.location.distance(v.me);
+            if (d < nearest) {
+                nearest = d;
+                s0 = e;
+            }
+        }
+        List<Point2D.Double> out = new ArrayList<>();
+        if (s0 == null) return out;
+        for (EnemyInfo t : v.enemies) {
+            if (t == s0 || t.age(v.now) >= CAP_MAX_AGE) continue;
+            if (t.location.distance(v.me) > BEHIND_RANGE) continue;
+            double a = DiaUtils.absoluteBearing(s0.location, t.location);
+            out.add(clip(DiaUtils.project(t.location, a, BEHIND_OFFSET)));
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > BEHIND_MAX ? new ArrayList<>(out.subList(0, BEHIND_MAX)) : out;
+    }
+
     Point2D.Double clip(Point2D.Double p) {
         return new Point2D.Double(
             DiaUtils.limit(WALL_MARGIN, p.x, field.width - WALL_MARGIN),
@@ -927,6 +963,9 @@ public class MinimumRiskMovement {
     Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
                               List<VirtualBullet> mateBullets, boolean ownFire, boolean twoLeg) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
+        int ringCount = pool.size();
+        if (BEHIND && v.others >= 3 && !onTeam(v.mates)) pool.addAll(behindPoints(v));
+        int behindCount = pool.size() - ringCount;
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
         double[] risk = new double[pool.size()];
@@ -953,6 +992,7 @@ public class MinimumRiskMovement {
         for (int i = 0; i < order.length && picked.size() < rerank; i++) {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
+        for (int b = ringCount; b < ringCount + behindCount; b++) if (!picked.contains(b)) picked.add(b);
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
         double[] damage = new double[picked.size() * (timed ? 2 : 1)];
