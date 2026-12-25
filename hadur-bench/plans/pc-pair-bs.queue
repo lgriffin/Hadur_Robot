@@ -1,0 +1,58 @@
+# pc-pair-bs (BENCH-551): the aim pair line (mov.ref=1,mov.ref-aim=1) on one robot of the shield list (BlackSwans) at two tight turn times and at the live one, three arms, 24 seeds a leg.
+# Arms (plans/pc-pair-bs.arms): c master 3.27.1, aa its A/A copy, pa = the lines of plans/pairbs-pa-lines.txt (`mov.ref=1,mov.ref-aim=1`, laid over master's own lines; the robot stays on the shield list).
+# Panel: panel-pair-bs.txt (1 robot), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4240000), a quarter (818,103 ns, from 4241000) and the live constant (from 4242000): 3 x 1 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9 and C7): live scores sit under the bench on shield-listed robots, and the bench reproduces the fall at half the live turn time (BlackSwans 98 to 75). Logged battles there show the shield cannot be kept: the opponent's close shots land up to half a body width off the centre line while both robots stand still, so no earlier aim line explains them. What is left is the duel after the shield breaks, and there the reference robot leads master at half the constant by +5.08 (+1.86) v master and +4.58 (+1.54) v its A/A copy on 12 seeds: in rounds with hits it takes 29 damage against 33 to 35 and deals 38 against 36. The aim pair line gives master that drive and aim once the shield is gone and leaves the shield alone while it holds. It is not one of the levers already tried at a tight clock (replan, lean, buffer reuse, aim cache, skip-fire, the exit lists, leaving the round on off-aim hits, the no-aim turn, the yields, the late aim): those all work on the shield, this works on the duel that follows it; BlackSwans has no mover line on master. Cloud, one battle at a time, v master / v its A/A copy (90% low end), 12 fresh seeds: half the constant +5.07 (+2.76) / +2.59 (+1.09), 80.3 against 75.2 and 77.7; pinned constant -0.20 (-1.06) / -0.04 (-0.87) at master 98.0.
+#
+# Pass rule, fixed before any PC battle, per robot: (1) the collapse shows on this machine: master's mean share on a tight leg is at least 2 points under its live-leg mean (pc-pair-bs-levels.txt); (2) on that tight leg the line beats c and aa with the 95% low end above 0 on both; (3) on the live leg the line is not below c or aa with the whole 95% interval under 0. A robot that misses any of the three stays off. If (1) fails on both tight legs the card says only that this machine does not reproduce the tight clock, and nothing is banked.
+# Count rule: the read stops, and no results PR opens, unless each of the 3 arm and robot cells of each leg has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the tight legs, so no leg has a skips rule. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-pair-bs --fresh
+#
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-pair-bs
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in pa; do CONFIG=plans/pairbs-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-pair-bs.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-pair-bs-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pair-bs-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-pair-bs.txt --seeds 24 --seed-base 4240000 --arms plans/pc-pair-bs.arms --out ${W}-half --label pc-pair-bs-half --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+quarter | ./bench-top20.sh ${C} --cpu-constant 818103 ${P} --set panel-pair-bs.txt --seeds 24 --seed-base 4241000 --arms plans/pc-pair-bs.arms --out ${W}-quarter --label pc-pair-bs-quarter --shuffle-jobs
+  after: half
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-pair-bs.txt --seeds 24 --seed-base 4242000 --arms plans/pc-pair-bs.arms --out ${W}-live --label pc-pair-bs-live --shuffle-jobs
+  after: quarter
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && rm -f ${OUT}/pc-pair-bs-levels.txt && for g in half quarter live; do awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 3)}' ${W}-$g/arms.tsv || exit 1; gzip -c ${W}-$g/arms.tsv > ${OUT}/pc-pair-bs-$g-arms.tsv.gz || exit 1; python3 ../data/tools/multiarm.py ${W}-$g/arms.tsv --require-aa --battle-sd 12 --out ${OUT}/pc-pair-bs-$g-multiarm.md || exit 1; awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i; if ($i=="score_share") s=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1 " v " $p]++; t[$1 " v " $p]+=$s; z[$1 " v " $p]+=$k} END{for (a in n) printf "%s leg, %s: share %.2f, skips %.1f a battle, %d battles\n", g, a, 100*t[a]/n[a], z[a]/n[a], n[a]}' ${W}-$g/arms.tsv > ${W}/levels-$g.txt || exit 1; test -s ${W}/levels-$g.txt || exit 1; sort ${W}/levels-$g.txt >> ${OUT}/pc-pair-bs-levels.txt || exit 1; for a in pa; do python3 tools/per_robot.py ${W}-$g/arms.tsv --arms $a --out ${OUT}/pc-pair-bs-$g-per-robot-$a.md --out-tsv ${OUT}/pc-pair-bs-$g-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$g-$a-$k.tsv --arms $a --out ${OUT}/pc-pair-bs-$g-per-robot-$a-$k.md --out-tsv ${OUT}/pc-pair-bs-$g-per-robot-$a-$k.tsv || exit 1; done; done; done
+  after: live
+
+pr | bash tools/open_results_pr.sh claude/pc-pair-bs-results "The aim pair line on BlackSwans at two tight turn times and the live one, v master and its A/A copy" ${OUT}/pc-pair-bs-livematch.md ${OUT}/pc-pair-bs-levels.txt ${OUT}/pc-pair-bs-half-multiarm.md ${OUT}/pc-pair-bs-half-per-robot-pa.md ${OUT}/pc-pair-bs-half-per-robot-pa-vc.tsv ${OUT}/pc-pair-bs-half-per-robot-pa-vaa.tsv ${OUT}/pc-pair-bs-half-arms.tsv.gz ${OUT}/pc-pair-bs-quarter-multiarm.md ${OUT}/pc-pair-bs-quarter-per-robot-pa.md ${OUT}/pc-pair-bs-quarter-per-robot-pa-vc.tsv ${OUT}/pc-pair-bs-quarter-per-robot-pa-vaa.tsv ${OUT}/pc-pair-bs-quarter-arms.tsv.gz ${OUT}/pc-pair-bs-live-multiarm.md ${OUT}/pc-pair-bs-live-per-robot-pa.md ${OUT}/pc-pair-bs-live-per-robot-pa-vc.tsv ${OUT}/pc-pair-bs-live-per-robot-pa-vaa.tsv ${OUT}/pc-pair-bs-live-arms.tsv.gz
+  after: read
