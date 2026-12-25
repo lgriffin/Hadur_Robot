@@ -1,6 +1,6 @@
 # Queue pc-nv-pair: progress
 
-Updated 2026-12-25 14:48:08 PC time (14:48 UTC), runner pid 171920.
+Updated 2026-12-25 20:19:59 PC time (20:19 UTC), runner pid 164276.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` failed, exit 2 in 0 min
@@ -8,34 +8,9 @@ Updated 2026-12-25 14:48:08 PC time (14:48 UTC), runner pid 171920.
 - `read` skipped
 - `pr` skipped
 
-### livematch
-
-**0 of 248 battles** (0%), 0 failed. Running 0 min. Last battle 0 min ago.
-
-| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| c | 0 | 0 | - | - | - | - | - |
-| bb | 0 | 0 | - | - | - | - | - |
-
-APS = mean difference over the robots read x 31 panel robots / 1217 pairings.
-
-| stop rule | on trip | state | now |
-|---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
-| `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 0 min ago |
-
-Stopping now would leave 248 battles unrun; every battle already fought is kept and a rerun resumes from it.
-
-> warning: arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 957 h before this step started: check it is not stale
-
-> warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 944 h before this step started: check it is not stale
-
 ### Queue log (last lines)
 
 ```
-14:45:58 progress pushed to origin claude/pc-nv-pair-progress (every 15 min)
-14:48:02 prep exit=0 in 126 s
 14:48:02 start livematch
 14:48:02 watching livematch: 3 stop rule(s)
 14:48:06 livematch exit=2 in 4 s
@@ -49,4 +24,6 @@ Stopping now would leave 248 battles unrun; every battle already fought is kept 
 14:48:08 skip read (after scan, which has not finished exit=0)
 14:48:08 skip pr (after read, which has not finished exit=0)
 14:48:08 ALLDONE
+20:19:59 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+20:19:59 skip prep (already exit=0)
 ```
