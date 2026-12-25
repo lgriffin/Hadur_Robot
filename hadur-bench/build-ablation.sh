@@ -1202,6 +1202,18 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean WALL_POINTS = false;" "public static final boolean WALL_POINTS = true;"
             version="${version}wp" ;;
+        mwallpts2)
+            # MMOVE-72 with the gated wall cut (MMOVE-71 at 60% within 250 px): the wall points join the destinations and
+            # their enemy risk is cut while no opponent is near. Suffix wq.
+            for k in "WALL_POINTS" "WALL_GATE"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wq" ;;
         mwallgate)
             # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
             # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
