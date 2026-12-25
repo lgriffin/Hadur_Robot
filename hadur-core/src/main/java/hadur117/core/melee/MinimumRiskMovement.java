@@ -206,6 +206,7 @@ public class MinimumRiskMovement {
      * flies ({@link Momentum#drive}: its heading and velocity, the engine's turn rate, the brake, the 4 px a tick
      * cap through a turn over 45 degrees) in place of a straight drive from a standstill already pointed at it.
      * A destination behind the robot then costs the turn and the brake it needs. TMODE-49 does this on a team.
+     * Not applied while {@link #TWO_LEG} or {@link #LANE_PATH} is on: those price from a standstill and the drives would disagree.
      * Off: the screen arm {@code mmomentum}.
      */
     public static final boolean MOMENTUM_SOLO = false;
@@ -811,7 +812,8 @@ public class MinimumRiskMovement {
             v.velocity = velocity;
             v.fullSpeed = quartered;
         }
-        if (MOMENTUM_SOLO && surf && !onTeam(mates)) {
+        // Not with the two-leg or lane prices (MMOVE-34 to 46): they price from a standstill, so the two drives would disagree.
+        if (MOMENTUM_SOLO && !TWO_LEG && !LANE_PATH && surf && !onTeam(mates)) {
             v.momentum = true;
             v.heading = heading;
             v.velocity = velocity;
