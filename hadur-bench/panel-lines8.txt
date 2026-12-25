@@ -1,0 +1,16 @@
+lj.Dapps 0.2 | lines8 | lj.Dapps_0.2.jar
+apv.TheBrainPi 0.5fix | lines8 | apv.TheBrainPi_0.5fix.jar
+eem.zapper v6.03 | lines8 | eem.zapper_v6.03.jar
+DM.mega.Regicide 2.0rrr | lines8 | DM.mega.Regicide_2.0rrr.jar
+gre.svman4.Morfeas 1.4.3 | lines8 | gre.svman4.Morfeas_1.4.3.jar
+rz.GlowBlowMelee 1.4 | lines8 | rz.GlowBlowMelee_1.4.jar
+eem.EvBotNG v12.8 | lines8 | eem.EvBotNG_v12.8.jar
+arthord.MannyPacquiao Delta2 | lines8 | arthord.MannyPacquiao_Delta2.jar
+cb.mega.RandomBot 1.0 | lines8 | cb.mega.RandomBot_1.0.jar
+ags.Glacier 0.3.2 | lines8 | ags.Glacier_0.3.2.jar
+gh.micro.GrubbmThree 1.01 | lines8 | gh.micro.GrubbmThree_1.01.jar
+cx.Lacrimas 1.36 | lines8 | cx.Lacrimas_1.36.jar
+cx.BlestPain 1.41 | lines8 | cx.BlestPain_1.41.jar
+drm.Magazine 0.39 | lines8 | drm.Magazine_0.39.jar
+fromHell.BlackBox 0.0.2 | lines8 | fromHell.BlackBox_0.0.2.jar
+nat.Samekh 0.4 | lines8 | nat.Samekh_0.4.jar
