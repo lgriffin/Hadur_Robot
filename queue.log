@@ -1,1 +1,7 @@
 23:38:55 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+23:38:55 start tcprep
+23:38:57 progress pushed to origin claude/pc-team-calib-progress (every 15 min)
+23:41:19 tcprep exit=0 in 144 s
+23:41:19 start tcca
+23:41:19 watching tcca: 3 stop rule(s)
+23:41:56 progress tcca: 0/576 (0%) battles, 0 failed
