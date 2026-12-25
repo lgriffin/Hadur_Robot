@@ -224,6 +224,19 @@ public class MinimumRiskMovement {
     static final int KEEP_READY = 12;
     static final double KEEP_COLD = 0.3;
     static final double KEEP_ENERGY = 50;
+
+    /**
+     * MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut near a
+     * wall while no opponent stands near the destination, in place of the always-on perimeter pull the ledger row for
+     * {@code mperim} closed (it also cut the risk next to shooters, which raised the aimed fire taken).
+     * The cut is {@link #WALL_GATE_K} x how close the point is to a wall x how far its nearest opponent is
+     * (nothing inside {@link #WALL_GATE_NEAR}, all of it from {@link #WALL_GATE_FAR}). Off: screen arm {@code mwallgate}.
+     */
+    public static final boolean WALL_GATE = false;
+    static final double WALL_GATE_K = 0.2;
+    static final double WALL_GATE_EDGE = 150;
+    static final double WALL_GATE_NEAR = 250;
+    static final double WALL_GATE_FAR = 500;
     /**
      * MMOVE-68: off a team with three or more opponents, the destinations driven to also include up to
      * {@link #BEHIND_MAX} points just behind another opponent as seen from the opponent nearest Hadur
@@ -1367,6 +1380,7 @@ public class MinimumRiskMovement {
             }
             r += w * enemyRisk(p, v, i);
         }
+        if (WALL_GATE && v.others >= 3 && !onTeam(v.mates)) r *= wallGateFactor(p, v);
         // TMODE-13: a pull that leaves the bullets alone adds them after it scales the rest.
         boolean apart = v.pull != null && !v.pull.scalesBullets;
         double shots = 0;
@@ -1733,6 +1747,19 @@ public class MinimumRiskMovement {
     double centreRisk(Point2D.Double p) {
         double reach = Math.min(field.width, field.height) / 2;
         return CENTRE_K * Math.max(0, 1 - p.distance(centre) / reach);
+    }
+
+    /** MMOVE-71: the factor on the enemy risk at {@code p}: under 1 near a wall when no opponent is close. */
+    double wallGateFactor(Point2D.Double p, View v) {
+        double wall = Math.min(Math.min(p.x, field.width - p.x), Math.min(p.y, field.height - p.y));
+        double edge = DiaUtils.limit(0, 1 - wall / WALL_GATE_EDGE, 1);
+        if (edge <= 0) return 1;
+        double near = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < v.enemies.size(); i++) {
+            near = Math.min(near, p.distance(v.enemies.get(i).location));
+        }
+        double gate = DiaUtils.limit(0, (near - WALL_GATE_NEAR) / (WALL_GATE_FAR - WALL_GATE_NEAR), 1);
+        return 1 - WALL_GATE_K * edge * gate;
     }
 
     double wallRisk(Point2D.Double p) {
