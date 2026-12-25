@@ -202,6 +202,20 @@ public class MinimumRiskMovement {
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
     /**
+     * MMOVE-69: off a team with three or four opponents alive, a destination within {@link #KEEP_RANGE} px of
+     * an opponent pays {@link #KEEP_K} x (1 - d / range)^2 for it, scaled by what that opponent can do: its gun
+     * counts in full when its last seen shot's cooling ends within {@link #KEEP_READY} ticks (or no shot of it
+     * is in flight) and a {@link #KEEP_COLD} share otherwise, and by its energy over {@link #KEEP_ENERGY}
+     * (at most 1; nothing at 0.1 or less). MMOVE-47's flat pull cut damage taken a fifth and left APS level.
+     * Off: the screen arm {@code mkeep}.
+     */
+    public static final boolean KEEP_APART = false;
+    static final double KEEP_RANGE = 450;
+    static final double KEEP_K = 1.0;
+    static final int KEEP_READY = 12;
+    static final double KEEP_COLD = 0.3;
+    static final double KEEP_ENERGY = 50;
+    /**
      * MMOVE-68: off a team with three or more opponents, the destinations driven to also include up to
      * {@link #BEHIND_MAX} points just behind another opponent as seen from the opponent nearest Hadur
      * ({@link #BEHIND_OFFSET} px past it on that line), taken by least risk and always among the reranked
@@ -905,6 +919,25 @@ public class MinimumRiskMovement {
         return out.size() > BEHIND_MAX ? new ArrayList<>(out.subList(0, BEHIND_MAX)) : out;
     }
 
+    /** MMOVE-69: the keep-apart pull, weighed by each opponent's gun readiness and energy. */
+    private double keepApartRisk(Point2D.Double p, View v) {
+        double total = 0;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE || e.energy <= 0.1) continue;
+            double d = p.distance(e.location);
+            if (d >= KEEP_RANGE) continue;
+            VirtualBullet last = null;
+            for (VirtualBullet b : v.bullets) {
+                if (b.shot.shooter.equals(e.name) && (last == null || b.shot.fireTime > last.shot.fireTime)) last = b;
+            }
+            double ready = last == null ? 0 : Math.max(0, last.shot.fireTime + 10 + 2 * last.shot.power - v.now);
+            double gun = ready <= KEEP_READY ? 1.0 : KEEP_COLD;
+            double near = 1 - d / KEEP_RANGE;
+            total += KEEP_K * near * near * gun * Math.min(1.0, e.energy / KEEP_ENERGY);
+        }
+        return total;
+    }
+
     Point2D.Double clip(Point2D.Double p) {
         return new Point2D.Double(
             DiaUtils.limit(WALL_MARGIN, p.x, field.width - WALL_MARGIN),
@@ -1332,6 +1365,7 @@ public class MinimumRiskMovement {
         }
         r += centreRisk(p) + wallRisk(p) + cornerRisk(p) + pastRisk(p) + noise(p);
         if (FIRE_LANES && v.others >= 3 && !onTeam(v.mates)) r += laneRisk(p, v);
+        if (KEEP_APART && v.others >= 3 && v.others <= 4 && !onTeam(v.mates)) r += keepApartRisk(p, v);
         if (lineUpApplies(LINE_UP, v.others, onTeam(v.mates))) r += lineUpRisk(p, v);
         if (v.now < OPENING_TICKS && openingSpot != null) {
             r += OPENING_K * p.distance(openingSpot) / 500.0;

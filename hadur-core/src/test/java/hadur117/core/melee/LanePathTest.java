@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-69")
+    @DisplayName("MMOVE-69: the gun-ready keep-apart pull is off by default")
+    void keepApartOffByDefault() {
+        assertFalse(MinimumRiskMovement.KEEP_APART);
+    }
+
+    @Test
     @Tag("MMOVE-68")
     @DisplayName("MMOVE-68: the behind-an-opponent destinations are off by default")
     void behindOffByDefault() {

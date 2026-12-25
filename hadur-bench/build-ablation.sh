@@ -1184,6 +1184,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
+        mkeep)
+            # MMOVE-69: off a team with three or four opponents alive, a destination within 450 px of an opponent pays
+            # a pull scaled by that opponent's gun readiness and energy. Duel and team fixtures bit for bit. Suffix kp.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean KEEP_APART = false;" "public static final boolean KEEP_APART = true;"
+            version="${version}kp" ;;
         mbehind)
             # MMOVE-68: off a team with three or more opponents, up to two points just behind another opponent as
             # seen from the nearest one join the reranked destinations. Duel and team fixtures bit for bit. Suffix bh.
