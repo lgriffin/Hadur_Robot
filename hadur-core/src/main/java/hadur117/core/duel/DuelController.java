@@ -1578,14 +1578,14 @@ public final class DuelController {
     private double idlePower = 1.5;
 
     /**
-     * GUN-44: the bait is dropped for the battle once fewer than half of our last 20 resolved bullets were shot
+     * GUN-44: the bait is dropped for the battle once fewer than a quarter of our last 20 resolved bullets were shot
      * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines. Not
      * judged in the first round's first {@link #BAIT_LEARN_TICKS} ticks, while a shield is still learning the shot.
      */
     private void baitCheck() {
         if (baitOn && (round >= 1 || lastScanTime >= BAIT_LEARN_TICKS)
                 && shieldDetector.windowSize() >= ShieldDetector.WINDOW
-                && 2 * shieldDetector.windowIntercepts() < ShieldDetector.WINDOW) {
+                && 4 * shieldDetector.windowIntercepts() < ShieldDetector.WINDOW) {
             baitOn = false;
             baitDropped = true;
         }
