@@ -8,3 +8,10 @@
 23:20:44 tffm exit=0 in 1101 s
 23:20:44 start tfaa
 23:20:44 watching tfaa: 3 stop rule(s)
+23:33:15 progress tfaa: 266/384 (69%) battles, 1276/h, ETA 6 min, 0 failed, skips 1.1/battle (last 100)
+23:38:38 tfaa exit=0 in 1074 s
+23:38:38 start tfgate
+23:38:40 tfgate exit=0 in 1 s
+23:38:40 start tfpr
+23:38:48 tfpr exit=0 in 7 s
+23:38:48 ALLDONE
