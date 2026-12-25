@@ -2597,6 +2597,7 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 catcat20.Rabbit 0.001", // +2.6
             "mov.ref=1,mov.ref-aim=1 pak.JakeTheTestingRobot .1b", // +0.4
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1", // +31.4
+            "pow.cap=0.5 fnh.mega.DumDum 1.7", // +4.3; a line matches every version by name, so this also reaches 1.0.1 and 1.6
         };
     }
 }
