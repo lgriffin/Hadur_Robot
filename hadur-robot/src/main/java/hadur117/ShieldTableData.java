@@ -2576,6 +2576,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mld.jdc.nano.LittleBlackBook 1.0", // +0.7
             // pc-yield-dh (BENCH-549, PR #2649): the close-range yield at 90 / 160 px on DarkHallow (it is on closeYields() too); 24 PC seeds over master and its A/A copy, 95% low +0.03 / +0.05, 16.3 skipped turns a battle.
             "shd.yield-near=90,shd.yield-back=160 jekl.DarkHallow .90.9", // +1.2
+            // pc-pair-bs (BENCH-551, PR #2674): the aim pair on BlackSwans for the duel after its shield breaks at a tight turn time (it stays on the shield list); 24 PC seeds a leg over master and its A/A copy: half the live constant +6.25 / +5.36 (95% low +3.46 / +3.09), live constant level (-0.64 / -0.38), a quarter of the constant -7.17 / -7.43.
+            "mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60", // +6.3 at half the turn time
         };
     }
 }
