@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 948 of 948 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 949 of 949 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3391,6 +3391,11 @@ traceability check reads. 948 of 948 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-556</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lines-zi</code> card ([<code>hadur-bench/plans/pc-lines-zi.queue</code>](../../hadur-bench/plans/pc-lines-zi.queue)): the aim pair with the ported bullet power on PokerFace 1.9.1, three arms (master, its A/A copy and the line), 24 seeds from 4290000, after the live-match check, with per-robot reads against master and its A/A copy, a skip read against the limit of 60 and a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZIPlanTest.java">PcLinesZIPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-557">
+<div class="req-head"><span class="rid">BENCH-557</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-dg4-cap</code> card ([<code>hadur-bench/plans/pc-dg4-cap.queue</code>](../../hadur-bench/plans/pc-dg4-cap.queue)): a test of whether the shipped line <code>pow.cap=0.1 jk.mega.DrussGT 3.1.20</code>, which applies to DrussGT 4.0.0 by name, still pays at the live turn time, in which master (<code>c</code>), its A/A copy (<code>aa</code>) and master less that line (<code>nc</code>, <code>tdrop</code>, suffix <code>td</code>) fight the one robot of <code>panel-dg4.txt</code> for 24 fresh seeds from 2970000 at the live turn time without truth logs, after the live-match check; the scan halts on 250 skipped turns a battle over <code>c</code> and <code>aa</code> or 60 over <code>nc</code>, the read writes the table even when the A/A copy lands outside its band (flagged void) and prints each arm&#x27;s skipped turns a battle against the limit of 60, and a per-robot read of <code>nc</code> against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcDg4CapPlanTest.java">PcDg4CapPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-469">
 <div class="req-head"><span class="rid">BENCH-469</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
