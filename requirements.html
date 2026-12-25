@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 944 of 944 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 945 of 945 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3913,6 +3913,11 @@ traceability check reads. 944 of 944 live requirements have a tagged test. The r
 <article class="req-card" id="MEND-17">
 <div class="req-head"><span class="rid">MEND-17</span><span class="badge">State</span><span class="badge stage">M7</span></div>
 <p>While in melee off a team with one opponent left after the hand-off, the duel&#x27;s wall smoothing shall reach <code>DuelController.MEND_WALL_STICK</code> px, 0 (the duel&#x27;s own 160) as shipped and 220 under the arm <code>mendwall</code> (suffix <code>wd</code>), because the traced duel read puts Hadur 151 px from the walls against the reference&#x27;s 236, and a target near a wall is hit about 1.4 points more often; a 1v1 battle and a team shall not read it. Off by default; judged on a traced gate (wall distance and duel hit rate), then the census.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeEndgameTest.java">MeleeEndgameTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MEND-18">
+<div class="req-head"><span class="rid">MEND-18</span><span class="badge">State</span><span class="badge stage">M7</span></div>
+<p>While in melee off a team with one opponent left after the hand-off, the duel&#x27;s gun shall average over <code>DuelController.MEND_GUN_K</code> neighbours and need <code>DuelController.MEND_GUN_DATA_MIN</code> points before it aims by its data, 0 (the gun&#x27;s own) as shipped, 200 and 20 under the arms <code>mendk</code> (suffix <code>wk</code>) and <code>mendd</code> (suffix <code>wm</code>), because the traced duel read puts Hadur&#x27;s far-offset shots (a third of its duel fire) at 4.8% against the reference&#x27;s 7.9%, and the duel starts with a few shots of data of its own; a 1v1 battle and a team shall not read it. Off by default; judged on a traced gate (hit rate by aim offset), then the census.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/MeleeEndgameTest.java">MeleeEndgameTest.java</a></dd></dl>
 </article>
 <h2 id="group-MIR">MIR</h2>
