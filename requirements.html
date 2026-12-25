@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 949 of 949 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 950 of 950 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1111,6 +1111,11 @@ traceability check reads. 949 of 949 live requirements have a tagged test. The r
 <article class="req-card" id="MMOVE-70">
 <div class="req-head"><span class="rid">MMOVE-70</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
 <p>Where the <code>MOMENTUM_SOLO</code> switch is on, off a team, the wave check shall price each reranked destination along the drive the robot flies from its heading and velocity (turn rate, brake, the 4 px a tick cap through a turn over 45 degrees) in place of a straight drive from a standstill (off: the standstill drive; arm <code>mmomentum</code>).</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="MMOVE-71">
+<div class="req-head"><span class="rid">MMOVE-71</span><span class="badge">Optional</span><span class="badge stage">M7</span></div>
+<p>Where the <code>WALL_GATE</code> switch is on, off a team with three or more opponents alive, the enemy part of a destination&#x27;s risk shall be cut by up to 20% near a wall, in full when no opponent is within 500 px of the destination and not at all while one is within 250 px (it stays off by default)</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/melee/MinimumRiskMovement.html" title="hadur117.core.melee.MinimumRiskMovement">MinimumRiskMovement</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/melee/LanePathTest.java">LanePathTest.java</a></dd></dl>
 </article>
 <h2 id="group-MGUN">Melee gun</h2>
