@@ -1,0 +1,4 @@
+# pc-late-aim (BENCH-550) arms: c master 3.27.1, aa its A/A copy, la = shd.late-aim=1 on Musashi (plans/lateaim-la-lines.txt).
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+la | hadur117.Hadur 3.27.1qla | bisect/hadur117.Hadur_3.27.1qla.jar
