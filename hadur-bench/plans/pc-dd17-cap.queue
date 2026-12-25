@@ -12,7 +12,9 @@
 #   lock, 12 fresh seeds from 4272001: master 51.6, A/A 49.9, cap 56.0; +4.34 (+1.12), +6.08 (+0.37)
 #   cap 1.0 on the first seeds: 50.6, level.
 # Why it should win (the PC card rule of 2026-11-03):
-#   - Per-opponent tailoring: one config line for one robot; every other robot, team and melee play bit for bit as master.
+#   - Per-opponent tailoring: one config line for one robot name; every other robot, team and melee play bit for bit as master.
+#     A line matches every version of its robot by name, so it also reaches DumDum 1.0.1 and 1.6; 1.7 is the only version
+#     on the participants list and the only one this card reads.
 #   - Cause: stated above from truth logs.
 #   - Cloud lead: holds against both controls on two seed sets; the PC run checks it at the live turn time.
 # One robot name cannot appear twice in an arms file, so each arm is its own run (single-arm, --robot-jar) and tools/plain_gate.py pairs them by seed.
