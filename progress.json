@@ -1,0 +1,22 @@
+{
+ "plan": "pc-team-formula",
+ "updated": 1798239596.6012497,
+ "steps": {
+  "tfprep": {
+   "status": "pending"
+  },
+  "tffm": {
+   "status": "pending"
+  },
+  "tfaa": {
+   "status": "pending"
+  },
+  "tfgate": {
+   "status": "pending"
+  },
+  "tfpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
