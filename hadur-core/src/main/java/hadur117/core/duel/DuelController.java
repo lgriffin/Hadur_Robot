@@ -477,7 +477,7 @@ public final class DuelController {
      * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
      */
     public boolean refAim() {
-        return refLive() && refAimOn && !ghostOn && (shield == null || !shield.active());
+        return refLive() && refAimOn && !ghostOn && !baitOn && (shield == null || !shield.active());
     }
 
     /**
@@ -548,6 +548,7 @@ public final class DuelController {
             hardPower = Double.NaN;
             leadSlope = Double.NaN;
             idleLine = 0;
+            baitOn = false;
             powerBand = null;
         }
         applyConfig(name == null ? "" : name);
@@ -1045,6 +1046,11 @@ public final class DuelController {
         if (refLive() && refPowerAlone && !refPowerSwap && !Double.isNaN(refPowerIn)) {
             if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
             else refNoFire = true;
+        }
+        // GUN-44: every shot at the least power, whatever the rules above chose.
+        if (baitOn) {
+            bulletPower = Rules.MIN_BULLET_POWER;
+            refNoFire = false;
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
@@ -1557,6 +1563,8 @@ public final class DuelController {
     private double leadBase = 0.1;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
+    /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
+    private boolean baitOn = false;
     private double idlePower = 1.5;
 
     /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
@@ -2301,6 +2309,7 @@ public final class DuelController {
         leadBase = 0.1;
         idleLine = 0;
         idlePower = 1.5;
+        baitOn = false;
         // MOVE-44: velocity jitter for the opponents the table names.
         velJitterOn = duelOnly(stackList.velocityJitter(name), enemiesTotal);
         // MOVE-45: speed-band jitter for the opponents the table names.
@@ -2451,6 +2460,7 @@ public final class DuelController {
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
+        baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -2979,7 +2989,13 @@ public final class DuelController {
         }
         // Recorded with the aim, so the shot fired from it next tick knows whether it carries
         // the offset (the shielded check in fireIfGunTurned).
-        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror;
+        // GUN-44: the line to the enemy, as the shot leaves next tick, with no offset.
+        if (baitOn) {
+            aimAngle = DiaUtils.absoluteBearing(myNext, lastGunWave.targetLocation);
+            aimedBulletPower = Rules.MIN_BULLET_POWER;
+            aimIsMirror = false;
+        }
+        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
         if (aimCarriesJitter) {
             // SHIELD-2: a shielder predicts our heading exactly; move it by an amount it can't.
             aimAngle += aimJitter.offset(myNext.distance(lastGunWave.targetLocation));
@@ -3163,7 +3179,8 @@ public final class DuelController {
         // has to be within 0.05 degrees. Kept exactly as it was; S1 changes no behaviour.
         // SHIELD-2: once a shielder is found, hold the shot the gun settled on before, since
         // that aim is the predictable one. SHIELD-7: a mirror aim is never held.
-        boolean predictable = AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
+        // GUN-44: the bait shot is meant to be read, so it is never held for that.
+        boolean predictable = !baitOn && AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
         // POW-10: the shot goes at the aimed power, lowered to what our energy can pay for if a
         // hit on us since the aim has made it dear, and only held when no power can be paid for.
         // The holds that stay are intentional: SHIELD-2's (a shielder predicts the settled
