@@ -1,4 +1,0 @@
-mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 4.0.0
-gun.peak-k=5 jk.mega.DrussGT 4.0.0
-gun.cover=3,gun.cover-keep=0.5 jk.mega.DrussGT 4.0.0
-pow.cap=0.1 jk.mega.DrussGT 4.0.0
