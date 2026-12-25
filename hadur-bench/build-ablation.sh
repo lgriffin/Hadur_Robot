@@ -1195,6 +1195,13 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
+        mmomentum)
+            # MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+            # flies (heading, velocity, turn rate, brake, the 4 px a tick turn cap), in place of a straight drive from a
+            # standstill. Duel and team fixtures bit for bit. Suffix mo.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean MOMENTUM_SOLO = false;" "public static final boolean MOMENTUM_SOLO = true;"
+            version="${version}mo" ;;
         mkeep)
             # MMOVE-69: off a team with three or four opponents alive, a destination within 450 px of an opponent pays
             # a pull scaled by that opponent's gun readiness (from the tracker's own last fire event) and energy. Duel and team fixtures bit for bit. Suffix kq.
