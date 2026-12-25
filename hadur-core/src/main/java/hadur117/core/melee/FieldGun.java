@@ -261,16 +261,37 @@ public class FieldGun {
         return out;
     }
 
+    /**
+     * {@link Angles#normalRelativeAngle} with the remainder skipped when {@code d} is already
+     * inside one turn, where the remainder returns {@code d} unchanged: the same result (TIME-16).
+     */
+    static double relative(double d) {
+        if (!(Math.abs(d) < Angles.TWO_PI)) return Angles.normalRelativeAngle(d);
+        if (d >= 0) return d < Math.PI ? d : d - Angles.TWO_PI;
+        return d >= -Math.PI ? d : d + Angles.TWO_PI;
+    }
+
     /** The peak of the summed density over every solution, or null with none. */
     public Aim aim(Point2D.Double me, double energy, int others, List<EnemyInfo> alive, long now) {
         List<Solution> all = solutions(me, energy, others, alive, now);
         if (all.isEmpty()) return null;
+        // TIME-16: the angles, tolerances and weights in arrays, and the angle test without the
+        // remainder when the difference is already inside one turn; the same sums in the same order.
+        int n = all.size();
+        double[] angle = new double[n], tolerance = new double[n], weight = new double[n];
+        for (int i = 0; i < n; i++) {
+            Solution o = all.get(i);
+            angle[i] = o.angle;
+            tolerance[i] = o.tolerance;
+            weight[i] = o.weight;
+        }
         Aim best = null;
-        for (Solution s : all) {
+        for (int i = 0; i < n; i++) {
+            Solution s = all.get(i);
             double density = 0;
-            for (Solution o : all) {
-                if (Math.abs(Angles.normalRelativeAngle(s.angle - o.angle)) <= o.tolerance) {
-                    density += o.weight;
+            for (int j = 0; j < n; j++) {
+                if (Math.abs(relative(angle[i] - angle[j])) <= tolerance[j]) {
+                    density += weight[j];
                 }
             }
             if (best == null || density > best.density + 1e-12) {
@@ -407,8 +428,28 @@ public class FieldGun {
         boolean moved = false;
         leftField = false;
         double px = 0, py = 0;
+        // TIME-16: the sample times only grow, so the interpolation cursor carries from tick to
+        // tick: the same samples and arithmetic as EnemyHistory.offset, without its scan from the
+        // first sample.
+        int k = 0;
+        double pt = 0, pf = 0, ps = 0;
         for (int tick = 1; tick <= EnemyHistory.HORIZON + MAX_AGE; tick++) {
-            EnemyHistory.offset(t, elapsed + tick, o);
+            double dt = elapsed + tick;
+            while (k < t.length && !(dt <= t[k])) {
+                pt = t[k];
+                pf = t[k + 1];
+                ps = t[k + 2];
+                k += 3;
+            }
+            if (k < t.length) {
+                double nt = t[k], nf = t[k + 1], ns = t[k + 2];
+                double f = nt == pt ? 1 : (dt - pt) / (nt - pt);
+                o[0] = pf + f * (nf - pf);
+                o[1] = ps + f * (ns - ps);
+            } else {
+                o[0] = pf;
+                o[1] = ps;
+            }
             double x = e.location.x + o[0] * sin + o[1] * cos;
             double y = e.location.y + o[0] * cos - o[1] * sin;
             if (x < 18 || x > field.width - 18 || y < 18 || y > field.height - 18) leftField = true;

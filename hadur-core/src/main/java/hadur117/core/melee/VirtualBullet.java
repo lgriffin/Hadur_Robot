@@ -18,6 +18,8 @@ public final class VirtualBullet {
     public final double heading;
     /** Its share of the shot's danger: 1 for MMOVE-3's two guesses; a learned aim's kernel weight (MMOVE-10). */
     public final double weight;
+    /** The sine and cosine of {@link #heading}, worked out once for {@link #closestApproach} (TIME-16). */
+    private final double sin, cos;
 
     public VirtualBullet(EnemyShot shot, Aim aim, double heading) {
         this(shot, aim, heading, 1.0);
@@ -28,6 +30,8 @@ public final class VirtualBullet {
         this.aim = aim;
         this.heading = heading;
         this.weight = weight;
+        this.sin = Math.sin(heading);
+        this.cos = Math.cos(heading);
     }
 
     /** Where the bullet is at tick {@code time} (at the source before it was fired). */
@@ -58,14 +62,23 @@ public final class VirtualBullet {
      * {@code to}; the bullet moves in a straight line, so this is a point-to-segment distance.
      */
     public double closestApproach(Point2D.Double p, double from, double to) {
-        Point2D.Double a = position(from);
-        Point2D.Double b = position(to);
-        double dx = b.x - a.x, dy = b.y - a.y;
+        // TIME-16: position(from) and position(to) with the heading's sine and cosine kept, and no
+        // points built; the same arithmetic, so the same distance to the last bit.
+        double speed = shot.speed();
+        double fa = Math.max(0, from - shot.fireTime) * speed;
+        double fb = Math.max(0, to - shot.fireTime) * speed;
+        double ax = shot.source.x + sin * fa, ay = shot.source.y + cos * fa;
+        double bx = shot.source.x + sin * fb, by = shot.source.y + cos * fb;
+        double dx = bx - ax, dy = by - ay;
         double len2 = dx * dx + dy * dy;
-        if (len2 == 0) return a.distance(p);
-        double t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
+        if (len2 == 0) {
+            double ex = p.x - ax, ey = p.y - ay;
+            return Math.sqrt(ex * ex + ey * ey);
+        }
+        double t = ((p.x - ax) * dx + (p.y - ay) * dy) / len2;
         t = Math.max(0, Math.min(1, t));
-        return p.distance(a.x + t * dx, a.y + t * dy);
+        double ex = ax + t * dx - p.x, ey = ay + t * dy - p.y;
+        return Math.sqrt(ex * ex + ey * ey);
     }
 
     /** The heading a linear-aiming shooter at {@code source} fires at a target moving in a straight line. */
