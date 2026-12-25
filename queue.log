@@ -5,3 +5,9 @@
 20:45:41 start livematch
 20:45:41 watching livematch: 3 stop rule(s)
 20:45:48 progress livematch: 0/248 (0%) battles, 0 failed
+20:59:59 livematch exit=0 in 858 s
+20:59:59 start half
+20:59:59 watching half: 3 stop rule(s)
+21:08:59 half exit=0 in 540 s
+21:08:59 start live
+21:08:59 watching live: 3 stop rule(s)
