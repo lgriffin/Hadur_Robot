@@ -1,4 +1,3 @@
-# BENCH-555 pc-late-aim-sh: live 3.27.1 result and bench level of each panel robot (live board and cloud bench, 25 Dec; BlackSwans has no live row). The pass rule's step (1) reads the bench column.
 robot	live	live_battles	bench
 cx.CigaretBH 1.03	68.1	2	97.2
 cx.Princess 1.0	70.1	1	94.5
