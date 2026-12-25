@@ -1,0 +1,47 @@
+# pc-nv-pair (BENCH-553): a PC confirm of the reference pair (mov.ref=1,mov.ref-aim=1) on stelo.NeuroVortex 1.4, the line PR 2682 put in place of the wall-bump drive.
+# Arms (plans/pc-nv-pair.arms): c and aa = master with the pair set off (plans/nv-pair-off.cfg, two A/A copies; the drive is off on both), pr = master (the pair on).
+# Panel: panel-nv14.txt (1 robot), 24 seeds from 2613000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 50 minutes.
+# The robot's jar is compiled for Java 8 and loads on the bench as published.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): NeuroVortex 1.3 on counts a shot hidden in a wall hit, so the drive scores 0.0-0.6 against about 28; its duel engine follows BeepBoop's design, and the pair (BeepBoop's mover and aim) out-plays its own copy.
+#   - Cloud locks, 12 fresh seeds each: v 1.3 37.5 against 27.4, +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4); rerun +10.6 (low +8.5); v 1.4 36.9 against 26.6, +10.2 (low +6.1) and +8.3 over the A/A copy (low +4.1); about 28 skipped turns a battle.
+#   - Per-opponent tailoring: one config line, matching every version; master is unchanged elsewhere (CONF-2). The card asks whether the lead holds at the live turn time.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-nv-pair --fresh
+#
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-nv-pair
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in nc na; do CONFIG=plans/nv-pair-off.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv14.txt && test -f opponents/stelo.NeuroVortex_1.4.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv-pair-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv-pair-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-nv14.txt --seeds 24 --seed-base 2613000 --arms plans/pc-nv-pair.arms --out ${W}-scan --label pc-nv-pair --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 30m
+
+read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-nv14.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','pr') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv-pair-multiarm.md && for a in pr; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nv-pair-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nv-pair-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-nv-pair-results "The reference pair on NeuroVortex 1.4, v master without the line and its A/A copy, 24 PC seeds" ${OUT}/pc-nv-pair-livematch.md ${OUT}/pc-nv-pair-multiarm.md ${OUT}/pc-nv-pair-per-robot-pr-vc.md ${OUT}/pc-nv-pair-per-robot-pr-vaa.md ${OUT}/pc-nv-pair-per-robot-pr-vc.tsv ${OUT}/pc-nv-pair-per-robot-pr-vaa.tsv
+  after: read

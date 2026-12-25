@@ -1,0 +1,2 @@
+# pc-nv-pair (BENCH-553): the one robot of the card.
+stelo.NeuroVortex 1.4 | pair | stelo.NeuroVortex_1.4.jar
