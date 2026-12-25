@@ -168,6 +168,22 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-44")
+    @DisplayName("the bait is off unless a config sets it, fires only the least power when set, and the knob keeps its range")
+    void baitIsOffUnlessSet() {
+        Seen plain = play(List.of(), 1, 8);
+        Seen other = play(List.of("config: gun.bait=1 a.Other"), 1, 8);
+        assertEquals(plain.orders(), other.orders(), "a line for another robot changes nothing");
+        assertTrue(plain.mostFired() > 0.1, "the duel's own gun fires over the least power");
+        Seen on = play(List.of("config: gun.bait=1 a.B"), 1, 8);
+        assertEquals(0.1, on.mostFired(), 1e-9, "every bait shot goes at the least power");
+        Seen melee = play(List.of("config: gun.bait=1 a.B"), 2, 8);
+        assertTrue(melee.mostFired() > 0.1, "outside a duel the bait is off");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait=2"), "over the range");
+    }
+
+    @Test
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {

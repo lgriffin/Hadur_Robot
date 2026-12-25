@@ -80,16 +80,6 @@ public final class ShieldDetector {
         return shielded;
     }
 
-    /** The resolved bullets now in the window, up to {@link #WINDOW}. */
-    public int windowSize() {
-        return size;
-    }
-
-    /** The intercepted bullets among those now in the window. */
-    public int windowIntercepts() {
-        return interceptsInWindow;
-    }
-
     /** Our bullets destroyed by enemy bullets over the battle. */
     public int totalIntercepts() {
         return totalIntercepts;

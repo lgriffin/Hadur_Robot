@@ -1571,6 +1571,13 @@ public final class DuelController {
     private int idleLine = 0;
     /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
     private static final long BAIT_LEARN_TICKS = 400;
+    /** GUN-44: the latest resolved bullets the bait is judged on. */
+    private static final int BAIT_WINDOW = 20;
+    /** GUN-44: the fates of those bullets, true where one was shot down, as a ring. */
+    private final boolean[] baitFates = new boolean[BAIT_WINDOW];
+    private int baitSize;
+    private int baitNext;
+    private int baitIntercepts;
     /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
     private boolean baitOn = false;
     /** GUN-44: set for the battle once a round has passed without the enemy found shooting our bullets down. */
@@ -1582,10 +1589,14 @@ public final class DuelController {
      * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines. Not
      * judged in the first round's first {@link #BAIT_LEARN_TICKS} ticks, while a shield is still learning the shot.
      */
-    private void baitCheck() {
+    private void baitFate(boolean intercepted) {
+        if (baitSize == BAIT_WINDOW && baitFates[baitNext]) baitIntercepts--;
+        baitFates[baitNext] = intercepted;
+        if (intercepted) baitIntercepts++;
+        baitNext = (baitNext + 1) % BAIT_WINDOW;
+        if (baitSize < BAIT_WINDOW) baitSize++;
         if (baitOn && (round >= 1 || lastScanTime >= BAIT_LEARN_TICKS)
-                && shieldDetector.windowSize() >= ShieldDetector.WINDOW
-                && 4 * shieldDetector.windowIntercepts() < ShieldDetector.WINDOW) {
+                && baitSize == BAIT_WINDOW && 4 * baitIntercepts < BAIT_WINDOW) {
             baitOn = false;
             baitDropped = true;
         }
@@ -1735,7 +1746,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletHit();
-            baitCheck();
+            baitFate(false);
             ourWindow.record(true);
             countOurs(e.power(), true);
         }
@@ -1835,7 +1846,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
-            baitCheck();
+            baitFate(false);
             ourWindow.record(false);
             countOurs(e.power(), false);
         }
@@ -1864,7 +1875,7 @@ public final class DuelController {
             // ours is a coincidence more often than a shield.
             boolean byStillEnemy = shieldDetector.bulletIntercepted(
                 enemiesTotal <= 1 && !stillness.movedThisRound() && !matchWon);
-            baitCheck();
+            baitFate(true);
             if (byStillEnemy && !shieldAnnounced) {
                 shieldAnnounced = true;
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
