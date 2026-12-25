@@ -10,3 +10,8 @@
 14:48:06   livematch: refusing to start: 16 battle JVMs with heap 2G need about 37568 MB but only 53399 MB is free and a run may plan to use 70% of it. Try --parallel 15, a smaller --child-heap, or --force-memory true to go anyway
 14:48:06   livematch: report: ../docs/bench/local/2026-12-25_pc-nv-pair-livematch.md
 14:48:06   livematch: per-opponent reports: ../docs/bench/local/2026-12-25_pc-nv-pair-livematch
+14:48:08 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2686
+14:48:08 skip scan (after livematch, which has not finished exit=0)
+14:48:08 skip read (after scan, which has not finished exit=0)
+14:48:08 skip pr (after read, which has not finished exit=0)
+14:48:08 ALLDONE

@@ -1,12 +1,12 @@
 # Queue pc-nv-pair: progress
 
-Updated 2026-12-25 14:48:06 PC time (14:48 UTC), runner pid 171920.
+Updated 2026-12-25 14:48:08 PC time (14:48 UTC), runner pid 171920.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` failed, exit 2 in 0 min
-- `scan` pending
-- `read` pending
-- `pr` pending
+- `scan` skipped
+- `read` skipped
+- `pr` skipped
 
 ### livematch
 
@@ -34,8 +34,6 @@ Stopping now would leave 248 battles unrun; every battle already fought is kept 
 ### Queue log (last lines)
 
 ```
-14:45:55 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-14:45:55 start prep
 14:45:58 progress pushed to origin claude/pc-nv-pair-progress (every 15 min)
 14:48:02 prep exit=0 in 126 s
 14:48:02 start livematch
@@ -46,4 +44,9 @@ Stopping now would leave 248 battles unrun; every battle already fought is kept 
 14:48:06   livematch: refusing to start: 16 battle JVMs with heap 2G need about 37568 MB but only 53399 MB is free and a run may plan to use 70% of it. Try --parallel 15, a smaller --child-heap, or --force-memory true to go anyway
 14:48:06   livematch: report: ../docs/bench/local/2026-12-25_pc-nv-pair-livematch.md
 14:48:06   livematch: per-opponent reports: ../docs/bench/local/2026-12-25_pc-nv-pair-livematch
+14:48:08 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2686
+14:48:08 skip scan (after livematch, which has not finished exit=0)
+14:48:08 skip read (after scan, which has not finished exit=0)
+14:48:08 skip pr (after read, which has not finished exit=0)
+14:48:08 ALLDONE
 ```
