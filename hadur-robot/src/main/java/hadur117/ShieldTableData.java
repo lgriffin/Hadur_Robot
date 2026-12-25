@@ -2579,6 +2579,8 @@ final class ShieldTableData {
             "shd.yield-near=90,shd.yield-back=160 jekl.DarkHallow .90.9", // +1.2
             // pc-pair-bs (BENCH-551, PR #2674): the aim pair on BlackSwans for the duel after its shield breaks at a tight turn time (it stays on the shield list); 24 PC seeds a leg over master and its A/A copy: half the live constant +6.25 / +5.36 (95% low +3.46 / +3.09), live constant level (-0.64 / -0.38), a quarter of the constant -7.17 / -7.43.
             "mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60", // +6.3 at half the turn time
+            // pc-lines-zh (BENCH-554, PR #2701): the aim pair on PineappleBot, new to the field with no line; 24 PC seeds over master and its A/A copy: +6.20 (95% low +4.48) / +7.00 (+5.50), 20.2 skipped turns a battle
+            "mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6", // +6.2
         };
     }
 }
