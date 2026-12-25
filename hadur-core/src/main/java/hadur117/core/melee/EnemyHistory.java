@@ -287,6 +287,12 @@ public final class EnemyHistory {
         return near;
     }
 
+    /** The {@code k} nearest by the k-d tree, whatever MGUN-40's switch says: the reference the flat search is tested against. */
+    List<KdTree.Entry<float[]>> treeNearest(double[] at, int k) {
+        if (tree.size() == 0) return new ArrayList<>();
+        return tree.nearestNeighbor(at, Math.min(k, tree.size()), true);
+    }
+
     /**
      * MGUN-40: the {@code k} nearest of the flat list by the tree's weighted squared distance (NaN axes
      * skipped), oldest first among equals. A point's sum stops once it reaches the k-th best, since it can
