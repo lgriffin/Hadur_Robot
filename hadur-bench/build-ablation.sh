@@ -1184,6 +1184,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
+        mbehind)
+            # MMOVE-68: off a team with three or more opponents, up to two points just behind another opponent as
+            # seen from the nearest one join the reranked destinations. Duel and team fixtures bit for bit. Suffix bh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean BEHIND = false;" "public static final boolean BEHIND = true;"
+            version="${version}bh" ;;
         mlpool)
             # MMOVE-40: the lane price (mlpath) over a spread rerank set: the reranked destinations are at least 0.6 rad
             # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lq.
