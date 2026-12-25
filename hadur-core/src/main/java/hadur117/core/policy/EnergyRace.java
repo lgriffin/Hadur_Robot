@@ -111,6 +111,16 @@ public final class EnergyRace {
         dirty = true;
     }
 
+    /** Our resolved shots this opponent (POW-35 reads our hit rate from them). */
+    public double ourShots() {
+        return ourShots;
+    }
+
+    /** Our resolved hits this opponent. */
+    public double ourHits() {
+        return ourHits;
+    }
+
     /** Whether both sides have enough resolved shots for the race to decide. */
     public boolean ready() {
         return ourShots >= minShots && theirShots >= minShots;

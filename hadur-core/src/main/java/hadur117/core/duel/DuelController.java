@@ -926,7 +926,8 @@ public final class DuelController {
         // SHIELD-4, END-3, RAM-1 and POW-10 below still apply to it.
         // MEND-6: a melee's final duel after the hand-off races too.
         boolean endgameRace = meleeCharter && enemiesTotal > 1 && in.others() == 1;
-        double racePick = (racePower && enemiesTotal <= 1) || endgameRace
+        boolean autoRace = autoRaceStart(AUTO_RACE, enemiesTotal, round, race.ourShots(), race.ourHits());
+        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace
             ? race.choose(in.energy(), e.energy()) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
         if (raceOn != raceApplied) {
@@ -1502,6 +1503,32 @@ public final class DuelController {
      * team never reach {@link #meleeCharter}.
      */
     public static final double ENDGAME_RACE_SWING = 80.0;
+
+    /**
+     * POW-35: whether the energy race of POW-17 starts by itself in a 1v1: from round {@link #AUTO_RACE_ROUND} (the
+     * fourth), once {@link #AUTO_RACE_SHOTS} of our shots have resolved, while fewer than 1 in 8 of them hit. Off
+     * ({@code false}) as shipped; the arm {@code raceauto} (suffix {@code rg}) sets it. A race-power line still starts
+     * the race for its opponent from 8 resolved shots a side.
+     */
+    public static final boolean AUTO_RACE = false;
+    /** POW-35: the first round (0-based) the automatic race may start. */
+    static final int AUTO_RACE_ROUND = 3;
+    /** POW-35: our resolved shots needed before the hit rate decides. */
+    static final double AUTO_RACE_SHOTS = 40;
+
+    /**
+     * POW-35: the automatic race start.
+     *
+     * @param on whether the switch is on
+     * @param enemiesTotal the opponents at the battle's start
+     * @param round the round, from 0
+     * @param shots our resolved shots against this opponent
+     * @param hits our hits among them
+     * @return true in a 1v1, from the fourth round, with enough shots and under 1 in 8 of them hitting
+     */
+    public static boolean autoRaceStart(boolean on, int enemiesTotal, int round, double shots, double hits) {
+        return on && enemiesTotal <= 1 && round >= AUTO_RACE_ROUND && shots >= AUTO_RACE_SHOTS && hits * 8 < shots;
+    }
 
     /**
      * MEND-17: the wall smoothing's reach, px, the surf holds in a melee's final duel (the duel's own is 160); 0 leaves
