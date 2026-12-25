@@ -1,0 +1,13 @@
+# DG40 gate panel
+aw.Gilgalad 1.99.5c | pc-locks56 | aw.Gilgalad_1.99.5c.jar
+axeBots.Musashi 2.18 | pc-r31 | axeBots.Musashi_2.18.jar
+cx.CigaretBH 1.03 | pc-cigaret | cx.CigaretBH_1.03.jar
+cx.Princess 1.0 | rank207-band4 | cx.Princess_1.0.jar
+cx.mini.BlackSwans 0.60 | pc-shards | cx.mini.BlackSwans_0.60.jar
+darkcanuck.Holden 1.13a | rank54-band3 | darkcanuck.Holden_1.13a.jar
+florent.XSeries.X2 0.17 | rank50-band2 | florent.XSeries.X2_0.17.jar
+florent.test.Toad 0.14t | rank43-band2 | florent.test.Toad_0.14t.jar
+rz.GlowBlow 2.31 | pc-locks | rz.GlowBlow_2.31.jar
+stelo.MatchupWS 1.2c | rank107-band3 | stelo.MatchupWS_1.2c.jar
+suh.micro.MirrorPM 1.00 | rank393-band4 | suh.micro.MirrorPM_1.00.jar
+tm.Yuugao 1.0 | pc-locks56 | tm.Yuugao_1.0.jar
