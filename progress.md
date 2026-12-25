@@ -1,25 +1,38 @@
 # Queue pc-team-formula: progress
 
-Updated 2026-12-25 23:15:04 PC time (23:15 UTC), runner pid 201408.
+Updated 2026-12-25 23:30:13 PC time (23:30 UTC), runner pid 201408.
 
 - `tfprep` done, exit 0 in 2 min
-- `tffm` running
-- `tfaa` pending
+- `tffm` done, exit 0 in 18 min
+- `tfaa` running
 - `tfgate` pending
 - `tfpr` pending
 
 ### tffm
 
-**260 of 384 battles** (68%), 0 failed. Running 13 min, 1229 battles/h, about 6 min left (ends ~23:21 PC time). Last battle 0 min ago.
+**384 of 384 battles** (100%), 0 failed. Running 18 min, 1255 battles/h, about 0 min left (ends ~23:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 1.5 overall, first 100 2.1, last 100 1.3.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 10` | halt | ok | 0 failed of 384 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 200` | halt | ok | 1.3 a battle over the last 200 (first 200: 1.6) |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### tfaa
+
+**186 of 384 battles** (48%), 0 failed. Running 9 min, 1177 battles/h, about 10 min left (ends ~23:40 PC time). Last battle 0 min ago.
 Skipped turns a battle: 1.6 overall, first 100 2.1, last 100 1.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 260 |
+| `fails 10` | halt | ok | 0 failed of 186 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | ok | 1.4 a battle over the last 200 (first 200: 1.6) |
+| `skips 60 over 200` | halt | waiting | 186 of 200 battles to read |
 
-Stopping now would leave 124 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 198 battles unrun (about 10 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -31,4 +44,7 @@ Stopping now would leave 124 battles unrun (about 6 min); every battle already f
 23:02:23 start tffm
 23:02:23 watching tffm: 3 stop rule(s)
 23:02:57 progress tffm: 0/384 (0%) battles, 0 failed
+23:20:44 tffm exit=0 in 1101 s
+23:20:44 start tfaa
+23:20:44 watching tfaa: 3 stop rule(s)
 ```
