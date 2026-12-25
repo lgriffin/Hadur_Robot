@@ -2581,6 +2581,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60", // +6.3 at half the turn time
             // pc-lines-zh (BENCH-554, PR #2701): the aim pair on PineappleBot, new to the field with no line; 24 PC seeds over master and its A/A copy: +6.20 (95% low +4.48) / +7.00 (+5.50), 20.2 skipped turns a battle
             "mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6", // +6.2
+            // pc-late-aim (BENCH-550, PR #2704): a late enemy shot is predicted from the head-on line of the ticks before it (SHIELD-61) on Musashi; 24 PC seeds a leg over master and its A/A copy: live turn time +15.9 (95% low +13.3) / +12.3 (+9.4), half +18.3 / +19.5, a quarter level
+            "shd.late-aim=1 axeBots.Musashi 2.18", // +15.9
         };
     }
 }
