@@ -2113,8 +2113,12 @@ final class ShieldTableData {
             // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
             // cloud locks (ledger C8): the reference pair on NeuroVortex, whose 1.3 counts a shot hidden in a wall hit and so beats the wall-bump drive (0.2 against 28);
-            // 1.3, 12 fresh seeds twice: +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4), then +10.6 (low +8.5); 1.4: +10.2 (low +6.1) and +8.3 over its A/A copy (low +4.1)
-            "mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4", // +10.6
+            // 1.3, 12 fresh seeds twice: +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4), then +10.6 (low +8.5); 1.4: +10.2 (low +6.1) and +8.3 over its A/A copy (low +4.1);
+            // PC at the live turn time on 1.4 (24 seeds): +13.4 over master without the line and +13.9 over its A/A copy.
+            // GUN-44 bait first (ledger C8): 1.4's round-one bullet shield locks on a plain least-power shot at the line, then stands still all battle paying more
+            // to shoot each one down than it costs; the bait drops to the pair once under a quarter of our last 20 bullets are shot down (1.3 has no shield).
+            // 1.4, 12 fresh seeds: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3); 1.3 screens 34-41
+            "gun.bait=1,mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4", // +60.0
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
             // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
