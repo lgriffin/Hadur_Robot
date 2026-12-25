@@ -1,0 +1,2 @@
+# BENCH-551 pc-pair-bs: the robot of the pair card, in fetch-opponents set form (name | role | jar).
+cx.mini.BlackSwans 0.60 | rank279-band4 | cx.mini.BlackSwans_0.60.jar
