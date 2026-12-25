@@ -1,0 +1,1 @@
+mov.ref=0,mov.ref-aim=0,gun.peak-k=1,gun.cover=0,pow.cap=3.0 jk.mega.DrussGT 4.0.0
