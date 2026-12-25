@@ -358,6 +358,7 @@ class ShieldListResourceTest {
         // NeuroVortex 1.3 on counts a shot hidden in a wall hit: the line plays the reference pair instead, for every version.
         assertTrue(!list.configFor("stelo.NeuroVortex 1.3").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "NeuroVortex does not play the drive");
         assertTrue(list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.MOV_REF_AIM, false), "NeuroVortex plays the reference pair");
+        assertTrue(list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.GUN_BAIT, false), "NeuroVortex is baited first (GUN-44)");
         for (String c : ShieldTableData.configs()) {
             String name = c.substring(c.indexOf(' ') + 1);
             if (!name.equals("kc.mega.BeepBoop 2.0")) {
