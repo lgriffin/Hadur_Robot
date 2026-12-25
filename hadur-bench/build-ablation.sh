@@ -1202,6 +1202,16 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
             version="${version}wg" ;;
+        mwallgate2)
+            # MMOVE-71 stronger: the cut up to 60% within 250 px of a wall (the 20% / 150 px arm left the wall distance
+            # where it was). Duel and team fixtures bit for bit. Suffix wh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wh" ;;
         mmomentum)
             # MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
             # flies (heading, velocity, turn rate, brake, the 4 px a tick turn cap), in place of a straight drive from a
