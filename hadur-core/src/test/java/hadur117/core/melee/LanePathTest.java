@@ -48,6 +48,13 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-70")
+    @DisplayName("MMOVE-70: the real-drive wave check off a team is off by default")
+    void momentumSoloOffByDefault() {
+        assertFalse(MinimumRiskMovement.MOMENTUM_SOLO);
+    }
+
+    @Test
     @Tag("MMOVE-69")
     @DisplayName("MMOVE-69: the gun-ready keep-apart pull is off by default")
     void keepApartOffByDefault() {

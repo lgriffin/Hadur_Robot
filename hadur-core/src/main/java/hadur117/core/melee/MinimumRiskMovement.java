@@ -202,6 +202,14 @@ public class MinimumRiskMovement {
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
     /**
+     * MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+     * flies ({@link Momentum#drive}: its heading and velocity, the engine's turn rate, the brake, the 4 px a tick
+     * cap through a turn over 45 degrees) in place of a straight drive from a standstill already pointed at it.
+     * A destination behind the robot then costs the turn and the brake it needs. TMODE-49 does this on a team.
+     * Off: the screen arm {@code mmomentum}.
+     */
+    public static final boolean MOMENTUM_SOLO = false;
+    /**
      * MMOVE-69: off a team with three or four opponents alive, a destination within {@link #KEEP_RANGE} px of
      * an opponent pays {@link #KEEP_K} x (1 - d / range)^2 for it, scaled by what that opponent can do: its gun
      * counts in full when the cooling of its last shot the tracker inferred (at the latest tick it could have
@@ -802,6 +810,12 @@ public class MinimumRiskMovement {
             v.heading = heading;
             v.velocity = velocity;
             v.fullSpeed = quartered;
+        }
+        if (MOMENTUM_SOLO && surf && !onTeam(mates)) {
+            v.momentum = true;
+            v.heading = heading;
+            v.velocity = velocity;
+            v.fullSpeed = false;
         }
         List<Point2D.Double> candidates = candidates(me, others, quartered ? without(enemies, v.chaser) : enemies, now, mates);
         lastCandidates = candidates.size();
