@@ -337,6 +337,8 @@ public final class ShieldMode {
     private boolean lateAim;
     /** SHIELD-61: the most ticks a shot may be late and still be dated back. */
     static final int LATE_AIM_MAX = 5;
+    /** SHIELD-61: whether the enemy's last shot had a guessed power, so the tick its gun cooled is not known. */
+    private boolean lastShotUncertain;
     /** SHIELD-49: the late-shot step, px; 0 off (shd.late-dodge). */
     private int lateDodge;
     /** SHIELD-52: the margin past the body box edge for the fallback meeting bound, px; NaN off (shd.edge). */
@@ -576,6 +578,7 @@ public final class ShieldMode {
         // Every gun starts a round at heat 3.0.
         enemyNextFire = (long) Math.ceil(3.0 / coolingRate);
         lastEnemyShot = 0;
+        lastShotUncertain = false;
         lateFire = 0;
         dodgeSide = 0;
         enemyMoved = false;
@@ -904,7 +907,8 @@ public final class ShieldMode {
         if (!listed) return;
         // SHIELD-61: how many ticks after its gun was cool the shot came; a robot that skipped turns fires the aim
         // it worked out that many ticks earlier.
-        long late = fireTime - enemyNextFire;
+        long late = lastShotUncertain ? 0 : fireTime - enemyNextFire;
+        lastShotUncertain = uncertain;
         // SHIELD-49: a shot two or more ticks after the enemy's gun was cool.
         if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) {
             lateFire = fireTime;
