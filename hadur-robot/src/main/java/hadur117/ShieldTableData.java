@@ -2592,6 +2592,7 @@ final class ShieldTableData {
             // pc-lines-zg (BENCH-544, PR #2713): the aim pair alone on two robots where the pair with ported power was level; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 13 to 15 skipped turns a battle
             "mov.ref=1,mov.ref-aim=1 catcat20.Rabbit 0.001", // +2.6
             "mov.ref=1,mov.ref-aim=1 pak.JakeTheTestingRobot .1b", // +0.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1", // +31.4
         };
     }
 }
