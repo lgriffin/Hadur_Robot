@@ -47,6 +47,44 @@ class LanePathTest {
         assertFalse(MinimumRiskMovement.LANE_PATH);
     }
 
+    private EnemyTracker faraway() {
+        EnemyTracker tracker = new EnemyTracker();
+        scan(tracker, "a", 900, 900, 100, 10);
+        scan(tracker, "b", 900, 600, 100, 10);
+        scan(tracker, "c", 600, 900, 100, 10);
+        return tracker;
+    }
+
+    @Test
+    @Tag("MMOVE-71")
+    @DisplayName("MMOVE-71: the enemy-risk factor is under 1 at a wall with no opponent near, and 1 mid-field or with one near")
+    void wallGateFactor() {
+        assertTrue(move.wallGateFactor(pt(60, 100), view(faraway(), 60, 100)) < 1);
+        assertEquals(1.0, move.wallGateFactor(pt(500, 500), view(faraway(), 500, 500)), 1e-9);
+        assertEquals(1.0, move.wallGateFactor(pt(60, 500), view(crowd(), 60, 500)), 1e-9);
+    }
+
+    @Test
+    @Tag("MMOVE-72")
+    @DisplayName("MMOVE-72: wall points are offered near a wall with no opponent near them, and not mid-field or beside a shooter")
+    void wallPoints() {
+        List<java.awt.geom.Point2D.Double> pts = move.wallPoints(view(faraway(), 100, 200));
+        assertFalse(pts.isEmpty());
+        for (java.awt.geom.Point2D.Double p : pts) assertEquals(50, p.x, 1e-9);
+        assertTrue(move.wallPoints(view(faraway(), 500, 500)).isEmpty());
+        assertTrue(move.wallPoints(view(crowd(), 100, 500)).isEmpty());
+        assertFalse(move.wallPoints(view(faraway(), 900, 200)).isEmpty());
+        assertFalse(move.wallPoints(view(faraway(), 200, 100)).isEmpty());
+        assertFalse(move.wallPoints(view(faraway(), 200, 860)).isEmpty());
+    }
+
+    @Test
+    @Tag("MMOVE-72")
+    @DisplayName("MMOVE-72: the wall-side destinations are off by default")
+    void wallPointsOffByDefault() {
+        assertFalse(MinimumRiskMovement.WALL_POINTS);
+    }
+
     @Test
     @Tag("MMOVE-71")
     @DisplayName("MMOVE-71: the wall cut gated on the nearest opponent is off by default")
