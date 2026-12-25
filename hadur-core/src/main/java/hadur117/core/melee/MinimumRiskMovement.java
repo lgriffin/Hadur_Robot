@@ -248,6 +248,19 @@ public class MinimumRiskMovement {
      * Off: the screen arm {@code mbehind}.
      */
     public static final boolean BEHIND = false;
+    /**
+     * MMOVE-72: off a team with three or more opponents alive, up to {@link #WALL_PTS_MAX} points
+     * {@link #WALL_PTS_GAP} px off the nearest wall (straight out from Hadur and {@link #WALL_PTS_ALONG} px along the wall
+     * either way) join the destinations driven, by least risk, when that wall is within {@link #WALL_PTS_REACH} px and
+     * no opponent is within {@link #WALL_PTS_NEAR} px of the point. The ring never offers a point at the wall, and the
+     * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Off: the screen arm {@code mwallpts}.
+     */
+    public static final boolean WALL_POINTS = false;
+    static final int WALL_PTS_MAX = 2;
+    static final double WALL_PTS_GAP = 50;
+    static final double WALL_PTS_ALONG = 150;
+    static final double WALL_PTS_REACH = 350;
+    static final double WALL_PTS_NEAR = 250;
     static final int BEHIND_MAX = 2;
     static final double BEHIND_OFFSET = 80;
     static final double BEHIND_RANGE = 450;
@@ -926,6 +939,33 @@ public class MinimumRiskMovement {
         return out;
     }
 
+    /** MMOVE-72: points at the nearest wall that no opponent stands near, least risk first. */
+    List<Point2D.Double> wallPoints(View v) {
+        double w = field.width, h = field.height;
+        double dl = v.me.x, dr = w - v.me.x, db = v.me.y, dt = h - v.me.y;
+        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
+        List<Point2D.Double> out = new ArrayList<>();
+        if (m > WALL_PTS_REACH) return out;
+        double[][] raw;
+        if (m == dl) raw = new double[][] {{WALL_PTS_GAP, v.me.y}, {WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == dr) raw = new double[][] {{w - WALL_PTS_GAP, v.me.y}, {w - WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {w - WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == db) raw = new double[][] {{v.me.x, WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, WALL_PTS_GAP}};
+        else raw = new double[][] {{v.me.x, h - WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, h - WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, h - WALL_PTS_GAP}};
+        for (double[] r : raw) {
+            Point2D.Double p = clip(new Point2D.Double(r[0], r[1]));
+            boolean near = false;
+            for (EnemyInfo e : v.enemies) {
+                if (e.location.distance(p) < WALL_PTS_NEAR) {
+                    near = true;
+                    break;
+                }
+            }
+            if (!near && p.distance(v.me) > REACHED) out.add(p);
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > WALL_PTS_MAX ? new ArrayList<>(out.subList(0, WALL_PTS_MAX)) : out;
+    }
+
     /** MMOVE-68: points just behind another opponent as seen from the opponent nearest Hadur, least risk first. */
     private List<Point2D.Double> behindPoints(View v) {
         EnemyInfo s0 = null;
@@ -1027,6 +1067,7 @@ public class MinimumRiskMovement {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
         int ringCount = pool.size();
         if (BEHIND && v.others >= 3 && !onTeam(v.mates)) pool.addAll(behindPoints(v));
+        if (WALL_POINTS && v.others >= 3 && !onTeam(v.mates)) pool.addAll(wallPoints(v));
         int behindCount = pool.size() - ringCount;
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
