@@ -1,0 +1,1 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 cx.Princess 1.0
