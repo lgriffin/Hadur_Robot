@@ -204,8 +204,8 @@ public class MinimumRiskMovement {
     /**
      * MMOVE-69: off a team with three or four opponents alive, a destination within {@link #KEEP_RANGE} px of
      * an opponent pays {@link #KEEP_K} x (1 - d / range)^2 for it, scaled by what that opponent can do: its gun
-     * counts in full when its last seen shot's cooling ends within {@link #KEEP_READY} ticks (or no shot of it
-     * is in flight) and a {@link #KEEP_COLD} share otherwise, and by its energy over {@link #KEEP_ENERGY}
+     * counts in full when the cooling of its last shot the tracker inferred (at the latest tick it could have
+     * fired) ends within {@link #KEEP_READY} ticks (or none was seen) and a {@link #KEEP_COLD} share otherwise, and by its energy over {@link #KEEP_ENERGY}
      * (at most 1; nothing at 0.1 or less). MMOVE-47's flat pull cut damage taken a fifth and left APS level.
      * Off: the screen arm {@code mkeep}.
      */
@@ -926,11 +926,9 @@ public class MinimumRiskMovement {
             if (e.age(v.now) >= CAP_MAX_AGE || e.energy <= 0.1) continue;
             double d = p.distance(e.location);
             if (d >= KEEP_RANGE) continue;
-            VirtualBullet last = null;
-            for (VirtualBullet b : v.bullets) {
-                if (b.shot.shooter.equals(e.name) && (last == null || b.shot.fireTime > last.shot.fireTime)) last = b;
-            }
-            double ready = last == null ? 0 : Math.max(0, last.shot.fireTime + 10 + 2 * last.shot.power - v.now);
+            // The tracker's own last fire event, at the latest tick it could have fired (the gun is not ready sooner).
+            double ready = e.lastFireTime < 0 ? 0
+                : Math.max(0, e.lastFireTime + e.lastFireWindow + 10 + 2 * e.lastFirePower - v.now);
             double gun = ready <= KEEP_READY ? 1.0 : KEEP_COLD;
             double near = 1 - d / KEEP_RANGE;
             total += KEEP_K * near * near * gun * Math.min(1.0, e.energy / KEEP_ENERGY);
