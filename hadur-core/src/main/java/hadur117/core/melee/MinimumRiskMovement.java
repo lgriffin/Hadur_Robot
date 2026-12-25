@@ -256,6 +256,18 @@ public class MinimumRiskMovement {
      * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Off: the screen arm {@code mwallpts}.
      */
     public static final boolean WALL_POINTS = false;
+    /**
+     * MMOVE-73: off a team with three or more opponents alive, a wall-hold drive state. Enter it when a wall is within
+     * {@link #HOLD_ENTER} px and the nearest opponent is {@link #HOLD_FAR} px or more away; while held the destinations are
+     * a line of points {@link #WALL_PTS_GAP} px off that wall (offsets 0 and {@link #HOLD_STEP} to 3 x that, both ways)
+     * in place of the ring; leave it when the nearest opponent is within {@link #HOLD_LEAVE} px. Off: the arm {@code mwallhold}.
+     */
+    public static final boolean WALL_HOLD = false;
+    static final double HOLD_ENTER = 350;
+    static final double HOLD_FAR = 400;
+    static final double HOLD_LEAVE = 300;
+    static final double HOLD_STEP = 100;
+    private boolean holding;
     static final int WALL_PTS_MAX = 2;
     static final double WALL_PTS_GAP = 50;
     static final double WALL_PTS_ALONG = 150;
@@ -848,6 +860,12 @@ public class MinimumRiskMovement {
             v.fullSpeed = false;
         }
         List<Point2D.Double> candidates = candidates(me, others, quartered ? without(enemies, v.chaser) : enemies, now, mates);
+        if (WALL_HOLD && surf && others >= 3 && !onTeam(mates)) {
+            List<Point2D.Double> line = holdLine(me, enemies, now);
+            if (line != null) candidates = line;
+        } else {
+            holding = false;
+        }
         lastCandidates = candidates.size();
         if (surf && !onTeam(mates)) {
             // MMOVE-15: the melee surfer picks by the wave check.
@@ -937,6 +955,39 @@ public class MinimumRiskMovement {
             }
         }
         return out;
+    }
+
+    /**
+     * MMOVE-73: updates the hold state and, while held, returns the line of points along the nearest wall; null when not
+     * held. The state enters at {@link #HOLD_FAR} and leaves at {@link #HOLD_LEAVE} so it does not flap.
+     */
+    List<Point2D.Double> holdLine(Point2D.Double me, List<EnemyInfo> enemies, long now) {
+        double nearest = Double.POSITIVE_INFINITY;
+        for (EnemyInfo e : enemies) {
+            if (e.age(now) >= CAP_MAX_AGE) continue;
+            nearest = Math.min(nearest, e.location.distance(me));
+        }
+        double w = field.width, h = field.height;
+        double dl = me.x, dr = w - me.x, db = me.y, dt = h - me.y;
+        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
+        if (holding) {
+            if (nearest < HOLD_LEAVE || m > HOLD_ENTER + 50) holding = false;
+        } else if (m <= HOLD_ENTER && nearest >= HOLD_FAR) {
+            holding = true;
+        }
+        if (!holding) return null;
+        List<Point2D.Double> out = new ArrayList<>();
+        for (int k = -3; k <= 3; k++) {
+            double along = k * HOLD_STEP;
+            Point2D.Double p;
+            if (m == dl) p = new Point2D.Double(WALL_PTS_GAP, me.y + along);
+            else if (m == dr) p = new Point2D.Double(w - WALL_PTS_GAP, me.y + along);
+            else if (m == db) p = new Point2D.Double(me.x + along, WALL_PTS_GAP);
+            else p = new Point2D.Double(me.x + along, h - WALL_PTS_GAP);
+            p = clip(p);
+            if (p.distance(me) > REACHED) out.add(p);
+        }
+        return out.isEmpty() ? null : out;
     }
 
     /** MMOVE-72: points at the nearest wall that no opponent stands near, least risk first. */

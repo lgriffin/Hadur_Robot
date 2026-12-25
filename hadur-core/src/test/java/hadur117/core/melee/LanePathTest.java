@@ -65,6 +65,28 @@ class LanePathTest {
     }
 
     @Test
+    @Tag("MMOVE-73")
+    @DisplayName("MMOVE-73: the wall-hold state enters near a wall with no opponent close, holds a line along it, and leaves when one closes")
+    void wallHold() {
+        assertFalse(MinimumRiskMovement.WALL_HOLD);
+        MinimumRiskMovement m = new MinimumRiskMovement(field(1000, 1000));
+        EnemyTracker far = faraway();
+        List<java.awt.geom.Point2D.Double> line = m.holdLine(pt(120, 300), far.alive(), 10);
+        assertNotNull(line);
+        for (java.awt.geom.Point2D.Double p : line) assertEquals(50, p.x, 1e-9);
+        EnemyTracker close = new EnemyTracker();
+        scan(close, "a", 300, 300, 100, 10);
+        scan(close, "b", 900, 900, 100, 10);
+        scan(close, "c", 900, 600, 100, 10);
+        assertNull(m.holdLine(pt(120, 300), close.alive(), 11));
+        assertNull(new MinimumRiskMovement(field(1000, 1000)).holdLine(pt(500, 500), far.alive(), 10));
+        MinimumRiskMovement m2 = new MinimumRiskMovement(field(1000, 1000));
+        assertNotNull(m2.holdLine(pt(500, 120), far.alive(), 10));
+        assertNotNull(new MinimumRiskMovement(field(1000, 1000)).holdLine(pt(900, 100), far.alive(), 10));
+        assertNotNull(new MinimumRiskMovement(field(1000, 1000)).holdLine(pt(100, 880), far.alive(), 10));
+    }
+
+    @Test
     @Tag("MMOVE-72")
     @DisplayName("MMOVE-72: wall points are offered near a wall with no opponent near them, and not mid-field or beside a shooter")
     void wallPoints() {
