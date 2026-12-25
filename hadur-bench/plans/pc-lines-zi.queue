@@ -1,6 +1,6 @@
 # pc-lines-zi (BENCH-556): the aim pair with the ported bullet power on PokerFace 1.9.1, three arms, 24 seeds.
 # Arms (plans/pc-lines-zi.arms): c master 3.27 (no reference line for this robot), aa its A/A copy, ln = the line of plans/lineszi-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`, laid over master's own lines).
-# Panel: panel-lines-zh.txt (1 robot), 24 seeds from 4290000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour (this robot is slow).
+# Panel: panel-lines-zi.txt (1 robot), 24 seeds from 4290000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour (this robot is slow).
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): PokerFace 1.9.1 is new on the participants list and has no line on master. In the cloud at the live constant master scores 30.3 and its A/A copy 27.2 on 6 seeds (from 4268001), the aim pair alone 22.4, the aim pair with the ported bullet power 57.1 and the leading reference robot 52.1. On 12 fresh seeds (from 4271001) the line holds v master / v its A/A copy with the 90% low end far above zero: +39.59 (+34.83) / +38.24 (+31.51), 64.1 against 24.5; the ported power without the pair does not hold (+3.48, low -0.24), so it is the three together. Master loses this pairing outright, so the line also decides a win. Skips 37 a battle on the line in the cloud (three battles at a time), against 3 on master.
 #
@@ -22,7 +22,7 @@ set W = work/pc-lines-zi
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && ! grep -q 'mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lineszi-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zh.txt
+prep | git checkout -q master && ! grep -q 'mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do CONFIG=plans/lineszi-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zi.txt
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zi-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zi-livematch.md
   after: prep
@@ -31,7 +31,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zh.txt --seeds 24 --seed-base 4290000 --arms plans/pc-lines-zi.arms --out ${W}-scan --label pc-lines-zi --shuffle-jobs
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zi.txt --seeds 24 --seed-base 4290000 --arms plans/pc-lines-zi.arms --out ${W}-scan --label pc-lines-zi --shuffle-jobs
   after: livematch
   watch: field=1
   stop: fails 30
