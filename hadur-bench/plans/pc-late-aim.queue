@@ -1,0 +1,58 @@
+# pc-late-aim (BENCH-550): SHIELD-61 shd.late-aim=1 on one robot of the shield list (Musashi) at two tight turn times and at the live one, three arms, 24 seeds a leg.
+# Arms (plans/pc-late-aim.arms): c master 3.27.1, aa its A/A copy, la = the lines of plans/lateaim-la-lines.txt (`shd.late-aim=1`, laid over master's own lines).
+# Panel: panel-late-aim.txt (1 robot), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4230000), a quarter (818,103 ns, from 4231000) and the live constant (from 4232000): 3 x 1 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9): live scores sit under the bench on shield-listed robots, and the bench reproduces the fall at half the live turn time (Musashi 98 to 89). Logged battles there show why the shield's shots miss: the opponent skips turns, fires late, and its bullet leaves along the aim it worked out before the skipped turns, 0.04 to 0.10 rad off the line the shield covers. A shot N ticks late matched the head-on line from N ticks earlier exactly on 10 of 13 late shots that hit the shield (Musashi: 12 of 15 hits). `shd.late-aim=1` dates a late shot's aim back by its lateness and is inert against a shot on its cadence. It is not one of the levers already tried at a tight clock (replan, lean, buffer reuse, aim cache, skip-fire, the exit lists, leaving the round on off-aim hits, the no-aim turn, the wide yield): those change what the shield does after a miss or how much its turn costs, this corrects the heading it shoots at. Cloud, one battle at a time, Musashi v master / v its A/A copy (90% low end): half the constant +7.9 / +8.6 on 4 seeds, then +8.78 (+5.62) / +7.13 (+4.19) on 12 fresh seeds (98 against 89 and 91); pinned live constant +1.2 / +2.2 on 4 seeds. The other six robots of the load-collapse set were level at half the constant and are not on the card.
+#
+# Pass rule, fixed before any PC battle, per robot: (1) the collapse shows on this machine: master's mean share on a tight leg is at least 2 points under its live-leg mean (pc-late-aim-levels.txt); (2) on that tight leg the line beats c and aa with the 95% low end above 0 on both; (3) on the live leg the line is not below c or aa with the whole 95% interval under 0. A robot that misses any of the three stays off. If (1) fails on both tight legs the card says only that this machine does not reproduce the tight clock, and nothing is banked.
+# Count rule: the read stops, and no results PR opens, unless each of the 3 arm and robot cells of each leg has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the tight legs, so no leg has a skips rule. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with SHIELD-61 and without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-late-aim --fresh
+#
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-late-aim
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'shd.late-aim' ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && ! grep -q 'shd.late-aim=1 axeBots.Musashi 2.18' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in la; do CONFIG=plans/lateaim-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-late-aim.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-late-aim-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-late-aim-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-late-aim.txt --seeds 24 --seed-base 4230000 --arms plans/pc-late-aim.arms --out ${W}-half --label pc-late-aim-half --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+quarter | ./bench-top20.sh ${C} --cpu-constant 818103 ${P} --set panel-late-aim.txt --seeds 24 --seed-base 4231000 --arms plans/pc-late-aim.arms --out ${W}-quarter --label pc-late-aim-quarter --shuffle-jobs
+  after: half
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-late-aim.txt --seeds 24 --seed-base 4232000 --arms plans/pc-late-aim.arms --out ${W}-live --label pc-late-aim-live --shuffle-jobs
+  after: quarter
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && rm -f ${OUT}/pc-late-aim-levels.txt && for g in half quarter live; do awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 3)}' ${W}-$g/arms.tsv || exit 1; gzip -c ${W}-$g/arms.tsv > ${OUT}/pc-late-aim-$g-arms.tsv.gz || exit 1; python3 ../data/tools/multiarm.py ${W}-$g/arms.tsv --require-aa --battle-sd 12 --out ${OUT}/pc-late-aim-$g-multiarm.md || exit 1; awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i; if ($i=="score_share") s=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1 " v " $p]++; t[$1 " v " $p]+=$s; z[$1 " v " $p]+=$k} END{for (a in n) printf "%s leg, %s: share %.2f, skips %.1f a battle, %d battles\n", g, a, 100*t[a]/n[a], z[a]/n[a], n[a]}' ${W}-$g/arms.tsv > ${W}/levels-$g.txt || exit 1; test -s ${W}/levels-$g.txt || exit 1; sort ${W}/levels-$g.txt >> ${OUT}/pc-late-aim-levels.txt || exit 1; for a in la; do python3 tools/per_robot.py ${W}-$g/arms.tsv --arms $a --out ${OUT}/pc-late-aim-$g-per-robot-$a.md --out-tsv ${OUT}/pc-late-aim-$g-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$g-$a-$k.tsv --arms $a --out ${OUT}/pc-late-aim-$g-per-robot-$a-$k.md --out-tsv ${OUT}/pc-late-aim-$g-per-robot-$a-$k.tsv || exit 1; done; done; done
+  after: live
+
+pr | bash tools/open_results_pr.sh claude/pc-late-aim-results "Shield: a late shot aimed from its stale line (shd.late-aim=1) on Musashi at two tight turn times and the live one, v master and its A/A copy" ${OUT}/pc-late-aim-livematch.md ${OUT}/pc-late-aim-levels.txt ${OUT}/pc-late-aim-half-multiarm.md ${OUT}/pc-late-aim-half-per-robot-la.md ${OUT}/pc-late-aim-half-per-robot-la-vc.tsv ${OUT}/pc-late-aim-half-per-robot-la-vaa.tsv ${OUT}/pc-late-aim-half-arms.tsv.gz ${OUT}/pc-late-aim-quarter-multiarm.md ${OUT}/pc-late-aim-quarter-per-robot-la.md ${OUT}/pc-late-aim-quarter-per-robot-la-vc.tsv ${OUT}/pc-late-aim-quarter-per-robot-la-vaa.tsv ${OUT}/pc-late-aim-quarter-arms.tsv.gz ${OUT}/pc-late-aim-live-multiarm.md ${OUT}/pc-late-aim-live-per-robot-la.md ${OUT}/pc-late-aim-live-per-robot-la-vc.tsv ${OUT}/pc-late-aim-live-per-robot-la-vaa.tsv ${OUT}/pc-late-aim-live-arms.tsv.gz
+  after: read

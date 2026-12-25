@@ -1,0 +1,2 @@
+# BENCH-550 pc-late-aim: the robot of the late-aim card, in fetch-opponents set form (name | role | jar).
+axeBots.Musashi 2.18 | rank160-band3 | axeBots.Musashi_2.18.jar
