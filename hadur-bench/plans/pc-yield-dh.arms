@@ -1,0 +1,4 @@
+# pc-yield-dh (BENCH-549) arms: c master 3.27, aa its A/A copy, yr = DarkHallow .90.9 on the close-yield list (plans/ydh-yield.txt, SHIELD-35) with the line of plans/ydh-yr-lines.txt (SHIELD-60), in one jar.
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+yr | hadur117.Hadur 3.27.1kyqyr | bisect/hadur117.Hadur_3.27.1kyqyr.jar

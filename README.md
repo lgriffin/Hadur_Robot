@@ -5,8 +5,8 @@ a 1v1 duelist that remembers each opponent across battles, with a melee brain fo
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
 **Hadur 3.27 is ranked 1st of 1,219 in the RoboRumble 1v1** (95.30 APS, PWIN 100, its best ever), 2nd of 48 in the
-TeamRumble (HadurTeam 3.25.1, 85.77, its best ever) and 7th of 416 in the MeleeRumble (3.25, 69.67), the highest-ranked
-robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
+TeamRumble (HadurTeam 3.27.1, 85.63; 3.25.1 read 85.77, its best) and 5th of 413 in the MeleeRumble (3.27.1, 70.92, up from
+3.25's 69.67), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
 of them have ranked 1st in their rumbles. All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
@@ -37,6 +37,10 @@ The server still flags the rankings as not stable, because stelo.NeuroVortex 1.2
 | Rumble | Entry | Rank | APS | PWIN | Pairings | Battles |
 |---|---|---|---|---|---|---|
 | 1v1 | `hadur117.Hadur 3.27` | **1st of 1,219** | **95.30** ± 0.14 | **100.00%** | 1,218 | 2,832 |
+| Team (read 2026-12-24 21:24 UTC) | `hadur117.HadurTeam 3.27.1` | 2nd of 48 | 85.63 ± 0.51 | 95.65% | 46 of 47 | 220 |
+| Melee (read 2026-12-24 21:24 UTC) | `hadur117.Hadur 3.27.1` | 5th of 413 | 70.92 ± 0.24 | 98.54% | 411 | 1,228 |
+
+3.27.1 ([notes](docs/releases/v3.27.1.md), [live notes](docs/bench/live-3.27.1.md)) is the patch that carries melee and team forward. The team pairing against L337Team never returns a result, so the server keeps the TeamRumble page at "not stable" with 46 of 47 pairings in.
 
 Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and its saved pages in
 [data/rumble/](data/rumble/).
@@ -71,6 +75,7 @@ Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and it
 | 3.25 | 2026-11-27 | 93.93 | 98.3% | **2nd** (7th melee at 69.67, **2nd team** at 85.77 on 3.25.1) | Per-opponent lines from 16 PC rounds, bred gun copies and fewer skipped turns (+0.49 APS over 3.24 on the same opponents); team tight pack; melee final-duel energy race ([live notes](docs/bench/live-3.25.md)) |
 | 3.26 | 2026-12-09 | 94.17 | 98.3% (read at 94.06) | 2nd (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
 | 3.27 | 2026-12-22 | **95.30** (PWIN 100.00) | 99.10% | **1st** (1v1 only; melee and team still on 3.25) | Pair lines (reference mover and aim) on about ninety robots, race power and gun-pass lines, shield fire-idle and crossing lines ([live notes](docs/bench/live-3.27.md)) |
+| 3.27.1 | 2026-12-24 | | | Melee **5th** at 70.92 (3.25: 7th at 69.67), **2nd team** at 85.63 (3.25.1: 85.77) | Crowd aim and damage-and-range target weight in melee, break-off on Polylunar's team members, about ninety further 1v1 lines and the DumDum 1.7 line ([live notes](docs/bench/live-3.27.1.md)) |
 
 3.0 and 3.1 slid 5 to 8 APS within hours on live clients; a one-JVM session bench traced it to a
 round-end profile save that grew with every opponent on disk, fixed in 3.4

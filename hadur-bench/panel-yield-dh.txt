@@ -1,0 +1,2 @@
+# BENCH-549 pc-yield-dh: the robot of the card, in fetch-opponents set form (name | role | jar).
+jekl.DarkHallow .90.9 | shield | jekl.DarkHallow_.90.9.jar

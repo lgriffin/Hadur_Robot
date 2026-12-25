@@ -219,6 +219,8 @@
 #         build before MOMENTUM shipped (FORCE_MOMENTUM, and Mode.MOMENTUM off every shipped entry). Suffix nmo.
 #   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
 #         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
+#   tmprof (team only) TMODE-75: the team dodge writes one PR record (fire tick, shooter, power, the headings and shares it priced)
+#         for every shot it profiles, for the hit forensics read. Changes no play. Suffix pr.
 #   tmnolast (team only) TMODE-47 off: with one enemy left each member hands over to the duel,
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
@@ -1310,12 +1312,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}ml" ;;
         mseq)
             # MGUN-35 the opponent's recent speed and turn sequence in the melee gun's situations, off a team. Suffix sq.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
             version="${version}sq" ;;
         mflat)
             # MGUN-40 flat neighbour search in the melee gun. Suffix fx.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean FLAT_SEARCH = false;" "public static final boolean FLAT_SEARCH = true;"
             version="${version}fx" ;;
         msweep)
@@ -1325,7 +1327,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}rsw" ;;
         mwall)
             # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
-            edit "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
                 "public static final boolean WALL_PATHS = false;" "public static final boolean WALL_PATHS = true;"
             version="${version}wq" ;;
         mtdmg)
@@ -1512,6 +1514,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$modes" "public static final boolean FORCE_LAST = true;" "public static final boolean FORCE_LAST = false;"
             sed -i -E '/^        t\.put\(/s/, Mode\.LAST([,)])/\1/' "$modes"
             ;;
+        tmprof)
+            # TMODE-75 on: the team dodge writes a PR record for every shot it profiles; no play changes. Suffix pr.
+            version="${version}pr"
+            edit "$modes" "public static final boolean LOG_PROFILES = false;" "public static final boolean LOG_PROFILES = true;"
+            ;;
         tmend)
             # TMODE-67 on: the team's last member, alone against the last enemy, plays that robot's 1v1 config line. Suffix en.
             version="${version}en"
@@ -1556,7 +1563,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

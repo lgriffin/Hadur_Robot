@@ -333,6 +333,12 @@ public final class ShieldMode {
     private long enemyNextFire;
     /** SHIELD-48: whether the shield holds through skipped turns (shd.skip-fire). */
     private boolean skipFire;
+    /** SHIELD-61: whether a late shot's aim is dated back by its lateness (shd.late-aim). */
+    private boolean lateAim;
+    /** SHIELD-61: the most ticks a shot may be late and still be dated back. */
+    static final int LATE_AIM_MAX = 5;
+    /** SHIELD-61: whether the enemy's last shot had a guessed power, so the tick its gun cooled is not known. */
+    private boolean lastShotUncertain;
     /** SHIELD-49: the late-shot step, px; 0 off (shd.late-dodge). */
     private int lateDodge;
     /** SHIELD-52: the margin past the body box edge for the fallback meeting bound, px; NaN off (shd.edge). */
@@ -572,6 +578,7 @@ public final class ShieldMode {
         // Every gun starts a round at heat 3.0.
         enemyNextFire = (long) Math.ceil(3.0 / coolingRate);
         lastEnemyShot = 0;
+        lastShotUncertain = false;
         lateFire = 0;
         dodgeSide = 0;
         enemyMoved = false;
@@ -775,6 +782,7 @@ public final class ShieldMode {
             crossv = onList && !cross && cfg.get(Knob.SHD_CROSSV, 0) > 0;
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
+            lateAim = onList && cfg.on(Knob.SHD_LATE_AIM, false);
             lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
             edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
             edgeNow = false;
@@ -897,6 +905,10 @@ public final class ShieldMode {
      */
     public void onEnemyShot(long fireTime, double power, boolean uncertain) {
         if (!listed) return;
+        // SHIELD-61: how many ticks after its gun was cool the shot came; a robot that skipped turns fires the aim
+        // it worked out that many ticks earlier.
+        long late = lastShotUncertain ? 0 : fireTime - enemyNextFire;
+        lastShotUncertain = uncertain;
         // SHIELD-49: a shot two or more ticks after the enemy's gun was cool.
         if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) {
             lateFire = fireTime;
@@ -939,6 +951,10 @@ public final class ShieldMode {
                 before = b2;
                 gap = 0;
             }
+        }
+        if (lateAim && !uncertain && late >= 1 && late <= LATE_AIM_MAX) {
+            int staleSlot = scanSlotAtOrBefore(fireTime - 1 - late);
+            if (staleSlot >= 0 && scanTime[staleSlot] == fireTime - 1 - late) before = scan[staleSlot];
         }
         if (gap > 0) {
             at[2] += Math.sin(at[4]) * at[5] * gap;

@@ -65,8 +65,49 @@ final class TeamDodge {
      */
     private final Map<EnemyShot, MinimumRiskMovement.Wave> profiles = new LinkedHashMap<>();
 
+    /** TMODE-75: the profile records of the ticks since the last drain (only filled while {@link TeamModes#LOG_PROFILES} is on). */
+    private final List<String> probe = new ArrayList<>();
+    /** TMODE-75: ticks between two records of one shot. */
+    private static final int PROBE_EVERY = 12;
+    private final Map<String, Long> probed = new java.util.HashMap<>();
+
     TeamDodge(BattleField field) {
         this.field = field;
+    }
+
+    /** TMODE-75: the profile records made since the last call, oldest first, and clears them. */
+    List<String> drainProbe() {
+        if (probe.isEmpty()) return java.util.Collections.emptyList();
+        List<String> out = new ArrayList<>(probe);
+        probe.clear();
+        return out;
+    }
+
+    /**
+     * TMODE-75: one record for a shot's profile, {@code PR,fireTime,shooter,x,y,power,aimed,heading:share;...,meX,meY}, or
+     * {@code -} for the headings when the shot was meant for others. Read offline against the truth bullet's heading.
+     */
+    private void logProfile(EnemyShot s, MinimumRiskMovement.Wave w, Point2D.Double me, long now) {
+        // The dodge profiles a shot again every tick it is in flight; one record every PROBE_EVERY ticks keeps the log small.
+        String key = s.shooter + '@' + s.fireTime + '@' + Math.round(s.source.x) + '@' + Math.round(s.source.y);
+        Long last = probed.get(key);
+        if (last != null && now - last < PROBE_EVERY) return;
+        probed.put(key, now);
+        StringBuilder b = new StringBuilder("PR,").append(s.fireTime).append(',')
+            .append(TeamModes.key(s.shooter)).append(',')
+            .append(Math.round(s.source.x)).append(',').append(Math.round(s.source.y)).append(',')
+            .append(String.format(java.util.Locale.ROOT, "%.2f", s.power)).append(',');
+        if (w == null) {
+            b.append("0,-");
+        } else {
+            b.append(String.format(java.util.Locale.ROOT, "%.3f", w.aimed)).append(',');
+            for (int i = 0; i < w.headings.length; i++) {
+                if (i > 0) b.append(';');
+                b.append(String.format(java.util.Locale.ROOT, "%.4f:%.3f", w.headings[i], w.shares[i]));
+            }
+        }
+        b.append(',').append(Math.round(me.x)).append(',').append(Math.round(me.y));
+        probe.add(b.toString());
     }
 
     AimExperts experts() {
@@ -75,6 +116,7 @@ final class TeamDodge {
 
     void newRound() {
         profiles.clear();
+        probed.clear();
     }
 
     /**
@@ -93,7 +135,9 @@ final class TeamDodge {
         for (EnemyShot s : shots) {
             live.put(s, Boolean.TRUE);
             if (profiles.containsKey(s)) continue;
-            profiles.put(s, maker.apply(s));
+            MinimumRiskMovement.Wave made = maker.apply(s);
+            profiles.put(s, made);
+            if (TeamModes.LOG_PROFILES) logProfile(s, made, me, now);
         }
         for (Iterator<Map.Entry<EnemyShot, MinimumRiskMovement.Wave>> it = profiles.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<EnemyShot, MinimumRiskMovement.Wave> e = it.next();

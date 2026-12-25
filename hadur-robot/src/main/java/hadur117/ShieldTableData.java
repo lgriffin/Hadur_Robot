@@ -853,6 +853,8 @@ final class ShieldTableData {
             // pc-locks round 90 (BENCH-458, PR #2057): 48 fresh PC seeds at the live turn time; cloud lock held first
             "apv.NanoLauLectrikTheCannibal 1.1", // +3.75 (95% low end +2.31)
             "nz.jdc.micro.HedgehogP 1.2",    // +2.51 (95% low end +1.34)
+            // pc-yield-dh (BENCH-549, PR #2649): with the 90 / 160 px line in configs(); 24 PC seeds at the live turn time; cloud lock held first
+            "jekl.DarkHallow .90.9",         // +1.18 (95% low end +0.03)
         };
     }
 
@@ -2572,6 +2574,8 @@ final class ShieldTableData {
             "mov.ref-pow=1 synnalagma.NeuralPremier 0.51", // +1.4
             // pc-lines3-a (BENCH-538, PR #2588): the same line on LittleBlackBook 1.0; 24 PC seeds over master and its A/A copy, 95% low +0.09 / +0.15.
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mld.jdc.nano.LittleBlackBook 1.0", // +0.7
+            // pc-yield-dh (BENCH-549, PR #2649): the close-range yield at 90 / 160 px on DarkHallow (it is on closeYields() too); 24 PC seeds over master and its A/A copy, 95% low +0.03 / +0.05, 16.3 skipped turns a battle.
+            "shd.yield-near=90,shd.yield-back=160 jekl.DarkHallow .90.9", // +1.2
         };
     }
 }
