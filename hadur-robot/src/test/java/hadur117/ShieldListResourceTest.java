@@ -353,12 +353,14 @@ class ShieldListResourceTest {
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("doka.Test 1.0"), "doka.Test line parses whole");
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("krzysiek.robbo2.Robbo 1.0.0"), "Robbo line parses whole");
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("tango.Recrimpo 2.51"), "Recrimpo line parses whole");
-        // GHOST-1: the wall-bump drive is on for BeepBoop 2.0 and NeuroVortex 1.0 and for no other robot the table names.
+        // GHOST-1: the wall-bump drive is on for BeepBoop 2.0 and for no other robot the table names.
         assertTrue(list.configFor("kc.mega.BeepBoop 2.0").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "BeepBoop 2.0 plays the drive");
-        assertTrue(list.configFor("stelo.NeuroVortex 1.0").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "NeuroVortex 1.0 plays the drive");
+        // NeuroVortex 1.3 on counts a shot hidden in a wall hit: the line plays the reference pair instead, for every version.
+        assertTrue(!list.configFor("stelo.NeuroVortex 1.3").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "NeuroVortex does not play the drive");
+        assertTrue(list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.MOV_REF_AIM, false), "NeuroVortex plays the reference pair");
         for (String c : ShieldTableData.configs()) {
             String name = c.substring(c.indexOf(' ') + 1);
-            if (!name.equals("kc.mega.BeepBoop 2.0") && !name.equals("stelo.NeuroVortex 1.0")) {
+            if (!name.equals("kc.mega.BeepBoop 2.0")) {
                 assertTrue(!list.configFor(name).on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), name + " does not play the drive");
             }
         }

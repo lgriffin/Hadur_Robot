@@ -2112,8 +2112,9 @@ final class ShieldTableData {
             "shd.stay=2000 cuoq.Kakera 1.0", // +1.8
             // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
-            // cloud lock (ledger C8): the same drive on NeuroVortex 1.0, whose duel engine follows the same design; 12 fresh seeds, 71.0 against 27.7, +43.4 over master (low end +41.5) and +46.5 over its A/A copy (low +44.1); a PC confirm at the live turn time is owed
-            "mov.ghost=1 stelo.NeuroVortex 1.0", // +43.4
+            // cloud locks (ledger C8): the reference pair on NeuroVortex, whose 1.3 counts a shot hidden in a wall hit and so beats the wall-bump drive (0.2 against 28);
+            // 1.3, 12 fresh seeds twice: +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4), then +10.6 (low +8.5); 1.4: +10.2 (low +6.1) and +8.3 over its A/A copy (low +4.1)
+            "mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4", // +10.6
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
             // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
