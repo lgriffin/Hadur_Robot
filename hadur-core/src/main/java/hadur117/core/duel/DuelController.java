@@ -662,6 +662,12 @@ public final class DuelController {
     public void newRound(int round, RoundStats stats) {
         if (teamEndOn) teamEnd(false, 0, 0);
         this.round = round;
+        // GUN-44: the bait pays only against a shield that reads it; with no shielder found by the end of the
+        // first round, the gun goes back to its own aim and power for the rest of the battle.
+        if (baitOn && round >= 1 && !shieldDetector.shielded()) {
+            baitOn = false;
+            baitDropped = true;
+        }
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
@@ -1565,6 +1571,8 @@ public final class DuelController {
     private int idleLine = 0;
     /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
     private boolean baitOn = false;
+    /** GUN-44: set for the battle once a round has passed without the enemy found shooting our bullets down. */
+    private boolean baitDropped = false;
     private double idlePower = 1.5;
 
     /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
@@ -2460,7 +2468,7 @@ public final class DuelController {
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
-        baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false);
+        baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
