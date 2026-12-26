@@ -567,6 +567,8 @@ public class MeleeController {
         // MGUN-5: the energy table's power stands whatever the posture; the posture shapes
         // where Hadur goes, never whether or how hard it fires.
         double power = Math.min(aim.power, MeleeEnergyPolicy.killPower(target.energy));
+        // TMODE-79: the opening-power floor, never above the kill power.
+        power = TeamModes.openingPower(modes, s.time, power, MeleeEnergyPolicy.killPower(target.energy));
         boolean hold = target.age(s.time) > MAX_FIRE_AGE
             || s.energy < MeleeEnergyPolicy.MIN_OWN_ENERGY
             || s.energy <= power + 0.1;

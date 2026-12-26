@@ -124,8 +124,21 @@ public final class TeamModes {
          * than CLOSE's, for a team whose guns gain little at that range while ours gain much. Only
          * through the table, per team (DemoniacNimrods). Means nothing without HUNT.
          */
-        NEAR
+        NEAR,
+        /**
+         * TMODE-79, opening power: for the first {@link #OPEN_POWER_TICKS} ticks of a round the member's
+         * fire power is at least {@link #OPEN_POWER}. Only through the table and only where {@link #OPEN_POWER_ON}
+         * is set (ablation tmopenpow): AlephTeam, CombatTeam and ShadowTeam, whose early shots are heavier than ours.
+         */
+        OPENPOW
     }
+
+    /** TMODE-79: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
+    public static final boolean OPEN_POWER_ON = false;
+    /** TMODE-79: the power floor of the opening. */
+    public static final double OPEN_POWER = 2.3;
+    /** TMODE-79: ticks of a round the opening-power floor holds. */
+    public static final long OPEN_POWER_TICKS = 300;
 
     /**
      * Ablation switches: the mode for every team the table does not name. MATEFIRE is on in
@@ -253,6 +266,12 @@ public final class TeamModes {
         return FORCE_FITTED ? FITTED.get(key(shooter)) : null;
     }
 
+    /** TMODE-79: {@code power} raised to the opening floor while OPENPOW plays and the round is young, never above {@code killPower}. */
+    static double openingPower(Set<Mode> modes, long time, double power, double killPower) {
+        if (!modes.contains(Mode.OPENPOW) || time >= OPEN_POWER_TICKS) return power;
+        return Math.min(Math.max(power, OPEN_POWER), killPower);
+    }
+
     /** No modes: today's team movement. */
     public static final Set<Mode> NONE = Collections.unmodifiableSet(EnumSet.noneOf(Mode.class));
 
@@ -326,6 +345,13 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+        if (OPEN_POWER_ON) {
+            for (String k : new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"}) {
+                EnumSet<Mode> m = EnumSet.copyOf(t.get(k));
+                m.add(Mode.OPENPOW);
+                t.put(k, Collections.unmodifiableSet(m));
+            }
+        }
         return Collections.unmodifiableMap(t);
     }
 
