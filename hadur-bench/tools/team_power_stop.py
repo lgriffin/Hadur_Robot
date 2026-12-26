@@ -10,14 +10,16 @@ bucket=collections.defaultdict(lambda: collections.defaultdict(lambda:[0,0.0]))
 for d in sorted(glob.glob(root+'/battles/*')):
     p=d+'/bullets.log'
     if not os.path.exists(p): continue
-    team=os.path.basename(d).rsplit('-',1)[0]
-    fires={}; aimed={}; shots=collections.Counter(); hits=collections.Counter()
+    name=os.path.basename(d)
+    if name.endswith('-baseline'): name=name[:-len('-baseline')]
+    team=name.rsplit('-',1)[0]
+    mine=set(); fires={}; aimed={}; shots=collections.Counter(); hits=collections.Counter()
     for ln in open(p):
         f=ln.rstrip('\n').split(',')
         if len(f)<6: continue
         rnd,t,k,i=f[0],f[1],f[2],f[3]
         if k=='F':
-            owner=f[4]; ours=owner.startswith('hadur117.')
+            owner=f[4]; ours=f[9]=='-' if len(f)>9 else False  # our bullets carry '-' in the members field; an enemy bullet lists our members
             fires[i]=(ours,owner,float(f[5]))
             r=res[team]
             if ours: r['our_f']+=1
@@ -25,6 +27,7 @@ for d in sorted(glob.glob(root+'/battles/*')):
                 r['their_f']+=1
                 x,y,h=float(f[6]),float(f[7]),float(f[8]); pw=float(f[5])
                 if f[9]!='-':
+                    mine.update(m.split(':')[0] for m in f[9].split(';'))
                     best=None
                     for m in f[9].split(';'):
                         a=m.split(':')
@@ -43,8 +46,8 @@ for d in sorted(glob.glob(root+'/battles/*')):
                         shots[best[1]]+=1
         elif k=='H':
             if i in fires and not fires[i][0] and i in aimed and aimed[i]==f[5]: hits[aimed[i]]+=1
-            if i in fires and not fires[i][0]: res[team]['their_h']+=1
-            elif i in fires: res[team]['our_h']+=1
+            if i in fires and not fires[i][0] and f[5] in mine: res[team]['their_h']+=1
+            elif i in fires and fires[i][0] and f[5] not in mine: res[team]['our_h']+=1
         elif k=='X':
             if i in fires:
                 res[team]['our_x' if fires[i][0] else 'their_x']+=1
