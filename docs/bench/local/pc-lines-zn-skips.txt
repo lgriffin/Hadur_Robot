@@ -1,0 +1,6 @@
+aa v fullsail.TimbotNoPrediction 1.0 skips 14.5 a battle (limit 60: PASS)
+aa v grybgoofy.GoofyBot 0.10 skips 15.4 a battle (limit 60: PASS)
+c v fullsail.TimbotNoPrediction 1.0 skips 15.3 a battle (limit 60: PASS)
+c v grybgoofy.GoofyBot 0.10 skips 15.2 a battle (limit 60: PASS)
+ln v fullsail.TimbotNoPrediction 1.0 skips 18.4 a battle (limit 60: PASS)
+ln v grybgoofy.GoofyBot 0.10 skips 16.2 a battle (limit 60: PASS)
