@@ -82,7 +82,38 @@ public final class MeleeEnergyPolicy {
     static final double SMOOTH_ALWAYS_SHARE = 6.0;
     static final double SMOOTH_FAR_SHARE = 15.0;
 
+    /**
+     * MGUN-50 (off): a power floor with exactly two opponents alive. There the table is the duel's
+     * mirror (a far shot powers down with own energy and every shot is capped by the energy lead),
+     * which fires a mean power of 0.9 at 3 alive against 1.4 for the melee leader, who deals twice
+     * the damage in that stretch. Off a team, a shot that is not a finisher is raised to
+     * {@link #TWO_LEFT_POWER} (or what kills the target, or a sixth of own energy), with
+     * {@link #TWO_LEFT_ENERGY} or more own energy; a hold stands and it never lowers a power. The floor
+     * is deliberately not held to the energy-lead cap (a shot at the floor can spend a narrow lead: the
+     * melee leader has no such cap), and it is applied before MGUN-30's smooth power, which replaces it
+     * when both are on, so the two are not used together.
+     */
+    public static final boolean TWO_LEFT_FLOOR = false;
+    static final double TWO_LEFT_POWER = 1.5;
+    static final double TWO_LEFT_ENERGY = 20.0;
+    static final double TWO_LEFT_SHARE = 6.0;
+
     private MeleeEnergyPolicy() {}
+
+    /** MGUN-50 with its constants. */
+    public static double twoLeftFloor(double p, double ownEnergy, double targetEnergy, int others) {
+        return twoLeftFloor(p, ownEnergy, targetEnergy, others, TWO_LEFT_FLOOR, TWO_LEFT_POWER, TWO_LEFT_ENERGY);
+    }
+
+    /** MGUN-50: {@code p} raised to {@code power} where the switch is {@code on}, exactly two opponents are alive and the target is not a finisher. */
+    static double twoLeftFloor(double p, double ownEnergy, double targetEnergy, int others, boolean on,
+                               double power, double minEnergy) {
+        if (!on || p <= 0 || others != 2 || ownEnergy < minEnergy || targetEnergy <= FINISHER_ENERGY) {
+            return p;
+        }
+        double q = Math.min(Math.min(power, killPower(targetEnergy)), ownEnergy / TWO_LEFT_SHARE);
+        return Math.max(p, q);
+    }
 
     /** The power to fire at a target {@code distance} away with {@code targetEnergy}, or 0 to hold. */
     public static double power(double distance, double ownEnergy, double targetEnergy, int others) {
