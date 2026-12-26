@@ -221,6 +221,63 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-45")
+    @DisplayName("over its floor the bait shoots at the spend power, at or under it the least power, and the knobs keep their ranges")
+    void baitSpendsDownToItsFloor() {
+        String line = "config: gun.bait=1,gun.bait-floor=90,gun.bait-spend=1 a.B";
+        assertEquals(1.0, baitTrace(line, 100)[0][1], 1e-9, "over the floor every bait shot spends");
+        assertEquals(0.1, baitTrace(line, 85)[0][1], 1e-9, "at or under the floor the bait is back at the least power");
+        assertEquals(0.1, baitTrace("config: gun.bait=1 a.B", 100)[0][1], 1e-9, "no floor, no spend");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-floor=90,gun.bait-spend=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-floor=101"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-spend=0.05"), "under the range");
+    }
+
+    @Test
+    @Tag("GUN-46")
+    @DisplayName("dumped spend shots wait out the first round's trial; a quiet spell at the floor lays the next shots off the line; the knobs keep their ranges")
+    void baitDumpsWideAndPokesAfterAQuietSpell() {
+        String spend = "gun.bait=1,gun.bait-floor=90,gun.bait-spend=1";
+        double[][] dumped = baitTrace("config: " + spend + ",gun.bait-dump=1 a.B", 100);
+        assertEquals(0.1, dumped[0][0], 1e-9, "no spend shot in the first round's trial");
+        assertEquals(1.0, dumped[0][1], 1e-9, "spend shots once the trial is over");
+        double[][] plain = baitTrace("config: " + spend + " a.B", 85);
+        double[][] poked = baitTrace("config: " + spend + ",gun.bait-poke=300 a.B", 85);
+        for (int t = 1; t <= 300; t++) {
+            assertEquals(plain[1][t], poked[1][t], 1e-12, "no poke before the quiet spell ends, tick " + t);
+        }
+        boolean moved = false;
+        for (int t = 302; t < 600; t++) moved |= Math.abs(plain[1][t] - poked[1][t]) > 1e-6;
+        assertTrue(moved, "past the quiet spell the gun is laid off the line");
+        assertEquals(0.1, poked[0][1], 1e-9, "pokes go at the least power");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-poke=300,gun.bait-dump=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-poke=2001"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-dump=2"), "over the range");
+    }
+
+    /**
+     * One first round with the bait's bullets all shot down, at a fixed energy: [0][0] most power fired to tick 40,
+     * [0][1] most power fired after tick 60, [1][t] the gun turn ordered at tick t.
+     */
+    private static double[][] baitTrace(String line, double energy) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of(line)));
+        double[][] out = {new double[2], new double[601]};
+        core.newRound(0);
+        for (long t = 1; t <= 600; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 0, 0));
+            if (t > 30 && t % 2 == 0) events.add(new BotEvent.BulletHitBullet(0.1, 400, 300, 0.1));
+            BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, energy, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+            out[1][(int) t] = o.gunTurn();
+            if (Double.isNaN(o.firePower())) continue;
+            if (t <= 40) out[0][0] = Math.max(out[0][0], o.firePower());
+            if (t > 60) out[0][1] = Math.max(out[0][1], o.firePower());
+        }
+        return out;
+    }
+
+    @Test
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {
