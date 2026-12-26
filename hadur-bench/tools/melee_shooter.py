@@ -4,6 +4,12 @@ melee_states.py keys its tables by the robot aimed at (how often a robot is hit)
 the shots a robot fired in the crowd (three or more alive), the distance to the robot it aimed at on the firing turn,
 whether the bullet hit that robot (or any robot), and the damage dealt, in distance bands.
 
+Limits: a crowd here is three or more robots alive (the per-round bullet log counts five or more, so the two are not
+the same shots); the bands hold only shots aimed within 25 degrees of a robot, and the shots outside that cutoff are
+counted in the "unaimed" columns; a hit is inferred from the victim's energy falling by the bullet's full damage, so a
+lethal hit on a robot with less energy than that, or a hit on a turn the victim also gains energy back, is missed, and a
+bullet that meets another bullet beside a robot that was hit by a third shot can be credited with that hit.
+
 Usage: python3 tools/melee_shooter.py RUN [RUN...] [--ours hadur117.Hadur] --out report.md
 """
 import argparse
@@ -60,6 +66,8 @@ def battle(path, stats):
                 s = stats[base(b[0])]
                 s["shots"] += 1
                 s["shots b%d" % band(shot["aim"][1])] += 1
+            elif crowd:
+                stats[base(b[0])]["unaimed shots"] += 1
         alive_then = {r[0] for r in alive}
         for key in list(live):
             gone = [shot for shot in live[key] if not any(shot is s for s in seen[key])]
@@ -67,7 +75,7 @@ def battle(path, stats):
             if not live[key]:
                 del live[key]
             for shot in gone:
-                if not shot["crowd"] or not shot["aim"]:
+                if not shot["crowd"]:
                     continue
                 owner, heading, power = key
                 speed = 20.0 - 3.0 * power
@@ -83,6 +91,9 @@ def battle(path, stats):
                 if victim is None:
                     continue
                 s = stats[base(owner)]
+                if not shot["aim"]:
+                    s["unaimed hits"] += 1
+                    continue
                 b = band(shot["aim"][1])
                 s["damage b%d" % b] += damage(power)
                 s["hits b%d" % b] += 1
@@ -94,7 +105,7 @@ def battle(path, stats):
 def report(stats, ours, out, min_shots):
     lines = ["# Hit rate of a robot's own crowd shots by the distance to the robot aimed at", "",
              "Share of shots that hit any robot, shots counted in (), and damage a shot.", "",
-             "| Shooter | " + " | ".join(LABELS) + " |", "|---|" + "---:|" * len(LABELS)]
+             "| Shooter | " + " | ".join(LABELS) + " | Unaimed (hit rate) |", "|---|" + "---:|" * (len(LABELS) + 1)]
     for n in sorted(stats, key=lambda n: (n != ours, -stats[n]["shots"])):
         s = stats[n]
         if s["shots"] < min_shots:
@@ -103,6 +114,8 @@ def report(stats, ours, out, min_shots):
         for i in range(len(LABELS)):
             k = s["shots b%d" % i]
             cells.append("%.1f%% (%d), %.2f" % (100.0 * s["hits b%d" % i] / k, k, s["damage b%d" % i] / k) if k >= 100 else "- (%d)" % k)
+        u = s["unaimed shots"]
+        cells.append("%d (%.1f%%)" % (u, 100.0 * s["unaimed hits"] / u) if u else "0")
         lines.append("| %s | %s |" % (n, " | ".join(cells)))
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
