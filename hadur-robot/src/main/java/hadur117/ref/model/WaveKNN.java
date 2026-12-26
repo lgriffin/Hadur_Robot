@@ -72,6 +72,28 @@ public class WaveKNN<T> {
     tree.addPoint(embed(w), value);
   }
 
+  /**
+   * REF-29: how many points the store holds.
+   *
+   * @return the tree's size
+   */
+  public int size() {
+    return tree.size();
+  }
+
+  /**
+   * REF-29: adds a point by the embedding it was stored under.
+   *
+   * @param embedding the point, as {@link #embed} gave it when it was recorded
+   * @param value the value stored with it
+   * @return false when the embedding is not this store's width, and nothing is added
+   */
+  public boolean addEmbedded(double[] embedding, T value) {
+    if (embedding.length != features.length) return false;
+    tree.addPoint(embedding, value);
+    return true;
+  }
+
   public List<Entry<T>> getNeighbors(WaveWithFeatures w) {
     return tree.nearestNeighbor(embed(w), getNumNeighbors(), false);
   }
