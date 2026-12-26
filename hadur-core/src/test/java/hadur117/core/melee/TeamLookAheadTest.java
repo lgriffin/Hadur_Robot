@@ -36,6 +36,9 @@ class TeamLookAheadTest {
         double far = MinimumRiskMovement.waveDamage(inLine, 0, waves, MinimumRiskMovement.TEAM_WAVE_TICKS);
         double off = MinimumRiskMovement.waveDamage(aside, 0, waves, MinimumRiskMovement.TEAM_WAVE_TICKS);
         assertTrue(far > 0, "in line " + far);
+        // The straight-line form (a drive without momentum) takes the same look-ahead.
+        assertEquals(0.0, MinimumRiskMovement.waveDamage(pt(600, 600), pt(600, 600), 0, waves), 0.0);
+        assertTrue(MinimumRiskMovement.waveDamage(pt(600, 600), pt(600, 600), 0, waves, MinimumRiskMovement.TEAM_WAVE_TICKS) > 0);
         assertTrue(off < 0.2 * far, "aside " + off + " v in line " + far);
     }
 

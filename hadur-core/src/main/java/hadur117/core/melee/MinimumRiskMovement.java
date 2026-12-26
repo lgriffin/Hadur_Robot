@@ -1126,7 +1126,7 @@ public class MinimumRiskMovement {
             // TMODE-79: on a team with the look-ahead on, the drive is priced against the waves of the next TEAM_WAVE_TICKS.
             int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
             double[][] path = v.momentum ? drivePath(v, p, Math.max(look, TeamRisk.PATH_TICKS)) : null;
-            damage[k] = path != null ? waveDamage(path, v.now, waves, look) : waveDamage(v.me, p, v.now, waves);
+            damage[k] = path != null ? waveDamage(path, v.now, waves, look) : waveDamage(v.me, p, v.now, waves, look);
             if (twoLeg && path == null && !waves.isEmpty()) {
                 double[] second = new double[1];
                 damage[k] = twoLegDamage(v, p, r[k], waves, second);
@@ -1230,11 +1230,16 @@ public class MinimumRiskMovement {
      * {@link #WAVE_TICKS} ticks. Each wave counts once, on the tick its front crosses the box.
      */
     static double waveDamage(Point2D.Double me, Point2D.Double to, long now, List<Wave> waves) {
+        return waveDamage(me, to, now, waves, WAVE_TICKS);
+    }
+
+    /** TMODE-79: as above, over {@code ticks} ticks. */
+    static double waveDamage(Point2D.Double me, Point2D.Double to, long now, List<Wave> waves, int ticks) {
         if (waves.isEmpty()) return 0;
         boolean[] done = new boolean[waves.size()];
         double total = 0;
         double x = me.x, y = me.y, speed = 0;
-        for (int t = 1; t <= WAVE_TICKS; t++) {
+        for (int t = 1; t <= ticks; t++) {
             double left = Math.hypot(to.x - x, to.y - y);
             if (left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
