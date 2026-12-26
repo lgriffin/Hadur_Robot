@@ -1109,7 +1109,7 @@ public final class ShieldMode {
         hitsThisRound++;
         if (!predicted) unpredictedThisRound++;
         crossTaken += Rules.getBulletDamage(power);
-        if (crossTaken > stayDamage) {
+        if (crossTaken > stayDamage && !noExit) {
             leaveBattle(time, "damage");
             return;
         }
