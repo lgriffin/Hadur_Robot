@@ -311,9 +311,10 @@ public final class EnergyLedger {
         boolean shot = isShot(corrected);
         // WAVE-3: a wall hit was inferred on the same interval as a shot-sized remainder, so
         // the split between the two is a guess; clamp to the nearest legal power and flag it.
-        // WAVE-6: a drop over 3.0 can only be a wall hit and a shot together, so that split is
-        // read as sure (surfed at full weight).
-        boolean uncertain = shot && wall > 0 && explained <= MAX_SHOT + EPSILON;
+        // WAVE-6: from 2 px/tick or slower a drop over 3.0 can only be a step into the wall and a
+        // shot together, so that split is read as sure (surfed at full weight).
+        boolean slowStep = Math.abs(lastVelocity) <= Rules.DECELERATION && explained > MAX_SHOT + EPSILON;
+        boolean uncertain = shot && wall > 0 && !slowStep;
         if (uncertain) corrected = Math.max(MIN_SHOT, Math.min(MAX_SHOT, corrected));
         double guess = uncertain ? guessPower(explained, lastVelocity, elapsed, corrected) : corrected;
         if (shot && !uncertain) lastSurePower = corrected;
