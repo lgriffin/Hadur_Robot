@@ -55,16 +55,27 @@ public final class RefSeed {
   }
 
   /**
-   * Adds the shipped points to the stores built last, once for that set.
+   * Adds the shipped points to the stores built last, once for that set, when they were recorded against this
+   * opponent; against any other robot nothing is added.
    *
-   * @param record true to record the hits that follow, for {@link #recorded}
+   * @param opponent the opponent's name, with or without its version
    * @return the points added by this call, 0 on every call after the first
    */
-  public static int load(boolean record) {
+  public static int load(String opponent) {
     if (loaded) return 0;
     loaded = true;
-    recording = record;
+    if (opponent == null || !opponent.startsWith(RefSeedData.ROBOT)) return 0;
     return load(shipped(), STORES);
+  }
+
+  /**
+   * Turns the recorder on or off; set every turn from the current opponent's line, so a change of opponent
+   * changes it.
+   *
+   * @param on true while hits are to be recorded for {@link #recorded}
+   */
+  public static void setRecording(boolean on) {
+    recording = on;
   }
 
   /** Adds each store's points in the order given; a point of another width is left out. */
@@ -85,7 +96,7 @@ public final class RefSeed {
   /**
    * Whether hits are being recorded.
    *
-   * @return true after {@link #load} was asked to record
+   * @return true while {@link #setRecording} has it on
    */
   public static boolean recording() {
     return recording;
@@ -161,6 +172,11 @@ public final class RefSeed {
       return Collections.emptyMap();
     }
     return points;
+  }
+
+  /** Decodes the shipped set ahead of the turn that loads it. */
+  public static void warm() {
+    shipped();
   }
 
   /** The shipped points by store, read once. */

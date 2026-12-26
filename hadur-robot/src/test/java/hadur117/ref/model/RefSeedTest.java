@@ -73,12 +73,18 @@ class RefSeedTest {
         WaveKNN<Double> flat = store(5);
         RefSeed.register("Simple", fed);
         RefSeed.register("FlattenerSimple", flat);
-        int added = RefSeed.load(false);
+        int added = RefSeed.load("nn.PokerFace 1.9.1");
         assertEquals(RefSeed.shipped().get("Simple").size(), added, "only the registered hit-fed store is loaded");
         assertEquals(added, fed.size());
         assertEquals(0, flat.size(), "a wave-fed store takes none");
-        assertEquals(0, RefSeed.load(false), "a second call adds nothing");
+        assertEquals(0, RefSeed.load("nn.PokerFace 1.9.1"), "a second call adds nothing");
         assertEquals(added, fed.size());
+
+        RefSeed.reset();
+        WaveKNN<Double> other = store(5);
+        RefSeed.register("Simple", other);
+        assertEquals(0, RefSeed.load("a.Other 1.0"), "the set is one robot's: another robot's line adds nothing");
+        assertEquals(0, other.size());
     }
 
     @Test
@@ -97,18 +103,19 @@ class RefSeedTest {
     }
 
     @Test
-    @DisplayName("hits are recorded only after a load that asks for it, up to the cap a store, and read back")
+    @DisplayName("hits are recorded only while the recorder is on, up to the cap a store, and read back")
     void recorder() {
         RefSeed.record("Simple", new double[] {1, 2}, 0.5);
         assertEquals(0, RefSeed.recorded().length, "nothing before the load asks for it");
-        RefSeed.load(false);
+        RefSeed.load("nn.PokerFace 1.9.1");
         RefSeed.record("Simple", new double[] {1, 2}, 0.5);
         assertEquals(0, RefSeed.recorded().length, "value 1 records nothing");
-        RefSeed.reset();
-        RefSeed.load(true);
+        RefSeed.setRecording(true);
         assertTrue(RefSeed.recording());
         for (int i = 0; i < RefSeed.RECORD_CAP + 20; i++) RefSeed.record("Simple", new double[] {i, 2}, 0.5);
         RefSeed.record("FlattenerSimple", new double[] {1, 2}, 0.5);
+        RefSeed.setRecording(false);
+        RefSeed.record("Thorn", new double[] {1, 2}, 0.5);
         Map<String, List<float[]>> read = RefSeed.decode(RefSeed.recorded());
         assertEquals(List.of("Simple"), new ArrayList<>(read.keySet()));
         assertEquals(RefSeed.RECORD_CAP, read.get("Simple").size());

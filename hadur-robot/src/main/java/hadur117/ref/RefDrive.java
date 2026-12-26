@@ -325,7 +325,8 @@ public final class RefDrive {
             startRound(bot);
         }
         // REF-29: once per built set, on the first turn the opponent's line is known.
-        if (seedMode > 0) RefSeed.load(seedMode >= 2);
+        if (seedMode > 0 && lastScan != null) RefSeed.load(lastScan.getName());
+        RefSeed.setRecording(seedMode >= 2);
         if (gs == null || lastScan == null || hasDied) {
             pendingShot = null;
             return;
@@ -412,6 +413,8 @@ public final class RefDrive {
         lastScan = null;
         try {
             build(bot);
+            // REF-29: the shipped set is decoded here, before the first turn, so a load costs that turn only the adds.
+            RefSeed.warm();
             spare = true;
             return null;
         } catch (RuntimeException ex) {
