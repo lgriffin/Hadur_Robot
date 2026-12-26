@@ -1,0 +1,4 @@
+# pc-nv16 (BENCH-571) arms: c and aa are two A/A copies of master with the earlier NeuroVortex line (plans/nv16-old.cfg: the bait, then the reference pair at its own power); nt is master (the bait, then the pair at the ported power).
+c | hadur117.Hadur 3.27.1oc | bisect/hadur117.Hadur_3.27.1oc.jar
+aa | hadur117.Hadur 3.27.1oa | bisect/hadur117.Hadur_3.27.1oa.jar
+nt | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
