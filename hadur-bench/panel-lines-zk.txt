@@ -1,0 +1,2 @@
+# BENCH-567 pc-lines-zk: the robot of the card, in fetch-opponents set form (name | role | jar).
+timmit.mini.TimVA 0.43 | lineszk | timmit.mini.TimVA_0.43.jar
