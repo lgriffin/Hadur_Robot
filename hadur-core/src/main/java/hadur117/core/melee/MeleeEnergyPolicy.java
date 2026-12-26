@@ -88,7 +88,10 @@ public final class MeleeEnergyPolicy {
      * which fires a mean power of 0.9 at 3 alive against 1.4 for the melee leader, who deals twice
      * the damage in that stretch. Off a team, a shot that is not a finisher is raised to
      * {@link #TWO_LEFT_POWER} (or what kills the target, or a sixth of own energy), with
-     * {@link #TWO_LEFT_ENERGY} or more own energy; a hold stands and it never lowers a power.
+     * {@link #TWO_LEFT_ENERGY} or more own energy; a hold stands and it never lowers a power. The floor
+     * is deliberately not held to the energy-lead cap (a shot at the floor can spend a narrow lead: the
+     * melee leader has no such cap), and it is applied before MGUN-30's smooth power, which replaces it
+     * when both are on, so the two are not used together.
      */
     public static final boolean TWO_LEFT_FLOOR = false;
     static final double TWO_LEFT_POWER = 1.5;
