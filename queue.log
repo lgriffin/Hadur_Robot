@@ -13,3 +13,9 @@
 01:12:53 progress tcaa: 36/576 (6%) battles, 350/h, ETA 1.5 h, 0 failed, skips 2.9/battle (last 100)
 01:43:13 progress tcaa: 206/576 (36%) battles, 339/h, ETA 1.1 h, 0 failed, skips 3.5/battle (last 100)
 02:13:32 progress tcaa: 464/576 (81%) battles, 417/h, ETA 16 min, 0 failed, skips 3.2/battle (last 100)
+02:31:03 tcaa exit=0 in 5059 s
+02:31:03 start tcgate
+02:31:05 tcgate exit=0 in 1 s
+02:31:05 start tcpr
+02:31:13 tcpr exit=0 in 8 s
+02:31:13 ALLDONE
