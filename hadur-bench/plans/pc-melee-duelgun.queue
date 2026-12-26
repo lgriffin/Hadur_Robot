@@ -9,7 +9,7 @@
 #   bb      the A/A copy of master
 #   wk      mendk: k = 200 neighbours for the duel's main gun (set on the hand-off, restored next round)
 #   wm      mendd: the duel's main gun ignores its own data until it holds 20 points
-# 46 census fields x 8 fresh seeds (3440-3447), 35 rounds, 368 battles an arm, paired battle for battle with the mean of aa
+# 46 census fields x 8 fresh seeds (3441-3448), 35 rounds, 368 battles an arm, paired battle for battle with the mean of aa
 # and bb. Verdict: an arm passes against master with the 95% low end above 0 (melee_s0.py screen, --gain 0.1), survival no
 # more than 1 point lower, the 1-30 endgame wins no more than 3 points lower and skips no more than 20% over master's.
 # The card ends in a results PR on claude/pc-melee-duelgun-results whatever the verdict.

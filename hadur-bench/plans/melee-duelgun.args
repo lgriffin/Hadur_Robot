@@ -1,4 +1,4 @@
-# PC card pc-melee-duelgun (MGUN-35 speed sequence and MGUN-34 wall drop with the MGUN-40 flat neighbour search, BENCH-538): master, its A/A copy and mendk, mendd on the 46 census fields x 8 fresh seeds (3440-3447) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: fastprep writes work/melee-duelgun-<arm>.args with @V@ = the robot.release and @A@ = the arm suffix (aa, bb, wk, wm).
+# PC card pc-melee-duelgun (MGUN-35 speed sequence and MGUN-34 wall drop with the MGUN-40 flat neighbour search, BENCH-538): master, its A/A copy and mendk, mendd on the 46 census fields x 8 fresh seeds (3441-3448) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: fastprep writes work/melee-duelgun-<arm>.args with @V@ = the robot.release and @A@ = the arm suffix (aa, bb, wk, wm).
 --suite
 melee-census-317.txt
 --seeds
