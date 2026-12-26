@@ -126,18 +126,18 @@ public final class TeamModes {
          */
         NEAR,
         /**
-         * TMODE-79, opening power: for the first {@link #OPEN_POWER_TICKS} ticks of a round the member's
+         * TMODE-80, opening power: for the first {@link #OPEN_POWER_TICKS} ticks of a round the member's
          * fire power is at least {@link #OPEN_POWER}. Only through the table and only where {@link #OPEN_POWER_ON}
          * is set (ablation tmopenpow): AlephTeam, CombatTeam and ShadowTeam, whose early shots are heavier than ours.
          */
         OPENPOW
     }
 
-    /** TMODE-79: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
+    /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
-    /** TMODE-79: the power floor of the opening. */
+    /** TMODE-80: the power floor of the opening. */
     public static final double OPEN_POWER = 2.3;
-    /** TMODE-79: ticks of a round the opening-power floor holds. */
+    /** TMODE-80: ticks of a round the opening-power floor holds. */
     public static final long OPEN_POWER_TICKS = 300;
 
     /**
@@ -266,7 +266,7 @@ public final class TeamModes {
         return FORCE_FITTED ? FITTED.get(key(shooter)) : null;
     }
 
-    /** TMODE-79: {@code power} raised to the opening floor while OPENPOW plays and the round is young, never above {@code killPower}. */
+    /** TMODE-80: {@code power} raised to the opening floor while OPENPOW plays and the round is young, never above {@code killPower}. */
     static double openingPower(Set<Mode> modes, long time, double power, double killPower) {
         if (!modes.contains(Mode.OPENPOW) || time >= OPEN_POWER_TICKS) return power;
         return Math.min(Math.max(power, OPEN_POWER), killPower);
