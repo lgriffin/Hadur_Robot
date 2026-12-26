@@ -34,6 +34,10 @@ public enum Knob {
     GUN_IDLE_POWER("gun.idle-power", 0.1, 3.0, false),
     /** GUN-44 at 1: the duel gun fires the least power at the line to the enemy every time it can, with no SHIELD-2 offset (off when 0). */
     GUN_BAIT("gun.bait", 0, 1, true),
+    /** GUN-45: while our energy is above this in a round, the bait's shot goes at {@link #GUN_BAIT_SPEND} power, so a shield that drops once the shooter keeps most of its energy stays up (off when 0). */
+    GUN_BAIT_FLOOR("gun.bait-floor", 0, 100, false),
+    /** GUN-45: the bait's shot power above {@link #GUN_BAIT_FLOOR} (1 when not set). */
+    GUN_BAIT_SPEND("gun.bait-spend", 0.1, 3.0, false),
     /** POW-23 at any value: the most the main gun fires once the round has cost {@link #POW_HARD_AT} damage. */
     POW_HARD_CAP("pow.hard-cap", 0.1, 3.0, false),
     /** POW-23: the damage taken in a round before {@link #POW_HARD_CAP} holds (40 when not set). */

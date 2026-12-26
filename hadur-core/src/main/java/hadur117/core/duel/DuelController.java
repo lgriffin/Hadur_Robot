@@ -1062,9 +1062,10 @@ public final class DuelController {
             if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
             else refNoFire = true;
         }
-        // GUN-44: every shot at the least power, whatever the rules above chose.
+        // GUN-44: every shot at the least power, whatever the rules above chose; GUN-45: at the spend power while
+        // our energy is over the floor.
         if (baitOn) {
-            bulletPower = Rules.MIN_BULLET_POWER;
+            bulletPower = baitPower(in.energy());
             refNoFire = false;
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
@@ -1578,6 +1579,16 @@ public final class DuelController {
     private double leadBase = 0.1;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
+    /** GUN-45: our energy above which the bait shoots at the spend power (off when 0). */
+    private double baitFloor = 0;
+    /** GUN-45: the bait's power above the floor. */
+    private double baitSpend = 1.0;
+
+    /** GUN-44, GUN-45: the bait's shot power at our energy. */
+    private double baitPower(double energy) {
+        return baitFloor > 0 && energy > baitFloor ? baitSpend : Rules.MIN_BULLET_POWER;
+    }
+
     /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
     private static final long BAIT_LEARN_TICKS = 400;
     /** GUN-44: the latest resolved bullets the bait is judged on. */
@@ -2510,6 +2521,8 @@ public final class DuelController {
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
         baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
+        baitFloor = c.get(Knob.GUN_BAIT_FLOOR, 0);
+        baitSpend = c.get(Knob.GUN_BAIT_SPEND, 1.0);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -3039,10 +3052,11 @@ public final class DuelController {
         }
         // Recorded with the aim, so the shot fired from it next tick knows whether it carries
         // the offset (the shielded check in fireIfGunTurned).
-        // GUN-44: the line to the enemy, as the shot leaves next tick, with no offset.
+        // GUN-44: the line to the enemy from where we stand as the gun is laid (the bearing a shield reads first,
+        // before it has learnt anything), with no offset.
         if (baitOn) {
-            aimAngle = DiaUtils.absoluteBearing(myNext, lastGunWave.targetLocation);
-            aimedBulletPower = Rules.MIN_BULLET_POWER;
+            aimAngle = DiaUtils.absoluteBearing(in.location(), lastGunWave.targetLocation);
+            aimedBulletPower = baitPower(in.energy());
             aimIsMirror = false;
         }
         aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
