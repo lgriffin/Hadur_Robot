@@ -1590,10 +1590,17 @@ public final class DuelController {
     private long baitDamageTime = 0;
     /** GUN-46: the side the next poke is laid to. */
     private int baitPokeSide = 1;
+    /** GUN-46: spend shots go wide of the enemy, and only once the first round's shield trial is over. */
+    private boolean baitDump = false;
 
     /** GUN-44, GUN-45: the bait's shot power at our energy. */
     private double baitPower(double energy) {
-        return baitFloor > 0 && energy > baitFloor ? baitSpend : Rules.MIN_BULLET_POWER;
+        return baitSpending(energy) ? baitSpend : Rules.MIN_BULLET_POWER;
+    }
+
+    /** GUN-45, GUN-46: whether the bait's next shot spends (over the floor; with dumping, never in the first round's trial). */
+    private boolean baitSpending(double energy) {
+        return baitFloor > 0 && energy > baitFloor && !(baitDump && round == 0 && lastScanTime <= 40);
     }
 
     /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
@@ -2533,6 +2540,7 @@ public final class DuelController {
         baitFloor = c.get(Knob.GUN_BAIT_FLOOR, 0);
         baitSpend = c.get(Knob.GUN_BAIT_SPEND, 1.0);
         baitPoke = (int) c.get(Knob.GUN_BAIT_POKE, 0);
+        baitDump = c.on(Knob.GUN_BAIT_DUMP, false);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -3070,7 +3078,8 @@ public final class DuelController {
             aimIsMirror = false;
             // GUN-46: past the quiet spell, at the floor, a shot laid inside the enemy's body but off the line
             // every predictor of a still robot reads, so it lands and restarts the inactivity count.
-            if (baitPoke > 0 && baitFloor > 0 && in.energy() <= baitFloor && in.time() - baitDamageTime > baitPoke) {
+            if (baitDump && baitSpending(in.energy())) aimAngle += Math.PI / 2;
+            else if (baitPoke > 0 && baitFloor > 0 && in.energy() <= baitFloor && in.time() - baitDamageTime > baitPoke) {
                 double d = in.location().distance(lastGunWave.targetLocation);
                 aimAngle += baitPokeSide * 0.6 * Math.atan(18.0 / Math.max(d, 36.0));
                 baitPokeSide = -baitPokeSide;
