@@ -1,0 +1,4 @@
+# BENCH-569 pc-lines-zm: the three robots of the card, in fetch-opponents set form (name | role | jar).
+ebo.Sparse 0.02 | lineszm | ebo.Sparse_0.02.jar
+velas.Beta_2_0 2.0 | lineszm | velas.Beta_2_0_2.0.jar
+oog.nano.SavantWS 0.1 | lineszm | oog.nano.SavantWS_0.1.jar
