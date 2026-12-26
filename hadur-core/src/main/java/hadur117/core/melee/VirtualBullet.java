@@ -19,7 +19,7 @@ public final class VirtualBullet {
     /** Its share of the shot's danger: 1 for MMOVE-3's two guesses; a learned aim's kernel weight (MMOVE-10). */
     public final double weight;
     /** The sine and cosine of {@link #heading}, worked out once for {@link #closestApproach} (TIME-17). */
-    private final double sin, cos;
+    final double sin, cos;
 
     public VirtualBullet(EnemyShot shot, Aim aim, double heading) {
         this(shot, aim, heading, 1.0);
@@ -67,6 +67,11 @@ public final class VirtualBullet {
         double speed = shot.speed();
         double fa = Math.max(0, from - shot.fireTime) * speed;
         double fb = Math.max(0, to - shot.fireTime) * speed;
+        return closestApproachFlown(p, fa, fb);
+    }
+
+    /** As {@link #closestApproach}, between having flown {@code fa} and {@code fb} pixels. */
+    double closestApproachFlown(Point2D.Double p, double fa, double fb) {
         double ax = shot.source.x + sin * fa, ay = shot.source.y + cos * fa;
         double bx = shot.source.x + sin * fb, by = shot.source.y + cos * fb;
         double dx = bx - ax, dy = by - ay;
