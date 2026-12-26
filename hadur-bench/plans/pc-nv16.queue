@@ -1,11 +1,11 @@
-# pc-nv16 (BENCH-570): a PC confirm of the NeuroVortex line `gun.bait=1` (GUN-44: the bait, then our own drive and gun, no reference pair) on stelo.NeuroVortex 1.6, and a check that 1.4 stays clean.
-# Arms (plans/pc-nv16.arms): c and aa = master with the earlier line (plans/nv16-old.cfg, two A/A copies: the bait, then the reference pair), nt = master.
+# pc-nv16 (BENCH-570): a PC confirm of the NeuroVortex line `gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3` (GUN-44 bait, then the reference pair at the ported power, REF-28) on stelo.NeuroVortex 1.6, and a check that 1.4 stays clean.
+# Arms (plans/pc-nv16.arms): c and aa = master with the earlier line (plans/nv16-old.cfg, two A/A copies: the bait, then the reference pair at its own power; the cfg sets mov.ref-pow=0 because bench lines merge into the shipped one), nt = master.
 # Panel: panel-nv46.txt (2 robots), 24 seeds from 2640000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles, at 12 battles at a time.
 # Baited rounds against 1.4 run about 7,000 ticks, so allow about 3 hours.
 # The robots' jars are compiled for Java 8 and load on the bench as published.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): 1.6 drops its shield on any hit in the trial and once the shooter keeps over 91 energy
-# after tick 320, so the bait drops early; after it, our own game beats the reference pair on 1.6.
+# after tick 320, so the bait drops early; after it, the pair at the ported power beats the pair at its own power on 1.6.
 #   - Cloud lock, 12 fresh seeds on 1.6: 55.4 against 36.2 for the earlier line, +19.2 (low end +14.5) and +17.5 over its A/A copy (low +11.1).
 #   - 1.4 screen: 100 (the bait locks its shield as before).
 #   - Skips: the cloud lock read about 410 skipped turns a battle against about 115 for the earlier line; the card reads them at the live turn time.
@@ -27,7 +27,7 @@ set W = work/pc-nv16
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && grep -q "\"gun.bait=1 stelo.NeuroVortex 1.6\"" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in oc oa; do CONFIG=plans/nv16-old.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv46.txt && test -f opponents/stelo.NeuroVortex_1.6.jar && test -f opponents/stelo.NeuroVortex_1.4.jar
+prep | git checkout -q master && grep -q "\"gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3 stelo.NeuroVortex 1.6\"" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in oc oa; do CONFIG=plans/nv16-old.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv46.txt && test -f opponents/stelo.NeuroVortex_1.6.jar && test -f opponents/stelo.NeuroVortex_1.4.jar
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv16-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv16-livematch.md
   after: prep
@@ -47,5 +47,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-nv46.txt --seeds 24 --seed-base 26
 read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-nv46.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','nt') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv16-multiarm.md && for a in nt; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nv16-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nv16-per-robot-$a-$k.tsv || exit 1; done; done
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-nv16-results "The NeuroVortex line without the pair on 1.6 and 1.4, v master with the earlier line and its A/A copy, 24 PC seeds" ${OUT}/pc-nv16-livematch.md ${OUT}/pc-nv16-multiarm.md ${OUT}/pc-nv16-per-robot-nt-vc.md ${OUT}/pc-nv16-per-robot-nt-vaa.md ${OUT}/pc-nv16-per-robot-nt-vc.tsv ${OUT}/pc-nv16-per-robot-nt-vaa.tsv
+pr | bash tools/open_results_pr.sh claude/pc-nv16-results "The NeuroVortex ported-power line on 1.6 and 1.4, v master with the earlier line and its A/A copy, 24 PC seeds" ${OUT}/pc-nv16-livematch.md ${OUT}/pc-nv16-multiarm.md ${OUT}/pc-nv16-per-robot-nt-vc.md ${OUT}/pc-nv16-per-robot-nt-vaa.md ${OUT}/pc-nv16-per-robot-nt-vc.tsv ${OUT}/pc-nv16-per-robot-nt-vaa.tsv
   after: read
