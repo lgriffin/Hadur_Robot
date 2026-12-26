@@ -406,6 +406,8 @@ public final class ShieldMode {
     private double fireLate;
     /** SHIELD-63: bullets under this power are left to the surf and the shield drives only for heavier ones; 0 is off. */
     private double heavyOnly;
+    /** SHIELD-64: no budget or damage exit (a read of what the shield learns when it stays). */
+    private boolean noExit;
     /** SHIELD-56: on master the rule is off unless a config line sets it. */
     static final double FIRE_LATE_DEFAULT = 0;
     /** SHIELD-56: the enemy shots the battle needs before the late share may turn the fire on. */
@@ -799,6 +801,7 @@ public final class ShieldMode {
             fireByLate = false;
             heavyFirst = onList && cfg.on(Knob.SHD_HEAVY_FIRST, false);
             heavyOnly = onList ? cfg.get(Knob.SHD_HEAVY_ONLY, 0) : 0;
+            noExit = onList && cfg.on(Knob.SHD_NO_EXIT, false);
             preAim = onList ? (int) cfg.get(Knob.SHD_PRE_AIM, 0) : 0;
             fireIdle = onList && cfg.get(Knob.SHD_FIRE_IDLE, 0) > 0;
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
@@ -1048,11 +1051,11 @@ public final class ShieldMode {
             trialHits++;
             if (trialFailed(time)) return;
         }
-        if (!battleOff && !crossv && budget.exceeded()) {
+        if (!battleOff && !crossv && !noExit && budget.exceeded()) {
             leaveBattle(time, "budget");
             return;
         }
-        if (!battleOff && design.stay && budget.taken() > stayDamage) {
+        if (!battleOff && design.stay && !noExit && budget.taken() > stayDamage) {
             leaveBattle(time, "damage");
             return;
         }

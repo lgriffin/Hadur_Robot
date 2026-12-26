@@ -262,6 +262,8 @@ public enum Knob {
     SHD_FIRE_LATE("shd.fire-late", 0.5, 50, false),
     /** SHIELD-63: the shield acts only on enemy bullets of at least this power; the surf and the main gun drive while none is in flight (off when not set). */
     SHD_HEAVY_ONLY("shd.heavy-only", 0.5, 3, false),
+    /** SHIELD-64 (read only): 1 turns off the budget and damage exits, so the shield stays for the battle (off when not set). */
+    SHD_NO_EXIT("shd.no-exit", 0, 1, true),
     /** SHIELD-57: 1 plans the heaviest enemy bullet in flight that crosses our body first, not the earliest (off when not set). */
     SHD_HEAVY_FIRST("shd.heavy-first", 0, 1, true),
 
