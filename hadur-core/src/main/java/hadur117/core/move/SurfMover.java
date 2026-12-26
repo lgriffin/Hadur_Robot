@@ -149,6 +149,8 @@ public class SurfMover {
     private java.util.function.Consumer<String> planTrace;
     /** MOVE-93 bench read: also record every family path's price and footprint the first tick a wave is surfed. */
     private boolean planTraceAll;
+    private boolean planTraceDanger;
+    private static final int SRD_SLICES = 9;
     private Wave planTraceAllWave;
     /** MOVE-93: the incumbent plan: kept from tick to tick unless a plan undercuts it by the margin, cleared on a new wave and each round. */
     private CommittedPlan plan;
@@ -769,6 +771,23 @@ public class SurfMover {
                 else sri.append(',').append(String.format(java.util.Locale.ROOT, "%.5f,%.5f", pi.low, pi.high));
             }
             planTrace.accept(sri.toString());
+            // SRD,time,waveFireTime,low,high,then the views' danger at nine equal slices across the picked
+            // option's interval on this wave (level 3 of the trace): where inside the interval the surf sees
+            // the enemy's shot, so a read can set that peak against the shot's true angle.
+            if (planTraceDanger) {
+                List<PlanInterval> pch = surfOptionChains.get(pick);
+                PlanInterval pp = pch == null || pch.isEmpty() ? null : pch.get(0);
+                if (pp != null && pp.wave == surfWave && pp.high > pp.low) {
+                    double slice = (pp.high - pp.low) / SRD_SLICES;
+                    StringBuilder srd = new StringBuilder("SRD," + myState.time + "," + surfWave.fireTime
+                        + String.format(java.util.Locale.ROOT, ",%.5f,%.5f", pp.low, pp.high));
+                    for (int k = 0; k < SRD_SLICES; k++) {
+                        Wave.Intersection at = new Wave.Intersection(pp.low + (k + 0.5) * slice, slice / 2);
+                        srd.append(String.format(java.util.Locale.ROOT, ",%.5f", moveCtrl.getDangerScore(surfWave, at, 0)));
+                    }
+                    planTrace.accept(srd.toString());
+                }
+            }
         }
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
@@ -1160,6 +1179,11 @@ public class SurfMover {
     /** MOVE-93 bench read: {@code true} adds a PLA record per family path on the first tick of each surfed wave. */
     public void setPlanTraceAll(boolean all) {
         planTraceAll = all;
+    }
+
+    /** Bench read: adds an SRD record (the views' danger at nine slices across the picked interval) to the plan trace. */
+    public void setPlanTraceDanger(boolean on) {
+        planTraceDanger = on;
     }
 
     /** MOVE-93 bench read: sends a PLN record each tick the plan surf drives (null stops it). */
