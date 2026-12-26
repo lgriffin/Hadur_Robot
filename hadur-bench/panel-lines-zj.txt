@@ -1,0 +1,2 @@
+# BENCH-566 pc-lines-zj: the robot of the card, in fetch-opponents set form (name | role | jar).
+nn.PokerFace 1.9.1 | lineszj | nn.PokerFace_1.9.1.jar
