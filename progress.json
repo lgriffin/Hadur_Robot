@@ -1,6 +1,6 @@
 {
  "plan": "pc-lines-zj",
- "updated": 1798282767.6793206,
+ "updated": 1798282769.8707287,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,13 +15,16 @@
    "end": "2026-12-26T10:59:27"
   },
   "scan": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after livematch"
   },
   "read": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after scan"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after read"
   }
  },
  "watched": [
