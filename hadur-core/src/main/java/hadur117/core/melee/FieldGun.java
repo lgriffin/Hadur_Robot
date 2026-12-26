@@ -209,8 +209,9 @@ public class FieldGun {
             double power = MeleeEnergyPolicy.power(distance, energy, e.energy, others);
             if (power <= 0) continue;
             if (onTeam) power = MeleeEnergyPolicy.teamPower(power, energy, e.energy);
-            else power = MeleeEnergyPolicy.openingHard(
-                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others);
+            else power = MeleeEnergyPolicy.twoLeftFloor(MeleeEnergyPolicy.openingHard(
+                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others),
+                energy, e.energy, others);
             if (!onTeam && MeleeEnergyPolicy.SMOOTH_POWER) {
                 power = MeleeEnergyPolicy.smoothPower(power, closest, energy, e.energy, strongest, others);
             }
