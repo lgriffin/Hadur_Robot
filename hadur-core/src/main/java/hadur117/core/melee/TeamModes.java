@@ -159,6 +159,12 @@ public final class TeamModes {
      * so the members hunt it until it is dead and then play the usual packs. Off in the shipped build (ablation tmdroid).
      */
     public static final boolean DROID_FIRST = false;
+    /**
+     * TMODE-79: the team dodge prices each candidate drive against the waves that arrive within
+     * {@link MinimumRiskMovement#TEAM_WAVE_TICKS} (60) ticks, not {@link MinimumRiskMovement#WAVE_TICKS} (30). Off in the shipped
+     * build (ablation tmlook turns it on).
+     */
+    public static final boolean LOOK_AHEAD = false;
 
     /**
      * TMODE-76: against the {@link #CALIBRATED} classes the team dodge prices a shot with half its aims' weight spread evenly

@@ -1123,8 +1123,10 @@ public class MinimumRiskMovement {
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
             r[k] = risk[picked.get(k)];
-            double[][] path = v.momentum ? drivePath(v, p, Math.max(WAVE_TICKS, TeamRisk.PATH_TICKS)) : null;
-            damage[k] = path != null ? waveDamage(path, v.now, waves) : waveDamage(v.me, p, v.now, waves);
+            // TMODE-79: on a team with the look-ahead on, the drive is priced against the waves of the next TEAM_WAVE_TICKS.
+            int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+            double[][] path = v.momentum ? drivePath(v, p, Math.max(look, TeamRisk.PATH_TICKS)) : null;
+            damage[k] = path != null ? waveDamage(path, v.now, waves, look) : waveDamage(v.me, p, v.now, waves);
             if (twoLeg && path == null && !waves.isEmpty()) {
                 double[] second = new double[1];
                 damage[k] = twoLegDamage(v, p, r[k], waves, second);
@@ -1301,10 +1303,18 @@ public class MinimumRiskMovement {
 
     /** TMODE-49: as {@link #waveDamage(Point2D.Double, Point2D.Double, long, List)} along a simulated {@code path} ({@link Momentum#drive}), up to {@link #WAVE_TICKS} ticks. */
     static double waveDamage(double[][] path, long now, List<Wave> waves) {
+        return waveDamage(path, now, waves, WAVE_TICKS);
+    }
+
+    /** TMODE-79: the ticks a team member's drive is checked against the waves while {@link TeamModes#LOOK_AHEAD} is on. */
+    static final int TEAM_WAVE_TICKS = 60;
+
+    /** TMODE-79: as above, up to {@code ticks} ticks of the {@code path}; a path that has reached its end holds there. */
+    static double waveDamage(double[][] path, long now, List<Wave> waves, int ticks) {
         if (waves.isEmpty()) return 0;
         boolean[] done = new boolean[waves.size()];
         double total = 0;
-        for (int t = 1; t <= Math.min(WAVE_TICKS, path.length); t++) {
+        for (int t = 1; t <= Math.min(ticks, path.length); t++) {
             total += waveHits(path[t - 1][0], path[t - 1][1], now + t, waves, done);
         }
         return total;
