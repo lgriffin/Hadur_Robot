@@ -1594,7 +1594,7 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
             # the member classes of the six learner teams. Suffix ca.
             version="${version}ca"
-            edit "$modes" "public static final boolean CALIB_ON = false;" "public static final boolean CALIB_ON = true;"
+            edit_or_on "$modes" "public static final boolean CALIB_ON = false;" "public static final boolean CALIB_ON = true;"
             ;;
         tmform)
             # BENCH-561: the dodge always on against NightmareTeam (its droid's entry left it out, and a member takes the first enemy's

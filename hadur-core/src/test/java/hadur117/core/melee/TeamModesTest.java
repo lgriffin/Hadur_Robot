@@ -69,8 +69,9 @@ class TeamModesTest {
         assertEquals(EnumSet.of(TeamModes.Mode.MATEFIRE, TeamModes.Mode.HUNT, TeamModes.Mode.PATH, TeamModes.Mode.DODGE,
             TeamModes.Mode.CONCORD, TeamModes.Mode.CLOSE, TeamModes.Mode.LAST, TeamModes.Mode.MOMENTUM), TeamModes.DEFAULT);
         // The table names only the teams whose counters passed on fresh seeds (PR #370), and the two
-        // teams DODGE lost to, confirmed on fresh seeds (PR #465); the Nightmare class plays it again (PR #1030).
-        Set<String> dodgeOff = Set.of("ustimaw.NigitmareDroid", "mn.nano.perceptual.Impact");
+        // teams DODGE lost to, confirmed on fresh seeds (PR #465); the Nightmare class plays it again (PR #1030),
+        // and the droid and Impact play it with fitted aims (pc-team-formula, TMODE-77).
+        Set<String> dodgeOff = Set.of();
         // and the teams CONCORD lost to, confirmed on fresh seeds (PR #538); CombatTeam plays it again (PR #1033).
         Set<String> concordOff = Set.of("ustimaw.Nightmare", "ustimaw.NigitmareDroid", "cz.libors.Ogi",
             "cb.fire.Firestarter");
