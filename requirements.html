@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 972 of 972 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 973 of 973 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3496,6 +3496,11 @@ traceability check reads. 972 of 972 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-471</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-dg-pair</code> card ([<code>hadur-bench/plans/pc-dg-pair.queue</code>](../../hadur-bench/plans/pc-dg-pair.queue)): a test of the reference pair (<code>mov.ref=1,mov.ref-aim=1</code>) with and without a power cap of 0.1 on the robot of <code>panel-dg-pair.txt</code>, in which master (<code>c</code>), its A/A copy (<code>aa</code>), a jar with the pair (<code>dp</code>) and a jar with the pair and <code>pow.cap=0.1</code> (<code>dq</code>) fight it for 24 seeds from 2480000 at the live turn time without truth logs, after the live-match check, and a per-robot read of each line arm against <code>c</code> and against <code>aa</code> goes into a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcDgPairPlanTest.java">PcDgPairPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-590">
+<div class="req-head"><span class="rid">BENCH-590</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-melee-duelgun</code> card ([<code>hadur-bench/plans/pc-melee-duelgun.queue</code>](../../hadur-bench/plans/pc-melee-duelgun.queue)): on the current release, master, its A/A copy and the two melee final-duel gun switches of <a class="req" href="requirements.html#MEND-18">MEND-18</a> (<code>mendk</code>, <code>wk</code>: k 200; <code>mendd</code>, <code>wm</code>: data threshold 20) on the 46 melee census fields x 8 fresh seeds (from 3440 (seeds 3441-3448), 35 rounds, [<code>plans/melee-duelgun.args</code>](../../hadur-bench/plans/melee-duelgun.args)), read with <code>tools/melee_s0.py</code> against master with the A/A copy as second baseline (<code>--gain 0.1</code>) and with <code>tools/melee_skip_read.py</code> for all four arms, ending in a results PR on <code>claude/pc-melee-duelgun-results</code></p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMeleeDuelgunPlanTest.java">PcMeleeDuelgunPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
