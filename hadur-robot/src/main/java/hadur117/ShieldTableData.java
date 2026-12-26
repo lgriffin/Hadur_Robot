@@ -2604,6 +2604,8 @@ final class ShieldTableData {
             "pow.cap=0.5 fnh.mega.DumDum 1.7", // +4.3; a line matches every version by name, so this also reaches 1.0.1 and 1.6
             // pc-late-exit-bh (BENCH-562, PR #2770): SHIELD-55 late exit (leave the shield for the battle once 5 late shots have arrived, counted up to round 14) laid over the crossing shield and wild exit of CigaretBH; 24 PC seeds a leg over master and its A/A copy, half the live turn time +7.7 / +7.9 and a quarter +7.7 / +8.5 with the 95% low end above zero on both, live turn time level (+0.6 / +0.2)
             "shd.late-exit=5,shd.late-by=14 cx.CigaretBH 1.03", // +7.7
+            // pc-lines-zn (BENCH-570, PR #2791): the aim pair with the ported power on a robot above 88; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (TimbotNoPrediction, level v the copy, is left out).
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 grybgoofy.GoofyBot 0.10", // +1.2
         };
     }
 }
