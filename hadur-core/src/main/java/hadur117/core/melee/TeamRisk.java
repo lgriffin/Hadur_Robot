@@ -309,7 +309,7 @@ final class TeamRisk {
                 double c = e.location.distance(pack.get(m)) + PACK_ENERGY_WEIGHT * e.energy;
                 c *= c;
                 if (group[i] >= maxGroup) c *= HUNT_CROWD;
-                if (droidCost != 1.0 && droidPrey(e)) c *= droidCost;
+                if (droidCost != 1.0 && droidPrey(e) && group[i] < maxGroup) c *= droidCost; // the discount stops once the pack of three is on it
                 // Ties go to the name, so every member makes the same choice.
                 if (c < bestCost || (c == bestCost && e.name.compareTo(enemies.get(best).name) < 0)) {
                     bestCost = c;

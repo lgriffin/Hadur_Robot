@@ -4,6 +4,7 @@ import static hadur117.core.melee.Fixtures.field;
 import static hadur117.core.melee.Fixtures.pt;
 import static hadur117.core.melee.Fixtures.scan;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import hadur117.core.world.EnemyInfo;
@@ -40,6 +41,23 @@ class TeamDroidFirstTest {
         assertFalse(plain[0] == droid, "plain play starts on the nearer enemy");
         // Three take the droid (cost 67,600 against 102,400); a fourth would cost 108,160, so the last two take the other.
         assertArrayEquals(new int[] {droid, droid, droid, nightmare, nightmare}, first);
+    }
+
+    @Test
+    @Tag("TMODE-78")
+    @DisplayName("TMODE-78: with the droid and another enemy equally placed, three take the droid and two the other")
+    void equalPlacementSplitsThreeAndTwo() {
+        EnemyTracker t = new EnemyTracker(field(1200, 1200));
+        scan(t, "ustimaw.Nightmare 3.3 (1)", 600, 800, 100, 100);
+        scan(t, "ustimaw.NigitmareDroid 3.3", 800, 600, 100, 100);
+        List<EnemyInfo> two = t.alive();
+        List<Point2D.Double> pack = new ArrayList<>();
+        for (int i = 0; i < 5; i++) pack.add(pt(600, 600));
+        int droid = two.get(0).name.contains("Droid") ? 0 : 1;
+        int[] first = TeamRisk.huntAssign(pack, two, 100, TeamRisk.HUNT_MAX_GROUP, TeamRisk.DROID_PREY_COST);
+        int onDroid = 0;
+        for (int p : first) if (p == droid) onDroid++;
+        assertEquals(TeamRisk.HUNT_MAX_GROUP, onDroid);
     }
 
     @Test
