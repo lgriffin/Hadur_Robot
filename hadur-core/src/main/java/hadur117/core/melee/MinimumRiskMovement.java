@@ -156,6 +156,8 @@ public class MinimumRiskMovement {
     /** TMODE-11: the share of a shot spread evenly over its escape angle, and the least median damage. */
     static final double WAVE_UNIFORM = 0.3;
     static final double WAVE_MEDIAN_FLOOR = 0.1;
+    /** TMODE-76: on a calibrated wave the uniform share's standard deviation about head-on, as a share of the escape angle. */
+    static final double CALIB_SPREAD = 0.4;
     /** TMODE-11: a robot's half-width, px: a wave hits the box it crosses. */
     static final double WAVE_HALF = 18;
     /** The ring never shrinks below a robot's width, so Hadur can always move. */
@@ -201,6 +203,67 @@ public class MinimumRiskMovement {
      */
     public static final boolean LANE_POOL = false;
     static final double POOL_SPREAD = 0.6;
+    /**
+     * MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+     * flies ({@link Momentum#drive}: its heading and velocity, the engine's turn rate, the brake, the 4 px a tick
+     * cap through a turn over 45 degrees) in place of a straight drive from a standstill already pointed at it.
+     * A destination behind the robot then costs the turn and the brake it needs. TMODE-49 does this on a team.
+     * Not applied while {@link #TWO_LEG} or {@link #LANE_PATH} is on: those price from a standstill and the drives would disagree.
+     * Off: the screen arm {@code mmomentum}.
+     */
+    public static final boolean MOMENTUM_SOLO = false;
+    /**
+     * MMOVE-69: off a team with three or four opponents alive, a destination within {@link #KEEP_RANGE} px of
+     * an opponent pays {@link #KEEP_K} x (1 - d / range)^2 for it, scaled by what that opponent can do: its gun
+     * counts in full when the cooling of its last shot the tracker inferred (at the latest tick it could have
+     * fired) ends within {@link #KEEP_READY} ticks (or none was seen) and a {@link #KEEP_COLD} share otherwise, and by its energy over {@link #KEEP_ENERGY}
+     * (at most 1; nothing at 0.1 or less). MMOVE-47's flat pull cut damage taken a fifth and left APS level.
+     * Off: the screen arm {@code mkeep}.
+     */
+    public static final boolean KEEP_APART = false;
+    static final double KEEP_RANGE = 450;
+    static final double KEEP_K = 1.0;
+    static final int KEEP_READY = 12;
+    static final double KEEP_COLD = 0.3;
+    static final double KEEP_ENERGY = 50;
+
+    /**
+     * MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut near a
+     * wall while no opponent stands near the destination, in place of the always-on perimeter pull the ledger row for
+     * {@code mperim} closed (it also cut the risk next to shooters, which raised the aimed fire taken).
+     * The cut is {@link #WALL_GATE_K} x how close the point is to a wall x how far its nearest opponent is
+     * (nothing inside {@link #WALL_GATE_NEAR}, all of it from {@link #WALL_GATE_FAR}). Off: screen arm {@code mwallgate}.
+     */
+    public static final boolean WALL_GATE = false;
+    static final double WALL_GATE_K = 0.2;
+    static final double WALL_GATE_EDGE = 150;
+    static final double WALL_GATE_NEAR = 250;
+    static final double WALL_GATE_FAR = 500;
+    /**
+     * MMOVE-68: off a team with three or more opponents, the destinations driven to also include up to
+     * {@link #BEHIND_MAX} points just behind another opponent as seen from the opponent nearest Hadur
+     * ({@link #BEHIND_OFFSET} px past it on that line), taken by least risk and always among the reranked
+     * destinations, so the wave check can choose a spot whose nearest shooter has another robot in its line.
+     * The ring candidates the lane prices (MMOVE-38 to 46) chose among differed too little to separate.
+     * Off: the screen arm {@code mbehind}.
+     */
+    public static final boolean BEHIND = false;
+    /**
+     * MMOVE-72: off a team with three or more opponents alive, up to {@link #WALL_PTS_MAX} points
+     * {@link #WALL_PTS_GAP} px off the nearest wall (straight out from Hadur and {@link #WALL_PTS_ALONG} px along the wall
+     * either way) join the destinations driven, by least risk, when that wall is within {@link #WALL_PTS_REACH} px and
+     * no opponent is within {@link #WALL_PTS_NEAR} px of the point. The ring never offers a point at the wall, and the
+     * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Only the melee surfer's wave check (rerankBest) offers them, as for {@link #BEHIND}. Off: the screen arm {@code mwallpts}.
+     */
+    public static final boolean WALL_POINTS = false;
+    static final int WALL_PTS_MAX = 2;
+    static final double WALL_PTS_GAP = 50;
+    static final double WALL_PTS_ALONG = 150;
+    static final double WALL_PTS_REACH = 350;
+    static final double WALL_PTS_NEAR = 250;
+    static final int BEHIND_MAX = 2;
+    static final double BEHIND_OFFSET = 80;
+    static final double BEHIND_RANGE = 450;
     /**
      * MMOVE-41: with {@link #LANE_POOL}, the damage term of the wave score weighs {@link #POOL_DAMAGE_K}
      * in place of {@link #WAVE_DAMAGE_K}, so the aimed shots in flight price as heavily against the lane
@@ -777,6 +840,13 @@ public class MinimumRiskMovement {
             v.velocity = velocity;
             v.fullSpeed = quartered;
         }
+        // Not with the two-leg or lane prices (MMOVE-34 to 46): they price from a standstill, so the two drives would disagree.
+        if (MOMENTUM_SOLO && !TWO_LEG && !LANE_PATH && surf && !onTeam(mates)) {
+            v.momentum = true;
+            v.heading = heading;
+            v.velocity = velocity;
+            v.fullSpeed = false;
+        }
         List<Point2D.Double> candidates = candidates(me, others, quartered ? without(enemies, v.chaser) : enemies, now, mates);
         lastCandidates = candidates.size();
         if (surf && !onTeam(mates)) {
@@ -869,6 +939,77 @@ public class MinimumRiskMovement {
         return out;
     }
 
+    /** MMOVE-72: points at the nearest wall that no opponent stands near, least risk first. */
+    List<Point2D.Double> wallPoints(View v) {
+        double w = field.width, h = field.height;
+        double dl = v.me.x, dr = w - v.me.x, db = v.me.y, dt = h - v.me.y;
+        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
+        List<Point2D.Double> out = new ArrayList<>();
+        if (m > WALL_PTS_REACH) return out;
+        double[][] raw;
+        if (m == dl) raw = new double[][] {{WALL_PTS_GAP, v.me.y}, {WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == dr) raw = new double[][] {{w - WALL_PTS_GAP, v.me.y}, {w - WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {w - WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == db) raw = new double[][] {{v.me.x, WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, WALL_PTS_GAP}};
+        else raw = new double[][] {{v.me.x, h - WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, h - WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, h - WALL_PTS_GAP}};
+        for (double[] r : raw) {
+            Point2D.Double p = clip(new Point2D.Double(r[0], r[1]));
+            boolean near = false;
+            for (EnemyInfo e : v.enemies) {
+                if (e.age(v.now) >= CAP_MAX_AGE) continue;
+                if (e.location.distance(p) < WALL_PTS_NEAR) {
+                    near = true;
+                    break;
+                }
+            }
+            boolean same = false;
+            for (Point2D.Double q : out) same |= q.distance(p) < 1;
+            if (!near && !same && p.distance(v.me) > REACHED) out.add(p);
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > WALL_PTS_MAX ? new ArrayList<>(out.subList(0, WALL_PTS_MAX)) : out;
+    }
+
+    /** MMOVE-68: points just behind another opponent as seen from the opponent nearest Hadur, least risk first. */
+    private List<Point2D.Double> behindPoints(View v) {
+        EnemyInfo s0 = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            double d = e.location.distance(v.me);
+            if (d < nearest) {
+                nearest = d;
+                s0 = e;
+            }
+        }
+        List<Point2D.Double> out = new ArrayList<>();
+        if (s0 == null) return out;
+        for (EnemyInfo t : v.enemies) {
+            if (t == s0 || t.age(v.now) >= CAP_MAX_AGE) continue;
+            if (t.location.distance(v.me) > BEHIND_RANGE) continue;
+            double a = DiaUtils.absoluteBearing(s0.location, t.location);
+            out.add(clip(DiaUtils.project(t.location, a, BEHIND_OFFSET)));
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > BEHIND_MAX ? new ArrayList<>(out.subList(0, BEHIND_MAX)) : out;
+    }
+
+    /** MMOVE-69: the keep-apart pull, weighed by each opponent's gun readiness and energy. */
+    private double keepApartRisk(Point2D.Double p, View v) {
+        double total = 0;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE || e.energy <= 0.1) continue;
+            double d = p.distance(e.location);
+            if (d >= KEEP_RANGE) continue;
+            // The tracker's own last fire event, at the latest tick it could have fired (the gun is not ready sooner).
+            double ready = e.lastFireTime < 0 ? 0
+                : Math.max(0, e.lastFireTime + e.lastFireWindow + 10 + 2 * e.lastFirePower - v.now);
+            double gun = ready <= KEEP_READY ? 1.0 : KEEP_COLD;
+            double near = 1 - d / KEEP_RANGE;
+            total += KEEP_K * near * near * gun * Math.min(1.0, e.energy / KEEP_ENERGY);
+        }
+        return total;
+    }
+
     Point2D.Double clip(Point2D.Double p) {
         return new Point2D.Double(
             DiaUtils.limit(WALL_MARGIN, p.x, field.width - WALL_MARGIN),
@@ -927,6 +1068,10 @@ public class MinimumRiskMovement {
     Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
                               List<VirtualBullet> mateBullets, boolean ownFire, boolean twoLeg) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
+        int ringCount = pool.size();
+        if (BEHIND && v.others >= 3 && !onTeam(v.mates)) pool.addAll(behindPoints(v));
+        if (WALL_POINTS && v.others >= 3 && !onTeam(v.mates)) pool.addAll(wallPoints(v));
+        int behindCount = pool.size() - ringCount;
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
         double[] risk = new double[pool.size()];
@@ -953,6 +1098,7 @@ public class MinimumRiskMovement {
         for (int i = 0; i < order.length && picked.size() < rerank; i++) {
             if (!picked.contains(order[i])) picked.add(order[i]);
         }
+        for (int b = ringCount; b < ringCount + behindCount; b++) if (!picked.contains(b)) picked.add(b);
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
         double[] damage = new double[picked.size() * (timed ? 2 : 1)];
@@ -1180,8 +1326,11 @@ public class MinimumRiskMovement {
         final double[] shares;
         final double centre;
         final double escape;
+        /** TMODE-76: priced with the wider kernel, the uniform part thickest at {@link #centre}. */
+        final boolean calibrated;
 
         Wave(EnemyShot shot, List<VirtualBullet> bullets) {
+            calibrated = false;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1214,6 +1363,12 @@ public class MinimumRiskMovement {
          * part centred on {@code centre}, the head-on heading.
          */
         Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre) {
+            this(shot, aimed, headings, shares, centre, false);
+        }
+
+        /** TMODE-76: as above, {@code calibrated} choosing how {@link #mass} spreads the profile. */
+        Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre, boolean calibrated) {
+            this.calibrated = calibrated;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1247,13 +1402,17 @@ public class MinimumRiskMovement {
         /** The expected damage to a box at {@code bearing} from the source, {@code half} radians each side. */
         double mass(double bearing, double half) {
             double m = 0;
-            double sigma = Math.max(1e-3, half / 2);
+            double sigma = Math.max(1e-3, calibrated ? half : half / 2);
             for (int i = 0; i < headings.length; i++) {
                 double off = Angles.normalRelativeAngle(bearing - headings[i]);
                 m += shares[i] * (phi((off + half) / sigma) - phi((off - half) / sigma));
             }
             m *= 1 - WAVE_UNIFORM;
             double off = Math.abs(Angles.normalRelativeAngle(bearing - centre));
+            if (calibrated) {
+                double sd = CALIB_SPREAD * escape;
+                return aimed * (m + WAVE_UNIFORM * (phi((off + half) / sd) - phi((off - half) / sd))) * damage;
+            }
             double lo = Math.max(off - half, -escape), hi = Math.min(off + half, escape);
             if (hi > lo) m += WAVE_UNIFORM * (hi - lo) / (2 * escape);
             return aimed * m * damage;
@@ -1280,6 +1439,7 @@ public class MinimumRiskMovement {
             }
             r += w * enemyRisk(p, v, i);
         }
+        if (WALL_GATE && v.others >= 3 && !onTeam(v.mates)) r *= wallGateFactor(p, v);
         // TMODE-13: a pull that leaves the bullets alone adds them after it scales the rest.
         boolean apart = v.pull != null && !v.pull.scalesBullets;
         double shots = 0;
@@ -1292,6 +1452,7 @@ public class MinimumRiskMovement {
         }
         r += centreRisk(p) + wallRisk(p) + cornerRisk(p) + pastRisk(p) + noise(p);
         if (FIRE_LANES && v.others >= 3 && !onTeam(v.mates)) r += laneRisk(p, v);
+        if (KEEP_APART && v.others >= 3 && v.others <= 4 && !onTeam(v.mates)) r += keepApartRisk(p, v);
         if (lineUpApplies(LINE_UP, v.others, onTeam(v.mates))) r += lineUpRisk(p, v);
         if (v.now < OPENING_TICKS && openingSpot != null) {
             r += OPENING_K * p.distance(openingSpot) / 500.0;
@@ -1645,6 +1806,21 @@ public class MinimumRiskMovement {
     double centreRisk(Point2D.Double p) {
         double reach = Math.min(field.width, field.height) / 2;
         return CENTRE_K * Math.max(0, 1 - p.distance(centre) / reach);
+    }
+
+    /** MMOVE-71: the factor on the enemy risk at {@code p}: under 1 near a wall when no opponent is close. */
+    double wallGateFactor(Point2D.Double p, View v) {
+        double wall = Math.min(Math.min(p.x, field.width - p.x), Math.min(p.y, field.height - p.y));
+        double edge = DiaUtils.limit(0, 1 - wall / WALL_GATE_EDGE, 1);
+        if (edge <= 0) return 1;
+        double near = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < v.enemies.size(); i++) {
+            EnemyInfo e = v.enemies.get(i);
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            near = Math.min(near, p.distance(e.location));
+        }
+        double gate = DiaUtils.limit(0, (near - WALL_GATE_NEAR) / (WALL_GATE_FAR - WALL_GATE_NEAR), 1);
+        return 1 - WALL_GATE_K * edge * gate;
     }
 
     double wallRisk(Point2D.Double p) {

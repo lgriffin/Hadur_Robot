@@ -1,0 +1,53 @@
+# pc-nv-bait (BENCH-558): a PC confirm of the GUN-44 bait line (gun.bait=1,mov.ref=1,mov.ref-aim=1) on stelo.NeuroVortex 1.4, and a check that 1.3 (no bullet shield) still gets the reference pair.
+# Arms (plans/pc-nv-bait.arms): c and aa = master with the bait set off (plans/nv-bait-off.cfg, two A/A copies: the reference pair alone), bt = master (the bait first, then the pair).
+# Panel: panel-nv34.txt (2 robots), 24 seeds from 2625000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles, at 12 battles at a time.
+# Baited rounds run about 7,000 ticks (neither robot lands hits), so allow about 3 hours.
+# The robots' jars are compiled for Java 8 and load on the bench as published.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): 1.4 added a round-one bullet shield that locks on a plain, readable shot and then
+# stands still all battle, paying 0.1-0.19 to shoot down each 0.1 shot, so it loses the energy race (a small public robot with a plain linear gun
+# beats it 67-70 that way and scores 0.3 against 1.2 and 1.3). Our anti-shield offset kept the shield from ever locking; the bait shoots at the line
+# at 0.1 with no offset, and drops to the pair once under a quarter of our last 20 bullets are shot down.
+#   - Cloud lock, 12 fresh seeds on 1.4: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3).
+#     A first bait with no drop scored 86.3 (+51.4, low +30.7) but lost one seed 0.2, when the shield stopped reading the shot and its intercepts hit us.
+#   - 1.3 screens (3 seeds): 34-41 with the bait line, against 0.1-0.2 for a bait with no drop; the card reads whether 1.3 stays at the pair's level.
+#   - Per-opponent tailoring: one config line, matching every version; master is unchanged elsewhere (CONF-2).
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 or no battle in 45 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-nv-bait --fresh
+#
+set V = 3.27.1
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-nv-bait
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "gun.bait=1,mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4" ../hadur-robot/src/main/java/hadur117/ShieldTableData.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in bc ba; do CONFIG=plans/nv-bait-off.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv34.txt && test -f opponents/stelo.NeuroVortex_1.4.jar && test -f opponents/stelo.NeuroVortex_1.3.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv-bait-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv-bait-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-nv34.txt --seeds 24 --seed-base 2625000 --arms plans/pc-nv-bait.arms --out ${W}-scan --label pc-nv-bait --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 45m
+
+read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-nv34.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','bt') if o[(a,n)] < 22]; sys.exit('a robot has under 22 of 24 finished battles on an arm: %s' % bad if bad else 0)" && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv-bait-multiarm.md && for a in bt; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nv-bait-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nv-bait-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-nv-bait-results "The bait line on NeuroVortex 1.4 and 1.3, v master with the pair alone and its A/A copy, 24 PC seeds" ${OUT}/pc-nv-bait-livematch.md ${OUT}/pc-nv-bait-multiarm.md ${OUT}/pc-nv-bait-per-robot-bt-vc.md ${OUT}/pc-nv-bait-per-robot-bt-vaa.md ${OUT}/pc-nv-bait-per-robot-bt-vc.tsv ${OUT}/pc-nv-bait-per-robot-bt-vaa.tsv
+  after: read

@@ -1,0 +1,1 @@
+mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6

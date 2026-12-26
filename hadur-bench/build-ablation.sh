@@ -219,6 +219,9 @@
 #         build before MOMENTUM shipped (FORCE_MOMENTUM, and Mode.MOMENTUM off every shipped entry). Suffix nmo.
 #   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
 #         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
+#   tmcalib (team only) TMODE-76: the calibrated shot profile in the team dodge against the six learner teams' member classes. Suffix ca.
+#   tmform (team only) BENCH-561: DODGE in the table entries of NightmareTeam's droid and of ImpactTeam, and fitted aims
+#         (TMODE-50) for the member classes of NightmareTeam, ImpactTeam, TeamDeathTeam and ConceptATeam. Suffix fm.
 #   tmprof (team only) TMODE-75: the team dodge writes one PR record (fire tick, shooter, power, the headings and shares it priced)
 #         for every shot it profiles, for the hit forensics read. Changes no play. Suffix pr.
 #   tmnolast (team only) TMODE-47 off: with one enemy left each member hands over to the duel,
@@ -1148,6 +1151,17 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
                 "public static final double MEND_WALL_STICK = 0.0;" "public static final double MEND_WALL_STICK = 220.0;"
             version="${version}wd" ;;
+        mendk)
+            # MEND-18 (docs/requirements/melee.md): the melee final duel's gun averages over 200 neighbours, not its own.
+            # Off a team, after the hand-off only. Off on master (0). Suffix wk.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_K = 0;" "public static final int MEND_GUN_K = 200;"
+            version="${version}wk" ;;
+        mendd)
+            # MEND-18: the melee final duel's gun needs 20 points before it aims by its data. Suffix wm.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_DATA_MIN = 0;" "public static final int MEND_GUN_DATA_MIN = 20;"
+            version="${version}wm" ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
@@ -1184,6 +1198,61 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
             version="${version}lp" ;;
+        mwallpts)
+            # MMOVE-72: off a team with three or more opponents alive, up to two points 50 px off the nearest wall (straight
+            # out and 150 px along it either way, when the wall is within 350 px and no opponent within 250 px of the
+            # point) join the destinations driven. Duel and team fixtures bit for bit. Suffix wpt.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_POINTS = false;" "public static final boolean WALL_POINTS = true;"
+            version="${version}wpt" ;;
+        mwallpts2)
+            # MMOVE-72 with the gated wall cut (MMOVE-71 at 60% within 250 px): the wall points join the destinations and
+            # their enemy risk is cut while no opponent is near. Suffix wpq.
+            for k in "WALL_POINTS" "WALL_GATE"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wpq" ;;
+        mwallgate)
+            # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
+            # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
+            # fixtures bit for bit. Suffix wg.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
+            version="${version}wg" ;;
+        mwallgate2)
+            # MMOVE-71 stronger: the cut up to 60% within 250 px of a wall (the 20% / 150 px arm left the wall distance
+            # where it was). Duel and team fixtures bit for bit. Suffix wh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wh" ;;
+        mmomentum)
+            # MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+            # flies (heading, velocity, turn rate, brake, the 4 px a tick turn cap), in place of a straight drive from a
+            # standstill. Duel and team fixtures bit for bit. Suffix mo.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean MOMENTUM_SOLO = false;" "public static final boolean MOMENTUM_SOLO = true;"
+            version="${version}mo" ;;
+        mkeep)
+            # MMOVE-69: off a team with three or four opponents alive, a destination within 450 px of an opponent pays
+            # a pull scaled by that opponent's gun readiness (from the tracker's own last fire event) and energy. Duel and team fixtures bit for bit. Suffix kq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean KEEP_APART = false;" "public static final boolean KEEP_APART = true;"
+            version="${version}kq" ;;
+        mbehind)
+            # MMOVE-68: off a team with three or more opponents, up to two points just behind another opponent as
+            # seen from the nearest one join the reranked destinations. Duel and team fixtures bit for bit. Suffix bh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean BEHIND = false;" "public static final boolean BEHIND = true;"
+            version="${version}bh" ;;
         mlpool)
             # MMOVE-40: the lane price (mlpath) over a spread rerank set: the reranked destinations are at least 0.6 rad
             # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lq.
@@ -1521,6 +1590,28 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$modes" "public static final boolean FORCE_LAST = true;" "public static final boolean FORCE_LAST = false;"
             sed -i -E '/^        t\.put\(/s/, Mode\.LAST([,)])/\1/' "$modes"
             ;;
+        tmcalib)
+            # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
+            # the member classes of the six learner teams. Suffix ca.
+            version="${version}ca"
+            edit "$modes" "public static final boolean CALIB_ON = false;" "public static final boolean CALIB_ON = true;"
+            ;;
+        tmform)
+            # BENCH-561: the dodge always on against NightmareTeam (its droid's entry left it out, and a member takes the first enemy's
+            # entry) and against ImpactTeam, with a fitted aim (TMODE-50, docs/bench/local/team-aimfit-fidelity.md) for each class of
+            # the four formula-gun teams that had none. Suffix fm.
+            version="${version}fm"
+            sed -i -E '/^        t\.put\("(ustimaw\.NigitmareDroid|mn\.nano\.perceptual\.Impact)"/{/Mode\.DODGE/!s/Mode\.PATH, /Mode.PATH, Mode.DODGE, /}' "$modes"
+            for k in ustimaw.NigitmareDroid mn.nano.perceptual.Impact; do
+                grep -q "\"$k\", of(.*Mode.DODGE" "$modes" || { echo "tmform did not apply to $k" >&2; exit 1; }
+            done
+            edit "$modes" '        t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));' '        t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));
+        t.put("ustimaw.Nightmare", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("ustimaw.NigitmareDroid", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("mn.nano.perceptual.Impact", new FittedAim(1, 0, 1.0, 0.0, 0.6));
+        t.put("amz.TeamDeath", new FittedAim(1, 17, 1.0, 0.0, 0.6));
+        t.put("lxx.ConceptA", new FittedAim(6, 0, 0.0, 0.0, 0.7));'
+            ;;
         tmprof)
             # TMODE-75 on: the team dodge writes a PR record for every shot it profiles; no play changes. Suffix pr.
             version="${version}pr"
@@ -1570,7 +1661,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

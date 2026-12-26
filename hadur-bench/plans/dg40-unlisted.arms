@@ -1,0 +1,5 @@
+# DG40 re-screen of the 88 unlisted robots at 70-95 with no line: c master, aa its A/A copy, mt = shield forced on (slistadd), sy = trial (strial)
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+mt | hadur117.Hadur 3.27.1mt | bisect/hadur117.Hadur_3.27.1mt.jar
+sy | hadur117.Hadur 3.27.1sy | bisect/hadur117.Hadur_3.27.1sy.jar

@@ -1,0 +1,4 @@
+# pc-nv-bait (BENCH-558) arms: c and aa are two A/A copies of master with the NeuroVortex bait set off (plans/nv-bait-off.cfg), i.e. master with the reference pair alone; bt is master (the bait first, then the pair).
+c | hadur117.Hadur 3.27.1bc | bisect/hadur117.Hadur_3.27.1bc.jar
+aa | hadur117.Hadur 3.27.1ba | bisect/hadur117.Hadur_3.27.1ba.jar
+bt | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar

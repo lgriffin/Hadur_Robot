@@ -1070,7 +1070,8 @@ public class GunController {
 
     /**
      * CONF-2: the main gun's k ({@code gun.k}), points per neighbour ({@code gun.k-div}) and the points it needs
-     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them.
+     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them, and so do the
+     * main views that already exist (MEND-18: a melee's survivor has one before its final duel starts).
      *
      * @param k the most neighbours one aim uses
      * @param kDivisor the points in the view per neighbour
@@ -1079,6 +1080,10 @@ public class GunController {
     public void setMainGun(int k, int kDivisor, int dataMin) {
         mainGun.setNeighbours(k, kDivisor);
         this.dataThreshold = dataMin;
+        for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
+            KnnView<TimestampedFiringAngle> main = views.get(MainGun.viewName());
+            if (main != null) main.setK(k).setKDivisor(kDivisor);
+        }
     }
 
     /**

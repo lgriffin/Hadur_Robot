@@ -1,0 +1,3 @@
+# pc-nv-bait (BENCH-558): the two robots of the card, the version live today and the one before it (which has no bullet shield).
+stelo.NeuroVortex 1.4 | bait | stelo.NeuroVortex_1.4.jar
+stelo.NeuroVortex 1.3 | no shield | stelo.NeuroVortex_1.3.jar

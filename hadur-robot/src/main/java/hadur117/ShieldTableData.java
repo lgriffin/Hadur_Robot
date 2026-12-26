@@ -2112,8 +2112,13 @@ final class ShieldTableData {
             "shd.stay=2000 cuoq.Kakera 1.0", // +1.8
             // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
-            // cloud lock (ledger C8): the same drive on NeuroVortex 1.0, whose duel engine follows the same design; 12 fresh seeds, 71.0 against 27.7, +43.4 over master (low end +41.5) and +46.5 over its A/A copy (low +44.1); a PC confirm at the live turn time is owed
-            "mov.ghost=1 stelo.NeuroVortex 1.0", // +43.4
+            // cloud locks (ledger C8): the reference pair on NeuroVortex, whose 1.3 counts a shot hidden in a wall hit and so beats the wall-bump drive (0.2 against 28);
+            // 1.3, 12 fresh seeds twice: +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4), then +10.6 (low +8.5); 1.4: +10.2 (low +6.1) and +8.3 over its A/A copy (low +4.1);
+            // PC at the live turn time on 1.4 (24 seeds): +13.4 over master without the line and +13.9 over its A/A copy.
+            // GUN-44 bait first (ledger C8): 1.4's round-one bullet shield locks on a plain least-power shot at the line, then stands still all battle paying more
+            // to shoot each one down than it costs; the bait drops to the pair once under a quarter of our last 20 bullets are shot down (1.3 has no shield).
+            // 1.4, 12 fresh seeds: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3); 1.3 screens 34-41
+            "gun.bait=1,mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.4", // +60.0
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
             // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
@@ -2578,6 +2583,21 @@ final class ShieldTableData {
             "shd.yield-near=90,shd.yield-back=160 jekl.DarkHallow .90.9", // +1.2
             // pc-pair-bs (BENCH-551, PR #2674): the aim pair on BlackSwans for the duel after its shield breaks at a tight turn time (it stays on the shield list); 24 PC seeds a leg over master and its A/A copy: half the live constant +6.25 / +5.36 (95% low +3.46 / +3.09), live constant level (-0.64 / -0.38), a quarter of the constant -7.17 / -7.43.
             "mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60", // +6.3 at half the turn time
+            // pc-lines-zh (BENCH-554, PR #2701): the aim pair on PineappleBot, new to the field with no line; 24 PC seeds over master and its A/A copy: +6.20 (95% low +4.48) / +7.00 (+5.50), 20.2 skipped turns a battle
+            "mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6", // +6.2
+            // pc-late-aim (BENCH-550, PR #2704): a late enemy shot is predicted from the head-on line of the ticks before it (SHIELD-61) on Musashi; 24 PC seeds a leg over master and its A/A copy: live turn time +15.9 (95% low +13.3) / +12.3 (+9.4), half +18.3 / +19.5, a quarter level
+            "shd.late-aim=1 axeBots.Musashi 2.18", // +15.9
+            // pc-lines-zb (BENCH-537, PR #2706): the aim pair with the ported bullet power on five of six near-miss robots; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 17 to 19 skipped turns a battle
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dft.Krazy 1.5", // +1.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 braaropolis.Abot 1.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv203 1.0", // +0.9
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dks.MicroDanMK2 1.0", // +0.7
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mb.Beast 0.4.1", // +0.6
+            // pc-lines-zg (BENCH-544, PR #2713): the aim pair alone on two robots where the pair with ported power was level; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 13 to 15 skipped turns a battle
+            "mov.ref=1,mov.ref-aim=1 catcat20.Rabbit 0.001", // +2.6
+            "mov.ref=1,mov.ref-aim=1 pak.JakeTheTestingRobot .1b", // +0.4
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1", // +31.4
+            "pow.cap=0.5 fnh.mega.DumDum 1.7", // +4.3; a line matches every version by name, so this also reaches 1.0.1 and 1.6
         };
     }
 }

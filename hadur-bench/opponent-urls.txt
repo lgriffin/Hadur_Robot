@@ -4,3 +4,5 @@
 cs.Nene_1.1.0.jar https://file.csdgn.org/robocode/cs.Nene_1.1.0.jar
 cs.s2.Seraphim_2.4.0.jar http://file.csdgn.org/robocode/cs.s2.Seraphim_2.4.0.jar
 stelo.NeuroVortex_1.0.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.0.jar
+stelo.NeuroVortex_1.3.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.3.jar
+stelo.NeuroVortex_1.4.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.4.jar

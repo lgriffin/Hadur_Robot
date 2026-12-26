@@ -416,7 +416,7 @@ public final class DuelController {
      * the shield has left the battle (a shield that is only off for a round leaves the body to this duel's own drive).
      */
     private boolean refLive() {
-        return refOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
+        return refOn && !baitOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
     }
 
     /**
@@ -477,7 +477,7 @@ public final class DuelController {
      * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
      */
     public boolean refAim() {
-        return refLive() && refAimOn && !ghostOn && (shield == null || !shield.active());
+        return refLive() && refAimOn && !ghostOn && !baitOn && (shield == null || !shield.active());
     }
 
     /**
@@ -548,6 +548,7 @@ public final class DuelController {
             hardPower = Double.NaN;
             leadSlope = Double.NaN;
             idleLine = 0;
+            baitOn = false;
             powerBand = null;
         }
         applyConfig(name == null ? "" : name);
@@ -661,6 +662,12 @@ public final class DuelController {
     public void newRound(int round, RoundStats stats) {
         if (teamEndOn) teamEnd(false, 0, 0);
         this.round = round;
+        // GUN-44: the bait pays only against a shield that reads it; with no shielder found by the end of the
+        // first round, the gun goes back to its own aim and power for the rest of the battle.
+        if (baitOn && round >= 1 && !shieldDetector.shielded()) {
+            baitOn = false;
+            baitDropped = true;
+        }
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
@@ -697,6 +704,10 @@ public final class DuelController {
 
     /** Forgets the duel's view of the enemy, at a round's start and when the Duel takes over mid-round. */
     public void resetTracking() {
+        if (meleeGunSet) {
+            meleeGunSet = false;
+            gunController.setMainGun(gunK, gunKDiv, gunDataMin);
+        }
         ledger.newRound();
         rammer.newRound();
         ramActive = false;
@@ -1041,6 +1052,11 @@ public final class DuelController {
         if (refLive() && refPowerAlone && !refPowerSwap && !Double.isNaN(refPowerIn)) {
             if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
             else refNoFire = true;
+        }
+        // GUN-44: every shot at the least power, whatever the rules above chose.
+        if (baitOn) {
+            bulletPower = Rules.MIN_BULLET_POWER;
+            refNoFire = false;
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
@@ -1493,6 +1509,20 @@ public final class DuelController {
      */
     public static final double MEND_WALL_STICK = 0.0;
 
+    /**
+     * MEND-18: the neighbours the duel's gun averages over in a melee's final duel; 0 keeps the gun's own. The duel
+     * starts with a few shots of data of its own, so far-offset peaks rest on little; a wider average is the test.
+     * The arm {@code mendk} (suffix {@code wk}) sets 200, the arm {@code mendd} (suffix {@code wm}) raises the data
+     * threshold to 20.
+     */
+    public static final int MEND_GUN_K = 0;
+
+    /** MEND-18: the points the duel's gun needs before it aims by its data in a melee's final duel; 0 keeps its own. */
+    public static final int MEND_GUN_DATA_MIN = 0;
+
+    /** MEND-18: whether the final duel's gun settings are in force, so the next round's start gives them back. */
+    private boolean meleeGunSet;
+
     /** MEND-17: the surf's own wall smoothing reach, kept so a later round's duel with several opponents gets it back. */
     private double baseWallStick = Double.NaN;
 
@@ -1539,7 +1569,38 @@ public final class DuelController {
     private double leadBase = 0.1;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
+    /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
+    private static final long BAIT_LEARN_TICKS = 400;
+    /** GUN-44: the latest resolved bullets the bait is judged on. */
+    private static final int BAIT_WINDOW = 20;
+    /** GUN-44: the fates of those bullets, true where one was shot down, as a ring. */
+    private final boolean[] baitFates = new boolean[BAIT_WINDOW];
+    private int baitSize;
+    private int baitNext;
+    private int baitIntercepts;
+    /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
+    private boolean baitOn = false;
+    /** GUN-44: set for the battle once a round has passed without the enemy found shooting our bullets down. */
+    private boolean baitDropped = false;
     private double idlePower = 1.5;
+
+    /**
+     * GUN-44: the bait is dropped for the battle once fewer than a quarter of our last 20 resolved bullets were shot
+     * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines. Not
+     * judged in the first round's first {@link #BAIT_LEARN_TICKS} ticks, while a shield is still learning the shot.
+     */
+    private void baitFate(boolean intercepted) {
+        if (baitSize == BAIT_WINDOW && baitFates[baitNext]) baitIntercepts--;
+        baitFates[baitNext] = intercepted;
+        if (intercepted) baitIntercepts++;
+        baitNext = (baitNext + 1) % BAIT_WINDOW;
+        if (baitSize < BAIT_WINDOW) baitSize++;
+        if (baitOn && (round >= 1 || lastScanTime >= BAIT_LEARN_TICKS)
+                && baitSize == BAIT_WINDOW && 4 * baitIntercepts < BAIT_WINDOW) {
+            baitOn = false;
+            baitDropped = true;
+        }
+    }
 
     /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
     private boolean idleNow(long now) {
@@ -1685,6 +1746,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletHit();
+            baitFate(false);
             ourWindow.record(true);
             countOurs(e.power(), true);
         }
@@ -1784,6 +1846,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
+            baitFate(false);
             ourWindow.record(false);
             countOurs(e.power(), false);
         }
@@ -1812,6 +1875,7 @@ public final class DuelController {
             // ours is a coincidence more often than a shield.
             boolean byStillEnemy = shieldDetector.bulletIntercepted(
                 enemiesTotal <= 1 && !stillness.movedThisRound() && !matchWon);
+            baitFate(true);
             if (byStillEnemy && !shieldAnnounced) {
                 shieldAnnounced = true;
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
@@ -1863,6 +1927,11 @@ public final class DuelController {
             double stick = meleeEndWallStick(MEND_WALL_STICK, true, enemiesTotal, in.others(), baseWallStick);
             if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
         }
+        // MEND-18: a melee's final duel aims with its own k and data threshold (off at 0).
+        if (meleeEndGunApplies(MEND_GUN_K, MEND_GUN_DATA_MIN, meleeGunSet, meleeCharter, enemiesTotal, in.others())) {
+            meleeGunSet = true;
+            gunController.setMainGun(meleeEndGunK(MEND_GUN_K, gunK), gunKDiv, meleeEndGunK(MEND_GUN_DATA_MIN, gunDataMin));
+        }
     }
 
     /**
@@ -1877,6 +1946,33 @@ public final class DuelController {
      */
     public static double meleeEndWallStick(double reach, boolean meleeCharter, int enemiesTotal, int others, double current) {
         return reach > 0 && meleeCharter && enemiesTotal > 1 && others == 1 ? reach : current;
+    }
+
+    /**
+     * MEND-18: whether the duel's gun settings change now.
+     *
+     * @param k the switch's neighbour count, 0 off
+     * @param dataMin the switch's data threshold, 0 off
+     * @param alreadySet whether the settings already changed this round
+     * @param meleeCharter whether the battle is a melee off a team
+     * @param enemiesTotal the opponents at the battle's start
+     * @param others the opponents alive now
+     * @return true once, when one of several opponents is left in a melee and either switch is on
+     */
+    public static boolean meleeEndGunApplies(int k, int dataMin, boolean alreadySet, boolean meleeCharter,
+                                             int enemiesTotal, int others) {
+        return (k > 0 || dataMin > 0) && !alreadySet && meleeCharter && enemiesTotal > 1 && others == 1;
+    }
+
+    /**
+     * MEND-18: the value the final duel's gun takes for one setting.
+     *
+     * @param override the switch's value, 0 off
+     * @param own the gun's own value
+     * @return {@code override} when it is on, otherwise {@code own}
+     */
+    public static int meleeEndGunK(int override, int own) {
+        return override > 0 ? override : own;
     }
 
     /** WAVE-1: a collision with the duel's enemy costs it energy too. */
@@ -2251,6 +2347,7 @@ public final class DuelController {
         leadBase = 0.1;
         idleLine = 0;
         idlePower = 1.5;
+        baitOn = false;
         // MOVE-44: velocity jitter for the opponents the table names.
         velJitterOn = duelOnly(stackList.velocityJitter(name), enemiesTotal);
         // MOVE-45: speed-band jitter for the opponents the table names.
@@ -2401,6 +2498,7 @@ public final class DuelController {
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
+        baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -2929,7 +3027,13 @@ public final class DuelController {
         }
         // Recorded with the aim, so the shot fired from it next tick knows whether it carries
         // the offset (the shielded check in fireIfGunTurned).
-        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror;
+        // GUN-44: the line to the enemy, as the shot leaves next tick, with no offset.
+        if (baitOn) {
+            aimAngle = DiaUtils.absoluteBearing(myNext, lastGunWave.targetLocation);
+            aimedBulletPower = Rules.MIN_BULLET_POWER;
+            aimIsMirror = false;
+        }
+        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
         if (aimCarriesJitter) {
             // SHIELD-2: a shielder predicts our heading exactly; move it by an amount it can't.
             aimAngle += aimJitter.offset(myNext.distance(lastGunWave.targetLocation));
@@ -3113,7 +3217,8 @@ public final class DuelController {
         // has to be within 0.05 degrees. Kept exactly as it was; S1 changes no behaviour.
         // SHIELD-2: once a shielder is found, hold the shot the gun settled on before, since
         // that aim is the predictable one. SHIELD-7: a mirror aim is never held.
-        boolean predictable = AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
+        // GUN-44: the bait shot is meant to be read, so it is never held for that.
+        boolean predictable = !baitOn && AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
         // POW-10: the shot goes at the aimed power, lowered to what our energy can pay for if a
         // hit on us since the aim has made it dear, and only held when no power can be paid for.
         // The holds that stay are intentional: SHIELD-2's (a shielder predicts the settled
