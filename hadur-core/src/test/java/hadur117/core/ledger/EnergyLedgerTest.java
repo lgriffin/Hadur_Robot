@@ -200,6 +200,29 @@ class EnergyLedgerTest {
             assertTrue(r.uncertain(), () -> "a wall-hit-coincident shot should be flagged: " + r);
         }
 
+        @ParameterizedTest(name = "last seen at {0}, fired {1}")
+        @org.junit.jupiter.params.provider.CsvSource({"2, 2.7", "2, 2.95", "1.5, 3.0"})
+        @Tag("WAVE-6")
+        @DisplayName("WAVE-6: a shot hidden by stepping up into the wall from 2 px/tick is still a wave")
+        void shotHiddenInSlowWallStep(double lastSeen, double power) {
+            next(ledger, 100, lastSeen, MID_X, MID_Y);
+            double wall = Rules.getWallHitDamage(lastSeen + 1);
+            EnergyLedger.Reading r = next(ledger, 100 - wall - power, 0, MID_X, 582);
+            assertTrue(r.shot(), () -> "no wave from " + r);
+            assertTrue(r.uncertain());
+            assertEquals(power, r.corrected(), 1e-6);
+        }
+
+        @Test
+        @Tag("WAVE-6")
+        @DisplayName("WAVE-6: a stop at a wall from 2 px/tick with a shot-sized drop is still braking")
+        void slowStopWithShotSizedDropIsBraking() {
+            next(ledger, 100, 2, MID_X, MID_Y);
+            EnergyLedger.Reading r = next(ledger, 97.5, 0, MID_X, 582);
+            assertEquals(0, r.wallDamage(), DELTA);
+            assertEquals(2.5, r.corrected(), DELTA);
+        }
+
         @Test
         @DisplayName("braking to a stop at a wall over missed scans is not a wall hit")
         void brakingOverScanGap() {

@@ -376,7 +376,7 @@ public final class EnergyLedger {
      * <li>a speed whose damage explains the whole drop is taken (no shot): that step is far
      *     likelier than a shot of exactly that power fired as the enemy struck the wall;</li>
      * <li>if it could have braked in the single tick (it was doing 2 px/tick or less), no
-     *     wall hit is assumed;</li>
+     *     wall hit is assumed, unless the drop is more than a shot can cost (WAVE-6);</li>
      * <li>otherwise the speed nearest the scanned one that leaves a legal bullet power is
      *     taken, so a shot fired at the wall still becomes a wave, if possibly 0.5 off;</li>
      * <li>failing all that, the damage at the scanned speed is taken.</li>
@@ -402,7 +402,10 @@ public final class EnergyLedger {
             double damage = Rules.getWallHitDamage(impact);
             if (damage > 0 && Math.abs(unexplained - damage) < EPSILON) return damage;
         }
-        if (couldBrake) return 0;
+        // WAVE-6: a stop from 2 px/tick or slower could be braking, but a drop over 3.0 can't be a
+        // shot alone: a robot that steps up to the wall as it fires hides the shot in the wall
+        // damage. Then the impact speed that leaves a legal bullet power is taken (step 5).
+        if (couldBrake && unexplained <= MAX_SHOT + EPSILON) return 0;
         for (double impact : impacts) {
             double damage = Rules.getWallHitDamage(impact);
             if (isShot(unexplained - damage)) return damage;
