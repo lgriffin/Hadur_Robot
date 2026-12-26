@@ -1,0 +1,59 @@
+# pc-late-exit-bh (BENCH-562): SHIELD-55 late exit (shd.late-exit=5,shd.late-by=14) laid over CigaretBH's banked line, with Princess beside it as a master-only read of the live fall, three arms, 24 seeds a leg.
+# Arms (plans/pc-late-exit-bh.arms): c master 3.27.1, aa its A/A copy, le = the line of plans/lateexit-le-lines.txt (`shd.late-exit=5,shd.late-by=14`, laid over master's own `shd.cross=1,shd.wild-exit=2` on CigaretBH). Princess has no line in any arm: its three arms are master and two copies, which reads how far its level swings between identical builds on each leg.
+# Panel: panel-late-exit-bh.txt (2 robots), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4320000), a quarter (818,103 ns, from 4321000) and the live constant (from 4322000): 3 x 2 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 2 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9 and C4): CigaretBH reads 68 to 75 live against 97 on the bench, and the cloud at the live constant reads the same level (master 70.4 over 12 seeds, 26 Dec row of the ledger) where this machine's live turn time reads 95.8 (pc-locks88): the live fall is CigaretBH's own skipped turns on a slow host, which make about one in five of its power-3 shots late and off centre. The wild exit (banked) leaves the shield after two wild rounds; late exit counts the late shots themselves and has never been read on CigaretBH. Cloud, live constant, one battle at a time, 12 seeds from 4292000: late exit 5 +2.98 (lo -1.10) v master, +2.32 (lo -0.90) v its A/A copy; late exit 8 +2.38 / +1.72; a lead, not credit. This card reads it on the reference machine at the tight clocks where the fall can show, and reads Princess's master level on each leg: Princess is one live battle at 3.27.1 (70.1; 87.9 over 3 at 3.27), so no cause is claimed for it yet.
+#
+# Pass rule, fixed before any PC battle, per robot: (1) the collapse shows on this machine: master's mean share on a tight leg is at least 10 points under its live-leg mean (pc-late-exit-bh-levels.txt); (2) on that tight leg the line beats c and aa with the 95% low end above 0 on both; (3) on the live leg the line is not below c or aa with the whole 95% interval under 0. CigaretBH is the only robot with a line; Princess is read for its levels only and banks nothing. If (1) fails on both tight legs the card says only that this machine does not reproduce the tight clock, and nothing is banked.
+# Count rule: the read stops, and no results PR opens, unless each of the 6 arm and robot cells of each leg has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the tight legs, so no leg has a skips rule. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-late-exit-bh --fresh
+#
+
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-late-exit-bh
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'shd.late-exit=5,shd.late-by=14 cx.CigaretBH 1.03' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in le; do CONFIG=plans/pairpr-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-late-exit-bh.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-late-exit-bh-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-late-exit-bh-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-late-exit-bh.txt --seeds 24 --seed-base 4320000 --arms plans/pc-late-exit-bh.arms --out ${W}-half --label pc-late-exit-bh-half --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+quarter | ./bench-top20.sh ${C} --cpu-constant 818103 ${P} --set panel-late-exit-bh.txt --seeds 24 --seed-base 4321000 --arms plans/pc-late-exit-bh.arms --out ${W}-quarter --label pc-late-exit-bh-quarter --shuffle-jobs
+  after: half
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-late-exit-bh.txt --seeds 24 --seed-base 4322000 --arms plans/pc-late-exit-bh.arms --out ${W}-live --label pc-late-exit-bh-live --shuffle-jobs
+  after: quarter
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && rm -f ${OUT}/pc-late-exit-bh-levels.txt && for g in half quarter live; do awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 6)}' ${W}-$g/arms.tsv || exit 1; gzip -c ${W}-$g/arms.tsv > ${OUT}/pc-late-exit-bh-$g-arms.tsv.gz || exit 1; python3 ../data/tools/multiarm.py ${W}-$g/arms.tsv --require-aa --battle-sd 12 --out ${OUT}/pc-late-exit-bh-$g-multiarm.md || exit 1; awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i; if ($i=="score_share") s=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1 " v " $p]++; t[$1 " v " $p]+=$s; z[$1 " v " $p]+=$k} END{for (a in n) printf "%s leg, %s: share %.2f, skips %.1f a battle, %d battles\n", g, a, 100*t[a]/n[a], z[a]/n[a], n[a]}' ${W}-$g/arms.tsv > ${W}/levels-$g.txt || exit 1; test -s ${W}/levels-$g.txt || exit 1; sort ${W}/levels-$g.txt >> ${OUT}/pc-late-exit-bh-levels.txt || exit 1; for a in le; do python3 tools/per_robot.py ${W}-$g/arms.tsv --arms $a --out ${OUT}/pc-late-exit-bh-$g-per-robot-$a.md --out-tsv ${OUT}/pc-late-exit-bh-$g-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$g-$a-$k.tsv --arms $a --out ${OUT}/pc-late-exit-bh-$g-per-robot-$a-$k.md --out-tsv ${OUT}/pc-late-exit-bh-$g-per-robot-$a-$k.tsv || exit 1; done; done; done
+  after: live
+
+pr | bash tools/open_results_pr.sh claude/pc-late-exit-bh-results "The aim pair line that steps aside for the shield on Princess at two tight turn times and the live one, v master and its A/A copy" ${OUT}/pc-late-exit-bh-livematch.md ${OUT}/pc-late-exit-bh-levels.txt ${OUT}/pc-late-exit-bh-half-multiarm.md ${OUT}/pc-late-exit-bh-half-per-robot-le.md ${OUT}/pc-late-exit-bh-half-per-robot-le-vc.tsv ${OUT}/pc-late-exit-bh-half-per-robot-le-vaa.tsv ${OUT}/pc-late-exit-bh-half-arms.tsv.gz ${OUT}/pc-late-exit-bh-quarter-multiarm.md ${OUT}/pc-late-exit-bh-quarter-per-robot-le.md ${OUT}/pc-late-exit-bh-quarter-per-robot-le-vc.tsv ${OUT}/pc-late-exit-bh-quarter-per-robot-le-vaa.tsv ${OUT}/pc-late-exit-bh-quarter-arms.tsv.gz ${OUT}/pc-late-exit-bh-live-multiarm.md ${OUT}/pc-late-exit-bh-live-per-robot-le.md ${OUT}/pc-late-exit-bh-live-per-robot-le-vc.tsv ${OUT}/pc-late-exit-bh-live-per-robot-le-vaa.tsv ${OUT}/pc-late-exit-bh-live-arms.tsv.gz
+  after: read
