@@ -42,6 +42,7 @@ class PcLinesZLPlanTest {
         assertEquals(1, lines.stream().filter(l -> l.startsWith("mov.ref-seed=1 ")).count(), "one line");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 3"), "the read needs 22 of 24 battles in each arm and robot cell");
         assertTrue(queue.contains("pc-lines-zl-skips.txt") && queue.contains("(limit 60: %s)") && pr.contains("pc-lines-zl-skips.txt"), "the read prints skips by arm against the limit of 60 into the results PR");
+        assertTrue(queue.contains("pc-lines-zj-arms.tsv.gz") && queue.contains("if (n[a] < 44) exit 1") && pr.contains("pc-lines-zl-pooled-multiarm.md") && pr.contains("pc-lines-zl-pooled-arms.tsv.gz"), "the read pools the 24 seeds of pc-lines-zj and needs 44 of 48 battles an arm");
         String panel = Files.readString(Path.of("panel-lines-zl.txt"));
         for (String l : lines) assertTrue(panel.contains("\n" + l.substring(l.indexOf(' ') + 1) + " | "), "panel carries " + l);
     }
