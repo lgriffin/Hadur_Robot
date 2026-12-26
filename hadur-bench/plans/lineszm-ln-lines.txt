@@ -1,0 +1,3 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ebo.Sparse 0.02
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 velas.Beta_2_0 2.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oog.nano.SavantWS 0.1
