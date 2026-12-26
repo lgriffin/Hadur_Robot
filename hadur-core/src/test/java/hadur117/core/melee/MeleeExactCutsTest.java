@@ -7,9 +7,11 @@ import hadur117.core.world.EnemyShot;
 import java.awt.geom.Point2D;
 import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** TIME-17: the melee speed cuts give the same doubles, bit for bit, as the arithmetic they replace. */
+@Tag("TIME-17")
 class MeleeExactCutsTest {
 
     @Test
