@@ -2118,11 +2118,11 @@ final class ShieldTableData {
             // GUN-44 bait first (ledger C8): 1.4's round-one bullet shield locks on a plain least-power shot at the line, then stands still all battle paying more
             // to shoot each one down than it costs; the bait drops to the pair once under a quarter of our last 20 bullets are shot down (1.3 has no shield).
             // 1.4, 12 fresh seeds: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3); 1.3 screens 34-41
-            // 1.6 drops the shield on any hit in its trial and once the shooter keeps over 91 energy, so the bait drops early; after it, our own drive and gun
-            // (no reference pair) beat the pair on 1.6: 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
-            // +17.5 over its A/A copy (low +11.1); 1.4 still 100 on the screen. (Benched as "gun.bait=1,mov.ref-aim=1,mov.ref-pow=3", the same play: both
-            // reference knobs wait on mov.ref.)
-            "gun.bait=1 stelo.NeuroVortex 1.6", // +19.2
+            // 1.6 drops the shield on any hit in its trial and once the shooter keeps over 91 energy, so the bait drops early; after it, the reference pair
+            // with the ported power (REF-17; with mov.ref-aim the power knob is on/off): 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
+            // +17.5 over its A/A copy (low +11.1); 1.4 still 100 on the screen. (Benched as "gun.bait=1,mov.ref-aim=1,mov.ref-pow=3" laid over the
+            // earlier line, which carries mov.ref=1: bench config lines merge into a robot's shipped line.)
+            "gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3 stelo.NeuroVortex 1.6", // +19.2
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
             // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
