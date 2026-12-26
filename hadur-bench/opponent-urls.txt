@@ -7,3 +7,4 @@ stelo.NeuroVortex_1.0.jar https://github.com/kimtg/robocode-bots/releases/downlo
 stelo.NeuroVortex_1.3.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.3.jar
 stelo.NeuroVortex_1.4.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.4.jar
 stelo.NeuroVortex_1.6.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.6.jar
+stelo.NeuroVortex_1.8.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.8.jar
