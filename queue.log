@@ -27,3 +27,15 @@
 15:08:49 livematch exit=0 in 805 s
 15:08:49 start half
 15:08:49 watching half: 3 stop rule(s)
+15:12:39 half exit=0 in 229 s
+15:12:39 start quarter
+15:12:39 watching quarter: 3 stop rule(s)
+15:15:09 quarter exit=0 in 150 s
+15:15:09 start live
+15:15:09 watching live: 3 stop rule(s)
+15:21:54 live exit=0 in 404 s
+15:21:54 start read
+15:21:56 read exit=0 in 1 s
+15:21:56 start pr
+15:22:02 pr exit=0 in 6 s
+15:22:02 ALLDONE

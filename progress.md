@@ -1,14 +1,14 @@
 # Queue pc-late-exit-bh: progress
 
-Updated 2026-12-26 15:08:56 PC time (15:08 UTC), runner pid 24792.
+Updated 2026-12-26 15:22:02 PC time (15:22 UTC), runner pid 24792.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 13 min
-- `half` running
-- `quarter` pending
-- `live` pending
-- `read` pending
-- `pr` pending
+- `half` done, exit 0 in 4 min
+- `quarter` done, exit 0 in 2 min
+- `live` done, exit 0 in 7 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -36,40 +36,86 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### half
 
-**0 of 144 battles** (0%), 0 failed. Running 0 min. Last battle 0 min ago.
+**144 of 144 battles** (100%), 0 failed. Running 4 min, 2259 battles/h, about 0 min left (ends ~15:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 37.3 overall, first 100 38.8, last 100 35.9; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 0 | 0 | - | - | - | - | - |
-| aa | 0 | 0 | - | - | - | - | - |
-| le | 0 | 0 | - | - | - | - | - |
+| c | 48 | 0 | 75.06 | - | - | - | 37.3 |
+| aa | 48 | 0 | 75.15 | +0.19 (2 robots) | ±1.00 | -1.35 .. +1.72 | 36.5 |
+| le | 48 | 0 | 78.95 | +7.69 (2 robots) | ±15.43 | -15.92 .. +31.30 | 38.2 |
 
 APS = mean difference over the robots read x 2 panel robots / 1 pairings.
+A/A: aa - c +0.09 pts over 2 robots; 1% band ±1.69 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
+| `fails 30` | halt | ok | 0 failed of 144 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 144 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### quarter
+
+**144 of 144 battles** (100%), 0 failed. Running 3 min, 3448 battles/h, about 0 min left (ends ~15:15 PC time). Last battle 0 min ago.
+Skipped turns a battle: 2362.1 overall, first 100 2411.0, last 100 2332.9; engine disables 101.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 67.89 | - | - | - | 2377.6 |
+| aa | 48 | 0 | 66.69 | -2.40 (2 robots) | ±1.79 | -5.15 .. +0.34 | 2377.7 |
+| le | 48 | 0 | 71.77 | +8.97 (2 robots) | ±14.12 | -12.65 .. +30.59 | 2331.0 |
+
+APS = mean difference over the robots read x 2 panel robots / 1 pairings.
+A/A: aa - c -1.20 pts over 2 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 144 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### live
+
+**144 of 144 battles** (100%), 0 failed. Running 7 min, 1280 battles/h, about 0 min left (ends ~15:21 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.5 overall, first 100 13.6, last 100 11.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 93.41 | - | - | - | 12.6 |
+| aa | 48 | 0 | 93.99 | +1.17 (2 robots) | ±0.72 | +0.06 .. +2.28 | 12.5 |
+| le | 48 | 0 | 93.92 | +0.43 (2 robots) | ±0.53 | -0.38 .. +1.25 | 12.4 |
+
+APS = mean difference over the robots read x 2 panel robots / 1 pairings.
+A/A: aa - c +0.58 pts over 2 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 144 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-11:01:40 skip quarter (after half, which has not finished exit=0)
-11:01:40 skip live (after quarter, which has not finished exit=0)
-11:01:40 skip read (after live, which has not finished exit=0)
-11:01:40 skip pr (after read, which has not finished exit=0)
-11:01:40 ALLDONE
-14:53:48 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-14:53:48 start prep
-14:53:51 progress pushed to origin claude/pc-late-exit-bh-progress (every 15 min)
-14:55:23 prep exit=0 in 94 s
-14:55:23 start livematch
-14:55:23 watching livematch: 3 stop rule(s)
-14:55:50 progress livematch: 17/248 (7%) battles, 2339/h, ETA 6 min, 0 failed, skips 7.2/battle (last 100), bb +0.16
 15:08:49 livematch exit=0 in 805 s
 15:08:49 start half
 15:08:49 watching half: 3 stop rule(s)
+15:12:39 half exit=0 in 229 s
+15:12:39 start quarter
+15:12:39 watching quarter: 3 stop rule(s)
+15:15:09 quarter exit=0 in 150 s
+15:15:09 start live
+15:15:09 watching live: 3 stop rule(s)
+15:21:54 live exit=0 in 404 s
+15:21:54 start read
+15:21:56 read exit=0 in 1 s
+15:21:56 start pr
+15:22:02 pr exit=0 in 6 s
+15:22:02 ALLDONE
 ```
