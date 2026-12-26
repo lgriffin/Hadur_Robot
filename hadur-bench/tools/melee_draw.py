@@ -40,15 +40,20 @@ def step(b):
 
 
 def fires(prev_bullets, bullets):
-    """Bullets of this turn that are not last turn's bullets stepped on: the shots fired the turn before."""
+    """Bullets of this turn that are not last turn's bullets stepped on: the shots fired the turn before.
+
+    A current bullet continues an old one only when owner, heading and power agree and the position is within 3 px;
+    of several candidates the nearest takes it, so crossing bullets of one owner are not mistaken for new shots."""
     expected = [step(b) for b in prev_bullets]
     out = []
     for c in bullets:
-        hit = None
+        hit, best = None, None
         for i, e in enumerate(expected):
-            if c[0] == e[0] and abs(c[1] - e[1]) < 3 and abs(c[2] - e[2]) < 3:
-                hit = i
-                break
+            if c[0] != e[0] or abs(c[3] - e[3]) > 1e-3 or abs(c[4] - e[4]) > 1e-3:
+                continue
+            d = math.hypot(c[1] - e[1], c[2] - e[2])
+            if d < 3 and (best is None or d < best):
+                hit, best = i, d
         if hit is None:
             out.append(c)
         else:
@@ -56,31 +61,43 @@ def fires(prev_bullets, bullets):
     return out
 
 
+def back(b):
+    """The bullet one turn earlier, where it left the gun."""
+    owner, x, y, h, p = b
+    s = speed(p)
+    return owner, x - math.sin(h) * s, y - math.cos(h) * s, h, p
+
+
 def battle(path, stats):
     last_fire = {}
     prev_bullets = []
+    prev_robots = None
     rnd_now = None
     for rnd, turn, robots, bullets in records(path):
         if rnd != rnd_now:
-            rnd_now, last_fire, prev_bullets = rnd, {}, []
-        alive = [r for r in robots if r[6]]
+            rnd_now, last_fire, prev_bullets, prev_robots = rnd, {}, [], None
         new = fires(prev_bullets, bullets)
         prev_bullets = bullets
+        # A shot is first seen one turn after it was fired: read it against the robots and bullet as of the firing turn.
+        fired_at = [r for r in (prev_robots if prev_robots is not None else robots) if r[6]]
+        before = dict(last_fire)
         for b in new:
             owner = b[0]
-            if len(alive) >= 3:
-                aimed = melee_states.aim(b, alive)
-                names = [r for r in alive if r[0] != owner]
-                shooter = next((r for r in alive if r[0] == owner), None)
-                if shooter is not None and aimed is not None:
-                    ranked = sorted(names, key=lambda r: math.hypot(r[1] - shooter[1], r[2] - shooter[2]))
+            if len(fired_at) >= 3:
+                shot = back(b)
+                aimed = melee_states.aim(shot, fired_at)
+                shooter = next((r for r in fired_at if r[0] == owner), None)
+                if shooter is not None:
+                    ranked = sorted((r for r in fired_at if r[0] != owner),
+                                    key=lambda r: math.hypot(r[1] - shooter[1], r[2] - shooter[2]))
                     for k, r in enumerate(ranked):
-                        rank = min(k, 2)
-                        s = stats[base(r[0])][(rank, bin_of(turn - last_fire.get(r[0], -10 ** 9)))]
+                        s = stats[base(r[0])][(min(k, 2), bin_of(turn - before.get(r[0], -10 ** 9)))]
                         s["n"] += 1
-                        if aimed[0] == r[0]:
+                        if aimed is not None and aimed[0] == r[0]:
                             s["aimed"] += 1
-            last_fire[owner] = turn
+        for b in new:
+            last_fire[b[0]] = turn
+        prev_robots = robots
 
 
 def report(stats, ours, out):
