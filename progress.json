@@ -1,6 +1,6 @@
 {
  "plan": "pc-late-exit-bh",
- "updated": 1798282899.0810044,
+ "updated": 1798282900.9572968,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,19 +15,24 @@
    "end": "2026-12-26T11:01:39"
   },
   "half": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after livematch"
   },
   "quarter": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after half"
   },
   "live": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after quarter"
   },
   "read": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after live"
   },
   "pr": {
-   "status": "pending"
+   "status": "skipped",
+   "reason": "after read"
   }
  },
  "watched": [

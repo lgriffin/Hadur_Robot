@@ -10,3 +10,10 @@
 11:01:39   livematch: refusing to start: 16 battle JVMs with heap 2G need about 37568 MB but only 35221 MB is free and a run may plan to use 70% of it. Try --parallel 10, a smaller --child-heap, or --force-memory true to go anyway
 11:01:39   livematch: report: ../docs/bench/local/2026-12-26_pc-late-exit-bh-livematch.md
 11:01:39   livematch: per-opponent reports: ../docs/bench/local/2026-12-26_pc-late-exit-bh-livematch
+11:01:40 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/2760
+11:01:40 skip half (after livematch, which has not finished exit=0)
+11:01:40 skip quarter (after half, which has not finished exit=0)
+11:01:40 skip live (after quarter, which has not finished exit=0)
+11:01:40 skip read (after live, which has not finished exit=0)
+11:01:40 skip pr (after read, which has not finished exit=0)
+11:01:40 ALLDONE
