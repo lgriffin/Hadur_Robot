@@ -155,6 +155,12 @@ public final class TeamModes {
      */
     public static final boolean LOG_PROFILES = false;
     /**
+     * TMODE-78, droid first: HUNT's prey cost of NightmareTeam's droid is a quarter of an enemy's ({@link TeamRisk#DROID_PREY_COST}),
+     * so the members hunt it until it is dead and then play the usual packs. Off in the shipped build (ablation tmdroid).
+     */
+    public static final boolean DROID_FIRST = false;
+
+    /**
      * TMODE-76: against the {@link #CALIBRATED} classes the team dodge prices a shot with half its aims' weight spread evenly
      * over them, a kernel as wide as the robot and the rest thickest at head-on. On in the shipped build, as pc-team-calib measured it
      * (+0.19 +- 0.13 APS over the 47 teams); ablation tmcalib is now a no-op.
