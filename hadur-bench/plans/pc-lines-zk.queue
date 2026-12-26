@@ -2,7 +2,7 @@
 # Arms (plans/pc-lines-zk.arms): c master 3.27.1, aa its A/A copy, ln = the line of plans/lineszk-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
 # Panel: panel-lines-zk.txt (1 robot), 24 seeds from 4360000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 40 minutes.
 #
-# Why it should win (the PC card rule of 2026-11-03; ledger C8): the robot carries no line, and on the live board the leading robot scores 86.4 on it against our 83. The same line led master by +1.38 (low -0.56) and the A/A copy by +4.46 (+2.72) on 12 seeds on 22 Dec, one control short. On 24 fresh seeds in the cloud at the live constant (from 4299601) it reads 86.9 against master 83.6 and its A/A copy 82.7: +3.27 (95% low +1.67) / +4.19 (+2.45). Skips 6.5 a battle on the line against 2.5.
+# Why it should win (the PC card rule of 2026-11-03; ledger C8): the robot carries no line, and on the live board the leading robot scores 86.4 on it against our 83. The same line led master by +1.38 (low -0.56) and the A/A copy by +4.46 (+2.72) on 12 seeds on 23 Dec, one control short. On 24 fresh seeds in the cloud at the live constant (from 4299601) it reads 86.9 against master 83.6 and its A/A copy 82.7: +3.27 (95% low +1.67) / +4.19 (+2.45). Skips 6.5 a battle on the line against 2.5.
 #
 # Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
 # Count rule: the read stops, and no results PR opens, unless each of the 3 arm and robot cells has at least 22 of its 24 battles finished.
