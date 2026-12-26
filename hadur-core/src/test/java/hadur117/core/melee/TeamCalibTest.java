@@ -23,14 +23,25 @@ class TeamCalibTest {
 
     @Test
     @Tag("TMODE-76")
-    @DisplayName("TMODE-76: off in the shipped build; the table holds the six learner teams' member classes")
-    void offByDefault() {
-        assertFalse(TeamModes.CALIB_ON);
-        assertFalse(TeamModes.calibrated("cz.libors.Ogi v1 (1)"));
+    @DisplayName("TMODE-76: on in the shipped build; the table holds the six learner teams' member classes")
+    void onInShippedBuild() {
+        assertTrue(TeamModes.CALIB_ON);
+        assertTrue(TeamModes.calibrated("cz.libors.Ogi v1 (1)"));
         assertEquals(6, TeamModes.CALIBRATED.size());
         for (String c : TeamModes.CALIBRATED) {
             assertTrue(TeamModes.TABLE.get(c).contains(TeamModes.Mode.DODGE), c + " plays the dodge");
         }
+    }
+
+    @Test
+    @Tag("TMODE-77")
+    @DisplayName("TMODE-77: the formula-gun teams carry a fitted aim, and the Nightmare droid and Impact play the dodge")
+    void formulaTeamsFitted() {
+        for (String c : new String[] {"ustimaw.Nightmare", "ustimaw.NigitmareDroid", "mn.nano.perceptual.Impact", "amz.TeamDeath", "lxx.ConceptA"}) {
+            assertTrue(TeamModes.FITTED.containsKey(c), c + " has a fitted aim");
+        }
+        assertTrue(TeamModes.TABLE.get("ustimaw.NigitmareDroid").contains(TeamModes.Mode.DODGE));
+        assertTrue(TeamModes.TABLE.get("mn.nano.perceptual.Impact").contains(TeamModes.Mode.DODGE));
     }
 
     @Test

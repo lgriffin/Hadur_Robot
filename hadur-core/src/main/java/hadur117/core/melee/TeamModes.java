@@ -156,10 +156,10 @@ public final class TeamModes {
     public static final boolean LOG_PROFILES = false;
     /**
      * TMODE-76: against the {@link #CALIBRATED} classes the team dodge prices a shot with half its aims' weight spread evenly
-     * over them, a kernel as wide as the robot and the rest thickest at head-on. Off in the shipped build; ablation tmcalib
-     * turns it on.
+     * over them, a kernel as wide as the robot and the rest thickest at head-on. On in the shipped build, as pc-team-calib measured it
+     * (+0.19 +- 0.13 APS over the 47 teams); ablation tmcalib is now a no-op.
      */
-    public static final boolean CALIB_ON = false;
+    public static final boolean CALIB_ON = true;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 
@@ -222,6 +222,14 @@ public final class TeamModes {
         t.put("myl.micro.TroodonDroid", new FittedAim(5, 0, 0.0, 0.0, 0.7));
         t.put("jeremyreeder.collective.Prophet", new FittedAim(0, 13, 1.0, 0.0, 0.6));
         t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));
+        // pc-team-formula (BENCH-561), 48 fresh seeds a team: fitted aims for the four formula-gun teams whose classes had none
+        // (the fit explains NightmareTeam 57% of shots, ImpactTeam 74%, TeamDeathTeam 75%, ConceptATeam 90%), with DODGE on for
+        // the Nightmare droid and Impact below: +0.11 +- 0.05 APS over the 47 teams, low end above zero.
+        t.put("ustimaw.Nightmare", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("ustimaw.NigitmareDroid", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("mn.nano.perceptual.Impact", new FittedAim(1, 0, 1.0, 0.0, 0.6));
+        t.put("amz.TeamDeath", new FittedAim(1, 17, 1.0, 0.0, 0.6));
+        t.put("lxx.ConceptA", new FittedAim(6, 0, 0.0, 0.0, 0.7));
         return Collections.unmodifiableMap(t);
     }
 
@@ -283,8 +291,8 @@ public final class TeamModes {
         // pooled): NEAR (TMODE-60) against the Nightmare class, +1.4 ± 2.7 there and +3.3 ± 1.7 on 48 cloud seeds;
         // QUARTERS against ImpactTeam, +0.9 ± 1.6.
         t.put("ustimaw.Nightmare", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ustimaw.NigitmareDroid", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("mn.nano.perceptual.Impact", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ustimaw.NigitmareDroid", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("mn.nano.perceptual.Impact", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack4 (PR #1042): the default modes with QUARTERS against Polylunar, +1.6 ± 2.6 on 24 seeds and
         // +3.3 ± 1.8 on 48 cloud seeds, and against TeamDeathTeam, +1.4 ± 1.2 (+1.3 ± 1.3 after the A/A).
         t.put("ags.polylunar.Charon", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
