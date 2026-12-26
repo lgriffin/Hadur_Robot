@@ -6,10 +6,11 @@ for every robot, how often its bullets meet another robot's bullet in flight, an
 on course to it.
 
 A bullet is followed from one turn to the next by its speed (20 - 3 * power) along its heading. A bullet that is gone
-the next turn, with no robot within HIT_PX of where it would have been, no wall within WALL_PX, and another owner's
-bullet that is gone on the same turn within MEET_PX of it, is a meeting. Only turns with three or more robots alive
+the next turn, with no wall within WALL_PX, and another owner's bullet that is gone on the same turn within MEET_PX
+of it, is a meeting; the report also says how many of them were within HIT_PX of another robot (a hit and a
+meeting can look alike there), and the ledger reads with and without them. Only turns with three or more robots alive
 count (the crowd). A meeting is "on course" for robot X when the other bullet's line, run forward from where it met,
-passes within COURSE_PX of X's position on that turn and X is not its owner.
+passes within COURSE_PX of X's position on the turn it is gone and X is not its owner.
 
 Usage: python3 tools/melee_cover.py RUN [RUN...] [--ours hadur117.Hadur] --out report.md
 """
@@ -82,10 +83,7 @@ def battle(path, stats):
                     gone.append(e)
                 else:
                     have.pop(match)
-            loose = [g for g in gone
-                     if not near_wall(g[1], g[2])
-                     and not any(r[6] and math.hypot(r[1] - g[1], r[2] - g[2]) < HIT_PX and r[0] != g[0]
-                                 for r in robots)]
+            loose = [g for g in gone if not near_wall(g[1], g[2])]
             used = set()
             for i, a in enumerate(loose):
                 for j in range(i + 1, len(loose)):
@@ -95,10 +93,14 @@ def battle(path, stats):
                     if math.hypot(a[1] - b[1], a[2] - b[2]) <= MEET_PX:
                         used.add(i)
                         used.add(j)
+                        near = any(math.hypot(r[1] - a[1], r[2] - a[2]) < HIT_PX or math.hypot(r[1] - b[1], r[2] - b[2]) < HIT_PX
+                                   for r in robots if r[0] not in (a[0], b[0]))
                         for me, other in ((a, b), (b, a)):
                             s = stats[base(me[0])]
                             s["meet"] += 1
-                            if course(other, p_robots, me[0]):
+                            if near:
+                                s["near_robot"] += 1
+                            if course(other, robots, me[0]):
                                 s["on_course"] += 1
                             else:
                                 s["stray"] += 1
@@ -110,16 +112,16 @@ def report(stats, ours, out):
     lines = ["# Bullets that meet bullets in the melee crowd", "",
              "Per 100 crowd ticks of the robot: its bullets that met another robot's bullet, and of those the other "
              "bullet was on course to the robot or not.", "",
-             "| Robot | Crowd ticks | Meetings | Per 100 ticks | On course to it | Not on course |",
-             "|---|---:|---:|---:|---:|---:|"]
+             "| Robot | Crowd ticks | Meetings | Per 100 ticks | On course to it | Not on course | Of the meetings, within 40 px of another robot |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
     for n in names:
         s = stats[n]
         if s["ticks"] < 2000:
             continue
         per = 100.0 * s["meet"] / s["ticks"]
-        lines.append("| %s | %d | %d | %.2f | %.2f | %.2f |" % (
+        lines.append("| %s | %d | %d | %.2f | %.2f | %.2f | %d |" % (
             n, s["ticks"], s["meet"], per,
-            100.0 * s["on_course"] / s["ticks"], 100.0 * s["stray"] / s["ticks"]))
+            100.0 * s["on_course"] / s["ticks"], 100.0 * s["stray"] / s["ticks"], s["near_robot"]))
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
