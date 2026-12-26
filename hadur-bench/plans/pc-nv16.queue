@@ -1,4 +1,4 @@
-# pc-nv16 (BENCH-570): a PC confirm of the NeuroVortex line `gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3` (GUN-44 bait, then the reference pair at the ported power, REF-28) on stelo.NeuroVortex 1.6, and a check that 1.4 stays clean.
+# pc-nv16 (BENCH-571): a PC confirm of the NeuroVortex line `gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3` (GUN-44 bait, then the reference pair at the ported power, REF-28) on stelo.NeuroVortex 1.6, and a check that 1.4 stays clean.
 # Arms (plans/pc-nv16.arms): c and aa = master with the earlier line (plans/nv16-old.cfg, two A/A copies: the bait, then the reference pair at its own power; the cfg sets mov.ref-pow=0 because bench lines merge into the shipped one), nt = master.
 # Panel: panel-nv46.txt (2 robots), 24 seeds from 2640000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles, at 12 battles at a time.
 # Baited rounds against 1.4 run about 7,000 ticks, so allow about 3 hours.

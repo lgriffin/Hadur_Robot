@@ -1,0 +1,2 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 fullsail.TimbotNoPrediction 1.0
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 grybgoofy.GoofyBot 0.10

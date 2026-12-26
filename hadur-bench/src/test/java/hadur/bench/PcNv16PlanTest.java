@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-570: the pc-nv16 card (plans/pc-nv16.queue): a PC confirm of the NeuroVortex ported-power line on 1.6 and 1.4. */
+/** BENCH-571: the pc-nv16 card (plans/pc-nv16.queue): a PC confirm of the NeuroVortex ported-power line on 1.6 and 1.4. */
 class PcNv16PlanTest {
 
     @Test
-    @Tag("BENCH-570")
+    @Tag("BENCH-571")
     @DisplayName("pc-nv16: master with the earlier line twice and master on 24 fresh seeds against 1.6 and 1.4 after the live-match check, a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-nv16.queue"));

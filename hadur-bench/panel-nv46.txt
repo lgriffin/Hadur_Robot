@@ -1,3 +1,3 @@
-# pc-nv16 (BENCH-570): the version live today (its shield drops on any hit and once the shooter keeps over 91 energy) and the one before it (whose shield the bait locks).
+# pc-nv16 (BENCH-571): the version live today (its shield drops on any hit and once the shooter keeps over 91 energy) and the one before it (whose shield the bait locks).
 stelo.NeuroVortex 1.6 | live | stelo.NeuroVortex_1.6.jar
 stelo.NeuroVortex 1.4 | bait | stelo.NeuroVortex_1.4.jar
