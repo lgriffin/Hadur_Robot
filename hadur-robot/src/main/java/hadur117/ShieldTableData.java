@@ -2119,7 +2119,7 @@ final class ShieldTableData {
             // to shoot each one down than it costs; the bait drops to the pair once under a quarter of our last 20 bullets are shot down (1.3 has no shield).
             // 1.4, 12 fresh seeds: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3); 1.3 screens 34-41
             // 1.6 drops the shield on any hit in its trial and once the shooter keeps over 91 energy, so the bait drops early; after it, the reference pair
-            // with the ported power (REF-28 at 3): 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
+            // with the ported power (REF-17; with mov.ref-aim the power knob is on/off): 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
             // +17.5 over its A/A copy (low +11.1); 1.4 still 100 on the screen. (Benched as "gun.bait=1,mov.ref-aim=1,mov.ref-pow=3" laid over the
             // earlier line, which carries mov.ref=1: bench config lines merge into a robot's shipped line.)
             "gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3 stelo.NeuroVortex 1.6", // +19.2
