@@ -1,6 +1,6 @@
 # Queue pc-team-calib: progress
 
-Updated 2026-12-25 23:54:04 PC time (23:54 UTC), runner pid 179604.
+Updated 2026-12-26 00:09:13 PC time (00:09 UTC), runner pid 179604.
 
 - `tcprep` done, exit 0 in 2 min
 - `tcca` running
@@ -10,16 +10,16 @@ Updated 2026-12-25 23:54:04 PC time (23:54 UTC), runner pid 179604.
 
 ### tcca
 
-**84 of 576 battles** (15%), 0 failed. Running 13 min, 395 battles/h, about 1.2 h left (ends ~01:08 PC time). Last battle 0 min ago.
-Skipped turns a battle: 2.8 overall, first 84 2.8, last 84 2.8.
+**156 of 576 battles** (27%), 0 failed. Running 28 min, 335 battles/h, about 1.3 h left (ends ~01:24 PC time). Last battle 1 min ago.
+Skipped turns a battle: 2.9 overall, first 100 2.8, last 100 3.1.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 84 |
-| `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 84 of 200 battles to read |
+| `fails 10` | halt | ok | 0 failed of 156 |
+| `stall 30m` | halt | ok | last battle 1 min ago |
+| `skips 60 over 200` | halt | waiting | 156 of 200 battles to read |
 
-Stopping now would leave 492 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 420 battles unrun (about 1.3 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
