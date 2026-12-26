@@ -389,12 +389,9 @@ final class TeamRisk {
                                    List<Point2D.Double> candidates, View v) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
-        double[] risk = new double[pool.size()];
+        double[] risk = move.risks(pool, v);
         Integer[] order = new Integer[pool.size()];
-        for (int i = 0; i < pool.size(); i++) {
-            risk[i] = move.risk(pool.get(i), v);
-            order[i] = i;
-        }
+        for (int i = 0; i < pool.size(); i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Double.compare(risk[a], risk[b]));
         List<Point2D.Double> picked = new ArrayList<>();
         List<Double> pickedRisk = new ArrayList<>();

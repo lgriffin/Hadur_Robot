@@ -410,6 +410,24 @@ public class MinimumRiskMovement {
         double heading, velocity;
         /** MMOVE-31: per opponent, its lanes (bearing, weight) to each other opponent; built on first use. */
         double[][] laneBearing, laneWeight;
+        /** TIME-18: {@link #bullets} and {@link #mateBullets} laid out for scoring many points; built on first use. */
+        private ShotTerm shots, mateShots;
+        private List<VirtualBullet> mateShotsOf;
+
+        /** The bullets' danger at {@code p} (MMOVE-3). */
+        double shotRisk(Point2D.Double p) {
+            if (shots == null) shots = new ShotTerm(bullets);
+            return shots.at(p, me, now);
+        }
+
+        /** The teammates' bullets' danger at {@code p} (TMODE-9). */
+        double mateShotRisk(Point2D.Double p) {
+            if (mateShotsOf != mateBullets) {
+                mateShots = new ShotTerm(mateBullets);
+                mateShotsOf = mateBullets;
+            }
+            return mateShots.at(p, me, now);
+        }
 
         View(Point2D.Double me, double energy, long now, int others, List<EnemyInfo> enemies,
              List<VirtualBullet> bullets, MeleeStrategy.Plan plan) {
@@ -875,11 +893,11 @@ public class MinimumRiskMovement {
         }
         Point2D.Double best = null;
         double bestRisk = Double.POSITIVE_INFINITY;
-        for (Point2D.Double p : candidates) {
-            double r = risk(p, v);
-            if (r < bestRisk) {
-                bestRisk = r;
-                best = p;
+        double[] risks = risks(candidates, v);
+        for (int i = 0; i < risks.length; i++) {
+            if (risks[i] < bestRisk) {
+                bestRisk = risks[i];
+                best = candidates.get(i);
             }
         }
         if (destination != null && destination.distance(me) > REACHED
@@ -1074,12 +1092,9 @@ public class MinimumRiskMovement {
         int behindCount = pool.size() - ringCount;
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
-        double[] risk = new double[pool.size()];
+        double[] risk = risks(pool, v);
         Integer[] order = new Integer[pool.size()];
-        for (int i = 0; i < pool.size(); i++) {
-            risk[i] = risk(pool.get(i), v);
-            order[i] = i;
-        }
+        for (int i = 0; i < pool.size(); i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Double.compare(risk[a], risk[b]));
         List<Integer> picked = new ArrayList<>();
         if (LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
@@ -1428,6 +1443,20 @@ public class MinimumRiskMovement {
         return z >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
     }
 
+    /**
+     * TIME-18: the {@link #risk} of each point. Where the ring cap folds two rings of the same
+     * stagger onto each other the later point is the earlier one, so it takes its risk.
+     */
+    double[] risks(List<Point2D.Double> points, View v) {
+        double[] out = new double[points.size()];
+        for (int i = 0; i < out.length; i++) {
+            Point2D.Double p = points.get(i);
+            Point2D.Double q = i < 2 * ANGLES ? null : points.get(i - 2 * ANGLES);
+            out[i] = q != null && p.x == q.x && p.y == q.y ? out[i - 2 * ANGLES] : risk(p, v);
+        }
+        return out;
+    }
+
     /** The whole risk of {@code p}. */
     public double risk(Point2D.Double p, View v) {
         double r = 0;
@@ -1444,11 +1473,11 @@ public class MinimumRiskMovement {
         boolean apart = v.pull != null && !v.pull.scalesBullets;
         double shots = 0;
         if (apart) {
-            shots = bulletRisk(p, v.me, v.bullets, v.now);
-            if (!v.mateBullets.isEmpty()) shots += bulletRisk(p, v.me, v.mateBullets, v.now);
+            shots = v.shotRisk(p);
+            if (!v.mateBullets.isEmpty()) shots += v.mateShotRisk(p);
         } else {
-            r += bulletRisk(p, v.me, v.bullets, v.now);
-            if (!v.mateBullets.isEmpty()) r += bulletRisk(p, v.me, v.mateBullets, v.now);
+            r += v.shotRisk(p);
+            if (!v.mateBullets.isEmpty()) r += v.mateShotRisk(p);
         }
         r += centreRisk(p) + wallRisk(p) + cornerRisk(p) + pastRisk(p) + noise(p);
         if (FIRE_LANES && v.others >= 3 && !onTeam(v.mates)) r += laneRisk(p, v);
@@ -1789,18 +1818,7 @@ public class MinimumRiskMovement {
 
     public static double bulletRisk(Point2D.Double p, Point2D.Double me,
                                     List<VirtualBullet> bullets, long now) {
-        if (bullets.isEmpty()) return 0;
-        double travel = p.distance(me) / TRAVEL_SPEED;
-        double r = 0;
-        for (VirtualBullet b : bullets) {
-            double window = HIT_WINDOW + b.shot.window;
-            double arrive = now + travel;
-            double d = b.closestApproach(p, Math.max(now, arrive - window), arrive + window);
-            double damage = 4 * b.shot.power + Math.max(0, 2 * (b.shot.power - 1));
-            double x = d / HIT_RADIUS;
-            r += b.weight * BULLET_K * damage / 4.0 * Math.exp(-x * x);
-        }
-        return r;
+        return bullets.isEmpty() ? 0 : new ShotTerm(bullets).at(p, me, now);
     }
 
     double centreRisk(Point2D.Double p) {
