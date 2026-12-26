@@ -260,6 +260,8 @@ public enum Knob {
     SHD_LATE_BY("shd.late-by", 1, 34, true),
     /** SHIELD-56: the share of the enemy's shots, in percent, that must come 3 or more ticks after its gun was cool before shield mode fires as on a fire line (off when not set). */
     SHD_FIRE_LATE("shd.fire-late", 0.5, 50, false),
+    /** SHIELD-63: the shield acts only on enemy bullets of at least this power; the surf and the main gun drive while none is in flight (off when not set). */
+    SHD_HEAVY_ONLY("shd.heavy-only", 0.5, 3, false),
     /** SHIELD-57: 1 plans the heaviest enemy bullet in flight that crosses our body first, not the earliest (off when not set). */
     SHD_HEAVY_FIRST("shd.heavy-first", 0, 1, true),
 

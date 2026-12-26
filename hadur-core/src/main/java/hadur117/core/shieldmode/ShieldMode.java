@@ -404,6 +404,8 @@ public final class ShieldMode {
     private boolean fire;
     /** SHIELD-56: the share of enemy shots off its cadence, in percent, from which the shield fires as on a fire line (0 = never). */
     private double fireLate;
+    /** SHIELD-63: bullets under this power are left to the surf and the shield drives only for heavier ones; 0 is off. */
+    private double heavyOnly;
     /** SHIELD-56: on master the rule is off unless a config line sets it. */
     static final double FIRE_LATE_DEFAULT = 0;
     /** SHIELD-56: the enemy shots the battle needs before the late share may turn the fire on. */
@@ -796,6 +798,7 @@ public final class ShieldMode {
             fireLateCount = 0;
             fireByLate = false;
             heavyFirst = onList && cfg.on(Knob.SHD_HEAVY_FIRST, false);
+            heavyOnly = onList ? cfg.get(Knob.SHD_HEAVY_ONLY, 0) : 0;
             preAim = onList ? (int) cfg.get(Knob.SHD_PRE_AIM, 0) : 0;
             fireIdle = onList && cfg.get(Knob.SHD_FIRE_IDLE, 0) > 0;
             lateBy = cfg.has(Knob.SHD_LATE_BY) ? (int) cfg.get(Knob.SHD_LATE_BY, 0) : Integer.MAX_VALUE;
@@ -931,6 +934,7 @@ public final class ShieldMode {
         lastEnemyPower = power;
         enemyNextFire = fireTime + (long) Math.ceil((1 + power / 5) / coolingRate - 1e-9);
         if (!active()) return;
+        if (heavyOnly > 0 && power < heavyOnly && !uncertain) return;
         // The scans of the firing tick and the tick before it are what the predictors want. A
         // scan the radar missed (a skipped turn, a gap in the lock) must not lose the shot: the
         // latest scan at or before the firing tick stands in for the first, projected along the
@@ -1024,6 +1028,8 @@ public final class ShieldMode {
         }
         telemetry.emit(String.format(Locale.ROOT, "SB,%d,%d,%s,%d,%d,%.2f", round, time,
             hitClass(wasActive, w), w == null ? -1 : w.ordinal, predicted ? 1 : 0, power));
+        // SHIELD-63: a light bullet is the surf's, not the shield's, and never counts towards the exit.
+        if (heavyOnly > 0 && power < heavyOnly) return;
         // SHIELD-27: a hit taken while the break-off has the drive is the duel's, not the shield's.
         if (closeBreak && !opened && time <= BREAK_TICKS) return;
         // SHIELD-35: so is a hit taken while the drive is yielded.
@@ -1406,6 +1412,8 @@ public final class ShieldMode {
             }
         }
         prune(s);
+        // SHIELD-63: with no heavy bullet to plan for, the surf and the main gun drive this tick.
+        if (heavyOnly > 0 && plan == null && nextThreat(s) == null) return null;
         if (opening && !enemyFiredThisRound && plan == null && waves.isEmpty()
                 && s.time < enemyNextFire - ShieldDesign.MOVE_STOP_TICKS
                 && !Double.isNaN(s.fieldWidth) && !Double.isNaN(s.fieldHeight)) {
