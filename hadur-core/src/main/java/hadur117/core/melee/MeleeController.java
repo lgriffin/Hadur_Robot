@@ -552,6 +552,7 @@ public class MeleeController {
             : mover.chooseDestination(s.me, s.energy, s.others, alive, s.time, plan, s.teammates, modes);
         c.quarters = c.destination != null && mover.quartered();
         gun.onTeam(!s.teammates.isEmpty());
+        gun.openFloor(TeamModes.openingFloor(modes, s.time));
         gun.concord(TeamConcord.GUN && modes.contains(TeamModes.Mode.CONCORD));
         waves.tick(s.me, s.time, s.gunHeat, alive, gun, s.energy, s.others);
 
