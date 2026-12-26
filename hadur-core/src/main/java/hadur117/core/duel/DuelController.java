@@ -585,6 +585,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-29: whether the reference drive's hit-fed danger stores start with the shipped points.
+     *
+     * @return the {@code mov.ref-seed} value (1 load, 2 load and record) while the reference drive plays, else 0
+     */
+    public int refSeed() {
+        return refLive() ? refSeed : 0;
+    }
+
+    /**
      * REF-8: the most points each of the reference drive's learning trees keeps.
      *
      * @return the {@code mov.ref-cap} value while the reference drive owns the body, else 0 (no cap)
@@ -1690,6 +1699,8 @@ public final class DuelController {
     private boolean shieldDrove;
     /** REF-3: the reference drive's plan is published to the gun. */
     private boolean refPlanOn;
+    /** REF-29: the {@code mov.ref-seed} value of this opponent's lines. */
+    private int refSeed;
     private int refCap;
     private double[][] refPlanRecords = new double[0][];
 
@@ -2514,6 +2525,7 @@ public final class DuelController {
         refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
+        refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);

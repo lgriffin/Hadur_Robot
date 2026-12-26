@@ -2,6 +2,7 @@ package hadur117.ref;
 
 import java.awt.geom.Point2D;
 
+import hadur117.ref.model.RefSeed;
 import hadur117.ref.aim.Aimer;
 import hadur117.ref.aim.BulletPowerSelector;
 import hadur117.ref.aim.wave.AimWave;
@@ -175,6 +176,19 @@ public final class RefDrive {
         planOn = on;
     }
 
+    /** REF-29: the opponent's {@code mov.ref-seed} value. */
+    private static int seedMode;
+
+    /**
+     * REF-29: whether the hit-fed danger stores start with the shipped points (1), and also record the battle's
+     * next hits (2).
+     *
+     * @param mode the opponent's {@code mov.ref-seed} value, 0 when it has none
+     */
+    public static void setSeed(int mode) {
+        seedMode = mode;
+    }
+
     /**
      * REF-3: the intervals the ported plan occupies on each wave in the air, as {@code {fireTime, power, low,
      * high}} with the bearing interval in absolute radians, nearest wave first.
@@ -310,6 +324,8 @@ public final class RefDrive {
         if (roundSeen != bot.getRoundNum()) {
             startRound(bot);
         }
+        // REF-29: once per built set, on the first turn the opponent's line is known.
+        if (seedMode > 0) RefSeed.load(seedMode >= 2);
         if (gs == null || lastScan == null || hasDied) {
             pendingShot = null;
             return;
@@ -357,6 +373,7 @@ public final class RefDrive {
     /** Builds the ported subsystems for the battle. */
     private static void build(AdvancedRobot bot) {
         builtCap = TreeCap.current();
+        RefSeed.reset();
         BattleField.INSTANCE.onBattleStart(bot);
         gs = new GameState(bot);
         waveManager = new WaveManager();

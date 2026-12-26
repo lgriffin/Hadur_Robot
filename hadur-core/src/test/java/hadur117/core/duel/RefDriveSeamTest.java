@@ -62,6 +62,19 @@ class RefDriveSeamTest {
     }
 
     @Test
+    @Tag("REF-29")
+    @DisplayName("mov.ref-seed reaches the robot only beside mov.ref, with its value, and falls with the drive")
+    void seedOnlyWithTheDrive() {
+        assertEquals(0, run(List.of("config: mov.ref=1 a.B"), 1).duel().refSeed(), "drive only");
+        assertEquals(0, run(List.of("config: mov.ref-seed=1 a.B"), 1).duel().refSeed(), "seed without the drive");
+        assertEquals(1, run(List.of("config: mov.ref=1,mov.ref-seed=1 a.B"), 1).duel().refSeed(), "load");
+        HadurCore two = run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,mov.ref-seed=2 a.B"), 1);
+        assertEquals(2, two.duel().refSeed(), "load and record, beside the aim and power knobs");
+        two.duel().dropRefDrive();
+        assertEquals(0, two.duel().refSeed(), "dropped with the drive");
+    }
+
+    @Test
     @Tag("REF-3")
     @DisplayName("the plan hand-over needs mov.ref-plan and mov.ref, and is off beside the reference aim")
     void planOnlyWithItsLine() {
