@@ -338,6 +338,10 @@ public final class ShieldMode {
     /** SHIELD-61 arming: the line acts only once the enemy has fired this many shots two or more ticks late in the battle (0 = always). */
     private int lateAimAfter;
     private int lateSeen;
+    /** shd.late-aim-frac: percent of the enemy's shots, three or more ticks late, that arms the line (after 10 shots; 0 = no test). */
+    private double lateAimFrac;
+    private int shotsSeen;
+    private int slowShots;
     /** SHIELD-61: the most ticks a shot may be late and still be dated back. */
     static final int LATE_AIM_MAX = 5;
     /** SHIELD-61: whether the enemy's last shot had a guessed power, so the tick its gun cooled is not known. */
@@ -788,6 +792,9 @@ public final class ShieldMode {
             lateAim = onList && cfg.on(Knob.SHD_LATE_AIM, false);
             lateAimAfter = onList ? (int) cfg.get(Knob.SHD_LATE_AIM_AFTER, 0) : 0;
             lateSeen = 0;
+            lateAimFrac = onList ? cfg.get(Knob.SHD_LATE_AIM_FRAC, 0) : 0;
+            shotsSeen = 0;
+            slowShots = 0;
             lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
             edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
             edgeNow = false;
@@ -914,6 +921,10 @@ public final class ShieldMode {
         // it worked out that many ticks earlier.
         long late = lastShotUncertain ? 0 : fireTime - enemyNextFire;
         lastShotUncertain = uncertain;
+        if (lastEnemyShot > 0) {
+            shotsSeen++;
+            if (fireTime >= enemyNextFire + 3) slowShots++;
+        }
         // SHIELD-49: a shot two or more ticks after the enemy's gun was cool.
         if (lastEnemyShot > 0 && fireTime > enemyNextFire + 1) {
             lateFire = fireTime;
@@ -958,7 +969,8 @@ public final class ShieldMode {
                 gap = 0;
             }
         }
-        if (lateAim && !uncertain && late >= 1 && late <= LATE_AIM_MAX && lateSeen >= lateAimAfter) {
+        if (lateAim && !uncertain && late >= 1 && late <= LATE_AIM_MAX && lateSeen >= lateAimAfter
+                && (lateAimFrac <= 0 || shotsSeen >= 10 && slowShots * 100.0 >= lateAimFrac * shotsSeen)) {
             int staleSlot = scanSlotAtOrBefore(fireTime - 1 - late);
             if (staleSlot >= 0 && scanTime[staleSlot] == fireTime - 1 - late) before = scan[staleSlot];
         }

@@ -242,6 +242,8 @@ public enum Knob {
     SHD_LATE_AIM("shd.late-aim", 0, 1, true),
     /** SHIELD-61 arming: shd.late-aim acts only after the enemy has fired this many shots two or more ticks after its gun was cool in the battle (always when not set). */
     SHD_LATE_AIM_AFTER("shd.late-aim-after", 1, 50, true),
+    /** SHIELD-61 arming: shd.late-aim acts only while this percent of the enemy's shots (after ten) came three or more ticks after its gun was cool (always when not set). */
+    SHD_LATE_AIM_FRAC("shd.late-aim-frac", 0.5, 50, false),
     /** SHIELD-49: after an enemy shot fired two or more ticks after its gun was cool, step this many px sideways, stopped again before its next shot (off when not set). */
     SHD_LATE_DODGE("shd.late-dodge", 1, 120, true),
     /** SHIELD-50 at 1: the crossing shield fires each crossing at the first tick that has one, never waiting for a more forgiving one (off when not set). */
