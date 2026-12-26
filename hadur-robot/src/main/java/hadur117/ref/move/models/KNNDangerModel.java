@@ -18,11 +18,14 @@ public class KNNDangerModel extends DangerModel {
     super(name);
     this.knn = knn;
     this.bins = bins;
+    hadur117.ref.model.RefSeed.register(name, knn);
   }
 
   @Override
   public void train(WaveWithFeatures w) {
-    knn.addPoint(w, w.hitGF());
+    double gf = w.hitGF();
+    if (hadur117.ref.model.RefSeed.recording()) hadur117.ref.model.RefSeed.record(name, knn.embed(w), gf);
+    knn.addPoint(w, gf);
   }
 
   @Override

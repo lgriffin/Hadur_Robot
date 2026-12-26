@@ -138,6 +138,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.ref-aim` | 0 or 1 | REF-2: with `mov.ref`, the reference drive's aimer fires the gun at Hadur's chosen bullet power; Hadur's gun aims and learns without firing (0, off) | none |
 | Movement | `mov.ref-plan` | 0 or 1 | REF-3: with `mov.ref` (and without `mov.ref-aim`), the reference drive publishes the intervals its plan occupies on each enemy wave in the air, so Hadur's shadow aim and `gun.cover` read them; without it they read no plan under the reference drive and do nothing. Off by default. |
 | Movement | `mov.ref-cap` | 100 to 50000 | REF-8: with `mov.ref`, the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time. Off when not set. |
+| Movement | `mov.ref-seed` | 0 to 2 | REF-29: with `mov.ref`, 1 starts the reference drive's hit-fed danger stores with the points shipped in the jar; 2 does the same and saves the battle's next hits to the data file `refseed.bin` (a bench run that makes the shipped points). Off when not set. |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |

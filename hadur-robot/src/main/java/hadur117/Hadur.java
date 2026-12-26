@@ -187,6 +187,7 @@ public class Hadur extends TeamRobot {
             RefDrive.setKeepBody(core != null && core.duel() != null && core.duel().refKeepBody());
             RefDrive.setPortedPower(core != null && core.duel() != null && core.duel().refPow());
             RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
+            RefDrive.setSeed(core != null && core.duel() != null ? core.duel().refSeed() : 0);
             if (core != null && core.duel() != null) hadur117.ref.utils.TreeCap.set(core.duel().refCap());
             apply(orders);
             execute();
@@ -677,9 +678,21 @@ public class Hadur extends TeamRobot {
         if (core != null && getEnergy() > 0) core.checkpoint(getTime());
     }
 
+    /** REF-29: under {@code mov.ref-seed=2}, the hits the reference drive's danger stores took go to a data file. */
+    private void saveRefSeed() {
+        byte[] seed = hadur117.ref.model.RefSeed.recorded();
+        if (seed.length == 0) return;
+        try (RobocodeFileOutputStream out = new RobocodeFileOutputStream(getDataFile("refseed.bin"))) {
+            out.write(seed);
+        } catch (IOException | RuntimeException ex) {
+            out.println("REF,seed," + ex);
+        }
+    }
+
     /** The battle is over: the final profile save (MEM-3) and the health record (RES-8). */
     @Override
     public void onBattleEnded(BattleEndedEvent e) {
+        saveRefSeed();
         if (core == null) return;
         core.battleEnded(getTime());
         core.writeBattleHealth(battleRounds, battleRoundsSurvived, battleFaults, battleSkippedTurns, setupMillis,
