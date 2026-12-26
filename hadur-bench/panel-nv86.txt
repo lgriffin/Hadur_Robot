@@ -1,0 +1,3 @@
+# pc-nv18 (BENCH-574): the version live today (hides shots in a slow step into a wall after a long round) and the one before it.
+stelo.NeuroVortex 1.8 | live | stelo.NeuroVortex_1.8.jar
+stelo.NeuroVortex 1.6 | prior | stelo.NeuroVortex_1.6.jar
