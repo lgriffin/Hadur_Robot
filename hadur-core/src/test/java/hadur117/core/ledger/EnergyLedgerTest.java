@@ -209,7 +209,7 @@ class EnergyLedgerTest {
             double wall = Rules.getWallHitDamage(lastSeen + 1);
             EnergyLedger.Reading r = next(ledger, 100 - wall - power, 0, MID_X, 582);
             assertTrue(r.shot(), () -> "no wave from " + r);
-            assertTrue(r.uncertain());
+            assertFalse(r.uncertain(), "a drop over 3.0 is a wall hit and a shot for sure");
             assertEquals(power, r.corrected(), 1e-6);
         }
 
