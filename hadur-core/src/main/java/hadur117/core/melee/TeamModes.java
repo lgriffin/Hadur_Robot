@@ -266,10 +266,9 @@ public final class TeamModes {
         return FORCE_FITTED ? FITTED.get(key(shooter)) : null;
     }
 
-    /** TMODE-80: {@code power} raised to the opening floor while OPENPOW plays and the round is young, never above {@code killPower}. */
-    static double openingPower(Set<Mode> modes, long time, double power, double killPower) {
-        if (!modes.contains(Mode.OPENPOW) || time >= OPEN_POWER_TICKS) return power;
-        return Math.min(Math.max(power, OPEN_POWER), killPower);
+    /** TMODE-80: the power floor while OPENPOW plays and the round is young, or 0. */
+    static double openingFloor(Set<Mode> modes, long time) {
+        return modes.contains(Mode.OPENPOW) && time < OPEN_POWER_TICKS ? OPEN_POWER : 0;
     }
 
     /** No modes: today's team movement. */
