@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 973 of 973 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 974 of 974 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3461,6 +3461,11 @@ traceability check reads. 973 of 973 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-573</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry <code>tools/team_styles.py</code>, a read of a team run&#x27;s <code>bullets.log</code> that bins each enemy shot by how many of our living members were on the same side of the shooter&#x27;s line and gives the enemy&#x27;s hit rate on our members for each bin, so a read can set whether a team hits more when our members move alike; the tool changes no robot code.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/TeamStylesToolTest.java">TeamStylesToolTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-574">
+<div class="req-head"><span class="rid">BENCH-574</span><span class="badge">Ubiquitous</span><span class="badge stage">R9</span></div>
+<p>The bench shall carry the <code>pc-nv18</code> card ([<code>hadur-bench/plans/pc-nv18.queue</code>](../../hadur-bench/plans/pc-nv18.queue)): a PC confirm of the NeuroVortex line <code>gun.bait=1,mov.ref=1,mov.ref-aim=1</code> (<a class="req" href="requirements.html#GUN-44">GUN-44</a> bait, then the reference pair at its own power) on <code>stelo.NeuroVortex 1.8</code>, with 1.6 alongside, in which two A/A copies of master with the earlier line (<code>c</code>, <code>aa</code>, from <code>plans/nv18-old.cfg</code>: the bait, then the reference pair at the ported power) and master (<code>nt</code>) play <code>panel-nv86.txt</code> on 24 fresh seeds from 2660000 at the live turn time after the live-match check, a read that stops when an arm has under 22 of 24 finished battles on a robot, paired reads of <code>nt</code> against <code>c</code> and <code>aa</code>, and a results PR on <code>claude/pc-nv18-results</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcNv18PlanTest.java">PcNv18PlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-557">
 <div class="req-head"><span class="rid">BENCH-557</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
