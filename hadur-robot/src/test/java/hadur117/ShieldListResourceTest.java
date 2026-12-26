@@ -360,7 +360,7 @@ class ShieldListResourceTest {
                 assertTrue(list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.GUN_BAIT, false), "NeuroVortex is baited first (GUN-44)");
         assertTrue(list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.MOV_REF, false)
             && list.configFor("stelo.NeuroVortex 1.4").on(hadur117.core.shieldmode.Knob.MOV_REF_AIM, false), "after the bait, the reference pair");
-        assertEquals(3.0, list.configFor("stelo.NeuroVortex 1.6").get(hadur117.core.shieldmode.Knob.MOV_REF_POW, 0), 1e-9, "with the ported power (REF-17)");
+        assertTrue(!list.configFor("stelo.NeuroVortex 1.8").on(hadur117.core.shieldmode.Knob.MOV_REF_POW, false), "without the ported power, which loses to 1.8");
         for (String c : ShieldTableData.configs()) {
             String name = c.substring(c.indexOf(' ') + 1);
             if (!name.equals("kc.mega.BeepBoop 2.0")) {
