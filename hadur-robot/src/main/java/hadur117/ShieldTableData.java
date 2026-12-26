@@ -2122,7 +2122,11 @@ final class ShieldTableData {
             // with the ported power (REF-17; with mov.ref-aim the power knob is on/off): 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
             // +17.5 over its A/A copy (low +11.1); 1.4 still 100 on the screen. (Benched as "gun.bait=1,mov.ref-aim=1,mov.ref-pow=3" laid over the
             // earlier line, which carries mov.ref=1: bench config lines merge into a robot's shipped line.)
-            "gun.bait=1,mov.ref=1,mov.ref-aim=1,mov.ref-pow=3 stelo.NeuroVortex 1.6", // +19.2
+            // PC at the live turn time on 1.6 (24 seeds): +15.6 over the bait-then-pair line and +14.3 over its A/A copy; 1.4 level.
+            // 1.8 (now live) closes in on robots that rarely hit it and bails its shield on a still target; there the ported power costs about 20 points:
+            // 12 fresh seeds, the bait-then-pair line 42.1 against 21.1 for the line with the ported power, +21.0 (low end +11.1) and +20.7 over its A/A copy (low +10.4).
+            // Lines match every version, so the line follows the live version: the ported power is off again.
+            "gun.bait=1,mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.8", // +21.0
             // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
             "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
             // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
