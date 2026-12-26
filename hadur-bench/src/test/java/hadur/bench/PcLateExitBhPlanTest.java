@@ -25,7 +25,7 @@ class PcLateExitBhPlanTest {
         assertTrue(queue.contains("\nquarter | ./bench-top20.sh ${C} --cpu-constant 818103 ${P} --set panel-late-exit-bh.txt --seeds 24 --seed-base 4321000 --arms plans/pc-late-exit-bh.arms"), "a quarter of the live constant");
         assertTrue(queue.contains("\nlive | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-late-exit-bh.txt --seeds 24 --seed-base 4322000 --arms plans/pc-late-exit-bh.arms"), "the live constant");
         assertTrue(queue.contains("\nlivematch | ./bench-top20.sh ${C} --cpu-constant live") && queue.contains("plans/livematch.arms") && queue.contains("tools/live_match.py"), "live-match check at the live constant");
-        assertTrue(queue.contains("for a in le") && queue.contains("plans/pairpr-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
+        assertTrue(queue.contains("for a in le") && queue.contains("plans/lateexit-$a-lines.txt") && queue.contains("CONFIG_SUFFIX=q$a"));
         assertTrue(queue.contains("for g in half quarter live") && queue.contains("multiarm.py ${W}-$g/arms.tsv --require-aa") && queue.contains("arms-$g-$a-vc.tsv") && queue.contains("arms-$g-$a-vaa.tsv"));
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: half") && queue.contains("  after: quarter") && queue.contains("  after: live") && queue.contains("  after: read"), "prep, livematch, three legs, read, pr in a chain");
         assertTrue(!queue.contains("  stop: skips"), "no skip stop: skipped turns are the variable");
