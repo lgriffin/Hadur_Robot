@@ -761,6 +761,7 @@ public final class DuelController {
         lastNormalHeavyFireTime = 0;
         ghost.reset();
         lastScanTime = 0;
+        baitDamageTime = 0;
         lastEnemyAbsBearing = 0;
         reacquireRun = 0;
         radarLock = Double.NaN;
@@ -1583,6 +1584,12 @@ public final class DuelController {
     private double baitFloor = 0;
     /** GUN-45: the bait's power above the floor. */
     private double baitSpend = 1.0;
+    /** GUN-46: ticks without bullet damage after which the bait pokes (off when 0). */
+    private int baitPoke = 0;
+    /** GUN-46: the last tick a bullet did damage either way this round. */
+    private long baitDamageTime = 0;
+    /** GUN-46: the side the next poke is laid to. */
+    private int baitPokeSide = 1;
 
     /** GUN-44, GUN-45: the bait's shot power at our energy. */
     private double baitPower(double energy) {
@@ -1774,6 +1781,7 @@ public final class DuelController {
         }
         if (foreign) return;
         lockDealt += Rules.getBulletDamage(e.power());
+        baitDamageTime = lastScanTime;
         if (shield != null) shield.onOurBulletHit(e.power());
         if (folder != null && driving) folder.ourHit(lastEnemyDistance, Rules.getBulletDamage(e.power()));
         ledger.ourBulletHit(e.power());
@@ -1793,6 +1801,7 @@ public final class DuelController {
         ledger.enemyBulletHitUs(e.power());
         moveController.lockHit(in.time(), e.power());
         lockTaken += Rules.getBulletDamage(e.power());
+        baitDamageTime = in.time();
         roundTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
@@ -2523,6 +2532,7 @@ public final class DuelController {
         baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
         baitFloor = c.get(Knob.GUN_BAIT_FLOOR, 0);
         baitSpend = c.get(Knob.GUN_BAIT_SPEND, 1.0);
+        baitPoke = (int) c.get(Knob.GUN_BAIT_POKE, 0);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
@@ -3058,6 +3068,13 @@ public final class DuelController {
             aimAngle = DiaUtils.absoluteBearing(in.location(), lastGunWave.targetLocation);
             aimedBulletPower = baitPower(in.energy());
             aimIsMirror = false;
+            // GUN-46: past the quiet spell, at the floor, a shot laid inside the enemy's body but off the line
+            // every predictor of a still robot reads, so it lands and restarts the inactivity count.
+            if (baitPoke > 0 && baitFloor > 0 && in.energy() <= baitFloor && in.time() - baitDamageTime > baitPoke) {
+                double d = in.location().distance(lastGunWave.targetLocation);
+                aimAngle += baitPokeSide * 0.6 * Math.atan(18.0 / Math.max(d, 36.0));
+                baitPokeSide = -baitPokeSide;
+            }
         }
         aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
         if (aimCarriesJitter) {
