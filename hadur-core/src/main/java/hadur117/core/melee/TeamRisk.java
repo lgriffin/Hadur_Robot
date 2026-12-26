@@ -285,6 +285,19 @@ final class TeamRisk {
 
     /** As above, with {@code maxGroup} members on an enemy before the crowd factor applies. */
     static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now, int maxGroup) {
+        return huntAssign(pack, enemies, now, maxGroup, TeamModes.DROID_FIRST ? DROID_PREY_COST : 1.0);
+    }
+
+    /** TMODE-78: the prey cost of NightmareTeam's droid, as a share of an ordinary enemy's (squared cost). */
+    static final double DROID_PREY_COST = 0.25;
+
+    /** TMODE-78: whether {@code e} is NightmareTeam's droid. */
+    static boolean droidPrey(EnemyInfo e) {
+        return e.name.contains("NigitmareDroid");
+    }
+
+    /** As above, with {@code droidCost} the factor on the squared cost of the droid (1 leaves it as any enemy). */
+    static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now, int maxGroup, double droidCost) {
         int[] group = new int[enemies.size()];
         int[] prey = new int[pack.size()];
         for (int m = 0; m < pack.size(); m++) {
@@ -296,6 +309,7 @@ final class TeamRisk {
                 double c = e.location.distance(pack.get(m)) + PACK_ENERGY_WEIGHT * e.energy;
                 c *= c;
                 if (group[i] >= maxGroup) c *= HUNT_CROWD;
+                if (droidCost != 1.0 && droidPrey(e)) c *= droidCost;
                 // Ties go to the name, so every member makes the same choice.
                 if (c < bestCost || (c == bestCost && e.name.compareTo(enemies.get(best).name) < 0)) {
                     bestCost = c;
