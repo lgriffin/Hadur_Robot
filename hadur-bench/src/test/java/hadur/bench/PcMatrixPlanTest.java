@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-596 and BENCH-597: the feature-matrix card and the matrix tool. */
+/** BENCH-597 and BENCH-598: the feature-matrix card and the matrix tool. */
 class PcMatrixPlanTest {
 
     private static String read(String f) throws IOException {
@@ -35,7 +35,7 @@ class PcMatrixPlanTest {
     }
 
     @Test
-    @Tag("BENCH-596")
+    @Tag("BENCH-597")
     @DisplayName("pc-matrix: the five-switch fraction on the 52-robot pool and the leader panel, a read and a results PR")
     void poolCard() throws IOException {
         card("pc-matrix", "pool-r5", "panel-surfed-screen.txt", "--seeds 6 --seed-base 4500000");
@@ -43,7 +43,7 @@ class PcMatrixPlanTest {
     }
 
     @Test
-    @Tag("BENCH-597")
+    @Tag("BENCH-598")
     @DisplayName("matrix.py: gen writes arms, config files and a build script; read prints cells and aliased contrasts")
     void tool() throws IOException {
         String py = read("tools/matrix.py");
