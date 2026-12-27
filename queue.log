@@ -10,3 +10,10 @@
 01:31:05 start tlaa
 01:31:05 watching tlaa: 3 stop rule(s)
 01:43:09 progress tlaa: 77/360 (21%) battles, 383/h, ETA 44 min, 0 failed, skips 2.1/battle (last 100)
+02:13:21 progress tlaa: 302/360 (84%) battles, 429/h, ETA 8 min, 0 failed, skips 2.3/battle (last 100)
+02:19:14 tlaa exit=0 in 2889 s
+02:19:14 start tlgate
+02:19:15 tlgate exit=0 in 0 s
+02:19:15 start tlpr
+02:19:21 tlpr exit=0 in 6 s
+02:19:21 ALLDONE

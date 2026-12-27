@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-look",
- "updated": 1798337420.0309076,
+ "updated": 1798337961.5519083,
  "steps": {
   "tlprep": {
    "status": "done",
@@ -15,14 +15,22 @@
    "end": "2026-12-27T01:31:05"
   },
   "tlaa": {
-   "status": "running",
-   "start": "2026-12-27T01:31:05"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2889,
+   "end": "2026-12-27T02:19:14"
   },
   "tlgate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2026-12-27T02:19:15"
   },
   "tlpr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-27T02:19:21"
   }
  },
  "watched": [
@@ -72,8 +80,8 @@
   {
    "step": "tlaa",
    "started": 1798335065.0107896,
-   "updated": 1798337420.0230238,
-   "elapsed": 2355.012234210968,
+   "updated": 1798337954.8000834,
+   "elapsed": 2889.7892937660217,
    "expected": 360,
    "panel": null,
    "field": null,
@@ -81,20 +89,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 271,
+   "battles": 360,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 414.2653638174702,
-   "eta": 773.417302010244,
-   "fraction": 0.7527777777777778,
-   "last_battle_age": 15.981858968734741,
+   "rate": 448.4756043618084,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 2.2843730449676514,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 271"
+     "detail": "0 failed of 360"
     },
     {
      "rule": "stall 30m",
@@ -106,11 +114,11 @@
      "rule": "skips 60 over 200",
      "action": "halt",
      "state": "ok",
-     "detail": "2.6 a battle over the last 200 (first 200: 2.5)"
+     "detail": "2.4 a battle over the last 200 (first 200: 2.5)"
     }
    ],
-   "skips_mean": 2.4575645756457565,
-   "skips_last100": 2.2
+   "skips_mean": 2.5,
+   "skips_last100": 2.55
   }
  ]
 }
