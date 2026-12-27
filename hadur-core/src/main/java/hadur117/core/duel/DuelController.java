@@ -736,6 +736,9 @@ public final class DuelController {
                 && (planRace || planOnLine || planLineFlags != null);
         planPlayed = false;
         if (planCounts && planSwitch.update(lastRoundWon)) {
+            // The plan just taken is watched too, so a plan that collapses after the change can be left; two changes at most.
+            planSwitchesLeft--;
+            if (planSwitchesLeft > 0) planSwitch = new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD);
             if (planOnLine) {
                 if (planRace) racePower = false;
                 else dropRefDrive();
@@ -1560,6 +1563,10 @@ public final class DuelController {
     /** PLAN-1: the round win rate of a plan that is working, and of one that is not, for the count. */
     private static final double PLAN_GOOD = 0.6;
     private static final double PLAN_BAD = 0.3;
+    /** PLAN-1: the most plan changes a battle makes. */
+    private static final int PLAN_SWITCHES = 2;
+    private double planH;
+    private int planSwitchesLeft;
     /** POW-23: the cap on the power once this round has cost {@link #hardAt} damage; NaN is off. */
     private double hardCap = Double.NaN;
     /** POW-23: the damage a round must have cost before {@link #hardCap} holds. */
@@ -2688,8 +2695,10 @@ public final class DuelController {
         // battle changes plan once. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
         // mov.plan-race=1 makes the line's plan the energy-race power (POW-17) in place of the reference drive.
         planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
-        planSwitch = (refOn || planRace) && enemiesTotal <= 1 && c.get(Knob.MOV_PLAN_H, 0) > 0
-                ? new PlanSwitch(c.get(Knob.MOV_PLAN_H, 0), PLAN_GOOD, PLAN_BAD) : null;
+        planH = c.get(Knob.MOV_PLAN_H, 0);
+        planSwitchesLeft = PLAN_SWITCHES;
+        planSwitch = (refOn || planRace) && enemiesTotal <= 1 && planH > 0
+                ? new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD) : null;
         planLineFlags = null;
         planOnLine = planRace || refOn;
         boolean planStartOnLine = c.get(Knob.MOV_PLAN_START, 1) >= 1;

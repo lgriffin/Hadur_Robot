@@ -42,20 +42,20 @@ class PlanSeamTest {
 
     @Test
     @Tag("PLAN-1")
-    @DisplayName("a line that starts on the reference drive leaves it after lost rounds, once, and keeps the own drive")
+    @DisplayName("a line that starts on the reference drive leaves it after lost rounds, and wins on the own drive keep it there")
     void leavesTheLineOnLosses() {
         HadurCore core = start(List.of(LINE));
         round(core, 0, "loss");
         assertTrue(core.duel().refDrive(), "the first round only counts after it ends");
         int left = -1;
-        for (int r = 1; r <= 8; r++) {
+        int r = 1;
+        for (; r <= 8 && left < 0; r++) {
             round(core, r, "loss");
-            if (left < 0 && !core.duel().refDrive()) left = r;
+            if (!core.duel().refDrive()) left = r;
         }
         assertTrue(left > 0 && left <= 4, "left at round " + left);
-        round(core, 9, "win");
-        round(core, 10, "win");
-        assertFalse(core.duel().refDrive(), "no way back on the start-on-line setting");
+        for (int w = 0; w < 6; w++) round(core, r++, "win");
+        assertFalse(core.duel().refDrive(), "wins on the own drive do not send it back");
     }
 
     @Test
@@ -78,15 +78,22 @@ class PlanSeamTest {
 
     @Test
     @Tag("PLAN-1")
-    @DisplayName("mov.plan-start=0 starts on the own drive and enters the line's plan on lost rounds")
+    @DisplayName("mov.plan-start=0 starts on the own drive, enters the line's plan on lost rounds, and leaves it if it collapses; two changes at most")
     void entersTheLine() {
         HadurCore core = start(List.of("config: mov.ref=1,mov.plan-h=1.5,mov.plan-start=0 a.B"));
         round(core, 0, "win");
         assertFalse(core.duel().refDrive(), "starts on the own drive");
-        for (int r = 1; r <= 8; r++) round(core, r, "loss");
-        assertTrue(core.duel().refDrive(), "entered after lost rounds");
-        for (int r = 9; r <= 14; r++) round(core, r, "loss");
-        assertTrue(core.duel().refDrive(), "enters once and stays");
+        int entered = -1;
+        int left = -1;
+        for (int r = 1; r <= 40; r++) {
+            round(core, r, "loss");
+            boolean on = core.duel().refDrive();
+            if (on && entered < 0) entered = r;
+            if (!on && entered > 0 && left < 0) left = r;
+        }
+        assertTrue(entered > 0 && entered <= 5, "entered at round " + entered);
+        assertTrue(left > entered, "left at round " + left);
+        assertFalse(core.duel().refDrive(), "two changes at most: it stays on the own drive");
     }
 
     @Test
@@ -118,15 +125,21 @@ class PlanSeamTest {
         HadurCore line = start(List.of("config: mov.plan-race=1,mov.plan-h=1.5 a.B"));
         round(line, 0, "loss");
         assertTrue(racing(line), "start on the race");
-        for (int r = 1; r <= 8; r++) round(line, r, "loss");
-        round(line, 9, "loss");
-        assertFalse(racing(line), "left the race after lost rounds");
+        int left = -1;
+        for (int r = 1; r <= 6 && left < 0; r++) {
+            round(line, r, "loss");
+            if (!racing(line)) left = r;
+        }
+        assertTrue(left > 0 && left <= 4, "left the race at round " + left);
 
         HadurCore own = start(List.of("config: mov.plan-race=1,mov.plan-h=1.5,mov.plan-start=0 a.B"));
         round(own, 0, "loss");
         assertFalse(racing(own), "starts on the own power");
-        for (int r = 1; r <= 8; r++) round(own, r, "loss");
-        round(own, 9, "loss");
-        assertTrue(racing(own), "entered the race");
+        int entered = -1;
+        for (int r = 1; r <= 6 && entered < 0; r++) {
+            round(own, r, "loss");
+            if (racing(own)) entered = r;
+        }
+        assertTrue(entered > 0 && entered <= 4, "entered the race at round " + entered);
     }
 }
