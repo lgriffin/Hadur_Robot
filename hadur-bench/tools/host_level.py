@@ -64,6 +64,42 @@ def corr(rs):
     return f"{sum((a - mx) * (b - my) for a, b in pts) / len(pts) / (sx * sy):+.2f}"
 
 
+def rates(rows, opponent=None):
+    """Mean of the opponent's skipped turns per 1,000 ticks, per (opponent, arm). An arm with any battle that lacks its count is left out."""
+    g = collections.defaultdict(list)
+    bad = set()
+    for arm, opp, r in rows:
+        if opponent is not None and opp != opponent.replace(" ", "_"):
+            continue
+        if r.get("theirSkips", "") != "" and f(r, "turns") > 0:
+            g[(opp, arm)].append(1000 * float(r["theirSkips"]) / f(r, "turns"))
+        else:
+            bad.add((opp, arm))
+    return {k: st.mean(v) for k, v in g.items() if k not in bad}, {k for k in bad}
+
+
+def rises(rows, control, max_rise=5.0, opponent=None):
+    """BENCH-614: arms whose opponent skips more turns per 1,000 ticks than the control arm's, by more than max_rise.
+
+    On a slow host a lead made by an arm that lengthens the rounds can come from the opponent running short of turns,
+    which a faster host does not repeat: such a lead does not count on a cloud run. An arm (or its control) with a battle
+    that has no count cannot be checked and is flagged too, with rate None. Returns [(opponent, arm, rate, control rate)].
+    """
+    r, missing = rates(rows, opponent)
+    arms = {(opp, arm) for arm, opp, _ in rows if opponent is None or opp == opponent.replace(" ", "_")}
+    out = []
+    for (opp, arm) in sorted(arms):
+        if arm == control:
+            continue
+        c = r.get((opp, control))
+        x = r.get((opp, arm))
+        if x is None or c is None:
+            out.append((opp, arm, x, c))
+        elif x - c > max_rise:
+            out.append((opp, arm, x, c))
+    return out
+
+
 def table(rows, opponent=None):
     g = collections.defaultdict(list)
     for arm, opp, r in rows:
@@ -86,8 +122,21 @@ if __name__ == "__main__":
     p.add_argument("work")
     p.add_argument("--opponent")
     p.add_argument("--out")
+    p.add_argument("--control", help="control arm: flag every arm whose opponent skips more turns per 1,000 ticks than it does (BENCH-613)")
+    p.add_argument("--max-rise", type=float, default=5.0, help="allowed rise in the opponent's skips per 1,000 ticks over the control (default 5)")
     a = p.parse_args()
-    text = "# Level of each arm on this host\n\n" + table(load(a.work), a.opponent) + "\n"
+    rows = load(a.work)
+    text = "# Level of each arm on this host\n\n" + table(rows, a.opponent) + "\n"
+    bad = rises(rows, a.control, a.max_rise, a.opponent) if a.control else []
+    for opp, arm, x, c in bad:
+        if x is None or c is None:
+            text += (f"\nNOT COUNTED: {opp} arm {arm}: the opponent's skipped turns are missing for some battles of the arm or of {a.control}, "
+                     "so the lead cannot be checked on this host; read it on the PC before it counts.\n")
+        else:
+            text += (f"\nNOT COUNTED: {opp} arm {arm}: the opponent skips {x:.1f} turns per 1,000 ticks against {c:.1f} for {a.control}. "
+                     "A lead on this host may come from the opponent running short of turns; read it on the PC before it counts.\n")
     if a.out:
         open(a.out, "w", encoding="utf8").write(text)
     print(text)
+    if bad:
+        raise SystemExit(2)
