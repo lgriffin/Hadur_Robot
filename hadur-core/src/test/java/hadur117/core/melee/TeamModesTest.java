@@ -522,4 +522,14 @@ class TeamModesTest {
         assertEquals(250, TeamRisk.HUNT_CLOSE, 0);
         assertNull(TeamRisk.pull(pt(600, 400), "n", 100, 3, prey, 100, mates(pt(700, 400)), EnumSet.of(TeamModes.Mode.CLOSE)));
     }
+
+    @Test
+    @DisplayName("TMODE-84: a member's class key drops duplicate markers and versions, and keeps a marker that is not a number")
+    void classKey() {
+        assertEquals("cz.libors.Ogi", TeamModes.key("cz.libors.Ogi 1.0 (2)"));
+        assertEquals("cz.libors.Ogi", TeamModes.key("cz.libors.Ogi (3) (4)"));
+        assertEquals("a.B", TeamModes.key("a.B (x)"));
+        assertEquals("a.B", TeamModes.key("a.B ()"));
+        assertEquals("a.B)", TeamModes.key("a.B)"));
+    }
 }

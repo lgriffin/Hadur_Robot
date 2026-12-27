@@ -196,6 +196,15 @@ class TeamDodgeTest {
         assertEquals("0", move.drainDecisions().get(0).split(",")[10], "no hold, no flag");
         move.rerankBest(candidates, v, 12, List.of(), List.of(), true);
         assertTrue(move.drainDecisions().isEmpty(), "no waves, no record");
+        // a shot that cannot reach the member within the look-ahead prices staying at nothing: no record
+        EnemyShot far = new EnemyShot("e", pt(1100, 1100), 60, 11.0);
+        MinimumRiskMovement quiet = new MinimumRiskMovement(FIELD);
+        quiet.newRound();
+        quiet.logDecisions = true;
+        quiet.dodge().update(List.of(far), log, pt(600, 700), 100, List.of(), new TeamDanger(FIELD), false,
+            VirtualBullet.Aim.HEAD_ON);
+        quiet.rerankBest(candidates, v, 12, quiet.dodge().waves(), List.of(), true);
+        assertTrue(quiet.drainDecisions().isEmpty(), "staying is not priced: no record");
     }
 
     @Test
