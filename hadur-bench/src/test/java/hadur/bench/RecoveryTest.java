@@ -74,6 +74,31 @@ class RecoveryTest {
 
     @Test
     @Tag("BENCH-595")
+    @DisplayName("a JVM is still killed when keeping its evidence is interrupted")
+    void killedWhenEvidenceInterrupted() throws Exception {
+        Path source = tmp.resolve("Sleep.java");
+        Files.writeString(source, "class Sleep { public static void main(String[] a) throws Exception {"
+            + " Thread.sleep(600_000); } }");
+        Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+            source.toString()).start();
+        assertThrows(InterruptedException.class, () -> Recovery.waitOrKill(p, 1, TimeUnit.MILLISECONDS, () -> {
+            throw new InterruptedException("stop");
+        }));
+        assertFalse(p.isAlive(), "gone by the time the interruption reaches the caller");
+    }
+
+    @Test
+    @Tag("BENCH-595")
+    @DisplayName("only a jstack that finished cleanly is reported as a dump")
+    void dumpReportedHonestly() {
+        Path dump = tmp.resolve("d.txt");
+        assertTrue(Recovery.dumpOutcome(true, 0, dump).contains("threads dumped"));
+        assertTrue(Recovery.dumpOutcome(true, 1, dump).contains("failed (jstack exit 1)"));
+        assertTrue(Recovery.dumpOutcome(false, -1, dump).contains("failed (jstack timed out)"));
+    }
+
+    @Test
+    @Tag("BENCH-595")
     @DisplayName("a JVM past its timeout has its threads and log kept, then is killed")
     void hangKeptThenKilled() throws Exception {
         Path source = tmp.resolve("Sleep.java");
