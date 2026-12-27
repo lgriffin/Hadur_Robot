@@ -132,6 +132,14 @@ public final class TeamModes {
          */
         OPENPOW,
         /**
+         * TMODE-81, the pooled guess-factor gun ({@link TeamGfGun}): each member aims at the field gun's target by
+         * a guess-factor memory of all five members' shots, each shot's view carried in its report. Only through the
+         * table and only where {@link #POOL_GF_ON} is set (ablation tmpoolgf): OgiTeam, +5.89 ± 3.70 share points v
+         * master and +7.46 ± 3.71 v its copy on 16 fresh cloud seeds; it cost CombatTeam, ShadowTeam and
+         * FirestarterTeam 6-8 points, so no other team carries it.
+         */
+        POOLGF,
+        /**
          * TMODE-82, pause pulse: the member's drive is held to {@link #PAUSE_CAP} px a tick for the first
          * {@link #PAUSE_TICKS} ticks of every {@link #PAUSE_PERIOD}. Only through the table and only where
          * {@link #PAUSE_ON} is set (ablation tmpause): OgiTeam, whose shots hit a slow member less often.
@@ -152,6 +160,9 @@ public final class TeamModes {
     static double speedCap(Set<Mode> modes, long time) {
         return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
     }
+
+    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean POOL_GF_ON = false;
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
@@ -381,6 +392,11 @@ public final class TeamModes {
                 m.add(Mode.OPENPOW);
                 t.put(k, Collections.unmodifiableSet(m));
             }
+        }
+        if (POOL_GF_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.POOLGF);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
         }
         return Collections.unmodifiableMap(t);
     }

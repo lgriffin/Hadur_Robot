@@ -457,6 +457,7 @@ public final class HadurCore {
         if (teamLink != null && meleeSeam != null) meleeSeam.mateDodges(teamLink.mateDodges());
         // TMODE-9: the teammates' bullets, for the movement's MATEFIRE mode.
         if (teamLink != null && meleeSeam != null) meleeSeam.mateShots(teamLink.mateShots());
+        if (teamLink != null && meleeSeam != null) meleeSeam.mateGfs(teamLink.mateGfs());
 
         // The events in the order the adapter queued them, which is the engine's own. HitWall
         // needs no handling: the ledger infers the enemy's wall hits, and our own wall damage
@@ -515,7 +516,8 @@ public final class HadurCore {
         }
         // LINK-4: while a teammate lives, the completed tick's orders carry our report.
         if (teamLink != null && teamLink.hasLivingTeammate()) {
-            built = built.send(teamLink.report(raw, built, meleeSeam == null ? List.of() : meleeSeam.takeDodges()));
+            built = built.send(teamLink.report(raw, built, meleeSeam == null ? List.of() : meleeSeam.takeDodges(),
+                meleeSeam == null ? List.of() : meleeSeam.takeGfShots()));
         }
         // The bench's count check (WORLD-8): the count of enemies alive, each time it changes.
         if (teamLink != null && in.others() != lastEnemiesAlive) {
