@@ -11,3 +11,7 @@
 22:52:34 c exit=0 in 836 s
 22:52:34 start aa
 22:52:34 watching aa: 3 stop rule(s)
+23:00:52 progress aa: 63 battles, 455/h, 0 failed, skips 15.6/battle (last 100)
+23:06:18 aa exit=0 in 824 s
+23:06:18 start ct
+23:06:18 watching ct: 3 stop rule(s)

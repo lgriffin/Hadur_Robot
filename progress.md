@@ -1,12 +1,12 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-27 22:56:51 PC time (22:56 UTC), runner pid 49804.
+Updated 2026-12-27 23:11:56 PC time (23:11 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
 - `c` done, exit 0 in 14 min
-- `aa` running
-- `ct` pending
+- `aa` done, exit 0 in 14 min
+- `ct` running
 - `rc` pending
 - `hb` pending
 - `gate` pending
@@ -50,20 +50,28 @@ Skipped turns a battle: 12.6 overall, first 100 13.3, last 100 12.3.
 
 ### aa
 
-**24 battles**, 0 failed. Running 4 min, 337 battles/h. Last battle 1 min ago.
-Skipped turns a battle: 15.5 overall, first 24 15.5, last 24 15.5.
+**112 battles**, 0 failed. Running 14 min, 489 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 12.4 overall, first 100 13.0, last 100 12.2.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 24 |
-| `skips 150 over 24` | halt | ok | 15.5 a battle over the last 24 (first 24: 15.5) |
-| `stall 60m` | halt | ok | last battle 1 min ago |
+| `fails 30` | halt | ok | 0 failed of 112 |
+| `skips 150 over 24` | halt | ok | 7.6 a battle over the last 24 (first 24: 15.5) |
+| `stall 60m` | halt | ok | last battle 0 min ago |
+
+### ct
+
+**0 battles**, 0 failed. Running 6 min. Last battle 6 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `skips 150 over 24` | halt | waiting | 0 of 24 battles to read |
+| `stall 60m` | halt | ok | last battle 6 min ago |
 
 ### Queue log (last lines)
 
 ```
-22:26:38 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-22:26:38 start prep
 22:26:41 progress pushed to origin claude/pc-gauntlet-progress (every 15 min)
 22:30:09 prep exit=0 in 211 s
 22:30:10 start livematch
@@ -75,4 +83,8 @@ Skipped turns a battle: 15.5 overall, first 24 15.5, last 24 15.5.
 22:52:34 c exit=0 in 836 s
 22:52:34 start aa
 22:52:34 watching aa: 3 stop rule(s)
+23:00:52 progress aa: 63 battles, 455/h, 0 failed, skips 15.6/battle (last 100)
+23:06:18 aa exit=0 in 824 s
+23:06:18 start ct
+23:06:18 watching ct: 3 stop rule(s)
 ```
