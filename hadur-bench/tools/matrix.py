@@ -16,7 +16,7 @@ alone; a true interaction needs the cells that separate it (add them to factors.
 With --lines PREFIX (the gen --out of the cells) read first checks every opponent of the run against each line
 cell's config file PREFIX-CELL.cfg and refuses to print when a robot has no line there: a cell built for one
 panel and run on another otherwise plays the line on the robots it lists and the bare switches elsewhere, and the
-reading is then not the cell's (BENCH-608).
+reading is then not the cell's (BENCH-598).
 Standard library only.
 """
 import argparse
