@@ -1,0 +1,26 @@
+cell	factors	pairs	v_control	low90	v_copy	low90
+p1	R+D+X	40	+1.35	-0.44	+1.61	-0.25
+p2	O+D	40	+0.70	-0.83	+0.96	-0.71
+p3	R+O+X	40	+2.83	+1.06	+3.09	+1.41
+p4	G+X	40	+0.67	-1.05	+0.93	-0.65
+p5	R+G+D	40	+1.85	-0.17	+2.11	+0.42
+p6	O+G+D+X	40	-0.22	-1.89	+0.04	-1.99
+p7	R+O+G	40	+1.53	-0.31	+1.78	-0.07
+copy v control		40	-0.26
+
+effect	aliased contrast, points of share (not an interaction test)
+R	+1.60
+O	+0.24
+G	-0.26
+D	-0.34
+X	+0.14
+RxO	+1.84
+RxG	+1.34
+RxD	+1.26
+RxX	+1.74
+OxG	-0.02
+OxD	-0.10
+OxX	+0.38
+GxD	-0.60
+GxX	-0.13
+DxX	-0.20
