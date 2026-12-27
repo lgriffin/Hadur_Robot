@@ -428,7 +428,8 @@ public final class EnergyLedger {
      */
     double wallTouch(double unexplained, double previousVelocity, double velocity,
                      double x, double y, long elapsed) {
-        if (velocity != 0 || previousVelocity == 0 || unexplained <= MAX_SHOT + EPSILON) return 0;
+        // Over a scan gap several shots could add up to the same drop, so only a single tick is read this way.
+        if (elapsed != 1 || velocity != 0 || previousVelocity == 0 || unexplained <= MAX_SHOT + EPSILON) return 0;
         boolean nearWall = x <= WALL_MARGIN || y <= WALL_MARGIN
             || x >= fieldWidth - WALL_MARGIN || y >= fieldHeight - WALL_MARGIN;
         if (!nearWall) return 0;

@@ -404,5 +404,9 @@ class EnergyLedgerTest {
         big.scan(1, 100, 2, 18.1, 300);
         // From 2 px/tick it can strike at 3 at most: 0.5 of wall damage. A drop of 4 is not a shot and a touch.
         assertFalse(big.scan(2, 96.0, 0, 18, 300).shot(), "more than the wall adds");
+        EnergyLedger gap = new EnergyLedger(800, 600);
+        gap.scan(1, 100, 8, 60, 300);
+        // Eleven ticks unseen: two weak shots and a hard wall hit could make the same drop.
+        assertFalse(gap.scan(12, 96.8, 0, 18, 300).shot(), "over a scan gap");
     }
 }
