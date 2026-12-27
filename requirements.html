@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1009 of 1009 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1010 of 1010 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3626,6 +3626,11 @@ traceability check reads. 1009 of 1009 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-608</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-matrix-lock</code> card ([<code>hadur-bench/plans/pc-matrix-lock.queue</code>](../../hadur-bench/plans/pc-matrix-lock.queue)): master, its A/A copy, the automatic race start alone (<code>r</code>), our own gun with the cover line on the five live leaders (<code>ox</code>, <code>plans/matrix/lock-ox.cfg</code>, a line for every leader) and both (<code>p3</code>) on <code>panel-lock-leaders.txt</code> (BeepBoop 2.0, NeuroVortex 2.1, Incognito 1.1, DumDum 1.9, Saguaro 1.1.4), 12 fresh seeds from 4540000 at the live turn time after the live-match check, with a skips stop of 60 a battle, a multi-arm read against master and its A/A copy, a per-robot table of every leader for each arm against both controls written into the results PR and a skip read.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-609">
+<div class="req-head"><span class="rid">BENCH-609</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-shield-live</code> card ([<code>hadur-bench/plans/pc-shield-live.queue</code>](../../hadur-bench/plans/pc-shield-live.queue)): master and its A/A copy on the 24 shield-listed robots of <code>panel-shield-live.txt</code> with the largest live shortfall, a leg at the live turn time (10 seeds from 4540000) and a leg at half of it (6 seeds from 4541000), after the live-match check, with the shield log on, read by <code>tools/shield_live_read.py</code> against a collapse rule written in the queue header, and a results PR that carries the two <code>hadur.log</code> archives.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcShieldLivePlanTest.java">PcShieldLivePlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
