@@ -16,11 +16,11 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-matrix-lock --fresh
 #
-# Baseline: prep builds every jar from the pinned commit BASE (master when the pc-gauntlet card was written), not from the master of the day, so a line banked on master
+# Baseline: prep builds every jar from the pinned commit BASE (master after the opponent-skips count, PR 2919, and before any race or hand-back line was banked), not from the master of the day, so a line banked on master
 #   later (the race line, the hand-back) cannot move the master and A/A arms. The queue's own files are read from the same commit.
 #   Every step checks the commit out again before it runs, so a run resumed after a git pull still reads the panels and tools of that commit.
 set V = 3.27.1
-set BASE = 299119c147202467f985da70d5cc91e3a5ec90b5
+set BASE = b5c717a31bc47f41c347f15b9e32f5bcc137774f
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-matrix-lock
@@ -47,5 +47,8 @@ scan | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --set panel-lock-le
 read | git checkout -q ${BASE} && mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-lock-leaders.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','r','ox','p3') if o[(a,n)] < 11]; sys.exit('a leader has under 11 of 12 finished battles on an arm: %s' % bad if bad else 0)" && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/lock.json > ${OUT}/pc-matrix-lock-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-lock-multiarm.md && for a in r ox p3; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-matrix-lock-per-robot-$a-$k.md --out-tsv ${OUT}/pc-matrix-lock-per-robot-$a-$k.tsv || exit 1; done; done && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-matrix-lock-skips.md
   after: scan
 
-pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-matrix-lock-results "The race start and the own-gun cover line on the five live leaders, alone and together, v master and its A/A copy, 12 PC seeds, per robot" ${OUT}/pc-matrix-lock-livematch.md ${OUT}/pc-matrix-lock-read.txt ${OUT}/pc-matrix-lock-multiarm.md ${OUT}/pc-matrix-lock-skips.md ${OUT}/pc-matrix-lock-per-robot-r-vc.md ${OUT}/pc-matrix-lock-per-robot-r-vc.tsv ${OUT}/pc-matrix-lock-per-robot-r-vaa.md ${OUT}/pc-matrix-lock-per-robot-r-vaa.tsv ${OUT}/pc-matrix-lock-per-robot-ox-vc.md ${OUT}/pc-matrix-lock-per-robot-ox-vc.tsv ${OUT}/pc-matrix-lock-per-robot-ox-vaa.md ${OUT}/pc-matrix-lock-per-robot-ox-vaa.tsv ${OUT}/pc-matrix-lock-per-robot-p3-vc.md ${OUT}/pc-matrix-lock-per-robot-p3-vc.tsv ${OUT}/pc-matrix-lock-per-robot-p3-vaa.md ${OUT}/pc-matrix-lock-per-robot-p3-vaa.tsv && git checkout -q master
+host | git checkout -q ${BASE} && python3 tools/host_level.py ${W}-scan --out ${OUT}/pc-matrix-lock-host.md
   after: read
+
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-matrix-lock-results "The race start and the own-gun cover line on the five live leaders, alone and together, v master and its A/A copy, 12 PC seeds, per robot" ${OUT}/pc-matrix-lock-livematch.md ${OUT}/pc-matrix-lock-host.md ${OUT}/pc-matrix-lock-read.txt ${OUT}/pc-matrix-lock-multiarm.md ${OUT}/pc-matrix-lock-skips.md ${OUT}/pc-matrix-lock-per-robot-r-vc.md ${OUT}/pc-matrix-lock-per-robot-r-vc.tsv ${OUT}/pc-matrix-lock-per-robot-r-vaa.md ${OUT}/pc-matrix-lock-per-robot-r-vaa.tsv ${OUT}/pc-matrix-lock-per-robot-ox-vc.md ${OUT}/pc-matrix-lock-per-robot-ox-vc.tsv ${OUT}/pc-matrix-lock-per-robot-ox-vaa.md ${OUT}/pc-matrix-lock-per-robot-ox-vaa.tsv ${OUT}/pc-matrix-lock-per-robot-p3-vc.md ${OUT}/pc-matrix-lock-per-robot-p3-vc.tsv ${OUT}/pc-matrix-lock-per-robot-p3-vaa.md ${OUT}/pc-matrix-lock-per-robot-p3-vaa.tsv && git checkout -q master
+  after: host

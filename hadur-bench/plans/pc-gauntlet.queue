@@ -32,7 +32,7 @@
 #   .\queue.ps1 run pc-gauntlet --fresh
 #
 set V = 3.27.1
-set BASE = 299119c147202467f985da70d5cc91e3a5ec90b5
+set BASE = b5c717a31bc47f41c347f15b9e32f5bcc137774f
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gauntlet
@@ -86,5 +86,8 @@ hb | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/pl
 gate | git checkout -q ${BASE} && python3 tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
   after: hb
 
-pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/*_pc-gauntlet-*.md && git checkout -q master
-  after: gate
+host | git checkout -q ${BASE} && for a in c aa ct rc hb; do python3 tools/host_level.py ${W}-$a --out ${OUT}/pc-gauntlet-host-$a.md || exit 1; done
+  after: hb
+
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/pc-gauntlet-host-c.md ${OUT}/pc-gauntlet-host-aa.md ${OUT}/pc-gauntlet-host-ct.md ${OUT}/pc-gauntlet-host-rc.md ${OUT}/pc-gauntlet-host-hb.md ${OUT}/*_pc-gauntlet-*.md && git checkout -q master
+  after: host
