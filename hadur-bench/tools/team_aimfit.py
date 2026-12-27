@@ -67,6 +67,8 @@ def state(tr, t):
 
 
 TOL = 0.5
+# TOLPX (environment): score a shot as explained only within this many px at the member, not TOL bot widths.
+TOLPX = float(os.environ.get('TOLPX', 0))
 LAGS = range(0, 9)
 SPEEDS = (0, 11, 13, 14, 15, 17)
 AS = (0.0, 0.5, 1.0)
@@ -118,7 +120,7 @@ def fit(dirs, subj, offset=0.0):
                 off, vl, dist, w = c
                 f = a + b * dist / 1200
                 lead = f * math.asin(max(-1, min(1, vl / sp)))
-                if abs(norm(off - lead)) / w < TOL:
+                if (abs(norm(off - lead)) < TOLPX / dist) if TOLPX else (abs(norm(off - lead)) / w < TOL):
                     ok = True
                     break
             if not any_:
