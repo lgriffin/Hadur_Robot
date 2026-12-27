@@ -1,0 +1,2 @@
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 staticline.whiskey.Whiskey 0.6
+mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 non.mega.NoName 0.0
