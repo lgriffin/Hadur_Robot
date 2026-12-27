@@ -45,20 +45,39 @@ def theirs(rs):
     return f"{st.mean(v):.1f}" if v else "n/a"
 
 
+def per1000(rs):
+    v = [1000 * float(r["theirSkips"]) / f(r, "turns") for r in rs if r.get("theirSkips", "") != "" and f(r, "turns") > 0]
+    return f"{st.mean(v):.2f}" if v else "n/a"
+
+
+def corr(rs):
+    """Pearson r, within one arm, of the opponent's skips per 1,000 ticks against our score share (n/a under 4 battles)."""
+    pts = [(1000 * float(r["theirSkips"]) / f(r, "turns"), 100 * f(r, "score") / (f(r, "score") + f(r, "theirScore")))
+           for r in rs if r.get("theirSkips", "") != "" and f(r, "turns") > 0]
+    if len(pts) < 4:
+        return "n/a"
+    x, y = zip(*pts)
+    sx, sy = st.pstdev(x), st.pstdev(y)
+    if sx == 0 or sy == 0:
+        return "n/a"
+    mx, my = st.mean(x), st.mean(y)
+    return f"{sum((a - mx) * (b - my) for a, b in pts) / len(pts) / (sx * sy):+.2f}"
+
+
 def table(rows, opponent=None):
     g = collections.defaultdict(list)
     for arm, opp, r in rows:
         if opponent is None or opp == opponent.replace(" ", "_"):
             g[(opp, arm)].append(r)
-    out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle | their skips a battle |",
-           "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle | their skips a battle | their skips per 1,000 ticks | r (their skips v our share) |",
+           "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for (opp, arm), rs in sorted(g.items()):
         share = st.mean(100 * f(r, "score") / (f(r, "score") + f(r, "theirScore")) for r in rs)
         won = st.mean(100 * f(r, "firsts") / f(r, "rounds") for r in rs)
         ticks = st.mean(f(r, "turns") / f(r, "rounds") for r in rs)
         out.append(f"| {opp} | {arm} | {len(rs)} | {share:.1f} | {won:.1f}% | {ticks:.0f} | {st.mean(f(r, 'ourHitRate') for r in rs):.3f} "
                    f"| {st.mean(f(r, 'theirHitRate') for r in rs):.3f} | {st.mean(f(r, 'skippedTurns') for r in rs):.1f} "
-                   f"| {theirs(rs)} |")
+                   f"| {theirs(rs)} | {per1000(rs)} | {corr(rs)} |")
     return "\n".join(out)
 
 
