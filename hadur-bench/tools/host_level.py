@@ -65,23 +65,39 @@ def corr(rs):
 
 
 def rates(rows, opponent=None):
-    """Mean of the opponent's skipped turns per 1,000 ticks, per (opponent, arm); arms without their-skips data are left out."""
+    """Mean of the opponent's skipped turns per 1,000 ticks, per (opponent, arm). An arm with any battle that lacks its count is left out."""
     g = collections.defaultdict(list)
+    bad = set()
     for arm, opp, r in rows:
-        if (opponent is None or opp == opponent.replace(" ", "_")) and r.get("theirSkips", "") != "" and f(r, "turns") > 0:
+        if opponent is not None and opp != opponent.replace(" ", "_"):
+            continue
+        if r.get("theirSkips", "") != "" and f(r, "turns") > 0:
             g[(opp, arm)].append(1000 * float(r["theirSkips"]) / f(r, "turns"))
-    return {k: st.mean(v) for k, v in g.items()}
+        else:
+            bad.add((opp, arm))
+    return {k: st.mean(v) for k, v in g.items() if k not in bad}, {k for k in bad}
 
 
 def rises(rows, control, max_rise=5.0, opponent=None):
-    """BENCH-613: arms whose opponent skips more turns per 1,000 ticks than the control arm's, by more than max_rise.
+    """BENCH-614: arms whose opponent skips more turns per 1,000 ticks than the control arm's, by more than max_rise.
 
     On a slow host a lead made by an arm that lengthens the rounds can come from the opponent running short of turns,
-    which a faster host does not repeat: such a lead does not count on a cloud run. Returns [(opponent, arm, rate, control rate)].
+    which a faster host does not repeat: such a lead does not count on a cloud run. An arm (or its control) with a battle
+    that has no count cannot be checked and is flagged too, with rate None. Returns [(opponent, arm, rate, control rate)].
     """
-    r = rates(rows, opponent)
-    return [(opp, arm, x, r[(opp, control)]) for (opp, arm), x in sorted(r.items())
-            if arm != control and (opp, control) in r and x - r[(opp, control)] > max_rise]
+    r, missing = rates(rows, opponent)
+    arms = {(opp, arm) for arm, opp, _ in rows if opponent is None or opp == opponent.replace(" ", "_")}
+    out = []
+    for (opp, arm) in sorted(arms):
+        if arm == control:
+            continue
+        c = r.get((opp, control))
+        x = r.get((opp, arm))
+        if x is None or c is None:
+            out.append((opp, arm, x, c))
+        elif x - c > max_rise:
+            out.append((opp, arm, x, c))
+    return out
 
 
 def table(rows, opponent=None):
@@ -113,8 +129,12 @@ if __name__ == "__main__":
     text = "# Level of each arm on this host\n\n" + table(rows, a.opponent) + "\n"
     bad = rises(rows, a.control, a.max_rise, a.opponent) if a.control else []
     for opp, arm, x, c in bad:
-        text += (f"\nNOT COUNTED: {opp} arm {arm}: the opponent skips {x:.1f} turns per 1,000 ticks against {c:.1f} for {a.control}. "
-                 "A lead on this host may come from the opponent running short of turns; read it on the PC before it counts.\n")
+        if x is None or c is None:
+            text += (f"\nNOT COUNTED: {opp} arm {arm}: the opponent's skipped turns are missing for some battles of the arm or of {a.control}, "
+                     "so the lead cannot be checked on this host; read it on the PC before it counts.\n")
+        else:
+            text += (f"\nNOT COUNTED: {opp} arm {arm}: the opponent skips {x:.1f} turns per 1,000 ticks against {c:.1f} for {a.control}. "
+                     "A lead on this host may come from the opponent running short of turns; read it on the PC before it counts.\n")
     if a.out:
         open(a.out, "w", encoding="utf8").write(text)
     print(text)

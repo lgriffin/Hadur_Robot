@@ -22,8 +22,12 @@ class RiseRule(unittest.TestCase):
         self.assertEqual(h.rises([row("c", 5), row("fr", 40, 4000)], "c"), [])
         self.assertEqual(len(h.rises([row("c", 5), row("fr", 40, 4000)], "c", max_rise=4.0)), 1)
 
-    def test_runs_without_their_skips_data_flag_nothing(self):
-        self.assertEqual(h.rises([row("c", ""), row("fr", "")], "c"), [])
+    def test_missing_counts_cannot_pass(self):
+        # no data at all, a missing candidate, a missing control and a partly missing arm are all flagged
+        self.assertEqual(len(h.rises([row("c", ""), row("fr", "")], "c")), 1)
+        self.assertEqual(len(h.rises([row("c", 5), row("fr", "")], "c")), 1)
+        self.assertEqual(len(h.rises([row("c", ""), row("fr", 5)], "c")), 1)
+        self.assertEqual(len(h.rises([row("c", 5), row("fr", 5), row("fr", "")], "c")), 1)
 
 
 if __name__ == "__main__":
