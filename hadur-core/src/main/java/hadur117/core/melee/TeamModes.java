@@ -130,8 +130,19 @@ public final class TeamModes {
          * fire power is at least {@link #OPEN_POWER}. Only through the table and only where {@link #OPEN_POWER_ON}
          * is set (ablation tmopenpow): AlephTeam, CombatTeam and ShadowTeam, whose early shots are heavier than ours.
          */
-        OPENPOW
+        OPENPOW,
+        /**
+         * TMODE-81, the pooled guess-factor gun ({@link TeamGfGun}): each member aims at the field gun's target by
+         * a guess-factor memory of all five members' shots, each shot's view carried in its report. Only through the
+         * table and only where {@link #POOL_GF_ON} is set (ablation tmpoolgf): OgiTeam, +5.89 ± 3.70 share points v
+         * master and +7.46 ± 3.71 v its copy on 16 fresh cloud seeds; it cost CombatTeam, ShadowTeam and
+         * FirestarterTeam 6-8 points, so no other team carries it.
+         */
+        POOLGF
     }
+
+    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean POOL_GF_ON = false;
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
@@ -356,6 +367,11 @@ public final class TeamModes {
                 m.add(Mode.OPENPOW);
                 t.put(k, Collections.unmodifiableSet(m));
             }
+        }
+        if (POOL_GF_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.POOLGF);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
         }
         return Collections.unmodifiableMap(t);
     }

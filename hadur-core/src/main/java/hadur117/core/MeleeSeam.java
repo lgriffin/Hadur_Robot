@@ -170,6 +170,23 @@ final class MeleeSeam implements Role {
     }
 
     /** TMODE-9: the teammates' bullets, for the movement to keep clear of when MATEFIRE is on. */
+    /** TMODE-81: teammates' shots with their own views, for the team-pooled guess-factor gun. */
+    void mateGfs(List<TeamLink.MateGf> gfs) {
+        for (TeamLink.MateGf m : gfs) {
+            guard(() -> melee.mateGf(new Point2D.Double(m.shot.x, m.shot.y), m.shot.tick, m.shot.power,
+                m.view.target, m.view.bearing, m.view.sign, m.view.situation()));
+        }
+    }
+
+    /** TMODE-81: this tick's shot's view, for the report. */
+    List<hadur117.core.link.Report.GfShot> takeGfShots() {
+        List<hadur117.core.link.Report.GfShot> out = new java.util.ArrayList<>();
+        for (hadur117.core.melee.MeleeController.ShotView v : melee.takeGfShots()) {
+            out.add(new hadur117.core.link.Report.GfShot(v.target, v.bearing, v.sign, v.situation()));
+        }
+        return out;
+    }
+
     void mateShots(List<TeamLink.MateShot> shots) {
         for (TeamLink.MateShot m : shots) {
             guard(() -> melee.mateShot(m.mate, new Point2D.Double(m.shot.x, m.shot.y),

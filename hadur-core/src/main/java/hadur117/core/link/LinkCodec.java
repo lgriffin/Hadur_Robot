@@ -18,12 +18,15 @@ import java.util.zip.CRC32;
  * [version 3 only] gunHeading gunHeat:f64
  * [version 4] dodges:u8 { name distance lateral advancing wallAhead gf:f64 experts:u8 { error:f64 } }
  *             aim:u8 (0 or 1) [gunHeading gunHeat:f64 when 1]
+ * [version 5] as version 4, then gfShots:u8 { target bearing sign:f64 situation:u8 { value:f64 } }
+ *             (TMODE-81; written only when a shot carries the shooter's view, so a team without
+ *             the pooled gun sends what it did)
  * crc:i32                      CRC-32 of every byte before it
  * name = length:u8 then that many UTF-16 chars:u16
  * </pre>
  *
  * <p>LINK-2: {@link #decode} refuses a message whose checksum fails, whose version is neither
- * {@link #VERSION}, {@link #VERSION_DODGES}, {@link #VERSION_AIM} nor {@link #VERSION_EXPERTS}, or that is cut short or runs long, by throwing {@link LinkFormatException};
+ * {@link #VERSION}, {@link #VERSION_DODGES}, {@link #VERSION_AIM}, {@link #VERSION_EXPERTS} nor {@link #VERSION_GF}, or that is cut short or runs long, by throwing {@link LinkFormatException};
  * the caller ignores it and counts it. Pure byte work: no I/O (RES-6).</p>
  */
 public final class LinkCodec {
@@ -42,6 +45,8 @@ public final class LinkCodec {
      * written only when a dodge carries them, so a team without the dodge sends what it did.
      */
     public static final int VERSION_EXPERTS = 4;
+    /** TMODE-81: {@link #VERSION_EXPERTS} with the shooter's views of its shots last. */
+    public static final int VERSION_GF = 5;
     /** The engine's limit on one serialized message. */
     public static final int MAX_BYTES = 32_768;
     /** More than any battle holds, so a list's count fits a byte. */
@@ -60,7 +65,12 @@ public final class LinkCodec {
         boolean dodges = aim || !r.dodges().isEmpty();
         boolean experts = false;
         for (Report.Dodge d : r.dodges()) experts |= d.experts().length > 0;
-        int version = experts ? VERSION_EXPERTS : aim ? VERSION_AIM : dodges ? VERSION_DODGES : VERSION;
+        boolean gf = !r.gfShots().isEmpty();
+        if (gf) {
+            experts = true;
+            dodges = true;
+        }
+        int version = gf ? VERSION_GF : experts ? VERSION_EXPERTS : aim ? VERSION_AIM : dodges ? VERSION_DODGES : VERSION;
         o.u8('H').u8('L').u8(version).u16(r.round()).i64(r.tick());
         o.f64(r.x()).f64(r.y()).f64(r.heading()).f64(r.velocity()).f64(r.energy());
         o.count(r.sightings().size());
@@ -84,6 +94,14 @@ public final class LinkCodec {
         }
         if (experts) o.u8(aim ? 1 : 0);
         if (aim) o.f64(r.aim().gunHeading).f64(r.aim().gunHeat);
+        if (gf) {
+            o.count(r.gfShots().size());
+            for (Report.GfShot g : r.gfShots()) {
+                float[] s = g.situation();
+                o.name(g.target).f64(g.bearing).f64(g.sign).count(s.length);
+                for (float v : s) o.f64(v);
+            }
+        }
         byte[] body = o.bytes();
         byte[] all = new byte[body.length + 4];
         System.arraycopy(body, 0, all, 0, body.length);
@@ -106,7 +124,7 @@ public final class LinkCodec {
             | ((bytes[n + 2] & 0xff) << 8) | (bytes[n + 3] & 0xff);
         if (stored != crc(bytes, n)) throw new LinkFormatException("checksum");
         int version = bytes[2] & 0xff;
-        if (version != VERSION && version != VERSION_DODGES && version != VERSION_AIM && version != VERSION_EXPERTS) {
+        if (version != VERSION && version != VERSION_DODGES && version != VERSION_AIM && version != VERSION_EXPERTS && version != VERSION_GF) {
             throw new LinkFormatException("version " + version);
         }
         In in = new In(bytes, 3, n);
@@ -127,7 +145,7 @@ public final class LinkCodec {
             for (int i = in.u8(); i > 0; i--) {
                 dodges.add(new Report.Dodge(in.name(), in.f64(), in.f64(), in.f64(), in.f64(), in.f64()));
             }
-        } else if (version == VERSION_EXPERTS) {
+        } else if (version == VERSION_EXPERTS || version == VERSION_GF) {
             for (int i = in.u8(); i > 0; i--) {
                 String name = in.name();
                 double distance = in.f64(), lateral = in.f64(), advancing = in.f64(), wallAhead = in.f64(), gf = in.f64();
@@ -137,14 +155,25 @@ public final class LinkCodec {
             }
         }
         boolean hasAim = version == VERSION_AIM;
-        if (version == VERSION_EXPERTS) {
+        if (version == VERSION_EXPERTS || version == VERSION_GF) {
             int flag = in.u8();
             if (flag > 1) throw new LinkFormatException("aim flag " + flag);
             hasAim = flag == 1;
         }
         Report.Aim aim = hasAim ? new Report.Aim(in.f64(), in.f64()) : null;
+        List<Report.GfShot> gfs = new ArrayList<>();
+        if (version == VERSION_GF) {
+            for (int i = in.u8(); i > 0; i--) {
+                String t = in.name();
+                double b = in.f64(), sg = in.f64();
+                float[] s = new float[in.u8()];
+                for (int j = 0; j < s.length; j++) s[j] = (float) in.f64();
+                gfs.add(new Report.GfShot(t, b, sg, s));
+            }
+        }
         if (in.pos != n) throw new LinkFormatException("trailing bytes");
-        return new Report(round, tick, x, y, heading, velocity, energy, sightings, deaths, shots, dodges, aim);
+        Report rep = new Report(round, tick, x, y, heading, velocity, energy, sightings, deaths, shots, dodges, aim);
+        return gfs.isEmpty() ? rep : rep.withGfShots(gfs);
     }
 
     private static int crc(byte[] b, int length) {
