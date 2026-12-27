@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-611: the shot-dodge planner on two older robots (plans/pc-lines-zr.queue): c, its A/A copy and the line arm. */
+/** BENCH-613: the shot-dodge planner on two older robots (plans/pc-lines-zr.queue): c, its A/A copy and the line arm. */
 class PcLinesZRPlanTest {
 
     @Test
-    @Tag("BENCH-611")
+    @Tag("BENCH-613")
     @DisplayName("pc-lines-zr: three arms, two robots x 24 seeds from 4450000, live-match first, per-robot reads v c and v A/A, a results PR")
     void linesZmCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-zr.queue"));
