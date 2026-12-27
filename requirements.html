@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 977 of 977 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 978 of 978 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -112,6 +112,11 @@ traceability check reads. 977 of 977 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">WAVE-5</span><span class="badge">Event</span><span class="badge stage">R9</span></div>
 <p>When our own energy falls by exactly 0.1 on a tick of a duel and no shot of ours, bullet hit, wall hit or robot hit explains it, the core shall take 0.1 off the enemy&#x27;s energy drop for that tick (the engine&#x27;s inactivity drain) before classifying the drop as a fired bullet, for every such tick since the last scan.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/HadurCore.html" title="hadur117.core.HadurCore">HadurCore</a>, <a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/ledger/EnergyLedger.html" title="hadur117.core.ledger.EnergyLedger">EnergyLedger</a>, <a href="api/hadur117/core/physics/Rules.html" title="hadur117.core.physics.Rules">Rules</a>, <a href="api/hadur117/sepia/SepiaBrain.html" title="hadur117.sepia.SepiaBrain">SepiaBrain</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/ledger/EnergyLedgerTest.java">EnergyLedgerTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/sepia/src/test/java/hadur117/sepia/SepiaBrainTest.java">SepiaBrainTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="WAVE-6">
+<div class="req-head"><span class="rid">WAVE-6</span><span class="badge">Unwanted</span><span class="badge stage">R2</span></div>
+<p>If the enemy stops dead within a robot&#x27;s half width of a wall, having moved at the last scan one tick before, and its corrected energy drop is above 3.0 by no more than the hardest wall hit it could have made since that scan, then the ledger shall read a shot of power 3.0 fired on the wall touch and the rest as wall damage, and the wave shall not be marked uncertain.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/ledger/EnergyLedger.html" title="hadur117.core.ledger.EnergyLedger">EnergyLedger</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/ledger/EnergyLedgerTest.java">EnergyLedgerTest.java</a></dd></dl>
 </article>
 <h2 id="group-RADAR">Radar</h2>
 <article class="req-card" id="RADAR-1">
