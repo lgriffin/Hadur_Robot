@@ -265,6 +265,37 @@ class ShadowAimTest {
         assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, covering(2, a -> 0, 1.5, Double.NaN)), 0.0);
     }
 
+    @Test
+    @Tag("GUN-55")
+    @DisplayName("a hit value falls by the chance an enemy bullet stops ours first, so a clear neighbour is fired")
+    void reachPriceMovesTheAimOffAStoppedLine() {
+        ShadowAim.Mass mass = ShadowAim.Mass.around(1.0, BAND);
+        double stopped = 1.0;
+        ShadowValue off = reachTerm(0.0, stopped);
+        ShadowValue on = reachTerm(1.0, stopped);
+        // Off, the gun's own angle stands whatever the chance of being stopped.
+        assertEquals(1.0, ShadowAim.choose(1.0, mass, HALF, 1.95, off), 0.0);
+        // On, the gun's angle is worth 20% of its hit and a clear neighbour keeps nearly all of its own.
+        double picked = ShadowAim.choose(1.0, mass, HALF, 1.95, on);
+        assertTrue(Math.abs(picked - stopped) > 1e-6 && Math.abs(picked - 1.0) < 2 * HALF, "a neighbour: " + picked);
+        assertEquals(0.2, ShadowAim.reached(1.0, stopped, 1.95, 1.0, on), 1e-12);
+        assertEquals(1.0, ShadowAim.reached(1.0, 2.0, 1.95, 1.0, on), 1e-12);
+        assertEquals(0.0, ShadowAim.reached(0.0, stopped, 1.95, 1.0, on), 0.0);
+    }
+
+    /** A shadow term with a reach weight; the bullet along {@code stopped} is stopped with chance 0.8, any other never. */
+    static ShadowValue reachTerm(double weight, double stopped) {
+        return new ShadowValue() {
+            @Override public boolean active() { return true; }
+            @Override public double ceiling(double power) { return 0; }
+            @Override public double avoided(double angle, double power) { return 0; }
+            @Override public double reachWeight() { return weight; }
+            @Override public double stopChance(double angle, double power) {
+                return Math.abs(angle - stopped) < 1e-9 ? 0.8 : 0.0;
+            }
+        };
+    }
+
     /** A covering shadow term with a weight and a kept hit share. */
     static ShadowValue traded(double weight, double keep, DoubleUnaryOperator avoided, double... cover) {
         return new ShadowValue() {

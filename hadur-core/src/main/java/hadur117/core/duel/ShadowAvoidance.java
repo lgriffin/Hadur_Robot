@@ -220,6 +220,36 @@ final class ShadowAvoidance implements ShadowValue {
         return sum;
     }
 
+    /** GUN-55: how much of the hit value the chance of being stopped takes away; 0 is off. */
+    private double reach;
+
+    /**
+     * GUN-55: sets {@link #reachWeight()}.
+     *
+     * @param weight 0 (off, the default) to 1 (the hit value falls by the whole chance of being stopped first)
+     */
+    public void setCoverReach(double weight) {
+        this.reach = weight > 0 ? Math.min(1.0, weight) : 0.0;
+    }
+
+    @Override
+    public double reachWeight() {
+        return reach;
+    }
+
+    @Override
+    public double stopChance(double angle, double power) {
+        OurBullet candidate = new OurBullet(fireTime, source, angle, power);
+        double pass = 1.0;
+        for (PlanInterval p : plan) {
+            double[] shares = ShadowGain.shares(p, candidate, fieldWidth, fieldHeight);
+            double remaining = 1 - shares[0];
+            if (!(remaining > 1e-9) || !(shares[1] > 0)) continue;
+            pass *= 1 - Math.min(1.0, shares[1] / remaining);
+        }
+        return 1 - pass;
+    }
+
     @Override
     public double avoided(double angle, double power) {
         OurBullet candidate = new OurBullet(fireTime, source, angle, power);

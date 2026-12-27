@@ -53,6 +53,28 @@ public interface ShadowValue {
     }
 
     /**
+     * GUN-55: how much of a candidate's hit value is lost to its bullet being stopped by an enemy bullet first,
+     * as a share of {@link #stopChance} (0: none).
+     *
+     * @return a weight in [0, 1]
+     */
+    default double reachWeight() {
+        return 0.0;
+    }
+
+    /**
+     * GUN-55: the chance a bullet fired along {@code angle} is stopped by an enemy bullet before it can
+     * reach the target: one minus the product over published intervals of the share of each that it stops.
+     *
+     * @param angle the firing angle, an absolute bearing in radians
+     * @param power the bullet's power
+     * @return a chance in [0, 1]
+     */
+    default double stopChance(double angle, double power) {
+        return 0.0;
+    }
+
+    /**
      * GUN-37: what a covering angle's saving counts for against the hit it gives up, as a
      * share of {@link #avoided} (1: in full).
      *

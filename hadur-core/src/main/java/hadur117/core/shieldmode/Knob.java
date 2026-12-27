@@ -233,6 +233,8 @@ public enum Knob {
     GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
     /** GUN-54: 1 aims the covering angle at the danger peak of each published interval in place of the evenly spaced ones, 2 adds it to them (0 unless set: the evenly spaced ones). */
     GUN_COVER_PICK("gun.cover-pick", 0, 2, true),
+    /** GUN-55: how much of a candidate's hit value is lost to our bullet being stopped by an enemy bullet first (0: none, the default; 1: in full). */
+    GUN_COVER_REACH("gun.cover-reach", 0, 1, false),
     /** GUN-38: the light power a planned shot may be swapped for when cover makes it worth more (0 unless set: off). */
     GUN_SWAP("gun.swap", 0, 1, false),
     /** GUN-38: the least planned power that may be swapped (1.0 unless set). */

@@ -205,19 +205,32 @@ public final class ShadowAim {
                          ShadowValue shadow) {
         double damage = Rules.getBulletDamage(power);
         double weight = shadow.coverWeight();
-        double bestValue = hits[best] * damage + shadow.avoided(angles[best], power);
+        double reach = shadow.reachWeight();
+        double bestValue = reached(hits[best] * damage, angles[best], power, reach, shadow)
+            + shadow.avoided(angles[best], power);
         double ceiling = weight * shadow.ceiling(power);
         for (int i = from; i < n; i++) {
             double hitValue = hits[i] * damage;
             // Even stopping everything cannot beat the best so far: skip the shadow geometry.
             if (hitValue + ceiling <= bestValue) continue;
-            double value = hitValue + weight * shadow.avoided(angles[i], power);
+            double value = reached(hitValue, angles[i], power, reach, shadow) + weight * shadow.avoided(angles[i], power);
             if (value > bestValue) {
                 bestValue = value;
                 best = i;
             }
         }
         return best;
+    }
+
+    /**
+     * GUN-55: a hit value after the chance that an enemy bullet stops ours on the way.
+     *
+     * @param hitValue the hit chance times the damage
+     * @param reach {@link ShadowValue#reachWeight}; 0 leaves the value as it is
+     */
+    static double reached(double hitValue, double angle, double power, double reach, ShadowValue shadow) {
+        if (!(reach > 0) || !(hitValue > 0)) return hitValue;
+        return hitValue * (1 - reach * shadow.stopChance(angle, power));
     }
 
     /**
@@ -235,13 +248,14 @@ public final class ShadowAim {
     static int pick(double[] angles, double[] hits, int n, double power, ShadowValue shadow) {
         double damage = Rules.getBulletDamage(power);
         double ceiling = shadow.ceiling(power);
+        double reach = shadow.reachWeight();
         int best = 0;
-        double bestValue = hits[0] * damage + shadow.avoided(angles[0], power);
+        double bestValue = reached(hits[0] * damage, angles[0], power, reach, shadow) + shadow.avoided(angles[0], power);
         for (int i = 1; i < n; i++) {
             double hitValue = hits[i] * damage;
             // Even stopping everything cannot beat the best so far: skip the shadow geometry.
             if (hitValue + ceiling <= bestValue) continue;
-            double value = hitValue + shadow.avoided(angles[i], power);
+            double value = reached(hitValue, angles[i], power, reach, shadow) + shadow.avoided(angles[i], power);
             if (value > bestValue) {
                 bestValue = value;
                 best = i;
