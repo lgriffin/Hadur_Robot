@@ -1,4 +1,4 @@
-# pc-shield-live (BENCH-608): master and its A/A copy on 24 shield-listed robots with the largest live shortfall, at the live clock and at the pinned clock, shield log on
+# pc-shield-live (BENCH-609): master and its A/A copy on 24 shield-listed robots with the largest live shortfall, at the live clock and at the pinned clock, shield log on
 # Arms (plans/pc-shield-live.arms): c master 3.27.1, aa its A/A copy. Panel: panel-shield-live.txt (24 robots: the largest live shortfall beyond noise in the 27 Dec gap table of the shield-listed group; none is on pc-matrix-shield's panel).
 # Legs (35 rounds, truth log and shield log on): live clock 10 seeds from 4540000, pinned clock (--cpu-constant 3272413) 6 seeds from 4541000: 24 x 2 x 16 = 768 battles, plus 248 live-match battles, 12 at a time: allow about 4 hours.
 #

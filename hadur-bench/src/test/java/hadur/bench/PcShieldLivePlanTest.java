@@ -10,11 +10,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-608: master and its A/A copy on 24 shield-listed robots at the live and the pinned clock (plans/pc-shield-live.queue). */
+/** BENCH-609: master and its A/A copy on 24 shield-listed robots at the live and the pinned clock (plans/pc-shield-live.queue). */
 class PcShieldLivePlanTest {
 
     @Test
-    @Tag("BENCH-608")
+    @Tag("BENCH-609")
     @DisplayName("pc-shield-live: c and aa, 24 robots, a live leg of 10 seeds and a pinned leg of 6, live-match first, one read, a results PR")
     void shieldLiveCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-shield-live.queue"));
