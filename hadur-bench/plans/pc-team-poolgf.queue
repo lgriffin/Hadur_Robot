@@ -15,8 +15,10 @@
 # Not a closed lever: TMODE-81 is new (ledger C11, OGI-CTX rows); on CombatTeam, ShadowTeam and FirestarterTeam the same gun cost
 #   6-8 points, so the arm lays it on OgiTeam's entry alone.
 # Screen: pg and aa against bb on OgiTeam, 36 fresh seeds from 4640000, 12 rounds, at the live turn time.
-# Read: team_modes.py gate, pg's gain less half the A/A. Credit: the low end above zero against master and against its A/A
-#   copy; then POOL_GF_ON goes on. Level or worse: the switch stays off, and the ledger records it.
+# Read: team_modes.py gate, pg's gain over bb less half aa's gain over bb, with its interval. The gate's PASS alone is not
+#   credit: the team thread also reads pg v bb and aa v bb from the two reports, and POOL_GF_ON goes on only when the gate
+#   passes, pg's low end against bb is above zero, and pg's paired gain over bb exceeds aa's by more than both intervals'
+#   overlap allows (pg above the copy). Level, or pg not above the copy: the switch stays off, and the ledger records it.
 # Size: 2 x 72 = 144 battles (each pair a candidate and a master battle), about 20 minutes at the team rate. It resumes where it stopped.
 # Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
 # battle in 30 minutes, or 60+ skipped turns a battle over the last 200.
