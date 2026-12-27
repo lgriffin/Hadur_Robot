@@ -1,11 +1,11 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-27 22:41:45 PC time (22:41 UTC), runner pid 49804.
+Updated 2026-12-27 22:56:51 PC time (22:56 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
-- `c` running
-- `aa` pending
+- `c` done, exit 0 in 14 min
+- `aa` running
 - `ct` pending
 - `rc` pending
 - `hb` pending
@@ -39,14 +39,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### c
 
-**18 battles**, 0 failed. Running 3 min, 346 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 15.3 overall, first 18 15.3, last 18 15.3.
+**112 battles**, 0 failed. Running 14 min, 482 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 12.6 overall, first 100 13.3, last 100 12.3.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 18 |
-| `skips 150 over 24` | halt | waiting | 18 of 24 battles to read |
+| `fails 30` | halt | ok | 0 failed of 112 |
+| `skips 150 over 24` | halt | ok | 7.6 a battle over the last 24 (first 24: 15.2) |
 | `stall 60m` | halt | ok | last battle 0 min ago |
+
+### aa
+
+**24 battles**, 0 failed. Running 4 min, 337 battles/h. Last battle 1 min ago.
+Skipped turns a battle: 15.5 overall, first 24 15.5, last 24 15.5.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 24 |
+| `skips 150 over 24` | halt | ok | 15.5 a battle over the last 24 (first 24: 15.5) |
+| `stall 60m` | halt | ok | last battle 1 min ago |
 
 ### Queue log (last lines)
 
@@ -61,4 +72,7 @@ Skipped turns a battle: 15.3 overall, first 18 15.3, last 18 15.3.
 22:38:38 livematch exit=0 in 508 s
 22:38:38 start c
 22:38:38 watching c: 3 stop rule(s)
+22:52:34 c exit=0 in 836 s
+22:52:34 start aa
+22:52:34 watching aa: 3 stop rule(s)
 ```
