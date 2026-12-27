@@ -408,6 +408,8 @@ public class MinimumRiskMovement {
         boolean fullSpeed;
         /** TMODE-83: the speed limit of the slow candidate drives, or 0 for none. */
         double slowCap;
+        /** TMODE-85: the damage weight of the wave score under HEAVY, or 0 for the shipped weight. */
+        double damageK;
         /** TMODE-49: the member's body heading and velocity this tick. */
         double heading, velocity;
         /** MMOVE-31: per opponent, its lanes (bearing, weight) to each other opponent; built on first use. */
@@ -873,6 +875,7 @@ public class MinimumRiskMovement {
             v.velocity = velocity;
             v.fullSpeed = quartered;
             if (modes.contains(TeamModes.Mode.SLOW)) v.slowCap = TeamModes.SLOW_CAP;
+            if (modes.contains(TeamModes.Mode.HEAVY)) v.damageK = TeamModes.HEAVY_K;
         }
         // Not with the two-leg or lane prices (MMOVE-34 to 46): they price from a standstill, so the two drives would disagree.
         if (MOMENTUM_SOLO && !TWO_LEG && !LANE_PATH && surf && !onTeam(mates)) {
@@ -1191,7 +1194,7 @@ public class MinimumRiskMovement {
             }
         }
         double[] score = LANE_POOL_K && LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)
-            ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage);
+            ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage, v.damageK > 0 ? v.damageK : WAVE_DAMAGE_K);
         if (logDecisions && v.momentum && !timed && !twoLeg && !waves.isEmpty()) {
             logDecision(v, pool, picked, risk, r, damage, score, waves, hold);
         }

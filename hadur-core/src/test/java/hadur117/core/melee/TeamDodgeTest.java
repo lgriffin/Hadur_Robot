@@ -186,4 +186,31 @@ class TeamDodgeTest {
         assertTrue(Integer.parseInt(f[13]) >= 1, "a candidate in the pool is clear: " + rows.get(0));
         assertTrue(move.drainDecisions().isEmpty(), "drained");
     }
+
+    @Test
+    @Tag("TMODE-85")
+    @DisplayName("TMODE-85: the heavy weight scores damage above risk, picks a candidate from the pool, and the shipped build does not carry it")
+    void heavyWeight() {
+        double[] risk = {0, 1};
+        double[] damage = {4, 1};
+        double[] light = MinimumRiskMovement.waveScores(risk, damage, MinimumRiskMovement.WAVE_DAMAGE_K);
+        double[] heavy = MinimumRiskMovement.waveScores(risk, damage, TeamModes.HEAVY_K);
+        assertTrue(heavy[0] - heavy[1] > light[0] - light[1], "the heavy weight widens the damage gap");
+        MinimumRiskMovement move = new MinimumRiskMovement(FIELD);
+        move.newRound();
+        EnemyShot shot = new EnemyShot("e", pt(600, 100), 60, 3.0);
+        RobotStateLog log = path(pt(600, 700), 0, 0, 100);
+        move.dodge().update(List.of(shot), log, pt(600, 700), 100, List.of(), new TeamDanger(FIELD), false,
+            VirtualBullet.Aim.HEAD_ON);
+        EnemyTracker t = new EnemyTracker(FIELD);
+        scan(t, "e 1.0", 100, 1100, 100, 100);
+        MinimumRiskMovement.View v = move.view(pt(600, 700), 100, 100, 3, t.alive(), MeleeStrategy.Plan.normal(),
+            mates(pt(1000, 1000)));
+        v.momentum = true;
+        v.damageK = TeamModes.HEAVY_K;
+        List<Point2D.Double> candidates = List.of(pt(600, 690), pt(450, 700));
+        assertEquals(pt(450, 700), move.rerankBest(candidates, v, 12, move.dodge().waves(), List.of(), true));
+        org.junit.jupiter.api.Assertions.assertFalse(TeamModes.HEAVY_ON);
+        org.junit.jupiter.api.Assertions.assertFalse(TeamModes.TABLE.get("cz.libors.Ogi").contains(TeamModes.Mode.HEAVY));
+    }
 }
