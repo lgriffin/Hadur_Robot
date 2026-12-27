@@ -2625,6 +2625,8 @@ final class ShieldTableData {
             // pc-lines-zp (BENCH-602, PR #2890): the aim pair with the ported power on two robots at 85 to 90; 24 PC seeds over master and its A/A copy. Both hold on both (95% low ends: Whiskey +0.69 and +1.05, NoName +0.50 and +0.10).
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 staticline.whiskey.Whiskey 0.6", // +2.1
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 non.mega.NoName 0.0", // +2.2
+            // pc-lines-zq (BENCH-607, PR #2922): the aim pair with the ported power on one robot at 90 to 95; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (+0.27 and +0.004, thin against the copy).
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sam.ChipmunkDuelist 1.0", // +0.9
         };
     }
 }
