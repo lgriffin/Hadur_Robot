@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""BENCH-609: the level of one jar on one host, from the per-battle result files of a bench run.
+
+    python3 tools/host_level.py WORKDIR [--opponent NAME] [--out REPORT.md]
+
+WORKDIR is a bench output directory (work/NAME): every battles/OPPONENT-SEED-ARM/result.csv is read. For each
+arm (and opponent) the report prints the battles, the mean score share, the share of rounds won (firsts / rounds),
+ticks a round, our and their hit rate, and our skipped turns a battle. Run on a cloud run and on a PC run of the
+same arms and seeds, the two tables show where the hosts part (score, round length, hit rate) before any lever is
+blamed. The bench records only our skipped turns, not the opponent's. Standard library only.
+"""
+import argparse
+import collections
+import csv
+import glob
+import os
+import re
+import statistics as st
+
+
+def load(work):
+    rows = []
+    for d in sorted(glob.glob(os.path.join(work, "battles", "*"))):
+        m = re.match(r"^(.*)-(\d+)-([^-]+)$", os.path.basename(d))
+        res = os.path.join(d, "result.csv")
+        if not (m and os.path.exists(res)):
+            continue
+        r = next(csv.DictReader(open(res, newline="", encoding="utf8")), None)
+        if r and r.get("ok") == "true":
+            rows.append((m.group(3), m.group(1), r))
+    return rows
+
+
+def f(r, k):
+    try:
+        return float(r[k])
+    except (KeyError, ValueError):
+        return float("nan")
+
+
+def table(rows, opponent=None):
+    g = collections.defaultdict(list)
+    for arm, opp, r in rows:
+        if opponent is None or opp == opponent:
+            g[(opp, arm)].append(r)
+    out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle |",
+           "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for (opp, arm), rs in sorted(g.items()):
+        share = st.mean(100 * f(r, "score") / (f(r, "score") + f(r, "theirScore")) for r in rs)
+        won = st.mean(100 * f(r, "firsts") / f(r, "rounds") for r in rs)
+        ticks = st.mean(f(r, "turns") / f(r, "rounds") for r in rs)
+        out.append(f"| {opp} | {arm} | {len(rs)} | {share:.1f} | {won:.1f}% | {ticks:.0f} | {st.mean(f(r, 'ourHitRate') for r in rs):.3f} "
+                   f"| {st.mean(f(r, 'theirHitRate') for r in rs):.3f} | {st.mean(f(r, 'skippedTurns') for r in rs):.1f} |")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("work")
+    p.add_argument("--opponent")
+    p.add_argument("--out")
+    a = p.parse_args()
+    text = "# Level of each arm on this host\n\n" + table(load(a.work), a.opponent) + "\n"
+    if a.out:
+        open(a.out, "w", encoding="utf8").write(text)
+    print(text)

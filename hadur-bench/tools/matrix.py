@@ -13,6 +13,7 @@ combined-factor contrast (cells that carry both less cells that carry neither). 
 fraction, so every contrast is aliased with the others and a pair contrast cannot show synergy: it is a
 summary of where the pair's cells sit. A lead is read from the cell itself and confirmed by running that cell
 alone; a true interaction needs the cells that separate it (add them to factors.json).
+With --max-skips N (default 40) read also refuses when an arm's mean skipped turns a battle in the run's own rows is above N (--allow-skips overrides): a read taken that loaded has not carried to the PC (BENCH-609).
 With --lines PREFIX (the gen --out of the cells) read first checks every opponent of the run against each line
 cell's config file PREFIX-CELL.cfg and refuses to print when a robot has no line there: a cell built for one
 panel and run on another otherwise plays the line on the robots it lists and the bare switches elsewhere, and the
@@ -114,9 +115,25 @@ def uncovered(spec, prefix, opponents):
     return out
 
 
+def skip_means(path):
+    """Mean skipped turns a battle per arm, from the run's own battle rows (the measured skips, not the pin)."""
+    n, tot = collections.Counter(), collections.Counter()
+    with open(path, newline="", encoding="utf8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r.get("ok") == "true" and r.get("skippedTurns", "") != "":
+                n[r["arm"]] += 1
+                tot[r["arm"]] += float(r["skippedTurns"])
+    return {a: tot[a] / n[a] for a in n}
+
+
 def read(args):
     spec = json.load(open(args.factors, encoding="utf8"))
     d = load(args.run)
+    heavy = {a: m for a, m in skip_means(args.run).items() if m > args.max_skips}
+    if heavy and not args.allow_skips:
+        raise SystemExit("matrix read refused: skipped turns a battle over the ceiling of %g (arm: mean) %s; a read taken this loaded "
+                         "has not carried to the PC (ledger C9). Rerun at the live turn time, one battle at a time, or pass --allow-skips"
+                         % (args.max_skips, ", ".join(f"{a}: {m:.1f}" for a, m in sorted(heavy.items()))))
     if args.lines:
         with open(args.run, newline="", encoding="utf-8") as fh:
             opps = {row["opponent"] for row in csv.DictReader(fh, delimiter="\t")}
@@ -163,6 +180,8 @@ if __name__ == "__main__":
     r.add_argument("--factors", required=True)
     r.add_argument("--control", default="c")
     r.add_argument("--copy", default="aa")
+    r.add_argument("--max-skips", type=float, default=40.0, help="refuse when an arm's mean skipped turns a battle is above this (PC about 10 to 17, pinned cloud 9 to 27, unpinned about 50)")
+    r.add_argument("--allow-skips", action="store_true", help="print anyway, for a run known to be loaded")
     r.add_argument("--lines", help="gen --out prefix: refuse to read when a robot of the run has no line in a line cell")
     a = p.parse_args()
     gen(a) if a.cmd == "gen" else read(a)

@@ -8,6 +8,7 @@ SPEC = {"version": "1", "factors": {"R": {"ablation": "raceauto"}, "O": {"line":
 class Args:
     def __init__(self, run, factors, lines):
         self.run, self.factors, self.lines, self.control, self.copy = run, factors, lines, "c", "aa"
+        self.max_skips, self.allow_skips = 40.0, False
 
 
 class MatrixLines(unittest.TestCase):
@@ -43,6 +44,39 @@ class MatrixLines(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             matrix.read(Args(self.run, self.fac, None))
         self.assertIn("cell\tfactors", out.getvalue())
+
+
+class MatrixSkips(unittest.TestCase):
+    def table(self, skips):
+        d = tempfile.mkdtemp()
+        run = os.path.join(d, "arms.tsv")
+        with open(run, "w") as f:
+            f.write("opponent\tarm\tseed\tscore_share\tok\tskippedTurns\n")
+            for arm in ("c", "aa", "a"):
+                for s in (1, 2):
+                    f.write(f"x.Alpha 1.0\t{arm}\t{s}\t0.5\ttrue\t{skips if arm == 'a' else 10}\n")
+        fac = os.path.join(d, "f.json")
+        json.dump(SPEC, open(fac, "w"))
+        return run, fac
+
+    def test_loaded_arm_is_refused_on_measured_skips(self):
+        run, fac = self.table(55)
+        self.assertEqual({"a": 55.0}, {a: m for a, m in matrix.skip_means(run).items() if m > 40})
+        with self.assertRaises(SystemExit) as e:
+            matrix.read(Args(run, fac, None))
+        self.assertIn("a: 55.0", str(e.exception))
+
+    def test_light_run_reads_and_allow_overrides(self):
+        run, fac = self.table(12)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            matrix.read(Args(run, fac, None))
+        self.assertIn("cell\tfactors", out.getvalue())
+        run, fac = self.table(55)
+        a = Args(run, fac, None)
+        a.allow_skips = True
+        with contextlib.redirect_stdout(io.StringIO()):
+            matrix.read(a)
 
 
 if __name__ == "__main__":
