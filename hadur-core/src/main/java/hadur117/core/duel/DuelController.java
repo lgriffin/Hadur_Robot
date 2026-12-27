@@ -725,6 +725,8 @@ public final class DuelController {
                 double mean = (refTakenHist.get(n - 1) + refTakenHist.get(n - 2) + refTakenHist.get(n - 3)) / 3.0;
                 if (mean >= refBailAt) {
                     dropRefDrive();
+                    // PLAN-1: a drive bailed out for damage does not come back by a later plan entry.
+                    planLineFlags = null;
                     telemetry.emit("RBAIL," + round + "," + (int) mean);
                 }
             }
@@ -1804,7 +1806,7 @@ public final class DuelController {
     private double refBailAt;
     /** REF-31: the damage taken in each finished round while the reference drive plays. */
     private final java.util.List<Double> refTakenHist = new java.util.ArrayList<>();
-    /** PLAN-1: the round-result count that changes plan once, or null when the line sets no threshold. */
+    /** PLAN-1: the round-result count that changes plan (twice at most), or null when the line sets no threshold. */
     private PlanSwitch planSwitch;
     /** PLAN-1: whether the line's plan is the energy-race power, not the reference drive. */
     private boolean planRace;
@@ -2692,8 +2694,8 @@ public final class DuelController {
         refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         // PLAN-1: a line with mov.plan-h counts round results of the plan being played; on a long losing run the
-        // battle changes plan once. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
-        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17) in place of the reference drive.
+        // battle changes plan, twice at most. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
+        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17), played on top of the drive the line sets.
         planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
         planH = c.get(Knob.MOV_PLAN_H, 0);
         planSwitchesLeft = PLAN_SWITCHES;
