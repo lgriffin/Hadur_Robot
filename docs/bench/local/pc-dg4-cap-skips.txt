@@ -1,0 +1,3 @@
+nc skips 8.8 a battle (master arms carry the cap line; limit for the line-off arm 60: PASS)
+c skips 20.8 a battle (master arms carry the cap line; limit for the line-off arm 60: PASS)
+aa skips 20.9 a battle (master arms carry the cap line; limit for the line-off arm 60: PASS)
