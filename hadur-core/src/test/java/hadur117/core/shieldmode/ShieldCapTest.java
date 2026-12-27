@@ -45,6 +45,14 @@ class ShieldCapTest {
 
     @Test
     @Tag("SHIELD-65")
+    @DisplayName("the cap binds over the floor: shd.cap=0.1 with shd.floor=0.4 still fires 0.1")
+    void capBindsOverFloor() {
+        double capped = firedPower("shd.cap=0.1,shd.floor=0.4 list.Target");
+        assertTrue(capped <= 0.1 + 1e-9, "the floor did not lift the shot over the cap: " + capped);
+    }
+
+    @Test
+    @Tag("SHIELD-65")
     @DisplayName("shd.cap takes 0.1 to 3 and refuses a value outside it")
     void range() {
         assertNotNull(OpponentConfig.parse("shd.cap=0.1"));

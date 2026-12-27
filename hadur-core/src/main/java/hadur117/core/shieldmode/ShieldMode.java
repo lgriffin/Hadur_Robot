@@ -1739,7 +1739,6 @@ public final class ShieldMode {
         // behind on energy spends less on each crossing.
         double pref = Math.max(0.1, Math.min(maxPower, w.power * s.energy / Math.max(s.enemyEnergy, 0.1)));
         if (design.ratio) maxPower = Math.min(maxPower, pref);
-        if (capPower > 0) maxPower = Math.max(0.1, Math.min(maxPower, capPower)); // SHIELD-65
         // SHIELD-25: an enemy that copies a power under 0.4 (CassiusClay's Bee gun) fires its
         // cheapest bullets back at a 0.1 shield; at the floor it keeps firing its own, dearer ones.
         double minPower = 0.1;
@@ -1747,6 +1746,12 @@ public final class ShieldMode {
             maxPower = Math.max(maxPower, Math.min(floorPower, s.energy - 0.1));
             minPower = floorPower;
             if (maxPower < floorPower) return null;
+        }
+        // SHIELD-65: the cap binds last, so neither the ratio nor the floor lifts a shot over it, and
+        // it never lifts a plan the energy rules already refused.
+        if (capPower > 0) {
+            maxPower = Math.min(maxPower, capPower);
+            minPower = Math.min(minPower, maxPower);
         }
         if (maxPower < 0.1) return null;
         Plan best = null;

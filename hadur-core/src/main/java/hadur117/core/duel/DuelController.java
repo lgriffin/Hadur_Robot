@@ -2950,6 +2950,7 @@ public final class DuelController {
      * to round): what the windows and the distance controller learned was about another gun.
      */
     private void forgetDuelOpponent() {
+        shotsSinceOurHit = 0;
         if (handOffOpening != null) {
             // The last survivor's opening was about another robot.
             handOffOpening = null;
@@ -3188,6 +3189,8 @@ public final class DuelController {
             orders.fire(shot);
             if (c.attack) {
                 lastGunWave.firingWave = true;
+                lastGunWave.firedHeading = in.gunHeading();
+                gunController.recallShot(lastGunWave);
                 // GUN-5: rated in the class of the power the shield fired at, which it may
                 // have cut from the wave's; the sampled gun's phase moves on as for any shot.
                 double firedPower = Math.min(in.energy(), shot);

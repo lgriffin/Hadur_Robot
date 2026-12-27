@@ -90,6 +90,7 @@ public class GunController {
     private final List<Long> recallHitBreaks = new ArrayList<>();
     private Wave recallWaveCached;
     private long recallTimeCached = -1;
+    private double recallPowerCached = Double.NaN;
     private double[] recallCached;
     private int recallQueries;
 
@@ -123,13 +124,14 @@ public class GunController {
     /** NG-2: the learned density for a shot on {@code w} now, cached for the tick; null while off or warming up. */
     private double[] recallFor(Wave w, long currentTime) {
         if (!recallOn(w)) return null;
-        if (w == recallWaveCached && currentTime == recallTimeCached) return recallCached;
+        if (w == recallWaveCached && currentTime == recallTimeCached && w.bulletPower() == recallPowerCached) return recallCached;
         if (recall == null) recall = new RecallNet();
         long g = w.fireRound * 100000L + w.fireTime;
         recallCached = recall.density(recallFeatures(w, true), g, countBefore(recallShots, g),
             countBefore(recallHitBreaks, g), w.fireRound);
         recallWaveCached = w;
         recallTimeCached = currentTime;
+        recallPowerCached = w.bulletPower();
         if (recallCached != null && ++recallQueries % 500 == 1) {
             gateLog.accept("NG2," + w.fireRound + "," + currentTime + ",memory," + recall.size() + ",queries," + recallQueries);
         }
