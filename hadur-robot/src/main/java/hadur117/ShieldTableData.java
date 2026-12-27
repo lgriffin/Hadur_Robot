@@ -1507,6 +1507,8 @@ final class ShieldTableData {
             "sheldor.mini.Foilist 1.3.1",        // +3.0
             // pc-locks round 39 (BENCH-253, PR #1116): 48 fresh PC seeds at the live turn time; cloud lock held first
             "abc.Shadow 3.83c",                   // +2.5 (48 seeds; pooled with round 37's 24, about +1.4)
+            // pc-nv21 (BENCH-605, PR #2913): 16 PC seeds a version at the live turn time, on top of REF-30
+            "stelo.NeuroVortex 2.1",             // +19.9 (2.1 +18.0, 1.9 +23.2); without REF-30 -2.8
         };
     }
 
