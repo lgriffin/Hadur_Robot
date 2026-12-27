@@ -59,6 +59,8 @@ public enum Knob {
     MOV_PLAN_H("mov.plan-h", 0, 10, false),
     /** PLAN-1: with {@code mov.plan-h}, 1 (as set when absent) starts on the line's plan and leaves it on lost rounds; 0 starts on the duel's own drive and enters the line's plan on lost rounds. */
     MOV_PLAN_START("mov.plan-start", 0, 1, true),
+    /** PLAN-1: 1, with {@code mov.plan-h}, makes the line's plan the energy-race power (POW-17) in place of the reference drive: start 1 plays the race from round 0 and leaves it on lost rounds, start 0 enters it. */
+    MOV_PLAN_RACE("mov.plan-race", 0, 1, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
     /** REF-17, REF-27, REF-28 (3: as 2 but the bullet alone flies at the ported power; the duel aims and waves at its own): 1 (with {@code mov.ref-aim}) as below; 2 without {@code mov.ref-aim} keeps this duel's own body and gun and fires at the ported power selector's power. REF-17: with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */

@@ -718,9 +718,14 @@ public final class DuelController {
         }
         if (planSwitch != null && round >= 1 && planSwitch.update(lastRoundWon)) {
             if (planOnLine) {
-                dropRefDrive();
+                if (planRace) racePower = false;
+                else dropRefDrive();
                 planOnLine = false;
                 telemetry.emit("PLAN," + round + ",own");
+            } else if (planRace) {
+                racePower = true;
+                planOnLine = true;
+                telemetry.emit("PLAN," + round + ",line");
             } else if (planLineFlags != null) {
                 restoreRefFlags(planLineFlags);
                 planOnLine = true;
@@ -1775,7 +1780,9 @@ public final class DuelController {
     private final java.util.List<Double> refTakenHist = new java.util.ArrayList<>();
     /** PLAN-1: the round-result count that changes plan once, or null when the line sets no threshold. */
     private PlanSwitch planSwitch;
-    /** PLAN-1: whether the line's plan (the reference drive) is the one being played now. */
+    /** PLAN-1: whether the line's plan is the energy-race power, not the reference drive. */
+    private boolean planRace;
+    /** PLAN-1: whether the line's plan (the reference drive, or the race power) is the one being played now. */
     private boolean planOnLine;
     /** PLAN-1: the reference drive's flags as configured, for entering the line's plan from the duel's own drive. */
     private boolean[] planLineFlags;
@@ -2656,11 +2663,17 @@ public final class DuelController {
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         // PLAN-1: a line with mov.plan-h counts round results of the plan being played; on a long losing run the
         // battle changes plan once. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
-        planSwitch = refOn && enemiesTotal <= 1 && c.get(Knob.MOV_PLAN_H, 0) > 0
+        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17) in place of the reference drive.
+        planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
+        planSwitch = (refOn || planRace) && enemiesTotal <= 1 && c.get(Knob.MOV_PLAN_H, 0) > 0
                 ? new PlanSwitch(c.get(Knob.MOV_PLAN_H, 0), PLAN_GOOD, PLAN_BAD) : null;
         planLineFlags = null;
-        planOnLine = refOn;
-        if (planSwitch != null && c.get(Knob.MOV_PLAN_START, 1) < 1) {
+        planOnLine = planRace || refOn;
+        boolean planStartOnLine = c.get(Knob.MOV_PLAN_START, 1) >= 1;
+        if (planSwitch != null && planRace) {
+            racePower = planStartOnLine;
+            planOnLine = planStartOnLine;
+        } else if (planSwitch != null && !planStartOnLine) {
             planLineFlags = refFlags();
             dropRefDrive();
             planOnLine = false;
