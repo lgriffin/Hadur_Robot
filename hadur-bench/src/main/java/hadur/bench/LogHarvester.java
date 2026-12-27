@@ -490,10 +490,12 @@ public class LogHarvester extends BattleAdaptor {
     }
 
     /** BENCH-612: engine lines "SYSTEM: &lt;robot&gt; skipped turn &lt;n&gt;" in one turn's output snapshot. */
+    private static final java.util.regex.Pattern SKIP_LINE = java.util.regex.Pattern.compile("^SYSTEM: .* skipped turn \\d+\\s*$");
+
     static int countSkipLines(String out) {
         if (out == null || out.isEmpty()) return 0;
         int n = 0;
-        for (String line : out.split("\\R")) if (line.startsWith("SYSTEM:") && line.contains("skipped turn")) n++;
+        for (String line : out.split("\\R")) if (SKIP_LINE.matcher(line).matches()) n++;
         return n;
     }
 

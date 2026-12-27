@@ -16,6 +16,6 @@ class TheirSkipsTest {
         assertEquals(0, LogHarvester.countSkipLines(null));
         assertEquals(0, LogHarvester.countSkipLines(""));
         assertEquals(2, LogHarvester.countSkipLines("SYSTEM: a.B 1.0 skipped turn 41\nR,1,2\nSYSTEM: a.B 1.0 skipped turn 42\n"));
-        assertEquals(0, LogHarvester.countSkipLines("the robot said skipped turn\nSYSTEM: Robot disabled"));
+        assertEquals(0, LogHarvester.countSkipLines("the robot said skipped turn\nSYSTEM: Robot disabled\nSYSTEM: x skipped turn soon"));
     }
 }
