@@ -176,6 +176,8 @@ public class Wave implements Cloneable {
      * virtual.
      */
     public boolean firingWave;
+    /** NG-2: the gun heading a real shot left at, radians; NaN on a virtual wave. */
+    public double firedHeading = Double.NaN;
     /**
      * An alternative wave, which bullet matching, the gun's logging and the last-fire-time
      * lookup skip. Nothing in the core currently sets it.
