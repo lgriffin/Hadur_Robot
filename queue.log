@@ -16,3 +16,6 @@
 23:06:18 start ct
 23:06:18 watching ct: 3 stop rule(s)
 23:31:03 progress ct: 36 battles, 87/h, 0 failed, skips 20.9/battle (last 100)
+23:47:30 ct exit=0 in 2471 s
+23:47:30 start rc
+23:47:30 watching rc: 3 stop rule(s)

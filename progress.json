@@ -1,6 +1,6 @@
 {
  "plan": "pc-gauntlet",
- "updated": 1798414927.9002955,
+ "updated": 1798415834.1738157,
  "steps": {
   "prep": {
    "status": "done",
@@ -27,11 +27,14 @@
    "end": "2026-12-27T23:06:18"
   },
   "ct": {
-   "status": "running",
-   "start": "2026-12-27T23:06:18"
+   "status": "done",
+   "exit": 0,
+   "seconds": 2471,
+   "end": "2026-12-27T23:47:30"
   },
   "rc": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-27T23:47:30"
   },
   "hb": {
    "status": "pending"
@@ -207,8 +210,8 @@
   {
    "step": "ct",
    "started": 1798412778.5765066,
-   "updated": 1798414927.8917203,
-   "elapsed": 2149.3152136802673,
+   "updated": 1798415250.4358425,
+   "elapsed": 2471.859335899353,
    "expected": null,
    "panel": 7,
    "field": 7,
@@ -216,26 +219,26 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 72,
+   "battles": 112,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 120.59655017105307,
+   "rate": 163.11607790307414,
    "eta": null,
    "fraction": null,
-   "last_battle_age": 3.121891736984253,
+   "last_battle_age": 0.12880253791809082,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 72"
+     "detail": "0 failed of 112"
     },
     {
      "rule": "skips 150 over 24",
      "action": "halt",
      "state": "ok",
-     "detail": "15.0 a battle over the last 24 (first 24: 21.6)"
+     "detail": "10.2 a battle over the last 24 (first 24: 21.6)"
     },
     {
      "rule": "stall 60m",
@@ -244,8 +247,51 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 18.541666666666668,
-   "skips_last100": 18.541666666666668
+   "skips_mean": 15.875,
+   "skips_last100": 15.17
+  },
+  {
+   "step": "rc",
+   "started": 1798415250.446127,
+   "updated": 1798415834.171625,
+   "elapsed": 583.7254979610443,
+   "expected": null,
+   "panel": 4,
+   "field": 4,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 12,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 74.00738900544484,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 92.4402232170105,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 12"
+    },
+    {
+     "rule": "skips 150 over 24",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "12 of 24 battles to read"
+    },
+    {
+     "rule": "stall 60m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 2 min ago"
+    }
+   ],
+   "skips_mean": 20.416666666666668,
+   "skips_last100": 20.416666666666668
   }
  ]
 }
