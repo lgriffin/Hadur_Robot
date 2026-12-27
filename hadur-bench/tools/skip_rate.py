@@ -16,6 +16,8 @@ import re
 import sys
 from collections import defaultdict
 
+SKIP = re.compile(r"skipped turn (\d+)")
+
 
 def battle_arm(path):
     """The arm is the part of the battle directory's name after its last '-'."""
@@ -34,7 +36,11 @@ def round_ticks(rounds_tsv):
 
 
 def read_log(log_path):
-    """Returns (skips, race_spans): skips as (round, turn); race_spans as round -> list of [start, end) ticks."""
+    """Returns (skips, events): skips as (round, turn); events as round -> list of (tick, on).
+
+    The turn of a skip is the one the engine names in its message, and a race record's round and
+    tick are the record's own (fields 4 and 5), not the turn at which the log harvested the line.
+    """
     skips = []
     events = defaultdict(list)
     with open(log_path, errors="replace") as fh:
@@ -43,33 +49,44 @@ def read_log(log_path):
             if len(parts) < 3:
                 continue
             try:
-                rnd, tick = int(parts[0]), int(parts[1])
+                rnd = int(parts[0])
             except ValueError:
                 continue
-            if "skipped turn" in line:
-                skips.append((rnd, tick))
-            elif parts[2] == "P" and "race-power" in parts:
-                if parts[-1] == "race_on":
-                    events[rnd].append((tick, True))
-                elif parts[-1] == "race_off":
-                    events[rnd].append((tick, False))
+            m = SKIP.search(line)
+            if m:
+                skips.append((rnd, int(m.group(1))))
+            elif parts[2] == "P" and "race-power" in parts and parts[-1] in ("race_on", "race_off"):
+                try:
+                    rec_round, rec_tick = int(parts[3]), int(parts[4])
+                except (IndexError, ValueError):
+                    continue
+                events[rec_round].append((rec_tick, parts[-1] == "race_on"))
     return skips, events
 
 
-def race_ticks(events, rnd, length):
-    """Ticks of round rnd with the race on, and a test for whether a tick is in the race."""
-    spans = []
-    start = None
-    for tick, on in sorted(events.get(rnd, [])):
-        if on and start is None:
-            start = tick
-        elif not on and start is not None:
-            spans.append((start, tick))
-            start = None
-    if start is not None:
-        spans.append((start, length))
-    total = sum(max(0, min(e, length) - s) for s, e in spans)
-    return total, (lambda t: any(s <= t < e for s, e in spans))
+def race_spans(events, rounds):
+    """Race-on spans per round as round -> list of (start, end) ticks.
+
+    The duel keeps its race state across rounds and logs only changes, so each round starts in the
+    state the previous round ended in.
+    """
+    spans = {}
+    on = False
+    for rnd in sorted(rounds):
+        length = rounds[rnd]
+        cur = []
+        start = 0 if on else None
+        for tick, now in sorted(events.get(rnd, [])):
+            if now and start is None:
+                start = tick
+            elif not now and start is not None:
+                cur.append((start, tick))
+                start = None
+            on = now
+        if start is not None:
+            cur.append((start, length))
+        spans[rnd] = cur
+    return spans
 
 
 def summarise(work):
@@ -86,12 +103,10 @@ def summarise(work):
         a["battles"] += 1
         a["ticks"] += sum(ticks.values())
         a["skips"] += len(skips)
-        in_race = {}
-        for rnd, length in ticks.items():
-            total, test = race_ticks(events, rnd, length)
-            a["race_ticks"] += total
-            in_race[rnd] = test
-        a["race_skips"] += sum(1 for rnd, t in skips if rnd in in_race and in_race[rnd](t))
+        spans = race_spans(events, ticks)
+        for rnd, cur in spans.items():
+            a["race_ticks"] += sum(max(0, min(e, ticks[rnd]) - b) for b, e in cur)
+        a["race_skips"] += sum(1 for rnd, t in skips if any(b <= t < e for b, e in spans.get(rnd, [])))
     return dict(arms)
 
 
@@ -100,14 +115,14 @@ def per_k(skips, ticks):
 
 
 def table(arms):
-    out = ["| Arm | Battles | Ticks a battle | Skips a battle | Skips per 1,000 ticks | Race ticks | Skips per 1,000 race ticks | Skips per 1,000 other ticks |",
-           "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    out = ["| Arm | Battles | Ticks a battle | Skips a battle | Skips per 1,000 ticks | Race ticks a battle | Race share | Skips per 1,000 race ticks | Skips per 1,000 other ticks |",
+           "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for name in sorted(arms):
         a = arms[name]
         n = a["battles"]
         other_t, other_s = a["ticks"] - a["race_ticks"], a["skips"] - a["race_skips"]
-        out.append("| %s | %d | %.0f | %.1f | %.2f | %.0f%% | %.2f | %.2f |" % (
-            name, n, a["ticks"] / n, a["skips"] / n, per_k(a["skips"], a["ticks"]),
+        out.append("| %s | %d | %.0f | %.1f | %.2f | %.0f | %.0f%% | %.2f | %.2f |" % (
+            name, n, a["ticks"] / n, a["skips"] / n, per_k(a["skips"], a["ticks"]), a["race_ticks"] / n,
             100.0 * a["race_ticks"] / a["ticks"] if a["ticks"] else 0,
             per_k(a["race_skips"], a["race_ticks"]), per_k(other_s, other_t)))
     return "\n".join(out)
