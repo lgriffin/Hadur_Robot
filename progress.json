@@ -1,12 +1,16 @@
 {
  "plan": "pc-nv21",
- "updated": 1798401033.8230171,
+ "updated": 1798401940.3769393,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 209,
+   "end": "2026-12-27T19:54:02"
   },
   "livematch": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-27T19:54:02"
   },
   "scan": {
    "status": "pending"
@@ -18,5 +22,77 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1798401242.8734524,
+   "updated": 1798401940.3015394,
+   "elapsed": 697.4280869960785,
+   "expected": 248,
+   "panel": 31,
+   "field": 1217,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 114,
+     "failed": 0,
+     "level": 71.02,
+     "skips": 11.798245614035087,
+     "fresh": 114,
+     "scored": 114,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 117,
+     "failed": 0,
+     "level": 83.43771505376344,
+     "skips": 1,
+     "fresh": 117,
+     "scored": 117,
+     "diff": 12.417715053763441,
+     "n": 31,
+     "ci95": 2.3653191367160264,
+     "half_stop": 3.62038643374902,
+     "scale": 0.025472473294987676
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 1010 h before this step started: check it is not stale",
+    "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 997 h before this step started: check it is not stale"
+   ],
+   "battles": 231,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 1192.3810002860926,
+   "eta": 51.32587653217893,
+   "fraction": 0.9314516129032258,
+   "last_battle_age": 10.477912425994873,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 231"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 6.329004329004329,
+   "skips_last100": 6.64
+  }
+ ]
 }
