@@ -524,7 +524,11 @@ public class MeleeController {
     public MinimumRiskMovement mover() { return mover; }
 
     /** TMODE-75: the team dodge's profile records since the last call (empty unless {@link TeamModes#LOG_PROFILES}). */
-    public java.util.List<String> drainProfileProbe() { return mover.dodge().drainProbe(); }
+    public java.util.List<String> drainProfileProbe() {
+        java.util.List<String> out = new java.util.ArrayList<>(mover.dodge().drainProbe());
+        out.addAll(mover.drainDecisions());
+        return out;
+    }
 
     /** Opponents dropped as dead without a death event, this battle (MSENSE-1). */
     public long ghostsDropped() { return ghostsDropped; }

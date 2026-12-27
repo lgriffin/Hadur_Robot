@@ -151,8 +151,19 @@ public final class TeamModes {
          * when that variant scores lowest. Only through the table and only where {@link #SLOW_ON} is set
          * (ablation tmslow): OgiTeam. Means nothing without DODGE and MOMENTUM.
          */
-        SLOW
+        SLOW,
+        /**
+         * TMODE-85, heavy damage weight: the team dodge's score weighs the waves' damage {@link #HEAVY_K} times its
+         * risk scale instead of 3. Only through the table and only where {@link #HEAVY_ON} is set (ablation tmheavy):
+         * the five leading teams.
+         */
+        HEAVY
     }
+
+    /** TMODE-85: the heavy damage weight is laid on the table's five leading teams; off in the shipped build. */
+    public static final boolean HEAVY_ON = false;
+    /** TMODE-85: the damage weight of the team dodge's score under HEAVY (the shipped weight is 3). */
+    public static final double HEAVY_K = 6.0;
 
     /** TMODE-83: the slow candidates are laid on the table's OgiTeam entry; off in the shipped build. */
     public static final boolean SLOW_ON = false;
@@ -395,6 +406,13 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+        if (HEAVY_ON) {
+            for (String k : new String[] {"cz.libors.Ogi", "mn.Combat", "abc.Shadow", "cb.fire.Firestarter", "rz.Aleph"}) {
+                EnumSet<Mode> m = EnumSet.copyOf(t.get(k));
+                m.add(Mode.HEAVY);
+                t.put(k, Collections.unmodifiableSet(m));
+            }
+        }
         if (SLOW_ON) {
             EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
             m.add(Mode.SLOW);
