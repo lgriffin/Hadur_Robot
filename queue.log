@@ -17,3 +17,10 @@
 21:06:08 po exit=0 in 329 s
 21:06:08 start pc
 21:06:08 watching pc: 3 stop rule(s)
+21:12:37 progress pc: 26 battles, 240/h, 0 failed, skips 13.0/battle (last 100)
+21:14:09 pc exit=0 in 480 s
+21:14:09 start gate
+21:14:09 gate exit=0 in 0 s
+21:14:09 start pr
+21:14:16 pr exit=0 in 6 s
+21:14:16 ALLDONE

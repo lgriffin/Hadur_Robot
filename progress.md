@@ -1,15 +1,15 @@
 # Queue pc-dd19: progress
 
-Updated 2026-12-27 21:10:37 PC time (21:10 UTC), runner pid 43668.
+Updated 2026-12-27 21:14:16 PC time (21:14 UTC), runner pid 43668.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 9 min
 - `c` done, exit 0 in 5 min
 - `aa` done, exit 0 in 5 min
 - `po` done, exit 0 in 5 min
-- `pc` running
-- `gate` pending
-- `pr` pending
+- `pc` done, exit 0 in 8 min
+- `gate` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -70,25 +70,18 @@ Skipped turns a battle: 11.8 overall, first 36 11.8, last 36 11.8.
 
 ### pc
 
-**18 battles**, 0 failed. Running 4 min, 241 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 13.7 overall, first 18 13.7, last 18 13.7.
+**36 battles**, 0 failed. Running 8 min, 270 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 12.7 overall, first 36 12.7, last 36 12.7.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 18 |
-| `skips 60 over 24` | halt | waiting | 18 of 24 battles to read |
+| `fails 30` | halt | ok | 0 failed of 36 |
+| `skips 60 over 24` | halt | ok | 13.0 a battle over the last 24 (first 24: 12.9) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-20:42:18 start livematch
-20:42:18 watching livematch: 3 stop rule(s)
-20:42:25 progress livematch: 0/124 (0%) battles, 0 failed
-20:51:03 livematch exit=0 in 524 s
-20:51:03 start c
-20:51:03 watching c: 3 stop rule(s)
-20:56:02 c exit=0 in 299 s
 20:56:02 start aa
 20:56:02 watching aa: 3 stop rule(s)
 21:00:39 aa exit=0 in 276 s
@@ -97,4 +90,11 @@ Skipped turns a battle: 13.7 overall, first 18 13.7, last 18 13.7.
 21:06:08 po exit=0 in 329 s
 21:06:08 start pc
 21:06:08 watching pc: 3 stop rule(s)
+21:12:37 progress pc: 26 battles, 240/h, 0 failed, skips 13.0/battle (last 100)
+21:14:09 pc exit=0 in 480 s
+21:14:09 start gate
+21:14:09 gate exit=0 in 0 s
+21:14:09 start pr
+21:14:16 pr exit=0 in 6 s
+21:14:16 ALLDONE
 ```
