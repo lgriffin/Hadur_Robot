@@ -1,1 +1,16 @@
 09:57:03 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+09:57:03 start tsprep
+09:57:06 progress pushed to origin claude/pc-team-ds-progress (every 15 min)
+09:59:25 tsprep exit=0 in 142 s
+09:59:25 start tstd
+09:59:25 watching tstd: 3 stop rule(s)
+10:00:05 progress tstd: 0/72 (0%) battles, 0 failed
+10:05:01 tstd exit=0 in 335 s
+10:05:01 start tsaa
+10:05:01 watching tsaa: 3 stop rule(s)
+10:10:46 tsaa exit=0 in 344 s
+10:10:46 start tsgate
+10:10:46 tsgate exit=0 in 0 s
+10:10:46 start tspr
+10:10:52 tspr exit=0 in 5 s
+10:10:52 ALLDONE
