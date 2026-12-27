@@ -6,7 +6,7 @@ first record (t0) and the last record (arrival or pass), the lines the dodge pri
 half a bot width each side) and sorts the pair:
   start safe     at t0 the member stood outside every priced lane
   boxed in       inside a lane, and no place within reach of its top speed and acceleration was outside all of them
-  reach exists   inside a lane at t0, and a place outside all lanes was within reach (the drive had a way out)
+  reach exists   inside a lane at t0, and a place outside all lanes was within a standing start's reach
 Then, for each class, how often the member ended the flight in a lane (a lane priced 0.10 or more at the last record) and how
 often it was hit. python3 tools/team_reach.py [--out report.md] work/RUN [work/RUN2 ...]
 """
@@ -114,10 +114,9 @@ def classify(track, src, arrive, end_xy, floor=LANE_MIN):
     t0, x0, y0, aimed, heads0, sx, sy = track[0]
     _, _, _, _, heads1, _, _ = track[-1]
     t1 = arrive
-    x1, y1 = end_xy if end_xy else (track[-1][1], track[-1][2])
     offs0 = offsets(heads0, (x0, y0), (sx, sy), floor)
-    offs1 = offsets(heads1, (x1, y1), (sx, sy), floor)
-    in_end = any(abs(o) < HALF for o, _ in offs1)
+    # The end state needs a place sample at the arrival; without one it is not classified (the caller leaves such pairs out).
+    in_end = bool(end_xy) and any(abs(o) < HALF for o, _ in offsets(heads1, end_xy, (sx, sy), floor))
     if not offs0 or all(abs(o) >= HALF for o, _ in offs0):
         return 'safe', in_end, aimed, t1 - t0
     kind = 'reach' if safe_place_within(offs0, reach(t1 - t0)) else 'boxed'
