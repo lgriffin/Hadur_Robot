@@ -115,6 +115,33 @@ public class MeleeController {
     private boolean scanOnTeam;
     /** T7: the team's modes against this team (TMODE-1) as of the last tick; none off a team. */
     private Set<TeamModes.Mode> modes = TeamModes.NONE;
+    /**
+     * TMODE-81: the pooled guess-factor gun and whether it plays this tick; the view of the
+     * shot the last command would fire, and the view of the shot that did fire, for the report.
+     */
+    private final TeamGfGun teamGf = new TeamGfGun();
+    private boolean poolGf;
+    private ShotView gfCommand;
+    private ShotView gfPending;
+
+    /** TMODE-81: one shot as its shooter saw it: target, bearing and lateral sign at the shot, and its situation. */
+    public static final class ShotView {
+        public final String target;
+        public final double bearing;
+        public final double sign;
+        private final float[] situation;
+
+        public ShotView(String target, double bearing, double sign, float[] situation) {
+            this.target = target;
+            this.bearing = bearing;
+            this.sign = sign;
+            this.situation = situation.clone();
+        }
+
+        public float[] situation() {
+            return situation.clone();
+        }
+    }
     /** TMODE-33: the team brain's battle-long state; read only while CONCORD plays. */
     private final TeamConcord concord = new TeamConcord();
     private final BattleField field;
@@ -156,6 +183,9 @@ public class MeleeController {
         radar.newRound();
         mover.newRound();
         gun.newRound();
+        teamGf.newRound();
+        gfCommand = null;
+        gfPending = null;
         waves.newRound();
         lastTarget = null;
         myPath.clear();
@@ -449,6 +479,19 @@ public class MeleeController {
         if (s.experts.length == AimExperts.COUNT) mover.dodge().experts().observe(s.shooter, s.experts);
     }
 
+    /** TMODE-81: this tick's shot as Hadur saw it, for the team report; empty unless the pooled gun plays and fires. */
+    public List<ShotView> takeGfShots() {
+        ShotView g = gfPending;
+        gfPending = null;
+        return g == null ? List.of() : List.of(g);
+    }
+
+    /** TMODE-81: a teammate's shot as the teammate saw it, for the pooled guess-factor gun. */
+    public void mateGf(Point2D.Double at, long tick, double power, String target, double bearing, double sign,
+                       float[] situation) {
+        teamGf.firedView(target, at, tick, power, bearing, sign, situation);
+    }
+
     /** TMODE-9: a teammate's bullet, from its report. */
     public void mateShot(String mate, Point2D.Double at, long tick, double heading, double power) {
         mover.mateShot(mate, at, tick, heading, power);
@@ -553,7 +596,11 @@ public class MeleeController {
         c.destination = alive.isEmpty() ? null
             : mover.chooseDestination(s.me, s.energy, s.others, alive, s.time, plan, s.teammates, modes);
         c.quarters = c.destination != null && mover.quartered();
+<<<<<<< HEAD
         c.speedCap = Math.max(TeamModes.speedCap(modes, s.time), mover.chosenCap());
+=======
+        c.speedCap = TeamModes.speedCap(modes, s.time);
+>>>>>>> origin/master
         gun.onTeam(!s.teammates.isEmpty());
         gun.openFloor(TeamModes.openingFloor(modes, s.time));
         gun.concord(TeamConcord.GUN && modes.contains(TeamModes.Mode.CONCORD));
@@ -562,11 +609,22 @@ public class MeleeController {
         // MGUN-1: the peak of every opponent's firing solutions.
         FieldGun.Aim aim = gun.aim(s.me, s.energy, s.others, alive, s.time);
         lastTarget = aim == null ? null : aim.target;
+        poolGf = onTeam && modes.contains(TeamModes.Mode.POOLGF);
+        gfCommand = null;
+        if (poolGf) teamGf.tick(s.time, alive);
         if (aim == null) return c;
         EnemyInfo target = tracker.get(aim.target);
         c.target = aim.target;
         c.learnedAim = aim.learned;
         c.gunTurn = Angles.normalRelativeAngle(aim.angle - s.gunHeading);
+        EnemyHistory targetHistory = poolGf ? gun.history(aim.target) : null;
+        double[] targetAttributes = targetHistory == null ? null : targetHistory.current();
+        if (poolGf) {
+            // TMODE-81: the pooled guess-factor aim at the field gun's target and power, once it has learned enough.
+            double gfAim = teamGf.aim(s.me, target, Math.min(aim.power, MeleeEnergyPolicy.killPower(target.energy)),
+                targetAttributes, alive);
+            if (!Double.isNaN(gfAim)) c.gunTurn = Angles.normalRelativeAngle(gfAim - s.gunHeading);
+        }
 
         // MGUN-5: the energy table's power stands whatever the posture; the posture shapes
         // where Hadur goes, never whether or how hard it fires.
@@ -575,6 +633,13 @@ public class MeleeController {
             || s.energy < MeleeEnergyPolicy.MIN_OWN_ENERGY
             || s.energy <= power + 0.1;
         c.firePower = hold ? 0 : power;
+        if (poolGf && !hold) {
+            float[] situation = TeamGfGun.situation(s.me, target, power, targetAttributes, alive);
+            if (situation != null) {
+                gfCommand = new ShotView(target.name,
+                    DiaUtils.absoluteBearing(s.me, target.location), TeamGfGun.sign(s.me, target), situation);
+            }
+        }
         return c;
     }
 
@@ -592,5 +657,12 @@ public class MeleeController {
     public void shotFired(Point2D.Double at, long time, double gunHeading, double power, String target) {
         // TMODE-33: counted for the team brain's power, whatever plays.
         gun.shotAt(target);
+        // TMODE-81: the shot that left is the last command's, so its view goes in the report.
+        if (poolGf) gfPending = gfCommand != null && gfCommand.target.equals(target) ? gfCommand : null;
+        if (poolGf && target != null) {
+            EnemyInfo t = tracker.get(target);
+            EnemyHistory h = gun.history(target);
+            if (t != null) teamGf.fired(at, time, power, t, h == null ? null : h.current(), tracker.alive());
+        }
     }
 }

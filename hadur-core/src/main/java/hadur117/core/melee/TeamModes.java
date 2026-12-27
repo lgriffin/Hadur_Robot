@@ -132,10 +132,22 @@ public final class TeamModes {
          */
         OPENPOW,
         /**
+<<<<<<< HEAD
+=======
+         * TMODE-81, the pooled guess-factor gun ({@link TeamGfGun}): each member aims at the field gun's target by
+         * a guess-factor memory of all five members' shots, each shot's view carried in its report. Only through the
+         * table and only where {@link #POOL_GF_ON} is set (ablation tmpoolgf): OgiTeam, +5.89 ± 3.70 share points v
+         * master and +7.46 ± 3.71 v its copy on 16 fresh cloud seeds; it cost CombatTeam, ShadowTeam and
+         * FirestarterTeam 6-8 points, so no other team carries it.
+         */
+        POOLGF,
+        /**
+>>>>>>> origin/master
          * TMODE-82, pause pulse: the member's drive is held to {@link #PAUSE_CAP} px a tick for the first
          * {@link #PAUSE_TICKS} ticks of every {@link #PAUSE_PERIOD}. Only through the table and only where
          * {@link #PAUSE_ON} is set (ablation tmpause): OgiTeam, whose shots hit a slow member less often.
          */
+<<<<<<< HEAD
         PAUSE,
         /**
          * TMODE-83, slow candidates: the team dodge prices each of its candidate drives a second time at a
@@ -165,7 +177,27 @@ public final class TeamModes {
     /** TMODE-82: the drive's speed limit this tick under PAUSE, or 0 for none. */
     static double speedCap(Set<Mode> modes, long time) {
         return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
+=======
+        PAUSE
+>>>>>>> origin/master
     }
+
+    /** TMODE-82: the pause pulse is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean PAUSE_ON = false;
+    /** TMODE-82: the speed limit while a pause holds. */
+    public static final double PAUSE_CAP = 2.0;
+    /** TMODE-82: ticks of each period the pause holds. */
+    public static final long PAUSE_TICKS = 6;
+    /** TMODE-82: the length of the pause cycle in ticks. */
+    public static final long PAUSE_PERIOD = 16;
+
+    /** TMODE-82: the drive's speed limit this tick under PAUSE, or 0 for none. */
+    static double speedCap(Set<Mode> modes, long time) {
+        return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
+    }
+
+    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean POOL_GF_ON = false;
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
@@ -384,11 +416,14 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+<<<<<<< HEAD
         if (SLOW_ON) {
             EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
             m.add(Mode.SLOW);
             t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
         }
+=======
+>>>>>>> origin/master
         if (PAUSE_ON) {
             EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
             m.add(Mode.PAUSE);
@@ -400,6 +435,11 @@ public final class TeamModes {
                 m.add(Mode.OPENPOW);
                 t.put(k, Collections.unmodifiableSet(m));
             }
+        }
+        if (POOL_GF_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.POOLGF);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
         }
         return Collections.unmodifiableMap(t);
     }
