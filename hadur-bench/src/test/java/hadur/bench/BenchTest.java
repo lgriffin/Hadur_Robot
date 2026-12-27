@@ -102,6 +102,7 @@ class BenchTest {
         assertEquals("robocode.cpu.constant=123 (pinned with --cpu-constant)" + Bench.OFF_LIVE, Bench.cpuConstantLine(" 123 ", "unknown"));
         assertEquals("robocode.cpu.constant=77" + Bench.OFF_LIVE, Bench.cpuConstantLine(null, "robocode.cpu.constant=77"));
         assertEquals("robocode.cpu.constant=3272413 (pinned with --cpu-constant)", Bench.cpuConstantLine("3272413", "unknown"));
+        assertEquals("robocode.cpu.constant=3272413", Bench.cpuConstantLine(null, "robocode.cpu.constant=3272413"));
         assertTrue(Bench.OFF_LIVE.contains("NOT the live turn time (3272413)"));
     }
 

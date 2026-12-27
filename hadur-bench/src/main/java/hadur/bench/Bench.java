@@ -2216,7 +2216,7 @@ public final class Bench {
     }
 
     static String cpuConstantLine(String pinned, String fromHome) {
-        if (pinned == null || pinned.isBlank()) return fromHome + OFF_LIVE;
+        if (pinned == null || pinned.isBlank()) return fromHome != null && fromHome.contains("=" + HostWidth.LIVE_CPU_CONSTANT) ? fromHome : fromHome + OFF_LIVE;
         String v = pinned.trim();
         return "robocode.cpu.constant=" + v + " (pinned with --cpu-constant)" + (v.equals(HostWidth.LIVE_CPU_CONSTANT) ? "" : OFF_LIVE);
     }

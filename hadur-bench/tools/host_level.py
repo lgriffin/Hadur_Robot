@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """BENCH-611: the level of one jar on one host, from the per-battle result files of a bench run.
 
-    python3 tools/host_level.py WORKDIR [--opponent NAME] [--out REPORT.md]
+    python3 tools/host_level.py WORKDIR [--opponent "stelo.NeuroVortex 2.0"] [--out REPORT.md]
 
 WORKDIR is a bench output directory (work/NAME): every battles/OPPONENT-SEED-ARM/result.csv is read. For each
 arm (and opponent) the report prints the battles, the mean score share, the share of rounds won (firsts / rounds),
@@ -41,7 +41,7 @@ def f(r, k):
 def table(rows, opponent=None):
     g = collections.defaultdict(list)
     for arm, opp, r in rows:
-        if opponent is None or opp == opponent:
+        if opponent is None or opp == opponent.replace(" ", "_"):
             g[(opp, arm)].append(r)
     out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle |",
            "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
