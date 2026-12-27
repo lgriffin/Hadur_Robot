@@ -18,6 +18,7 @@
 #
 # Baseline: prep builds every jar from the pinned commit BASE (master when the pc-gauntlet card was written), not from the master of the day, so a line banked on master
 #   later (the race line, the hand-back) cannot move the master and A/A arms. The queue's own files are read from the same commit.
+#   Prep leaves the worktree at that commit: resume a stopped run from it as it is (no git checkout master or git pull in between); a fresh run starts from the pull and prep moves it.
 set V = 3.27.1
 set BASE = 299119c147202467f985da70d5cc91e3a5ec90b5
 set P = --parallel 12 --no-truth-log --failed-ok
@@ -26,7 +27,7 @@ set W = work/pc-matrix-lock
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git fetch -q origin && git checkout -q ${BASE} && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && bash plans/matrix/lock.build.sh && for a in aa rg lx rglx; do ls bisect/hadur117.Hadur_${V}$a.jar > /dev/null || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-lock-leaders.txt && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt
+prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && git checkout -q ${BASE} && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && bash plans/matrix/lock.build.sh && for a in aa rg lx rglx; do ls bisect/hadur117.Hadur_${V}$a.jar > /dev/null || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-lock-leaders.txt && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-matrix-lock-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-matrix-lock-livematch.md
   after: prep
