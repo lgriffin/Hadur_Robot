@@ -111,6 +111,12 @@ public class GameState {
       wallDamage = Math.max(0, (Math.abs(enemyFuture.get(0).velocity) / 2) - 1);
     }
     double zapDamage = myHistory.size() < 2 ? 0 : myHistory.get(1).energy - myState.energy;
+    // REF-30: a shot fired on a slow step into the wall.
+    if (wallDamage == 0) {
+      wallDamage = slowStepWallDamage(prevEnemyState.velocity, enemyState.velocity,
+          BattleField.INSTANCE.wallDistance(enemyState.location),
+          prevEnemyState.energy - enemyState.energy - zapDamage);
+    }
     double energyDifference = prevEnemyState.energy - enemyState.energy - wallDamage - zapDamage;
     enemyFiredLastTick = (enemyState.energy == 0 || energyDifference > 0.09999) &&
         energyDifference < 3.0001 && prevEnemyState.gunHeat < 1e-4;
@@ -250,5 +256,18 @@ public class GameState {
     hitterState.updateFromBulletHit(power);
     hitRateTracker.logHit(Physics.bulletDamage(power, hitBotState.energy));
     hitRateTracker.logShotPassed(power);
+  }
+
+  /**
+   * REF-30: the wall damage on a stop dead within 20 px of a wall from 2 px/tick or slower whose drop is over a full
+   * shot: a step at full acceleration strikes the wall at the last speed plus one, and if what is left is a legal
+   * bullet power that is the shot. Otherwise 0, as before.
+   */
+  static double slowStepWallDamage(double previousVelocity, double velocity, double wallDistance, double drop) {
+    double speed = Math.abs(previousVelocity);
+    if (velocity != 0 || speed == 0 || speed > 2 || wallDistance >= 20 || drop <= 3.0001) return 0;
+    double damage = Math.max(0, ((speed + 1) / 2) - 1);
+    double power = drop - damage;
+    return power > 0.09999 && power < 3.0001 ? damage : 0;
   }
 }
