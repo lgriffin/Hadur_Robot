@@ -1,4 +1,4 @@
-# 1v1, PC card for DumDum 1.8 (fnh.mega.DumDum 1.8; live name 3.27.1).
+# 1v1, PC card for DumDum 1.8 (fnh.mega.DumDum 1.8; live name 3.27.1). Replaced by pc-dd19 (DumDum 1.9 is the version on the live board); run that one instead.
 # Cause: against DumDum 1.8 the reference pair (reference mover and aimer) wins about a third of the battles outright (51 to 76 share) and
 #   loses the rest (about 20) once the shooter has learned the reference mover, within eight rounds; Hadur's own mover and gun read about 47.
 # Lever: mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 on fnh.mega.DumDum 1.8 (arm po): the pair plays, and once the last three rounds cost 60 damage a
