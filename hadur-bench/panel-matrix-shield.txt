@@ -1,0 +1,25 @@
+# panel-matrix-shield: 24 shield-listed robots, live 3.26 control 74 to 93: 16 that carry a crossing shield (so the late-shot exit can act) and 8 that do not, the 8 spread over the control 80 to 92 by score.
+kenran.Bakko v1.0.1 | rank106-band3 | kenran.Bakko_v1.0.1.jar
+kawigi.nano.FunkyChicken 1.1 | rank444-band5 | kawigi.nano.FunkyChicken_1.1.jar
+stelo.MatchupAGF 1.1 | pc-locks56 | stelo.MatchupAGF_1.1.jar
+theo.real.Ahab 1.0 | rank97-band3 | theo.real.Ahab_1.0.jar
+TJ.Exupery 1.39 | rank288-band4 | TJ.Exupery_1.39.jar
+pez.clean.Swiffer 0.2.9 | rank252-band4 | pez.clean.Swiffer_0.2.9.jar
+bvh.mini.Mjolnir 0.3 | pc-locks55 | bvh.mini.Mjolnir_0.3.jar
+kawigi.sbf.FloodHT 0.9.2 | rank138-band3 | kawigi.sbf.FloodHT_0.9.2.jar
+tm.Yuugao 1.0 | pc-locks56 | tm.Yuugao_1.0.jar
+cf.mini.Chiva 1.0 | rank198-band3 | cf.mini.Chiva_1.0.jar
+ad.Quest 0.10 | rank167-band3 | ad.Quest_0.10.jar
+kenran.mega.Pantheist 1.1 | rank142-band3 | kenran.mega.Pantheist_1.1.jar
+stelo.MatchupMicro 1.2 | pc-locks55 | stelo.MatchupMicro_1.2.jar
+tobe.calypso.Calypso 4.1 | pc-locks43 | tobe.calypso.Calypso_4.1.jar
+cw.megas.Blade 0.8 | rank386-band4 | cw.megas.Blade_0.8.jar
+cx.micro.Spark 0.6 | rank282-band4 | cx.micro.Spark_0.6.jar
+nz.jdc.micro.HedgehogP 1.2 | rank249-band4 | nz.jdc.micro.HedgehogP_1.2.jar
+cf.proto.Shiva 2.2 | rank75-band3 | cf.proto.Shiva_2.2.jar
+cx.micro.Smoke 0.96 | rank233-band4 | cx.micro.Smoke_0.96.jar
+sheldor.nano.PointInLineRRAL 1.0.0 | pc-locks41 | sheldor.nano.PointInLineRRAL_1.0.0.jar
+nz.jdc.nano.PralDeGuerre 1.2 | rank275-band4 | nz.jdc.nano.PralDeGuerre_1.2.jar
+rtk.Tachikoma 1.0 | rank448-band5 | rtk.Tachikoma_1.0.jar
+kawigi.sbf.FloodSonnet 0.9 | rank323-band4 | kawigi.sbf.FloodSonnet_0.9.jar
+SHAM.WOW 1.4 | rank257-band4 | SHAM.WOW_1.4.jar
