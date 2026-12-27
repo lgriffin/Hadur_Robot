@@ -1,0 +1,50 @@
+# battle: team
+# Team: the pooled guess-factor gun on OgiTeam (BENCH-592).
+# Team thread: team-only, duel and melee untouched (OgiTeam's table entry, built by an ablation arm).
+#   pg      master with POOLGF on OgiTeam's table entry: each member aims by a guess-factor memory of all five members' shots (ablation tmpoolgf)
+#   aa      master's A/A copy
+#   bb      master: the baseline both arms are paired against
+# Targets: OgiTeam.
+# Diagnosed cause: against OgiTeam our share is 53% (rounds won 16 v 32) and our hit rate on its members 14.7% v its 18.6%. In 31,415
+#   logged shots the one team input that predicts where an OgiTeam member ends up is the side of its run its nearest teammate lies
+#   on, and it pays only when the five members' waves share one memory (offline +0.63 +- 0.39 hit points held out).
+# Why it should win: cloud, OgiTeam, master, pg and the copy rotated in blocks of 8 on 24 fresh seeds (engine seeds
+#   401-424): pg +5.66 +- 3.66 share points against master (low end +2.00) but +1.63 +- 3.44 against its copy (low end -1.81),
+#   because the copy itself read +4.03 +- 3.51 over master. Earlier: +5.89 +- 3.70 v master and +7.46 +- 3.71 v the copy on 16
+#   fresh seeds (pre-fix build). The cloud A/A spread is as large as the gain; the live-turn PC run with 36 paired seeds settles it.
+# Not a closed lever: TMODE-81 is new (ledger C11, OGI-CTX rows); on CombatTeam, ShadowTeam and FirestarterTeam the same gun cost
+#   6-8 points, so the arm lays it on OgiTeam's entry alone.
+# Screen: pg and aa against bb on OgiTeam, 36 fresh seeds from 4640000, 12 rounds, at the live turn time.
+# Read: team_modes.py gate, pg's gain over bb less half aa's gain over bb, with its interval. The gate's PASS alone is not
+#   credit: the team thread also reads pg v bb and aa v bb from the two reports, and POOL_GF_ON goes on only when the gate
+#   passes, pg's low end against bb is above zero, and pg's paired gain over bb exceeds aa's by more than both intervals'
+#   overlap allows (pg above the copy). Level, or pg not above the copy: the switch stays off, and the ledger records it.
+# Size: 2 x 72 = 144 battles (each pair a candidate and a master battle), about 20 minutes at the team rate. It resumes where it stopped.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
+# battle in 30 minutes, or 60+ skipped turns a battle over the last 200.
+# The team thread reads claude/pc-team-poolgf-results.
+#   ./queue.sh run pc-team-poolgf        (or  .\queue.ps1 run pc-team-poolgf)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+set T = python3 tools/team_modes.py
+
+tpprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in pg aa bb; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-poolgf-pg.md ${OUT}/team-poolgf-aa.md ${OUT}/team-poolgf-verdict.md && mkdir -p work && rm -rf work/team-poolgf-"$V"-* && rm -f work/team-poolgf-*.args && ./fetch-opponents.sh --set plans/team-poolgf-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmpoolgf && for a in pg aa; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" plans/team-poolgf-screen.args > work/team-poolgf-$a.args || exit 1; done && for a in pg aa bb; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
+tppg | rm -f ${OUT}/team-poolgf-pg.md; mvn -q exec:java "-Dexec.args=@work/team-poolgf-pg.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-poolgf-pg.md
+  after: tpprep
+  watch: battles=72
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tpaa | rm -f ${OUT}/team-poolgf-aa.md; mvn -q exec:java "-Dexec.args=@work/team-poolgf-aa.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-poolgf-aa.md
+  after: tppg
+  watch: battles=72
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tpgate | ${T} gate --report ${OUT}/team-poolgf-pg.md --control ${OUT}/team-poolgf-aa.md --set plans/team-poolgf-set.txt --seeds 36 --teams 47 --min-aps 0 --out-md ${OUT}/team-poolgf-verdict.md
+  after: tpaa
+tppr | test -s ${OUT}/team-poolgf-verdict.md && bash tools/open_results_pr.sh claude/pc-team-poolgf-results "Team: the pooled guess-factor gun on OgiTeam" $(ls ${OUT}/team-poolgf-*.md 2>/dev/null | grep -v smoke)
+  after: tpgate
