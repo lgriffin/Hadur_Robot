@@ -1,0 +1,25 @@
+# panel-matrix-shield: 24 shield-listed robots with no per-robot line, live 3.26 control 80 to 92, every 2nd or 3rd by score (stratified, not leaders).
+synapse.Geomancy 15 | shield | synapse.Geomancy_15.jar
+gh.micro.GrubbmThree 1.01 | shield | gh.micro.GrubbmThree_1.01.jar
+florent.XSeries.X2 0.17 | shield | florent.XSeries.X2_0.17.jar
+sheldor.micro.Epeeist 3.7 | shield | sheldor.micro.Epeeist_3.7.jar
+mue.Hyperion 0.8 | shield | mue.Hyperion_0.8.jar
+staticline.whiskey.Whiskey 0.6 | shield | staticline.whiskey.Whiskey_0.6.jar
+apv.NanoLauLectrikTheCannibal 1.1 | shield | apv.NanoLauLectrikTheCannibal_1.1.jar
+pedersen.Hubris 2.4 | shield | pedersen.Hubris_2.4.jar
+robar.nano.Pugio 1.49 | shield | robar.nano.Pugio_1.49.jar
+divineomega.TrialBot 0.003 | shield | divineomega.TrialBot_0.003.jar
+rz.GlowBlowMelee 1.4 | shield | rz.GlowBlowMelee_1.4.jar
+test.Podgy 4.0 | shield | test.Podgy_4.0.jar
+bvh.fnr.Fenrir 0.36l | shield | bvh.fnr.Fenrir_0.36l.jar
+maribo.FollowFire 1.11 | shield | maribo.FollowFire_1.11.jar
+xander.cat.Fiona 1.4 | shield | xander.cat.Fiona_1.4.jar
+pez.mini.VertiLeach 0.4.0 | shield | pez.mini.VertiLeach_0.4.0.jar
+pl.Drum 0.1 | shield | pl.Drum_0.1.jar
+suh.nano.RammingC 1.00 | shield | suh.nano.RammingC_1.00.jar
+cx.micro.Smoke 0.96 | shield | cx.micro.Smoke_0.96.jar
+EH.kms.LightningStorm 0.11B | shield | EH.kms.LightningStorm_0.11B.jar
+rcp.Kuramatron 1.0 | shield | rcp.Kuramatron_1.0.jar
+cw.megas.Gridd 0.4 | shield | cw.megas.Gridd_0.4.jar
+tobe.Saturn lambda | shield | tobe.Saturn_lambda.jar
+step.nanoPri 1.0 | shield | step.nanoPri_1.0.jar

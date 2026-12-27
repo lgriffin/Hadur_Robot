@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-597 and BENCH-598: the feature-matrix card and the matrix tool. */
+/** BENCH-597, BENCH-598, BENCH-601 and BENCH-602: the feature-matrix cards and the matrix tool. */
 class PcMatrixPlanTest {
 
     private static String read(String f) throws IOException {
@@ -49,5 +49,22 @@ class PcMatrixPlanTest {
         String py = read("tools/matrix.py");
         assertTrue(py.contains("def gen(") && py.contains("def read(") && py.contains("not an interaction test"));
         assertTrue(read("plans/matrix/pool-r5.json").contains("\"cells\"") && read("plans/matrix/pool-r5.build.sh").contains("build-ablation.sh"));
+    }
+
+    @Test
+    @Tag("BENCH-601")
+    @DisplayName("pc-matrix-shield: the full 2^3 over cap, late exit and missed-shot exit on 24 shield-listed robots")
+    void shieldCard() throws IOException {
+        card("pc-matrix-shield", "shield-r3", "panel-matrix-shield.txt", "--seeds 8 --seed-base 4520000");
+        assertEquals(24, read("panel-matrix-shield.txt").lines().filter(l -> l.contains("|")).count());
+        assertTrue(read("plans/matrix/shield-r3-s7.cfg").startsWith("shd.cap=0.1,shd.late-exit=5,shd.late-by=14,shd.miss-exit=3 "));
+    }
+
+    @Test
+    @Tag("BENCH-602")
+    @DisplayName("pc-matrix-low: the five-switch fraction on the 27 no-line robots of the 70 to 85 band")
+    void lowCard() throws IOException {
+        card("pc-matrix-low", "low-r5", "panel-matrix-low.txt", "--seeds 8 --seed-base 4530000");
+        assertEquals(27, read("panel-matrix-low.txt").lines().filter(l -> l.contains("|")).count());
     }
 }
