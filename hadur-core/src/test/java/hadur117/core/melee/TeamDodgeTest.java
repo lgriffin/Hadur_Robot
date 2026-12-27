@@ -153,4 +153,37 @@ class TeamDodgeTest {
         assertTrue(inLine > 5 * aside, inLine + " vs " + aside);
         assertEquals(pt(450, 700), move.dodgeBest(candidates, v, move.dodge().waves()));
     }
+
+    @Test
+    @Tag("TMODE-84")
+    @DisplayName("TMODE-84: with the decision log on, a tick whose place a wave prices writes one DD record saying what the pick chose against the clear candidates")
+    void decisionRecord() {
+        MinimumRiskMovement move = new MinimumRiskMovement(FIELD);
+        move.newRound();
+        EnemyShot shot = new EnemyShot("e", pt(600, 100), 60, 3.0);
+        RobotStateLog log = path(pt(600, 700), 0, 0, 100);
+        move.dodge().update(List.of(shot), log, pt(600, 700), 100, List.of(), new TeamDanger(FIELD), false,
+            VirtualBullet.Aim.HEAD_ON);
+        EnemyTracker t = new EnemyTracker(FIELD);
+        scan(t, "e 1.0", 100, 1100, 100, 100);
+        MinimumRiskMovement.View v = move.view(pt(600, 700), 100, 100, 3, t.alive(), MeleeStrategy.Plan.normal(),
+            mates(pt(1000, 1000)));
+        v.momentum = true;
+        v.heading = 0;
+        v.velocity = 0;
+        List<Point2D.Double> candidates = List.of(pt(600, 690), pt(450, 700));
+        move.rerankBest(candidates, v, 12, move.dodge().waves(), List.of(), true);
+        assertTrue(move.drainDecisions().isEmpty(), "off by default: no record");
+        move.logDecisions = true;
+        move.rerankBest(candidates, v, 12, move.dodge().waves(), List.of(), true);
+        List<String> rows = move.drainDecisions();
+        assertEquals(1, rows.size());
+        String[] f = rows.get(0).split(",");
+        assertEquals("DD", f[0]);
+        assertEquals(17, f.length);
+        assertEquals(100, Long.parseLong(f[1]));
+        assertTrue(Double.parseDouble(f[6]) >= 0.05, "staying is priced: " + rows.get(0));
+        assertTrue(Integer.parseInt(f[13]) >= 1, "a candidate in the pool is clear: " + rows.get(0));
+        assertTrue(move.drainDecisions().isEmpty(), "drained");
+    }
 }

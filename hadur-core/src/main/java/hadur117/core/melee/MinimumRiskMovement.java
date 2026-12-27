@@ -1192,6 +1192,9 @@ public class MinimumRiskMovement {
         }
         double[] score = LANE_POOL_K && LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)
             ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage);
+        if (logDecisions && v.momentum && !timed && !twoLeg && !waves.isEmpty()) {
+            logDecision(v, pool, picked, risk, r, damage, score, waves, hold);
+        }
         Point2D.Double best = null;
         Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
@@ -1226,6 +1229,57 @@ public class MinimumRiskMovement {
             secondLeg = bestSecond;
         }
         return best;
+    }
+
+    /** TMODE-84: the decision records since the last drain (only filled while {@link #logDecisions} is on). */
+    private final List<String> decisions = new ArrayList<>();
+    /** TMODE-84: whether the decision records are written; {@link TeamModes#LOG_PROFILES}, or set by a test. */
+    boolean logDecisions = TeamModes.LOG_PROFILES;
+
+    /** TMODE-84: the decision records of the ticks since the last drain. */
+    public List<String> drainDecisions() {
+        if (decisions.isEmpty()) return java.util.Collections.emptyList();
+        List<String> out = new ArrayList<>(decisions);
+        decisions.clear();
+        return out;
+    }
+
+    /**
+     * TMODE-84, read only: a record for a tick on which the waves price the member's own place, saying why the pick stayed
+     * in or left a priced lane: {@code DD,now,meX,meY,pool,picked,stay,chosenDamage,chosenRisk,chosenScore,hold,
+     * poolMin,poolClear,pickedClear,bestClearScore,bestClearRisk,bestClearDamage}. A candidate is clear when its wave
+     * damage is a tenth of staying's or less.
+     */
+    private void logDecision(View v, List<Point2D.Double> pool, List<Integer> picked, double[] risk, double[] r,
+                             double[] damage, double[] score, List<Wave> waves, boolean hold) {
+        int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+        double[][] stayPath = new double[look][];
+        for (int t = 0; t < look; t++) stayPath[t] = new double[] {v.me.x, v.me.y};
+        double stay = waveDamage(stayPath, v.now, waves, look);
+        if (stay < 0.05) return;
+        double clear = 0.1 * stay;
+        int n = picked.size();
+        int chosen = 0;
+        for (int k = 1; k < n; k++) if (score[k] < score[chosen]) chosen = k;
+        int poolClear = 0;
+        double poolMin = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < pool.size(); i++) {
+            double dm = waveDamage(drivePath(v, pool.get(i), look), v.now, waves, look);
+            poolMin = Math.min(poolMin, dm);
+            if (dm <= clear) poolClear++;
+        }
+        int pickedClear = 0;
+        int bestClear = -1;
+        for (int k = 0; k < n; k++) {
+            if (damage[k] <= clear) {
+                pickedClear++;
+                if (bestClear < 0 || score[k] < score[bestClear]) bestClear = k;
+            }
+        }
+        decisions.add(String.format(java.util.Locale.ROOT, "DD,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.3f,%d,%.3f,%d,%d,%.3f,%.3f,%.3f",
+            v.now, Math.round(v.me.x), Math.round(v.me.y), pool.size(), n, stay, damage[chosen], r[chosen], score[chosen],
+            hold && picked.get(chosen) == pool.size() - 1 ? 1 : 0, poolMin, poolClear, pickedClear,
+            bestClear < 0 ? -1 : score[bestClear], bestClear < 0 ? -1 : r[bestClear], bestClear < 0 ? -1 : damage[bestClear]));
     }
 
     /**
