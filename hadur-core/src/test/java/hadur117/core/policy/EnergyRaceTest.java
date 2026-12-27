@@ -106,4 +106,17 @@ class EnergyRaceTest {
         rich.swing(Double.NaN);
         assertTrue(rich.valueAt(80, 20) > shipped.valueAt(80, 20), "a prize that is not above 0 changes nothing");
     }
+
+    @Test
+    @Tag("POW-35")
+    @DisplayName("POW-35: off as shipped; on, the race starts only in a 1v1, from round 3, with 40 shots and under 1 in 8 hitting")
+    void autoRaceStart() {
+        assertTrue(!hadur117.core.duel.DuelController.AUTO_RACE);
+        assertTrue(!hadur117.core.duel.DuelController.autoRaceStart(false, 1, 5, 100, 1));
+        assertTrue(hadur117.core.duel.DuelController.autoRaceStart(true, 1, 3, 40, 4));
+        assertTrue(!hadur117.core.duel.DuelController.autoRaceStart(true, 1, 2, 100, 1), "before round 3");
+        assertTrue(!hadur117.core.duel.DuelController.autoRaceStart(true, 1, 5, 39, 0), "too few shots");
+        assertTrue(!hadur117.core.duel.DuelController.autoRaceStart(true, 1, 5, 80, 10), "1 in 8 is not under 1 in 8");
+        assertTrue(!hadur117.core.duel.DuelController.autoRaceStart(true, 9, 5, 100, 1), "a melee");
+    }
 }

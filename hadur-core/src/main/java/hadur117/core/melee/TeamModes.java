@@ -186,8 +186,8 @@ public final class TeamModes {
         return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
     }
 
-    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; off in the shipped build. */
-    public static final boolean POOL_GF_ON = false;
+    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; on in the shipped build (ablation tmnopoolgf turns it off). */
+    public static final boolean POOL_GF_ON = true;
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
