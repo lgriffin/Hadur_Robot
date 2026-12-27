@@ -161,6 +161,8 @@ public class Wave implements Cloneable {
     public int enemiesAlive;
     /** Gun waves: the tick of our last real bullet this round, 0 when none yet. */
     public long lastBulletFiredTime;
+    /** GUN-50: our real shots at this opponent since our last bullet hit it (whole battle). */
+    public int shotsSinceHit;
     /**
      * Movement waves: the enemy's bullet on this wave hit us, set when the bullet is matched
      * to the wave. Its break then reports a hit to their rolling hit rate.
@@ -545,6 +547,8 @@ public class Wave implements Cloneable {
     public Wave setEnemiesAlive(int n) { this.enemiesAlive = n; return this; }
     /** Sets {@link #lastBulletFiredTime}, a tick. */
     public Wave setLastBulletFiredTime(long t) { this.lastBulletFiredTime = t; return this; }
+
+    public Wave setShotsSinceHit(int n) { this.shotsSinceHit = n; return this; }
     /** Sets {@link #firingWave}. */
     public Wave setFiringWave(boolean b) { this.firingWave = b; return this; }
 
