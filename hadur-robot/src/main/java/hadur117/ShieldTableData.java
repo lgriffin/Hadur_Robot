@@ -2287,7 +2287,7 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 zen.Ronin 1.0.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 damij.mega.Boque aaah", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 fnh.mega.DumDum 1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=0,mov.ref-aim=0 fnh.mega.DumDum 1.7", // a line matches every version by name, so this also reaches 1.0.1 and 1.6; 1.7 is the only DumDum on the participants list. Pair off, Hadur's own mover and gun score 70.7 v 41.8 on 12 fresh cloud seeds (+28.9, low +25.3 v control; +29.2, low +25.0 v A/A); PC run pending
+            "mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 fnh.mega.DumDum 1.7", // reference pair with the hand-back (REF-31); a line matches every version by name, so this reaches 1.8, 1.9 and the older ones. DumDum 1.9 on PC (card pc-dd19, 36 seeds from 4460000, one robot name): 58.9 v master 45.2 (+13.7, low +10.6) and its A/A copy 45.9 (+13.0, low +9.6). Replaces the earlier pair-off line, which paid only at version exactly 3.27
             "mov.ref=1,mov.ref-aim=1 Krabb.sliNk.Garm 0.9u", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 positive.Portia 1.26e", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 mue.Ascendant 1.2.27", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
