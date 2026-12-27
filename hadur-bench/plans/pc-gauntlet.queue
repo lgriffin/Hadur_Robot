@@ -23,64 +23,71 @@
 # Size and time: live match 124 battles; c, aa and ct 7 robots x 16 seeds = 112 each; rc 4 x 16 = 64; hb 3 x 16 = 48; 448 battles in all, 12 at a time.
 #   Rounds with the race on run about twice as long. Allow about 4 hours.
 #
+# Baseline: prep builds every jar from the pinned commit BASE (master when this card was written), not from the master of the day, so a line banked on master
+#   later (the race line on NeuroVortex, the hand-back on DumDum) cannot move the master and A/A arms. The queue's own files are read from the same commit.
+#   Every step checks the commit out again before it runs, so a run resumed after a git pull still reads the panels and tools of that commit.
 # Steps for the PC session (PowerShell):
 #   git checkout master; git pull
 #   cd hadur-bench
 #   .\queue.ps1 run pc-gauntlet --fresh
 #
 set V = 3.27.1
+set BASE = b5c717a31bc47f41c347f15b9e32f5bcc137774f
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gauntlet
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-c.jar && CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=ma bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}ma.jar bisect/plain-aa.jar ${V} && CONFIG=plans/gauntlet-ctl.cfg CONFIG_SUFFIX=ct bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}ct.jar bisect/plain-ct.jar ${V} && RACE_POWER=plans/gauntlet-race.txt RACE_POWER_SUFFIX=rc bash ./build-ablation.sh rplist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}rc.jar bisect/plain-rc.jar ${V} && CONFIG=plans/gauntlet-hb.cfg CONFIG_SUFFIX=hb bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}hb.jar bisect/plain-hb.jar ${V} && test -f bisect/plain-c.jar && test -f bisect/plain-aa.jar && test -f bisect/plain-ct.jar && test -f bisect/plain-rc.jar && test -f bisect/plain-hb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gauntlet.txt && for j in stelo.NeuroVortex_1.8 stelo.NeuroVortex_1.9 stelo.NeuroVortex_2.0 stelo.NeuroVortex_2.1 fnh.mega.DumDum_1.7 fnh.mega.DumDum_1.8 fnh.mega.DumDum_1.9; do test -f opponents/$j.jar || exit 1; done && python3 -c "import hashlib,sys; sys.exit(0 if hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86' else 1)" && mvn -q compile
+prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && git checkout -q ${BASE} && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-c.jar && CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=ma bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}ma.jar bisect/plain-aa.jar ${V} && CONFIG=plans/gauntlet-ctl.cfg CONFIG_SUFFIX=ct bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}ct.jar bisect/plain-ct.jar ${V} && RACE_POWER=plans/gauntlet-race.txt RACE_POWER_SUFFIX=rc bash ./build-ablation.sh rplist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}rc.jar bisect/plain-rc.jar ${V} && CONFIG=plans/gauntlet-hb.cfg CONFIG_SUFFIX=hb bash ./build-ablation.sh cfglist && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}hb.jar bisect/plain-hb.jar ${V} && test -f bisect/plain-c.jar && test -f bisect/plain-aa.jar && test -f bisect/plain-ct.jar && test -f bisect/plain-rc.jar && test -f bisect/plain-hb.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gauntlet.txt && for j in stelo.NeuroVortex_1.8 stelo.NeuroVortex_1.9 stelo.NeuroVortex_2.0 stelo.NeuroVortex_2.1 fnh.mega.DumDum_1.7 fnh.mega.DumDum_1.8 fnh.mega.DumDum_1.9; do test -f opponents/$j.jar || exit 1; done && python3 -c "import hashlib,sys; sys.exit(0 if hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86' else 1)" && mvn -q compile
 
-livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 24100 --arms plans/livematch.arms --out ${W}-livematch --label pc-gauntlet-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gauntlet-livematch.md
+livematch | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 24100 --arms plans/livematch.arms --out ${W}-livematch --label pc-gauntlet-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gauntlet-livematch.md
   after: prep
   watch: field=1217
   stop: fails 30
   stop: dead 8
   stop: stall 30m
 
-c | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-c.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-c --label pc-gauntlet-c --shuffle-jobs
+c | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-c.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-c --label pc-gauntlet-c --shuffle-jobs
   after: livematch
   watch: field=7
   stop: fails 30
   stop: skips 150 over 24
   stop: stall 60m
 
-aa | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-aa.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-aa --label pc-gauntlet-aa --shuffle-jobs
+aa | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-aa.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-aa --label pc-gauntlet-aa --shuffle-jobs
   after: c
   watch: field=7
   stop: fails 30
   stop: skips 150 over 24
   stop: stall 60m
 
-ct | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ct.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-ct --label pc-gauntlet-ct --shuffle-jobs
+ct | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ct.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet.txt --seeds 16 --seed-base 4760000 --out ${W}-ct --label pc-gauntlet-ct --shuffle-jobs
   after: aa
   watch: field=7
   stop: fails 30
   stop: skips 150 over 24
   stop: stall 60m
 
-rc | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-rc.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet-nv.txt --seeds 16 --seed-base 4760000 --out ${W}-rc --label pc-gauntlet-rc --shuffle-jobs
+rc | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-rc.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet-nv.txt --seeds 16 --seed-base 4760000 --out ${W}-rc --label pc-gauntlet-rc --shuffle-jobs
   after: ct
   watch: field=4
   stop: fails 30
   stop: skips 150 over 24
   stop: stall 60m
 
-hb | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-hb.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet-dd.txt --seeds 16 --seed-base 4760000 --out ${W}-hb --label pc-gauntlet-hb --shuffle-jobs
+hb | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-hb.jar --robot "hadur117.Hadur ${V}" --set panel-gauntlet-dd.txt --seeds 16 --seed-base 4760000 --out ${W}-hb --label pc-gauntlet-hb --shuffle-jobs
   after: rc
   watch: field=3
   stop: fails 30
   stop: skips 60 over 24
   stop: stall 60m
 
-gate | python3 tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
+gate | git checkout -q ${BASE} && python3 tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
   after: hb
 
-pr | bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/*_pc-gauntlet-*.md
-  after: gate
+host | git checkout -q ${BASE} && for a in c aa ct rc hb; do python3 tools/host_level.py ${W}-$a --out ${OUT}/pc-gauntlet-host-$a.md || exit 1; done
+  after: hb
+
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/pc-gauntlet-host-c.md ${OUT}/pc-gauntlet-host-aa.md ${OUT}/pc-gauntlet-host-ct.md ${OUT}/pc-gauntlet-host-rc.md ${OUT}/pc-gauntlet-host-hb.md ${OUT}/*_pc-gauntlet-*.md && git checkout -q master
+  after: host
