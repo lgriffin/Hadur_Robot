@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-609: the level of one jar on one host, from the per-battle result files of a bench run.
+"""BENCH-611: the level of one jar on one host, from the per-battle result files of a bench run.
 
     python3 tools/host_level.py WORKDIR [--opponent NAME] [--out REPORT.md]
 

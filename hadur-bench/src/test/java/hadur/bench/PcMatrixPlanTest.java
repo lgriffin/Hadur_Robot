@@ -105,7 +105,7 @@ class PcMatrixPlanTest {
     }
 
     @Test
-    @Tag("BENCH-609")
+    @Tag("BENCH-611")
     @DisplayName("cloud script pins the live turn time by default; reports name another value; the matrix read refuses loaded arms; host_level prints the level table")
     void liveTurnTimeByDefault() throws IOException {
         assertTrue(read("bench-top20.sh").contains("CPU_CONSTANT=\"live\""));

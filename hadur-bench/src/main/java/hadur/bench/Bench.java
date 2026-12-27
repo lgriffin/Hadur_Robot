@@ -2221,7 +2221,7 @@ public final class Bench {
         return "robocode.cpu.constant=" + v + " (pinned with --cpu-constant)" + (v.equals(HostWidth.LIVE_CPU_CONSTANT) ? "" : OFF_LIVE);
     }
 
-    /** BENCH-609: said in every report that did not run at the live turn time, so a cloud lead read there is not mistaken for a PC-comparable one. */
+    /** BENCH-611: said in every report that did not run at the live turn time, so a cloud lead read there is not mistaken for a PC-comparable one. */
     static final String OFF_LIVE = " - NOT the live turn time (" + HostWidth.LIVE_CPU_CONSTANT + "): leads read at another value have not carried to the PC";
 
     /**
