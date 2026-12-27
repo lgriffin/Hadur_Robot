@@ -82,6 +82,7 @@ public final class BattleRunner {
                 // G14: let the engine finish reporting before the log is read and closed.
                 harvester.awaitDrain(5000, 250);
                 harvester.close();
+                Files.writeString(battleDir.resolve("their-skips.txt"), harvester.theirSkippedTurns() + "\n"); // BENCH-612
                 try {
                     RoundSeries.write(battleDir, us, them, Integer.getInteger("RANDOMSEED", 0),
                         harvester.rounds());
