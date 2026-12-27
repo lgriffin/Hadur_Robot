@@ -16,6 +16,7 @@ and are the only ones the report applies; the ranking order is the number the cu
            rate at least 12 points higher.
 
 A battle counts when its result.csv says ok and it skipped at most 70 turns (2 a round over 35 rounds).
+A round with a blank outcome in rounds.tsv (no R record) is left out of every round count, not counted as lost.
 A robot needs 6 counted battles to be ranked. Standard library only.
 """
 import csv
@@ -62,6 +63,8 @@ def read_battle(path):
     if os.path.exists(tpath):
         for x in csv.DictReader(open(tpath), delimiter="\t"):
             robot = robot or x["opponent"]
+            if x["won"] == "":
+                continue    # no R record reached the bench for this round: unknown, not a loss
             won = 1 if x["won"] in ("1", "1.0") else 0
             if int(x["round"]) < 5:
                 early_n += 1
@@ -71,13 +74,12 @@ def read_battle(path):
                 late_w += won
     if robot is None:
         return None
-    lost, lost_energy = 0, 0
+    lost, lost_energy = (early_n - early_w) + (late_n - late_w), 0
     hpath = os.path.join(path, "hadur.log")
     if os.path.exists(hpath):
         for line in open(hpath, errors="replace"):
             p = line.rstrip("\n").split(",")
             if len(p) > 7 and p[2] == "R" and p[5] in ("loss", "draw"):
-                lost += 1
                 try:
                     if float(p[7]) >= 20.0:
                         lost_energy += 1

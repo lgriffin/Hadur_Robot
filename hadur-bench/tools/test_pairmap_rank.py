@@ -39,6 +39,17 @@ class PairmapRankTest(unittest.TestCase):
             self.assertIn("1 of 2 robots pass", text)
             self.assertEqual(16, len(open(out[1]).read().strip().split("\n")) - 1)
 
+    def test_blank_outcome_is_not_a_loss(self):
+        with tempfile.TemporaryDirectory() as root:
+            battle(root, "gap", 0, 600, 5, 30)
+            path = os.path.join(root, "battles", "gap-0")
+            rows = open(os.path.join(path, "rounds.tsv")).read().split("\n")
+            rows = [r.rsplit("\t", 1)[0] + "\t" if i in (3, 10) else r for i, r in enumerate(rows)]   # rounds 2 and 9 blank
+            open(os.path.join(path, "rounds.tsv"), "w").write("\n".join(rows))
+            b = pr.read_battle(path)
+            self.assertEqual(33, b["rounds"])
+            self.assertEqual(0, b["lost"])
+
     def test_too_few_battles_is_not_ranked(self):
         with tempfile.TemporaryDirectory() as root:
             for i in range(5):

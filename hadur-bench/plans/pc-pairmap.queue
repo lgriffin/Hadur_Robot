@@ -11,7 +11,7 @@
 #   Cause: ported power +2.26 on the 5 of 52 pair robots that lose 9% or more of rounds against +0.24 on the rest; hand-back +12 to +15 on DumDum 1.8 and 1.9, level or worse on 8 learners with a steady pair; starting set +4.9 to +9.8 on PokerFace, 0 to +2.5 on four robots whose first rounds are not weak.
 #   Cloud lead: none needed; the bench result on the live-match check decides whether the run counts.
 # Stop rules (docs/bench/watch.md): halt on 60 failed battles of 1168, 60+ skipped turns a battle over the last 24, or no battle in 30 minutes. The dead-arm rule needs a multi-arm step, so it is omitted.
-# Baseline: prep builds from the pinned commit BASE, not from the master of the day, so a line banked later cannot move the run. Every step checks the commit out again before it runs.
+# Baseline: prep builds the robot jar in a separate worktree of the pinned commit BASE, not from the master of the day, so a line banked later cannot move the run. The panel, the ranking tool and the queue come from the checked-out master (they are not in BASE).
 # Start it once the PC is free (PowerShell):
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-pairmap --fresh
@@ -24,24 +24,24 @@ set W = work/pc-pairmap
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && git checkout -q ${BASE} && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-pm.jar && ./fetch-opponents.sh --set panel-pairmap.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
+prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && mkdir -p bisect work && (git worktree remove --force work/pm-base 2>/dev/null; git worktree prune; git worktree add --detach work/pm-base ${BASE}) && (cd work/pm-base && mvn -q -DskipTests package) && cp work/pm-base/hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-pm.jar && ./fetch-opponents.sh --set panel-pairmap.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
 
-livematch | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-pairmap-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pairmap-livematch.md
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-pairmap-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pairmap-livematch.md
   after: prep
   watch: field=1217
   stop: fails 30
   stop: dead 8
   stop: stall 30m
 
-map | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-pm.jar --robot "hadur117.Hadur ${V}" --set panel-pairmap.txt --seeds 8 --seed-base 4600000 --out ${W}-map --label pc-pairmap --shuffle-jobs
+map | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-pm.jar --robot "hadur117.Hadur ${V}" --set panel-pairmap.txt --seeds 8 --seed-base 4600000 --out ${W}-map --label pc-pairmap --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 60
   stop: skips 60 over 24
   stop: stall 30m
 
-rank | git checkout -q ${BASE} && python3 tools/pairmap_rank.py ${W}-map ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv
+rank | python3 tools/pairmap_rank.py ${W}-map ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv
   after: map
 
-pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-pairmap-results "1v1 pair robots: master per battle and per round on 146 robots, three rankings" ${OUT}/pc-pairmap-livematch.md ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv ${OUT}/*_pc-pairmap*.md && git checkout -q master
+pr | bash tools/open_results_pr.sh claude/pc-pairmap-results "1v1 pair robots: master per battle and per round on 146 robots, three rankings" ${OUT}/pc-pairmap-livematch.md ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv ${OUT}/*_pc-pairmap*.md && git checkout -q master
   after: rank
