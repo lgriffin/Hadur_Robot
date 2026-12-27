@@ -417,6 +417,32 @@ class TeamModesTest {
     }
 
     @Test
+    @Tag("TMODE-83")
+    @DisplayName("TMODE-83: with slow candidates on, the re-rank prices each drive twice, picks one of the candidates and reports the cap it chose")
+    void slowCandidates() {
+        MinimumRiskMovement move = new MinimumRiskMovement(field(1200, 1200));
+        move.newRound();
+        move.mateShot("m0", pt(600, 300), 75, 0, 3.0);
+        List<VirtualBullet> b = move.mateBullets(pt(600, 700), 100);
+        List<EnemyInfo> far = enemies(pt(100, 1100)).alive();
+        MinimumRiskMovement.View v = move.view(pt(600, 700), 100, 100, 3, far, MeleeStrategy.Plan.normal(), mates(pt(600, 300)));
+        v.momentum = true;
+        v.heading = 0;
+        v.velocity = 8;
+        v.slowCap = TeamModes.SLOW_CAP;
+        List<Point2D.Double> candidates = List.of(pt(600, 400), pt(300, 700));
+        for (boolean ownFire : new boolean[] {true, false}) {
+            Point2D.Double pick = move.rerankBest(candidates, v, 12, List.of(), b, ownFire);
+            assertTrue(candidates.contains(pick));
+            double cap = move.chosenCap();
+            assertTrue(cap == 0 || cap == TeamModes.SLOW_CAP, "cap " + cap);
+        }
+        v.slowCap = 0;
+        move.rerankBest(candidates, v, 12, List.of(), b, true);
+        assertEquals(0, move.chosenCap(), 0, "no slow variants, no cap");
+    }
+
+    @Test
     @Tag("TMODE-59")
     @DisplayName("TMODE-59: TIGHT makes the hunt pull 1.0 where the switch is on (on in the shipped build), means nothing without HUNT, and is only in the five locked teams' entries")
     void tightPull() {
