@@ -79,7 +79,7 @@ hb | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-hb.jar --robot "hadur11
   stop: skips 60 over 24
   stop: stall 60m
 
-gate | python3 tools/gauntlet_gate.py ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
+gate | python3 tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
   after: hb
 
 pr | bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/*_pc-gauntlet-*.md

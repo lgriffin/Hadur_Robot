@@ -43,7 +43,7 @@ class PcGauntletPlanTest {
         }
         assertEquals(5, queue.split("--seeds 16 --seed-base 4760000", -1).length - 1, "five runs on the same 16 seeds");
         assertTrue(queue.contains("--set panel-gauntlet.txt --seeds 16"), "master, A/A and controller on the full panel");
-        assertTrue(queue.contains("tools/gauntlet_gate.py ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb"));
+        assertTrue(queue.contains("tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb"));
         assertTrue(queue.contains("hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86'"), "prep checks the 1.9 jar's sha256");
         assertTrue(queue.contains("--cpu-constant live"), "the live turn time");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-gauntlet.queue", queue), "BENCH-245 timing rule");

@@ -31,7 +31,31 @@ class GauntletGateTest(unittest.TestCase):
         gauntlet_gate.main([out, self.run_dir(c), self.run_dir(aa), self.run_dir(ctl)])
         text = open(out).read()
         self.assertIn("| a.Nv | 2 | PASS |", text)
-        self.assertIn("| b.Dd | 2 | FAIL (1 of 2) |", text)
+        self.assertIn("| b.Dd | 2 | FAIL (1 of 2; not cleared: b.Dd_1.9) |", text)
+
+    def test_a_panel_version_with_no_battles_fails_its_family(self):
+        seeds = range(1, 9)
+        ctl, c, aa = {}, {}, {}
+        for s in seeds:
+            wob = (s % 3) - 1
+            c[("a.Nv_1.8", s)] = 40 + wob
+            aa[("a.Nv_1.8", s)] = 41 - wob
+            ctl[("a.Nv_1.8", s)] = 60 + wob
+        panel = os.path.join(tempfile.mkdtemp(), "panel.txt")
+        open(panel, "w").write("# x\na.Nv 1.8 | live | a.Nv_1.8.jar\na.Nv 2.1 | live | a.Nv_2.1.jar\n")
+        out = os.path.join(tempfile.mkdtemp(), "g.md")
+        gauntlet_gate.main(["--panel", panel, out, self.run_dir(c), self.run_dir(aa), self.run_dir(ctl)])
+        text = open(out).read()
+        self.assertIn("| a.Nv | 2 | FAIL (1 of 2; not cleared: a.Nv_2.1) |", text)
+        self.assertIn("| a.Nv_2.1 | 0 |", text)
+
+    def test_skips_count_the_battles_the_share_pairing_drops(self):
+        c, aa, ctl = {("a.Nv_1.8", 1): 40, ("a.Nv_1.8", 2): 40}, {("a.Nv_1.8", 1): 40, ("a.Nv_1.8", 2): 40}, {("a.Nv_1.8", 1): 60, ("a.Nv_1.8", 2): 60}
+        out = os.path.join(tempfile.mkdtemp(), "g.md")
+        gauntlet_gate.main([out, self.run_dir(c, skips=100), self.run_dir(aa, skips=100), self.run_dir(ctl, skips=200)])
+        text = open(out).read()
+        self.assertIn("100 / 100 / 200", text)
+        self.assertIn("controller 2", text)
 
     def test_failed_and_skipped_battles_are_left_out(self):
         d = self.run_dir({("a.Nv_1.8", 1): 50}, skips=150)

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """BENCH-610 gate: the controller lines against master and its A/A copy on every version of a family.
 
-  python3 tools/gauntlet_gate.py OUT.md CONTROL_DIR AA_DIR CONTROLLER_DIR PLAIN_DIR [PLAIN_DIR...]
+  python3 tools/gauntlet_gate.py [--panel PANEL.txt] OUT.md CONTROL_DIR AA_DIR CONTROLLER_DIR PLAIN_DIR [PLAIN_DIR...]
 
 Each DIR is one single-arm run of bench-top20.sh under one robot name (battles/*/result.csv). Battles are paired by
 opponent and seed (the number after the last dash in the battle directory name). For each opponent: the share of
 every arm, the controller v master and v its A/A copy with the 90% interval and its low end, each plain line v the
 controller, and skipped turns a battle by arm. A family passes when the controller's low end over master AND over
 its A/A copy is above 0 on every version of the family; a family is the robot name before the version, so every
-NeuroVortex version and every DumDum version. Failed battles and battles with 150 or more skipped turns are left
-out. Always exits 0 (the read decides, not the exit code)."""
+NeuroVortex version and every DumDum version. With --panel, every robot of the panel file must be read (a version
+with no paired battles fails its family, it is never left out of the table). Failed battles and battles with 150 or
+more skipped turns are left out of the share pairing, but the skips column counts every finished battle and the
+table says how many battles each arm lost to the cut. Always exits 0 (the read decides, not the exit code)."""
 import csv
 import glob
 import math
@@ -33,8 +35,10 @@ def t95(df):
     return T95[lo] if hi is None else T95[lo] + (T95[hi] - T95[lo]) * (df - lo) / (hi - lo)
 
 
-def battles(path):
-    """{(opponent, seed): (share, skips)} for the finished battles of one run."""
+def battles(path, cut=None):
+    """{(opponent, seed): (share, skips)} for the finished battles of one run. With a dict as cut, every finished
+    battle's skips are recorded in it by (opponent, seed), and the ones left out for 150+ skips are counted
+    under cut['dropped']."""
     out = {}
     for f in glob.glob(os.path.join(path, "battles", "*", "result.csv")):
         rows = list(csv.DictReader(open(f)))
@@ -46,13 +50,20 @@ def battles(path):
             a, b = float(r["score"]), float(r["theirScore"])
         except (KeyError, ValueError):
             continue
-        if skips >= 150 or a + b <= 0:
+        if a + b <= 0:
             continue
         name = re.sub(r"^.*battles[/\\]", "", os.path.dirname(f))
         m = re.match(r"^(.*)-(\d+)$", name)
         if not m:
             continue
-        out[(m.group(1), int(m.group(2)))] = (100 * a / (a + b), skips)
+        key = (m.group(1), int(m.group(2)))
+        if cut is not None:
+            cut[key] = skips
+            if skips >= 150:
+                cut["dropped"] = cut.get("dropped", 0) + 1
+        if skips >= 150:
+            continue
+        out[key] = (100 * a / (a + b), skips)
     return out
 
 
@@ -75,15 +86,34 @@ def family(opp):
     return re.sub(r"_\d[\d.]*$", "", opp)
 
 
+def skip_mean(cut, opp):
+    v = [x for k, x in cut.items() if k != "dropped" and k[0] == opp]
+    return sum(v) / len(v) if v else float("nan")
+
+
 def main(argv):
+    panel = None
+    if argv and argv[0] == "--panel":
+        panel, argv = argv[1], argv[2:]
     out, control, aa, ctl, *plains = argv
-    arms = {"control": battles(control), "aa": battles(aa), "controller": battles(ctl)}
+    cuts = {"control": {}, "aa": {}, "controller": {}}
+    arms = {"control": battles(control, cuts["control"]), "aa": battles(aa, cuts["aa"]),
+            "controller": battles(ctl, cuts["controller"])}
     names = [os.path.basename(p.rstrip("/\\")) for p in plains]
     for n, p in zip(names, plains):
-        arms[n] = battles(p)
-    opps = sorted({k[0] for k in arms["controller"]})
+        cuts[n] = {}
+        arms[n] = battles(p, cuts[n])
+    opps = sorted({k[0] for k in cuts["controller"] if k != "dropped"})
+    expected = []
+    if panel:
+        for l in open(panel):
+            l = l.strip()
+            if l and not l.startswith("#"):
+                expected.append(l.split("|")[0].strip().replace(" ", "_"))
+        opps = sorted(set(opps) | set(expected))
     lines = ["# Gauntlet read (BENCH-610)", "",
-             "Share = score share a battle, paired by seed; interval 90% (one-sided 95% t); low end = mean - t x se.", "",
+             "Share = score share a battle, paired by seed; interval 90% (one-sided 95% t); low end = mean - t x se.",
+             "Skips are the mean over every finished battle of the arm; battles with 150+ skips are left out of the share pairing and counted below.", "",
              "| Opponent | n | control | A/A | controller | v control | low | v A/A | low | plain line v controller | skips c / aa / ctl |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     verdict = {}
@@ -95,15 +125,19 @@ def main(argv):
             n3, m3, _ = paired(arms[nm], arms["controller"], o)
             if n3 >= 2:
                 plain.append("%s %+.1f (n %d)" % (nm, m3, n3))
-        ok = l1 > 0 and l2 > 0
-        verdict.setdefault(family(o), []).append(ok)
+        ok = l1 > 0 and l2 > 0   # nan (a missing version) compares False, so it fails its family
+        verdict.setdefault(family(o), []).append((o, ok))
         lines.append("| %s | %d | %.1f | %.1f | %.1f | %+.1f | %+.1f | %+.1f | %+.1f | %s | %.0f / %.0f / %.0f |" % (
             o, min(n1, n2), mean(arms["control"], o, 0), mean(arms["aa"], o, 0), mean(arms["controller"], o, 0),
-            m1, l1, m2, l2, "; ".join(plain) or "-", mean(arms["control"], o, 1), mean(arms["aa"], o, 1),
-            mean(arms["controller"], o, 1)))
-    lines += ["", "| Family | Versions | Pass (controller low end over control and A/A above 0 on every version) |", "|---|---|---|"]
+            m1, l1, m2, l2, "; ".join(plain) or "-", skip_mean(cuts["control"], o), skip_mean(cuts["aa"], o),
+            skip_mean(cuts["controller"], o)))
+    lines += ["", "Battles left out for 150+ skipped turns: " + ", ".join(
+        "%s %d" % (n, c.get("dropped", 0)) for n, c in cuts.items()), ""]
+    lines += ["| Family | Versions | Pass (controller low end over control and A/A above 0 on every version) |", "|---|---|---|"]
     for fam, v in sorted(verdict.items()):
-        lines.append("| %s | %d | %s |" % (fam, len(v), "PASS" if all(v) else "FAIL (%d of %d)" % (sum(v), len(v))))
+        bad = [o for o, ok in v if not ok]
+        lines.append("| %s | %d | %s |" % (fam, len(v), "PASS" if not bad else "FAIL (%d of %d; not cleared: %s)" % (
+            len(v) - len(bad), len(v), ", ".join(bad))))
     open(out, "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
