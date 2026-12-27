@@ -1,0 +1,27 @@
+# panel-surfed-screen: every third robot of panel-surfed-pool.txt sorted by the 11 Dec damage-taken gap (largest first): 52 robots spanning every gap size, the cloud size of the pool (about 3 h at 3 arms x 6 seeds on a 4-core box).
+jkong.JKHydra 1.4 | cover | jkong.JKHydra_1.4.jar
+zen.Mirage 0.9.5 | rank36-band2 | zen.Mirage_0.9.5.jar
+hope.mad.HadMatter .varBullSF | rank66-band3 | hope.mad.HadMatter_.varBullSF.jar
+ags.Midboss 1q.fast | rank33-band2 | ags.Midboss_1q.fast.jar
+ara.Shera 0.88 | lead13.0 | ara.Shera_0.88.jar
+apv.Aspid 1.7 | null | apv.Aspid_1.7.jar
+cx.BlestPain 1.41 | rank133-band3 | cx.BlestPain_1.41.jar
+barontrozo.BaronTrozo 1.7.6 | rank173-band3 | barontrozo.BaronTrozo_1.7.6.jar
+suh.mega.WaveSurferPG 1.06 | druss | suh.mega.WaveSurferPG_1.06.jar
+robar.micro.Topaz 0.25 | both | robar.micro.Topaz_0.25.jar
+florent.FloatingTadpole 1.2.6 | rank127-band3 | florent.FloatingTadpole_1.2.6.jar
+justin.DemonicRage 3.20 | gun bench 7.3 | justin.DemonicRage_3.20.jar
+hlavko.micro.Flex 1.5 | b9-band4 | hlavko.micro.Flex_1.5.jar
+wcsv.Stampede2.Stampede2 1.1.0 | rank124-band3 | wcsv.Stampede2.Stampede2_1.1.0.jar
+dummy.mini.Parakeet 2.40 | lead10.9 | dummy.mini.Parakeet_2.40.jar
+apv.TheBrainPi 0.5fix | rank425-band5 | apv.TheBrainPi_0.5fix.jar
+fushi.PvP1.PvP1 2004-02-16 | rank507-band5 | fushi.PvP1.PvP1_2004-02-16.jar
+dmh.robocode.robot.PinkPanther 1.1 | rank385-band4 | dmh.robocode.robot.PinkPanther_1.1.jar
+cbot.cbot.CBot 0.8 | rank497-band5 | cbot.cbot.CBot_0.8.jar
+non.mega.NoName 0.0 | b6-band5 | non.mega.NoName_0.0.jar
+eem.zapper v6.03 | rank68-band3 | eem.zapper_v6.03.jar
+cf.OldMan.OldManXP 0.1 | b9-band5 | cf.OldMan.OldManXP_0.1.jar
+bwbaugh.nano.Tirunculus 0.0.0a | b7-band6 | bwbaugh.nano.Tirunculus_0.0.0a.jar
+doka.KillerRabbit 1.0 | rank562-band5 | doka.KillerRabbit_1.0.jar
+robar.nano.Assertive 0.3 | s3-w3.60 | robar.nano.Assertive_0.3.jar
+cb.mega.RandomBot 1.0 | rank510-band5 | cb.mega.RandomBot_1.0.jar

@@ -1187,6 +1187,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             else
                 version="${version}fa"
             fi ;;
+        raceauto)
+            # POW-35 (docs/requirements/duel.md): in a 1v1 the energy race of POW-17 starts by itself from round 3, once
+            # 40 of our shots have resolved and fewer than 1 in 8 hit. Off on master. Suffix rg.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final boolean AUTO_RACE = false;" "public static final boolean AUTO_RACE = true;"
+            version="${version}rg" ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
