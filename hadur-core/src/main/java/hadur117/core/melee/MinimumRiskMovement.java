@@ -406,6 +406,8 @@ public class MinimumRiskMovement {
         boolean momentum;
         /** TMODE-49: whether the drive keeps full speed through a sharp turn (QUARTERS with a chaser, TMODE-45). */
         boolean fullSpeed;
+        /** TMODE-83: the speed limit of the slow candidate drives, or 0 for none. */
+        double slowCap;
         /** TMODE-49: the member's body heading and velocity this tick. */
         double heading, velocity;
         /** MMOVE-31: per opponent, its lanes (bearing, weight) to each other opponent; built on first use. */
@@ -615,9 +617,21 @@ public class MinimumRiskMovement {
      * heading and velocity ({@link Momentum#drive}).
      */
     double[][] drivePath(View v, Point2D.Double to, int ticks) {
-        return Momentum.drive(v.me.x, v.me.y, v.heading, v.velocity, to.x, to.y, ticks, v.fullSpeed,
+        return drivePath(v, to, ticks, Momentum.MAX_VELOCITY);
+    }
+
+    /** TMODE-83: as above with the drive's speed held to {@code speedCap}. */
+    double[][] drivePath(View v, Point2D.Double to, int ticks, double speedCap) {
+        return Momentum.drive(v.me.x, v.me.y, v.heading, v.velocity, to.x, to.y, ticks, v.fullSpeed, speedCap,
             field.width, field.height);
     }
+
+    /** TMODE-83: the speed limit the last destination was chosen to be driven at, or 0 for none. */
+    public double chosenCap() {
+        return chosenCap;
+    }
+
+    private double chosenCap;
 
     /** TMODE-25, TMODE-49: the teammates' bullets met driving to {@code to}, simulated under MOMENTUM, else from a standstill. */
     double pathDamageFor(View v, Point2D.Double to, List<VirtualBullet> bullets) {
@@ -844,6 +858,7 @@ public class MinimumRiskMovement {
                                             MeleeStrategy.Plan plan, List<Roster.Mate> mates,
                                             Set<TeamModes.Mode> modes) {
         remember(me, now);
+        chosenCap = 0;
         if (openingSpot == null) openingSpot = openingSpot(me);
         View v = new View(me, energy, now, others, enemies, new ArrayList<>(bullets), plan, mates);
         if (!mates.isEmpty() && !modes.isEmpty()) v.pull = pull(me, teamName, energy, others, enemies, now, mates, modes, field);
@@ -857,6 +872,7 @@ public class MinimumRiskMovement {
             v.heading = heading;
             v.velocity = velocity;
             v.fullSpeed = quartered;
+            if (modes.contains(TeamModes.Mode.SLOW)) v.slowCap = TeamModes.SLOW_CAP;
         }
         // Not with the two-leg or lane prices (MMOVE-34 to 46): they price from a standstill, so the two drives would disagree.
         if (MOMENTUM_SOLO && !TWO_LEG && !LANE_PATH && surf && !onTeam(mates)) {
@@ -1116,7 +1132,9 @@ public class MinimumRiskMovement {
         for (int b = ringCount; b < ringCount + behindCount; b++) if (!picked.contains(b)) picked.add(b);
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
         boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
-        double[] damage = new double[picked.size() * (timed ? 2 : 1)];
+        int n = picked.size();
+        boolean slow = v.slowCap > 0 && v.momentum && !timed && !twoLeg;
+        double[] damage = new double[n * (timed || slow ? 2 : 1)];
         double[] r = new double[damage.length];
         Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
         Point2D.Double[] seconds = new Point2D.Double[picked.size()];
@@ -1157,6 +1175,21 @@ public class MinimumRiskMovement {
             if (ownFire) r[k] += PATH_K * own;
             else damage[k] += own;
         }
+        if (slow) {
+            // TMODE-83: each candidate again, driven at the slow cap, its wave damage priced at SLOW_DAMAGE.
+            int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+            for (int k = 0; k < n; k++) {
+                Point2D.Double p = pool.get(picked.get(k));
+                double[][] path = drivePath(v, p, Math.max(look, TeamRisk.PATH_TICKS), v.slowCap);
+                r[n + k] = risk[picked.get(k)];
+                damage[n + k] = TeamModes.SLOW_DAMAGE * waveDamage(path, v.now, waves, look);
+                if (!mateBullets.isEmpty()) {
+                    double own = TeamRisk.pathDamage(path, v.now, mateBullets);
+                    if (ownFire) r[n + k] += PATH_K * own;
+                    else damage[n + k] += own;
+                }
+            }
+        }
         double[] score = LANE_POOL_K && LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)
             ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage);
         Point2D.Double best = null;
@@ -1177,13 +1210,15 @@ public class MinimumRiskMovement {
                 }
             }
         }
-        for (int k = 0; k < picked.size(); k++) {
+        for (int k = 0; k < (slow ? 2 * n : n); k++) {
+            int c = k % n;
             double sc = score[k];
-            if (hold && picked.get(k) == pool.size() - 1) sc *= SWITCH_GAIN;
+            if (hold && picked.get(c) == pool.size() - 1) sc *= SWITCH_GAIN;
             if (sc < bestScore) {
                 bestScore = sc;
-                best = pool.get(picked.get(k));
-                bestSecond = seconds[k];
+                best = pool.get(picked.get(c));
+                bestSecond = seconds[c];
+                chosenCap = k >= n ? v.slowCap : 0;
             }
         }
         if (twoLeg && TWO_LEG_DRIVE) {

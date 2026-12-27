@@ -553,7 +553,7 @@ public class MeleeController {
         c.destination = alive.isEmpty() ? null
             : mover.chooseDestination(s.me, s.energy, s.others, alive, s.time, plan, s.teammates, modes);
         c.quarters = c.destination != null && mover.quartered();
-        c.speedCap = TeamModes.speedCap(modes, s.time);
+        c.speedCap = Math.max(TeamModes.speedCap(modes, s.time), mover.chosenCap());
         gun.onTeam(!s.teammates.isEmpty());
         gun.openFloor(TeamModes.openingFloor(modes, s.time));
         gun.concord(TeamConcord.GUN && modes.contains(TeamModes.Mode.CONCORD));

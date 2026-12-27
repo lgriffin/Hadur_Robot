@@ -136,8 +136,22 @@ public final class TeamModes {
          * {@link #PAUSE_TICKS} ticks of every {@link #PAUSE_PERIOD}. Only through the table and only where
          * {@link #PAUSE_ON} is set (ablation tmpause): OgiTeam, whose shots hit a slow member less often.
          */
-        PAUSE
+        PAUSE,
+        /**
+         * TMODE-83, slow candidates: the team dodge prices each of its candidate drives a second time at a
+         * speed held to {@link #SLOW_CAP}, the wave damage scaled by {@link #SLOW_DAMAGE}, and drives slowly
+         * when that variant scores lowest. Only through the table and only where {@link #SLOW_ON} is set
+         * (ablation tmslow): OgiTeam. Means nothing without DODGE and MOMENTUM.
+         */
+        SLOW
     }
+
+    /** TMODE-83: the slow candidates are laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean SLOW_ON = false;
+    /** TMODE-83: the speed limit of a slow candidate drive. */
+    public static final double SLOW_CAP = 2.0;
+    /** TMODE-83: the share of wave damage a slow candidate is priced at (OgiTeam hit a slow member 0.68 to 0.98 against 1.35 a shot). */
+    public static final double SLOW_DAMAGE = 0.7;
 
     /** TMODE-82: the pause pulse is laid on the table's OgiTeam entry; off in the shipped build. */
     public static final boolean PAUSE_ON = false;
@@ -370,6 +384,11 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+        if (SLOW_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.SLOW);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
+        }
         if (PAUSE_ON) {
             EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
             m.add(Mode.PAUSE);
