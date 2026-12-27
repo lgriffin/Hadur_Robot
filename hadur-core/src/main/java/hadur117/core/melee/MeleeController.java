@@ -88,6 +88,8 @@ public class MeleeController {
         public boolean learnedAim;
         /** TMODE-45: a chaser is inside close quarters: the drive keeps full speed through a turn. */
         public boolean quarters;
+        /** TMODE-82: the drive's speed limit this tick, or 0 for none. */
+        public double speedCap;
     }
 
     public final EnemyTracker tracker;
@@ -551,6 +553,7 @@ public class MeleeController {
         c.destination = alive.isEmpty() ? null
             : mover.chooseDestination(s.me, s.energy, s.others, alive, s.time, plan, s.teammates, modes);
         c.quarters = c.destination != null && mover.quartered();
+        c.speedCap = TeamModes.speedCap(modes, s.time);
         gun.onTeam(!s.teammates.isEmpty());
         gun.openFloor(TeamModes.openingFloor(modes, s.time));
         gun.concord(TeamConcord.GUN && modes.contains(TeamModes.Mode.CONCORD));
