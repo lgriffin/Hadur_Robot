@@ -683,6 +683,19 @@ public final class DuelController {
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
+        // REF-31: the reference drive hands back to the duel's own drive once the last three rounds cost this much
+        // damage a round on average (a shooter that has learned the reference mover), for the rest of the battle.
+        if (refOn && refBailAt > 0 && round >= 1) {
+            refTakenHist.add(roundTaken);
+            int n = refTakenHist.size();
+            if (n >= 3) {
+                double mean = (refTakenHist.get(n - 1) + refTakenHist.get(n - 2) + refTakenHist.get(n - 3)) / 3.0;
+                if (mean >= refBailAt) {
+                    dropRefDrive();
+                    telemetry.emit("RBAIL," + round + "," + (int) mean);
+                }
+            }
+        }
         roundTaken = 0;
         java.util.Arrays.fill(aimRingTime, -1);
         aimVelocityCount = 0;
@@ -1722,6 +1735,10 @@ public final class DuelController {
     private boolean ghostOn;
     /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
     private boolean refOn;
+    /** REF-31: the three-round mean damage that ends the reference drive for the battle (0: never). */
+    private double refBailAt;
+    /** REF-31: the damage taken in each finished round while the reference drive plays. */
+    private final java.util.List<Double> refTakenHist = new java.util.ArrayList<>();
     /** REF-19: {@code mov.ref-yield=2}: the reference drive plays only after the shield's battle exit. */
     private boolean refYieldBattle;
     /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
@@ -2591,6 +2608,8 @@ public final class DuelController {
         refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
+        refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
+        refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);

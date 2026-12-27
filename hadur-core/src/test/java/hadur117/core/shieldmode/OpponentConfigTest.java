@@ -19,6 +19,28 @@ class OpponentConfigTest {
 
     @Test
     @Tag("CONF-1")
+    @DisplayName("REF-31: a later line with mov.ref-bail=0 turns an earlier hand-back off")
+    void refBailZeroOverrides() {
+        OpponentConfig on = OpponentConfig.parse("mov.ref=1,mov.ref-bail=60");
+        OpponentConfig off = OpponentConfig.parse("mov.ref-bail=0");
+        assertNotNull(on);
+        assertNotNull(off, "zero is inside the knob's range");
+        assertEquals(0, off.get(Knob.MOV_REF_BAIL, 60));
+        assertEquals(60, on.get(Knob.MOV_REF_BAIL, 0));
+    }
+
+    @Test
+    @Tag("CONF-1")
+    @DisplayName("REF-31: the reference bail parses beside the pair")
+    void refBailParses() {
+        OpponentConfig c = OpponentConfig.parse("mov.ref=1,mov.ref-aim=1,mov.ref-bail=50");
+        assertNotNull(c);
+        assertEquals(50, c.get(Knob.MOV_REF_BAIL, 0));
+        assertFalse(OpponentConfig.parse("mov.ref=1").has(Knob.MOV_REF_BAIL));
+    }
+
+    @Test
+    @Tag("CONF-1")
     @DisplayName("a config holds a value for each knob its settings name and nothing for the rest")
     void settingsParse() {
         OpponentConfig c = OpponentConfig.parse("pow.cap=1.2,mov.dist=450,gun.free=1,pow.gap=40");

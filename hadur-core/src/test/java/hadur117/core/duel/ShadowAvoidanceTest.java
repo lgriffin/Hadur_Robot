@@ -247,7 +247,7 @@ class ShadowAvoidanceTest {
     /** Closest distance, over the next 200 ticks, between our bullet (angle, power 1.95) and an enemy bullet on a heading. */
     private static double closestApproach(Wave w, Point2D.Double from, double ourAngle, double enemyAngle) {
         double ours = Rules.getBulletSpeed(1.95);
-        double travelled = w.distanceTraveled(33);
+        double travelled = w.distanceTraveled(34);
         double best = Double.MAX_VALUE;
         for (double t = 0; t <= 200; t += 0.01) {
             double ox = from.x + ours * t * Math.sin(ourAngle);
