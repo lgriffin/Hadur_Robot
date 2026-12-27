@@ -496,7 +496,7 @@ public class MinimumRiskMovement {
         return shot == null ? null : weighed.get(shot);
     }
     private final Deque<Point2D.Double> past = new ArrayDeque<>();
-    private Point2D.Double destination;
+    Point2D.Double destination;
     private Point2D.Double openingSpot;
     private long round = -1;
     /** MMOVE-15: whether this movement surfs off a team. */

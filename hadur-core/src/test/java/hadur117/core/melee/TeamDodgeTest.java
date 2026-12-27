@@ -185,6 +185,17 @@ class TeamDodgeTest {
         assertTrue(Double.parseDouble(f[6]) >= 0.05, "staying is priced: " + rows.get(0));
         assertTrue(Integer.parseInt(f[13]) >= 1, "a candidate in the pool is clear: " + rows.get(0));
         assertTrue(move.drainDecisions().isEmpty(), "drained");
+        // the held destination (the last of the pool) is flagged only when the hold is on
+        move.destination = pt(450, 700);
+        v.damageK = TeamModes.HEAVY_K;
+        move.rerankBest(candidates, v, 12, move.dodge().waves(), List.of(), true);
+        assertEquals("1", move.drainDecisions().get(0).split(",")[10], "held pick flagged");
+        v.damageK = 0;
+        move.destination = null;
+        move.rerankBest(candidates, v, 12, move.dodge().waves(), List.of(), true);
+        assertEquals("0", move.drainDecisions().get(0).split(",")[10], "no hold, no flag");
+        move.rerankBest(candidates, v, 12, List.of(), List.of(), true);
+        assertTrue(move.drainDecisions().isEmpty(), "no waves, no record");
     }
 
     @Test
