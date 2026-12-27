@@ -47,6 +47,8 @@ public class LogHarvester extends BattleAdaptor {
     private long[] turnNanos = new long[4096];
     private int turns;
     private int skippedTurns;
+    /** BENCH-612: turns the opponent skipped, from the engine's lines in its own output (the bench read only ours before). */
+    private int theirSkippedTurns;
     private int engineDisables;
     /** Ticks that ran in duress, from the R records; always 0 from 3.11, which retired RES-9. */
     private int duressTicks;
@@ -152,6 +154,7 @@ public class LogHarvester extends BattleAdaptor {
             if (r.getName().equals(us)) me = r;
             else enemy = r;
         }
+        if (enemy != null) theirSkippedTurns += countSkipLines(enemy.getOutputStreamSnapshot());
         if (me != null && enemy != null) {
             noteTurn(round, turn, me.getScoreSnapshot().getCurrentBulletDamageScore(),
                 enemy.getScoreSnapshot().getCurrentBulletDamageScore(),
@@ -479,6 +482,21 @@ public class LogHarvester extends BattleAdaptor {
 
     public int skippedTurns() {
         return skippedTurns;
+    }
+
+    /** BENCH-612: the opponent's skipped turns in this battle. */
+    public int theirSkippedTurns() {
+        return theirSkippedTurns;
+    }
+
+    /** BENCH-612: engine lines "SYSTEM: &lt;robot&gt; skipped turn &lt;n&gt;" in one turn's output snapshot. */
+    private static final java.util.regex.Pattern SKIP_LINE = java.util.regex.Pattern.compile("^SYSTEM: .* skipped turn \\d+\\s*$");
+
+    static int countSkipLines(String out) {
+        if (out == null || out.isEmpty()) return 0;
+        int n = 0;
+        for (String line : out.split("\\R")) if (SKIP_LINE.matcher(line).matches()) n++;
+        return n;
     }
 
     /** Ledger phantom waves Hadur reported in its R records. */

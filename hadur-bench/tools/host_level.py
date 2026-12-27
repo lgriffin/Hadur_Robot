@@ -7,7 +7,7 @@ WORKDIR is a bench output directory (work/NAME): every battles/OPPONENT-SEED-ARM
 arm (and opponent) the report prints the battles, the mean score share, the share of rounds won (firsts / rounds),
 ticks a round, our and their hit rate, and our skipped turns a battle. Run on a cloud run and on a PC run of the
 same arms and seeds, the two tables show where the hosts part (score, round length, hit rate) before any lever is
-blamed. The bench records only our skipped turns, not the opponent's. Standard library only.
+blamed. The opponent's skipped turns come from battles/*/their-skips.txt (BENCH-612), which only runs made after that change carry (n/a otherwise). Standard library only.
 """
 import argparse
 import collections
@@ -27,6 +27,8 @@ def load(work):
             continue
         r = next(csv.DictReader(open(res, newline="", encoding="utf8")), None)
         if r and r.get("ok") == "true":
+            ts = os.path.join(d, "their-skips.txt")
+            r["theirSkips"] = open(ts).read().strip() if os.path.exists(ts) else ""
             rows.append((m.group(3), m.group(1), r))
     return rows
 
@@ -38,19 +40,44 @@ def f(r, k):
         return float("nan")
 
 
+def theirs(rs):
+    v = [float(r["theirSkips"]) for r in rs if r.get("theirSkips", "") != ""]
+    return f"{st.mean(v):.1f}" if v else "n/a"
+
+
+def per1000(rs):
+    v = [1000 * float(r["theirSkips"]) / f(r, "turns") for r in rs if r.get("theirSkips", "") != "" and f(r, "turns") > 0]
+    return f"{st.mean(v):.2f}" if v else "n/a"
+
+
+def corr(rs):
+    """Pearson r, within one arm, of the opponent's skips per 1,000 ticks against our score share (n/a under 4 battles)."""
+    pts = [(1000 * float(r["theirSkips"]) / f(r, "turns"), 100 * f(r, "score") / (f(r, "score") + f(r, "theirScore")))
+           for r in rs if r.get("theirSkips", "") != "" and f(r, "turns") > 0]
+    if len(pts) < 4:
+        return "n/a"
+    x, y = zip(*pts)
+    sx, sy = st.pstdev(x), st.pstdev(y)
+    if sx == 0 or sy == 0:
+        return "n/a"
+    mx, my = st.mean(x), st.mean(y)
+    return f"{sum((a - mx) * (b - my) for a, b in pts) / len(pts) / (sx * sy):+.2f}"
+
+
 def table(rows, opponent=None):
     g = collections.defaultdict(list)
     for arm, opp, r in rows:
         if opponent is None or opp == opponent.replace(" ", "_"):
             g[(opp, arm)].append(r)
-    out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle |",
-           "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    out = ["| opponent | arm | battles | score share | rounds won | ticks a round | our hit rate | their hit rate | our skips a battle | their skips a battle | their skips per 1,000 ticks | r (their skips v our share) |",
+           "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for (opp, arm), rs in sorted(g.items()):
         share = st.mean(100 * f(r, "score") / (f(r, "score") + f(r, "theirScore")) for r in rs)
         won = st.mean(100 * f(r, "firsts") / f(r, "rounds") for r in rs)
         ticks = st.mean(f(r, "turns") / f(r, "rounds") for r in rs)
         out.append(f"| {opp} | {arm} | {len(rs)} | {share:.1f} | {won:.1f}% | {ticks:.0f} | {st.mean(f(r, 'ourHitRate') for r in rs):.3f} "
-                   f"| {st.mean(f(r, 'theirHitRate') for r in rs):.3f} | {st.mean(f(r, 'skippedTurns') for r in rs):.1f} |")
+                   f"| {st.mean(f(r, 'theirHitRate') for r in rs):.3f} | {st.mean(f(r, 'skippedTurns') for r in rs):.1f} "
+                   f"| {theirs(rs)} | {per1000(rs)} | {corr(rs)} |")
     return "\n".join(out)
 
 
