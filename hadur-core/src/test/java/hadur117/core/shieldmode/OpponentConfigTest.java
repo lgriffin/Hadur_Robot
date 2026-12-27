@@ -129,4 +129,14 @@ class OpponentConfigTest {
         assertFalse(l.matches("a.B 1.0"), "not a shield entry");
         assertFalse(l.powerCap("a.B 1.0") || l.gunMix("a.B 1.0"), "the older lines are not touched");
     }
+
+    @Test
+    @DisplayName("PLAN-1: mov.plan-h and mov.plan-start parse, and are absent unless the line sets them")
+    void planKnobs() {
+        OpponentConfig c = OpponentConfig.parse("mov.ref=1,mov.plan-h=2.5,mov.plan-start=0");
+        assertEquals(2.5, c.get(Knob.MOV_PLAN_H, 0), 1e-9);
+        assertEquals(0, c.get(Knob.MOV_PLAN_START, 1));
+        assertFalse(OpponentConfig.parse("mov.ref=1").has(Knob.MOV_PLAN_H));
+        assertEquals(1, OpponentConfig.parse("mov.plan-race=1,mov.plan-h=2").get(Knob.MOV_PLAN_RACE, 0));
+    }
 }
