@@ -209,7 +209,7 @@ class ShadowAvoidanceTest {
     }
 
     @Test
-    @Tag("GUN-53")
+    @Tag("GUN-54")
     @DisplayName("the danger peak's covering angle replaces or joins the evenly spaced ones, and without a peak nothing changes")
     void coverPickAimsAtThePeak() {
         Wave w = wave();

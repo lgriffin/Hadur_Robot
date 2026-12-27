@@ -1226,7 +1226,7 @@ public class MoveController {
     private static final int FORENSICS_CACHE = -1;
 
     /**
-     * GUN-53: the firing angle inside {@code [low, high]} where the danger views score the wave highest, the
+     * GUN-54: the firing angle inside {@code [low, high]} where the danger views score the wave highest, the
      * most likely aim of the enemy's gun among the angles that would hit us at the plan's place. The interval
      * is cut into {@code samples} equal parts, each read as the views read a footprint of its width.
      *

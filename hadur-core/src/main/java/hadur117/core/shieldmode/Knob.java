@@ -223,7 +223,7 @@ public enum Knob {
     GUN_COVER_KEEP("gun.cover-keep", 0, 1, false),
     /** GUN-37: the heaviest bullet power that gets covering angles (0 unless set: any). */
     GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
-    /** GUN-53: 1 aims the covering angle at the danger peak of each published interval in place of the evenly spaced ones, 2 adds it to them (0 unless set: the evenly spaced ones). */
+    /** GUN-54: 1 aims the covering angle at the danger peak of each published interval in place of the evenly spaced ones, 2 adds it to them (0 unless set: the evenly spaced ones). */
     GUN_COVER_PICK("gun.cover-pick", 0, 2, true),
     /** GUN-38: the light power a planned shot may be swapped for when cover makes it worth more (0 unless set: off). */
     GUN_SWAP("gun.swap", 0, 1, false),
@@ -268,6 +268,10 @@ public enum Knob {
     SHD_WILD_EXIT("shd.wild-exit", 1, 10, true),
     /** SHIELD-55: the crossing shield leaves the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off when not set). */
     SHD_LATE_EXIT("shd.late-exit", 2, 100, true),
+    /** The shield leaves the battle once this many bullets that our shield shot missed have hit us while it was playing; the crossing shield has its own exits and does not count (off when not set). */
+    SHD_MISS_EXIT("shd.miss-exit", 1, 20, true),
+    /** SHIELD-65: no shield shot of the non-crossing plan carries more power than this (off when not set). */
+    SHD_CAP("shd.cap", 0.1, 3.0, false),
     /** SHIELD-55: the late-shot exit acts only up to this round (every round when not set). */
     SHD_LATE_BY("shd.late-by", 1, 34, true),
     /** SHIELD-56: the share of the enemy's shots, in percent, that must come 3 or more ticks after its gun was cool before shield mode fires as on a fire line (off when not set). */

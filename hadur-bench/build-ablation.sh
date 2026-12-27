@@ -225,7 +225,8 @@
 #   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
 #   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.
 #   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
-#   tmpoolgf (team only) TMODE-81: OgiTeam's table entry gets the pooled guess-factor gun (POOL_GF_ON). Suffix pg.
+#   tmpoolgf (team only) TMODE-81: OgiTeam's table entry gets the pooled guess-factor gun (POOL_GF_ON; on in master now, so a no-op there). Suffix pg.
+#   tmnopoolgf (team only) TMODE-81 off: OgiTeam's table entry without the pooled guess-factor gun. Suffix np.
 #   tmpause (team only) TMODE-82: OgiTeam's table entry gets a pause pulse, the drive held to 2 px a tick for 6 of every 16 ticks (PAUSE_ON). Suffix pz.
 #   tmheavy (team only) TMODE-85: the five leading teams' dodge weighs wave damage 6 against its risk scale, not 3 (HEAVY_ON). Suffix hv.
 #   tmslow (team only) TMODE-83: OgiTeam's dodge also prices each candidate drive at 2 px a tick, its wave damage at 0.7, and drives slowly when that scores lowest (SLOW_ON). Suffix sl.
@@ -685,6 +686,19 @@ for a in "${list[@]}"; do
             if [[ "$a" == tpow ]]; then raise="3.0"; version="${version}tw"; else raise="power + 1.0"; version="${version}tb"; fi
             edit "$fgun" "if (power <= 0) continue;" \
                 "if (power <= 0) continue; if (teamPower && energy >= 30) power = Math.min(Math.min(3.0, $raise), MeleeEnergyPolicy.killPower(e.energy));"
+            ;;
+        grecallaim)
+            # NG-2: the learned recall density blended into the main and anti-surfer aim in a duel.
+            version="${version}ra"
+            edit "$src/hadur-core/src/main/java/$pkg/core/gun/GunController.java" \
+                "public static final boolean RECALL_AIM = false;" "public static final boolean RECALL_AIM = true;"
+            ;;
+        gsincein)
+            # GUN-50: our real shots since our last hit as a thirteenth anti-surfer attribute.
+            version="${version}hx"
+            edit "$src/hadur-core/src/main/java/$pkg/core/gun/AntiSurferFormula.java" \
+                "public static final boolean SINCE_HIT_INPUT = false;" \
+                "public static final boolean SINCE_HIT_INPUT = true;"
             ;;
         gtol)
             version="${version}gt"
@@ -1186,6 +1200,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             else
                 version="${version}fa"
             fi ;;
+        raceauto)
+            # POW-35 (docs/requirements/duel.md): in a 1v1 the energy race of POW-17 starts by itself from round 3, once
+            # 40 of our shots have resolved and fewer than 1 in 8 hit. Off on master. Suffix rg.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final boolean AUTO_RACE = false;" "public static final boolean AUTO_RACE = true;"
+            version="${version}rg" ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
@@ -1641,7 +1661,12 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         tmpoolgf)
             # TMODE-81: the pooled guess-factor gun against OgiTeam. Suffix pg.
             version="${version}pg"
-            edit "$modes" "public static final boolean POOL_GF_ON = false;" "public static final boolean POOL_GF_ON = true;"
+            edit_or_on "$modes" "public static final boolean POOL_GF_ON = false;" "public static final boolean POOL_GF_ON = true;"
+            ;;
+        tmnopoolgf)
+            # TMODE-81 off: OgiTeam's table entry without the pooled guess-factor gun. Suffix np.
+            version="${version}np"
+            edit "$modes" "public static final boolean POOL_GF_ON = true;" "public static final boolean POOL_GF_ON = false;"
             ;;
         tmpause)
             version="${version}pz"
@@ -1726,7 +1751,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmpoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

@@ -486,6 +486,11 @@ public final class ShieldMode {
     private static final int LATE_EXIT_WINDOW = 11;
     /** SHIELD-55: the battle's late enemy shots so far. */
     private int lateShots;
+    /** shd.miss-exit: hits taken from a bullet our shield shot missed, and the count that leaves the battle. */
+    private int missExit;
+    private int missHits;
+    /** SHIELD-65: the cap on a shield shot's power, 0 when off. */
+    private double capPower;
     /** SHIELD-58: ticks before the enemy's gun is cool from which, with no plan, the gun waits on the line to the enemy (0: off). */
     private int preAim;
     /** SHIELD-59: attack shots only on the idle path (a config line sets it). */
@@ -791,6 +796,9 @@ public final class ShieldMode {
             wildRounds = 0;
             lateExit = cross ? (int) cfg.get(Knob.SHD_LATE_EXIT, 0) : 0;
             lateShots = 0;
+            missExit = onList ? (int) cfg.get(Knob.SHD_MISS_EXIT, 0) : 0;
+            missHits = 0;
+            capPower = onList ? cfg.get(Knob.SHD_CAP, 0) : 0; // SHIELD-65
             fireLate = onList ? cfg.get(Knob.SHD_FIRE_LATE, FIRE_LATE_DEFAULT) : 0; // never on an opponent on trial
             fireLateShots = 0;
             fireLateCount = 0;
@@ -1048,6 +1056,10 @@ public final class ShieldMode {
         }
         if (!battleOff && design.stay && budget.taken() > stayDamage) {
             leaveBattle(time, "damage");
+            return;
+        }
+        if (missExit > 0 && !battleOff && wasActive && w != null && w.shieldFired && ++missHits >= missExit) {
+            leaveBattle(time, "miss");
             return;
         }
         if (!active()) return;
@@ -1734,6 +1746,12 @@ public final class ShieldMode {
             maxPower = Math.max(maxPower, Math.min(floorPower, s.energy - 0.1));
             minPower = floorPower;
             if (maxPower < floorPower) return null;
+        }
+        // SHIELD-65: the cap binds last, so neither the ratio nor the floor lifts a shot over it, and
+        // it never lifts a plan the energy rules already refused.
+        if (capPower > 0) {
+            maxPower = Math.min(maxPower, capPower);
+            minPower = Math.min(minPower, maxPower);
         }
         if (maxPower < 0.1) return null;
         Plan best = null;

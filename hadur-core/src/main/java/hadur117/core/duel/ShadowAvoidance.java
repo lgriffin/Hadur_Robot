@@ -119,12 +119,12 @@ final class ShadowAvoidance implements ShadowValue {
         return coverMaxPower;
     }
 
-    /** GUN-53: 0 for the evenly spaced covering angles, 1 for the interval's danger peak alone, 2 for both. */
+    /** GUN-54: 0 for the evenly spaced covering angles, 1 for the interval's danger peak alone, 2 for both. */
     private int pick;
     private java.util.function.ToDoubleFunction<PlanInterval> peak;
 
     /**
-     * GUN-53: sets whether a covering angle is aimed at where the enemy's gun most likely fired within each interval.
+     * GUN-54: sets whether a covering angle is aimed at where the enemy's gun most likely fired within each interval.
      *
      * @param mode 0 for the evenly spaced angles only (the default), 1 for the peak's angle in their place, 2 for the
      *     peak's angle as well as theirs

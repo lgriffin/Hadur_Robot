@@ -2618,6 +2618,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ebo.Sparse 0.02", // +2.1
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oog.nano.SavantWS 0.1", // +0.8
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 velas.Beta_2_0 2.0", // +0.7
+            // pc-lines-zo (BENCH-599, PR #2876): the aim pair with the ported power on three robots at 79 to 85; 24 PC seeds over master and its A/A copy. Aspid holds on both (95% low end +0.16 and +0.80); Helios and Gadsky do not and get no line.
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 apv.Aspid 1.7", // +2.7
         };
     }
 }
