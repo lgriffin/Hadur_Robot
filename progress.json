@@ -1,0 +1,22 @@
+{
+ "plan": "pc-team-ds",
+ "updated": 1798365423.9103396,
+ "steps": {
+  "tsprep": {
+   "status": "pending"
+  },
+  "tstd": {
+   "status": "pending"
+  },
+  "tsaa": {
+   "status": "pending"
+  },
+  "tsgate": {
+   "status": "pending"
+  },
+  "tspr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
