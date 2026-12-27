@@ -418,7 +418,9 @@ public final class DuelController {
      * the shield has left the battle (a shield that is only off for a round leaves the body to this duel's own drive).
      */
     private boolean refLive() {
-        return refOn && !baitOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
+        boolean live = refOn && !baitOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
+        if (live) planPlayed = true;
+        return live;
     }
 
     /**
@@ -573,8 +575,19 @@ public final class DuelController {
         return enemiesTotal <= 1 || teamEndOn;
     }
 
+    /**
+     * PLAN-1: how the round that ended was decided, told before {@link #roundEnded(long, boolean)}.
+     *
+     * @param draw whether both robots went down on the same tick
+     */
+    public void roundDecided(boolean draw) {
+        lastRoundDraw = draw;
+    }
+
     /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
     public void dropRefDrive() {
+        // PLAN-1: another exit (the damage hand-back, a fault) took the line's plan away: the count has nothing to watch.
+        if (!planRace) planOnLine = false;
         refOn = false;
         refYieldBattle = false;
         refAimOn = false;
@@ -716,7 +729,12 @@ public final class DuelController {
                 }
             }
         }
-        if (planSwitch != null && round >= 1 && planSwitch.update(lastRoundWon)) {
+        // PLAN-1: a round counts only if the plan being watched played in it and it was not a draw; with the line's
+        // plan gone by another exit (and no entry waiting) there is nothing left to watch.
+        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && (planPlayed || !planOnLine)
+                && (planRace || planOnLine || planLineFlags != null);
+        planPlayed = false;
+        if (planCounts && planSwitch.update(lastRoundWon)) {
             if (planOnLine) {
                 if (planRace) racePower = false;
                 else dropRefDrive();
@@ -992,6 +1010,7 @@ public final class DuelController {
         double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace
             ? race.choose(in.energy(), e.energy()) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
+        if (raceOn) planPlayed = true;
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
@@ -1788,6 +1807,10 @@ public final class DuelController {
     private boolean[] planLineFlags;
     /** PLAN-1: whether the round just ended was won. */
     private boolean lastRoundWon;
+    /** PLAN-1: whether the round just ended was a draw, which is neither a win nor a loss for the count. */
+    private boolean lastRoundDraw;
+    /** PLAN-1: whether the line's plan played at least one tick of the round now running. */
+    private boolean planPlayed;
     /** REF-19: {@code mov.ref-yield=2}: the reference drive plays only after the shield's battle exit. */
     private boolean refYieldBattle;
     /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
