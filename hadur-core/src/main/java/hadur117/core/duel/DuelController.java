@@ -2550,6 +2550,9 @@ public final class DuelController {
         shadowAvoidance.setCover((int) c.get(Knob.GUN_COVER, 0));
         shadowAvoidance.setCoverTrade(c.get(Knob.GUN_COVER_W, 1), c.get(Knob.GUN_COVER_KEEP, 0));
         shadowAvoidance.setCoverMaxPower(c.get(Knob.GUN_COVER_PMAX, 0));
+        // GUN-54: off (0) unless the line sets it.
+        shadowAvoidance.setCoverPick((int) c.get(Knob.GUN_COVER_PICK, 0),
+            p -> moveController.dangerPeak(p.wave, p.low, p.high, 7));
         swapPower = c.get(Knob.GUN_SWAP, 0);
         swapMin = c.get(Knob.GUN_SWAP_MIN, 1.0);
         swapMargin = c.get(Knob.GUN_SWAP_MARGIN, 1.0);
