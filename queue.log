@@ -9,3 +9,10 @@
 19:04:42 start scan
 19:04:42 watching scan: 4 stop rule(s)
 19:18:51 progress scan: 586/1728 (34%) battles, 2487/h, ETA 28 min, 0 failed, skips 13.3/battle (last 100), aa +0.47, s1 -0.55, s2 -1.74, s3 -1.83, s4 -2.02, s5 -1.94, s6 -3.27, s7 -3.12
+19:49:09 progress scan: 1725/1728 (100%) battles, 2262/h, ETA 0 min, 0 failed, skips 12.9/battle (last 100), aa +0.05, s1 -0.66, s2 -1.46, s3 -2.02, s4 -1.97, s5 -1.96, s6 -3.33, s7 -3.29
+19:50:23 scan exit=0 in 2741 s
+19:50:23 start read
+19:50:24 read exit=0 in 0 s
+19:50:24 start pr
+19:50:30 pr exit=0 in 5 s
+19:50:30 ALLDONE

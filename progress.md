@@ -1,12 +1,12 @@
 # Queue pc-matrix-shield: progress
 
-Updated 2026-12-27 19:42:05 PC time (19:42 UTC), runner pid 40048.
+Updated 2026-12-27 19:50:30 PC time (19:50 UTC), runner pid 40048.
 
 - `prep` done, exit 0 in 7 min
 - `livematch` done, exit 0 in 16 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 46 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,39 +34,36 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**1487 of 1728 battles** (86%), 0 failed. Running 37 min, 2346 battles/h, about 6 min left (ends ~19:48 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.8 overall, first 100 14.3, last 100 14.0; engine disables 12.
+**1728 of 1728 battles** (100%), 0 failed. Running 46 min, 2182 battles/h, about 0 min left (ends ~19:50 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.8 overall, first 100 14.3, last 100 12.8; engine disables 12.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 165 | 0 | 94.41 | - | - | - | 13.8 |
-| aa | 165 | 0 | 94.32 | -0.10 (24 robots) | ±0.56 | -0.96 .. +0.76 | 14.2 |
-| s1 | 165 | 0 | 93.77 | -0.60 (24 robots) | ±0.63 | -1.56 .. +0.37 | 13.7 |
-| s2 | 164 | 0 | 92.81 | -1.56 (24 robots) | ±1.44 | -3.76 .. +0.64 | 14.3 |
-| s3 | 167 | 0 | 92.35 | -2.01 (24 robots) | ±1.61 | -4.48 .. +0.45 | 13.8 |
-| s4 | 166 | 0 | 92.41 | -1.96 (24 robots) | ±1.49 | -4.23 .. +0.32 | 13.9 |
-| s5 | 165 | 0 | 92.45 | -1.92 (24 robots) | ±1.32 | -3.94 .. +0.11 | 13.4 |
-| s6 | 164 | 0 | 91.10 | -3.27 (24 robots) | ±1.73 | -5.92 .. -0.61 | 13.4 |
-| s7 | 166 | 0 | 91.13 | -3.24 (24 robots) | ±1.99 | -6.28 .. -0.20 | 14.2 |
+| c | 192 | 0 | 94.41 | - | - | - | 13.7 |
+| aa | 192 | 0 | 94.45 | +0.05 (24 robots) | ±0.59 | -0.85 .. +0.94 | 14.0 |
+| s1 | 192 | 0 | 93.77 | -0.66 (24 robots) | ±0.59 | -1.57 .. +0.25 | 13.7 |
+| s2 | 192 | 0 | 92.97 | -1.46 (24 robots) | ±1.38 | -3.56 .. +0.65 | 14.1 |
+| s3 | 192 | 0 | 92.41 | -2.02 (24 robots) | ±1.59 | -4.45 .. +0.42 | 13.7 |
+| s4 | 192 | 0 | 92.46 | -1.97 (24 robots) | ±1.42 | -4.15 .. +0.20 | 13.8 |
+| s5 | 192 | 0 | 92.47 | -1.96 (24 robots) | ±1.35 | -4.02 .. +0.11 | 13.4 |
+| s6 | 192 | 0 | 91.10 | -3.33 (24 robots) | ±1.68 | -5.89 .. -0.76 | 13.3 |
+| s7 | 192 | 0 | 91.14 | -3.29 (24 robots) | ±1.94 | -6.26 .. -0.33 | 14.1 |
 
 APS = mean difference over the robots read x 24 panel robots / 24 pairings.
-A/A: aa - c -0.10 pts over 24 robots; 1% band ±0.91 (inside).
+A/A: aa - c +0.05 pts over 24 robots; 1% band ±0.84 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1487 |
+| `fails 30` | halt | ok | 0 failed of 1728 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24` | halt | ok | 14.1 a battle over the last 24 (first 24: 15.3) |
+| `skips 60 over 24` | halt | ok | 10.4 a battle over the last 24 (first 24: 15.3) |
 | `stall 45m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 241 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-18:41:32 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-18:41:32 start prep
-18:41:35 progress pushed to origin claude/pc-matrix-shield-progress (every 15 min)
 18:48:18 prep exit=0 in 405 s
 18:48:18 start livematch
 18:48:18 watching livematch: 3 stop rule(s)
@@ -75,4 +72,11 @@ Stopping now would leave 241 battles unrun (about 6 min); every battle already f
 19:04:42 start scan
 19:04:42 watching scan: 4 stop rule(s)
 19:18:51 progress scan: 586/1728 (34%) battles, 2487/h, ETA 28 min, 0 failed, skips 13.3/battle (last 100), aa +0.47, s1 -0.55, s2 -1.74, s3 -1.83, s4 -2.02, s5 -1.94, s6 -3.27, s7 -3.12
+19:49:09 progress scan: 1725/1728 (100%) battles, 2262/h, ETA 0 min, 0 failed, skips 12.9/battle (last 100), aa +0.05, s1 -0.66, s2 -1.46, s3 -2.02, s4 -1.97, s5 -1.96, s6 -3.33, s7 -3.29
+19:50:23 scan exit=0 in 2741 s
+19:50:23 start read
+19:50:24 read exit=0 in 0 s
+19:50:24 start pr
+19:50:30 pr exit=0 in 5 s
+19:50:30 ALLDONE
 ```
