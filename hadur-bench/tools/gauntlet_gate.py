@@ -114,7 +114,7 @@ def main(argv):
     lines = ["# Gauntlet read (BENCH-610)", "",
              "Share = score share a battle, paired by seed; interval 90% (one-sided 95% t); low end = mean - t x se.",
              "Skips are the mean over every finished battle of the arm; battles with 150+ skips are left out of the share pairing and counted below.", "",
-             "| Opponent | n | control | A/A | controller | v control | low | v A/A | low | plain line v controller | skips c / aa / ctl |",
+             "| Opponent | n | control | A/A | controller | v control | low | v A/A | low | plain line v controller | skips c / aa / ctl (plain lines) |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     verdict = {}
     for o in opps:
@@ -127,10 +127,12 @@ def main(argv):
                 plain.append("%s %+.1f (n %d)" % (nm, m3, n3))
         ok = l1 > 0 and l2 > 0   # nan (a missing version) compares False, so it fails its family
         verdict.setdefault(family(o), []).append((o, ok))
-        lines.append("| %s | %d | %.1f | %.1f | %.1f | %+.1f | %+.1f | %+.1f | %+.1f | %s | %.0f / %.0f / %.0f |" % (
+        lines.append("| %s | %d | %.1f | %.1f | %.1f | %+.1f | %+.1f | %+.1f | %+.1f | %s | %.0f / %.0f / %.0f%s |" % (
             o, min(n1, n2), mean(arms["control"], o, 0), mean(arms["aa"], o, 0), mean(arms["controller"], o, 0),
             m1, l1, m2, l2, "; ".join(plain) or "-", skip_mean(cuts["control"], o), skip_mean(cuts["aa"], o),
-            skip_mean(cuts["controller"], o)))
+            skip_mean(cuts["controller"], o), "".join(
+                " (%s %s)" % (nm, "%.0f" % skip_mean(cuts[nm], o) if any(k != "dropped" and k[0] == o for k in cuts[nm]) else "-")
+                for nm in names)))
     lines += ["", "Battles left out for 150+ skipped turns: " + ", ".join(
         "%s %d" % (n, c.get("dropped", 0)) for n, c in cuts.items()), ""]
     lines += ["| Family | Versions | Pass (controller low end over control and A/A above 0 on every version) |", "|---|---|---|"]

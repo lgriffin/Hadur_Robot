@@ -57,6 +57,13 @@ class GauntletGateTest(unittest.TestCase):
         self.assertIn("100 / 100 / 200", text)
         self.assertIn("controller 2", text)
 
+    def test_plain_line_skips_are_in_the_table(self):
+        c, ctl, plain = ({("a.Nv_1.8", s): v for s in (1, 2, 3)} for v in (40, 60, 55))
+        out = os.path.join(tempfile.mkdtemp(), "g.md")
+        pdir = self.run_dir(plain, skips=77)
+        gauntlet_gate.main([out, self.run_dir(c), self.run_dir(c), self.run_dir(ctl), pdir])
+        self.assertIn("5 / 5 / 5 (%s 77) |" % os.path.basename(pdir), open(out).read())
+
     def test_failed_and_skipped_battles_are_left_out(self):
         d = self.run_dir({("a.Nv_1.8", 1): 50}, skips=150)
         self.assertEqual({}, gauntlet_gate.battles(d))
