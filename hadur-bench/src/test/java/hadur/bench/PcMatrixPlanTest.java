@@ -103,4 +103,13 @@ class PcMatrixPlanTest {
             assertTrue(cfg.stream().anyMatch(c -> c.endsWith(" " + bare) && c.startsWith("mov.ref-aim=0,gun.cover=3,gun.cover-keep=0.5 ")), "config line for " + bare);
         }
     }
+
+    @Test
+    @Tag("BENCH-611")
+    @DisplayName("cloud script pins the live turn time by default; reports name another value; the matrix read refuses loaded arms; host_level prints the level table")
+    void liveTurnTimeByDefault() throws IOException {
+        assertTrue(read("bench-top20.sh").contains("CPU_CONSTANT=\"live\""));
+        assertTrue(read("tools/matrix.py").contains("--max-skips") && read("tools/matrix.py").contains("--allow-skips"));
+        assertTrue(read("tools/host_level.py").contains("our skipped turns a battle"));
+    }
 }

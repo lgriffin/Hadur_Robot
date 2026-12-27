@@ -99,8 +99,11 @@ class BenchTest {
     @Tag("BENCH-12")
     @DisplayName("a pinned CPU constant is named in the report even when the main home never held it")
     void pinnedCpuConstantIsNamed() {
-        assertEquals("robocode.cpu.constant=123 (pinned with --cpu-constant)", Bench.cpuConstantLine(" 123 ", "unknown"));
-        assertEquals("robocode.cpu.constant=77", Bench.cpuConstantLine(null, "robocode.cpu.constant=77"));
+        assertEquals("robocode.cpu.constant=123 (pinned with --cpu-constant)" + Bench.OFF_LIVE, Bench.cpuConstantLine(" 123 ", "unknown"));
+        assertEquals("robocode.cpu.constant=77" + Bench.OFF_LIVE, Bench.cpuConstantLine(null, "robocode.cpu.constant=77"));
+        assertEquals("robocode.cpu.constant=3272413 (pinned with --cpu-constant)", Bench.cpuConstantLine("3272413", "unknown"));
+        assertEquals("robocode.cpu.constant=3272413", Bench.cpuConstantLine(null, "robocode.cpu.constant=3272413"));
+        assertTrue(Bench.OFF_LIVE.contains("NOT the live turn time (3272413)"));
     }
 
     @Test
