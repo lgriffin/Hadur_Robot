@@ -227,6 +227,7 @@
 #   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
 #   tmpoolgf (team only) TMODE-81: OgiTeam's table entry gets the pooled guess-factor gun (POOL_GF_ON). Suffix pg.
 #   tmpause (team only) TMODE-82: OgiTeam's table entry gets a pause pulse, the drive held to 2 px a tick for 6 of every 16 ticks (PAUSE_ON). Suffix pz.
+#   tmslow (team only) TMODE-83: OgiTeam's dodge also prices each candidate drive at 2 px a tick, its wave damage at 0.7, and drives slowly when that scores lowest (SLOW_ON). Suffix sl.
 #   tmcalib (team only) TMODE-76: the calibrated shot profile in the team dodge against the six learner teams' member classes. Suffix ca.
 #   tmform (team only) BENCH-561: DODGE in the table entries of NightmareTeam's droid and of ImpactTeam, and fitted aims
 #         (TMODE-50) for the member classes of NightmareTeam, ImpactTeam, TeamDeathTeam and ConceptATeam. Suffix fm.
@@ -1644,6 +1645,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
         tmpause)
             version="${version}pz"
             edit "$modes" "public static final boolean PAUSE_ON = false;" "public static final boolean PAUSE_ON = true;"
+            ;;
+        tmslow)
+            version="${version}sl"
+            edit "$modes" "public static final boolean SLOW_ON = false;" "public static final boolean SLOW_ON = true;"
             ;;
         tmcalib)
             # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
