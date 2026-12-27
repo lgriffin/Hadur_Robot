@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** PLAN-1: a line's plan changes once on lost rounds; draws, unplayed rounds and a plan another exit dropped do not count. */
+/** PLAN-1: a line's plan changes (twice at most) on lost rounds; draws, unplayed rounds and a plan another exit dropped do not count. */
 class PlanSeamTest {
 
     private static final String LINE = "config: mov.ref=1,mov.plan-h=1.5 a.B";
@@ -141,5 +141,15 @@ class PlanSeamTest {
             if (racing(own)) entered = r;
         }
         assertTrue(entered > 0 && entered <= 4, "entered the race at round " + entered);
+    }
+
+    @Test
+    @Tag("PLAN-1")
+    @DisplayName("a line with mov.plan-race plays the race power alone, even when it also sets mov.ref")
+    void racePlanDoesNotRunTheReferenceDrive() {
+        HadurCore core = start(List.of("config: mov.ref=1,mov.plan-race=1,mov.plan-h=1.5 a.B"));
+        round(core, 0, "win");
+        assertTrue(racing(core), "race power plays");
+        assertFalse(core.duel().refDrive(), "the reference drive does not run beside it");
     }
 }

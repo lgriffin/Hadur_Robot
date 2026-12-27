@@ -55,7 +55,7 @@ public enum Knob {
     MOV_REF("mov.ref", 0, 1, true),
     /** REF-31: with {@code mov.ref}, the damage a round (mean of the last three rounds) at which the reference drive hands the body and gun back to this duel's own drive for the rest of the battle (0 off; a duel only, a team survivor never hands back). */
     MOV_REF_BAIL("mov.ref-bail", 0, 100, true),
-    /** PLAN-1: with {@code mov.ref}, the running-count threshold on round results at which the duel changes plan once (0 off). While the plan being played wins its rounds the count stays near zero; it grows with lost rounds and the plan changes when it reaches this value. */
+    /** PLAN-1: with {@code mov.ref}, the running-count threshold on round results at which the duel changes plan, twice at most (0 off). While the plan being played wins its rounds the count stays near zero; it grows with lost rounds and the plan changes when it reaches this value. */
     MOV_PLAN_H("mov.plan-h", 0, 10, false),
     /** PLAN-1: with {@code mov.plan-h}, 1 (as set when absent) starts on the line's plan and leaves it on lost rounds; 0 starts on the duel's own drive and enters the line's plan on lost rounds. */
     MOV_PLAN_START("mov.plan-start", 0, 1, true),
