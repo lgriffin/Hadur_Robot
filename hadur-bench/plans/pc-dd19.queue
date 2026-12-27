@@ -14,7 +14,7 @@
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles (the dead-arm rule needs a multi-arm step, so the single-arm runs omit it), 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
 # Baseline: prep builds every jar from the pinned commit BASE (master when the pc-gauntlet card was written), not from the master of the day, so a line banked on master
 #   later (the hand-back, the race line) cannot move the master and A/A arms. The queue's own files are read from the same commit.
-#   Prep leaves the worktree at that commit: resume a stopped run from it as it is (no git checkout master or git pull in between); a fresh run starts from the pull and prep moves it.
+#   Every step checks the commit out again before it runs, so a run resumed after a git pull still reads the panels and tools of that commit.
 # Start it once the PC is free (PowerShell):
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd19 --fresh
@@ -29,43 +29,43 @@ set ALERT = lgriffin
 
 prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && git checkout -q ${BASE} && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/dd19-bail.cfg CONFIG_SUFFIX=po bash ./build-ablation.sh cfglist && cp bisect/hadur117.Hadur_${V}po.jar bisect/keep-po.jar && CONFIG=plans/dd19-bailcap.cfg CONFIG_SUFFIX=pc bash ./build-ablation.sh cfglist && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-co.jar && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-ca.jar && python3 tools/plain_name.py bisect/keep-po.jar bisect/plain-po.jar ${V} && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}pc.jar bisect/plain-pc.jar ${V} && ./fetch-opponents.sh --set panel-dd19.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && test -f opponents/fnh.mega.DumDum_1.9.jar && python3 -c "import hashlib,sys; sys.exit(0 if hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86' else 1)" && mvn -q compile
 
-livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-dd19-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dd19-livematch.md
+livematch | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-dd19-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dd19-livematch.md
   after: prep
   watch: field=1217
   stop: fails 30
   stop: dead 8
   stop: stall 30m
 
-c | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-co.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-c --label pc-dd19-c --shuffle-jobs
+c | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-co.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-c --label pc-dd19-c --shuffle-jobs
   after: livematch
   watch: field=1217
   stop: fails 30
   stop: skips 60 over 24
   stop: stall 30m
 
-aa | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ca.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-aa --label pc-dd19-aa --shuffle-jobs
+aa | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ca.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-aa --label pc-dd19-aa --shuffle-jobs
   after: c
   watch: field=1217
   stop: fails 30
   stop: skips 60 over 24
   stop: stall 30m
 
-po | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-po.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-po --label pc-dd19-po --shuffle-jobs
+po | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-po.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-po --label pc-dd19-po --shuffle-jobs
   after: aa
   watch: field=1217
   stop: fails 30
   stop: skips 60 over 24
   stop: stall 30m
 
-pc | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-pc.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-pc --label pc-dd19-pc --shuffle-jobs
+pc | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-pc.jar --robot "hadur117.Hadur ${V}" --set panel-dd19.txt --seeds 36 --seed-base 4460000 --out ${W}-pc --label pc-dd19-pc --shuffle-jobs
   after: po
   watch: field=1217
   stop: fails 30
   stop: skips 60 over 24
   stop: stall 30m
 
-gate | python3 tools/plain_gate.py ${OUT}/pc-dd19-gate.md ${W}-c ${W}-aa ${W}-po ${W}-pc
+gate | git checkout -q ${BASE} && python3 tools/plain_gate.py ${OUT}/pc-dd19-gate.md ${W}-c ${W}-aa ${W}-po ${W}-pc
   after: pc
 
-pr | bash tools/open_results_pr.sh claude/pc-dd19-results "1v1 DumDum 1.9: reference pair with a hand-back, cap 0.5 and 1.0, 36 fresh PC seeds" ${OUT}/pc-dd19-livematch.md ${OUT}/pc-dd19-gate.md ${OUT}/*_pc-dd19-*.md
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-dd19-results "1v1 DumDum 1.9: reference pair with a hand-back, cap 0.5 and 1.0, 36 fresh PC seeds" ${OUT}/pc-dd19-livematch.md ${OUT}/pc-dd19-gate.md ${OUT}/*_pc-dd19-*.md
   after: gate
