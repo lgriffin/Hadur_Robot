@@ -1226,6 +1226,43 @@ public class MoveController {
     private static final int FORENSICS_CACHE = -1;
 
     /**
+     * GUN-53: the firing angle inside {@code [low, high]} where the danger views score the wave highest, the
+     * most likely aim of the enemy's gun among the angles that would hit us at the plan's place. The interval
+     * is cut into {@code samples} equal parts, each read as the views read a footprint of its width.
+     *
+     * @param w the enemy wave
+     * @param low the interval's low end, absolute radians from the wave's source
+     * @param high the interval's high end, radians
+     * @param samples the parts the interval is cut into (at least 2)
+     * @return the centre of the highest-scoring part, or NaN when the views give no part a higher score than the rest
+     */
+    public double dangerPeak(Wave w, double low, double high, int samples) {
+        if (!(high > low) || samples < 2) return Double.NaN;
+        double width = (high - low) / samples;
+        double floor = headOnFloor;
+        headOnFloor = 0;
+        try {
+            double best = Double.NEGATIVE_INFINITY;
+            double least = Double.POSITIVE_INFINITY;
+            double at = Double.NaN;
+            for (int i = 0; i < samples; i++) {
+                double centre = low + (i + 0.5) * width;
+                double score = getDangerScore(w, new Wave.Intersection(centre, width / 2), FORENSICS_CACHE);
+                if (score > best) {
+                    best = score;
+                    at = centre;
+                }
+                least = Math.min(least, score);
+            }
+            return best > least ? at : Double.NaN;
+        } finally {
+            headOnFloor = floor;
+            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
+            cacheOwners.remove(FORENSICS_CACHE);
+        }
+    }
+
+    /**
      * MOVE-9: how the danger views rate the angle a bullet came from, as the share of the
      * wave's guess factors in [-1, 1] ({@link HitForensics#SAMPLES} of them) they score less
      * dangerous. Call it before {@link #logBulletHit} so the hit itself does not teach the

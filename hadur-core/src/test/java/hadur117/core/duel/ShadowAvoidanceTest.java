@@ -209,6 +209,33 @@ class ShadowAvoidanceTest {
     }
 
     @Test
+    @Tag("GUN-53")
+    @DisplayName("the danger peak's covering angle replaces or joins the evenly spaced ones, and without a peak nothing changes")
+    void coverPickAimsAtThePeak() {
+        Wave w = wave();
+        Point2D.Double from = new Point2D.Double(330, 120);
+        PlanInterval p = interval(w, 0.2);
+        ShadowAvoidance s = new ShadowAvoidance(800, 600).prepare(List.of(p), from, 33);
+        s.setCover(3);
+        double[] even = s.coverAngles(1.95);
+        double peak = p.low + 0.8 * (p.high - p.low);
+        s.setCoverPick(1, x -> peak);
+        double[] only = s.coverAngles(1.95);
+        assertEquals(1, only.length, "the peak alone");
+        s.setCoverPick(2, x -> peak);
+        double[] both = s.coverAngles(1.95);
+        assertEquals(4, both.length, "the peak and the evenly spaced angles");
+        assertEquals(only[0], both[0], 1e-12);
+        for (int i = 0; i < 3; i++) assertEquals(even[i], both[i + 1], 1e-12);
+        s.setCoverPick(1, x -> Double.NaN);
+        assertEquals(3, s.coverAngles(1.95).length, "no peak: the evenly spaced angles");
+        s.setCoverPick(0, x -> peak);
+        assertEquals(3, s.coverAngles(1.95).length, "off");
+        s.setCoverPick(1, null);
+        assertEquals(3, s.coverAngles(1.95).length, "no finder: off");
+    }
+
+    @Test
     @Tag("GUN-37")
     @DisplayName("an enemy bullet that cannot be caught gives no covering angle")
     void noCoverForABulletFlyingAway() {
