@@ -2695,7 +2695,7 @@ public final class DuelController {
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         // PLAN-1: a line with mov.plan-h counts round results of the plan being played; on a long losing run the
         // battle changes plan, twice at most. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
-        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17) in place of the reference drive.
+        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17), played on top of the drive the line sets.
         planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
         planH = c.get(Knob.MOV_PLAN_H, 0);
         planSwitchesLeft = PLAN_SWITCHES;
@@ -2712,8 +2712,6 @@ public final class DuelController {
             dropRefDrive();
             planOnLine = false;
         }
-        // PLAN-1: the race plan stands in for the reference drive, so a line that also sets mov.ref does not run both.
-        if (planSwitch != null && planRace && refOn) dropRefDrive();
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);

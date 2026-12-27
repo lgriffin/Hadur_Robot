@@ -145,11 +145,14 @@ class PlanSeamTest {
 
     @Test
     @Tag("PLAN-1")
-    @DisplayName("a line with mov.plan-race plays the race power alone, even when it also sets mov.ref")
-    void racePlanDoesNotRunTheReferenceDrive() {
+    @DisplayName("a line with mov.plan-race plays the race power on top of the reference drive it also sets, and leaving the race keeps that drive")
+    void racePlanRidesOnTheReferenceDrive() {
         HadurCore core = start(List.of("config: mov.ref=1,mov.plan-race=1,mov.plan-h=1.5 a.B"));
         round(core, 0, "win");
         assertTrue(racing(core), "race power plays");
-        assertFalse(core.duel().refDrive(), "the reference drive does not run beside it");
+        assertTrue(core.duel().refDrive(), "the reference drive runs beside it");
+        for (int r = 1; r <= 8 && racing(core); r++) round(core, r, "loss");
+        assertFalse(racing(core), "left the race");
+        assertTrue(core.duel().refDrive(), "the drive stays after the race ends");
     }
 }
