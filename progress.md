@@ -1,6 +1,6 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-27 23:11:56 PC time (23:11 UTC), runner pid 49804.
+Updated 2026-12-27 23:27:02 PC time (23:27 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
@@ -61,13 +61,14 @@ Skipped turns a battle: 12.4 overall, first 100 13.0, last 100 12.2.
 
 ### ct
 
-**0 battles**, 0 failed. Running 6 min. Last battle 6 min ago.
+**24 battles**, 0 failed. Running 21 min, 69 battles/h. Last battle 5 min ago.
+Skipped turns a battle: 21.6 overall, first 24 21.6, last 24 21.6.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
-| `skips 150 over 24` | halt | waiting | 0 of 24 battles to read |
-| `stall 60m` | halt | ok | last battle 6 min ago |
+| `fails 30` | halt | ok | 0 failed of 24 |
+| `skips 150 over 24` | halt | ok | 21.6 a battle over the last 24 (first 24: 21.6) |
+| `stall 60m` | halt | ok | last battle 5 min ago |
 
 ### Queue log (last lines)
 
