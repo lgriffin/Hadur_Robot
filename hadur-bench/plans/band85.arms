@@ -1,0 +1,7 @@
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+pair | hadur117.Hadur 3.27.1bpair | bisect/hadur117.Hadur_3.27.1bpair.jar
+cov | hadur117.Hadur 3.27.1bcov | bisect/hadur117.Hadur_3.27.1bcov.jar
+cpk | hadur117.Hadur 3.27.1bcpk | bisect/hadur117.Hadur_3.27.1bcpk.jar
+flo | hadur117.Hadur 3.27.1bflo | bisect/hadur117.Hadur_3.27.1bflo.jar
+pcv | hadur117.Hadur 3.27.1bpcv | bisect/hadur117.Hadur_3.27.1bpcv.jar
