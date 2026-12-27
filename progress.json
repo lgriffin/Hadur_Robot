@@ -1,6 +1,6 @@
 {
  "plan": "pc-team-poolgf",
- "updated": 1798367221.0225317,
+ "updated": 1798367683.719852,
  "steps": {
   "tpprep": {
    "status": "done",
@@ -15,14 +15,22 @@
    "end": "2026-12-27T10:24:33"
   },
   "tpaa": {
-   "status": "running",
-   "start": "2026-12-27T10:24:33"
+   "status": "done",
+   "exit": 0,
+   "seconds": 604,
+   "end": "2026-12-27T10:34:38"
   },
   "tpgate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2026-12-27T10:34:38"
   },
   "tppr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 5,
+   "end": "2026-12-27T10:34:43"
   }
  },
  "watched": [
@@ -72,8 +80,8 @@
   {
    "step": "tpaa",
    "started": 1798367073.99111,
-   "updated": 1798367221.0139096,
-   "elapsed": 147.02279949188232,
+   "updated": 1798367678.0750966,
+   "elapsed": 604.0839865207672,
    "expected": 72,
    "panel": null,
    "field": null,
@@ -81,36 +89,36 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 12,
+   "battles": 72,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 293.8319780966028,
-   "eta": 735.1139974594117,
-   "fraction": 0.16666666666666666,
-   "last_battle_age": 34.18103647232056,
+   "rate": 429.079409127971,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 1.7038285732269287,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 12"
+     "detail": "0 failed of 72"
     },
     {
      "rule": "stall 30m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 1 min ago"
+     "detail": "last battle 0 min ago"
     },
     {
      "rule": "skips 60 over 200",
      "action": "halt",
      "state": "waiting",
-     "detail": "12 of 200 battles to read"
+     "detail": "72 of 200 battles to read"
     }
    ],
-   "skips_mean": 2.6666666666666665,
-   "skips_last100": 2.6666666666666665
+   "skips_mean": 2.4305555555555554,
+   "skips_last100": 2.4305555555555554
   }
  ]
 }

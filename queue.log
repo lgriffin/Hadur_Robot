@@ -8,3 +8,9 @@
 10:24:33 tppg exit=0 in 618 s
 10:24:33 start tpaa
 10:24:33 watching tpaa: 3 stop rule(s)
+10:34:38 tpaa exit=0 in 604 s
+10:34:38 start tpgate
+10:34:38 tpgate exit=0 in 0 s
+10:34:38 start tppr
+10:34:43 tppr exit=0 in 5 s
+10:34:43 ALLDONE
