@@ -1,6 +1,6 @@
 # Queue pc-team-look: progress
 
-Updated 2026-12-27 00:54:51 PC time (00:54 UTC), runner pid 41260.
+Updated 2026-12-27 01:09:56 PC time (01:09 UTC), runner pid 41260.
 
 - `tlprep` done, exit 0 in 2 min
 - `tllk` running
@@ -10,16 +10,16 @@ Updated 2026-12-27 00:54:51 PC time (00:54 UTC), runner pid 41260.
 
 ### tllk
 
-**83 of 360 battles** (23%), 0 failed. Running 13 min, 390 battles/h, about 43 min left (ends ~01:37 PC time). Last battle 0 min ago.
-Skipped turns a battle: 2.4 overall, first 83 2.4, last 83 2.4.
+**169 of 360 battles** (47%), 0 failed. Running 28 min, 364 battles/h, about 31 min left (ends ~01:41 PC time). Last battle 0 min ago.
+Skipped turns a battle: 2.6 overall, first 100 2.5, last 100 2.7.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 83 |
+| `fails 10` | halt | ok | 0 failed of 169 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 83 of 200 battles to read |
+| `skips 60 over 200` | halt | waiting | 169 of 200 battles to read |
 
-Stopping now would leave 277 battles unrun (about 43 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 191 battles unrun (about 31 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
