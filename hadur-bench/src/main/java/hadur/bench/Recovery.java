@@ -32,6 +32,11 @@ final class Recovery {
         void delete(Path file) throws IOException;
     }
 
+    /** What is kept from a hung JVM before it is killed. */
+    interface Evidence {
+        void keep() throws InterruptedException;
+    }
+
     private Recovery() {}
 
     /**
@@ -89,12 +94,28 @@ final class Recovery {
      */
     static boolean waitOrKill(Process p, long timeout, TimeUnit unit, Path dir, Path log)
             throws InterruptedException {
+        return waitOrKill(p, timeout, unit, () -> keepEvidence(p, dir, log));
+    }
+
+    /** As above; the JVM is killed even when {@code evidence} is interrupted or throws. */
+    static boolean waitOrKill(Process p, long timeout, TimeUnit unit, Evidence evidence)
+            throws InterruptedException {
         if (p.waitFor(timeout, unit)) return true;
-        keepEvidence(p, dir, log);
-        p.destroyForcibly();
+        try {
+            evidence.keep();
+        } finally {
+            p.destroyForcibly();
+        }
         // Gone before its files are read or a retry reuses its directory.
         p.waitFor(1, TimeUnit.MINUTES);
         return false;
+    }
+
+    /** The line a thread dump ends with: only a jstack that finished and exited 0 took one. */
+    static String dumpOutcome(boolean finished, int exit, Path dump) {
+        if (finished && exit == 0) return "  hung battle: threads dumped to " + dump;
+        return "  hung battle: thread dump failed (" + (finished ? "jstack exit " + exit : "jstack timed out")
+            + "), see " + dump;
     }
 
     /** BENCH-595: {@code hang-<time>.jstack.txt} and {@code .log}, names a retry does not write over. */
@@ -105,8 +126,12 @@ final class Recovery {
             String jstack = Path.of(System.getProperty("java.home"), "bin", "jstack").toString();
             Process j = new ProcessBuilder(jstack, "-l", String.valueOf(p.pid()))
                 .redirectErrorStream(true).redirectOutput(dump.toFile()).start();
-            if (!j.waitFor(1, TimeUnit.MINUTES)) j.destroyForcibly();
-            System.out.println("  hung battle: threads dumped to " + dump);
+            try {
+                boolean finished = j.waitFor(1, TimeUnit.MINUTES);
+                System.out.println(dumpOutcome(finished, finished ? j.exitValue() : -1, dump));
+            } finally {
+                j.destroyForcibly();
+            }
         } catch (IOException e) {
             System.out.println("  hung battle: no thread dump: " + e);
         }

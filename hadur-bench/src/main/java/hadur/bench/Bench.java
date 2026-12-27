@@ -1152,12 +1152,26 @@ public final class Bench {
                 } catch (java.util.concurrent.ExecutionException e) {
                     Throwable cause = e.getCause();
                     Recovery.logError(out, "a battle job failed", cause);
+                    logOtherFailures(futures, f);
                     if (cause instanceof Exception) throw (Exception) cause;
                     throw e;
                 }
             }
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    /** BENCH-594: the other jobs that have failed by now, which the first one's rethrow would drop. */
+    private void logOtherFailures(List<java.util.concurrent.Future<?>> futures, java.util.concurrent.Future<?> first)
+            throws InterruptedException {
+        for (java.util.concurrent.Future<?> f : futures) {
+            if (f == first || !f.isDone()) continue;
+            try {
+                f.get();
+            } catch (java.util.concurrent.ExecutionException e) {
+                Recovery.logError(out, "another battle job failed", e.getCause());
+            }
         }
     }
 
@@ -1666,6 +1680,7 @@ public final class Bench {
             return b;
         } catch (IOException | RuntimeException e) {
             say("  " + o.name + " team battle " + seed + "/" + runs + " FAILED: bench error: " + e);
+            Recovery.logError(out, o.name + " team battle " + seed + " in " + dir, e);
             return new TeamReport.Battle();
         }
     }
