@@ -84,7 +84,7 @@ class RecoveryTest {
         assertThrows(InterruptedException.class, () -> Recovery.waitOrKill(p, 1, TimeUnit.MILLISECONDS, () -> {
             throw new InterruptedException("stop");
         }));
-        assertTrue(p.waitFor(1, TimeUnit.MINUTES));
+        assertFalse(p.isAlive(), "gone by the time the interruption reaches the caller");
     }
 
     @Test

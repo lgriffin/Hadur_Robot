@@ -105,9 +105,9 @@ final class Recovery {
             evidence.keep();
         } finally {
             p.destroyForcibly();
+            // Gone before its files are read or a retry reuses its directory, also when unwinding.
+            p.waitFor(1, TimeUnit.MINUTES);
         }
-        // Gone before its files are read or a retry reuses its directory.
-        p.waitFor(1, TimeUnit.MINUTES);
         return false;
     }
 
