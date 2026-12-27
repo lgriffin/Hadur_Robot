@@ -53,8 +53,8 @@ public enum Knob {
     MOV_GHOST("mov.ghost", 0, 1, true),
     /** REF-1: a switch; the reference drive (hadur117.ref, BeepBoop's wave-surfing movement) owns the body against this opponent. */
     MOV_REF("mov.ref", 0, 1, true),
-    /** REF-31: with {@code mov.ref}, the damage a round (mean of the last three rounds) at which the reference drive hands the body and gun back to this duel's own drive for the rest of the battle (0 off). */
-    MOV_REF_BAIL("mov.ref-bail", 20, 100, true),
+    /** REF-31: with {@code mov.ref}, the damage a round (mean of the last three rounds) at which the reference drive hands the body and gun back to this duel's own drive for the rest of the battle (0 off; a duel only, a team survivor never hands back). */
+    MOV_REF_BAIL("mov.ref-bail", 0, 100, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
     /** REF-17, REF-27, REF-28 (3: as 2 but the bullet alone flies at the ported power; the duel aims and waves at its own): 1 (with {@code mov.ref-aim}) as below; 2 without {@code mov.ref-aim} keeps this duel's own body and gun and fires at the ported power selector's power. REF-17: with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */

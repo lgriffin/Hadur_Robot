@@ -2605,7 +2605,7 @@ public final class DuelController {
         refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
-        refBailAt = refOn ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
+        refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
         refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
