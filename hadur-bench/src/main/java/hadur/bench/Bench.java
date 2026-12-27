@@ -1056,6 +1056,7 @@ public final class Bench {
             try {
                 return runBattle(o, seed, dir, robotName, h);
             } catch (IOException | RuntimeException e) {
+                Recovery.logError(out, o.name + " seed " + seed + " in " + dir, e);
                 return BattleResult.parse(BattleResult.failed("bench error: " + e));
             }
         }, r -> r.ok);
@@ -1150,6 +1151,7 @@ public final class Bench {
                     f.get();
                 } catch (java.util.concurrent.ExecutionException e) {
                     Throwable cause = e.getCause();
+                    Recovery.logError(out, "a battle job failed", cause);
                     if (cause instanceof Exception) throw (Exception) cause;
                     throw e;
                 }
@@ -1291,8 +1293,7 @@ public final class Bench {
             .redirectOutput(dir.resolve("engine.log").toFile())
             .start();
         if (pin) Affinity.apply(p, Affinity.mask(workerIndex.getOrDefault(h, 1), pinWidth(), pinOffset), dir);
-        if (!p.waitFor(30, TimeUnit.MINUTES)) {
-            p.destroyForcibly();
+        if (!Recovery.waitOrKill(p, 30, TimeUnit.MINUTES, dir, dir.resolve("engine.log"))) {
             return BattleResult.parse(BattleResult.failed("timed out"));
         }
         if (record != null && Files.exists(transcript)) saveFixture(o, seed, transcript);
@@ -1489,10 +1490,7 @@ public final class Bench {
                 .redirectOutput(dir.resolve("engine.log").toFile()).start();
             // BENCH-291: a hung melee battle is killed well inside a card's 30-minute stall rule,
             // so it fails (and is retried) instead of halting the card.
-            if (!p.waitFor(meleeBattleMinutes, TimeUnit.MINUTES)) {
-                p.destroyForcibly();
-                // Gone before its files are read or a retry reuses its directory.
-                p.waitFor(1, TimeUnit.MINUTES);
+            if (!Recovery.waitOrKill(p, meleeBattleMinutes, TimeUnit.MINUTES, dir, dir.resolve("engine.log"))) {
                 say("  melee battle " + seed + "/" + runs + (candidate ? "" : " baseline")
                     + " FAILED: timed out after " + meleeBattleMinutes + " min; killed");
                 // Failed whatever it wrote before hanging, so --retries fights it again.
@@ -1515,6 +1513,7 @@ public final class Bench {
             return b;
         } catch (IOException | RuntimeException e) {
             say("  melee battle " + seed + "/" + runs + " FAILED: bench error: " + e);
+            Recovery.logError(out, "melee battle " + seed + " in " + dir, e);
             return new MeleeReport.Battle(seed, false);
         }
     }
@@ -1644,7 +1643,7 @@ public final class Bench {
                 String.valueOf(width), String.valueOf(height), member, teamRobot, o.name));
             Process p = new ProcessBuilder(cmd).redirectErrorStream(true)
                 .redirectOutput(dir.resolve("engine.log").toFile()).start();
-            if (!p.waitFor(60, TimeUnit.MINUTES)) p.destroyForcibly();
+            Recovery.waitOrKill(p, 60, TimeUnit.MINUTES, dir, dir.resolve("engine.log"));
             if (recording) {
                 try (Stream<Path> members = Files.list(dir)) {
                     for (Path t : (Iterable<Path>) members.sorted()::iterator) {
@@ -2093,8 +2092,7 @@ public final class Bench {
             .redirectOutput(first ? ProcessBuilder.Redirect.to(dir.resolve("session.log").toFile())
                                   : ProcessBuilder.Redirect.appendTo(dir.resolve("session.log").toFile()))
             .start();
-        if (!p.waitFor(12, TimeUnit.HOURS)) {
-            p.destroyForcibly();
+        if (!Recovery.waitOrKill(p, 12, TimeUnit.HOURS, dir, dir.resolve("session.log"))) {
             System.err.println("session child timed out");
             return false;
         }
@@ -2190,12 +2188,7 @@ public final class Bench {
 
     private static void wipeData(Path h) throws IOException {
         Path data = h.resolve("robots/.data");
-        if (!Files.exists(data)) return;
-        try (Stream<Path> files = Files.walk(data)) {
-            for (Path f : (Iterable<Path>) files.sorted(Comparator.reverseOrder())::iterator) {
-                Files.delete(f);
-            }
-        }
+        Recovery.deleteTree(data, Files::delete, Recovery.DELETE_ATTEMPTS, Recovery.DELETE_PAUSE_MILLIS);
     }
 
     /**
