@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1007 of 1007 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1008 of 1008 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3616,6 +3616,11 @@ traceability check reads. 1007 of 1007 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-606</span><span class="badge">Ubiquitous</span><span class="badge stage">R9</span></div>
 <p>The bench shall carry the <code>pc-dd19</code> card ([<code>hadur-bench/plans/pc-dd19.queue</code>](../../hadur-bench/plans/pc-dd19.queue)): the reference pair with a hand-back (REF-31, <code>mov.ref-bail=60</code>) on <code>fnh.mega.DumDum 1.9</code>, which replaces <code>pc-dd18-bail</code>, in which master (<code>co</code>), its A/A copy (<code>ca</code>), the hand-back at master&#x27;s power cap of 0.5 (<code>po</code>, <code>plans/dd19-bail.cfg</code>) and the hand-back with the cap lifted to 1.0 (<code>pc</code>, <code>plans/dd19-bailcap.cfg</code>) play <code>panel-dd19.txt</code> on 36 fresh seeds from 4460000 at the live turn time after the live-match check, one single-arm run each, with a skips stop of 60 a battle, paired reads of <code>po</code> and <code>pc</code> against <code>co</code> and <code>ca</code> (<code>tools/plain_gate.py</code>), and a results PR on <code>claude/pc-dd19-results</code>; the 1.9 jar comes from the participants list through <code>opponent-urls.txt</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcDd19PlanTest.java">PcDd19PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-607">
+<div class="req-head"><span class="rid">BENCH-607</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-lines-zq</code> card ([<code>hadur-bench/plans/pc-lines-zq.queue</code>](../../hadur-bench/plans/pc-lines-zq.queue)): the aim pair with the ported bullet power on one robot at 90 to 95 on the live board (ChipmunkDuelist 1.0), three arms (master, its A/A copy and the line), 24 seeds from 4440000, after the live-match check, with per-robot reads against master and its A/A copy, a skip read against the limit of 60 and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZQPlanTest.java">PcLinesZQPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
