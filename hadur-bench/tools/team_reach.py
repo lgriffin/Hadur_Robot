@@ -124,6 +124,12 @@ def classify(track, src, arrive, end_xy, floor=LANE_MIN):
     return kind, in_end, aimed, t1 - t0
 
 
+def true_weight(heads, pos, src, heading):
+    """Share the dodge put on the bullet's true line: headings within the member's half-width angle of it."""
+    half = math.atan2(HALF, max(math.hypot(pos[0] - src[0], pos[1] - src[1]), 1.0))
+    return sum(w for h, w in heads if abs(math.atan2(math.sin(h - heading), math.cos(h - heading))) < half)
+
+
 def analyse(root, out):
     for d in sorted(glob.glob(os.path.join(root, 'battles', '*'))):
         if not os.path.exists(os.path.join(d, 'bullets.log')):
@@ -133,60 +139,64 @@ def analyse(root, out):
         tracks = read_tracks(d)
         for key, b in fires.items():
             rnd = key[0]
-            for (r, cls, ft, qx, qy), mems in tracks.items():
-                if (r != rnd or cls != klass(b['owner']) or abs(ft - b['turn']) > 6
-                        or math.hypot(qx - b['x'], qy - b['y']) > 80):
-                    continue
-                for name, (mx, my) in b['members'].items():
-                    best = None
+            cands = [(k, mems) for k, mems in tracks.items()
+                     if k[0] == rnd and k[1] == klass(b['owner']) and abs(k[2] - b['turn']) <= 6
+                     and math.hypot(k[3] - b['x'], k[4] - b['y']) <= 80]
+            if not cands:
+                continue
+            for name, (mx, my) in b['members'].items():
+                best = None  # the one track of this bullet and member: nearest source, then nearest fire tick
+                for (r, cls, ft, qx, qy), mems in cands:
                     for mem, tr in mems.items():
-                        if not tr or math.hypot(tr[0][5] - b['x'], tr[0][6] - b['y']) > 80:
-                            continue
-                        near = [p for p in tr if abs(p[1] - mx) < 400 and abs(p[2] - my) < 400]
-                        if not near:
-                            continue
                         first = min(tr, key=lambda p: p[0])
                         dist = math.hypot(first[1] - mx, first[2] - my)
-                        if dist <= 40 and (best is None or dist < best[0]):
-                            best = (dist, tr)
-                    if best is None:
-                        continue
-                    if hits.get(key) == name:
-                        arrive = hits[key + ('turn',)]
-                    else:
-                        arrive = b['turn'] + math.hypot(mx - b['x'], my - b['y']) / b['speed']
-                    track = [p for p in best[1] if p[0] <= arrive + 1]
-                    hit_now = hits.get(key) == name
-                    if hit_now and best[1]:
-                        first = min(p[0] for p in best[1])
-                        flight = max(1.0, arrive - b['turn'])
-                        lat = first - b['turn']
-                        out[opp]['lat_hits'] += 1
-                        out[opp]['lat_sum'] += lat
-                        out[opp]['lat_half'] += lat > flight / 2
-                        out[opp]['lat_late'] += first >= arrive - 6
-                    if not track:
-                        out[opp]['late0'] += 1
-                        out[opp]['late0_hit'] += hit_now
-                        out[opp]['pairs_all'] += 1
-                        continue
-                    out[opp]['pairs_all'] += 1
-                    best = (best[0], track)
-                    kind, in_end, aimed, tl = classify(track, (b['x'], b['y']), arrive, place_at(rnd, name, int(arrive)))
-                    if aimed < AIMED:
-                        continue
-                    hit = hits.get(key) == name
-                    c = out[opp]
-                    c['pairs'] += 1
-                    c[kind] += 1
-                    c[kind + '_end'] += in_end
-                    c[kind + '_hit'] += hit
-                    c['end'] += in_end
-                    c['hit'] += hit
-                    if hit:
-                        c['stale'] += hits.get(key + ('turn',), 0) - max(p[0] for p in track)
-                        c['hit_in_lane' if in_end else 'hit_off_lanes'] += 1
-                        c['hit_' + kind] += 1
+                        if dist > 40:
+                            continue
+                        rank = (math.hypot(qx - b['x'], qy - b['y']), abs(ft - b['turn']), dist)
+                        if best is None or rank < best[0]:
+                            best = (rank, tr)
+                if best is None:
+                    continue
+                hit = hits.get(key) == name
+                # A hit arrives at its H row's tick; a miss at the tick the bullet would reach the member's place at the fire
+                # (an estimate: the member may have moved).
+                arrive = hits[key + ('turn',)] if hit else b['turn'] + math.hypot(mx - b['x'], my - b['y']) / b['speed']
+                track = [p for p in best[1] if p[0] <= arrive + 1]
+                if not track or sorted(track)[0][3] < AIMED:
+                    continue  # priced only after arrival, or not aimed at this member
+                c = out[opp]
+                c['pairs'] += 1
+                c['hit'] += hit
+                first = min(p[0] for p in track)
+                if hit:
+                    flight = max(1.0, arrive - b['turn'])
+                    c['lat_hits'] += 1
+                    c['lat_sum'] += first - b['turn']
+                    c['lat_half'] += (first - b['turn']) > flight / 2
+                    c['lat_late'] += first >= arrive - 6
+                lastrec = sorted(track)[-1]
+                wl = true_weight(lastrec[4], (lastrec[1], lastrec[2]), (b['x'], b['y']), b['heading'])
+                tag = 'w_priced' if wl >= LANE_MIN else 'w_unpriced'
+                c[tag] += 1
+                c[tag + '_hit'] += hit
+                end_xy = place_at(rnd, name, int(arrive))
+                kind, in_end, aimed, tl = classify(track, (b['x'], b['y']), arrive, end_xy)
+                c[kind] += 1
+                c[kind + '_hit'] += hit
+                if end_xy is None:
+                    c['noend'] += 1
+                    continue
+                c['withend'] += 1
+                c['end'] += in_end
+                c[kind + '_end'] += in_end
+                if hit:
+                    last = sorted(track)[-1]
+                    w = true_weight(last[4], end_xy, (b['x'], b['y']), b['heading'])
+                    c['hit_withend'] += 1
+                    c['hit_in_lane' if in_end else 'hit_out_lane'] += 1
+                    c['hit_true_priced' if w >= LANE_MIN else 'hit_true_unpriced'] += 1
+                    c['stale'] += arrive - last[0]
+                    c['hit_' + kind] += 1
 
 
 def pct(a, b):
@@ -203,37 +213,37 @@ def main():
         analyse(r, out)
     tot = collections.Counter()
     lines = ['# Team lane reach', '',
-             'Aimed shot and member pairs by where the member stood when it first priced the shot. End = ended the flight in a lane priced 0.10 or more.', '',
-             '| Opposing team | Pairs | Start safe | Boxed in | Reach exists | Ended in a lane | Hit |', '|---|---|---|---|---|---|---|']
-    for opp, c in sorted(out.items()):
+             'Aimed shot and member pairs (aimed weight 0.05 or more, priced before arrival) by where the member stood when it first priced the shot. '
+             'Reach is a standing-start bound: the most a robot at rest moves sideways in the time left (accelerating 1 a tick to 8). '
+             'A miss arrives when the bullet would reach the member\'s place at the fire (an estimate). End = the member\'s place at the arrival, from the nearest fire-tick '
+             'sample within 4 ticks, in a lane priced 0.10 or more at the last record before arrival; pairs with no such sample are left out of the end columns.', '',
+             '| Opposing team | Pairs | Start safe | Boxed in | Reach exists | Ended in a lane (of pairs with a sample) | Hit |', '|---|---|---|---|---|---|---|']
+    rows = sorted(out.items())
+    for opp, c in rows:
         tot.update(c)
+    for opp, c in rows + [('**All**', tot)]:
         lines.append('| %s | %d | %s | %s | %s | %s | %s |' % (opp, c['pairs'], pct(c['safe'], c['pairs']), pct(c['boxed'], c['pairs']),
-                                                        pct(c['reach'], c['pairs']), pct(c['end'], c['pairs']), pct(c['hit'], c['pairs'])))
-    lines.append('| **All** | %d | %s | %s | %s | %s | %s |' % (tot['pairs'], pct(tot['safe'], tot['pairs']), pct(tot['boxed'], tot['pairs']),
-                                                          pct(tot['reach'], tot['pairs']), pct(tot['end'], tot['pairs']), pct(tot['hit'], tot['pairs'])))
+                                                        pct(c['reach'], c['pairs']), pct(c['end'], c['withend']), pct(c['hit'], c['pairs'])))
     lines += ['', 'By start class: share that ended in a lane, and hit rate:', '', '| Start | Pairs | Ended in a lane | Hit |', '|---|---|---|---|']
     for k in ('safe', 'boxed', 'reach'):
-        lines.append('| %s | %d | %s | %s |' % (k, tot[k], pct(tot[k + '_end'], tot[k]), pct(tot[k + '_hit'], tot[k])))
-    lines += ['', 'Hits on members by what the dodge priced at the last record (movement: it stood in a priced lane; aim set: the true line was not priced):', '',
-              '| Opposing team | Hits | Stood in a priced lane | True line not priced | Started safe | Started in a lane with a way out | Boxed in |', '|---|---|---|---|---|---|---|']
-    for opp, c in sorted(out.items()):
-        lines.append('| %s | %d | %s | %s | %s | %s | %s |' % (opp, c['hit'], pct(c['hit_in_lane'], c['hit']), pct(c['hit_off_lanes'], c['hit']),
+        lines.append('| %s | %d | %s | %s |' % (k, tot[k], pct(tot[k + '_end'], tot[k] - 0), pct(tot[k + '_hit'], tot[k])))
+    lines += ['', 'Hits on members that have a place sample at arrival. Movement: the member stood in a lane priced 0.10 or more. '
+              'True line: the weight the last record put on the bullet\'s own heading (within the member\'s half-width angle) was under 0.10 (unpriced) or not.', '',
+              '| Opposing team | Hits | Stood in a priced lane | True line unpriced | Started safe | Started in a lane with a way out | Boxed in |', '|---|---|---|---|---|---|---|']
+    for opp, c in rows + [('**All**', tot)]:
+        n = c['hit_withend']
+        lines.append('| %s | %d | %s | %s | %s | %s | %s |' % (opp, n, pct(c['hit_in_lane'], n), pct(c['hit_true_unpriced'], n),
                                                         pct(c['hit_safe'], c['hit']), pct(c['hit_reach'], c['hit']), pct(c['hit_boxed'], c['hit'])))
-    lines.append('| **All** | %d | %s | %s | %s | %s | %s |' % (tot['hit'], pct(tot['hit_in_lane'], tot['hit']), pct(tot['hit_off_lanes'], tot['hit']),
-                                                          pct(tot['hit_safe'], tot['hit']), pct(tot['hit_reach'], tot['hit']), pct(tot['hit_boxed'], tot['hit'])))
-    lines += ['', 'Shots by how early the member priced them (aimed pairs): records before arrival.', '',
-              '| Opposing team | Pairs | Priced before arrival | Hit rate | First priced after arrival | Hit rate |',
-              '|---|---|---|---|---|---|']
-    for opp, c in sorted(list(out.items()) + [('**All**', tot)]):
-        n2 = c['pairs']
-        lines.append('| %s | %d | %s | %s | %s | %s |' % (opp, c['pairs_all'], pct(n2, c['pairs_all']), pct(c['hit'], n2),
-                     pct(c['late0'], c['pairs_all']), pct(c['late0_hit'], c['late0'])))
+    lines += ['', 'Hit rate by the weight on the bullet\'s own heading at the last record before arrival (the record\'s own place for the member):', '',
+              '| Opposing team | Priced (0.10 or more): pairs | Hit rate | Unpriced: pairs | Hit rate |', '|---|---|---|---|---|']
+    for opp, c in rows + [('**All**', tot)]:
+        lines.append('| %s | %d | %s | %d | %s |' % (opp, c['w_priced'], pct(c['w_priced_hit'], c['w_priced']), c['w_unpriced'], pct(c['w_unpriced_hit'], c['w_unpriced'])))
     lines += ['', 'Hits by when the member first priced the shot (first record after the fire tick):', '',
-              '| Opposing team | Hits with a record | Mean ticks after the fire | After half the flight | In the last 6 ticks |', '|---|---|---|---|---|']
-    for opp, c in sorted(list(out.items()) + [('**All**', tot)]):
+              '| Opposing team | Hits | Mean ticks after the fire | After half the flight | In the last 6 ticks |', '|---|---|---|---|---|']
+    for opp, c in rows + [('**All**', tot)]:
         n = c['lat_hits']
         lines.append('| %s | %d | %.1f | %s | %s |' % (opp, n, c['lat_sum'] / max(1, n), pct(c['lat_half'], n), pct(c['lat_late'], n)))
-    lines += ['', 'Mean ticks from the last record to the hit: %.1f.' % (tot['stale'] / max(1, tot['hit']))]
+    lines += ['', 'Mean ticks from the last record to the hit: %.1f.' % (tot['stale'] / max(1, tot['hit_withend']))]
     text = '\n'.join(lines) + '\n'
     if a.out == '-':
         print(text)
