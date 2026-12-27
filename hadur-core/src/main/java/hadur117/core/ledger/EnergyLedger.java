@@ -24,6 +24,9 @@ import java.util.Arrays;
  * power. {@code HadurCore} carries the flag onto the movement wave it becomes, and
  * {@code SurfMover} halves such a wave's danger rather than trusting it like a clean one.</p>
  *
+ * <p>WAVE-6: a drop a little over 3.0 from a robot that stops dead at a wall is a power-3 shot fired on the touch
+ * ({@link #wallTouch}); it becomes a wave of power 3 and is not flagged uncertain.</p>
+ *
  * <p>Where it sits in the tick: {@code HadurCore} feeds it {@link #ourBulletHit},
  * {@link #enemyBulletHitUs} and {@link #robotsCollided} from the tick's events, then calls
  * {@link #scan} with the duel opponent's scan. A {@link Reading} whose {@link Reading#shot()}
@@ -307,11 +310,18 @@ public final class EnergyLedger {
         double wall = collisionDamage == 0
             ? wallDamage(explained, lastVelocity, velocity, x, y, elapsed) : 0;
         double corrected = explained - wall;
+        // WAVE-6: a full-power shot fired on the tick the enemy touches a wall drops its energy by a little over 3.
+        double touch = wall == 0 && collisionDamage == 0
+            ? wallTouch(explained, lastVelocity, velocity, x, y, elapsed) : 0;
+        if (touch > 0) {
+            wall = touch;
+            corrected = MAX_SHOT;
+        }
         boolean rawShot = isShot(raw);
         boolean shot = isShot(corrected);
         // WAVE-3: a wall hit was inferred on the same interval as a shot-sized remainder, so
         // the split between the two is a guess; clamp to the nearest legal power and flag it.
-        boolean uncertain = shot && wall > 0;
+        boolean uncertain = shot && wall > 0 && touch == 0;
         if (uncertain) corrected = Math.max(MIN_SHOT, Math.min(MAX_SHOT, corrected));
         double guess = uncertain ? guessPower(explained, lastVelocity, elapsed, corrected) : corrected;
         if (shot && !uncertain) lastSurePower = corrected;
@@ -408,6 +418,24 @@ public final class EnergyLedger {
             if (isShot(unexplained - damage)) return damage;
         }
         return Rules.getWallHitDamage(speed);
+    }
+
+    /**
+     * WAVE-6: the wall damage that rode on a full-power shot, or 0. A robot that stops dead at a wall, having moved at the
+     * last scan, and whose unexplained drop is above {@link #MAX_SHOT} by no more than the hardest wall hit it could have
+     * made since then (one px/tick of acceleration a tick, any speed in between) fired a bullet of power 3 as it touched
+     * the wall; the rest of the drop is the wall's. Without this the drop is over any bullet's power and no wave is made.
+     */
+    double wallTouch(double unexplained, double previousVelocity, double velocity,
+                     double x, double y, long elapsed) {
+        // Over a scan gap several shots could add up to the same drop, so only a single tick is read this way.
+        if (elapsed != 1 || velocity != 0 || previousVelocity == 0 || unexplained <= MAX_SHOT + EPSILON) return 0;
+        boolean nearWall = x <= WALL_MARGIN || y <= WALL_MARGIN
+            || x >= fieldWidth - WALL_MARGIN || y >= fieldHeight - WALL_MARGIN;
+        if (!nearWall) return 0;
+        double fastest = Math.min(Rules.MAX_VELOCITY, Math.abs(previousVelocity) + Rules.ACCELERATION * elapsed);
+        double over = unexplained - MAX_SHOT;
+        return over <= Rules.getWallHitDamage(fastest) + EPSILON ? over : 0;
     }
 
     /**

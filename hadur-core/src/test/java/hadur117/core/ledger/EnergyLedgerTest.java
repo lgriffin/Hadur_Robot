@@ -373,4 +373,40 @@ class EnergyLedgerTest {
             assertTrue(ledger.scan(5, 99.9, 8, MID_X, MID_Y).shot());
         }
     }
+
+    @Test
+    @Tag("WAVE-6")
+    @DisplayName("WAVE-6: a power-3 shot fired as the enemy touches a wall at just over 2 px/tick is a wave of power 3")
+    void shotOnWallTouch() {
+        EnergyLedger l = new EnergyLedger(800, 600);
+        l.scan(1, 100, 4, 18.2, 300);
+        l.scan(2, 100, 2, 18.1, 300);
+        // It touches the wall at 2.02 px/tick (0.01 of damage) and fires 3.0: the drop is 3.01.
+        EnergyLedger.Reading r = l.scan(3, 96.99, 0, 18, 300);
+        assertTrue(r.shot());
+        assertEquals(3.0, r.corrected(), 1e-9);
+        assertEquals(0.01, r.wallDamage(), 1e-6);
+        assertFalse(r.uncertain());
+        assertTrue(r.hidden());
+    }
+
+    @Test
+    @Tag("WAVE-6")
+    @DisplayName("WAVE-6: a drop over 3 stays no shot away from a wall, from a robot still moving, and when it is more than the wall could add")
+    void wallTouchLimits() {
+        EnergyLedger mid = new EnergyLedger(800, 600);
+        mid.scan(1, 100, 2, 400, 300);
+        assertFalse(mid.scan(2, 96.99, 0, 400, 300).shot(), "mid-field");
+        EnergyLedger moving = new EnergyLedger(800, 600);
+        moving.scan(1, 100, 2, 18.1, 300);
+        assertFalse(moving.scan(2, 96.99, 1, 18, 300).shot(), "still moving");
+        EnergyLedger big = new EnergyLedger(800, 600);
+        big.scan(1, 100, 2, 18.1, 300);
+        // From 2 px/tick it can strike at 3 at most: 0.5 of wall damage. A drop of 4 is not a shot and a touch.
+        assertFalse(big.scan(2, 96.0, 0, 18, 300).shot(), "more than the wall adds");
+        EnergyLedger gap = new EnergyLedger(800, 600);
+        gap.scan(1, 100, 8, 60, 300);
+        // Eleven ticks unseen: two weak shots and a hard wall hit could make the same drop.
+        assertFalse(gap.scan(12, 96.8, 0, 18, 300).shot(), "over a scan gap");
+    }
 }
