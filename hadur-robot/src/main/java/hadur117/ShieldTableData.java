@@ -2614,6 +2614,10 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 timmit.mini.TimVA 0.43", // +3.4
             // pc-lines-zj and pc-lines-zl (BENCH-566 and BENCH-568; second results PR #2832): the shipped starting set of movement points on PokerFace, laid over its line above; 48 PC seeds pooled over master and its A/A copy, the 95% low end above zero on both.
             "mov.ref-seed=1 nn.PokerFace 1.9.1", // +8.6
+            // pc-lines-zm (BENCH-569, PR #2834): the aim pair with the ported power on three robots above 88; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both for each.
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ebo.Sparse 0.02", // +2.1
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oog.nano.SavantWS 0.1", // +0.8
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 velas.Beta_2_0 2.0", // +0.7
         };
     }
 }
