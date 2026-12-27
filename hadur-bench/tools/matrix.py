@@ -67,7 +67,7 @@ def gen(args):
 
 
 # the version suffix each ablation arm appends (build-ablation.sh header); extend when a factor uses another
-ABLATION_SUFFIX = {"raceauto": "rg"}
+ABLATION_SUFFIX = {"raceauto": "rg", "grecallaim": "ra"}
 
 
 def spec_suffix(a):
