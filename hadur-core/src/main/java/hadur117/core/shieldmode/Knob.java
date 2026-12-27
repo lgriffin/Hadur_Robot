@@ -53,6 +53,14 @@ public enum Knob {
     MOV_GHOST("mov.ghost", 0, 1, true),
     /** REF-1: a switch; the reference drive (hadur117.ref, BeepBoop's wave-surfing movement) owns the body against this opponent. */
     MOV_REF("mov.ref", 0, 1, true),
+    /** REF-31: with {@code mov.ref}, the damage a round (mean of the last three rounds) at which the reference drive hands the body and gun back to this duel's own drive for the rest of the battle (0 off; a duel only, a team survivor never hands back). */
+    MOV_REF_BAIL("mov.ref-bail", 0, 100, true),
+    /** PLAN-1: with {@code mov.ref}, the running-count threshold on round results at which the duel changes plan, twice at most (0 off). While the plan being played wins its rounds the count stays near zero; it grows with lost rounds and the plan changes when it reaches this value. */
+    MOV_PLAN_H("mov.plan-h", 0, 10, false),
+    /** PLAN-1: with {@code mov.plan-h}, 1 (as set when absent) starts on the line's plan and leaves it on lost rounds; 0 starts on the duel's own drive and enters the line's plan on lost rounds. */
+    MOV_PLAN_START("mov.plan-start", 0, 1, true),
+    /** PLAN-1: 1, with {@code mov.plan-h}, makes the line's plan the energy-race power (POW-17) in place of the reference drive: start 1 plays the race from round 0 and leaves it on lost rounds, start 0 enters it. */
+    MOV_PLAN_RACE("mov.plan-race", 0, 1, true),
     /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
     MOV_REF_AIM("mov.ref-aim", 0, 1, true),
     /** REF-17, REF-27, REF-28 (3: as 2 but the bullet alone flies at the ported power; the duel aims and waves at its own): 1 (with {@code mov.ref-aim}) as below; 2 without {@code mov.ref-aim} keeps this duel's own body and gun and fires at the ported power selector's power. REF-17: with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */
@@ -223,6 +231,8 @@ public enum Knob {
     GUN_COVER_KEEP("gun.cover-keep", 0, 1, false),
     /** GUN-37: the heaviest bullet power that gets covering angles (0 unless set: any). */
     GUN_COVER_PMAX("gun.cover-pmax", 0, 3, false),
+    /** GUN-54: 1 aims the covering angle at the danger peak of each published interval in place of the evenly spaced ones, 2 adds it to them (0 unless set: the evenly spaced ones). */
+    GUN_COVER_PICK("gun.cover-pick", 0, 2, true),
     /** GUN-38: the light power a planned shot may be swapped for when cover makes it worth more (0 unless set: off). */
     GUN_SWAP("gun.swap", 0, 1, false),
     /** GUN-38: the least planned power that may be swapped (1.0 unless set). */

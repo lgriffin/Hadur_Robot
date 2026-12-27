@@ -1,0 +1,58 @@
+# 1v1, PC card for DumDum 1.8 (fnh.mega.DumDum 1.8; live name 3.27.1). Replaced by pc-dd19 (DumDum 1.9 is the version on the live board); run that one instead.
+# Cause: against DumDum 1.8 the reference pair (reference mover and aimer) wins about a third of the battles outright (51 to 76 share) and
+#   loses the rest (about 20) once the shooter has learned the reference mover, within eight rounds; Hadur's own mover and gun read about 47.
+# Lever: mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 on fnh.mega.DumDum 1.8 (arm po): the pair plays, and once the last three rounds cost 60 damage a
+#   round on average the duel's own drive takes the body and gun back for the rest of the battle (REF-31). Control co is master; its A/A twin ca is a rebuild of master.
+# Cloud result (cloud, live constant 3272413, 35 rounds, name 3.27.1; share points): 12 seeds from 4410001: control 47.4, A/A 46.1, bail 60 58.4 (+11.0 v control, se 3.4; +12.3 v A/A, se 4.1); bail 50 54.5 (+7.1, se 2.1). Confirm on 12 more fresh seeds from 4420001: see the ledger.
+# Why it should win (the PC card rule of 2026-11-03):
+#   - Per-opponent tailoring: one config line for one robot; every other robot, team and melee play bit for bit as master.
+#   - Cause: the pair's damage taken per round, read from the round logs: 20 a round before the shooter has learned it, 90 and over after.
+#   - Cloud lead: passed the lock bar on fresh seeds against both controls; the PC run checks it at the live turn time.
+# One robot name cannot appear twice in an arms file, so each arm is its own run (single-arm, --robot-jar) and tools/plain_gate.py pairs them by seed.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles (the dead-arm rule needs a multi-arm step, so the single-arm runs omit it), 60+ skipped turns a battle over the last 24, or no battle in 30 minutes.
+# Start it once the PC is free (PowerShell):
+#   cd hadur-bench; git checkout master; git pull
+#   .\queue.ps1 run pc-dd18-bail --fresh
+# 124 live-match battles and 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-dd18-bail
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && CONFIG=plans/dd18-bail.cfg CONFIG_SUFFIX=po bash ./build-ablation.sh cfglist && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-co.jar && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-ca.jar && python3 tools/plain_name.py bisect/hadur117.Hadur_${V}po.jar bisect/plain-po.jar ${V} && ./fetch-opponents.sh --set panel-dd18.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && test -f opponents/fnh.mega.DumDum_1.8.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-dd18-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dd18-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+c | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-co.jar --robot "hadur117.Hadur ${V}" --set panel-dd18.txt --seeds 48 --seed-base 4430000 --out ${W}-c --label pc-dd18-c --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+aa | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-ca.jar --robot "hadur117.Hadur ${V}" --set panel-dd18.txt --seeds 48 --seed-base 4430000 --out ${W}-aa --label pc-dd18-aa --shuffle-jobs
+  after: c
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+po | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-po.jar --robot "hadur117.Hadur ${V}" --set panel-dd18.txt --seeds 48 --seed-base 4430000 --out ${W}-po --label pc-dd18-po --shuffle-jobs
+  after: aa
+  watch: field=1217
+  stop: fails 30
+  stop: skips 60 over 24
+  stop: stall 30m
+
+gate | python3 tools/plain_gate.py ${OUT}/pc-dd18-bail-gate.md ${W}-c ${W}-aa ${W}-po
+  after: po
+
+pr | bash tools/open_results_pr.sh claude/pc-dd18-bail-results "1v1 DumDum 1.8: reference pair with a hand-back, 48 fresh PC seeds" ${OUT}/pc-dd18-livematch.md ${OUT}/pc-dd18-bail-gate.md ${OUT}/*_pc-dd18-*.md
+  after: gate

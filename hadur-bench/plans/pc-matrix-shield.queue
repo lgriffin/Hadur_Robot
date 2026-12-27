@@ -38,7 +38,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-matrix-shield.txt --seeds 8 --seed
   stop: skips 60 over 24
   stop: stall 45m
 
-read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/shield-r3.json > ${OUT}/pc-matrix-shield-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-shield-multiarm.md
+read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/shield-r3.json --lines plans/matrix/shield-r3 > ${OUT}/pc-matrix-shield-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-shield-multiarm.md
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-matrix-shield-results "the shield switches crossed in full on 24 shield-listed robots: cap on shield shot power, late-shot exit, missed-shot exit" ${OUT}/pc-matrix-shield-livematch.md ${OUT}/pc-matrix-shield-read.txt ${OUT}/pc-matrix-shield-multiarm.md

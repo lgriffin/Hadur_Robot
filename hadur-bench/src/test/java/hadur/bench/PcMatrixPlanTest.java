@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-597, BENCH-598, BENCH-601 and BENCH-603: the feature-matrix cards and the matrix tool. */
+/** BENCH-597, BENCH-598, BENCH-601, BENCH-603 and BENCH-608: the feature-matrix cards and the matrix tool. */
 class PcMatrixPlanTest {
 
     private static String read(String f) throws IOException {
@@ -79,5 +79,28 @@ class PcMatrixPlanTest {
     void lowCard() throws IOException {
         card("pc-matrix-low", "low-r5", "panel-matrix-low.txt", "--seeds 8 --seed-base 4530000");
         assertEquals(21, read("panel-matrix-low.txt").lines().filter(l -> l.contains("|")).count());
+    }
+
+    @Test
+    @Tag("BENCH-608")
+    @DisplayName("pc-matrix-lock: race start alone, own gun plus cover line and both, on the five live leaders, with a config line for every leader")
+    void lockCard() throws IOException {
+        String queue = read("plans/pc-matrix-lock.queue");
+        assertEquals(5, arms("plans/matrix/lock.arms"), "master, its A/A copy and three arms");
+        assertTrue(queue.contains("--arms plans/matrix/lock.arms") && queue.contains("--set panel-lock-leaders.txt --seeds 12 --seed-base 4540000"));
+        assertTrue(queue.contains("per_robot.py") && queue.contains("open_results_pr.sh claude/pc-matrix-lock-results") && queue.contains("Why it should win"));
+        assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-matrix-lock.queue", queue), "BENCH-245 timing rule");
+        List<String> panel = read("panel-lock-leaders.txt").lines().filter(l -> l.contains("|") && !l.startsWith("#")).toList();
+        assertEquals(5, panel.size());
+        assertTrue(panel.stream().anyMatch(l -> l.startsWith("stelo.NeuroVortex 2.1 ")) && panel.stream().anyMatch(l -> l.startsWith("fnh.mega.DumDum 1.9 ")));
+        assertTrue(queue.contains("tools/matrix.py read") && queue.contains("--factors plans/matrix/lock.json") && queue.contains("under 11 of 12 finished battles"));
+        assertEquals(read("plans/matrix/lock-ox.cfg"), read("plans/matrix/lock-p3.cfg"), "cell p3 carries the same lines as ox");
+        // The pc-matrix leader read ran with a config file that listed the pool robots only, so four of the five leaders had no line: every leader needs one here.
+        List<String> cfg = read("plans/matrix/lock-ox.cfg").lines().filter(l -> !l.isBlank()).toList();
+        for (String l : panel) {
+            String robot = l.split(" \\| ")[0];
+            String bare = robot.substring(0, robot.lastIndexOf(' '));
+            assertTrue(cfg.stream().anyMatch(c -> c.endsWith(" " + bare) && c.startsWith("mov.ref-aim=0,gun.cover=3,gun.cover-keep=0.5 ")), "config line for " + bare);
+        }
     }
 }
