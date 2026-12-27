@@ -118,6 +118,6 @@ class PcMatrixPlanTest {
     @DisplayName("host_level flags an arm whose opponent skips more turns per 1,000 ticks than the control's, and has its own test")
     void opponentSkipRule() throws IOException {
         assertTrue(read("tools/host_level.py").contains("NOT COUNTED") && read("tools/host_level.py").contains("--control"));
-        assertTrue(read("tools/test_host_level.py").contains("starves the opponent"));
+        assertTrue(read("tools/test_host_level.py").contains("starves_the_opponent"));
     }
 }
