@@ -1,11 +1,11 @@
-# pc-shield-live (BENCH-609): master and its A/A copy on 24 shield-listed robots with the largest live shortfall, at the live clock and at the pinned clock, shield log on
+# pc-shield-live (BENCH-609): master and its A/A copy on 24 shield-listed robots with the largest live shortfall, at the live turn time (3,272,413) and at half of it (1,636,206), shield log on
 # Arms (plans/pc-shield-live.arms): c master 3.27.1, aa its A/A copy. Panel: panel-shield-live.txt (24 robots: the largest live shortfall beyond noise in the 27 Dec gap table of the shield-listed group; none is on pc-matrix-shield's panel).
-# Legs (35 rounds, truth log and shield log on): live clock 10 seeds from 4540000, pinned clock (--cpu-constant 3272413) 6 seeds from 4541000: 24 x 2 x 16 = 768 battles, plus 248 live-match battles, 12 at a time: allow about 4 hours.
+# Legs (35 rounds, truth log and shield log on): live turn time (--cpu-constant live, which the bench resolves to 3272413) 10 seeds from 4540000, half of it (--cpu-constant 1636206, the slow-host regime of C9) 6 seeds from 4541000: 24 x 2 x 16 = 768 battles, plus 248 live-match battles, 12 at a time: allow about 4 hours.
 #
-# Why: ledger C4 and C9. The group is the largest clear loss in the live table, but the cloud at the pinned clock reproduces none of the big gaps (CigaretBH and Princess are one or two live battles; PC reads at the live clock of Princess, GlowBlow and CigaretBH did not collapse either). This card asks whether any of them collapses at the live clock when master is run on many seeds, and names the trigger for each that does. It tests no lever.
+# Why: ledger C4 and C9. The group is the largest clear loss in the live table, but the cloud at the live turn time reproduces none of the big gaps (CigaretBH and Princess are one or two live battles; PC reads at the live turn time of Princess, GlowBlow and CigaretBH did not collapse either). The live board runs on hosts of every speed, so this card reads master on many seeds at the live turn time and at half of it, and names which robots collapse when the turn time falls and where the trigger sits. It tests no lever. The PC's own load (12 at a time) is the same in both legs.
 #
-# Rule set before the run (tools/shield_live_read.py): a robot is a REAL COLLAPSE when the live-leg mean (master and A/A copy pooled) is at least 8 points under the pinned-leg mean, the 90% upper bound of that difference is under -4, and master and the A/A copy each sit at least 4 points under the pinned mean on the live leg. Live mean within 4 of the pinned mean = noise (the live shortfall was a one-battle or host effect). Anything between = unsettled, rerun on fresh seeds. Skips a battle are printed beside each cell.
-# Trigger read for each real collapse: the shield exit reason and round in hadur.log per battle (damage, budget, wild, late, miss) and the shield shots missed or unshielded per battle, live v pinned.
+# Rule set before the run (tools/shield_live_read.py): a robot is a REAL COLLAPSE when the half-leg mean (master and A/A copy pooled) is at least 8 points under the live-turn-time-leg mean, the 90% upper bound of that difference is under -4, and master and the A/A copy each sit at least 4 points under the live-turn-time mean on the half leg. Half-leg mean within 4 of the live-turn-time mean = not turn-time sensitive (the live shortfall is then not a clock effect: one battle or an opponent change). Anything between = unsettled, rerun on fresh seeds. Skips a battle are printed beside each cell.
+# Trigger read for each real collapse: the hadur.log of every battle of both legs is archived into the results PR (pc-shield-live-hadur-logs.tgz); the shielding box reads the shield exit reason and round and the missed or unshielded shots from it, half v live turn time. The verdict table itself reads scores and skips only.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 45 minutes. No skip stop: skipped turns are what this card measures.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
@@ -38,15 +38,15 @@ scanlive | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-shield-liv
   stop: dead 8
   stop: stall 45m
 
-scanpin | ./bench-top20.sh ${C} --cpu-constant 3272413 ${P} --set panel-shield-live.txt --seeds 6 --seed-base 4541000 --arms plans/pc-shield-live.arms --out ${W}-pinned --label pc-shield-live-pinned --shuffle-jobs
+scantight | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-shield-live.txt --seeds 6 --seed-base 4541000 --arms plans/pc-shield-live.arms --out ${W}-tight --label pc-shield-live-tight --shuffle-jobs
   after: scanlive
   watch: field=24
   stop: fails 30
   stop: dead 8
   stop: stall 45m
 
-read | mkdir -p ${W} && python3 tools/shield_live_read.py ${W}-live/arms.tsv ${W}-pinned/arms.tsv --out ${OUT}/pc-shield-live-read.txt && gzip -c ${W}-live/arms.tsv > ${OUT}/pc-shield-live-arms.tsv.gz && gzip -c ${W}-pinned/arms.tsv > ${OUT}/pc-shield-live-pinned-arms.tsv.gz
-  after: scanpin
+read | mkdir -p ${W} && python3 tools/shield_live_read.py ${W}-live/arms.tsv ${W}-tight/arms.tsv --panel panel-shield-live.txt --expect-base 10 --expect-tight 6 --out ${OUT}/pc-shield-live-read.txt && (cd ${W}-live/battles && tar czf - */hadur.log) > ${OUT}/pc-shield-live-hadur-logs-live.tgz && (cd ${W}-tight/battles && tar czf - */hadur.log) > ${OUT}/pc-shield-live-hadur-logs-tight.tgz && gzip -c ${W}-live/arms.tsv > ${OUT}/pc-shield-live-arms.tsv.gz && gzip -c ${W}-tight/arms.tsv > ${OUT}/pc-shield-live-tight-arms.tsv.gz
+  after: scantight
 
-pr | bash tools/open_results_pr.sh claude/pc-shield-live-results "Shield-listed robots with the largest live shortfall: master and its A/A copy at the live and the pinned clock" ${OUT}/pc-shield-live-livematch.md ${OUT}/pc-shield-live-read.txt ${OUT}/pc-shield-live-arms.tsv.gz ${OUT}/pc-shield-live-pinned-arms.tsv.gz
+pr | bash tools/open_results_pr.sh claude/pc-shield-live-results "Shield-listed robots with the largest live shortfall: master and its A/A copy at the live turn time and at half of it" ${OUT}/pc-shield-live-livematch.md ${OUT}/pc-shield-live-read.txt ${OUT}/pc-shield-live-arms.tsv.gz ${OUT}/pc-shield-live-tight-arms.tsv.gz
   after: read
