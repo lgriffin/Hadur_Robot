@@ -5,7 +5,7 @@ bullets.log. For every enemy bullet and member with PR records (aimed weight 0.0
 first record (t0) and the last record (arrival or pass), the lines the dodge priced (headings with a share of LANE_MIN or more,
 half a bot width each side) and sorts the pair:
   start safe     at t0 the member stood outside every priced lane
-  boxed in       inside a lane, and no place within reach of its top speed and acceleration was outside all of them
+  boxed in       inside a lane, and no place within a standing start's reach was outside all of them
   reach exists   inside a lane at t0, and a place outside all lanes was within a standing start's reach
 Then, for each class, how often the member ended the flight in a lane (a lane priced 0.10 or more at the last record) and how
 often it was hit. python3 tools/team_reach.py [--out report.md] work/RUN [work/RUN2 ...]
