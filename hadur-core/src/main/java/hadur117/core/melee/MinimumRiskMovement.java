@@ -1247,6 +1247,10 @@ public class MinimumRiskMovement {
         return out;
     }
 
+    private static boolean held(boolean hold, List<Integer> picked, List<Point2D.Double> pool, int k) {
+        return hold && picked.get(k) == pool.size() - 1;
+    }
+
     /**
      * TMODE-84, read only: a record for a tick on which the waves price the member's own place, saying why the pick stayed
      * in or left a priced lane: {@code DD,now,meX,meY,pool,picked,stay,chosenDamage,chosenRisk,chosenScore,hold,
@@ -1263,7 +1267,15 @@ public class MinimumRiskMovement {
         double clear = 0.1 * stay;
         int n = picked.size();
         int chosen = 0;
-        for (int k = 1; k < n; k++) if (score[k] < score[chosen]) chosen = k;
+        // the pick as rerankBest makes it: the held destination's score takes SWITCH_GAIN, the first least wins ties
+        double chosenScore = held(hold, picked, pool, 0) ? score[0] * SWITCH_GAIN : score[0];
+        for (int k = 1; k < n; k++) {
+            double sc = held(hold, picked, pool, k) ? score[k] * SWITCH_GAIN : score[k];
+            if (sc < chosenScore) {
+                chosenScore = sc;
+                chosen = k;
+            }
+        }
         int poolClear = 0;
         double poolMin = Double.POSITIVE_INFINITY;
         for (int i = 0; i < pool.size(); i++) {
