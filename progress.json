@@ -1,6 +1,6 @@
 {
  "plan": "pc-gauntlet",
- "updated": 1798414022.1805406,
+ "updated": 1798414927.9002955,
  "steps": {
   "prep": {
    "status": "done",
@@ -207,8 +207,8 @@
   {
    "step": "ct",
    "started": 1798412778.5765066,
-   "updated": 1798414022.1794295,
-   "elapsed": 1243.6029229164124,
+   "updated": 1798414927.8917203,
+   "elapsed": 2149.3152136802673,
    "expected": null,
    "panel": 7,
    "field": 7,
@@ -216,36 +216,36 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 24,
+   "battles": 72,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 69.47555237115449,
+   "rate": 120.59655017105307,
    "eta": null,
    "fraction": null,
-   "last_battle_age": 329.3321533203125,
+   "last_battle_age": 3.121891736984253,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 24"
+     "detail": "0 failed of 72"
     },
     {
      "rule": "skips 150 over 24",
      "action": "halt",
      "state": "ok",
-     "detail": "21.6 a battle over the last 24 (first 24: 21.6)"
+     "detail": "15.0 a battle over the last 24 (first 24: 21.6)"
     },
     {
      "rule": "stall 60m",
      "action": "halt",
      "state": "ok",
-     "detail": "last battle 5 min ago"
+     "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 21.583333333333332,
-   "skips_last100": 21.583333333333332
+   "skips_mean": 18.541666666666668,
+   "skips_last100": 18.541666666666668
   }
  ]
 }

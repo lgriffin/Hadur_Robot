@@ -1,6 +1,6 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-27 23:27:02 PC time (23:27 UTC), runner pid 49804.
+Updated 2026-12-27 23:42:07 PC time (23:42 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
@@ -61,19 +61,18 @@ Skipped turns a battle: 12.4 overall, first 100 13.0, last 100 12.2.
 
 ### ct
 
-**24 battles**, 0 failed. Running 21 min, 69 battles/h. Last battle 5 min ago.
-Skipped turns a battle: 21.6 overall, first 24 21.6, last 24 21.6.
+**72 battles**, 0 failed. Running 36 min, 121 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 18.5 overall, first 72 18.5, last 72 18.5.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 24 |
-| `skips 150 over 24` | halt | ok | 21.6 a battle over the last 24 (first 24: 21.6) |
-| `stall 60m` | halt | ok | last battle 5 min ago |
+| `fails 30` | halt | ok | 0 failed of 72 |
+| `skips 150 over 24` | halt | ok | 15.0 a battle over the last 24 (first 24: 21.6) |
+| `stall 60m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-22:26:41 progress pushed to origin claude/pc-gauntlet-progress (every 15 min)
 22:30:09 prep exit=0 in 211 s
 22:30:10 start livematch
 22:30:10 watching livematch: 3 stop rule(s)
@@ -88,4 +87,5 @@ Skipped turns a battle: 21.6 overall, first 24 21.6, last 24 21.6.
 23:06:18 aa exit=0 in 824 s
 23:06:18 start ct
 23:06:18 watching ct: 3 stop rule(s)
+23:31:03 progress ct: 36 battles, 87/h, 0 failed, skips 20.9/battle (last 100)
 ```
