@@ -3569,7 +3569,7 @@ traceability check reads. 1009 of 1009 live requirements have a tagged test. The
 </article>
 <article class="req-card" id="BENCH-598">
 <div class="req-head"><span class="rid">BENCH-598</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
-<p>The bench shall carry <code>tools/matrix.py</code>: <code>gen</code> shall write, from a factor file and a panel, the arms file (master, its A/A copy, one arm a cell), one config file a cell that carries line factors and a build script; <code>read</code> shall print each cell&#x27;s paired score share against master and its A/A copy with a 90% low end, and each factor&#x27;s and pair&#x27;s aliased contrast, never presenting a contrast as an interaction test.</p>
+<p>The bench shall carry <code>tools/matrix.py</code>: <code>gen</code> shall write, from a factor file and a panel, the arms file (master, its A/A copy, one arm a cell), one config file a cell that carries line factors and a build script; <code>read</code> shall print each cell&#x27;s paired score share against master and its A/A copy with a 90% low end, and each factor&#x27;s and pair&#x27;s aliased contrast, never presenting a contrast as an interaction test; given <code>--lines</code>, <code>read</code> shall refuse to print when a robot of the run has no line in the config file of a line cell.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-596">
