@@ -149,6 +149,13 @@ public class FieldGun {
     }
 
     /** MGUN-6: whether Hadur has a living teammate this tick, set before any aim of the tick. */
+    /** TMODE-80: the power floor this tick (0 for none); set by the controller before {@link #aim}. */
+    private double openFloor;
+
+    public void openFloor(double floor) {
+        this.openFloor = floor;
+    }
+
     public void onTeam(boolean onTeam) {
         this.onTeam = onTeam;
     }
@@ -209,8 +216,9 @@ public class FieldGun {
             double power = MeleeEnergyPolicy.power(distance, energy, e.energy, others);
             if (power <= 0) continue;
             if (onTeam) power = MeleeEnergyPolicy.teamPower(power, energy, e.energy);
-            else power = MeleeEnergyPolicy.openingHard(
-                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others);
+            else power = MeleeEnergyPolicy.twoLeftFloor(MeleeEnergyPolicy.openingHard(
+                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others),
+                energy, e.energy, others);
             if (!onTeam && MeleeEnergyPolicy.SMOOTH_POWER) {
                 power = MeleeEnergyPolicy.smoothPower(power, closest, energy, e.energy, strongest, others);
             }
@@ -218,6 +226,8 @@ public class FieldGun {
                 power = CONCORD_POWER;
             }
             if (power <= 0) continue;
+            // TMODE-80: the opening-power floor is part of the shot, so the aim and the solutions' weights use its bullet speed.
+            if (onTeam && openFloor > 0) power = Math.min(Math.max(power, openFloor), MeleeEnergyPolicy.killPower(e.energy));
             double weight = damageTargets && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
             EnemyHistory h = history(e.name);
             double[] attributes = h == null ? null : h.current();

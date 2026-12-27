@@ -22,6 +22,8 @@
 #   tmnoconcord (team only) TMODE-34 off: CONCORD on no team, as before it shipped. Suffix ncn.
 #   mhard  MGUN-29: off a team with 7+ opponents alive and 50+ energy, non-finisher shots fire 3 with no
 #          lead cap. Off on master. Suffix hd.
+#   mfloor3 / mfloor3l MGUN-50: off a team with exactly two opponents alive, a non-finisher shot is raised to power 1.5 / 1.0
+#          (capped by the kill power and a sixth of own energy; 20+ energy). Off on master. Suffix fa / fb.
 #   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   msmooth MGUN-30: off a team with 2+ opponents, power 1300 / closest robot's distance (max 3), capped by
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
@@ -221,6 +223,7 @@
 #         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
 #   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
 #   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.
+#   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
 #   tmcalib (team only) TMODE-76: the calibrated shot profile in the team dodge against the six learner teams' member classes. Suffix ca.
 #   tmform (team only) BENCH-561: DODGE in the table entries of NightmareTeam's droid and of ImpactTeam, and fitted aims
 #         (TMODE-50) for the member classes of NightmareTeam, ImpactTeam, TeamDeathTeam and ConceptATeam. Suffix fm.
@@ -1164,6 +1167,20 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
                 "public static final int MEND_GUN_DATA_MIN = 0;" "public static final int MEND_GUN_DATA_MIN = 20;"
             version="${version}wm" ;;
+        mfloor3|mfloor3l)
+            # MGUN-50 (docs/requirements/melee.md): off a team with exactly two opponents alive, a non-finisher
+            # shot is raised to power 1.5 (mfloor3) or 1.0 (mfloor3l), capped by what kills the target and a
+            # sixth of own energy, with 20+ own energy. Off on master. Duel and team fixtures bit for bit.
+            # Suffix fa (1.5) or fb (1.0).
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
+                "public static final boolean TWO_LEFT_FLOOR = false;" "public static final boolean TWO_LEFT_FLOOR = true;"
+            if [ "$a" = "mfloor3l" ]; then
+                edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
+                    "static final double TWO_LEFT_POWER = 1.5;" "static final double TWO_LEFT_POWER = 1.0;"
+                version="${version}fb"
+            else
+                version="${version}fa"
+            fi ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
@@ -1602,6 +1619,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}dr"
             edit "$modes" "public static final boolean DROID_FIRST = false;" "public static final boolean DROID_FIRST = true;"
             ;;
+        tmopenpow)
+            # TMODE-80: a power floor of 2.3 in ticks 0-300 against AlephTeam, CombatTeam and ShadowTeam. Suffix op.
+            version="${version}op"
+            edit "$modes" "public static final boolean OPEN_POWER_ON = false;" "public static final boolean OPEN_POWER_ON = true;"
+            ;;
         tmcalib)
             # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
             # the member classes of the six learner teams. Suffix ca.
@@ -1673,7 +1695,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmlook, tmprof, tmcalib, tmdroid, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmopenpow, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 
