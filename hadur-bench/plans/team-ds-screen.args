@@ -1,0 +1,31 @@
+# PC card pc-team-ds (BENCH-576): the screen, arm @A@ on DiamondStealers (td, the tight pack against its member classes, or aa, master's A/A copy), 36 seeds from 4630000, 12 rounds, against bb (master), at the live turn time. Template: the card's prep writes the work copy with @V@ and @A@.
+--team
+true
+--seeds
+36
+--seed-base
+4630000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+live
+--set
+plans/team-ds-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@@A@.jar
+--robot
+hadur117.HadurTeam @V@@A@
+--member
+hadur117.Hadur
+--out
+work/team-ds-@V@-@A@
+--report
+../docs/bench/local/team-ds-@A@.md
+--baseline
+bisect/hadur117.HadurTeam_@V@bb.jar
+--baseline-robot
+hadur117.HadurTeam @V@bb
