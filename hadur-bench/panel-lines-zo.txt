@@ -1,0 +1,4 @@
+# BENCH-599 pc-lines-zo: the three robots of the card, in fetch-opponents set form (name | role | jar).
+catcat20.helios.Helios 1.5 | lineszo | catcat20.helios.Helios_1.5.jar
+gadsky.Gadsky 1.01 | lineszo | gadsky.Gadsky_1.01.jar
+apv.Aspid 1.7 | lineszo | apv.Aspid_1.7.jar
