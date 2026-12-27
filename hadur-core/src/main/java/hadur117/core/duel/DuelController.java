@@ -313,6 +313,8 @@ public final class DuelController {
     private double swapMargin = 1.0;
     /** The tick of our last real duel shot, a gun-wave feature. */
     private long lastRealBulletFireTime;
+    /** GUN-50: our real shots since our last bullet hit the enemy; kept over rounds. */
+    private int shotsSinceOurHit;
     /** GUN-7: the tick the surf last published a plan on; -1 for none this round. */
     private long planTime = -1;
     /** The tick of the duel opponent's last scan (RADAR-1 reads its age). */
@@ -508,6 +510,7 @@ public final class DuelController {
      */
     public void refShotFired(long time, Point2D.Double from, double heading, double power) {
         moveController.ourBulletFired(new OurBullet(time, from, heading, power));
+        shotsSinceOurHit++;
     }
 
     /**
@@ -1093,7 +1096,8 @@ public final class DuelController {
             .setSourceEnergy(in.energy())
             .setGunHeat(in.gunHeat())
             .setEnemiesAlive(in.others())
-            .setLastBulletFiredTime(lastRealBulletFireTime);
+            .setLastBulletFiredTime(lastRealBulletFireTime)
+            .setShotsSinceHit(shotsSinceOurHit);
         lastGunWave.setWallDistances();
         gunWaveManager.addWave(lastGunWave);
 
@@ -1808,6 +1812,7 @@ public final class DuelController {
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
+            shotsSinceOurHit = 0;
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
@@ -2945,6 +2950,7 @@ public final class DuelController {
      * to round): what the windows and the distance controller learned was about another gun.
      */
     private void forgetDuelOpponent() {
+        shotsSinceOurHit = 0;
         if (handOffOpening != null) {
             // The last survivor's opening was about another robot.
             handOffOpening = null;
@@ -3183,12 +3189,15 @@ public final class DuelController {
             orders.fire(shot);
             if (c.attack) {
                 lastGunWave.firingWave = true;
+                lastGunWave.firedHeading = in.gunHeading();
+                gunController.recallShot(lastGunWave);
                 // GUN-5: rated in the class of the power the shield fired at, which it may
                 // have cut from the wave's; the sampled gun's phase moves on as for any shot.
                 double firedPower = Math.min(in.energy(), shot);
                 gunController.shieldAttackFired(lastGunWave, me, in.time(), firedPower,
                     TickBudget.virtualGuns(level));
                 lastRealBulletFireTime = in.time();
+                shotsSinceOurHit++;
                 stats.shotsFired++;
                 if (shot >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
                 if (carried) {
@@ -3230,6 +3239,7 @@ public final class DuelController {
             orders.fire(c.firePower);
             lastFiredPower = c.firePower;
             lastRealBulletFireTime = in.time();
+            shotsSinceOurHit++;
             stats.shotsFired++;
             if (folder != null) folder.ourShot(lastEnemyDistance);
             if (gunCopy != null) gunCopy.ourShot();
@@ -3329,6 +3339,8 @@ public final class DuelController {
             rhythmCount++;
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
+            lastGunWave.firedHeading = in.gunHeading();
+            gunController.recallShot(lastGunWave);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {
@@ -3341,6 +3353,7 @@ public final class DuelController {
             if (virtualGuns) gunController.fireVirtualBullets(lastGunWave, myNext, in.time(), firePower);
             gunController.shotFired();
             lastRealBulletFireTime = in.time();
+            shotsSinceOurHit++;
             stats.shotsFired++;
             if (firePower >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
             if (aimCarriesJitter) stats.jitteredShots++;
