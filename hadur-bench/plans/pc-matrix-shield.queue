@@ -1,6 +1,6 @@
 # pc-matrix-shield (BENCH-601): the shield switches crossed in full on 24 shield-listed robots: cap on shield shot power, late-shot exit, missed-shot exit
 # Arms (plans/matrix/shield-r3.arms): c master, aa its A/A copy, seven cells s1..s7 of the full 2^3 over cap (shd.cap=0.1), late-shot exit (shd.late-exit=5,shd.late-by=14) and missed-shot exit (shd.miss-exit=3).
-# Panel: panel-matrix-shield.txt (24 robots), 8 seeds from 4520000, 35 rounds, no truth logs: 24 x 9 x 8 = 1,728 battles, plus 248 live-match battles, at 12 at a time: allow about 4 hours.
+# Panel: panel-matrix-shield.txt (24 shield-listed robots, 16 of them with a crossing shield so the late-shot exit can act; the cap and missed-shot exit act on all 24), 8 seeds from 4520000, 35 rounds, no truth logs: 24 x 9 x 8 = 1,728 battles, plus 248 live-match battles, at 12 at a time: allow about 4 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03): the three exits were each screened alone on one or two robots (ledger C4: the 0.1 cap on two stand-still shielders pooled -1.0; late-shot exit banked on one robot only; missed-shot exit on two). A cap that spends 0.1 per intercept changes how long a shield can hold, which is what an exit trades against; this is the first run that crosses them and the first on a stratified shield panel.
 #   - Reading: tools/matrix.py read gives each cell v master and v its A/A copy with a 90% low end, then aliased contrasts per factor and pair. A cell leads when its low end is above zero v both; a lead is then run alone.

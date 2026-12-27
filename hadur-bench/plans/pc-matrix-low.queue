@@ -1,6 +1,6 @@
-# pc-matrix-low (BENCH-602): the feature matrix on the 27 no-line robots of the 70 to 85 live band: master, its A/A copy and seven cells
+# pc-matrix-low (BENCH-603): the feature matrix on the 21 no-line robots of the 70 to 85 live band: master, its A/A copy and seven cells
 # Arms (plans/matrix/low-r5.arms): c master, aa its A/A copy, seven cells q1..q7 of the five-switch fraction of plans/matrix/low-r5.json (race start, ported aim off, learned-recall blend, distance pin, cover line).
-# Panel: panel-matrix-low.txt (27 robots), 8 seeds from 4530000, 35 rounds, no truth logs: 27 x 9 x 8 = 1,944 battles, plus 248 live-match battles, at 12 at a time: allow about 4.5 hours.
+# Panel: panel-matrix-low.txt (21 robots with no per-robot config line), 8 seeds from 4530000, 35 rounds, no truth logs: 21 x 9 x 8 = 1,512 battles, plus 248 live-match battles, at 12 at a time: allow about 3.5 hours.
 #
 # Why it should win (the PC card rule of 2026-11-03): the same five-switch fraction as pc-matrix, on the band where master is furthest from the leaders and a switch has most to win; every earlier screen of these switches pooled the 85 to 95 robots. The cells differ from pc-matrix only by their robot lists, so the two cards read together as a band comparison.
 #   - Reading: tools/matrix.py read gives each cell v master and v its A/A copy with a 90% low end, then aliased contrasts per factor and pair. A cell leads when its low end is above zero v both; a lead is then run alone.
@@ -32,7 +32,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-matrix-low.txt --seeds 8 --seed-base 4530000 --arms plans/matrix/low-r5.arms --out ${W}-scan --label pc-matrix-low --shuffle-jobs
   after: livematch
-  watch: field=27
+  watch: field=21
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24
@@ -41,5 +41,5 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-matrix-low.txt --seeds 8 --seed-ba
 read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/low-r5.json > ${OUT}/pc-matrix-low-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-low-multiarm.md
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-matrix-low-results "the feature matrix on the 27 no-line robots of the 70 to 85 live band: master, its A/A copy and seven cells" ${OUT}/pc-matrix-low-livematch.md ${OUT}/pc-matrix-low-read.txt ${OUT}/pc-matrix-low-multiarm.md
+pr | bash tools/open_results_pr.sh claude/pc-matrix-low-results "the feature matrix on the 21 no-line robots of the 70 to 85 live band: master, its A/A copy and seven cells" ${OUT}/pc-matrix-low-livematch.md ${OUT}/pc-matrix-low-read.txt ${OUT}/pc-matrix-low-multiarm.md
   after: read

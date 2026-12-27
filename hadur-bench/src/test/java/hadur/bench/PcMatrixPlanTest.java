@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-597, BENCH-598, BENCH-601 and BENCH-602: the feature-matrix cards and the matrix tool. */
+/** BENCH-597, BENCH-598, BENCH-601 and BENCH-603: the feature-matrix cards and the matrix tool. */
 class PcMatrixPlanTest {
 
     private static String read(String f) throws IOException {
@@ -58,13 +58,26 @@ class PcMatrixPlanTest {
         card("pc-matrix-shield", "shield-r3", "panel-matrix-shield.txt", "--seeds 8 --seed-base 4520000");
         assertEquals(24, read("panel-matrix-shield.txt").lines().filter(l -> l.contains("|")).count());
         assertTrue(read("plans/matrix/shield-r3-s7.cfg").startsWith("shd.cap=0.1,shd.late-exit=5,shd.late-by=14,shd.miss-exit=3 "));
+        // Every switch acts only on a shield-listed opponent and the late exit only on one with a crossing shield.
+        java.nio.file.Path src = java.nio.file.Path.of("../hadur-robot/src/main/java/hadur117");
+        String list = Files.readString(src.resolve("ShieldListData.java")).toLowerCase(java.util.Locale.ROOT);
+        String table = Files.readString(src.resolve("ShieldTableData.java")).toLowerCase(java.util.Locale.ROOT);
+        int crossing = 0;
+        for (String l : read("panel-matrix-shield.txt").split("\\R")) {
+            if (!l.contains("|")) continue;
+            String name = l.split("\\|")[0].trim();
+            String bare = name.substring(0, name.lastIndexOf(' ')).toLowerCase(java.util.Locale.ROOT);
+            assertTrue(list.contains("\"" + bare + " "), name + " is on the shield list");
+            if (table.contains("shd.cross=1 " + bare + " ") || table.contains("shd.cross=1,") && table.contains(" " + bare + " ")) crossing++;
+        }
+        assertTrue(crossing >= 16, "at least 16 panel robots carry a crossing shield, found " + crossing);
     }
 
     @Test
-    @Tag("BENCH-602")
-    @DisplayName("pc-matrix-low: the five-switch fraction on the 27 no-line robots of the 70 to 85 band")
+    @Tag("BENCH-603")
+    @DisplayName("pc-matrix-low: the five-switch fraction on the 21 no-line robots of the 70 to 85 band")
     void lowCard() throws IOException {
         card("pc-matrix-low", "low-r5", "panel-matrix-low.txt", "--seeds 8 --seed-base 4530000");
-        assertEquals(27, read("panel-matrix-low.txt").lines().filter(l -> l.contains("|")).count());
+        assertEquals(21, read("panel-matrix-low.txt").lines().filter(l -> l.contains("|")).count());
     }
 }
