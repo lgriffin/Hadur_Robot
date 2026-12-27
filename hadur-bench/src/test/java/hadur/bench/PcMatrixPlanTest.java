@@ -93,6 +93,8 @@ class PcMatrixPlanTest {
         List<String> panel = read("panel-lock-leaders.txt").lines().filter(l -> l.contains("|") && !l.startsWith("#")).toList();
         assertEquals(5, panel.size());
         assertTrue(panel.stream().anyMatch(l -> l.startsWith("stelo.NeuroVortex 2.1 ")) && panel.stream().anyMatch(l -> l.startsWith("fnh.mega.DumDum 1.9 ")));
+        assertTrue(queue.contains("tools/matrix.py read") && queue.contains("--factors plans/matrix/lock.json") && queue.contains("under 11 of 12 finished battles"));
+        assertEquals(read("plans/matrix/lock-ox.cfg"), read("plans/matrix/lock-p3.cfg"), "cell p3 carries the same lines as ox");
         // The pc-matrix leader read ran with a config file that listed the pool robots only, so four of the five leaders had no line: every leader needs one here.
         List<String> cfg = read("plans/matrix/lock-ox.cfg").lines().filter(l -> !l.isBlank()).toList();
         for (String l : panel) {
