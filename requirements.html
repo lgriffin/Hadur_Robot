@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 991 of 991 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 992 of 992 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -4326,6 +4326,11 @@ traceability check reads. 991 of 991 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">REF-24</span><span class="badge">Ubiquitous</span><span class="badge stage">REF</span></div>
 <p>The reference tree shall keep, for each leaf, its points&#x27; coordinates once more in one array in the order of the leaf&#x27;s points, kept in step with every add, split, eviction and rebuild, and its neighbour search shall read the distances from that array, adding the same terms in the same order as from the points themselves, so that a search returns the same entries in the same order with the same distances.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/ref/utils/KdTree.html" title="hadur117.ref.utils.KdTree">KdTree</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-robot/src/test/java/hadur117/ref/utils/KdTreePackedSearchTest.java">KdTreePackedSearchTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="REF-30">
+<div class="req-head"><span class="rid">REF-30</span><span class="badge">Event-driven</span><span class="badge stage">REF</span></div>
+<p>When the enemy stops dead within 20 px of a wall from 2 px/tick or slower and its energy drops by more than a full shot, the reference drive shall take the wall damage of the last speed plus one px/tick and, if the rest is a legal bullet power, read it as a shot of that power, so that a shot fired on a slow step into the wall makes a wave and its hit matches it.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadur117/ref/game/GameState.html" title="hadur117.ref.game.GameState">GameState</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-robot/src/test/java/hadur117/ref/game/SlowStepWallShotTest.java">SlowStepWallShotTest.java</a></dd></dl>
 </article>
 <h2 id="group-ROLE">ROLE</h2>
 <article class="req-card" id="ROLE-1">
