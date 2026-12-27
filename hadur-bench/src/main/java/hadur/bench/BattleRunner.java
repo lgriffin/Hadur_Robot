@@ -82,6 +82,11 @@ public final class BattleRunner {
                 // G14: let the engine finish reporting before the log is read and closed.
                 harvester.awaitDrain(5000, 250);
                 harvester.close();
+                try { // BENCH-612: optional sidecar; a failed write must not lose the battle result
+                    Files.writeString(battleDir.resolve("their-skips.txt"), harvester.theirSkippedTurns() + "\n");
+                } catch (IOException ex) {
+                    System.err.println("their-skips.txt not written: " + ex.getMessage());
+                }
                 try {
                     RoundSeries.write(battleDir, us, them, Integer.getInteger("RANDOMSEED", 0),
                         harvester.rounds());
