@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1014 of 1014 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1015 of 1015 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3651,6 +3651,11 @@ traceability check reads. 1014 of 1014 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-613</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-lines-zr</code> card ([<code>hadur-bench/plans/pc-lines-zr.queue</code>](../../hadur-bench/plans/pc-lines-zr.queue)): the shot-dodge planner on two older robots with simple guns (Electron 1.3g, CannonfodderMicro 1.4), three arms (master, its A/A copy and master with the two planner entries), 24 seeds from 4450000, after the live-match check, with per-robot reads against master and its A/A copy, a skip read against the limit of 60 and a results PR.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZRPlanTest.java">PcLinesZRPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-614">
+<div class="req-head"><span class="rid">BENCH-614</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p><code>tools/host_level.py --control ARM</code> shall print NOT COUNTED, and exit with status 2, for every arm whose opponent skips more turns per 1,000 ticks than the control arm&#x27;s by more than <code>--max-rise</code> (default 5), because on a slow host a lead made by an arm that lengthens the rounds can come from the opponent running short of turns and does not carry to a faster host.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
