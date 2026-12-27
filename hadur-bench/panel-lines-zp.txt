@@ -1,0 +1,3 @@
+# BENCH-602 pc-lines-zp: the two robots of the card, in fetch-opponents set form (name | role | jar).
+staticline.whiskey.Whiskey 0.6 | lineszp | staticline.whiskey.Whiskey_0.6.jar
+non.mega.NoName 0.0 | lineszp | non.mega.NoName_0.0.jar
