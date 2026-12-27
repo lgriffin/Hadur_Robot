@@ -1,0 +1,25 @@
+# BENCH-609 pc-shield-live: shield-listed robots with the largest live shortfall beyond noise, in fetch-opponents set form (name | role | jar).
+cx.CigaretBH 1.03 | shieldlive | cx.CigaretBH_1.03.jar
+cx.mini.Cigaret 1.31 | shieldlive | cx.mini.Cigaret_1.31.jar
+cx.Princess 1.0 | shieldlive | cx.Princess_1.0.jar
+pez.mako.Mako 1.5 | shieldlive | pez.mako.Mako_1.5.jar
+CharlieN.Omega.Omega 1.03 | shieldlive | CharlieN.Omega.Omega_1.03.jar
+ers.nano.meroka.Meroka 1.8a | shieldlive | ers.nano.meroka.Meroka_1.8a.jar
+ds.OoV4 0.3b | shieldlive | ds.OoV4_0.3b.jar
+intruder.PrairieWolf 2.61 | shieldlive | intruder.PrairieWolf_2.61.jar
+fnc.bandit2002.Bandit2002 4.0.2 | shieldlive | fnc.bandit2002.Bandit2002_4.0.2.jar
+wcsv.mega.PowerHouse2 0.2 | shieldlive | wcsv.mega.PowerHouse2_0.2.jar
+bvh.fnr.Fenrir 0.36l | shieldlive | bvh.fnr.Fenrir_0.36l.jar
+kawigi.f.FhqwhgadsMicro 1.0 | shieldlive | kawigi.f.FhqwhgadsMicro_1.0.jar
+djc.Aardvark 0.3.6 | shieldlive | djc.Aardvark_0.3.6.jar
+starpkg.StarViewerZ 1.26 | shieldlive | starpkg.StarViewerZ_1.26.jar
+oog.micro.Claudius 1.11 | shieldlive | oog.micro.Claudius_1.11.jar
+pez.gloom.GloomyDark 0.9.2 | shieldlive | pez.gloom.GloomyDark_0.9.2.jar
+simonton.beta.LifelongObsession 0.5.1 | shieldlive | simonton.beta.LifelongObsession_0.5.1.jar
+voidious.micro.Jen 1.11 | shieldlive | voidious.micro.Jen_1.11.jar
+tango.Recrimpo 2.51 | shieldlive | tango.Recrimpo_2.51.jar
+wiki.mini.Griffon 0.1 | shieldlive | wiki.mini.Griffon_0.1.jar
+oog.nano.Fuatisha 1.1 | shieldlive | oog.nano.Fuatisha_1.1.jar
+dft.Cyprus 3.0 | shieldlive | dft.Cyprus_3.0.jar
+rz.GlowBlowAPM 1.0 | shieldlive | rz.GlowBlowAPM_1.0.jar
+suh.micro.MirrorPM 1.00 | shieldlive | suh.micro.MirrorPM_1.00.jar

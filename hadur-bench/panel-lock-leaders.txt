@@ -1,0 +1,6 @@
+# pc-matrix-lock (BENCH-608): the five live leaders at their live versions (NeuroVortex 2.1 and DumDum 1.9 from the participants list), in fetch-opponents set form (name | role | jar).
+kc.mega.BeepBoop 2.0 | live-1 | kc.mega.BeepBoop_2.0.jar
+stelo.NeuroVortex 2.1 | live-2 | stelo.NeuroVortex_2.1.jar
+frst.Incognito 1.1 | live-3 | frst.Incognito_1.1.jar
+fnh.mega.DumDum 1.9 | live-4 | fnh.mega.DumDum_1.9.jar
+oog.mega.saguaro.Saguaro 1.1.4 | live-5 | oog.mega.saguaro.Saguaro_1.1.4.jar

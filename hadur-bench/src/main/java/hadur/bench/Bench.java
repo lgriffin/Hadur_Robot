@@ -2216,9 +2216,13 @@ public final class Bench {
     }
 
     static String cpuConstantLine(String pinned, String fromHome) {
-        if (pinned == null || pinned.isBlank()) return fromHome;
-        return "robocode.cpu.constant=" + pinned.trim() + " (pinned with --cpu-constant)";
+        if (pinned == null || pinned.isBlank()) return fromHome != null && fromHome.contains("=" + HostWidth.LIVE_CPU_CONSTANT) ? fromHome : fromHome + OFF_LIVE;
+        String v = pinned.trim();
+        return "robocode.cpu.constant=" + v + " (pinned with --cpu-constant)" + (v.equals(HostWidth.LIVE_CPU_CONSTANT) ? "" : OFF_LIVE);
     }
+
+    /** BENCH-611: said in every report that did not run at the live turn time, so a cloud lead read there is not mistaken for a PC-comparable one. */
+    static final String OFF_LIVE = " - NOT the live turn time (" + HostWidth.LIVE_CPU_CONSTANT + "): leads read at another value have not carried to the PC";
 
     /**
      * The conditions paragraph of a melee or team report: the CPU constant, the host

@@ -1,0 +1,17 @@
+cell	factors	pairs	v_control	low90	v_copy	low90
+s1	C	192	-0.64	-1.11	-0.68	-1.09
+s2	L	192	-1.43	-1.95	-1.48	-1.99
+s3	M	192	-1.99	-2.62	-2.04	-2.65
+s4	C+L	192	-1.95	-2.57	-2.00	-2.58
+s5	C+M	192	-1.93	-2.59	-1.98	-2.57
+s6	L+M	192	-3.30	-3.96	-3.35	-4.00
+s7	C+L+M	192	-3.27	-4.02	-3.32	-3.99
+copy v control		192	+0.05
+
+effect	aliased contrast, points of share (not an interaction test)
+C	-0.27
+L	-1.35
+M	-1.62
+CxL	-1.61
+CxM	-1.88
+LxM	-2.97
