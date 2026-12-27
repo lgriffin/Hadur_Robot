@@ -17,3 +17,9 @@
 17:51:19 watching leaders: 4 stop rule(s)
 17:56:35 progress leaders: 49/360 (14%) battles, 558/h, ETA 33 min, 0 failed, skips 11.5/battle (last 100), aa +7.30, p1 +1.42, p2 +8.07, p3 +6.34, p4 +0.25, p5 +3.27, p6 +4.69, p7 -0.98
 18:26:48 progress leaders: 328/360 (91%) battles, 554/h, ETA 3 min, 0 failed, skips 12.5/battle (last 100), aa -0.85, p1 +1.30, p2 +0.68, p3 +2.88, p4 +0.98, p5 +1.87, p6 -0.14, p7 +1.43
+18:41:21 leaders exit=0 in 3002 s
+18:41:21 start read
+18:41:22 read exit=0 in 0 s
+18:41:22 start pr
+18:41:28 pr exit=0 in 5 s
+18:41:28 ALLDONE
