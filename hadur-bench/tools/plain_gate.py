@@ -31,6 +31,21 @@ def shares(path):
     return out
 
 
+# Two-sided 95% Student t by degrees of freedom (no scipy on the PC): the low end uses it, not 1.96, so a small set of seeds is not read as a large one.
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179,
+        13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069,
+        24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042, 40: 2.021, 60: 2.000, 120: 1.980}
+
+
+def t975(df):
+    if df in T975:
+        return T975[df]
+    keys = sorted(T975)
+    lo = max([k for k in keys if k < df], default=keys[0])
+    hi = min([k for k in keys if k > df], default=None)
+    return T975[lo] if hi is None else T975[lo] + (T975[hi] - T975[lo]) * (df - lo) / (hi - lo)
+
+
 def paired(x, y):
     d = [x[k] - y[k] for k in x if k in y]
     n = len(d)
@@ -38,7 +53,7 @@ def paired(x, y):
         return n, float("nan"), float("nan"), float("nan")
     m = sum(d) / n
     se = math.sqrt(sum((v - m) ** 2 for v in d) / (n - 1)) / math.sqrt(n)
-    return n, m, se, m - 1.96 * se
+    return n, m, se, m - t975(n - 1) * se
 
 
 out, control, aa, *arms = sys.argv[1:]

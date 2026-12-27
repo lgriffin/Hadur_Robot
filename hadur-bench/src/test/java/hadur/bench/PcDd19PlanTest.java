@@ -28,6 +28,8 @@ class PcDd19PlanTest {
         String urls = Files.readString(Path.of("opponent-urls.txt"));
         assertTrue(urls.contains("\nfnh.mega.DumDum_1.9.jar https://"), "the 1.9 jar has a URL, so a clean checkout can fetch it");
         assertTrue(queue.contains("./fetch-opponents.sh --set panel-dd19.txt") && queue.contains("test -f opponents/fnh.mega.DumDum_1.9.jar"), "prep fetches 1.9");
+        assertTrue(queue.contains("hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86'"), "prep checks the jar's sha256");
+        assertTrue(urls.contains("/94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86.jar"), "the URL names the same hash");
         for (String arm : List.of("co", "ca", "po", "pc")) {
             assertTrue(queue.contains("--robot-jar bisect/plain-" + arm + ".jar"), "arm " + arm);
         }
