@@ -1,0 +1,5 @@
+# Three old robots: c master, aa its A/A copy, sp = the shot-dodge planner on for every opponent, sm = the planner weighing several simple aims (local build).
+c | hadur117.Hadur 3.27.1oc | bisect/hadur117.Hadur_3.27.1oc.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+sp | hadur117.Hadur 3.27.1sp | bisect/hadur117.Hadur_3.27.1sp.jar
+sm | hadur117.Hadur 3.27.1sm | bisect/hadur117.Hadur_3.27.1sm.jar
