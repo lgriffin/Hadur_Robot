@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-605: the pc-dd19 card (plans/pc-dd19.queue): the reference pair with a hand-back on DumDum 1.9, cap 0.5 and 1.0. */
+/** BENCH-606: the pc-dd19 card (plans/pc-dd19.queue): the reference pair with a hand-back on DumDum 1.9, cap 0.5 and 1.0. */
 class PcDd19PlanTest {
 
     @Test
-    @Tag("BENCH-605")
+    @Tag("BENCH-606")
     @DisplayName("pc-dd19: master, its A/A copy and the hand-back at cap 0.5 and 1.0 on 36 fresh seeds against DumDum 1.9, a paired gate and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dd19.queue"));
