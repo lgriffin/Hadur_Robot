@@ -19,3 +19,6 @@ data/live/**/pages/
 
 # Manual play recordings stay on the PC
 manual-recordings/
+
+# Working notes stay on the PC
+local-notes/
