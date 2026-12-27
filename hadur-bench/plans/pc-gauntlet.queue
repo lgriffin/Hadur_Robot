@@ -86,5 +86,5 @@ hb | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/pl
 gate | git checkout -q ${BASE} && python3 tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb
   after: hb
 
-pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/*_pc-gauntlet-*.md
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-gauntlet-results "The version-proof controller on every NeuroVortex and DumDum version, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-gauntlet-livematch.md ${OUT}/pc-gauntlet-gate.md ${OUT}/*_pc-gauntlet-*.md && git checkout -q master
   after: gate

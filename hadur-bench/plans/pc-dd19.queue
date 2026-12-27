@@ -67,5 +67,5 @@ pc | git checkout -q ${BASE} && ./bench-top20.sh ${C} ${P} --robot-jar bisect/pl
 gate | git checkout -q ${BASE} && python3 tools/plain_gate.py ${OUT}/pc-dd19-gate.md ${W}-c ${W}-aa ${W}-po ${W}-pc
   after: pc
 
-pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-dd19-results "1v1 DumDum 1.9: reference pair with a hand-back, cap 0.5 and 1.0, 36 fresh PC seeds" ${OUT}/pc-dd19-livematch.md ${OUT}/pc-dd19-gate.md ${OUT}/*_pc-dd19-*.md
+pr | git checkout -q ${BASE} && bash tools/open_results_pr.sh claude/pc-dd19-results "1v1 DumDum 1.9: reference pair with a hand-back, cap 0.5 and 1.0, 36 fresh PC seeds" ${OUT}/pc-dd19-livematch.md ${OUT}/pc-dd19-gate.md ${OUT}/*_pc-dd19-*.md && git checkout -q master
   after: gate
