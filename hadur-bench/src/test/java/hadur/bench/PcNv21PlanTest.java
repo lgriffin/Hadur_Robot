@@ -37,7 +37,7 @@ class PcNv21PlanTest {
         assertTrue(queue.contains("test -f opponents/stelo.NeuroVortex_2.1.jar && test -f opponents/stelo.NeuroVortex_1.9.jar"), "prep fetches both robots");
         assertTrue(queue.contains("--set panel-nv21.txt --seeds 16 --seed-base 2700000 --arms plans/pc-nv21.arms"));
         assertTrue(queue.contains("under 15 of 16 finished battles on an arm") && queue.indexOf("under 15 of 16") < queue.indexOf("multiarm.py"));
-        assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("for a in fr rs; do"));
+        assertTrue(queue.contains("multiarm.py ${W}/arms-paired.tsv --require-aa") && queue.contains("for a in fr rs; do") && queue.contains("${W}/arms-paired.tsv"));
         assertTrue(queue.contains("python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-nv21-skips.md") && queue.contains("${OUT}/pc-nv21-skips.md\n"));
         assertTrue(queue.contains("stop: skips 150 over 24"));
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-nv21.queue", queue), "BENCH-245 timing rule");
