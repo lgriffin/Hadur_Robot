@@ -729,9 +729,10 @@ public final class DuelController {
                 }
             }
         }
-        // PLAN-1: a round counts only if the plan being watched played in it and it was not a draw; with the line's
+        // PLAN-1: a round counts only if the plan being watched played in it (the race plan has no yield, so it always
+        // does) and it was not a draw; with the line's
         // plan gone by another exit (and no entry waiting) there is nothing left to watch.
-        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && (planPlayed || !planOnLine)
+        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && (planPlayed || !planOnLine || planRace)
                 && (planRace || planOnLine || planLineFlags != null);
         planPlayed = false;
         if (planCounts && planSwitch.update(lastRoundWon)) {
@@ -1010,7 +1011,6 @@ public final class DuelController {
         double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace
             ? race.choose(in.energy(), e.energy()) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
-        if (raceOn) planPlayed = true;
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
