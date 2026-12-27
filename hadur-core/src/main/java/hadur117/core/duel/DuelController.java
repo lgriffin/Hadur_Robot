@@ -587,6 +587,26 @@ public final class DuelController {
         refPowerSwap = false;
     }
 
+    /** PLAN-1: the reference drive's flags as the config set them, so a battle that starts on the duel's own drive can enter the line's plan. */
+    private boolean[] refFlags() {
+        return new boolean[] {refOn, refYieldBattle, refAimOn, refPowOn, refPlanOn, refYieldOn, refBodyOn, refBodyShield,
+            refPowerAlone, refPowerSwap};
+    }
+
+    /** PLAN-1: puts the reference drive's flags back as {@link #refFlags()} read them. */
+    private void restoreRefFlags(boolean[] f) {
+        refOn = f[0];
+        refYieldBattle = f[1];
+        refAimOn = f[2];
+        refPowOn = f[3];
+        refPlanOn = f[4];
+        refYieldOn = f[5];
+        refBodyOn = f[6];
+        refBodyShield = f[7];
+        refPowerAlone = f[8];
+        refPowerSwap = f[9];
+    }
+
     /**
      * REF-29: whether the reference drive's hit-fed danger stores start with the shipped points.
      *
@@ -694,6 +714,17 @@ public final class DuelController {
                     dropRefDrive();
                     telemetry.emit("RBAIL," + round + "," + (int) mean);
                 }
+            }
+        }
+        if (planSwitch != null && round >= 1 && planSwitch.update(lastRoundWon)) {
+            if (planOnLine) {
+                dropRefDrive();
+                planOnLine = false;
+                telemetry.emit("PLAN," + round + ",own");
+            } else if (planLineFlags != null) {
+                restoreRefFlags(planLineFlags);
+                planOnLine = true;
+                telemetry.emit("PLAN," + round + ",line");
             }
         }
         roundTaken = 0;
@@ -1502,6 +1533,9 @@ public final class DuelController {
     private double lockTaken;
     /** POW-23: bullet damage taken this round. */
     private double roundTaken;
+    /** PLAN-1: the round win rate of a plan that is working, and of one that is not, for the count. */
+    private static final double PLAN_GOOD = 0.6;
+    private static final double PLAN_BAD = 0.3;
     /** POW-23: the cap on the power once this round has cost {@link #hardAt} damage; NaN is off. */
     private double hardCap = Double.NaN;
     /** POW-23: the damage a round must have cost before {@link #hardCap} holds. */
@@ -1739,6 +1773,14 @@ public final class DuelController {
     private double refBailAt;
     /** REF-31: the damage taken in each finished round while the reference drive plays. */
     private final java.util.List<Double> refTakenHist = new java.util.ArrayList<>();
+    /** PLAN-1: the round-result count that changes plan once, or null when the line sets no threshold. */
+    private PlanSwitch planSwitch;
+    /** PLAN-1: whether the line's plan (the reference drive) is the one being played now. */
+    private boolean planOnLine;
+    /** PLAN-1: the reference drive's flags as configured, for entering the line's plan from the duel's own drive. */
+    private boolean[] planLineFlags;
+    /** PLAN-1: whether the round just ended was won. */
+    private boolean lastRoundWon;
     /** REF-19: {@code mov.ref-yield=2}: the reference drive plays only after the shield's battle exit. */
     private boolean refYieldBattle;
     /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
@@ -2077,6 +2119,7 @@ public final class DuelController {
      * @param won whether Hadur won it
      */
     public void roundEnded(long tick, boolean won) {
+        lastRoundWon = won;
         stats.targetDistance = distance.controllerTarget();
         stats.shadowedWaves = moveController.shadowedWaves();
         stats.flavourStep = flavour.step().ordinal();
@@ -2611,6 +2654,17 @@ public final class DuelController {
         refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
         refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
+        // PLAN-1: a line with mov.plan-h counts round results of the plan being played; on a long losing run the
+        // battle changes plan once. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
+        planSwitch = refOn && enemiesTotal <= 1 && c.get(Knob.MOV_PLAN_H, 0) > 0
+                ? new PlanSwitch(c.get(Knob.MOV_PLAN_H, 0), PLAN_GOOD, PLAN_BAD) : null;
+        planLineFlags = null;
+        planOnLine = refOn;
+        if (planSwitch != null && c.get(Knob.MOV_PLAN_START, 1) < 1) {
+            planLineFlags = refFlags();
+            dropRefDrive();
+            planOnLine = false;
+        }
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
