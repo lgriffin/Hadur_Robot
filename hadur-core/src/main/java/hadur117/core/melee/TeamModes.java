@@ -130,7 +130,27 @@ public final class TeamModes {
          * fire power is at least {@link #OPEN_POWER}. Only through the table and only where {@link #OPEN_POWER_ON}
          * is set (ablation tmopenpow): AlephTeam, CombatTeam and ShadowTeam, whose early shots are heavier than ours.
          */
-        OPENPOW
+        OPENPOW,
+        /**
+         * TMODE-82, pause pulse: the member's drive is held to {@link #PAUSE_CAP} px a tick for the first
+         * {@link #PAUSE_TICKS} ticks of every {@link #PAUSE_PERIOD}. Only through the table and only where
+         * {@link #PAUSE_ON} is set (ablation tmpause): OgiTeam, whose shots hit a slow member less often.
+         */
+        PAUSE
+    }
+
+    /** TMODE-82: the pause pulse is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean PAUSE_ON = false;
+    /** TMODE-82: the speed limit while a pause holds. */
+    public static final double PAUSE_CAP = 2.0;
+    /** TMODE-82: ticks of each period the pause holds. */
+    public static final long PAUSE_TICKS = 6;
+    /** TMODE-82: the length of the pause cycle in ticks. */
+    public static final long PAUSE_PERIOD = 16;
+
+    /** TMODE-82: the drive's speed limit this tick under PAUSE, or 0 for none. */
+    static double speedCap(Set<Mode> modes, long time) {
+        return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
     }
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
@@ -350,6 +370,11 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+        if (PAUSE_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.PAUSE);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
+        }
         if (OPEN_POWER_ON) {
             for (String k : new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"}) {
                 EnumSet<Mode> m = EnumSet.copyOf(t.get(k));

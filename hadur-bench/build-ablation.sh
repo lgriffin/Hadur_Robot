@@ -225,6 +225,7 @@
 #   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
 #   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.
 #   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
+#   tmpause (team only) TMODE-82: OgiTeam's table entry gets a pause pulse, the drive held to 2 px a tick for 6 of every 16 ticks (PAUSE_ON). Suffix pz.
 #   tmcalib (team only) TMODE-76: the calibrated shot profile in the team dodge against the six learner teams' member classes. Suffix ca.
 #   tmform (team only) BENCH-561: DODGE in the table entries of NightmareTeam's droid and of ImpactTeam, and fitted aims
 #         (TMODE-50) for the member classes of NightmareTeam, ImpactTeam, TeamDeathTeam and ConceptATeam. Suffix fm.
@@ -1633,6 +1634,10 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # TMODE-80: a power floor of 2.3 in ticks 0-300 against AlephTeam, CombatTeam and ShadowTeam. Suffix op.
             version="${version}op"
             edit "$modes" "public static final boolean OPEN_POWER_ON = false;" "public static final boolean OPEN_POWER_ON = true;"
+            ;;
+        tmpause)
+            version="${version}pz"
+            edit "$modes" "public static final boolean PAUSE_ON = false;" "public static final boolean PAUSE_ON = true;"
             ;;
         tmcalib)
             # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
