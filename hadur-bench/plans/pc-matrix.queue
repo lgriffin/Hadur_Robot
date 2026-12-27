@@ -48,7 +48,7 @@ leaders | ./bench-top20.sh ${C} ${P} --set panel-dg40-top5.txt --seeds 8 --seed-
   stop: skips 60 over 24
   stop: stall 45m
 
-read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-pool/arms.tsv --factors plans/matrix/pool-r5.json > ${OUT}/pc-matrix-pool-read.txt && python3 tools/matrix.py read ${W}-leaders/arms.tsv --factors plans/matrix/pool-r5.json > ${OUT}/pc-matrix-leaders-read.txt && python3 ../data/tools/multiarm.py ${W}-pool/arms.tsv --require-aa --out ${OUT}/pc-matrix-multiarm.md
+read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-pool/arms.tsv --factors plans/matrix/pool-r5.json --lines plans/matrix/pool-r5 > ${OUT}/pc-matrix-pool-read.txt && python3 tools/matrix.py read ${W}-leaders/arms.tsv --factors plans/matrix/pool-r5.json > ${OUT}/pc-matrix-leaders-read.txt && python3 ../data/tools/multiarm.py ${W}-pool/arms.tsv --require-aa --out ${OUT}/pc-matrix-multiarm.md
   after: leaders
 
 pr | bash tools/open_results_pr.sh claude/pc-matrix-results "The feature matrix on the 52-robot pool and the live-leader panel: master, its A/A copy and seven cells, 6 and 8 PC seeds" ${OUT}/pc-matrix-livematch.md ${OUT}/pc-matrix-pool-read.txt ${OUT}/pc-matrix-leaders-read.txt ${OUT}/pc-matrix-multiarm.md

@@ -2,7 +2,7 @@
 """Feature matrix for the bench: cells of switches crossed on one panel, read as main effects and pairs.
 
     python3 tools/matrix.py gen  --factors plans/matrix/factors.json --set PANEL.txt --out plans/matrix/NAME
-    python3 tools/matrix.py read RUN/arms.tsv --factors plans/matrix/factors.json [--control c] [--copy aa]
+    python3 tools/matrix.py read RUN/arms.tsv --factors plans/matrix/factors.json [--lines plans/matrix/NAME] [--control c] [--copy aa]
 
 gen writes OUT.arms (control c, A/A copy aa, one arm a cell (ids m*)), one config file a cell that has line factors
 (a line per panel robot, matched on name only) and OUT.build.sh, which builds every cell jar with
@@ -13,6 +13,10 @@ combined-factor contrast (cells that carry both less cells that carry neither). 
 fraction, so every contrast is aliased with the others and a pair contrast cannot show synergy: it is a
 summary of where the pair's cells sit. A lead is read from the cell itself and confirmed by running that cell
 alone; a true interaction needs the cells that separate it (add them to factors.json).
+With --lines PREFIX (the gen --out of the cells) read first checks every opponent of the run against each line
+cell's config file PREFIX-CELL.cfg and refuses to print when a robot has no line there: a cell built for one
+panel and run on another otherwise plays the line on the robots it lists and the bare switches elsewhere, and the
+reading is then not the cell's (BENCH-608).
 Standard library only.
 """
 import argparse
@@ -96,9 +100,30 @@ def diffs(d, arm, base):
     return [v[arm] - v[base] for v in d.values() if arm in v and base in v]
 
 
+def uncovered(spec, prefix, opponents):
+    """Per line cell, the opponents (bare names) with no line in its config file PREFIX-CELL.cfg."""
+    bare = sorted({o.rsplit(" ", 1)[0] for o in opponents})
+    out = {}
+    for cell, fs in spec["cells"].items():
+        if not any("line" in spec["factors"][f] for f in fs):
+            continue
+        have = {l.split()[-1] for l in open(f"{prefix}-{cell}.cfg", encoding="utf8") if l.strip()}
+        miss = [b for b in bare if b not in have]
+        if miss:
+            out[cell] = miss
+    return out
+
+
 def read(args):
     spec = json.load(open(args.factors, encoding="utf8"))
     d = load(args.run)
+    if args.lines:
+        with open(args.run, newline="", encoding="utf-8") as fh:
+            opps = {row["opponent"] for row in csv.DictReader(fh, delimiter="\t")}
+        bad = uncovered(spec, args.lines, opps)
+        if bad:
+            raise SystemExit("matrix read refused: robots with no line in a line cell's config file: "
+                             + "; ".join(f"{c}: {', '.join(m)}" for c, m in bad.items()))
     print("cell\tfactors\tpairs\tv_control\tlow90\tv_copy\tlow90")
     mean_c = {}
     for cell, fs in spec["cells"].items():
@@ -138,5 +163,6 @@ if __name__ == "__main__":
     r.add_argument("--factors", required=True)
     r.add_argument("--control", default="c")
     r.add_argument("--copy", default="aa")
+    r.add_argument("--lines", help="gen --out prefix: refuse to read when a robot of the run has no line in a line cell")
     a = p.parse_args()
     gen(a) if a.cmd == "gen" else read(a)
