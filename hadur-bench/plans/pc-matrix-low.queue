@@ -38,7 +38,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-matrix-low.txt --seeds 8 --seed-ba
   stop: skips 60 over 24
   stop: stall 45m
 
-read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/low-r5.json > ${OUT}/pc-matrix-low-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-low-multiarm.md
+read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/low-r5.json --lines plans/matrix/low-r5 > ${OUT}/pc-matrix-low-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-low-multiarm.md
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-matrix-low-results "the feature matrix on the 21 no-line robots of the 70 to 85 live band: master, its A/A copy and seven cells" ${OUT}/pc-matrix-low-livematch.md ${OUT}/pc-matrix-low-read.txt ${OUT}/pc-matrix-low-multiarm.md
