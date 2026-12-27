@@ -489,6 +489,8 @@ public final class ShieldMode {
     /** shd.miss-exit: hits taken from a bullet our shield shot missed, and the count that leaves the battle. */
     private int missExit;
     private int missHits;
+    /** SHIELD-65: the cap on a shield shot's power, 0 when off. */
+    private double capPower;
     /** SHIELD-58: ticks before the enemy's gun is cool from which, with no plan, the gun waits on the line to the enemy (0: off). */
     private int preAim;
     /** SHIELD-59: attack shots only on the idle path (a config line sets it). */
@@ -796,6 +798,7 @@ public final class ShieldMode {
             lateShots = 0;
             missExit = onList ? (int) cfg.get(Knob.SHD_MISS_EXIT, 0) : 0;
             missHits = 0;
+            capPower = onList ? cfg.get(Knob.SHD_CAP, 0) : 0; // SHIELD-65
             fireLate = onList ? cfg.get(Knob.SHD_FIRE_LATE, FIRE_LATE_DEFAULT) : 0; // never on an opponent on trial
             fireLateShots = 0;
             fireLateCount = 0;
@@ -1736,6 +1739,7 @@ public final class ShieldMode {
         // behind on energy spends less on each crossing.
         double pref = Math.max(0.1, Math.min(maxPower, w.power * s.energy / Math.max(s.enemyEnergy, 0.1)));
         if (design.ratio) maxPower = Math.min(maxPower, pref);
+        if (capPower > 0) maxPower = Math.max(0.1, Math.min(maxPower, capPower)); // SHIELD-65
         // SHIELD-25: an enemy that copies a power under 0.4 (CassiusClay's Bee gun) fires its
         // cheapest bullets back at a 0.1 shield; at the floor it keeps firing its own, dearer ones.
         double minPower = 0.1;
