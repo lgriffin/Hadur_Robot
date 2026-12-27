@@ -169,7 +169,6 @@ final class MeleeSeam implements Role {
         }
     }
 
-    /** TMODE-9: the teammates' bullets, for the movement to keep clear of when MATEFIRE is on. */
     /** TMODE-81: teammates' shots with their own views, for the team-pooled guess-factor gun. */
     void mateGfs(List<TeamLink.MateGf> gfs) {
         for (TeamLink.MateGf m : gfs) {
@@ -187,6 +186,7 @@ final class MeleeSeam implements Role {
         return out;
     }
 
+    /** TMODE-9: the teammates' bullets, for the movement to keep clear of when MATEFIRE is on. */
     void mateShots(List<TeamLink.MateShot> shots) {
         for (TeamLink.MateShot m : shots) {
             guard(() -> melee.mateShot(m.mate, new Point2D.Double(m.shot.x, m.shot.y),

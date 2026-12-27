@@ -97,4 +97,24 @@ class TeamGfGunTest {
         assertEquals(0, none[side], 1e-9);
         assertEquals(-1, TeamGfGun.sign(from, enemy("a.L", 400, 500, -Math.PI / 2, 8, 0)), 1e-9);
     }
+
+    @Test
+    @Tag("TMODE-81")
+    @DisplayName("TMODE-81: a learned peak past 1.2 is aimed at, not cut to the old search edge")
+    void aimsPastTheOldEdge() {
+        TeamGfGun gun = new TeamGfGun();
+        Point2D.Double from = new Point2D.Double(400, 0);
+        double power = 2;
+        EnemyInfo still = enemy("a.T", 400, 400, 0, 0, 0);
+        float[] s = TeamGfGun.situation(from, still, power, ATTRS, List.of(still));
+        double hb = -1.4 * TeamGfGun.mea(power);
+        for (long t = 0; t < 120; t++) {
+            if (t < 80) gun.firedView("a.T", from, t, power, hb, 1, s);
+            gun.tick(t, List.of(enemy("a.T", 400, 400, 0, 0, t)));
+        }
+        assertEquals(80, gun.size());
+        double off = Angles.normalRelativeAngle(gun.aim(from, still, power, ATTRS, List.of(still)));
+        double gf = off / TeamGfGun.mea(power);
+        assertTrue(gf > 1.3 && gf < 1.5, "guess factor " + gf);
+    }
 }

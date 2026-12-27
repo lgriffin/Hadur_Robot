@@ -26,7 +26,8 @@ final class TeamGfGun {
     static final double SIDE_WEIGHT = 0.5;
     static final int MAX_MEMORY = 6000;
     static final long MAX_FLIGHT = 150;
-    private static final int GRID = 97;
+    private static final int GRID = 121;
+    private static final double GF_LIMIT = 1.5;
 
     private static final class Wave {
         final String target;
@@ -171,7 +172,7 @@ final class TeamGfGun {
             double b = DiaUtils.absoluteBearing(new Point2D.Double(w.x, w.y), new Point2D.Double(lx, ly));
             double gf = Angles.normalRelativeAngle(b - w.hb) / w.mea * w.sign;
             situations.add(w.situation);
-            factors.add((float) Math.max(-1.5, Math.min(1.5, gf)));
+            factors.add((float) Math.max(-GF_LIMIT, Math.min(GF_LIMIT, gf)));
             if (situations.size() > MAX_MEMORY) {
                 situations.remove(0);
                 factors.remove(0);
@@ -211,7 +212,7 @@ final class TeamGfGun {
         if (have < K) return Double.NaN;
         double top = -1, gfBest = 0;
         for (int g = 0; g < GRID; g++) {
-            double x = -1.2 + 2.4 * g / (GRID - 1);
+            double x = -GF_LIMIT + 2 * GF_LIMIT * g / (GRID - 1);
             double dens = 0;
             for (int m = 0; m < K; m++) {
                 double z = (x - factors.get(idx[m])) / BANDWIDTH;

@@ -143,7 +143,6 @@ public final class Report {
         }
     }
 
-    /** The highest round a report can carry: the wire gives the round 16 bits. */
     /**
      * TMODE-81: the shooter's own view of a shot it fired on the report's tick: the
      * target, the bearing to it and its lateral sign at the shot, and the shot's situation.
@@ -179,6 +178,7 @@ public final class Report {
         }
     }
 
+    /** The highest round a report can carry: the wire gives the round 16 bits. */
     public static final int MAX_ROUND = 0xFFFF;
     private List<GfShot> gfShots = List.of();
 

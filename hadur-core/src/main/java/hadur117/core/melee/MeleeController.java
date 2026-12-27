@@ -113,9 +113,13 @@ public class MeleeController {
     private boolean scanOnTeam;
     /** T7: the team's modes against this team (TMODE-1) as of the last tick; none off a team. */
     private Set<TeamModes.Mode> modes = TeamModes.NONE;
-    /** TMODE-81: the pooled guess-factor gun, whether it plays this tick, and this tick's shot's view for the report. */
+    /**
+     * TMODE-81: the pooled guess-factor gun and whether it plays this tick; the view of the
+     * shot the last command would fire, and the view of the shot that did fire, for the report.
+     */
     private final TeamGfGun teamGf = new TeamGfGun();
     private boolean poolGf;
+    private ShotView gfCommand;
     private ShotView gfPending;
 
     /** TMODE-81: one shot as its shooter saw it: target, bearing and lateral sign at the shot, and its situation. */
@@ -178,6 +182,8 @@ public class MeleeController {
         mover.newRound();
         gun.newRound();
         teamGf.newRound();
+        gfCommand = null;
+        gfPending = null;
         waves.newRound();
         lastTarget = null;
         myPath.clear();
@@ -471,7 +477,6 @@ public class MeleeController {
         if (s.experts.length == AimExperts.COUNT) mover.dodge().experts().observe(s.shooter, s.experts);
     }
 
-    /** TMODE-9: a teammate's bullet, from its report. */
     /** TMODE-81: this tick's shot as Hadur saw it, for the team report; empty unless the pooled gun plays and fires. */
     public List<ShotView> takeGfShots() {
         ShotView g = gfPending;
@@ -485,6 +490,7 @@ public class MeleeController {
         teamGf.firedView(target, at, tick, power, bearing, sign, situation);
     }
 
+    /** TMODE-9: a teammate's bullet, from its report. */
     public void mateShot(String mate, Point2D.Double at, long tick, double heading, double power) {
         mover.mateShot(mate, at, tick, heading, power);
     }
@@ -597,7 +603,7 @@ public class MeleeController {
         FieldGun.Aim aim = gun.aim(s.me, s.energy, s.others, alive, s.time);
         lastTarget = aim == null ? null : aim.target;
         poolGf = onTeam && modes.contains(TeamModes.Mode.POOLGF);
-        gfPending = null;
+        gfCommand = null;
         if (poolGf) teamGf.tick(s.time, alive);
         if (aim == null) return c;
         EnemyInfo target = tracker.get(aim.target);
@@ -623,7 +629,7 @@ public class MeleeController {
         if (poolGf && !hold) {
             float[] situation = TeamGfGun.situation(s.me, target, power, targetAttributes, alive);
             if (situation != null) {
-                gfPending = new ShotView(target.name,
+                gfCommand = new ShotView(target.name,
                     DiaUtils.absoluteBearing(s.me, target.location), TeamGfGun.sign(s.me, target), situation);
             }
         }
@@ -644,6 +650,8 @@ public class MeleeController {
     public void shotFired(Point2D.Double at, long time, double gunHeading, double power, String target) {
         // TMODE-33: counted for the team brain's power, whatever plays.
         gun.shotAt(target);
+        // TMODE-81: the shot that left is the last command's, so its view goes in the report.
+        if (poolGf) gfPending = gfCommand != null && gfCommand.target.equals(target) ? gfCommand : null;
         if (poolGf && target != null) {
             EnemyInfo t = tracker.get(target);
             EnemyHistory h = gun.history(target);
