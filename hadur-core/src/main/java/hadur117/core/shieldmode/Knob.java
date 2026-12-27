@@ -266,7 +266,7 @@ public enum Knob {
     SHD_WILD_EXIT("shd.wild-exit", 1, 10, true),
     /** SHIELD-55: the crossing shield leaves the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off when not set). */
     SHD_LATE_EXIT("shd.late-exit", 2, 100, true),
-    /** The shield leaves the battle once this many bullets that our shield shot missed have hit us (off when not set). */
+    /** The shield leaves the battle once this many bullets that our shield shot missed have hit us while it was playing; the crossing shield has its own exits and does not count (off when not set). */
     SHD_MISS_EXIT("shd.miss-exit", 1, 20, true),
     /** SHIELD-55: the late-shot exit acts only up to this round (every round when not set). */
     SHD_LATE_BY("shd.late-by", 1, 34, true),

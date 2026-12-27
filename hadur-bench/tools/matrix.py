@@ -9,9 +9,11 @@ gen writes OUT.arms (control c, A/A copy aa, one arm a cell (ids m*)), one confi
 build-ablation.sh (run it from hadur-bench after `mvn -DskipTests package`). read prints, per cell, the mean
 paired difference in score share against the control and the copy with a 90% low end, then each factor's main
 effect (mean of the cells that carry it less the mean of the cells that carry neither) and each pair's
-contrast (cells that carry both less cells that carry neither). A pair contrast holds both mains, so it
-exceeds the sum of the two mains only when the pair pays more together than apart. The design is a
-seven-cell fraction, so mains and pairs are partly aliased: a lead is confirmed by running that cell alone. Standard library only.
+combined-factor contrast (cells that carry both less cells that carry neither). The design is a seven-cell
+fraction, so every contrast is aliased with the others and a pair contrast cannot show synergy: it is a
+summary of where the pair's cells sit. A lead is read from the cell itself and confirmed by running that cell
+alone; a true interaction needs the cells that separate it (add them to factors.json).
+Standard library only.
 """
 import argparse
 import collections
@@ -82,9 +84,11 @@ def load(path):
 
 
 def low90(xs):
-    if len(xs) < 2:
+    if not xs:
         return float("nan"), float("nan")
     m = st.mean(xs)
+    if len(xs) < 2:
+        return m, float("nan")
     return m, m - 1.645 * st.stdev(xs) / math.sqrt(len(xs))
 
 
@@ -115,7 +119,7 @@ def read(args):
         off = [mean_c[c] for c, fs in cells_all.items() if not any(f in fs for f in sel) and c in mean_c]
         return (st.mean(on) - st.mean(off)) if on and off else float("nan")
 
-    print("\neffect\tmean cells with minus mean cells without (points of share)")
+    print("\neffect\taliased contrast, points of share (not an interaction test)")
     for f in facs:
         print(f"{f}\t{effect([f]):+.2f}")
     for a, b in itertools.combinations(facs, 2):
