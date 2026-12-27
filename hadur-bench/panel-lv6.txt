@@ -1,0 +1,7 @@
+# live-under-bench six: live 80-90, 3+ live battles, live 3 or more under the bench of the 25 Dec live table
+robar.nano.Assertive 0.3 | live | robar.nano.Assertive_0.3.jar
+catcat20.helios.Helios 1.5 | live | catcat20.helios.Helios_1.5.jar
+pedersen.Ugluk 1.0 | live | pedersen.Ugluk_1.0.jar
+kawigi.sbf.FloodHT 0.9.2 | live | kawigi.sbf.FloodHT_0.9.2.jar
+axeBots.HataMoto 3.09 | live | axeBots.HataMoto_3.09.jar
+penguin.MrFreeze 1.0a | live | penguin.MrFreeze_1.0a.jar
