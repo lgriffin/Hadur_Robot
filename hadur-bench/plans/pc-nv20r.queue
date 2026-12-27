@@ -1,4 +1,4 @@
-# pc-nv20r (BENCH-597): REF-30 and the energy race on stelo.NeuroVortex 2.0 and 1.8, each alone and together, at the live turn time.
+# pc-nv20r (BENCH-604): REF-30 and the energy race on stelo.NeuroVortex 2.0 and 1.8, each alone and together, at the live turn time.
 # Arms (plans/pc-nv20r.arms): c and aa = master as it was before REF-30 (built from d8c7851e236, plans/nv20-pre.cfg, two A/A copies);
 #   fx = master (REF-30 alone); rs = the pre-REF-30 build with a race-power line for NeuroVortex (plans/nv20-race.txt, rplist: POW-17's race alone);
 #   fr = master with that line (both). Master carries no race line; nothing is banked before this card reads.

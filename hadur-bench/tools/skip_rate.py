@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-597: skipped turns a battle and per 1,000 ticks, by arm, split by whether the energy race
+"""BENCH-604: skipped turns a battle and per 1,000 ticks, by arm, split by whether the energy race
 (POW-17) was choosing the power at the time.
 
 Reads each battle directory under WORK/battles/<opponent>-<seed>-<arm>/: rounds.tsv for the ticks

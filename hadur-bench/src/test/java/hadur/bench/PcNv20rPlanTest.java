@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-597: the pc-nv20r card (plans/pc-nv20r.queue): REF-30 and the NeuroVortex energy race on 2.0 and 1.8, alone and together. */
+/** BENCH-604: the pc-nv20r card (plans/pc-nv20r.queue): REF-30 and the NeuroVortex energy race on 2.0 and 1.8, alone and together. */
 class PcNv20rPlanTest {
 
     @Test
-    @Tag("BENCH-597")
+    @Tag("BENCH-604")
     @DisplayName("pc-nv20r: master before REF-30 twice, REF-30 alone, the race line alone and both on 24 fresh seeds against 2.0 and 1.8, a skips table and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-nv20r.queue"));
