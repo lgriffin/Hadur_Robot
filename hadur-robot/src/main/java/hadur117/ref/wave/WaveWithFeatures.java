@@ -90,7 +90,7 @@ public class WaveWithFeatures extends Wave {
     double totalVelocity = 0;
     double totalWeight = 0;
     double weight = 1;
-    String patternn = "";
+    StringBuilder patternn = new StringBuilder();
     for (int i = 0; i < Math.min(71, enemyHistory.size()); i++) {
       BotState enemyState = enemyHistory.get(i);
       double vel = enemyState.velocity;
@@ -116,7 +116,7 @@ public class WaveWithFeatures extends Wave {
         timersSet++;
       }
       if (i < myHistory.size()) {
-        patternn += getPMSymbol(myHistory.get(i), enemyState);
+        patternn.append(getPMChar(myHistory.get(i), enemyState));
       }
       if (timersSet == 3 && i > 30) {
         break;
@@ -129,7 +129,7 @@ public class WaveWithFeatures extends Wave {
     vChangeTimer = vChangeTimerr;
     dirChangeTimer = dirChangeTimerr;
     decelTimer = decelTimerr;
-    pattern = patternn;
+    pattern = patternn.toString();
     avgVelocity = totalVelocity / (totalWeight == 0 ? 1 : totalWeight);
     distanceLast10 = enemyLocation.distance(
         enemyHistory.get(Math.min(12, enemyHistory.size() - 1)).location);
@@ -204,7 +204,12 @@ public class WaveWithFeatures extends Wave {
   }
 
   public static String getPMSymbol(BotState myState, BotState enemyState) {
-    return String.valueOf((char)(enemyState.velocity * Math.sin(
-        enemyState.heading - myState.absoluteBearing(enemyState))));
+    return String.valueOf(getPMChar(myState, enemyState));
+  }
+
+  /** The symbol of {@link #getPMSymbol} as a char, so building a pattern allocates no string per symbol. */
+  static char getPMChar(BotState myState, BotState enemyState) {
+    return (char)(enemyState.velocity * Math.sin(
+        enemyState.heading - myState.absoluteBearing(enemyState)));
   }
 }
