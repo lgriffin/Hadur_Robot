@@ -1,0 +1,2 @@
+shd.idle-aim=1 oog.micro.Claudius 1.11
+shd.cross=1 pi.Dark 10
