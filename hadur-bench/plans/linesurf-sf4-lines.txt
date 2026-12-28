@@ -1,0 +1,2 @@
+# BENCH-620 pc-surf: dist 450 (build-ablation.sh cfglist), one robot a line.
+mov.dist=450 frst.Incognito 1.1

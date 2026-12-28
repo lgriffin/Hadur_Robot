@@ -136,7 +136,7 @@ def main():
         q.append("  watch: field=1")
         q.append("  stop: fails 30")
         q.append("  stop: dead 8")
-        q.append("  stop: skips 60 over 24 arms c aa")
+        q.append("  stop: skips 60 over 24 arms c aa %s" % " ".join("?a" + s for s, _, _, _ in ARMS))
         q.append("  stop: stall 30m")
         q.append("")
         prev = "s2" + key
@@ -147,6 +147,7 @@ def main():
         each("gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-room-$r-arms.tsv.gz"),
         each("python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-room-$r-hold.md"),
         each("(python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-room-$r-host.md || test $? -eq 2)"),
+        each("python3 tools/verdict.py ${OUT}/pc-room-$r-hold.md ${OUT}/pc-room-$r-host.md"),
         "head -1 ${OUT}/pc-room-geomancy-stage1.tsv > ${OUT}/pc-room-stage1-all.tsv && for r in %s; do tail -n +2 ${OUT}/pc-room-$r-stage1.tsv >> ${OUT}/pc-room-stage1-all.tsv; done" % " ".join(k for k, _, _ in ROBOTS)]))
     q.append("  after: s2%s" % ROBOTS[-1][0])
     q.append("")
