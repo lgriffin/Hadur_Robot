@@ -36,3 +36,47 @@
 15:18:15 s1samekh exit=0 in 214 s
 15:18:15 start s1wavesurferpg
 15:18:15 watching s1wavesurferpg: 4 stop rule(s)
+15:24:53 s1wavesurferpg exit=0 in 397 s
+15:24:53 start pickgeomancy
+15:24:53 pickgeomancy exit=0 in 0 s
+15:24:53 start pickoldmanxp
+15:24:53 pickoldmanxp exit=0 in 0 s
+15:24:53 start pickfestis
+15:24:54 pickfestis exit=0 in 0 s
+15:24:54 start pickcinnamon
+15:24:54 pickcinnamon exit=0 in 0 s
+15:24:54 start picknan
+15:24:54 picknan exit=0 in 0 s
+15:24:54 start pickmirror
+15:24:54 pickmirror exit=0 in 0 s
+15:24:54 start pickmimic
+15:24:55 pickmimic exit=0 in 0 s
+15:24:55 start pickswim
+15:24:55 pickswim exit=0 in 0 s
+15:24:55 start picksamekh
+15:24:55 picksamekh exit=0 in 0 s
+15:24:55 start pickwavesurferpg
+15:24:56 pickwavesurferpg exit=0 in 0 s
+15:24:56 start s2geomancy
+15:24:56 watching s2geomancy: 4 stop rule(s)
+15:27:35 s2geomancy exit=0 in 159 s
+15:27:35 start s2oldmanxp
+15:27:35 watching s2oldmanxp: 4 stop rule(s)
+15:29:38 s2oldmanxp exit=0 in 122 s
+15:29:38 start s2festis
+15:29:38 watching s2festis: 4 stop rule(s)
+15:29:38 s2festis exit=0 in 0 s
+15:29:38 start s2cinnamon
+15:29:38 watching s2cinnamon: 4 stop rule(s)
+15:31:47 s2cinnamon exit=0 in 129 s
+15:31:47 start s2nan
+15:31:47 watching s2nan: 4 stop rule(s)
+15:31:47 s2nan exit=0 in 0 s
+15:31:47 start s2mirror
+15:31:47 watching s2mirror: 4 stop rule(s)
+15:31:47 s2mirror exit=0 in 0 s
+15:31:47 start s2mimic
+15:31:47 watching s2mimic: 4 stop rule(s)
+15:31:47 s2mimic exit=0 in 0 s
+15:31:47 start s2swim
+15:31:47 watching s2swim: 4 stop rule(s)

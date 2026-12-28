@@ -1,6 +1,6 @@
 # Queue pc-room: progress
 
-Updated 2026-12-28 15:19:43 PC time (15:19 UTC), runner pid 52080.
+Updated 2026-12-28 15:34:50 PC time (15:34 UTC), runner pid 52080.
 
 - `prep` done, exit 0 in 11 min
 - `livematch` done, exit 0 in 14 min
@@ -13,25 +13,25 @@ Updated 2026-12-28 15:19:43 PC time (15:19 UTC), runner pid 52080.
 - `s1mimic` done, exit 0 in 2 min
 - `s1swim` done, exit 0 in 2 min
 - `s1samekh` done, exit 0 in 4 min
-- `s1wavesurferpg` running
-- `pickgeomancy` pending
-- `pickoldmanxp` pending
-- `pickfestis` pending
-- `pickcinnamon` pending
-- `picknan` pending
-- `pickmirror` pending
-- `pickmimic` pending
-- `pickswim` pending
-- `picksamekh` pending
-- `pickwavesurferpg` pending
-- `s2geomancy` pending
-- `s2oldmanxp` pending
-- `s2festis` pending
-- `s2cinnamon` pending
-- `s2nan` pending
-- `s2mirror` pending
-- `s2mimic` pending
-- `s2swim` pending
+- `s1wavesurferpg` done, exit 0 in 7 min
+- `pickgeomancy` done, exit 0 in 0 min
+- `pickoldmanxp` done, exit 0 in 0 min
+- `pickfestis` done, exit 0 in 0 min
+- `pickcinnamon` done, exit 0 in 0 min
+- `picknan` done, exit 0 in 0 min
+- `pickmirror` done, exit 0 in 0 min
+- `pickmimic` done, exit 0 in 0 min
+- `pickswim` done, exit 0 in 0 min
+- `picksamekh` done, exit 0 in 0 min
+- `pickwavesurferpg` done, exit 0 in 0 min
+- `s2geomancy` done, exit 0 in 3 min
+- `s2oldmanxp` done, exit 0 in 2 min
+- `s2festis` done, exit 0 in 0 min
+- `s2cinnamon` done, exit 0 in 2 min
+- `s2nan` done, exit 0 in 0 min
+- `s2mirror` done, exit 0 in 0 min
+- `s2mimic` done, exit 0 in 0 min
+- `s2swim` running
 - `s2samekh` pending
 - `s2wavesurferpg` pending
 - `read` pending
@@ -283,42 +283,198 @@ Skipped turns a battle: 17.4 overall, first 100 17.7, last 100 17.0; engine disa
 
 ### s1wavesurferpg
 
-**16 battles**, 0 failed. Running 1 min, 657 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 20.4 overall, first 16 20.4, last 16 20.4; engine disables 0.
+**112 battles**, 0 failed. Running 7 min, 1015 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 16.3 overall, first 100 16.5, last 100 15.8; engine disables 0.
 
 | arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 4 | 0 | 89.97 | - | - | - | 22.5 |
-| arm2 | 0 | 0 | - | - | - | - | - |
-| arm3 | 2 | 0 | 91.80 | +1.83 (1 robots) | - | - | 19.0 |
-| arm5 | 1 | 0 | 92.23 | +2.26 (1 robots) | - | - | 27.0 |
-| arm9 | 3 | 0 | 89.99 | +0.02 (1 robots) | - | - | 19.3 |
-| arm11 | 2 | 0 | 89.90 | -0.07 (1 robots) | - | - | 19.5 |
-| asp2 | 4 | 0 | 91.77 | +1.80 (1 robots) | - | - | 18.5 |
+| c | 16 | 0 | 90.51 | - | - | - | 16.9 |
+| arm2 | 16 | 0 | 90.04 | -0.47 (1 robots) | - | - | 15.3 |
+| arm3 | 16 | 0 | 90.58 | +0.08 (1 robots) | - | - | 15.8 |
+| arm5 | 16 | 0 | 90.33 | -0.17 (1 robots) | - | - | 16.9 |
+| arm9 | 16 | 0 | 90.47 | -0.04 (1 robots) | - | - | 17.1 |
+| arm11 | 16 | 0 | 90.60 | +0.09 (1 robots) | - | - | 16.1 |
+| asp2 | 16 | 0 | 90.48 | -0.02 (1 robots) | - | - | 15.9 |
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 16 |
+| `fails 30` | halt | ok | 0 failed of 112 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms arm2 arm3 arm5 arm9 arm11 asp2` | halt | waiting | 12 of 24 battles to read |
+| `skips 60 over 24 arms arm2 arm3 arm5 arm9 arm11 asp2` | halt | ok | 14.7 a battle over the last 24 (first 24: 17.9) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s2geomancy
+
+**192 of 192 battles** (100%), 0 failed. Running 3 min, 4332 battles/h, about 0 min left (ends ~15:27 PC time). Last battle 0 min ago.
+Skipped turns a battle: 17.1 overall, first 100 17.2, last 100 17.0; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 78.09 | - | - | - | 17.6 |
+| aa | 48 | 0 | 77.73 | -0.37 (1 robots) | - | - | 17.1 |
+| arm3 | 48 | 0 | 79.06 | +1.15 (1 robots) | - | - | 16.9 |
+| asp2 | 48 | 0 | 79.05 | +1.15 (1 robots) | - | - | 16.7 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c -0.37 pts over 1 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 192 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | ok | 15.9 a battle over the last 24 (first 24: 19.3) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2oldmanxp
+
+**192 of 192 battles** (100%), 0 failed. Running 2 min, 5651 battles/h, about 0 min left (ends ~15:29 PC time). Last battle 0 min ago.
+Skipped turns a battle: 19.5 overall, first 100 19.8, last 100 19.3; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 87.95 | - | - | - | 19.8 |
+| aa | 48 | 0 | 88.50 | +0.55 (1 robots) | - | - | 19.3 |
+| arm1 | 48 | 0 | 88.01 | -0.22 (1 robots) | - | - | 19.5 |
+| asp2 | 48 | 0 | 88.04 | -0.18 (1 robots) | - | - | 19.6 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.55 pts over 1 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 192 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | ok | 17.7 a battle over the last 24 (first 24: 21.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2festis
+
+**0 battles**, 0 failed. Running 0 min. Last battle 0 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2cinnamon
+
+**192 of 192 battles** (100%), 0 failed. Running 2 min, 5369 battles/h, about 0 min left (ends ~15:31 PC time). Last battle 0 min ago.
+Skipped turns a battle: 17.6 overall, first 100 18.4, last 100 16.8; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 93.60 | - | - | - | 17.4 |
+| aa | 48 | 0 | 94.36 | +0.76 (1 robots) | - | - | 17.5 |
+| arm9 | 48 | 0 | 95.62 | +1.64 (1 robots) | - | - | 18.0 |
+| arm11 | 48 | 0 | 95.67 | +1.70 (1 robots) | - | - | 17.7 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.76 pts over 1 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 192 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | ok | 16.2 a battle over the last 24 (first 24: 20.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2nan
+
+**0 battles**, 0 failed. Running 0 min. Last battle 0 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2mirror
+
+**0 battles**, 0 failed. Running 0 min. Last battle 0 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2mimic
+
+**0 battles**, 0 failed. Running 0 min. Last battle 0 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2swim
+
+**192 of 192 battles** (100%), 0 failed. Running 3 min, 3781 battles/h, about 0 min left (ends ~15:34 PC time). Last battle 0 min ago.
+Skipped turns a battle: 17.3 overall, first 100 19.2, last 100 15.2; engine disables 4.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 90.66 | - | - | - | 18.1 |
+| aa | 48 | 0 | 91.04 | +0.38 (1 robots) | - | - | 17.1 |
+| arm9 | 48 | 0 | 93.45 | +2.61 (1 robots) | - | - | 15.5 |
+| arm11 | 48 | 0 | 92.09 | +1.24 (1 robots) | - | - | 18.7 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.38 pts over 1 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 192 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | ok | 14.7 a battle over the last 24 (first 24: 30.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-15:08:31 start s1mirror
-15:08:31 watching s1mirror: 4 stop rule(s)
-15:10:11 s1mirror exit=0 in 100 s
-15:10:11 start s1mimic
-15:10:11 watching s1mimic: 4 stop rule(s)
-15:12:23 s1mimic exit=0 in 131 s
-15:12:23 start s1swim
-15:12:23 watching s1swim: 4 stop rule(s)
-15:14:41 s1swim exit=0 in 137 s
-15:14:41 start s1samekh
-15:14:41 watching s1samekh: 4 stop rule(s)
-15:16:42 progress s1samekh: 64 battles, 1905/h, 0 failed, skips 17.9/battle (last 100), arm1 -1.76, arm4 +2.31, arm6 +3.42, arm7 +2.51, arm8 +1.78, arm9 +3.26, arm10 +2.29
-15:18:15 s1samekh exit=0 in 214 s
-15:18:15 start s1wavesurferpg
-15:18:15 watching s1wavesurferpg: 4 stop rule(s)
+15:29:38 s2festis exit=0 in 0 s
+15:29:38 start s2cinnamon
+15:29:38 watching s2cinnamon: 4 stop rule(s)
+15:31:47 s2cinnamon exit=0 in 129 s
+15:31:47 start s2nan
+15:31:47 watching s2nan: 4 stop rule(s)
+15:31:47 s2nan exit=0 in 0 s
+15:31:47 start s2mirror
+15:31:47 watching s2mirror: 4 stop rule(s)
+15:31:47 s2mirror exit=0 in 0 s
+15:31:47 start s2mimic
+15:31:47 watching s2mimic: 4 stop rule(s)
+15:31:47 s2mimic exit=0 in 0 s
+15:31:47 start s2swim
+15:31:47 watching s2swim: 4 stop rule(s)
 ```
