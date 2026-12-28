@@ -60,6 +60,7 @@ class RefDrivePrepareTest {
     @AfterEach
     void drop() {
         TreeCap.set(0);
+        TreeCap.setAim(0);
         RefDrive.setActive(false);
         RefDrive.prepare(new NoFieldRobot());
     }
@@ -104,6 +105,24 @@ class RefDrivePrepareTest {
         }
         assertFalse(RefDrive.prepared(), "not kept as a spare once the drive has taken or dropped it");
         assertEquals(5000, RefDrive.builtCap(), "the drive's set was made under this opponent's cap");
+    }
+
+    @Test
+    @DisplayName("REF-34: a set built under another aim memory than the opponent's is let go on its first turn")
+    void releasedWhenTheOpponentsAimMemoryDiffers() {
+        AdvancedRobot bot = new FieldRobot();
+        TreeCap.setAim(0);
+        RefDrive.prepare(bot);
+        RefDrive.onScanned(new ScannedRobotEvent("sample.Enemy", 100, 0, 300, 0, 0, false));
+        TreeCap.setAim(250000);
+        RefDrive.setActive(true);
+        try {
+            RefDrive.turn(bot);
+        } catch (RuntimeException | Error offEngine) {
+            // The stub robot cannot play a turn; the hand-over is decided before the turn's own work.
+        }
+        assertFalse(RefDrive.prepared(), "not kept as a spare once the drive has taken or dropped it");
+        assertEquals(250000, RefDrive.builtAim(), "the drive's set was made under this opponent's aim memory");
     }
 
     @Test

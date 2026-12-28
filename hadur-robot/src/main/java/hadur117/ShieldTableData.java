@@ -674,6 +674,8 @@ final class ShieldTableData {
             // pc-locks round 43 (BENCH-253, PR #1156): 48 fresh PC seeds at the live turn time; cloud lock held first
             "florent.XSeries.X2 0.17",        // +4.3
             "florent.test.Toad 0.14t",        // +4.3
+            // pc-lines-zt (BENCH-623, PR #3008): no battle exit on damage; 48 PC seeds, +1.79 (95% low end +0.63) v master, +1.14 (+0.23) v its A/A copy
+            "robar.nano.Pugio 1.49",         // +1.79
         };
     }
 
@@ -886,6 +888,9 @@ final class ShieldTableData {
             "whind.Constitution 0.7.1",      // +2.22
             "wiki.nano.RaikoNano 1.1",       // +1.59
             "zeze2.OperatorZeze 1.05",       // +2.69
+            // pc-lines-zt (BENCH-623, PR #3008): 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Spark over its crossing shield (+2.30, low end +1.50 v master; +2.10, +1.27 v the copy); Dark with the crossing shield of configs().
+            "cx.micro.Spark 0.6",            // +2.30
+            "pi.Dark 10",                    // +11.59
         };
     }
 
@@ -2645,6 +2650,12 @@ final class ShieldTableData {
             "shd.cross=1 whind.Constitution 0.7.1", // +2.22
             "shd.cross=1 wiki.nano.RaikoNano 1.1", // +1.59
             "shd.cross=1 zeze2.OperatorZeze 1.05", // +2.69
+            // pc-lines-zt (BENCH-623, PR #3008): two per-robot shield lines; 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Claudius: the idle aim (+2.02, low end +0.35 v master; +2.09, +0.66 v the copy). Dark: the crossing shield with the shield fire of shieldFires() on a robot new to the shield list (+11.59, +10.28; +10.23, +9.09).
+            "shd.idle-aim=1 oog.micro.Claudius 1.11", // +2.02
+            "shd.cross=1 pi.Dark 10", // +11.59
+            // pc-room (BENCH-619, PR #3006): the flattened aim key (mov.faim=8,mov.faim-key=2) on two robots; 48 PC seeds at stage 2 over master and its A/A copy, mean lead 1.0 or more and the 99% low end above zero on both (Cinnamon +2.02, +0.71 v master; +1.26, +0.23 v the copy. Swim +2.80, +2.04; +2.41, +1.68).
+            "mov.faim=8,mov.faim-key=2 dans.Cinnamon 1.2", // +2.02
+            "mov.faim=8,mov.faim-key=2 ntc.Swim 0.9", // +2.80
         };
     }
 }
