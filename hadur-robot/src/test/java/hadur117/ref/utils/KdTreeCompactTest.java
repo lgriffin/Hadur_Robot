@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** REF-35: the compact tree is the old tree node for node, and every search returns the same entries in the same order. */
@@ -62,6 +63,7 @@ class KdTreeCompactTest {
     }
 
     @Test
+    @Tag("REF-35")
     @DisplayName("REF-35: size-limited trees through many evictions, shadow trees and rebuilds")
     void limitedTreesMatch() {
         run(3500001L, 3, 30, 4000, 3);
@@ -73,6 +75,7 @@ class KdTreeCompactTest {
     }
 
     @Test
+    @Tag("REF-35")
     @DisplayName("REF-35: trees with no size limit")
     void unlimitedTreesMatch() {
         run(3500011L, 3, null, 6000, 7);
@@ -80,6 +83,7 @@ class KdTreeCompactTest {
     }
 
     @Test
+    @Tag("REF-35")
     @DisplayName("REF-35: a rebuild in one go gives the same tree as the old rebuild")
     void oneShotRebuildsMatch() {
         Random rnd = new Random(3500021L);
