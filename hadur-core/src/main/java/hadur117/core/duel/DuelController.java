@@ -724,6 +724,8 @@ public final class DuelController {
      * @param stats the round's counters
      */
     public void newRound(int round, RoundStats stats) {
+        openShots = 0;
+        openSum = 0;
         if (teamEndOn) teamEnd(false, 0, 0);
         this.round = round;
         // GUN-44: the bait pays only against a shield that reads it; with no shielder found by the end of the
@@ -1112,6 +1114,11 @@ public final class DuelController {
         // POW-32: where a config sets the cap lead, the cap does not hold while our energy leads the enemy's by that much.
         final double powerCap = !Double.isNaN(capLead) && in.energy() - e.energy() >= capLead ? Double.NaN : this.powerCap;
         if (!Double.isNaN(powerCap) && duelLike()) bulletPower = Math.min(bulletPower, powerCap);
+        // POW-33: in a round whose enemy opened light (its first three shots average under 0.6), a second cap holds until our lead recovers.
+        if (!Double.isNaN(loCap) && openShots >= 3 && openSum < 3 * LIGHT_OPENER && duelLike()
+                && !(!Double.isNaN(loLead) && in.energy() - e.energy() >= loLead)) {
+            bulletPower = Math.min(bulletPower, loCap);
+        }
         // POW-19: against an opponent the table names, while our energy is high, never under its hard power (never
         // past the least power that kills): BeepBoop fires hard while its energy is high, light once it is low.
         if (!Double.isNaN(hardPower) && duelLike() && in.energy() >= hardEnergy) {
@@ -1290,6 +1297,7 @@ public final class DuelController {
                 if (at != null) gunCopy.shot(at, reading.corrected());
             }
             roundEnemyShot = fireTime;
+            if (openShots < 3) { openShots++; openSum += reading.corrected(); }
             // RAM-5: the escape keeps each shot, aimed at us as we were the tick before it left; a
             // shot from before the logs begin (the round's first scans) has no such state and is left out.
             if (duelOnly(MoveDesign.RAM_BREAK, enemiesTotal)) {
@@ -1691,6 +1699,12 @@ public final class DuelController {
     /** POW-18: the cap the table sets on our power against this opponent, NaN for none. */
     private double powerCap = Double.NaN;
     private double capLead = Double.NaN;
+    /** POW-33: the light-opener cap, its lead lift, and this round's first three enemy shot powers. */
+    private static final double LIGHT_OPENER = 0.6;
+    private double loCap = Double.NaN;
+    private double loLead = Double.NaN;
+    private int openShots;
+    private double openSum;
     /**
      * POW-18: the most the duel fires at an opponent the table names with a power-cap line. In a
      * long war of low-power shots where both guns hit about one bullet in eight, a heavier shot
@@ -2687,6 +2701,8 @@ public final class DuelController {
         }
         powerCap = c.get(Knob.POW_CAP, powerCap);
         capLead = c.get(Knob.POW_CAP_LEAD, Double.NaN);
+        loCap = c.get(Knob.POW_LO_CAP, Double.NaN);
+        loLead = c.get(Knob.POW_LO_LEAD, Double.NaN);
         hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
         hardAt = c.get(Knob.POW_HARD_AT, hardAt);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
