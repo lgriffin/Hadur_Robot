@@ -369,6 +369,7 @@ public final class RefDrive {
                 if (aimOn && aimer != null) aimer.aimLean();
                 // Its shot still counts in the ported state, and with the ported aimer off duty it gets its own aim
                 // wave here, so later enemy waves carry its shadow.
+                if (!aimOn) ageAimWaves();
                 leanShot();
             } else {
                 mover.move();
@@ -482,6 +483,12 @@ public final class RefDrive {
      * of its shadows and of its shot count), and Hadur's shot of this tick is registered.
      */
     private static void hadurFires() {
+        ageAimWaves();
+        if (pendingShot != null) registerShot(pendingShot, true, false);
+    }
+
+    /** Ages Hadur's shot waves, once a tick the ported aimer is off duty. */
+    private static void ageAimWaves() {
         for (AimWave w : waveManager.aimWaves.update(gs.enemyState)) {
             // The ported aimer counts each passed shot; it does not run here, so its hit rate would count hits
             // only and read near 1.
@@ -489,7 +496,6 @@ public final class RefDrive {
                 gs.myHitRateTracker.logShotPassed(w.power);
             }
         }
-        if (pendingShot != null) registerShot(pendingShot, true, false);
     }
 
     /** REF-33: Hadur's shot of a lean tick, counted in the ported state with its own aim wave. */
