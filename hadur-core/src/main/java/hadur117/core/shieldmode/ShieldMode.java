@@ -476,6 +476,9 @@ public final class ShieldMode {
     private int attackShotsThisRound;
     /** SHIELD-53: the range inside which the held gun fires the main gun's shot when no shield plan exists, px (0 off). */
     private double closeFire;
+    /** SHIELD-67: 0 off, 1 hold a band shot that cannot be cool in time, 2 cut it to the most that can. */
+    private int bandFire;
+    private Situation bandSit;
     /** SHIELD-60: the gaps, px, at which a close-yield opponent's drive is handed to the duel and taken back. */
     private double yieldNear = BREAK_RANGE, yieldBack = YIELD_BACK;
     /** SHIELD-54: the rounds left on wild hits that end the crossing shield for the battle (0 = never). */
@@ -795,6 +798,7 @@ public final class ShieldMode {
             edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
             edgeNow = false;
             closeFire = onList ? cfg.get(Knob.SHD_CLOSE_FIRE, 0) : 0;
+            bandFire = cross ? (int) cfg.get(Knob.SHD_BAND_FIRE, 0) : 0;
             wildExit = cross ? (int) cfg.get(Knob.SHD_WILD_EXIT, 0) : 0;
             wildRounds = 0;
             lateExit = cross ? (int) cfg.get(Knob.SHD_LATE_EXIT, 0) : 0;
@@ -1405,7 +1409,10 @@ public final class ShieldMode {
             leaveBattle(s.time, "silent");
             return null;
         }
-        if (yielding(s)) return null;
+        if (yielding(s)) {
+            bandSit = s;
+            return null;
+        }
         if (lateDodge > 0) {
             Command d = lateDodge(s);
             if (d != null) return d;
@@ -1811,6 +1818,24 @@ public final class ShieldMode {
 
     /** SHIELD-66: whether an opponent with no {@code shd.idle-aim} line skips the idle attack-aim search (off: a bench build turns it on). */
     public static final boolean IDLE_AIM_OFF = false;
+
+    /**
+     * SHIELD-67: the power the duel's main gun may fire this tick inside the yield band: the asked power when the
+     * gun is cool again in time to meet the enemy's next bullet (SHIELD-59's deadline), or the enemy is idle; else
+     * the most that is (mode 2) or NaN, a held shot (mode 1). Asked outside the band, or with the knob off, it is
+     * returned as it came.
+     */
+    public double bandPower(double power, long time, double coolingRate) {
+        if (bandFire == 0 || !yielded || bandSit == null || bandSit.time != time || Double.isNaN(power)
+                || bandSit.enemyEnergy <= 0) return power;
+        Situation s = bandSit;
+        if (s.time - lastEnemyShot >= IDLE_TICKS && s.time >= enemyNextFire) return power;
+        long deadline = latestShieldTimeForNextShot(s);
+        for (double p = power; p >= 0.1 - 1e-9; p -= (bandFire == 2 ? 0.1 : power)) {
+            if (s.time + ticksUntilCool(1 + p / 5, coolingRate) + 2 <= deadline) return p;
+        }
+        return Double.NaN;
+    }
 
     /**
      * SHIELD-66: whether the main gun's aim search may be skipped this turn: the switch is on for this opponent and
