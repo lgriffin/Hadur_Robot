@@ -160,7 +160,8 @@ def report(res, arms_path, us, bb):
         lines += ["The gap between the two robots on the bench is within tolerance of the live gap, so a lead over master on this bench is read as a lead over master live.", ""]
         if res["n"] and not math.isnan(res["d_us"][1]) and abs(res["d_us"][0]) - res["d_us"][1] > 0:
             lines += [f"Level, not checked by the verdict: our own score on the bench is {pm(res['d_us'])} points off live (the whole 95% interval is off zero), so the bench reads our absolute level "
-                      f"{'above' if res['d_us'][0] > 0 else 'below'} live; trust differences against master on the same host, not the level.", ""]
+                      f"{'above' if res['d_us'][0] > 0 else 'below'} live; trust differences against master on the same host, not the level. "
+                      "If the opponents were chosen for a low live score (the pc-r31 panel was chosen for a live gap), part of the offset is live noise on a few battles, not a lighter bench.", ""]
     return "\n".join(lines)
 
 
