@@ -3455,8 +3455,6 @@ public final class DuelController {
         double firePower = PowerPolicy.payable(bulletPower, in.energy());
         // POW-16: an x.x5 power whose speed the opponent misreads from our energy drop, for an opponent the table names.
         if (x5Power && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
-        // SHIELD-67: inside the crossing shield's yield band a shot waits for a power that cools in time.
-        if (shield != null && !Double.isNaN(firePower)) firePower = shield.bandPower(firePower, in.time(), in.gunCoolingRate());
         boolean end4 = !Double.isNaN(firePower) && PowerPolicy.holdsLastShot(in.energy(), firePower,
             lastEnemyEnergy, smallestEnemyPower);
         if (end4 != end4Holding) {

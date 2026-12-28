@@ -276,8 +276,6 @@ public enum Knob {
     SHD_EDGE("shd.edge", 0, 7.5, false),
     /** SHIELD-53: with no shield plan and the enemy inside this many px, shield mode lifts its hold and fires the main gun's shot (off when not set). */
     SHD_CLOSE_FIRE("shd.close-fire", 50, 250, false),
-    /** SHIELD-67: inside the crossing shield's yield band the main gun fires only a shot that is cool again in time to meet the enemy's next bullet; 1 holds a shot that is not, 2 cuts it to the most that is (off when not set). */
-    SHD_BAND_FIRE("shd.band-fire", 1, 2, true),
     /** SHIELD-54: the crossing shield leaves the battle once this many of its rounds were left on wild hits (off when not set). */
     SHD_WILD_EXIT("shd.wild-exit", 1, 10, true),
     /** SHIELD-55: the crossing shield leaves the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off when not set). */

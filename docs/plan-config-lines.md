@@ -112,7 +112,6 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.wild-exit` | 1 to 10 | SHIELD-54: with the crossing shield, leave shield mode for the battle once this many rounds were left on wild hits (off) | none |
 | Shield mode | `shd.late-exit` | 2 to 100 | SHIELD-55: with the crossing shield, leave shield mode for the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off) | none |
 | Shield mode | `shd.late-by` | 1 to 34 | SHIELD-55: the last round (from 0) in which `shd.late-exit` may end the shield; later late shots never do (every round) | none |
-| Shield mode | `shd.band-fire` | 1 to 2 | SHIELD-67: with the crossing shield, inside its yield band the main gun fires only a shot that is cool again in time to meet the enemy's next bullet; 1 holds a shot that is not, 2 cuts it to the most that is (off) | none |
 | Shield mode | `shd.fire-late` | 0.5 to 50 | SHIELD-56: once 30 enemy shots are in and this percent of them came 3 or more ticks after its gun was cool (pauses count), shield mode fires as on a SHIELD-40 fire line while the share holds (off) | none |
 | Shield mode | `shd.heavy-first` | 0 or 1 | SHIELD-57: 1 plans the heaviest crossing enemy bullet that can still be met first, not the earliest (not on the crossing shields) (off) | none |
 | Movement | `mov.dist` | 150 to 900 | pinned distance, px | `dist-pin:` |
