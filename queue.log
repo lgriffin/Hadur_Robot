@@ -5,3 +5,6 @@
 19:35:57 start livematch
 19:35:57 watching livematch: 3 stop rule(s)
 19:36:55 progress livematch: 22/248 (9%) battles, 1356/h, ETA 10 min, 0 failed, skips 7.7/battle (last 100), bb +0.33
+19:49:28 livematch exit=0 in 811 s
+19:49:28 start screen
+19:49:28 watching screen: 4 stop rule(s)
