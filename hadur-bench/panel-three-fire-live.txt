@@ -1,0 +1,2 @@
+# BENCH-624 pc-three-fire, live turn time leg: CigaretBH only (Princess is on pc-cross-fire at the live turn time). Set form: name | role | jar
+cx.CigaretBH 1.03 | threefire | cx.CigaretBH_1.03.jar

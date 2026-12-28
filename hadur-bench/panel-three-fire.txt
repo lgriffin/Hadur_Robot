@@ -1,0 +1,3 @@
+# BENCH-624 pc-three-fire panel: robots the crossing shield with shield fire has to be read on at the live and the half turn time. Set form: name | role | jar
+cx.CigaretBH 1.03 | threefire | cx.CigaretBH_1.03.jar
+cx.Princess 1.0 | threefire | cx.Princess_1.0.jar
