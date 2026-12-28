@@ -335,6 +335,8 @@ public final class ShieldMode {
     private boolean skipFire;
     /** SHIELD-61: whether a late shot's aim is dated back by its lateness (shd.late-aim). */
     private boolean lateAim;
+    /** SHIELD-66: no attack-aim search while the shield holds its attack, for this opponent. */
+    private boolean idleAimOff = IDLE_AIM_OFF;
     /** SHIELD-61: the most ticks a shot may be late and still be dated back. */
     static final int LATE_AIM_MAX = 5;
     /** SHIELD-61: whether the enemy's last shot had a guessed power, so the tick its gun cooled is not known. */
@@ -788,6 +790,7 @@ public final class ShieldMode {
             aimBail = onList && !cross && !crossv ? (int) cfg.get(Knob.SHD_AIM_BAIL, 0) : 0;
             skipFire = onList && cfg.on(Knob.SHD_SKIP_FIRE, false); // never on an opponent on trial
             lateAim = onList && cfg.on(Knob.SHD_LATE_AIM, false);
+            idleAimOff = onList ? cfg.on(Knob.SHD_IDLE_AIM, IDLE_AIM_OFF) : IDLE_AIM_OFF;
             lateDodge = onList ? (int) cfg.get(Knob.SHD_LATE_DODGE, 0) : 0;
             edgeMargin = onList && cfg.has(Knob.SHD_EDGE) ? cfg.get(Knob.SHD_EDGE, 0) : Double.NaN; // SHIELD-52
             edgeNow = false;
@@ -1804,6 +1807,19 @@ public final class ShieldMode {
             if (p.power < pick.power) pick = p;
         }
         return pick;
+    }
+
+    /** SHIELD-66: whether an opponent with no {@code shd.idle-aim} line skips the idle attack-aim search (off: a bench build turns it on). */
+    public static final boolean IDLE_AIM_OFF = false;
+
+    /**
+     * SHIELD-66: whether the main gun's aim search may be skipped this turn: the switch is on for this opponent and
+     * the shield holds every attack shot now (SHIELD-8's hold with no fire line, no late-shot rule, the enemy alive
+     * and outside any close-fire range), so the aim would never be fired.
+     */
+    public boolean attackHeld(double enemyEnergy, double distance) {
+        boolean closeNow = closeFire > 0 && distance < closeFire;
+        return idleAimOff && design.hold && !fire && !fireByLate && enemyEnergy > 0 && !closeNow;
     }
 
     /**
