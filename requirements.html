@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1028 of 1028 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1029 of 1029 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3716,6 +3716,11 @@ traceability check reads. 1028 of 1028 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-624</span><span class="badge">Ubiquitous</span><span class="badge stage">Test</span></div>
 <p>The bench shall carry the <code>pc-three-fire</code> card ([<code>hadur-bench/plans/pc-three-fire.queue</code>](../../hadur-bench/plans/pc-three-fire.queue)): shield fire on CigaretBH and Princess and the crossing shield on Princess (arm cr, built from master at run time) v master and its A/A copy, both robots at the live and the half turn time, 24 seeds a robot and speed. <code>tools/two_speed_read.py</code> banks a robot that leads both controls at one speed with the 95% low end above zero and is not behind either by 1.0 or more at the other.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcThreeFirePlanTest.java">PcThreeFirePlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-626">
+<div class="req-head"><span class="rid">BENCH-626</span><span class="badge">Ubiquitous</span><span class="badge stage">Test</span></div>
+<p>The bench shall carry the <code>pc-new-form-screen</code> card ([<code>hadur-bench/plans/pc-new-form-screen.queue</code>](../../hadur-bench/plans/pc-new-form-screen.queue)): the new shield form (shield list, shield fire, <code>shd.cross=1</code>, the reference pair off; arm nf, built from master at run time) on the shield-unlisted live robots whose master score is under 97 (<code>panel-new-form-screen.txt</code>, <code>plans/newform2-*.txt</code>), in two stages at the live turn time. Stage 1 runs c and nf on 1 seed from 4710000 and credits nothing; <code>tools/stage_select.py</code> takes the 30 largest leads of 3.0 or more to stage 2 (24 fresh seeds from 4711000, three arms). The header fixes the per-robot bank rule (mean lead 1.0 or more, 95% low end above zero v both controls, skips under 60).</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcNewFormScreenPlanTest.java">PcNewFormScreenPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
