@@ -1,6 +1,6 @@
 {
  "plan": "pc-pairmap",
- "updated": 1798428447.56286,
+ "updated": 1798428772.694197,
  "steps": {
   "prep": {
    "status": "done",
@@ -15,14 +15,22 @@
    "end": "2026-12-28T02:36:37"
   },
   "map": {
-   "status": "running",
-   "start": "2026-12-28T02:36:37"
+   "status": "done",
+   "exit": 0,
+   "seconds": 3360,
+   "end": "2026-12-28T03:32:37"
   },
   "rank": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-12-28T03:32:46"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-28T03:32:52"
   }
  },
  "watched": [
@@ -100,8 +108,8 @@
   {
    "step": "map",
    "started": 1798425397.489656,
-   "updated": 1798428447.5521004,
-   "elapsed": 3050.062444448471,
+   "updated": 1798428757.7386122,
+   "elapsed": 3360.2489562034607,
    "expected": null,
    "panel": 146,
    "field": 1217,
@@ -109,26 +117,26 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 1040,
+   "battles": 1168,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 1227.5158519507002,
+   "rate": 1251.3358548143842,
    "eta": null,
    "fraction": null,
-   "last_battle_age": 4.267224311828613,
+   "last_battle_age": 0.13348913192749023,
    "rules": [
     {
      "rule": "fails 60",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1040"
+     "detail": "0 failed of 1168"
     },
     {
      "rule": "skips 60 over 24",
      "action": "halt",
      "state": "ok",
-     "detail": "25.8 a battle over the last 24 (first 24: 21.3)"
+     "detail": "12.8 a battle over the last 24 (first 24: 21.3)"
     },
     {
      "rule": "stall 30m",
@@ -137,8 +145,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 24.026923076923076,
-   "skips_last100": 22.37
+   "skips_mean": 23.973458904109588,
+   "skips_last100": 24.01
   }
  ]
 }

@@ -1,12 +1,12 @@
 # Queue pc-pairmap: progress
 
-Updated 2026-12-28 03:27:27 PC time (03:27 UTC), runner pid 50920.
+Updated 2026-12-28 03:32:52 PC time (03:32 UTC), runner pid 50920.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 9 min
-- `map` running
-- `rank` pending
-- `pr` pending
+- `map` done, exit 0 in 56 min
+- `rank` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,21 +34,18 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### map
 
-**1040 battles**, 0 failed. Running 51 min, 1228 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 24.0 overall, first 100 20.9, last 100 22.4.
+**1168 battles**, 0 failed. Running 56 min, 1251 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 24.0 overall, first 100 20.9, last 100 24.0.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 60` | halt | ok | 0 failed of 1040 |
-| `skips 60 over 24` | halt | ok | 25.8 a battle over the last 24 (first 24: 21.3) |
+| `fails 60` | halt | ok | 0 failed of 1168 |
+| `skips 60 over 24` | halt | ok | 12.8 a battle over the last 24 (first 24: 21.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-02:27:03 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-02:27:03 start prep
-02:27:06 progress pushed to origin claude/pc-pairmap-progress (every 15 min)
 02:27:48 prep exit=0 in 45 s
 02:27:48 start livematch
 02:27:48 watching livematch: 3 stop rule(s)
@@ -57,4 +54,11 @@ Skipped turns a battle: 24.0 overall, first 100 20.9, last 100 22.4.
 02:36:37 start map
 02:36:37 watching map: 3 stop rule(s)
 02:58:15 progress map: 467 battles, 1295/h, 0 failed, skips 27.7/battle (last 100)
+03:28:27 progress map: 1071 battles, 1240/h, 0 failed, skips 23.0/battle (last 100)
+03:32:37 map exit=0 in 3360 s
+03:32:37 start rank
+03:32:46 rank exit=0 in 8 s
+03:32:46 start pr
+03:32:52 pr exit=0 in 6 s
+03:32:52 ALLDONE
 ```
