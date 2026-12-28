@@ -34,8 +34,11 @@ def paired(path):
     return cells
 
 
-def rank(cells, control):
+def rank(cells, control, arms=()):
     out = []
+    cells = dict(cells)
+    for arm in arms:
+        cells.setdefault(arm, {})
     for arm, c in cells.items():
         if arm == control:
             continue
@@ -78,7 +81,7 @@ def main(argv=None):
             print("too few finished battles: " + "; ".join(bad), file=sys.stderr)
             return 1
         return 0
-    ranked = rank(paired(a.tsv), a.control)
+    ranked = rank(paired(a.tsv), a.control, [x for x in rows if x not in (a.control, a.copy)])
     picks = [r for r in ranked if r[1] >= a.min_pairs and r[2] is not None and r[2] >= a.min_lead][:a.take]
     names = {r[0] for r in picks}
     with open(a.out_tsv, "w") as f:

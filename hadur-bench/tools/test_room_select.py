@@ -6,7 +6,7 @@ import unittest
 import hold_read
 import room_select
 
-HEADER = "arm\topponent\tseed\tok\tscore_share"
+HEADER = "arm\topponent\tseed\tok\tscore_share\tskippedTurns"
 ARMS = """# s1
 c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
 arm1 | hadur117.Hadur 3.27.1rm1 | bisect/hadur117.Hadur_3.27.1rm1.jar
@@ -25,7 +25,7 @@ def write(d, name, text):
 def table(d, cells):
     rows = [HEADER]
     for arm, vals in cells.items():
-        rows += ["\t".join(map(str, (arm, "r", i, "true", v / 100.0))) for i, v in enumerate(vals, 1)]
+        rows += ["\t".join(map(str, (arm, "r", i, "true", v / 100.0, 5))) for i, v in enumerate(vals, 1)]
     return write(d, "arms.tsv", "\n".join(rows) + "\n")
 
 
@@ -88,3 +88,22 @@ class AllArmsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewFixTest(unittest.TestCase):
+    def test_all_failed_arm_is_ranked_with_no_pairs(self):
+        r = room_select.rank({"c": {"1": 50.0}, "arm1": {"1": 52.0}}, "c", ["arm1", "arm2"])
+        self.assertIn(("arm2", 0, None, 0), r)
+
+    def test_high_skips_block_hold(self):
+        d = tempfile.mkdtemp()
+        rows = [HEADER]
+        for arm, v in (("c", 50.0), ("aa", 50.0), ("arm1", 55.0)):
+            for i in range(1, 17):
+                sk = 70 if arm == "arm1" else 5
+                rows.append("\t".join(map(str, (arm, "r", i, "true", (v + (i % 3) * 0.1) / 100.0, sk))))
+        t = write(d, "a.tsv", "\n".join(rows) + "\n")
+        hold_read.main([t, "--all-arms", "--conf", "0.99", "--min-lead", "1.0", "--out", os.path.join(d, "o.md")])
+        self.assertIn("| HOLD |", open(os.path.join(d, "o.md")).read())
+        hold_read.main([t, "--all-arms", "--conf", "0.99", "--min-lead", "1.0", "--max-skips", "60", "--out", os.path.join(d, "o2.md")])
+        self.assertNotIn("| HOLD |", open(os.path.join(d, "o2.md")).read())

@@ -17,12 +17,18 @@ T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8:
        21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042}
 
 
+SKIPS = defaultdict(list)
+
+
 def read(path):
     cells = defaultdict(dict)
+    SKIPS.clear()
     with open(path, newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if row.get("ok") == "true":
                 cells[row["opponent"]][(row["arm"], row["seed"])] = 100.0 * float(row["score_share"])
+                if row.get("skippedTurns") not in (None, ""):
+                    SKIPS[(row["opponent"], row["arm"])].append(float(row["skippedTurns"]))
     return cells
 
 
@@ -51,13 +57,16 @@ def versus(cell, arm, base, level="0.95"):
     return n, mean, mean - tcrit(n - 1, level) * se
 
 
-def rows(cells, arm, control, copy, level="0.95", min_lead=None):
+def rows(cells, arm, control, copy, level="0.95", min_lead=None, max_skips=None):
     out = []
     for robot in sorted(cells):
         nc, mc, lc = versus(cells[robot], arm, control, level)
         na, ma, la = versus(cells[robot], arm, copy, level)
         hold = lc is not None and la is not None and lc > 0 and la > 0
         if hold and min_lead is not None and not (mc >= min_lead and ma >= min_lead):
+            hold = False
+        sk = SKIPS.get((robot, arm))
+        if hold and max_skips is not None and sk and sum(sk) / len(sk) >= max_skips:
             hold = False
         out.append((robot, nc, mc, lc, na, ma, la, hold))
     out.sort(key=lambda r: (not r[7], -(min(r[3], r[6]) if r[3] is not None and r[6] is not None else -999), r[0]))
@@ -77,6 +86,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--conf", default="0.95", choices=sorted(CONF), help="two-sided level of the low end")
     ap.add_argument("--min-lead", type=float, default=None, help="a switch also needs this mean lead over both controls")
+    ap.add_argument("--max-skips", type=float, default=None, help="no HOLD for an arm that skips this many turns a battle on average")
     ap.add_argument("--all-arms", action="store_true", help="read every arm that is not the control or the copy (BENCH-619)")
     a = ap.parse_args(argv)
     cells = read(a.arms)
@@ -84,13 +94,13 @@ def main(argv=None):
         names = sorted({arm for c in cells.values() for arm, _ in c} - {a.control, a.copy})
         table = []
         for name in names:
-            for r in rows(cells, name, a.control, a.copy, a.conf, a.min_lead):
+            for r in rows(cells, name, a.control, a.copy, a.conf, a.min_lead, a.max_skips):
                 if r[1] == 0:
                     continue
                 table.append((r[0] + " / " + name,) + r[1:])
         table.sort(key=lambda r: (not r[7], r[0]))
     else:
-        table = rows(cells, a.arm, a.control, a.copy, a.conf, a.min_lead)
+        table = rows(cells, a.arm, a.control, a.copy, a.conf, a.min_lead, a.max_skips)
     held = sum(1 for r in table if r[7])
     with open(a.out, "w") as f:
         f.write("# %s against %s and %s, per robot\n\n" % ("every arm" if a.all_arms else a.arm, a.control, a.copy))
