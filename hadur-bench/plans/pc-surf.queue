@@ -78,7 +78,7 @@ pickincognito | python3 tools/room_select.py ${W}-s1-incognito/arms.tsv --arms p
 pickogi | python3 tools/room_select.py ${W}-s1-ogi/arms.tsv --arms plans/pc-surf-s1-ogi.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/ogi-s2.arms --out-tsv ${OUT}/pc-surf-ogi-stage1.tsv
   after: s1ogi
 
-s2saguaro | (A=${W}/saguaro-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/saguaro.set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-saguaro --label pc-surf-s2-saguaro --shuffle-jobs)
+s2saguaro | (if [ -s ${W}/saguaro-s2.arms ]; then cp ${W}/saguaro-s2.arms ${W}/saguaro-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/saguaro-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/saguaro.set --seeds 48 --seed-base 4650000 --arms ${W}/saguaro-s2run.arms --out ${W}-s2-saguaro --label pc-surf-s2-saguaro --shuffle-jobs
   after: pickogi
   watch: field=1
   stop: fails 30
@@ -86,7 +86,7 @@ s2saguaro | (A=${W}/saguaro-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./be
   stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
-s2drussgt | (A=${W}/drussgt-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/drussgt.set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-drussgt --label pc-surf-s2-drussgt --shuffle-jobs)
+s2drussgt | (if [ -s ${W}/drussgt-s2.arms ]; then cp ${W}/drussgt-s2.arms ${W}/drussgt-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/drussgt-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/drussgt.set --seeds 48 --seed-base 4650000 --arms ${W}/drussgt-s2run.arms --out ${W}-s2-drussgt --label pc-surf-s2-drussgt --shuffle-jobs
   after: s2saguaro
   watch: field=1
   stop: fails 30
@@ -94,7 +94,7 @@ s2drussgt | (A=${W}/drussgt-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./be
   stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
-s2incognito | (A=${W}/incognito-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/incognito.set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-incognito --label pc-surf-s2-incognito --shuffle-jobs)
+s2incognito | (if [ -s ${W}/incognito-s2.arms ]; then cp ${W}/incognito-s2.arms ${W}/incognito-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/incognito-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/incognito.set --seeds 48 --seed-base 4650000 --arms ${W}/incognito-s2run.arms --out ${W}-s2-incognito --label pc-surf-s2-incognito --shuffle-jobs
   after: s2drussgt
   watch: field=1
   stop: fails 30
@@ -102,7 +102,7 @@ s2incognito | (A=${W}/incognito-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; 
   stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
-s2ogi | (A=${W}/ogi-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/ogi.set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-ogi --label pc-surf-s2-ogi --shuffle-jobs)
+s2ogi | (if [ -s ${W}/ogi-s2.arms ]; then cp ${W}/ogi-s2.arms ${W}/ogi-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/ogi-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/ogi.set --seeds 48 --seed-base 4650000 --arms ${W}/ogi-s2run.arms --out ${W}-s2-ogi --label pc-surf-s2-ogi --shuffle-jobs
   after: s2incognito
   watch: field=1
   stop: fails 30

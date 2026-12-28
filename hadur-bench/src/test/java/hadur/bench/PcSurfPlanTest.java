@@ -41,7 +41,7 @@ class PcSurfPlanTest {
             assertTrue(arms.size() >= 5 && arms.size() <= 7 && arms.stream().noneMatch(a -> a.startsWith("aa | ")), "4 to 6 switches, no A/A copy in stage 1: " + key);
             cells += arms.size() - 1;
             assertTrue(queue.contains("--seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-" + key + ".arms"), "16 seeds from 4640000");
-            assertTrue(queue.contains("s2" + key + " | (A=${W}/" + key + "-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/" + key + ".set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-" + key), "stage 2 of " + key + " on fresh seeds, master and copy alone when no switch is picked");
+            assertTrue(queue.contains("s2" + key + " | (if [ -s ${W}/" + key + "-s2.arms ]; then cp ${W}/" + key + "-s2.arms ${W}/" + key + "-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/" + key + "-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/" + key + ".set --seeds 48 --seed-base 4650000 --arms ${W}/" + key + "-s2run.arms --out ${W}-s2-" + key), "stage 2 of " + key + " on fresh seeds, master and copy alone when no switch is picked");
             assertTrue(queue.contains("room_select.py ${W}-s1-" + key + "/arms.tsv --arms plans/pc-surf-s1-" + key + ".arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/" + key + "-s2.arms"), "the selection rule is fixed in the card");
         }
         assertEquals(21, cells, "robot-switch cells");
