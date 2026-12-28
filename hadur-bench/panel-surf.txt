@@ -1,0 +1,5 @@
+# BENCH-620 pc-surf: the four robots, in fetch-opponents set form (name | role | jar).
+oog.mega.saguaro.Saguaro 1.1.4 | surf | oog.mega.saguaro.Saguaro_1.1.4.jar
+jk.mega.DrussGT 4.0.0 | surf | jk.mega.DrussGT_4.0.0.jar
+frst.Incognito 1.1 | surf | frst.Incognito_1.1.jar
+cz.libors.Ogi v1 | surf | cz.libors.Ogi_v1.jar
