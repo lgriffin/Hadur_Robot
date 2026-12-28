@@ -1,6 +1,6 @@
 {
  "plan": "pc-room",
- "updated": 1798472090.9483018,
+ "updated": 1798472412.183012,
  "steps": {
   "prep": {
    "status": "done",
@@ -177,20 +177,34 @@
    "end": "2026-12-28T15:31:47"
   },
   "s2swim": {
-   "status": "running",
-   "start": "2026-12-28T15:31:47"
+   "status": "done",
+   "exit": 0,
+   "seconds": 184,
+   "end": "2026-12-28T15:34:52"
   },
   "s2samekh": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 305,
+   "end": "2026-12-28T15:39:58"
   },
   "s2wavesurferpg": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2026-12-28T15:39:58"
   },
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 5,
+   "end": "2026-12-28T15:40:04"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2026-12-28T15:40:12"
   }
  },
  "watched": [
@@ -2553,8 +2567,8 @@
   {
    "step": "s2swim",
    "started": 1798471907.9442437,
-   "updated": 1798472090.7662342,
-   "elapsed": 182.82199048995972,
+   "updated": 1798472092.920578,
+   "elapsed": 184.9763343334198,
    "expected": 192,
    "panel": 1,
    "field": 1,
@@ -2628,10 +2642,10 @@
    "resumed": 0,
    "failed": 0,
    "disables": 4,
-   "rate": 3780.7268050610114,
+   "rate": 3736.6942235654433,
    "eta": 0.0,
    "fraction": 1.0,
-   "last_battle_age": 1.7698144912719727,
+   "last_battle_age": 3.9241583347320557,
    "rules": [
     {
      "rule": "fails 30",
@@ -2660,6 +2674,168 @@
    ],
    "skips_mean": 17.34375,
    "skips_last100": 15.18
+  },
+  {
+   "step": "s2samekh",
+   "started": 1798472092.9298244,
+   "updated": 1798472398.06399,
+   "elapsed": 305.134165763855,
+   "expected": 192,
+   "panel": 1,
+   "field": 1,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 48,
+     "failed": 0,
+     "level": 76.753125,
+     "skips": 16.75,
+     "fresh": 48,
+     "scored": 48,
+     "diff": null
+    },
+    {
+     "arm": "aa",
+     "battles": 48,
+     "failed": 0,
+     "level": 76.883125,
+     "skips": 16.604166666666668,
+     "fresh": 48,
+     "scored": 48,
+     "diff": 0.13000000000000966,
+     "n": 1,
+     "ci95": null,
+     "half_stop": null,
+     "scale": 1.0
+    },
+    {
+     "arm": "arm6",
+     "battles": 48,
+     "failed": 0,
+     "level": 76.58583333333334,
+     "skips": 17.041666666666668,
+     "fresh": 48,
+     "scored": 48,
+     "diff": -0.23229166666665435,
+     "n": 1,
+     "ci95": null,
+     "half_stop": null,
+     "scale": 1.0
+    },
+    {
+     "arm": "arm7",
+     "battles": 48,
+     "failed": 0,
+     "level": 77.69791666666667,
+     "skips": 17.229166666666668,
+     "fresh": 48,
+     "scored": 48,
+     "diff": 0.8797916666666765,
+     "n": 1,
+     "ci95": null,
+     "half_stop": null,
+     "scale": 1.0
+    }
+   ],
+   "aa": {
+    "diff": 0.13000000000000966,
+    "ci": NaN,
+    "n": 1,
+    "band": 1.6852489430348265,
+    "ok": true,
+    "band_stop": 1.9595917942265424
+   },
+   "warnings": [
+    "jobs are in set order (no --shuffle-jobs): running means read the set's first robots"
+   ],
+   "battles": 192,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": 2265.2330599219868,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 3.801206350326538,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 192"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2",
+     "action": "halt",
+     "state": "ok",
+     "detail": "15.0 a battle over the last 24 (first 24: 19.0)"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 16.90625,
+   "skips_last100": 16.39
+  },
+  {
+   "step": "s2wavesurferpg",
+   "started": 1798472398.0786314,
+   "updated": 1798472398.2360654,
+   "elapsed": 0.15743398666381836,
+   "expected": null,
+   "panel": 1,
+   "field": 1,
+   "multiarm": true,
+   "arms": [],
+   "aa": null,
+   "warnings": [
+    "jobs are in set order (no --shuffle-jobs): running means read the set's first robots"
+   ],
+   "battles": 0,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 0,
+   "rate": null,
+   "eta": null,
+   "fraction": null,
+   "last_battle_age": 0.15743398666381836,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 0"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2",
+     "action": "halt",
+     "state": "waiting",
+     "detail": "0 of 24 battles to read"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": null,
+   "skips_last100": null
   }
  ]
 }

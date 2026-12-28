@@ -80,3 +80,15 @@
 15:31:47 s2mimic exit=0 in 0 s
 15:31:47 start s2swim
 15:31:47 watching s2swim: 4 stop rule(s)
+15:34:52 s2swim exit=0 in 184 s
+15:34:52 start s2samekh
+15:34:52 watching s2samekh: 4 stop rule(s)
+15:39:58 s2samekh exit=0 in 305 s
+15:39:58 start s2wavesurferpg
+15:39:58 watching s2wavesurferpg: 4 stop rule(s)
+15:39:58 s2wavesurferpg exit=0 in 0 s
+15:39:58 start read
+15:40:04 read exit=0 in 5 s
+15:40:04 start pr
+15:40:12 pr exit=0 in 8 s
+15:40:12 ALLDONE

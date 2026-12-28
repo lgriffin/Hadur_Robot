@@ -1,6 +1,6 @@
 # Queue pc-room: progress
 
-Updated 2026-12-28 15:34:50 PC time (15:34 UTC), runner pid 52080.
+Updated 2026-12-28 15:40:12 PC time (15:40 UTC), runner pid 52080.
 
 - `prep` done, exit 0 in 11 min
 - `livematch` done, exit 0 in 14 min
@@ -31,11 +31,11 @@ Updated 2026-12-28 15:34:50 PC time (15:34 UTC), runner pid 52080.
 - `s2nan` done, exit 0 in 0 min
 - `s2mirror` done, exit 0 in 0 min
 - `s2mimic` done, exit 0 in 0 min
-- `s2swim` running
-- `s2samekh` pending
-- `s2wavesurferpg` pending
-- `read` pending
-- `pr` pending
+- `s2swim` done, exit 0 in 3 min
+- `s2samekh` done, exit 0 in 5 min
+- `s2wavesurferpg` done, exit 0 in 0 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -435,7 +435,7 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### s2swim
 
-**192 of 192 battles** (100%), 0 failed. Running 3 min, 3781 battles/h, about 0 min left (ends ~15:34 PC time). Last battle 0 min ago.
+**192 of 192 battles** (100%), 0 failed. Running 3 min, 3737 battles/h, about 0 min left (ends ~15:34 PC time). Last battle 0 min ago.
 Skipped turns a battle: 17.3 overall, first 100 19.2, last 100 15.2; engine disables 4.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
@@ -459,22 +459,61 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
+### s2samekh
+
+**192 of 192 battles** (100%), 0 failed. Running 5 min, 2265 battles/h, about 0 min left (ends ~15:39 PC time). Last battle 0 min ago.
+Skipped turns a battle: 16.9 overall, first 100 17.4, last 100 16.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 48 | 0 | 76.75 | - | - | - | 16.8 |
+| aa | 48 | 0 | 76.88 | +0.13 (1 robots) | - | - | 16.6 |
+| arm6 | 48 | 0 | 76.59 | -0.23 (1 robots) | - | - | 17.0 |
+| arm7 | 48 | 0 | 77.70 | +0.88 (1 robots) | - | - | 17.2 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.13 pts over 1 robots; 1% band ±1.69 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 192 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | ok | 15.0 a battle over the last 24 (first 24: 19.0) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### s2wavesurferpg
+
+**0 battles**, 0 failed. Running 0 min. Last battle 0 min ago.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 0 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2` | halt | waiting | 0 of 24 battles to read |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
 ### Queue log (last lines)
 
 ```
-15:29:38 s2festis exit=0 in 0 s
-15:29:38 start s2cinnamon
-15:29:38 watching s2cinnamon: 4 stop rule(s)
-15:31:47 s2cinnamon exit=0 in 129 s
-15:31:47 start s2nan
-15:31:47 watching s2nan: 4 stop rule(s)
-15:31:47 s2nan exit=0 in 0 s
-15:31:47 start s2mirror
-15:31:47 watching s2mirror: 4 stop rule(s)
-15:31:47 s2mirror exit=0 in 0 s
-15:31:47 start s2mimic
-15:31:47 watching s2mimic: 4 stop rule(s)
 15:31:47 s2mimic exit=0 in 0 s
 15:31:47 start s2swim
 15:31:47 watching s2swim: 4 stop rule(s)
+15:34:52 s2swim exit=0 in 184 s
+15:34:52 start s2samekh
+15:34:52 watching s2samekh: 4 stop rule(s)
+15:39:58 s2samekh exit=0 in 305 s
+15:39:58 start s2wavesurferpg
+15:39:58 watching s2wavesurferpg: 4 stop rule(s)
+15:39:58 s2wavesurferpg exit=0 in 0 s
+15:39:58 start read
+15:40:04 read exit=0 in 5 s
+15:40:04 start pr
+15:40:12 pr exit=0 in 8 s
+15:40:12 ALLDONE
 ```
