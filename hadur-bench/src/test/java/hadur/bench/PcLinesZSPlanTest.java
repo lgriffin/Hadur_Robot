@@ -44,7 +44,7 @@ class PcLinesZSPlanTest {
         assertEquals(2, queue.split("  stop: skips 60 over 24 arms ln", -1).length - 1, "a skip stop on the line arm alone in both bench stages");
         assertTrue(!queue.contains("  stop: skips 60 over 24\n"), "no skip stop that counts the control arms");
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
-        for (String f : List.of("pc-lines-zs-stage1.tsv", "pc-lines-zs-hold.md", "pc-lines-zs-per-robot-ln-vc.tsv", "pc-lines-zs-per-robot-ln-vaa.tsv", "pc-lines-zs-skips.txt", "pc-lines-zs-host.md"))
+        for (String f : List.of("pc-lines-zs-stage1.tsv", "pc-lines-zs-stage1-rounds.tsv.gz", "pc-lines-zs-hold.md", "pc-lines-zs-per-robot-ln-vc.tsv", "pc-lines-zs-per-robot-ln-vaa.tsv", "pc-lines-zs-skips.txt", "pc-lines-zs-host.md"))
             assertTrue(pr.contains(f), "results PR lists " + f);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == want") && queue.contains("want=$((3 * N))"), "the read needs 22 of 24 battles in each arm and robot cell of stage 2");
