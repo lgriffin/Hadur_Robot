@@ -1,0 +1,25 @@
+{
+ "plan": "pc-idle-aim",
+ "updated": 1798450196.3072662,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scan": {
+   "status": "pending"
+  },
+  "turnlog": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
