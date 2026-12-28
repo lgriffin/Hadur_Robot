@@ -113,4 +113,23 @@ class RefDrivePrepareTest {
         RefDrive.prepare(new NoFieldRobot());
         assertFalse(RefDrive.prepared(), "nothing half built is kept");
     }
+
+    @Test
+    @Tag("REF-33")
+    @DisplayName("on a lean tick Hadur's own shot is taken into the ported state, and with no shot nothing is")
+    void leanTickRegistersTheShieldsShot() {
+        AdvancedRobot bot = new FieldRobot();
+        RefDrive.prepare(bot);
+        RefDrive.setActive(true);
+        int before = RefDrive.registeredShots();
+        RefDrive.leanShot();
+        assertEquals(before, RefDrive.registeredShots(), "no shot ordered, none registered");
+        RefDrive.shotFired(5, 100, 100, 1.0, 1.0);
+        try {
+            RefDrive.leanShot();
+        } catch (RuntimeException noState) {
+            // The stub has played no scan, so the ported state is empty; the shot was taken before it failed.
+        }
+        assertEquals(before + 1, RefDrive.registeredShots(), "the shot ordered this tick is registered");
+    }
 }
