@@ -2669,6 +2669,8 @@ final class ShieldTableData {
             "mov.faim=8,mov.faim-key=2 arthord.MannyPacquiao Delta2", // +2.98
             "mov.faim=8,mov.faim-key=2 elloco.Kabuto 0.2r", // +2.44
             "mov.faim=8,mov.faim-key=2 zyx.nano.EscherichiaColi 1.0", // +1.32
+            // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 250,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time, +4.13 (95% low end +1.80) v master and +4.10 (+1.83) v its A/A copy, skips 26.9 a battle.
+            "mov.ref-aim-mem=250000 stelo.NeuroVortex 2.3", // +4.13
         };
     }
 }
