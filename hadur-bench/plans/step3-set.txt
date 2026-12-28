@@ -1,0 +1,3 @@
+pi.Dark 10 | dark | pi.Dark_10.jar
+cjm.Che 1.2 | both | cjm.Che_1.2.jar
+shu.nitro.LENIN .T34 | b7-band5 | shu.nitro.LENIN_.T34.jar
