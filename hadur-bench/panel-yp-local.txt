@@ -1,2 +1,0 @@
-sheldor.nano.PointInLineRRAL 1.0.0 | cfs | sheldor.nano.PointInLineRRAL_1.0.0.jar
-rc.yoda.Yoda 1.0.6c.fix | cfs | rc.yoda.Yoda_1.0.6c.fix.jar
