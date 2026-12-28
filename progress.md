@@ -1,12 +1,12 @@
 # Queue pc-nv23: progress
 
-Updated 2026-12-28 19:30:06 PC time (19:30 UTC), runner pid 56516.
+Updated 2026-12-28 19:33:48 PC time (19:33 UTC), runner pid 56516.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 16 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 1.2 h
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,34 +34,31 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**180 of 192 battles** (94%), 0 failed. Running 1.2 h, 166 battles/h, about 4 min left (ends ~19:34 PC time). Last battle 1 min ago.
-Skipped turns a battle: 23.9 overall, first 100 23.6, last 100 24.0; engine disables 0.
+**192 of 192 battles** (100%), 0 failed. Running 1.2 h, 168 battles/h, about 0 min left (ends ~19:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 23.7 overall, first 100 23.6, last 100 23.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 45 | 0 | 55.61 | - | - | - | 20.3 |
-| aa | 47 | 0 | 55.66 | +0.05 (1 robots) | - | - | 20.6 |
-| am | 45 | 0 | 59.83 | +4.19 (1 robots) | - | - | 27.2 |
-| a2 | 43 | 0 | 58.88 | +3.24 (1 robots) | - | - | 27.7 |
+| c | 48 | 0 | 55.63 | - | - | - | 20.1 |
+| aa | 48 | 0 | 55.66 | +0.03 (1 robots) | - | - | 20.6 |
+| am | 48 | 0 | 59.76 | +4.11 (1 robots) | - | - | 26.9 |
+| a2 | 48 | 0 | 58.68 | +3.04 (1 robots) | - | - | 27.2 |
 
 APS = mean difference over the robots read x 1 panel robots / 1 pairings.
-A/A: aa - c +0.05 pts over 1 robots; 1% band ±1.72 (inside).
+A/A: aa - c +0.03 pts over 1 robots; 1% band ±1.69 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 180 |
+| `fails 30` | halt | ok | 0 failed of 192 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 150 over 24` | halt | ok | 24.2 a battle over the last 24 (first 24: 23.3) |
-| `stall 60m` | halt | ok | last battle 1 min ago |
+| `skips 150 over 24` | halt | ok | 23.1 a battle over the last 24 (first 24: 23.3) |
+| `stall 60m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 12 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-17:59:29 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-17:59:29 start prep
-17:59:32 progress pushed to origin claude/pc-nv23-progress (every 15 min)
 18:03:05 prep exit=0 in 216 s
 18:03:05 start livematch
 18:03:05 watching livematch: 3 stop rule(s)
@@ -71,4 +68,10 @@ Stopping now would leave 12 battles unrun (about 4 min); every battle already fo
 18:19:24 watching scan: 4 stop rule(s)
 18:33:44 progress scan: 34/192 (18%) battles, 142/h, ETA 1.1 h, 0 failed, skips 23.2/battle (last 100), aa +4.23, am +5.58, a2 +2.54
 19:03:56 progress scan: 108/192 (56%) battles, 144/h, ETA 35 min, 0 failed, skips 23.9/battle (last 100), aa +2.08, am +5.03, a2 +3.20
+19:33:38 scan exit=0 in 4454 s
+19:33:38 start read
+19:33:42 read exit=0 in 3 s
+19:33:42 start pr
+19:33:48 pr exit=0 in 6 s
+19:33:48 ALLDONE
 ```
