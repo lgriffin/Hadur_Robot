@@ -649,6 +649,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-34: the range offset on the reference drive's distance preference.
+     *
+     * @return the {@code mov.ref-range} value in px while the reference drive owns the body, else 0
+     */
+    public double refRange() {
+        return refLive() ? refRange : 0;
+    }
+
+    /**
      * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
      *
      * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
@@ -1868,6 +1877,7 @@ public final class DuelController {
     /** REF-29: the {@code mov.ref-seed} value of this opponent's lines. */
     private int refSeed;
     private int refCap;
+    private double refRange;
     private double[][] refPlanRecords = new double[0][];
 
     /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
@@ -2704,6 +2714,7 @@ public final class DuelController {
         refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
+        refRange = refOn ? c.get(Knob.MOV_REF_RANGE, 0) : 0;
         refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
         refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;

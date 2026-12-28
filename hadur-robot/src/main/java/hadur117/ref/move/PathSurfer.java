@@ -263,8 +263,13 @@ public class PathSurfer {
       // scores the desirability of a position (outside of the wave danger)
       Point2D.Double endLocation = s.getEndLocation();
       Point2D.Double enemyLocation = gs.enemyState.location;
+      double rangeShift = hadur117.ref.utils.RangeShift.current();  // REF-34: mov.ref-range, 0 = as ported
+      double endDistance = endLocation.distance(enemyLocation);
+      if (rangeShift != 0) {
+        endDistance = Math.max(30, endDistance - rangeShift);
+      }
       double mul = Math.exp(s.states.get(0).location.distance(enemyLocation) /
-          endLocation.distance(enemyLocation));  // stay away from enemies...
+          endDistance);  // stay away from enemies...
       if (strategy.ram) {
         return 1 / mul;  // ...unless we are ramming
       }

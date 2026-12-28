@@ -95,6 +95,15 @@ class RefDriveSeamTest {
     }
 
     @Test
+    @Tag("REF-34")
+    @DisplayName("the range offset is read only with mov.ref and a mov.ref-range line")
+    void rangeOnlyWithItsLine() {
+        assertEquals(0, run(List.of("config: mov.ref=1 a.B"), 1).duel().refRange(), 0.0, "no range line");
+        assertEquals(0, run(List.of("config: mov.ref-range=60 a.B"), 1).duel().refRange(), 0.0, "range without the drive");
+        assertEquals(60, run(List.of("config: mov.ref=1 a.B", "config: mov.ref-range=60 a.B"), 1).duel().refRange(), 0.0, "both lines");
+    }
+
+    @Test
     @Tag("REF-18")
     @DisplayName("the drive yields to the shield only with mov.ref-yield and mov.ref, against a shield-listed opponent while the shield drives")
     void yieldOnlyWithItsLineAndAShield() {
