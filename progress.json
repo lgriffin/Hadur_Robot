@@ -1,0 +1,25 @@
+{
+ "plan": "pc-shield-live",
+ "updated": 1798419001.537586,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scanlive": {
+   "status": "pending"
+  },
+  "scantight": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
