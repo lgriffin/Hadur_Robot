@@ -109,6 +109,16 @@ class RefDriveSeamTest {
     }
 
     @Test
+    @Tag("REF-33")
+    @DisplayName("the lean switch is on only with mov.ref-lean on a mov.ref-yield line")
+    void leanOnlyWithItsLineOnAYieldLine() {
+        assertFalse(run(List.of("a.B 1.0", "config: mov.ref=1,mov.ref-yield=1 a.B"), 1).duel().refLean(), "no lean line");
+        assertFalse(run(List.of("a.B 1.0", "config: mov.ref=1,mov.ref-lean=1 a.B"), 1).duel().refLean(), "lean without yield");
+        assertTrue(run(List.of("a.B 1.0", "config: mov.ref=1,mov.ref-yield=1,mov.ref-lean=1 a.B"), 1).duel().refLean(),
+                "both lines");
+    }
+
+    @Test
     @Tag("REF-18")
     @DisplayName("the reference drive gives way only on a tick the shield gave orders, not on one it stepped back")
     void yieldFollowsTheShieldsOrders() {
