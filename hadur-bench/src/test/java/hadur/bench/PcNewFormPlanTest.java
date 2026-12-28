@@ -38,6 +38,16 @@ class PcNewFormPlanTest {
         assertTrue(queue.contains("--set panel-new-form-cs.txt --seeds 48 --seed-base 4701000 --arms plans/pc-new-form-cs.arms") && queue.contains("CONFIG=plans/newform-cs-lines.txt CONFIG_SUFFIX=cs") && queue.contains("  stop: skips 60 over 24 arms cs") && queue.contains("  after: readcs"), "the close-fire read");
         assertEquals(2, Files.readAllLines(Path.of("plans/newform-cs-lines.txt")).stream().filter(l -> l.startsWith("shd.close-fire=80,shd.stay=2000 ")).count());
         assertTrue(Files.readString(Path.of("plans/pc-new-form-cs.arms")).contains("bisect/hadur117.Hadur_3.27.1cs.jar"));
+        assertTrue(queue.contains("--set panel-new-form-x.txt --seeds 48 --seed-base 4702000 --arms plans/pc-new-form-x.arms") && queue.contains("SHIELD_FIRE=plans/newform-x-sf.txt SHIELD_FIRE_SUFFIX=xs CONFIG=plans/newform-x-lines.txt CONFIG_SUFFIX=xl bash ./build-ablation.sh sfirelist,cfglist") && queue.contains("  stop: skips 60 over 24 arms xf") && queue.contains("hold_read.py ${W}-x/arms.tsv --arm xf") && queue.contains("  after: scanx") && queue.contains("  after: readx") && pr.contains("pc-new-form-x-hold.md"), "own-form arm xf");
+        assertTrue(Files.readString(Path.of("plans/pc-new-form-x.arms")).contains("bisect/hadur117.Hadur_3.27.1xsxl.jar"), "arms file names the jar prep builds for xf");
+        List<String> xl = Files.readAllLines(Path.of("plans/newform-x-lines.txt"));
+        List<String> xs = Files.readAllLines(Path.of("plans/newform-x-sf.txt"));
+        String xpanel = Files.readString(Path.of("panel-new-form-x.txt"));
+        assertEquals(4, xl.size());
+        for (String l : xl) {
+            String robot = l.substring(l.indexOf(' ') + 1);
+            assertTrue(xs.contains(robot) && xpanel.contains("\n" + robot + " | "), "xf lists and panel carry " + robot);
+        }
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-new-form.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(4, robots, "four robots");

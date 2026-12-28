@@ -1,0 +1,4 @@
+shd.cross=1 dmp.micro.Aurora 1.41
+shd.cross=1 rz.GlowBlowMelee 1.4
+shd.cross=1 stelo.MatchupWS 1.2c
+shd.cross=1,mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1 cx.mini.BlackSwans 0.60
