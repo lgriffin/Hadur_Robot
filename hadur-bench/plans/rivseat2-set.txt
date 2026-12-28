@@ -1,0 +1,2 @@
+florent.test.Toad 0.14t | crossfire | florent.test.Toad_0.14t.jar
+cx.micro.Smoke 0.96 | crossfire | cx.micro.Smoke_0.96.jar
