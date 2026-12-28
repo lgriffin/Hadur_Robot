@@ -9,7 +9,7 @@
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the nf arm or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
 # A robot that holds here and on pc-new-form-screen, pc-new-form or pc-lines-zs is not banked on two lines alone: they would need a run together first.
-# Size: 248 live-match + stage 1 about 300 robots x 2 arms x 6 seeds = about 3,600 + stage 2 at most 2,160 = at most 6,008 battles (about 4,900 if 10 to 15 robots are picked). At the 1,070 battles an hour the PC managed today on the live-match step that is 4.6 to 5.6 hours; across the 650 to 1,260 an hour of the cards before it, 3.9 to 9.2 hours.
+# Size: the first card's table has 62 robots between -8 and +3 (36 from -8 to -3, 19 from -3 to 0, 7 from 0 to 3; 280 lost by more than 8 and 6 were picked): 248 live-match + 62 x 2 x 6 = 744 + at most 30 x 3 x 24 = 2,160 = at most 3,152 battles, 2.9 hours at the 1,070 an hour the PC managed today on the live-match step (about 1.2 hours if 5 robots are picked); across the 650 to 1,260 an hour of the cards before it, 2.5 to 4.9 hours.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the first card's results on it):

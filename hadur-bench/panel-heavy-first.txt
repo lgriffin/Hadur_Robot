@@ -320,3 +320,6 @@ cx.CigaretBH 1.03 | pc-cigaret | cx.CigaretBH_1.03.jar
 cx.mini.Cigaret 1.31 | pc-cigaret | cx.mini.Cigaret_1.31.jar
 shu.nitro.LENIN .T34 | pc-locks70 | shu.nitro.LENIN_.T34.jar
 pi.Dark 10 | pc-locks70 | pi.Dark_10.jar
+dev.kurtw.KurtBot 0.3 | pc-new-form-screen | dev.kurtw.KurtBot_0.3.jar
+demetrix.ForceMajeure 0.75 | pc-new-form-screen | demetrix.ForceMajeure_0.75.jar
+hadur117.nano.Sanara 0.2 | pc-new-form-screen | hadur117.nano.Sanara_0.2.jar
