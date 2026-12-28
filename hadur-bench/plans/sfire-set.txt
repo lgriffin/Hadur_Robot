@@ -1,0 +1,15 @@
+KiraNL.SpaceKees 0.1 | live | KiraNL.SpaceKees_0.1.jar
+apc.LeeroyJenkins2 1.0 | rank512-band5 | apc.LeeroyJenkins2_1.0.jar
+apv.ScruchiPu 1.0 | ret | apv.ScruchiPu_1.0.jar
+dam.MogBot 2.9 | trace | dam.MogBot_2.9.jar
+divineomega.PatrollerBot 1.0 | live | divineomega.PatrollerBot_1.0.jar
+drm.Magazine 0.39 | lead10.9 | drm.Magazine_0.39.jar
+eat.HumblePieLite 1.0 | live | eat.HumblePieLite_1.0.jar
+gf.Centaur.Centaur 0.6.7 | b6-band3 | gf.Centaur.Centaur_0.6.7.jar
+infovk.s_schwarzm16.silverbird 1.0 | live | infovk.s_schwarzm16.silverbird_1.0.jar
+jab.DiamondStealer 5 | druss | jab.DiamondStealer_5.jar
+jp.Perpy 16.0 | druss | jp.Perpy_16.0.jar
+robar.micro.Topaz 0.25 | both | robar.micro.Topaz_0.25.jar
+theo.Hydrogen 2.1r | live | theo.Hydrogen_2.1r.jar
+tjk.AFlatNatural 1.0 | live | tjk.AFlatNatural_1.0.jar
+tornyil.bottomup.BottomUp 1.05 | druss | tornyil.bottomup.BottomUp_1.05.jar

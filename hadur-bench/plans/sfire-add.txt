@@ -1,0 +1,15 @@
+KiraNL.SpaceKees 0.1
+apc.LeeroyJenkins2 1.0
+apv.ScruchiPu 1.0
+dam.MogBot 2.9
+divineomega.PatrollerBot 1.0
+drm.Magazine 0.39
+eat.HumblePieLite 1.0
+gf.Centaur.Centaur 0.6.7
+infovk.s_schwarzm16.silverbird 1.0
+jab.DiamondStealer 5
+jp.Perpy 16.0
+robar.micro.Topaz 0.25
+theo.Hydrogen 2.1r
+tjk.AFlatNatural 1.0
+tornyil.bottomup.BottomUp 1.05
