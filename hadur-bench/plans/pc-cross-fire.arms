@@ -1,5 +1,4 @@
-# BENCH-621 pc-cross-fire arms: c master 3.27.1, aa its A/A copy, cf = the crossing shield plus shield fire on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt), ci = cf with SHIELD-66 on (idle aim).
+# BENCH-621 pc-cross-fire arms: c master 3.27.1, aa its A/A copy, cf = the crossing shield plus shield fire on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
 c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
 aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
 cf | hadur117.Hadur 3.27.1cxf1 | bisect/hadur117.Hadur_3.27.1cxf1.jar
-ci | hadur117.Hadur 3.27.1cxf1si | bisect/hadur117.Hadur_3.27.1cxf1si.jar
