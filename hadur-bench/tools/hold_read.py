@@ -26,7 +26,21 @@ def read(path):
     return cells
 
 
-def versus(cell, arm, base):
+# two-sided 99% Student t (BENCH-619): the low end for a card that runs up to 20 tests
+T99 = {1: 63.657, 2: 9.925, 3: 5.841, 4: 4.604, 5: 4.032, 6: 3.707, 7: 3.499, 8: 3.355, 9: 3.250, 10: 3.169,
+       11: 3.106, 12: 3.055, 13: 3.012, 14: 2.977, 15: 2.947, 16: 2.921, 17: 2.898, 18: 2.878, 19: 2.861, 20: 2.845,
+       21: 2.831, 22: 2.819, 23: 2.807, 24: 2.797, 25: 2.787, 26: 2.779, 27: 2.771, 28: 2.763, 29: 2.756, 30: 2.750}
+CONF = {"0.95": (T95, 1.96), "0.99": (T99, 2.576)}
+
+
+def tcrit(df, level):
+    table, z = CONF[level]
+    if df in table:
+        return table[df]
+    return z + (z ** 3 + z) / (4.0 * df) if df > 30 else z
+
+
+def versus(cell, arm, base, level="0.95"):
     seeds = sorted({s for a, s in cell if a == arm} & {s for a, s in cell if a == base})
     d = [cell[(arm, s)] - cell[(base, s)] for s in seeds]
     n = len(d)
@@ -34,15 +48,17 @@ def versus(cell, arm, base):
         return n, None, None
     mean = sum(d) / n
     se = math.sqrt(sum((x - mean) ** 2 for x in d) / (n - 1) / n)
-    return n, mean, mean - T95.get(n - 1, 1.96) * se
+    return n, mean, mean - tcrit(n - 1, level) * se
 
 
-def rows(cells, arm, control, copy):
+def rows(cells, arm, control, copy, level="0.95", min_lead=None):
     out = []
     for robot in sorted(cells):
-        nc, mc, lc = versus(cells[robot], arm, control)
-        na, ma, la = versus(cells[robot], arm, copy)
+        nc, mc, lc = versus(cells[robot], arm, control, level)
+        na, ma, la = versus(cells[robot], arm, copy, level)
         hold = lc is not None and la is not None and lc > 0 and la > 0
+        if hold and min_lead is not None and not (mc >= min_lead and ma >= min_lead):
+            hold = False
         out.append((robot, nc, mc, lc, na, ma, la, hold))
     out.sort(key=lambda r: (not r[7], -(min(r[3], r[6]) if r[3] is not None and r[6] is not None else -999), r[0]))
     return out
@@ -59,13 +75,27 @@ def main(argv=None):
     ap.add_argument("--control", default="c")
     ap.add_argument("--copy", default="aa")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--conf", default="0.95", choices=sorted(CONF), help="two-sided level of the low end")
+    ap.add_argument("--min-lead", type=float, default=None, help="a switch also needs this mean lead over both controls")
+    ap.add_argument("--all-arms", action="store_true", help="read every arm that is not the control or the copy (BENCH-619)")
     a = ap.parse_args(argv)
-    table = rows(read(a.arms), a.arm, a.control, a.copy)
+    cells = read(a.arms)
+    if a.all_arms:
+        names = sorted({arm for c in cells.values() for arm, _ in c} - {a.control, a.copy})
+        table = []
+        for name in names:
+            for r in rows(cells, name, a.control, a.copy, a.conf, a.min_lead):
+                if r[1] == 0:
+                    continue
+                table.append((r[0] + " / " + name,) + r[1:])
+        table.sort(key=lambda r: (not r[7], r[0]))
+    else:
+        table = rows(cells, a.arm, a.control, a.copy, a.conf, a.min_lead)
     held = sum(1 for r in table if r[7])
     with open(a.out, "w") as f:
-        f.write("# %s against %s and %s, per robot\n\n" % (a.arm, a.control, a.copy))
-        f.write("HOLD = the 95%% low end is above zero against both. %d of %d robots hold. Skips and the opponent's skipped turns are read beside this table.\n\n" % (held, len(table)))
-        f.write("| robot | pairs v %s | mean | 95%% low end | pairs v %s | mean | 95%% low end | rule |\n|---|---:|---:|---:|---:|---:|---:|---|\n" % (a.control, a.copy))
+        f.write("# %s against %s and %s, per robot\n\n" % ("every arm" if a.all_arms else a.arm, a.control, a.copy))
+        f.write("HOLD = the %s%% low end is above zero against both%s. %d of %d robots hold. Skips and the opponent's skipped turns are read beside this table.\n\n" % (int(float(a.conf) * 100), " with a mean lead of %.1f or more" % a.min_lead if a.min_lead is not None else "", held, len(table)))
+        f.write("| robot | pairs v %s | mean | low end | pairs v %s | mean | low end | rule |\n|---|---:|---:|---:|---:|---:|---:|---|\n" % (a.control, a.copy))
         for robot, nc, mc, lc, na, ma, la, hold in table:
             f.write("| %s | %d | %s | %s | %d | %s | %s | %s |\n" % (robot, nc, fmt(mc), fmt(lc), na, fmt(ma), fmt(la), "HOLD" if hold else "no"))
     print("%d of %d robots hold" % (held, len(table)))
