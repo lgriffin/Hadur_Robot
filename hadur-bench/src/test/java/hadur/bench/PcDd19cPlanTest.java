@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-630: the pc-dd19c card (plans/pc-dd19c.queue): a power cap of 0.3 in rounds whose enemy opens light, on DumDum 1.9. */
+/** BENCH-631: the pc-dd19c card (plans/pc-dd19c.queue): a power cap of 0.3 in rounds whose enemy opens light, on DumDum 1.9. */
 class PcDd19cPlanTest {
 
     @Test
-    @Tag("BENCH-630")
+    @Tag("BENCH-631")
     @DisplayName("pc-dd19c: master twice and master with pow.lo-cap=0.3, 48 fresh seeds against DumDum 1.9, the bank test by halves and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dd19c.queue"));

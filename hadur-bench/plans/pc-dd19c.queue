@@ -1,4 +1,4 @@
-# pc-dd19c (BENCH-630): a cap of 0.3 on our power in rounds whose enemy's first three shots average under 0.6 (POW-33, `pow.lo-cap=0.3,pow.lo-lead=10`) on fnh.mega.DumDum 1.9 (the version on the participants list), at the live turn time.
+# pc-dd19c (BENCH-631): a cap of 0.3 on our power in rounds whose enemy's first three shots average under 0.6 (POW-33, `pow.lo-cap=0.3,pow.lo-lead=10`) on fnh.mega.DumDum 1.9 (the version on the participants list), at the live turn time.
 # Arms (plans/pc-dd19c.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); lc = master with plans/dd19c-cap.cfg laid over the shipped line.
 # Panel: panel-dd19.txt (1 robot), 48 seeds from 2800000, 35 rounds, no truth logs: 3 x 48 = 144 battles, plus 248 live-match battles, at 12 battles at a time.
 # Memory: a 512M battle heap (a rumble client's), as pc-nv23.
