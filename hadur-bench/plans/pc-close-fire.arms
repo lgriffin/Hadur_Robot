@@ -1,0 +1,5 @@
+# pc-close-fire (BENCH-619) arms: c master 3.27.1, aa its A/A copy, k8 = master with shd.close-fire=80 on every robot of panel-close-fire.txt (plans/closefire-k8-lines.txt), ks = the same with shd.stay=2000 (plans/closefire-ks-lines.txt).
+c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
+aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
+k8 | hadur117.Hadur 3.27.1k8 | bisect/hadur117.Hadur_3.27.1k8.jar
+ks | hadur117.Hadur 3.27.1ks | bisect/hadur117.Hadur_3.27.1ks.jar

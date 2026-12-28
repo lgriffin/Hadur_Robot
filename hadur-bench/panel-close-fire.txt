@@ -1,0 +1,19 @@
+# BENCH-619 pc-close-fire: 13 shield-listed robots that hit us with unshielded shots inside 150 px (role cf) and 5 shield-listed robots with none (role ctl), in fetch-opponents set form (name | role | jar).
+stelo.UntouchableNano 1.4 | cf | stelo.UntouchableNano_1.4.jar
+robar.nano.Vespa 0.95 | cf | robar.nano.Vespa_0.95.jar
+stelo.MatchupAGF 1.1 | cf | stelo.MatchupAGF_1.1.jar
+suh.nano.RandomPM 1.02 | cf | suh.nano.RandomPM_1.02.jar
+jekl.mini.BlackPearl .91 | cf | jekl.mini.BlackPearl_.91.jar
+robar.nano.Prestige 1.0 | cf | robar.nano.Prestige_1.0.jar
+robar.nano.MosquitoPM 1.0 | cf | robar.nano.MosquitoPM_1.0.jar
+rz.GlowBlow 2.31 | cf | rz.GlowBlow_2.31.jar
+ngf.nano.Sparky 0.1.5 | cf | ngf.nano.Sparky_0.1.5.jar
+apc.botM 3.0 | cf | apc.botM_3.0.jar
+Krabb.krabby.Krabby 1.18b | cf | Krabb.krabby.Krabby_1.18b.jar
+bvh.mini.Fenrir 0.39 | cf | bvh.mini.Fenrir_0.39.jar
+cf.mini.Chiva 1.0 | cf | cf.mini.Chiva_1.0.jar
+cjm.Charo 1.1 | ctl | cjm.Charo_1.1.jar
+wiki.mini.Sedan 1.0 | ctl | wiki.mini.Sedan_1.0.jar
+ej.ChocolateBar 1.1 | ctl | ej.ChocolateBar_1.1.jar
+jcs.Decepticon 2.5.3 | ctl | jcs.Decepticon_2.5.3.jar
+ary.Help 1.0 | ctl | ary.Help_1.0.jar
