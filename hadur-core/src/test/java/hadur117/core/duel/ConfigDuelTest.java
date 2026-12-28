@@ -48,6 +48,21 @@ class ConfigDuelTest {
         return play(lines, enemies, 0);
     }
 
+    private static Seen playShots(List<String> lines, double shotPower) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        List<BotOrders> orders = new ArrayList<>();
+        core.newRound(0);
+        double energy = 100;
+        for (long t = 1; t <= 300; t++) {
+            if (t == 20 || t == 40 || t == 60) energy -= shotPower; // the enemy's first three shots
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, energy, 8, 0));
+            orders.add(core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events)));
+        }
+        return new Seen(orders.subList(100, orders.size()), core.duel().liveModes(), core.duel().configValues());
+    }
+
     private static Seen play(List<String> lines, int enemies, double enemySpeed) {
         BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, 1);
         HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
@@ -331,6 +346,21 @@ class ConfigDuelTest {
         Seen meleeCapped = play(List.of("config: pow.cap=0.3 a.B"), 2);
         Seen melee = play(List.of("config: pow.cap=0.3,pow.cap-lead=0 a.B"), 2);
         assertEquals(meleeCapped.mostFired(), melee.mostFired(), 1e-9, "the cap lead is a duel rule");
+    }
+
+    @Test
+    @Tag("POW-33")
+    @DisplayName("the light-opener cap holds only in a round whose first three enemy shots average under 0.6, and only until the lead lifts it")
+    void lightOpenerCapHoldsOnlyAfterALightOpening() {
+        Seen plain = playShots(List.of(), 0.2);
+        assertTrue(plain.mostFired() > 0.2 + 1e-9, "without a line the gun fires past 0.2: " + plain.mostFired());
+        Seen light = playShots(List.of("config: pow.lo-cap=0.2 a.B"), 0.2);
+        assertTrue(light.mostFired() <= 0.2 + 1e-9, "after a light opening the cap holds: " + light.mostFired());
+        Seen heavy = playShots(List.of("config: pow.lo-cap=0.2 a.B"), 1.5);
+        Seen heavyPlain = playShots(List.of(), 1.5);
+        assertEquals(heavyPlain.mostFired(), heavy.mostFired(), 1e-9, "a heavy opening leaves the cap off");
+        Seen lifted = playShots(List.of("config: pow.lo-cap=0.2,pow.lo-lead=0 a.B"), 0.2);
+        assertEquals(plain.mostFired(), lifted.mostFired(), 1e-9, "at the lead the cap is lifted");
     }
 
     @Test
