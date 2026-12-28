@@ -1,12 +1,12 @@
 # Queue pc-new-form-screen: progress
 
-Updated 2026-12-28 17:42:36 PC time (17:42 UTC), runner pid 53216.
+Updated 2026-12-28 17:57:45 PC time (17:57 UTC), runner pid 53216.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 14 min
-- `screen` running
-- `select` pending
-- `scan` pending
+- `screen` done, exit 0 in 23 min
+- `select` done, exit 0 in 0 min
+- `scan` running
 - `read` pending
 - `pr` pending
 
@@ -36,28 +36,50 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**529 of 696 battles** (76%), 0 failed. Running 14 min, 2240 battles/h, about 4 min left (ends ~17:47 PC time). Last battle 0 min ago.
-Skipped turns a battle: 23.9 overall, first 100 24.6, last 100 23.1; engine disables 65.
+**696 of 696 battles** (100%), 0 failed. Running 23 min, 1817 battles/h, about 0 min left (ends ~17:51 PC time). Last battle 0 min ago.
+Skipped turns a battle: 22.9 overall, first 100 24.6, last 100 17.5; engine disables 75.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 265 | 0 | 89.49 | - | - | - | 25.0 |
-| nf | 264 | 0 | 73.12 | -16.39 (263 robots) | ±1.25 | -18.31 .. -14.47 | 22.8 |
+| c | 348 | 0 | 89.39 | - | - | - | 24.0 |
+| nf | 348 | 0 | 72.48 | -16.91 (348 robots) | ±1.21 | -18.76 .. -15.06 | 21.8 |
 
 APS = mean difference over the robots read x 348 panel robots / 348 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 529 |
+| `fails 30` | halt | ok | 0 failed of 696 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 167 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### scan
+
+**354 of 432 battles** (82%), 0 failed. Running 6 min, 3363 battles/h, about 1 min left (ends ~17:59 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.6 overall, first 100 16.0, last 100 15.7; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 118 | 0 | 86.70 | - | - | - | 16.0 |
+| aa | 119 | 0 | 86.33 | -0.37 (6 robots) | ±0.73 | -1.48 .. +0.75 | 16.1 |
+| nf | 117 | 0 | 90.20 | +3.68 (6 robots) | ±5.87 | -5.30 .. +12.67 | 14.7 |
+A/A: aa - c -0.37 pts over 6 robots; 1% band ±1.07 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 354 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms nf` | halt | ok | 15.4 a battle over the last 24 (first 24: 15.6) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 78 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-17:12:20 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
 17:12:20 start prep
 17:12:23 progress pushed to origin claude/pc-new-form-screen-progress (every 15 min)
 17:14:55 prep exit=0 in 154 s
@@ -67,4 +89,10 @@ Stopping now would leave 167 battles unrun (about 4 min); every battle already f
 17:28:26 livematch exit=0 in 811 s
 17:28:26 start screen
 17:28:26 watching screen: 3 stop rule(s)
+17:45:38 progress screen: 629/696 (90%) battles, 2195/h, ETA 2 min, 0 failed, skips 21.0/battle (last 100), nf -16.54
+17:51:25 screen exit=0 in 1379 s
+17:51:25 start select
+17:51:25 select exit=0 in 0 s
+17:51:25 start scan
+17:51:25 watching scan: 4 stop rule(s)
 ```

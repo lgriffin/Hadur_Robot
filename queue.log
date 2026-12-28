@@ -8,3 +8,9 @@
 17:28:26 livematch exit=0 in 811 s
 17:28:26 start screen
 17:28:26 watching screen: 3 stop rule(s)
+17:45:38 progress screen: 629/696 (90%) battles, 2195/h, ETA 2 min, 0 failed, skips 21.0/battle (last 100), nf -16.54
+17:51:25 screen exit=0 in 1379 s
+17:51:25 start select
+17:51:25 select exit=0 in 0 s
+17:51:25 start scan
+17:51:25 watching scan: 4 stop rule(s)
