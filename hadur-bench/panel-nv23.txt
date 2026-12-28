@@ -1,0 +1,2 @@
+# pc-nv23 (BENCH-627): the version on the participants list.
+stelo.NeuroVortex 2.3 | live | stelo.NeuroVortex_2.3.jar
