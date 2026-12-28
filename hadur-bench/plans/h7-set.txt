@@ -1,0 +1,7 @@
+ary.Help 1.0 | crossfire | ary.Help_1.0.jar
+cf.star.Star2 1.23 | crossfire | cf.star.Star2_1.23.jar
+cx.micro.Smoke 0.96 | crossfire | cx.micro.Smoke_0.96.jar
+whind.Constitution 0.7.1 | crossfire | whind.Constitution_0.7.1.jar
+zeze2.OperatorZeze 1.05 | crossfire | zeze2.OperatorZeze_1.05.jar
+sL300.Mozart life | crossfire | sL300.Mozart_life.jar
+wiki.nano.RaikoNano 1.1 | rank495-band5 | wiki.nano.RaikoNano_1.1.jar
