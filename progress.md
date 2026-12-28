@@ -1,6 +1,6 @@
 # Queue pc-idle-aim: progress
 
-Updated 2026-12-28 10:30:32 PC time (10:30 UTC), runner pid 56980.
+Updated 2026-12-28 10:45:42 PC time (10:45 UTC), runner pid 56980.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 14 min
@@ -35,25 +35,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**1847 of 3792 battles** (49%), 0 failed. Running 43 min, 2586 battles/h, about 45 min left (ends ~11:15 PC time). Last battle 0 min ago.
-Skipped turns a battle: 30.9 overall, first 100 27.6, last 100 34.7; engine disables 456.
+**2488 of 3792 battles** (66%), 0 failed. Running 58 min, 2522 battles/h, about 31 min left (ends ~11:16 PC time). Last battle 0 min ago.
+Skipped turns a battle: 31.1 overall, first 100 27.6, last 100 31.5; engine disables 622.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 616 | 0 | 97.43 | - | - | - | 31.8 |
-| aa | 616 | 0 | 97.47 | +0.03 (289 robots) | ±0.32 | -0.45 .. +0.52 | 30.6 |
-| si | 615 | 0 | 97.34 | -0.11 (288 robots) | ±0.33 | -0.62 .. +0.40 | 30.4 |
+| c | 827 | 0 | 97.39 | - | - | - | 32.1 |
+| aa | 830 | 0 | 97.52 | +0.13 (311 robots) | ±0.26 | -0.27 .. +0.52 | 31.3 |
+| si | 831 | 0 | 97.35 | -0.11 (311 robots) | ±0.26 | -0.50 .. +0.29 | 29.9 |
 
 APS = mean difference over the robots read x 316 panel robots / 316 pairings.
-A/A: aa - c +0.03 pts over 289 robots; 1% band ±0.47 (inside).
+A/A: aa - c +0.13 pts over 311 robots; 1% band ±0.41 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1847 |
+| `fails 30` | halt | ok | 0 failed of 2488 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1945 battles unrun (about 45 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1304 battles unrun (about 31 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -69,4 +69,5 @@ Stopping now would leave 1945 battles unrun (about 45 min); every battle already
 09:47:29 start scan
 09:47:29 watching scan: 3 stop rule(s)
 10:04:14 progress scan: 712/3792 (19%) battles, 2550/h, ETA 1.2 h, 0 failed, skips 37.4/battle (last 100), aa -0.21, si -0.32
+10:34:36 progress scan: 2016/3792 (53%) battles, 2574/h, ETA 41 min, 0 failed, skips 33.6/battle (last 100), aa +0.04, si -0.16
 ```
