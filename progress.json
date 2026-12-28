@@ -1,0 +1,22 @@
+{
+ "plan": "pc-three-fire",
+ "updated": 1798497917.8354554,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "live": {
+   "status": "pending"
+  },
+  "half": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
