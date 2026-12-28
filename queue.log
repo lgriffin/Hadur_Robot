@@ -13,3 +13,9 @@
 22:01:22 read exit=0 in 0 s
 22:01:22 start scancs
 22:01:22 watching scancs: 4 stop rule(s)
+22:05:41 scancs exit=0 in 259 s
+22:05:41 start readcs
+22:05:42 readcs exit=0 in 0 s
+22:05:42 start scanx
+22:05:42 watching scanx: 4 stop rule(s)
+22:07:32 progress scanx: 93/864 (11%) battles, 3046/h, ETA 15 min, 0 failed, skips 14.2/battle (last 100), aa -1.65, xf +3.07
