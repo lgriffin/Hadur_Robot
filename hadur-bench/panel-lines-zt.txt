@@ -1,0 +1,5 @@
+# BENCH-623 pc-lines-zt: the robots of the card, in fetch-opponents set form (name | role | jar).
+robar.nano.Pugio 1.49 | lineszt | robar.nano.Pugio_1.49.jar
+oog.micro.Claudius 1.11 | lineszt | oog.micro.Claudius_1.11.jar
+cx.micro.Spark 0.6 | lineszt | cx.micro.Spark_0.6.jar
+pi.Dark 10 | lineszt | pi.Dark_10.jar
