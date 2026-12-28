@@ -384,6 +384,9 @@ final class ShieldTableData {
             "-1 shrub.Silver v048",          // +1.9
             // pc-locks round 28 (BENCH-253, PR #1057): 24 fresh PC seeds at the live turn time; cloud lock held first
             "-1 evd.X1 0.01",                // +1.8
+            // pc-lines-zr (BENCH-613, PR #2942): 24 fresh PC seeds at the live turn time, v master and its A/A copy; two 12-seed cloud locks held first
+            "-1 conscience.Electron 1.3g",   // +2.1
+            "-1 omens.CannonfodderMicro 1.4",// +0.9
         };
     }
 
