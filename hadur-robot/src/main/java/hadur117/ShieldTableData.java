@@ -891,6 +891,10 @@ final class ShieldTableData {
             // pc-lines-zt (BENCH-623, PR #3008): 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Spark over its crossing shield (+2.30, low end +1.50 v master; +2.10, +1.27 v the copy); Dark with the crossing shield of configs().
             "cx.micro.Spark 0.6",            // +2.30
             "pi.Dark 10",                    // +11.59
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            "dev.kurtw.KurtBot 0.3",         // +14.02
+            "demetrix.ForceMajeure 0.75",    // +9.12
+            "hadur117.nano.Sanara 0.2",      // +3.20
         };
     }
 
@@ -2653,9 +2657,18 @@ final class ShieldTableData {
             // pc-lines-zt (BENCH-623, PR #3008): two per-robot shield lines; 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Claudius: the idle aim (+2.02, low end +0.35 v master; +2.09, +0.66 v the copy). Dark: the crossing shield with the shield fire of shieldFires() on a robot new to the shield list (+11.59, +10.28; +10.23, +9.09).
             "shd.idle-aim=1 oog.micro.Claudius 1.11", // +2.02
             "shd.cross=1 pi.Dark 10", // +11.59
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 dev.kurtw.KurtBot 0.3", // +14.02
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 demetrix.ForceMajeure 0.75", // +9.12
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 hadur117.nano.Sanara 0.2", // +3.20
             // pc-room (BENCH-619, PR #3006): the flattened aim key (mov.faim=8,mov.faim-key=2) on two robots; 48 PC seeds at stage 2 over master and its A/A copy, mean lead 1.0 or more and the 99% low end above zero on both (Cinnamon +2.02, +0.71 v master; +1.26, +0.23 v the copy. Swim +2.80, +2.04; +2.41, +1.68).
             "mov.faim=8,mov.faim-key=2 dans.Cinnamon 1.2", // +2.02
             "mov.faim=8,mov.faim-key=2 ntc.Swim 0.9", // +2.80
+            // pc-lines-zu (BENCH-628, PR #3037): the same flattened aim key on four robots with no config line; 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both.
+            "mov.faim=8,mov.faim-key=2 stuff.Vlad 0.1", // +2.69
+            "mov.faim=8,mov.faim-key=2 arthord.MannyPacquiao Delta2", // +2.98
+            "mov.faim=8,mov.faim-key=2 elloco.Kabuto 0.2r", // +2.44
+            "mov.faim=8,mov.faim-key=2 zyx.nano.EscherichiaColi 1.0", // +1.32
         };
     }
 }

@@ -1,10 +1,10 @@
 # pc-lines-zs (BENCH-616): the reverse prior (`mov.rev-prior=8`) across the robots with no config line, in two stages on one card.
 # Arms (plans/pc-lines-zs.arms): c master 3.27.1, aa its A/A copy, ln = master with `mov.rev-prior=8` on every robot of the card (plans/lineszs-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zs-s1.arms).
-# Stage 1 (filter, credits nothing): panel-lines-zs.txt, 227 robots with no config line, not shield-listed, under 99 on the live board and not screened for this line before, 4 seeds from 4470000: 227 x 2 x 4 = 1,816 battles.
+# Stage 1 (filter, credits nothing): panel-lines-zs.txt, 226 robots with no config line, not shield-listed, under 99 on the live board and not screened for this line before (KurtBot 0.3 left when the new form was banked on it), 4 seeds from 4470000: 226 x 2 x 4 = 1,808 battles.
 # Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 1.0 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 30 leads are kept. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds (damage dealt and taken by round, both arms) so the robots the line helps and hurts can be told apart afterwards.
 # Stage 2 (the only stage that counts): the picks plus the nine robots of panel-lines-zs-direct.txt (Refrigerator 1.1 and UnterBot 1.0, each held on two fresh 12-seed cloud runs; JollyNinja 3.53, a near line; LauLectrik, RaikoMX, AceSurf, deBroglie, Bugstard and Neutrino, the leaders of a 4-seed cloud screen of 23), 24 fresh seeds from 4480000, three arms: at most 39 x 3 x 24 = 2,808 battles.
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so at most 1.0 of 39, about one robot; a holder with a low end under about 0.3 is the likeliest to be that one.
-# Size: 248 live-match + 1,816 + up to 2,808 = up to 4,872 battles. At the rates the PC ran on 28 Dec (live-match about 1,050 an hour, the bench steps about 3,400) that is 14 + 32 + 50 minutes and 11 of prep: allow about 2 hours (the earlier 7 to 8 hours came from the cloud rate).
+# Size: 248 live-match + 1,808 + up to 2,808 = up to 4,864 battles. At the rates the PC ran on 28 Dec (live-match about 1,050 an hour, the bench steps about 3,400) that is 14 + 32 + 50 minutes and 11 of prep: allow about 2 hours (the earlier 7 to 8 hours came from the cloud rate).
 # Cloud dry run (1 seed, pinned turn time): stage 1 on 6 robots of the panel from 4469000 (12 of 12 battles finished), the selection step, stage 2 on three direct robots from 4469500 (9 of 9) and the read commands: no failure, skips 0 to 5, the opponent 0.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): on 25 older robots with no config line the reverse prior was screened at the pinned turn time (4 seeds, then 12-seed locks beside master and its A/A copy, then 12 more fresh seeds). It held on both fresh runs on two of them, v master / v its copy with the 95% low end: Refrigerator 1.1 +2.73 (+1.10) / +1.53 (+0.11), then +2.67 (+0.86) / +3.35 (+1.95); UnterBot 1.0 +1.27 (+0.72) / +1.21 (+0.71), then +1.20 (+0.73) / +1.23 (+0.70). The pair and stop-and-go held on none. It costs 3 to 5 on some robots, so it is a per-robot line and the screen has to be wide; the cloud reads about 500 battles an hour.
@@ -38,7 +38,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 screen | ./bench-top20.sh ${C} ${P} --set panel-lines-zs.txt --seeds 4 --seed-base 4470000 --arms plans/pc-lines-zs-s1.arms --out ${W}-screen --label pc-lines-zs-screen --shuffle-jobs
   after: livematch
-  watch: field=227
+  watch: field=226
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24 arms ln
