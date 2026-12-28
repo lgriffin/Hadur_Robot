@@ -307,7 +307,7 @@ public final class RefDrive {
         if (!active) return;
         double[] shot = {time, x, y, heading, power};
         if (inRef) {
-            registerShot(shot, false);
+            registerShot(shot, false, false);
         } else {
             pendingShot = shot;
         }
@@ -361,12 +361,15 @@ public final class RefDrive {
             if (strategy.shield) {
                 shielder.shield();
                 // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.
-                if ((yieldToShield || powerAlone) && pendingShot != null) registerShot(pendingShot, true);
+                if ((yieldToShield || powerAlone) && pendingShot != null) registerShot(pendingShot, true, false);
             } else if (lean && yieldToShield) {
                 // REF-33: Hadur's shield owns body and gun this tick, so the ported search and aim are left out;
                 // its waves and learning go on.
                 mover.moveLean();
                 if (aimOn && aimer != null) aimer.aimLean();
+                // Its shot still counts in the ported state, and with the ported aimer off duty it gets its own aim
+                // wave here, so later enemy waves carry its shadow.
+                leanShot();
             } else {
                 mover.move();
                 if (planOn && !aimOn) publishPlan();
@@ -486,7 +489,19 @@ public final class RefDrive {
                 gs.myHitRateTracker.logShotPassed(w.power);
             }
         }
-        if (pendingShot != null) registerShot(pendingShot, true);
+        if (pendingShot != null) registerShot(pendingShot, true, false);
+    }
+
+    /** REF-33: Hadur's shot of a lean tick, counted in the ported state with its own aim wave. */
+    static void leanShot() {
+        if (pendingShot != null) registerShot(pendingShot, true, true);
+    }
+
+    private static int registeredShots;
+
+    /** @return how many shots {@link #registerShot} has taken since the class loaded, for the seam test */
+    static int registeredShots() {
+        return registeredShots;
     }
 
     /**
@@ -494,11 +509,13 @@ public final class RefDrive {
      *        state of this tick, read after it, already shows the shot; the ported setFire comes after its
      *        state update and has not. Without the correction the shot is deducted twice and the next tick
      *        reads the gap as an enemy shot (a phantom wave, and a real shot of that tick hidden).
+     * @param ownWave true when no ported aimer runs this tick, so the shot gets its aim wave even with the ported aim on
      */
-    private static void registerShot(double[] shot, boolean energyCounted) {
+    private static void registerShot(double[] shot, boolean energyCounted, boolean ownWave) {
         double heading = shot[3];
         double fired = shot[4];
         if (gs == null) return;
+        registeredShots++;
         gs.onFire(fired);
         if (energyCounted) gs.myState.energy += fired;
         if (strategy.shield) return;
@@ -506,7 +523,7 @@ public final class RefDrive {
         waveManager.onFire(new Bullet(new Point2D.Double(shot[1], shot[2]), heading,
             Rules.getBulletSpeed(fired), (long) shot[0]));
         // Hadur's shot becomes an aim wave, so later enemy waves get its shadow too (the ported aimer adds its own).
-        if (!aimOn && gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
+        if ((!aimOn || ownWave) && gs.myHistory.size() > 0 && gs.enemyHistory.size() > 0) {
             waveManager.aimWaves.add((AimWave) new AimWave.Builder()
                 .gunHeading(heading)
                 .waves(waveManager.aimWaves)
