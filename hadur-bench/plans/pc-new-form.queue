@@ -5,7 +5,7 @@
 #
 # Why it should win (ledger C4): cloud locks, pinned turn time 3272413, one battle at a time, v master / v copy with the low end: MogBot 24 fresh seeds +4.6 (low +3.2) / +4.1 (low +3.0); SpaceKees 24 fresh seeds +2.50 (low +1.76) / +3.17 (low +2.11); PatrollerBot 24 fresh seeds +2.07 (low +1.24) / +2.22 (low +1.10); PineappleBot 1.6 18 fresh seeds +9.86 (low +8.57) / +10.92 (low +9.64), its banked pair line replaced. The same form held on Dark (+8.8) and failed on five other robots, so each robot is read alone.
 #
-# Cloud dry run (1 seed, 4699900, pinned turn time, one battle at a time): the nf jar built from the three lists and 9 of 9 battles finished on the first three robots.
+# Cloud dry run (1 seed, 4699900, pinned turn time, one battle at a time): the nf jar built from the three lists and 9 of 9 battles finished on the first three robots and 3 of 3 on PineappleBot.
 # Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the nf arm; the read prints each arm's skipped turns a battle on each robot beside the limit of 60 (PASS or OVER).
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 44 of its 48 battles finished.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the nf arm or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
