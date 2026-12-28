@@ -1,0 +1,11 @@
+KiraNL.SpaceKees 0.1
+pi.Dark 10
+dam.MogBot 2.9
+apc.LeeroyJenkins2 1.0
+gf.Centaur.Centaur 0.6.7
+infovk.s_schwarzm16.silverbird 1.0
+drm.Magazine 0.39
+mrm.MightyMoose .2
+tornyil.bottomup.BottomUp 1.05
+tjk.AFlatNatural 1.0
+divineomega.PatrollerBot 1.0
