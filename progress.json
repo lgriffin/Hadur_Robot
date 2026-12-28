@@ -1,0 +1,22 @@
+{
+ "plan": "pc-pairmap",
+ "updated": 1798424823.3086407,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "map": {
+   "status": "pending"
+  },
+  "rank": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
