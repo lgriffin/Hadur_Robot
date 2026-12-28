@@ -18,7 +18,6 @@ sheldor.micro.Epeeist 3.7 | lineszs | sheldor.micro.Epeeist_3.7.jar
 arthord.MannyPacquiao Delta2 | lineszs | arthord.MannyPacquiao_Delta2.jar
 jrm.Test0 1.0 | lineszs | jrm.Test0_1.0.jar
 ncj.MoxieBot 1.0 | lineszs | ncj.MoxieBot_1.0.jar
-dev.kurtw.KurtBot 0.3 | lineszs | dev.kurtw.KurtBot_0.3.jar
 ary.micro.Weak 1.2 | lineszs | ary.micro.Weak_1.2.jar
 whind.Wisdom 0.5.1 | lineszs | whind.Wisdom_0.5.1.jar
 NG.LegatusLegionis 1.2 | lineszs | NG.LegatusLegionis_1.2.jar

@@ -409,6 +409,12 @@ final class ShieldListData {
             "cx.mini.Cigaret 1.31",               // +6.1 (with the crossing shield)
             // pc-locks round 70 (BENCH-388, PR #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shu.nitro.LENIN .T34",               // +3.2 (with the crossing shield)
+            // pc-lines-zt (BENCH-623, PR #3008): 48 PC seeds at the live turn time, with the crossing shield and the shield fire
+            "pi.Dark 10",                         // +11.59 (with the crossing shield and the shield fire)
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            "dev.kurtw.KurtBot 0.3",                 // +14.02 (with the new form)
+            "demetrix.ForceMajeure 0.75",            // +9.12 (with the new form)
+            "hadur117.nano.Sanara 0.2",              // +3.20 (with the new form)
         };
     }
 }

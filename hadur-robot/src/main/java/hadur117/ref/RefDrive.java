@@ -325,8 +325,8 @@ public final class RefDrive {
             return;
         }
         // REF-22: trees fix their size when made, so a set built under another cap than this opponent's
-        // (mov.ref-cap) is let go and the round start below builds it under the right one, as before.
-        if (spare && builtCap != TreeCap.current()) release();
+        // (mov.ref-cap), or another aim memory (mov.ref-aim-mem, REF-34), is let go and the round start below builds it under the right one, as before.
+        if (spare && (builtCap != TreeCap.current() || builtAim != TreeCap.currentAim())) release();
         spare = false;
         // The ported run loop ends every turn with Painter.paint, which empties its per-tick shape lists; this
         // robot's loop never calls it, so without this they pile up until memory runs out. With painting off
@@ -394,6 +394,7 @@ public final class RefDrive {
     /** Builds the ported subsystems for the battle. */
     private static void build(AdvancedRobot bot) {
         builtCap = TreeCap.current();
+        builtAim = TreeCap.currentAim();
         RefSeed.reset();
         BattleField.INSTANCE.onBattleStart(bot);
         gs = new GameState(bot);
@@ -408,6 +409,8 @@ public final class RefDrive {
     private static boolean spare;
     /** REF-22: the tree cap (REF-8) the subsystems were built under. */
     private static int builtCap;
+    /** REF-34: the aim tree size the battle's subsystems were built under. */
+    private static int builtAim;
 
     /**
      * REF-22, for tests: the tree cap the battle's subsystems were built under.
@@ -416,6 +419,15 @@ public final class RefDrive {
      */
     static int builtCap() {
         return builtCap;
+    }
+
+    /**
+     * REF-34, for tests: the aim tree size the battle's subsystems were built under.
+     *
+     * @return the size, 0 for the aim's own
+     */
+    static int builtAim() {
+        return builtAim;
     }
 
     /**
