@@ -70,7 +70,8 @@ class RivalPicksPlanTest {
             if (!shipped.contains(n)) assertTrue(listData.contains("\"" + n + "\","), n + " is on the shield list to drop");
         }
         for (String n : add) {
-            if (!shipped.contains(n)) assertFalse(listData.contains("\"" + n + "\","), n + " is not on the shield list yet");
+            // KurtBot 0.3, ForceMajeure 0.75 and Sanara 0.2 joined with the new form (PR #3026).
+            if (!shipped.contains(n) && !n.equals("demetrix.ForceMajeure 0.75")) assertFalse(listData.contains("\"" + n + "\","), n + " is not on the shield list yet");
         }
 
         String[][] arms = {
