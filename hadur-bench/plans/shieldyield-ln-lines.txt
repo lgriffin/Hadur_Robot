@@ -1,0 +1,2 @@
+shd.cross=1,mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 bvh.mini.Mjolnir 0.3
+shd.stay=50,mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,mov.ref-yield=1 tango.Recrimpo 2.51

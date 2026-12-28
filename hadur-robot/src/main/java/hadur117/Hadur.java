@@ -164,6 +164,7 @@ public class Hadur extends TeamRobot {
         setAdjustRadarForGunTurn(true);
 
         while (true) {
+            long turnTop = TURN_LOG ? System.nanoTime() : 0;
             if (firstTurn < 0) firstTurn = getTime();
             // TIME-1: the last tick's duration goes in first, ahead of the engine's events.
             // The core never reads a clock (RES-6), so a replay sees the same time (CORE-2).
@@ -190,6 +191,7 @@ public class Hadur extends TeamRobot {
             RefDrive.setSeed(core != null && core.duel() != null ? core.duel().refSeed() : 0);
             if (core != null && core.duel() != null) hadur117.ref.utils.TreeCap.set(core.duel().refCap());
             apply(orders);
+            if (TURN_LOG) turnLog(turnTop);
             execute();
         }
     }
@@ -634,6 +636,25 @@ public class Hadur extends TeamRobot {
     }
 
     /** The engine skipped one of our turns: the core counts it and sheds nothing (TIME-15). */
+    /**
+     * BENCH-617: a bench build writes each long turn's wall time to the robot's console, so a run can tell a turn of
+     * ours held up while it computes from a stall outside it. Off in every release.
+     */
+    static final boolean TURN_LOG = false;
+    private static long turnLogTurns;
+    private static long turnLogMicros;
+
+    /** BENCH-617: TURNT for a turn over 0.8 ms (round, turn, wall clock ms, turn us, core call us); TURNS every 500 turns (turns, total us). */
+    private void turnLog(long top) {
+        long micros = (System.nanoTime() - top) / 1000;
+        turnLogTurns++;
+        turnLogMicros += micros;
+        if (micros > 800) {
+            out.println("TURNT," + getRoundNum() + "," + getTime() + "," + System.currentTimeMillis() + "," + micros + "," + lastTickNanos / 1000);
+        }
+        if (turnLogTurns % 500 == 0) out.println("TURNS," + getRoundNum() + "," + getTime() + "," + turnLogTurns + "," + turnLogMicros);
+    }
+
     @Override
     public void onSkippedTurn(SkippedTurnEvent e) {
         pending.add(new BotEvent.SkippedTurn(e.getSkippedTurn()));
