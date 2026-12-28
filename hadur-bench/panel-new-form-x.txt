@@ -1,0 +1,7 @@
+# BENCH-625 pc-new-form own-form panel (arm xf): robots already on the shield list that held with `shd.cross=1` and the shield fire, three on the pair off (`shd.cross=1` alone), BlackSwans with the pair (plans/newform-x-lines.txt). Set form: name | role | jar
+dmp.micro.Aurora 1.41 | ownform | dmp.micro.Aurora_1.41.jar
+rz.GlowBlowMelee 1.4 | ownform | rz.GlowBlowMelee_1.4.jar
+stelo.MatchupWS 1.2c | ownform | stelo.MatchupWS_1.2c.jar
+cx.mini.BlackSwans 0.60 | ownform | cx.mini.BlackSwans_0.60.jar
+amk.ChumbaMini 0.2 | ownform | amk.ChumbaMini_0.2.jar
+suh.micro.MirrorPM 1.00 | ownform | suh.micro.MirrorPM_1.00.jar
