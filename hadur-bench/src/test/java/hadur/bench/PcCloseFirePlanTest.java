@@ -32,7 +32,6 @@ class PcCloseFirePlanTest {
         assertTrue(queue.contains("if (n[a] < 46) exit 1") && queue.contains("c == 244"), "the read needs 46 of 48 battles in each arm and robot cell");
         assertTrue(queue.contains("for g in cf ctl") && queue.contains("multiarm.py ${W}/arms-$g.tsv --require-aa"), "group reads for test robots and controls");
         assertTrue(queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv") && queue.contains("arms-ks-vk8.tsv"), "per-robot reads v c, v aa and ks v k8");
-        assertEquals(1, panel.stream().filter(l -> l.startsWith("sheldor.nano.PointInLineRRAL 1.0.0 | cfb | ")).count(), "PointInLineRRAL on its own rule");
         assertTrue(queue.contains("PREDICTION") && Files.exists(Path.of("plans/pc-close-fire-approach.tsv")), "prediction written before the run");
         assertTrue(queue.contains("PASS RULE") && queue.contains("99.5% low end") && queue.contains("above -0.5"), "pass rule fixed in the card");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
@@ -43,6 +42,7 @@ class PcCloseFirePlanTest {
         List<String> panel = Files.readAllLines(Path.of("panel-close-fire.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(50, panel.stream().filter(l -> l.contains(" | cf | ")).count(), "50 test robots");
         assertEquals(10, panel.stream().filter(l -> l.contains(" | ctl | ")).count(), "10 controls");
+        assertEquals(1, panel.stream().filter(l -> l.startsWith("sheldor.nano.PointInLineRRAL 1.0.0 | cfb | ")).count(), "PointInLineRRAL on its own rule");
         for (String a : lineArms) {
             List<String> lines = Files.readAllLines(Path.of("plans/closefire-" + a + "-lines.txt")).stream().filter(l -> !l.isBlank()).toList();
             assertEquals(61, lines.size(), a + " has a line for every robot");
