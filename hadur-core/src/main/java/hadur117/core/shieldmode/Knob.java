@@ -67,6 +67,8 @@ public enum Knob {
     MOV_REF_POW("mov.ref-pow", 0, 3, true),
     /** REF-18, REF-19: 1 (with {@code mov.ref}) yields as below; 2 keeps the reference drive off until the shield's battle exit. REF-18: while shield mode drives (a shield-listed opponent, before its exits), body and gun orders are this duel's, and the reference drive takes the body only once the shield is off. */
     MOV_REF_YIELD("mov.ref-yield", 0, 2, true),
+    /** REF-33: a switch, with {@code mov.ref-yield=1}; on the ticks the shield drives, the reference drive keeps its wave tracking and learning but leaves out its path search and its aim, whose orders are dropped anyway. */
+    MOV_REF_LEAN("mov.ref-lean", 0, 1, true),
     /** REF-25, REF-26: 1 (with {@code mov.ref} and {@code mov.ref-aim}) as below; 2 also hands the body to the ported shield on the ticks it shields, so its shots are fired with the movement they were planned for. REF-25: with {@code mov.ref} and {@code mov.ref-aim}; this duel's own drive keeps the body (stop-and-go, surf or any other branch) while the reference drive owns the gun. */
     MOV_REF_BODY("mov.ref-body", 0, 2, true),
     /** REF-3: a switch, with {@code mov.ref} and without {@code mov.ref-aim}; the reference drive publishes the intervals its plan occupies on each enemy wave, so this gun's shadow and cover aim read them (off, they read none and are inert under the reference drive). */
