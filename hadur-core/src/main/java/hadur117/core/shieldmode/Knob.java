@@ -77,6 +77,8 @@ public enum Knob {
     MOV_REF_CAP("mov.ref-cap", 100, 50000, true),
     /** REF-29: with {@code mov.ref}; 1 starts the reference drive's hit-fed danger stores with the points shipped in the jar, before the battle's first hit; 2 does the same and saves the battle's next hits to a data file, for a bench run that makes the shipped points (off when not set). */
     MOV_REF_SEED("mov.ref-seed", 0, 2, true),
+    /** REF-34: with {@code mov.ref} and {@code mov.ref-aim}; the most points each of the reference aim's two learning trees keeps, in place of their own 50000, so a long battle's early rounds stay in its memory (off when not set; {@code mov.ref-cap} still applies). */
+    MOV_REF_AIM_MEM("mov.ref-aim-mem", 50000, 400000, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
