@@ -1,0 +1,12 @@
+rsalesc.mega.Knight 0.6.28 | learner | rsalesc.mega.Knight_0.6.28.jar
+rsalesc.roborio.Roborio 1.2.4 | cover | rsalesc.roborio.Roborio_1.2.4.jar
+cb.fire.Firestarter 2.0f | s3-w1.00-learn24 | cb.fire.Firestarter_2.0f.jar
+pc.Wavelet 1.5 | learner | pc.Wavelet_1.5.jar
+jkong.JKHydra 1.4 | cover | jkong.JKHydra_1.4.jar
+cb.Domogled 1.2 | cover | cb.Domogled_1.2.jar
+voidious.Diamond 1.8.22 | gun bench 21.2 | voidious.Diamond_1.8.22.jar
+suh.mega.WaveSurferPG 1.06 | druss | suh.mega.WaveSurferPG_1.06.jar
+oog.PricklyPear 1.0.6 | rank95-band3 | oog.PricklyPear_1.0.6.jar
+lrem.Spectre 0.4.4 | b5-band5 | lrem.Spectre_0.4.4.jar
+timmit.mini.TimVA 0.43 | b9-band4 | timmit.mini.TimVA_0.43.jar
+bvh.fry.Freya 0.82 | rank237-band4 | bvh.fry.Freya_0.82.jar
