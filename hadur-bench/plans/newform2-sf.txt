@@ -154,7 +154,6 @@ ntc.Swim 0.9
 axeBots.HataMoto 3.09
 divineomega.TrialBot 0.003
 pa3k.Viper 5.03
-non.mega.NaN 0.1
 tad.Dalek98 0.98
 doka.Test 1.0
 dz.GalbaMicro 0.11
@@ -226,10 +225,8 @@ jaara.LambdaBot 1.1
 shrub.Vapour v159
 xander.cat.Fiona 1.4
 xander.cat.Mikey 1.2
-mb.Monte 0.1.0
 lrem.Spectre 0.4.4
 rfj.Sunburn 1.1
-geep.mini.GPBotB 1.1
 blir.nano.Bruce R1.0.0
 pl.Drum 0.1
 divineomega.DivineBot 1.9.5
@@ -240,10 +237,8 @@ zyx.nano.EscherichiaColi 1.0
 ntw.Sighup 1.5
 eat.HumblePieLite 1.0
 nat.micro.Reepicheep 0.1a
-stelo.MirrorNano 1.4
 stelo.Lifestealer 1.0
 m3thos.Eva02 0.7.1
-barontrozo.BaronTrozo 1.7.6
 taqho.taqbot 1.0
 oog.nano.MagicD2 2.4
 arthord.micro.Muffin 0.6.1
@@ -253,7 +248,6 @@ grybgoofy.GoofyBot 0.10
 sigterm.Sigterm 1.0
 hadur117.micro.Eveimear 0.6
 az.Ololobot 0.2.4
-slugzilla.Parallax 0.1
 jcs.AutoBot 4.2.1
 vft.Valkyrie 1.0
 bumblebee.Bumblebee 1.0
@@ -286,7 +280,6 @@ apc.Caan 1.0
 dggp.haiku.gpBot_0 1.1
 nz.jdc.nano.AralT 1.1
 supersample.SuperCorners 1.0
-cx.micro.Blur 0.2
 theo.Hydrogen 2.1r
 sos.SOS 1.0
 mladjo.iRobot 0.3
@@ -298,7 +291,6 @@ dmp.nano.Eve 3.41
 stelo.RamTrackSurfer 1.2
 adt.Ar2 1.0
 penguin.Joker .611wr
-sgp.SleepingGoat 1.1
 ahr.ice.Ice 1.0
 el33t.EL33tGangstarr2 2.0
 EH.Fusion 0.32
@@ -331,7 +323,6 @@ kjc.Karaykan 1.0
 lrem.micro.FalseProphet Alpha
 strider.Festis 1.2.1
 com.cohesiva.robocode.ManOwaR 1.0
-conscience.Electron 1.3g
 supersample.SuperTrackFire 1.0
 patson.PatsonTestBot 1.0
 spin.Bugstard 0.012b

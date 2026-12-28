@@ -155,7 +155,6 @@ ntc.Swim 0.9 | newform2 | ntc.Swim_0.9.jar
 axeBots.HataMoto 3.09 | newform2 | axeBots.HataMoto_3.09.jar
 divineomega.TrialBot 0.003 | newform2 | divineomega.TrialBot_0.003.jar
 pa3k.Viper 5.03 | newform2 | pa3k.Viper_5.03.jar
-non.mega.NaN 0.1 | newform2 | non.mega.NaN_0.1.jar
 tad.Dalek98 0.98 | newform2 | tad.Dalek98_0.98.jar
 doka.Test 1.0 | newform2 | doka.Test_1.0.jar
 dz.GalbaMicro 0.11 | newform2 | dz.GalbaMicro_0.11.jar
@@ -227,10 +226,8 @@ jaara.LambdaBot 1.1 | newform2 | jaara.LambdaBot_1.1.jar
 shrub.Vapour v159 | newform2 | shrub.Vapour_v159.jar
 xander.cat.Fiona 1.4 | newform2 | xander.cat.Fiona_1.4.jar
 xander.cat.Mikey 1.2 | newform2 | xander.cat.Mikey_1.2.jar
-mb.Monte 0.1.0 | newform2 | mb.Monte_0.1.0.jar
 lrem.Spectre 0.4.4 | newform2 | lrem.Spectre_0.4.4.jar
 rfj.Sunburn 1.1 | newform2 | rfj.Sunburn_1.1.jar
-geep.mini.GPBotB 1.1 | newform2 | geep.mini.GPBotB_1.1.jar
 blir.nano.Bruce R1.0.0 | newform2 | blir.nano.Bruce_R1.0.0.jar
 pl.Drum 0.1 | newform2 | pl.Drum_0.1.jar
 divineomega.DivineBot 1.9.5 | newform2 | divineomega.DivineBot_1.9.5.jar
@@ -241,10 +238,8 @@ zyx.nano.EscherichiaColi 1.0 | newform2 | zyx.nano.EscherichiaColi_1.0.jar
 ntw.Sighup 1.5 | newform2 | ntw.Sighup_1.5.jar
 eat.HumblePieLite 1.0 | newform2 | eat.HumblePieLite_1.0.jar
 nat.micro.Reepicheep 0.1a | newform2 | nat.micro.Reepicheep_0.1a.jar
-stelo.MirrorNano 1.4 | newform2 | stelo.MirrorNano_1.4.jar
 stelo.Lifestealer 1.0 | newform2 | stelo.Lifestealer_1.0.jar
 m3thos.Eva02 0.7.1 | newform2 | m3thos.Eva02_0.7.1.jar
-barontrozo.BaronTrozo 1.7.6 | newform2 | barontrozo.BaronTrozo_1.7.6.jar
 taqho.taqbot 1.0 | newform2 | taqho.taqbot_1.0.jar
 oog.nano.MagicD2 2.4 | newform2 | oog.nano.MagicD2_2.4.jar
 arthord.micro.Muffin 0.6.1 | newform2 | arthord.micro.Muffin_0.6.1.jar
@@ -254,7 +249,6 @@ grybgoofy.GoofyBot 0.10 | newform2 | grybgoofy.GoofyBot_0.10.jar
 sigterm.Sigterm 1.0 | newform2 | sigterm.Sigterm_1.0.jar
 hadur117.micro.Eveimear 0.6 | newform2 | hadur117.micro.Eveimear_0.6.jar
 az.Ololobot 0.2.4 | newform2 | az.Ololobot_0.2.4.jar
-slugzilla.Parallax 0.1 | newform2 | slugzilla.Parallax_0.1.jar
 jcs.AutoBot 4.2.1 | newform2 | jcs.AutoBot_4.2.1.jar
 vft.Valkyrie 1.0 | newform2 | vft.Valkyrie_1.0.jar
 bumblebee.Bumblebee 1.0 | newform2 | bumblebee.Bumblebee_1.0.jar
@@ -287,7 +281,6 @@ apc.Caan 1.0 | newform2 | apc.Caan_1.0.jar
 dggp.haiku.gpBot_0 1.1 | newform2 | dggp.haiku.gpBot_0_1.1.jar
 nz.jdc.nano.AralT 1.1 | newform2 | nz.jdc.nano.AralT_1.1.jar
 supersample.SuperCorners 1.0 | newform2 | supersample.SuperCorners_1.0.jar
-cx.micro.Blur 0.2 | newform2 | cx.micro.Blur_0.2.jar
 theo.Hydrogen 2.1r | newform2 | theo.Hydrogen_2.1r.jar
 sos.SOS 1.0 | newform2 | sos.SOS_1.0.jar
 mladjo.iRobot 0.3 | newform2 | mladjo.iRobot_0.3.jar
@@ -299,7 +292,6 @@ dmp.nano.Eve 3.41 | newform2 | dmp.nano.Eve_3.41.jar
 stelo.RamTrackSurfer 1.2 | newform2 | stelo.RamTrackSurfer_1.2.jar
 adt.Ar2 1.0 | newform2 | adt.Ar2_1.0.jar
 penguin.Joker .611wr | newform2 | penguin.Joker_.611wr.jar
-sgp.SleepingGoat 1.1 | newform2 | sgp.SleepingGoat_1.1.jar
 ahr.ice.Ice 1.0 | newform2 | ahr.ice.Ice_1.0.jar
 el33t.EL33tGangstarr2 2.0 | newform2 | el33t.EL33tGangstarr2_2.0.jar
 EH.Fusion 0.32 | newform2 | EH.Fusion_0.32.jar
@@ -332,7 +324,6 @@ kjc.Karaykan 1.0 | newform2 | kjc.Karaykan_1.0.jar
 lrem.micro.FalseProphet Alpha | newform2 | lrem.micro.FalseProphet_Alpha.jar
 strider.Festis 1.2.1 | newform2 | strider.Festis_1.2.1.jar
 com.cohesiva.robocode.ManOwaR 1.0 | newform2 | com.cohesiva.robocode.ManOwaR_1.0.jar
-conscience.Electron 1.3g | newform2 | conscience.Electron_1.3g.jar
 supersample.SuperTrackFire 1.0 | newform2 | supersample.SuperTrackFire_1.0.jar
 patson.PatsonTestBot 1.0 | newform2 | patson.PatsonTestBot_1.0.jar
 spin.Bugstard 0.012b | newform2 | spin.Bugstard_0.012b.jar

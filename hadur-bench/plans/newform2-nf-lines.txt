@@ -154,7 +154,6 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 ntc.Swim 0.9
 shd.cross=1,mov.ref=0,mov.ref-aim=0 axeBots.HataMoto 3.09
 shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.TrialBot 0.003
 shd.cross=1,mov.ref=0,mov.ref-aim=0 pa3k.Viper 5.03
-shd.cross=1,mov.ref=0,mov.ref-aim=0 non.mega.NaN 0.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 tad.Dalek98 0.98
 shd.cross=1,mov.ref=0,mov.ref-aim=0 doka.Test 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 dz.GalbaMicro 0.11
@@ -226,10 +225,8 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 jaara.LambdaBot 1.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 shrub.Vapour v159
 shd.cross=1,mov.ref=0,mov.ref-aim=0 xander.cat.Fiona 1.4
 shd.cross=1,mov.ref=0,mov.ref-aim=0 xander.cat.Mikey 1.2
-shd.cross=1,mov.ref=0,mov.ref-aim=0 mb.Monte 0.1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 lrem.Spectre 0.4.4
 shd.cross=1,mov.ref=0,mov.ref-aim=0 rfj.Sunburn 1.1
-shd.cross=1,mov.ref=0,mov.ref-aim=0 geep.mini.GPBotB 1.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 blir.nano.Bruce R1.0.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 pl.Drum 0.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.DivineBot 1.9.5
@@ -240,10 +237,8 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 zyx.nano.EscherichiaColi 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 ntw.Sighup 1.5
 shd.cross=1,mov.ref=0,mov.ref-aim=0 eat.HumblePieLite 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 nat.micro.Reepicheep 0.1a
-shd.cross=1,mov.ref=0,mov.ref-aim=0 stelo.MirrorNano 1.4
 shd.cross=1,mov.ref=0,mov.ref-aim=0 stelo.Lifestealer 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 m3thos.Eva02 0.7.1
-shd.cross=1,mov.ref=0,mov.ref-aim=0 barontrozo.BaronTrozo 1.7.6
 shd.cross=1,mov.ref=0,mov.ref-aim=0 taqho.taqbot 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 oog.nano.MagicD2 2.4
 shd.cross=1,mov.ref=0,mov.ref-aim=0 arthord.micro.Muffin 0.6.1
@@ -253,7 +248,6 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 grybgoofy.GoofyBot 0.10
 shd.cross=1,mov.ref=0,mov.ref-aim=0 sigterm.Sigterm 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 hadur117.micro.Eveimear 0.6
 shd.cross=1,mov.ref=0,mov.ref-aim=0 az.Ololobot 0.2.4
-shd.cross=1,mov.ref=0,mov.ref-aim=0 slugzilla.Parallax 0.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 jcs.AutoBot 4.2.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 vft.Valkyrie 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 bumblebee.Bumblebee 1.0
@@ -286,7 +280,6 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 apc.Caan 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 dggp.haiku.gpBot_0 1.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 nz.jdc.nano.AralT 1.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 supersample.SuperCorners 1.0
-shd.cross=1,mov.ref=0,mov.ref-aim=0 cx.micro.Blur 0.2
 shd.cross=1,mov.ref=0,mov.ref-aim=0 theo.Hydrogen 2.1r
 shd.cross=1,mov.ref=0,mov.ref-aim=0 sos.SOS 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 mladjo.iRobot 0.3
@@ -298,7 +291,6 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 dmp.nano.Eve 3.41
 shd.cross=1,mov.ref=0,mov.ref-aim=0 stelo.RamTrackSurfer 1.2
 shd.cross=1,mov.ref=0,mov.ref-aim=0 adt.Ar2 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 penguin.Joker .611wr
-shd.cross=1,mov.ref=0,mov.ref-aim=0 sgp.SleepingGoat 1.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 ahr.ice.Ice 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 el33t.EL33tGangstarr2 2.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 EH.Fusion 0.32
@@ -331,7 +323,6 @@ shd.cross=1,mov.ref=0,mov.ref-aim=0 kjc.Karaykan 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 lrem.micro.FalseProphet Alpha
 shd.cross=1,mov.ref=0,mov.ref-aim=0 strider.Festis 1.2.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 com.cohesiva.robocode.ManOwaR 1.0
-shd.cross=1,mov.ref=0,mov.ref-aim=0 conscience.Electron 1.3g
 shd.cross=1,mov.ref=0,mov.ref-aim=0 supersample.SuperTrackFire 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 patson.PatsonTestBot 1.0
 shd.cross=1,mov.ref=0,mov.ref-aim=0 spin.Bugstard 0.012b
