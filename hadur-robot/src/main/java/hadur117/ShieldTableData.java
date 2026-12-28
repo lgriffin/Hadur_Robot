@@ -2664,6 +2664,11 @@ final class ShieldTableData {
             // pc-room (BENCH-619, PR #3006): the flattened aim key (mov.faim=8,mov.faim-key=2) on two robots; 48 PC seeds at stage 2 over master and its A/A copy, mean lead 1.0 or more and the 99% low end above zero on both (Cinnamon +2.02, +0.71 v master; +1.26, +0.23 v the copy. Swim +2.80, +2.04; +2.41, +1.68).
             "mov.faim=8,mov.faim-key=2 dans.Cinnamon 1.2", // +2.02
             "mov.faim=8,mov.faim-key=2 ntc.Swim 0.9", // +2.80
+            // pc-lines-zu (BENCH-628, PR #3037): the same flattened aim key on four robots with no config line; 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both.
+            "mov.faim=8,mov.faim-key=2 stuff.Vlad 0.1", // +2.69
+            "mov.faim=8,mov.faim-key=2 arthord.MannyPacquiao Delta2", // +2.98
+            "mov.faim=8,mov.faim-key=2 elloco.Kabuto 0.2r", // +2.44
+            "mov.faim=8,mov.faim-key=2 zyx.nano.EscherichiaColi 1.0", // +1.32
         };
     }
 }
