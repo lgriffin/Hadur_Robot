@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-627: the robots a one-seed screen did not send to stage 2, less those whose one seed lost by more than --floor.
+"""BENCH-628: the robots a one-seed screen did not send to stage 2, less those whose one seed lost by more than --floor.
 
 Reads the screen's stage-1 table (robot, pairs, mean_lead, seeds_ahead, picked) and its panel (name | role | jar) and writes
 the panel lines of every robot that was read (a numeric lead), was not picked, and led by --floor share points or more.

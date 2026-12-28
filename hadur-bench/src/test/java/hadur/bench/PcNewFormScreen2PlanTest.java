@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-627: the second pass of the new-form screen, on the robots the first pass left behind (plans/pc-new-form-screen2.queue). */
+/** BENCH-628: the second pass of the new-form screen, on the robots the first pass left behind (plans/pc-new-form-screen2.queue). */
 class PcNewFormScreen2PlanTest {
 
     @Test
-    @Tag("BENCH-627")
+    @Tag("BENCH-628")
     @DisplayName("pc-new-form-screen2: stops without the first card's table, 6 fresh seeds stage 1 with a 5-of-6 pick rule, stage 2 on 24 fresh seeds v c and v A/A")
     void secondPassIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-new-form-screen2.queue"));
