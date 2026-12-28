@@ -440,6 +440,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-33: whether the reference drive leaves out its path search and aim on this tick's yield.
+     *
+     * @return true when {@code mov.ref-lean} is set on a yielding line
+     */
+    public boolean refLean() {
+        return refLeanOn;
+    }
+
+    /**
      * REF-25: whether this duel's own drive keeps the body while the reference drive owns the gun.
      *
      * @return true when {@code mov.ref-body} is set with the pair and the reference drive plays
@@ -594,6 +603,7 @@ public final class DuelController {
         refPowOn = false;
         refPlanOn = false;
         refYieldOn = false;
+        refLeanOn = false;
         refBodyOn = false;
         refBodyShield = false;
         refPowerAlone = false;
@@ -1832,6 +1842,8 @@ public final class DuelController {
     private boolean refPowOn;
     /** REF-18: the reference drive yields to an active shield. */
     private boolean refYieldOn;
+    /** REF-33: the reference drive leaves out its search and aim on the ticks it yields. */
+    private boolean refLeanOn;
     /** REF-25: this duel keeps the body under the reference aim. */
     private boolean refBodyOn;
     /** REF-26: the ported shield owns body and gun on the ticks it shields. */
@@ -2547,6 +2559,7 @@ public final class DuelController {
         refPowOn = false;
         refPlanOn = false;
         refYieldOn = false;
+        refLeanOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2684,6 +2697,7 @@ public final class DuelController {
         refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
         refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false) && c.get(Knob.MOV_REF_YIELD, 0) < 2;
         refYieldBattle = refOn && c.get(Knob.MOV_REF_YIELD, 0) >= 2;
+        refLeanOn = refYieldOn && c.on(Knob.MOV_REF_LEAN, false);
         refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
         refBodyShield = refBodyOn && c.get(Knob.MOV_REF_BODY, 0) >= 2;
         refPowerAlone = refOn && !refAimOn && c.get(Knob.MOV_REF_POW, 0) >= 2;

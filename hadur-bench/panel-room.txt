@@ -1,0 +1,11 @@
+# BENCH-619 pc-room: the ten robots, in fetch-opponents set form (name | role | jar).
+synapse.Geomancy 15 | room | synapse.Geomancy_15.jar
+cf.OldMan.OldManXP 0.1 | room | cf.OldMan.OldManXP_0.1.jar
+strider.Festis 1.2.1 | room | strider.Festis_1.2.1.jar
+dans.Cinnamon 1.2 | room | dans.Cinnamon_1.2.jar
+non.mega.NaN 0.1 | room | non.mega.NaN_0.1.jar
+stelo.Mirror 1.1 | room | stelo.Mirror_1.1.jar
+mn.micro.perceptual.Mimic 1.0.0 | room | mn.micro.perceptual.Mimic_1.0.0.jar
+ntc.Swim 0.9 | room | ntc.Swim_0.9.jar
+nat.Samekh 0.4 | room | nat.Samekh_0.4.jar
+suh.mega.WaveSurferPG 1.06 | room | suh.mega.WaveSurferPG_1.06.jar

@@ -63,8 +63,12 @@ public class Aimer {
     }
   }
 
-  public void aim() {
-    BotState myState = gs.myState;
+  /** REF-33: a yielding tick: the waves in the air break and train the models, nothing is aimed or fired. */
+  public void aimLean() {
+    trainBroken();
+  }
+
+  private void trainBroken() {
     for (AimWave w : aimWaves.update(gs.enemyState)) {
       if (gs.enemyIsAlive) {
         antiRandomModel.train(w);
@@ -75,6 +79,11 @@ public class Aimer {
         //DatasetWriter.INSTANCE.write("gun-data", w.toArray());
       }
     }
+  }
+
+  public void aim() {
+    BotState myState = gs.myState;
+    trainBroken();
 
     double currentBulletPower = Math.min(firingModel.hasData() ?
         3 : 0.15, hadur117.ref.RefDrive.power(BulletPowerSelector.bestBulletPower(gs, strategy)));

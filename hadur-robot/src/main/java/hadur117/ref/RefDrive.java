@@ -47,6 +47,8 @@ public final class RefDrive {
     private static boolean active;
     /** REF-18: while Hadur's shield drives, body and gun orders are Hadur's even with the drive on. */
     private static boolean yieldToShield;
+    /** REF-33: on a yielding tick the ported search and aim are left out. */
+    private static boolean lean;
     /** REF-25: the duel's own drive keeps the body; only the gun is the ported code's. */
     private static boolean keepBody;
     /** REF-26: the ported shield owns the body on the ticks it shields. */
@@ -136,6 +138,15 @@ public final class RefDrive {
 
     public static void setYield(boolean on) {
         yieldToShield = on;
+    }
+
+    /**
+     * REF-33: whether the ported search and aim are left out on yielding ticks.
+     *
+     * @param on true on a {@code mov.ref-lean} line
+     */
+    public static void setLean(boolean on) {
+        lean = on;
     }
 
     /**
@@ -351,6 +362,11 @@ public final class RefDrive {
                 shielder.shield();
                 // REF-18: while it gives way, Hadur's shield fires instead; its shot still counts in the ported state.
                 if ((yieldToShield || powerAlone) && pendingShot != null) registerShot(pendingShot, true);
+            } else if (lean && yieldToShield) {
+                // REF-33: Hadur's shield owns body and gun this tick, so the ported search and aim are left out;
+                // its waves and learning go on.
+                mover.moveLean();
+                if (aimOn && aimer != null) aimer.aimLean();
             } else {
                 mover.move();
                 if (planOn && !aimOn) publishPlan();

@@ -45,6 +45,17 @@ public class Mover {
   }
 
   public void move() {
+    track();
+    surfer.surf(strategy.ram ? new ArrayList<>() : movementWaves.getSurfableWaves(gs.myState));
+  }
+
+  /** REF-33: a yielding tick: the waves and learning of {@link #move()}, without the path search. */
+  public void moveLean() {
+    track();
+    surfer.clearState();
+  }
+
+  private void track() {
     if (gs.enemyFiredThisRound) {
       makeMovementWave();
     }
@@ -62,7 +73,6 @@ public class Mover {
     if (Painter.active) {
       dangerEstimator.paint();
     }
-    surfer.surf(strategy.ram ? new ArrayList<>() : movementWaves.getSurfableWaves(gs.myState));
   }
 
   public void makeMovementWave() {

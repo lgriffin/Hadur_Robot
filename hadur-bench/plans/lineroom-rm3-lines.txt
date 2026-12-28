@@ -1,0 +1,9 @@
+# BENCH-619 pc-room: cover+peak-k (build-ablation.sh cfglist), one robot a line.
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 synapse.Geomancy 15
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 strider.Festis 1.2.1
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 dans.Cinnamon 1.2
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 non.mega.NaN 0.1
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 stelo.Mirror 1.1
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 mn.micro.perceptual.Mimic 1.0.0
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 ntc.Swim 0.9
+gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5 suh.mega.WaveSurferPG 1.06

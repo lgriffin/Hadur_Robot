@@ -1,3 +1,4 @@
 # BENCH-618 pc-shield-yield: the two robots of the card, in fetch-opponents set form (name | role | jar).
 bvh.mini.Mjolnir 0.3 | shieldyield | bvh.mini.Mjolnir_0.3.jar
 tango.Recrimpo 2.51 | shieldyield | tango.Recrimpo_2.51.jar
+SHAM.WOW 1.4 | shieldyield | SHAM.WOW_1.4.jar
