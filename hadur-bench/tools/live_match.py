@@ -157,7 +157,10 @@ def report(res, arms_path, us, bb):
     if res.get("notes"):
         lines += ["Marginal:", ""] + [f"- {r}" for r in res["notes"]] + [""]
     if not res["reasons"]:
-        lines += ["The bench scores both robots as live does, so A/B results on it carry to live.", ""]
+        lines += ["The gap between the two robots on the bench is within tolerance of the live gap, so a lead over master on this bench is read as a lead over master live.", ""]
+        if res["n"] and not math.isnan(res["d_us"][1]) and abs(res["d_us"][0]) - res["d_us"][1] > 0:
+            lines += [f"Level, not checked by the verdict: our own score on the bench is {pm(res['d_us'])} points off live (the whole 95% interval is off zero), so the bench reads our absolute level "
+                      f"{'above' if res['d_us'][0] > 0 else 'below'} live; trust differences against master on the same host, not the level.", ""]
     return "\n".join(lines)
 
 
