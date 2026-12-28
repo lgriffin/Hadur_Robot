@@ -37,7 +37,7 @@ class PcLinesZUPlanTest {
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1zu.jar") && s1.contains("bisect/hadur117.Hadur_3.27.1zu.jar"), "arms files name the jar prep builds");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertTrue(queue.contains("host_level.py ${W}-scan --control c"), "the opponent's skipped turns are read by arm");
-        assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --out ${OUT}/pc-lines-zu-hold.md"), "the read prints the 95% low ends against both controls for every stage-2 robot");
+        assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zu-hold.md"), "the read prints the 95% low ends against both controls for every stage-2 robot");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-lines-zu.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "screen", "select", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertTrue(queue.contains("open_results_pr.sh claude/pc-lines-zu-results"));
