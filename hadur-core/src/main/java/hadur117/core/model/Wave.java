@@ -203,6 +203,8 @@ public class Wave implements Cloneable {
     private MovementPredictor predictor;
 
     /** The precise escape angle on the positive guess-factor side, once computed. */
+    /** The tick of the wave's first check by its {@link WaveManager}; {@code Long.MIN_VALUE} before it. */
+    long logFrom = Long.MIN_VALUE;
     private Double cachedPositiveEscapeAngle;
     /** The precise escape angle on the negative guess-factor side, once computed. */
     private Double cachedNegativeEscapeAngle;
