@@ -1,0 +1,5 @@
+# BENCH-620 pc-surf: faim (build-ablation.sh cfglist), one robot a line.
+mov.faim=8,mov.faim-key=2 oog.mega.saguaro.Saguaro 1.1.4
+mov.faim=8,mov.faim-key=2 jk.mega.DrussGT 4.0.0
+mov.faim=8,mov.faim-key=2 frst.Incognito 1.1
+mov.faim=8,mov.faim-key=2 cz.libors.Ogi v1

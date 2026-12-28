@@ -107,3 +107,16 @@ class ReviewFixTest(unittest.TestCase):
         self.assertIn("| HOLD |", open(os.path.join(d, "o.md")).read())
         hold_read.main([t, "--all-arms", "--conf", "0.99", "--min-lead", "1.0", "--max-skips", "60", "--out", os.path.join(d, "o2.md")])
         self.assertNotIn("| HOLD |", open(os.path.join(d, "o2.md")).read())
+
+
+class VerdictTest(unittest.TestCase):
+    def test_a_rejected_arm_is_not_a_hold(self):
+        import verdict
+        hold = ("# every arm\n\nHOLD = x. 2 of 2 robots hold. Skips.\n\n| robot | a |\n|---|---|\n"
+                "| r1 / arm1 | 16 | +3.00 | +1.00 | 16 | +3.00 | +1.00 | HOLD |\n"
+                "| r1 / arm2 | 16 | +3.00 | +1.00 | 16 | +3.00 | +1.00 | HOLD |\n")
+        host = "# Level\n\nNOT COUNTED: r1 arm arm2: the opponent skips 9.0 turns per 1,000 ticks against 1.0 for c.\n"
+        out = verdict.apply(hold, verdict.rejected(host))
+        self.assertIn("1 of 2 robots hold", out)
+        self.assertIn("| r1 / arm2 | 16 | +3.00 | +1.00 | 16 | +3.00 | +1.00 | NOT COUNTED (opponent skips) |", out)
+        self.assertIn("| r1 / arm1 | 16 | +3.00 | +1.00 | 16 | +3.00 | +1.00 | HOLD |", out)
