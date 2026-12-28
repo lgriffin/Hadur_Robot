@@ -89,6 +89,16 @@ class SpecTest(unittest.TestCase):
                          ("work/x", 3, 3, 27, 1217, True))
         self.assertEqual(sp.arm_labels, ["c", "aa", "s4"])
 
+    def test_optional_arm_may_be_absent_from_the_arms_file(self):
+        """A two-stage card names every arm a stage-2 file may hold; ?name is optional, a plain absent name still refuses."""
+        cmd = "./bench-top20.sh --set panel.txt --seeds 3 --arms x.arms --out work/x"
+        sp = benchwatch.Spec("field=1", cmd, self.home)
+        ok = [benchwatch.Rule("skips 60 over 24 arms c aa ?s4 ?s9")]
+        sp.check(ok)
+        self.assertEqual(ok[0].arms, ("c", "aa", "s4", "s9"))
+        with self.assertRaises(benchwatch.WatchError):
+            sp.check([benchwatch.Rule("skips 60 over 24 arms c aa s9")])
+
     def test_panel_leaves_out_broken_robots(self):
         """BENCH-169: the bench drops robots the engine's broken list names, so the expected count does too.
         BENCH-267: broken-1.12.0.txt on the default engine, broken-1.11.2.txt on a 1.11.x --engine."""

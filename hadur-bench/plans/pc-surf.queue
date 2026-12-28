@@ -82,7 +82,7 @@ s2saguaro | ([ ! -s ${W}/saguaro-s2.arms ] || ./bench-top20.sh ${C} ${P} --set $
   watch: field=1
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24 arms c aa
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
 s2drussgt | ([ ! -s ${W}/drussgt-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/drussgt.set --seeds 48 --seed-base 4650000 --arms ${W}/drussgt-s2.arms --out ${W}-s2-drussgt --label pc-surf-s2-drussgt --shuffle-jobs)
@@ -90,7 +90,7 @@ s2drussgt | ([ ! -s ${W}/drussgt-s2.arms ] || ./bench-top20.sh ${C} ${P} --set $
   watch: field=1
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24 arms c aa
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
 s2incognito | ([ ! -s ${W}/incognito-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/incognito.set --seeds 48 --seed-base 4650000 --arms ${W}/incognito-s2.arms --out ${W}-s2-incognito --label pc-surf-s2-incognito --shuffle-jobs)
@@ -98,7 +98,7 @@ s2incognito | ([ ! -s ${W}/incognito-s2.arms ] || ./bench-top20.sh ${C} ${P} --s
   watch: field=1
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24 arms c aa
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
 s2ogi | ([ ! -s ${W}/ogi-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/ogi.set --seeds 48 --seed-base 4650000 --arms ${W}/ogi-s2.arms --out ${W}-s2-ogi --label pc-surf-s2-ogi --shuffle-jobs)
@@ -106,7 +106,7 @@ s2ogi | ([ ! -s ${W}/ogi-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/ogi.
   watch: field=1
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 24 arms c aa
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
   stop: stall 30m
 
 pris | ./bench-top20.sh ${C} ${P} --set panel-surf-pris.txt --seeds 12 --seed-base 4660000 --arms plans/pc-surf-pris.arms --out ${W}-pris --label pc-surf-pris --shuffle-jobs
@@ -117,7 +117,7 @@ pris | ./bench-top20.sh ${C} ${P} --set panel-surf-pris.txt --seeds 12 --seed-ba
   stop: skips 60 over 24 arms c aa
   stop: stall 30m
 
-read | for r in saguaro drussgt incognito ogi; do [ -s ${W}/$r-s2.arms ] || { echo "no switch went to stage 2 on $r" > ${OUT}/pc-surf-$r-hold.md; echo "no stage 2 on $r" > ${OUT}/pc-surf-$r-host.md; : | gzip -c > ${OUT}/pc-surf-$r-arms.tsv.gz; }; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/room_select.py --count ${W}-s2-$r/arms.tsv --arms ${W}/$r-s2.arms --seeds 48 --min-ok 44; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-surf-$r-arms.tsv.gz; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-surf-$r-hold.md; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { (python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-surf-$r-host.md || test $? -eq 2); } || exit 1; done && python3 ../data/tools/multiarm.py ${W}-pris/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-pris-multiarm.md && head -1 ${OUT}/pc-surf-saguaro-stage1.tsv > ${OUT}/pc-surf-stage1-all.tsv && for r in saguaro drussgt incognito ogi; do tail -n +2 ${OUT}/pc-surf-$r-stage1.tsv >> ${OUT}/pc-surf-stage1-all.tsv; done
+read | for r in saguaro drussgt incognito ogi; do [ -s ${W}/$r-s2.arms ] || { echo "no switch went to stage 2 on $r" > ${OUT}/pc-surf-$r-hold.md; echo "no stage 2 on $r" > ${OUT}/pc-surf-$r-host.md; : | gzip -c > ${OUT}/pc-surf-$r-arms.tsv.gz; }; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/room_select.py --count ${W}-s2-$r/arms.tsv --arms ${W}/$r-s2.arms --seeds 48 --min-ok 44; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-surf-$r-arms.tsv.gz; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-surf-$r-hold.md; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { (python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-surf-$r-host.md || test $? -eq 2); } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/verdict.py ${OUT}/pc-surf-$r-hold.md ${OUT}/pc-surf-$r-host.md; } || exit 1; done && python3 ../data/tools/multiarm.py ${W}-pris/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-pris-multiarm.md && head -1 ${OUT}/pc-surf-saguaro-stage1.tsv > ${OUT}/pc-surf-stage1-all.tsv && for r in saguaro drussgt incognito ogi; do tail -n +2 ${OUT}/pc-surf-$r-stage1.tsv >> ${OUT}/pc-surf-stage1-all.tsv; done
   after: pris
 
 pr | bash tools/open_results_pr.sh claude/pc-surf-results "Per-robot switches on Saguaro, DrussGT, Incognito and Ogi, and Pris at master: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-surf-livematch.md ${OUT}/pc-surf-stage1-all.tsv ${OUT}/pc-surf-pris-multiarm.md ${OUT}/pc-surf-saguaro-hold.md ${OUT}/pc-surf-saguaro-arms.tsv.gz ${OUT}/pc-surf-saguaro-host.md ${OUT}/pc-surf-drussgt-hold.md ${OUT}/pc-surf-drussgt-arms.tsv.gz ${OUT}/pc-surf-drussgt-host.md ${OUT}/pc-surf-incognito-hold.md ${OUT}/pc-surf-incognito-arms.tsv.gz ${OUT}/pc-surf-incognito-host.md ${OUT}/pc-surf-ogi-hold.md ${OUT}/pc-surf-ogi-arms.tsv.gz ${OUT}/pc-surf-ogi-host.md

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """BENCH-620: writes the files of the pc-surf card (plans/pc-surf.queue and its arms, line and panel files).
 
-The card tries per-robot switches that are already in the code on ten robots where a rival's lead over us was
-shown on fresh seeds. Each robot gets its own arms: master, and every switch of the table below that has not
-been read on that robot and can act on it. Stage 1 runs those arms on 16 seeds and credits nothing;
-tools/room_select.py then takes the best two arms of each robot to stage 2, which reads them on 48 fresh seeds
-against master and its A/A copy. Run: python3 tools/surf_card.py (from hadur-bench); the output is committed.
+The card tries per-robot switches that are already in the code on the four live surfers that read lowest on the PC
+(Saguaro 1.1.4, DrussGT 4.0.0, Incognito 1.1, Ogi v1) and reads Pris 0.92 at master and its A/A copy. Each robot gets
+its own arms: master, and every switch of the table below that no ledger row names for that robot. Stage 1 runs those
+arms on 16 seeds and credits nothing; tools/room_select.py then takes the best two arms of each robot to stage 2,
+which reads them on 48 fresh seeds against master and its A/A copy. Run: python3 tools/surf_card.py (from
+hadur-bench); the output is committed.
 """
 import os
 import sys
@@ -133,7 +134,7 @@ def main():
         q.append("  watch: field=1")
         q.append("  stop: fails 30")
         q.append("  stop: dead 8")
-        q.append("  stop: skips 60 over 24 arms c aa")
+        q.append("  stop: skips 60 over 24 arms c aa %s" % " ".join("?a" + s for s, _, _, _ in ARMS))
         q.append("  stop: stall 30m")
         q.append("")
         prev = "s2" + key
@@ -153,6 +154,7 @@ def main():
         each("gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-surf-$r-arms.tsv.gz"),
         each("python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-surf-$r-hold.md"),
         each("(python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-surf-$r-host.md || test $? -eq 2)"),
+        each("python3 tools/verdict.py ${OUT}/pc-surf-$r-hold.md ${OUT}/pc-surf-$r-host.md"),
         "python3 ../data/tools/multiarm.py ${W}-pris/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-pris-multiarm.md",
         "head -1 ${OUT}/pc-surf-saguaro-stage1.tsv > ${OUT}/pc-surf-stage1-all.tsv && for r in %s; do tail -n +2 ${OUT}/pc-surf-$r-stage1.tsv >> ${OUT}/pc-surf-stage1-all.tsv; done" % " ".join(k for k, _, _ in ROBOTS)]))
     q.append("  after: pris")
