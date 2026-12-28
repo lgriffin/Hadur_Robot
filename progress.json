@@ -1,0 +1,109 @@
+{
+ "plan": "pc-room",
+ "updated": 1798468461.7372992,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "s1geomancy": {
+   "status": "pending"
+  },
+  "s1oldmanxp": {
+   "status": "pending"
+  },
+  "s1festis": {
+   "status": "pending"
+  },
+  "s1cinnamon": {
+   "status": "pending"
+  },
+  "s1nan": {
+   "status": "pending"
+  },
+  "s1mirror": {
+   "status": "pending"
+  },
+  "s1mimic": {
+   "status": "pending"
+  },
+  "s1swim": {
+   "status": "pending"
+  },
+  "s1samekh": {
+   "status": "pending"
+  },
+  "s1wavesurferpg": {
+   "status": "pending"
+  },
+  "pickgeomancy": {
+   "status": "pending"
+  },
+  "pickoldmanxp": {
+   "status": "pending"
+  },
+  "pickfestis": {
+   "status": "pending"
+  },
+  "pickcinnamon": {
+   "status": "pending"
+  },
+  "picknan": {
+   "status": "pending"
+  },
+  "pickmirror": {
+   "status": "pending"
+  },
+  "pickmimic": {
+   "status": "pending"
+  },
+  "pickswim": {
+   "status": "pending"
+  },
+  "picksamekh": {
+   "status": "pending"
+  },
+  "pickwavesurferpg": {
+   "status": "pending"
+  },
+  "s2geomancy": {
+   "status": "pending"
+  },
+  "s2oldmanxp": {
+   "status": "pending"
+  },
+  "s2festis": {
+   "status": "pending"
+  },
+  "s2cinnamon": {
+   "status": "pending"
+  },
+  "s2nan": {
+   "status": "pending"
+  },
+  "s2mirror": {
+   "status": "pending"
+  },
+  "s2mimic": {
+   "status": "pending"
+  },
+  "s2swim": {
+   "status": "pending"
+  },
+  "s2samekh": {
+   "status": "pending"
+  },
+  "s2wavesurferpg": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
