@@ -1,0 +1,25 @@
+{
+ "plan": "pc-late-exit-cg",
+ "updated": 1798500461.8242354,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "half": {
+   "status": "pending"
+  },
+  "live": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
