@@ -16,7 +16,7 @@ class PcCloseFirePlanTest {
 
     @Test
     @Tag("BENCH-619")
-    @DisplayName("pc-close-fire: four arms, 61 robots (50 cf, 1 cfb, 10 ctl) x 48 seeds from 4570000, live-match first, group and per-robot reads, pass rule fixed, a results PR")
+    @DisplayName("pc-close-fire: four arms, 9 robots (5 cf, 1 cfb, 3 ctl) x 48 seeds from 4570000, live-match first, group and per-robot reads, pass rule fixed, a results PR")
     void closeFireCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-close-fire.queue"));
         String arms = Files.readString(Path.of("plans/pc-close-fire.arms"));
@@ -29,23 +29,23 @@ class PcCloseFirePlanTest {
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-close-fire.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: livematch") && queue.contains("  after: scan") && queue.contains("  after: read"), "prep, scan, read, pr in a chain");
         assertTrue(queue.contains("  stop: skips 60 over 24 arms k8 ks"), "a skip stop that counts the line arms alone");
-        assertTrue(queue.contains("if (n[a] < 46) exit 1") && queue.contains("c == 244"), "the read needs 46 of 48 battles in each arm and robot cell");
-        assertTrue(queue.contains("for g in cf ctl") && queue.contains("multiarm.py ${W}/arms-$g.tsv --require-aa"), "group reads for test robots and controls");
-        assertTrue(queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv") && queue.contains("arms-ks-vk8.tsv"), "per-robot reads v c, v aa and ks v k8");
+        assertTrue(queue.contains("if (n[a] < 46) exit 1") && queue.contains("c == 36"), "the read needs 46 of 48 battles in each arm and robot cell");
+        assertTrue(queue.contains("for g in cf ctl") && queue.contains("multiarm.py ${W}/arms-$g.tsv --require-aa") && queue.contains("pooled_read.py ${W}/arms-$g.tsv --arm $a --control c --copy aa"), "group reads for test robots and controls");
+        assertTrue(queue.contains("arm_pair") && queue.contains("('ks', 'k8')"), "per-robot paired reads v c, v aa and ks v k8");
         assertTrue(queue.contains("PREDICTION") && Files.exists(Path.of("plans/pc-close-fire-approach.tsv")), "prediction written before the run");
         assertTrue(queue.contains("PASS RULE") && queue.contains("99.5% low end") && queue.contains("above -0.5"), "pass rule fixed in the card");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("open_results_pr.sh claude/pc-close-fire-results"));
-        for (String a : lineArms) assertTrue(pr.contains("pc-close-fire-per-robot-" + a + "-vc.tsv") && pr.contains("pc-close-fire-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
+        assertTrue(pr.contains("pc-close-fire-pairs.tsv") && pr.contains("pc-close-fire-pooled-cf-k8.md") && pr.contains("pc-close-fire-pooled-ctl-ks.md"), "results PR lists the paired and pooled reads");
         assertTrue(pr.contains("pc-close-fire-multiarm-cf.md") && pr.contains("pc-close-fire-multiarm-ctl.md") && pr.contains("pc-close-fire-skips.txt"));
         List<String> panel = Files.readAllLines(Path.of("panel-close-fire.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
-        assertEquals(50, panel.stream().filter(l -> l.contains(" | cf | ")).count(), "50 test robots");
-        assertEquals(10, panel.stream().filter(l -> l.contains(" | ctl | ")).count(), "10 controls");
+        assertEquals(5, panel.stream().filter(l -> l.contains(" | cf | ")).count(), "5 test robots");
+        assertEquals(3, panel.stream().filter(l -> l.contains(" | ctl | ")).count(), "3 controls");
         assertEquals(1, panel.stream().filter(l -> l.startsWith("sheldor.nano.PointInLineRRAL 1.0.0 | cfb | ")).count(), "PointInLineRRAL on its own rule");
         for (String a : lineArms) {
             List<String> lines = Files.readAllLines(Path.of("plans/closefire-" + a + "-lines.txt")).stream().filter(l -> !l.isBlank()).toList();
-            assertEquals(61, lines.size(), a + " has a line for every robot");
+            assertEquals(9, lines.size(), a + " has a line for every robot");
             for (String l : lines) {
                 String name = l.substring(l.indexOf(' ') + 1);
                 assertTrue(panel.stream().anyMatch(p -> p.startsWith(name + " | ")), "panel carries " + name);
