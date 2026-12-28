@@ -37,13 +37,14 @@ class PcLinesZSPlanTest {
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1zs.jar") && s1.contains("bisect/hadur117.Hadur_3.27.1zs.jar"), "arms files name the jar prep builds");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertTrue(queue.contains("host_level.py ${W}-scan --control c"), "the opponent's skipped turns are read by arm");
+        assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --out ${OUT}/pc-lines-zs-hold.md"), "the read prints the 95% low ends against both controls for every stage-2 robot");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-lines-zs.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "screen", "select", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertTrue(queue.contains("open_results_pr.sh claude/pc-lines-zs-results"));
         assertEquals(2, queue.split("  stop: skips 60 over 24 arms ln", -1).length - 1, "a skip stop on the line arm alone in both bench stages");
         assertTrue(!queue.contains("  stop: skips 60 over 24\n"), "no skip stop that counts the control arms");
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
-        for (String f : List.of("pc-lines-zs-stage1.tsv", "pc-lines-zs-per-robot-ln-vc.tsv", "pc-lines-zs-per-robot-ln-vaa.tsv", "pc-lines-zs-skips.txt", "pc-lines-zs-host.md"))
+        for (String f : List.of("pc-lines-zs-stage1.tsv", "pc-lines-zs-hold.md", "pc-lines-zs-per-robot-ln-vc.tsv", "pc-lines-zs-per-robot-ln-vaa.tsv", "pc-lines-zs-skips.txt", "pc-lines-zs-host.md"))
             assertTrue(pr.contains(f), "results PR lists " + f);
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == want") && queue.contains("want=$((3 * N))"), "the read needs 22 of 24 battles in each arm and robot cell of stage 2");

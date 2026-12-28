@@ -4,7 +4,8 @@
 A robot is picked when the line arm leads the control arm by --min-lead share points or more on the mean of its
 paired seeds and leads on at least --min-wins of those seeds, or leads on every seed with a mean of --all-lead or
 more, and every one of its --seeds pairs finished. The picks are
-ranked by mean lead and cut at --max. The rule is fixed in the card; stage 1 is a filter and credits nothing.
+ranked by mean lead and cut at --max. The ranking lists every robot of the panel, with 0 pairs for one whose
+battles all failed. The rule is fixed in the card; stage 1 is a filter and credits nothing.
 """
 import argparse
 import csv
@@ -71,10 +72,11 @@ def main(argv=None):
         return 1
     with open(a.out_tsv, "w") as f:
         f.write("robot\tpairs\tmean_lead\tseeds_ahead\tpicked\n")
-        for robot in sorted(diffs, key=lambda r: (-(sum(diffs[r]) / len(diffs[r]) if diffs[r] else -999), r)):
-            d = diffs[robot]
-            mean = sum(d) / len(d) if d else float("nan")
-            f.write("%s\t%d\t%.2f\t%d\t%s\n" % (robot, len(d), mean, sum(1 for x in d if x > 0), "yes" if robot in picked else "no"))
+        every = {r: diffs.get(r, []) for r in list(panel) + list(diffs)}
+        for robot in sorted(every, key=lambda r: (-(sum(every[r]) / len(every[r]) if every[r] else -999), r)):
+            d = every[robot]
+            mean = "%.2f" % (sum(d) / len(d)) if d else "n/a"
+            f.write("%s\t%d\t%s\t%d\t%s\n" % (robot, len(d), mean, sum(1 for x in d if x > 0), "yes" if robot in picked else "no"))
     lines = [panel[r] for _, r in picks] + [l for l in direct if l.split(" | ")[0] not in picked]
     with open(a.out_set, "w") as f:
         f.write("# stage 2: %d picked from stage 1, %d direct\n" % (len(picks), len(lines) - len(picks)))

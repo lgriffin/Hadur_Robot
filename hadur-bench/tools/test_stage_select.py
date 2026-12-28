@@ -53,7 +53,10 @@ class StageSelectTest(unittest.TestCase):
         rows = self.rows("a.A 1", [0.90] * 4, [0.95] * 4, ok="false") + self.rows("b.B 1", [0.90] * 3, [0.95] * 3)
         code, lines, _ = self.run_tool(rows)
         self.assertEqual(0, code)
+        code, lines, table = self.run_tool(rows)
         self.assertEqual(["z.Z 1 | x | z.jar", "b.B 1 | x | b.jar"], lines)
+        self.assertIn("a.A 1\t0\tn/a\t0\tno", table, "a robot with no finished pair stays in the ranking")
+        self.assertIn("d.D 1\t0\tn/a\t0\tno", table, "a panel robot with no battle at all stays in the ranking")
 
     def test_a_small_lead_on_every_seed_is_picked(self):
         rows = self.rows("a.A 1", [0.90] * 4, [0.906, 0.907, 0.908, 0.907]) + self.rows("d.D 1", [0.90] * 4, [0.903] * 4)
