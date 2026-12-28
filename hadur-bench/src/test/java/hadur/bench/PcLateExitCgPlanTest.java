@@ -31,6 +31,7 @@ class PcLateExitCgPlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-late-exit-cg-results"));
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String g : List.of("half", "live")) assertTrue(pr.contains("pc-late-exit-cg-" + g + "-per-robot-le-vc.tsv") && pr.contains("pc-late-exit-cg-" + g + "-per-robot-le-vaa.tsv") && pr.contains("pc-late-exit-cg-" + g + "-multiarm.md"), "results PR lists leg " + g);
+        assertTrue(queue.contains("python3 tools/hold_read.py ${W}-$g/arms.tsv --arm le --control c --copy aa --out ${OUT}/pc-late-exit-cg-$g-hold.md") && pr.contains("pc-late-exit-cg-half-hold.md") && pr.contains("pc-late-exit-cg-live-hold.md"), "the 95% low end against each control, per leg, goes into the results PR");
         assertTrue(queue.contains("pc-late-exit-cg-levels.txt") && pr.contains("pc-late-exit-cg-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1qle.jar"), "arms file names the jar prep builds");
