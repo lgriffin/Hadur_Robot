@@ -41,10 +41,13 @@ class PcSurfPlanTest {
             assertTrue(arms.size() >= 5 && arms.size() <= 7 && arms.stream().noneMatch(a -> a.startsWith("aa | ")), "4 to 6 switches, no A/A copy in stage 1: " + key);
             cells += arms.size() - 1;
             assertTrue(queue.contains("--seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-" + key + ".arms"), "16 seeds from 4640000");
-            assertTrue(queue.contains("--seeds 48 --seed-base 4650000 --arms ${W}/" + key + "-s2.arms --out ${W}-s2-" + key), "stage 2 of " + key + " on fresh seeds");
+            assertTrue(queue.contains("s2" + key + " | (A=${W}/" + key + "-s2.arms; [ -s $A ] || A=plans/pc-surf-ctl.arms; ./bench-top20.sh ${C} ${P} --set ${W}/" + key + ".set --seeds 48 --seed-base 4650000 --arms $A --out ${W}-s2-" + key), "stage 2 of " + key + " on fresh seeds, master and copy alone when no switch is picked");
             assertTrue(queue.contains("room_select.py ${W}-s1-" + key + "/arms.tsv --arms plans/pc-surf-s1-" + key + ".arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/" + key + "-s2.arms"), "the selection rule is fixed in the card");
         }
         assertEquals(21, cells, "robot-switch cells");
+        List<String> ctl = rows("plans/pc-surf-ctl.arms");
+        assertEquals(List.of("c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar", "aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar"), ctl, "a robot with no pick still gets master and its copy on 48 seeds");
+        assertTrue(queue.contains("room_select.py --count ${W}-s2-$r/arms.tsv --arms plans/pc-surf-ctl.arms --seeds 48 --min-ok 44") && queue.contains("multiarm.py ${W}-s2-$r/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-$r-hold.md"), "a no-pick robot's master and copy read is counted and reported");
         assertTrue(queue.contains("--set panel-surf-pris.txt --seeds 12 --seed-base 4660000 --arms plans/pc-surf-pris.arms"), "Pris at master and copy, 12 seeds");
         assertTrue(queue.contains("# Selection rule, fixed here") && queue.contains("# Bank rule, fixed here for at most 8 tests") && queue.contains("two-sided 99% Student t"), "the header states both rules");
         assertTrue(queue.contains("hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa"), "the read prints both low ends and the skips bar");
