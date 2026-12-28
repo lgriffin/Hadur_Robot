@@ -250,35 +250,56 @@ public class Wave {
 
   // https://robowiki.net/wiki/Waves/Precise_Intersection
   // various early exits for efficiency
+  // The arithmetic and the order of every step are those of the version that built a Point2D for each corner and
+  // intercept and an array for each pair of intercepts; the results are the same bit for bit (WaveFoamTest), but
+  // no object is made on the way, which is what the garbage collector's pauses were counting.
+  private static final double[] SCRATCH_X = new double[24];
+  private static final double[] SCRATCH_Y = new double[24];
+  private static final Foam FOAM_MIDAIR = new Foam(MIDAIR, null);
+  private static final Foam FOAM_PASSED = new Foam(PASSED, null);
+
   public Foam getFoam(PredictState state) {
+    return foam(source, fireTime, speed, absoluteBearing, state);
+  }
+
+  /** The intersection of the wave with a bot at {@code state}, from the wave's own numbers (a test seam). */
+  static Foam foam(Point2D.Double source, long fireTime, double speed, double absoluteBearing, PredictState state) {
     double radius = (state.gameTime - fireTime) * speed;
     double nextRadius = radius + speed;
     double distance = state.location.distance(source);
 
     if (radius <= 0) {
-      return new Foam(MIDAIR, null);
+      return FOAM_MIDAIR;
     }
     if (nextRadius < distance - Geom.MAX_BOT_HALF_WIDTH) {
-      return new Foam(MIDAIR, null);
+      return FOAM_MIDAIR;
     }
     if (radius > distance + Geom.MAX_BOT_HALF_WIDTH) {
-      return new Foam(PASSED, null);
+      return FOAM_PASSED;
     }
 
-    double[] radiusSq_nextRadiusSq = new double[] {
-        MathUtils.sqr(radius), MathUtils.sqr(nextRadius)};
-    double[] yBounds = new double[] {state.location.y - 18, state.location.y + 18};
-    double[] xBounds = new double[] {state.location.x - 18, state.location.x + 18};
-    ArrayList<Point2D.Double> intercepts = new ArrayList<>();
+    double radiusSq0 = MathUtils.sqr(radius);
+    double radiusSq1 = MathUtils.sqr(nextRadius);
+    double yLo = state.location.y - 18;
+    double yHi = state.location.y + 18;
+    double xLo = state.location.x - 18;
+    double xHi = state.location.x + 18;
+    double[] ix = SCRATCH_X;
+    double[] iy = SCRATCH_Y;
+    int n = 0;
     double maxCornerDistanceSq = 0;
 
     for (int i = 0; i < 2; i++) {
+      double cx = i == 0 ? xLo : xHi;
       for (int j = 0; j < 2; j++) {
-        Point2D.Double corner = new Point2D.Double(xBounds[i], yBounds[j]);
-        double cornerDistance = corner.distanceSq(source);
-        if (cornerDistance >= radiusSq_nextRadiusSq[0] &&
-            cornerDistance <= radiusSq_nextRadiusSq[1]) {
-          intercepts.add(corner);
+        double cy = j == 0 ? yLo : yHi;
+        double dx = source.x - cx;
+        double dy = source.y - cy;
+        double cornerDistance = dx * dx + dy * dy;
+        if (cornerDistance >= radiusSq0 && cornerDistance <= radiusSq1) {
+          ix[n] = cx;
+          iy[n] = cy;
+          n++;
         }
         if (cornerDistance > maxCornerDistanceSq) {
           maxCornerDistanceSq = cornerDistance;
@@ -287,34 +308,58 @@ public class Wave {
     }
 
     if (radius > Math.sqrt(maxCornerDistanceSq)) {
-      return new Foam(PASSED, null);
+      return FOAM_PASSED;
     }
 
     for (int beforeTick = 0; beforeTick < 2; beforeTick++) {
-      double radiusSq = radiusSq_nextRadiusSq[beforeTick];
-      for (double y : yBounds) {
-        for (double x: Geom.getXIntercepts(source, radiusSq, y)) {
-          if (MathUtils.inBounds(x, xBounds)) {
-            intercepts.add(new Point2D.Double(x, y));
+      double radiusSq = beforeTick == 0 ? radiusSq0 : radiusSq1;
+      for (int k = 0; k < 2; k++) {
+        double y = k == 0 ? yLo : yHi;
+        double root = radiusSq - MathUtils.sqr(y - source.y);
+        if (root >= 0) {
+          root = Math.sqrt(root);
+          double x1 = source.x + root;
+          if (MathUtils.inBounds(x1, xLo, xHi)) {
+            ix[n] = x1;
+            iy[n] = y;
+            n++;
+          }
+          double x2 = source.x - root;
+          if (MathUtils.inBounds(x2, xLo, xHi)) {
+            ix[n] = x2;
+            iy[n] = y;
+            n++;
           }
         }
       }
-      for (double x : xBounds) {
-        for (double y: Geom.getYIntercepts(source, radiusSq, x)) {
-          if (MathUtils.inBounds(y, yBounds)) {
-            intercepts.add(new Point2D.Double(x, y));
+      for (int k = 0; k < 2; k++) {
+        double x = k == 0 ? xLo : xHi;
+        double root = radiusSq - MathUtils.sqr(x - source.x);
+        if (root >= 0) {
+          root = Math.sqrt(root);
+          double y1 = source.y + root;
+          if (MathUtils.inBounds(y1, yLo, yHi)) {
+            ix[n] = x;
+            iy[n] = y1;
+            n++;
+          }
+          double y2 = source.y - root;
+          if (MathUtils.inBounds(y2, yLo, yHi)) {
+            ix[n] = x;
+            iy[n] = y2;
+            n++;
           }
         }
       }
     }
 
-    if (intercepts.isEmpty()) {
-      return new Foam(MIDAIR, null);
+    if (n == 0) {
+      return FOAM_MIDAIR;
     }
 
     Range range = new Range();
-    for (Point2D.Double intercept : intercepts) {
-      range.update(Geom.offset(source, intercept, absoluteBearing));
+    for (int i = 0; i < n; i++) {
+      range.update(Geom.offset(source, ix[i], iy[i], absoluteBearing));
     }
     return new Foam(nextRadius > Math.sqrt(maxCornerDistanceSq) ?
         WILL_PASS_THIS_TICK: BREAKING, range);
