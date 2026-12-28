@@ -4,6 +4,7 @@
 # Bank rule, fixed here (tools/two_speed_read.py): a robot is banked when cr leads both c and aa at one speed with the 95% low end of each above zero and is not behind either by 1.0 share point or more at the other speed (Princess is read at the half turn time here and at the live turn time by pc-cross-fire).
 # Why it should win (ledger C4, C9): on the cloud at the half turn time Princess read +7.7 (low +0.8) v master and +9.4 (low +4.8) v its copy over 12 seeds, CigaretBH and Cigaret level; at the normal turn time pooled +3.7 (low +1.4) over 24 pairs. The cloud reads CigaretBH below the PC, so this card reads it at the PC's own speeds.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes. No skip stop: the half turn time skips on purpose.
+# Cloud dry run (1 seed, pinned turn time): the cr jar built from the two lists, the live leg (3 of 3 battles) and the half leg (6 of 6) finished; CigaretBH skips 0 to 3 a battle at the normal and 15 to 26 at half turn time.
 # A rerun needs a new work directory and new seeds.
 #
 # Steps for the PC session (needs master without these lines yet):

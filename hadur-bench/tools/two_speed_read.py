@@ -55,7 +55,7 @@ def main(argv=None):
     names = sorted(set(live) | set(half))
     with open(a.out, "w") as f:
         f.write("# %s against %s and %s at two turn speeds\n\n" % (a.arm, a.control, a.copy))
-        f.write("BANK = the 95%% low end of both leads is above zero at one speed and neither control leads by 1.0 or more at the other.\n\n")
+        f.write("BANK = the 95% low end of both leads is above zero at one speed and neither control leads by 1.0 or more at the other.\n\n")
         f.write("| robot | speed | v %s | low | v %s | low |\n|---|---|---:|---:|---:|---:|\n" % (a.control, a.copy))
         for n in names:
             for label, d in (("live", live), ("half", half)):
