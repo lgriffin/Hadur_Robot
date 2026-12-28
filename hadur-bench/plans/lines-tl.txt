@@ -1,0 +1,8 @@
+spinnercat.haiku.Refrigerator 1.1 | live | spinnercat.haiku.Refrigerator_1.1.jar
+bots.UnterBot 1.0 | live | bots.UnterBot_1.0.jar
+ary.nano.AceSurf 1.2 | live | ary.nano.AceSurf_1.2.jar
+sgp.JollyNinja 3.53 | live | sgp.JollyNinja_3.53.jar
+EH.Pegasus 0.113 | live | EH.Pegasus_0.113.jar
+pla.Memnoch 0.5 | live | pla.Memnoch_0.5.jar
+darkcanuck.Pris 0.92 | live | darkcanuck.Pris_0.92.jar
+fromHell.CHCl3 1.4.2 | live | fromHell.CHCl3_1.4.2.jar

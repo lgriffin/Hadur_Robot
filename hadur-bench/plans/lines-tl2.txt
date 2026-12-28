@@ -1,0 +1,13 @@
+demetrix.nano.Neutrino 0.27 | live | demetrix.nano.Neutrino_0.27.jar
+spin.Bugstard 0.012b | live | spin.Bugstard_0.012b.jar
+tjk.deBroglie rev0108 | live | tjk.deBroglie_rev0108.jar
+cf.OldMan.OldManXP 0.1 | live | cf.OldMan.OldManXP_0.1.jar
+da.NewBGank 1.4 | live | da.NewBGank_1.4.jar
+yk.JahMicro 1.0 | live | yk.JahMicro_1.0.jar
+tobe.Relativity 3.9 | live | tobe.Relativity_3.9.jar
+gh.GrypRepetyf 0.13 | live | gh.GrypRepetyf_0.13.jar
+dans.Cinnamon 1.2 | live | dans.Cinnamon_1.2.jar
+strider.Festis 1.2.1 | live | strider.Festis_1.2.1.jar
+xander.cat.XanderCat 12.9 | live | xander.cat.XanderCat_12.9.jar
+arthord.NanoSatanMelee Beta | live | arthord.NanoSatanMelee_Beta.jar
+davidalves.net.DuelistNano 1.0 | live | davidalves.net.DuelistNano_1.0.jar
