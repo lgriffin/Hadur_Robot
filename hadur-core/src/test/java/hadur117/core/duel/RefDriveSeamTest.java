@@ -95,6 +95,16 @@ class RefDriveSeamTest {
     }
 
     @Test
+    @Tag("REF-34")
+    @DisplayName("the aim memory is read only with mov.ref, mov.ref-aim and a mov.ref-aim-mem line")
+    void aimMemoryOnlyWithItsLine() {
+        assertEquals(0, run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1).duel().refAimMem(), "no memory line");
+        assertEquals(0, run(List.of("config: mov.ref-aim-mem=250000 a.B"), 1).duel().refAimMem(), "without the drive");
+        assertEquals(0, run(List.of("config: mov.ref=1,mov.ref-aim-mem=250000 a.B"), 1).duel().refAimMem(), "without the aim");
+        assertEquals(250000, run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-aim-mem=250000 a.B"), 1).duel().refAimMem(), "with both");
+    }
+
+    @Test
     @Tag("REF-18")
     @DisplayName("the drive yields to the shield only with mov.ref-yield and mov.ref, against a shield-listed opponent while the shield drives")
     void yieldOnlyWithItsLineAndAShield() {
