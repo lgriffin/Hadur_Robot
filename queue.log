@@ -5,3 +5,9 @@
 00:51:01 start livematch
 00:51:01 watching livematch: 3 stop rule(s)
 00:51:02 progress livematch: 0/248 (0%) battles, 0 failed
+01:06:55 livematch exit=0 in 954 s
+01:06:55 start scanlive
+01:06:55 watching scanlive: 3 stop rule(s)
+01:19:35 scanlive exit=0 in 759 s
+01:19:35 start scantight
+01:19:35 watching scantight: 3 stop rule(s)
