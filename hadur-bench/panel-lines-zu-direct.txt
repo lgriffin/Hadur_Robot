@@ -1,0 +1,4 @@
+# BENCH-628 pc-lines-zu: the robots that enter stage 2 directly (each held the line on 24 fresh cloud seeds against master and its A/A copy), in fetch-opponents set form (name | role | jar).
+elloco.Kabuto 0.2r | lineszu | elloco.Kabuto_0.2r.jar
+kawigi.sbf.FloodNano 1.2 | lineszu | kawigi.sbf.FloodNano_1.2.jar
+ntc.Knowledge 1.1 | lineszu | ntc.Knowledge_1.1.jar
