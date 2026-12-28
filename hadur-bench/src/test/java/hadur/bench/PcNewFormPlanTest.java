@@ -35,6 +35,9 @@ class PcNewFormPlanTest {
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}mtsfnf.jar"), "prep checks the jar its suffix builds");
         for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1mtsfnf.jar"), "arms file names the jar prep builds for " + a);
+        assertTrue(queue.contains("--set panel-new-form-cs.txt --seeds 48 --seed-base 4701000 --arms plans/pc-new-form-cs.arms") && queue.contains("CONFIG=plans/newform-cs-lines.txt CONFIG_SUFFIX=cs") && queue.contains("  stop: skips 60 over 24 arms cs") && queue.contains("  after: readcs"), "the close-fire read");
+        assertEquals(2, Files.readAllLines(Path.of("plans/newform-cs-lines.txt")).stream().filter(l -> l.startsWith("shd.close-fire=80,shd.stay=2000 ")).count());
+        assertTrue(Files.readString(Path.of("plans/pc-new-form-cs.arms")).contains("bisect/hadur117.Hadur_3.27.1cs.jar"));
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-new-form.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(4, robots, "four robots");
