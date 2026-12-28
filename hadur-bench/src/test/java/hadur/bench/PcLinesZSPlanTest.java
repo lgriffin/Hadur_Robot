@@ -22,7 +22,7 @@ class PcLinesZSPlanTest {
 
     @Test
     @Tag("BENCH-616")
-    @DisplayName("pc-lines-zs: stage 1 screens 227 robots on 4 seeds, a fixed rule picks at most 30, stage 2 reads the picks and nine direct robots on 24 seeds v c and v A/A")
+    @DisplayName("pc-lines-zs: stage 1 screens 226 robots on 4 seeds, a fixed rule picks at most 30, stage 2 reads the picks and nine direct robots on 24 seeds v c and v A/A")
     void twoStageCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-zs.queue"));
         String arms = Files.readString(Path.of("plans/pc-lines-zs.arms"));
@@ -51,13 +51,13 @@ class PcLinesZSPlanTest {
 
         List<String> panel = rows("panel-lines-zs.txt");
         List<String> direct = rows("panel-lines-zs-direct.txt");
-        assertEquals(227, panel.size(), "stage-1 robots");
+        assertEquals(226, panel.size(), "stage-1 robots");
         assertEquals(9, direct.size(), "direct robots");
         Set<String> names = panel.stream().map(l -> l.substring(0, l.indexOf(" | "))).collect(Collectors.toSet());
-        assertEquals(227, names.size(), "no robot twice in stage 1");
+        assertEquals(226, names.size(), "no robot twice in stage 1");
         for (String l : direct) assertTrue(!names.contains(l.substring(0, l.indexOf(" | "))), "a direct robot is not screened again: " + l);
         List<String> lines = rows("plans/lineszs-ln-lines.txt");
-        assertEquals(236, lines.size(), "one line a robot");
+        assertEquals(235, lines.size(), "one line a robot");
         for (String l : lines) assertTrue(l.startsWith("mov.rev-prior=8 "), l);
         Set<String> lined = lines.stream().map(l -> l.substring(l.indexOf(' ') + 1)).collect(Collectors.toSet());
         for (String l : panel) assertTrue(lined.contains(l.substring(0, l.indexOf(" | "))), "line for " + l);

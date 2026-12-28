@@ -17,7 +17,6 @@ mov.rev-prior=8 sheldor.micro.Epeeist 3.7
 mov.rev-prior=8 arthord.MannyPacquiao Delta2
 mov.rev-prior=8 jrm.Test0 1.0
 mov.rev-prior=8 ncj.MoxieBot 1.0
-mov.rev-prior=8 dev.kurtw.KurtBot 0.3
 mov.rev-prior=8 ary.micro.Weak 1.2
 mov.rev-prior=8 whind.Wisdom 0.5.1
 mov.rev-prior=8 NG.LegatusLegionis 1.2
