@@ -1,0 +1,7 @@
+suh.mega.WaveSurferPG 1.06 | ul | suh.mega.WaveSurferPG_1.06.jar
+grybgoofy.GoofyBot 0.10 | ul | grybgoofy.GoofyBot_0.10.jar
+stelo.RamTrackSurfer 1.2 | ul | stelo.RamTrackSurfer_1.2.jar
+mld.jdc.nano.LittleBlackBook 1.0 | ul | mld.jdc.nano.LittleBlackBook_1.0.jar
+josago.Jorgito 0.16 | ul | josago.Jorgito_0.16.jar
+ghent.ArthurPanzergon 1.0.0 | ul | ghent.ArthurPanzergon_1.0.0.jar
+robar.nano.Scytodes 0.3 | ul | robar.nano.Scytodes_0.3.jar

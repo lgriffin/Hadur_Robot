@@ -879,6 +879,13 @@ final class ShieldTableData {
             "bayen.nut.Squirrel 1.621",      // +3.2
             // pc-fire-idle2 (BENCH-507, PR #2343): with shd.fire-idle=1 (configs()), the shield fire on the idle path only on Cigaret 1.31; 24 PC seeds over master and its A/A copy with the 95% low end above 0
             "cx.mini.Cigaret 1.31",          // +7.1
+            // pc-cross-fire (BENCH-621, PR #2996): the crossing shield with this shield fire (configs()); 24 fresh PC seeds over master and its A/A copy, mean lead 1.0 or more and the 95% low end above 0 against both
+            "ary.Help 1.0",                  // +5.19
+            "cf.star.Star2 1.23",            // +3.02
+            "cx.micro.Smoke 0.96",           // +5.38
+            "whind.Constitution 0.7.1",      // +2.22
+            "wiki.nano.RaikoNano 1.1",       // +1.59
+            "zeze2.OperatorZeze 1.05",       // +2.69
         };
     }
 
@@ -2630,6 +2637,14 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 non.mega.NoName 0.0", // +2.2
             // pc-lines-zq (BENCH-607, PR #2922): the aim pair with the ported power on one robot at 90 to 95; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (+0.27 and +0.004, thin against the copy).
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sam.ChipmunkDuelist 1.0", // +0.9
+            // pc-cross-fire (BENCH-621, PR #2996): the crossing shield (shd.cross=1) with the shield fire of shieldFires() on seven shield-listed robots; 24 fresh PC seeds over master and its A/A copy, mean lead 1.0 or more and the 95% low end above 0 against both, skips under 60
+            "shd.cross=1 sL300.Mozart life", // +7.89
+            "shd.cross=1 ary.Help 1.0", // +5.19
+            "shd.cross=1 cf.star.Star2 1.23", // +3.02
+            "shd.cross=1 cx.micro.Smoke 0.96", // +5.38
+            "shd.cross=1 whind.Constitution 0.7.1", // +2.22
+            "shd.cross=1 wiki.nano.RaikoNano 1.1", // +1.59
+            "shd.cross=1 zeze2.OperatorZeze 1.05", // +2.69
         };
     }
 }
