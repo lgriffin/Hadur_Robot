@@ -1,6 +1,6 @@
 # Queue pc-pairmap: progress
 
-Updated 2026-12-28 03:12:21 PC time (03:12 UTC), runner pid 50920.
+Updated 2026-12-28 03:27:27 PC time (03:27 UTC), runner pid 50920.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 9 min
@@ -34,13 +34,13 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### map
 
-**816 battles**, 0 failed. Running 36 min, 1370 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 25.1 overall, first 100 20.9, last 100 30.0.
+**1040 battles**, 0 failed. Running 51 min, 1228 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 24.0 overall, first 100 20.9, last 100 22.4.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 60` | halt | ok | 0 failed of 816 |
-| `skips 60 over 24` | halt | ok | 22.9 a battle over the last 24 (first 24: 21.3) |
+| `fails 60` | halt | ok | 0 failed of 1040 |
+| `skips 60 over 24` | halt | ok | 25.8 a battle over the last 24 (first 24: 21.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
