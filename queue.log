@@ -14,3 +14,25 @@
 15:03:06 s1oldmanxp exit=0 in 78 s
 15:03:06 start s1festis
 15:03:06 watching s1festis: 4 stop rule(s)
+15:05:00 s1festis exit=0 in 113 s
+15:05:00 start s1cinnamon
+15:05:00 watching s1cinnamon: 4 stop rule(s)
+15:07:00 s1cinnamon exit=0 in 120 s
+15:07:00 start s1nan
+15:07:00 watching s1nan: 4 stop rule(s)
+15:08:31 s1nan exit=0 in 90 s
+15:08:31 start s1mirror
+15:08:31 watching s1mirror: 4 stop rule(s)
+15:10:11 s1mirror exit=0 in 100 s
+15:10:11 start s1mimic
+15:10:11 watching s1mimic: 4 stop rule(s)
+15:12:23 s1mimic exit=0 in 131 s
+15:12:23 start s1swim
+15:12:23 watching s1swim: 4 stop rule(s)
+15:14:41 s1swim exit=0 in 137 s
+15:14:41 start s1samekh
+15:14:41 watching s1samekh: 4 stop rule(s)
+15:16:42 progress s1samekh: 64 battles, 1905/h, 0 failed, skips 17.9/battle (last 100), arm1 -1.76, arm4 +2.31, arm6 +3.42, arm7 +2.51, arm8 +1.78, arm9 +3.26, arm10 +2.29
+15:18:15 s1samekh exit=0 in 214 s
+15:18:15 start s1wavesurferpg
+15:18:15 watching s1wavesurferpg: 4 stop rule(s)

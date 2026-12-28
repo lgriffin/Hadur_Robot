@@ -1,19 +1,19 @@
 # Queue pc-room: progress
 
-Updated 2026-12-28 15:04:35 PC time (15:04 UTC), runner pid 52080.
+Updated 2026-12-28 15:19:43 PC time (15:19 UTC), runner pid 52080.
 
 - `prep` done, exit 0 in 11 min
 - `livematch` done, exit 0 in 14 min
 - `s1geomancy` done, exit 0 in 2 min
 - `s1oldmanxp` done, exit 0 in 1 min
-- `s1festis` running
-- `s1cinnamon` pending
-- `s1nan` pending
-- `s1mirror` pending
-- `s1mimic` pending
-- `s1swim` pending
-- `s1samekh` pending
-- `s1wavesurferpg` pending
+- `s1festis` done, exit 0 in 2 min
+- `s1cinnamon` done, exit 0 in 2 min
+- `s1nan` done, exit 0 in 2 min
+- `s1mirror` done, exit 0 in 2 min
+- `s1mimic` done, exit 0 in 2 min
+- `s1swim` done, exit 0 in 2 min
+- `s1samekh` done, exit 0 in 4 min
+- `s1wavesurferpg` running
 - `pickgeomancy` pending
 - `pickoldmanxp` pending
 - `pickfestis` pending
@@ -110,45 +110,215 @@ Skipped turns a battle: 20.1 overall, first 100 20.2, last 100 19.8; engine disa
 
 ### s1festis
 
-**121 battles**, 0 failed. Running 1 min, 4908 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 17.8 overall, first 100 17.8, last 100 17.6; engine disables 0.
+**160 battles**, 0 failed. Running 2 min, 5080 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 17.6 overall, first 100 17.8, last 100 17.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 10 | 0 | 96.37 | - | - | - | 17.5 |
-| arm1 | 14 | 0 | 94.35 | -2.01 (1 robots) | - | - | 19.1 |
-| arm2 | 15 | 0 | 95.96 | -0.41 (1 robots) | - | - | 17.3 |
-| arm3 | 12 | 0 | 94.68 | -1.69 (1 robots) | - | - | 18.2 |
-| arm4 | 11 | 0 | 96.19 | -0.18 (1 robots) | - | - | 18.1 |
-| arm5 | 8 | 0 | 94.37 | -2.00 (1 robots) | - | - | 16.9 |
-| arm8 | 15 | 0 | 95.40 | -0.96 (1 robots) | - | - | 17.3 |
-| arm9 | 14 | 0 | 95.06 | -1.31 (1 robots) | - | - | 17.7 |
-| arm10 | 12 | 0 | 95.98 | -0.39 (1 robots) | - | - | 17.5 |
-| arm11 | 10 | 0 | 88.62 | -7.74 (1 robots) | - | - | 18.4 |
+| c | 16 | 0 | 96.31 | - | - | - | 17.7 |
+| arm1 | 16 | 0 | 94.36 | -1.95 (1 robots) | - | - | 18.6 |
+| arm2 | 16 | 0 | 95.98 | -0.33 (1 robots) | - | - | 17.4 |
+| arm3 | 16 | 0 | 94.77 | -1.54 (1 robots) | - | - | 17.8 |
+| arm4 | 16 | 0 | 95.98 | -0.33 (1 robots) | - | - | 17.7 |
+| arm5 | 16 | 0 | 94.31 | -2.00 (1 robots) | - | - | 16.4 |
+| arm8 | 16 | 0 | 95.27 | -1.04 (1 robots) | - | - | 17.4 |
+| arm9 | 16 | 0 | 95.29 | -1.03 (1 robots) | - | - | 17.4 |
+| arm10 | 16 | 0 | 96.03 | -0.28 (1 robots) | - | - | 18.2 |
+| arm11 | 16 | 0 | 88.39 | -7.92 (1 robots) | - | - | 18.0 |
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 121 |
+| `fails 30` | halt | ok | 0 failed of 160 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm8 arm9 arm10 arm11` | halt | ok | 17.9 a battle over the last 24 (first 24: 18.2) |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm8 arm9 arm10 arm11` | halt | ok | 17.0 a battle over the last 24 (first 24: 18.2) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1cinnamon
+
+**160 battles**, 0 failed. Running 2 min, 4803 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 17.3 overall, first 100 17.6, last 100 16.8; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 93.81 | - | - | - | 16.1 |
+| arm1 | 16 | 0 | 93.69 | -0.13 (1 robots) | - | - | 16.8 |
+| arm2 | 16 | 0 | 93.85 | +0.03 (1 robots) | - | - | 17.3 |
+| arm3 | 16 | 0 | 93.92 | +0.11 (1 robots) | - | - | 17.2 |
+| arm4 | 16 | 0 | 93.96 | +0.14 (1 robots) | - | - | 17.8 |
+| arm5 | 16 | 0 | 88.68 | -5.14 (1 robots) | - | - | 16.5 |
+| arm8 | 16 | 0 | 94.26 | +0.44 (1 robots) | - | - | 17.6 |
+| arm9 | 16 | 0 | 95.49 | +1.67 (1 robots) | - | - | 17.2 |
+| arm10 | 16 | 0 | 93.29 | -0.53 (1 robots) | - | - | 18.2 |
+| arm11 | 16 | 0 | 95.05 | +1.24 (1 robots) | - | - | 18.1 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 160 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm8 arm9 arm10 arm11` | halt | ok | 15.9 a battle over the last 24 (first 24: 18.8) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1nan
+
+**144 battles**, 0 failed. Running 2 min, 5715 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 20.9 overall, first 100 21.4, last 100 20.3; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 92.36 | - | - | - | 20.6 |
+| arm1 | 16 | 0 | 91.72 | -0.65 (1 robots) | - | - | 20.4 |
+| arm2 | 16 | 0 | 92.10 | -0.26 (1 robots) | - | - | 21.5 |
+| arm3 | 16 | 0 | 91.96 | -0.40 (1 robots) | - | - | 20.4 |
+| arm8 | 16 | 0 | 91.10 | -1.26 (1 robots) | - | - | 22.1 |
+| arm9 | 16 | 0 | 91.43 | -0.93 (1 robots) | - | - | 20.6 |
+| arm10 | 16 | 0 | 91.25 | -1.11 (1 robots) | - | - | 21.2 |
+| arm11 | 16 | 0 | 91.37 | -0.99 (1 robots) | - | - | 21.5 |
+| asp2 | 16 | 0 | 91.36 | -1.00 (1 robots) | - | - | 19.5 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 144 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm8 arm9 arm10 arm11 asp2` | halt | ok | 19.3 a battle over the last 24 (first 24: 22.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1mirror
+
+**160 battles**, 0 failed. Running 2 min, 5715 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 17.6 overall, first 100 18.1, last 100 16.9; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 91.61 | - | - | - | 17.8 |
+| arm1 | 16 | 0 | 91.61 | +0.01 (1 robots) | - | - | 18.4 |
+| arm2 | 16 | 0 | 91.92 | +0.31 (1 robots) | - | - | 17.2 |
+| arm3 | 16 | 0 | 91.76 | +0.15 (1 robots) | - | - | 17.8 |
+| arm4 | 16 | 0 | 91.65 | +0.04 (1 robots) | - | - | 16.7 |
+| arm8 | 16 | 0 | 91.68 | +0.07 (1 robots) | - | - | 17.7 |
+| arm9 | 16 | 0 | 91.49 | -0.12 (1 robots) | - | - | 18.3 |
+| arm10 | 16 | 0 | 91.75 | +0.14 (1 robots) | - | - | 17.8 |
+| arm11 | 16 | 0 | 91.35 | -0.26 (1 robots) | - | - | 16.6 |
+| asp2 | 16 | 0 | 91.69 | +0.08 (1 robots) | - | - | 17.9 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 160 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm4 arm8 arm9 arm10 arm11 asp2` | halt | ok | 16.1 a battle over the last 24 (first 24: 20.1) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1mimic
+
+**208 battles**, 0 failed. Running 2 min, 5713 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 18.0 overall, first 100 18.8, last 100 17.3; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 94.37 | - | - | - | 18.3 |
+| arm1 | 16 | 0 | 94.71 | +0.34 (1 robots) | - | - | 17.9 |
+| arm2 | 16 | 0 | 94.33 | -0.04 (1 robots) | - | - | 17.9 |
+| arm3 | 16 | 0 | 94.58 | +0.21 (1 robots) | - | - | 18.2 |
+| arm4 | 16 | 0 | 94.48 | +0.11 (1 robots) | - | - | 18.2 |
+| arm5 | 16 | 0 | 94.23 | -0.14 (1 robots) | - | - | 17.1 |
+| arm6 | 16 | 0 | 94.43 | +0.06 (1 robots) | - | - | 18.3 |
+| arm7 | 16 | 0 | 94.52 | +0.16 (1 robots) | - | - | 17.3 |
+| arm8 | 16 | 0 | 94.65 | +0.28 (1 robots) | - | - | 18.2 |
+| arm9 | 16 | 0 | 94.48 | +0.11 (1 robots) | - | - | 17.6 |
+| arm10 | 16 | 0 | 94.79 | +0.42 (1 robots) | - | - | 18.6 |
+| arm11 | 16 | 0 | 94.51 | +0.14 (1 robots) | - | - | 18.3 |
+| asp2 | 16 | 0 | 94.58 | +0.21 (1 robots) | - | - | 18.4 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 208 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm6 arm7 arm8 arm9 arm10 arm11 asp2` | halt | ok | 17.1 a battle over the last 24 (first 24: 20.3) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1swim
+
+**128 battles**, 0 failed. Running 2 min, 3347 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 15.8 overall, first 100 16.1, last 100 15.5; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 91.22 | - | - | - | 15.7 |
+| arm1 | 16 | 0 | 90.26 | -0.96 (1 robots) | - | - | 16.5 |
+| arm2 | 16 | 0 | 90.20 | -1.02 (1 robots) | - | - | 15.6 |
+| arm3 | 16 | 0 | 89.79 | -1.43 (1 robots) | - | - | 16.2 |
+| arm9 | 16 | 0 | 93.87 | +2.65 (1 robots) | - | - | 15.4 |
+| arm10 | 16 | 0 | 90.31 | -0.91 (1 robots) | - | - | 15.8 |
+| arm11 | 16 | 0 | 92.35 | +1.13 (1 robots) | - | - | 15.6 |
+| asp2 | 16 | 0 | 90.35 | -0.87 (1 robots) | - | - | 15.4 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 128 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm2 arm3 arm9 arm10 arm11 asp2` | halt | ok | 14.8 a battle over the last 24 (first 24: 16.8) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1samekh
+
+**128 battles**, 0 failed. Running 4 min, 2148 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 17.4 overall, first 100 17.7, last 100 17.0; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 16 | 0 | 75.01 | - | - | - | 16.9 |
+| arm1 | 16 | 0 | 74.93 | -0.08 (1 robots) | - | - | 16.9 |
+| arm4 | 16 | 0 | 76.98 | +1.97 (1 robots) | - | - | 17.1 |
+| arm6 | 16 | 0 | 77.61 | +2.60 (1 robots) | - | - | 17.9 |
+| arm7 | 16 | 0 | 77.55 | +2.54 (1 robots) | - | - | 16.6 |
+| arm8 | 16 | 0 | 75.14 | +0.13 (1 robots) | - | - | 17.7 |
+| arm9 | 16 | 0 | 76.71 | +1.71 (1 robots) | - | - | 17.9 |
+| arm10 | 16 | 0 | 76.20 | +1.19 (1 robots) | - | - | 18.1 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 128 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm1 arm4 arm6 arm7 arm8 arm9 arm10` | halt | ok | 16.4 a battle over the last 24 (first 24: 18.9) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+### s1wavesurferpg
+
+**16 battles**, 0 failed. Running 1 min, 657 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 20.4 overall, first 16 20.4, last 16 20.4; engine disables 0.
+
+| arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 4 | 0 | 89.97 | - | - | - | 22.5 |
+| arm2 | 0 | 0 | - | - | - | - | - |
+| arm3 | 2 | 0 | 91.80 | +1.83 (1 robots) | - | - | 19.0 |
+| arm5 | 1 | 0 | 92.23 | +2.26 (1 robots) | - | - | 27.0 |
+| arm9 | 3 | 0 | 89.99 | +0.02 (1 robots) | - | - | 19.3 |
+| arm11 | 2 | 0 | 89.90 | -0.07 (1 robots) | - | - | 19.5 |
+| asp2 | 4 | 0 | 91.77 | +1.80 (1 robots) | - | - | 18.5 |
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 16 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms arm2 arm3 arm5 arm9 arm11 asp2` | halt | waiting | 12 of 24 battles to read |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-14:34:21 start prep
-14:34:24 progress pushed to origin claude/pc-room-progress (every 15 min)
-14:45:29 prep exit=0 in 667 s
-14:45:29 start livematch
-14:45:29 watching livematch: 3 stop rule(s)
-14:46:26 progress livematch: 27/248 (11%) battles, 1695/h, ETA 8 min, 0 failed, skips 8.5/battle (last 100), bb +0.23
-14:59:23 livematch exit=0 in 834 s
-14:59:23 start s1geomancy
-14:59:23 watching s1geomancy: 4 stop rule(s)
-15:01:47 s1geomancy exit=0 in 144 s
-15:01:47 start s1oldmanxp
-15:01:47 watching s1oldmanxp: 4 stop rule(s)
-15:03:06 s1oldmanxp exit=0 in 78 s
-15:03:06 start s1festis
-15:03:06 watching s1festis: 4 stop rule(s)
+15:08:31 start s1mirror
+15:08:31 watching s1mirror: 4 stop rule(s)
+15:10:11 s1mirror exit=0 in 100 s
+15:10:11 start s1mimic
+15:10:11 watching s1mimic: 4 stop rule(s)
+15:12:23 s1mimic exit=0 in 131 s
+15:12:23 start s1swim
+15:12:23 watching s1swim: 4 stop rule(s)
+15:14:41 s1swim exit=0 in 137 s
+15:14:41 start s1samekh
+15:14:41 watching s1samekh: 4 stop rule(s)
+15:16:42 progress s1samekh: 64 battles, 1905/h, 0 failed, skips 17.9/battle (last 100), arm1 -1.76, arm4 +2.31, arm6 +3.42, arm7 +2.51, arm8 +1.78, arm9 +3.26, arm10 +2.29
+15:18:15 s1samekh exit=0 in 214 s
+15:18:15 start s1wavesurferpg
+15:18:15 watching s1wavesurferpg: 4 stop rule(s)
 ```
