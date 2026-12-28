@@ -23,3 +23,12 @@
 00:25:07 rc exit=0 in 2257 s
 00:25:07 start hb
 00:25:07 watching hb: 3 stop rule(s)
+00:31:27 progress hb: 45 battles, 427/h, 0 failed, skips 11.4/battle (last 100)
+00:32:25 hb exit=0 in 437 s
+00:32:25 start gate
+00:32:26 gate exit=0 in 1 s
+00:32:26 start host
+00:32:27 host exit=0 in 0 s
+00:32:27 start pr
+00:32:34 pr exit=0 in 6 s
+00:32:34 ALLDONE

@@ -1,6 +1,6 @@
 {
  "plan": "pc-gauntlet",
- "updated": 1798417645.792504,
+ "updated": 1798417954.2258613,
  "steps": {
   "prep": {
    "status": "done",
@@ -39,17 +39,28 @@
    "end": "2026-12-28T00:25:07"
   },
   "hb": {
-   "status": "running",
-   "start": "2026-12-28T00:25:07"
+   "status": "done",
+   "exit": 0,
+   "seconds": 437,
+   "end": "2026-12-28T00:32:25"
   },
   "gate": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1,
+   "end": "2026-12-28T00:32:26"
   },
   "host": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2026-12-28T00:32:27"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2026-12-28T00:32:34"
   }
  },
  "watched": [
@@ -299,8 +310,8 @@
   {
    "step": "hb",
    "started": 1798417507.9495502,
-   "updated": 1798417645.7850473,
-   "elapsed": 137.8354971408844,
+   "updated": 1798417945.0172205,
+   "elapsed": 437.0676703453064,
    "expected": null,
    "panel": 3,
    "field": 3,
@@ -308,26 +319,26 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 19,
+   "battles": 48,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 496.2437210937543,
+   "rate": 395.3621183270749,
    "eta": null,
    "fraction": null,
-   "last_battle_age": 6.06163763999939,
+   "last_battle_age": 0.12759041786193848,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 19"
+     "detail": "0 failed of 48"
     },
     {
      "rule": "skips 60 over 24",
      "action": "halt",
-     "state": "waiting",
-     "detail": "19 of 24 battles to read"
+     "state": "ok",
+     "detail": "11.4 a battle over the last 24 (first 24: 11.5)"
     },
     {
      "rule": "stall 60m",
@@ -336,8 +347,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 11.68421052631579,
-   "skips_last100": 11.68421052631579
+   "skips_mean": 11.416666666666666,
+   "skips_last100": 11.416666666666666
   }
  ]
 }

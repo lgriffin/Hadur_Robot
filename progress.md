@@ -1,6 +1,6 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-28 00:27:25 PC time (00:27 UTC), runner pid 49804.
+Updated 2026-12-28 00:32:34 PC time (00:32 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
@@ -8,10 +8,10 @@ Updated 2026-12-28 00:27:25 PC time (00:27 UTC), runner pid 49804.
 - `aa` done, exit 0 in 14 min
 - `ct` done, exit 0 in 41 min
 - `rc` done, exit 0 in 38 min
-- `hb` running
-- `gate` pending
-- `host` pending
-- `pr` pending
+- `hb` done, exit 0 in 7 min
+- `gate` done, exit 0 in 0 min
+- `host` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -83,31 +83,31 @@ Skipped turns a battle: 19.5 overall, first 64 19.5, last 64 19.5.
 
 ### hb
 
-**19 battles**, 0 failed. Running 2 min, 496 battles/h. Last battle 0 min ago.
-Skipped turns a battle: 11.7 overall, first 19 11.7, last 19 11.7.
+**48 battles**, 0 failed. Running 7 min, 395 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 11.4 overall, first 48 11.4, last 48 11.4.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 19 |
-| `skips 60 over 24` | halt | waiting | 19 of 24 battles to read |
+| `fails 30` | halt | ok | 0 failed of 48 |
+| `skips 60 over 24` | halt | ok | 11.4 a battle over the last 24 (first 24: 11.5) |
 | `stall 60m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-22:52:34 c exit=0 in 836 s
-22:52:34 start aa
-22:52:34 watching aa: 3 stop rule(s)
-23:00:52 progress aa: 63 battles, 455/h, 0 failed, skips 15.6/battle (last 100)
-23:06:18 aa exit=0 in 824 s
-23:06:18 start ct
-23:06:18 watching ct: 3 stop rule(s)
-23:31:03 progress ct: 36 battles, 87/h, 0 failed, skips 20.9/battle (last 100)
-23:47:30 ct exit=0 in 2471 s
 23:47:30 start rc
 23:47:30 watching rc: 3 stop rule(s)
 00:01:15 progress rc: 12 battles, 52/h, 0 failed, skips 20.4/battle (last 100)
 00:25:07 rc exit=0 in 2257 s
 00:25:07 start hb
 00:25:07 watching hb: 3 stop rule(s)
+00:31:27 progress hb: 45 battles, 427/h, 0 failed, skips 11.4/battle (last 100)
+00:32:25 hb exit=0 in 437 s
+00:32:25 start gate
+00:32:26 gate exit=0 in 1 s
+00:32:26 start host
+00:32:27 host exit=0 in 0 s
+00:32:27 start pr
+00:32:34 pr exit=0 in 6 s
+00:32:34 ALLDONE
 ```
