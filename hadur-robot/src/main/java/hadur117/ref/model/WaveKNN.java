@@ -5,9 +5,7 @@ import hadur117.ref.utils.MathUtils;
 import hadur117.ref.wave.WaveWithFeatures;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import hadur117.ref.utils.KdTree;
 import hadur117.ref.utils.KdTree.Entry;
@@ -17,6 +15,8 @@ import hadur117.ref.utils.FastTrig;
 public class WaveKNN<T> {
   private final KdTree<T> tree;
   private final String[] features;
+  private final int[] featureIndex;
+  private final double[] scratch = new double[FEATURE_NAMES.length];  // refilled in full by every embed
   private final double[][] params;
   private final double distanceScale;
   private final int maxNeighbors;
@@ -46,6 +46,13 @@ public class WaveKNN<T> {
   public WaveKNN(Builder<T> builder) {
     tree = new KdTree.Manhattan<>(builder.features.length, hadur117.ref.utils.TreeCap.apply(builder.maxTreeSize));
     this.features = builder.features;
+    featureIndex = new int[features.length];
+    for (int i = 0; i < features.length; i++) {
+      featureIndex[i] = java.util.Arrays.asList(FEATURE_NAMES).indexOf(features[i]);
+      if (featureIndex[i] < 0) {
+        throw new NullPointerException("unknown feature " + features[i]);
+      }
+    }
     this.params = builder.params;
     this.distanceScale = builder.distanceScale;
     this.maxNeighbors = builder.maxNeighbors;
@@ -111,13 +118,14 @@ public class WaveKNN<T> {
   }
 
   public double[] embed(WaveWithFeatures w) {
-    return embed(getNormalizedFeatures(w));
+    normalizedFeatures(w, scratch);
+    return embed(scratch);
   }
 
-  private double[] embed(Map<String, Double> normalizedFeatures) {
+  private double[] embed(double[] normalizedFeatures) {
     double[] embedding = new double[features.length];
     for (int i = 0; i < features.length; i++) {
-      double featureVal = normalizedFeatures.get(features[i]);
+      double featureVal = normalizedFeatures[featureIndex[i]];
       embedding[i] = params[i].length == 1 ? params[i][0] * featureVal :
         params[i][0] * Math.pow(1e-4 + params[i][1] + featureVal, params[i][2]);
     }
@@ -167,43 +175,76 @@ public class WaveKNN<T> {
     return weights;
   }
 
-  public static Map<String, Double> getNormalizedFeatures(WaveWithFeatures w) {
+  static final String[] FEATURE_NAMES = {
+      "virtuality",
+      "power",
+      "bft",
+      "accel",
+      "accelSign",
+      "latVel",
+      "vel",
+      "vel=8",
+      "advVel",
+      "advDir",
+      "vChangeTimer",
+      "dirChangeTimer",
+      "decelTimer",
+      "distanceLast10",
+      "distanceLast20",
+      "mirrorOffset",
+      "orbitalWallAhead",
+      "orbitalWallReverse",
+      "maeWallAhead",
+      "maeWallReverse",
+      "stickWallAhead",
+      "stickWallReverse",
+      "stickWallAhead2",
+      "stickWallReverse2",
+      "stickWallAhead=0",
+      "stickWallReverse=0",
+      "gameTime",
+      "shotsFired",
+      "currentGF",
+      "didHit",
+      "didCollide",
+  };
+
+  /** Writes the normalized features of {@code w} into {@code out}, at the positions of {@link #FEATURE_NAMES}. */
+  static void normalizedFeatures(WaveWithFeatures w, double[] out) {
     double bft = w.distance / w.speed;
     double latVel = w.velocity * FastTrig.sin(w.relativeHeading);
     double advVel = w.velocity * FastTrig.cos(w.relativeHeading);
     double advDir = w.moveDirection * FastTrig.cos(w.relativeHeading);
-    Map<String, Double> normalizedFeatures = new HashMap<>();
-    normalizedFeatures.put("virtuality", w.virtuality / 5);
-    normalizedFeatures.put("power", w.power / 3);
-    normalizedFeatures.put("bft", bft / 100);
-    normalizedFeatures.put("accel", Math.max(2 + w.accel, 0) / 2);
-    normalizedFeatures.put("accelSign", Math.signum(w.accel));
-    normalizedFeatures.put("latVel", Math.abs(latVel) / 8);
-    normalizedFeatures.put("vel", Math.abs(w.velocity) / 8);
-    normalizedFeatures.put("vel=8", Math.abs(w.velocity) > 7.9 ? 1.0 : 0.0);
-    normalizedFeatures.put("advVel", (advVel + 16) / 8);
-    normalizedFeatures.put("advDir", (advDir + 1) / 2);
-    normalizedFeatures.put("vChangeTimer", Math.min(w.vChangeTimer, 70) / bft);
-    normalizedFeatures.put("dirChangeTimer", Math.min(w.dirChangeTimer, 70) / bft);
-    normalizedFeatures.put("decelTimer", Math.min(w.decelTimer, 70) / bft);
-    normalizedFeatures.put("distanceLast10", w.distanceLast10 / 80);
-    normalizedFeatures.put("distanceLast20", w.distanceLast20 / 160);
-    normalizedFeatures.put("mirrorOffset", w.mirrorOffset + Math.PI);
-    normalizedFeatures.put("orbitalWallAhead", w.orbitalWallAhead / 1.5);
-    normalizedFeatures.put("orbitalWallReverse", w.orbitalWallReverse / 1.5);
-    normalizedFeatures.put("maeWallAhead", w.maeWallAhead);
-    normalizedFeatures.put("maeWallReverse", w.maeWallReverse);
-    normalizedFeatures.put("stickWallAhead", w.stickWallAhead / (Math.PI / 2));
-    normalizedFeatures.put("stickWallReverse", w.stickWallReverse / (Math.PI / 2));
-    normalizedFeatures.put("stickWallAhead2", w.stickWallAhead2 / (Math.PI / 2));
-    normalizedFeatures.put("stickWallReverse2", w.stickWallReverse2 / (Math.PI / 2));
-    normalizedFeatures.put("stickWallAhead=0", w.stickWallAhead < 0.001 ? 1.0 : 0.0);
-    normalizedFeatures.put("stickWallReverse=0", w.stickWallReverse < 0.001 ? 1.0 : 0.0);
-    normalizedFeatures.put("gameTime", w.fireTime / 500.0);
-    normalizedFeatures.put("shotsFired", w.shotsFired / 1000.0);
-    normalizedFeatures.put("currentGF", (1 + w.currentGF) / 2);
-    normalizedFeatures.put("didHit", w.didHit ? 1.0 : 0.0);
-    normalizedFeatures.put("didCollide", w.didCollide ? 1.0 : 0.0);
-    return normalizedFeatures;
+    out[0] = w.virtuality / 5;  // virtuality
+    out[1] = w.power / 3;  // power
+    out[2] = bft / 100;  // bft
+    out[3] = Math.max(2 + w.accel, 0) / 2;  // accel
+    out[4] = Math.signum(w.accel);  // accelSign
+    out[5] = Math.abs(latVel) / 8;  // latVel
+    out[6] = Math.abs(w.velocity) / 8;  // vel
+    out[7] = Math.abs(w.velocity) > 7.9 ? 1.0 : 0.0;  // vel=8
+    out[8] = (advVel + 16) / 8;  // advVel
+    out[9] = (advDir + 1) / 2;  // advDir
+    out[10] = Math.min(w.vChangeTimer, 70) / bft;  // vChangeTimer
+    out[11] = Math.min(w.dirChangeTimer, 70) / bft;  // dirChangeTimer
+    out[12] = Math.min(w.decelTimer, 70) / bft;  // decelTimer
+    out[13] = w.distanceLast10 / 80;  // distanceLast10
+    out[14] = w.distanceLast20 / 160;  // distanceLast20
+    out[15] = w.mirrorOffset + Math.PI;  // mirrorOffset
+    out[16] = w.orbitalWallAhead / 1.5;  // orbitalWallAhead
+    out[17] = w.orbitalWallReverse / 1.5;  // orbitalWallReverse
+    out[18] = w.maeWallAhead;  // maeWallAhead
+    out[19] = w.maeWallReverse;  // maeWallReverse
+    out[20] = w.stickWallAhead / (Math.PI / 2);  // stickWallAhead
+    out[21] = w.stickWallReverse / (Math.PI / 2);  // stickWallReverse
+    out[22] = w.stickWallAhead2 / (Math.PI / 2);  // stickWallAhead2
+    out[23] = w.stickWallReverse2 / (Math.PI / 2);  // stickWallReverse2
+    out[24] = w.stickWallAhead < 0.001 ? 1.0 : 0.0;  // stickWallAhead=0
+    out[25] = w.stickWallReverse < 0.001 ? 1.0 : 0.0;  // stickWallReverse=0
+    out[26] = w.fireTime / 500.0;  // gameTime
+    out[27] = w.shotsFired / 1000.0;  // shotsFired
+    out[28] = (1 + w.currentGF) / 2;  // currentGF
+    out[29] = w.didHit ? 1.0 : 0.0;  // didHit
+    out[30] = w.didCollide ? 1.0 : 0.0;  // didCollide
   }
 }

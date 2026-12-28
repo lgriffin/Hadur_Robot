@@ -30,7 +30,7 @@ public class Simulation {
   public final List<MovementWave> waves;
   public final Map<MovementWave, Range> visitOffsetRanges;
   public final List<Integer> path;
-  public final List<Double> travelDistances;
+  public final DoubleList travelDistances;
   public final int startTick;
   public final int pathStart;
   public final double enemyTurn;
@@ -48,7 +48,7 @@ public class Simulation {
     pathStart = 0;
     states = new ArrayList<>();
     states.add(gs.myState.asPredictState());
-    travelDistances = new ArrayList<>();
+    travelDistances = new DoubleList(16);
     travelDistances.add(0.0);
     visitOffsetRanges = new HashMap<>();
     path = new ArrayList<>();
@@ -61,13 +61,16 @@ public class Simulation {
     gs = parent.gs;
     strategy = parent.strategy;
     waves = new ArrayList<>(parent.waves);
-    states = new ArrayList<>(parent.states);
-    travelDistances = new ArrayList<>(parent.travelDistances);
+    // room for the ticks this path adds, so the lists do not regrow while it is simulated
+    states = new ArrayList<>(parent.states.size() + 16);
+    states.addAll(parent.states);
+    travelDistances = new DoubleList(parent.travelDistances, 16);
     visitOffsetRanges = new HashMap<>();
     for (Map.Entry<MovementWave, Range> e : parent.visitOffsetRanges.entrySet()) {
       this.visitOffsetRanges.put(e.getKey(), new Range(e.getValue()));
     }
-    path = new ArrayList<>(parent.path);
+    path = new ArrayList<>(parent.path.size() + extension.size() + 8);
+    path.addAll(parent.path);
     path.addAll(extension);
     startTick = parent.states.size() - 1;
     pathStart = parent.path.size();
@@ -181,6 +184,40 @@ public class Simulation {
       }
     }
     extension = path.subList(pathStart, path.size());
+  }
+
+  /** A growable list of doubles: what a {@code List<Double>} held here, without a Double per tick. */
+  public static final class DoubleList {
+    private double[] values;
+    private int size;
+
+    DoubleList(int capacity) {
+      values = new double[capacity];
+    }
+
+    DoubleList(DoubleList parent, int spare) {
+      values = new double[parent.size + spare];
+      System.arraycopy(parent.values, 0, values, 0, parent.size);
+      size = parent.size;
+    }
+
+    void add(double v) {
+      if (size == values.length) {
+        values = java.util.Arrays.copyOf(values, Math.max(8, size * 2));
+      }
+      values[size++] = v;
+    }
+
+    public double get(int i) {
+      if (i < 0 || i >= size) {
+        throw new IndexOutOfBoundsException("index " + i + ", size " + size);
+      }
+      return values[i];
+    }
+
+    public int size() {
+      return size;
+    }
   }
 
   public MovementWave getSurfWave() {

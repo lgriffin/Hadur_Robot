@@ -8,14 +8,23 @@ import java.awt.geom.Point2D;
 import hadur117.ref.utils.FastTrig;
 
 /** Represents the position and movement of a bot for use in precise prediction. */
-public class PredictState {
-  public final Point2D.Double location;
+public class PredictState extends Point2D.Double {
+  private static final long serialVersionUID = 1L;
+  /** This state's own position: the state is itself the point, so a step makes one object, not two. */
+  public final Point2D.Double location = this;
   public final double heading;
   public final double velocity;
   public final long gameTime;
 
   public PredictState(Point2D.Double location, double heading, double velocity, long gameTime) {
-    this.location = location;
+    super(location.x, location.y);
+    this.heading = heading;
+    this.velocity = velocity;
+    this.gameTime = gameTime;
+  }
+
+  public PredictState(double x, double y, double heading, double velocity, long gameTime) {
+    super(x, y);
     this.heading = heading;
     this.velocity = velocity;
     this.gameTime = gameTime;
@@ -31,8 +40,9 @@ public class PredictState {
 
   private PredictState getNextState(double nextVelocity, double turn) {
     double nextHeading = heading + Physics.turnIncrement(turn, velocity);
-    return new PredictState(Geom.project(location, nextHeading, nextVelocity),
-        nextHeading, nextVelocity, gameTime + 1);
+    // Same arithmetic as Geom.project(location, nextHeading, nextVelocity), with no point made on the way.
+    return new PredictState(x + (FastTrig.sin(nextHeading) * nextVelocity),
+        y + (FastTrig.cos(nextHeading) * nextVelocity), nextHeading, nextVelocity, gameTime + 1);
   }
 
   public PredictState predictNextState(PredictState previous) {

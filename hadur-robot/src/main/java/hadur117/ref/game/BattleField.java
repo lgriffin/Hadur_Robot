@@ -58,8 +58,8 @@ public enum BattleField {
   public PredictState wallCollisionCheck(PredictState state) {
     if (!battleField.contains(state.location)) {
       return new PredictState(
-          new Point2D.Double(MathUtils.clip(state.location.x, 18.0, battleFieldWidth - 18.0),
-                             MathUtils.clip(state.location.y, 18.0, battleFieldHeight - 18.0)),
+          MathUtils.clip(state.location.x, 18.0, battleFieldWidth - 18.0),
+          MathUtils.clip(state.location.y, 18.0, battleFieldHeight - 18.0),
           state.heading, 0.0, state.gameTime);
     }
     return state;
