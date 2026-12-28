@@ -20,3 +20,6 @@
 23:47:30 start rc
 23:47:30 watching rc: 3 stop rule(s)
 00:01:15 progress rc: 12 battles, 52/h, 0 failed, skips 20.4/battle (last 100)
+00:25:07 rc exit=0 in 2257 s
+00:25:07 start hb
+00:25:07 watching hb: 3 stop rule(s)

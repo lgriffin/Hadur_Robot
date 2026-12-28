@@ -1,14 +1,14 @@
 # Queue pc-gauntlet: progress
 
-Updated 2026-12-28 00:12:19 PC time (00:12 UTC), runner pid 49804.
+Updated 2026-12-28 00:27:25 PC time (00:27 UTC), runner pid 49804.
 
 - `prep` done, exit 0 in 4 min
 - `livematch` done, exit 0 in 8 min
 - `c` done, exit 0 in 14 min
 - `aa` done, exit 0 in 14 min
 - `ct` done, exit 0 in 41 min
-- `rc` running
-- `hb` pending
+- `rc` done, exit 0 in 38 min
+- `hb` running
 - `gate` pending
 - `host` pending
 - `pr` pending
@@ -72,21 +72,29 @@ Skipped turns a battle: 15.9 overall, first 100 16.6, last 100 15.2.
 
 ### rc
 
-**36 battles**, 0 failed. Running 25 min, 87 battles/h. Last battle 1 min ago.
-Skipped turns a battle: 20.0 overall, first 36 20.0, last 36 20.0.
+**64 battles**, 0 failed. Running 38 min, 102 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 19.5 overall, first 64 19.5, last 64 19.5.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 36 |
-| `skips 150 over 24` | halt | ok | 19.8 a battle over the last 24 (first 24: 20.0) |
-| `stall 60m` | halt | ok | last battle 1 min ago |
+| `fails 30` | halt | ok | 0 failed of 64 |
+| `skips 150 over 24` | halt | ok | 18.2 a battle over the last 24 (first 24: 20.0) |
+| `stall 60m` | halt | ok | last battle 0 min ago |
+
+### hb
+
+**19 battles**, 0 failed. Running 2 min, 496 battles/h. Last battle 0 min ago.
+Skipped turns a battle: 11.7 overall, first 19 11.7, last 19 11.7.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 19 |
+| `skips 60 over 24` | halt | waiting | 19 of 24 battles to read |
+| `stall 60m` | halt | ok | last battle 0 min ago |
 
 ### Queue log (last lines)
 
 ```
-22:38:38 livematch exit=0 in 508 s
-22:38:38 start c
-22:38:38 watching c: 3 stop rule(s)
 22:52:34 c exit=0 in 836 s
 22:52:34 start aa
 22:52:34 watching aa: 3 stop rule(s)
@@ -99,4 +107,7 @@ Skipped turns a battle: 20.0 overall, first 36 20.0, last 36 20.0.
 23:47:30 start rc
 23:47:30 watching rc: 3 stop rule(s)
 00:01:15 progress rc: 12 battles, 52/h, 0 failed, skips 20.4/battle (last 100)
+00:25:07 rc exit=0 in 2257 s
+00:25:07 start hb
+00:25:07 watching hb: 3 stop rule(s)
 ```
