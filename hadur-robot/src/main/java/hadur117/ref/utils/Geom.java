@@ -37,6 +37,12 @@ public class Geom {
     return FastTrig.normalRelativeAngle(absoluteBearing(source, target) - bearing);
   }
 
+  /** {@link #offset(Point2D, Point2D, double)} for a target given by its coordinates, with no point made. */
+  public static double offset(Point2D source, double targetX, double targetY, double bearing) {
+    return FastTrig.normalRelativeAngle(
+        FastTrig.atan2(targetX - source.getX(), targetY - source.getY()) - bearing);
+  }
+
   public static int orbitDirection(double absoluteBearing, double heading, int moveDirection) {
     return MathUtils.nonzeroSign(FastTrig.sin(heading - absoluteBearing) * moveDirection);
   }
