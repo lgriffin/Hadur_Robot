@@ -34,6 +34,8 @@ public class GameState {
 
   public double lastEnemyBulletPower;
   public double enemyFirstShotBulletPower = 0.1;
+  /** REF-32: power of Hadur's own shot fired this tick before the ported update, 0 if none. */
+  public double ownShotThisTick;
   public boolean enemyFiredThisRound;
   public boolean enemyFiredLastTick;
   public boolean enemyIsAlive;
@@ -110,7 +112,9 @@ public class GameState {
         BattleField.INSTANCE.wallDistance(enemyState.location) < 20) {
       wallDamage = Math.max(0, (Math.abs(enemyFuture.get(0).velocity) / 2) - 1);
     }
-    double zapDamage = myHistory.size() < 2 ? 0 : myHistory.get(1).energy - myState.energy;
+    // REF-32: Hadur's own shot of this tick is already off our energy when this update reads it (its setFire
+    // runs before the ported turn); left in, it reads as damage to us and hides an enemy shot of the same size.
+    double zapDamage = myHistory.size() < 2 ? 0 : myHistory.get(1).energy - myState.energy - ownShotThisTick;
     // REF-30: a shot fired on a slow step into the wall.
     if (wallDamage == 0) {
       wallDamage = slowStepWallDamage(prevEnemyState.velocity, enemyState.velocity,

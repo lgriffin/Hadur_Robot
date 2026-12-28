@@ -337,11 +337,14 @@ public final class RefDrive {
                 hasWon = true;
                 gs.onRoundEnd(true);
             }
+            // REF-32: tell the update of Hadur's shot of this tick, so it is not read as damage to us.
+            gs.ownShotThisTick = pendingShot != null ? pendingShot[4] : 0;
             if (lastScan.getTime() == bot.getTime()) {
                 gs.update(lastScan);
             } else {
                 gs.updateWithoutScan();
             }
+            gs.ownShotThisTick = 0;
             strategy.strategize();
             if (powerAlone) {
                 alonePower = BulletPowerSelector.bestBulletPower(gs, strategy);
