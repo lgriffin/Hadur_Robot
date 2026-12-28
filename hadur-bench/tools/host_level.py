@@ -19,9 +19,16 @@ import statistics as st
 
 
 def load(work):
+    """Rows of one work directory. A multi-arm run names its battles OPPONENT-SEED-ARM; a single-arm run (one robot jar, one
+    run an arm, as in the gauntlet cards) names them OPPONENT-SEED, and its arm is the last word of the directory name
+    (work/pc-gauntlet-ct is arm ct)."""
     rows = []
+    dir_arm = os.path.basename(os.path.normpath(work)).rsplit("-", 1)[-1]
     for d in sorted(glob.glob(os.path.join(work, "battles", "*"))):
         m = re.match(r"^(.*)-(\d+)-([^-]+)$", os.path.basename(d))
+        if not m:
+            m1 = re.match(r"^(.*)-(\d+)$", os.path.basename(d))
+            m = m1 and type("M", (), {"group": lambda self, i, m1=m1: (m1.group(1), m1.group(2), dir_arm)[i - 1]})()
         res = os.path.join(d, "result.csv")
         if not (m and os.path.exists(res)):
             continue
@@ -119,13 +126,13 @@ def table(rows, opponent=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("work")
+    p.add_argument("work", nargs="+", help="one or more work directories (a single-arm run's arm is the last word of its directory name)")
     p.add_argument("--opponent")
     p.add_argument("--out")
     p.add_argument("--control", help="control arm: flag every arm whose opponent skips more turns per 1,000 ticks than it does (BENCH-613)")
     p.add_argument("--max-rise", type=float, default=5.0, help="allowed rise in the opponent's skips per 1,000 ticks over the control (default 5)")
     a = p.parse_args()
-    rows = load(a.work)
+    rows = [r for w in a.work for r in load(w)]
     text = "# Level of each arm on this host\n\n" + table(rows, a.opponent) + "\n"
     bad = rises(rows, a.control, a.max_rise, a.opponent) if a.control else []
     for opp, arm, x, c in bad:
