@@ -32,3 +32,17 @@ class RiseRule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SingleArmDirectories(unittest.TestCase):
+    def test_single_arm_run_takes_its_arm_from_the_directory_name(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            w = os.path.join(t, "pc-gauntlet-ct")
+            d = os.path.join(w, "battles", "stelo.NeuroVortex_2.0-3")
+            os.makedirs(d)
+            open(os.path.join(d, "result.csv"), "w").write("ok,score,theirScore,rounds,firsts,turns,ourHitRate,theirHitRate,skippedTurns\ntrue,60,40,35,20,3500,0.1,0.2,4\n")
+            open(os.path.join(d, "their-skips.txt"), "w").write("7\n")
+            rows = h.load(w)
+            self.assertEqual([(r[0], r[1], r[2]["theirSkips"]) for r in rows], [("ct", "stelo.NeuroVortex_2.0", "7")])
