@@ -1507,6 +1507,8 @@ final class ShieldTableData {
             "sheldor.mini.Foilist 1.3.1",        // +3.0
             // pc-locks round 39 (BENCH-253, PR #1116): 48 fresh PC seeds at the live turn time; cloud lock held first
             "abc.Shadow 3.83c",                   // +2.5 (48 seeds; pooled with round 37's 24, about +1.4)
+            // pc-nv21 (BENCH-605, PR #2913): 16 PC seeds a version at the live turn time, on top of REF-30
+            "stelo.NeuroVortex 2.1",             // +19.9 (2.1 +18.0, 1.9 +23.2); without REF-30 -2.8
         };
     }
 
@@ -2287,7 +2289,7 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1 zen.Ronin 1.0.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 damij.mega.Boque aaah", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 fnh.mega.DumDum 1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=0,mov.ref-aim=0 fnh.mega.DumDum 1.7", // a line matches every version by name, so this also reaches 1.0.1 and 1.6; 1.7 is the only DumDum on the participants list. Pair off, Hadur's own mover and gun score 70.7 v 41.8 on 12 fresh cloud seeds (+28.9, low +25.3 v control; +29.2, low +25.0 v A/A); PC run pending
+            "mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 fnh.mega.DumDum 1.7", // reference pair with the hand-back (REF-31); a line matches every version by name, so this reaches 1.8, 1.9 and the older ones. DumDum 1.9 on PC (card pc-dd19, 36 seeds from 4460000, one robot name): 58.9 v master 45.2 (+13.7, low +10.6) and its A/A copy 45.9 (+13.0, low +9.6). Replaces the earlier pair-off line, which paid only at version exactly 3.27
             "mov.ref=1,mov.ref-aim=1 Krabb.sliNk.Garm 0.9u", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 positive.Portia 1.26e", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
             "mov.ref=1,mov.ref-aim=1 mue.Ascendant 1.2.27", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
@@ -2623,6 +2625,8 @@ final class ShieldTableData {
             // pc-lines-zp (BENCH-602, PR #2890): the aim pair with the ported power on two robots at 85 to 90; 24 PC seeds over master and its A/A copy. Both hold on both (95% low ends: Whiskey +0.69 and +1.05, NoName +0.50 and +0.10).
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 staticline.whiskey.Whiskey 0.6", // +2.1
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 non.mega.NoName 0.0", // +2.2
+            // pc-lines-zq (BENCH-607, PR #2922): the aim pair with the ported power on one robot at 90 to 95; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (+0.27 and +0.004, thin against the copy).
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sam.ChipmunkDuelist 1.0", // +0.9
         };
     }
 }

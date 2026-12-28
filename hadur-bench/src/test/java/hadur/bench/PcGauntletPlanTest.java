@@ -42,6 +42,7 @@ class PcGauntletPlanTest {
             assertTrue(queue.contains("--robot-jar bisect/plain-" + arm + ".jar"), "arm " + arm);
         }
         assertEquals(5, queue.split("--seeds 16 --seed-base 4760000", -1).length - 1, "five runs on the same 16 seeds");
+        assertTrue(queue.contains("set BASE = ") && queue.contains("git checkout -q ${BASE}") && queue.lines().filter(l -> l.startsWith("prep |")).noneMatch(l -> l.contains("git checkout -q master")) && queue.contains("&& git checkout -q master"), "every jar is built from a pinned commit, so a line banked on master later cannot move the master arm");
         assertTrue(queue.contains("--set panel-gauntlet.txt --seeds 16"), "master, A/A and controller on the full panel");
         assertTrue(queue.contains("tools/gauntlet_gate.py --panel panel-gauntlet.txt ${OUT}/pc-gauntlet-gate.md ${W}-c ${W}-aa ${W}-ct ${W}-rc ${W}-hb"));
         assertTrue(queue.contains("hashlib.sha256(open('opponents/fnh.mega.DumDum_1.9.jar','rb').read()).hexdigest()=='94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86'"), "prep checks the 1.9 jar's sha256");
