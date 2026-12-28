@@ -1,0 +1,67 @@
+package hadur.bench;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** BENCH-620: the crossing shield with shield fire (and with idle aim) across the shield-listed robots, in two stages (plans/pc-cross-fire.queue). */
+class PcCrossFirePlanTest {
+
+    private static List<String> rows(String file) throws IOException {
+        return Files.readAllLines(Path.of(file)).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).collect(Collectors.toList());
+    }
+
+    @Test
+    @Tag("BENCH-620")
+    @DisplayName("pc-cross-fire: 80 robots on 6 seeds, a fixed pick rule, stage 2 on 24 fresh seeds v c and v A/A, a fixed default rule that counts losers")
+    void twoStageCardIsComplete() throws IOException {
+        String queue = Files.readString(Path.of("plans/pc-cross-fire.queue"));
+        String arms = Files.readString(Path.of("plans/pc-cross-fire.arms"));
+        for (String a : List.of("c", "aa", "cf", "ci")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1cxf1.jar") && arms.contains("bisect/hadur117.Hadur_3.27.1cxf1si.jar"), "arms name the jars prep builds");
+        for (String b : List.of("build-ablation.sh aa", "CONFIG=plans/crossfire-lines.txt CONFIG_SUFFIX=cx SHIELD_FIRE=plans/crossfire-fire.txt SHIELD_FIRE_SUFFIX=f1 bash ./build-ablation.sh cfglist,sfirelist &&",
+                "bash ./build-ablation.sh cfglist,sfirelist,sidle", "test -f bisect/hadur117.Hadur_${V}cxf1.jar", "test -f bisect/hadur117.Hadur_${V}cxf1si.jar")) {
+            assertTrue(queue.contains(b), "prep: " + b);
+        }
+        assertTrue(queue.contains("--set panel-cross-fire.txt --seeds 6 --seed-base 4650000 --arms plans/pc-cross-fire.arms --out ${W}-screen"), "stage 1");
+        assertTrue(queue.contains("--set ${W}/stage2.txt --seeds 24 --seed-base 4660000 --arms plans/pc-cross-fire.arms --out ${W}-scan"), "stage 2 on fresh seeds");
+        assertTrue(queue.contains("stage_select.py ${W}-screen/arms.tsv --panel panel-cross-fire.txt --control c --arm cf --seeds 6 --min-lead 2.0 --min-wins 5 --all-lead 1.0 --max 10")
+            && queue.contains("--arm ci --seeds 6 --min-lead 2.0 --min-wins 5 --all-lead 1.0 --max 10"), "the pick rule for both arms");
+        assertTrue(queue.contains("# Per-robot bank rule, fixed here") && queue.contains("# Default rule over the group, fixed here") && queue.contains("none behind both by 8.0 or more")
+            && queue.contains("TimXJ"), "the header states both rules and counts the losers");
+        assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --all-arms --conf 0.95 --min-lead 1.0 --max-skips 60"), "a rejected gain prints no, never HOLD");
+        assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ci --control cf --copy c"), "idle aim against the form");
+        assertTrue(queue.contains("pooled_read.py ${W}-screen/arms.tsv --arm ci --control cf --copy c") && queue.contains("pooled_read.py ${W}/controls.tsv --arm cf"), "pooled and controls reads");
+        assertTrue(queue.contains("host_level.py ${W}-scan --control c"), "the opponent's skipped turns are read by arm");
+        assertTrue(queue.contains("c == 320") && queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((4 * N))"), "count rules for both stages");
+        long stops = queue.lines().filter(l -> l.equals("  stop: skips 60 over 24 arms cf ci")).count();
+        assertEquals(2, stops, "the skip stop counts the form arms in stage 1 and in stage 2");
+        assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-cross-fire.queue", queue), "BENCH-245 timing rule");
+        for (String after : List.of("prep", "livematch", "screen", "select", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
+        assertTrue(queue.contains("open_results_pr.sh claude/pc-cross-fire-results") && queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
+
+        List<String> panel = rows("panel-cross-fire.txt");
+        assertEquals(80, panel.size(), "65 low robots and 15 controls");
+        Set<String> names = new HashSet<>();
+        for (String l : panel) assertTrue(names.add(l.substring(0, l.indexOf(" | "))), "no robot twice: " + l);
+        List<String> lines = rows("plans/crossfire-lines.txt");
+        assertEquals(80, lines.size());
+        for (String l : lines) assertTrue(l.startsWith("shd.cross=1 ") && names.contains(l.substring("shd.cross=1 ".length())), "a line for a panel robot: " + l);
+        assertEquals(names, new HashSet<>(rows("plans/crossfire-fire.txt")), "shield fire on the same robots");
+        List<String> controls = rows("panel-cross-fire-controls.txt");
+        assertEquals(15, controls.size());
+        for (String c : controls) assertTrue(names.contains(c), "a control is on the panel: " + c);
+        String table = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
+        for (String n : names) assertTrue(!table.contains("shd.cross=1 " + n + "\""), "no panel robot carries the crossing shield yet: " + n);
+    }
+}
