@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1026 of 1026 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1027 of 1027 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3706,6 +3706,11 @@ traceability check reads. 1026 of 1026 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-621</span><span class="badge">Ubiquitous</span><span class="badge stage">Test</span></div>
 <p>The bench shall carry the <code>pc-cross-fire</code> card ([<code>hadur-bench/plans/pc-cross-fire.queue</code>](../../hadur-bench/plans/pc-cross-fire.queue)): the crossing shield with shield fire (arm cf) on 112 shield-listed robots (the 90 lowest scoring under about 98.5, six robots of a cloud screen and 16 ceiling controls, none with the crossing shield or a pair line already), v master and its A/A copy. Stage 1 runs the three arms on 6 seeds from 4650000 and credits nothing; <code>tools/stage_select.py</code> takes up to 12 leaders, plus Holden, RaikoNano and MirrorPM directly, to stage 2 (24 fresh seeds from 4660000). The header fixes a per-robot bank rule (mean lead 1.0 or more, 95% low end above zero v both controls, skips under 60, a rejected gain printed no) and a default rule over the group (pooled low end above zero v both, the 16 controls no worse than -1.0, at most 5 robots 3.0 behind both and none 8.0 behind).</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcCrossFirePlanTest.java">PcCrossFirePlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-623">
+<div class="req-head"><span class="rid">BENCH-623</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
+<p>The bench shall carry the <code>pc-lines-zt</code> card ([<code>hadur-bench/plans/pc-lines-zt.queue</code>](../../hadur-bench/plans/pc-lines-zt.queue)): four per-robot shield lines (Pugio 1.49 on the exit-off list, Spark 0.6 on the shield-fire list, Claudius 1.11 with <code>shd.idle-aim=1</code>, Dark 10 on the shield list and the shield-fire list with <code>shd.cross=1</code>), three arms (master, its A/A copy and master with the lists and lines in one jar), 48 seeds from 4534000, after the live-match check, with per-robot reads against master and its A/A copy, a skip read against the limit of 60 and a results PR.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZTPlanTest.java">PcLinesZTPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
