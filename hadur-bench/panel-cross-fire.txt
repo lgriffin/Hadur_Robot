@@ -1,4 +1,4 @@
-# BENCH-620 pc-cross-fire stage 1: 65 lowest shield-listed robots under 98.5 (live board plus banked) and 15 ceiling controls, none with the crossing shield or a pair line already; the ten robots of the 28 Dec cloud screens and their lock are left out. Set form: name | role | jar
+# BENCH-621 pc-cross-fire stage 1: the 58 lowest shield-listed robots under 98.5 (live board plus banked), six robots of the 28 Dec cloud screen (Constitution, Pugio, Tardis, C22H30N2O2S, NanoLauCannibal, TimXJ) and 16 ceiling controls (Archer among them), none with the crossing shield or a pair line already. Set form: name | role | jar
 cx.Princess 1.0 | crossfire | cx.Princess_1.0.jar
 pez.mako.Mako 1.5 | crossfire | pez.mako.Mako_1.5.jar
 florent.test.Toad 0.14t | crossfire | florent.test.Toad_0.14t.jar
@@ -57,13 +57,12 @@ sheldor.nano.PointInLineRRAL 1.0.0 | crossfire | sheldor.nano.PointInLineRRAL_1.
 wompi.Numbat 1.9 | crossfire | wompi.Numbat_1.9.jar
 stelo.UnfoolableNano 1.0 | crossfire | stelo.UnfoolableNano_1.0.jar
 amk.ChumbaMini 0.2 | crossfire | amk.ChumbaMini_0.2.jar
-de.erdega.robocode.Polyphemos 0.4 | crossfire | de.erdega.robocode.Polyphemos_0.4.jar
-dz.Caedo 1.4 | crossfire | dz.Caedo_1.4.jar
-pez.rumble.Ali 0.4.9 | crossfire | pez.rumble.Ali_0.4.9.jar
-robar.micro.Kirbyi 1.0 | crossfire | robar.micro.Kirbyi_1.0.jar
-rtk.Tachikoma 1.0 | crossfire | rtk.Tachikoma_1.0.jar
-pez.mini.Gouldingi 1.5 | crossfire | pez.mini.Gouldingi_1.5.jar
-jk.sheldor.nano.Yatagan 1.2.3 | crossfire | jk.sheldor.nano.Yatagan_1.2.3.jar
+whind.Constitution 0.7.1 | crossfire | whind.Constitution_0.7.1.jar
+robar.nano.Pugio 1.49 | crossfire | robar.nano.Pugio_1.49.jar
+spinnercat.mega.Tardis 1.2 | crossfire | spinnercat.mega.Tardis_1.2.jar
+fromHell.C22H30N2O2S 2.2 | crossfire | fromHell.C22H30N2O2S_2.2.jar
+apv.NanoLauLectrikTheCannibal 1.1 | crossfire | apv.NanoLauLectrikTheCannibal_1.1.jar
+timmit.micro.TimXJ 0.22 | crossfire | timmit.micro.TimXJ_0.22.jar
 AIR.iRobot 1.0 | crossfire | AIR.iRobot_1.0.jar
 metal.small.MCool 1.21 | crossfire | metal.small.MCool_1.21.jar
 slugzilla.OscillateGF 1.0 | crossfire | slugzilla.OscillateGF_1.0.jar
@@ -79,3 +78,4 @@ stefw.Tigger 0.0.23 | crossfire | stefw.Tigger_0.0.23.jar
 jcs.Megatron 1.2 | crossfire | jcs.Megatron_1.2.jar
 rz.Apollon 0.23 | crossfire | rz.Apollon_0.23.jar
 kid.Toa .0.5 | crossfire | kid.Toa_.0.5.jar
+ph.mini.Archer 0.6.6 | crossfire | ph.mini.Archer_0.6.6.jar

@@ -13,3 +13,4 @@ stefw.Tigger 0.0.23
 jcs.Megatron 1.2
 rz.Apollon 0.23
 kid.Toa .0.5
+ph.mini.Archer 0.6.6

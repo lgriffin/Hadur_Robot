@@ -56,13 +56,12 @@ sheldor.nano.PointInLineRRAL 1.0.0
 wompi.Numbat 1.9
 stelo.UnfoolableNano 1.0
 amk.ChumbaMini 0.2
-de.erdega.robocode.Polyphemos 0.4
-dz.Caedo 1.4
-pez.rumble.Ali 0.4.9
-robar.micro.Kirbyi 1.0
-rtk.Tachikoma 1.0
-pez.mini.Gouldingi 1.5
-jk.sheldor.nano.Yatagan 1.2.3
+whind.Constitution 0.7.1
+robar.nano.Pugio 1.49
+spinnercat.mega.Tardis 1.2
+fromHell.C22H30N2O2S 2.2
+apv.NanoLauLectrikTheCannibal 1.1
+timmit.micro.TimXJ 0.22
 AIR.iRobot 1.0
 metal.small.MCool 1.21
 slugzilla.OscillateGF 1.0
@@ -78,3 +77,7 @@ stefw.Tigger 0.0.23
 jcs.Megatron 1.2
 rz.Apollon 0.23
 kid.Toa .0.5
+ph.mini.Archer 0.6.6
+darkcanuck.Holden 1.13a
+wiki.nano.RaikoNano 1.1
+suh.micro.MirrorPM 1.00
