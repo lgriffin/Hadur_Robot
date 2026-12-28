@@ -1,0 +1,10 @@
+# BENCH-619 pc-room: head-on (build-ablation.sh cfglist), one robot a line.
+mov.head-on=1 synapse.Geomancy 15
+mov.head-on=1 cf.OldMan.OldManXP 0.1
+mov.head-on=1 strider.Festis 1.2.1
+mov.head-on=1 dans.Cinnamon 1.2
+mov.head-on=1 non.mega.NaN 0.1
+mov.head-on=1 stelo.Mirror 1.1
+mov.head-on=1 mn.micro.perceptual.Mimic 1.0.0
+mov.head-on=1 ntc.Swim 0.9
+mov.head-on=1 suh.mega.WaveSurferPG 1.06
