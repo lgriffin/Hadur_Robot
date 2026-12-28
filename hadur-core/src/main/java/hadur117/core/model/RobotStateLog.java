@@ -37,6 +37,11 @@ public class RobotStateLog implements Cloneable {
      */
     private final TickMap robotStates = new TickMap();
 
+    /** Forgets the state held for {@code time}, if any. */
+    public void remove(long time) {
+        robotStates.remove(time);
+    }
+
     /** Forgets every state, as at the start of a round. */
     public void clear() {
         robotStates.clear();

@@ -63,6 +63,7 @@ class PcRoomPlanTest {
         assertTrue(queue.contains("# Selection rule, fixed here") && queue.contains("# Bank rule, fixed here for at most 20 tests") && queue.contains("two-sided 99% Student t"), "the header states both rules");
         assertTrue(queue.contains("hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa"), "the read prints both low ends");
         assertTrue(queue.contains("room_select.py --count ${W}-s2-$r/arms.tsv --arms ${W}/$r-s2.arms --seeds 48 --min-ok 44"), "count check");
+        assertTrue(queue.contains("over 24 arms c aa ?arm1") && queue.contains("tools/verdict.py ${OUT}/pc-room-$r-hold.md ${OUT}/pc-room-$r-host.md"), "stage-2 skip rule watches every switch arm it may hold, and a switch the host check rejects is no HOLD");
         assertTrue(queue.contains("host_level.py ${W}-s2-$r --control c"), "the opponent's skipped turns are read by arm");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-room.queue", queue), "BENCH-245 timing rule");
         assertTrue(queue.contains("  after: prep") && queue.contains("  after: read") && queue.contains("open_results_pr.sh claude/pc-room-results"));
