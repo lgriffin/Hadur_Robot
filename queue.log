@@ -19,3 +19,4 @@
 23:47:30 ct exit=0 in 2471 s
 23:47:30 start rc
 23:47:30 watching rc: 3 stop rule(s)
+00:01:15 progress rc: 12 battles, 52/h, 0 failed, skips 20.4/battle (last 100)
