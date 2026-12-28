@@ -1,14 +1,14 @@
 # Queue pc-cross-fire: progress
 
-Updated 2026-12-28 14:27:45 PC time (14:27 UTC), runner pid 41328.
+Updated 2026-12-28 14:34:16 PC time (14:34 UTC), runner pid 41328.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
 - `screen` done, exit 0 in 36 min
 - `select` done, exit 0 in 0 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 15 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -59,37 +59,30 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**549 of 936 battles** (59%), 0 failed. Running 8 min, 3923 battles/h, about 6 min left (ends ~14:33 PC time). Last battle 0 min ago.
-Skipped turns a battle: 16.0 overall, first 100 16.0, last 100 16.6; engine disables 2.
+**936 of 936 battles** (100%), 0 failed. Running 15 min, 3809 battles/h, about 0 min left (ends ~14:34 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.9 overall, first 100 16.0, last 100 15.4; engine disables 3.
 
 | arm | battles | failed | share | vs control (pts) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 183 | 0 | 92.38 | - | - | - | 16.0 |
-| aa | 183 | 0 | 93.27 | +0.89 (13 robots) | ±1.68 | -1.67 .. +3.46 | 15.5 |
-| cf | 183 | 0 | 95.37 | +2.52 (13 robots) | ±1.29 | +0.55 .. +4.49 | 16.5 |
-A/A: aa - c +0.89 pts over 13 robots; 1% band ±0.86 (OUTSIDE: comparisons void).
+| c | 312 | 0 | 92.45 | - | - | - | 15.8 |
+| aa | 312 | 0 | 93.13 | +0.68 (13 robots) | ±1.25 | -1.23 .. +2.59 | 15.7 |
+| cf | 312 | 0 | 95.26 | +2.46 (13 robots) | ±1.24 | +0.57 .. +4.36 | 16.2 |
+A/A: aa - c +0.68 pts over 13 robots; 1% band ±0.66 (OUTSIDE: comparisons void).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 549 |
+| `fails 30` | halt | ok | 0 failed of 936 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms cf` | halt | ok | 19.6 a battle over the last 24 (first 24: 16.2) |
+| `skips 60 over 24 arms cf` | halt | ok | 14.6 a battle over the last 24 (first 24: 16.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 387 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-13:27:05 start prep
-13:27:08 progress pushed to origin claude/pc-cross-fire-progress (every 15 min)
-13:29:04 prep exit=0 in 119 s
-13:29:04 start livematch
-13:29:04 watching livematch: 3 stop rule(s)
-13:29:06 progress livematch: 0/248 (0%) battles, 0 failed
-13:43:13 livematch exit=0 in 849 s
 13:43:13 start screen
 13:43:13 watching screen: 4 stop rule(s)
 13:59:24 progress screen: 910/2016 (45%) battles, 3377/h, ETA 20 min, 0 failed, skips 20.7/battle (last 100), aa -0.14, cf -2.51
@@ -98,4 +91,11 @@ Stopping now would leave 387 battles unrun (about 6 min); every battle already f
 14:19:21 select exit=0 in 0 s
 14:19:21 start scan
 14:19:21 watching scan: 4 stop rule(s)
+14:29:46 progress scan: 678/936 (72%) battles, 3903/h, ETA 4 min, 0 failed, skips 16.1/battle (last 100), aa +0.69, cf +2.37
+14:34:05 scan exit=0 in 884 s
+14:34:05 start read
+14:34:09 read exit=0 in 3 s
+14:34:09 start pr
+14:34:16 pr exit=0 in 6 s
+14:34:16 ALLDONE
 ```
