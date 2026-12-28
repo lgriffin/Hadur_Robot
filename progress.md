@@ -1,13 +1,13 @@
 # Queue pc-shield-live: progress
 
-Updated 2026-12-28 01:20:17 PC time (01:20 UTC), runner pid 16428.
+Updated 2026-12-28 01:27:08 PC time (01:27 UTC), runner pid 16428.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 16 min
 - `scanlive` done, exit 0 in 13 min
-- `scantight` running
-- `read` pending
-- `pr` pending
+- `scantight` done, exit 0 in 7 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -56,33 +56,28 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scantight
 
-**20 of 288 battles** (7%), 0 failed. Running 1 min, 1703 battles/h, about 9 min left (ends ~01:29 PC time). Last battle 0 min ago.
-Skipped turns a battle: 30.5 overall, first 20 30.5, last 20 30.5; engine disables 0.
+**288 of 288 battles** (100%), 0 failed. Running 7 min, 2343 battles/h, about 0 min left (ends ~01:26 PC time). Last battle 0 min ago.
+Skipped turns a battle: 30.1 overall, first 100 29.9, last 100 29.9; engine disables 2.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 10 | 0 | 96.58 | - | - | - | 30.0 |
-| aa | 10 | 0 | 91.82 | -3.05 (7 robots) | ±3.53 | -8.45 .. +2.35 | 31.0 |
+| c | 144 | 0 | 93.57 | - | - | - | 30.1 |
+| aa | 144 | 0 | 93.47 | -0.10 (24 robots) | ±0.80 | -1.33 .. +1.13 | 30.2 |
 
 APS = mean difference over the robots read x 24 panel robots / 24 pairings.
-A/A: aa - c -3.05 pts over 7 robots; 1% band ±4.13 (inside).
+A/A: aa - c -0.10 pts over 24 robots; 1% band ±0.97 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 20 |
+| `fails 30` | halt | ok | 0 failed of 288 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 45m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 268 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-00:50:01 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-00:50:01 start prep
-00:50:04 progress pushed to origin claude/pc-shield-live-progress (every 15 min)
-00:51:01 prep exit=0 in 59 s
-00:51:01 start livematch
 00:51:01 watching livematch: 3 stop rule(s)
 00:51:02 progress livematch: 0/248 (0%) battles, 0 failed
 01:06:55 livematch exit=0 in 954 s
@@ -91,4 +86,11 @@ Stopping now would leave 268 battles unrun (about 9 min); every battle already f
 01:19:35 scanlive exit=0 in 759 s
 01:19:35 start scantight
 01:19:35 watching scantight: 3 stop rule(s)
+01:21:18 progress scantight: 62/288 (22%) battles, 2173/h, ETA 6 min, 0 failed, skips 30.0/battle (last 100), aa -0.23
+01:26:57 scantight exit=0 in 442 s
+01:26:57 start read
+01:27:02 read exit=0 in 5 s
+01:27:02 start pr
+01:27:08 pr exit=0 in 5 s
+01:27:08 ALLDONE
 ```

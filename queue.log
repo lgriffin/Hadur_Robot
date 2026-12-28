@@ -11,3 +11,10 @@
 01:19:35 scanlive exit=0 in 759 s
 01:19:35 start scantight
 01:19:35 watching scantight: 3 stop rule(s)
+01:21:18 progress scantight: 62/288 (22%) battles, 2173/h, ETA 6 min, 0 failed, skips 30.0/battle (last 100), aa -0.23
+01:26:57 scantight exit=0 in 442 s
+01:26:57 start read
+01:27:02 read exit=0 in 5 s
+01:27:02 start pr
+01:27:08 pr exit=0 in 5 s
+01:27:08 ALLDONE
