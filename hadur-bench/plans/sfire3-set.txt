@@ -1,0 +1,9 @@
+ary.nano.ColorNanoP 1.1 | pair | ary.nano.ColorNanoP_1.1.jar
+krillr.mega.Psyche 0.0.3 | pair | krillr.mega.Psyche_0.0.3.jar
+lrem.micro.FalseProphet Alpha | pair | lrem.micro.FalseProphet_Alpha.jar
+csm.NthGeneration 0.04 | pair | csm.NthGeneration_0.04.jar
+robar.nano.Scytodes 0.3 | pair | robar.nano.Scytodes_0.3.jar
+jw.Booring 1.11 | pair | jw.Booring_1.11.jar
+bjl.LoneDragon 0.5 | pair | bjl.LoneDragon_0.5.jar
+mld.jdc.nano.LittleBlackBook 1.0 | pair | mld.jdc.nano.LittleBlackBook_1.0.jar
+mld.LittleBlackBook 1.69e | pair | mld.LittleBlackBook_1.69e.jar

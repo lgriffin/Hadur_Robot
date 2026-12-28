@@ -1,0 +1,9 @@
+ary.nano.ColorNanoP 1.1
+krillr.mega.Psyche 0.0.3
+lrem.micro.FalseProphet Alpha
+csm.NthGeneration 0.04
+robar.nano.Scytodes 0.3
+jw.Booring 1.11
+bjl.LoneDragon 0.5
+mld.jdc.nano.LittleBlackBook 1.0
+mld.LittleBlackBook 1.69e
