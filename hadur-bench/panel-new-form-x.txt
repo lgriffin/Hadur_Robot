@@ -4,3 +4,4 @@ rz.GlowBlowMelee 1.4 | ownform | rz.GlowBlowMelee_1.4.jar
 stelo.MatchupWS 1.2c | ownform | stelo.MatchupWS_1.2c.jar
 cx.mini.BlackSwans 0.60 | ownform | cx.mini.BlackSwans_0.60.jar
 amk.ChumbaMini 0.2 | ownform | amk.ChumbaMini_0.2.jar
+suh.micro.MirrorPM 1.00 | ownform | suh.micro.MirrorPM_1.00.jar

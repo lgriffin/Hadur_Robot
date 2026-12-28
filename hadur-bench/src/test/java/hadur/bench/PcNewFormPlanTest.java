@@ -43,7 +43,7 @@ class PcNewFormPlanTest {
         List<String> xl = Files.readAllLines(Path.of("plans/newform-x-lines.txt"));
         List<String> xs = Files.readAllLines(Path.of("plans/newform-x-sf.txt"));
         String xpanel = Files.readString(Path.of("panel-new-form-x.txt"));
-        assertEquals(5, xl.size());
+        assertEquals(6, xl.size());
         for (String l : xl) {
             String robot = l.substring(l.indexOf(' ') + 1);
             assertTrue(xs.contains(robot) && xpanel.contains("\n" + robot + " | "), "xf lists and panel carry " + robot);
