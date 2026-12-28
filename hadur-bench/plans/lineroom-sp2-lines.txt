@@ -1,0 +1,8 @@
+# BENCH-619 pc-room: shot-dodge planner entries (build-ablation.sh sdplanlist), one robot a line.
+-1 synapse.Geomancy 15
+-1 cf.OldMan.OldManXP 0.1
+-1 non.mega.NaN 0.1
+-1 stelo.Mirror 1.1
+-1 mn.micro.perceptual.Mimic 1.0.0
+-1 ntc.Swim 0.9
+-1 suh.mega.WaveSurferPG 1.06
