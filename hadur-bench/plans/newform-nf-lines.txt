@@ -1,3 +1,4 @@
 shd.cross=1,mov.ref=0,mov.ref-aim=0 dam.MogBot 2.9
 shd.cross=1,mov.ref=0,mov.ref-aim=0 KiraNL.SpaceKees 0.1
 shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.PatrollerBot 1.0
+shd.cross=1,mov.ref=0,mov.ref-aim=0 pi.PineappleBot 1.6
