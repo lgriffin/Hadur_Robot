@@ -3263,7 +3263,9 @@ public final class DuelController {
     private boolean shieldDrive(BotInput in, BotOrders.Builder orders, int level, boolean mayFire) {
         Point2D.Double me = in.location();
         double aimAngle;
-        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(in.gunHeat(), in) > 3) {
+        // SHIELD-66: with the switch on, no aim search on a turn whose attack shot the shield holds anyway.
+        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(in.gunHeat(), in) > 3
+                || shield.attackHeld(lastEnemyEnergy, me.distance(lastEnemyLocation))) {
             aimAngle = DiaUtils.absoluteBearing(me, lastGunWave.targetLocation);
         } else {
             aimAngle = gunController.aim(lastGunWave, me, in.time());
