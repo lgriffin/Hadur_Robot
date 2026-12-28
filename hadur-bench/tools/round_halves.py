@@ -29,12 +29,15 @@ def battle(path):
     try:
         with open(os.path.join(path, "result.csv"), newline="") as fh:
             r = next(csv.DictReader(fh))
+        if r.get("ok", "true") != "true":
+            return None
         ours, theirs = float(r["score"]), float(r["theirScore"])
         share = 100.0 * ours / (ours + theirs) if ours + theirs > 0 else 0.0
         skips = float(r.get("skippedTurns") or 0)
     except (OSError, StopIteration, KeyError, ValueError):
         return None
     won = [[0, 0], [0, 0]]
+    has_rounds = False
     try:
         with open(os.path.join(path, "rounds.tsv"), newline="") as fh:
             for x in csv.DictReader(fh, delimiter="\t"):
@@ -43,6 +46,7 @@ def battle(path):
                 h = 0 if int(x["round"]) < SPLIT else 1
                 won[h][0] += int(x["won"])
                 won[h][1] += 1
+                has_rounds = True
     except OSError:
         pass
     their = None
@@ -51,7 +55,7 @@ def battle(path):
             their = float(fh.read().split()[0])
     except (OSError, IndexError, ValueError):
         pass
-    return {"arm": arm, "seed": seed, "share": share, "skips": skips, "their": their, "won": won}
+    return {"arm": arm, "seed": seed, "share": share, "skips": skips, "their": their, "won": won, "rounds": has_rounds}
 
 
 def mean_se(v):
@@ -86,16 +90,16 @@ def main(argv=None):
     controls = [c for c in a.controls.split(",") if c]
     arms = controls + [a.arm]
     by = {k: [r for r in rows if r["arm"] == k] for k in arms}
-    out = ["| arm | battles | share | se | rounds won 0-%d | rounds won %d+ | our skips | their skips |" % (SPLIT - 1, SPLIT),
-           "|---|---|---|---|---|---|---|---|"]
+    out = ["| arm | battles | share | se | battles with rounds | rounds won 0-%d | rounds won %d+ | our skips | their skips |" % (SPLIT - 1, SPLIT),
+           "|---|---|---|---|---|---|---|---|---|"]
     for k in arms:
         v = [r["share"] for r in by[k]]
         m, se = mean_se(v)
         w0 = [sum(r["won"][0][i] for r in by[k]) for i in (0, 1)]
         w1 = [sum(r["won"][1][i] for r in by[k]) for i in (0, 1)]
         th = [r["their"] for r in by[k] if r["their"] is not None]
-        out.append("| %s | %d | %.1f | %.1f | %.0f%% | %.0f%% | %.1f | %s |" % (
-            k, len(v), m, se, pct(w0), pct(w1), statistics.mean([r["skips"] for r in by[k]]) if v else float("nan"),
+        out.append("| %s | %d | %.1f | %.1f | %d | %.0f%% | %.0f%% | %.1f | %s |" % (
+            k, len(v), m, se, sum(1 for r in by[k] if r["rounds"]), pct(w0), pct(w1), statistics.mean([r["skips"] for r in by[k]]) if v else float("nan"),
             "%.1f" % statistics.mean(th) if th else "-"))
     seeds = sorted({r["seed"] for r in rows})
     cut = seeds[len(seeds) // 2] if seeds else 0

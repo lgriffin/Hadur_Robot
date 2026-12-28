@@ -1,14 +1,18 @@
 # pc-nv23 (BENCH-627): the reference aim's memory at 250,000 points a tree (REF-34, `mov.ref-aim-mem=250000`) on stelo.NeuroVortex 2.3 (the version on the participants list), at the live turn time.
-# Arms (plans/pc-nv23.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); am = master with plans/nv23-mem.cfg laid over the shipped line.
-# Panel: panel-nv23.txt (1 robot), 48 seeds from 2790000, 35 rounds, no truth logs: 3 x 48 = 144 battles, plus 248 live-match battles, at 12 battles at a time.
-# Rounds are long (about 7,000 ticks with the race on); allow about 3.5 hours.
-# Memory: the two aim trees at 250,000 points hold about 300 MB (peak about 420 MB with their rebuilds) against about 90 MB at 50,000; the 2G battle heap covers it.
+# Arms (plans/pc-nv23.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); am = master with plans/nv23-mem.cfg (250,000) laid over the shipped line;
+#   a2 = the same at 125,000 (plans/nv23-mem2.cfg), the size that fits a small heap if 250,000 does not.
+# Panel: panel-nv23.txt (1 robot), 48 seeds from 2790000, 35 rounds, no truth logs: 4 x 48 = 192 battles, plus 248 live-match battles, at 12 battles at a time.
+# Rounds are long (about 7,000 ticks with the race on); allow about 4.5 hours.
+# Memory: the two aim trees hold about 90 MB at 50,000 points, 120 MB at 100,000 and 300 MB at 250,000 (peak about 420 MB while rebuilding).
+#   Rumble clients commonly run both robots in one 512M JVM, so the scan runs every arm at --child-heap 512M: a size that does not fit shows as failed battles or
+#   extra skips here, not live. The live-match check keeps its usual 2G heap.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8):
 #   - The aim trees take a point a tick once we have fired, so at 50,000 they fill by round 7 to 9 of a 35-round battle here.
 #   - Cloud, pinned at the live turn time, one battle at a time, unpaired: on 2.2 (6 seeds) rounds 15-34 won 69% with 250,000 against 48% and 50% for master and its copy;
 #     on 2.3 (8 seeds) 69% against 62% and 55%; share +3.7 (se 3.1) against both controls; the opponent's skips level (50 a battle).
-#   - Bank test (set before the run): 95% low end above zero against c and against aa, and skips under 60 a battle on am (tools/round_halves.py).
+#   - Bank test (set before the run): 95% low end above zero against c and against aa, and skips under 60 a battle (tools/round_halves.py), for am;
+#     a2 is banked instead only if am fails on failed battles or skips and a2 passes the same test.
 #     The halves of the seeds (lower 24 and upper 24) are printed as a check, not as a rule.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 150+ skipped
@@ -23,11 +27,12 @@
 set V = 3.27.1
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set H = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 512M
 set W = work/pc-nv23
 set OUT = ../docs/bench/local
 set ALERT = lgriffin
 
-prep | git checkout -q master && grep -q "MOV_REF_AIM_MEM" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in mc ma; do CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && CONFIG=plans/nv23-mem.cfg CONFIG_SUFFIX=am bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}am.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv23.txt && test -f opponents/stelo.NeuroVortex_2.3.jar
+prep | git checkout -q master && grep -q "MOV_REF_AIM_MEM" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in mc ma; do CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && CONFIG=plans/nv23-mem.cfg CONFIG_SUFFIX=am bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}am.jar && CONFIG=plans/nv23-mem2.cfg CONFIG_SUFFIX=a2 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}a2.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv23.txt && test -f opponents/stelo.NeuroVortex_2.3.jar
 
 livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv23-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv23-livematch.md
   after: prep
@@ -36,7 +41,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-nv23.txt --seeds 48 --seed-base 2790000 --arms plans/pc-nv23.arms --out ${W}-scan --label pc-nv23 --shuffle-jobs
+scan | ./bench-top20.sh ${H} ${P} --set panel-nv23.txt --seeds 48 --seed-base 2790000 --arms plans/pc-nv23.arms --out ${W}-scan --label pc-nv23 --shuffle-jobs
   after: livematch
   watch: field=1
   stop: fails 30
@@ -44,8 +49,8 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-nv23.txt --seeds 48 --seed-base 27
   stop: skips 150 over 24
   stop: stall 60m
 
-read | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter(r['arm'] for r in rows); bad=[(a,o[a]) for a in ('c','aa','am') if o[a] < 46]; sys.exit('an arm has under 46 of 48 finished battles: %s' % bad if bad else 0)" && python3 tools/round_halves.py ${W}-scan --arm am --controls c,aa --skips 60 --out ${OUT}/pc-nv23-read.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv23-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-nv23-skips.md
+read | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter(r['arm'] for r in rows); bad=[(a,o[a]) for a in ('c','aa','am','a2') if o[a] < 46]; sys.exit('an arm has under 46 of 48 finished battles: %s' % bad if bad else 0)" && python3 tools/round_halves.py ${W}-scan --arm am --controls c,aa --skips 60 --out ${OUT}/pc-nv23-read.md && python3 tools/round_halves.py ${W}-scan --arm a2 --controls c,aa --skips 60 --out ${OUT}/pc-nv23-read-a2.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-nv23-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-nv23-skips.md
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-nv23-results "The reference aim's memory at 250,000 points on NeuroVortex 2.3, v master and its A/A copy, 48 PC seeds" ${OUT}/pc-nv23-livematch.md ${OUT}/pc-nv23-read.md ${OUT}/pc-nv23-multiarm.md ${OUT}/pc-nv23-skips.md
+pr | bash tools/open_results_pr.sh claude/pc-nv23-results "The reference aim's memory at 250,000 points on NeuroVortex 2.3, v master and its A/A copy, 48 PC seeds" ${OUT}/pc-nv23-livematch.md ${OUT}/pc-nv23-read.md ${OUT}/pc-nv23-read-a2.md ${OUT}/pc-nv23-multiarm.md ${OUT}/pc-nv23-skips.md
   after: read
