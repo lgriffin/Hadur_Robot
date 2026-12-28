@@ -23,7 +23,7 @@ class TwoSpeedReadTest(unittest.TestCase):
     def run_read(self, live, half):
         d = tempfile.mkdtemp()
         out = os.path.join(d, "o.md")
-        args = ["--out", out]
+        args = ["--out", out, "--min-pairs", "4"]
         if live:
             args += ["--live", table(d, "l.tsv", live)]
         if half:
@@ -41,13 +41,24 @@ class TwoSpeedReadTest(unittest.TestCase):
         text = self.run_read(live, half)
         self.assertIn("| a.A 1 | BANK |", text)
         self.assertIn("| b.B 1 | no |", text)
-        self.assertIn("| c.C 1 | no |", text)
+        self.assertIn("| c.C 1 | no", text)
 
-    def test_a_robot_read_at_one_speed_only_is_judged_there(self):
+    def test_a_robot_read_at_one_speed_only_is_not_banked(self):
         base = [0.80, 0.81, 0.80, 0.81]
         win = [0.85, 0.86, 0.85, 0.86]
         text = self.run_read(None, {"p.P 1": (base, base, win)})
-        self.assertIn("| p.P 1 | BANK |", text)
+        self.assertNotIn("| p.P 1 | BANK |", text)
+        self.assertIn("| p.P 1 | no (a speed missing", text)
+
+    def test_short_pairs_are_not_banked(self):
+        base = [0.80, 0.81, 0.80, 0.81]
+        win = [0.85, 0.86, 0.85, 0.86]
+        d = tempfile.mkdtemp()
+        out = os.path.join(d, "o.md")
+        live = table(d, "l.tsv", {"a.A 1": (base, base, win)})
+        self.assertEqual(0, two_speed_read.main(["--live", live, "--half", live, "--out", out]))
+        with open(out) as f:
+            self.assertIn("| a.A 1 | no (a speed missing or short of pairs) |", f.read())
 
 
 if __name__ == "__main__":
