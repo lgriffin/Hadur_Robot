@@ -34,7 +34,7 @@ public class AimModels {
         .distanceScale(-0.6551)
         .neighborhoodSizeDivider(5.0)
         .maxNeighbors(200)
-        .maxTreeSize(50000).build());
+        .maxTreeSize(hadur117.ref.utils.TreeCap.aim(50000)).build());
   }
 
   public static KNNAimModel getAntiSurferModel() {
@@ -111,6 +111,6 @@ public class AimModels {
         .distanceScale(-0.1824)
         .neighborhoodSizeDivider(5.0)
         .maxNeighbors(100)
-        .maxTreeSize(50000).build());
+        .maxTreeSize(hadur117.ref.utils.TreeCap.aim(50000)).build());
   }
 }
