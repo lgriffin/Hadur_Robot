@@ -32,6 +32,10 @@ public enum Knob {
     POW_LEAD_SLOPE("pow.lead-slope", 0.002, 0.05, false),
     /** POW-29: the least that lead-linked floor, at no lead (0.1 when not set). */
     POW_LEAD_BASE("pow.lead-base", 0.1, 1.0, false),
+    /** POW-34 at any value: the least the main gun fires while the enemy's energy is at {@link #POW_RICH_ENERGY} or more (off when not set). */
+    POW_RICH("pow.rich-power", 0.1, 3.0, false),
+    /** POW-34's enemy-energy threshold (50 when not set). */
+    POW_RICH_ENERGY("pow.rich-energy", 0, 100, false),
     /** GUN-43 at any value: ticks since the enemy last fired after which the main gun aims at the line (off when 0). */
     GUN_IDLE_LINE("gun.idle-line", 0, 200, false),
     /** GUN-43: the power the main gun fires at in that idle state (1.5 when not set). */
