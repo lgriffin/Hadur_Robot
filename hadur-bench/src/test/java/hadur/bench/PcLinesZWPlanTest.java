@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-635: 37 pair lines (plans/pc-lines-zw.queue): c, its A/A copy and the line arm. */
+/** BENCH-636: 37 pair lines (plans/pc-lines-zw.queue): c, its A/A copy and the line arm. */
 class PcLinesZWPlanTest {
 
     @Test
-    @Tag("BENCH-635")
+    @Tag("BENCH-636")
     @DisplayName("pc-lines-zw: three arms, 37 robots x 24 seeds from 4895000, live-match first, per-robot reads v c and v A/A at 99%, a results PR")
     void linesZwCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-zw.queue"));
