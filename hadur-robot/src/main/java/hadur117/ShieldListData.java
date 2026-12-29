@@ -415,6 +415,14 @@ final class ShieldListData {
             "dev.kurtw.KurtBot 0.3",                 // +14.02 (with the new form)
             "demetrix.ForceMajeure 0.75",            // +9.12 (with the new form)
             "hadur117.nano.Sanara 0.2",              // +3.20 (with the new form)
+            // pc-new-form (BENCH-625, PR #3052): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()) on four robots; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "dam.MogBot 2.9",                        // +5.50 (with the new form)
+            "KiraNL.SpaceKees 0.1",                  // +3.25 (with the new form)
+            "divineomega.PatrollerBot 1.0",          // +1.92 (with the new form)
+            "pi.PineappleBot 1.6",                   // +9.88 (with the new form)
+            // pc-new-form-screen2 (BENCH-629, PR #3059): the new shield form on two more robots; 24 PC seeds at the live turn time, 95% low end above zero v master and its A/A copy
+            "grybgoofy.GoofyBot 0.10",               // +1.93 (with the new form)
+            "mld.jdc.nano.LittleBlackBook 1.0",      // +1.24 (with the new form)
         };
     }
 }

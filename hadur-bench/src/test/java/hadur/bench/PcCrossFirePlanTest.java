@@ -65,8 +65,9 @@ class PcCrossFirePlanTest {
         assertEquals(16, controls.size());
         for (String c : controls) assertTrue(names.contains(c), "a control is on the panel: " + c);
         String table = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
-        // The seven the PC read held (PR #2996) carry the line since the bank; every other card robot must still not.
-        Set<String> banked = Set.of("sL300.Mozart life", "ary.Help 1.0", "cf.star.Star2 1.23", "cx.micro.Smoke 0.96", "whind.Constitution 0.7.1", "wiki.nano.RaikoNano 1.1", "zeze2.OperatorZeze 1.05");
+        // The seven the PC read held (PR #2996) carry the line since the bank (four more from pc-new-form and Princess from pc-three-fire); every other card robot must still not.
+        Set<String> banked = Set.of("sL300.Mozart life", "ary.Help 1.0", "cf.star.Star2 1.23", "cx.micro.Smoke 0.96", "whind.Constitution 0.7.1", "wiki.nano.RaikoNano 1.1", "zeze2.OperatorZeze 1.05",
+            "amk.ChumbaMini 0.2", "dmp.micro.Aurora 1.41", "rz.GlowBlowMelee 1.4", "stelo.MatchupWS 1.2c", "cx.Princess 1.0");
         for (String n : all) assertEquals(banked.contains(n), table.contains("shd.cross=1 " + n + "\""), "the crossing shield line only on the banked robots: " + n);
     }
 }

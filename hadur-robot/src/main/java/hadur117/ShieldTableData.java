@@ -895,6 +895,19 @@ final class ShieldTableData {
             "dev.kurtw.KurtBot 0.3",         // +14.02
             "demetrix.ForceMajeure 0.75",    // +9.12
             "hadur117.nano.Sanara 0.2",      // +3.20
+            // pc-new-form (BENCH-625, PR #3052): the shield fire of the new form on MogBot, SpaceKees, PatrollerBot and PineappleBot, and of the crossing shield on Aurora, GlowBlowMelee, MatchupWS and ChumbaMini; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "dam.MogBot 2.9",                // +5.50
+            "KiraNL.SpaceKees 0.1",          // +3.25
+            "divineomega.PatrollerBot 1.0",  // +1.92
+            "pi.PineappleBot 1.6",           // +9.88
+            "dmp.micro.Aurora 1.41",         // +3.94
+            "rz.GlowBlowMelee 1.4",          // +2.48
+            "stelo.MatchupWS 1.2c",          // +2.69
+            "amk.ChumbaMini 0.2",            // +2.40
+            // pc-three-fire (BENCH-624, PR #3056) and pc-new-form-screen2 (BENCH-629, PR #3059): the shield fire of the crossing shield on Princess (24 PC seeds at the half turn time, +5.19 v master, low end +2.06, +8.04 v its A/A copy, low end +3.81; live turn time +2.13, not behind) and of the new form on GoofyBot and LittleBlackBook (24 PC seeds at the live turn time)
+            "cx.Princess 1.0",               // +5.19 half, +2.13 live
+            "grybgoofy.GoofyBot 0.10",       // +1.93
+            "mld.jdc.nano.LittleBlackBook 1.0", // +1.24
         };
     }
 
@@ -2669,6 +2682,32 @@ final class ShieldTableData {
             "mov.faim=8,mov.faim-key=2 arthord.MannyPacquiao Delta2", // +2.98
             "mov.faim=8,mov.faim-key=2 elloco.Kabuto 0.2r", // +2.44
             "mov.faim=8,mov.faim-key=2 zyx.nano.EscherichiaColi 1.0", // +1.32
+            // pc-lines-zs (BENCH-624, PR #3044): the reverse prior (mov.rev-prior=8) on seven robots with no config line; 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both.
+            "mov.rev-prior=8 povik.nano.Smilee 0.2.1", // +3.17
+            "mov.rev-prior=8 ary.nano.AceSurf 1.2", // +1.94
+            "mov.rev-prior=8 spinnercat.haiku.Refrigerator 1.1", // +1.78
+            "mov.rev-prior=8 bots.UberBot 1.2c", // +1.13
+            "mov.rev-prior=8 bots.UnterBot 1.0", // +1.02
+            "mov.rev-prior=8 spin.Bugstard 0.012b", // +1.25
+            "mov.rev-prior=8 ruc.nano.Zealot 0.2", // +0.66
+            // pc-new-form (BENCH-625, PR #3052): the new shield form on four robots (shield list, shield fire, `shd.cross=1`, the reference pair off), the close shot and the long stay on two robots already in the shield, and the crossing shield with the shield fire on four more; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 dam.MogBot 2.9", // +5.50
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 KiraNL.SpaceKees 0.1", // +3.25
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.PatrollerBot 1.0", // +1.92
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 pi.PineappleBot 1.6", // +9.88
+            "shd.close-fire=80,shd.stay=2000 sheldor.nano.PointInLineRRAL 1.0.0", // +3.71
+            "shd.close-fire=80,shd.stay=2000 rc.yoda.Yoda 1.0.6c.fix", // +4.41
+            "shd.cross=1 dmp.micro.Aurora 1.41", // +3.94
+            "shd.cross=1 rz.GlowBlowMelee 1.4", // +2.48
+            "shd.cross=1 stelo.MatchupWS 1.2c", // +2.69
+            "shd.cross=1 amk.ChumbaMini 0.2", // +2.40
+            // pc-shield-yield (BENCH-628, PR #3053): the reference pair with the step-aside and the lean switch over Mjolnir's crossing shield (+2.38 v master, low end +0.44; +2.89 v its A/A copy, low end +1.24) and the pair with ported power and the step-aside over Recrimpo's stay line (+1.42, low end +0.29; +2.24, low end +1.01); 24 PC seeds at the live turn time, skips under 60
+            "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1 bvh.mini.Mjolnir 0.3", // +2.38
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,mov.ref-yield=1 tango.Recrimpo 2.51", // +1.42
+            // pc-three-fire (BENCH-624, PR #3056): the crossing shield on Princess with the shield fire of shieldFires(); pc-new-form-screen2 (BENCH-629, PR #3059): the new form on GoofyBot and LittleBlackBook (shield list, shield fire, crossing shield, reference pair off)
+            "shd.cross=1 cx.Princess 1.0", // +5.19 half, +2.13 live
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 grybgoofy.GoofyBot 0.10", // +1.93
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 mld.jdc.nano.LittleBlackBook 1.0", // +1.24
             // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 125,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time with a 512M battle heap, +3.05 (95% low end +0.78) v master and +3.02 (+0.81) v its A/A copy, skips 27.2 a battle. The 250,000 arm read +4.13 but its trees peak near 420 MB, too close to a 512M rumble client; 125,000 peaks near 210 MB.
             "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
         };
