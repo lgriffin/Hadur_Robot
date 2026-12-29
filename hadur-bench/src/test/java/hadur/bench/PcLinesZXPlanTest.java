@@ -17,7 +17,7 @@ class PcLinesZXPlanTest {
     @Test
     @Tag("BENCH-638")
     @DisplayName("pc-lines-zx: three arms, 49 robots x 24 seeds from 4910000, live-match first, per-robot reads v c and v A/A at 99%, a results PR")
-    void linesZwCardIsComplete() throws IOException {
+    void linesZxCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-zx.queue"));
         String arms = Files.readString(Path.of("plans/pc-lines-zx.arms"));
         for (String a : List.of("c", "aa", "rm")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
@@ -32,10 +32,10 @@ class PcLinesZXPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         assertTrue(pr.contains("pc-lines-zx-per-robot-rm-vc.tsv") && pr.contains("pc-lines-zx-per-robot-rm-vaa.tsv"), "results PR lists the line arm");
         assertTrue(pr.contains("pc-lines-zx-hold.md") && pr.contains("pc-lines-zx-hold99.md") && pr.contains("pc-lines-zx-skips.txt"), "both hold tables and the skips");
-        assertTrue(queue.contains("--conf 0.99 --min-lead 1.0") && queue.contains("# Bank rule, fixed here"), "the 99% bar is written on the card");
+        assertTrue(queue.contains("--conf 0.99 --min-lead 1.0") && queue.contains("# Bar to REMOVE a line"), "the 99% bar is written on the card");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}zx.jar"), "prep checks the jar its suffix builds");
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.1zx.jar"), "arms file names the jar prep builds");
-        assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
+        assertTrue(queue.contains("Why it might win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 147"), "the read needs 22 of 24 battles in each of the 147 cells");
         assertTrue(queue.contains("pc-lines-zx-skips.txt") && queue.contains("(limit 60: %s)"), "the read prints skips by arm against the limit of 60");
         List<String> panel = Files.readAllLines(Path.of("panel-lines-zx.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
