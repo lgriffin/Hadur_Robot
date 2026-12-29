@@ -1,5 +1,5 @@
-c | hadur117.Hadur 3.27.2bb | bisect/hadur117.Hadur_3.27.2bb.jar
-aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+c | hadur117.Hadur 3.27.3bb | bisect/hadur117.Hadur_3.27.3bb.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
 bb | kc.mega.BeepBoop 2.0 | opponents/kc.mega.BeepBoop_2.0.jar
-pw | hadur117.Hadur 3.27.2gpw | bisect/hadur117.Hadur_3.27.2gpw.jar
-mo | hadur117.Hadur 3.27.2gmo | bisect/hadur117.Hadur_3.27.2gmo.jar
+pw | hadur117.Hadur 3.27.3gpw | bisect/hadur117.Hadur_3.27.3gpw.jar
+mo | hadur117.Hadur 3.27.3gmo | bisect/hadur117.Hadur_3.27.3gmo.jar
