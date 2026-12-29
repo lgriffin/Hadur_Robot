@@ -860,6 +860,11 @@ final class ShieldTableData {
             "nz.jdc.micro.HedgehogP 1.2",    // +2.51 (95% low end +1.34)
             // pc-yield-dh (BENCH-549, PR #2649): with the 90 / 160 px line in configs(); 24 PC seeds at the live turn time; cloud lock held first
             "jekl.DarkHallow .90.9",         // +1.18 (95% low end +0.03)
+            // pc-yield-open (BENCH-645, PR #3139; results PR #3146): with the 90 / 160 px lines in configs(); 24 PC seeds at the live turn time
+            "tobe.Saturn lambda",            // +5.30 (95% low end +2.05)
+            "simonton.nano.WeekendObsession_S 1.7", // +3.74 (95% low end +1.26)
+            "wiki.mini.BlackDestroyer 0.9.0", // +3.21 (95% low end +1.03)
+            "dft.Virgin 1.25",               // +1.65 (95% low end +0.34)
         };
     }
 
@@ -2726,6 +2731,11 @@ final class ShieldTableData {
             "mov.stop-go-len=1 sheldor.micro.Epeeist 3.7", // +5.63
             // pc-lines-zz (BENCH-644, PR #3138; results PR #3140): stop-and-go with the go length drawn per enemy shot on a robot never fought with stop-and-go; 24 PC seeds at the live turn time, v master / v its A/A copy with the 95% low end: Lechu +1.56 (+1.30) / +1.54 (+1.29). Skips 18 a battle in every arm.
             "mov.stop-go=2,mov.stop-go-len=1 lechu.Lechu 1.1", // +1.56
+            // pc-yield-open (BENCH-645, PR #3139; results PR #3146): the close-range yield at 90 / 160 px on four shield robots (they are on closeYields() too); 24 PC seeds at the live turn time, v master / v its A/A copy with the 95% low end: Saturn +5.30 (+2.05) / +5.50 (+2.83), WeekendObsession_S +3.74 (+1.26) / +2.81 (+0.40), BlackDestroyer +3.21 (+1.03) / +2.75 (+0.82), Virgin +1.65 (+0.34) / +1.59 (+0.26). Skips 16 a battle in every arm.
+            "shd.yield-near=90,shd.yield-back=160 tobe.Saturn lambda", // +5.30
+            "shd.yield-near=90,shd.yield-back=160 simonton.nano.WeekendObsession_S 1.7", // +3.74
+            "shd.yield-near=90,shd.yield-back=160 wiki.mini.BlackDestroyer 0.9.0", // +3.21
+            "shd.yield-near=90,shd.yield-back=160 dft.Virgin 1.25", // +1.65
         };
     }
 }
