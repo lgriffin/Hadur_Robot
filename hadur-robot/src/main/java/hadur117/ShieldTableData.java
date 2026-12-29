@@ -2719,6 +2719,8 @@ final class ShieldTableData {
             "mov.rev-prior=8 com.cohesiva.robocode.ManOwaR 1.0", // +1.07
             // pc-inc-lift (BENCH-637, PR #3085; results PR #3118): the 0.1 power cap lifted while we lead by 20 energy points (POW-32 with the POW-29 floor) over the shipped Incognito lines; 48 PC seeds at the live turn time, +4.54 (95% low end +2.66) v master and +4.05 (+2.06) v its A/A copy, skips 13.6 a battle. The 30-point lift (+2.07, low +0.07 v master; +1.58, -0.52 v copy) and the same lift on Grande 1.8 did not hold.
             "pow.cap-lead=20,pow.lead-slope=0.03,pow.lead-base=0.1 frst.Incognito 1.1", // +4.54
+            // pc-ref-mem (BENCH-635; results PR #3126): the reference aim's tree memory at 250,000 points a tree (REF-34 on the compact tree REF-35) over the shipped DrussGT lines; 48 PC seeds at the live turn time and a 512M heap. +2.60 (95% low end +1.09) v master and +3.40 (+1.40) v its A/A copy. Skips rise to 31.4 a battle v 16.1 and 16.9 (limit 60: PASS). PokerFace 1.9.1 does not hold (+4.18 low +0.72 v master, +1.21 low -3.65 v copy) and gets no line
+            "mov.ref-aim-mem=250000 jk.mega.DrussGT 4.0.0", // +2.60
         };
     }
 }
