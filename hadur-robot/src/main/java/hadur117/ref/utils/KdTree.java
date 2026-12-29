@@ -4,7 +4,6 @@ package hadur117.ref.utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -17,6 +16,11 @@ import java.util.List;
  * <p>A search stores its progress in the nodes, so one tree must not be searched by two callers at once.
  * The entries come back in the heap's array order, not sorted by distance.</p>
  *
+ * <p>REF-35: a point's coordinates are kept once, in its leaf's packed array; a size-limited tree finds its
+ * oldest point through a ring of leaves by point number instead of a list of the points, and a leaf's arrays
+ * hold its points with a little room rather than its whole bucket. The tree's shape, every split and every
+ * search are the same as before; only where the numbers are kept changed.</p>
+ *
  * @param <T> the value stored with each point
  */
 public class KdTree<T> {
@@ -28,10 +32,19 @@ public class KdTree<T> {
     private final KdTree<T> root;
     /** Null at the root. */
     private KdTree<T> parent;
-    /** Root only, and only with a size limit: every point's location, oldest first. */
-    private final LinkedList<double[]> locationStack;
-    /** Root only, with a size limit: every point's value, parallel to {@link #locationStack}. */
-    private final LinkedList<Object> valueStack;
+    /**
+     * REF-35: root only, with a size limit: the leaf that holds each point, by its slot (its number of adds,
+     * modulo the ring's length). The oldest point's slot follows the newest's by the number held.
+     */
+    private KdTree<T>[] leafOf;
+    /** REF-35: root only, with a size limit: the shadow tree's leaf for each slot while one is fed. */
+    private KdTree<T>[] shadowLeafOf;
+    /** REF-35: root only, with a size limit: the slot of the oldest point held. */
+    private int oldestSlot;
+    /** REF-35: root only, with a size limit: the slot the next point takes. */
+    private int nextSlot;
+    /** REF-35: root only, with a size limit: the points the ring holds (every point the tree holds). */
+    private int ringCount;
     /** Root only, with a size limit: points added since the tree was last built from its points. */
     private long addsSinceRebuild;
     /** Root only: the most points kept, or null for no limit. */
@@ -46,16 +59,18 @@ public class KdTree<T> {
     /** REF-20: root only, for tests: rebuilds done in one go since the tree was made. */
     int wholeRebuilds;
 
-    /** A leaf's points; null once the node has split. */
-    private double[][] locations;
     /**
-     * REF-24: a leaf's coordinates once more, point after point in one array in the order of
-     * {@link #locations}, for the search to read: the points themselves lie scattered over the heap, and a
-     * search that visits most leaves spent its time fetching them.
+     * REF-24: a leaf's coordinates, point after point in one array, for the search to read. REF-35: the only
+     * copy of a point's coordinates; its length is the leaf's room times the dimensions, which may be less
+     * than its {@link #capacity}.
      */
     private double[] packed;
-    /** A leaf's values, parallel to {@link #locations}. */
+    /** A leaf's values, in the order of {@link #packed}; null once the node has split (the leaf mark). */
     private Object[] data;
+    /** REF-35: with a size limit, a leaf's point slots, in the order of {@link #packed}; else null. */
+    private int[] slots;
+    /** REF-35: the points a leaf takes before it splits (its bucket), whatever room its arrays have now. */
+    private int capacity;
     /** Points in this node's subtree (in its bucket, for a leaf). */
     private int locationCount;
     private KdTree<T> left;
@@ -80,36 +95,26 @@ public class KdTree<T> {
      * @param dimensions the length of every point
      * @param sizeLimit the most points kept, the oldest evicted first; null for no limit
      */
+    @SuppressWarnings("unchecked")
     public KdTree(int dimensions, Integer sizeLimit) {
         this.dimensions = dimensions;
-        this.locations = new double[BUCKET_SIZE][];
-        this.packed = new double[BUCKET_SIZE * dimensions];
-        this.data = new Object[BUCKET_SIZE];
-        this.locationCount = 0;
-        this.singularity = true;
         this.root = this;
         this.parent = null;
         this.sizeLimit = sizeLimit;
-        this.locationStack = sizeLimit != null ? new LinkedList<>() : null;
-        this.valueStack = sizeLimit != null ? new LinkedList<>() : null;
+        if (sizeLimit != null) {
+            // The tree holds one point over its limit for a moment before the oldest goes.
+            this.leafOf = (KdTree<T>[]) new KdTree[sizeLimit + 2];
+        }
+        this.makeLeaf(BUCKET_SIZE, Math.min(BUCKET_SIZE, sizeLimit != null ? sizeLimit + 1 : BUCKET_SIZE));
     }
 
-    /**
-     * A child made by a split. Its bucket is sized to take all of the parent's points, in
-     * case they all fall on one side.
-     */
-    private KdTree(KdTree<T> parent) {
+    /** A child made by a split, its bucket sized to take all of the parent's points (they may all go one way). */
+    private KdTree(KdTree<T> parent, int room) {
         this.dimensions = parent.dimensions;
-        this.locations = new double[Math.max(BUCKET_SIZE, parent.locationCount)][];
-        this.packed = new double[this.locations.length * this.dimensions];
-        this.data = new Object[Math.max(BUCKET_SIZE, parent.locationCount)];
-        this.locationCount = 0;
-        this.singularity = true;
         this.root = parent.root;
         this.parent = parent;
-        this.locationStack = null;
-        this.valueStack = null;
         this.sizeLimit = null;
+        this.makeLeaf(Math.max(BUCKET_SIZE, parent.locationCount), room);
     }
 
     /**
@@ -118,16 +123,20 @@ public class KdTree<T> {
      */
     private KdTree(KdTree<T> owner, boolean shadowRoot) {
         this.dimensions = owner.dimensions;
-        this.locations = new double[BUCKET_SIZE][];
-        this.packed = new double[BUCKET_SIZE * this.dimensions];
-        this.data = new Object[BUCKET_SIZE];
-        this.locationCount = 0;
-        this.singularity = true;
         this.root = owner;
         this.parent = null;
-        this.locationStack = null;
-        this.valueStack = null;
         this.sizeLimit = null;
+        this.makeLeaf(BUCKET_SIZE, BUCKET_SIZE);
+    }
+
+    /** REF-35: makes this node an empty leaf with the given bucket and room for {@code room} points. */
+    private void makeLeaf(int bucket, int room) {
+        this.capacity = bucket;
+        this.packed = new double[room * this.dimensions];
+        this.data = new Object[room];
+        this.slots = this.root.sizeLimit != null ? new int[room] : null;
+        this.locationCount = 0;
+        this.singularity = true;
     }
 
     /** The number of points held, after any eviction. */
@@ -139,22 +148,28 @@ public class KdTree<T> {
      * Adds a point, splitting full leaves on the way down, and evicts the oldest point if the
      * tree is then over its size limit.
      *
-     * @param location the point; kept by reference, so it must not be changed or reused
+     * @param location the point; its coordinates are copied, so the array may be reused
      * @param value the value returned with the point by a search
      */
-    @SuppressWarnings("unchecked")
     public void addPoint(double[] location, T value) {
-        insert(this, location, value);
-        this.afterAdd(location, value);
+        int slot = -1;
+        if (this.sizeLimit != null) {
+            slot = this.nextSlot;
+            this.nextSlot = slot + 1 == this.leafOf.length ? 0 : slot + 1;
+            this.ringCount++;
+        }
+        insert(this, location, value, slot, this.leafOf);
+        this.afterAdd(location, value, slot);
     }
 
-    /** Puts a point in the tree under {@code top}, splitting full leaves on the way down. */
-    private static <T> void insert(KdTree<T> top, double[] location, T value) {
+    /** Puts a point in the tree under {@code top}, splitting full leaves on the way down; {@code map} learns its leaf. */
+    private static <T> void insert(KdTree<T> top, double[] location, Object value, int slot, KdTree<T>[] map) {
         KdTree<T> cursor = top;
+        int dims = top.dimensions;
         // Walk down to a leaf with room. A full leaf met on the way is split first and
         // then walked through like any internal node.
-        while (cursor.locations == null || cursor.locationCount >= cursor.locations.length) {
-            if (cursor.locations != null) {
+        while (cursor.data == null || cursor.locationCount >= cursor.capacity) {
+            if (cursor.data != null) {
                 // A full leaf: split at the middle of its widest weighted axis.
                 cursor.splitDimension = cursor.findWidestAxis();
                 cursor.splitValue = (cursor.minLimit[cursor.splitDimension]
@@ -176,13 +191,7 @@ public class KdTree<T> {
                 // the left child, which was as full as the parent.
                 if (!(cursor.maxLimit[cursor.splitDimension]
                         - cursor.minLimit[cursor.splitDimension] > 0.0)) {
-                    double[][] newLoc = new double[cursor.locations.length * 2][];
-                    System.arraycopy(cursor.locations, 0, newLoc, 0, cursor.locationCount);
-                    cursor.locations = newLoc;
-                    cursor.packed = Arrays.copyOf(cursor.packed, newLoc.length * cursor.dimensions);
-                    Object[] newData = new Object[newLoc.length];
-                    System.arraycopy(cursor.data, 0, newData, 0, cursor.locationCount);
-                    cursor.data = newData;
+                    cursor.capacity *= 2;
                     break;
                 }
                 // When min and max are adjacent doubles the midpoint can round up to max,
@@ -191,50 +200,77 @@ public class KdTree<T> {
                 if (cursor.splitValue == cursor.maxLimit[cursor.splitDimension]) {
                     cursor.splitValue = cursor.minLimit[cursor.splitDimension];
                 }
-                KdTree<T> newLeft = new KdTree<>(cursor);
-                KdTree<T> newRight = new KdTree<>(cursor);
+                int sd = cursor.splitDimension;
+                double sv = cursor.splitValue;
+                int toRight = 0;
                 for (int i = 0; i < cursor.locationCount; i++) {
-                    double[] oldLoc = cursor.locations[i];
-                    Object oldData = cursor.data[i];
-                    if (oldLoc[cursor.splitDimension] > cursor.splitValue) {
-                        newRight.locations[newRight.locationCount] = oldLoc;
-                        newRight.pack(newRight.locationCount, oldLoc);
-                        newRight.data[newRight.locationCount] = oldData;
-                        newRight.locationCount++;
-                        newRight.extendBounds(oldLoc);
-                    } else {
-                        newLeft.locations[newLeft.locationCount] = oldLoc;
-                        newLeft.pack(newLeft.locationCount, oldLoc);
-                        newLeft.data[newLeft.locationCount] = oldData;
-                        newLeft.locationCount++;
-                        newLeft.extendBounds(oldLoc);
+                    if (cursor.packed[i * dims + sd] > sv) toRight++;
+                }
+                int toLeft = cursor.locationCount - toRight;
+                // REF-35: each child gets room for what it takes now and one more (the point on its way).
+                KdTree<T> newLeft = new KdTree<>(cursor, toLeft + 1);
+                KdTree<T> newRight = new KdTree<>(cursor, toRight + 1);
+                for (int i = 0; i < cursor.locationCount; i++) {
+                    int off = i * dims;
+                    KdTree<T> to = cursor.packed[off + sd] > sv ? newRight : newLeft;
+                    int j = to.locationCount;
+                    System.arraycopy(cursor.packed, off, to.packed, j * dims, dims);
+                    to.data[j] = cursor.data[i];
+                    if (map != null) {
+                        to.slots[j] = cursor.slots[i];
+                        map[cursor.slots[i]] = to;
                     }
+                    to.locationCount++;
+                    to.extendBounds(cursor.packed, off);
                 }
                 cursor.left = newLeft;
                 cursor.right = newRight;
-                cursor.locations = null;
                 cursor.packed = null;
                 cursor.data = null;
+                cursor.slots = null;
             }
             // An internal node counts and bounds the new point, then passes it down.
             cursor.locationCount++;
-            cursor.extendBounds(location);
+            cursor.extendBounds(location, 0);
             cursor = location[cursor.splitDimension] > cursor.splitValue
                     ? cursor.right : cursor.left;
         }
-        cursor.locations[cursor.locationCount] = location;
-        cursor.pack(cursor.locationCount, location);
-        cursor.data[cursor.locationCount] = value;
+        int j = cursor.locationCount;
+        if (j == cursor.data.length) cursor.grow();
+        System.arraycopy(location, 0, cursor.packed, j * dims, dims);
+        cursor.data[j] = value;
+        if (map != null) {
+            cursor.slots[j] = slot;
+            map[slot] = cursor;
+        }
         cursor.locationCount++;
-        cursor.extendBounds(location);
+        cursor.extendBounds(location, 0);
+    }
+
+    /** REF-35: more room in a full leaf's arrays, half as much again and at least four, never past its bucket. */
+    private void grow() {
+        int room = this.data.length;
+        int more = Math.min(Math.max(this.capacity, room + 1), Math.max(room + 4, room + (room >> 1)));
+        this.packed = Arrays.copyOf(this.packed, more * this.dimensions);
+        this.data = Arrays.copyOf(this.data, more);
+        if (this.slots != null) this.slots = Arrays.copyOf(this.slots, more);
+    }
+
+    /** REF-35: less room in a leaf whose points fell to a quarter of it, keeping a little to grow into. */
+    private void shrinkIfSparse() {
+        int room = this.data.length;
+        if (room <= 8 || this.locationCount > room / 4) return;
+        int less = Math.max(4, this.locationCount * 2);
+        this.packed = Arrays.copyOf(this.packed, less * this.dimensions);
+        this.data = Arrays.copyOf(this.data, less);
+        if (this.slots != null) this.slots = Arrays.copyOf(this.slots, less);
     }
 
     /** The size limit's work after an add: eviction (RES-2), the shadow tree and the rebuild (REF-20). */
-    private void afterAdd(double[] location, T value) {
+    @SuppressWarnings("unchecked")
+    private void afterAdd(double[] location, T value, int slot) {
         // RES-2: over the limit, the oldest point goes.
         if (this.sizeLimit != null) {
-            this.locationStack.add(location);
-            this.valueStack.add(value);
             if (this.locationCount > this.sizeLimit) {
                 this.removeOld();
             }
@@ -249,14 +285,15 @@ public class KdTree<T> {
             if (!this.oneShotRebuild && adds > every - this.sizeLimit) {
                 if (adds == every - this.sizeLimit + 1) {
                     this.shadow = new KdTree<>(this, true);
+                    this.shadowLeafOf = (KdTree<T>[]) new KdTree[this.leafOf.length];
                 }
                 if (this.shadow != null) {
-                    insert(this.shadow, location, value);
+                    insert(this.shadow, location, value, slot, this.shadowLeafOf);
                 }
             }
             if (adds >= every) {
                 if (this.shadow != null && this.shadow.locationCount == this.locationCount
-                        && this.locationCount == this.locationStack.size()) {
+                        && this.locationCount == this.ringCount) {
                     this.adoptShadow();
                 } else {
                     this.rebuild();
@@ -269,9 +306,10 @@ public class KdTree<T> {
     private void adoptShadow() {
         KdTree<T> s = this.shadow;
         this.shadow = null;
-        this.locations = s.locations;
         this.packed = s.packed;
         this.data = s.data;
+        this.slots = s.slots;
+        this.capacity = s.capacity;
         this.locationCount = s.locationCount;
         this.left = s.left;
         this.right = s.right;
@@ -283,6 +321,13 @@ public class KdTree<T> {
         this.status = null;
         if (this.left != null) this.left.parent = this;
         if (this.right != null) this.right.parent = this;
+        // REF-35: the shadow's leaf ring becomes the tree's; a shadow that is still one leaf is now this node.
+        KdTree<T>[] map = this.shadowLeafOf;
+        this.shadowLeafOf = null;
+        if (this.data != null) {
+            for (int i = 0; i < this.locationCount; i++) map[this.slots[i]] = this;
+        }
+        this.leafOf = map;
         this.addsSinceRebuild = 0;
     }
 
@@ -306,26 +351,42 @@ public class KdTree<T> {
     private void rebuild() {
         this.wholeRebuilds++;
         this.shadow = null;
-        List<double[]> locs = new ArrayList<>(this.locationStack);
-        List<Object> vals = new ArrayList<>(this.valueStack);
-        this.locationStack.clear();
-        this.valueStack.clear();
-        this.locations = new double[BUCKET_SIZE][];
-        this.packed = new double[BUCKET_SIZE * this.dimensions];
-        this.data = new Object[BUCKET_SIZE];
-        this.locationCount = 0;
+        this.shadowLeafOf = null;
+        int n = this.ringCount;
+        double[][] locs = new double[n][];
+        Object[] vals = new Object[n];
+        int slot = this.oldestSlot;
+        for (int i = 0; i < n; i++) {
+            KdTree<T> leaf = this.leafOf[slot];
+            int at = leaf.indexOf(slot);
+            locs[i] = Arrays.copyOfRange(leaf.packed, at * this.dimensions, (at + 1) * this.dimensions);
+            vals[i] = leaf.data[at];
+            slot = slot + 1 == this.leafOf.length ? 0 : slot + 1;
+        }
+        Arrays.fill(this.leafOf, null);
+        this.oldestSlot = 0;
+        this.nextSlot = 0;
+        this.ringCount = 0;
         this.left = null;
         this.right = null;
         this.minLimit = null;
         this.maxLimit = null;
-        this.singularity = true;
         this.status = null;
+        this.makeLeaf(BUCKET_SIZE, BUCKET_SIZE);
         // Re-adding counts no adds toward the next rebuild.
         this.addsSinceRebuild = Long.MIN_VALUE;
-        for (int i = 0; i < locs.size(); i++) {
-            this.addPoint(locs.get(i), (T) vals.get(i));
+        for (int i = 0; i < n; i++) {
+            this.addPoint(locs[i], (T) vals[i]);
         }
         this.addsSinceRebuild = 0;
+    }
+
+    /** REF-35: where the point in {@code slot} sits in this leaf's arrays, or -1. */
+    private int indexOf(int slot) {
+        for (int i = 0; i < this.locationCount; i++) {
+            if (this.slots[i] == slot) return i;
+        }
+        return -1;
     }
 
     /**
@@ -337,10 +398,11 @@ public class KdTree<T> {
     void describe(StringBuilder out) {
         out.append('[').append(this.locationCount).append(' ').append(this.singularity).append(' ')
             .append(Arrays.toString(this.minLimit)).append(Arrays.toString(this.maxLimit));
-        if (this.locations != null) {
-            out.append(" leaf ").append(this.locations.length);
+        if (this.data != null) {
+            out.append(" leaf ").append(this.capacity);
             for (int i = 0; i < this.locationCount; i++) {
-                out.append(' ').append(this.data[i]).append(Arrays.toString(this.locations[i]));
+                out.append(' ').append(this.data[i]).append(Arrays.toString(
+                    Arrays.copyOfRange(this.packed, i * this.dimensions, (i + 1) * this.dimensions)));
             }
         } else {
             out.append(" split ").append(this.splitDimension).append(' ')
@@ -362,28 +424,29 @@ public class KdTree<T> {
     }
 
     /**
-     * Grows this node's bounding box to take {@code location}, and clears
+     * Grows this node's bounding box to take the point at {@code off} of {@code src}, and clears
      * {@link #singularity} once two different locations have been seen. A NaN coordinate
      * makes that axis's bounds NaN, which {@link #findWidestAxis()} then reads as no width.
      */
-    private void extendBounds(double[] location) {
+    private void extendBounds(double[] src, int off) {
         if (this.minLimit == null) {
             this.minLimit = new double[this.dimensions];
-            System.arraycopy(location, 0, this.minLimit, 0, this.dimensions);
+            System.arraycopy(src, off, this.minLimit, 0, this.dimensions);
             this.maxLimit = new double[this.dimensions];
-            System.arraycopy(location, 0, this.maxLimit, 0, this.dimensions);
+            System.arraycopy(src, off, this.maxLimit, 0, this.dimensions);
             return;
         }
         for (int i = 0; i < this.dimensions; i++) {
-            if (Double.isNaN(location[i])) {
+            double v = src[off + i];
+            if (Double.isNaN(v)) {
                 this.minLimit[i] = Double.NaN;
                 this.maxLimit[i] = Double.NaN;
                 this.singularity = false;
-            } else if (this.minLimit[i] > location[i]) {
-                this.minLimit[i] = location[i];
+            } else if (this.minLimit[i] > v) {
+                this.minLimit[i] = v;
                 this.singularity = false;
-            } else if (this.maxLimit[i] < location[i]) {
-                this.maxLimit[i] = location[i];
+            } else if (this.maxLimit[i] < v) {
+                this.maxLimit[i] = v;
                 this.singularity = false;
             }
         }
@@ -409,42 +472,29 @@ public class KdTree<T> {
     }
 
     /**
-     * Evicts the oldest point (RES-2): follows it down by the same split rule
-     * {@link #addPoint} used, removes it from its leaf by array identity, and takes one off
-     * the count of every node above. Bounds are left as they are (see {@link #minLimit}).
+     * Evicts the oldest point (RES-2): REF-35 finds its leaf through the ring, removes it there, and takes
+     * one off the count of every node above. Bounds are left as they are (see {@link #minLimit}).
      */
     private void removeOld() {
-        double[] location = this.locationStack.removeFirst();
-        this.valueStack.removeFirst();
-        KdTree<T> cursor = this;
-        while (cursor.locations == null) {
-            cursor = location[cursor.splitDimension] > cursor.splitValue
-                    ? cursor.right : cursor.left;
+        int slot = this.oldestSlot;
+        this.oldestSlot = slot + 1 == this.leafOf.length ? 0 : slot + 1;
+        this.ringCount--;
+        KdTree<T> cursor = this.leafOf[slot];
+        this.leafOf[slot] = null;
+        int i = cursor.indexOf(slot);
+        int dims = this.dimensions;
+        // Close the gap so the bucket stays packed from index 0.
+        System.arraycopy(cursor.packed, (i + 1) * dims, cursor.packed, i * dims,
+                (cursor.locationCount - i - 1) * dims);
+        System.arraycopy(cursor.data, i + 1, cursor.data, i, cursor.locationCount - i - 1);
+        System.arraycopy(cursor.slots, i + 1, cursor.slots, i, cursor.locationCount - i - 1);
+        cursor.data[cursor.locationCount - 1] = null;
+        cursor.locationCount--;
+        cursor.shrinkIfSparse();
+        while (cursor.parent != null) {
+            cursor = cursor.parent;
+            cursor.locationCount--;
         }
-        for (int i = 0; i < cursor.locationCount; i++) {
-            if (cursor.locations[i] == location) {
-                // Close the gap so the bucket stays packed from index 0.
-                System.arraycopy(cursor.locations, i + 1, cursor.locations, i,
-                        cursor.locationCount - i - 1);
-                cursor.locations[cursor.locationCount - 1] = null;
-                System.arraycopy(cursor.packed, (i + 1) * cursor.dimensions, cursor.packed,
-                        i * cursor.dimensions, (cursor.locationCount - i - 1) * cursor.dimensions);
-                System.arraycopy(cursor.data, i + 1, cursor.data, i,
-                        cursor.locationCount - i - 1);
-                cursor.data[cursor.locationCount - 1] = null;
-                cursor.locationCount--;
-                while (cursor.parent != null) {
-                    cursor = cursor.parent;
-                    cursor.locationCount--;
-                }
-                return;
-            }
-        }
-    }
-
-    /** REF-24: writes {@code location} as this leaf's point {@code index} in {@link #packed}. */
-    private void pack(int index, double[] location) {
-        System.arraycopy(location, 0, this.packed, index * this.dimensions, this.dimensions);
     }
 
     /**
@@ -555,11 +605,11 @@ public class KdTree<T> {
                 continue;
             }
             // A leaf just reached: scan its bucket, then back up.
-            if (cursor.status == Status.NONE && cursor.locations != null) {
+            if (cursor.status == Status.NONE && cursor.data != null) {
                 if (cursor.locationCount > 0) {
                     if (cursor.singularity) {
                         // Every point here is at the same location: one distance serves all.
-                        double dist = root.pointDist(cursor.locations[0], location);
+                        double dist = packedDist(cursor.packed, 0, location);
                         if (dist <= range) {
                             for (int i = 0; i < cursor.locationCount; i++) {
                                 resultHeap.addValue(dist, cursor.data[i]);
@@ -569,7 +619,8 @@ public class KdTree<T> {
                         for (int i = 0; i < cursor.locationCount; i++) {
                             double dist = fromPacked
                                     ? packedDist(cursor.packed, i * cursor.dimensions, location)
-                                    : root.pointDist(cursor.locations[i], location);
+                                    : root.pointDist(Arrays.copyOfRange(cursor.packed, i * cursor.dimensions,
+                                        (i + 1) * cursor.dimensions), location);
                             resultHeap.addValue(dist, cursor.data[i]);
                         }
                     }
