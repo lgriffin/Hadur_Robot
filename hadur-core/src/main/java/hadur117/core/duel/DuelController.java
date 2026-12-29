@@ -561,6 +561,7 @@ public final class DuelController {
             powerCap = Double.NaN;
             hardPower = Double.NaN;
             leadSlope = Double.NaN;
+            richPower = Double.NaN;
             idleLine = 0;
             baitOn = false;
             powerBand = null;
@@ -1128,6 +1129,14 @@ public final class DuelController {
         // over the enemy, never past the least power that kills nor a POW-18 cap.
         if (!Double.isNaN(leadSlope) && duelLike()) {
             double floor = PowerPolicy.leadFloor(leadBase, leadSlope, in.energy(), e.energy());
+            if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
+            if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
+            bulletPower = Math.max(bulletPower, floor);
+        }
+        // POW-34: while the enemy still holds the configured energy, the shot is never under the rich floor (never past
+        // the least power that kills nor a POW-18 cap): what it holds is what our hits can still take.
+        if (!Double.isNaN(richPower) && duelLike() && e.energy() >= richEnergy) {
+            double floor = richPower;
             if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
             bulletPower = Math.max(bulletPower, floor);
@@ -1722,6 +1731,9 @@ public final class DuelController {
     /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
     private double leadSlope = Double.NaN;
     private double leadBase = 0.1;
+    /** POW-34: the floor while the enemy holds {@link #richEnergy} (NaN: off) and its energy threshold. */
+    private double richPower = Double.NaN;
+    private double richEnergy = 50;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
     /** GUN-45: our energy above which the bait shoots at the spend power (off when 0). */
@@ -2551,6 +2563,8 @@ public final class DuelController {
         hardPower = duelOnly(stackList.hardFire(name), enemiesTotal) ? HARD_POWER : Double.NaN;
         leadSlope = Double.NaN;
         leadBase = 0.1;
+        richPower = Double.NaN;
+        richEnergy = 50;
         idleLine = 0;
         idlePower = 1.5;
         baitOn = false;
@@ -2708,6 +2722,8 @@ public final class DuelController {
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         leadSlope = c.get(Knob.POW_LEAD_SLOPE, leadSlope);
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
+        richPower = c.get(Knob.POW_RICH, richPower);
+        richEnergy = c.get(Knob.POW_RICH_ENERGY, richEnergy);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
         baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;

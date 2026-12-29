@@ -109,6 +109,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.cross-early` | 0 or 1 | SHIELD-50: with the crossing shield, fire each crossing at the first tick that has one, never waiting for a more forgiving one (off) | none |
 | Shield mode | `shd.cross-pick` | 1 to 4, whole | SHIELD-51: with the crossing shield, trust this head-on guess with no offset until two enemy bullets agree on one (off) | none |
 | Shield mode | `shd.edge` | 0 to 7.5 | SHIELD-52: with no shield plan under the half-diagonal contact bound, plan again up to where the bullet line enters the body box, this many px short of it (off) | none |
+| Power | `pow.rich-power`, `pow.rich-energy` | 0.1 to 3, 0 to 100 | POW-34: while the enemy holds this much energy (default 50) the main gun fires at least this power (off) | none |
 | Shield mode | `shd.close-fire` | 50 to 250 | SHIELD-53: with no shield plan and the enemy inside this many px, lift the hold and fire the main gun's shot (off) | none |
 | Shield mode | `shd.wild-exit` | 1 to 10 | SHIELD-54: with the crossing shield, leave shield mode for the battle once this many rounds were left on wild hits (off) | none |
 | Shield mode | `shd.late-exit` | 2 to 100 | SHIELD-55: with the crossing shield, leave shield mode for the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off) | none |

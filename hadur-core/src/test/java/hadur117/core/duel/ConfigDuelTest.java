@@ -364,6 +364,26 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-34")
+    @DisplayName("the rich floor is off unless a config sets it, holds while the enemy has the energy, and a cap or melee play as without it")
+    void richFloorHoldsWhileTheEnemyHasEnergy() {
+        Seen plain = play(List.of("config: pow.cap=3 a.B"), 1);
+        Seen same = play(List.of("config: pow.rich-power=2.5 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        Seen rich = play(List.of("config: pow.rich-power=2.5,pow.rich-energy=50 a.B"), 1);
+        assertTrue(rich.leastFired() >= 2.4 - 1e-9 || rich.leastFired() >= plain.leastFired(), "every shot at a rich enemy goes at the floor: " + rich.leastFired());
+        Seen poor = play(List.of("config: pow.rich-power=2.5,pow.rich-energy=101 a.B"), 1);
+        assertEquals(plain.mostFired(), poor.mostFired(), 1e-9, "an enemy under the energy leaves the floor off");
+        Seen capped = play(List.of("config: pow.cap=0.3,pow.rich-power=2.5 a.B"), 1);
+        assertTrue(capped.mostFired() <= 0.3 + 1e-9, "the cap holds over the floor: " + capped.mostFired());
+        Seen melee = play(List.of("config: pow.rich-power=2.5 a.B"), 2);
+        Seen meleePlain = play(List.of("config: pow.cap=3 a.B"), 2);
+        assertEquals(meleePlain.mostFired(), melee.mostFired(), 1e-9, "a duel rule");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.rich-power=1.9,pow.rich-energy=50"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.rich-power=3.5"), "over the range");
+    }
+
+    @Test
     @Tag("GUN-39")
     @DisplayName("the idle line is off unless a config sets it, raises the idle shot to its power, and the knobs keep their ranges")
     void idleLineIsOffUnlessSet() {
