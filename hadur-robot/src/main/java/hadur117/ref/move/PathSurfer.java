@@ -96,7 +96,11 @@ public class PathSurfer {
     // search for the best movement plan
     Node root = new Node();
     Node best = root.search(Double.POSITIVE_INFINITY);
-    best = farHeavyPick(root, best);
+    try {
+      best = farHeavyPick(root, best);
+    } catch (RuntimeException e) {  // REF-36 must never stop the drive: keep the plain choice
+      bot.out.println("RFH,error," + bot.getRoundNum() + "," + bot.getTime() + "," + e);
+    }
     Simulation s = best.s;
     clearState();
 
@@ -340,7 +344,9 @@ public class PathSurfer {
     }
 
     public Node search(double bestDanger) {
-      addChildren();
+      if (children.isEmpty()) {  // REF-36 searches a first move twice: build its children once
+        addChildren();
+      }
       if (children.isEmpty()) {
         return this;
       }
