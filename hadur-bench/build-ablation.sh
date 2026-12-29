@@ -285,6 +285,7 @@
 #   sdmg400  SHIELD-11's battle exit after 400 enemy bullet damage, not 150 (gap-to-2nd shield read:
 #         listed robots leak ~150 by mid-battle, then the surf takes 3-5x more). Suffix s4.
 #   sdmgoff  SHIELD-11's damage exit never fires (the silent exit and the budget stay). Suffix s0.
+#   cfgdrop    the robots named in the file $CONFIG_DROP (one per line) lose every config line of ShieldTableData.configs(); other tables stay. Suffix cfd, or $CONFIG_SUFFIX.
 #   slistdrop  the robots named in the file $SHIELD_DROP (one per line, or a pick TSV) leave the shield
 #         list, so Hadur surfs them (the gap-to-2nd re-pick, docs/bench/gap-to-2nd.md). Suffix md.
 #   slistadd  the robots named in the file $SHIELD_ADD (one per line, or a pick TSV) join the shield
@@ -994,6 +995,22 @@ for n in names:
     s=s.replace(found[0],"")
 open(p,"w").write(s)' "$listdata" "$SHIELD_DROP" || exit 2
             version="${version}md" ;;
+        cfgdrop)
+            # Old-lines audit: every config line (ShieldTableData.configs()) of the robots named one per line in
+            # $CONFIG_DROP is removed, so the robot plays as if it had no line. Other tables are left alone.
+            [[ -n "${CONFIG_DROP:-}" && -f "$CONFIG_DROP" ]] || { echo "cfgdrop needs CONFIG_DROP=<file>" >&2; exit 2; }
+            python3 -c 'import sys,re
+p,f=sys.argv[1:]
+names=[l.split("\t")[0].strip() for l in open(f) if l.strip() and not l.startswith("#")]
+s=open(p).read()
+a=s.index("static String[] configs()"); b=s.index("        };", a)
+body=s[a:b]
+for n in names:
+    pat=re.compile(r"^            \"[^\" ]+ %s\",[^\n]*\n" % re.escape(n), re.M)
+    if not pat.search(body): sys.exit("cfgdrop: %s has no config line" % n)
+    body=pat.sub("", body)
+open(p,"w").write(s[:a]+body+s[b:])' "$tabledata" "$CONFIG_DROP" || exit 2
+            version="${version}${CONFIG_SUFFIX:-cfd}" ;;
         slistadd)
             # Mode table v1 (docs/plan-shield-quality.md): the robots named one per line in the file
             # $SHIELD_ADD (a pick TSV's first column; blank lines and # lines skipped) join the shield list.
@@ -1762,7 +1779,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 
