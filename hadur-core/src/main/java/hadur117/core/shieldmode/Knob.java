@@ -196,6 +196,8 @@ public enum Knob {
     MOV_DRIVE_THROUGH("mov.drive-through", 0, 1, true),
     /** POISON-3: stop-and-go times its reverse crawl from the enemy's measured lateness (needs {@link #MOV_STOP_GO}). */
     MOV_STOP_GO_ADAPT("mov.stop-go-adapt", 0, 1, true),
+    /** POISON-5: stop-and-go runs each go for a length drawn per enemy shot (needs {@link #MOV_STOP_GO} or a stop-and-go list entry). */
+    MOV_STOP_GO_LEN("mov.stop-go-len", 0, 1, true),
     /** RAM-22: the rammer escape also tries arcs turning this many radians a tick either way (off when not set). */
     MOV_RAM_ARC("mov.ram-arc", 0.02, 0.15, false),
     /** RAM-28: the rammer escape swerves to the other side of the charger's bearing this many ticks before its gun is cool (0: on the cool tick); not set is off. */

@@ -133,4 +133,35 @@ class StopAndGoTest {
         plain.initRound();
         assertEquals(0, plain.lateness());
     }
+
+    @Test
+    @Tag("POISON-5")
+    @DisplayName("go lengths: each enemy shot draws how many ticks the go runs; off, every go runs in full")
+    void goLengths() {
+        RobotState me = state(400, 100, Math.PI / 2, 0);
+        // Off: the go lasts while there is time to brake (heat 1.5 falls 0.1 a tick).
+        StopAndGo full = new StopAndGo(FIELD, StopAndGo.PREFIRE_TICKS);
+        full.initRound();
+        int fullGo = goTicks(full, me, 10);
+        assertTrue(fullGo > 5, "a full go: " + fullGo);
+        // On: over many shots every length in the table comes up, none longer than the full go.
+        StopAndGo varied = new StopAndGo(FIELD, StopAndGo.PREFIRE_TICKS);
+        varied.setGoLengths(true);
+        varied.initRound();
+        java.util.Set<Integer> seen = new java.util.TreeSet<>();
+        for (int shot = 0; shot < 60; shot++) seen.add(goTicks(varied, me, 10 + 20L * shot));
+        assertEquals(java.util.Set.of(0, 3, 5, fullGo), seen);
+        // Off again: back to the full go.
+        varied.setGoLengths(false);
+        assertEquals(fullGo, goTicks(varied, me, 5000));
+    }
+
+    /** The GO ticks after a shot detected at {@code shot}, the enemy's heat falling from 1.5 by 0.1 a tick. */
+    private static int goTicks(StopAndGo s, RobotState me, long shot) {
+        int go = 0;
+        for (int k = 0; k < 15; k++) {
+            if (s.move(BotOrders.builder(), me, ENEMY, 1.5 - 0.1 * k, 0.1, shot) == StopAndGo.Phase.GO) go++;
+        }
+        return go;
+    }
 }
