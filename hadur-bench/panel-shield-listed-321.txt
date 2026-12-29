@@ -327,3 +327,5 @@ dam.MogBot 2.9 | pc-new-form | dam.MogBot_2.9.jar
 KiraNL.SpaceKees 0.1 | pc-new-form | KiraNL.SpaceKees_0.1.jar
 divineomega.PatrollerBot 1.0 | pc-new-form | divineomega.PatrollerBot_1.0.jar
 pi.PineappleBot 1.6 | pc-new-form | pi.PineappleBot_1.6.jar
+grybgoofy.GoofyBot 0.10 | pc-new-form-screen2 | grybgoofy.GoofyBot_0.10.jar
+mld.jdc.nano.LittleBlackBook 1.0 | pc-new-form-screen2 | mld.jdc.nano.LittleBlackBook_1.0.jar
