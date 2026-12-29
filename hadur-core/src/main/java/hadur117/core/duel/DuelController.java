@@ -561,6 +561,8 @@ public final class DuelController {
             powerCap = Double.NaN;
             hardPower = Double.NaN;
             leadSlope = Double.NaN;
+            richPower = Double.NaN;
+            richEnergy = 50;
             idleLine = 0;
             baitOn = false;
             powerBand = null;
@@ -1132,6 +1134,9 @@ public final class DuelController {
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
             bulletPower = Math.max(bulletPower, floor);
         }
+        // POW-34: while the enemy still holds the configured energy, the shot is never under the rich floor (never past
+        // the least power that kills nor a POW-18 cap): what it holds is what our hits can still take.
+        bulletPower = richFloor(bulletPower, in.energy(), e.energy(), killPower);
         // GUN-43: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
         // least power that kills nor a POW-18 cap); the aim below then fires at the line.
         if (idleLine > 0 && duelLike() && idleNow(time)) {
@@ -1155,6 +1160,8 @@ public final class DuelController {
                 bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
             }
         }
+        // POW-34: a POW-20 band may scale the shot back down: the rich floor stands over it.
+        bulletPower = richFloor(bulletPower, in.energy(), e.energy(), killPower);
         // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
@@ -1722,6 +1729,25 @@ public final class DuelController {
     /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
     private double leadSlope = Double.NaN;
     private double leadBase = 0.1;
+    /**
+     * POW-34: the shot raised to the rich floor while the enemy holds {@link #richEnergy} (never past the least power
+     * that kills, a POW-18 cap, or the POW-33 light-opener cap while that holds).
+     */
+    private double richFloor(double power, double ownEnergy, double enemyEnergy, double killPower) {
+        if (Double.isNaN(richPower) || !duelLike() || enemyEnergy < richEnergy) return power;
+        double floor = richPower;
+        if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
+        if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
+        if (!Double.isNaN(loCap) && openShots >= 3 && openSum < 3 * LIGHT_OPENER
+                && !(!Double.isNaN(loLead) && ownEnergy - enemyEnergy >= loLead)) {
+            floor = Math.min(floor, loCap);
+        }
+        return Math.max(power, floor);
+    }
+
+    /** POW-34: the floor while the enemy holds {@link #richEnergy} (NaN: off) and its energy threshold. */
+    private double richPower = Double.NaN;
+    private double richEnergy = 50;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
     /** GUN-45: our energy above which the bait shoots at the spend power (off when 0). */
@@ -2551,6 +2577,8 @@ public final class DuelController {
         hardPower = duelOnly(stackList.hardFire(name), enemiesTotal) ? HARD_POWER : Double.NaN;
         leadSlope = Double.NaN;
         leadBase = 0.1;
+        richPower = Double.NaN;
+        richEnergy = 50;
         idleLine = 0;
         idlePower = 1.5;
         baitOn = false;
@@ -2708,6 +2736,8 @@ public final class DuelController {
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         leadSlope = c.get(Knob.POW_LEAD_SLOPE, leadSlope);
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
+        richPower = c.get(Knob.POW_RICH, richPower);
+        richEnergy = c.get(Knob.POW_RICH_ENERGY, richEnergy);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
         baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
