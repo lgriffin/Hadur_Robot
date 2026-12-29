@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): 61 robots between 95 and 97 carry a line that is not a reference-mover line and were in no pair run. The aim pair laid over them at 4 seeds leads on twelve and loses 4 to 20 on nineteen (their own line is worth more than the pair), so it is a per-robot line. The twelve leaders rerun on 12 fresh seeds; nine hold v master and v its A/A copy (cloud, share points, 90% low ends): Tyr +4.22 (+3.34) / +3.62 (+2.76); AngularMirrorC +3.79 (+1.75) / +1.67 (+0.25); EnderRobot +3.02 (+2.21) / +2.50 (+1.85); Cthulhu +2.42 (+1.42) / +3.00 (+1.96); Phoenix 1.0 +2.17 (+1.66) / +1.82 (+1.18); Nicator +2.11 (+1.22) / +2.34 (+1.60); BoxCar +1.75 (+0.45) / +1.15 (+0.24); Malacka +1.37 (+0.53) / +1.71 (+0.91); ProjectNano +0.99 (+0.55) / +1.08 (+0.83). A line is banked only where it holds v c and v aa on the PC.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with no reference-mover line on the nine robots yet):

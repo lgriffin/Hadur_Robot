@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): DrussGT copies our shot power, so a cap of 0.1 keeps its replies tiny, and the reference pair is the system that takes least from learner guns; on R5 the same line holds on cloud reruns and lifting the cap there loses 26.6. Cloud, 12 seeds from 2456001: pair +12.87 (90% low +9.45) v c and +11.97 (+9.40) v aa; pair with the cap +18.68 (+15.99) and +17.77 (+15.60), 12 of 12 seeds up on all four, share 72.3 v 53.6. The cloud cap arm skipped 166 turns a battle at a pinned turn time, so the PC read at the live turn time is the test; the scan stops on 60 skipped turns a battle over all arms, and on 60 over the last 8 battles of the cap arm alone; the read refuses a run with fewer than 23 of 24 battles on any arm. A line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:

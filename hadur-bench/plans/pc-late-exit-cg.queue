@@ -6,7 +6,7 @@
 #
 # Pass rule, fixed before any PC battle: (1) the collapse shows on this machine: master's mean share on the half leg is at least 10 points under its live-leg mean (pc-late-exit-cg-levels.txt); (2) on the half leg the line beats c and aa with the 95% low end above 0 on both; (3) on the live leg the line is not below c or aa with the whole 95% interval under 0. The intervals are those of the hold tables (pc-late-exit-cg-half-hold.md, pc-late-exit-cg-live-hold.md: mean and 95% low end of the paired per-seed differences against c and against aa; the high end is the mean plus the same distance). If (1) fails the card says only that this machine does not reproduce the tight clock, and nothing is banked.
 # Count rule: the read stops, and no results PR opens, unless each of the 3 arm cells of each leg has at least 22 of its 24 battles finished.
-# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the half leg, so no leg has a skips rule. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the half leg, so no leg has a skips rule. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master without this line yet):

@@ -9,7 +9,7 @@
 # Size: 248 live-match + 1472 stage 1 + up to 1920 stage 2 = up to 3640 battles. At the pc-lines-zs rate (4,872 battles in 7 to 8 hours, about 650 an hour) that is 5.6 hours; the pair robots (Samekh, WaveSurferPG) are the slowest and the cut is at stage 2, which has at most 1920 battles, so the card stays near 6 hours.
 # Runs after pc-lines-zs (its robots, 227 with no config line and nine direct, include none of these ten: checked against panel-lines-zs.txt and panel-lines-zs-direct.txt, and its arm is the reverse prior, which is not in this card).
 # Why it should win: ledger rows show a rival ahead on each of these robots (Saguaro v master on fresh seeds: Geomancy +6.9, Festis, Cinnamon, NaN, Mirror, OldManXP, Mimic, Swim, Samekh, WaveSurferPG), and the pair, planner, cover, peak-k and pass switches held on older robots of the same kind (gun.peak-k on PulsarMax and Roborio, cover on Raven, Tomcat and Nene, pass on AdvancedEFD, the planner on Electron) while each of these ten has had only some of them read.
-# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the switch arms or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the switch arms or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master without these lines yet):

@@ -6,7 +6,7 @@
 # Skip limit: a capped battle is twice as long as any other, so this arm is held to 150 skipped turns a battle (about 0.5 in 1,000 turns) and the controls to the usual 60; the read refuses a finished run whose arms average over those limits, and the results carry skipped turns beside the score. A line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 16 control battles, 150+ over the last 8 battles of the cap arm, or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 16 control battles, 150+ over the last 8 battles of the cap arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the tree rebuild):

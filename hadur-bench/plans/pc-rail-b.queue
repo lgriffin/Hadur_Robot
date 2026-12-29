@@ -10,7 +10,7 @@
 # Work dir work/pc-railb-run2 is new (a resume of an older dir would reuse its finished battles); b02-b12 are also paired against b01, the steady-orbit control, which is the comparison that isolates the draw.
 # Read the paired reports (arm_pair.py) for picks: the per-robot table compares unpaired means, and the gate does not read the aa control band (Qodo, PR 1367); the research box's gate fix replaces both once merged.
 #
-# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Leigh starts it after pc-rail:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-rail-b

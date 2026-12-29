@@ -4,7 +4,7 @@
 # Skip limits: the master arms carry the capped battles, which skip about 100 on cloud (the first pc-dg-cap run read 95 for the cap arm), so the scan halts on 250 over the last 16 of c and aa and 60 over the last 16 of nc; the read passes c and aa under 250 and nc under 60, and prints every arm against the usual 60.
 # A/A rule: if the A/A copy lands outside its band the read still writes the table, flagged void in its header, and the results PR opens so the numbers are kept; a void run earns no credit.
 #
-# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 250+ skipped turns a battle over the last 16 battles of c and aa, 60+ over the last 16 of nc, or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 250+ skipped turns a battle over the last 16 battles of c and aa, 60+ over the last 16 of nc, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:

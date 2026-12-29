@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): with the cap of 0.1 and the pass gun banked (pc-inc-cap, +11.8) R5 answers our tiny shots with 31 full-power shots a round, which hit us 6.3% and are most of the damage we still take; the reference drive is the mover that takes least from learner guns across the surfed pool. Cloud, 12 seeds from 2438001, arms over the pair: reference drive with our gun +7.29 (90% low +5.27) v the pair and +9.79 (+7.77) v its A/A copy, 11 and 12 of 12 seeds up, share 57.5; the flattener arm was flat. A line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the pow.cap=0.1 line on the robot):

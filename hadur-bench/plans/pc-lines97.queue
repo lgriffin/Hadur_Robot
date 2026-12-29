@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the field check against the live release left 31 robots between 95 and 97 with no line and off the shield list. The aim pair and the pass-rule gun were screened on all 31 at 4 seeds (the pass-rule gun led on none) and the 12 pair leaders rerun on 12 fresh seeds. Seven hold v master and v its A/A copy (cloud, share points, 90% low ends): NewTest +2.64 (+1.59) / +1.92 (+1.18); SuperSpinBot +2.32 (+0.92) / +2.33 (+1.16); Spiral +1.36 (+0.79) / +1.35 (+0.87); Omni +1.00 (+0.18) / +1.62 (+0.67); Cephalosporin +0.90 (+0.28) / +1.10 (+0.31); LittleBlackBook 1.69e +0.74 (+0.20) / +0.96 (+0.31); serenityFire +0.63 (+0.08) / +1.07 (+0.16). A line is banked only where it holds v c and v aa on the PC.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with none of the seven robots lined yet):
