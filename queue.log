@@ -15,3 +15,9 @@
 18:02:38 watching sxrsw: 2 stop rule(s)
 18:02:49 progress sxrsw: 0/368 (0%) battles, 0 failed
 18:33:01 progress sxrsw: 208/368 (57%) battles, 411/h, ETA 23 min, 0 failed, skips 33.1/battle (last 100)
+18:48:45 sxrsw exit=0 in 2766 s
+18:48:45 start sxread
+18:48:58 sxread exit=0 in 13 s
+18:48:58 start sxpr
+18:49:05 sxpr exit=0 in 6 s
+18:49:05 ALLDONE
