@@ -87,6 +87,8 @@ public enum Knob {
     MOV_REF_SEED("mov.ref-seed", 0, 2, true),
     /** REF-34: with {@code mov.ref} and {@code mov.ref-aim}; the most points each of the reference aim's two learning trees keeps, in place of their own 50000, so a long battle's early rounds stay in its memory (off when not set; {@code mov.ref-cap} still applies). */
     MOV_REF_AIM_MEM("mov.ref-aim-mem", 50000, 400000, true),
+    /** REF-36: with {@code mov.ref}; on a wave of power 1 or more the reference drive takes, among its first moves whose plan is within this share of the cheapest, the one ending furthest from the wave's head-on line (off when not set). */
+    MOV_REF_FAR_HEAVY("mov.ref-far-heavy", 0.01, 3.0, false),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),

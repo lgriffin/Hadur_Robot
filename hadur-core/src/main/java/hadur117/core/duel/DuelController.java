@@ -660,6 +660,15 @@ public final class DuelController {
     }
 
     /**
+     * REF-36: the far end-point share on heavy waves inside the reference drive.
+     *
+     * @return the {@code mov.ref-far-heavy} value while the reference drive plays, else 0 (off)
+     */
+    public double refFarHeavy() {
+        return refLive() ? refFarHeavy : 0;
+    }
+
+    /**
      * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
      *
      * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
@@ -1919,6 +1928,8 @@ public final class DuelController {
     private int refCap;
     /** REF-34: the {@code mov.ref-aim-mem} value of this opponent's lines. */
     private int refAimMem;
+    /** REF-36: the {@code mov.ref-far-heavy} value of this opponent's lines. */
+    private double refFarHeavy;
     private double[][] refPlanRecords = new double[0][];
 
     /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
@@ -2762,6 +2773,7 @@ public final class DuelController {
         refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
         refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
         refAimMem = refAimOn ? (int) c.get(Knob.MOV_REF_AIM_MEM, 0) : 0;
+        refFarHeavy = refOn ? c.get(Knob.MOV_REF_FAR_HEAVY, 0) : 0;
         refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
         refTakenHist.clear();
         refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;

@@ -105,6 +105,15 @@ class RefDriveSeamTest {
     }
 
     @Test
+    @Tag("REF-36")
+    @DisplayName("the far end-point share on heavy waves is read only with mov.ref and a mov.ref-far-heavy line")
+    void farHeavyOnlyWithItsLine() {
+        assertEquals(0.0, run(List.of("config: mov.ref=1,mov.ref-aim=1 a.B"), 1).duel().refFarHeavy(), "no line");
+        assertEquals(0.0, run(List.of("config: mov.ref-far-heavy=0.5 a.B"), 1).duel().refFarHeavy(), "without the drive");
+        assertEquals(0.5, run(List.of("config: mov.ref=1,mov.ref-aim=1,mov.ref-far-heavy=0.5 a.B"), 1).duel().refFarHeavy(), 1e-9, "with the drive");
+    }
+
+    @Test
     @Tag("REF-18")
     @DisplayName("the drive yields to the shield only with mov.ref-yield and mov.ref, against a shield-listed opponent while the shield drives")
     void yieldOnlyWithItsLineAndAShield() {

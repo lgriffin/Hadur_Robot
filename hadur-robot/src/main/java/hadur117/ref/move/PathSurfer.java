@@ -29,6 +29,22 @@ import robocode.util.Utils;
 /** Uses efficient search on up to three waves to decide on a movement plan. */
 public class PathSurfer {
   private static final double THIRD_WAVE_DISCOUNT = 0.75;  // 3rd wave predictions are less precise
+  /** REF-36: bullet power from which a wave counts as heavy for {@code mov.ref-far-heavy}. */
+  static final double FAR_HEAVY_POWER = 1.0;
+  /** REF-36: the {@code mov.ref-far-heavy} share, 0 when off. */
+  private static volatile double farHeavy;
+  private MovementWave farHeavyLogged;
+
+  /** @param share REF-36: on a heavy nearest wave, take the first move whose end point is furthest from the
+   *  wave's head-on line among those within this share of the cheapest plan's danger; 0 turns it off */
+  public static void setFarHeavy(double share) {
+    farHeavy = share;
+  }
+
+  /** @return REF-36: the share in force, 0 when off */
+  public static double farHeavy() {
+    return farHeavy;
+  }
 
   public final AdvancedRobot bot;
   public final GameState gs;
@@ -80,6 +96,7 @@ public class PathSurfer {
     // search for the best movement plan
     Node root = new Node();
     Node best = root.search(Double.POSITIVE_INFINITY);
+    best = farHeavyPick(root, best);
     Simulation s = best.s;
     clearState();
 
@@ -136,6 +153,46 @@ public class PathSurfer {
         }
       }
     }
+  }
+
+  /**
+   * REF-36: on a heavy nearest wave, among the first moves whose best plan is within the share of the cheapest,
+   * the one that ends furthest (in guess factor) from the wave's head-on line.
+   */
+  Node farHeavyPick(Node root, Node best) {
+    double share = farHeavy;
+    if (share <= 0 || best == null || strategy.ram || strategy.antiRam || waves.isEmpty()) {
+      return best;
+    }
+    MovementWave w = waves.get(0);
+    if (w.isVirtual || w.power < FAR_HEAVY_POWER || root.children.size() < 2) {
+      return best;
+    }
+    List<Node> firsts = new ArrayList<>(root.children);
+    Node[] leaf = new Node[firsts.size()];
+    double cheapest = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < firsts.size(); i++) {
+      Node d = firsts.get(i).search(Double.POSITIVE_INFINITY);
+      leaf[i] = d == null ? firsts.get(i) : d;
+      cheapest = Math.min(cheapest, leaf[i].getDanger());
+    }
+    Node pick = best;
+    double far = -1;
+    for (int i = 0; i < firsts.size(); i++) {
+      if (leaf[i].getDanger() > cheapest * (1 + share)) {
+        continue;
+      }
+      double gf = Math.abs(w.getGF(firsts.get(i).s.getEndLocation()));
+      if (gf > far) {
+        far = gf;
+        pick = leaf[i];
+      }
+    }
+    if (w != farHeavyLogged) {
+      farHeavyLogged = w;
+      bot.out.println("RFH," + bot.getRoundNum() + "," + bot.getTime() + "," + w.power + "," + (pick != best ? 1 : 0));
+    }
+    return pick;
   }
 
   public static double getWaveWeight(MovementWave w) {
