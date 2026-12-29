@@ -225,6 +225,7 @@
 #   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
 #   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.
 #   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
+#   tmopenaleph (team only) TMODE-80: the same floor on AlephTeam alone (OPEN_POWER_ALEPH_ON). Suffix oa.
 #   tmpoolgf (team only) TMODE-81: OgiTeam's table entry gets the pooled guess-factor gun (POOL_GF_ON; on in master now, so a no-op there). Suffix pg.
 #   tmnopoolgf (team only) TMODE-81 off: OgiTeam's table entry without the pooled guess-factor gun. Suffix np.
 #   tmpause (team only) TMODE-82: OgiTeam's table entry gets a pause pulse, the drive held to 2 px a tick for 6 of every 16 ticks (PAUSE_ON). Suffix pz.
@@ -1686,6 +1687,11 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             version="${version}op"
             edit "$modes" "public static final boolean OPEN_POWER_ON = false;" "public static final boolean OPEN_POWER_ON = true;"
             ;;
+        tmopenaleph)
+            # TMODE-80: the same power floor on AlephTeam alone. Suffix oa.
+            version="${version}oa"
+            edit "$modes" "public static final boolean OPEN_POWER_ALEPH_ON = false;" "public static final boolean OPEN_POWER_ALEPH_ON = true;"
+            ;;
         tmpoolgf)
             # TMODE-81: the pooled guess-factor gun against OgiTeam. Suffix pg.
             version="${version}pg"
@@ -1779,7 +1785,7 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

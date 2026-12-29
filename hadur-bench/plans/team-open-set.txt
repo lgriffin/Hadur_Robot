@@ -1,0 +1,2 @@
+# AlephTeam alone: the one team the opening power floor read above zero on (TMODE-80, ledger C12).
+rz.AlephTeam 0.34 | team-0 | rz.AlephTeam_0.34.jar
