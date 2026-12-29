@@ -2712,6 +2712,11 @@ final class ShieldTableData {
             "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
             // pc-late-exit-cg (BENCH-630, PR #3061): SHIELD-55 late exit (leave the shield for the battle once 5 late shots have arrived, counted up to round 14) laid over the banked lines on Cigaret 1.31; 24 PC seeds a leg. At half the live turn time master falls to 64.7 (95.6 at the live turn time) and the line reads +10.99 (95% low end +7.99) v master and +10.10 (+7.28) v its A/A copy; at the live turn time -0.64 (-1.69) and -0.40 (-1.88), not below either with the whole interval under 0.
             "shd.late-exit=5,shd.late-by=14 cx.mini.Cigaret 1.31", // +10.99 at half the turn time
+            // pc-lines-zv (BENCH-633, PR #3080; results PR #3113): 24 PC seeds at the live turn time over master and its A/A copy. The aim pair on Weak 1.2 (+3.54, 95% low end +1.66 v master; +4.17, +2.33 v copy), the pair with ported power on GrubbmThree (+1.97, +1.05; +1.74, +0.99) and Gadsky (+2.42, +0.93; +1.39, +0.08), at the 95% bar; the reverse prior on ManOwaR at the 99% bar with a lead of 1.0 (+1.07, 99% low end +0.50 v master; +1.20, +0.62 v copy). Skips 16 to 18 a battle.
+            "mov.ref=1,mov.ref-aim=1 ary.micro.Weak 1.2", // +3.54
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.micro.GrubbmThree 1.01", // +1.97
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gadsky.Gadsky 1.01", // +2.42
+            "mov.rev-prior=8 com.cohesiva.robocode.ManOwaR 1.0", // +1.07
         };
     }
 }
