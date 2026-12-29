@@ -1,25 +1,38 @@
 # Queue pc-team-open: progress
 
-Updated 2026-12-29 19:04:17 PC time (19:04 UTC), runner pid 26660.
+Updated 2026-12-29 19:19:23 PC time (19:19 UTC), runner pid 26660.
 
 - `topprep` done, exit 0 in 3 min
-- `tooa` running
-- `toaa` pending
+- `tooa` done, exit 0 in 24 min
+- `toaa` running
 - `togate` pending
 - `topr` pending
 
 ### tooa
 
-**120 of 120 battles** (100%), 0 failed. Running 13 min, 575 battles/h, about 0 min left (ends ~19:04 PC time). Last battle 0 min ago.
-Skipped turns a battle: 3.0 overall, first 100 3.0, last 100 3.0.
+**240 of 120 battles** (200%), 0 failed. Running 24 min, 609 battles/h, about -12 min left (ends ~19:03 PC time). Last battle 0 min ago.
+Skipped turns a battle: 2.9 overall, first 100 3.0, last 100 2.8.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 120 |
+| `fails 10` | halt | ok | 0 failed of 240 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 120 of 200 battles to read |
+| `skips 60 over 200` | halt | ok | 2.9 a battle over the last 200 (first 200: 3.0) |
 
-Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave -120 battles unrun (about -12 min); every battle already fought is kept and a rerun resumes from it.
+
+### toaa
+
+**36 of 120 battles** (30%), 0 failed. Running 4 min, 545 battles/h, about 9 min left (ends ~19:28 PC time). Last battle 0 min ago.
+Skipped turns a battle: 3.1 overall, first 36 3.1, last 36 3.1.
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 10` | halt | ok | 0 failed of 36 |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+| `skips 60 over 200` | halt | waiting | 36 of 200 battles to read |
+
+Stopping now would leave 84 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -31,4 +44,7 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 18:51:46 start tooa
 18:51:46 watching tooa: 3 stop rule(s)
 18:52:12 progress tooa: 0/120 (0%) battles, 0 failed
+19:15:26 tooa exit=0 in 1419 s
+19:15:26 start toaa
+19:15:26 watching toaa: 3 stop rule(s)
 ```
