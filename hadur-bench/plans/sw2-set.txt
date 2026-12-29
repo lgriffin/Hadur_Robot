@@ -1,0 +1,17 @@
+povik.nano.Smilee 0.2.1 | shield | povik.nano.Smilee_0.2.1.jar
+spinnercat.haiku.Refrigerator 1.1 | shield | spinnercat.haiku.Refrigerator_1.1.jar
+ary.nano.AceSurf 1.2 | shield | ary.nano.AceSurf_1.2.jar
+bots.UnterBot 1.0 | shield | bots.UnterBot_1.0.jar
+spin.Bugstard 0.012b | shield | spin.Bugstard_0.012b.jar
+arthord.MannyPacquiao Delta2 | shield | arthord.MannyPacquiao_Delta2.jar
+elloco.Kabuto 0.2r | shield | elloco.Kabuto_0.2r.jar
+conscience.Electron 1.3g | shield | conscience.Electron_1.3g.jar
+grybgoofy.GoofyBot 0.10 | shield | grybgoofy.GoofyBot_0.10.jar
+dft.Krazy 1.5 | shield | dft.Krazy_1.5.jar
+sam.ChipmunkDuelist 1.0 | shield | sam.ChipmunkDuelist_1.0.jar
+mb.Beast 0.4.1 | shield | mb.Beast_0.4.1.jar
+pi.PineappleBot 1.6 | shield | pi.PineappleBot_1.6.jar
+wiki.nano.RaikoNano 1.1 | shield | wiki.nano.RaikoNano_1.1.jar
+oog.micro.Claudius 1.11 | shield | oog.micro.Claudius_1.11.jar
+dev.kurtw.KurtBot 0.3 | shield | dev.kurtw.KurtBot_0.3.jar
+hadur117.nano.Sanara 0.2 | shield | hadur117.nano.Sanara_0.2.jar

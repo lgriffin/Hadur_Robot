@@ -1,0 +1,6 @@
+xander.cat.XanderCat 12.9 | seat | xander.cat.XanderCat_12.9.jar
+jam.RaikoMX 0.32 | seat | jam.RaikoMX_0.32.jar
+apv.LauLectrik 1.2 | seat | apv.LauLectrik_1.2.jar
+whind.Wisdom 0.5.1 | seat | whind.Wisdom_0.5.1.jar
+synapse.Geomancy 15 | seat | synapse.Geomancy_15.jar
+sheldor.micro.Epeeist 3.7 | seat | sheldor.micro.Epeeist_3.7.jar

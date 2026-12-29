@@ -1,0 +1,2 @@
+xander.cat.XanderCat 12.9 | seat | xander.cat.XanderCat_12.9.jar
+whind.Wisdom 0.5.1 | seat | whind.Wisdom_0.5.1.jar
