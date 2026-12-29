@@ -1,0 +1,25 @@
+{
+ "plan": "pc-melee-sweep2",
+ "updated": 1798561691.2661946,
+ "steps": {
+  "sxprep": {
+   "status": "pending"
+  },
+  "sxaa": {
+   "status": "pending"
+  },
+  "sxbb": {
+   "status": "pending"
+  },
+  "sxrsw": {
+   "status": "pending"
+  },
+  "sxread": {
+   "status": "pending"
+  },
+  "sxpr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
