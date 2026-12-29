@@ -1,6 +1,6 @@
 # Queue pc-lines-zx: progress
 
-Updated 2026-12-29 12:24:58 PC time (12:24 UTC), runner pid 51012.
+Updated 2026-12-29 12:40:09 PC time (12:40 UTC), runner pid 51012.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 13 min
@@ -34,25 +34,26 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**9 of 3528 battles** (0%), 0 failed. Running 0 min, 1401 battles/h, about 2.5 h left (ends ~14:55 PC time). Last battle 0 min ago.
-Skipped turns a battle: 19.3 overall, first 9 19.3, last 9 19.3; engine disables 0.
+**838 of 3528 battles** (24%), 0 failed. Running 16 min, 3232 battles/h, about 50 min left (ends ~13:30 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.4 overall, first 100 16.0, last 100 14.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 4 | 0 | 97.52 | - | - | - | 20.2 |
-| aa | 2 | 0 | 97.22 | - | - | - | 21.0 |
-| rm | 3 | 0 | 97.10 | - | - | - | 17.0 |
+| c | 280 | 0 | 91.04 | - | - | - | 15.7 |
+| aa | 279 | 0 | 90.65 | -0.39 (49 robots) | ±0.58 | -1.27 .. +0.49 | 15.9 |
+| rm | 279 | 0 | 85.69 | -5.16 (49 robots) | ±1.60 | -7.61 .. -2.71 | 14.7 |
 
 APS = mean difference over the robots read x 49 panel robots / 49 pairings.
+A/A: aa - c -0.39 pts over 49 robots; 1% band ±0.70 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 9 |
+| `fails 30` | halt | ok | 0 failed of 838 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms rm` | halt | waiting | 3 of 24 battles to read |
+| `skips 60 over 24 arms rm` | halt | ok | 13.7 a battle over the last 24 (first 24: 15.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 3519 battles unrun (about 2.5 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 2690 battles unrun (about 50 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
