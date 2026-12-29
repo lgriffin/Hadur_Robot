@@ -1,5 +1,5 @@
 # pc-locks48 (BENCH-315) round 48: c is master, aa its A/A copy; gl is master with the gun-stack list on for davidalves.net.DuelistMicro 1.22 alone and zl is master with SHIELD-20 still shot plans on for pez.frankie.Frankie 0.9.6.1 alone (plans/locks48-pick.tsv).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-gl | hadur117.Hadur 3.27.1gl | bisect/hadur117.Hadur_3.27.1gl.jar
-zl | hadur117.Hadur 3.27.1zl | bisect/hadur117.Hadur_3.27.1zl.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+gl | hadur117.Hadur 3.28gl | bisect/hadur117.Hadur_3.28gl.jar
+zl | hadur117.Hadur 3.28zl | bisect/hadur117.Hadur_3.28zl.jar

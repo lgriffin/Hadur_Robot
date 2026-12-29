@@ -1,5 +1,5 @@
-# pc-shield-yield (BENCH-618) arms: c master 3.27.1, aa its A/A copy, ln = the lines of plans/shieldyield-ln-lines.txt, lz = plans/shieldyield-lz-lines.txt (the same with mov.ref-lean=1), on the robots of panel-shield-yield.txt.
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-ln | hadur117.Hadur 3.27.1qln | bisect/hadur117.Hadur_3.27.1qln.jar
-lz | hadur117.Hadur 3.27.1qlz | bisect/hadur117.Hadur_3.27.1qlz.jar
+# pc-shield-yield (BENCH-618) arms: c master 3.28, aa its A/A copy, ln = the lines of plans/shieldyield-ln-lines.txt, lz = plans/shieldyield-lz-lines.txt (the same with mov.ref-lean=1), on the robots of panel-shield-yield.txt.
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+ln | hadur117.Hadur 3.28qln | bisect/hadur117.Hadur_3.28qln.jar
+lz | hadur117.Hadur 3.28qlz | bisect/hadur117.Hadur_3.28qlz.jar

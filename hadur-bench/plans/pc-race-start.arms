@@ -1,4 +1,4 @@
-# pc-race-start (BENCH-600) arms: c master 3.27.1, aa its A/A copy, rg = master with the energy race starting by itself from round 4 when our hit rate is under 1 in 8 (POW-35, build-ablation raceauto, suffix rg).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-rg | hadur117.Hadur 3.27.1rg | bisect/hadur117.Hadur_3.27.1rg.jar
+# pc-race-start (BENCH-600) arms: c master 3.28, aa its A/A copy, rg = master with the energy race starting by itself from round 4 when our hit rate is under 1 in 8 (POW-35, build-ablation raceauto, suffix rg).
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+rg | hadur117.Hadur 3.28rg | bisect/hadur117.Hadur_3.28rg.jar

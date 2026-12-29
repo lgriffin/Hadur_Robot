@@ -1,5 +1,5 @@
 # pc-pair-bs (BENCH-551): the aim pair line (mov.ref=1,mov.ref-aim=1) on one robot of the shield list (BlackSwans) at two tight turn times and at the live one, three arms, 24 seeds a leg.
-# Arms (plans/pc-pair-bs.arms): c master 3.27.1, aa its A/A copy, pa = the lines of plans/pairbs-pa-lines.txt (`mov.ref=1,mov.ref-aim=1`, laid over master's own lines; the robot stays on the shield list).
+# Arms (plans/pc-pair-bs.arms): c master 3.28, aa its A/A copy, pa = the lines of plans/pairbs-pa-lines.txt (`mov.ref=1,mov.ref-aim=1`, laid over master's own lines; the robot stays on the shield list).
 # Panel: panel-pair-bs.txt (1 robot), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4240000), a quarter (818,103 ns, from 4241000) and the live constant (from 4242000): 3 x 1 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C9 and C7): live scores sit under the bench on shield-listed robots, and the bench reproduces the fall at half the live turn time (BlackSwans 98 to 75). Logged battles there show the shield cannot be kept: the opponent's close shots land up to half a body width off the centre line while both robots stand still, so no earlier aim line explains them. What is left is the duel after the shield breaks, and there the reference robot leads master at half the constant by +5.08 (+1.86) v master and +4.58 (+1.54) v its A/A copy on 12 seeds: in rounds with hits it takes 29 damage against 33 to 35 and deals 38 against 36. The aim pair line gives master that drive and aim once the shield is gone and leaves the shield alone while it holds. It is not one of the levers already tried at a tight clock (replan, lean, buffer reuse, aim cache, skip-fire, the exit lists, leaving the round on off-aim hits, the no-aim turn, the yields, the late aim): those all work on the shield, this works on the duel that follows it; BlackSwans has no mover line on master. Cloud, one battle at a time, v master / v its A/A copy (90% low end), 12 fresh seeds: half the constant +5.07 (+2.76) / +2.59 (+1.09), 80.3 against 75.2 and 77.7; pinned constant -0.20 (-1.06) / -0.04 (-0.87) at master 98.0.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pair-bs --fresh
 #
-set V = 3.27.1
+set V = 3.28
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-pair-bs

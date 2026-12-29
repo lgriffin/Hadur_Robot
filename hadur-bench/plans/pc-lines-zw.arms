@@ -1,4 +1,4 @@
-# pc-lines-zw (BENCH-636) arms: c master 3.27.1, aa its A/A copy, ln = master with the aim pair (`mov.ref=1,mov.ref-aim=1`) on every robot of panel-lines-zw.txt (plans/lineszw-ln-lines.txt).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-ln | hadur117.Hadur 3.27.1zw | bisect/hadur117.Hadur_3.27.1zw.jar
+# pc-lines-zw (BENCH-636) arms: c master 3.28, aa its A/A copy, ln = master with the aim pair (`mov.ref=1,mov.ref-aim=1`) on every robot of panel-lines-zw.txt (plans/lineszw-ln-lines.txt).
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+ln | hadur117.Hadur 3.28zw | bisect/hadur117.Hadur_3.28zw.jar

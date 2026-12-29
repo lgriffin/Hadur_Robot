@@ -1,7 +1,7 @@
 # pc-surf (BENCH-620) stage-1 arms for oog.mega.saguaro.Saguaro 1.1.4: master and every switch not yet read on it that can act on it.
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-asf3 | hadur117.Hadur 3.27.1sf3 | bisect/hadur117.Hadur_3.27.1sf3.jar
-asf5 | hadur117.Hadur 3.27.1sf5 | bisect/hadur117.Hadur_3.27.1sf5.jar
-asf6 | hadur117.Hadur 3.27.1sf6 | bisect/hadur117.Hadur_3.27.1sf6.jar
-asf7 | hadur117.Hadur 3.27.1sf7 | bisect/hadur117.Hadur_3.27.1sf7.jar
-asf9 | hadur117.Hadur 3.27.1sf9 | bisect/hadur117.Hadur_3.27.1sf9.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+asf3 | hadur117.Hadur 3.28sf3 | bisect/hadur117.Hadur_3.28sf3.jar
+asf5 | hadur117.Hadur 3.28sf5 | bisect/hadur117.Hadur_3.28sf5.jar
+asf6 | hadur117.Hadur 3.28sf6 | bisect/hadur117.Hadur_3.28sf6.jar
+asf7 | hadur117.Hadur 3.28sf7 | bisect/hadur117.Hadur_3.28sf7.jar
+asf9 | hadur117.Hadur 3.28sf9 | bisect/hadur117.Hadur_3.28sf9.jar

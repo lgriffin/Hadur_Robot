@@ -77,8 +77,8 @@ class RivalNearPlanTest {
             assertTrue(confirm.contains("stop: " + rule), rule);
         }
         String arms = Files.readString(Path.of("plans/rival-near.arms"));
-        for (String a : new String[] {"c | hadur117.Hadur 3.27.1 | ", "aa | hadur117.Hadur 3.27.1aa | ",
-            "rp | hadur117.Hadur 3.27.1mtmdzlx0wlwm | bisect/hadur117.Hadur_3.27.1mtmdzlx0wlwm.jar"}) {
+        for (String a : new String[] {"c | hadur117.Hadur 3.28 | ", "aa | hadur117.Hadur 3.28aa | ",
+            "rp | hadur117.Hadur 3.28mtmdzlx0wlwm | bisect/hadur117.Hadur_3.28mtmdzlx0wlwm.jar"}) {
             assertTrue(arms.contains("\n" + a), a);
         }
         String gate = step(queue, "gate", "pr");

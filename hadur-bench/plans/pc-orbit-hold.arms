@@ -1,9 +1,9 @@
 # pc-orbit-hold (BENCH-BNUM): c is master, aa its A/A copy; oh01-oh06 are master with one no-wave orbit hold draw (plans/orbithold-ohNN.txt) on every panel robot
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-oh01 | hadur117.Hadur 3.27.1oh01 | bisect/hadur117.Hadur_3.27.1oh01.jar
-oh02 | hadur117.Hadur 3.27.1oh02 | bisect/hadur117.Hadur_3.27.1oh02.jar
-oh03 | hadur117.Hadur 3.27.1oh03 | bisect/hadur117.Hadur_3.27.1oh03.jar
-oh04 | hadur117.Hadur 3.27.1oh04 | bisect/hadur117.Hadur_3.27.1oh04.jar
-oh05 | hadur117.Hadur 3.27.1oh05 | bisect/hadur117.Hadur_3.27.1oh05.jar
-oh06 | hadur117.Hadur 3.27.1oh06 | bisect/hadur117.Hadur_3.27.1oh06.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+oh01 | hadur117.Hadur 3.28oh01 | bisect/hadur117.Hadur_3.28oh01.jar
+oh02 | hadur117.Hadur 3.28oh02 | bisect/hadur117.Hadur_3.28oh02.jar
+oh03 | hadur117.Hadur 3.28oh03 | bisect/hadur117.Hadur_3.28oh03.jar
+oh04 | hadur117.Hadur 3.28oh04 | bisect/hadur117.Hadur_3.28oh04.jar
+oh05 | hadur117.Hadur 3.28oh05 | bisect/hadur117.Hadur_3.28oh05.jar
+oh06 | hadur117.Hadur 3.28oh06 | bisect/hadur117.Hadur_3.28oh06.jar

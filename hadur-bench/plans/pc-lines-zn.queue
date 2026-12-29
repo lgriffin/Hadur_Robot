@@ -1,5 +1,5 @@
 # pc-lines-zn (BENCH-570): the aim pair with the ported bullet power on two more robots above 88 that trail the leading robot on the live board, three arms, 24 seeds.
-# Arms (plans/pc-lines-zn.arms): c master 3.27.1, aa its A/A copy, ln = the lines of plans/lineszn-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
+# Arms (plans/pc-lines-zn.arms): c master 3.28, aa its A/A copy, ln = the lines of plans/lineszn-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
 # Panel: panel-lines-zn.txt (2 robots), 24 seeds from 4390000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): neither robot carries a line, and each trails the leading robot's settled live score by 1 to 1.5. They led a 4-seed screen of the 22 robots owing 1.0 to 1.5, missed a first 12-seed cloud run by a low end under 0.3 (TimbotNoPrediction +1.62 (90% low -0.00) / +1.32 (-0.14), GoofyBot +1.02 (-0.22) / +1.13 (+0.17)), and hold on 12 more fresh seeds alone (from 4383001): TimbotNoPrediction +1.73 (+0.65) / +2.21 (+0.42), GoofyBot +1.57 (+0.33) / +1.53 (+0.92). Over the 24: +1.67 (95% low +0.57) / +1.76 (+0.45) and +1.30 (+0.30) / +1.33 (+0.69). Skips 5 to 8 a battle on the line.
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zn --fresh
 #
-set V = 3.27.1
+set V = 3.28
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zn

@@ -1,5 +1,5 @@
 # pc-pair-pr (BENCH-552): the aim pair line that steps aside for the shield (mov.ref=1,mov.ref-aim=1,mov.ref-yield=1) on one robot of the shield list (Princess) at two tight turn times and at the live one, three arms, 24 seeds a leg.
-# Arms (plans/pc-pair-pr.arms): c master 3.27.1, aa its A/A copy, pa = the lines of plans/pairpr-pa-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-yield=1`, laid over master's own lines; the robot stays on the shield list).
+# Arms (plans/pc-pair-pr.arms): c master 3.28, aa its A/A copy, pa = the lines of plans/pairpr-pa-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-yield=1`, laid over master's own lines; the robot stays on the shield list).
 # Panel: panel-pair-pr.txt (1 robot), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4250000), a quarter (818,103 ns, from 4251000) and the live constant (from 4252000): 3 x 1 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C9 and C7): Princess is a live pairing under 75 whose bench level is 92 to 94 at the live turn time and 65 to 72 at half of it. The card pc-pair-bs showed on BlackSwans that once the shield breaks at a tight clock the aim pair wins the duel that follows (PC, half the constant: +6.25 v master, +5.36 v its A/A copy). On Princess the plain pair gained at half the constant and lost at the pinned one (-5.5 / -4.5): the logs show why, the ported drive moves the body beside the shield's own tick, so hits with no shield shot out rise from 68 to 100 a leg to 162 while the shield is still on. `mov.ref-yield=1` makes the ported drive step aside on every tick the shield drives, which is the form master already carries on one robot; it is not the plain pair of the 25 Dec row and not the wait-for-battle-exit form (`=2`), which was weaker here. Cloud, one battle at a time, v master / v its A/A copy (90% low end): half the constant +14.05 (+8.44) / +8.59 (-0.17) on 12 seeds, then +10.82 (+3.90) / +16.70 (+10.61) on 24 fresh seeds (82 against 71 and 65); pinned constant -1.25 (-4.11) / -0.28 (-2.68) at master 94.3. On pc-pair-bs the plain pair lost at a quarter of the constant (its own turn cost); that leg is kept here to show the same limit or its absence.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-pair-pr --fresh
 #
-set V = 3.27.1
+set V = 3.28
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-pair-pr

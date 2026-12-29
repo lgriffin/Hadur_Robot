@@ -1,5 +1,5 @@
 # pc-lines-zq (BENCH-607): the aim pair with the ported bullet power on one robot at 90 to 95 on the live board that carries no reference line, three arms, 24 seeds.
-# Arms (plans/pc-lines-zq.arms): c master 3.27.1, aa its A/A copy, ln = the lines of plans/lineszq-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
+# Arms (plans/pc-lines-zq.arms): c master 3.28, aa its A/A copy, ln = the lines of plans/lineszq-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
 # Panel: panel-lines-zq.txt (1 robot), 24 seeds from 4440000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 35 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): ChipmunkDuelist 1.0 led a 4-seed screen of the triple on 24 robots at 90 to 95 live with no reference line (seeds from 4431001, turn time pinned at 3272413), then two 12-seed cloud runs on fresh seeds (from 4432001 and 4433001) at the same pinned turn time against master and its A/A copy: +1.01 (95% low -0.07) / +0.62 (-0.22), then +0.92 (+0.22) / +1.11 (+0.06); over the 24, +0.97 (+0.38) / +0.87 (+0.24). It holds against both controls on the second run alone and over the 24. Skips 5 a battle on the line.
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zq --fresh
 #
-set V = 3.27.1
+set V = 3.28
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zq

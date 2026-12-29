@@ -1,4 +1,4 @@
-# pc-lines-zx (BENCH-638) arms: c master 3.27.1, aa its A/A copy, rm = master with every config line of the 49 robots of panel-lines-zx.txt removed (plans/lineszx-drop.txt, build-ablation.sh cfgdrop).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-rm | hadur117.Hadur 3.27.1zx | bisect/hadur117.Hadur_3.27.1zx.jar
+# pc-lines-zx (BENCH-638) arms: c master 3.28, aa its A/A copy, rm = master with every config line of the 49 robots of panel-lines-zx.txt removed (plans/lineszx-drop.txt, build-ablation.sh cfgdrop).
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+rm | hadur117.Hadur 3.28zx | bisect/hadur117.Hadur_3.28zx.jar

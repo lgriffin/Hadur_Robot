@@ -1,5 +1,5 @@
 {
-  "version": "3.27.1",
+  "version": "3.28",
   "comment": "Five factors in eight cells (2^(5-2)): D = R xor O, X = R xor G. Cells p1..p7 plus the control and its A/A copy.",
   "factors": {
     "R": {"ablation": "raceauto", "note": "POW-35 energy race starts from a low hit rate"},

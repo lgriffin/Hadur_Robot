@@ -1,4 +1,4 @@
 # pc-skipfire (BENCH-428) arms: c master 3.27, aa its A/A copy, sf = shd.skip-fire=1 on nine shield robots.
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-sf | hadur117.Hadur 3.27.1qsf | bisect/hadur117.Hadur_3.27.1qsf.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+sf | hadur117.Hadur 3.28qsf | bisect/hadur117.Hadur_3.28qsf.jar

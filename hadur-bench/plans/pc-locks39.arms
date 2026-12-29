@@ -1,11 +1,11 @@
 # pc-locks39 (BENCH-253) round 39: c is master, aa its A/A copy; each lever arm is master with its line on the panel robots
 # picked for it (plans/locks39-pick.tsv).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-zl | hadur117.Hadur 3.27.1zl | bisect/hadur117.Hadur_3.27.1zl.jar
-pb | hadur117.Hadur 3.27.1pb | bisect/hadur117.Hadur_3.27.1pb.jar
-rlnrkn | hadur117.Hadur 3.27.1rlnrkn | bisect/hadur117.Hadur_3.27.1rlnrkn.jar
-fgl | hadur117.Hadur 3.27.1fgl | bisect/hadur117.Hadur_3.27.1fgl.jar
-mt | hadur117.Hadur 3.27.1mt | bisect/hadur117.Hadur_3.27.1mt.jar
-rf | hadur117.Hadur 3.27.1rf | bisect/hadur117.Hadur_3.27.1rf.jar
-rp | hadur117.Hadur 3.27.1rp | bisect/hadur117.Hadur_3.27.1rp.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+zl | hadur117.Hadur 3.28zl | bisect/hadur117.Hadur_3.28zl.jar
+pb | hadur117.Hadur 3.28pb | bisect/hadur117.Hadur_3.28pb.jar
+rlnrkn | hadur117.Hadur 3.28rlnrkn | bisect/hadur117.Hadur_3.28rlnrkn.jar
+fgl | hadur117.Hadur 3.28fgl | bisect/hadur117.Hadur_3.28fgl.jar
+mt | hadur117.Hadur 3.28mt | bisect/hadur117.Hadur_3.28mt.jar
+rf | hadur117.Hadur 3.28rf | bisect/hadur117.Hadur_3.28rf.jar
+rp | hadur117.Hadur 3.28rp | bisect/hadur117.Hadur_3.28rp.jar

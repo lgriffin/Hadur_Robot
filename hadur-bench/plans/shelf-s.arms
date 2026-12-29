@@ -2,10 +2,10 @@
 # against every robot of plans/shelf-s.list (all on the shield list): md off the shield list (slistdrop),
 # zl still shots (szlist, SHIELD-21), x0 no damage exit (sx0list, SHIELD-19), x4 exit at 400 damage (sx4list),
 # mv the opening drive (smovelist, SHIELD-17).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-md | hadur117.Hadur 3.27.1md | bisect/hadur117.Hadur_3.27.1md.jar
-zl | hadur117.Hadur 3.27.1zl | bisect/hadur117.Hadur_3.27.1zl.jar
-x0 | hadur117.Hadur 3.27.1x0 | bisect/hadur117.Hadur_3.27.1x0.jar
-x4 | hadur117.Hadur 3.27.1x4 | bisect/hadur117.Hadur_3.27.1x4.jar
-mv | hadur117.Hadur 3.27.1mv | bisect/hadur117.Hadur_3.27.1mv.jar
+c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+md | hadur117.Hadur 3.28md | bisect/hadur117.Hadur_3.28md.jar
+zl | hadur117.Hadur 3.28zl | bisect/hadur117.Hadur_3.28zl.jar
+x0 | hadur117.Hadur 3.28x0 | bisect/hadur117.Hadur_3.28x0.jar
+x4 | hadur117.Hadur 3.28x4 | bisect/hadur117.Hadur_3.28x4.jar
+mv | hadur117.Hadur 3.28mv | bisect/hadur117.Hadur_3.28mv.jar
