@@ -27,6 +27,7 @@ class TeamOpenPowerTest {
     void offByDefault() {
         assertEquals(0, TeamModes.openingFloor(TeamModes.of(TeamModes.Mode.HUNT), 100), 1e-9);
         assertFalse(TeamModes.OPEN_POWER_ON);
+        assertFalse(TeamModes.OPEN_POWER_ALEPH_ON);
         for (String k : new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"}) {
             assertFalse(TeamModes.TABLE.get(k).contains(TeamModes.Mode.OPENPOW), k);
         }

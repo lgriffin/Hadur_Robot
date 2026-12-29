@@ -191,6 +191,8 @@ public final class TeamModes {
 
     /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
     public static final boolean OPEN_POWER_ON = false;
+    /** TMODE-80: the opening-power floor on the table's Aleph entry alone; off in the shipped build (ablation tmopenaleph). */
+    public static final boolean OPEN_POWER_ALEPH_ON = false;
     /** TMODE-80: the power floor of the opening. */
     public static final double OPEN_POWER = 2.3;
     /** TMODE-80: ticks of a round the opening-power floor holds. */
@@ -423,8 +425,8 @@ public final class TeamModes {
             m.add(Mode.PAUSE);
             t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
         }
-        if (OPEN_POWER_ON) {
-            for (String k : new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"}) {
+        if (OPEN_POWER_ON || OPEN_POWER_ALEPH_ON) {
+            for (String k : OPEN_POWER_ON ? new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"} : new String[] {"rz.Aleph"}) {
                 EnumSet<Mode> m = EnumSet.copyOf(t.get(k));
                 m.add(Mode.OPENPOW);
                 t.put(k, Collections.unmodifiableSet(m));
