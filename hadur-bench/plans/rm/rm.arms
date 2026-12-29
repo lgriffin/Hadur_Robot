@@ -1,10 +1,10 @@
-# rm: matrix cells on master 3.27.1. c master, aa its A/A copy. R race start, O ported aim off, D distance pin 380, X cover line.
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-ma | hadur117.Hadur 3.27.1rgma | bisect/hadur117.Hadur_3.27.1rgma.jar
-mb | hadur117.Hadur 3.27.1mb | bisect/hadur117.Hadur_3.27.1mb.jar
-mc | hadur117.Hadur 3.27.1rgmc | bisect/hadur117.Hadur_3.27.1rgmc.jar
-md | hadur117.Hadur 3.27.1md | bisect/hadur117.Hadur_3.27.1md.jar
-me | hadur117.Hadur 3.27.1rgme | bisect/hadur117.Hadur_3.27.1rgme.jar
-mf | hadur117.Hadur 3.27.1mf | bisect/hadur117.Hadur_3.27.1mf.jar
-mg | hadur117.Hadur 3.27.1rgmg | bisect/hadur117.Hadur_3.27.1rgmg.jar
+# rm: matrix cells on master 3.27.2. c master, aa its A/A copy. R race start, O ported aim off, D distance pin 380, X cover line.
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+ma | hadur117.Hadur 3.27.2rgma | bisect/hadur117.Hadur_3.27.2rgma.jar
+mb | hadur117.Hadur 3.27.2mb | bisect/hadur117.Hadur_3.27.2mb.jar
+mc | hadur117.Hadur 3.27.2rgmc | bisect/hadur117.Hadur_3.27.2rgmc.jar
+md | hadur117.Hadur 3.27.2md | bisect/hadur117.Hadur_3.27.2md.jar
+me | hadur117.Hadur 3.27.2rgme | bisect/hadur117.Hadur_3.27.2rgme.jar
+mf | hadur117.Hadur 3.27.2mf | bisect/hadur117.Hadur_3.27.2mf.jar
+mg | hadur117.Hadur 3.27.2rgmg | bisect/hadur117.Hadur_3.27.2rgmg.jar

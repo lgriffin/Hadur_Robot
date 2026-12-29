@@ -1,5 +1,5 @@
 # pc-lines-zl (BENCH-568): the shipped movement points (REF-29) on PokerFace 1.9.1 again on 24 new seeds, three arms; read pooled with pc-lines-zj (48 seeds).
-# Arms (plans/pc-lines-zl.arms): c master 3.27.1 (with its banked reference line for this robot), aa its A/A copy, ln = the line of plans/lineszl-ln-lines.txt (`mov.ref-seed=1`, laid over master's own lines for the robot).
+# Arms (plans/pc-lines-zl.arms): c master 3.27.2 (with its banked reference line for this robot), aa its A/A copy, ln = the line of plans/lineszl-ln-lines.txt (`mov.ref-seed=1`, laid over master's own lines for the robot).
 # Panel: panel-lines-zl.txt (1 robot), 24 seeds from 4370000, 35 rounds, no truth logs: 1 x 3 x 24 = 72 battles, plus 248 live-match battles; allow about 1 hour 15 (this robot is slow).
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C7): under its banked reference line this pairing scores about 60 and we win 59% of rounds, but only 43% of rounds 0 to 4 against 64% from round 15: the reference drive's danger stores learn where this robot's bullets land from the hits of the battle, and the first rounds are played on few points. The line starts the ten hit-fed stores with 900 recorded hits each. As a test build in the cloud at the live constant: 67.1 against master 57.2 and its A/A copy 61.4 on 24 seeds (from 4292001), +9.84 (90% low +5.29) / +5.66 (+1.09); on 24 fresh seeds (from 4293001) 67.9 against 59.7 / 58.1, +8.18 (95% low +2.71) / +9.75 (+2.69). Half the points (450 a store) did not hold, so it is the amount. Skips 18 to 22 a battle on the line in the cloud, against 15 to 16. On the PC (pc-lines-zj, 24 seeds from 4297000) it read 66.3 against master 58.8 and its A/A copy 61.5: +7.51 (95% low +2.04) / +4.79 (-2.42), skips 13.0, one control short, with paired differences that spread 13 to 17 points a battle. This card is the same pre-chosen arm on 24 new seeds, so the two can be pooled to 48; the line is banked only if the pooled 48 hold against both controls.
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zl --fresh
 #
-set V = 3.27.1
+set V = 3.27.2
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zl

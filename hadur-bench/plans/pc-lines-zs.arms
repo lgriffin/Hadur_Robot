@@ -1,4 +1,4 @@
-# pc-lines-zs (BENCH-616) arms: c master 3.27.1, aa its A/A copy, ln = master with the lines of plans/lineszs-ln-lines.txt (`mov.rev-prior=8` on every robot of the card).
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-ln | hadur117.Hadur 3.27.1zs | bisect/hadur117.Hadur_3.27.1zs.jar
+# pc-lines-zs (BENCH-616) arms: c master 3.27.2, aa its A/A copy, ln = master with the lines of plans/lineszs-ln-lines.txt (`mov.rev-prior=8` on every robot of the card).
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+ln | hadur117.Hadur 3.27.2zs | bisect/hadur117.Hadur_3.27.2zs.jar
