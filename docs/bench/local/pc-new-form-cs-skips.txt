@@ -1,0 +1,6 @@
+aa v rc.yoda.Yoda 1.0.6c.fix skips 15.1 a battle (limit 60: PASS)
+aa v sheldor.nano.PointInLineRRAL 1.0.0 skips 14.4 a battle (limit 60: PASS)
+c v rc.yoda.Yoda 1.0.6c.fix skips 15.1 a battle (limit 60: PASS)
+c v sheldor.nano.PointInLineRRAL 1.0.0 skips 14.2 a battle (limit 60: PASS)
+cs v rc.yoda.Yoda 1.0.6c.fix skips 14.9 a battle (limit 60: PASS)
+cs v sheldor.nano.PointInLineRRAL 1.0.0 skips 14.6 a battle (limit 60: PASS)
