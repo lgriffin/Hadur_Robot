@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C7; the 17 Dec rule that a change is judged across a whole pool): pc-transplant-2 found BeepBoop whole ahead of master on these robots and master has no reference line for them, so the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was never tried there. Cloud, live turn time: a 4-seed screen of the 38 such robots pooled +1.14 (low end +0.35) v master and +1.25 (+0.43) v its A/A copy, harmed only on the ScalarR no-shield build (-13.3) and Devil (-4.9), which are left out. 12-seed rerun of seven leaders from 2189000, pa v c / v aa (low ends): Neuromancer +8.51 (+2.99) / +8.76 (+6.04), BlackIce +4.40 (+0.22) / +4.46 (+0.31), Robbo +3.29 (+1.55) / +4.81 (+3.16), Gorgatron +2.88 (+1.17) / +2.15 (+1.23), Duelist +2.75 (+1.06) / +2.72 (+0.43), Stampede2 +2.44 (+0.40) / +5.88 (+2.37), Flex +1.93 (-0.79). 12-seed pooled read of the 23 other robots from 2191000: +1.56 (low end +1.23) v master, +1.31 (+0.98) v its A/A copy, up on all 23 v master. A line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:

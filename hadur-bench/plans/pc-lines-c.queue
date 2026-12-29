@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): sixteen robots led with the aim pair in the 4-seed screens and missed the cloud lock bar on one control in their first 12-seed rerun. A second rerun on 12 fresh seeds, judged alone, holds v master and v its A/A copy on seven (cloud, share points, 90% low ends): TimbotNoPrediction +2.08 (+0.98) / +2.34 (+0.73); ShizzleStiX +2.06 (+1.45) / +1.36 (+1.01); Shinigami +1.53 (+0.12) / +2.38 (+1.32); RandomTrackerNOREV +1.25 (+0.37) / +1.47 (+0.47); Lunchbox +1.15 (+0.31) / +0.86 (+0.32); BlueMind +0.90 (+0.31) / +1.58 (+1.03); Loki +0.87 (+0.03) / +0.91 (+0.03). Lajcsi2sm is the one robot where the reference mover under our own gun holds (+2.28 (+0.85) / +1.28 (+0.14)). These are the weakest cloud leads carded so far; the PC decides, and a line is banked only where it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with no reference-mover line on the eight robots yet):

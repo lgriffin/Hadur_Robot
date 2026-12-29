@@ -7,7 +7,7 @@
 # Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
 # Count rule: the read stops, and no results PR opens, unless each of the 21 arm and robot cells has at least 22 of its 24 battles finished.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master without these lines yet):

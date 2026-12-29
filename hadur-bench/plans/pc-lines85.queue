@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the field check against the live release left 45 robots between 85 and 95 with no line and off the shield list. Three existing lines (aim pair, reference mover alone, pass-rule gun) were screened on all 45 at 4 seeds and the 19 leaders rerun on 12 fresh seeds. Six hold v master and v its A/A copy (cloud, share points, 90% low ends): Wraith pair +3.15 (+1.67) / +2.36 (+0.58); Solveit pair +2.41 (+1.02) / +1.90 (+0.78); Mer pair +1.81 (+1.18) / +1.34 (+0.72); MirrorMicro pair over 24 seeds +1.29 (+0.53) / +1.24 (+0.32); Pasta pair +1.12 (+0.03) / +1.52 (+0.88); Perpy pass gun +2.12 (+0.34) / +1.99 (+0.13). A line is banked only where it holds v c and v aa on the PC.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with none of the six robots lined yet):

@@ -23,7 +23,7 @@
 # lock reaches. The card halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the
 # last 24, or no battle in 30 minutes.
 # The live-match step stops the card if the PC no longer scores us and BeepBoop as live
-# does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# does (tools/live_match.py exit 3). ALERT opens an issue for the owner on any stop.
 # Bank: the owning cloud thread adds the gate's lines (ShieldTableData.ramCircs) on this card's results PR.
 # Nothing is released by the card.
 set V = 3.27.3

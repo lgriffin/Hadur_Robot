@@ -13,7 +13,7 @@
 # per-robot pick names the lines to ship; every robot's difference with losses.
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 40+ skipped turns a battle
 # over the last 200, or no battle in 30 minutes; every battle fought is kept and a rerun resumes. A halt leaves the
-# gate unrun. No A/A or futility rule: 28 robots are too few for an interim read. ALERT opens an issue for Leigh on
+# gate unrun. No A/A or futility rule: 28 robots are too few for an interim read. ALERT opens an issue for the owner on
 # any stop. Nothing here ships: on a pass a PR adds the held picks' lines to master for the next census.
 
 set V = 3.27.3

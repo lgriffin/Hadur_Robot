@@ -10,7 +10,7 @@
 # A/A rule: these two robots swing 4 to 6 points of share a battle (a field's default is 3.2), so scan 1's band is set from 5; if the A/A copy still lands outside it the read writes the table, flagged void in its header, and the results PR opens so the numbers are kept; a void run earns no credit.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 100+ skipped
-# turns a battle over the last 16 control battles of scan 1, 400+ over the last 8 battles of its line arm (a long battle is not a fault; the read judges the line against 60), 300+ over the last 24 battles of scan 2 (Domogled alone skips over 400) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 16 control battles of scan 1, 400+ over the last 8 battles of its line arm (a long battle is not a fault; the read judges the line against 60), 300+ over the last 24 battles of scan 2 (Domogled alone skips over 400) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the spread rebuild and without these two lines):

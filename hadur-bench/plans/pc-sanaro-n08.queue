@@ -36,7 +36,7 @@
 #   because Hadur skips 75-83 a battle in these fields (issue #531).
 # A halt at worst leaves the rest of that step and the steps after it unrun: at most 2,408 battles,
 # about 3.2 h. There is no early finish on score. A census step is one robot, so there is no arm to
-# call futile mid-step. ALERT opens an issue for Leigh on a stop.
+# call futile mid-step. ALERT opens an issue for the owner on a stop.
 set MVN = mvn -q -Drobocode.version=1.11.1 compile exec:java
 set OUT = ../docs/bench/local
 set ALERT = lgriffin

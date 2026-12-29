@@ -29,7 +29,7 @@
 # low end is above 0; a pass ships as JayLexi 0.5 on Leigh's word only.
 # Stop rules: fails 30, dead 8, skips 60 over 200, stall 30m (halt; every battle fought is kept and a rerun resumes),
 # aa after 20% (halt), futility p1,p4 below 0 after 20% (finish: the gate and results PR run on the battles so far).
-# ALERT opens an issue for Leigh on a stop.
+# ALERT opens an issue for the owner on a stop.
 
 set C = --skip-build --skip-fetch --rounds 35 --parallel auto --child-heap 512M --no-truth-log
 set SRC = ../jaylexi/src/main/java/hadur117/mini/JayLexi.java

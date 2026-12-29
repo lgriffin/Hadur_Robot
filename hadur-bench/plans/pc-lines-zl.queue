@@ -9,7 +9,7 @@
 # Pooled read: the read then joins this run's battles to the 72 of pc-lines-zj (docs/bench/local/pc-lines-zj-arms.tsv.gz, its seeds renumbered 25 to 48), stops unless each arm has at least 44 of 48 battles finished, and writes the pooled comparison and the pooled battle file into the results PR. The bank decision is read from the pooled files.
 # A/A band: a battle on this pairing spreads about 10 points of share (the 72 battles of pc-lines-zj: 9 to 12 by arm), so both comparisons take --battle-sd 10; at the default spread the A/A guard would void a sound run.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master without these lines yet):

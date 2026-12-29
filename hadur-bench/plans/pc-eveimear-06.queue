@@ -22,7 +22,7 @@
 # Gate: n against c and aa pooled, mean over the 515 robots with its 95% low end above 0. A pass ships as 0.6 on
 # Leigh's word only.
 # Stop rules: fails 30, dead 8, skips 60 over 200, stall 30m (halt; every battle fought is kept and a rerun resumes),
-# aa after 20% (halt), futility n below -0.5 after 20% (finish). ALERT opens an issue for Leigh on a stop.
+# aa after 20% (halt), futility n below -0.5 after 20% (finish). ALERT opens an issue for the owner on a stop.
 
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 512M

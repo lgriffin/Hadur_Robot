@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6, C7): the reference pair is the system that takes least from learner guns. Cloud, 12 seeds from 2456001: pair +12.87 (90% low +9.45) v c and +11.97 (+9.40) v aa, 12 of 12 seeds up; rerun, 16 seeds from 2457001: +12.79 (+9.36) and +11.92 (+8.71), 15 of 16 up. Skipped turns a battle: 28 on cloud, 31 in the halted PC run. The cap of 0.1 over the pair (a further +5 on cloud) waits for a form that skips fewer turns. A line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:

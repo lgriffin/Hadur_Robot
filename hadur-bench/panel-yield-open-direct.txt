@@ -1,0 +1,2 @@
+# BENCH-645 pc-yield-open: the one robot that enters stage 2 directly (held the line on a pooled 24 cloud seeds against master and its A/A copy).
+simonton.nano.WeekendObsession_S 1.7 | yopen | simonton.nano.WeekendObsession_S_1.7.jar

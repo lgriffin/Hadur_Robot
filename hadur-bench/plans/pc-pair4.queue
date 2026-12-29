@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C7, C8): the pair (the reference mover with its aim at our power, the form banked on 17 learners in pc-pair1) was found to recover about 92% of BeepBoop's lead on Wodan. Cloud, live turn time, ledger rows of 19 and 20 Dec: 6-seed screen +3.46 pooled over four BB holders (Wodan among them); lock 12 fresh seeds from 10800000, pair v c / v aa (low ends) +3.87 (+0.36) / +2.17 (+0.46); second lock 12 fresh seeds from 2516000 on the current master, +4.8 (+2.9) / +3.1 (+0.3). Wodan is the one of 27 no-line robots at 70 to 85 against live 3.27 that held at the lock bar. The line names one robot, so every other robot, team and melee play bit for bit as master. A line ships only on the PC's own read.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:
