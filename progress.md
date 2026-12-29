@@ -1,6 +1,6 @@
 # Queue pc-team-open: progress
 
-Updated 2026-12-29 19:19:23 PC time (19:19 UTC), runner pid 26660.
+Updated 2026-12-29 19:34:29 PC time (19:34 UTC), runner pid 26660.
 
 - `topprep` done, exit 0 in 3 min
 - `tooa` done, exit 0 in 24 min
@@ -23,16 +23,16 @@ Stopping now would leave -120 battles unrun (about -12 min); every battle alread
 
 ### toaa
 
-**36 of 120 battles** (30%), 0 failed. Running 4 min, 545 battles/h, about 9 min left (ends ~19:28 PC time). Last battle 0 min ago.
-Skipped turns a battle: 3.1 overall, first 36 3.1, last 36 3.1.
+**188 of 120 battles** (157%), 0 failed. Running 19 min, 592 battles/h, about -7 min left (ends ~19:27 PC time). Last battle 0 min ago.
+Skipped turns a battle: 2.7 overall, first 100 2.8, last 100 2.6.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 36 |
+| `fails 10` | halt | ok | 0 failed of 188 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
-| `skips 60 over 200` | halt | waiting | 36 of 200 battles to read |
+| `skips 60 over 200` | halt | waiting | 188 of 200 battles to read |
 
-Stopping now would leave 84 battles unrun (about 9 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave -68 battles unrun (about -7 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -47,4 +47,5 @@ Stopping now would leave 84 battles unrun (about 9 min); every battle already fo
 19:15:26 tooa exit=0 in 1419 s
 19:15:26 start toaa
 19:15:26 watching toaa: 3 stop rule(s)
+19:22:24 progress toaa: 61/120 (51%) battles, 524/h, ETA 7 min, 0 failed, skips 2.8/battle (last 100)
 ```
