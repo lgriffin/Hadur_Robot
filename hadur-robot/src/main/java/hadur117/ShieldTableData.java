@@ -904,6 +904,10 @@ final class ShieldTableData {
             "rz.GlowBlowMelee 1.4",          // +2.48
             "stelo.MatchupWS 1.2c",          // +2.69
             "amk.ChumbaMini 0.2",            // +2.40
+            // pc-three-fire (BENCH-624, PR #3056) and pc-new-form-screen2 (BENCH-629, PR #3059): the shield fire of the crossing shield on Princess (24 PC seeds at the half turn time, +5.19 v master, low end +2.06, +8.04 v its A/A copy, low end +3.81; live turn time +2.13, not behind) and of the new form on GoofyBot and LittleBlackBook (24 PC seeds at the live turn time)
+            "cx.Princess 1.0",               // +5.19 half, +2.13 live
+            "grybgoofy.GoofyBot 0.10",       // +1.93
+            "mld.jdc.nano.LittleBlackBook 1.0", // +1.24
         };
     }
 
@@ -2697,6 +2701,13 @@ final class ShieldTableData {
             "shd.cross=1 rz.GlowBlowMelee 1.4", // +2.48
             "shd.cross=1 stelo.MatchupWS 1.2c", // +2.69
             "shd.cross=1 amk.ChumbaMini 0.2", // +2.40
+            // pc-shield-yield (BENCH-628, PR #3053): the reference pair with the step-aside and the lean switch over Mjolnir's crossing shield (+2.38 v master, low end +0.44; +2.89 v its A/A copy, low end +1.24) and the pair with ported power and the step-aside over Recrimpo's stay line (+1.42, low end +0.29; +2.24, low end +1.01); 24 PC seeds at the live turn time, skips under 60
+            "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1 bvh.mini.Mjolnir 0.3", // +2.38
+            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,mov.ref-yield=1 tango.Recrimpo 2.51", // +1.42
+            // pc-three-fire (BENCH-624, PR #3056): the crossing shield on Princess with the shield fire of shieldFires(); pc-new-form-screen2 (BENCH-629, PR #3059): the new form on GoofyBot and LittleBlackBook (shield list, shield fire, crossing shield, reference pair off)
+            "shd.cross=1 cx.Princess 1.0", // +5.19 half, +2.13 live
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 grybgoofy.GoofyBot 0.10", // +1.93
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 mld.jdc.nano.LittleBlackBook 1.0", // +1.24
             // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 125,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time with a 512M battle heap, +3.05 (95% low end +0.78) v master and +3.02 (+0.81) v its A/A copy, skips 27.2 a battle. The 250,000 arm read +4.13 but its trees peak near 420 MB, too close to a 512M rumble client; 125,000 peaks near 210 MB.
             "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
         };
