@@ -11,9 +11,11 @@
 #   (4500000 was the confirm), the A/A copy alongside, 12 rounds at the live turn time. It is the same floor on one team,
 #   not the conditional floor the ledger lists as the next design; if Aleph does not hold here the floor is closed on Aleph.
 # Size of the prize: one team of 47 pairings. Even +3 pp on Aleph is worth about +0.06 team APS at most.
-# Pass bar, declared before the run: oa's 95% low end above zero against bb AND against aa (the ledger's credit rule), and
-#   oa's gain less half the A/A's above zero too, as team_modes.py gate reads it over 47 pairings. Level or worse: the floor
-#   stays off and the ledger records it closed on Aleph.
+# Pass bar, declared before the run: the verdict is team_modes.py gate's over 47 pairings (oa's gain over bb less half
+#   the A/A's gain, with the low end above zero). The ledger's credit rule is stricter (oa's low end above zero against bb
+#   and against aa alone): the queue does not compute it, so the reader of the results works it out from the oa and aa
+#   reports before any credit, and a gate pass alone banks nothing. Level or worse: the floor stays off and the ledger
+#   records it closed on Aleph.
 # Size: 3 x 120 = 360 battles (each arm paired with a bb battle), about 1 h at the team rate (pc-team-look ran 441 battles an
 #   hour). It resumes where it stopped.
 # Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no

@@ -12,9 +12,11 @@
 # an earlier melee card), 35 rounds, 368 battles an arm, paired battle for battle with the mean of aa and bb.
 # Pass bar, declared before the run: rsw +0.15 census APS or more over the mean of aa and bb with the 95% low end above 0,
 # Hadur's share of others outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower, skips no
-# more than 20% over aa's (melee_s0.py's BENCH-287 rule), and the bb copy reads clean within +-0.25. APS is credited
-# only if the results PR shows rsw's low end above zero against aa and against bb alone (the ledger's credit rule); a pass on
-# the mean alone banks nothing. Level or under: the ledger records MRADAR-4 as tried on this master.
+# more than 20% over aa's (melee_s0.py's BENCH-287 rule), and the bb copy reads clean within +-0.25. That is the card's
+# verdict, as the tool prints it against the mean of aa and bb. The ledger's credit rule is stricter (the low end above
+# zero against aa and against bb alone): the queue does not compute it, so the reader of the results works it out from the
+# per-arm reports before any credit, and a pass on the mean alone banks nothing. Level or under: the ledger records
+# MRADAR-4 as tried on this master.
 # Size: 3 x 368 battles, about 50 minutes an arm (pc-melee-fast: 49, 50, 48 min), about 2.7 h with prep and the read.
 # The card ends in a results PR on claude/pc-melee-sweep2-results whatever the verdict.
 #   ./queue.sh run pc-melee-sweep2        (or  .\queue.ps1 run pc-melee-sweep2)
