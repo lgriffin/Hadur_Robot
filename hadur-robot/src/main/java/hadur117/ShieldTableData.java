@@ -2724,6 +2724,8 @@ final class ShieldTableData {
             "mov.stop-go-len=1 pulsar.PulsarMax 0.8.9", // +13.31
             "mov.stop-go-len=1 jam.RaikoMX 0.32", // +11.59
             "mov.stop-go-len=1 sheldor.micro.Epeeist 3.7", // +5.63
+            // pc-lines-zz (BENCH-644, PR #3138; results PR #3140): stop-and-go with the go length drawn per enemy shot on a robot never fought with stop-and-go; 24 PC seeds at the live turn time, v master / v its A/A copy with the 95% low end: Lechu +1.56 (+1.30) / +1.54 (+1.29). Skips 18 a battle in every arm.
+            "mov.stop-go=2,mov.stop-go-len=1 lechu.Lechu 1.1", // +1.56
         };
     }
 }

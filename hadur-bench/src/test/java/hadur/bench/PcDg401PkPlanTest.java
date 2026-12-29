@@ -10,11 +10,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-646: the pc-dg401-pk card (plans/pc-dg401-pk.queue): the main gun's peak pick at 1, 2 and 3 on DrussGT 4.0.1. */
+/** BENCH-647: the pc-dg401-pk card (plans/pc-dg401-pk.queue): the main gun's peak pick at 1, 2 and 3 on DrussGT 4.0.1. */
 class PcDg401PkPlanTest {
 
     @Test
-    @Tag("BENCH-646")
+    @Tag("BENCH-647")
     @DisplayName("pc-dg401-pk: master twice and the peak pick at 1, 2 and 3 on DrussGT 4.0.1, 24 fresh seeds at a 512M heap, a 99% bank rule and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dg401-pk.queue"));

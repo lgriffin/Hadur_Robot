@@ -1,4 +1,4 @@
-# pc-dg401-pk (BENCH-646) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
+# pc-dg401-pk (BENCH-647) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
 # k1, k2, k3: master with `gun.peak-k=1`, `=2`, `=3` on DrussGT 4.0.1 (plans/dg401pk1.cfg, dg401pk2.cfg, dg401pk3.cfg), laid over the shipped lines (which set 5).
 c | hadur117.Hadur 3.27.3pc | bisect/hadur117.Hadur_3.27.3pc.jar
 aa | hadur117.Hadur 3.27.3pa | bisect/hadur117.Hadur_3.27.3pa.jar
