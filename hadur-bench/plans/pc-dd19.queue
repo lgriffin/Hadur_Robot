@@ -1,10 +1,10 @@
-# 1v1, PC card for DumDum 1.9 (fnh.mega.DumDum 1.9; live name 3.27.2). It replaces pc-dd18-bail: 1.9 is the version on the live board.
+# 1v1, PC card for DumDum 1.9 (fnh.mega.DumDum 1.9; live name 3.27.3). It replaces pc-dd18-bail: 1.9 is the version on the live board.
 # Cause: against DumDum 1.8 and 1.9 the reference pair (reference mover and aimer) wins about a third of the battles outright and loses the rest
 #   once the shooter has learned the reference mover, within eight rounds; Hadur's own mover and gun read about 42 to 48.
 # Lever: mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 on fnh.mega.DumDum 1.9: the pair plays, and once the last three rounds cost 60 damage a round on average
 #   the duel's own drive takes the body and gun back for the rest of the battle (REF-31). Arm po keeps master's power cap of 0.5; arm pc lifts it to 1.0
 #   (pow.cap=1.0), which read best on 1.8. Control co is master; its A/A twin ca is a rebuild of master.
-# Cloud result (live constant 3272413, 35 rounds, name 3.27.2; share points): 1.8, 12 seeds a block on two blocks: control 47.4 and 46.0, bail 60 58.4 and 57.8,
+# Cloud result (live constant 3272413, 35 rounds, name 3.27.3; share points): 1.8, 12 seeds a block on two blocks: control 47.4 and 46.0, bail 60 58.4 and 57.8,
 #   bail 60 with cap 1.0 65.3 (one block). 1.9, first 4 seeds from 4450001: control 42.1, A/A 47.9, bail 60 58.4, bail 60 with cap 1.0 55.9.
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: one config line for one robot; every other robot, team and melee play bit for bit as master.
@@ -19,7 +19,7 @@
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd19 --fresh
 # 124 live-match battles and 4 runs x 36 seeds = 144 battles against one robot, one run after another. Allow 1.5 hours.
-set V = 3.27.2
+set V = 3.27.3
 set BASE = 299119c147202467f985da70d5cc91e3a5ec90b5
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G

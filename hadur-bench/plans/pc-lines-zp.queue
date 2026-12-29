@@ -1,5 +1,5 @@
 # pc-lines-zp (BENCH-602): the aim pair with the ported bullet power on two robots at 85 to 90 on the live board that carry no reference line, three arms, 24 seeds.
-# Arms (plans/pc-lines-zp.arms): c master 3.27.2, aa its A/A copy, ln = the lines of plans/lineszp-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
+# Arms (plans/pc-lines-zp.arms): c master 3.27.3, aa its A/A copy, ln = the lines of plans/lineszp-ln-lines.txt (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`).
 # Panel: panel-lines-zp.txt (2 robots), 24 seeds from 4430000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8): the two led a 4-seed screen of the triple on the 18 robots at 85 to 90 live with no reference line outside the shield list (seeds from 4394001), then two 12-seed cloud runs on fresh seeds (from 4395001 and 4396001) at the live constant against master and its A/A copy. Whiskey 0.6: +2.29 (95% low +0.54) / +1.68 (-1.15), then +3.10 (+1.20) / +2.33 (+0.12). NoName 0.0: +1.81 (-1.29) / +2.71 (+0.03), then +3.37 (+0.56) / +2.44 (+0.10). Each holds against both controls on the second run alone and over the 24. Skips 6 to 7 a battle on the line.
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zp --fresh
 #
-set V = 3.27.2
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zp

@@ -1,9 +1,9 @@
-# 1v1, PC card for DumDum 1.8 (fnh.mega.DumDum 1.8; live name 3.27.2). Replaced by pc-dd19 (DumDum 1.9 is the version on the live board); run that one instead.
+# 1v1, PC card for DumDum 1.8 (fnh.mega.DumDum 1.8; live name 3.27.3). Replaced by pc-dd19 (DumDum 1.9 is the version on the live board); run that one instead.
 # Cause: against DumDum 1.8 the reference pair (reference mover and aimer) wins about a third of the battles outright (51 to 76 share) and
 #   loses the rest (about 20) once the shooter has learned the reference mover, within eight rounds; Hadur's own mover and gun read about 47.
 # Lever: mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 on fnh.mega.DumDum 1.8 (arm po): the pair plays, and once the last three rounds cost 60 damage a
 #   round on average the duel's own drive takes the body and gun back for the rest of the battle (REF-31). Control co is master; its A/A twin ca is a rebuild of master.
-# Cloud result (cloud, live constant 3272413, 35 rounds, name 3.27.2; share points): 12 seeds from 4410001: control 47.4, A/A 46.1, bail 60 58.4 (+11.0 v control, se 3.4; +12.3 v A/A, se 4.1); bail 50 54.5 (+7.1, se 2.1). Confirm on 12 more fresh seeds from 4420001: see the ledger.
+# Cloud result (cloud, live constant 3272413, 35 rounds, name 3.27.3; share points): 12 seeds from 4410001: control 47.4, A/A 46.1, bail 60 58.4 (+11.0 v control, se 3.4; +12.3 v A/A, se 4.1); bail 50 54.5 (+7.1, se 2.1). Confirm on 12 more fresh seeds from 4420001: see the ledger.
 # Why it should win (the PC card rule of 2026-11-03):
 #   - Per-opponent tailoring: one config line for one robot; every other robot, team and melee play bit for bit as master.
 #   - Cause: the pair's damage taken per round, read from the round logs: 20 a round before the shooter has learned it, 90 and over after.
@@ -14,7 +14,7 @@
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd18-bail --fresh
 # 124 live-match battles and 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
-set V = 3.27.2
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dd18-bail

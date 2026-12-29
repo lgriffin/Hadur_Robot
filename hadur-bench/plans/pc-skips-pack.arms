@@ -1,4 +1,4 @@
 # pc-skips-pack (BENCH-512) arms: c master 3.27, aa its A/A copy, pf = master before the one-pass pattern search and the packed leaves, on the robots of panel-skips-pack.txt.
-c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
-aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
-pf | hadur117.Hadur 3.27.2qpf | bisect/hadur117.Hadur_3.27.2qpf.jar
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+pf | hadur117.Hadur 3.27.3qpf | bisect/hadur117.Hadur_3.27.3qpf.jar
