@@ -323,3 +323,7 @@ pi.Dark 10 | pc-locks70 | pi.Dark_10.jar
 dev.kurtw.KurtBot 0.3 | pc-new-form-screen | dev.kurtw.KurtBot_0.3.jar
 demetrix.ForceMajeure 0.75 | pc-new-form-screen | demetrix.ForceMajeure_0.75.jar
 hadur117.nano.Sanara 0.2 | pc-new-form-screen | hadur117.nano.Sanara_0.2.jar
+dam.MogBot 2.9 | pc-new-form | dam.MogBot_2.9.jar
+KiraNL.SpaceKees 0.1 | pc-new-form | KiraNL.SpaceKees_0.1.jar
+divineomega.PatrollerBot 1.0 | pc-new-form | divineomega.PatrollerBot_1.0.jar
+pi.PineappleBot 1.6 | pc-new-form | pi.PineappleBot_1.6.jar
