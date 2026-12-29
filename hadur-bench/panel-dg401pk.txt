@@ -1,0 +1,2 @@
+# pc-dg401-pk (BENCH-647): the one pairing the card reads, DrussGT 4.0.1 (the version in the live field).
+jk.mega.DrussGT 4.0.1 | dg401pk | jk.mega.DrussGT_4.0.1.jar
