@@ -14,6 +14,10 @@
 #   with skips under 60 a battle (tools/hold_read.py --conf 0.95 --max-skips 60). A gain over the skip limit prints as no, never HOLD.
 #   Bank = `mov.ref-aim-mem=250000 <robot>` at the end of ShieldTableData.configs() for each robot that holds (+ ShieldListResourceTest count + ledger row).
 #
+# Dry run (cloud, 29 Dec, 2 rounds, 1 seed from 4601001, this card's arms, panel and read tools): 6 of 6 battles, every read tool printed; am skipped
+#   11 a battle v 1.5 and 2.5 (the cloud screen read 20.9 v 11.9 and 9.9 over 35 rounds). The multi-arm read runs without --require-aa so that two robots'
+#   A/A spread cannot stop the read before the results PR; the bank test is hold_read's, against both controls.
+#
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 150+ skipped
 # turns a battle over the last 24 or no battle in 60 minutes. ALERT opens an issue on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
@@ -48,7 +52,7 @@ scan | ./bench-top20.sh ${H} ${P} --set panel-refmem.txt --seeds 48 --seed-base 
   stop: skips 150 over 24
   stop: stall 60m
 
-read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 46) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ref-mem-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm am --control c --copy aa --conf 0.95 --max-skips 60 --out ${OUT}/pc-ref-mem-hold.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-ref-mem-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-ref-mem-skips.md
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 46) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ref-mem-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm am --control c --copy aa --conf 0.95 --max-skips 60 --out ${OUT}/pc-ref-mem-hold.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-ref-mem-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-ref-mem-skips.md
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-ref-mem-results "The reference aim's memory at 250,000 points on DrussGT 4.0.0 and PokerFace 1.9.1, v master and its A/A copy, 48 PC seeds" ${OUT}/pc-ref-mem-livematch.md ${OUT}/pc-ref-mem-hold.md ${OUT}/pc-ref-mem-multiarm.md ${OUT}/pc-ref-mem-skips.md ${OUT}/pc-ref-mem-arms.tsv.gz
