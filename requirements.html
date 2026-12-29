@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1045 of 1045 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1046 of 1046 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3781,6 +3781,11 @@ traceability check reads. 1045 of 1045 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-636</span><span class="badge">Ubiquitous</span><span class="badge stage">BENCH</span></div>
 <p>The bench shall carry the <code>pc-lines-zw</code> card ([<code>hadur-bench/plans/pc-lines-zw.queue</code>](../../hadur-bench/plans/pc-lines-zw.queue)): the aim pair (<code>mov.ref=1,mov.ref-aim=1</code>) on 37 robots under 95 that no earlier card read with the pair at 8 or more seeds, in one jar, master, its A/A copy and the pair arm, 24 fresh seeds from 4895000 at the live turn time, after the live-match check; its read shall print the hold tables at the 95% low end and at the 99% low end with a lead of 1.0 or more, each arm&#x27;s skipped turns on every robot, and shall stop unless each of the 111 cells has 22 finished battles; a robot banks only on the 99% table.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZWPlanTest.java">PcLinesZWPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-638">
+<div class="req-head"><span class="rid">BENCH-638</span><span class="badge">Ubiquitous</span><span class="badge stage">BENCH</span></div>
+<p>The bench shall carry the <code>pc-lines-zx</code> card ([<code>hadur-bench/plans/pc-lines-zx.queue</code>](../../hadur-bench/plans/pc-lines-zx.queue)): the old-line audit, master, its A/A copy and a build with every config line of 49 robots removed (<code>build-ablation.sh cfgdrop</code>; robots whose lines were banked before 24 Dec and sit one standard error or more below their bench level on LiteRumble), 24 fresh seeds from 4910000 at the live turn time, after the live-match check; its read shall print the hold tables at the 95% low end and at the 99% low end with a lead of 1.0 or more, each arm&#x27;s skipped turns on every robot, and shall stop unless each of the 147 cells has 22 finished battles; a line comes off a robot only on the 99% table against both controls.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLinesZXPlanTest.java">PcLinesZXPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-635">
 <div class="req-head"><span class="rid">BENCH-635</span><span class="badge">Ubiquitous</span><span class="badge stage">BENCH</span></div>
