@@ -1,4 +1,4 @@
-# pc-pair-bs (BENCH-551) arms: c master 3.27.2, aa its A/A copy, pa = the aim pair line on BlackSwans (plans/pairbs-pa-lines.txt).
-c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
-aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
-pa | hadur117.Hadur 3.27.2qpa | bisect/hadur117.Hadur_3.27.2qpa.jar
+# pc-pair-bs (BENCH-551) arms: c master 3.27.3, aa its A/A copy, pa = the aim pair line on BlackSwans (plans/pairbs-pa-lines.txt).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+pa | hadur117.Hadur 3.27.3qpa | bisect/hadur117.Hadur_3.27.3qpa.jar

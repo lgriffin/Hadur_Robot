@@ -1,5 +1,5 @@
 # pc-nv23b (BENCH-632) arms. c and aa: two A/A copies of master, which ships 125,000 points a tree on NeuroVortex (plans/nv20-pre.cfg changes nothing).
 # am: master with mov.ref-aim-mem=250000 (REF-34) laid over the shipped line (plans/nv23-mem.cfg), on the compact tree (REF-35).
-c | hadur117.Hadur 3.27.2bc | bisect/hadur117.Hadur_3.27.2bc.jar
-aa | hadur117.Hadur 3.27.2ba | bisect/hadur117.Hadur_3.27.2ba.jar
-am | hadur117.Hadur 3.27.2bm | bisect/hadur117.Hadur_3.27.2bm.jar
+c | hadur117.Hadur 3.27.3bc | bisect/hadur117.Hadur_3.27.3bc.jar
+aa | hadur117.Hadur 3.27.3ba | bisect/hadur117.Hadur_3.27.3ba.jar
+am | hadur117.Hadur 3.27.3bm | bisect/hadur117.Hadur_3.27.3bm.jar

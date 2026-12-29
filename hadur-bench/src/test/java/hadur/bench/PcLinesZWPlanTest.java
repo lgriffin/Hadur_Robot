@@ -34,7 +34,7 @@ class PcLinesZWPlanTest {
         assertTrue(pr.contains("pc-lines-zw-hold.md") && pr.contains("pc-lines-zw-hold99.md") && pr.contains("pc-lines-zw-skips.txt"), "both hold tables and the skips");
         assertTrue(queue.contains("--conf 0.99 --min-lead 1.0") && queue.contains("# Bank rule, fixed here"), "the 99% bar is written on the card");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}zw.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.2zw.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3zw.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 111"), "the read needs 22 of 24 battles in each of the 111 cells");
         assertTrue(queue.contains("pc-lines-zw-skips.txt") && queue.contains("(limit 60: %s)"), "the read prints skips by arm against the limit of 60");

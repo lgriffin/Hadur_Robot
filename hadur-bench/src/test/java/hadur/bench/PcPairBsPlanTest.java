@@ -34,7 +34,7 @@ class PcPairBsPlanTest {
         for (String g : List.of("half", "quarter", "live")) assertTrue(pr.contains("pc-pair-bs-" + g + "-per-robot-pa-vc.tsv") && pr.contains("pc-pair-bs-" + g + "-per-robot-pa-vaa.tsv") && pr.contains("pc-pair-bs-" + g + "-multiarm.md"), "results PR lists leg " + g);
         assertTrue(queue.contains("pc-pair-bs-levels.txt") && pr.contains("pc-pair-bs-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.2qpa.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qpa.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-pair-bs.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "one robot");

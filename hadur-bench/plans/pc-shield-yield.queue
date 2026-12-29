@@ -1,5 +1,5 @@
 # pc-shield-yield (BENCH-618): reference-drive lines with step-aside on three shield robots, lines that hold one battle at a time on cloud and lose on a loaded cloud box, each with and without the lean switch (REF-33, which leaves the pair's search and aim out on the ticks the shield drives), four arms, 24 seeds.
-# Arms (plans/pc-shield-yield.arms): c master 3.27.2, aa its A/A copy, ln = the lines of plans/shieldyield-ln-lines.txt: the aim pair with `mov.ref-yield=1` on Mjolnir 0.3, the pair with the ported power and `mov.ref-yield=1` on Recrimpo 2.51 and the same pair with the ported power on SHAM.WOW 1.4, each laid over the robot's banked shield line; lz = the same lines with `mov.ref-lean=1` added. Pass rule, fixed before the run: an arm (ln or lz) is banked on a robot only if it holds v c and v aa with its 95% low end above zero on that robot and its skips are under 60 a battle; the two line arms are read each against c and aa, never against each other.
+# Arms (plans/pc-shield-yield.arms): c master 3.27.3, aa its A/A copy, ln = the lines of plans/shieldyield-ln-lines.txt: the aim pair with `mov.ref-yield=1` on Mjolnir 0.3, the pair with the ported power and `mov.ref-yield=1` on Recrimpo 2.51 and the same pair with the ported power on SHAM.WOW 1.4, each laid over the robot's banked shield line; lz = the same lines with `mov.ref-lean=1` added. Pass rule, fixed before the run: an arm (ln or lz) is banked on a robot only if it holds v c and v aa with its 95% low end above zero on that robot and its skips are under 60 a battle; the two line arms are read each against c and aa, never against each other.
 # Panel: panel-shield-yield.txt (3 robots), 24 seeds from 4570000, 35 rounds, no truth logs: 3 x 4 x 24 = 288 battles, plus 248 live-match battles; allow about 70 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C8, C9): one battle at a time at the pinned turn time both lines hold over 24 cloud seeds (Mjolnir about +2.4, Recrimpo about +2.5 v master and its A/A copy). The lines make our turn dearer, and on a cloud box loaded to this machine's skip level or beyond Recrimpo's line loses about 5 points with 132 to 258 skipped turns a battle against 27 to 50 for master. A loaded cloud box is not this machine, so only this run settles whether the lines pay here.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-shield-yield --fresh
 #
-set V = 3.27.2
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-shield-yield
