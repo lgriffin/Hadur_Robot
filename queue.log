@@ -9,3 +9,9 @@
 19:15:26 start toaa
 19:15:26 watching toaa: 3 stop rule(s)
 19:22:24 progress toaa: 61/120 (51%) battles, 524/h, ETA 7 min, 0 failed, skips 2.8/battle (last 100)
+19:39:43 toaa exit=0 in 1457 s
+19:39:43 start togate
+19:39:44 togate exit=0 in 0 s
+19:39:44 start topr
+19:39:51 topr exit=0 in 7 s
+19:39:51 ALLDONE
