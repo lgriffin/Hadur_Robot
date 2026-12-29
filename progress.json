@@ -1,6 +1,6 @@
 {
  "plan": "pc-melee-sweep2",
- "updated": 1798566222.3991587,
+ "updated": 1798567128.436123,
  "steps": {
   "sxprep": {
    "status": "done",
@@ -69,8 +69,8 @@
   {
    "step": "sxbb",
    "started": 1798564631.5246248,
-   "updated": 1798566222.3913007,
-   "elapsed": 1590.8666758537292,
+   "updated": 1798567128.4268892,
+   "elapsed": 2496.902264356613,
    "expected": 368,
    "panel": null,
    "field": null,
@@ -78,20 +78,20 @@
    "arms": [],
    "aa": null,
    "warnings": [],
-   "battles": 177,
+   "battles": 336,
    "resumed": 0,
    "failed": 0,
    "disables": null,
-   "rate": 400.5363929432052,
-   "eta": 1716.6979383506343,
-   "fraction": 0.48097826086956524,
-   "last_battle_age": 7.208555459976196,
+   "rate": 484.4402671530608,
+   "eta": 237.80021565301078,
+   "fraction": 0.9130434782608695,
+   "last_battle_age": 18.74161410331726,
    "rules": [
     {
      "rule": "fails 10",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 177"
+     "detail": "0 failed of 336"
     },
     {
      "rule": "stall 30m",
@@ -100,8 +100,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 33.97175141242938,
-   "skips_last100": 34.81
+   "skips_mean": 33.75892857142857,
+   "skips_last100": 33.57
   }
  ]
 }
