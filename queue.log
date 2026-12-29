@@ -6,3 +6,6 @@
 16:31:28 watching sxaa: 2 stop rule(s)
 16:32:13 progress sxaa: 0/368 (0%) battles, 0 failed
 17:02:25 progress sxaa: 216/368 (59%) battles, 419/h, ETA 22 min, 0 failed, skips 34.0/battle (last 100)
+17:17:11 sxaa exit=0 in 2743 s
+17:17:11 start sxbb
+17:17:11 watching sxbb: 2 stop rule(s)
