@@ -2710,6 +2710,8 @@ final class ShieldTableData {
             "shd.cross=1,mov.ref=0,mov.ref-aim=0 mld.jdc.nano.LittleBlackBook 1.0", // +1.24
             // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 125,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time with a 512M battle heap, +3.05 (95% low end +0.78) v master and +3.02 (+0.81) v its A/A copy, skips 27.2 a battle. The 250,000 arm read +4.13 but its trees peak near 420 MB, too close to a 512M rumble client; 125,000 peaks near 210 MB.
             "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
+            // pc-late-exit-cg (BENCH-630, PR #3061): SHIELD-55 late exit (leave the shield for the battle once 5 late shots have arrived, counted up to round 14) laid over the banked lines on Cigaret 1.31; 24 PC seeds a leg. At half the live turn time master falls to 64.7 (95.6 at the live turn time) and the line reads +10.99 (95% low end +7.99) v master and +10.10 (+7.28) v its A/A copy; at the live turn time -0.64 (-1.69) and -0.40 (-1.88), not below either with the whole interval under 0.
+            "shd.late-exit=5,shd.late-by=14 cx.mini.Cigaret 1.31", // +10.99 at half the turn time
         };
     }
 }
