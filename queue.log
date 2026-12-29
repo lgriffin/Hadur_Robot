@@ -12,3 +12,11 @@
 11:05:53 scan exit=0 in 1059 s
 11:05:53 start scang
 11:05:53 watching scang: 4 stop rule(s)
+11:20:09 scang exit=0 in 855 s
+11:20:09 start read
+11:20:11 read exit=0 in 2 s
+11:20:11 start readg
+11:20:12 readg exit=0 in 0 s
+11:20:12 start pr
+11:20:18 pr exit=0 in 6 s
+11:20:18 ALLDONE
