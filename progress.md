@@ -1,6 +1,6 @@
 # Queue pc-melee-sweep2: progress
 
-Updated 2026-12-29 17:28:36 PC time (17:28 UTC), runner pid 24360.
+Updated 2026-12-29 17:43:42 PC time (17:43 UTC), runner pid 24360.
 
 - `sxprep` done, exit 0 in 3 min
 - `sxaa` done, exit 0 in 46 min
@@ -23,15 +23,15 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### sxbb
 
-**88 of 368 battles** (24%), 0 failed. Running 11 min, 463 battles/h, about 36 min left (ends ~18:04 PC time). Last battle 0 min ago.
-Skipped turns a battle: 33.4 overall, first 88 33.4, last 88 33.4.
+**177 of 368 battles** (48%), 0 failed. Running 27 min, 401 battles/h, about 29 min left (ends ~18:12 PC time). Last battle 0 min ago.
+Skipped turns a battle: 34.0 overall, first 100 33.7, last 100 34.8.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 10` | halt | ok | 0 failed of 88 |
+| `fails 10` | halt | ok | 0 failed of 177 |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 280 battles unrun (about 36 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 191 battles unrun (about 29 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -47,4 +47,5 @@ Stopping now would leave 280 battles unrun (about 36 min); every battle already 
 17:17:11 sxaa exit=0 in 2743 s
 17:17:11 start sxbb
 17:17:11 watching sxbb: 2 stop rule(s)
+17:32:37 progress sxbb: 128/368 (35%) battles, 498/h, ETA 29 min, 0 failed, skips 34.1/battle (last 100)
 ```
