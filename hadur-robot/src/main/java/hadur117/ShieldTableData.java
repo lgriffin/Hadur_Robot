@@ -2717,6 +2717,8 @@ final class ShieldTableData {
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.micro.GrubbmThree 1.01", // +1.97
             "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gadsky.Gadsky 1.01", // +2.42
             "mov.rev-prior=8 com.cohesiva.robocode.ManOwaR 1.0", // +1.07
+            // pc-inc-lift (BENCH-637, PR #3085; results PR #3118): the 0.1 power cap lifted while we lead by 20 energy points (POW-32 with the POW-29 floor) over the shipped Incognito lines; 48 PC seeds at the live turn time, +4.54 (95% low end +2.66) v master and +4.05 (+2.06) v its A/A copy, skips 13.6 a battle. The 30-point lift (+2.07, low +0.07 v master; +1.58, -0.52 v copy) and the same lift on Grande 1.8 did not hold.
+            "pow.cap-lead=20,pow.lead-slope=0.03,pow.lead-base=0.1 frst.Incognito 1.1", // +4.54
         };
     }
 }
