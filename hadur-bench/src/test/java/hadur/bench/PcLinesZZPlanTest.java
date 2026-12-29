@@ -46,7 +46,7 @@ class PcLinesZZPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String f : List.of("pc-lines-zz-stage1.tsv", "pc-lines-zz-stage1-rounds.tsv.gz", "pc-lines-zz-hold.md", "pc-lines-zz-per-robot-ln-vc.tsv", "pc-lines-zz-per-robot-ln-vaa.tsv", "pc-lines-zz-skips.txt", "pc-lines-zz-host.md"))
             assertTrue(pr.contains(f), "results PR lists " + f);
-        assertTrue(queue.contains("Stop-and-go with a drawn go length on robots never fought with stop-and-go") && !queue.contains("fought with stop-and-go: stage-1"), "the results PR carries this card's own title");
+        assertTrue(queue.contains("Stop-and-go with a drawn go length on robots never fought with stop-and-go") && !queue.contains("go length on robots fought with stop-and-go"), "the results PR carries this card's own title");
         assertTrue(queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == want") && queue.contains("want=$((3 * N))"), "the read needs 22 of 24 battles in each arm and robot cell of stage 2");
 
