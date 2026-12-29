@@ -2820,6 +2820,8 @@ public final class DuelController {
             stopGoTicks = pre;
         }
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
+        // POISON-5: each go runs a length drawn afresh for every enemy shot.
+        if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
         applyOpeningGun();
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));

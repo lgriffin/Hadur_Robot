@@ -1,0 +1,2 @@
+# BENCH-643 pc-lines-zy: the robot that enters stage 2 directly (it held the line on 36 and on 16 fresh cloud seeds against master and its A/A copy), in fetch-opponents set form (name | role | jar).
+jam.RaikoMX 0.32 | lineszy | jam.RaikoMX_0.32.jar
