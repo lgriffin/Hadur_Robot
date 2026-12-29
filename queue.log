@@ -1,1 +1,7 @@
 16:28:11 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
+16:28:11 start sxprep
+16:28:14 progress pushed to origin claude/pc-melee-sweep2-progress (every 15 min)
+16:31:28 sxprep exit=0 in 196 s
+16:31:28 start sxaa
+16:31:28 watching sxaa: 2 stop rule(s)
+16:32:13 progress sxaa: 0/368 (0%) battles, 0 failed

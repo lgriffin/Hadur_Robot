@@ -1,12 +1,16 @@
 {
  "plan": "pc-melee-sweep2",
- "updated": 1798561691.2661946,
+ "updated": 1798562597.8770401,
  "steps": {
   "sxprep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 196,
+   "end": "2026-12-29T16:31:28"
   },
   "sxaa": {
-   "status": "pending"
+   "status": "running",
+   "start": "2026-12-29T16:31:28"
   },
   "sxbb": {
    "status": "pending"
@@ -21,5 +25,43 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "sxaa",
+   "started": 1798561888.1746776,
+   "updated": 1798562597.8705478,
+   "elapsed": 709.6958701610565,
+   "expected": 368,
+   "panel": null,
+   "field": null,
+   "multiarm": false,
+   "arms": [],
+   "aa": null,
+   "warnings": [],
+   "battles": 88,
+   "resumed": 0,
+   "failed": 0,
+   "disables": null,
+   "rate": 446.38839440915194,
+   "eta": 2258.1232232397256,
+   "fraction": 0.2391304347826087,
+   "last_battle_age": 1.0725452899932861,
+   "rules": [
+    {
+     "rule": "fails 10",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 88"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 34.84090909090909,
+   "skips_last100": 34.84090909090909
+  }
+ ]
 }
