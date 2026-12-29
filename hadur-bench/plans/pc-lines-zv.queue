@@ -1,0 +1,50 @@
+# pc-lines-zv (BENCH-633): 24 per-robot lines, three arms, 24 seeds.
+# Arms (plans/pc-lines-zv.arms): c master 3.27.1, aa its A/A copy, ln = master with the lines of plans/lineszv-ln-lines.txt:
+#   the reverse prior (`mov.rev-prior=8`) on Vlad 0.1 and on 20 robots that led by 0.3 to 1.1 in the first read of pc-lines-zs without being picked;
+#   the aim pair with the ported power (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`) on GrubbmThree 1.01 and Gadsky 1.01;
+#   the aim pair (`mov.ref=1,mov.ref-aim=1`) on Weak 1.2.
+#   Vlad already carries the flattened aim key on master, so for Vlad ln v c is both settings v the flattened key alone: it is banked only if that read holds.
+# Panel: panel-lines-zv.txt (24 robots), 24 seeds from 4880000, 35 rounds, no truth logs: 24 x 3 x 24 = 1,728 battles, plus 248 live-match battles; allow about 1 hour.
+# Bank rule, fixed here and different by block: the 20 reverse-prior robots (all but Vlad) bank only when the 99% low end of ln is above zero against master AND against the A/A copy, with a mean lead of 1.0 or more (pc-lines-zv-hold99.md), because 20 robots are read at once and a pass at 95% is likely by chance (about one in 20 at 95%, about one in 100 at 99% a robot); Vlad, GrubbmThree, Gadsky and Weak bank on the 95% low end above zero against both (pc-lines-zv-hold.md); skips under 60 a battle for all.
+# Why it should win (ledger C8): Weak 1.2 pair +5.57 (low +3.32) v master over 12 fresh cloud seeds (cloud, pinned turn time 3272413, one battle at a time; not credited); GrubbmThree 1.01 pair with the ported power +1.57 (+0.65) v master, +2.33 (+1.39) v its copy and Gadsky 1.01 +2.48 (+1.48) / +2.27 (+0.94) over 24 cloud seeds. Vlad: the reverse prior held on pc-lines-zs (+2.13 / +1.37) and the flattened key on pc-lines-zu (+2.69 / +2.49); the two together have not been read. The 20-robot block is the near-miss list of pc-lines-zs and is a long shot by design.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR.
+# Count rule: the read stops, and no results PR opens, unless each of the 72 arm and robot cells has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zv --fresh
+#
+set V = 3.27.1
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zv
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/lineszv-ln-lines.txt CONFIG_SUFFIX=zv bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}zv.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zv.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24350 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zv-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zv-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zv.txt --seeds 24 --seed-base 4880000 --arms plans/pc-lines-zv.arms --out ${W}-scan --label pc-lines-zv --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 72)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zv-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zv-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zv-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zv-hold.md && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --conf 0.99 --min-lead 1.0 --out ${OUT}/pc-lines-zv-hold99.md && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zv-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zv-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zv-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zv-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zv-results "Reverse prior on 21 robots and the aim pair on three, v master and its A/A copy" ${OUT}/pc-lines-zv-livematch.md ${OUT}/pc-lines-zv-hold.md ${OUT}/pc-lines-zv-hold99.md ${OUT}/pc-lines-zv-multiarm.md ${OUT}/pc-lines-zv-per-robot-ln.md ${OUT}/pc-lines-zv-per-robot-ln-vc.tsv ${OUT}/pc-lines-zv-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zv-arms.tsv.gz ${OUT}/pc-lines-zv-skips.txt
+  after: read
