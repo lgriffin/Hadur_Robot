@@ -1,6 +1,6 @@
 # Queue pc-lines-zx: progress
 
-Updated 2026-12-29 12:55:20 PC time (12:55 UTC), runner pid 51012.
+Updated 2026-12-29 13:10:32 PC time (13:10 UTC), runner pid 51012.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 13 min
@@ -34,26 +34,26 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**1622 of 3528 battles** (46%), 0 failed. Running 31 min, 3176 battles/h, about 36 min left (ends ~13:31 PC time). Last battle 0 min ago.
-Skipped turns a battle: 15.2 overall, first 100 16.0, last 100 15.2; engine disables 0.
+**2432 of 3528 battles** (69%), 0 failed. Running 46 min, 3146 battles/h, about 21 min left (ends ~13:31 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.1 overall, first 100 16.0, last 100 15.4; engine disables 2.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 542 | 0 | 91.13 | - | - | - | 15.5 |
-| aa | 537 | 0 | 90.70 | -0.43 (49 robots) | ±0.40 | -1.05 .. +0.19 | 15.6 |
-| rm | 543 | 0 | 85.49 | -5.43 (49 robots) | ±1.71 | -8.05 .. -2.81 | 14.4 |
+| c | 811 | 0 | 91.05 | - | - | - | 15.5 |
+| aa | 810 | 0 | 90.95 | -0.09 (49 robots) | ±0.27 | -0.51 .. +0.33 | 15.5 |
+| rm | 811 | 0 | 85.45 | -5.55 (49 robots) | ±1.76 | -8.25 .. -2.86 | 14.4 |
 
 APS = mean difference over the robots read x 49 panel robots / 49 pairings.
-A/A: aa - c -0.43 pts over 49 robots; 1% band ±0.50 (inside).
+A/A: aa - c -0.09 pts over 49 robots; 1% band ±0.41 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1622 |
+| `fails 30` | halt | ok | 0 failed of 2432 |
 | `dead 8` | halt | ok | every arm scoring |
 | `skips 60 over 24 arms rm` | halt | ok | 14.4 a battle over the last 24 (first 24: 15.6) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1906 battles unrun (about 36 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1096 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
