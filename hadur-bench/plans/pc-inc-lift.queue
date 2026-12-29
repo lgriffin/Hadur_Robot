@@ -1,4 +1,4 @@
-# pc-inc-lift (BENCH-635): the 0.1 power cap on Incognito 1.1 lifted while we lead on energy (POW-32 `pow.cap-lead` with the POW-29 floor), at 30 and at 20 points.
+# pc-inc-lift (BENCH-637): the 0.1 power cap on Incognito 1.1 lifted while we lead on energy (POW-32 `pow.cap-lead` with the POW-29 floor), at 30 and at 20 points.
 # Arms (plans/pc-inc-lift.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); l3 = lift at a 30-point lead (plans/inc-lift-l30.cfg); l2 = at 20 points (plans/inc-lift-l20.cfg), each laid over the shipped line.
 # Panel: panel-inc-lift.txt (Incognito), 48 seeds from 2810000: 4 x 48 = 192 battles; panel-grande-lift.txt (Grande 1.8, arms c, aa, l3 only), 48 seeds from 2820000: 144 battles; 35 rounds, no truth logs; plus 248 live-match battles, at 12 battles at a time.
 #   Grande 1.8: master wins 34 to 35 of 35 rounds there and deals 690 damage a battle (cloud, 1 seed), so the same lift is tried on it, with its own bank test.

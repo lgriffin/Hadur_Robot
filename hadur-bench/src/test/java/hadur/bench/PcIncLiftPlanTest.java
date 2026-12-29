@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-635: the pc-inc-lift card (plans/pc-inc-lift.queue): the 0.1 power cap lifted at a 30 and a 20 point energy lead, on Incognito 1.1. */
+/** BENCH-637: the pc-inc-lift card (plans/pc-inc-lift.queue): the 0.1 power cap lifted at a 30 and a 20 point energy lead, on Incognito 1.1. */
 class PcIncLiftPlanTest {
 
     @Test
-    @Tag("BENCH-635")
+    @Tag("BENCH-637")
     @DisplayName("pc-inc-lift: master twice and master with the cap lifted at 30 and at 20 points, 48 fresh seeds against Incognito 1.1, the bank test by halves and a results PR")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-inc-lift.queue"));

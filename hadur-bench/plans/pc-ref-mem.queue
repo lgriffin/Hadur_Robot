@@ -1,0 +1,59 @@
+# pc-ref-mem (BENCH-635): the reference aim's memory at 250,000 points a tree (REF-34, `mov.ref-aim-mem=250000`) on the compact tree (REF-35)
+#   on jk.mega.DrussGT 4.0.0 and nn.PokerFace 1.9.1, at the live turn time and a rumble client's 512M heap. Keyed to these two robots only:
+#   it stands whatever pc-nv23b (NeuroVortex) reads.
+# Arms (plans/pc-ref-mem.arms): c and aa = master (two A/A copies; plans/nv20-pre.cfg changes nothing); am = master with plans/refmem.cfg.
+# Panel: panel-refmem.txt (2 robots), 48 fresh seeds from 2850000, 35 rounds, no truth logs: 3 x 2 x 48 = 288 battles, plus 248 live-match battles,
+#   at 12 battles at a time. Battles are long (DrussGT about 80,000 ticks at the 0.1 cap, PokerFace about 148,000); allow about 5 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8):
+#   - The aim adds a point a tick from each round's first shot, so its 50,000-point store fills on these two robots only (of the lowest pairings
+#     whose line plays the ported aim); on shorter battles the store never fills and a larger one changes nothing.
+#   - Cloud, pinned at 3272413, one battle at a time, 8 seeds from 4600001: DrussGT 4.0.0 master 64.3, copy 63.9, 250,000 66.8
+#     (+2.50 low -1.32 v master, +2.91 low -3.58 v copy, 5 of 8 ahead; skips 20.9 v 11.9 / 9.9).
+# Bank rule, fixed here before the run: per robot, am holds when its two-sided 95% low end is above zero against c AND against aa,
+#   with skips under 60 a battle (tools/hold_read.py --conf 0.95 --max-skips 60). A gain over the skip limit prints as no, never HOLD.
+#   Bank = `mov.ref-aim-mem=250000 <robot>` at the end of ShieldTableData.configs() for each robot that holds (+ ShieldListResourceTest count + ledger row).
+#
+# Dry run (cloud, 29 Dec, 2 rounds, 1 seed from 4601001, this card's arms, panel and read tools): 6 of 6 battles, every read tool printed; am skipped
+#   11 a battle v 1.5 and 2.5 (the cloud screen read 20.9 v 11.9 and 9.9 over 35 rounds). The multi-arm read runs without --require-aa so that two robots'
+#   A/A spread cannot stop the read before the results PR; the bank test is hold_read's, against both controls.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 150+ skipped
+# turns a battle over the last 24 or no battle in 60 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-ref-mem --fresh
+#
+set V = 3.27.1
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set H = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 512M
+set W = work/pc-ref-mem
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "REF-35" ../hadur-robot/src/main/java/hadur117/ref/utils/KdTree.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in rc ra; do CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && CONFIG=plans/refmem.cfg CONFIG_SUFFIX=rm bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}rm.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-refmem.txt && test -f opponents/jk.mega.DrussGT_4.0.0.jar && test -f opponents/nn.PokerFace_1.9.1.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-ref-mem-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-ref-mem-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${H} ${P} --set panel-refmem.txt --seeds 48 --seed-base 2850000 --arms plans/pc-ref-mem.arms --out ${W}-scan --label pc-ref-mem --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 150 over 24
+  stop: stall 60m
+
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 46) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ref-mem-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm am --control c --copy aa --conf 0.95 --max-skips 60 --out ${OUT}/pc-ref-mem-hold.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-ref-mem-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-ref-mem-skips.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-ref-mem-results "The reference aim's memory at 250,000 points on DrussGT 4.0.0 and PokerFace 1.9.1, v master and its A/A copy, 48 PC seeds" ${OUT}/pc-ref-mem-livematch.md ${OUT}/pc-ref-mem-hold.md ${OUT}/pc-ref-mem-multiarm.md ${OUT}/pc-ref-mem-skips.md ${OUT}/pc-ref-mem-arms.tsv.gz
+  after: read
