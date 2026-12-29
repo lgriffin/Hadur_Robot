@@ -1,4 +1,4 @@
-# pc-leads48 (BENCH-633): nine robot and switch pairs that led master and its A/A copy by 1.0 or more on a cloud screen since 26 Dec but fell short of the seed rule or the low end, three arms, 48 seeds.
+# pc-leads48 (BENCH-634): nine robot and switch pairs that led master and its A/A copy by 1.0 or more on a cloud screen since 26 Dec but fell short of the seed rule or the low end, three arms, 48 seeds.
 # Arms (plans/pc-leads48.arms): c master 3.27.1, aa its A/A copy, ln = master with the lists and lines of plans/leads48-*.txt in one jar:
 #   Saturn lambda and Archer 0.6.6 with `shd.close-fire=80,shd.stay=2000`;
 #   WeekendObsession_S 1.7 and MakoHT 1.2.2.1 on the shield-fire list (SHIELD-40) with `shd.cross=1`;

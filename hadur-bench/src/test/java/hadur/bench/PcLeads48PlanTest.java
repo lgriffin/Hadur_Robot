@@ -11,11 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-633: nine near-miss robot and switch pairs (plans/pc-leads48.queue): c, its A/A copy and the line arm. */
+/** BENCH-634: nine near-miss robot and switch pairs (plans/pc-leads48.queue): c, its A/A copy and the line arm. */
 class PcLeads48PlanTest {
 
     @Test
-    @Tag("BENCH-633")
+    @Tag("BENCH-634")
     @DisplayName("pc-leads48: three arms, nine robots x 48 seeds from 4770000, live-match first, per-robot reads v c and v A/A, a results PR")
     void leads48CardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-leads48.queue"));

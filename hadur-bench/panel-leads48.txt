@@ -1,4 +1,4 @@
-# BENCH-633 pc-leads48: the robots of the card, in fetch-opponents set form (name | role | jar).
+# BENCH-634 pc-leads48: the robots of the card, in fetch-opponents set form (name | role | jar).
 tobe.Saturn lambda | leads48 | tobe.Saturn_lambda.jar
 ph.mini.Archer 0.6.6 | leads48 | ph.mini.Archer_0.6.6.jar
 simonton.nano.WeekendObsession_S 1.7 | leads48 | simonton.nano.WeekendObsession_S_1.7.jar
