@@ -1,0 +1,64 @@
+# pc-yield-open (BENCH-645): the close yield at 90/160 px (SHIELD-35 list entry with `shd.yield-near=90,shd.yield-back=160`, SHIELD-60) on shield-listed robots that take point-blank damage at round starts, in two stages on one card.
+# Arms (plans/pc-yield-open.arms): c master 3.27.3, aa its A/A copy, ln = master with every robot of the card on the close-yield list (plans/yopen-yield.txt) and the 90/160 line (plans/yopen-ln-lines.txt), in one jar. Stage 1 runs c and ln only (plans/pc-yield-open-s1.arms).
+# Stage 1 (filter, credits nothing): panel-yield-open.txt, 36 robots, 8 seeds from 4950000: 36 x 2 x 8 = 576 battles. The panel: of the 317 shield-listed robots with kept cloud battles of master from 27 to 29 Dec (4,826 battles), those that take a mean of 20 or more damage a battle inside 100 px in the first 150 ticks of a round, or 10 or more with the shield dropped on damage (SHIELD-11) in a tenth of their battles; less the robots already on the close-yield or break-off lists, the eight that carry a per-robot config line, and the robots the three close-range rules were already read on (ledger C4, 29 Dec row and the rows it names).
+# Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 0.7 share points or more on the mean of its 8 paired seeds with at least 5 seeds ahead, or leads on all 8 seeds with a mean of 0.5 or more; all 8 pairs must have finished; the largest 12 leads are kept. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds.
+# Stage 2 (the only stage that counts): the picks plus the one robot of panel-yield-open-direct.txt (WeekendObsession_S 1.7: +3.08, low +1.05, v master and +2.16, low +0.04, v its copy on a pooled 24 cloud seeds; the low end against the copy is thin), 24 fresh seeds from 4951000, three arms: at most 13 x 3 x 24 = 936 battles.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so at most 0.3 of 13; a holder with a low end under about 0.3 is the likeliest to be that one. A holder is banked as a close-yield list entry with the 90/160 line.
+# Size: 248 live-match + 576 + up to 936 = up to 1,760 battles. At the rates the PC ran pc-lines-zy on 29 Dec (live-match about 1,000 an hour, the bench steps 3,400 to 4,200) that is 15 + 10 + 17 minutes and 5 of prep: allow about 1 hour.
+# No robot of this card is on another open card.
+# Cloud dry run (1 seed, pinned turn time 3272413, one battle at a time, 3.27.3): prep builds (the kyyo jar from plans/yopen-yield.txt and plans/yopen-ln-lines.txt, the A/A copy), stage 1 on the first 6 robots of the panel from 4949000 (12 of 12 battles finished), the selection step, stage 2 on two picks and WeekendObsession from 4949500 (9 of 9) and the read commands (multiarm, hold_read, host_level, per_robot): no failure, skips 0 to 3 a battle. The live-match and results-PR steps were not run.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C4): on these robots the collapsed battles are the ones where unshielded hits inside 100 px in a round's first ticks carry the damage past the SHIELD-11 exit, and the yield takes that opening damage from 12 to 53 a battle to about zero on every robot read (5 robots x 12 cloud seeds). It is not a group rule: on four of those five the score did not follow (Fenrir -8), which is why stage 1 screens each robot and only leaders go on. WeekendObsession is the one cloud hold; the other 36 have never been read with it.
+#
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle on each stage-2 robot beside the limit of 60 (PASS or OVER) and the opponent's skipped turns per 1,000 by arm into the results PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-yield-open --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-yield-open
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && SHIELD_YIELD=plans/yopen-yield.txt CONFIG=plans/yopen-ln-lines.txt CONFIG_SUFFIX=yo bash ./build-ablation.sh syldlist,cfglist && test -f bisect/hadur117.Hadur_${V}kyyo.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-yield-open.txt && ./fetch-opponents.sh --set panel-yield-open-direct.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-yield-open-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-yield-open-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-yield-open.txt --seeds 8 --seed-base 4950000 --arms plans/pc-yield-open-s1.arms --out ${W}-screen --label pc-yield-open-screen --shuffle-jobs
+  after: livematch
+  watch: field=36
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+select | python3 tools/stage_select.py ${W}-screen/arms.tsv --panel panel-yield-open.txt --direct panel-yield-open-direct.txt --control c --arm ln --seeds 8 --min-lead 0.7 --min-wins 5 --all-lead 0.5 --max 12 --out-set ${W}/stage2.txt --out-tsv ${OUT}/pc-yield-open-stage1.tsv
+  after: screen
+
+scan | ./bench-top20.sh ${C} ${P} --set ${W}/stage2.txt --seeds 24 --seed-base 4951000 --arms plans/pc-yield-open.arms --out ${W}-scan --label pc-yield-open --shuffle-jobs
+  after: select
+  watch: field=13
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-yield-open-arms.tsv.gz && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-yield-open-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-yield-open-stage1-rounds.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-yield-open-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-yield-open-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-yield-open-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-yield-open-host.md || test $? -eq 2) && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-yield-open-per-robot-$a.md --out-tsv ${OUT}/pc-yield-open-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-yield-open-per-robot-$a-$k.md --out-tsv ${OUT}/pc-yield-open-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-yield-open-results "Close yield at 90/160 on shield robots hit at round starts: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-yield-open-livematch.md ${OUT}/pc-yield-open-stage1.tsv ${OUT}/pc-yield-open-hold.md ${OUT}/pc-yield-open-multiarm.md ${OUT}/pc-yield-open-per-robot-ln.md ${OUT}/pc-yield-open-per-robot-ln-vc.tsv ${OUT}/pc-yield-open-per-robot-ln-vaa.tsv ${OUT}/pc-yield-open-arms.tsv.gz ${OUT}/pc-yield-open-stage1-arms.tsv.gz ${OUT}/pc-yield-open-stage1-rounds.tsv.gz ${OUT}/pc-yield-open-skips.txt ${OUT}/pc-yield-open-host.md
+  after: read
