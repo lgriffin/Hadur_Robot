@@ -895,6 +895,15 @@ final class ShieldTableData {
             "dev.kurtw.KurtBot 0.3",         // +14.02
             "demetrix.ForceMajeure 0.75",    // +9.12
             "hadur117.nano.Sanara 0.2",      // +3.20
+            // pc-new-form (BENCH-625, PR #3052): the shield fire of the new form on MogBot, SpaceKees, PatrollerBot and PineappleBot, and of the crossing shield on Aurora, GlowBlowMelee, MatchupWS and ChumbaMini; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "dam.MogBot 2.9",                // +5.50
+            "KiraNL.SpaceKees 0.1",          // +3.25
+            "divineomega.PatrollerBot 1.0",  // +1.92
+            "pi.PineappleBot 1.6",           // +9.88
+            "dmp.micro.Aurora 1.41",         // +3.94
+            "rz.GlowBlowMelee 1.4",          // +2.48
+            "stelo.MatchupWS 1.2c",          // +2.69
+            "amk.ChumbaMini 0.2",            // +2.40
         };
     }
 
@@ -2677,6 +2686,17 @@ final class ShieldTableData {
             "mov.rev-prior=8 bots.UnterBot 1.0", // +1.02
             "mov.rev-prior=8 spin.Bugstard 0.012b", // +1.25
             "mov.rev-prior=8 ruc.nano.Zealot 0.2", // +0.66
+            // pc-new-form (BENCH-625, PR #3052): the new shield form on four robots (shield list, shield fire, `shd.cross=1`, the reference pair off), the close shot and the long stay on two robots already in the shield, and the crossing shield with the shield fire on four more; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 dam.MogBot 2.9", // +5.50
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 KiraNL.SpaceKees 0.1", // +3.25
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.PatrollerBot 1.0", // +1.92
+            "shd.cross=1,mov.ref=0,mov.ref-aim=0 pi.PineappleBot 1.6", // +9.88
+            "shd.close-fire=80,shd.stay=2000 sheldor.nano.PointInLineRRAL 1.0.0", // +3.71
+            "shd.close-fire=80,shd.stay=2000 rc.yoda.Yoda 1.0.6c.fix", // +4.41
+            "shd.cross=1 dmp.micro.Aurora 1.41", // +3.94
+            "shd.cross=1 rz.GlowBlowMelee 1.4", // +2.48
+            "shd.cross=1 stelo.MatchupWS 1.2c", // +2.69
+            "shd.cross=1 amk.ChumbaMini 0.2", // +2.40
             // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 125,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time with a 512M battle heap, +3.05 (95% low end +0.78) v master and +3.02 (+0.81) v its A/A copy, skips 27.2 a battle. The 250,000 arm read +4.13 but its trees peak near 420 MB, too close to a 512M rumble client; 125,000 peaks near 210 MB.
             "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
         };
