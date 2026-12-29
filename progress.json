@@ -1,0 +1,28 @@
+{
+ "plan": "pc-inc-lift",
+ "updated": 1798540106.2436616,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scan": {
+   "status": "pending"
+  },
+  "scang": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "readg": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
