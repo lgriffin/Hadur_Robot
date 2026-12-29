@@ -588,7 +588,9 @@ public class MeleeController {
                     TeamModes.owns(modes), TeamModes.onlyAim(modes));
             }
         } else {
-            c.radarTurn = radar.radarTurn(s.me, s.radarHeading, tracker, s.others, finisher, s.time);
+            // MRADAR-4, banked for melee off a team only.
+            c.radarTurn = radar.radarTurn(s.me, s.radarHeading, tracker, s.others, finisher, s.time,
+                MeleeRadar.SWEEP_ALL || MeleeRadar.SWEEP_OFF_TEAM);
             mover.updateMeleeBullets(tracker.shots(s.time), myPath, s.me, s.time, alive, danger);
         }
         if (!onTeam && mover.damageMemory()) {

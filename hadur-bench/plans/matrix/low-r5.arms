@@ -1,10 +1,10 @@
 # matrix arms: c master, aa its A/A copy, one arm a cell (ids m*) (factors.json)
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-aa | hadur117.Hadur 3.27.1aa | bisect/hadur117.Hadur_3.27.1aa.jar
-q1 | hadur117.Hadur 3.27.1rgq1 | bisect/hadur117.Hadur_3.27.1rgq1.jar
-q2 | hadur117.Hadur 3.27.1q2 | bisect/hadur117.Hadur_3.27.1q2.jar
-q3 | hadur117.Hadur 3.27.1rgq3 | bisect/hadur117.Hadur_3.27.1rgq3.jar
-q4 | hadur117.Hadur 3.27.1raq4 | bisect/hadur117.Hadur_3.27.1raq4.jar
-q5 | hadur117.Hadur 3.27.1rgraq5 | bisect/hadur117.Hadur_3.27.1rgraq5.jar
-q6 | hadur117.Hadur 3.27.1raq6 | bisect/hadur117.Hadur_3.27.1raq6.jar
-q7 | hadur117.Hadur 3.27.1rgraq7 | bisect/hadur117.Hadur_3.27.1rgraq7.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+q1 | hadur117.Hadur 3.27.2rgq1 | bisect/hadur117.Hadur_3.27.2rgq1.jar
+q2 | hadur117.Hadur 3.27.2q2 | bisect/hadur117.Hadur_3.27.2q2.jar
+q3 | hadur117.Hadur 3.27.2rgq3 | bisect/hadur117.Hadur_3.27.2rgq3.jar
+q4 | hadur117.Hadur 3.27.2raq4 | bisect/hadur117.Hadur_3.27.2raq4.jar
+q5 | hadur117.Hadur 3.27.2rgraq5 | bisect/hadur117.Hadur_3.27.2rgraq5.jar
+q6 | hadur117.Hadur 3.27.2raq6 | bisect/hadur117.Hadur_3.27.2raq6.jar
+q7 | hadur117.Hadur 3.27.2rgraq7 | bisect/hadur117.Hadur_3.27.2rgraq7.jar

@@ -1,9 +1,9 @@
 # pc-room (BENCH-619) stage-1 arms for nat.Samekh 0.4: master and every switch not yet read on it that can act on it.
-c | hadur117.Hadur 3.27.1 | bisect/hadur117.Hadur_3.27.1.jar
-arm1 | hadur117.Hadur 3.27.1rm1 | bisect/hadur117.Hadur_3.27.1rm1.jar
-arm4 | hadur117.Hadur 3.27.1rm4 | bisect/hadur117.Hadur_3.27.1rm4.jar
-arm6 | hadur117.Hadur 3.27.1rm6 | bisect/hadur117.Hadur_3.27.1rm6.jar
-arm7 | hadur117.Hadur 3.27.1rm7 | bisect/hadur117.Hadur_3.27.1rm7.jar
-arm8 | hadur117.Hadur 3.27.1rm8 | bisect/hadur117.Hadur_3.27.1rm8.jar
-arm9 | hadur117.Hadur 3.27.1rm9 | bisect/hadur117.Hadur_3.27.1rm9.jar
-arm10 | hadur117.Hadur 3.27.1rm10 | bisect/hadur117.Hadur_3.27.1rm10.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+arm1 | hadur117.Hadur 3.27.2rm1 | bisect/hadur117.Hadur_3.27.2rm1.jar
+arm4 | hadur117.Hadur 3.27.2rm4 | bisect/hadur117.Hadur_3.27.2rm4.jar
+arm6 | hadur117.Hadur 3.27.2rm6 | bisect/hadur117.Hadur_3.27.2rm6.jar
+arm7 | hadur117.Hadur 3.27.2rm7 | bisect/hadur117.Hadur_3.27.2rm7.jar
+arm8 | hadur117.Hadur 3.27.2rm8 | bisect/hadur117.Hadur_3.27.2rm8.jar
+arm9 | hadur117.Hadur 3.27.2rm9 | bisect/hadur117.Hadur_3.27.2rm9.jar
+arm10 | hadur117.Hadur 3.27.2rm10 | bisect/hadur117.Hadur_3.27.2rm10.jar

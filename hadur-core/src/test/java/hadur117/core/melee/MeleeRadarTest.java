@@ -129,4 +129,11 @@ class MeleeRadarTest {
         scan(tracker, "north", 380, 600, 100, 7);
         assertEquals(Double.NEGATIVE_INFINITY, radar.radarTurn(pt(400, 300), 2.5, tracker, 2, null, 8));
     }
+
+    @Test
+    @Tag("MRADAR-4")
+    void sweepIsBankedOffTeamOnlyAndNeverForAllPlay() {
+        assertTrue(MeleeRadar.SWEEP_OFF_TEAM);
+        assertFalse(MeleeRadar.SWEEP_ALL);
+    }
 }

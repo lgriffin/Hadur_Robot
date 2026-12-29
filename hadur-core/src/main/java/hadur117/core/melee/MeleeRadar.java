@@ -27,9 +27,14 @@ public class MeleeRadar {
      * toward the opponent scanned longest ago (MRADAR-2's rule, finisher rescan included, as
      * screened) in place of the steady spin,
      * and spins again while that opponent's scan is older than {@link #SWEEP_STALE} ticks.
-     * Off on master.
+     * Off on master for team play (the card read melee only); see {@link #SWEEP_OFF_TEAM}.
      */
     public static final boolean SWEEP_ALL = false;
+    /**
+     * MRADAR-4 banked for melee off a team: the same rule as {@link #SWEEP_ALL}, on in melee battles and never
+     * for a team member. Read on pc-melee-sweep2: +0.22 +-0.14 APS over the mean of master and its A/A copy.
+     */
+    public static final boolean SWEEP_OFF_TEAM = true;
     static final long SWEEP_STALE = 10;
     /** A finisher's scan this old is refreshed first (others at most 3). */
     static final long FINISHER_RESCAN = 2;
