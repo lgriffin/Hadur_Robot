@@ -1,0 +1,2 @@
+# BENCH-644 pc-lines-zz: the one robot that enters stage 2 directly (plain stop-and-go read level with master on 16 PC seeds of card pc-room, -0.14, 10 of 16 seeds ahead).
+mn.micro.perceptual.Mimic 1.0.0 | lineszz | mn.micro.perceptual.Mimic_1.0.0.jar
