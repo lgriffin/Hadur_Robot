@@ -1,11 +1,11 @@
 # pc-room (BENCH-619) stage-1 arms for dans.Cinnamon 1.2: master and every switch not yet read on it that can act on it.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-arm1 | hadur117.Hadur 3.28rm1 | bisect/hadur117.Hadur_3.28rm1.jar
-arm2 | hadur117.Hadur 3.28rm2 | bisect/hadur117.Hadur_3.28rm2.jar
-arm3 | hadur117.Hadur 3.28rm3 | bisect/hadur117.Hadur_3.28rm3.jar
-arm4 | hadur117.Hadur 3.28rm4 | bisect/hadur117.Hadur_3.28rm4.jar
-arm5 | hadur117.Hadur 3.28rm5 | bisect/hadur117.Hadur_3.28rm5.jar
-arm8 | hadur117.Hadur 3.28rm8 | bisect/hadur117.Hadur_3.28rm8.jar
-arm9 | hadur117.Hadur 3.28rm9 | bisect/hadur117.Hadur_3.28rm9.jar
-arm10 | hadur117.Hadur 3.28rm10 | bisect/hadur117.Hadur_3.28rm10.jar
-arm11 | hadur117.Hadur 3.28rm11 | bisect/hadur117.Hadur_3.28rm11.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+arm1 | hadur117.Hadur 3.27.2rm1 | bisect/hadur117.Hadur_3.27.2rm1.jar
+arm2 | hadur117.Hadur 3.27.2rm2 | bisect/hadur117.Hadur_3.27.2rm2.jar
+arm3 | hadur117.Hadur 3.27.2rm3 | bisect/hadur117.Hadur_3.27.2rm3.jar
+arm4 | hadur117.Hadur 3.27.2rm4 | bisect/hadur117.Hadur_3.27.2rm4.jar
+arm5 | hadur117.Hadur 3.27.2rm5 | bisect/hadur117.Hadur_3.27.2rm5.jar
+arm8 | hadur117.Hadur 3.27.2rm8 | bisect/hadur117.Hadur_3.27.2rm8.jar
+arm9 | hadur117.Hadur 3.27.2rm9 | bisect/hadur117.Hadur_3.27.2rm9.jar
+arm10 | hadur117.Hadur 3.27.2rm10 | bisect/hadur117.Hadur_3.27.2rm10.jar
+arm11 | hadur117.Hadur 3.27.2rm11 | bisect/hadur117.Hadur_3.27.2rm11.jar

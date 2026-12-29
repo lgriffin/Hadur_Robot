@@ -1,4 +1,4 @@
 # pc-locks59 (BENCH-346) round 59: c is master, aa its A/A copy; kd56 adds mov.dist=560 for gf.Centaur.Centaur 0.6.7.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-kd56 | hadur117.Hadur 3.28kd56 | bisect/hadur117.Hadur_3.28kd56.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+kd56 | hadur117.Hadur 3.27.2kd56 | bisect/hadur117.Hadur_3.27.2kd56.jar

@@ -1,10 +1,10 @@
 # pc-keepout (BENCH-376) arms: c master 3.27, aa its A/A copy (every arm carries mov.plan-trace=1, which changes nothing it drives), rf the existing ram flee on every robot at its defaults, and k1 to k6 the flee with six config lines drawn across the KEEP-OUT brackets of the plan.
-c | hadur117.Hadur 3.28c | bisect/hadur117.Hadur_3.28c.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-rf | hadur117.Hadur 3.28kft | bisect/hadur117.Hadur_3.28kft.jar
-k1 | hadur117.Hadur 3.28kfk1 | bisect/hadur117.Hadur_3.28kfk1.jar
-k2 | hadur117.Hadur 3.28kfk2 | bisect/hadur117.Hadur_3.28kfk2.jar
-k3 | hadur117.Hadur 3.28kfk3 | bisect/hadur117.Hadur_3.28kfk3.jar
-k4 | hadur117.Hadur 3.28kfk4 | bisect/hadur117.Hadur_3.28kfk4.jar
-k5 | hadur117.Hadur 3.28kfk5 | bisect/hadur117.Hadur_3.28kfk5.jar
-k6 | hadur117.Hadur 3.28kfk6 | bisect/hadur117.Hadur_3.28kfk6.jar
+c | hadur117.Hadur 3.27.2c | bisect/hadur117.Hadur_3.27.2c.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+rf | hadur117.Hadur 3.27.2kft | bisect/hadur117.Hadur_3.27.2kft.jar
+k1 | hadur117.Hadur 3.27.2kfk1 | bisect/hadur117.Hadur_3.27.2kfk1.jar
+k2 | hadur117.Hadur 3.27.2kfk2 | bisect/hadur117.Hadur_3.27.2kfk2.jar
+k3 | hadur117.Hadur 3.27.2kfk3 | bisect/hadur117.Hadur_3.27.2kfk3.jar
+k4 | hadur117.Hadur 3.27.2kfk4 | bisect/hadur117.Hadur_3.27.2kfk4.jar
+k5 | hadur117.Hadur 3.27.2kfk5 | bisect/hadur117.Hadur_3.27.2kfk5.jar
+k6 | hadur117.Hadur 3.27.2kfk6 | bisect/hadur117.Hadur_3.27.2kfk6.jar

@@ -1,13 +1,13 @@
 # pc-r31 (BENCH-244): c is master, aa its A/A copy; each other arm is master with one lever's line on every robot of
 # plans/r31-add.txt (mtzl shield list + still, fq flatteners on, gl gun stack, mq mimic members, x5 x.x5 power,
 # wl stop-and-go, hl heat jitter, rp race power). Each line acts on its own robot only.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-mtzl | hadur117.Hadur 3.28mtzl | bisect/hadur117.Hadur_3.28mtzl.jar
-fq | hadur117.Hadur 3.28fq | bisect/hadur117.Hadur_3.28fq.jar
-gl | hadur117.Hadur 3.28gl | bisect/hadur117.Hadur_3.28gl.jar
-mq | hadur117.Hadur 3.28mq | bisect/hadur117.Hadur_3.28mq.jar
-x5 | hadur117.Hadur 3.28x5 | bisect/hadur117.Hadur_3.28x5.jar
-wl | hadur117.Hadur 3.28wl | bisect/hadur117.Hadur_3.28wl.jar
-hl | hadur117.Hadur 3.28hl | bisect/hadur117.Hadur_3.28hl.jar
-rp | hadur117.Hadur 3.28rp | bisect/hadur117.Hadur_3.28rp.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+mtzl | hadur117.Hadur 3.27.2mtzl | bisect/hadur117.Hadur_3.27.2mtzl.jar
+fq | hadur117.Hadur 3.27.2fq | bisect/hadur117.Hadur_3.27.2fq.jar
+gl | hadur117.Hadur 3.27.2gl | bisect/hadur117.Hadur_3.27.2gl.jar
+mq | hadur117.Hadur 3.27.2mq | bisect/hadur117.Hadur_3.27.2mq.jar
+x5 | hadur117.Hadur 3.27.2x5 | bisect/hadur117.Hadur_3.27.2x5.jar
+wl | hadur117.Hadur 3.27.2wl | bisect/hadur117.Hadur_3.27.2wl.jar
+hl | hadur117.Hadur 3.27.2hl | bisect/hadur117.Hadur_3.27.2hl.jar
+rp | hadur117.Hadur 3.27.2rp | bisect/hadur117.Hadur_3.27.2rp.jar

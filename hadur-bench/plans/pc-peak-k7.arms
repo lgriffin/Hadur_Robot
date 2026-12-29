@@ -1,5 +1,5 @@
 # pc-peak-k7 (BENCH-413) arms: c master 3.27, aa its A/A copy, pk5/pk7 = gun.peak-k=5/7 (GUN-34) on DrussGT, ScalarR and Incognito.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-pk5 | hadur117.Hadur 3.28qpk5 | bisect/hadur117.Hadur_3.28qpk5.jar
-pk7 | hadur117.Hadur 3.28qpk7 | bisect/hadur117.Hadur_3.28qpk7.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+pk5 | hadur117.Hadur 3.27.2qpk5 | bisect/hadur117.Hadur_3.27.2qpk5.jar
+pk7 | hadur117.Hadur 3.27.2qpk7 | bisect/hadur117.Hadur_3.27.2qpk7.jar

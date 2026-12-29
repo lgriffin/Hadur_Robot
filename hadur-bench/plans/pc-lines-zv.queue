@@ -1,5 +1,5 @@
 # pc-lines-zv (BENCH-633): 24 per-robot lines, three arms, 24 seeds.
-# Arms (plans/pc-lines-zv.arms): c master 3.28, aa its A/A copy, ln = master with the lines of plans/lineszv-ln-lines.txt:
+# Arms (plans/pc-lines-zv.arms): c master 3.27.2, aa its A/A copy, ln = master with the lines of plans/lineszv-ln-lines.txt:
 #   the reverse prior (`mov.rev-prior=8`) on Vlad 0.1 and on 20 robots that led by 0.3 to 1.1 in the first read of pc-lines-zs without being picked;
 #   the aim pair with the ported power (`mov.ref=1,mov.ref-aim=1,mov.ref-pow=1`) on GrubbmThree 1.01 and Gadsky 1.01;
 #   the aim pair (`mov.ref=1,mov.ref-aim=1`) on Weak 1.2.
@@ -19,7 +19,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zv --fresh
 #
-set V = 3.28
+set V = 3.27.2
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zv

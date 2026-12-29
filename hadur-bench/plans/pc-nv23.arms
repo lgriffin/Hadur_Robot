@@ -1,6 +1,6 @@
 # pc-nv23 (BENCH-627) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
 # am: master with mov.ref-aim-mem=250000 (REF-34) laid over the shipped line (plans/nv23-mem.cfg); a2: the same at 125000 (plans/nv23-mem2.cfg).
-c | hadur117.Hadur 3.28mc | bisect/hadur117.Hadur_3.28mc.jar
-aa | hadur117.Hadur 3.28ma | bisect/hadur117.Hadur_3.28ma.jar
-am | hadur117.Hadur 3.28am | bisect/hadur117.Hadur_3.28am.jar
-a2 | hadur117.Hadur 3.28a2 | bisect/hadur117.Hadur_3.28a2.jar
+c | hadur117.Hadur 3.27.2mc | bisect/hadur117.Hadur_3.27.2mc.jar
+aa | hadur117.Hadur 3.27.2ma | bisect/hadur117.Hadur_3.27.2ma.jar
+am | hadur117.Hadur 3.27.2am | bisect/hadur117.Hadur_3.27.2am.jar
+a2 | hadur117.Hadur 3.27.2a2 | bisect/hadur117.Hadur_3.27.2a2.jar

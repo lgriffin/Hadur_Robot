@@ -1,3 +1,3 @@
-# BENCH-609 pc-shield-live arms: c master 3.28, aa its A/A copy. Both legs (live clock, pinned clock) use the same two arms.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+# BENCH-609 pc-shield-live arms: c master 3.27.2, aa its A/A copy. Both legs (live clock, pinned clock) use the same two arms.
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar

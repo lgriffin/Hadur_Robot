@@ -1,4 +1,4 @@
-# pc-late-aim-sh (BENCH-555) arms: c master 3.28, aa its A/A copy, sh = shd.late-aim=1 on the 14 robots of panel-late-aim-sh.txt (plans/lateaim-sh-lines.txt).
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-sh | hadur117.Hadur 3.28qsh | bisect/hadur117.Hadur_3.28qsh.jar
+# pc-late-aim-sh (BENCH-555) arms: c master 3.27.2, aa its A/A copy, sh = shd.late-aim=1 on the 14 robots of panel-late-aim-sh.txt (plans/lateaim-sh-lines.txt).
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+sh | hadur117.Hadur 3.27.2qsh | bisect/hadur117.Hadur_3.27.2qsh.jar

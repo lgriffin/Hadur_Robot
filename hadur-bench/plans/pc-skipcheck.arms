@@ -1,6 +1,6 @@
 # pc-locks round 35 skip check: c and aa are master before the turn-time work (TIME-14, TIME-15), built from d6f7c28
 # under their own names (an inert distance pin on a robot no panel holds, plans/skipcheck-dummy.list); sk is master
 # after it. All three carry the same tables, so sk minus mean(c, aa) is the turn-time work alone.
-c | hadur117.Hadur 3.28pre | bisect/hadur117.Hadur_3.28pre.jar
-aa | hadur117.Hadur 3.28pra | bisect/hadur117.Hadur_3.28pra.jar
-sk | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
+c | hadur117.Hadur 3.27.2pre | bisect/hadur117.Hadur_3.27.2pre.jar
+aa | hadur117.Hadur 3.27.2pra | bisect/hadur117.Hadur_3.27.2pra.jar
+sk | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar

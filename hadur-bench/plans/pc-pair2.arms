@@ -1,4 +1,4 @@
 # pc-pair2 (BENCH-466): c is master, aa its A/A copy; pa is master with the pair line on MaxRisk and SledgeHammer (on top of their mov.ref=1) and mov.ref=1 on PinkPanther, built from plans/pair2.cfg.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-pa | hadur117.Hadur 3.28pa | bisect/hadur117.Hadur_3.28pa.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+pa | hadur117.Hadur 3.27.2pa | bisect/hadur117.Hadur_3.27.2pa.jar

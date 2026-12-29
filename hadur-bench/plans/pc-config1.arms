@@ -1,13 +1,13 @@
 # pc-config1 (BENCH-314): c is master, aa its A/A copy; each knob arm is master with one config line a panel robot (plans/config1-<arm>.txt)
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-kdt | hadur117.Hadur 3.28kdt | bisect/hadur117.Hadur_3.28kdt.jar
-kc10 | hadur117.Hadur 3.28kc10 | bisect/hadur117.Hadur_3.28kc10.jar
-kc15 | hadur117.Hadur 3.28kc15 | bisect/hadur117.Hadur_3.28kc15.jar
-kf15 | hadur117.Hadur 3.28kf15 | bisect/hadur117.Hadur_3.28kf15.jar
-kf25 | hadur117.Hadur 3.28kf25 | bisect/hadur117.Hadur_3.28kf25.jar
-kd30 | hadur117.Hadur 3.28kd30 | bisect/hadur117.Hadur_3.28kd30.jar
-kd45 | hadur117.Hadur 3.28kd45 | bisect/hadur117.Hadur_3.28kd45.jar
-kgt | hadur117.Hadur 3.28kgt | bisect/hadur117.Hadur_3.28kgt.jar
-kgu | hadur117.Hadur 3.28kgu | bisect/hadur117.Hadur_3.28kgu.jar
-kr15 | hadur117.Hadur 3.28kr15 | bisect/hadur117.Hadur_3.28kr15.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+kdt | hadur117.Hadur 3.27.2kdt | bisect/hadur117.Hadur_3.27.2kdt.jar
+kc10 | hadur117.Hadur 3.27.2kc10 | bisect/hadur117.Hadur_3.27.2kc10.jar
+kc15 | hadur117.Hadur 3.27.2kc15 | bisect/hadur117.Hadur_3.27.2kc15.jar
+kf15 | hadur117.Hadur 3.27.2kf15 | bisect/hadur117.Hadur_3.27.2kf15.jar
+kf25 | hadur117.Hadur 3.27.2kf25 | bisect/hadur117.Hadur_3.27.2kf25.jar
+kd30 | hadur117.Hadur 3.27.2kd30 | bisect/hadur117.Hadur_3.27.2kd30.jar
+kd45 | hadur117.Hadur 3.27.2kd45 | bisect/hadur117.Hadur_3.27.2kd45.jar
+kgt | hadur117.Hadur 3.27.2kgt | bisect/hadur117.Hadur_3.27.2kgt.jar
+kgu | hadur117.Hadur 3.27.2kgu | bisect/hadur117.Hadur_3.27.2kgu.jar
+kr15 | hadur117.Hadur 3.27.2kr15 | bisect/hadur117.Hadur_3.27.2kr15.jar

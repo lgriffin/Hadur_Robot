@@ -57,9 +57,9 @@ class ShieldPowerPlanTest {
         }
         assertTrue(!screen.contains("futility"), "the per-robot picks need every battle");
         String arms = Files.readString(Path.of("plans/shield-power.arms"));
-        for (String a : new String[] {"c | hadur117.Hadur 3.28 | ", "aa | hadur117.Hadur 3.28aa | ",
-            "sc | hadur117.Hadur 3.28sc | bisect/hadur117.Hadur_3.28sc.jar",
-            "sr | hadur117.Hadur 3.28sr | bisect/hadur117.Hadur_3.28sr.jar"}) {
+        for (String a : new String[] {"c | hadur117.Hadur 3.27.2 | ", "aa | hadur117.Hadur 3.27.2aa | ",
+            "sc | hadur117.Hadur 3.27.2sc | bisect/hadur117.Hadur_3.27.2sc.jar",
+            "sr | hadur117.Hadur 3.27.2sr | bisect/hadur117.Hadur_3.27.2sr.jar"}) {
             assertTrue(arms.contains("\n" + a), a);
         }
         String gate = step(queue, "gate", "pr");

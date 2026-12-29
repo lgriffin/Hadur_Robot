@@ -1,6 +1,6 @@
 # pc-copy-scalarr (BENCH-457) arms: c master 3.27, aa its A/A copy, cp = the pass-family gun copy (COPY-3) on ScalarR, ca = the same line with its runner-up aim (COPY-4, alt=1), c2 = with two runner-up aims (alt=2).
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-cp | hadur117.Hadur 3.28cpl | bisect/hadur117.Hadur_3.28cpl.jar
-ca | hadur117.Hadur 3.28cal | bisect/hadur117.Hadur_3.28cal.jar
-c2 | hadur117.Hadur 3.28ca2 | bisect/hadur117.Hadur_3.28ca2.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+cp | hadur117.Hadur 3.27.2cpl | bisect/hadur117.Hadur_3.27.2cpl.jar
+ca | hadur117.Hadur 3.27.2cal | bisect/hadur117.Hadur_3.27.2cal.jar
+c2 | hadur117.Hadur 3.27.2ca2 | bisect/hadur117.Hadur_3.27.2ca2.jar

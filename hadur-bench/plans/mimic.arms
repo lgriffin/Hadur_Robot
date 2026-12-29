@@ -1,4 +1,4 @@
 # MOVE-33 (pc-mimic): c is master, aa its A/A copy, mm the six learning-gun mimics joining the surf's aim members.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-mm | hadur117.Hadur 3.28mm | bisect/hadur117.Hadur_3.28mm.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+mm | hadur117.Hadur 3.27.2mm | bisect/hadur117.Hadur_3.27.2mm.jar

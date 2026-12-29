@@ -1,4 +1,4 @@
 # pc-peak-k-pulsar (BENCH-416) arms: c master 3.27, aa its A/A copy, pk5 = gun.peak-k=5 (GUN-34), one config line on PulsarMax 0.8.9.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-pk5 | hadur117.Hadur 3.28ppk5 | bisect/hadur117.Hadur_3.28ppk5.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+pk5 | hadur117.Hadur 3.27.2ppk5 | bisect/hadur117.Hadur_3.27.2ppk5.jar

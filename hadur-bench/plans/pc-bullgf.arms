@@ -1,4 +1,4 @@
 # pc-bullgf (BENCH-433): c is master, aa its A/A copy; gfd prices the rammer escape by the learned shot density (mov.ram-gf=80) on Bulldozer.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-gfd | hadur117.Hadur 3.28gfd | bisect/hadur117.Hadur_3.28gfd.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+gfd | hadur117.Hadur 3.27.2gfd | bisect/hadur117.Hadur_3.27.2gfd.jar

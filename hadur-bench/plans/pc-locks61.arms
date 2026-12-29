@@ -1,5 +1,5 @@
 # pc-locks61 (BENCH-351) round 61: c is master, aa its A/A copy; kykz adds shd.stay=2000 and SHIELD-35's close-range yield for spinnercat.CopyKat 1.2.3 and Speusippus; kc5 adds pow.cap=0.5 for rsalesc.mega.Knight 0.6.28.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-kykz | hadur117.Hadur 3.28kykz | bisect/hadur117.Hadur_3.28kykz.jar
-kc5 | hadur117.Hadur 3.28kc5 | bisect/hadur117.Hadur_3.28kc5.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+kykz | hadur117.Hadur 3.27.2kykz | bisect/hadur117.Hadur_3.27.2kykz.jar
+kc5 | hadur117.Hadur 3.27.2kc5 | bisect/hadur117.Hadur_3.27.2kc5.jar

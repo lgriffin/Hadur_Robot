@@ -1,5 +1,5 @@
 # pc-lines-zw (BENCH-636): the aim pair (`mov.ref=1,mov.ref-aim=1`) on 37 robots under 95 that no earlier card read with the pair at 8 or more seeds, three arms, 24 seeds.
-# Arms (plans/pc-lines-zw.arms): c master 3.28, aa its A/A copy, ln = master with plans/lineszw-ln-lines.txt: the pair on each robot, laid over the robot's own line where it has one (config lines merge key by key; seven of the robots already carry `mov.ref=1` or a ram rule).
+# Arms (plans/pc-lines-zw.arms): c master 3.27.2, aa its A/A copy, ln = master with plans/lineszw-ln-lines.txt: the pair on each robot, laid over the robot's own line where it has one (config lines merge key by key; seven of the robots already carry `mov.ref=1` or a ram rule).
 # Robots: the survivors of two 4-seed cloud screens (master v pair, pinned turn time 3272413, one battle at a time; a robot dropped when the pair was 2 or more points behind): 24 of 42 robots screened in one, 13 of 26 in the other (zapper, Sanguijuela, Neutrino, Sabreur, PureAggression, Anger, Grimmig, Kowari, SabreuseNano, Impact, doka.Test, Mimic, Bicephal). Only Lasers 0.9 (+2.68, 4 of 4 seeds) and zapper (+4.10) lead by more than 2; the rest are level and are here because 4 seeds cannot separate a true +1 from 0. Wisdom 0.5.1 is out (read at 8 seeds elsewhere, -1.9).
 # Panel: panel-lines-zw.txt (37 robots), 24 seeds from 4895000, 35 rounds, no truth logs: 37 x 3 x 24 = 2664 battles, plus 248 live-match battles; allow about 1 hour.
 # Bank rule, fixed here for 37 robots read at once: a pair line banks on a robot only when the 99% low end of ln is above zero against master AND against the A/A copy with a mean lead of 1.0 or more (pc-lines-zw-hold99.md), skips under 60 a battle. At 99% against both controls a robot with no real gain passes with probability under 0.01 x 0.01 on independent controls and about 0.01 on the shared seeds, so under 0.4 false holders are expected over 37 robots; pc-lines-zw-hold.md (95%) is printed for reference and banks nothing.
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zw --fresh
 #
-set V = 3.28
+set V = 3.27.2
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zw

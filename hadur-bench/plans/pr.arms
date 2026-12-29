@@ -1,5 +1,5 @@
 # c master, aa A/A, bm BB mover under our gun, bq BB mover+aim. Truth logs on. Bench only.
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
 bm | hybrid.BeepMoveHadurGun 1.0 | bisect/hybrid.BeepMoveHadurGun_1.0.jar
 bq | hybrid.BeepMoveAimHadurPower 1.0 | bisect/hybrid.BeepMoveAimHadurPower_1.0.jar

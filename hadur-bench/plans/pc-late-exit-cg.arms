@@ -1,4 +1,4 @@
-# pc-late-exit-cg (BENCH-630) arms: c master 3.28, aa its A/A copy, le = SHIELD-55 late exit on Cigaret 1.31 (plans/lateexitcg-le-lines.txt).
-c | hadur117.Hadur 3.28 | bisect/hadur117.Hadur_3.28.jar
-aa | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-le | hadur117.Hadur 3.28qle | bisect/hadur117.Hadur_3.28qle.jar
+# pc-late-exit-cg (BENCH-630) arms: c master 3.27.2, aa its A/A copy, le = SHIELD-55 late exit on Cigaret 1.31 (plans/lateexitcg-le-lines.txt).
+c | hadur117.Hadur 3.27.2 | bisect/hadur117.Hadur_3.27.2.jar
+aa | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+le | hadur117.Hadur 3.27.2qle | bisect/hadur117.Hadur_3.27.2qle.jar

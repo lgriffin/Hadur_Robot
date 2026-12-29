@@ -1,5 +1,5 @@
 # Field-prior cloud smoke (MOVE-35, docs/bench/gun-oracle.md): c is master as it stands (built as aa), aa its second
 # copy (bb), pf master with the field prior as the last aim member.
-c | hadur117.Hadur 3.28aa | bisect/hadur117.Hadur_3.28aa.jar
-aa | hadur117.Hadur 3.28bb | bisect/hadur117.Hadur_3.28bb.jar
-pf | hadur117.Hadur 3.28pf | bisect/hadur117.Hadur_3.28pf.jar
+c | hadur117.Hadur 3.27.2aa | bisect/hadur117.Hadur_3.27.2aa.jar
+aa | hadur117.Hadur 3.27.2bb | bisect/hadur117.Hadur_3.27.2bb.jar
+pf | hadur117.Hadur 3.27.2pf | bisect/hadur117.Hadur_3.27.2pf.jar
