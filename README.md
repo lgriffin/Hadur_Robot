@@ -175,6 +175,10 @@ the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the 
 of its situation inputs and their scales follow that robot. The code is written by us and none of
 its fitted models is in the robot.
 
+The span gun (GUN-63, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
+(kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
+and aims at their deepest overlap. Its settings are his fitted numbers, used with credit. No BeepBoop code is copied.
+
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
 and the fitted aim joins that team's shot profiles.

@@ -270,6 +270,9 @@ public enum Knob {
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
 
+    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
+    GUN_SPAN("gun.span", 0, 2, true),
+
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
     /** SHIELD-25 at any value: shield mode fires no shot under this power, and the line turns the floor on (0.4 on a floor line). */

@@ -664,6 +664,69 @@ public class Wave implements Cloneable {
     }
 
     /**
+     * GUN-63: scans since the target last slowed down (0 on the scan it braked), put on the gun's waves.
+     */
+    public long targetTicksSinceBrake;
+
+    /** GUN-63: sets {@link #targetTicksSinceBrake}. */
+    public Wave setTicksSinceBrake(long t) { this.targetTicksSinceBrake = t; return this; }
+
+    /**
+     * GUN-63: the size of the target's last change of velocity, negative when its speed fell and positive
+     * otherwise, so a turn-round through zero at the same or a higher speed counts as speeding up.
+     */
+    public double targetSpeedChange;
+
+    /** GUN-63: sets {@link #targetSpeedChange}. */
+    public Wave setSpeedChange(double c) { this.targetSpeedChange = c; return this; }
+
+    /** GUN-63: pixels between the target's position at fire time and 12 ticks earlier. */
+    public double targetDl12t;
+
+    /** GUN-63: sets {@link #targetDl12t}, pixels. */
+    public Wave setDistanceLast12Ticks(double d) { this.targetDl12t = d; return this; }
+
+    /**
+     * GUN-63: scans the target has driven its present way, counted from the scan after it was last seen
+     * driving the other way, so scans spent at rest in between count; the scans seen this round when it has
+     * driven one way only.
+     */
+    public long targetTicksThisWay;
+
+    /** GUN-63: sets {@link #targetTicksThisWay}. */
+    public Wave setTicksThisWay(long t) { this.targetTicksThisWay = t; return this; }
+
+    /**
+     * GUN-63: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
+     * the travel turned round, each a share of a quarter turn (0 to 1). {@link #wallFeatures()} gives the
+     * same for a square orbit of the source; this is for the heading the target really holds.
+     *
+     * @return {bend ahead, bend behind}; zeros with no field
+     */
+    public double[] headingSticks() {
+        if (battleField == null) return new double[2];
+        double ahead = effectiveHeading();
+        double behind = ahead + Math.PI;
+        double bendAhead = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, ahead, orbitDirection, 160.0) - ahead));
+        double bendBehind = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, behind, -orbitDirection, 160.0) - behind));
+        return new double[] {Math.min(1.0, bendAhead / (Math.PI / 2.0)), Math.min(1.0, bendBehind / (Math.PI / 2.0))};
+    }
+
+    /**
+     * GUN-63: the angle from the line of fire to the field's centre as the source sees it, positive in
+     * the orbit direction, in [-pi, pi]: where the target stands against the source's mirror image.
+     *
+     * @return the angle, radians; 0 with no field
+     */
+    public double centreAngle() {
+        if (battleField == null) return 0.0;
+        double toCentre = Math.atan2(battleField.width / 2.0 - sourceLocation.x, battleField.height / 2.0 - sourceLocation.y);
+        return orbitDirection * Angles.normalRelativeAngle(toCentre - absBearing);
+    }
+
+    /**
      * The absolute firing angle, radians, of a guess factor on the classic scale: the
      * inverse of {@link #guessFactor(double)}.
      */
@@ -1115,6 +1178,10 @@ public class Wave implements Cloneable {
         w.targetDl20t = targetDl20t;
         w.targetDl40t = targetDl40t;
         w.targetTicksSinceReversal = targetTicksSinceReversal;
+        w.targetTicksSinceBrake = targetTicksSinceBrake;
+        w.targetSpeedChange = targetSpeedChange;
+        w.targetDl12t = targetDl12t;
+        w.targetTicksThisWay = targetTicksThisWay;
         w.targetOrbitChanges40 = targetOrbitChanges40;
         w.targetEnergy = targetEnergy;
         w.sourceEnergy = sourceEnergy;
