@@ -31,6 +31,7 @@ class PcSurfMixPlanTest {
         assertTrue(queue.contains("CONFIG=plans/surf-mix-lines.txt CONFIG_SUFFIX=mx bash ./build-ablation.sh cfglist") && queue.contains("test -f bisect/hadur117.Hadur_${V}mx.jar"), "prep builds the mix jar");
         assertTrue(queue.contains("./fetch-opponents.sh --set panel-surf-mix.txt"), "prep fetches the panel");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("host_level.py ${W}-scan --control c"), "pooled read against both controls");
+        assertTrue(queue.contains("pooled_read.py ${W}-scan/arms.tsv --arm mx --control c --copy aa --min-pairs 6 --lose 2.0 --out ${OUT}/pc-surf-mix-pooled.md"), "the pooled rule is read");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm mx --control c --copy aa --max-skips 80 --out ${OUT}/pc-surf-mix-hold.md"), "per-robot low ends are read");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-surf-mix.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
