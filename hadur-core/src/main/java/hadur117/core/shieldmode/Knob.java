@@ -249,6 +249,8 @@ public enum Knob {
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
     /** GUN-59: in a duel, every shot aims with one gun whatever the ratings say: 1 main, 2 anti-surfer, 3 hybrid (0 unless set: off). */
     GUN_FORCE("gun.force", 0, 3, true),
+    /** GUN-61: the most points the main gun's view keeps, the oldest dropped first (0 unless set: the default 50,000). */
+    GUN_CAP("gun.cap", 0, 50000, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

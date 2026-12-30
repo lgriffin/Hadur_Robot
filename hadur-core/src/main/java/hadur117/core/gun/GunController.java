@@ -257,6 +257,21 @@ public class GunController {
         }
     }
 
+    /** GUN-61: the most points the main view keeps in a duel; 0 leaves the default. */
+    private int mainCap;
+    /** GUN-61: how many waves have broken with the cap on, for the log. */
+    private int capBreaks;
+
+    /**
+     * GUN-61: caps the main gun's view in a duel at {@code points} points, the oldest dropped first. Set before the
+     * first view is made.
+     *
+     * @param points the cap, 0 for the default of 50,000
+     */
+    public void setMainCap(int points) {
+        this.mainCap = Math.max(0, points);
+    }
+
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
     private Opening forceGun;
     /** GUN-59: whether a gun is forced (static GF aim and the pass gun then stand aside; gun.trip makes TripHammer the main gun; the idle line, head-on before the enemy fires, is unchanged). */
@@ -455,7 +470,9 @@ public class GunController {
     public Map<String, KnnView<TimestampedFiringAngle>> getOrCreateViews(String botName) {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
-            views.put(MainGun.viewName(), mainGun.createView(enemiesTotal).setKShare(kShare));
+            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal);
+            if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
+            views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {
                 views.put(asView.name, asView.setKShare(kShare));
             }
@@ -972,6 +989,9 @@ public class GunController {
 
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
 
+        if (mainCap > 0 && is1v1 && ++capBreaks % 2000 == 0) {
+            gateLog.accept("CAP," + mainCap + "," + views.get(MainGun.viewName()).size());
+        }
         if (is1v1 && w.firingWave) {
             scoreVirtualGuns(w, waveBreakStates);
             if (staticGfMin > 0) logStaticGf(w, waveBreakStates);
