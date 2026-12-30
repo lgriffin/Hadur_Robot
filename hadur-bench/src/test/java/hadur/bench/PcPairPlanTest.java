@@ -28,7 +28,8 @@ class PcPairPlanTest {
         assertTrue(queue.contains("set LINE = mov.engine=1,gun.span=1\n") && queue.contains("sweep_cfg.py panel-removal-sweep.txt \"${LINE}\" ${W}/cfg-pr.txt"), "prep lays LINE on every panel robot");
         assertTrue(queue.contains("tools/crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out ${W}/bank.txt")
                 && queue.contains("CONFIG=${W}/cfg-pr.txt CONFIG_SUFFIX=p CROWD_BANK=${W}/bank.txt BANK_SUFFIX=r bash ./build-ablation.sh cfglist,bank")
-                && queue.contains("test -f bisect/hadur117.Hadur_${V}pr.jar"), "the bank is made on the PC and built into the arm");
+                && queue.contains("test -f bisect/hadur117.Hadur_${V}pr.jar && python3 tools/bank_in_jar.py bisect/hadur117.Hadur_${V}pr.jar ${W}/bank.txt\n"), "the bank is made on the PC, built into the arm, and prep stops if the jar lacks it");
+        assertTrue(queue.indexOf("test -f opponents/kc.mega.BeepBoop_2.0.jar") < queue.indexOf("tools/crowd_bank.py reference") && Files.exists(Path.of("tools/bank_in_jar.py")), "the source jar is checked before the bank is made");
         assertTrue(queue.contains("--set panel-removal-sweep.txt --seeds 4 --seed-base 5220000 --arms plans/pc-pair-s1.arms --out ${W}-screen"), "stage 1 on 4 seeds");
         assertTrue(queue.contains("select | python3 tools/fault_check.py ${W}-screen && python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms pr --control c --copy aa --seeds 4 --min-bar 1.0 --sd-mult 1.5 --min-wins 3 --max 40"), "a fault stops the pick; pc-span-aim's pick rule");
         assertTrue(queue.contains("--set ${W}/stage2-pr.txt --seeds 24 --seed-base 5221000 --arms plans/pc-pair-pr.arms --out ${W}-scan-pr"), "stage 2 on 24 fresh seeds");
