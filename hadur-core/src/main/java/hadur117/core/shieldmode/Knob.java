@@ -59,34 +59,12 @@ public enum Knob {
 
     /** GHOST-1: a switch; the wall-bump drive holds body and gun against this opponent. */
     MOV_GHOST("mov.ghost", 0, 1, true),
-    /** REF-1: a switch; the reference drive (hadur117.ref, BeepBoop's wave-surfing movement) owns the body against this opponent. */
-    MOV_REF("mov.ref", 0, 1, true),
-    /** REF-31: with {@code mov.ref}, the damage a round (mean of the last three rounds) at which the reference drive hands the body and gun back to this duel's own drive for the rest of the battle (0 off; a duel only, a team survivor never hands back). */
-    MOV_REF_BAIL("mov.ref-bail", 0, 100, true),
-    /** PLAN-1: with {@code mov.ref}, the running-count threshold on round results at which the duel changes plan, twice at most (0 off). While the plan being played wins its rounds the count stays near zero; it grows with lost rounds and the plan changes when it reaches this value. */
+    /** PLAN-1: with {@code mov.plan-race}, the running-count threshold on round results at which the duel changes plan, twice at most (0 off). While the plan being played wins its rounds the count stays near zero; it grows with lost rounds and the plan changes when it reaches this value. */
     MOV_PLAN_H("mov.plan-h", 0, 10, false),
     /** PLAN-1: with {@code mov.plan-h}, 1 (as set when absent) starts on the line's plan and leaves it on lost rounds; 0 starts on the duel's own drive and enters the line's plan on lost rounds. */
     MOV_PLAN_START("mov.plan-start", 0, 1, true),
-    /** PLAN-1: 1, with {@code mov.plan-h}, makes the line's plan the energy-race power (POW-17) in place of the reference drive: start 1 plays the race from round 0 and leaves it on lost rounds, start 0 enters it. */
+    /** PLAN-1: 1, with {@code mov.plan-h}, makes the line's plan the energy-race power (POW-17): start 1 plays the race from round 0 and leaves it on lost rounds, start 0 enters it. */
     MOV_PLAN_RACE("mov.plan-race", 0, 1, true),
-    /** REF-2: a switch, with {@code mov.ref}; the reference drive's aim fires too, at the power this gun's policy chose, and this gun aims and learns silently. */
-    MOV_REF_AIM("mov.ref-aim", 0, 1, true),
-    /** REF-17, REF-27, REF-28 (3: as 2 but the bullet alone flies at the ported power; the duel aims and waves at its own): 1 (with {@code mov.ref-aim}) as below; 2 without {@code mov.ref-aim} keeps this duel's own body and gun and fires at the ported power selector's power. REF-17: with {@code mov.ref-aim}; the ported aimer fires at the ported bullet-power selector's power, not the power this gun's policy chose. */
-    MOV_REF_POW("mov.ref-pow", 0, 3, true),
-    /** REF-18, REF-19: 1 (with {@code mov.ref}) yields as below; 2 keeps the reference drive off until the shield's battle exit. REF-18: while shield mode drives (a shield-listed opponent, before its exits), body and gun orders are this duel's, and the reference drive takes the body only once the shield is off. */
-    MOV_REF_YIELD("mov.ref-yield", 0, 2, true),
-    /** REF-33: a switch, with {@code mov.ref-yield=1}; on the ticks the shield drives, the reference drive keeps its wave tracking and learning but leaves out its path search and its aim, whose orders are dropped anyway. */
-    MOV_REF_LEAN("mov.ref-lean", 0, 1, true),
-    /** REF-25, REF-26: 1 (with {@code mov.ref} and {@code mov.ref-aim}) as below; 2 also hands the body to the ported shield on the ticks it shields, so its shots are fired with the movement they were planned for. REF-25: with {@code mov.ref} and {@code mov.ref-aim}; this duel's own drive keeps the body (stop-and-go, surf or any other branch) while the reference drive owns the gun. */
-    MOV_REF_BODY("mov.ref-body", 0, 2, true),
-    /** REF-3: a switch, with {@code mov.ref} and without {@code mov.ref-aim}; the reference drive publishes the intervals its plan occupies on each enemy wave, so this gun's shadow and cover aim read them (off, they read none and are inert under the reference drive). */
-    MOV_REF_PLAN("mov.ref-plan", 0, 1, true),
-    /** REF-8: with {@code mov.ref}; the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time (off when not set). */
-    MOV_REF_CAP("mov.ref-cap", 100, 50000, true),
-    /** REF-29: with {@code mov.ref}; 1 starts the reference drive's hit-fed danger stores with the points shipped in the jar, before the battle's first hit; 2 does the same and saves the battle's next hits to a data file, for a bench run that makes the shipped points (off when not set). */
-    MOV_REF_SEED("mov.ref-seed", 0, 2, true),
-    /** REF-34: with {@code mov.ref} and {@code mov.ref-aim}; the most points each of the reference aim's two learning trees keeps, in place of their own 50000, so a long battle's early rounds stay in its memory (off when not set; {@code mov.ref-cap} still applies). */
-    MOV_REF_AIM_MEM("mov.ref-aim-mem", 50000, 400000, true),
 
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),

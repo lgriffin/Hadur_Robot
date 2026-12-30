@@ -896,7 +896,7 @@ final class ShieldTableData {
             // pc-lines-zt (BENCH-623, PR #3008): 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Spark over its crossing shield (+2.30, low end +1.50 v master; +2.10, +1.27 v the copy); Dark with the crossing shield of configs().
             "cx.micro.Spark 0.6",            // +2.30
             "pi.Dark 10",                    // +11.59
-            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
             "dev.kurtw.KurtBot 0.3",         // +14.02
             "demetrix.ForceMajeure 0.75",    // +9.12
             "hadur117.nano.Sanara 0.2",      // +3.20
@@ -2052,8 +2052,7 @@ final class ShieldTableData {
     /**
      * CONF-1: per-opponent settings ({@code config:} lines), one {@code "key=value,key=value name"} line an
      * opponent: values for the knobs of {@code hadur117.core.shieldmode.Knob} (power, movement, gun, shield mode
-     * and radar), laid over whatever the lists above set for that robot. Seventy-three lines banked, then twenty-two REF-1 lines (PC rounds 49, 50, 55, 56, 57, 58 to 64, 65, 66 to 69, pc-cigaret, 70, 71, 72, pc-ghost, pc-peak-k;
-     * docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
+     * and radar), laid over whatever the lists above set for that robot. Banked lines only (docs/plan-config-lines.md); build-ablation.sh cfglist adds candidate lines here.
      *
      * @return a fresh array of lines
      */
@@ -2151,38 +2150,9 @@ final class ShieldTableData {
             "shd.stay=2000 cuoq.Kakera 1.0", // +1.8
             // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
             "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
-            // cloud locks (ledger C8): the reference pair on NeuroVortex, whose 1.3 counts a shot hidden in a wall hit and so beats the wall-bump drive (0.2 against 28);
-            // 1.3, 12 fresh seeds twice: +10.1 over master with the drive off (low end +5.0) and +14.1 over its A/A copy (low +9.4), then +10.6 (low +8.5); 1.4: +10.2 (low +6.1) and +8.3 over its A/A copy (low +4.1);
-            // PC at the live turn time on 1.4 (24 seeds): +13.4 over master without the line and +13.9 over its A/A copy.
-            // GUN-44 bait first (ledger C8): 1.4's round-one bullet shield locks on a plain least-power shot at the line, then stands still all battle paying more
-            // to shoot each one down than it costs; the bait drops to the pair once under a quarter of our last 20 bullets are shot down (1.3 has no shield).
-            // 1.4, 12 fresh seeds: 99.1 (every seed 94-100) against 39.1 for the pair alone, +60.0 (low end +55.8) and +62.2 over its A/A copy (low +59.3); 1.3 screens 34-41
-            // 1.6 drops the shield on any hit in its trial and once the shooter keeps over 91 energy, so the bait drops early; after it, the reference pair
-            // with the ported power (REF-17; with mov.ref-aim the power knob is on/off): 12 fresh seeds, 55.4 against 36.2 for the bait-then-pair line, +19.2 over master (low end +14.5) and
-            // +17.5 over its A/A copy (low +11.1); 1.4 still 100 on the screen. (Benched as "gun.bait=1,mov.ref-aim=1,mov.ref-pow=3" laid over the
-            // earlier line, which carries mov.ref=1: bench config lines merge into a robot's shipped line.)
-            // PC at the live turn time on 1.6 (24 seeds): +15.6 over the bait-then-pair line and +14.3 over its A/A copy; 1.4 level.
-            // 1.8 (now live) closes in on robots that rarely hit it and bails its shield on a still target; there the ported power costs about 20 points:
-            // 12 fresh seeds, the bait-then-pair line 42.1 against 21.1 for the line with the ported power, +21.0 (low end +11.1) and +20.7 over its A/A copy (low +10.4).
-            // Lines match every version, so the line follows the live version: the ported power is off again.
-            "gun.bait=1,mov.ref=1,mov.ref-aim=1 stelo.NeuroVortex 1.8", // +21.0
-            // pc-dg-pair-2 (BENCH-474, PR #2206): the reference pair on DrussGT, laid over its cover and peak lines; 24 PC seeds at the live turn time, +13.85 over master (low end +11.89) and +13.50 over its A/A copy (low +11.69)
-            "mov.ref=1,mov.ref-aim=1 jk.mega.DrussGT 3.1.20", // +13.9
-            // pc-locks91 (BENCH-481, PR #2236): the pair fires at the ported bullet power on JKHydra; 48 fresh PC seeds at the live turn time, +4.54 over master and +4.40 over its A/A copy (pick interval above 0)
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jkong.JKHydra 1.4", // +4.5
-            // pc-lines85 (BENCH-483, PR #2239): the aim pair on four robots that scored 85 to 95 with no line; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0 (Solveit +1.88 low +1.20, Pasta +1.25 low +0.07, MirrorMicro +1.07 low +0.13, Mer +1.25 low +0.71 over master)
-            "mov.ref=1,mov.ref-aim=1 ajs.Solveit 1.3", // +1.9
-            "mov.ref=1,mov.ref-aim=1 md.Pasta 1.1", // +1.3
-            "mov.ref=1,mov.ref-aim=1 stelo.MirrorMicro 1.1", // +1.1
-            "mov.ref=1,mov.ref-aim=1 strider.Mer 1.1.0", // +1.3
-            // pc-lines97 (BENCH-484, PR #2242): the aim pair on seven robots that scored 95 to 97 with no line; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1 supersample.SuperSpinBot 1.0", // +2.2
-            "mov.ref=1,mov.ref-aim=1 com.arsenic.NewTest 1.0", // +1.9
-            "mov.ref=1,mov.ref-aim=1 hapiel.Spiral 0.1", // +1.5
-            "mov.ref=1,mov.ref-aim=1 e32.Omni 0.06", // +1.2
-            "mov.ref=1,mov.ref-aim=1 mld.LittleBlackBook 1.69e", // +1.1
-            "mov.ref=1,mov.ref-aim=1 gjr.Cephalosporin 0.2", // +1.1
-            "mov.ref=1,mov.ref-aim=1 serenity.serenityFire 1.29", // +0.9
+            // GUN-44 bait on NeuroVortex (ledger C8): the round-one bullet shield of 1.4 locks on a plain least-power shot at the line. The gain below was measured with the bait
+            // beside the since-removed ported movement and aim; the bait alone has no figure of its own.
+            "gun.bait=1 stelo.NeuroVortex 1.8", // +21.0
             // pc-heavy1 (BENCH-479, PR #2214; SHIELD-57): the shield plans the heaviest crossing bullet first; 24 PC seeds at the live turn time, +2.18 over master (low end +1.65) and +2.13 over its A/A copy (low +1.47), damage taken 113 to 56 a battle; Exterminator only (the field screen of 28 shield robots was level)
             "shd.heavy-first=1 tw.Exterminator 1.0", // +2.2
             // pc-locks72 (BENCH-393, PR #1423; results #1431): the crossing shield on TJ.Exupery, already shield-listed; 48 PC seeds, +4.61 over master and +4.69 over its A/A copy
@@ -2245,425 +2215,29 @@ final class ShieldTableData {
             "pow.cap=0.1 frst.Incognito 1.1", // +11.8
             // pc-gun-pass-b (BENCH-465, PR #2135): gun.pass=1 on CHCl3, where our own gun still fires; 24 fresh PC seeds, +4.34 (95% low end +2.17) v master, +5.43 (+2.97) v its A/A copy.
             "gun.pass=1 fromHell.CHCl3 1.4.2", // +4.3
-            // pc-ref3 (BENCH-468, PR #2139): the reference mover with the shield on (arm sm, 24 fresh PC seeds, mode-table pick, 95% low end above zero v master and its A/A copy): BlackIce +6.83 (low +5.88), NeophytePRAL +2.27 (low +1.07).
-            "mov.ref=1 nz.jdc.nano.NeophytePRAL 1.4", // +2.3
-            // pc-pair3 (BENCH-470, PR #2152): the aim pair mov.ref=1,mov.ref-aim=1 on 27 more robots; 24 fresh PC seeds a robot at the live turn time, each with its 95% low end above zero v master and v its A/A copy (A/A +0.02 inside its band, live-match PASS); +0.7 to +7.7 share points.
-            "mov.ref=1,mov.ref-aim=1 Fenix.FenixTrack 1.0",
-            "mov.ref=1,mov.ref-aim=1 alpha.BlackIce 1.0",
-            "mov.ref=1,mov.ref-aim=1 bjl.LoneDragon 0.5",
-            "mov.ref=1,mov.ref-aim=1 davidalves.net.Duelist 0.1.6src",
-            "mov.ref=1,mov.ref-aim=1 dk.stable.Gorgatron 1.1",
-            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.GreenDragon 1.0",
-            "mov.ref=1,mov.ref-aim=1 drm.Magazine 0.39",
-            "mov.ref=1,mov.ref-aim=1 eem.EvBot v4.6.4",
-            "mov.ref=1,mov.ref-aim=1 fire219.cymba.Cymba 1.8",
-            "mov.ref=1,mov.ref-aim=1 hlavko.micro.Flex 1.5",
-            "mov.ref=1,mov.ref-aim=1 jk.melee.Neuromancer 7.12",
-            "mov.ref=1,mov.ref-aim=1 jmcd.BeoWulf 2.8",
-            "mov.ref=1,mov.ref-aim=1 kawam.kmBot9 1.0",
-            "mov.ref=1,mov.ref-aim=1 kneels.ToNoone 0.2",
-            "mov.ref=1,mov.ref-aim=1 krzysiek.robbo2.Robbo 1.0.0",
-            "mov.ref=1,mov.ref-aim=1 ms.Ares 0.19",
-            "mov.ref=1,mov.ref-aim=1 nz.jdc.nano.AralT 1.1",
-            "mov.ref=1,mov.ref-aim=1 panzer.Panzer 0.2",
-            "mov.ref=1,mov.ref-aim=1 pb.Oscillator 1.0",
-            "mov.ref=1,mov.ref-aim=1 robar.nano.Scytodes 0.3",
-            "mov.ref=1,mov.ref-aim=1 romz.robot.guessfactor.TeasingFox 0.2",
-            "mov.ref=1,mov.ref-aim=1 rus.vv.Snezhok 1.1",
-            "mov.ref=1,mov.ref-aim=1 suh.nano.CornerRL 1.00",
-            "mov.ref=1,mov.ref-aim=1 ultra.Defender 1.2",
-            "mov.ref=1,mov.ref-aim=1 unarmedlad.nano.VirginSteele 2.2",
-            "mov.ref=1,mov.ref-aim=1 vft.Valkyrie 1.0",
-            "mov.ref=1,mov.ref-aim=1 wcsv.Stampede2.Stampede2 1.1.0",
-            // pc-inc-ref (BENCH-469, PR #2153): the pair on Incognito, +16.53 (95% low end +13.59) v master and +17.04 (+13.93) v its A/A copy, 24 seeds; the mover alone was +7.8 (+4.3).
-            "mov.ref=1,mov.ref-aim=1 frst.Incognito 1.1",
-            // pc-grande (PR #2526): the reference pair on Grande 1.8, laid over its shipped pow.cap=0.3 line; 48 fresh PC seeds, +14.61 (95% low end +13.34) v master and +14.80 (+13.61) v its A/A copy; the mover alone was +5.1 (+3.6).
-            "mov.ref=1,mov.ref-aim=1 legrande.Grande 1.8", // +14.6
             // pc-locks86 (BENCH-450, PR #1859): close fire (SHIELD-53) on NeophytePRAL, already shield-listed; 48 fresh PC seeds, +2.64 over master (low end +1.56)
             "shd.close-fire=100 nz.jdc.nano.NeophytePRAL 1.4", // +2.6
-            // REF-1 (hadur117.ref, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark, under Hadur's gun, power and radar):
-            // on the chargers below it beat master on every robot, 16 fresh bench seeds each, low end above +1.3 (Sanguijuela +6.0, SabreuseNano +5.2, Sunderer +5.1, PureAggression +4.7, Sabreur +4.2, MaxRisk +3.9, Impact +3.3, SledgeHammer +3.3, NanoDeath +2.9, Bicephal +2.8, Caligula +2.7, RamRod +2.5)
-            "mov.ref=1 benhorner.PureAggression 0.2.6",
-            "mov.ref=1 jab.micro.Sanguijuela 0.8",
-            "mov.ref=1 ers.nano.sunderer.Sunderer 1.23a",
-            "mov.ref=1 demetrix.nano.SledgeHammer 0.22",
-            "mov.ref=1 mn.nano.perceptual.Impact 1.3.0",
-            "mov.ref=1 sheldor.nano.Sabreur 1.1.2",
-            "mov.ref=1 sheldor.nano.SabreuseNano 1.1",
-            "mov.ref=1 mz.NanoDeath 2.56",
-            "mov.ref=1 oog.nano.Caligula 1.15",
-            "mov.ref=1 radnor.RamRod 1.0",
-            "mov.ref=1 kc.micro.rammer.MaxRisk 0.6",
-            "mov.ref=1 sul.Bicephal 1.2",
-            // three more chargers that cleared the lock bar (12 fresh seeds each, A/A copy within 0.14): UbaRamLT +3.1, xbots +2.9, SniperBot +2.1
-            "mov.ref=1 bayen.UbaRamLT 1.0",
-            "mov.ref=1 as.xbots 1.0",
-            "mov.ref=1 pmc.SniperBot 1.0",
             // and on seven learners whose fresh-seed reruns held against master and its A/A copy (Midboss +8.1, Mirage +8.2, Shadow +7.6, Nene +4.3, Cardigan +4.1, Combat +3.8, Tahoe +3.8)
-            "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits, level with the reference mover
-            "mov.ref=1,mov.ref-aim=1 cs.Nene 1.1.0", // pc-pair1 (24 PC seeds): the reference drive moves and aims, +5.6 v master
-            // REF-2 aim pair on sixteen more learners (pc-pair1, 24 PC seeds v master and its A/A copy, pooled +8.3): the reference drive moves and aims at the power Hadur chose
-            "mov.ref=1,mov.ref-aim=1 abc.Shadow 3.83c",
-            "mov.ref=1,mov.ref-aim=1 kc.serpent.WaveSerpent 2.11",
-            "mov.ref=1,mov.ref-aim=1 dsekercioglu.mega.Raven 3.56j8",
-            "mov.ref=1,mov.ref-aim=1 cb.fire.Firestarter 2.0f",
-            "mov.ref=1,mov.ref-aim=1 jk.precise.Wintermute 0.8",
-            "mov.ref=1,mov.ref-aim=1 kc.micro.Needle 0.101",
-            "mov.ref=1,mov.ref-aim=1 sadoner.killer 0.2",
-            "mov.ref=1,mov.ref-aim=1 cs.s2.Seraphim 2.4.0",
-            "mov.ref=1,mov.ref-aim=1 dft.Immortal 1.40",
-            "mov.ref=1,mov.ref-aim=1 ags.rougedc.RougeDC willow",
-            "mov.ref=1,mov.ref-aim=1 jkong.JKHydra 1.4",
-            "mov.ref=1,mov.ref-aim=1 voidious.Diamond 1.8.22",
-            "mov.ref=1,mov.ref-aim=1 lxx.Tomcat 3.68",
-            "mov.ref=1,mov.ref-aim=1 zyx.mega.YersiniaPestis 3.0",
-            "mov.ref=1,mov.ref-aim=1 pc.Wavelet 1.5",
-            "mov.ref=1,mov.ref-aim=1 davidalves.PhoenixOS 1.1",
-            "mov.ref=1,mov.ref-aim=1 zen.Mirage 0.9.5", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cz.libors.Ogi v1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.PinkPanther 1.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 rsalesc.mega.Knight 0.6.28", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 zen.Ronin 1.0.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 damij.mega.Boque aaah", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 fnh.mega.DumDum 1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1,mov.ref-bail=60 fnh.mega.DumDum 1.7", // reference pair with the hand-back (REF-31); a line matches every version by name, so this reaches 1.8, 1.9 and the older ones. DumDum 1.9 on PC (card pc-dd19, 36 seeds from 4460000, one robot name): 58.9 v master 45.2 (+13.7, low +10.6) and its A/A copy 45.9 (+13.0, low +9.6). Replaces the earlier pair-off line, which paid only at version exactly 3.27
-            "mov.ref=1,mov.ref-aim=1 Krabb.sliNk.Garm 0.9u", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 positive.Portia 1.26e", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 mue.Ascendant 1.2.27", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 EFD.AdvancedEFD 0.4.5a", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dft.Cardigan 1.09", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ags.Midboss 1q.fast", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 robar.micro.Topaz 0.25", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 mn.Combat 3.25.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 eem.EvBotNG v12.8", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 justin.DemonicRage 3.20", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 sheldor.mini.Foilist 1.3.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cx.Lacrimas 1.36", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cb.Domogled 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 axeBots.SilverSurfer 2.53.33fix", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cs.PumpkinPie 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ags.Glacier 0.3.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 pa3k.Viper 5.03", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ur4n0.UR4NO 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ebo.Tahoe 1.1.79", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 kawigi.sbf.Teancum 1.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 rh.Intra 2.1DomoKN", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 DM.mega.Regicide 2.0rrr", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dsekercioglu.mega.WhiteFang 2.8.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 sheldor.mini.FoilistMC 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 hope.mad.HadMatter .varBullSF", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 demetrix.ForceMajeure 0.75", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 hope.Identity .pope69", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 DTF.Kludgy 1.2b", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cx.BlestPain 1.41", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 rsalesc.roborio.Roborio 1.2.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 conscience.Bulldozer 1.0a", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 fromHell.BlackBox 0.0.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 gh.GresSuffurd 0.4.13", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 oog.mega.saguaro.Saguaro 1.1.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ara.Shera 0.88", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 bvh.fry.Freya 0.82", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 jab.DiamondStealer 5", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 wiki.WaveRammer 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 ds.Versatile RB1.0.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 mahrgell.mahrram 1.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 suh.mega.WaveSurferPG 1.06", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 axeBots.Okami 1.04", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 paulk.PaulV3 1.7", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 nat.Samekh 0.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 alpha.RainingFire 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 sheldor.micro.Continuation 1.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 bts.wiki.RipCurl 0.9b", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 pe.SandboxDT 3.02", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 apc.LeeroyJenkins2 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 kvk.HebusLeTroll 0.41", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 fushi.PvP1.PvP1 2004-02-16", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 abc.tron3.Tron 3.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 eem.zapper v6.03", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 apv.ScruchiPu 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dz.GalbaMicro 0.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dz.GalbaMini 0.121", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dam.MogBot 2.9", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 pedersen.Ugluk 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 tad.Dalek98 0.98", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 apv.TheBrainPi 0.5fix", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 cbot.cbot.CBot 0.8", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 myl.nano.Kakuru 1.20", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 xander.cat.Mikey 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 darkcanuck.Gaff 1.50", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 whind.StrengthBee 0.6.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 lj.Dapps 0.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 oog.PricklyPear 1.0.6", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 simonton.micro.WeeklongObsession 3.4.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dcs.PM.Eater_of_Worlds_PM 1.2", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 synnalagma.NeuralPremier 0.51", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 emp.Yngwie 1.11", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 fromHell.C4H10O 1.5.1", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 lrem.Spectre 0.4.4", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 robar.nano.Assertive 0.3", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 drm.CobraBora 1.12", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 catcat20.atom.Atom 0.51", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 qohnil.blot.BlotBot 3.61", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 gf.Centaur.Centaur 0.6.7", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 dummy.mini.Parakeet 2.40", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 muf.CrazyKitten 0.9", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1,mov.ref-aim=1 doka.KillerRabbit 1.0", // pc-pool-rebuild (12 PC seeds): reference drive moves and aims, pool of surfed learners
-            "mov.ref=1 GarmBox.Oranges 1.0.1", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 ary.nano.ColorNanoP 1.1", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 axeBots.HataMoto 3.09", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 bts.mega.Gnarly 1.4", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 dft.Calliope 5.6", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 exauge.Leopard 1.1.019", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 hamilton.Hamilton 1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 jcz.linio.Linio 2.0.H", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 jk.nano.Machete 2.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 josago.Jorgito 0.16", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 kinsen.nano.Senticous 1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 lrem.micro.FalseProphet Alpha", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 mb.Monte 0.1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 rampancy.Durandal 2.2d", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 romz.robot.Test 0.1.0", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            "mov.ref=1 suzushin7.nano.Galaxy03 1.01", // pc-transplant-2 (12 PC seeds): BeepBoop's mover under our gun held v master and its A/A copy; reference drive moves
-            // pc-lines85b (BENCH-485, PR #2244): the aim pair laid over the existing lines of seven robots that scored 85 to 95; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1 seed.Weed 3.0.2", // +4.2
-            "mov.ref=1,mov.ref-aim=1 xander.cat.Fiona 1.4", // +3.6
-            "mov.ref=1,mov.ref-aim=1 suh.nano.RammingC 1.00", // +2.7
-            "mov.ref=1,mov.ref-aim=1 ghent.ArthurPanzergon 1.0.0", // +1.5
-            "mov.ref=1,mov.ref-aim=1 dev.kurtw.KurtBot 0.2", // +3.2
-            "mov.ref=1,mov.ref-aim=1 kano.gamma.KanoGamma 1.8", // +2.4
-            "mov.ref=1,mov.ref-aim=1 maribo.FollowFire 1.11", // +1.8
-            // pc-lines97b (BENCH-486, PR #2248): the same on nine robots that scored 95 to 97; 24 PC seeds, all nine held over master and its A/A copy with the low end above 0
-            "mov.ref=1,mov.ref-aim=1 bvh.tyr.Tyr 1.74", // +3.4
-            "mov.ref=1,mov.ref-aim=1 nic.Nicator 2.4", // +2.2
-            "mov.ref=1,mov.ref-aim=1 marksteam.Phoenix 1.0", // +2.3
-            "mov.ref=1,mov.ref-aim=1 bzdp.BoxCar 2.0", // +1.8
-            "mov.ref=1,mov.ref-aim=1 asd.Cthulhu 1.2", // +2.7
-            "mov.ref=1,mov.ref-aim=1 suh.nano.AngularMirrorC 1.00", // +1.9
-            "mov.ref=1,mov.ref-aim=1 projectx.ProjectNano 2.0", // +1.4
-            "mov.ref=1,mov.ref-aim=1 ender.EnderRobot 1.1", // +2.9
-            "mov.ref=1,mov.ref-aim=1 ethdsy.Malacka 2.4", // +1.6
-            // pc-lines98 (BENCH-487, PR #2252): the aim pair laid over the lines of seven robots that scored 97 to 98; 24 PC seeds at the live turn time, each held over master and its A/A copy with the 95% low end above 0 (ShinigamiKNN did not: low end -0.06 v master)
-            "mov.ref=1,mov.ref-aim=1 EBBU.Sim2 1.02", // +2.2
-            "mov.ref=1,mov.ref-aim=1 maribo.IotaCT 1.0", // +2.2
-            "mov.ref=1,mov.ref-aim=1 Polkwane.Piyane 0.7b", // +2.1
-            "mov.ref=1,mov.ref-aim=1 acid.Syzygy 1.0.4", // +1.7
-            "mov.ref=1,mov.ref-aim=1 rdt.AgentSmith.AgentSmithRedux 0.02", // +1.6
-            "mov.ref=1,mov.ref-aim=1 jje.BagPuss 1.2", // +1.1
-            "mov.ref=1,mov.ref-aim=1 robots.Lucky 1.2", // +0.8
-            // pc-pair4 (PR #2254): the aim pair on Wodan; 48 fresh PC seeds, +4.77 over master (low end +3.34) and +4.02 over its A/A copy (low +2.96)
-            "mov.ref=1,mov.ref-aim=1 bvh.mini.Wodan 0.50", // +4.8
-            // pc-lines-c (BENCH-489, PR #2259): lines that held on a second cloud run, confirmed on 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (RandomTrackerNOREV low -0.03 and TimbotNoPrediction low -0.17 v master did not hold); Lajcsi2sm takes the reference mover under our own gun
-            "mov.ref=1,mov.ref-aim=1 amk.ShizzleStiX.ShizzleStiX 0.6", // +1.4
-            "mov.ref=1,mov.ref-aim=1 bvh.loki.Loki 0.5", // +1.3
-            "mov.ref=1,mov.ref-aim=1 matt.BlueMind 0.8.00", // +1.2
-            "mov.ref=1,mov.ref-aim=1 doka.Shinigami 2.2", // +1.0, low end +0.02 v master
-            "mov.ref=1,mov.ref-aim=1 lunchie.Lunchbox 0.93", // +0.8
-            "mov.ref=1 tornyil.Lajcsi2.Lajcsi2sm 1.0", // +1.5
-            // pc-lines-d (BENCH-491, PR #2272): the aim pair on robots that held the cloud lock after the radar fix; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Czolgzilla did not: +/-0, low end -1.16 v master)
-            "mov.ref=1,mov.ref-aim=1 pez.mini.ChironexFleckeri 0.5", // +2.4
-            "mov.ref=1,mov.ref-aim=1 EH.Fusion 0.32", // +1.5
-            "mov.ref=1,mov.ref-aim=1 TCMI.Enyo 0.4", // +1.3
-            // pc-lines-e (BENCH-493, PR #2278): the aim pair laid over the lines of robots that held the cloud lock with the radar fix; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Splinter did not: low end -0.44 v master)
-            "mov.ref=1,mov.ref-aim=1 ar.TheoryOfEverything 1.2.1", // +2.9
-            "mov.ref=1,mov.ref-aim=1 stelo.FretNano 1.1", // +2.4
-            "mov.ref=1,mov.ref-aim=1 lrem.micro.MoggFanatic 0.2", // +1.9
-            "mov.ref=1,mov.ref-aim=1 rcp.Kuramatron 1.0", // +1.4
-            "mov.ref=1,mov.ref-aim=1 dmh.robocode.robot.BlueBerry 0.5", // +0.9
-            // pc-lines-g (BENCH-495, PR #2288): the aim pair laid over the lines of robots at 97 to 98 that held the cloud lock on a second 12 seeds; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (MostlyHarmlessNano did not: low end -0.16 v master)
-            "mov.ref=1,mov.ref-aim=1 ndn.DyslexicMonkey 1.1", // +1.0
-            "mov.ref=1,mov.ref-aim=1 awesomeness.Elite 1.0", // +0.8
-            "mov.ref=1,mov.ref-aim=1 hvilela.HVilela 0.9", // +0.8
-            // pc-lines-f (BENCH-497, PR #2299): the aim pair on robots at 95 to 98 that held the cloud lock on 12 seeds; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (Eater_of_Worlds, TrackerWO and MicroMacro did not)
-            "mov.ref=1,mov.ref-aim=1 elloco.Flower 0.1r1", // +2.0
-            "mov.ref=1,mov.ref-aim=1 ph.Thinker 0.2.5", // +1.9
-            "mov.ref=1,mov.ref-aim=1 kjc.etc.Dharok 1.0", // +0.9
-            "mov.ref=1,mov.ref-aim=1 eld.Hmm 1.0", // +0.5
-            "mov.ref=1,mov.ref-aim=1 kawigi.micro.Shiz 1.1", // +0.3
-            // pc-x2-yield (BENCH-496, PR #2300): shield first, then the aim pair on X2; 24 PC seeds over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1 florent.XSeries.X2 0.17", // +1.6
-            // pc-lines-h (BENCH-497, PR #2307): the aim added to the reference mover on mover-only robots; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (twelve others did not)
-            "mov.ref=1,mov.ref-aim=1 as.xbots 1.0", // +1.5
-            "mov.ref=1,mov.ref-aim=1 axeBots.HataMoto 3.09", // +1.8
-            "mov.ref=1,mov.ref-aim=1 dft.Calliope 5.6", // +1.0
-            "mov.ref=1,mov.ref-aim=1 ers.nano.sunderer.Sunderer 1.23a", // +0.6
-            "mov.ref=1,mov.ref-aim=1 jcz.linio.Linio 2.0.H", // +0.9
-            "mov.ref=1,mov.ref-aim=1 josago.Jorgito 0.16", // +0.9
-            "mov.ref=1,mov.ref-aim=1 kc.micro.rammer.MaxRisk 0.6", // +3.1
-            "mov.ref=1,mov.ref-aim=1 romz.robot.Test 0.1.0", // +1.9
+            "mov.flat-at=1 abc.Shadow 3.83c", // own-code flattener views from the first hits
             // pc-lines-i (BENCH-498, PR #2310): single lines laid over master's own lines; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 (WildRabbit gun.pass did not)
-            "mov.ref-pow=1 dummy.mini.Parakeet 2.40", // +1.9
             "pow.cap=1.5 stelo.MirrorMicro 1.1", // +2.0
             "gun.pass=1 jab.avk.ManuelGallegus 0.6", // +1.2
             // pc-preaim (BENCH-499, PR #2312): the shield gun waits on the line to the enemy before it is cool (SHIELD-58); 24 PC seeds over master and its A/A copy with the 95% low end above 0 (Vespa did not)
             "shd.pre-aim=2,shd.edge=0.5 gh.GrubbmGrb 1.2.4", // +3.7
-            // pc-lines-j, pc-lines-k, pc-lines-l (BENCH-502, 503, 505; PRs #2326 to #2328): the ported bullet power under the aim pair where the rounds were lost to our own spend, and the aim pair on Dookious; 24 PC seeds at the live turn time, each over master and its A/A copy with the 95% low end above 0 and skips under 60 (Neuromancer held but skipped 82 turns a battle, so it is not here)
-            "mov.ref-pow=1 cz.libors.Ogi v1", // +6.3
-            "mov.ref=1,mov.ref-aim=1 voidious.Dookious 1.573c", // +4.9
-            "mov.ref-pow=1 davidalves.PhoenixOS 1.1", // +4.3
-            "mov.ref-pow=1 EFD.AdvancedEFD 0.4.5a", // +2.6
-            // pc-lines-m (BENCH-506, PR #2331): the same ported power on Tahoe; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 31 a battle
-            "mov.ref-pow=1 ebo.Tahoe 1.1.79", // +1.8
             // pc-squirrel-idle (BENCH-504, PR #2329): SHIELD-59 with the shield fire of shieldFires(); 24 PC seeds over master and its A/A copy
             "shd.fire-idle=1 bayen.nut.Squirrel 1.621", // +3.2
             // pc-fire-idle2 (BENCH-507, PR #2343): SHIELD-59 with the shield fire of shieldFires() on Cigaret 1.31; 24 PC seeds over master and its A/A copy with the 95% low end above 0 (GrubbmGrb and Hubris did not)
             "shd.fire-idle=1 cx.mini.Cigaret 1.31", // +7.1
-            // pc-flower-pair (BENCH-505-series card, PR #2341): FlowerBot leaves the shield list (ShieldListData) and takes the aim pair; 24 PC seeds over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1 deo.FlowerBot 1.0", // +8.0
-            // pc-lines-p (BENCH-516, PR #2420): the ported bullet power over that pair line; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 21 a battle
-            "mov.ref-pow=1 deo.FlowerBot 1.0", // +2.0
-            // pc-lines-n (BENCH-509, PR #2347): the two lines held for their skipped turns, read again on a master that spreads its tree rebuilds (REF-20); 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 37 and 40 a battle (limit 60)
-            "mov.ref-pow=1 jk.melee.Neuromancer 7.12", // +10.0
+            // pc-lines-n (BENCH-509, PR #2347): the two lines held for their skipped turns, read again on a master that 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 37 and 40 a battle (limit 60)
             "pow.cap=0.1 jk.mega.DrussGT 3.1.20", // +8.9
-            // pc-lines-q (BENCH-518, PR #2432): the aim pair with the ported bullet power on robots with no reference line; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 20 to 34 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kc.nano.Splinter 1.2", // +3.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Drum 0.1", // +2.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 cre.Karolos 0.32", // +2.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.nano.Bruce R1.0.0", // +1.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sos.SOS 1.0", // +1.1
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tlp.ThreeLeggedPig 1", // +0.8
-            // pc-lines-r (BENCH-519, PR #2436): the same line on six more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 19 to 24 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hp.Athena 0.1", // +2.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 xiongan.Xiongan 1.1", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 winamp32.micro.MicroMacro 1.0", // +1.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ratosh.Wesco 1.4", // +1.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 myl.micro.Troodon 1.10", // +1.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dhn.Immortal 1.0", // +0.4
-            // pc-lines-s (BENCH-521, PR #2446): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 26 to 36 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 deo.virtual.RainbowBot 1.0", // +4.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 step.NanoBidu 1.0", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gtf.robocode.Strafer 2.1.1", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Fuzzer 1.0.1", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 tobe.mini.Charon 0.9", // +0.6
-            // pc-lines-t (BENCH-523, PR #2494): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 13 to 15 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rdt.Wraith.Wraith 0.3", // +3.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kinsen.melee.Angsaichmophobia 1.8c", // +2.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 labg.Cataclysm 2.05", // +1.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mc2.enemy.Original 0.9", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 acid.Bl4ck 1.0", // +0.6
-            // pc-lines-u (BENCH-524, PR #2502): the same line on five more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 alk.lap.LoudAndProud 2.23", // +3.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pl.Patton.GeneralPatton 1.54", // +2.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 am.Miedzix 3.0", // +1.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 boe.Minerva 0.80", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds 1.1.3-A", // +0.7
-            // pc-lines-v (BENCH-525, PR #2504): the same line on two more robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 17 to 19 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 supersample.SuperRamFire 1.0", // +1.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kms.Royal 0.15M", // +1.1
-            // pc-lines-w (BENCH-526, PR #2507): the same line on twelve robots at 98 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 18 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jw.Booring 1.11", // +1.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3_ATR 1.1", // +1.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mz.NanoGod 2.02", // +1.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.AntiRebel 1.1", // +1.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv301 1.1", // +1.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv400 1.0", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 csm.NthGeneration 0.04", // +1.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 joe.ADinosaur 1.0", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 pa.Improved 1.1", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 uccc.Dorito 1.12", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dsx724.VSAB_EP3a 1.0", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.superstrike.SuperStrike 0.3", // +0.6
-            // pc-lines-x (BENCH-527, PR #2512): the same line on thirteen robots; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 16 to 22 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lazarecki.mega.PinkerStinker 0.7", // +4.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 florent.FloatingTadpole 1.2.6", // +2.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nan.Ihivatar_Mk_1 1.0", // +1.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ar.QuantumChromodynamics 1.2.1", // +1.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dcs.Eater_of_Worlds_Mini 1.0", // +1.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 krillr.mega.Psyche 0.0.3", // +1.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 rapture.Rapture 2.13", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.mini.oops.Splooshlu 2.0", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 js.PinBall 1.6", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 testantiswapgun.AntiSwap 1.0", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv300 1.1", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sp.AstherNano 1.0", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 PSW.Relentless 0.1", // +0.4
-            // pc-lines-y (BENCH-528, PR #2514): the same line on fourteen robots at 97 to 99; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 15 to 19 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 fullsail.LaxativeTeaTwo 1.0", // +1.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dy.LevelOne 2.0", // +1.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jdw.Hornet 1.0", // +1.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 froh.micro.Aversari 0.31", // +1.1
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jeremyreeder.Vincent 2011.12.09", // +1.0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 hlavko.nano.Phoenix 1.0", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amk.jointstrike.JointStrike 0.2", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Plains 0.9", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 jcs.Seth 1.8", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 matt.UnderDark4 0.4.00", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Legend.BoulderZY 1.4.9", // +0.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oa.weak.FlyMk1 0.1", // +0.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dittman.BlindSquirl Retired", // +0.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nosteel.Welby 0.0.3", // +0.4
-            // pc-lines-z (BENCH-530, PR #2517): the same line on eight robots at 98 to 99.5; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 14 to 17 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gg.Wolverine 2.0", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.RamFire 1.0", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 geep.mini.GPBotA 1.0", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 scheronimus.ScheroBot 2.3", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 lundal.Mark8 2012.09.15", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 EH.nano.NightBird M", // +0.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ha2.T2b 0.2b", // +0.5
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ntc.Evader 1.2", // +0.4
-            // pc-lines-za (BENCH-531, PR #2521): the same line on six robots at 99 and above; 24 PC seeds over master and its A/A copy with the 95% low end above 0, skips 17 to 19 a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mme.NikeEnhanced 2.0", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 blir.micro.blixi.Blixi 1.2", // +0.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 kb.PingPong 1.0", // +0.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.nano.Grofvuil 0.2", // +0.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 is.fon.rs.Kamikaza 1.0", // +0.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 agrach.RobotSlayer 1.0", // +0.2
-            // pc-lines2-a (BENCH-532, PR #2524): the same line on six robots at 99.5 and above; 24 PC seeds over master and its A/A copy with the 95% low end above 0
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 maribo.melee.BMV 0.1", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ao.T100 0.9", // +0.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 robar.nano.Mosquito 1.1", // +0.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 maye.SlashBot 1.0", // +0.3
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 traker.Eraser 1", // +0.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Walls 1.0", // +0.4
-            // pc-lines-zc to pc-lines-zf (BENCH-539 to 542, PRs #2590, #2592, #2594, #2596): the same line on robots found by 4-seed rescreens of the near-level middle of the earlier screens; 24 PC seeds each over master and its A/A copy with the 95% low end above 0. Vespa and SquirmyToad are shield-listed: the line plays them in place of the shield
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 Grystrion.RandomTrackerNOREV 1.0", // +1.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 robar.nano.Vespa 0.95", // +3.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 slugzilla.SquirmyToad 3.9", // +4.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 whitesquare.robots.SkynetAdvanced 1.1", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 test.Podgy 4.0", // +3.2
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 TCMI.nano.Copper 0.2", // +0.6
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sample.Crazy 1.0", // +0.5
-            // pc-lines-zf: the ported bullet power over the aim pair NeuralPremier already carries
-            "mov.ref-pow=1 synnalagma.NeuralPremier 0.51", // +1.4
-            // pc-lines3-a (BENCH-538, PR #2588): the same line on LittleBlackBook 1.0; 24 PC seeds over master and its A/A copy, 95% low +0.09 / +0.15.
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mld.jdc.nano.LittleBlackBook 1.0", // +0.7
             // pc-yield-dh (BENCH-549, PR #2649): the close-range yield at 90 / 160 px on DarkHallow (it is on closeYields() too); 24 PC seeds over master and its A/A copy, 95% low +0.03 / +0.05, 16.3 skipped turns a battle.
             "shd.yield-near=90,shd.yield-back=160 jekl.DarkHallow .90.9", // +1.2
-            // pc-pair-bs (BENCH-551, PR #2674): the aim pair on BlackSwans for the duel after its shield breaks at a tight turn time (it stays on the shield list); 24 PC seeds a leg over master and its A/A copy: half the live constant +6.25 / +5.36 (95% low +3.46 / +3.09), live constant level (-0.64 / -0.38), a quarter of the constant -7.17 / -7.43.
-            "mov.ref=1,mov.ref-aim=1 cx.mini.BlackSwans 0.60", // +6.3 at half the turn time
-            // pc-lines-zh (BENCH-554, PR #2701): the aim pair on PineappleBot, new to the field with no line; 24 PC seeds over master and its A/A copy: +6.20 (95% low +4.48) / +7.00 (+5.50), 20.2 skipped turns a battle
-            "mov.ref=1,mov.ref-aim=1 pi.PineappleBot 1.6", // +6.2
             // pc-late-aim (BENCH-550, PR #2704): a late enemy shot is predicted from the head-on line of the ticks before it (SHIELD-61) on Musashi; 24 PC seeds a leg over master and its A/A copy: live turn time +15.9 (95% low +13.3) / +12.3 (+9.4), half +18.3 / +19.5, a quarter level
             "shd.late-aim=1 axeBots.Musashi 2.18", // +15.9
-            // pc-lines-zb (BENCH-537, PR #2706): the aim pair with the ported bullet power on five of six near-miss robots; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 17 to 19 skipped turns a battle
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dft.Krazy 1.5", // +1.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 braaropolis.Abot 1.0", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 amc.ROBv203 1.0", // +0.9
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 dks.MicroDanMK2 1.0", // +0.7
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 mb.Beast 0.4.1", // +0.6
-            // pc-lines-zg (BENCH-544, PR #2713): the aim pair alone on two robots where the pair with ported power was level; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 13 to 15 skipped turns a battle
-            "mov.ref=1,mov.ref-aim=1 catcat20.Rabbit 0.001", // +2.6
-            "mov.ref=1,mov.ref-aim=1 pak.JakeTheTestingRobot .1b", // +0.4
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 nn.PokerFace 1.9.1", // +31.4
+            // pc-lines-zg (BENCH-544, PR #2713): the power cap on DumDum; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both, 13 to 15 skipped turns a battle
             "pow.cap=0.5 fnh.mega.DumDum 1.7", // +4.3; a line matches every version by name, so this also reaches 1.0.1 and 1.6
             // pc-late-exit-bh (BENCH-562, PR #2770): SHIELD-55 late exit (leave the shield for the battle once 5 late shots have arrived, counted up to round 14) laid over the crossing shield and wild exit of CigaretBH; 24 PC seeds a leg over master and its A/A copy, half the live turn time +7.7 / +7.9 and a quarter +7.7 / +8.5 with the 95% low end above zero on both, live turn time level (+0.6 / +0.2)
             "shd.late-exit=5,shd.late-by=14 cx.CigaretBH 1.03", // +7.7
-            // pc-lines-zn (BENCH-570, PR #2791): the aim pair with the ported power on a robot above 88; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (TimbotNoPrediction, level v the copy, is left out).
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 grybgoofy.GoofyBot 0.10", // +1.2
-            // pc-lines-zk (BENCH-567, PR #2827): the aim pair with the ported power on TimVA; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both.
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 timmit.mini.TimVA 0.43", // +3.4
-            // pc-lines-zj and pc-lines-zl (BENCH-566 and BENCH-568; second results PR #2832): the shipped starting set of movement points on PokerFace, laid over its line above; 48 PC seeds pooled over master and its A/A copy, the 95% low end above zero on both.
-            "mov.ref-seed=1 nn.PokerFace 1.9.1", // +8.6
-            // pc-lines-zm (BENCH-569, PR #2834): the aim pair with the ported power on three robots above 88; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both for each.
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 ebo.Sparse 0.02", // +2.1
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 oog.nano.SavantWS 0.1", // +0.8
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 velas.Beta_2_0 2.0", // +0.7
-            // pc-lines-zo (BENCH-599, PR #2876): the aim pair with the ported power on three robots at 79 to 85; 24 PC seeds over master and its A/A copy. Aspid holds on both (95% low end +0.16 and +0.80); Helios and Gadsky do not and get no line.
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 apv.Aspid 1.7", // +2.7
-            // pc-lines-zp (BENCH-602, PR #2890): the aim pair with the ported power on two robots at 85 to 90; 24 PC seeds over master and its A/A copy. Both hold on both (95% low ends: Whiskey +0.69 and +1.05, NoName +0.50 and +0.10).
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 staticline.whiskey.Whiskey 0.6", // +2.1
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 non.mega.NoName 0.0", // +2.2
-            // pc-lines-zq (BENCH-607, PR #2922): the aim pair with the ported power on one robot at 90 to 95; 24 PC seeds over master and its A/A copy, the 95% low end above zero on both (+0.27 and +0.004, thin against the copy).
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 sam.ChipmunkDuelist 1.0", // +0.9
             // pc-cross-fire (BENCH-621, PR #2996): the crossing shield (shd.cross=1) with the shield fire of shieldFires() on seven shield-listed robots; 24 fresh PC seeds over master and its A/A copy, mean lead 1.0 or more and the 95% low end above 0 against both, skips under 60
             "shd.cross=1 sL300.Mozart life", // +7.89
             "shd.cross=1 ary.Help 1.0", // +5.19
@@ -2675,10 +2249,10 @@ final class ShieldTableData {
             // pc-lines-zt (BENCH-623, PR #3008): two per-robot shield lines; 48 PC seeds over master and its A/A copy, the 95% low end above zero on both. Claudius: the idle aim (+2.02, low end +0.35 v master; +2.09, +0.66 v the copy). Dark: the crossing shield with the shield fire of shieldFires() on a robot new to the shield list (+11.59, +10.28; +10.23, +9.09).
             "shd.idle-aim=1 oog.micro.Claudius 1.11", // +2.02
             "shd.cross=1 pi.Dark 10", // +11.59
-            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 dev.kurtw.KurtBot 0.3", // +14.02
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 demetrix.ForceMajeure 0.75", // +9.12
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 hadur117.nano.Sanara 0.2", // +3.20
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            "shd.cross=1 dev.kurtw.KurtBot 0.3", // +14.02
+            "shd.cross=1 demetrix.ForceMajeure 0.75", // +9.12
+            "shd.cross=1 hadur117.nano.Sanara 0.2", // +3.20
             // pc-room (BENCH-619, PR #3006): the flattened aim key (mov.faim=8,mov.faim-key=2) on two robots; 48 PC seeds at stage 2 over master and its A/A copy, mean lead 1.0 or more and the 99% low end above zero on both (Cinnamon +2.02, +0.71 v master; +1.26, +0.23 v the copy. Swim +2.80, +2.04; +2.41, +1.68).
             "mov.faim=8,mov.faim-key=2 dans.Cinnamon 1.2", // +2.02
             "mov.faim=8,mov.faim-key=2 ntc.Swim 0.9", // +2.80
@@ -2695,32 +2269,24 @@ final class ShieldTableData {
             "mov.rev-prior=8 bots.UnterBot 1.0", // +1.02
             "mov.rev-prior=8 spin.Bugstard 0.012b", // +1.25
             "mov.rev-prior=8 ruc.nano.Zealot 0.2", // +0.66
-            // pc-new-form (BENCH-625, PR #3052): the new shield form on four robots (shield list, shield fire, `shd.cross=1`, the reference pair off), the close shot and the long stay on two robots already in the shield, and the crossing shield with the shield fire on four more; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 dam.MogBot 2.9", // +5.50
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 KiraNL.SpaceKees 0.1", // +3.25
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 divineomega.PatrollerBot 1.0", // +1.92
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 pi.PineappleBot 1.6", // +9.88
+            // pc-new-form (BENCH-625, PR #3052): the new shield form on four robots (shield list, shield fire, `shd.cross=1`), the close shot and the long stay on two robots already in the shield, and the crossing shield with the shield fire on four more; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "shd.cross=1 dam.MogBot 2.9", // +5.50
+            "shd.cross=1 KiraNL.SpaceKees 0.1", // +3.25
+            "shd.cross=1 divineomega.PatrollerBot 1.0", // +1.92
+            "shd.cross=1 pi.PineappleBot 1.6", // +9.88
             "shd.close-fire=80,shd.stay=2000 sheldor.nano.PointInLineRRAL 1.0.0", // +3.71
             "shd.close-fire=80,shd.stay=2000 rc.yoda.Yoda 1.0.6c.fix", // +4.41
             "shd.cross=1 dmp.micro.Aurora 1.41", // +3.94
             "shd.cross=1 rz.GlowBlowMelee 1.4", // +2.48
             "shd.cross=1 stelo.MatchupWS 1.2c", // +2.69
             "shd.cross=1 amk.ChumbaMini 0.2", // +2.40
-            // pc-shield-yield (BENCH-628, PR #3053): the reference pair with the step-aside and the lean switch over Mjolnir's crossing shield (+2.38 v master, low end +0.44; +2.89 v its A/A copy, low end +1.24) and the pair with ported power and the step-aside over Recrimpo's stay line (+1.42, low end +0.29; +2.24, low end +1.01); 24 PC seeds at the live turn time, skips under 60
-            "mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1 bvh.mini.Mjolnir 0.3", // +2.38
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,mov.ref-yield=1 tango.Recrimpo 2.51", // +1.42
-            // pc-three-fire (BENCH-624, PR #3056): the crossing shield on Princess with the shield fire of shieldFires(); pc-new-form-screen2 (BENCH-629, PR #3059): the new form on GoofyBot and LittleBlackBook (shield list, shield fire, crossing shield, reference pair off)
+            // pc-three-fire (BENCH-624, PR #3056): the crossing shield on Princess with the shield fire of shieldFires(); pc-new-form-screen2 (BENCH-629, PR #3059): the new form on GoofyBot and LittleBlackBook (shield list, shield fire, crossing shield)
             "shd.cross=1 cx.Princess 1.0", // +5.19 half, +2.13 live
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 grybgoofy.GoofyBot 0.10", // +1.93
-            "shd.cross=1,mov.ref=0,mov.ref-aim=0 mld.jdc.nano.LittleBlackBook 1.0", // +1.24
-            // pc-nv23 (BENCH-627, PR #3031): the reference aim keeps 125,000 points a tree (REF-34) over the shipped NeuroVortex line; 48 PC seeds at the live turn time with a 512M battle heap, +3.05 (95% low end +0.78) v master and +3.02 (+0.81) v its A/A copy, skips 27.2 a battle. The 250,000 arm read +4.13 but its trees peak near 420 MB, too close to a 512M rumble client; 125,000 peaks near 210 MB.
-            "mov.ref-aim-mem=125000 stelo.NeuroVortex 2.3", // +3.05
+            "shd.cross=1 grybgoofy.GoofyBot 0.10", // +1.93
+            "shd.cross=1 mld.jdc.nano.LittleBlackBook 1.0", // +1.24
             // pc-late-exit-cg (BENCH-630, PR #3061): SHIELD-55 late exit (leave the shield for the battle once 5 late shots have arrived, counted up to round 14) laid over the banked lines on Cigaret 1.31; 24 PC seeds a leg. At half the live turn time master falls to 64.7 (95.6 at the live turn time) and the line reads +10.99 (95% low end +7.99) v master and +10.10 (+7.28) v its A/A copy; at the live turn time -0.64 (-1.69) and -0.40 (-1.88), not below either with the whole interval under 0.
             "shd.late-exit=5,shd.late-by=14 cx.mini.Cigaret 1.31", // +10.99 at half the turn time
-            // pc-lines-zv (BENCH-633, PR #3080; results PR #3113): 24 PC seeds at the live turn time over master and its A/A copy. The aim pair on Weak 1.2 (+3.54, 95% low end +1.66 v master; +4.17, +2.33 v copy), the pair with ported power on GrubbmThree (+1.97, +1.05; +1.74, +0.99) and Gadsky (+2.42, +0.93; +1.39, +0.08), at the 95% bar; the reverse prior on ManOwaR at the 99% bar with a lead of 1.0 (+1.07, 99% low end +0.50 v master; +1.20, +0.62 v copy). Skips 16 to 18 a battle.
-            "mov.ref=1,mov.ref-aim=1 ary.micro.Weak 1.2", // +3.54
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gh.micro.GrubbmThree 1.01", // +1.97
-            "mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gadsky.Gadsky 1.01", // +2.42
+            // pc-lines-zv (BENCH-633, PR #3080; results PR #3113): 24 PC seeds at the live turn time over master and its A/A copy. The reverse prior on ManOwaR at the 99% bar with a lead of 1.0 (+1.07, 99% low end +0.50 v master; +1.20, +0.62 v copy). Skips 16 to 18 a battle.
             "mov.rev-prior=8 com.cohesiva.robocode.ManOwaR 1.0", // +1.07
             // pc-inc-lift (BENCH-637, PR #3085; results PR #3118): the 0.1 power cap lifted while we lead by 20 energy points (POW-32 with the POW-29 floor) over the shipped Incognito lines; 48 PC seeds at the live turn time, +4.54 (95% low end +2.66) v master and +4.05 (+2.06) v its A/A copy, skips 13.6 a battle. The 30-point lift (+2.07, low +0.07 v master; +1.58, -0.52 v copy) and the same lift on Grande 1.8 did not hold.
             "pow.cap-lead=20,pow.lead-slope=0.03,pow.lead-base=0.1 frst.Incognito 1.1", // +4.54

@@ -1,3 +1,0 @@
-mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 catcat20.helios.Helios 1.5
-mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 gadsky.Gadsky 1.01
-mov.ref=1,mov.ref-aim=1,mov.ref-pow=1 apv.Aspid 1.7

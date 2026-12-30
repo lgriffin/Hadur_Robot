@@ -1,7 +1,7 @@
 import contextlib, io, json, os, sys, tempfile, unittest
 import matrix
 
-SPEC = {"version": "1", "factors": {"R": {"ablation": "raceauto"}, "O": {"line": "mov.ref-aim=0"}},
+SPEC = {"version": "1", "factors": {"R": {"ablation": "raceauto"}, "O": {"line": "gun.cover=3"}},
         "cells": {"a": ["R"], "b": ["R", "O"]}}
 
 
@@ -18,7 +18,7 @@ class MatrixLines(unittest.TestCase):
         self.fac = os.path.join(self.d, "f.json")
         json.dump(SPEC, open(self.fac, "w"))
         with open(self.pre + "-b.cfg", "w") as f:
-            f.write("mov.ref-aim=0 x.Alpha\nmov.ref-aim=0 y.Beta\n")
+            f.write("gun.cover=3 x.Alpha\ngun.cover=3 y.Beta\n")
         self.run = os.path.join(self.d, "arms.tsv")
         with open(self.run, "w") as f:
             f.write("opponent\tarm\tseed\tscore_share\tok\n")

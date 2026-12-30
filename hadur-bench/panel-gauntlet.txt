@@ -1,8 +1,0 @@
-# pc-gauntlet (BENCH-610): the four NeuroVortex versions and the three DumDum versions on the rumble list or met by the board.
-stelo.NeuroVortex 1.8 | v1.8 | stelo.NeuroVortex_1.8.jar
-stelo.NeuroVortex 1.9 | v1.9 | stelo.NeuroVortex_1.9.jar
-stelo.NeuroVortex 2.0 | v2.0 | stelo.NeuroVortex_2.0.jar
-stelo.NeuroVortex 2.1 | live | stelo.NeuroVortex_2.1.jar
-fnh.mega.DumDum 1.7 | v1.7 | fnh.mega.DumDum_1.7.jar
-fnh.mega.DumDum 1.8 | v1.8 | fnh.mega.DumDum_1.8.jar
-fnh.mega.DumDum 1.9 | live | fnh.mega.DumDum_1.9.jar

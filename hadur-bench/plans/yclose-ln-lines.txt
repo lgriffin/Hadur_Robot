@@ -1,6 +1,6 @@
 # BENCH-646 pc-yield-close: close yield at 90/160 px (SHIELD-35 with SHIELD-60) laid over each robot's own line where it has one, one robot a line; the same robots are on the close-yield list of plans/yclose-yield.txt.
-mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,shd.yield-near=90,shd.yield-back=160 slugzilla.SquirmyToad 3.9
-mov.ref=1,mov.ref-aim=1,mov.ref-pow=1,shd.yield-near=90,shd.yield-back=160 robar.nano.Vespa 0.95
+shd.yield-near=90,shd.yield-back=160 slugzilla.SquirmyToad 3.9
+shd.yield-near=90,shd.yield-back=160 robar.nano.Vespa 0.95
 shd.idle-aim=1,shd.yield-near=90,shd.yield-back=160 oog.micro.Claudius 1.11
 shd.yield-near=90,shd.yield-back=160 kawigi.sbf.FloodSonnet 0.9
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 stelo.MatchupAGF 1.1
@@ -70,14 +70,14 @@ shd.cross=1,shd.yield-near=90,shd.yield-back=160 shu.nitro.LENIN .T34
 shd.yield-near=90,shd.yield-back=160 cjm.Charo 1.1
 shd.yield-near=90,shd.yield-back=160 simonton.GFNano_D 3.1b
 shd.yield-near=90,shd.yield-back=160 pez.mini.Gouldingi 1.5
-shd.cross=1,mov.ref=0,mov.ref-aim=0,shd.yield-near=90,shd.yield-back=160 KiraNL.SpaceKees 0.1
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 KiraNL.SpaceKees 0.1
 shd.yield-near=90,shd.yield-back=160 dz.Caedo 1.4
 shd.cross=1,shd.cross-early=1,shd.yield-near=90,shd.yield-back=160 stelo.MatchupMicro 1.2
 shd.yield-near=90,shd.yield-back=160 suh.micro.MirrorPM 1.00
 shd.yield-near=90,shd.yield-back=160 kc.micro.WaveShark 0.5
 shd.yield-near=90,shd.yield-back=160 nz.jdc.nano.PralDeGuerre 1.2
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 zeze2.OperatorZeze 1.05
-shd.cross=1,mov.ref=0,mov.ref-aim=0,shd.yield-near=90,shd.yield-back=160 dev.kurtw.KurtBot 0.3
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 dev.kurtw.KurtBot 0.3
 shd.yield-near=90,shd.yield-back=160 slugzilla.RandomGF 1.0
 shd.yield-near=90,shd.yield-back=160 rjw.RabidWombat 0.71
 shd.yield-near=90,shd.yield-back=160 KiraNL.ChupaLite 0.4
@@ -89,14 +89,14 @@ shd.cross=1,shd.yield-near=90,shd.yield-back=160 kawigi.sbf.FloodHT 0.9.2
 shd.yield-near=90,shd.yield-back=160 intruder.PrairieWolf 2.61
 shd.yield-near=90,shd.yield-back=160 shinh.Entangled 0.3
 shd.yield-near=90,shd.yield-back=160 pe.mini.SandboxMini 1.2
-mov.ref=0,mov.ref-aim=0,mov.ref-pow=1,shd.cross=1,shd.yield-near=90,shd.yield-back=160 grybgoofy.GoofyBot 0.10
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 grybgoofy.GoofyBot 0.10
 shd.cross=1,shd.wild-exit=2,shd.late-exit=5,shd.late-by=14,shd.yield-near=90,shd.yield-back=160 cx.CigaretBH 1.03
 shd.yield-near=90,shd.yield-back=160 usa.nano.Nemo 2.0
 shd.yield-near=90,shd.yield-back=160 rdt199.Warlord 0.73
-mov.ref=0,mov.ref-aim=0,shd.cross=1,shd.yield-near=90,shd.yield-back=160 pi.PineappleBot 1.6
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 pi.PineappleBot 1.6
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 pi.Dark 10
-mov.ref=0,mov.ref-aim=0,shd.cross=1,shd.yield-near=90,shd.yield-back=160 demetrix.ForceMajeure 0.75
-mov.ref=0,mov.ref-aim=0,shd.cross=1,shd.yield-near=90,shd.yield-back=160 dam.MogBot 2.9
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 demetrix.ForceMajeure 0.75
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 dam.MogBot 2.9
 shd.cross=1,shd.fire-late=2,shd.yield-near=90,shd.yield-back=160 tm.Yuugao 1.0
 shd.yield-near=90,shd.yield-back=160 ers.nano.meroka.Meroka 1.8a
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 tobe.calypso.Calypso 4.1
@@ -110,12 +110,12 @@ shd.cross=1,shd.yield-near=90,shd.yield-back=160 cx.micro.Spark 0.6
 shd.yield-near=90,shd.yield-back=160 jwst.DAD.DarkAndDarker 1.1
 shd.yield-near=90,shd.yield-back=160 simonton.beta.LifelongObsession 0.5.1
 shd.yield-near=90,shd.yield-back=160 kid.Gladiator .7.2
-mov.ref=0,mov.ref-aim=0,mov.ref-pow=1,shd.cross=1,shd.yield-near=90,shd.yield-back=160 mld.jdc.nano.LittleBlackBook 1.0
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 mld.jdc.nano.LittleBlackBook 1.0
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 jbot.Rabbit2 1.1
 shd.yield-near=90,shd.yield-back=160 synapse.rsim.GeomancyBS 0.11
 shd.yield-near=90,shd.yield-back=160 DM.mega.Bezier 1.618fprrr
 shd.yield-near=90,shd.yield-back=160 ry.VirtualGunExperiment 1.2.0
-shd.cross=1,mov.ref=0,mov.ref-aim=0,shd.yield-near=90,shd.yield-back=160 divineomega.PatrollerBot 1.0
+shd.cross=1,shd.yield-near=90,shd.yield-back=160 divineomega.PatrollerBot 1.0
 shd.yield-near=90,shd.yield-back=160 ouroboros.Dragon 0.0.3
 shd.yield-near=90,shd.yield-back=160 casey.Flee 1.0
 shd.yield-near=90,shd.yield-back=160 ak.Fermat 2.0
@@ -148,6 +148,6 @@ shd.yield-near=90,shd.yield-back=160 origin.SleepSiphon 1.7b
 shd.yield-near=90,shd.yield-back=160 rsim.mini.BulletCatcher 0.4
 shd.cross=1,shd.yield-near=90,shd.yield-back=160 ers.micro.ISuck.ISuckMicro 0.1f
 shd.yield-near=90,shd.yield-back=160 AIR.iRobot 1.0
-mov.ref=1,mov.ref-aim=1,shd.yield-near=90,shd.yield-back=160 alpha.BlackIce 1.0
+shd.yield-near=90,shd.yield-back=160 alpha.BlackIce 1.0
 shd.yield-near=90,shd.yield-back=160 apv.NanoLauLectrik 1.0
 shd.yield-near=90,shd.yield-back=160 lrem.magic.TormentedAngel Antiquitie

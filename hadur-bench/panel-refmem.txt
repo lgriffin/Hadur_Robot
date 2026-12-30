@@ -1,3 +1,0 @@
-# pc-ref-mem (BENCH-635): the two pairings past NeuroVortex where the reference aim's 50,000-point store fills in a battle.
-jk.mega.DrussGT 4.0.0 | refmem | jk.mega.DrussGT_4.0.0.jar
-nn.PokerFace 1.9.1 | refmem | nn.PokerFace_1.9.1.jar

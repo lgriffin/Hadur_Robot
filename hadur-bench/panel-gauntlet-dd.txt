@@ -1,4 +1,0 @@
-# pc-gauntlet (BENCH-610): the DumDum half of panel-gauntlet.txt (the hand-back alone is read here only).
-fnh.mega.DumDum 1.7 | v1.7 | fnh.mega.DumDum_1.7.jar
-fnh.mega.DumDum 1.8 | v1.8 | fnh.mega.DumDum_1.8.jar
-fnh.mega.DumDum 1.9 | live | fnh.mega.DumDum_1.9.jar

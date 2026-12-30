@@ -52,7 +52,7 @@ class PcNewFormPlanTest {
         long robots = Files.readString(Path.of("panel-new-form.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(4, robots, "four robots");
         List<String> lines = new java.util.ArrayList<>(Files.readAllLines(Path.of("plans/newform-nf-lines.txt")));
-        assertEquals(4, lines.stream().filter(l -> l.startsWith("shd.cross=1,mov.ref=0,mov.ref-aim=0 ")).count(), "a config line a robot");
+        assertEquals(4, lines.stream().filter(l -> l.startsWith("shd.cross=1 ")).count(), "a config line a robot");
         for (String f : List.of("plans/newform-add.txt", "plans/newform-sf.txt")) for (String l : Files.readAllLines(Path.of(f))) lines.add("list " + l);
         assertTrue(queue.contains("if (n[a] < 44) exit 1") && queue.contains("c == 12"), "the read needs 44 of 48 battles in each arm and robot cell");
         assertTrue(queue.contains("pc-new-form-skips.txt") && queue.contains("(limit 60: %s)") && pr.contains("pc-new-form-skips.txt"), "the read prints skips by arm against the limit of 60 into the results PR");
