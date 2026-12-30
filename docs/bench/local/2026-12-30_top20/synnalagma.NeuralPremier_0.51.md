@@ -1,29 +1,31 @@
-# synnalagma.NeuralPremier 0.51 (aim) vs hadur117.Hadur 3.27.3bb
+# synnalagma.NeuralPremier 0.51 (aim) vs hadur117.Hadur 3.27.3s2
 
-35 rounds x 4 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
+35 rounds x 6 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
 
 ## Battles
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 84.1% | 94.3% | 74.5% | 33 / 35 | 17.8% | 6.1% | 5 | 0 | 1.39 / 18.0 |
-| 2 | 89.6% | 97.1% | 81.9% | 34 / 35 | 17.7% | 5.3% | 8 | 0 | 1.50 / 12.6 |
-| 3 | 88.5% | 100.0% | 77.8% | 35 / 35 | 17.7% | 6.8% | 5 | 0 | 1.55 / 16.5 |
-| 4 | 87.3% | 97.1% | 77.7% | 34 / 35 | 18.8% | 6.1% | 9 | 0 | 1.36 / 19.2 |
+| 1 | 89.6% | 100.0% | 80.0% | 35 / 35 | 21.9% | 6.4% | 4 | 0 | 1.47 / 15.7 |
+| 2 | 87.1% | 100.0% | 75.6% | 35 / 35 | 21.2% | 7.0% | 6 | 0 | 1.47 / 15.7 |
+| 3 | 90.5% | 100.0% | 81.7% | 35 / 35 | 25.5% | 5.9% | 5 | 0 | 1.34 / 14.3 |
+| 4 | 87.0% | 97.1% | 77.7% | 34 / 35 | 21.4% | 6.3% | 9 | 0 | 1.27 / 28.5 |
+| 5 | 91.5% | 100.0% | 83.7% | 35 / 35 | 25.8% | 6.4% | 4 | 0 | 1.36 / 19.2 |
+| 6 | 89.2% | 97.1% | 81.8% | 34 / 35 | 23.6% | 6.1% | 7 | 0 | 1.49 / 20.3 |
 
-Mean score share 87.4% ± 3.8.
+Mean score share 89.2% ± 1.9.
 
 ## Full report
 
-35 rounds x 4 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
+35 rounds x 6 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 27 over 4 battles (6.8 per battle, most in one battle 9). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 35 over 6 battles (5.8 per battle, most in one battle 9). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | aim | 87.4% ± 3.8 | 97.1% ± 3.7 | 78.0% ± 4.8 | 136 / 140 | 18.0% ± 0.9 | 6.1% ± 1.0 | 27 | 0 | 1.55 / 19.2 |
+| synnalagma.NeuralPremier 0.51 | aim | 89.2% ± 1.9 | 99.0% ± 1.5 | 80.1% ± 3.1 | 208 / 210 | 23.2% ± 2.2 | 6.4% ± 0.4 | 35 | 0 | 1.49 / 28.5 |
 
 ## Where their points come from
 
@@ -31,7 +33,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 4 | 649 | 7.7% | 89.0% | 0.0% | 3.3% | 633 |
+| synnalagma.NeuralPremier 0.51 | 6 | 574 | 2.9% | 95.8% | 0.0% | 1.3% | 569 |
 
 ## Trust
 
@@ -39,9 +41,9 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 4 | 4 | 0 | 0 | 0.19 | 0 | 0 | 0 |
+| synnalagma.NeuralPremier 0.51 | 6 | 6 | 0 | 0 | 0.17 | 0 | 0 | 0 |
 
-4 of 4 battles trusted.
+6 of 6 battles trusted.
 
 ## Wave fidelity
 
@@ -49,7 +51,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 3930 | 23 | 3930 | 3930 (100.0%) | 0 (0.0%) | 0 (0.0%) | 117 | 49 | 15 |
+| synnalagma.NeuralPremier 0.51 | 4981 | 27 | 4981 | 4981 (100.0%) | 0 (0.0%) | 0 (0.0%) | 47 | 94 | 19 |
 
 ## Bullet shielding
 
@@ -57,7 +59,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 4503 | 363 (8.1%) | 2436 |
+| synnalagma.NeuralPremier 0.51 | 5987 | 489 (8.2%) | 3151 |
 
 ## Aggression
 
@@ -65,7 +67,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 650 | 389 | 431 | 483 | 58.2 / 16.5 | 1509 | 2324 | 164 |
+| synnalagma.NeuralPremier 0.51 | 650 | 369 | 400 | 419 | 63.2 / 15.7 | 0 | 4338 | 118 |
 
 ## Unhittable
 
@@ -73,7 +75,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 6.1% | 27 | 130 | 1 | 28.0 | 362 / 363 (100%) | 0 | 0 |
+| synnalagma.NeuralPremier 0.51 | 6.4% | 35 | 208 | 1 | 23.7 | 488 / 489 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -81,7 +83,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Started warm | Memory failures | Seed evictions | Tiers by battle | Opening by battle | Seeds (last battle) | Seed decays |
 |---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | 0 / 4 | 0 | 0 | T?/M?, T?/M?, T?/M?, T?/M? | live, live, live, live | 0 / 0 | 0 |
+| synnalagma.NeuralPremier 0.51 | 0 / 6 | 0 | 0 | T?/M?, T?/M?, T?/M?, T?/M?, T?/M?, T?/M? | live, live, live, live, live, live | 0 / 0 | 0 |
 
 ### Stored profiles
 
@@ -89,6 +91,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| synnalagma.NeuralPremier 0.51 | synnalagma.NeuralPremier | 1 | 35 | 330 | 6.8% | 5.4% ± 1.6 | 15.6% | 28.3% / 25.5% | 4.0% | 0 / 0 | T2/M0 | 86% |
+| synnalagma.NeuralPremier 0.51 | synnalagma.NeuralPremier | 1 | 35 | 330 | 7.2% | 5.9% ± 1.7 | 19.1% | 29.6% / 26.3% | 3.9% | 0 / 0 | T2/M0 | 88% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

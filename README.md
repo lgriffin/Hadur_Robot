@@ -170,6 +170,10 @@ Ideas credited: several team modes are our own code on ideas read in OgiTeam
 and momentum (TMODE-49, on since PR #826), which drives each escape spot from the
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
 
+The span gun (GUN-62, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
+(kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
+and aims at their deepest overlap. Its settings are his fitted numbers, used with credit. No BeepBoop code is copied.
+
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
 and the fitted aim joins that team's shot profiles.

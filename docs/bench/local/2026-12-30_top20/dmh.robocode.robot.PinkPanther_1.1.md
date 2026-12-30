@@ -1,29 +1,31 @@
-# dmh.robocode.robot.PinkPanther 1.1 (aim) vs hadur117.Hadur 3.27.3bb
+# dmh.robocode.robot.PinkPanther 1.1 (aim) vs hadur117.Hadur 3.27.3s2
 
-35 rounds x 4 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
+35 rounds x 6 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
 
 ## Battles
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 68.5% | 85.7% | 46.3% | 30 / 35 | 11.4% | 5.3% | 9 | 0 | 2.95 / 40.1 |
-| 2 | 66.1% | 85.7% | 42.4% | 30 / 35 | 11.2% | 5.5% | 3 | 0 | 1.63 / 17.0 |
-| 3 | 84.3% | 94.3% | 73.4% | 33 / 35 | 18.9% | 4.3% | 6 | 0 | 1.41 / 12.8 |
-| 4 | 69.3% | 88.6% | 44.1% | 31 / 35 | 10.6% | 5.3% | 7 | 0 | 1.86 / 37.5 |
+| 1 | 70.8% | 88.6% | 51.4% | 31 / 35 | 11.2% | 5.4% | 4 | 0 | 1.72 / 16.4 |
+| 2 | 84.7% | 97.1% | 71.1% | 34 / 35 | 19.4% | 4.5% | 7 | 0 | 1.60 / 20.1 |
+| 3 | 76.8% | 91.4% | 61.7% | 32 / 35 | 17.2% | 5.6% | 8 | 0 | 1.63 / 17.7 |
+| 4 | 72.4% | 88.6% | 54.2% | 31 / 35 | 11.3% | 5.4% | 5 | 0 | 1.65 / 13.9 |
+| 5 | 77.3% | 88.6% | 66.2% | 31 / 35 | 21.4% | 5.8% | 4 | 0 | 1.43 / 19.0 |
+| 6 | 67.5% | 85.7% | 46.5% | 30 / 35 | 10.5% | 5.5% | 4 | 0 | 1.70 / 18.6 |
 
-Mean score share 72.0% ± 13.1.
+Mean score share 74.9% ± 6.3.
 
 ## Full report
 
-35 rounds x 4 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
+35 rounds x 6 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G -Dhadur.bench.truth=false.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 25 over 4 battles (6.3 per battle, most in one battle 9). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 32 over 6 battles (5.3 per battle, most in one battle 8). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | aim | 72.0% ± 13.1 | 88.6% ± 6.4 | 51.6% ± 23.3 | 124 / 140 | 13.0% ± 6.3 | 5.1% ± 0.9 | 25 | 0 | 2.95 / 40.1 |
+| dmh.robocode.robot.PinkPanther 1.1 | aim | 74.9% ± 6.3 | 90.0% ± 4.1 | 58.5% ± 9.8 | 189 / 210 | 15.2% ± 5.0 | 5.4% ± 0.5 | 32 | 0 | 1.72 / 20.1 |
 
 ## Where their points come from
 
@@ -31,7 +33,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 4 | 1133 | 17.7% | 74.1% | 0.0% | 8.2% | 748 |
+| dmh.robocode.robot.PinkPanther 1.1 | 6 | 1118 | 15.7% | 77.2% | 0.0% | 7.2% | 635 |
 
 ## Trust
 
@@ -39,9 +41,9 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 4 | 4 | 0 | 0 | 0.18 | 0 | 0 | 0 |
+| dmh.robocode.robot.PinkPanther 1.1 | 6 | 6 | 0 | 0 | 0.15 | 0 | 0 | 0 |
 
-4 of 4 battles trusted.
+6 of 6 battles trusted.
 
 ## Wave fidelity
 
@@ -49,7 +51,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 5316 | 117 | 5287 | 5287 (99.5%) | 29 (0.5%) | 0 (0.0%) | 410 | 67 | 16 |
+| dmh.robocode.robot.PinkPanther 1.1 | 6224 | 162 | 6193 | 6193 (99.5%) | 31 (0.5%) | 0 (0.0%) | 232 | 75 | 18 |
 
 ## Bullet shielding
 
@@ -57,7 +59,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 6491 | 488 (7.5%) | 3963 |
+| dmh.robocode.robot.PinkPanther 1.1 | 7315 | 452 (6.2%) | 3060 |
 
 ## Aggression
 
@@ -65,7 +67,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 650 | 590 | 525 | 598 | 27.3 / 24.0 | 425 | 8456 | 1789 |
+| dmh.robocode.robot.PinkPanther 1.1 | 650 | 592 | 525 | 485 | 35.6 / 24.6 | 0 | 5269 | 702 |
 
 ## Unhittable
 
@@ -73,7 +75,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 5.1% | 25 | 357 | 1 | 37.8 | 487 / 488 (100%) | 0 | 0 |
+| dmh.robocode.robot.PinkPanther 1.1 | 5.4% | 32 | 263 | 1 | 29.4 | 451 / 452 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -81,7 +83,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Started warm | Memory failures | Seed evictions | Tiers by battle | Opening by battle | Seeds (last battle) | Seed decays |
 |---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | 0 / 4 | 0 | 0 | T?/M?, T?/M?, T?/M?, T?/M? | live, live, live, live | 0 / 0 | 0 |
+| dmh.robocode.robot.PinkPanther 1.1 | 0 / 6 | 0 | 0 | T?/M?, T?/M?, T?/M?, T?/M?, T?/M?, T?/M? | live, live, live, live, live, live | 0 / 0 | 0 |
 
 ### Stored profiles
 
@@ -89,6 +91,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dmh.robocode.robot.PinkPanther 1.1 | dmh.robocode.robot.PinkPanther | 1 | 35 | 352 | 5.7% | 7.4% ± 1.4 | 10.5% | 28.1% / 23.7% | 5.2% | 0 / 0 | T3/M0 | 69% |
+| dmh.robocode.robot.PinkPanther 1.1 | dmh.robocode.robot.PinkPanther | 1 | 35 | 352 | 6.5% | 8.3% ± 1.6 | 10.2% | 27.5% / 26.0% | 5.0% | 0 / 0 | T3/M0 | 66% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.
