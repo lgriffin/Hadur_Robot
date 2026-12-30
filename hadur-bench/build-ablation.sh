@@ -410,6 +410,13 @@ repo="$(git -C "$here" rev-parse --show-toplevel)"
 work="$(mktemp -d)"
 trap 'git -C "$repo" worktree remove --force "$work/src" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 git -C "$repo" worktree add --detach "$work/src" "$ref" >/dev/null
+# The jar is built from REF's commit, not from the working tree: code that is not committed is not in the jar,
+# and a config key the committed code does not know is dropped with its whole line. Refuse the first rather
+# than build a jar that silently lacks the change (ALLOW_DIRTY=1 to build the commit anyway).
+if [[ "$ref" == HEAD && -z "${ALLOW_DIRTY:-}" ]]; then
+    dirty="$(git -C "$repo" status --porcelain --untracked-files=no -- hadur-core hadur-robot hadur-bench/src hadur-bench/build-ablation.sh | head -5)"
+    [[ -z "$dirty" ]] || { echo "uncommitted changes would not be in the jar (commit them, or ALLOW_DIRTY=1):" >&2; echo "$dirty" >&2; exit 2; }
+fi
 src="$work/src"
 # The robot's package: hadur117 since the 2026-10-27 rename, hadur2 in a --ref from before it.
 pkg=hadur117
@@ -1108,6 +1115,21 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == orlist ]]; then file="${STEADY_ORBIT:-}"; method="steadyOrbits"; version="${version}or"
             else file="${STOP_GO2:-}"; method="stopGoShifts"; version="${version}wm"; fi
             [[ -n "$file" && -f "$file" ]] || { echo "$a needs SHIELD_MOVE / SHIELD_AIM / SHOT_DODGE / STOP_GO / STOP_GO2 / HEAT_JIT / GUN_STACK / SHIELD_EXIT4 / SHIELD_EXIT0 / SHIELD_STILL / SURF_KEY / FLAT_ON / MIMIC_ON / FULL_OFF / X5_POWER / RACE_POWER / MIRROR_OFF / VEL_JITTER / SPEED_BAND / DIST_PIN / HARD_PIN / FIRE_GAP / STATIC_GF / CONTACT_SLIDE / RAM_HEAVY / RAM_FAN / RAM_BEND / PM_MIMIC / PM_MEGAS / AIM_WEIGHT / COPY_LIST / SHIELD_TINY / SHIELD_BAIL / SHIELD_STEP / SHIELD_FIRE / RAM_WAIT / STEADY_ORBIT / CONFIG=<file>" >&2; exit 2; }
+            # Every key of every line must be a Knob of the committed code, or the line would be ignored.
+            [[ "$a" != cfglist ]] || python3 - "$file" "$src/hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java" <<'PYEOF' || exit 2
+import re,sys
+known=set(re.findall(r'\("([a-z0-9.\-]+)"', open(sys.argv[2]).read()))
+bad=[]
+for l in open(sys.argv[1]):
+    l=l.split("\t")[0].strip()
+    if not l or l.startswith("#"): continue
+    for kv in l.split(" ")[0].split(","):
+        k=kv.split("=")[0]
+        if k not in known: bad.append((k,l))
+if bad:
+    sys.stderr.write("cfglist: keys the committed code does not know (the line would be dropped): %s\n" % ", ".join(sorted({k for k,_ in bad})))
+    sys.exit(1)
+PYEOF
             add="$(python3 -c 'import sys,json
 lines=[l.split("\t")[0].strip() for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
 print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines)), end="")' "$file")"
