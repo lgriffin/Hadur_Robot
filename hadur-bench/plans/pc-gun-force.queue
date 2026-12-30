@@ -1,0 +1,74 @@
+# pc-gun-force (BENCH-651): each of our three duel guns forced for a whole battle (GUN-59 `gun.force`, off by default), laid on the 333 robots that played the copied line, in two stages on one card. The picker never lets the hybrid in on Grande, where forcing it read +1.2 points of our hit rate on 8 seeds; this finds where else a forced gun pays. Only stage 2 counts.
+# Arms (plans/pc-gun-force-s1.arms): c master 3.27.3 (the build without the removed code), aa its A/A copy, and one arm per forced gun, each laid on every robot of the card: f1 `gun.force=1` (main gun), f2 `gun.force=2` (anti-surfer), f3 `gun.force=3` (hybrid). Lines are written by tools/sweep_cfg.py and merge key by key over each robot's shipped line; a robot's own gun lines stay.
+# Robots (panel-gun-force.txt): every robot of PC check 8 that had a copied line and a live score (333 of the 338; the five left out have no live score), largest loss first. The whole list fits the budget below, so no robot is cut.
+# Stage 1 (filter, credits nothing): 333 robots, 5 arms (c, aa and the three), 3 seeds from 4990000: 333 x 5 x 3 = 4,995 battles. Selection rule, fixed here (tools/sweep_select.py, as pc-removal-sweep): per robot the best forced gun (largest mean lead over c on the 3 paired seeds) goes to stage 2 when that mean reaches the bar and the arm leads on at least 2 of the 3 seeds, and all 3 pairs of the arm, c and aa finished. The bar is the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 60 leads are kept. By simulation, a robot with no real effect passes with the best of three arms 15.5% of the time at 1.5 standard deviations (32% at 1.0, 6% at 2.0): about 52 of the 333 pick themselves by chance, so stage 2 is mostly chance picks, which its 24 fresh seeds against two controls sort out. The bar and the ranking of every robot and arm go into the results PR.
+# Stage 2 (the only stage that counts): each forced gun on the robots it won, 24 fresh seeds from 4991000, three arms a run (c, aa, the arm): at most 60 x 3 x 24 = 4,320 battles. Bank rule: a forced gun holds on a robot when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 80 and the opponent's skipped turns per 1,000 not risen with it (tools/host_level.py, tools/verdict.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a chance pick passes both low ends about 1.5% of the time, so about 0.8 of the 52, and a holder with a low end under about 0.3 is the likeliest to be one.
+# Size: 248 live-match + 4,995 + up to 4,320 = up to 9,560 battles. At the rates the PC ran on 28 and 29 Dec (live-match about 1,050 an hour, the bench steps 700 to 3,400 an hour, large learners at the slow end) that is 14 minutes + 1 h 40 + 1 h 30 and 15 of prep: allow about 3 h 45, cap 6 h by the stall and fail rules.
+# Why it could win (the PC card rule of 2026-11-03; ledger C6): on the cloud, forcing the hybrid on Grande read +1.25 (SE 0.20) and +1.21 (SE 0.19) points of our hit rate against two copies on 8 seeds, and Tomcat read level (-0.19 / +0.26); the picker's ratings keep the hybrid out on Grande. Odds: low per robot; the card finds where a forced gun pays and gives a robot a line only on a two-sided stage-2 read. Not credited anywhere.
+# Skip limit: PC check 8 read about 49 skipped turns a battle as normal for this machine on the full field. The stops are 80 over 100 battles on c and aa (stage 1) and 80 over 24 on the arm (stage 2); the read prints each arm's skips a battle beside 80 (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of every stage-2 run has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, the skip limits above or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-59 and without this card yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-gun-force --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-gun-force
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && for kv in f1:gun.force=1 f2:gun.force=2 f3:gun.force=3; do t=$(echo $kv | cut -d: -f1); k=$(echo $kv | cut -d: -f2); python3 tools/sweep_cfg.py panel-gun-force.txt "$k" ${W}/cfg-$t.txt && CONFIG=${W}/cfg-$t.txt CONFIG_SUFFIX=$t bash ./build-ablation.sh cfglist > ${W}/build-$t.log 2>&1 && ! grep -q "would be dropped" ${W}/build-$t.log && test -f bisect/hadur117.Hadur_${V}$t.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gun-force.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-gun-force-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gun-force-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-gun-force.txt --seeds 3 --seed-base 4990000 --arms plans/pc-gun-force-s1.arms --out ${W}-screen --label pc-gun-force-screen --shuffle-jobs
+  after: livematch
+  watch: field=333
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-gun-force.txt --arms f1,f2,f3 --control c --copy aa --seeds 3 --min-bar 1.0 --sd-mult 1.5 --min-wins 2 --max 60 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-gun-force-stage1.tsv
+  after: screen
+
+scan-f1 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-f1.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-f1.txt --seeds 24 --seed-base 4991000 --arms plans/pc-gun-force-f1.arms --out ${W}-scan-f1 --label pc-gun-force-f1 --shuffle-jobs; fi
+  after: select
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms f1
+  stop: stall 30m
+
+scan-f2 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-f2.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-f2.txt --seeds 24 --seed-base 4991000 --arms plans/pc-gun-force-f2.arms --out ${W}-scan-f2 --label pc-gun-force-f2 --shuffle-jobs; fi
+  after: scan-f1
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms f2
+  stop: stall 30m
+
+scan-f3 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-f3.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-f3.txt --seeds 24 --seed-base 4991000 --arms plans/pc-gun-force-f3.arms --out ${W}-scan-f3 --label pc-gun-force-f3 --shuffle-jobs; fi
+  after: scan-f2
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms f3
+  stop: stall 30m
+
+read | for t in f1 f2 f3; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in f1 f2 f3; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-gun-force-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-gun-force-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 80: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 80 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-gun-force-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 80 --out ${OUT}/pc-gun-force-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-gun-force-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-gun-force-hold-$t.md ${OUT}/pc-gun-force-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-gun-force-per-robot-$t.md --out-tsv ${OUT}/pc-gun-force-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-gun-force-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-gun-force-stage1-rounds.tsv.gz
+  after: scan-f3
+
+pr | bash tools/open_results_pr.sh claude/pc-gun-force-results "Each forced duel gun on the 333 robots that played the copied line: stage-1 screen and stage-2 reads v master and its A/A copy" ${OUT}/pc-gun-force-livematch.md ${OUT}/pc-gun-force-stage1.tsv $(ls ${OUT}/pc-gun-force-hold-*.md ${OUT}/pc-gun-force-multiarm-*.md ${OUT}/pc-gun-force-per-robot-*.md ${OUT}/pc-gun-force-per-robot-*.tsv ${OUT}/pc-gun-force-skips-*.txt ${OUT}/pc-gun-force-host-*.md ${OUT}/pc-gun-force-arms-*.tsv.gz) ${OUT}/pc-gun-force-stage1-arms.tsv.gz ${OUT}/pc-gun-force-stage1-rounds.tsv.gz
+  after: read

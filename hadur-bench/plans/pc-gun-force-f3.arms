@@ -1,0 +1,4 @@
+# pc-gun-force (BENCH-651) stage-2 arms, arm f3 = `gun.force=3` on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, f3.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+f3 | hadur117.Hadur 3.27.3f3 | bisect/hadur117.Hadur_3.27.3f3.jar

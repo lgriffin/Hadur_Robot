@@ -1,0 +1,6 @@
+# pc-gun-force (BENCH-651) stage-1 arms: c master 3.27.3, aa its A/A copy, and the three forced-gun arms (`gun.force=1` main, `=2` anti-surfer, `=3` hybrid, laid on every robot of panel-gun-force.txt).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+f1 | hadur117.Hadur 3.27.3f1 | bisect/hadur117.Hadur_3.27.3f1.jar
+f2 | hadur117.Hadur 3.27.3f2 | bisect/hadur117.Hadur_3.27.3f2.jar
+f3 | hadur117.Hadur 3.27.3f3 | bisect/hadur117.Hadur_3.27.3f3.jar
