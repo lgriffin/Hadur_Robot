@@ -35,6 +35,17 @@ class OpponentConfigTest {
     }
 
     @Test
+    @Tag("GUN-59")
+    @DisplayName("gun.force takes 1, 2 or 3 (main, anti-surfer, hybrid), refuses a value outside 0 to 3, and is unset (0) by default")
+    void gunForceKnob() {
+        assertEquals(0, OpponentConfig.NONE.get(Knob.GUN_FORCE, 0.0), "no key leaves the picker alone");
+        for (int n = 0; n <= 3; n++) assertEquals(n, OpponentConfig.parse("gun.force=" + n).get(Knob.GUN_FORCE, 0.0));
+        assertNull(OpponentConfig.parse("gun.force=4"), "a value over 3 refuses the line");
+        assertNull(OpponentConfig.parse("gun.force=-1"), "a negative value refuses the line");
+        assertNull(OpponentConfig.parse("gun.force=2.5"), "a switch takes a whole number");
+    }
+
+    @Test
     @Tag("CONF-1")
     @DisplayName("a line is taken whole or not at all: any bad pair refuses it")
     void badSettingsRefuseTheLine() {
