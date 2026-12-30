@@ -1,2 +1,0 @@
-# BENCH-607 pc-lines-zq: the robot of the card, in fetch-opponents set form (name | role | jar).
-sam.ChipmunkDuelist 1.0 | lineszq | sam.ChipmunkDuelist_1.0.jar

@@ -1,5 +1,0 @@
-# pc-ref-mem (BENCH-635) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
-# am: master with plans/refmem.cfg (mov.ref-aim-mem=250000 on DrussGT 4.0.0 and PokerFace 1.9.1) laid over the shipped lines.
-c | hadur117.Hadur 3.27.3rc | bisect/hadur117.Hadur_3.27.3rc.jar
-aa | hadur117.Hadur 3.27.3ra | bisect/hadur117.Hadur_3.27.3ra.jar
-am | hadur117.Hadur 3.27.3rm | bisect/hadur117.Hadur_3.27.3rm.jar

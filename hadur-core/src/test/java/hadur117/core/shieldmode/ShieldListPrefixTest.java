@@ -56,7 +56,7 @@ class ShieldListPrefixTest {
     void everyLookupAnswers() throws Exception {
         List<String> lines = new ArrayList<>();
         String[] values = {"", "0.5 ", "1 ", "3 ", "25 ", "100 ", "400 ", "1 2 3 4 5 6 7 8 9 10 11 12 ", "0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 ",
-            "1 2 3 4 5 6 7 8 ", "2 ", "7 ", "a=1,b=2 ", "mov.ref=1 "};
+            "1 2 3 4 5 6 7 8 ", "2 ", "7 ", "a=1,b=2 ", "mov.plan-race=1 "};
         for (String p : prefixes()) {
             for (String v : values) lines.add(p + " " + v + "a.B 1.0");
         }

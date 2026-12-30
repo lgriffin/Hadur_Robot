@@ -40,7 +40,7 @@ class PcLeads48PlanTest {
         long robots = Files.readString(Path.of("panel-leads48.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(9, robots, "nine robots");
         List<String> lines = new java.util.ArrayList<>(Files.readAllLines(Path.of("plans/leads48-ln-lines.txt")));
-        assertEquals(6, lines.stream().filter(l -> l.startsWith("shd.") || l.startsWith("mov.")).count(), "six config lines");
+        assertEquals(5, lines.stream().filter(l -> l.startsWith("shd.") || l.startsWith("mov.")).count(), "five config lines");
         for (String f : List.of("plans/leads48-x0.txt", "plans/leads48-sf.txt")) for (String l : Files.readAllLines(Path.of(f))) lines.add("list " + l);
         assertTrue(queue.contains("if (n[a] < 44) exit 1") && queue.contains("c == 27"), "the read needs 44 of 48 battles in each arm and robot cell");
         assertTrue(queue.contains("pc-leads48-skips.txt") && queue.contains("(limit 60: %s)") && pr.contains("pc-leads48-skips.txt"), "the read prints skips by arm against the limit of 60 into the results PR");
