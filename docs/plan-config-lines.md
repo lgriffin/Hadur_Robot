@@ -163,6 +163,10 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.gear` | 1 to 7.5 | a second cruise speed, in px a tick, the three-option surf also rates both orbits at and takes when clearly cheaper (COUNTER-4, Gearbox; off) | none |
 | Movement | `mov.flutter` | 0 to 2 | the width, in px a tick, of a band under the cruise speed our speed cap is drawn in each tick, the same draw in the surf's predictions as in the drive (COUNTER-5, Flutter; 0, off; three-option surf and no-wave orbit) | none |
 | Movement | `mov.engine` | 0 or 1 | 1 prices the surf on the danger crowd: one distribution a wave from simple aims, nearest-neighbour members taught by the enemy's bullets and flatteners taught by our crossings, weighed by how much of each lay on the bullets seen (CROWD-1 to CROWD-7; 0, off) | none |
+| Movement | `mov.tree` | 0, 1 or 2 | 1 has the path tree drive the duel's surf: a search over legs, one level for each wave in the air, priced through the surf's danger function (TREE-1 to TREE-3, TREE-5); 2 also multiplies a path's price by the position factor of its first leg in place of the surf's distance, rail and escape terms (TREE-4; 0, off) | none |
+| Movement | `mov.tree-waves` | 1 to 3 | how many waves the path tree looks at; the third is priced coarsely (TREE-3; 3) | none |
+| Movement | `mov.tree-plain` | 0 or 1 | 1 leaves the timed legs out of the path tree (TREE-2; 0) | none |
+| Movement | `mov.tree-margin` | 0 to 0.5 | the share of the last plan's price another path must undercut to replace it (TREE-5; 0) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
