@@ -292,18 +292,19 @@ public class GunController {
     private final Map<String, SpanGun> spanGuns = new HashMap<>();
     /** GUN-63: the bank the span guns are made from, read once. */
     private SpanBank spanBank;
-    private boolean spanEven;
+    private int spanLevel;
     private int spanAims;
 
     /**
      * GUN-63: in a duel, every shot aims with the span gun ({@link SpanGun}), whatever the ratings say, and its
      * memory learns from every gun wave from then on. Off as shipped; melee never reads it.
      *
-     * @param level 0 off, 1 the shipped bank of settings, 2 the plain bank with every reading at one weight
+     * @param level 0 off, 1 the shipped bank of settings, 2 the plain bank with every reading at one weight,
+     *     3 the bank fitted on our own recorded battles
      */
     public void setSpan(int level) {
         this.spanOn = level > 0 && is1v1;
-        this.spanEven = level == 2;
+        this.spanLevel = level;
     }
 
     /** GUN-63: whether the span gun aims every duel shot. */
@@ -313,7 +314,10 @@ public class GunController {
 
     private SpanGun spanFor(String botName) {
         return spanGuns.computeIfAbsent(botName, k -> {
-            if (spanBank == null) spanBank = SpanBank.parse(spanEven ? SpanBankText.EVEN_LINES : SpanBankText.LINES);
+            if (spanBank == null) {
+                spanBank = SpanBank.parse(spanLevel == 2 ? SpanBankText.EVEN_LINES
+                    : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES);
+            }
             return new SpanGun(spanBank);
         });
     }
