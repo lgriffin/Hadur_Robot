@@ -1,9 +1,12 @@
 {
  "plan": "dry-crowd-bank",
- "updated": 1798652248.4292088,
+ "updated": 1798652328.4595556,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "interrupted",
+   "exit": 130,
+   "seconds": 80,
+   "end": "2026-12-30T17:38:48"
   },
   "livematch": {
    "status": "pending"
