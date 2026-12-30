@@ -12,7 +12,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
-import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -316,6 +315,15 @@ public final class PathTree {
         return PlanFactor.factor(from, to, enemy, bulletSpeed, field);
     }
 
+    /** A repeatable draw in [0, 1) from a key: the same battle, wave and side always give the same value. */
+    static double draw(long key) {
+        long z = key + 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        return (z >>> 11) / (double) (1L << 53);
+    }
+
     /** What every path's price stands on: the shared plan floor with the position factor on. */
     private double floor() {
         return position ? PlanFactor.FLOOR : FLOOR;
@@ -574,7 +582,7 @@ public final class PathTree {
     private Arrival[] arrivals(int level, int side) {
         if (wide) return Arrival.values();
         // One draw a wave and side, so the arrival holds from tick to tick while the wave is in the air.
-        double draw = new Random(seed + 31L * waves.get(level).fireTime + side).nextDouble();
+        double draw = draw(seed + 31L * waves.get(level).fireTime + side);
         return new Arrival[] {draw < 0.5 ? Arrival.STOPPED : draw < 0.75 ? Arrival.RISING : Arrival.RETURNING};
     }
 
