@@ -179,6 +179,9 @@ public class SurfMover {
 
     private double searchTie;
     private double midBand;
+    private double wallHoldAdd;
+
+    public void setWallHoldAdd(double k) { wallHoldAdd = k; }
     private double recentWeight;
     private int recentCount = 8;
 
@@ -1232,6 +1235,17 @@ public class SurfMover {
         danger *= railFactor(dangerStates, surfWave.sourceLocation);
         double escape = escapeFactor(passed, surfWave);
         danger *= escape;
+        // MOVE-115: an added price (it still counts where the danger is near zero) on end points that are not
+        // 20 to 60 px off a wall: nothing in the band, rising to the full price 140 px or more off it.
+        if (wallHoldAdd < 0) {
+            double wd = Math.min(Math.min(passed.x, battleField.width - passed.x), Math.min(passed.y, battleField.height - passed.y));
+            double pen = wd < 20 ? (20 - wd) / 20.0 : wd <= 60 ? 0 : Math.min(1, (wd - 60) / 80.0);
+            danger = Math.max(0, danger + wallHoldAdd * (1 - pen) * Rules.getBulletDamage(surfWave.bulletPower()) / timeToImpact);
+        } else if (wallHoldAdd > 0) {
+            double wd = Math.min(Math.min(passed.x, battleField.width - passed.x), Math.min(passed.y, battleField.height - passed.y));
+            double pen = wd < 20 ? (20 - wd) / 20.0 : wd <= 60 ? 0 : Math.min(1, (wd - 60) / 80.0);
+            danger += wallHoldAdd * pen * Rules.getBulletDamage(surfWave.bulletPower()) / timeToImpact;
+        }
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
             cap[AesRecord.HIGH] = intersection == null ? Double.NaN : intersection.angle + intersection.bandwidth;
