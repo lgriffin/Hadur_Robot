@@ -604,6 +604,7 @@ public class SurfMover {
     private int treeWaves = 3;
     private double treeMargin;
     private boolean treePlain;
+    private boolean treeWide;
     private PathTree tree;
     /** TREE-4: true while the tree prices with its own position factor. */
     private boolean treeBare;
@@ -615,8 +616,10 @@ public class SurfMover {
      * @param waves how many waves it looks at, 1 to 3
      * @param margin the share of the last plan's price another path must undercut
      * @param plain true leaves the timed legs out (TREE-2)
+     * @param wide true gives every orbit a timed leg for each way of arriving (TREE-2)
      */
-    public void setPathTree(int mode, int waves, double margin, boolean plain) {
+    public void setPathTree(int mode, int waves, double margin, boolean plain, boolean wide) {
+        treeWide = wide;
         treePlain = plain;
         treeMode = mode;
         treeWaves = waves;
@@ -663,6 +666,7 @@ public class SurfMover {
             tree = new PathTree(battleField, predictor, this::surfAttackAngle, wallStick, treeWaves, treeMargin,
                 treeMode == 2, 117L);
             tree.setTimedLegs(!treePlain);
+            tree.setWide(treeWide);
         }
         if (ws.get(0) != lastWaveSurfed) {
             moveCtrl.clearNeighborCache();

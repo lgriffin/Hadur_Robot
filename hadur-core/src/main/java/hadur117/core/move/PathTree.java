@@ -150,6 +150,7 @@ public final class PathTree {
     private final long seed;
     /** TREE-2: false leaves the timed legs out, so a level holds only the plan's leg, the orbits and the brake. */
     private boolean timedLegs = true;
+    private boolean wide;
 
     /** The legs the last search chose, already moved one tick on, and the waves they were for. */
     private Leg[] planLegs = new Leg[0];
@@ -206,6 +207,15 @@ public final class PathTree {
         timedLegs = on;
     }
 
+    /**
+     * TREE-2: whether every orbit gets a timed leg for each way of arriving, in place of one drawn way.
+     *
+     * @param on true tries all three
+     */
+    public void setWide(boolean on) {
+        wide = on;
+    }
+
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
     public void reset() {
         planLegs = new Leg[0];
@@ -228,6 +238,11 @@ public final class PathTree {
     /** @return how many legs the last search ran */
     public int evaluated() {
         return evaluated;
+    }
+
+    /** @return the price of the path the last search chose: its waves' prices plus the floor, times its position factor */
+    public double bestPrice() {
+        return best;
     }
 
     /** @return how many branches the last search dropped on the bound */
@@ -368,8 +383,11 @@ public final class PathTree {
         for (int side = 1; side >= -1; side -= 2) {
             Child sweep = side > 0 ? cw : ccw;
             if (sweep == null) sweep = find(kids, side);
-            Leg timed = sweep == null || !timedLegs ? null : timedLeg(level, s, held, sweep, side);
-            if (timed != null && !known(kids, timed)) add(kids, run(timed, level, s, held, start), false);
+            if (sweep == null || !timedLegs) continue;
+            for (Arrival how : arrivals(level, side)) {
+                Leg timed = timedLeg(level, s, sweep, side, how);
+                if (timed != null && !known(kids, timed)) add(kids, run(timed, level, s, held, start), false);
+            }
         }
         // The plan's leg first, then the cheapest: a good path early makes the bound bite.
         kids.sort((a, b) -> a.onPlan != b.onPlan ? (a.onPlan ? -1 : 1) : Double.compare(a.price, b.price));
@@ -485,7 +503,7 @@ public final class PathTree {
      *
      * @return the leg, or null when the cheapest spot is the orbit's own end or its start
      */
-    private Leg timedLeg(int level, RobotState from, int held, Child sweep, int side) {
+    private Leg timedLeg(int level, RobotState from, Child sweep, int side, Arrival how) {
         int ticks = sweep.states.size();
         if (ticks < 4) return null;
         int at = -1;
@@ -499,9 +517,6 @@ public final class PathTree {
         }
         if (at < 0 || at >= ticks - 2) return null;
         double target = sweep.progress[at + 1];
-        // One draw a wave and side, so the arrival holds from tick to tick while the wave is in the air.
-        double draw = new Random(seed + 31L * waves.get(level).fireTime + side).nextDouble();
-        Arrival how = draw < 0.5 ? Arrival.STOPPED : draw < 0.75 ? Arrival.RISING : Arrival.RETURNING;
         int first = how == Arrival.RISING ? 0 : side;
         int second = how == Arrival.STOPPED ? 0 : how == Arrival.RISING ? side : -side;
 
@@ -525,6 +540,14 @@ public final class PathTree {
             t = n;
         }
         return null;
+    }
+
+    /** TREE-2: how the timed legs of a level and side arrive: every way when wide, else one drawn for the wave. */
+    private Arrival[] arrivals(int level, int side) {
+        if (wide) return Arrival.values();
+        // One draw a wave and side, so the arrival holds from tick to tick while the wave is in the air.
+        double draw = new Random(seed + 31L * waves.get(level).fireTime + side).nextDouble();
+        return new Arrival[] {draw < 0.5 ? Arrival.STOPPED : draw < 0.75 ? Arrival.RISING : Arrival.RETURNING};
     }
 
     private double alongSpeed(RobotState s, int side) {

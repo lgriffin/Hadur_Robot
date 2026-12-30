@@ -193,6 +193,8 @@ public enum Knob {
     MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
     /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
     MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
+    /** TREE-2: 1 gives every orbit of the path tree a timed leg for each of the three ways of arriving, in place of one drawn way (off when not set). */
+    MOV_TREE_WIDE("mov.tree-wide", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
