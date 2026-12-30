@@ -312,14 +312,14 @@ public class MoveController {
 
     private static final int TRACE_INDEX = 9;
 
-    private void traceCrossing(Wave w, Wave.Intersection x) {
+    private void traceCrossing(Wave w, Wave.Intersection x, String tag) {
         double[] parts = new double[2 * views.size() + 1];
         double score = getDangerScore(w, x, TRACE_INDEX, parts);
         double scan = 0;
         for (int i = 0; i < views.size(); i++) scan += parts[views.size() + i];
         cacheOwners.remove(TRACE_INDEX);
         for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(TRACE_INDEX);
-        crossTrace.accept(String.format(java.util.Locale.ROOT, "XRT,%d,%.5f,%.4f,%d,%.1f,%.3f",
+        crossTrace.accept(String.format(java.util.Locale.ROOT, tag + ",%d,%.5f,%.4f,%d,%.1f,%.3f",
             w.fireTime, score, scan, Double.isNaN(parts[2 * views.size()]) ? 0 : 1, w.targetDistance, w.bulletPower()));
     }
 
@@ -1141,7 +1141,7 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
-        if (crossTrace != null && !w.bulletHitBullet) traceCrossing(w, intersection);
+        if (crossTrace != null && !w.bulletHitBullet && !w.hitByBullet) traceCrossing(w, intersection, "XRT");
         if (blend != null && !w.bulletHitBullet) blend.learn(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
@@ -1192,6 +1192,11 @@ public class MoveController {
     public void logBulletHit(Wave hitWave, Point2D.Double bulletLocation,
                               int currentRound, long currentTime) {
         if (hitWave == null) return;
+        // TRACE-1: the views' rating of the spot the bullet found us in, before the hit teaches them.
+        if (crossTrace != null) {
+            double ang = DiaUtils.absoluteBearing(hitWave.sourceLocation, bulletLocation);
+            traceCrossing(hitWave, new Wave.Intersection(ang, Math.atan(18.0 / Math.max(1.0, hitWave.targetDistance))), "XRH");
+        }
         // The bullet lies on its firing line, so its bearing from the source is the exact
         // angle it was fired at.
         double hitGF = hitWave.guessFactor(bulletLocation);
