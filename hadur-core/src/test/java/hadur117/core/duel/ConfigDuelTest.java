@@ -442,6 +442,88 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("VISIT-1")
+    @DisplayName("a visit line gives the view its share against the robot it names, and no line leaves it off")
+    void visitLineReachesTheSurf() {
+        assertEquals(0.0, duelAfter(List.of()).visitShare(), 0.0, "no line: off");
+        assertEquals(0, duelAfter(List.of()).visitCount(), "no line: nothing filed");
+        DuelController on = duelAfter(List.of("config: mov.visit=0.5 a.B"));
+        assertEquals(0.5, on.visitShare(), 0.0);
+        assertTrue(on.visitCount() > 0, "the enemy's waves that passed us are filed, bullet or not");
+        assertEquals(0.0, duelAfter(List.of("config: mov.visit=0.5 c.D")).visitShare(), 0.0, "another robot's line");
+    }
+
+    @Test
+    @Tag("VISIT-2")
+    @DisplayName("a shots-only visit line files no wave while the enemy has not fired")
+    void visitShotsOnlyWaitsForBullets() {
+        DuelController shots = duelAfter(List.of("config: mov.visit=0.5,mov.visit-shots=1 a.B"));
+        assertEquals(0.5, shots.visitShare(), 0.0);
+        assertEquals(0, shots.visitCount(), "the enemy never fired in this round");
+    }
+
+    @Test
+    @Tag("COUNTER-1")
+    @Tag("COUNTER-2")
+    @Tag("COUNTER-3")
+    @Tag("COUNTER-4")
+    @Tag("COUNTER-5")
+    @DisplayName("each counter-movement line reaches the surf against the robot it names, and no line leaves all five off")
+    void counterMoveLinesReachTheSurf() {
+        DuelController plain = duelAfter(List.of());
+        assertFalse(plain.goToAlways());
+        assertEquals(0.0, plain.nearCost(), 0.0);
+        assertEquals(0.0, plain.mix(), 0.0);
+        assertEquals(0.0, plain.gear(), 0.0);
+        assertEquals(0.0, plain.flutter(), 0.0);
+        DuelController on = duelAfter(List.of("config: mov.goto=1,mov.near=0.5,mov.mix=0.3,mov.gear=4,mov.flutter=1 a.B"));
+        assertTrue(on.goToAlways());
+        assertEquals(0.5, on.nearCost(), 0.0);
+        assertEquals(0.3, on.mix(), 0.0);
+        assertEquals(4.0, on.gear(), 0.0);
+        assertEquals(1.0, on.flutter(), 0.0);
+        DuelController other = duelAfter(List.of("config: mov.goto=1,mov.near=0.5,mov.mix=0.3,mov.gear=4 c.D"));
+        assertFalse(other.goToAlways(), "another robot's line");
+        assertEquals(0.0, other.mix(), 0.0);
+        assertEquals(0.0, other.gear(), 0.0);
+        assertEquals(-0.5, duelAfter(List.of("config: mov.goto=1,mov.near=-0.5 a.B")).nearCost(), 0.0, "below 0: the farther end");
+    }
+
+    @Test
+    @Tag("VISIT-1")
+    @DisplayName("the visit view keeps its crossings from round to round against the robot its line names")
+    void visitViewOutlivesTheRound() {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: mov.visit=0.5 a.B")));
+        int before = 0;
+        for (int round = 0; round < 3; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 200; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+                core.tick(new BotInput(t, round, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+            }
+            int now = core.duel().visitCount();
+            assertTrue(now > before + 100, "round " + round + ": " + before + " crossings became " + now);
+            assertEquals(0.5, core.duel().visitShare(), 0.0);
+            before = now;
+        }
+    }
+
+    /** The duel after one 300-tick round against {@code a.B}, which stands 400 px east and never fires. */
+    private static DuelController duelAfter(List<String> lines) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        core.newRound(0);
+        for (long t = 1; t <= 300; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+            core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+        }
+        return core.duel();
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {

@@ -169,6 +169,20 @@ public enum Knob {
     MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
     /** MOVE-110: weights each danger view by the density it put where bullets hit us, to this power (0 when not set: off). */
     MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
+    /** VISIT-1: the share of the views' score (under the aim members and the head-on floor) read from our own crossings of every enemy wave, filed as a gun that learns from our movement files them (0 when not set: off). */
+    MOV_VISIT("mov.visit", 0.0, 1.0, false),
+    /** VISIT-2: with {@code mov.visit}, 1 files only the waves that carried a bullet (0 when not set: every wave). */
+    MOV_VISIT_SHOTS("mov.visit-shots", 0, 1, true),
+    /** COUNTER-1 (Sidestep): 1 surfs every wave by stop points along both orbits, from the first wave on (off when not set). */
+    MOV_GOTO("mov.goto", 0, 1, true),
+    /** COUNTER-2 (Matador): the go-to surf's price on travel, as a share of the farthest candidate's; above 0 the nearer of two like-priced ends wins, below 0 the farther (0 when not set: off; needs go-to surfing). */
+    MOV_NEAR("mov.near", -0.9, 3.0, false),
+    /** COUNTER-3 (Shuffle): the size of the per-wave preference field multiplied into every option's danger (0 when not set: off). */
+    MOV_MIX("mov.mix", 0.0, 0.9, false),
+    /** COUNTER-4 (Gearbox): the second cruise speed, in px a tick, the three-option surf also rates both orbits at (off when not set). */
+    MOV_GEAR("mov.gear", 1.0, 7.5, false),
+    /** COUNTER-5 (Flutter): the width, in px a tick, of the band under the cruise speed our speed cap is drawn in each tick, known to the surf's predictions (0 when not set: off). */
+    MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

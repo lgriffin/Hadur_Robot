@@ -2403,6 +2403,41 @@ public final class DuelController {
             ghostOn ? 1 : 0};
     }
 
+    /** VISIT-1: the visit view's share of the surf's danger against this opponent; 0 when no line sets it. */
+    double visitShare() {
+        return moveController.visitShare();
+    }
+
+    /** VISIT-2: the crossings the visit view holds; 0 while it is off. */
+    int visitCount() {
+        return moveController.visitCount();
+    }
+
+    /** COUNTER-1: whether go-to surfing is forced against this opponent. */
+    boolean goToAlways() {
+        return surfMover.goToAlways();
+    }
+
+    /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
+    double nearCost() {
+        return surfMover.nearCost();
+    }
+
+    /** COUNTER-3: the size of the per-wave preference field against this opponent; 0 when no line sets it. */
+    double mix() {
+        return surfMover.mix();
+    }
+
+    /** COUNTER-4: the surf's second cruise speed against this opponent; 0 when no line sets it. */
+    double gear() {
+        return surfMover.gear();
+    }
+
+    /** COUNTER-5: the width of the surf's speed band against this opponent; 0 when no line sets it. */
+    double flutter() {
+        return surfMover.flutter();
+    }
+
     /**
      * CONF-2: lays the opponent's config over the per-opponent state {@link #duelModes} has just set. A knob the
      * config does not set leaves that state alone, so an opponent with no config line plays exactly as before.
@@ -2530,6 +2565,15 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
         if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));
         if (c.has(Knob.MOV_VIEW_LEARN)) moveController.setViewLearn(c.get(Knob.MOV_VIEW_LEARN, 0.0));
+        // VISIT-1, VISIT-2: our own crossings as a share of the danger, from every wave or from bullets' waves only.
+        // VISIT-1: set from every config, so an opponent with no line never plays on another's view.
+        moveController.setVisitView(c.get(Knob.MOV_VISIT, 0.0), !c.on(Knob.MOV_VISIT_SHOTS, false));
+        // COUNTER-1 to COUNTER-5: the counter-movements, each off unless this robot's line sets it.
+        surfMover.setGoToAlways(c.on(Knob.MOV_GOTO, false));
+        surfMover.setNearCost(c.get(Knob.MOV_NEAR, 0.0));
+        surfMover.setMix(c.get(Knob.MOV_MIX, 0.0));
+        surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
+        surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
