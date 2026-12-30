@@ -2999,7 +2999,7 @@ public final class DuelController {
             }
             // GUN-43: the pass gun's answer for the bullet that leaves next tick, as an offset from the line to the
             // enemy, replaces the main gun's angle once it has learnt a pass.
-            if (passGunOn && passGun != null && enemiesTotal <= 1) {
+            if (passGunOn && passGun != null && enemiesTotal <= 1 && !gunController.isGunForced()) {
                 Integer at = passIndexByTime.get(in.time());
                 double angle = at == null ? Double.NaN : passGun.aim(at + 1, aimedBulletPower);
                 if (!Double.isNaN(angle)) {

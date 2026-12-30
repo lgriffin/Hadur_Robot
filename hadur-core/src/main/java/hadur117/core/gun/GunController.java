@@ -257,14 +257,13 @@ public class GunController {
         }
     }
 
-    /**
-     * GUN-9: in a duel, {@link #liveVerdict} returns the highest-rated candidate with no margin
-     * test, as Diamond's {@code bestGun}. The hybrid gun's gate is unchanged.
-     *
-     * @param on whether the margin test is dropped
-     */
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
     private Opening forceGun;
+    /** GUN-59: whether a gun is forced (static GF aim and the pass gun then stand aside; gun.trip makes TripHammer the main gun; the idle line, head-on before the enemy fires, is unchanged). */
+    public boolean isGunForced() {
+        return forceGun != null;
+    }
+
     /** GUN-59: how many aims the forced gun has made, for the log. */
     private int forcedAims;
 
@@ -277,6 +276,12 @@ public class GunController {
         this.forceGun = code == 1 ? Opening.MAIN : code == 2 ? Opening.ANTI_SURFER : code == 3 ? Opening.HYBRID : null;
     }
 
+    /**
+     * GUN-9: in a duel, {@link #liveVerdict} returns the highest-rated candidate with no margin
+     * test, as Diamond's {@code bestGun}. The hybrid gun's gate is unchanged.
+     *
+     * @param on whether the margin test is dropped
+     */
     public void setFreeGun(boolean on) {
         this.freeGun = on && is1v1;
     }
@@ -595,14 +600,14 @@ public class GunController {
     }
 
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
-        if (staticGfMin > 0) {
+        if (staticGfMin > 0 && !(is1v1 && forceGun != null)) {
             double angle = staticGfAim(w);
             if (!Double.isNaN(angle)) return angle;
         }
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
         KnnView<TimestampedFiringAngle> mainView = views.get(MainGun.viewName());
         if (is1v1 && forceGun != null) {
-            if (++forcedAims % 100 == 1) gateLog.accept("FORCE," + forceGun + "," + forcedAims);
+            if (++forcedAims % 100 == 0) gateLog.accept("FORCE," + forceGun + "," + forcedAims);
             return fireWith(forceGun, w, views, mainView, myNextLocation, currentTime);
         }
         // GUN-5: the wave carries the power the shot will go at (D1 decides power before aim),
