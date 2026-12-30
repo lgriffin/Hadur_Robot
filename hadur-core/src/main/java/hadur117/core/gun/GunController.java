@@ -263,6 +263,20 @@ public class GunController {
      *
      * @param on whether the margin test is dropped
      */
+    /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
+    private Opening forceGun;
+    /** GUN-59: how many aims the forced gun has made, for the log. */
+    private int forcedAims;
+
+    /**
+     * GUN-59: aims every duel shot with one gun.
+     *
+     * @param code 0 for the ratings' choice, 1 main, 2 anti-surfer, 3 hybrid
+     */
+    public void setForceGun(int code) {
+        this.forceGun = code == 1 ? Opening.MAIN : code == 2 ? Opening.ANTI_SURFER : code == 3 ? Opening.HYBRID : null;
+    }
+
     public void setFreeGun(boolean on) {
         this.freeGun = on && is1v1;
     }
@@ -587,6 +601,10 @@ public class GunController {
         }
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
         KnnView<TimestampedFiringAngle> mainView = views.get(MainGun.viewName());
+        if (is1v1 && forceGun != null) {
+            if (++forcedAims % 100 == 1) gateLog.accept("FORCE," + forceGun + "," + forcedAims);
+            return fireWith(forceGun, w, views, mainView, myNextLocation, currentTime);
+        }
         // GUN-5: the wave carries the power the shot will go at (D1 decides power before aim),
         // so the class is known here and the gun is picked from that class's ratings.
         boolean light = isLight(w.bulletPower());

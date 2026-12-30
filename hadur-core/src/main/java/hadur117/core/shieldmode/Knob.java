@@ -247,6 +247,8 @@ public enum Knob {
     GUN_PHASE("gun.phase", 0, 10, false),
     /** GUN-56: an aim past the furthest spot the target can reach (walls included, plus half its body) is chosen again among the reachable spots (0 unless set: off). */
     GUN_HOLD("gun.hold", 0, 1, true),
+    /** GUN-59: in a duel, every shot aims with one gun whatever the ratings say: 1 main, 2 anti-surfer, 3 hybrid (0 unless set: off). */
+    GUN_FORCE("gun.force", 0, 3, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
