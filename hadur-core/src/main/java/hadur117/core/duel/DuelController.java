@@ -246,6 +246,8 @@ public final class DuelController {
     private final ContactSlide contactSlide;
     /** RAM-2: the enemy as last scanned, for the escape's pursuit model; null before a scan. */
     private RobotState lastEnemyState;
+    /** GUN-58: the round-phase weight the main gun was set to (0: off), logged so a battle shows it applied. */
+    private double gunPhase;
     /** CONF-4: ticks ahead the orbit takes the enemy to be; 0 orbits where it was last seen. */
     private double orbitLead;
     /** MIR-1: recognising an enemy that drives to the mirror image of our position. */
@@ -2545,7 +2547,8 @@ public final class DuelController {
         if (c.has(Knob.GUN_STATIC)) gunController.setStaticGf((int) c.get(Knob.GUN_STATIC, 0));
         gunController.setLead(c.get(Knob.GUN_LEAD, 0.0), c.get(Knob.GUN_LEAD_T, 0.0));
         gunController.setStretch(c.get(Knob.GUN_STRETCH, 0.0));
-        gunController.setPhase(c.get(Knob.GUN_PHASE, 0.0));
+        gunPhase = c.get(Knob.GUN_PHASE, 0.0);
+        gunController.setPhase(gunPhase);
         gunController.setHold(c.on(Knob.GUN_HOLD, false));
         // RAM-22, RAM-23, RAM-25: the rammer escape's arcs, wall margin and no-reversal range (off unless a line sets them).
         if (c.has(Knob.MOV_RAM_ARC)) ramEscape.setArc(c.get(Knob.MOV_RAM_ARC, 0.0));
@@ -2615,6 +2618,7 @@ public final class DuelController {
             ? Estimate.of(p.theirHitRate() * p.theirShots(), p.theirShots()) : Estimate.NONE);
         emitPolicy(round, time, "opening-gun", Double.NaN, Double.NaN,
             opening.moveTier() + ":" + openingGunName());
+        if (gunPhase > 0) emitPolicy(round, time, "gun-phase", gunPhase, Double.NaN, "on");
         emitPolicy(round, time, "surf-prior", prior.value(), prior.margin(),
             opening.gunTier() + ":" + (opening.flattenerFirst() ? "flattener" : Double.isNaN(prior.value()) ? "live" : "profile"));
         // Without a seed the weights start at 0; the trusts still watch the opening's evidence.
