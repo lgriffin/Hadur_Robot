@@ -1450,6 +1450,7 @@ Fire-timing misread (our shot fired on the tick our own bullet lands, hiding its
 **Status.** Paid. Field-wide versions of any line are a separate lever and need their own entry.
 
 ---
+- Existing switches on the removal build, 30 Dec (cloud, constant 3.27M, 4 seeds from 4680001, 12 robots with no own line; Tron and Eater_of_Worlds again at 12 seeds from 4700101). Release 3.27.3 over the removal jar: 0.3 to 13.7 points a robot (PhoenixOS 8.9, SilverSurfer 13.7, Tron 13.5, Eater 7.8, WaveRammer 7.2). No switch closes it. Removal jar v each switch, 4 seeds: reverse prior 8, aim-key 2 faim, stop-go and cap 0.5 lose on every robot (stop-go 6-9% share); peak-k 5 +2 to +4 on PhoenixOS, SilverSurfer, Tron; cover 3 +5.1 on Eater at 4 seeds, +0.6 (se 1.3) at 12; power floor 2.4 level on five robots (3.0 stopped part way); flat-at 1 and ram-rule 1 +5 on Tron and +4.3 on Eater at 4 seeds, +0.7 (se 2.1) and +1.5 (se 1.2) at 12 for flat-at, -0.5 and +0.5 for ram-rule; all still 2 to 7 under the release. No lever credited (no A/A copy arm run, leads only).
 
 ## C9. Load and skipped turns
 
