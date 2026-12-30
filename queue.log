@@ -24,3 +24,5 @@
 08:26:06 progress census: 5807/7272 (80%) battles, 794/h, ETA 1.8 h, 0 failed, skips 40.6/battle (last 100), aa -0.11, m -0.90
 08:56:24 progress census: 6173/7272 (85%) battles, 732/h, ETA 1.5 h, 0 failed, skips 49.0/battle (last 100), aa -0.09, m -0.88
 09:26:42 progress census: 6528/7272 (90%) battles, 706/h, ETA 1.1 h, 0 failed, skips 40.0/battle (last 100), aa -0.07, m -0.88
+09:56:01 STOP census by rule skips 60 over 200 arms c aa: 60.7 a battle over the last 200 (first 200: 58.8); 6865 battles fought and kept, 407 battles left unrun (about 35 min)
+09:56:01 census exit=75 in 30395 s (halted, skips 60 over 200 arms c aa)
