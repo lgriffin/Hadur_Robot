@@ -2654,7 +2654,10 @@ public final class DuelController {
         // TREE-1: the path tree, off unless this robot's line sets it.
         surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
-            false);
+            c.on(Knob.MOV_TREE_WIDE, false));
+        surfMover.setPathTreeSearch(c.on(Knob.MOV_TREE_DRAW, false), (int) c.get(Knob.MOV_TREE_BUDGET, 0.0),
+            (int) c.get(Knob.MOV_TREE_ORBIT, 0.0), c.on(Knob.MOV_TREE_FAR, false), c.on(Knob.MOV_TREE_HERE, false));
+        surfMover.setPathTreeLate(c.on(Knob.MOV_TREE_LATE, false));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));

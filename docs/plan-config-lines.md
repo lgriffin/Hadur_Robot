@@ -170,6 +170,13 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.tree-waves` | 1 to 3 | how many waves the path tree looks at; the third is priced coarsely (TREE-3; 3) | none |
 | Movement | `mov.tree-plain` | 0 or 1 | 1 leaves the timed legs out of the path tree (TREE-2; 0) | none |
 | Movement | `mov.tree-margin` | 0 to 0.5 | the share of the last plan's price another path must undercut to replace it (TREE-5; 0) | none |
+| Movement | `mov.tree-wide` | 0 or 1 | 1 gives every orbit a timed leg for each of the three ways of arriving, every tick (TREE-2; 0) | none |
+| Movement | `mov.tree-draw` | 0 or 1 | 1 draws how each timed leg arrives afresh at every node of every search (TREE-6; 0) | none |
+| Movement | `mov.tree-budget` | 0 to 400 | the most legs one search runs once it holds a path, the kept plan first (TREE-6; 0, no limit) | none |
+| Movement | `mov.tree-orbit` | 0, 1 or 2 | 1 drives every leg on the orbit round the enemy with the surf's lean; 2 with a lean that only opens the range, by how far inside 650 px we are (TREE-7; 0, the run at the far reach point) | none |
+| Movement | `mov.tree-far` | 0 or 1 | 1 gives the coarsely priced wave the same wave weight as the others (TREE-8; 0) | none |
+| Movement | `mov.tree-here` | 0 or 1 | 1 offers a leg that drives away and comes back where a side's cheapest spot is where we stand (TREE-9; 0) | none |
+| Movement | `mov.tree-late` | 0 or 1 | 1 keeps a wave in the search until it has wholly passed us (TREE-10; 0) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |

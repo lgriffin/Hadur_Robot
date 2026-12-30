@@ -1790,6 +1790,19 @@ public class MoveController {
     }
 
     /**
+     * TREE-10: the {@code surfIndex}-th firing wave (0 the first) that has not wholly passed us and has not
+     * already hit us or met one of our bullets: as {@link #findSurfableWave}, but a wave stays in the list
+     * through the ticks its front is past our centre and its bullet could still enter our body.
+     *
+     * @param surfIndex which wave, counting from 0 in the order the waves were added
+     * @param myState our state now
+     * @return the wave, or null when there are not that many
+     */
+    public Wave findUnpassedWave(int surfIndex, RobotState myState) {
+        return waveManager.findSurfableWave(surfIndex, myState, Wave.WavePosition.GONE);
+    }
+
+    /**
      * The {@code surfIndex}-th firing wave (0 the first) that has not yet reached our centre
      * and has not already hit us or met one of our bullets.
      *

@@ -642,6 +642,41 @@ public class SurfMover {
         tree = null;
     }
 
+    private boolean treeDraw;
+    private int treeBudget;
+    private int treeOrbit;
+    private boolean treeFar;
+    private boolean treeHere;
+    private boolean treeLate;
+
+    /**
+     * TREE-10: whether the path tree keeps a wave in its search until it has wholly passed.
+     *
+     * @param late true keeps it; false drops it once its front is at our centre, as the surf does
+     */
+    public void setPathTreeLate(boolean late) {
+        if (late != treeLate) tree = null;
+        treeLate = late;
+    }
+
+    /**
+     * TREE-6 to TREE-9: how the path tree searches.
+     *
+     * @param draw true draws each timed leg's arrival afresh at every node of every search (TREE-6)
+     * @param budget the most legs a search runs once it holds a path, 0 for no limit (TREE-6)
+     * @param orbit 1 drives legs on the orbit round the enemy with the surf's lean, 2 with a lean that only opens the range (TREE-7)
+     * @param far true gives the coarse wave its wave weight (TREE-8)
+     * @param here true offers a leave-and-come-back leg where the cheapest spot is where we stand (TREE-9)
+     */
+    public void setPathTreeSearch(boolean draw, int budget, int orbit, boolean far, boolean here) {
+        if (draw != treeDraw || budget != treeBudget || orbit != treeOrbit || far != treeFar || here != treeHere) tree = null;
+        treeDraw = draw;
+        treeBudget = budget;
+        treeOrbit = orbit;
+        treeFar = far;
+        treeHere = here;
+    }
+
     /** TREE-1: 0 off, 1 the path tree drives, 2 with its position factor. */
     public int treeMode() {
         return treeMode;
@@ -669,7 +704,7 @@ public class SurfMover {
                              Point2D.Double enemyLocation) {
         List<Wave> ws = new ArrayList<>();
         for (int i = 0; i < treeWaves; i++) {
-            Wave w = moveCtrl.findSurfableWave(i, myState);
+            Wave w = treeLate ? moveCtrl.findUnpassedWave(i, myState) : moveCtrl.findSurfableWave(i, myState);
             if (w == null) break;
             ws.add(w);
         }
@@ -682,6 +717,10 @@ public class SurfMover {
                 treeMode == 2, 117L);
             tree.setTimedLegs(!treePlain);
             tree.setWide(treeWide);
+            tree.setFresh(treeDraw, treeBudget);
+            tree.setOrbit(treeOrbit);
+            tree.setWeighted(treeFar);
+            tree.setHere(treeHere);
         }
         if (ws.get(0) != lastWaveSurfed) {
             moveCtrl.clearNeighborCache();
@@ -705,6 +744,16 @@ public class SurfMover {
                     double reach = Math.max(18.0, w.sourceLocation.distance(at));
                     return moveCtrl.getDangerScore(w, new Wave.Intersection(
                         DiaUtils.absoluteBearing(w.sourceLocation, at), Math.atan(18.0 / reach)), i);
+                }
+
+                @Override
+                public double weight(int i) {
+                    // TREE-8: the weight a crossing of this wave carries: the plan's shared one, or the surf's damage over time.
+                    Wave w = ws.get(i);
+                    double ticks = Math.max(1.0, (myState.location.distance(w.sourceLocation)
+                        - w.distanceTraveled(myState.time)) / w.bulletSpeed());
+                    return treeBare ? (0.2 + w.bulletPower()) / Math.sqrt(4.0 + ticks)
+                        : Rules.getBulletDamage(w.bulletPower()) / ticks;
                 }
             });
         } finally {
@@ -776,6 +825,11 @@ public class SurfMover {
         fluttering = false;
         Wave surfWave = moveCtrl.findSurfableWave(0, myState);
         if (surfWave != null) sideKnown = true;
+        // TREE-10: a wave past our centre but not yet past us is still the tree's to drive on.
+        if (surfWave == null && treeMode > 0 && treeLate && goToAllowed
+                && moveCtrl.findUnpassedWave(0, myState) != null && treeMove(orders, myState, moveCtrl, enemyLocation)) {
+            return;
+        }
         if (surfWave == null) {
                 // DODGE-6: with no wave, the planner keeps a close enemy away while the dodger has its gun.
             if (dodgePlanner != null && goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl,

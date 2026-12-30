@@ -193,6 +193,20 @@ public enum Knob {
     MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
     /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
     MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
+    /** TREE-2: 1 gives every orbit of the path tree a timed leg for each of the three ways of arriving, every tick (off when not set). */
+    MOV_TREE_WIDE("mov.tree-wide", 0, 1, true),
+    /** TREE-6: 1 draws how each timed leg of the path tree arrives afresh at every node of every search, in place of one draw held for a wave and side (off when not set). */
+    MOV_TREE_DRAW("mov.tree-draw", 0, 1, true),
+    /** TREE-6: the most legs one search of the path tree runs once it holds a path, the kept plan's path first (0 when not set: no limit). */
+    MOV_TREE_BUDGET("mov.tree-budget", 0, 400, true),
+    /** TREE-7: 1 drives every leg of the path tree on the orbit round the enemy in place of the run at the side's far reach point, with the surf's lean; 2 with a lean that only opens the range, by how far inside 650 px we are (off when not set). */
+    MOV_TREE_ORBIT("mov.tree-orbit", 0, 2, true),
+    /** TREE-8: 1 gives the path tree's coarsely priced wave the same wave weight as the waves priced on their crossings (off when not set). */
+    MOV_TREE_FAR("mov.tree-far", 0, 1, true),
+    /** TREE-9: 1 offers, where a side's cheapest spot is where we stand, a leg that drives away and comes back (off when not set). */
+    MOV_TREE_HERE("mov.tree-here", 0, 1, true),
+    /** TREE-10: 1 keeps a wave in the path tree's search until it has wholly passed us, in place of dropping it once its front is at our centre (off when not set). */
+    MOV_TREE_LATE("mov.tree-late", 0, 1, true),
     /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
     MOV_WHOLE("mov.whole", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
