@@ -650,40 +650,40 @@ public class Wave implements Cloneable {
     }
 
     /**
-     * GUN-62: scans since the target last slowed down (0 on the scan it braked), put on the gun's waves.
+     * GUN-63: scans since the target last slowed down (0 on the scan it braked), put on the gun's waves.
      */
     public long targetTicksSinceBrake;
 
-    /** GUN-62: sets {@link #targetTicksSinceBrake}. */
+    /** GUN-63: sets {@link #targetTicksSinceBrake}. */
     public Wave setTicksSinceBrake(long t) { this.targetTicksSinceBrake = t; return this; }
 
     /**
-     * GUN-62: the size of the target's last change of velocity, negative when its speed fell and positive
+     * GUN-63: the size of the target's last change of velocity, negative when its speed fell and positive
      * otherwise, so a turn-round through zero at the same or a higher speed counts as speeding up.
      */
     public double targetSpeedChange;
 
-    /** GUN-62: sets {@link #targetSpeedChange}. */
+    /** GUN-63: sets {@link #targetSpeedChange}. */
     public Wave setSpeedChange(double c) { this.targetSpeedChange = c; return this; }
 
-    /** GUN-62: pixels between the target's position at fire time and 12 ticks earlier. */
+    /** GUN-63: pixels between the target's position at fire time and 12 ticks earlier. */
     public double targetDl12t;
 
-    /** GUN-62: sets {@link #targetDl12t}, pixels. */
+    /** GUN-63: sets {@link #targetDl12t}, pixels. */
     public Wave setDistanceLast12Ticks(double d) { this.targetDl12t = d; return this; }
 
     /**
-     * GUN-62: scans the target has driven its present way, counted from the scan after it was last seen
+     * GUN-63: scans the target has driven its present way, counted from the scan after it was last seen
      * driving the other way, so scans spent at rest in between count; the scans seen this round when it has
      * driven one way only.
      */
     public long targetTicksThisWay;
 
-    /** GUN-62: sets {@link #targetTicksThisWay}. */
+    /** GUN-63: sets {@link #targetTicksThisWay}. */
     public Wave setTicksThisWay(long t) { this.targetTicksThisWay = t; return this; }
 
     /**
-     * GUN-62: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
+     * GUN-63: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
      * the travel turned round, each a share of a quarter turn (0 to 1). {@link #wallFeatures()} gives the
      * same for a square orbit of the source; this is for the heading the target really holds.
      *
@@ -701,7 +701,7 @@ public class Wave implements Cloneable {
     }
 
     /**
-     * GUN-62: the angle from the line of fire to the field's centre as the source sees it, positive in
+     * GUN-63: the angle from the line of fire to the field's centre as the source sees it, positive in
      * the orbit direction, in [-pi, pi]: where the target stands against the source's mirror image.
      *
      * @return the angle, radians; 0 with no field

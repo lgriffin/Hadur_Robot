@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * GUN-62: the span gun's settings as lines of text, so that every fitted number is data and a bench
+ * GUN-63: the span gun's settings as lines of text, so that every fitted number is data and a bench
  * build can swap the whole bank ({@code build-ablation.sh}).
  *
  * <p>Lines, in any order, {@code #} starting a comment:</p>

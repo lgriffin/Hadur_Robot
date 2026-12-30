@@ -11,7 +11,7 @@
  *     kernel density over its neighbours' angles; the only gun used in melee.</li>
  * <li>{@link hadur117.core.gun.AntiSurferGun}: four small, fast-forgetting views pooled into
  *     one guess-factor density, for opponents that surf the main gun.</li>
- * <li>{@link hadur117.core.gun.SpanGun}: GUN-62, off as shipped: a gun over the spans of guess factors
+ * <li>{@link hadur117.core.gun.SpanGun}: GUN-63, off as shipped: a gun over the spans of guess factors
  *     that hit, with its memory ({@code SpanMemory}), its spaces and its bank of settings
  *     ({@link hadur117.core.gun.SpanBank}).</li>
  * <li>{@link hadur117.core.gun.GunFormula} and {@link hadur117.core.gun.AntiSurferFormula}: their

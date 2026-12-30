@@ -1,7 +1,7 @@
 package hadur117.core.gun;
 
 /**
- * GUN-62: the span gun's shipped settings ({@link SpanBank} lines). The numbers are settings fitted by
+ * GUN-63: the span gun's shipped settings ({@link SpanBank} lines). The numbers are settings fitted by
  * Kevin Clark for BeepBoop 2.0 (which publishes its source) and used here with credit; the readings they
  * weigh are our own ({@link SpanInputs}). A bench build may put another bank in their place.
  */

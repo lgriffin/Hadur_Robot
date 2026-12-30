@@ -1,0 +1,59 @@
+# pc-crowd-bank (BENCH-655): the danger crowd (CROWD-1 to CROWD-7, `mov.engine=1`) with four banks on the 129 robots that clearly lose to the removal of the ported code, beside master and its A/A copy; then master alone with truth logs on, for fitting our own bank. One stage of battles. It credits nothing and no arm of it can ship.
+# Arms (plans/pc-crowd-bank.arms): c master 3.27.3, aa its A/A copy, and four arms with `mov.engine=1` laid on every robot of the card (tools/sweep_cfg.py): ke our own bank as committed (set by hand); kr the reference bank; ks the reference's settings with our members; km our settings with the reference's members (the distance goes with the members, whose weights were fitted for it).
+# The reference bank is not in the repository. prep makes it on the PC (tools/crowd_bank.py reference) into ${W}/, and build-ablation.sh bank swaps a bank into the build's temporary worktree. Commit nothing from ${W}/.
+# Robots (panel-removal-sweep.txt): the 129 robots of pc-removal-sweep (BENCH-650), so that card's screen, pc-counter-moves and this one read the same robots.
+# Screen: 129 robots x 6 arms x 3 seeds from 4997000 = 2,322 battles. Read three ways: each arm against master and against the copy, pooled over the robots (data/tools/multiarm.py); each cell with the two halves of a bank crossed (tools/matrix.py read, plans/matrix/crowd-bank.json), where the settings' part is kr less km and ks less ke and the members' part is kr less ks and km less ke; and robot by robot (tools/per_robot.py).
+# Logs: master and its A/A copy (the same code; a multi-arm run needs two arms) on the same robots, 2 seeds from 4998000, truth logs on: 516 battles, about 1 GB under ${W}-logs/battles. They hold every enemy bullet's real line against our own play, which the offline fit of our own bank reads.
+# Size: 248 live-match + 2,322 + 516 = 3,086 battles; at the rates pc-removal-sweep ran on the PC on 30 Dec on the same robots (prep with nine builds 8 min, live-match 14 min, its screen 1,530 battles an hour) that is 5 min of prep, 14 min, about 1 h 35 for the screen and 25 min for the logs: allow about 2 h 30, cap 6 h by the stall and fail rules. On the cloud the engine's arms took the same time a turn as master (95th centile 2.0 to 2.4 ms against 2.1 to 2.3) and skipped 4 to 9 turns a battle against 3 to 7.
+# Why it could win (the PC card rule of 2026-11-03; ledger C7): on the cloud the engine with the reference bank read above master and its copy on all four learners tried (enemy hit rate 8.81 v 9.07 and 9.24, share +3.19 and +2.16, 8 battles an arm) and below them with our hand-set bank (9.61, -4.04), so the bank decides. An offline score on every enemy bullet did not separate the two banks, so which half of a bank carries the gain is open. This card says whether the lead holds on the robots we owe, and which half carries it. What it buys is the bar our own fitted bank has to reach, and the logs to fit it on.
+# What cannot ship, and why it is run: kr, ks and km hold numbers that are not ours, and ke is the hand-set bank the cloud read put below master. None of them is a candidate line.
+# Skip limit: as pc-removal-sweep: 80 over 100 battles on c and aa, and the read prints each arm's skips a battle beside 80 (PASS or OVER). A nearest-neighbour member looks at every outcome it holds on each search, so kr and km are the arms to watch; the matrix read refuses an arm over 80.
+# Count rule: the read stops, and no results PR opens, unless every arm and robot cell of the screen has at least 2 of its 3 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, the skip limit above or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with CROWD-1 to CROWD-7 and this card):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-crowd-bank --fresh
+#
+# Afterwards: the results PR carries the reads; the truth logs stay on the PC under work/pc-crowd-bank-logs for the fit.
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set PL = --parallel 16 --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-crowd-bank
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "BANK-BEGIN" ../hadur-core/src/main/java/hadur117/core/move/CrowdBank.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-sweep.txt && python3 tools/sweep_cfg.py panel-removal-sweep.txt "mov.engine=1" ${W}/cfg-ke.txt && CONFIG=${W}/cfg-ke.txt CONFIG_SUFFIX=ke bash ./build-ablation.sh cfglist > ${W}/build-ke.log 2>&1 && ! grep -q "would be dropped" ${W}/build-ke.log && test -f bisect/hadur117.Hadur_${V}ke.jar && python3 tools/crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out ${W}/bank-kr.txt && python3 tools/crowd_bank.py cross --ours ../hadur-core/src/main/java/hadur117/core/move/CrowdBank.java --reference ${W}/bank-kr.txt --settings reference --members ours --out ${W}/bank-ks.txt && python3 tools/crowd_bank.py cross --ours ../hadur-core/src/main/java/hadur117/core/move/CrowdBank.java --reference ${W}/bank-kr.txt --settings ours --members reference --out ${W}/bank-km.txt && for t in r s m; do CONFIG=${W}/cfg-ke.txt CONFIG_SUFFIX=k CROWD_BANK=${W}/bank-k$t.txt BANK_SUFFIX=$t bash ./build-ablation.sh cfglist,bank > ${W}/build-k$t.log 2>&1 && ! grep -q "would be dropped" ${W}/build-k$t.log && test -f bisect/hadur117.Hadur_${V}k$t.jar || exit 1; done
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24410 --arms plans/livematch.arms --out ${W}-livematch --label pc-crowd-bank-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-crowd-bank-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-removal-sweep.txt --seeds 3 --seed-base 4997000 --arms plans/pc-crowd-bank.arms --out ${W}-screen --label pc-crowd-bank-screen --shuffle-jobs
+  after: livematch
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+logs | ./bench-top20.sh ${C} ${PL} --set panel-removal-sweep.txt --seeds 2 --seed-base 4998000 --arms plans/pc-crowd-bank-logs.arms --out ${W}-logs --label pc-crowd-bank-logs --shuffle-jobs
+  after: screen
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+read | awk -F"\t" -v want=774 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 2) exit 1}; exit !(o && p && c == want)}' ${W}-screen/arms.tsv && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-crowd-bank-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-crowd-bank-rounds.tsv.gz && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-crowd-bank-multiarm.md && (python3 tools/matrix.py read ${W}-screen/arms.tsv --factors plans/matrix/crowd-bank.json --max-skips 80 > ${OUT}/pc-crowd-bank-matrix.txt 2>&1 || true) && for t in ke kr ks km; do python3 tools/per_robot.py ${W}-screen/arms.tsv --arms $t --out ${OUT}/pc-crowd-bank-per-robot-$t.md --out-tsv ${OUT}/pc-crowd-bank-per-robot-$t.tsv || exit 1; done && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 80: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 80 ? "PASS" : "OVER")}' ${W}-screen/arms.tsv | sort > ${OUT}/pc-crowd-bank-skips.txt && (ls ${W}-logs/battles | wc -l | awk '{print "truth logs kept on the PC under work/pc-crowd-bank-logs/battles: " $1 " battles"}' > ${OUT}/pc-crowd-bank-logs.txt)
+  after: logs
+
+pr | bash tools/open_results_pr.sh claude/pc-crowd-bank-results "The danger crowd with four banks on the 129 robots that lose most to the removal, v master and its A/A copy" ${OUT}/pc-crowd-bank-livematch.md ${OUT}/pc-crowd-bank-multiarm.md ${OUT}/pc-crowd-bank-matrix.txt $(ls ${OUT}/pc-crowd-bank-per-robot-*.md ${OUT}/pc-crowd-bank-per-robot-*.tsv) ${OUT}/pc-crowd-bank-skips.txt ${OUT}/pc-crowd-bank-logs.txt ${OUT}/pc-crowd-bank-arms.tsv.gz ${OUT}/pc-crowd-bank-rounds.tsv.gz
+  after: read

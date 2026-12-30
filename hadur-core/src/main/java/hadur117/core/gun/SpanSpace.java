@@ -1,7 +1,7 @@
 package hadur117.core.gun;
 
 /**
- * GUN-62: one of the span gun's spaces: which readings it places a wave by, the curve each reading is
+ * GUN-63: one of the span gun's spaces: which readings it places a wave by, the curve each reading is
  * bent through, an optional net that reweighs the coordinates by the situation, and the memory of spans
  * placed in it. Every number is data from a {@link SpanBank}.
  *

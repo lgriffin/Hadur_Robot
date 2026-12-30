@@ -296,7 +296,7 @@ public final class DuelController {
      * speed change over 0.5 px/tick, not only a direction change.
      */
     private long enemyTicksSinceReversal;
-    /** GUN-62: scans since the enemy last slowed down, put on the gun's waves. */
+    /** GUN-63: scans since the enemy last slowed down, put on the gun's waves. */
     private long enemyScansThisRound;
     private long enemyLastForwardScan;
     private long enemyLastBackwardScan;
@@ -796,7 +796,7 @@ public final class DuelController {
         double enemyAccel = DiaUtils.accel(enemyVel, prevEnemyVelocity);
         double myAccel = DiaUtils.accel(myVel, prevMyVelocity);
 
-        // GUN-62: scans since the enemy last slowed down.
+        // GUN-63: scans since the enemy last slowed down.
         // Against the way it now drives: a velocity that fell while it drives forward, or rose while it backs.
         if (enemyVel > prevEnemyVelocity) enemyTicksSinceVelocityRose = 0;
         else enemyTicksSinceVelocityRose++;
@@ -1051,8 +1051,13 @@ public final class DuelController {
         // MOVE-97: only where the reversal-timed prior is on, so every other battle's waves stay as they were.
         if (surfMover.reversalTimingOn()) moveWave.setTicksSinceReversal(myTicksSinceReversal);
         moveWave.setWallDistances();
+        // CROWD-6: with the danger crowd on, the wave carries what its inputs need of our last ticks.
+        if (moveController.crowdBullets() >= 0) {
+            moveController.tagCrowd(moveWave, time, myPos, myVel, enemyGunHeat(in).at(time) / in.gunCoolingRate());
+        }
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
-        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null) {
+        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null
+                || moveController.crowdBullets() >= 0) {
             moveWave.aimStates = aimStates(time, myPos, myHead, myVel, enemyPos, enemyHead);
         }
         // MOVE-56: the mimic aims a shot from this tick with the history and geometry of the scan before;
@@ -2471,6 +2476,11 @@ public final class DuelController {
         return surfMover.flutter();
     }
 
+    /** CROWD-1: how many enemy bullets the danger crowd has seen against this opponent; -1 while it is off. */
+    int crowdBullets() {
+        return moveController.crowdBullets();
+    }
+
     /**
      * CONF-2: lays the opponent's config over the per-opponent state {@link #duelModes} has just set. A knob the
      * config does not set leaves that state alone, so an opponent with no config line plays exactly as before.
@@ -2607,6 +2617,8 @@ public final class DuelController {
         surfMover.setMix(c.get(Knob.MOV_MIX, 0.0));
         surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
+        // CROWD-1: the danger crowd, off unless this robot's line sets it.
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
@@ -2631,6 +2643,7 @@ public final class DuelController {
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
+        gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {

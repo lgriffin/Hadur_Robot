@@ -3,7 +3,7 @@ package hadur117.core.gun;
 import java.util.Arrays;
 
 /**
- * GUN-62: what the span gun recalls for one shot: the weighted spans of guess factors that hit in the
+ * GUN-63: what the span gun recalls for one shot: the weighted spans of guess factors that hit in the
  * situations most like this one, laid over each other. The depth at a guess factor is the share of the
  * recalled weight whose span covers it, which is the gun's own chance that a bullet there hits.
  */

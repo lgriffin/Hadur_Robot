@@ -18,7 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** GUN-62: the span gun, its memory, its shape and its bank. */
+/** GUN-63: the span gun, its memory, its shape and its bank. */
 class SpanGunTest {
 
     private static final String SMALL_BANK = String.join("\n",
@@ -28,7 +28,7 @@ class SpanGunTest {
         "use plain flight 1 0 1");
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("the memory's nearest points are the ones a full scan by city-block distance finds, and the oldest point is dropped at the cap")
     void memoryFindsTheNearest() {
         Random r = new Random(7);
@@ -64,7 +64,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("the shape's best guess factor is the middle of the deepest stretch, the wider of two as deep, and depth is the covered share of the weight")
     void shapeFindsTheDeepestStretch() {
         double[] from = {-0.5, -0.2, 0.0, 0.6};
@@ -86,7 +86,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("the shipped bank reads, has a plain and a dodger space, and the dodger aims only while the hit rate is low")
     void shippedBankReads() {
         SpanBank bank = SpanBank.parse(SpanBankText.LINES);
@@ -103,7 +103,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("a bank line that cannot be read, an unknown reading, a net that does not fit and a missing space are refused")
     void badBanksAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> SpanBank.parse("# nothing"));
@@ -116,7 +116,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("a net multiplies each coordinate by its answer for the situation")
     void netReweighsCoordinates() {
         SpanBank bank = SpanBank.parse(String.join("\n",
@@ -151,7 +151,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("the gun fires straight at the target while empty, then at the guess factor its like situations hit at, and counts its shots")
     void gunLearnsWhereTheTargetGoes() {
         SpanGun gun = new SpanGun(SpanBank.parse(SMALL_BANK));
@@ -178,7 +178,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("a hit goes to the earliest open bullet of its power, and a missed bullet is closed so a later hit is not given to it")
     void outcomesGoToTheRightBullet() {
         SpanGun gun = new SpanGun(SpanBank.parse(SMALL_BANK));
@@ -194,7 +194,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("with the switch off the controller's aim is unchanged and no span gun is made; on, a duel aims with it and logs SPAN; a melee ignores it")
     void switchGatesTheGun() {
         GunController off = new GunController(GunOpeningTest.FIELD, 1);
@@ -227,7 +227,7 @@ class SpanGunTest {
     }
 
     @Test
-    @Tag("GUN-62")
+    @Tag("GUN-63")
     @DisplayName("the plain bank is one space with every reading at one weight and no second space to pick")
     void plainBankHasNoFittedNumber() {
         SpanBank bank = SpanBank.parse(SpanBankText.EVEN_LINES);

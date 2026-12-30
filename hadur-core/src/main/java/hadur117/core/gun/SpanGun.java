@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * GUN-62: the span gun. Every gun wave that passes the target, real or virtual, is remembered as the
+ * GUN-63: the span gun. Every gun wave that passes the target, real or virtual, is remembered as the
  * whole span of guess factors a bullet on it would have hit with, placed by the target's situation when
  * the wave left. To aim, the gun recalls the spans of the situations most like the present one, lays
  * them over each other by weight, and fires at the middle of the deepest stretch: the angle that would

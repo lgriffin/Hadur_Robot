@@ -183,6 +183,8 @@ public enum Knob {
     MOV_GEAR("mov.gear", 1.0, 7.5, false),
     /** COUNTER-5 (Flutter): the width, in px a tick, of the band under the cruise speed our speed cap is drawn in each tick, known to the surf's predictions (0 when not set: off). */
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
+    /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
+    MOV_ENGINE("mov.engine", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
@@ -265,7 +267,10 @@ public enum Knob {
     GUN_FORCE("gun.force", 0, 3, true),
     /** GUN-61: the most points the main gun's view keeps, the oldest dropped first (0 unless set: the default 50,000). */
     GUN_CAP("gun.cap", 0, 50000, true),
-    /** GUN-62: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
+    /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
+    GUN_WALL("gun.wall", 0, 20, true),
+
+    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 2, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */

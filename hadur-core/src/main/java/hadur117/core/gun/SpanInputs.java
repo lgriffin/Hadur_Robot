@@ -3,7 +3,7 @@ package hadur117.core.gun;
 import hadur117.core.model.Wave;
 
 /**
- * GUN-62: the readings of the target's situation the span gun's spaces are built from, each by name so
+ * GUN-63: the readings of the target's situation the span gun's spaces are built from, each by name so
  * a bank line can pick it. All are read from the gun {@link Wave} (its source is us, its target the
  * enemy) and scaled to about 0 to 1.
  */

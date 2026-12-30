@@ -1,7 +1,7 @@
 package hadur117.core.gun;
 
 /**
- * GUN-62: the span gun's memory: a bounded ring of points, each with the span of guess factors that hit,
+ * GUN-63: the span gun's memory: a bounded ring of points, each with the span of guess factors that hit,
  * and a search for the points nearest a query by city-block distance (the sum of the coordinate gaps).
  *
  * <p>The points sit in one flat array and the search reads them in order, dropping a point as soon as

@@ -260,6 +260,19 @@ public class GunController {
 
     /** GUN-61: the most points the main view keeps in a duel; 0 leaves the default. */
     private int mainCap;
+    /** GUN-62: the weight of the wall-distance feature in the main view in a duel; 0 leaves the ten features. */
+    private double mainWall;
+
+    /**
+     * GUN-62: gives the main gun's view in a duel a wall-distance feature at {@code weight}. Set before the first view is
+     * made.
+     *
+     * @param weight the weight, 0 for none
+     */
+    public void setMainWall(double weight) {
+        this.mainWall = Math.max(0, weight);
+    }
+
     /** GUN-61: how many waves have broken with the cap on, for the log. */
     private int capBreaks;
 
@@ -273,17 +286,17 @@ public class GunController {
         this.mainCap = Math.max(0, points);
     }
 
-    /** GUN-62: whether the span gun aims every duel shot. */
+    /** GUN-63: whether the span gun aims every duel shot. */
     private boolean spanOn;
-    /** GUN-62: each opponent's span gun, made on its first wave while the switch is on. */
+    /** GUN-63: each opponent's span gun, made on its first wave while the switch is on. */
     private final Map<String, SpanGun> spanGuns = new HashMap<>();
-    /** GUN-62: the bank the span guns are made from, read once. */
+    /** GUN-63: the bank the span guns are made from, read once. */
     private SpanBank spanBank;
     private boolean spanEven;
     private int spanAims;
 
     /**
-     * GUN-62: in a duel, every shot aims with the span gun ({@link SpanGun}), whatever the ratings say, and its
+     * GUN-63: in a duel, every shot aims with the span gun ({@link SpanGun}), whatever the ratings say, and its
      * memory learns from every gun wave from then on. Off as shipped; melee never reads it.
      *
      * @param level 0 off, 1 the shipped bank of settings, 2 the plain bank with every reading at one weight
@@ -293,7 +306,7 @@ public class GunController {
         this.spanEven = level == 2;
     }
 
-    /** GUN-62: whether the span gun aims every duel shot. */
+    /** GUN-63: whether the span gun aims every duel shot. */
     public boolean spanOn() {
         return spanOn;
     }
@@ -306,7 +319,7 @@ public class GunController {
     }
 
     /**
-     * GUN-62: one of our bullets hit the enemy (a duel has one opponent, so no name is needed).
+     * GUN-63: one of our bullets hit the enemy (a duel has one opponent, so no name is needed).
      *
      * @param power the bullet's power
      */
@@ -315,7 +328,7 @@ public class GunController {
     }
 
     /**
-     * GUN-62: one of our bullets left the field without hitting.
+     * GUN-63: one of our bullets left the field without hitting.
      *
      * @param power the bullet's power
      */
@@ -324,7 +337,7 @@ public class GunController {
     }
 
     /**
-     * GUN-62: one of our bullets met one of the enemy's.
+     * GUN-63: one of our bullets met one of the enemy's.
      *
      * @param power our bullet's power
      */
@@ -530,7 +543,7 @@ public class GunController {
     public Map<String, KnnView<TimestampedFiringAngle>> getOrCreateViews(String botName) {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
-            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal);
+            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal, is1v1 ? mainWall : 0, battleField);
             if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
             views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {

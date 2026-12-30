@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-657: the span gun (GUN-62) on the 129 robots that lose to the removal, one stage on 6 seeds (plans/pc-span-aim.queue). */
+/** BENCH-657: the span gun (GUN-63) on the 129 robots that lose to the removal, one stage on 6 seeds (plans/pc-span-aim.queue). */
 class PcSpanAimPlanTest {
 
     @Test
