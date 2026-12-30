@@ -18,3 +18,15 @@
 22:24:07 select exit=0 in 0 s
 22:24:07 start scan-ks
 22:24:07 watching scan-ks: 4 stop rule(s)
+22:34:20 scan-ks exit=0 in 613 s
+22:34:20 start scan-kx
+22:34:20 watching scan-kx: 4 stop rule(s)
+22:37:34 scan-kx exit=0 in 194 s
+22:37:34 start scan-kg
+22:37:34 watching scan-kg: 4 stop rule(s)
+22:40:21 scan-kg exit=0 in 166 s
+22:40:21 start scan-kf
+22:40:21 watching scan-kf: 4 stop rule(s)
+22:46:07 scan-kf exit=0 in 346 s
+22:46:07 start scan-kv
+22:46:07 watching scan-kv: 4 stop rule(s)
