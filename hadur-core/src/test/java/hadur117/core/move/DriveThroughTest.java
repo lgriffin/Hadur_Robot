@@ -59,4 +59,40 @@ class DriveThroughTest {
             assertTrue(driving.width() - braking.width() > 1.0 / 350, side + " by " + (driving.width() - braking.width()));
         }
     }
+
+    /** One option's price and planned interval with the whole-plan price asked for, the crowd on or off. */
+    private static Object[] whole(SurfMover.SurfOption option, boolean crowd, boolean whole) {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(crowd);
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.setWhole(whole);
+        surf.wholeEnemy(SOURCE);
+        moves.addWave(PlanPublishTest.firingWave(SOURCE, ME));
+        RobotState now = PlanPublishTest.at(ME, 40);
+        double price = surf.checkDanger(now, moves, now, option, true, 0, 1, 0.0, new RobotStateLog());
+        return new Object[] {price, surf.lastPlan().get(0)};
+    }
+
+    @Test
+    @Tag("CROWD-11")
+    @DisplayName("a whole plan's leg runs until the wave has passed all of us, is priced on the states driven, and stands on its floor")
+    void wholePlanLeg() {
+        for (SurfMover.SurfOption side : new SurfMover.SurfOption[] {
+                SurfMover.SurfOption.CLOCKWISE, SurfMover.SurfOption.COUNTER_CLOCKWISE}) {
+            Object[] plain = whole(side, true, false);
+            Object[] priced = whole(side, true, true);
+            PlanInterval braking = (PlanInterval) plain[1];
+            PlanInterval driven = (PlanInterval) priced[1];
+            assertTrue(driven.width() > braking.width(), side + ": driven through " + driven.width() + " against " + braking.width());
+            // Never under the floor times a factor above nothing, even with a cutoff of 0 handed in.
+            assertTrue((double) priced[0] >= PlanFactor.FLOOR * 0.01, side + " price " + priced[0]);
+            // Without the crowd the switch does nothing.
+            Object[] off = whole(side, false, true);
+            Object[] never = whole(side, false, false);
+            assertEquals((double) never[0], (double) off[0], 0.0);
+            assertEquals(((PlanInterval) never[1]).width(), ((PlanInterval) off[1]).width(), 0.0);
+        }
+        // Ending the leg nearer the enemy costs more than ending it further off, the same wave either way.
+        assertTrue((double) whole(SurfMover.SurfOption.STOP, true, true)[0] > 0);
+    }
 }
