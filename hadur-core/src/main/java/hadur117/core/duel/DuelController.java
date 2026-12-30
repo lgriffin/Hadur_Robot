@@ -2650,6 +2650,7 @@ public final class DuelController {
         int spanCover = (int) c.get(Knob.GUN_SPAN_COVER, 0.0);
         gunController.setSpanCover(spanCover > 0);
         gunController.setSpanTrade(c.get(Knob.GUN_SPAN_TRADE, 0.0));
+        gunController.setSpanKeep(c.get(Knob.GUN_SPAN_KEEP, 0.0));
         if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {

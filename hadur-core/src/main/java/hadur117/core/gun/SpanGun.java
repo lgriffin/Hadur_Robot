@@ -197,6 +197,10 @@ public final class SpanGun {
     static final int TOPS = 5;
     /** GUN-64: the least distance between two offered stretches, in guess factors. */
     static final double TOP_GAP = 0.08;
+    /** GUN-64: a stretch at least this wide, in guess factors, also offers a point towards each end. */
+    static final double SIDE_WIDTH = 0.04;
+    /** GUN-64: where those points sit, as a share of the stretch's width in from each end. */
+    static final double SIDE_AT = 0.15;
     /** GUN-64: the hit rate the gun's own rate starts from, and the shots it counts for. */
     static final double PRIOR_RATE = 0.12;
     static final double PRIOR_SHOTS = 25;
@@ -212,9 +216,19 @@ public final class SpanGun {
         if (lastShape == null) return new double[0];
         double line = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
         double[] gfs = lastShape.tops(TOPS, TOP_GAP);
-        double[] out = new double[gfs.length];
-        for (int i = 0; i < gfs.length; i++) out[i] = Angles.normalAbsoluteAngle(line + bearingOffset(w, gfs[i]));
-        return out;
+        // Each stretch's middle, then two points towards its ends: the chance is the same along a stretch,
+        // the shadows are not. The middles come first, the fired one first of all.
+        double[] out = new double[3 * gfs.length];
+        int n = 0;
+        for (double gf : gfs) out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, gf));
+        for (double gf : gfs) {
+            double[] ends = lastShape.stretch(gf);
+            double width = ends[1] - ends[0];
+            if (!(width >= SIDE_WIDTH)) continue;
+            out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, ends[0] + SIDE_AT * width));
+            out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, ends[1] - SIDE_AT * width));
+        }
+        return n == out.length ? out : java.util.Arrays.copyOf(out, n);
     }
 
     /**

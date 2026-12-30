@@ -112,6 +112,23 @@ final class SpanShape {
     }
 
     /**
+     * GUN-64: the stretch around a guess factor over which the depth stays what it is there.
+     *
+     * @param gf a guess factor
+     * @return its low and high ends; both {@code gf} outside every span
+     */
+    double[] stretch(double gf) {
+        if (cuts.length == 0 || gf < cuts[0] || gf > cuts[cuts.length - 1]) return new double[] {gf, gf};
+        int lo = 0;
+        int hi = cuts.length - 1;
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (cuts[mid] <= gf) lo = mid; else hi = mid - 1;
+        }
+        return new double[] {cuts[lo], cuts[Math.min(lo + 1, cuts.length - 1)]};
+    }
+
+    /**
      * The depth at a guess factor.
      *
      * @param gf the guess factor

@@ -241,6 +241,10 @@ class SpanGunTest {
         assertEquals(0.35, tops[1], 1e-9, "the next deepest");
         assertEquals(-0.475, tops[2], 1e-9, "then a shoulder of the first, far enough from its middle to count");
         assertEquals(1, s.tops(1, 0.08).length);
+        assertEquals(0.30, s.stretch(0.35)[0], 1e-12);
+        assertEquals(0.40, s.stretch(0.35)[1], 1e-12);
+        assertEquals(-0.45, s.stretch(-0.375)[0], 1e-12, "the deepest stretch is where the two spans overlap");
+        assertEquals(2.0, s.stretch(2.0)[0], 1e-12);
 
         assertEquals(1.0, SpanGun.coverLean(0.1, 4, 0.1, 4), 1e-12);
         assertEquals(1.0, SpanGun.coverLean(0, 4, 0.1, 4), 1e-12, "nothing to compare");
@@ -297,6 +301,10 @@ class SpanGunTest {
         assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
             "the cover is worth less than the hit given up");
         assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, null), 1e-12, "no plan, no change");
+        gun.setSpanKeep(0.5);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
+            "an angle that keeps no hit chance is not fired for its cover once a share must be kept");
+        gun.setSpanKeep(0);
         gun.setSpanLean(0.001);
         assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
             "a lean towards the hit keeps the gun's own angle");

@@ -278,6 +278,8 @@ public enum Knob {
     GUN_SPAN_COVER("gun.span-cover", 0, 5, true),
     /** GUN-64: 0 sums a span shot's hit and its saving; above 0 the hit chance is divided by the danger left on the plan to this power (0 unless set). */
     GUN_SPAN_TRADE("gun.span-trade", 0, 4, false),
+    /** GUN-64: the least share of the span gun's own hit chance a shot fired for its cover must keep (0 unless set: any). */
+    GUN_SPAN_KEEP("gun.span-keep", 0, 1, false),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

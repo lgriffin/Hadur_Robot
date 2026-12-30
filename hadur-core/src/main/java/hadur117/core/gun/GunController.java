@@ -316,6 +316,18 @@ public class GunController {
     private double spanLean = 1.0;
     /** GUN-64: 0 for the sum of hit and saving; above 0 the hit chance is divided by the danger left to this power. */
     private double spanTrade;
+    /** GUN-64: the least share of the gun's own chance a candidate must keep to be fired for its cover (0: any). */
+    private double spanKeep;
+
+    /**
+     * GUN-64: sets the least share of the chance at the gun's own angle that another candidate must keep.
+     *
+     * @param share 0 for any (the default), up to 1 for angles as likely to hit as the gun's own
+     */
+    public void setSpanKeep(double share) {
+        this.spanKeep = Math.max(0, Math.min(1, share));
+    }
+
     /** GUN-64: the share of the plan's danger counted as always left, so a full cover cannot be worth any hit. */
     static final double SPAN_LEFT_FLOOR = 0.25;
     private int spanCoverAims;
@@ -382,12 +394,15 @@ public class GunController {
         double damage = Rules.getBulletDamage(power);
         double all = shadow.ceiling(power);
         double best = base;
-        double bestValue = spanValue(span.chanceAt(w, myNextLocation, base) * damage, shadow.avoided(base, power), all);
+        double baseChance = span.chanceAt(w, myNextLocation, base);
+        double bestValue = spanValue(baseChance * damage, shadow.avoided(base, power), all);
         int kind = 0;
         for (int i = 1; i < tops.length + meet.length; i++) {
             double a = i < tops.length ? tops[i] : meet[i - tops.length];
             if (!(a == a) || Double.isInfinite(a)) continue;
-            double hitValue = span.chanceAt(w, myNextLocation, a) * damage;
+            double chance = span.chanceAt(w, myNextLocation, a);
+            if (spanKeep > 0 && chance < spanKeep * baseChance - 1e-12) continue;
+            double hitValue = chance * damage;
             // Even stopping everything cannot beat the best so far: skip the shadow geometry.
             if (spanValue(hitValue, all, all) <= bestValue) continue;
             double value = spanValue(hitValue, shadow.avoided(a, power), all);
