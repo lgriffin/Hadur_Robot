@@ -179,6 +179,10 @@ public class SurfMover {
 
     private double searchTie;
     private double midBand;
+    private double recentWeight;
+    private int recentCount = 8;
+
+    public void setRecentVisit(double w, int count) { recentWeight = w; recentCount = count; }
 
     public void setMidBand(double k) { midBand = k; }
 
@@ -1150,6 +1154,25 @@ public class SurfMover {
         if (midBand > 0) {
             double wd = Math.min(Math.min(passed.x, battleField.width - passed.x), Math.min(passed.y, battleField.height - passed.y));
             if (wd >= 40 && wd <= 140) danger *= 1 + midBand;
+        }
+        // MOVE-114: a gun that remembers only where we crossed the last few waves aims at that; a path that
+        // crosses near them costs more. Weighted up from 200 px, where the shots are slow to dodge.
+        if (recentWeight > 0 && intersection != null) {
+            java.util.Collection<Double> rc = moveCtrl.recentCrossings();
+            int skip = Math.max(0, rc.size() - recentCount);
+            double sum = 0; int n = 0, i = 0;
+            double gc = surfWave.guessFactor(intersection.angle);
+            for (double g : rc) {
+                if (i++ < skip) continue;
+                double dg = Math.max(0, Math.abs(gc - g) - intersection.bandwidth / surfWave.maxEscapeAngle());
+                sum += Math.exp(-dg * dg / (2 * 0.1 * 0.1));
+                n++;
+            }
+            if (n >= 3) {
+                double dist = surfWave.sourceLocation.distance(passed);
+                double rw = Math.max(0, Math.min(1, (dist - 200) / 200.0));
+                danger *= 1 + recentWeight * rw * sum / n;
+            }
         }
         // MOVE-111: a straight or circular extension of our motion is where a simple gun fires; a path that
         // ends there costs more, weighted up with the distance the shot travels.

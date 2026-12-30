@@ -171,6 +171,9 @@ public enum Knob {
     MOV_SEARCH_TIE("mov.search-tie", 0.0, 0.5, false),
     /** MOVE-113: danger times 1 + this at end points 40 to 140 px off a wall; 0 off. */
     MOV_MID_BAND("mov.mid-band", 0.0, 2.0, false),
+    /** MOVE-114: danger times 1 + this x the share of the last mov.recent-n crossings near this end point; 0 off. */
+    MOV_RECENT("mov.recent", 0.0, 8.0, false),
+    MOV_RECENT_N("mov.recent-n", 3, 16, true),
     MOV_SIMPLE("mov.simple", 0, 100, true),
     MOV_SIMPLE_RANGE("mov.simple-range", 100, 600, true),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */

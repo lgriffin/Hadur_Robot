@@ -300,6 +300,13 @@ public class MoveController {
     /** SEARCH-2: the blended danger the path search prices with, or null (the views price). */
     private DangerBlend blend;
 
+    /** MOVE-114: the guess factors we crossed the last firing waves at, newest last. */
+    private final java.util.ArrayDeque<Double> recentCrossings = new java.util.ArrayDeque<>();
+
+    /** MOVE-114: the last crossings, oldest first. */
+    public java.util.Collection<Double> recentCrossings() { return recentCrossings; }
+
+
     /**
      * SEARCH-2: gives the path search a blended danger in place of the views; it learns every wave that breaks.
      *
@@ -1115,6 +1122,10 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
+        if (!w.bulletHitBullet) {
+            recentCrossings.addLast(w.guessFactor(intersection.angle));
+            while (recentCrossings.size() > 16) recentCrossings.removeFirst();
+        }
         if (blend != null && !w.bulletHitBullet) blend.learn(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
