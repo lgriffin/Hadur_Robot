@@ -1164,6 +1164,11 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /** GUN-56: the main gun chooses again among reachable spots when its aim is past the target's reach. */
+    public void setHold(boolean on) {
+        mainGun.setHold(on);
+    }
+
     /** GUN-55: the main gun's stretch of its offset from head-on (0: off). */
     public void setStretch(double f) {
         mainGun.setStretch(f);

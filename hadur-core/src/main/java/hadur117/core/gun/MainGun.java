@@ -52,6 +52,14 @@ public class MainGun {
     /** GUN-54: extra lead in ticks of the target's sideways speed; 0 is off. */
     private double leadTicks = 0;
 
+    /** GUN-56: an aim past the target's reach is chosen again among the reachable spots. */
+    private boolean hold = false;
+
+    /** GUN-56: see {@link #hold}. */
+    public void setHold(boolean on) {
+        this.hold = on;
+    }
+
     /** GUN-55: factor on the aim's offset from head-on, capped at the escape angle; 0 is off. */
     private double stretch = 0;
 
@@ -254,7 +262,7 @@ public class MainGun {
 
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
-        double[] densities = spread && (peakK > 1 || sampleT > 0) ? new double[numScans] : null;
+        double[] densities = (spread && (peakK > 1 || sampleT > 0)) || hold ? new double[numScans] : null;
         // Twice the target's angular half-width (18 px over the distance): about one robot
         // width, so angles that would hit the same robot support each other.
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(
@@ -305,6 +313,7 @@ public class MainGun {
         } else if (densities != null) {
             bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
         }
+        if (hold && densities != null) bestAngle = holdInside(w, myNextLocation, firingAngles, valid, densities, bestAngle);
         if (stretch > 0) {
             double off = Angles.normalRelativeAngle(bestAngle - w.absBearing) * stretch;
             double cap = w.maxEscapeAngle();
@@ -317,6 +326,36 @@ public class MainGun {
             bestAngle += w.orbitDirection * (leadPx + leadTicks * lat) / dist;
         }
         return Angles.normalAbsoluteAngle(bestAngle);
+    }
+
+    /**
+     * GUN-56: the furthest the target can get to on each side of head-on, walls included, plus half its body;
+     * an angle past it goes back to the strongest candidate inside it (the edge when none is).
+     */
+    private double holdInside(Wave w, Point2D.Double me, double[] angles, boolean[] valid,
+                              double[] densities, double best) {
+        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
+        double lo, hi;
+        try {
+            lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
+            hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
+        } catch (RuntimeException e) {
+            return best;
+        }
+        double off = Angles.normalRelativeAngle(best - w.absBearing);
+        if (off <= hi && off >= -lo) return best;
+        double pick = Double.NaN;
+        double pickDensity = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < angles.length; i++) {
+            if (!valid[i]) continue;
+            double o = Angles.normalRelativeAngle(angles[i] - w.absBearing);
+            if (o <= hi && o >= -lo && densities[i] > pickDensity) {
+                pick = angles[i];
+                pickDensity = densities[i];
+            }
+        }
+        if (pick == pick) return pick;
+        return w.absBearing + Math.max(-lo, Math.min(hi, off));
     }
 
     /**
