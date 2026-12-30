@@ -66,6 +66,8 @@ public enum Knob {
     /** PLAN-1: 1, with {@code mov.plan-h}, makes the line's plan the energy-race power (POW-17): start 1 plays the race from round 0 and leaves it on lost rounds, start 0 enters it. */
     MOV_PLAN_RACE("mov.plan-race", 0, 1, true),
 
+    /** POW-36 at 1: the energy race picks every duel shot's power from the gun's own hit chance for that shot (off when 0 or not set). */
+    POW_VALUE("pow.value", 0, 1, true),
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
     /** POW-5 at any value: the distance in px beyond which a T3 gun's shot is capped (500 when not set). */

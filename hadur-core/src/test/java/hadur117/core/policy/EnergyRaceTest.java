@@ -62,6 +62,27 @@ class EnergyRaceTest {
     }
 
     @Test
+    @Tag("POW-36")
+    @DisplayName("POW-36: a shot the gun is sure of is fired heavier than one it is unsure of, at the same battle rates")
+    void shotChanceMovesThePick() {
+        EnergyRace r = race(200, 24, 1.95, 200, 24, 1.95);
+        r.converge();
+        double sure = r.choose(80, 80, 0.40, 1.95);
+        double unsure = r.choose(80, 80, 0.04, 1.95);
+        assertTrue(sure >= unsure, "sure " + sure + " unsure " + unsure);
+        assertTrue(sure > unsure || sure >= 1.95, "sure " + sure + " unsure " + unsure);
+    }
+
+    @Test
+    @Tag("POW-36")
+    @DisplayName("POW-36: with no shot chance the pick is the race's own")
+    void noChanceIsTheRace() {
+        EnergyRace r = race(200, 24, 1.95, 200, 24, 1.95);
+        r.converge();
+        assertTrue(r.choose(80, 80) == r.choose(80, 80, Double.NaN, Double.NaN));
+    }
+
+    @Test
     @Tag("POW-17")
     @DisplayName("POW-17: the pick is always one we can pay for")
     void payable() {

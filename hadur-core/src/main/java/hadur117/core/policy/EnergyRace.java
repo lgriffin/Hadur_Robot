@@ -134,6 +134,21 @@ public final class EnergyRace {
      * @return a power from {@link #POWERS} we can pay for, or NaN when not ready or none is payable
      */
     public double choose(double ourEnergy, double theirEnergy) {
+        return choose(ourEnergy, theirEnergy, Double.NaN, Double.NaN);
+    }
+
+    /**
+     * POW-36: the power the race picks when the gun's own chance for the coming shot is known. The value of the energy
+     * pairs stays the battle's (its average hit rate); only the one-step pick uses the shot's chance, moved to each
+     * candidate power by the same escape-angle ratio as the battle rate.
+     *
+     * @param ourEnergy our energy now
+     * @param theirEnergy theirs
+     * @param shotChance the gun's chance that the shot it is aimed for hits, or NaN when it has none
+     * @param shotPower the power that chance was made at
+     * @return a power from {@link #POWERS} we can pay for, or NaN when not ready or none is payable
+     */
+    public double choose(double ourEnergy, double theirEnergy, double shotChance, double shotPower) {
         if (!ready() || !(ourEnergy > POWERS[0]) || !(theirEnergy > 0)) return Double.NaN;
         Model m = refresh();
         if (sweepsDone < WARMUP_SWEEPS) return Double.NaN;
@@ -141,7 +156,7 @@ public final class EnergyRace {
         double pick = Double.NaN;
         for (double p : POWERS) {
             if (!(ourEnergy > p)) break;
-            double q = qValue(m, ourEnergy, theirEnergy, p);
+            double q = qValue(m, ourEnergy, theirEnergy, p, shotChance, shotPower);
             if (q > best + 1e-9) {
                 best = q;
                 pick = p;
@@ -343,12 +358,13 @@ public final class EnergyRace {
     }
 
     /** The one-step value of firing p from exact energies, for the pick. */
-    private double qValue(Model m, double eu, double et, double p) {
+    private double qValue(Model m, double eu, double et, double p, double shotChance, double shotPower) {
         double q = theirPowerAt(m, et);
         double ru = 1.0 / coolTicks(p);
         double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
         double total = ru + rt;
-        double h = m.ourHit(p);
+        double h = Double.isNaN(shotChance) || !(shotPower > 0)
+            ? m.ourHit(p) : clampRate(shotChance * escape(shotPower) / escape(p));
         double v = ru / total * (h * (Math.min(Rules.getBulletDamage(p), et)
                 + interp(eu + 2 * p, et - Rules.getBulletDamage(p)))
             + (1 - h) * interp(eu - p, et));

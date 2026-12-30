@@ -819,8 +819,11 @@ public final class DuelController {
         // MEND-6: a melee's final duel after the hand-off races too.
         boolean endgameRace = meleeCharter && enemiesTotal > 1 && in.others() == 1;
         boolean autoRace = autoRaceStart(AUTO_RACE, enemiesTotal, round, race.ourShots(), race.ourHits());
-        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace
-            ? race.choose(in.energy(), e.energy()) : Double.NaN;
+        // POW-36: with pow.value the race picks every duel shot, from the gun's own chance for the shot it is aimed for.
+        boolean valueRace = valuePower && enemiesTotal <= 1;
+        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace
+            ? (valueRace ? race.choose(in.energy(), e.energy(), gunController.lastHitChance(), lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
+                : race.choose(in.energy(), e.energy())) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
@@ -1386,6 +1389,10 @@ public final class DuelController {
     private boolean x5Power;
     /** POW-17: the table names this opponent for the energy-race power pick. */
     private boolean racePower;
+    /** POW-36: the race picks each duel shot's power from the gun's own hit chance for it (pow.value). */
+    private boolean valuePower;
+    /** POW-36: whether pow.value is on for an opponent whose config does not set it. Off; a test build flips it to play the rule field-wide. */
+    static final boolean VALUE_POWER_DEFAULT = false;
     /**
      * MEND-6: this battle is a melee off a team, set once by the core: its final duel (after the
      * hand-off) takes its power from the energy race, deciding from the race's priors at once.
@@ -2379,6 +2386,7 @@ public final class DuelController {
         OpponentConfig c = config;
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
+        valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
