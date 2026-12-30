@@ -1,0 +1,6 @@
+aa v ebo.Tahoe 1.1.79 skips 13.7 a battle (limit 80: PASS)
+aa v wcsv.Stampede2.Stampede2 1.1.0 skips 15.5 a battle (limit 80: PASS)
+c v ebo.Tahoe 1.1.79 skips 14.4 a battle (limit 80: PASS)
+c v wcsv.Stampede2.Stampede2 1.1.0 skips 14.9 a battle (limit 80: PASS)
+ra v ebo.Tahoe 1.1.79 skips 14.6 a battle (limit 80: PASS)
+ra v wcsv.Stampede2.Stampede2 1.1.0 skips 15.3 a battle (limit 80: PASS)

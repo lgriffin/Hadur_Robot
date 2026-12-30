@@ -1,0 +1,6 @@
+aa v cs.s2.Seraphim 2.4.0 skips 15.2 a battle (limit 80: PASS)
+aa v positive.Portia 1.26e skips 13.0 a battle (limit 80: PASS)
+c v cs.s2.Seraphim 2.4.0 skips 14.8 a battle (limit 80: PASS)
+c v positive.Portia 1.26e skips 14.3 a battle (limit 80: PASS)
+em v cs.s2.Seraphim 2.4.0 skips 13.3 a battle (limit 80: PASS)
+em v positive.Portia 1.26e skips 15.1 a battle (limit 80: PASS)

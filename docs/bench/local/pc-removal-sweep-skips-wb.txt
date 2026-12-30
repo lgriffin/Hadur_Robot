@@ -1,0 +1,6 @@
+aa v voidious.Dookious 1.573c skips 13.5 a battle (limit 80: PASS)
+aa v wcsv.Stampede 1.3.3 skips 14.9 a battle (limit 80: PASS)
+c v voidious.Dookious 1.573c skips 14.5 a battle (limit 80: PASS)
+c v wcsv.Stampede 1.3.3 skips 15.2 a battle (limit 80: PASS)
+wb v voidious.Dookious 1.573c skips 15.7 a battle (limit 80: PASS)
+wb v wcsv.Stampede 1.3.3 skips 15.1 a battle (limit 80: PASS)
