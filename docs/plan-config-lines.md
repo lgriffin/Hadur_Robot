@@ -159,6 +159,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
+| Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside; with `gun.trip` the main gun is TripHammer; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |
 | Gun | `gun.mix` | 0 or 1 | main and anti-surfer mixed (GUN-30) | `gun-mix:` |
 | Gun | `gun.static` | 10 to 500, whole | static guess-factor gun after N waves | `static-gf:` |
 | Shield mode | `shd.stay` | 50 to 2000 | damage the stay leaves at (150) | `shield-exit4:` 400, `shield-exit0:` |

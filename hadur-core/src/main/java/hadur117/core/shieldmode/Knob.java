@@ -247,6 +247,8 @@ public enum Knob {
     GUN_SWAP_MARGIN("gun.swap-margin", 0, 10, false),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
+    /** GUN-59: in a duel, every shot aims with one gun whatever the ratings say: 1 main, 2 anti-surfer, 3 hybrid (0 unless set: off). */
+    GUN_FORCE("gun.force", 0, 3, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

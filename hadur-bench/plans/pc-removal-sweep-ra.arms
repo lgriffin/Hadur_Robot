@@ -1,0 +1,4 @@
+# pc-removal-sweep (BENCH-650) stage-2 arms, arm ra = `mov.rev-auto=8` laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, ra.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+ra | hadur117.Hadur 3.27.3ra | bisect/hadur117.Hadur_3.27.3ra.jar
