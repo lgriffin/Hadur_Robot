@@ -961,6 +961,12 @@ public final class DuelController {
         if (baitOn) {
             bulletPower = baitPower(in.energy());
         }
+        // POW-37: where a config line sets pow.lift, a planned power of 0.5 to 2.0 is raised, unless this robot has a power line
+        // of its own, the race, a bait or rhythm plan or a ram plan chose the shot, or the energy lead is at risk.
+        if (powerLift > 0 && duelLike() && !raceOn && !baitOn && !ram1 && Double.isNaN(powerCap) && Double.isNaN(hardPower)
+                && powerBand == null && Double.isNaN(leadSlope) && rhythmTiny <= 0 && idleLine <= 0) {
+            bulletPower = PowerPolicy.lifted(bulletPower, powerLift, in.energy(), e.energy(), killPower);
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
 
@@ -1397,6 +1403,8 @@ public final class DuelController {
     private boolean valuePower;
     /** POW-36: pow.value-hold; the race may hold a shot. */
     private boolean valueHold;
+    /** POW-37: the raise on a planned power in 0.5 to 2.0 (0 when no config line sets pow.lift). */
+    private double powerLift;
     private boolean raceHold;
     private int raceHoldTicks;
     static final int RACE_HOLD_MAX = 40;
@@ -2401,6 +2409,7 @@ public final class DuelController {
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
         valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
         valueHold = c.on(Knob.POW_VALUE_HOLD, VALUE_HOLD_DEFAULT);
+        powerLift = c.get(Knob.POW_LIFT, 0);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);

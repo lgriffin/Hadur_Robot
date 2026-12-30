@@ -482,4 +482,25 @@ public final class PowerPolicy {
             : (enemyEnergy + 2.0) / 6.0;
         return Math.max(Rules.MIN_BULLET_POWER, Math.min(FULL_POWER, power));
     }
+
+    /** POW-37: the planned power's least and most for a lift. */
+    public static final double LIFT_MIN = 0.5, LIFT_MAX = 2.0, LIFT_ENERGY = 30, LIFT_LEAD = -15;
+
+    /**
+     * POW-37: a planned power between {@link #LIFT_MIN} and {@link #LIFT_MAX} is raised by {@code lift} while our energy is
+     * {@link #LIFT_ENERGY} or more and our lead over the enemy is not under {@link #LIFT_LEAD}; never past 3.0 and never past
+     * the least power that kills.
+     *
+     * @param plan the planned power
+     * @param lift the raise, 0 or less for none
+     * @param killPower the least power that kills, or NaN
+     * @return the power to fire
+     */
+    public static double lifted(double plan, double lift, double ourEnergy, double theirEnergy, double killPower) {
+        if (!(lift > 0) || plan < LIFT_MIN || plan > LIFT_MAX) return plan;
+        if (ourEnergy < LIFT_ENERGY || ourEnergy - theirEnergy < LIFT_LEAD) return plan;
+        double p = Math.min(3.0, plan + lift);
+        if (!Double.isNaN(killPower)) p = Math.min(p, Math.max(plan, killPower));
+        return p;
+    }
 }
