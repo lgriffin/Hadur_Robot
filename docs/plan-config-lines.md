@@ -163,6 +163,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.gear` | 1 to 7.5 | a second cruise speed, in px a tick, the three-option surf also rates both orbits at and takes when clearly cheaper (COUNTER-4, Gearbox; off) | none |
 | Movement | `mov.flutter` | 0 to 2 | the width, in px a tick, of a band under the cruise speed our speed cap is drawn in each tick, the same draw in the surf's predictions as in the drive (COUNTER-5, Flutter; 0, off; three-option surf and no-wave orbit) | none |
 | Movement | `mov.engine` | 0 or 1 | 1 prices the surf on the danger crowd: one distribution a wave from simple aims, nearest-neighbour members taught by the enemy's bullets and flatteners taught by our crossings, weighed by how much of each lay on the bullets seen (CROWD-1 to CROWD-7; 0, off) | none |
+| Movement | `mov.coming` | 0 to 1 | over 0, the last one to four ticks before our shot brake (never more than 24 px of shift) when that puts the shot's shadow over more of the planned angles that would hit us; the number is the least danger share it must add (COVER-1; 0, off) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
