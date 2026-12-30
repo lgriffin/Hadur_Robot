@@ -296,6 +296,8 @@ public final class DuelController {
      * speed change over 0.5 px/tick, not only a direction change.
      */
     private long enemyTicksSinceReversal;
+    /** GUN-62: scans since the enemy last slowed down, put on the gun's waves. */
+    private long enemyTicksSinceBrake;
     /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
     private long myTicksSinceReversal;
     /** MOVE-97: whether we have moved yet this round, so the first way we drive is not counted as a reversal. */
@@ -629,6 +631,7 @@ public final class DuelController {
         enemyVelocitySign = 1;
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
+        enemyTicksSinceBrake = 0;
         myTicksSinceReversal = 0;
         myMoved = false;
         enemyOrbitHistory.clear();
@@ -784,6 +787,10 @@ public final class DuelController {
 
         double enemyAccel = DiaUtils.accel(enemyVel, prevEnemyVelocity);
         double myAccel = DiaUtils.accel(myVel, prevMyVelocity);
+
+        // GUN-62: scans since the enemy last slowed down.
+        if (enemyAccel < 0) enemyTicksSinceBrake = 0;
+        else enemyTicksSinceBrake++;
 
         // Counted in scans, which in a duel with a working lock are ticks.
         if (Math.abs(enemyVel - prevEnemyVelocity) > 0.5) enemyVchangeTime = 0;
@@ -988,6 +995,7 @@ public final class DuelController {
             .setDistanceLast20Ticks(eDl20)
             .setDistanceLast40Ticks(eDl40)
             .setTicksSinceReversal(enemyTicksSinceReversal)
+            .setTicksSinceBrake(enemyTicksSinceBrake)
             .setOrbitChanges40(enemyOrbitChanges40)
             .setTargetEnergy(e.energy())
             .setSourceEnergy(in.energy())
@@ -1722,6 +1730,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shotsSinceOurHit = 0;
+            gunController.ourBulletHit(e.power());
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
@@ -1830,6 +1839,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
+            gunController.ourBulletMissed(e.power());
         }
     }
 
@@ -1864,6 +1874,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
+            gunController.ourBulletMet(e.power());
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
         // No name: the event does not say whose bullet ours met, so the firing wave of that
@@ -2598,6 +2609,7 @@ public final class DuelController {
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
+        gunController.setSpan(c.on(Knob.GUN_SPAN, false));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);

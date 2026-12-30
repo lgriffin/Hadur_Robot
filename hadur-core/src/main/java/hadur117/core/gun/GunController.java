@@ -117,6 +117,7 @@ public class GunController {
 
     /** NG-2: a real shot left on this wave's fire tick. */
     public void recallShot(Wave w) {
+        if (spanOn) spanFor(w.botName).shot(w);
         if (!recallOn(w)) return;
         recallShots.add(w.fireRound * 100000L + w.fireTime);
     }
@@ -270,6 +271,63 @@ public class GunController {
      */
     public void setMainCap(int points) {
         this.mainCap = Math.max(0, points);
+    }
+
+    /** GUN-62: whether the span gun aims every duel shot. */
+    private boolean spanOn;
+    /** GUN-62: each opponent's span gun, made on its first wave while the switch is on. */
+    private final Map<String, SpanGun> spanGuns = new HashMap<>();
+    /** GUN-62: the bank the span guns are made from, read once. */
+    private SpanBank spanBank;
+    private int spanAims;
+
+    /**
+     * GUN-62: in a duel, every shot aims with the span gun ({@link SpanGun}), whatever the ratings say, and its
+     * memory learns from every gun wave from then on. Off as shipped; melee never reads it.
+     *
+     * @param on whether the span gun aims
+     */
+    public void setSpan(boolean on) {
+        this.spanOn = on && is1v1;
+    }
+
+    /** GUN-62: whether the span gun aims every duel shot. */
+    public boolean spanOn() {
+        return spanOn;
+    }
+
+    private SpanGun spanFor(String botName) {
+        return spanGuns.computeIfAbsent(botName, k -> {
+            if (spanBank == null) spanBank = SpanBank.parse(SpanBankText.LINES);
+            return new SpanGun(spanBank);
+        });
+    }
+
+    /**
+     * GUN-62: one of our bullets hit the enemy (a duel has one opponent, so no name is needed).
+     *
+     * @param power the bullet's power
+     */
+    public void ourBulletHit(double power) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletHit(power);
+    }
+
+    /**
+     * GUN-62: one of our bullets left the field without hitting.
+     *
+     * @param power the bullet's power
+     */
+    public void ourBulletMissed(double power) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMissed(power);
+    }
+
+    /**
+     * GUN-62: one of our bullets met one of the enemy's.
+     *
+     * @param power our bullet's power
+     */
+    public void ourBulletMet(double power) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMet(power);
     }
 
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
@@ -617,6 +675,15 @@ public class GunController {
     }
 
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
+        if (spanOn) {
+            SpanGun span = spanFor(w.botName);
+            double angle = span.aim(w, myNextLocation);
+            if (++spanAims % 100 == 0) {
+                int[] tally = span.tally();
+                gateLog.accept("SPAN," + span.lastSpace() + "," + spanAims + "," + span.size() + "," + tally[0] + "," + tally[1]);
+            }
+            return angle;
+        }
         if (staticGfMin > 0 && !(is1v1 && forceGun != null)) {
             double angle = staticGfAim(w);
             if (!Double.isNaN(angle)) return angle;
@@ -996,6 +1063,8 @@ public class GunController {
             scoreVirtualGuns(w, waveBreakStates);
             if (staticGfMin > 0) logStaticGf(w, waveBreakStates);
         }
+
+        if (spanOn) spanFor(w.botName).learn(w, w.preciseIntersection(waveBreakStates));
 
         logWaveData(w, waveBreakStates, views);
     }

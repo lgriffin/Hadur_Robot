@@ -650,6 +650,44 @@ public class Wave implements Cloneable {
     }
 
     /**
+     * GUN-62: scans since the target last slowed down (0 on the scan it braked), put on the gun's waves.
+     */
+    public long targetTicksSinceBrake;
+
+    /** GUN-62: sets {@link #targetTicksSinceBrake}. */
+    public Wave setTicksSinceBrake(long t) { this.targetTicksSinceBrake = t; return this; }
+
+    /**
+     * GUN-62: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
+     * the travel turned round, each a share of a quarter turn (0 to 1). {@link #wallFeatures()} gives the
+     * same for a square orbit of the source; this is for the heading the target really holds.
+     *
+     * @return {bend ahead, bend behind}; zeros with no field
+     */
+    public double[] headingSticks() {
+        if (battleField == null) return new double[2];
+        double ahead = effectiveHeading();
+        double behind = ahead + Math.PI;
+        double bendAhead = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, ahead, orbitDirection, 160.0) - ahead));
+        double bendBehind = Math.abs(Angles.normalRelativeAngle(
+            battleField.wallSmoothing(targetLocation, behind, -orbitDirection, 160.0) - behind));
+        return new double[] {Math.min(1.0, bendAhead / (Math.PI / 2.0)), Math.min(1.0, bendBehind / (Math.PI / 2.0))};
+    }
+
+    /**
+     * GUN-62: the angle from the line of fire to the field's centre as the source sees it, positive in
+     * the orbit direction, in [-pi, pi]: where the target stands against the source's mirror image.
+     *
+     * @return the angle, radians; 0 with no field
+     */
+    public double centreAngle() {
+        if (battleField == null) return 0.0;
+        double toCentre = Math.atan2(battleField.width / 2.0 - sourceLocation.x, battleField.height / 2.0 - sourceLocation.y);
+        return orbitDirection * Angles.normalRelativeAngle(toCentre - absBearing);
+    }
+
+    /**
      * The absolute firing angle, radians, of a guess factor on the classic scale: the
      * inverse of {@link #guessFactor(double)}.
      */
@@ -1101,6 +1139,7 @@ public class Wave implements Cloneable {
         w.targetDl20t = targetDl20t;
         w.targetDl40t = targetDl40t;
         w.targetTicksSinceReversal = targetTicksSinceReversal;
+        w.targetTicksSinceBrake = targetTicksSinceBrake;
         w.targetOrbitChanges40 = targetOrbitChanges40;
         w.targetEnergy = targetEnergy;
         w.sourceEnergy = sourceEnergy;
