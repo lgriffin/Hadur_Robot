@@ -135,6 +135,7 @@ public final class PathSearch {
         this.waves = searched;
         this.pricer = price;
         this.evaluated = 0;
+        memo.clear();
         this.bestChain = null;
         this.bestCost = Double.POSITIVE_INFINITY;
 
@@ -262,11 +263,38 @@ public final class PathSearch {
             }
             if (crossing.isEmpty()) continue;
             if (passed == null) passed = crossing.get(crossing.size() - 1).location;
-            total += pricer.price(w, crossing, start, passed);
+            total += memoPrice(w, crossing, start, passed);
             start = passed;
         }
         while (trail.size() > mark) trail.remove(trail.size() - 1);
         return total;
+    }
+
+    private final java.util.HashMap<Long, Double> memo = new java.util.HashMap<>();
+
+    /** The price of a crossing, remembered by where it starts and ends: leaves that share a prefix share it. */
+    private double memoPrice(int w, List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
+        RobotState a = crossing.get(0);
+        RobotState z = crossing.get(crossing.size() - 1);
+        long h = w;
+        h = h * 1000003L + q(a.location.x);
+        h = h * 1000003L + q(a.location.y);
+        h = h * 1000003L + q(z.location.x);
+        h = h * 1000003L + q(z.location.y);
+        h = h * 1000003L + crossing.size();
+        h = h * 1000003L + q(start.x);
+        h = h * 1000003L + q(start.y);
+        h = h * 1000003L + q(passed.x);
+        h = h * 1000003L + q(passed.y);
+        Double hit = memo.get(h);
+        if (hit != null) return hit;
+        double v = pricer.price(w, crossing, start, passed);
+        memo.put(h, v);
+        return v;
+    }
+
+    private static long q(double v) {
+        return Math.round(v * 4);
     }
 
     private boolean allGone(RobotState s) {
