@@ -827,6 +827,9 @@ public final class DuelController {
             ? (valueRace ? race.choose(in.energy(), e.energy(), e.distance() <= VALUE_CHANCE_RANGE ? gunController.lastHitChance() : Double.NaN,
                 lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
                 : race.choose(in.energy(), e.energy())) : Double.NaN;
+        // POW-39: with pow.score the shot's power is the one that leaves us the largest expected share of the battle's
+        // score, in place of the gun's choice and the race; the rules below apply to it as they do to the race.
+        if (scorePower && enemiesTotal <= 1) racePick = scorePick.choose(in.energy(), e.energy(), e.distance(), in.gunCoolingRate());
         boolean raceOn = !Double.isNaN(racePick);
         // POW-36: holding fire, at most 40 ticks in a row.
         raceHold = valueRace && valueHold && raceOn && race.holds() && raceHoldTicks < RACE_HOLD_MAX;
@@ -1405,6 +1408,10 @@ public final class DuelController {
     private boolean racePower;
     /** POW-36: the race picks each duel shot's power from the gun's own hit chance for it (pow.value). */
     private boolean valuePower;
+    /** POW-39: whether the score-share model picks every duel shot's power ({@code pow.score}). */
+    private boolean scorePower;
+    /** POW-39: the model and its counts. */
+    private final hadur117.core.policy.ScorePower scorePick = new hadur117.core.policy.ScorePower();
     /** POW-36: pow.value-hold; the race may hold a shot. */
     private boolean valueHold;
     /** POW-37: the raise on a planned power in 0.5 to 2.0 (0 when no config line sets pow.lift). */
@@ -1973,6 +1980,7 @@ public final class DuelController {
      */
     public void roundEnded(long tick, boolean won) {
         lastRoundWon = won;
+        scorePick.roundEnded(won);
         stats.targetDistance = distance.controllerTarget();
         stats.shadowedWaves = moveController.shadowedWaves();
         stats.flavourStep = flavour.step().ordinal();
@@ -2447,6 +2455,7 @@ public final class DuelController {
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
         valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
+        scorePower = c.on(Knob.POW_SCORE, false);
         valueHold = c.on(Knob.POW_VALUE_HOLD, VALUE_HOLD_DEFAULT);
         powerLift = c.get(Knob.POW_LIFT, 0);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
@@ -2933,6 +2942,7 @@ public final class DuelController {
         ourRates.clear();
         theirRates.clear();
         race.clear();
+        scorePick.clear();
         leadVerdict = false;
         leadApplied = false;
         matchWon = false;
@@ -3523,6 +3533,7 @@ public final class DuelController {
     private void countOurs(double power, boolean hit) {
         ourRates.record(power, hit);
         race.ours(power, hit);
+        scorePick.ours(power, hit);
         int c = BattleHitRates.classOf(power);
         stats.ourShotsByClass[c]++;
         if (hit) stats.ourHitsByClass[c]++;
@@ -3532,6 +3543,7 @@ public final class DuelController {
     private void countTheirs(double power, boolean hit) {
         theirRates.record(power, hit);
         race.theirs(power, hit);
+        scorePick.theirs(power, hit);
         int c = BattleHitRates.classOf(power);
         stats.theirShotsByClass[c]++;
         if (hit) stats.theirHitsByClass[c]++;
