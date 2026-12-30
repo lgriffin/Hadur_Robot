@@ -37,7 +37,7 @@ class PcCrowdBankPlanTest {
         for (String a : BANK_ARMS) {
             assertTrue(arms.contains("\n" + a + " | hadur117.Hadur 3.27.3" + a + " | bisect/hadur117.Hadur_3.27.3" + a + ".jar"), "arm " + a);
         }
-        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master alone");
+        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar", "aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master and its copy: a multi-arm run needs two arms");
 
         // prep: the switch and the bank's marks are on master, our bank is built by its line, the others by a swapped bank.
         assertTrue(queue.contains("grep -q \"MOV_ENGINE\" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java"), "prep needs the switch on master");
