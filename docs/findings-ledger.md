@@ -2242,6 +2242,7 @@ each shot-power class, so it is our path, not what the enemy fires.
   last reversal, +2.2 when nearly stopped, +1.2 at 500 px and over, about 0 within 40 px of a wall. No one situation holds
   more than about a third of the excess hits. The release stands within 40 px of a wall for 13.9k shots v 5.3k
   (a correlate, see C1).
+- Learner-aware read (logs only): a feature-free test gun on our last 3-20 crossings puts release below the removal copies on all three robots; guns on state do not. Lowering that gun's hit rate with a price (row below) did not lower the real enemy's, so it does not carry real hits.
 - Our hit rate by wall distance (removal): 10.3% at 20-40 px, 11.2-12.1% at 40-120 px, 10.0-10.8% past 140 px.
 
 **Levers tried** (hits taken per shot at 300 px and over, mean of Shadow, Mirage, Tomcat; 24 battles an arm, seeds from
@@ -2251,17 +2252,18 @@ each shot-power class, so it is our path, not what the enemy fires.
 |---|---|---|---|
 | Path search (3 drives, depth 3, 2 waves, price memo), shipped views | branch, 30 Dec | 11.0 | level with removal; closed as built |
 | Search with a danger blend (density + state regression + visit density) | branch, 30 Dec | 2 seeds of 35 rounds on Shadow: share 32-45% v 53-68% for removal | closed, code dropped |
-| Simple-aim price (end points of a straight or circular extension cost more, from 200 px up), weight 2 / 5, on search and on the plain path | branch, 30 Dec | 10.9 / 11.0 on search; 10.9 / 11.1 on plain (the plain 3-option path is not steered by a multiplying price, see the mid-band row) | closed on search; price did not move the path on plain |
 | mov.dist 450 / 600 | 30 Dec | 11.7 / 10.9 | closed (also C1) |
 | mov.wall-stick 120 / 200 | 30 Dec | 11.3 / 10.9 | closed (also C1) |
 | mov.close-cost 3.5 | 30 Dec | 11.0 | closed |
 | mov.flip-bias 0.7 / 1.5 | 30 Dec | 11.5 / 21.5 (collapse, share 0.3) | closed |
 | mov.cruise 1.5 (stop costs more) | 30 Dec | 11.2 | closed |
-| Random pick among search chains within 5% / 15% of the best cost | branch, 30 Dec | 11.0 / 11.0 v search control 11.1 | closed |
-| Mid-band price (end points 40-140 px off a wall cost x1.3 / x1.6) | branch, 30 Dec | 10.8 / 11.0 v removal 10.9; share of ticks in the band 0.641 v 0.645: the price did not move the plain path | not tested (price did not move the path); a multiplying price cancels across the 3 options |
-| Recent-crossing price (end point costs x(1 + w x share of the last 8 crossing guess factors within 0.1), from 200 px up), plain path, w 0.5 / 1 / 2 / 4, memory 4 and 8 | branch, 30 Dec | 11.0 / 10.8 / 10.9 / 10.8 / 10.95 v removal 11.07; the short-memory test gun's hit rate 10.4-11.0 v 10.5-10.8 | not tested (price did not move the path) |
-| Same on the search, w 1 / 2 / 4 / 8 | branch, 30 Dec | real hits 11.1 / 10.9 / 11.3 / 10.9 v search copy 10.7; short-memory test gun 10.2-10.7 at w 4 v 10.6-10.7: repetition falls a little, hits do not follow; a read of 336 real battles on 14 other robots finds real shots on our last 3-10 crossings at 1.02x chance | closed: the repetition link is not what real guns use |
+| Simple-aim price on the search (end points of a straight or circular extension cost more, from 200 px up), weight 2 / 5 | branch, 30 Dec, jars rebuilt after committing | 12.5 / 14.9 v search control 10.8; share 0.59 / 0.47 v 0.71 | harmful, closed (steering off the simple guns' aims walks into the heads-on shots) |
+| Random pick among search chains within 5% / 15% of the best cost | same | 11.0 / 11.2 v 10.8; first three rounds 10.9 / 11.0 v 10.4 | level, closed |
+| Recent-crossing price on the search (x(1 + w x share of the last 8 crossing guess factors within 0.1), from 200 px up), w 2 / 6 | same | the short-memory test gun's hit rate falls from 10.9 to 7.9 / 7.2 (below release's 8.7-10.4), real hits 11.3 / 11.9 v 10.8; share 0.68 / 0.65 | repetition moved, hits did not follow: the link was a correlation of the test gun only (also: real shots sit at 1.02x chance on our last crossings); closed |
+| Wall-band price on the search: added price (or bonus) 0.05 x damage / time to impact for end points off the 20-60 px band | same | wall mean 71.0 -> 68.4 / 68.7 px, share of ticks in 20-60 px 0.45 -> 0.48; hits 10.8 / 11.0 v 10.8 (first three rounds 11.1 / 11.1 v 10.4) | moved the wall mean only a little; no change in hits |
+| Mid-band price on the search (end points 40-140 px off a wall cost x1.6) | same | wall mean 66.8 px, share in 20-60 px 0.50; hits 11.4 v 10.8 | moved the wall mean, hits did not fall (slightly higher); wall distance is not the cause here (also C1) |
+| Plain-path versions of the simple-aim, mid-band and recent-crossing prices | earlier 30 Dec runs | those jars were built before the code was committed and ran as plain removal | void, not tested; a multiplying price also cannot steer the plain 3-option path |
 
 **Status.** Open: a 1 point gap that no one-change path lever moves on these three robots.
 
-**Next untried design.** None from the path levers above. The learner-aware read found only a short-memory, feature-free test gun separating release from removal (8 seeds, 3 robots, 10 settings tried), and real shots do not sit on our recent crossings, so it is a property of the test gun, not of the enemy's.
+**Next untried design.** Planning further ahead (chains priced over more waves) and the share of hits at points we knew were dangerous but could not avoid.
