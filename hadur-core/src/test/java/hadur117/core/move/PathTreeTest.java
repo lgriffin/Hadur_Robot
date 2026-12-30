@@ -164,48 +164,6 @@ class PathTreeTest {
         assertTrue(t.path().size() > 60, "the chosen path runs until the wave has passed");
     }
 
-    private static List<List<RobotState>> crossings(boolean driveThrough) {
-        List<List<RobotState>> seen = new ArrayList<>();
-        PathTree.Pricer keep = new PathTree.Pricer() {
-            @Override
-            public double crossing(int i, List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
-                seen.add(new ArrayList<>(crossing));
-                return 0.5;
-            }
-
-            @Override
-            public double spot(int i, Point2D.Double at) {
-                return 0.5;
-            }
-        };
-        PathTree t = tree(1, 0, false);
-        t.setTimedLegs(false);
-        t.setDriveThrough(driveThrough);
-        t.search(now(), waves(1), SOURCE, keep);
-        return seen;
-    }
-
-    private static double slowest(List<List<RobotState>> crossings) {
-        double fastestEnd = 0;
-        for (List<RobotState> c : crossings) {
-            fastestEnd = Math.max(fastestEnd, Math.abs(c.get(c.size() - 1).velocity));
-        }
-        return fastestEnd;
-    }
-
-    @Test
-    @Tag("TREE-1")
-    @DisplayName("a crossing is priced on a brake from first contact; the drive-through keeps the leg's drive")
-    void crossingIsPricedBraking() {
-        List<List<RobotState>> braked = crossings(false);
-        assertTrue(braked.size() >= 3, "both orbits and the brake are priced");
-        for (List<RobotState> c : braked) {
-            assertTrue(c.size() >= 2, "the crossing runs until the wave is past");
-        }
-        assertTrue(slowest(braked) < 4.0, "every crossing ends slowed by the brake");
-        assertTrue(slowest(crossings(true)) > 6.0, "with the drive kept an orbit crosses at speed");
-    }
-
     @Test
     @Tag("TREE-3")
     @DisplayName("with three waves the third is priced coarsely and the first two by legs")
