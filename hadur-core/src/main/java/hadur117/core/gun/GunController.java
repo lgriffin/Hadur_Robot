@@ -316,6 +316,21 @@ public class GunController {
     private double spanLean = 1.0;
     /** GUN-64: 0 for the sum of hit and saving; above 0 the hit chance is divided by the danger left to this power. */
     private double spanTrade;
+    /** GUN-64: what the saving counts for at an even battle; the lean scales it as its square. */
+    private double spanSaving = 1.0;
+
+    /**
+     * GUN-64: sets what the damage a shot's cover saves counts for against the damage its hit would do, at
+     * an even battle. In the sum the saving is multiplied by this and by the square of the lean, so cover
+     * is bought at a real loss of hit chance when their gun out-threatens ours and hardly at all when ours
+     * does.
+     *
+     * @param weight the weight, 1 for damage against damage
+     */
+    public void setSpanSaving(double weight) {
+        this.spanSaving = weight > 0 ? weight : 1.0;
+    }
+
     /** GUN-64: the least share of the gun's own chance a candidate must keep to be fired for its cover (0: any). */
     private double spanKeep;
 
@@ -359,7 +374,7 @@ public class GunController {
 
     /** GUN-64: a candidate's value: {@code hit} is its chance times the damage, {@code saved} what its shadows save of {@code all}. */
     private double spanValue(double hit, double saved, double all) {
-        if (!(spanTrade > 0)) return hit + spanLean * saved;
+        if (!(spanTrade > 0)) return hit + spanSaving * spanLean * spanLean * saved;
         double left = all > 0 ? Math.max(0, 1 - saved / all) : 1;
         return hit / Math.pow(SPAN_LEFT_FLOOR + left, spanTrade * spanLean);
     }

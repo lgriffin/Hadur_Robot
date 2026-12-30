@@ -31,6 +31,19 @@ final class ShadowAvoidance implements ShadowValue {
     private final double fieldWidth;
     private final double fieldHeight;
     private final List<PlanInterval> plan = new ArrayList<>();
+    /** GUN-64: the intervals of the plan past its nearest wave, whose crossing is less sure. */
+    private final java.util.Set<PlanInterval> later = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private double laterWeight = 1.0;
+
+    /**
+     * GUN-64: sets what the saving on a wave past the plan's nearest counts for: the plan is driven as
+     * published about nine times in ten on the nearest wave and about half the time on the next.
+     *
+     * @param weight a share in (0, 1]; 1 (the default) counts every wave in full
+     */
+    void setLaterWeight(double weight) {
+        this.laterWeight = weight > 0 && weight <= 1 ? weight : 1.0;
+    }
     private Point2D.Double source = new Point2D.Double();
     private long fireTime;
     /** GUN-37: how many covering angles each published interval offers (0: none). */
@@ -60,10 +73,15 @@ final class ShadowAvoidance implements ShadowValue {
         plan.clear();
         this.source = from;
         this.fireTime = now + 1;
+        later.clear();
+        boolean first = true;
         for (PlanInterval p : published) {
+            boolean nearest = first;
+            first = false;
             // The wave's front has passed us: nothing of ours can meet it any more.
             if (p.wave.distanceTraveled(fireTime) > p.wave.sourceLocation.distance(from) + 18) continue;
             plan.add(p);
+            if (!nearest) later.add(p);
         }
         return this;
     }
@@ -234,8 +252,8 @@ final class ShadowAvoidance implements ShadowValue {
     }
 
     /** The damage the enemy bullet would do us if the whole interval were its aim, with its chance. */
-    private static double weight(PlanInterval p) {
+    private double weight(PlanInterval p) {
         double damage = Rules.getBulletDamage(p.wave.bulletPower());
-        return p.danger * damage * (p.wave.uncertain ? 0.5 : 1.0);
+        return p.danger * damage * (p.wave.uncertain ? 0.5 : 1.0) * (later.contains(p) ? laterWeight : 1.0);
     }
 }

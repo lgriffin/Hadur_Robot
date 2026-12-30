@@ -2653,6 +2653,8 @@ public final class DuelController {
         gunController.setSpanCover(spanCover > 0);
         // MATCH-2 drops the shadow aim once the guns favour us; the span gun's cover leans on the hit instead.
         spanCoverOn = spanCover > 0 && gunController.spanOn();
+        shadowAvoidance.setLaterWeight(spanCoverOn ? 0.5 : 1.0);
+        gunController.setSpanSaving(c.get(Knob.GUN_SPAN_SAVE, 1.0));
         gunController.setSpanTrade(c.get(Knob.GUN_SPAN_TRADE, 0.0));
         gunController.setSpanKeep(c.get(Knob.GUN_SPAN_KEEP, 0.0));
         if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
