@@ -178,7 +178,7 @@ public class SurfMover {
     /** CROWD-12: 0 off; 1 adds spot legs with a drawn arrival; 2 adds them with the arrival always a stop. */
     private int spot;
     /** CROWD-12: the draw of a spot leg's arrival. */
-    private java.util.Random spotRandom = new java.util.Random();
+    private java.util.Random spotRandom = new java.util.Random(0x5107L);
     /** CROWD-12: the spot leg being rated by {@link #checkDanger} on the first wave, or null. */
     private SpotLeg spotRating;
     /** CROWD-12: the spot leg driven last tick, re-offered while its wave is surfed; null when an option was driven. */
@@ -895,7 +895,7 @@ public class SurfMover {
         // CROWD-12: the spot legs, rated beside the three options; one is driven only when it is the cheapest of all.
         SpotLeg spotLeg = spot > 0 && moveCtrl.crowdBullets() >= 0
             ? bestSpotLeg(myState, moveCtrl, surfWave, wavesToSurf, goingClockwise,
-                surfOptionDangers.getOrDefault(pick, 0.0))
+                surfOptionRaw.getOrDefault(pick, 0.0))
             : null;
         spotKept = spotLeg;
 
@@ -975,8 +975,9 @@ public class SurfMover {
 
     /** CROWD-12: how many ticks short of the place a leg that is to stop there starts to brake. */
     private static final int SPOT_BRAKE_LEAD = 2;
-    /** CROWD-12: the ticks lost by braking from full speed and getting back to it. */
-    private static final double SPOT_RESTART_LOSS = 6.0;
+    /** CROWD-12: the ticks lost getting from a standstill to full speed, and those lost braking to one from full speed. */
+    private static final double SPOT_START_LOSS = 3.5;
+    private static final double SPOT_BRAKE_LOSS = 2.5;
 
     /**
      * CROWD-12: rates the spot legs on the first wave and returns the cheapest when it is cheaper than
@@ -1021,13 +1022,13 @@ public class SurfMover {
     private SpotLeg makeSpotLeg(RobotState myState, MoveController moveCtrl, Wave surfWave, SurfOption side) {
         Point2D.Double dest = surfOptionDestinations.get(side);
         if (dest == null) return null;
-        // The orbit's places until the wave reaches our centre, and what a body at each would hold.
+        // The orbit's places until the wave's front reaches us, and what a body at each would hold.
         RobotState at = myState;
         int best = -1;
         int count = 0;
         double least = Double.POSITIVE_INFINITY;
         long bestTime = myState.time;
-        while (count < 200 && surfWave.checkWavePosition(at, true) == Wave.WavePosition.MIDAIR) {
+        while (count < 200 && surfWave.checkWavePosition(at) == Wave.WavePosition.MIDAIR) {
             double distance = Math.max(1.0, surfWave.sourceLocation.distance(at.location));
             double held = moveCtrl.getDangerScore(surfWave, new Wave.Intersection(
                 DiaUtils.absoluteBearing(surfWave.sourceLocation, at.location), Math.atan(26.0 / distance)), 0);
@@ -1047,7 +1048,7 @@ public class SurfMover {
         }
         // Still moving when the wave comes: wait, then run, when there is time to get back to speed;
         // otherwise one lower limit all the way.
-        double wait = (arrival - bestTime) - SPOT_RESTART_LOSS * Math.abs(myState.velocity) / Rules.MAX_VELOCITY;
+        double wait = (arrival - bestTime) - SPOT_START_LOSS - SPOT_BRAKE_LOSS * Math.abs(myState.velocity) / Rules.MAX_VELOCITY;
         if (wait >= 1.0) {
             return new SpotLeg(side, 0.0, Rules.MAX_VELOCITY, myState.time + Math.round(wait), surfWave);
         }
@@ -1243,10 +1244,11 @@ public class SurfMover {
             }
             if (!waveHit && surfWave.checkWavePosition(predicted,
                     Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
-                double crossVelocity = driveThrough ? maxVelocity : 0;
                 RobotState ds = predicted;
                 do {
                     dangerStates.add(ds);
+                    // CROWD-12: a spot leg's drive-through keeps the leg's own limit for the tick.
+                    double crossVelocity = !driveThrough ? 0 : leg == null ? maxVelocity : leg.limit(ds.time);
                     ds = predictSurfLocation(ds, surfDest, capAt(ds.time, crossVelocity), smoothOption);
                 } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
                 waveHit = true;
