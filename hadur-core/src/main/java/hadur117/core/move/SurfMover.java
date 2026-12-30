@@ -585,6 +585,8 @@ public class SurfMover {
     private PathSearch.Drive searchLast;
     private int startPriorRounds;
     private java.util.function.Consumer<String> probeSink;
+    private Wave lastProbeWave;
+    private static final int PROBE_TICKS = 30;
 
     /** TRACE-2: where the search's plan-v-views lines go, or null (off). */
     public void setProbeSink(java.util.function.Consumer<String> sink) {
@@ -651,9 +653,12 @@ public class SurfMover {
         Wave first = ws.get(0);
         long toImpact = Math.round((myState.location.distance(first.sourceLocation)
             - first.distanceTraveled(myState.time)) / first.bulletSpeed());
-        boolean probing = probeSink != null && toImpact >= 1 && toImpact <= 3;
+        boolean probing = probeSink != null && toImpact >= 3 && toImpact <= PROBE_TICKS && toImpact % 3 == 0;
         if (probing) {
-            moveCtrl.probeReset();
+            if (first != lastProbeWave) {
+                moveCtrl.probeReset();
+                lastProbeWave = first;
+            }
             search.setProbe((i, crossing, start, passed) -> {
                 Wave.Intersection x = first.preciseIntersection(crossing);
                 return x == null ? Double.NaN : moveCtrl.probeScore(first, x);
