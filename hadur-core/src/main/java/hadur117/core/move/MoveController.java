@@ -297,6 +297,32 @@ public class MoveController {
     }
 
     /** DODGE-2: sets the dodger the surf asks for each wave's danger; null turns it off. */
+    /** TRACE-1: where each crossing's rating goes, or null (off). */
+    private java.util.function.Consumer<String> crossTrace;
+
+    /**
+     * TRACE-1: logs, for every firing wave that passes us, the shipped views' own rating of where we actually crossed
+     * (before the wave is learned) and how much data stood behind it. Measurement only.
+     *
+     * @param sink where the lines go, or null for off
+     */
+    public void setCrossTrace(java.util.function.Consumer<String> sink) {
+        crossTrace = sink;
+    }
+
+    private static final int TRACE_INDEX = 9;
+
+    private void traceCrossing(Wave w, Wave.Intersection x) {
+        double[] parts = new double[2 * views.size() + 1];
+        double score = getDangerScore(w, x, TRACE_INDEX, parts);
+        double scan = 0;
+        for (int i = 0; i < views.size(); i++) scan += parts[views.size() + i];
+        cacheOwners.remove(TRACE_INDEX);
+        for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(TRACE_INDEX);
+        crossTrace.accept(String.format(java.util.Locale.ROOT, "XRT,%d,%.5f,%.4f,%d,%.1f,%.3f",
+            w.fireTime, score, scan, Double.isNaN(parts[2 * views.size()]) ? 0 : 1, w.targetDistance, w.bulletPower()));
+    }
+
     /** SEARCH-2: the blended danger the path search prices with, or null (the views price). */
     private DangerBlend blend;
 
@@ -1115,6 +1141,7 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
+        if (crossTrace != null && !w.bulletHitBullet) traceCrossing(w, intersection);
         if (blend != null && !w.bulletHitBullet) blend.learn(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
