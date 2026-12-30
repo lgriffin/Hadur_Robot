@@ -59,6 +59,16 @@ public final class PathSearch {
             this.side = side;
             this.speed = speed;
         }
+
+        /** @return the speed cap this drive orders, px a tick */
+        public double speed() {
+            return speed;
+        }
+
+        /** @return +1 clockwise, -1 counter-clockwise, 0 for a brake */
+        public int side() {
+            return side;
+        }
     }
 
     /** The most ticks the last drive is run on past the chain to let the waves pass. */
