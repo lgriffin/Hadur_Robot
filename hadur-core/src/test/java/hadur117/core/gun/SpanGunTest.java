@@ -199,10 +199,10 @@ class SpanGunTest {
     void switchGatesTheGun() {
         GunController off = new GunController(GunOpeningTest.FIELD, 1);
         GunController on = new GunController(GunOpeningTest.FIELD, 1);
-        on.setSpan(true);
+        on.setSpan(1);
         assertTrue(on.spanOn() && !off.spanOn());
         GunController melee = new GunController(GunOpeningTest.FIELD, 3);
-        melee.setSpan(true);
+        melee.setSpan(1);
         assertTrue(!melee.spanOn(), "duels only");
 
         List<String> log = new ArrayList<>();
@@ -224,5 +224,17 @@ class SpanGunTest {
                 "the target stood still, so the spans sit on the line");
         }
         assertTrue(log.stream().anyMatch(l -> l.startsWith("SPAN,")), "the SPAN line is written every hundredth aim");
+    }
+
+    @Test
+    @Tag("GUN-62")
+    @DisplayName("the plain bank is one space with every reading at one weight and no second space to pick")
+    void plainBankHasNoFittedNumber() {
+        SpanBank bank = SpanBank.parse(SpanBankText.EVEN_LINES);
+        assertEquals(List.of("even"), new ArrayList<>(bank.names()));
+        assertTrue(bank.pickName() == null && !bank.picks(0, 100));
+        for (String line : SpanBankText.EVEN_LINES.split("\n")) {
+            if (line.startsWith("use ")) assertTrue(line.endsWith(" 1 0 1"), line);
+        }
     }
 }

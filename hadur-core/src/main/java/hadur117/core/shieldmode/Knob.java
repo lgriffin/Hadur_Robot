@@ -266,7 +266,7 @@ public enum Knob {
     /** GUN-61: the most points the main gun's view keeps, the oldest dropped first (0 unless set: the default 50,000). */
     GUN_CAP("gun.cap", 0, 50000, true),
     /** GUN-62: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
-    GUN_SPAN("gun.span", 0, 1, true),
+    GUN_SPAN("gun.span", 0, 2, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

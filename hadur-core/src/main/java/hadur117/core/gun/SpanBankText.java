@@ -100,4 +100,20 @@ final class SpanBankText {
         "net dodger 1 -0.5138569 -0.07101199 -0.099816404 0.3972919 0.49640638 -0.20059754 0.0953856 -1.086742 0.11637895 0.007263158 0.50622153 -0.20647274 -0.16053091 0.289929 -0.37110072 -0.71374124 0.39356866",
         "net dodger 1 -0.2281311 -0.46019837 0.1616849 0.23192707 0.30502823 0.11488136 0.33596548 -0.2748382 0.13724723 0.5396786 0.31009382 -0.009367908 -0.014475255 -0.14162497 -0.9506163 0.06337443 -0.45575115",
         "pick dodger below 0.12 early 50 wide 1.282 narrow 0.842");
+
+    /**
+     * A bank with no fitted number in it, for telling what the gun's own design gives: one space over the
+     * readings our main gun also keys on, each at the same weight and unbent.
+     */
+    static final String EVEN_LINES = String.join("\n",
+        "space even falloff -4.0 near 5 100 per 10.0 cap 50000",
+        "use even virtuality 1 0 1",
+        "use even flight 1 0 1",
+        "use even accel 1 0 1",
+        "use even speed 1 0 1",
+        "use even advance 1 0 1",
+        "use even sinceTurn 1 0 1",
+        "use even moved20 1 0 1",
+        "use even reachAhead 1 0 1",
+        "use even reachBehind 1 0 1");
 }
