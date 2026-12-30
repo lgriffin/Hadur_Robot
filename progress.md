@@ -1,12 +1,12 @@
 # Queue pc-yield-close: progress
 
-Updated 2026-12-30 00:47:58 PC time (00:47 UTC), runner pid 56560.
+Updated 2026-12-30 01:03:08 PC time (01:03 UTC), runner pid 56560.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
-- `screen` running
-- `select` pending
-- `scan` pending
+- `screen` done, exit 0 in 49 min
+- `select` done, exit 0 in 0 min
+- `scan` running
 - `read` pending
 - `pr` pending
 
@@ -36,30 +36,51 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**2226 of 2416 battles** (92%), 0 failed. Running 45 min, 2940 battles/h, about 4 min left (ends ~00:51 PC time). Last battle 0 min ago.
-Skipped turns a battle: 22.5 overall, first 100 21.4, last 100 22.4; engine disables 246.
+**2416 of 2416 battles** (100%), 0 failed. Running 49 min, 2918 battles/h, about 0 min left (ends ~00:52 PC time). Last battle 0 min ago.
+Skipped turns a battle: 22.5 overall, first 100 21.4, last 100 21.4; engine disables 267.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 1113 | 0 | 96.63 | - | - | - | 22.1 |
-| ln | 1113 | 0 | 96.41 | -0.22 (151 robots) | ±0.30 | -0.67 .. +0.24 | 22.8 |
+| c | 1208 | 0 | 96.68 | - | - | - | 22.0 |
+| ln | 1208 | 0 | 96.39 | -0.29 (151 robots) | ±0.28 | -0.72 .. +0.14 | 23.0 |
 
 APS = mean difference over the robots read x 151 panel robots / 151 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 2226 |
+| `fails 30` | halt | ok | 0 failed of 2416 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms ln` | halt | ok | 16.9 a battle over the last 24 (first 24: 24.2) |
+| `skips 60 over 24 arms ln` | halt | ok | 24.8 a battle over the last 24 (first 24: 24.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 190 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### scan
+
+**630 of 1368 battles** (46%), 0 failed. Running 11 min, 3398 battles/h, about 13 min left (ends ~01:16 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.6 overall, first 100 15.9, last 100 15.7; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 210 | 0 | 94.96 | - | - | - | 15.7 |
+| aa | 209 | 0 | 95.18 | +0.14 (19 robots) | ±0.22 | -0.20 .. +0.48 | 15.5 |
+| ln | 211 | 0 | 95.46 | +0.24 (19 robots) | ±0.28 | -0.19 .. +0.67 | 15.6 |
+
+APS = mean difference over the robots read x 19 panel robots / 31 pairings.
+A/A: aa - c +0.23 pts over 19 robots; 1% band ±0.81 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 630 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms ln` | halt | ok | 15.5 a battle over the last 24 (first 24: 16.4) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 738 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-23:47:19 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-23:47:19 start prep
 23:47:22 progress pushed to origin claude/pc-yield-close-progress (every 15 min)
 23:49:24 prep exit=0 in 124 s
 23:49:24 start livematch
@@ -69,4 +90,10 @@ Stopping now would leave 190 battles unrun (about 4 min); every battle already f
 00:03:15 start screen
 00:03:15 watching screen: 4 stop rule(s)
 00:20:39 progress screen: 884/2416 (37%) battles, 3049/h, ETA 30 min, 0 failed, skips 22.6/battle (last 100), ln -0.14
+00:51:00 progress screen: 2385/2416 (99%) battles, 2968/h, ETA 1 min, 0 failed, skips 23.0/battle (last 100), ln -0.27
+00:52:00 screen exit=0 in 2924 s
+00:52:00 start select
+00:52:00 select exit=0 in 0 s
+00:52:00 start scan
+00:52:00 watching scan: 4 stop rule(s)
 ```
