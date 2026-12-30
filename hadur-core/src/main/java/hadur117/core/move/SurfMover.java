@@ -1667,7 +1667,9 @@ public class SurfMover {
 
     /** CROWD-11: whether plans are priced whole this tick. */
     private boolean wholeOn(MoveController moveCtrl) {
-        return whole && wholeEnemy != null && moveCtrl.crowdBullets() >= 0;
+        // The three-option surf only: the committed-plan and go-to surfs keep their own prices.
+        return whole && wholeEnemy != null && moveCtrl.crowdBullets() >= 0 && (planMode & PLAN_ON) == 0
+            && mode != Mode.GO_TO;
     }
 
     /** One tick of {@code candidate}'s drive from {@code state}. */

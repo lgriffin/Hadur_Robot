@@ -351,7 +351,8 @@ abstract class CrowdMember {
                     if (next == Long.MIN_VALUE) break;
                     before = next;
                     double across = 0;
-                    for (long t = next + 1; t <= next + flight && t < total; t++) across += at(t);
+                    // No further than the wave's own tick: what it says must not change as more ticks are filed.
+                    for (long t = next + 1; t <= next + flight && t <= end; t++) across += at(t);
                     double gf = crowd.guessFactor(w, state.absBearing + across / distance);
                     // Whole parts only: a long run at the head of the list counts, the tail hardly.
                     out[crowd.bins().bin(gf)] += length / (spoken + 1);
