@@ -185,6 +185,8 @@ public enum Knob {
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
     MOV_ENGINE("mov.engine", 0, 1, true),
+    /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
+    MOV_WHOLE("mov.whole", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
@@ -275,6 +277,8 @@ public enum Knob {
     MOV_COLONY("mov.colony", 0.0, 1.0, false),
     /** COLONY-9: with {@code mov.colony}, 1 holds the watch's share at its most from the first wave, the ablation of the earned share (0 unless set: earned). */
     MOV_COLONY_FIXED("mov.colony-fixed", 0, 1, true),
+    /** COLONY-11 to COLONY-13: in a duel, 1 hands the surf's gear, preference field and speed band (`mov.gear`, `mov.mix`, `mov.flutter`) to a herd of driving habits selected inside the battle on their shots' outcomes; 2 draws the same twelve habits evenly with no selection and no births, the control that tells selection from variety (0 unless set: off). */
+    MOV_HERD("mov.herd", 0, 2, true),
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 2, true),

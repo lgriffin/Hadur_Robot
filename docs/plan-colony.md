@@ -1,7 +1,7 @@
 # The colony: a gun and a danger source that breed inside the battle
 
 Status: step 1 built (COLONY-1 to COLONY-10), off by default. Written 2026-12-30. No APS is credited to it;
-the first read is in section 7 and in the ledger (C6, C7). The card that judges it is `pc-colony` (BENCH-656).
+the first read is in section 7 and in the ledger (C6, C7). The card that judges it is `pc-colony` (BENCH-658).
 
 ## 1. What it is
 
@@ -223,3 +223,19 @@ battles, as in GP-Robocode). A search of the RoboWiki and of the published paper
 that breeds its predictors inside one battle. That is a search result, not proof. The RoboWiki's own
 expectation is the opposite of this design's: weights tuned offline over thousands of battles should beat
 anything fitted to one opponent in 35 rounds. The card tests that.
+
+## 11. The herd: driving habits selected inside the battle (COLONY-11 to COLONY-13)
+
+`mov.herd=1`, off by default. Twelve habits, each a setting of three things the three-option surf already
+has: a second cruise speed, a per-wave preference field and a speed band. The shipped drive, all three off,
+is always one of the twelve. A habit is in force from one enemy shot to the next and answers for the shot
+that ends its turn, because the genes are about the state we are in when their gun fires. A shot's cost is
+the real outcome mixed with the watch's chance for the range we crossed at, the watch counting for as much
+as its evidence has earned; wealth falls with cost, turns are drawn by wealth, and each round the two
+poorest tried habits give way to children of richer ones.
+
+First read (ledger C7, 30 Dec): level. Hits taken per 100 bullets, v master / v copy: the herd alone +0.43
+/ +0.20, with the watch +0.16 / -0.07, on ten pairs each. The richest habit differs in nearly every battle,
+so within one battle the herd is picking noise: a habit answers for a few hundred shots and a few dozen
+hits. These three genes are not where the hits are on these five robots. What is left to try is in the
+ledger row: genes the surf does not have yet, and a herd kept across battles.
