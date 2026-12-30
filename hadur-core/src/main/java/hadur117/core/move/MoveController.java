@@ -154,7 +154,32 @@ public class MoveController {
 
     /** SKEY-2: the kernel width {@code view} uses: the key's width on a keyed view, else the bare bandwidth. */
     private double viewBandwidth(KnnView<TimestampedGuessFactor> view, double bandwidth) {
-        return keyed(view) ? bandwidth * keyWidth : bandwidth;
+        return (keyed(view) ? bandwidth * keyWidth : bandwidth) * kernelScale;
+    }
+
+    /** SURF-3: whether the neighbour counts have been scaled (once a battle). */
+    private boolean neighboursScaled;
+
+    /** SURF-2: the multiplier on every view's kernel width; 1 is off. */
+    private double kernelScale = 1.0;
+
+    /** SURF-2: widen (over 1) or narrow (under 1) every danger view's kernel. */
+    public void setKernelScale(double scale) {
+        this.kernelScale = scale > 0 ? scale : 1.0;
+    }
+
+    /**
+     * SURF-3: scale the neighbour count of every view that averages more than one: its cap by {@code m} and
+     * its points per neighbour by {@code 1/m}, so a search returns about {@code m} times as many. Call once, at set-up.
+     */
+    public void scaleNeighbours(double m) {
+        if (!(m > 0) || m == 1.0 || neighboursScaled) return;
+        neighboursScaled = true;
+        for (KnnView<TimestampedGuessFactor> v : views) {
+            if (v.kSize <= 1) continue;
+            v.kSize = Math.max(2, (int) Math.round(v.kSize * m));
+            v.kDivisor = Math.max(1, (int) Math.round(v.kDivisor / m));
+        }
     }
 
     /** SKEY-2: the kernel width's multiplier now in force (1 with no surf key). */

@@ -172,6 +172,14 @@ public enum Knob {
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
+    /** SURF-1: multiplies the best danger of the waves after the first (the second, and the third too when mov.waves=3) added to each option's price in the surf (1 when not set: off). */
+    MOV_WAVE2("mov.wave2", 0.0, 4.0, false),
+    /** SURF-2: multiplies every danger view's kernel width (1 when not set: off). */
+    MOV_KERNEL("mov.kernel", 0.25, 4.0, false),
+    /** SURF-3: multiplies the neighbour count of every danger view that averages more than one (1 when not set: off). */
+    MOV_VIEW_K("mov.view-k", 0.25, 4.0, false),
+    /** SURF-4: how many waves the surf looks ahead when it has the time (2 when not set: off). */
+    MOV_WAVES("mov.waves", 1, 3, true),
     /** MOVE-102: the weight k of the certain-shadow discount exp(-k cover^2) on each surf option's price (0 when not set: off; 0.95 is the offline fit). */
     MOV_SHADOW_DISC("mov.shadow-disc", 0.0, 10.0, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set); 2 also prints a PLA record per family path (price and footprint) the first tick of each surfed wave. */
