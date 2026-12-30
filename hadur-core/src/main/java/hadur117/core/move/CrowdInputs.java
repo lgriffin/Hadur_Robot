@@ -89,8 +89,12 @@ final class CrowdInputs {
     static final int RAW_HERE = 8;
     /** Kept for a wave: how many ticks of our movement the crowd had been given when its inputs were read (CROWD-9). */
     static final int RAW_TICK = 9;
+    /** Kept for a wave: our mean speed over its span of ticks, the newest counting most (CROWD-10). */
+    static final int RAW_MEAN_SPEED = 10;
+    /** Kept for a wave: its span, the ticks back that our late movement is read over (CROWD-9, CROWD-10). */
+    static final int RAW_SPAN = 11;
     /** How many values are kept for a wave. */
-    static final int RAW = 10;
+    static final int RAW = 12;
 
     /** How many of our last places are kept: enough to look 20 ticks back. */
     static final int KEPT = 21;
@@ -186,6 +190,14 @@ final class CrowdInputs {
         }
     }
 
+    /** The longest span of ticks a wave's late movement is read over, and the shortest once that many are held. */
+    static final int SPAN_MOST = 71;
+    static final int SPAN_LEAST = 32;
+    /** Each tick further back counts this much of the one after it in the mean speed. */
+    private static final double MEAN_KEEP = 0.95;
+    private final double[] speeds = new double[SPAN_MOST];
+    private int speedHead = -1;
+
     private final double[] xs = new double[KEPT];
     private final double[] ys = new double[KEPT];
     private int head = -1;
@@ -197,6 +209,7 @@ final class CrowdInputs {
 
     /** A new round: our last ticks are forgotten. */
     void newRound() {
+        speedHead = -1;
         head = -1;
         count = 0;
         lastTime = Long.MIN_VALUE;
@@ -215,11 +228,13 @@ final class CrowdInputs {
         if (first || time != lastTime) {
             head = (head + 1) % KEPT;
             if (count < KEPT) count++;
+            speedHead = (speedHead + 1) % SPAN_MOST;
             before.copy(now);
         }
         lastTime = time;
         xs[head] = x;
         ys[head] = y;
+        speeds[speedHead] = velocity;
         if (first || count == 1) {
             // The round's first tick: nothing has happened yet, so every timer reads the one tick there is.
             now.start(velocity);
@@ -254,6 +269,20 @@ final class CrowdInputs {
         r[RAW_BRAKE] = now.sinceBrake();
         r[RAW_MOVED_10] = moved(SHORT_SPAN);
         r[RAW_MOVED_20] = moved(LONG_SPAN);
+        // The span: back past the oldest of the three changes the timers wait for, but never fewer than
+        // SPAN_LEAST ticks nor more than SPAN_MOST or than this round holds.
+        int reach = Math.max(now.sinceSpeedChange(), Math.max(now.sinceReversal(), now.sinceBrake())) + 2;
+        int span = Math.min(Math.min(SPAN_MOST, now.ticks), Math.max(SPAN_LEAST, reach));
+        double sum = 0;
+        double weights = 0;
+        double weight = 1;
+        for (int back = 0; back < span; back++) {
+            sum += weight * speeds[((speedHead - back) % SPAN_MOST + SPAN_MOST) % SPAN_MOST];
+            weights += weight;
+            weight *= MEAN_KEEP;
+        }
+        r[RAW_MEAN_SPEED] = sum / weights;
+        r[RAW_SPAN] = span;
         return r;
     }
 

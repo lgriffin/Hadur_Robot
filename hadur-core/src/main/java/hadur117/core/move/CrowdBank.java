@@ -25,7 +25,8 @@ import java.util.Map;
  *
  * <p>{@code band} is the enemy hit rates, as shares of its shots, between which the member is on (CROWD-4).
  * An aim is one of {@code head-on, linear, circular, average-linear, simple-linear, asin-linear}, aimed
- * {@code @0}, {@code @1} or {@code @2} ticks before the wave's own, with its share of the member's say.
+ * {@code @0}, {@code @1} or {@code @2} ticks before the wave's own, with its share of the member's say;
+ * or one of the crowd's own rules (CROWD-10): {@code walk, walk-stop, arc-stop, walk-mean, fixed-linear}.
  * An input is one of {@link CrowdInputs#NAMES} with its weight. A key left out keeps its default.</p>
  */
 final class CrowdBank {
@@ -143,10 +144,11 @@ final class CrowdBank {
                 for (int i = 0; i < says.length; i++) {
                     String[] s = says[i].split("[@:]");
                     int type = java.util.Arrays.asList(AIMS).indexOf(s[0]);
-                    if (s.length != 3 || type < 0) throw new IllegalArgumentException("say=aim@ticks:share: " + text);
+                    int own = java.util.Arrays.asList(CrowdAims.NAMES).indexOf(s[0]);
+                    if (s.length != 3 || (type < 0 && own < 0)) throw new IllegalArgumentException("say=aim@ticks:share: " + text);
                     int lag = (int) parse(s[1], text);
                     if (lag < 0 || lag >= SimpleAims.LAGS) throw new IllegalArgumentException("an aim is 0 to 2 ticks back: " + text);
-                    aims[i] = lag * SimpleAims.TYPES + type;
+                    aims[i] = type >= 0 ? lag * SimpleAims.TYPES + type : CrowdAims.BASE + 10 * lag + own;
                     shares[i] = parse(s[2], text);
                 }
                 if (says.length == 0 && !(centre > 0)) throw new IllegalArgumentException("an aim member needs a say: " + text);

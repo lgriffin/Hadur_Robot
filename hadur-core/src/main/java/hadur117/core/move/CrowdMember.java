@@ -188,8 +188,20 @@ abstract class CrowdMember {
             CrowdBins bins = crowd.bins();
             double[] out = new double[bins.n];
             boolean any = false;
-            for (int i = 0; angles != null && i < aims.length; i++) {
-                if (aims[i] >= angles.length || Double.isNaN(angles[aims[i]])) continue;
+            for (int i = 0; i < aims.length; i++) {
+                if (aims[i] >= CrowdAims.BASE) {
+                    // CROWD-10: a rule of the crowd's own, read from our state that many ticks back.
+                    int back = (aims[i] - CrowdAims.BASE) / 10;
+                    double[] s = w.aimStates == null || back >= w.aimStates.length ? null : w.aimStates[back];
+                    if (s == null) continue;
+                    double[] raw = crowd.raw(w);
+                    double mean = raw == null ? s[3] : raw[CrowdInputs.RAW_MEAN_SPEED];
+                    double angle = CrowdAims.angle((aims[i] - CrowdAims.BASE) % 10, s, w.bulletSpeed(), w.field(), mean);
+                    bins.addSpread(out, crowd.guessFactor(w, angle), spread, shares[i]);
+                    any = true;
+                    continue;
+                }
+                if (angles == null || aims[i] >= angles.length || Double.isNaN(angles[aims[i]])) continue;
                 bins.addSpread(out, crowd.guessFactor(w, angles[aims[i]]), spread, shares[i]);
                 any = true;
             }
@@ -307,7 +319,7 @@ abstract class CrowdMember {
             long end = (long) raw[CrowdInputs.RAW_TICK] - 1;
             long oldest = total - size();
             if (end < oldest || end >= total) return null;
-            int run = (int) Math.min(longest, end - oldest + 1);
+            int run = (int) Math.min(Math.min(longest, end - oldest + 1), Math.max(1.0, raw[CrowdInputs.RAW_SPAN]));
             java.util.Arrays.fill(found, 0);
             int last = at(end);
             // One pass back through the past: how long a run each place shares with the wave's.

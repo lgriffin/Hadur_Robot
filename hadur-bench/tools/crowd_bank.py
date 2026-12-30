@@ -34,14 +34,14 @@ INPUT = {"bft": "flight", "vel": "speed", "latVel": "lateral", "accel": "accel",
          "stickWallAhead": "stick-ahead", "stickWallReverse": "stick-behind", "shotsFired": "shots",
          "virtuality": "virtuality"}
 
-# Its rule members on our own simple aims, one tick back (the tick it aims from). {b} is the band and factor.
+# Its rule members on the crowd's own simple aims (CROWD-10), one tick back (the tick it aims from). {b} is the band and factor.
 RULE = {"hot": "aim hot {b} open=2 spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5",
         "apmFlattener": "pattern pattern {b} ahead=64 longest=40 places=10 cap=30000",
-        "linear": "aim linear {b} spread=20 say=asin-linear@1:1",
-        "linearWithWalls": "aim linear-walls {b} spread=20 say=linear@1:1",
-        "circular": "aim circular {b} spread=20 say=circular@1:1",
-        "avgLinear": "aim average-linear {b} spread=20 say=average-linear@1:1",
-        "nanoLinearFixedSpeed": "aim simple-linear {b} spread=20 say=simple-linear@1:1",
+        "linear": "aim linear {b} spread=20 say=walk@1:1",
+        "linearWithWalls": "aim linear-walls {b} spread=20 say=walk-stop@1:1",
+        "circular": "aim circular {b} spread=20 say=arc-stop@1:1",
+        "avgLinear": "aim average-linear {b} spread=20 say=walk-mean@1:1",
+        "nanoLinearFixedSpeed": "aim simple-linear {b} spread=20 say=fixed-linear@1:1",
         "currentGF": "here here {b} mirror=0.5"}
 
 SETTINGS_FIXED = "floor=0.0001 gain=2 body=1.414 scale=reach metric=block margin=1.282,0.842,50 idle=0"
