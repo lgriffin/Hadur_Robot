@@ -262,8 +262,16 @@ public class MoveController {
                 nearest[1] = crowd.guessFactor(other, DiaUtils.absoluteBearing(other.sourceLocation, stood));
             }
         });
-        crowd.tag(w, crowdInputs.raw(crowd.shots(), virtuality, nearest[1]), state);
-        if (state != null) crowdInputs.record(time, me.x, me.y, velocity);
+        // CROWD-9: our speed across the line of fire this tick, for the members that read our movement.
+        double across = Math.abs(w.targetVelocity) * Math.sin(w.targetRelativeHeading) * w.orbitDirection;
+        if (state == null) crowd.onTick(across);
+        double[] raw = crowdInputs.raw(crowd.shots(), virtuality, nearest[1]);
+        raw[CrowdInputs.RAW_TICK] = crowd.ticks();
+        crowd.tag(w, raw, state);
+        if (state != null) {
+            crowdInputs.record(time, me.x, me.y, velocity);
+            crowd.onTick(across);
+        }
         crowdState = w;
         crowdStateTime = time;
     }
