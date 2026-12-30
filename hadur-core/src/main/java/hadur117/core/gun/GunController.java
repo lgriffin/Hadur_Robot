@@ -306,6 +306,78 @@ public class GunController {
         this.spanEven = level == 2;
     }
 
+    /** GUN-64: whether a span shot also weighs the cover its bullet gives the mover's published plan. */
+    private boolean spanCover;
+    private double spanLean = 1.0;
+    private int spanCoverAims;
+    private int spanCoverOther;
+    private int spanCoverMeet;
+
+    /**
+     * GUN-64: with the span gun on, a shot is chosen among the gun's deepest stretches and the angles that
+     * meet an enemy bullet bound for our plan, by the damage a hit would do plus the damage the bullet's
+     * shadows save us. Off as shipped.
+     *
+     * @param on whether to weigh cover
+     */
+    public void setSpanCover(boolean on) {
+        this.spanCover = on;
+    }
+
+    /**
+     * GUN-64: how much cover counts against a hit for the next aims ({@link SpanGun#coverLean}).
+     *
+     * @param lean the factor, 1 for an even trade
+     */
+    public void setSpanLean(double lean) {
+        this.spanLean = lean > 0 ? lean : 1.0;
+    }
+
+    /** GUN-64: our span gun's real hit rate against an opponent, for the lean; the starting rate before its first wave. */
+    public double spanHitRate(String botName) {
+        SpanGun span = spanGuns.get(botName);
+        return span == null ? SpanGun.PRIOR_RATE : span.hitRate();
+    }
+
+    /**
+     * GUN-64: the span shot that is worth most. The candidates are the gun's own angle, the other deep
+     * stretches of its recall, and the covering angles the shadow term offers; a candidate's value is the
+     * gun's chance at it times the bullet's damage, plus the damage its shadows save us times the lean.
+     * The gun's own angle is first and keeps every tie.
+     */
+    private double spanCovered(Wave w, Point2D.Double myNextLocation, double base, ShadowValue shadow) {
+        SpanGun span = spanFor(w.botName);
+        double[] tops = span.lastTops(w, myNextLocation);
+        if (tops.length == 0) return base;
+        double power = w.bulletPower();
+        double[] meet = shadow.coverAngles(power);
+        double damage = Rules.getBulletDamage(power);
+        double ceiling = spanLean * shadow.ceiling(power);
+        double best = base;
+        double bestValue = span.chanceAt(w, myNextLocation, base) * damage + spanLean * shadow.avoided(base, power);
+        int kind = 0;
+        for (int i = 1; i < tops.length + meet.length; i++) {
+            double a = i < tops.length ? tops[i] : meet[i - tops.length];
+            if (!(a == a) || Double.isInfinite(a)) continue;
+            double hitValue = span.chanceAt(w, myNextLocation, a) * damage;
+            // Even stopping everything cannot beat the best so far: skip the shadow geometry.
+            if (hitValue + ceiling <= bestValue) continue;
+            double value = hitValue + spanLean * shadow.avoided(a, power);
+            if (value > bestValue) {
+                bestValue = value;
+                best = a;
+                kind = i < tops.length ? 1 : 2;
+            }
+        }
+        spanCoverAims++;
+        if (kind == 1) spanCoverOther++;
+        if (kind == 2) spanCoverMeet++;
+        if (spanCoverAims % 100 == 0) {
+            gateLog.accept("SPANC," + spanCoverAims + "," + spanCoverOther + "," + spanCoverMeet);
+        }
+        return Angles.normalAbsoluteAngle(best);
+    }
+
     /** GUN-63: whether the span gun aims every duel shot. */
     public boolean spanOn() {
         return spanOn;
@@ -603,6 +675,7 @@ public class GunController {
         wantMass = shadowed || CHANCE_LOG;
         double base = plainAim(w, myNextLocation, currentTime);
         lastAimAngle = base;
+        if (spanOn && spanCover && shadowed) return spanCovered(w, myNextLocation, base, shadow);
         if (!shadowed || aimedGun == null) return base;
         double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         ShadowAim.Mass mass = aimMass != null ? aimMass : ShadowAim.Mass.around(base, 2.0 * halfWidth);

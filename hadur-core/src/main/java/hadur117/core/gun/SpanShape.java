@@ -83,6 +83,35 @@ final class SpanShape {
     }
 
     /**
+     * GUN-64: the middles of the deepest stretches, deepest first, no two within {@code gap} of each other.
+     * The first is {@link #best()}.
+     *
+     * @param most how many to return at most
+     * @param gap the least distance between two of them, in guess factors
+     * @return up to {@code most} guess factors; never empty
+     */
+    double[] tops(int most, double gap) {
+        double[] out = new double[Math.max(1, most)];
+        int n = 0;
+        out[n++] = best;
+        boolean[] taken = new boolean[cuts.length];
+        while (n < out.length) {
+            int at = -1;
+            for (int i = 0; i + 1 < cuts.length; i++) {
+                if (taken[i] || !(depth[i] > 0) || !(cuts[i + 1] > cuts[i])) continue;
+                if (at < 0 || depth[i] > depth[at]) at = i;
+            }
+            if (at < 0) break;
+            taken[at] = true;
+            double mid = (cuts[at] + cuts[at + 1]) / 2.0;
+            boolean near = false;
+            for (int j = 0; j < n && !near; j++) near = Math.abs(mid - out[j]) < gap;
+            if (!near) out[n++] = mid;
+        }
+        return n == out.length ? out : Arrays.copyOf(out, n);
+    }
+
+    /**
      * The depth at a guess factor.
      *
      * @param gf the guess factor

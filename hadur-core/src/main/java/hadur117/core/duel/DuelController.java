@@ -2646,6 +2646,10 @@ public final class DuelController {
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
+        // GUN-64: off (0) unless the line sets it; the covering angles come from the same seam as GUN-37's.
+        int spanCover = (int) c.get(Knob.GUN_SPAN_COVER, 0.0);
+        gunController.setSpanCover(spanCover > 0);
+        if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);
@@ -3086,6 +3090,7 @@ public final class DuelController {
                 moveController.updateShadows(in.time());
                 shadow = shadowAvoidance.prepare(moveController.planIntervals(), myNext, in.time());
                 stats.shadowAims++;
+                if (gunController.spanOn()) gunController.setSpanLean(spanLean(wavePower));
             }
             if (swapPower > 0 && shadow != null) {
                 aimAngle = gunController.aimSwap(lastGunWave, myNext, in.time(), shadow, swapPower, swapMin, swapMargin);
@@ -3546,6 +3551,20 @@ public final class DuelController {
      */
     public Endgame.State endgame() {
         return endgame;
+    }
+
+    /** GUN-64: how much cover counts against a hit now: their gun's expected damage a shot on the plan against ours. */
+    private double spanLean(double ourPower) {
+        double theirDamage = 0;
+        int n = 0;
+        for (PlanInterval p : moveController.planIntervals()) {
+            theirDamage += Rules.getBulletDamage(p.wave.bulletPower());
+            n++;
+        }
+        Estimate theirs = theirWindow.estimate();
+        if (n == 0 || theirs == null || !(theirs.value() == theirs.value())) return 1.0;
+        return hadur117.core.gun.SpanGun.coverLean(theirs.value(), theirDamage / n,
+            gunController.spanHitRate(lastGunWave.botName), Rules.getBulletDamage(ourPower));
     }
 
     /**
