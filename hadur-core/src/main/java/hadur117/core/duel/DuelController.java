@@ -2458,6 +2458,11 @@ public final class DuelController {
         return moveController.colonyCeiling();
     }
 
+    /** COLONY-11: whether the herd of driving habits runs against this opponent. */
+    boolean movHerd() {
+        return moveController.habit() != null;
+    }
+
     /** COLONY-9: the share of the surf's price the watch carries now; 0 while off. */
     double movColonyShare() {
         return moveController.colonyShare();
@@ -2668,6 +2673,7 @@ public final class DuelController {
         // COLONY-6 to COLONY-9: the pack and the watch, set from every config so an opponent with no line plays without them.
         gunController.setColony(enemiesTotal <= 1 ? (int) c.get(Knob.GUN_COLONY, 0.0) : 0, telemetry::emit);
         moveController.setColony(enemiesTotal <= 1 ? c.get(Knob.MOV_COLONY, 0.0) : 0.0, c.on(Knob.MOV_COLONY_FIXED, false), telemetry::emit);
+        moveController.setHerd(enemiesTotal <= 1 && c.on(Knob.MOV_HERD, false), telemetry::emit);
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));

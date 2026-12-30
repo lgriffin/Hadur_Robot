@@ -641,6 +641,13 @@ public class SurfMover {
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
         wholeEnemy = enemyLocation;
+        // COLONY-11: while the herd is on, the habit in force sets the gear, the preference field and the speed band.
+        double[] habit = moveCtrl.habit();
+        if (habit != null) {
+            gear = habit[0];
+            mix = habit[1];
+            flutter = habit[2];
+        }
         // COUNTER-4: the gear is chosen afresh by the three-option surf; every other surf runs at full speed.
         cruiseSpeed = Rules.MAX_VELOCITY;
         // COUNTER-5: only the three-option surf predicts with the band.

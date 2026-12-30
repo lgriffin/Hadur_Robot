@@ -457,6 +457,7 @@ class ConfigDuelTest {
     @Tag("COLONY-6")
     @Tag("COLONY-8")
     @Tag("COLONY-9")
+    @Tag("COLONY-11")
     @DisplayName("a colony line turns the pack and the watch on against the robot it names, and no line leaves both off")
     void colonyLinesReachTheGunAndTheSurf() {
         DuelController plain = duelAfter(List.of());
@@ -471,6 +472,8 @@ class ConfigDuelTest {
         DuelController fixed = duelAfter(List.of("config: gun.colony=2,mov.colony=0.5,mov.colony-fixed=1 a.B"));
         assertEquals(2, fixed.gunColony());
         assertEquals(0.5, fixed.movColonyShare(), 0.0, "fixed: the ceiling from the first wave");
+        assertFalse(plain.movHerd(), "no line: no herd");
+        assertTrue(duelAfter(List.of("config: mov.herd=1 a.B")).movHerd(), "a herd line turns the herd on");
         DuelController other = duelAfter(List.of("config: gun.colony=2,mov.colony=0.5 c.D"));
         assertEquals(0, other.gunColony(), "another robot's line");
         assertEquals(0.0, other.movColony(), 0.0);

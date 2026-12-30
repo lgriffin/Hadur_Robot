@@ -373,6 +373,34 @@ public class MoveController {
         watchLog = log == null ? line -> { } : log;
     }
 
+    /** COLONY-11: the herd of driving habits; null while off (duel only). */
+    private DriveHerd herd;
+    private java.util.function.Consumer<String> herdLog = s -> { };
+
+    /**
+     * COLONY-11 to COLONY-13: turns the herd on or off ({@link DriveHerd}). On, each enemy shot draws the
+     * driving habit in force until the next, and each shot's wave, when it passes us, pays the habit that was
+     * in force when it was fired.
+     *
+     * @param on whether the herd runs
+     * @param log where the herd's line for each finished round goes; null for nowhere
+     */
+    public void setHerd(boolean on, java.util.function.Consumer<String> log) {
+        if (!on) herd = null;
+        else if (herd == null) herd = new DriveHerd();
+        herdLog = log == null ? s -> { } : log;
+    }
+
+    /** COLONY-11: the herd, or null while off. */
+    DriveHerd herd() {
+        return herd;
+    }
+
+    /** COLONY-11: the genes of the driving habit in force, {second cruise speed, preference field, speed band}; null while the herd is off. */
+    public double[] habit() {
+        return herd == null ? null : herd.habit();
+    }
+
     /** COLONY-8: the watch, or null while off. */
     ColonyWatch watch() {
         return watch;
@@ -998,6 +1026,11 @@ public class MoveController {
         crowdLastShot = 0;
         crowdState = null;
         crowdStateTime = Long.MIN_VALUE;
+        // COLONY-13: the herd reports the round that ended, then its poorest habits give way.
+        if (herd != null) {
+            if (herd.settled() > 0) herdLog.accept(herd.report());
+            herd.onRound();
+        }
         // COLONY-5: the watch reports the round that ended, then its colony turns over.
         if (watch != null) {
             if (watch.visits() > 0) watchLog.accept(watch.report());
@@ -1418,6 +1451,12 @@ public class MoveController {
             watch.visit(w, gf, hw);
             watch.passed(w, gf, hw, w.hitByBullet, w.bulletHitBullet);
         }
+        // COLONY-12: the habit in force when this shot was fired answers for it: on the outcome the watch scored,
+        // with its chance at the trust it has earned, or with no watch on a plain hit or miss.
+        if (herd != null) {
+            if (watch != null && watch.lastScored()) herd.settle(w, watch.lastOnRange(), watch.lastChance(), watch.trust());
+            else if (watch == null && !w.bulletHitBullet) herd.settle(w, w.hitByBullet, Double.NaN, 0.0);
+        }
 
         // A bullet that met one of ours never had its chance at us, so it is no shot at us.
         if (!w.bulletHitBullet) {
@@ -1731,6 +1770,8 @@ public class MoveController {
                 w.setWallDistances();
                 // COLONY-8: the watch opens the wave again at the bullet's real power.
                 if (watch != null) watch.retag(w);
+                // COLONY-11: their shot ends the turn of the habit in force and draws the next.
+                if (herd != null) herd.fired(w);
                 lastBulletPower = bulletPower;
                 lastFiringWave = w;
                 return fireTime;

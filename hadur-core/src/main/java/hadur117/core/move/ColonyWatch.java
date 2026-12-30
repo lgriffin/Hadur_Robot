@@ -100,6 +100,10 @@ final class ColonyWatch {
     private int bullets;
     private int lines;
     private int misses;
+    /** COLONY-12: what the last {@link #passed} made of its bullet: whether it joined the evidence, whether it was on the range, the watch's chance. */
+    private boolean lastScored;
+    private boolean lastOnRange;
+    private double lastChance;
     /** Faded sums for {@link #follows}. */
     private double followsSum;
     private double followsWeight;
@@ -178,6 +182,26 @@ final class ColonyWatch {
      */
     int[] calls() {
         return calls.clone();
+    }
+
+    /** COLONY-12: whether the last wave passed joined the evidence. */
+    boolean lastScored() {
+        return lastScored;
+    }
+
+    /** COLONY-12: whether the last bullet that joined the evidence was on the range we crossed at. */
+    boolean lastOnRange() {
+        return lastOnRange;
+    }
+
+    /** COLONY-12: the watch's chance, at the level of the hits so far, that the last bullet scored was on the range we crossed at. */
+    double lastChance() {
+        return lastChance;
+    }
+
+    /** COLONY-12: how much the watch's chance counts for a judge that also sees the real outcome: its share over its ceiling when earned, else what the evidence would earn. */
+    double trust() {
+        return bullets < MIN_BULLETS ? 0.0 : Colony.normal(evidence() - HANDICAP);
     }
 
     /** {@link #calls} for the bullets fired from {@value #FAR} px or more alone. */
@@ -296,6 +320,7 @@ final class ColonyWatch {
      * @param metOurs whether one of our bullets met the wave's bullet
      */
     void passed(Wave w, double gf, double hw, boolean hitByBullet, boolean metOurs) {
+        lastScored = false;
         Entry e = entries.get(w);
         double flat = Colony.flat(gf - hw, gf + hw);
         if (e == null || e.scored || !(flat > 0)) return;
@@ -322,10 +347,13 @@ final class ColonyWatch {
      */
     private void score(Entry e, double mass, double flat, boolean wasHit, boolean far) {
         int kind = e.met ? 4 : 0;
+        lastScored = true;
+        lastOnRange = wasHit;
         followsSum = KEEP * followsSum + colony.trusted(e.ticket, Genome.REHEARSAL);
         followsWeight = KEEP * followsWeight + 1.0;
         double p = Math.max(RARE, Math.min(SURE, mass * (hits + 1.0) / (said + 1.0)));
         double b = Math.max(RARE, Math.min(SURE, flat * (hits + 1.0) / (saidFlat + 1.0)));
+        lastChance = p;
         int call = p > CALL * b ? kind : p * CALL < b ? kind + 2 : -1;
         if (call >= 0) {
             calls[call]++;

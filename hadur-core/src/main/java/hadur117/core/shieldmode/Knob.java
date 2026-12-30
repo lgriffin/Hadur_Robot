@@ -277,6 +277,8 @@ public enum Knob {
     MOV_COLONY("mov.colony", 0.0, 1.0, false),
     /** COLONY-9: with {@code mov.colony}, 1 holds the watch's share at its most from the first wave, the ablation of the earned share (0 unless set: earned). */
     MOV_COLONY_FIXED("mov.colony-fixed", 0, 1, true),
+    /** COLONY-11 to COLONY-13: in a duel, 1 hands the surf's gear, preference field and speed band (`mov.gear`, `mov.mix`, `mov.flutter`) to a herd of driving habits selected inside the battle on their shots' outcomes (0 unless set: off). */
+    MOV_HERD("mov.herd", 0, 1, true),
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 2, true),
