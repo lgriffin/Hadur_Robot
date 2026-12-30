@@ -1,6 +1,6 @@
 # Queue pc-aps-check8: progress
 
-Updated 2026-12-30 09:56:01 PC time (09:56 UTC), runner pid 51468.
+Updated 2026-12-30 09:56:03 PC time (09:56 UTC), runner pid 51468.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 8 min
@@ -59,8 +59,6 @@ Stopping now would leave 407 battles unrun (about 35 min); every battle already 
 ### Queue log (last lines)
 
 ```
-03:22:57 progress census: 1698/7272 (23%) battles, 780/h, ETA 7.1 h, 0 failed, skips 49.4/battle (last 100), aa -0.11, m -0.75
-03:53:19 progress census: 2117/7272 (29%) battles, 832/h, ETA 6.2 h, 0 failed, skips 52.5/battle (last 100), aa -0.11, m -0.81
 04:23:33 progress census: 2504/7272 (34%) battles, 768/h, ETA 6.2 h, 0 failed, skips 43.5/battle (last 100), aa -0.15, m -0.81
 04:53:50 progress census: 2936/7272 (40%) battles, 862/h, ETA 5.0 h, 0 failed, skips 50.7/battle (last 100), aa -0.05, m -0.86
 05:24:11 progress census: 3349/7272 (46%) battles, 812/h, ETA 4.8 h, 0 failed, skips 47.4/battle (last 100), aa -0.03, m -0.88
@@ -74,4 +72,6 @@ Stopping now would leave 407 battles unrun (about 35 min); every battle already 
 09:26:42 progress census: 6528/7272 (90%) battles, 706/h, ETA 1.1 h, 0 failed, skips 40.0/battle (last 100), aa -0.07, m -0.88
 09:56:01 STOP census by rule skips 60 over 200 arms c aa: 60.7 a battle over the last 200 (first 200: 58.8); 6865 battles fought and kept, 407 battles left unrun (about 35 min)
 09:56:01 census exit=75 in 30395 s (halted, skips 60 over 200 arms c aa)
+09:56:03 alert issue: https://github.com/lgriffin/Hadur_Robot/issues/3200
+09:56:03 queue halted by a stop rule; fix the cause and rerun to resume (every fought battle is kept)
 ```
