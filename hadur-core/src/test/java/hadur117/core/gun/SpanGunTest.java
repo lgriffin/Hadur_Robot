@@ -227,6 +227,102 @@ class SpanGunTest {
     }
 
     @Test
+    @Tag("GUN-65")
+    @DisplayName("the shape offers its deepest stretches deepest first and apart, and the lean follows the two guns' expected damage within its bounds")
+    void shapeOffersItsDeepStretches() {
+        double[] from = {-0.5, -0.45, 0.30, 0.70};
+        double[] to = {-0.3, -0.25, 0.40, 0.80};
+        double[] weight = {2, 2, 3, 1};
+        SpanShape s = SpanShape.of(from, to, weight, 4);
+        double[] tops = s.tops(3, 0.08);
+        assertEquals(3, tops.length);
+        assertEquals(s.best(), tops[0], 1e-12, "the fired stretch is first");
+        assertEquals(-0.375, tops[0], 1e-9);
+        assertEquals(0.35, tops[1], 1e-9, "the next deepest");
+        assertEquals(-0.475, tops[2], 1e-9, "then a shoulder of the first, far enough from its middle to count");
+        assertEquals(1, s.tops(1, 0.08).length);
+        assertEquals(0.30, s.stretch(0.35)[0], 1e-12);
+        assertEquals(0.40, s.stretch(0.35)[1], 1e-12);
+        assertEquals(-0.45, s.stretch(-0.375)[0], 1e-12, "the deepest stretch is where the two spans overlap");
+        assertEquals(2.0, s.stretch(2.0)[0], 1e-12);
+
+        assertEquals(1.0, SpanGun.coverLean(0.1, 4, 0.1, 4), 1e-12);
+        assertEquals(1.0, SpanGun.coverLean(0, 4, 0.1, 4), 1e-12, "nothing to compare");
+        assertEquals(Math.sqrt(2), SpanGun.coverLean(0.2, 4, 0.1, 4), 1e-12);
+        assertEquals(1.6, SpanGun.coverLean(0.9, 16, 0.05, 1), 1e-12);
+        assertEquals(0.7, SpanGun.coverLean(0.02, 1, 0.3, 16), 1e-12);
+    }
+
+    /** A shadow term whose one covering angle saves {@code saved} and nothing else saves anything. */
+    private static ShadowValue cover(double angle, double saved) {
+        return new ShadowValue() {
+            @Override public boolean active() {
+                return true;
+            }
+
+            @Override public double ceiling(double power) {
+                return saved;
+            }
+
+            @Override public double avoided(double a, double power) {
+                return Math.abs(Angles.normalRelativeAngle(a - angle)) < 1e-6 ? saved : 0;
+            }
+
+            @Override public double[] coverAngles(double power) {
+                return new double[] {angle};
+            }
+        };
+    }
+
+    @Test
+    @Tag("GUN-65")
+    @DisplayName("with gun.span-cover a span shot goes to a covering angle only when what it saves is worth more than the hit given up, and without the switch never")
+    void coverIsWeighedAgainstTheHit() {
+        GunController gun = new GunController(GunOpeningTest.FIELD, 1);
+        gun.setSpan(1);
+        List<String> log = new ArrayList<>();
+        gun.setGateLog(log::add);
+        for (int i = 0; i < 40; i++) {
+            Wave w = wave(10 + i, 0.3, false);
+            List<RobotState> states = new ArrayList<>();
+            long arrival = w.fireTime + (long) Math.floor(w.targetDistance / w.bulletSpeed());
+            for (long t = arrival - 2; t <= arrival + 2; t++) {
+                states.add(RobotState.newBuilder().setLocation(GunOpeningTest.ENEMY).setTime(t).build());
+            }
+            gun.onWaveBreak(w, states);
+        }
+        Wave query = wave(500, 0.3, false);
+        double base = gun.aim(query, GunOpeningTest.ME, 500);
+        double aside = Angles.normalAbsoluteAngle(base + 0.4);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12, "the switch is off");
+        gun.setSpanCover(true);
+        assertEquals(aside, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-9,
+            "the cover is worth more than any hit");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
+            "the cover is worth less than the hit given up");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, null), 1e-12, "no plan, no change");
+        gun.setSpanKeep(0.5);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
+            "an angle that keeps no hit chance is not fired for its cover once a share must be kept");
+        gun.setSpanKeep(0);
+        gun.setSpanLean(0.001);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
+            "a lean towards the hit keeps the gun's own angle");
+        gun.setSpanLean(1.0);
+        // With the trade on, the hit chance is divided by the danger left on the plan.
+        double far = Angles.normalAbsoluteAngle(base + 0.004);
+        gun.setSpanTrade(1.0);
+        double traded = gun.aim(query, GunOpeningTest.ME, 500, cover(far, 0.01));
+        assertEquals(far, traded, 1e-9, "all the plan's danger gone at the same hit chance");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
+            "no hit chance at all is never worth firing");
+        gun.setSpanTrade(0);
+        for (int i = 0; i < 100; i++) gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50));
+        assertTrue(log.stream().anyMatch(l -> l.startsWith("SPANC,")), "the SPANC line counts the covered aims");
+        assertEquals(SpanGun.PRIOR_RATE, gun.spanHitRate("nobody 1.0"), 1e-12);
+    }
+
+    @Test
     @Tag("GUN-63")
     @DisplayName("the plain bank is one space with every reading at one weight and no second space to pick")
     void plainBankHasNoFittedNumber() {
