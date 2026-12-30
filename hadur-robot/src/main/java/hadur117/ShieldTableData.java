@@ -2314,6 +2314,9 @@ final class ShieldTableData {
             "shd.yield-near=90,shd.yield-back=160 ph.mini.Archer 0.6.6", // +1.90
             "shd.yield-near=90,shd.yield-back=160 robar.nano.Prestige 1.0", // +1.26
             "shd.yield-near=90,shd.yield-back=160 Krabb.krabby.Krabby 1.18b", // +1.23
+            // pc-removal-lines (BENCH-649, PR #3175; results PR #3205): 24 PC seeds at the live turn time, v master / v its A/A copy: FlowerBot with our own shield and the crossing shield +11.13 / +9.40 (the shield list entry is in ShieldListData), md.Pasta with the reverse prior at 8 +2.39 / +3.00.
+            "shd.cross=1 deo.FlowerBot 1.0", // +11.13
+            "mov.rev-prior=8 md.Pasta 1.1", // +2.39
         };
     }
 }
