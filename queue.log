@@ -24,3 +24,10 @@
 16:34:44 scan-wv exit=0 in 250 s
 16:34:44 start scan-wa
 16:34:44 watching scan-wa: 4 stop rule(s)
+16:44:08 scan-wa exit=0 in 563 s
+16:44:08 start scan-wb
+16:44:08 watching scan-wb: 4 stop rule(s)
+16:44:14 progress scan-wb: 0/144 (0%) battles, 0 failed
+16:47:20 scan-wb exit=0 in 191 s
+16:47:20 start scan-sh
+16:47:20 watching scan-sh: 4 stop rule(s)
