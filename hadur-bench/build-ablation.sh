@@ -413,9 +413,15 @@ git -C "$repo" worktree add --detach "$work/src" "$ref" >/dev/null
 # The jar is built from REF's commit, not from the working tree: code that is not committed is not in the jar,
 # and a config key the committed code does not know is dropped with its whole line. Refuse the first rather
 # than build a jar that silently lacks the change (ALLOW_DIRTY=1 to build the commit anyway).
-if [[ "$ref" == HEAD && -z "${ALLOW_DIRTY:-}" ]]; then
-    dirty="$(git -C "$repo" status --porcelain --untracked-files=no -- hadur-core hadur-robot hadur-bench/src hadur-bench/build-ablation.sh | head -5)"
-    [[ -z "$dirty" ]] || { echo "uncommitted changes would not be in the jar (commit them, or ALLOW_DIRTY=1):" >&2; echo "$dirty" >&2; exit 2; }
+if [[ "$ref" == HEAD && "${ALLOW_DIRTY:-}" != 1 ]]; then
+    # Source and build files only: results, notes and the bench's own work folders do not enter the jar.
+    # Untracked files count (a new source file is not in the commit either); no pipe, so pipefail cannot trip on it.
+    dirty="$(git -C "$repo" status --porcelain --untracked-files=normal -- pom.xml hadur-core hadur-robot hadur-bench/pom.xml hadur-bench/src hadur-bench/build-ablation.sh)"
+    if [[ -n "$dirty" ]]; then
+        echo "uncommitted changes would not be in the jar (commit them, or ALLOW_DIRTY=1):" >&2
+        printf '%s\n' "$dirty" | sed -n '1,5p' >&2
+        exit 2
+    fi
 fi
 src="$work/src"
 # The robot's package: hadur117 since the 2026-10-27 rename, hadur2 in a --ref from before it.
@@ -1118,14 +1124,15 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             # Every key of every line must be a Knob of the committed code, or the line would be ignored.
             [[ "$a" != cfglist ]] || python3 - "$file" "$src/hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java" <<'PYEOF' || exit 2
 import re,sys
-known=set(re.findall(r'\("([a-z0-9.\-]+)"', open(sys.argv[2]).read()))
+known=set(re.findall(r'^\s*[A-Z][A-Z0-9_]*\(\s*"([^"]+)"', open(sys.argv[2]).read(), re.M))
 bad=[]
 for l in open(sys.argv[1]):
     l=l.split("\t")[0].strip()
     if not l or l.startswith("#"): continue
-    for kv in l.split(" ")[0].split(","):
-        k=kv.split("=")[0]
-        if k not in known: bad.append((k,l))
+    head=l.split(None,1)[0]
+    for kv in head.split(","):
+        k,eq,v=kv.partition("=")
+        if not eq or not v or k not in known: bad.append((k or kv or "(empty)",l))
 if bad:
     sys.stderr.write("cfglist: keys the committed code does not know (the line would be dropped): %s\n" % ", ".join(sorted({k for k,_ in bad})))
     sys.exit(1)
