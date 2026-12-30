@@ -187,6 +187,8 @@ public enum Knob {
     MOV_ENGINE("mov.engine", 0, 1, true),
     /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
     MOV_WHOLE("mov.whole", 0, 1, true),
+    /** CROWD-12: with the danger crowd on, 1 adds spot legs with a drawn arrival to the three-option surf, 2 with the arrival always a stop (off when not set). */
+    MOV_SPOT("mov.spot", 0, 2, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

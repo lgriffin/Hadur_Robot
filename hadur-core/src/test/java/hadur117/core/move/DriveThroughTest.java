@@ -115,4 +115,36 @@ class DriveThroughTest {
         assertEquals(moves.normalizedEnemyHitRate() + crowd, leg.danger, 1e-9,
             "the hit-rate floor plus the crowd's share, not the views' score");
     }
+
+    @Test
+    @Tag("CROWD-12")
+    @DisplayName("a spot leg is its side's orbit with one change of speed limit: stopping on the way it ends between the stop and the orbit")
+    void spotLeg() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        hadur117.core.model.Wave wave = PlanPublishTest.firingWave(SOURCE, ME);
+        moves.addWave(wave);
+        RobotState now = PlanPublishTest.at(ME, 40);
+        SurfMover.SurfOption side = SurfMover.SurfOption.CLOCKWISE;
+        double stop = centre(surf, moves, now, SurfMover.SurfOption.STOP, null);
+        double orbit = centre(surf, moves, now, side, null);
+        SurfMover.SpotLeg leg = new SurfMover.SpotLeg(side, 8.0, 0.0, now.time + 6, wave);
+        assertEquals(8.0, leg.limit(now.time + 5), 0.0);
+        assertEquals(0.0, leg.limit(now.time + 6), 0.0);
+        double spot = centre(surf, moves, now, side, leg);
+        double whole = Math.abs(hadur117.core.physics.Angles.normalRelativeAngle(orbit - stop));
+        double part = Math.abs(hadur117.core.physics.Angles.normalRelativeAngle(spot - stop));
+        assertTrue(part > 0.01 && part < whole - 0.01, "stop " + stop + ", spot " + spot + ", orbit " + orbit);
+        // The leg is rated once: the next rating of that side is the plain orbit again.
+        assertEquals(orbit, centre(surf, moves, now, side, null), 1e-12);
+    }
+
+    private static double centre(SurfMover surf, MoveController moves, RobotState now,
+                                 SurfMover.SurfOption option, SurfMover.SpotLeg leg) {
+        surf.rateSpotLeg(leg);
+        surf.checkDanger(now, moves, now, option, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+        PlanInterval p = surf.lastPlan().get(0);
+        return (p.low + p.high) / 2;
+    }
 }
