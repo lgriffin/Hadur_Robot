@@ -52,6 +52,14 @@ public class MainGun {
     /** GUN-54: extra lead in ticks of the target's sideways speed; 0 is off. */
     private double leadTicks = 0;
 
+    /** GUN-55: factor on the aim's offset from head-on, capped at the escape angle; 0 is off. */
+    private double stretch = 0;
+
+    /** GUN-55: stretches every aim's offset from head-on by {@code f}, held to the escape angle. */
+    public void setStretch(double f) {
+        this.stretch = f;
+    }
+
     /** GUN-54: shifts every aim along the target's way round by {@code px} plus {@code ticks} of its sideways speed. */
     public void setLead(double px, double ticks) {
         this.leadPx = px;
@@ -296,6 +304,12 @@ public class MainGun {
             bestAngle = sampleAngle(firingAngles, valid, densities, bestDensity, w.fireTime, bestAngle);
         } else if (densities != null) {
             bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
+        }
+        if (stretch > 0) {
+            double off = Angles.normalRelativeAngle(bestAngle - w.absBearing) * stretch;
+            double cap = w.maxEscapeAngle();
+            if (cap > 0) off = Math.max(-cap, Math.min(cap, off));
+            bestAngle = w.absBearing + off;
         }
         if (leadPx != 0 || leadTicks != 0) {
             double lat = Math.abs(w.targetVelocity * Math.sin(w.targetRelativeHeading));

@@ -241,6 +241,8 @@ public enum Knob {
     GUN_LEAD("gun.lead", -10, 10, false),
     /** GUN-54: the main gun aims this many ticks of the target's sideways speed further along its way round (0 unless set: off). */
     GUN_LEAD_T("gun.lead-t", -3, 3, false),
+    /** GUN-55: the main gun's offset from head-on is multiplied by this and held to the escape angle (0 unless set: off). */
+    GUN_STRETCH("gun.stretch", 0, 2, false),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

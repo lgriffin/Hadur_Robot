@@ -1164,6 +1164,11 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /** GUN-55: the main gun's stretch of its offset from head-on (0: off). */
+    public void setStretch(double f) {
+        mainGun.setStretch(f);
+    }
+
     /** GUN-54: the main gun's extra lead, pixels and ticks of sideways speed (0, 0: off). */
     public void setLead(double px, double ticks) {
         mainGun.setLead(px, ticks);
