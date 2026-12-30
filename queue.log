@@ -34,3 +34,4 @@
 23:10:25 scan-kv exit=0 in 1457 s
 23:10:25 start scan-kz
 23:10:25 watching scan-kz: 4 stop rule(s)
+23:23:53 progress scan-kz: 222/576 (39%) battles, 989/h, ETA 21 min, 0 failed, skips 12.1/battle (last 100), aa +0.15, kz +0.39
