@@ -712,7 +712,7 @@ public class SurfMover {
         }
         treeTick = myState.time;
         orders.maxVelocity(step.speed);
-        DiaUtils.setBackAsFront(orders, myState.heading, tree.heading(myState, step.side));
+        DiaUtils.setBackAsFront(orders, myState.heading, tree.firstHeading());
         // The side held, also through a brake, so the surf picks up on it when the tree stands down.
         lastSurfOption = step.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         return true;

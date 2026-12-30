@@ -3,6 +3,7 @@ package hadur117.core.move;
 import hadur117.core.model.RobotState;
 import hadur117.core.model.Wave;
 import hadur117.core.physics.BattleField;
+import hadur117.core.physics.DiaUtils;
 import hadur117.core.physics.MovementPredictor;
 
 import java.awt.geom.Point2D;
@@ -113,6 +114,7 @@ public final class PathTree {
         double price;
         Point2D.Double passed;
         double factor;
+        double go0;
     }
 
     /** How a timed leg arrives at its spot. */
@@ -215,6 +217,7 @@ public final class PathTree {
 
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
     public void reset() {
+        kept.clear();
         planLegs = new Leg[0];
         planWaves = new Wave[0];
         cheapest.clear();
@@ -355,6 +358,7 @@ public final class PathTree {
             if (bestLegs == null || total < bar) {
                 best = total;
                 bestLegs = current.clone();
+                bestGo = go0Now;
                 bestIsPlan = onPlan;
                 bestPath = Collections.unmodifiableList(new ArrayList<>(trail.subList(1, trail.size())));
             }
@@ -387,6 +391,7 @@ public final class PathTree {
                 continue;
             }
             current[level] = kid.leg;
+            if (level == 0) go0Now = kid.go0;
             trail.addAll(kid.states);
             descend(level + 1, kid.states.get(kid.states.size() - 1), kid.heldAfter, cost + kid.price, f,
                 kid.onPlan, kid.passed);
@@ -429,6 +434,32 @@ public final class PathTree {
     }
 
     /** Runs a leg from a node until its wave has passed, and prices the wave on the whole path so far. */
+    /** The stick the far reach point is found with, px. */
+    private static final double REACH_STICK = 100.0;
+    /** TREE-1: the first wave's reach point for each side, kept while that wave is first. */
+    private final Map<Wave, Point2D.Double[]> kept = new IdentityHashMap<>();
+    private double bestGo = Double.NaN;
+    private double go0Now;
+
+    /**
+     * TREE-1: where a leg on a side drives to: the farthest point that side can reach before the wave, as the
+     * surf's options drive. The first wave's points are kept while it is first, so the drive holds from tick to tick.
+     */
+    private Point2D.Double destination(Wave wave, int level, RobotState from, int side) {
+        int di = side > 0 ? 1 : 0;
+        Point2D.Double[] k = level == 0 ? kept.computeIfAbsent(wave, w -> new Point2D.Double[2]) : null;
+        if (k != null && k[di] != null) return k[di];
+        Point2D.Double d = predictor.preciseEscapeAngle(side, wave.sourceLocation, wave.fireTime, wave.bulletSpeed(), from,
+            attackAngle.applyAsDouble(wave.sourceLocation.distance(from.location)), REACH_STICK).location;
+        if (k != null) k[di] = d;
+        return d;
+    }
+
+    /** @return the heading of the first tick of the path the last search chose, rad */
+    public double firstHeading() {
+        return bestGo;
+    }
+
     private Child run(Leg leg, int level, RobotState from, int held, Point2D.Double start) {
         Wave wave = waves.get(level);
         Child c = new Child();
@@ -438,11 +469,15 @@ public final class PathTree {
         RobotState t = from;
         int side = held;
         double gone = 0;
+        Point2D.Double[] dests = new Point2D.Double[2];
         int cap = legTicks(wave, from);
         for (int k = 0; k < cap; k++) {
             int order = leg.sideAt(k);
             if (order != 0) side = order;
-            double go = heading(t, side);
+            int di = side > 0 ? 1 : 0;
+            if (dests[di] == null) dests[di] = destination(wave, level, from, side);
+            double go = field.wallSmoothing(t.location, DiaUtils.absoluteBearing(t.location, dests[di]), side, wallStick);
+            if (k == 0) c.go0 = go;
             RobotState n = predictor.nextLocation(t, order == 0 ? 0.0 : FULL, go, false);
             gone += (n.location.x - t.location.x) * Math.sin(go) + (n.location.y - t.location.y) * Math.cos(go);
             c.progress[k + 1] = gone;
