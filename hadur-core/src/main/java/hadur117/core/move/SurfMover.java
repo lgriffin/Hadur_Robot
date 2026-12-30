@@ -162,6 +162,39 @@ public class SurfMover {
     private double rail;
     /** CROWD-11: whether a plan is priced whole: its waves' shares of the picture, on a floor, times one factor for its place. */
     private boolean whole;
+    /** CROWD-13: bit 1 weighs each wave by bullet power over time to impact on the crowd's share alone, bit 2 prices every wave the drive touches. */
+    private int waveMode;
+    static final int WAVES_WEIGH = 1, WAVES_TOUCHED = 2;
+
+    /**
+     * CROWD-13: turns the wave-pricing parts on, as bits. Both read the danger crowd's picture, so they need the
+     * crowd on, and they are left to {@code mov.whole} (which prices both ways itself) where that is on.
+     *
+     * @param mode {@link #WAVES_WEIGH} and/or {@link #WAVES_TOUCHED}; 0 is off
+     */
+    public void setWaveMode(int mode) {
+        this.waveMode = mode;
+    }
+
+    /** CROWD-13: whether {@code bit} of the wave-pricing mode is in force on the three-option surf this tick. */
+    private boolean wavesOn(MoveController moveCtrl, int bit) {
+        return (waveMode & bit) != 0 && moveCtrl.crowdBullets() >= 0 && !wholeOn(moveCtrl)
+            && (planMode & PLAN_ON) == 0 && mode != Mode.GO_TO;
+    }
+
+    /**
+     * CROWD-13: how much a wave counts against the others in one plan's price: more for a heavier bullet and for one
+     * that arrives sooner.
+     *
+     * @param w the wave
+     * @param me where we stand now
+     * @return the weight, above 0
+     */
+    static double powerOverTime(Wave w, RobotState me) {
+        double ticks = Math.max(1.0, (me.location.distance(w.sourceLocation) - w.distanceTraveled(me.time)) / w.bulletSpeed());
+        return (0.2 + w.bulletPower()) / Math.sqrt(4.0 + ticks);
+    }
+
     /** CROWD-11: where the enemy is this tick. */
     private Point2D.Double wholeEnemy;
 
@@ -1121,6 +1154,17 @@ public class SurfMover {
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
         }
         lastChain = chain(own, nextChain);
+        // CROWD-13: the last leg looked at also prices each later wave this plan's drive touches.
+        if (surfWaveIndex + 1 == numWaves && wavesOn(moveCtrl, WAVES_TOUCHED)) {
+            for (int k = numWaves; ; k++) {
+                Wave later = moveCtrl.findSurfableWave(k, myState);
+                if (later == null) break;
+                List<RobotState> touched = replaySurfStates(later, predictedLog);
+                if (!touched.isEmpty()) {
+                    danger += waveDanger(myState, moveCtrl, later, k, touched, startState.location, passedState.location);
+                }
+            }
+        }
         // CROWD-11: the whole plan, on its floor, times the factor for where its first leg ends.
         if (surfWaveIndex == 0 && wholeOn(moveCtrl)) {
             danger = (PlanFactor.FLOOR + danger) * PlanFactor.factor(myState.location, passedState.location,
@@ -1181,6 +1225,7 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
+        if (wavesOn(moveCtrl, WAVES_WEIGH)) return viewScore * powerOverTime(surfWave, myState);
         if (wholeOn(moveCtrl)) {
             // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
             double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
