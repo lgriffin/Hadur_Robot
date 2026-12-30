@@ -3370,7 +3370,7 @@ public final class DuelController {
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
             lastGunWave.firedHeading = in.gunHeading();
-            gunController.recallShot(lastGunWave);
+            gunController.recallShot(lastGunWave, firePower);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {

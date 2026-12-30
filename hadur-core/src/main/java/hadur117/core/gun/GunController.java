@@ -117,7 +117,12 @@ public class GunController {
 
     /** NG-2: a real shot left on this wave's fire tick. */
     public void recallShot(Wave w) {
-        if (spanOn) spanFor(w.botName).shot(w);
+        recallShot(w, w.bulletPower());
+    }
+
+    /** NG-2, GUN-63: a real shot left on this wave's fire tick at {@code power}, which the wave may not carry yet. */
+    public void recallShot(Wave w, double power) {
+        if (spanOn) spanFor(w.botName).shot(w, power);
         if (!recallOn(w)) return;
         recallShots.add(w.fireRound * 100000L + w.fireTime);
     }

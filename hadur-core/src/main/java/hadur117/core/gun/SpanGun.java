@@ -67,8 +67,18 @@ public final class SpanGun {
      * @param w its wave, its power set to the power fired
      */
     public void shot(Wave w) {
+        shot(w, w.bulletPower());
+    }
+
+    /**
+     * A real bullet left on this wave at a power the wave may not carry yet.
+     *
+     * @param w its wave
+     * @param power the power the bullet really left at, which its outcome will name
+     */
+    public void shot(Wave w, double power) {
         shots++;
-        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(w.bulletPower()), 0, 0, 0});
+        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(power), 0, 0, 0});
         while (bullets.size() > OUTCOMES_KEPT) bullets.removeFirst();
     }
 
