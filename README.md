@@ -172,8 +172,7 @@ member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is
 The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
 the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
 of its situation inputs and their scales follow that robot. The code is written by us and none of
-its fitted models is in the robot. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
-code on ideas from the same robot's movement, credited the same way.
+its fitted models is in the robot.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),

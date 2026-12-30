@@ -185,14 +185,6 @@ public enum Knob {
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
     MOV_ENGINE("mov.engine", 0, 1, true),
-    /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
-    MOV_TREE("mov.tree", 0, 2, true),
-    /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
-    MOV_TREE_WAVES("mov.tree-waves", 1, 3, true),
-    /** TREE-5: the share of the last plan's price another path must undercut to replace it (0 when not set). */
-    MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
-    /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
-    MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
@@ -275,6 +267,8 @@ public enum Knob {
     GUN_FORCE("gun.force", 0, 3, true),
     /** GUN-61: the most points the main gun's view keeps, the oldest dropped first (0 unless set: the default 50,000). */
     GUN_CAP("gun.cap", 0, 50000, true),
+    /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
+    GUN_WALL("gun.wall", 0, 20, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
