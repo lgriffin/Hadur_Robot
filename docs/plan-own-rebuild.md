@@ -1,6 +1,6 @@
 # Own rebuild: the play the reference package gave us, in our own code
 
-Status: stage 0 done; stage 1 (the visit view) built and screened: not a class lever, one robot earns a PC card; five counter-movements built and screened (section 8), none a lead on four learners, the matrix card `pc-counter-moves` reads them on 129 robots; stage 2 is next. Written 2026-12-30
+Status (30 Dec): the rebuild as one unit is the live line of work (section 9): its danger estimation is built in our own code and read ahead of the control with a reference bank and behind it with ours; the path search and our own fitted bank are to do. Earlier: stage 0 done; stage 1 (the visit view) built and screened: not a class lever, one robot earns a PC card; five counter-movements built and screened (section 8), none a lead on four learners, the matrix card `pc-counter-moves` reads them on 129 robots; the rebuild as one unit has started (section 9): step 1, the danger crowd, is built. Written 2026-12-30
 for the agents that carry it on.
 
 This plan is written to be followed by an agent with no memory of the conversation it came from. Read
@@ -216,3 +216,91 @@ matrix (`tools/matrix.py read`, `plans/matrix/counter-moves.json`) and robot by 
 selection rule; stage 2 reads each arm on the robots it won on 24 fresh seeds against master and its copy.
 Sidestep and Flutter are in as long shots so the matrix opens or closes them on 129 robots, not four.
 Nothing is credited before stage 2 holds.
+
+## 9. The rebuild as one unit
+
+Sections 5 to 8 stage the rebuild part by part with a gate on each part, and every part alone reads level.
+The removed movement was one design, and this section rebuilds it as one unit in our own code. Credit: the
+design, the choice of situation inputs and their scales follow BeepBoop 2.0 by Kev (licence RWPCL: reuse
+with credit and an open source robot), as the README says. The code is written by us; none of that robot's
+fitted models enters the repository. They are used on the bench as a reference only, and what ships is
+fitted on our own logs.
+
+### What is here
+
+| Part | State | Where |
+|---|---|---|
+| A wave on every tick, the bullet's own wave, a wave ahead of the gun cooling | wired in | the core's own wave manager; nothing new |
+| Eighteen inputs of our situation on a wave's fire tick | built | `CrowdInputs`: nine read from the wave and from what the core already works out (the orbit room, MOVE-109's in-field escape angle and wall stick, the enemy gun's heat), nine from running counts of our own last ticks |
+| The danger crowd: many members, each with a say on where a wave's bullet is, weighed by the bullets seen | built | `DangerCrowd`, `CrowdMember`, `CrowdBins`, `CrowdStore`, `CrowdBank`; it prices the core's one danger function, so the surf, the shadows, the hit and intercept hooks and the simple aims (`SimpleAims`) are the core's own |
+| Rules against rammers and mirror robots | not built | the core has its own |
+| Our own fitted bank | to do | the bank built in is set by hand |
+| A path search priced on the crowd, with a factor for position | to do | step 3; today the crowd prices the three-option surf we have |
+
+New because nothing in the core fitted: a nearest-neighbour memory with a city-block distance (the core's
+tree measures squared straight-line distance only), the counts of our own last ticks, and the bank's text
+format. Bypassed while the crowd is on: the shipped danger views, the aim members (MOVE-29) and the head-on
+floor; the crowd fires the simple aims itself.
+
+### The design
+
+1. A wave on every tick the enemy could fire, so the flatteners learn every crossing; the real bullet's
+   wave; a wave ahead of time when the enemy's gun is about to cool. We have all three.
+2. A crowd that gives one distribution over guess-factor bins for a wave (requirements CROWD-1 to CROWD-7
+   say exactly how). A member's weight is how much of its say lay on the bullets seen, so the crowd finds
+   during the battle which member this enemy's gun shoots like. Everything fitted is data in a bank.
+3. A search over real paths, priced on the crowd's distribution over what each path crosses.
+
+### Steps
+
+| Step | What | State |
+|---|---|---|
+| 1 | The danger crowd in our own code, switch `mov.engine=1`, pricing the surf we have. First bank set by hand, twelve inputs | built; read worse than the control on four learners (ledger C7) |
+| 2 | Every fitted number as data: eighteen inputs (CROWD-6), a bank of text lines for the settings and the members (CROWD-7), a memory with either distance. The bench builds the robot with any bank (`build-ablation.sh bank`) and makes a reference bank for the bench only (`tools/crowd_bank.py`) | built; `DangerCrowdTest` (12), requirements CROWD-1 to CROWD-7 |
+| 2a | The same engine with two banks, ours by hand and the reference read on the bench, beside a control and its copy | first read below; card `pc-crowd-bank` (BENCH-655) for the PC |
+| 3 | The path search priced on the crowd. Start from `PathSearch` (SEARCH-1) on the branch `claude/rebuild-1v1-movement`, which searches chains of drives over the waves in the air and read level on the shipped views | to do |
+| 4 | Our own bank: the control's truth logs replayed through the crowd, the members' inputs, weights and fall-off and the crowd's settings fitted on them, the fitted bank against a control and its copy | to do; needs the target question below settled first |
+| 5 | The unit against the release jar on Grande, Shadow and Tomcat: the bar is the release's enemy hit rate there (7.0 to 7.9 against our 8.9 to 9.5), then a PC card against master and its copy | to do |
+
+The unit is judged at step 5. A step's own read says whether the step runs, not whether the rebuild pays.
+
+### First read of the two banks (30 Dec, cloud, 4 robots x 2 seeds, 32 battles)
+
+| Arm | Enemy hit rate on us | Share v control | Share v copy |
+|---|---|---|---|
+| `c` control | 9.07% | | |
+| `aa` its renamed copy | 9.24% | +1.03 | |
+| `e` our bank, set by hand | 9.61% | -4.04 (se 2.02) | -5.07 |
+| `r` the reference bank, bench only | 8.81% | +3.19 (se 1.42) | +2.16 (se 1.85) |
+
+The reference bank is above the control and the copy on all four robots; ours is below. So the engine is
+sound and the gain is in the bank. It is a lead and no more: eight battles an arm, and against the copy the
+share is 1.2 standard errors up.
+
+**Open question before step 4.** A replay of the control's eight logs through the crowd, scored on all
+37,971 enemy bullets by the share of the distribution (taken when the shot is seen) on our body at the
+bullet's real line, gives the two banks the same score (1.455 and 1.453 of a flat one). Either the gain is
+in the bank's settings and not in its members' views (the field-reach scale of the guess factor, the price
+scaled to what our shadows leave of a wave, flatteners on bullet waves only), or that score is the wrong
+target. Card `pc-crowd-bank` crosses the two halves (one bank's settings with the other's members) to tell
+which, and the C7 replay that re-fires recorded shots at a new path is the better judge of a picture than a
+first-sight score.
+
+### Card pc-crowd-bank (BENCH-655)
+
+Six arms on the 129 robots of `panel-removal-sweep.txt`, 3 seeds: `c`, `aa`, `ke` (our bank), `kr` (the
+reference bank), `ks` (the reference's settings with our members) and `km` (our settings with the
+reference's members); then the control and its copy with truth logs on, 2 seeds, for step 4. The reference bank is
+made on the PC from the opponent jar the bench already holds, into the card's work folder, and is not
+committed. Pooled over 129 robots and 3 seeds an arm's lead is read to about 0.4 of a share point, so the
+cloud's lead of 2 to 3 points shows or fails plainly. Allow about 2 h 30 (from the rates the sweep card ran at on the same robots).
+
+### Other work on the same ground
+
+The branch `claude/rebuild-1v1-movement` (30 Dec, not merged) holds a path search on the shipped views
+(level), a blended danger with a visit term (worse), a random pick among near-equal chains (level), a
+recent-crossing price and faster, finer searches (no fewer hits). Sections 7 and 8 here repeat part of that
+without having seen it. Ledger C7 has, from the same day, a replay that re-fires recorded shots at a new
+path and now follows recorded play: on the release's own shots our play is hit about 1.6 per 100 shots more
+than the release's path, and the gap opens in round 1. None of that work has a bank of members weighed by
+the bullets seen; this section does not repeat its replay.

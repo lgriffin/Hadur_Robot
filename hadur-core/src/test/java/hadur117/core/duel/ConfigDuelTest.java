@@ -490,6 +490,15 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("CROWD-1")
+    @DisplayName("an engine line turns the danger crowd on against the robot it names, and no line leaves it off")
+    void engineLineTurnsTheCrowdOn() {
+        assertEquals(-1, duelAfter(List.of()).crowdBullets(), "no line: no crowd");
+        assertEquals(0, duelAfter(List.of("config: mov.engine=1 a.B")).crowdBullets(), "on, and no bullet seen in this round");
+        assertEquals(-1, duelAfter(List.of("config: mov.engine=1 c.D")).crowdBullets(), "another robot's line");
+    }
+
+    @Test
     @Tag("VISIT-1")
     @DisplayName("the visit view keeps its crossings from round to round against the robot its line names")
     void visitViewOutlivesTheRound() {
