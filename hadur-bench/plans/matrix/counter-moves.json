@@ -1,0 +1,47 @@
+{
+  "version": "3.27.3",
+  "comment": "The counter-movements of pc-counter-moves (BENCH-653) as factors, one cell an arm: singles and chosen pairs, not a full factorial. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py), not by matrix.py gen.",
+  "factors": {
+    "S": {
+      "line": "mov.goto=1",
+      "note": "Sidestep (COUNTER-1): go-to surfing from the first wave, many end points"
+    },
+    "X": {
+      "line": "mov.mix=0.3",
+      "note": "Shuffle (COUNTER-3): a per-wave preference field of 30% on every danger"
+    },
+    "G": {
+      "line": "mov.gear=4",
+      "note": "Gearbox (COUNTER-4): a second cruise speed of 4 px a tick"
+    },
+    "F": {
+      "line": "mov.flutter=1",
+      "note": "Flutter (COUNTER-5): a 1 px a tick speed band the plan knows"
+    },
+    "V": {
+      "line": "mov.visit=0.5",
+      "note": "Visit view (VISIT-1): half the danger from our own crossings"
+    }
+  },
+  "cells": {
+    "ks": [
+      "S"
+    ],
+    "kx": [
+      "X"
+    ],
+    "kg": [
+      "G"
+    ],
+    "kf": [
+      "F"
+    ],
+    "kv": [
+      "V"
+    ],
+    "kz": [
+      "G",
+      "V"
+    ]
+  }
+}
