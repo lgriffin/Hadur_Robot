@@ -37,6 +37,9 @@ public final class DangerBlend {
     private final double[] global = new double[BINS];
     private final Map<Integer, double[]> cells = new HashMap<>();
     private final IdentityHashMap<Wave, Double> hitGf = new IdentityHashMap<>();
+    /** Where we have been when waves broke, as a density over guess factors: what a gun that learns our visits aims at. */
+    private final double[] visits = new double[BINS];
+    private final Map<Integer, double[]> visitCells = new HashMap<>();
 
     private final double[][] a = new double[N][N];
     private final double[] b = new double[N];
@@ -64,6 +67,10 @@ public final class DangerBlend {
         double lat = w.lateralVelocity();
         double dist = w.targetDistance;
         Double hit = hitGf.remove(w);
+        double[] vc = visitCells.computeIfAbsent(cellOf(lat, dist), k -> new double[BINS]);
+        for (int i = 0; i < BINS; i++) { visits[i] *= DECAY; vc[i] *= DECAY; }
+        visits[bin(c)] += 1;
+        vc[bin(c)] += 1;
         double[] d = density(lat, dist);
         double[] add = new double[BINS];
         if (hit != null) {
@@ -106,7 +113,8 @@ public final class DangerBlend {
         double flat = Math.min(1, (hi - lo) / 2.4);
         double wgt = n / (n + 10);
         double reg = wgt * m + (1 - wgt) * flat;
-        return 0.5 * post + 0.5 * reg;
+        double vis = window(visitDensity(w.lateralVelocity(), w.targetDistance), lo, hi);
+        return (post + reg + vis) / 3;
     }
 
     private double[] features(Wave w) {
@@ -151,6 +159,22 @@ public final class DangerBlend {
 
     private static int cellOf(double lat, double dist) {
         return (lat > 0 ? 3 : 0) + (dist < 250 ? 0 : dist < 450 ? 1 : 2);
+    }
+
+    private double[] visitDensity(double lat, double dist) {
+        double[] g = normalise(withFloor(visits));
+        double[] c = visitCells.get(cellOf(lat, dist));
+        double count = 0;
+        if (c != null) for (double v : c) count += v;
+        double[] d = new double[BINS];
+        for (int i = 0; i < BINS; i++) d[i] = ((c == null ? 0 : c[i]) + PRIOR * g[i]) / (count + PRIOR);
+        return smooth(d);
+    }
+
+    private static double[] withFloor(double[] v) {
+        double[] o = new double[BINS];
+        for (int i = 0; i < BINS; i++) o[i] = v[i] + 2.0 / BINS;
+        return o;
     }
 
     private double[] density(double lat, double dist) {

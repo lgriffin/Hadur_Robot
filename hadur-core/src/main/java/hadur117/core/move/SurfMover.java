@@ -1108,7 +1108,7 @@ public class SurfMover {
         double[] cap = surfWaveIndex == 0 ? aesCapture : null;
         double[] parts = cap == null ? null : new double[2 * moveCtrl.viewCount() + 1];
         double viewScore = moveCtrl.dangerBlend() != null && intersection != null
-            ? moveCtrl.dangerBlend().mass(surfWave, intersection)
+            ? moveCtrl.dangerBlend().mass(surfWave, intersection) * (1 - shadowed)
             : moveCtrl.getDangerScore(surfWave, intersection, surfWaveIndex, parts);
         if (moveCtrl.dangerBlend() != null) hitRate = 0;
         // DODGE-2: against a gun that fires one simple aim, the danger is whether that aim's
