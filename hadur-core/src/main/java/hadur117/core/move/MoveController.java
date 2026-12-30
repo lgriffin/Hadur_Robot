@@ -1449,6 +1449,11 @@ public class MoveController {
         return currentTime - 1;
     }
 
+    private boolean lateWave;
+
+    /** MOVE-116: keep surfing the first wave until it has wholly left our box. */
+    public void setLateWave(boolean on) { lateWave = on; }
+
     /**
      * The {@code surfIndex}-th firing wave (0 the first) that has not yet reached our centre
      * and has not already hit us or met one of our bullets.
@@ -1460,7 +1465,23 @@ public class MoveController {
     public Wave findSurfableWave(int surfIndex, RobotState myState) {
         // BREAKING_CENTER is the first unsurfable position: once the wave's front will pass
         // our centre next tick it is too late to dodge it.
-        Wave real = waveManager.findSurfableWave(surfIndex, myState,
+        // MOVE-116: with the late-wave switch on, the oldest wave stays the first surf wave after its front
+        // has passed our centre, until it has wholly left our box; the later waves keep their place after it.
+        Wave late = null;
+        if (lateWave) {
+            late = waveManager.findSurfableWave(0, myState, Wave.WavePosition.GONE);
+            if (late != null && late == waveManager.findSurfableWave(0, myState,
+                    Wave.WavePosition.BREAKING_CENTER)) {
+                late = null;
+            }
+        }
+        if (late != null) {
+            if (surfIndex == 0) return late;
+            Wave later = waveManager.findSurfableWave(surfIndex - 1, myState,
+                Wave.WavePosition.BREAKING_CENTER);
+            if (later != null || provisionalTime < 0) return later;
+        }
+        Wave real = late != null ? null : waveManager.findSurfableWave(surfIndex, myState,
             Wave.WavePosition.BREAKING_CENTER);
         if (real != null || provisionalTime < 0) return real;
         // MOVE-11: with fewer than two real waves in the air, the next shot's wave follows

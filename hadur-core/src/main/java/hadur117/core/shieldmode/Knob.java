@@ -176,6 +176,8 @@ public enum Knob {
     MOV_RECENT_N("mov.recent-n", 3, 16, true),
     /** MOVE-115: added danger per unit of damage over time to impact at end points off the 20-60 px wall band; 0 off. */
     MOV_WALL_HOLD("mov.wall-hold", -2.0, 2.0, false),
+    /** MOVE-116: 1 keeps the first wave in the surf until it has wholly left our box (it is dropped when its front passes our centre otherwise); 0 off. */
+    MOV_LATE_WAVE("mov.late", 0, 1, true),
     MOV_SIMPLE("mov.simple", -100, 100, true),
     MOV_SIMPLE_RANGE("mov.simple-range", 100, 600, true),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */

@@ -2493,6 +2493,7 @@ public final class DuelController {
         surfMover.setSearchTie(c.get(Knob.MOV_SEARCH_TIE, 0.0));
         surfMover.setMidBand(c.get(Knob.MOV_MID_BAND, 0.0));
         surfMover.setRecentVisit(c.get(Knob.MOV_RECENT, 0.0), (int) c.get(Knob.MOV_RECENT_N, 8));
+        moveController.setLateWave(c.get(Knob.MOV_LATE_WAVE, 0) >= 1);
         surfMover.setWallHoldAdd(c.get(Knob.MOV_WALL_HOLD, 0.0));
         surfMover.setSimpleAimPrice(c.get(Knob.MOV_SIMPLE, 0) / 10.0, c.get(Knob.MOV_SIMPLE_RANGE, 300));
         if (c.has(Knob.MOV_PLAN_PAD)) surfMover.setPlanPad(c.get(Knob.MOV_PLAN_PAD, 0.0));
