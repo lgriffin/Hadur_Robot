@@ -78,16 +78,17 @@ class VisitViewTest {
         long t = pass(all, 1, MoveController.VISIT_MIN + 50, false);
         assertTrue(all.visitCount() >= MoveController.VISIT_MIN, "crossings filed: " + all.visitCount());
         Wave w = wave(t);
-        // We stood still, so every crossing sits at guess factor 0, and at share 1 only the view speaks.
-        double here = dangerAt(all, w, 0.0);
-        double away = dangerAt(all, w, 0.8);
+        // We stood still, so every crossing sits at guess factor 0, and at share 1 only the view speaks. No
+        // view holds data, so its density comes on the fallback's scale: divided back, it is the density.
+        double here = dangerAt(all, w, 0.0) / MoveController.DEFAULT_WEIGHT_SUM;
+        double away = dangerAt(all, w, 0.8) / MoveController.DEFAULT_WEIGHT_SUM;
         assertTrue(here > 0.9 && here <= 1.0 + 1e-9, "a body-wide window on our habit holds nearly all of it: " + here);
         assertTrue(away < 0.01, "an angle we never cross: " + away);
     }
 
     @Test
     @Tag("VISIT-1")
-    @DisplayName("the danger is the other views' score times 1 less the share plus the share times the view's density")
+    @DisplayName("the danger is the other views' score times 1 less the share plus the share times the view's density, on the fallback's scale while no view holds data")
     void shareMixesTheTwo() {
         MoveController plain = controller();
         MoveController half = controller();
@@ -102,6 +103,13 @@ class VisitViewTest {
             assertEquals(0.5 * dangerAt(plain, w, gf) + 0.5 * dangerAt(all, w, gf), dangerAt(half, w, gf), 1e-9,
                 "guess factor " + gf);
         }
+        // No view holds data here, so the mix is on the fallback: head-on at weight 3 plus 0.85 of the escape
+        // angle at weight 1, a score up to 4 kernels high. We stood still, so every crossing is at guess factor
+        // 0 and the view's density there is one kernel, a: the fallback's two reads give a, and the view at a
+        // share of 1 is 4 a, the size of the fallback, not a.
+        double a = (3 * dangerAt(plain, w, 0.0) - dangerAt(plain, w, 0.85)) / 8;
+        assertEquals(MoveController.DEFAULT_WEIGHT_SUM * a, dangerAt(all, w, 0.0), 1e-6, "the density on the fallback's scale");
+        assertEquals(4.0, MoveController.DEFAULT_WEIGHT_SUM, 0.0);
         all.setVisitView(7, true);
         assertEquals(1.0, all.visitShare(), 0.0, "the share is held at 1");
     }

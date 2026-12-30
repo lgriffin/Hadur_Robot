@@ -169,7 +169,7 @@ public enum Knob {
     MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
     /** MOVE-110: weights each danger view by the density it put where bullets hit us, to this power (0 when not set: off). */
     MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
-    /** VISIT-1: the share of the surf's danger read from our own crossings of every enemy wave, filed as a gun that learns from our movement files them (0 when not set: off). */
+    /** VISIT-1: the share of the views' score (under the aim members and the head-on floor) read from our own crossings of every enemy wave, filed as a gun that learns from our movement files them (0 when not set: off). */
     MOV_VISIT("mov.visit", 0.0, 1.0, false),
     /** VISIT-2: with {@code mov.visit}, 1 files only the waves that carried a bullet (0 when not set: every wave). */
     MOV_VISIT_SHOTS("mov.visit-shots", 0, 1, true),

@@ -149,7 +149,7 @@ own crossings sends us to crossings with no record; at 0.9 the enemy's hit rate 
 Grande is the exception: the view cuts its hit rate on us against master and against both copies, about
 half of what the release cuts there. Share is not shown. Grande's shots are light (about 0.57), so 8% fewer
 hits is about 2 share points, and one battle against Grande swings 5. The card `pc-visit-grande`
-(BENCH-652) reads it on 24 PC seeds against master and its A/A copy; no line is banked before it holds.
+(BENCH-654) reads it on 24 PC seeds against master and its A/A copy; no line is banked before it holds.
 
 What the Grande read changes for every dodge screen: judge the line on the enemy's hit rate per battle, not
 on share, and always beside a copy of master. On Grande the hit rate separated at 10 of 10 battles where

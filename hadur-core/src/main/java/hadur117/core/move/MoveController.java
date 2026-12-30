@@ -274,9 +274,12 @@ public class MoveController {
      * surf's kernel at the guess factor we crossed its wave at, weighing 1 over its feature distance plus
      * {@value #VISIT_FLOOR}; the bullet shadows cut the kernel as they do for every view. Unchanged while
      * the view is off or holds fewer than {@value #VISIT_MIN} crossings.
+     *
+     * @param scale the size of {@code score} against a view's mean kernel: 1 for the views' own score, the
+     *     sum of the fallback's weights for the no-data fallback, so the share is a share of like-sized scores
      */
     private double withVisits(double score, Wave w, double dangerAngle, double bandwidth, List<double[]> segments,
-                              int surfWaveIndex) {
+                              int surfWaveIndex, double scale) {
         if (visitView == null || visitShare <= 0 || visitView.size() < VISIT_MIN) return score;
         List<KdTree.Entry<TimestampedGuessFactor>> neighbors = getNearestNeighbors(visitView, w, surfWaveIndex);
         double density = 0;
@@ -288,7 +291,7 @@ public class MoveController {
             weight += scanWeight;
         }
         if (!(weight > 0)) return score;
-        return (1.0 - visitShare) * score + visitShare * density / weight;
+        return (1.0 - visitShare) * score + visitShare * scale * density / weight;
     }
 
     /**
@@ -1676,11 +1679,11 @@ public class MoveController {
             double fallback = defaultDanger(w, segments, bandwidth);
             if (parts != null) parts[2 * views.size()] = fallback;
             // VISIT-1: the parts keep the views' own sums; the visit view joins the score returned.
-            fallback = withVisits(fallback, w, dangerAngle, bandwidth, segments, surfWaveIndex);
+            fallback = withVisits(fallback, w, dangerAngle, bandwidth, segments, surfWaveIndex, DEFAULT_WEIGHT_SUM);
             return mixAims ? withHeadOnFloor(w, fallback, dangerAngle, bandwidth, segments) : fallback;
         }
         if (parts != null) parts[2 * views.size()] = Double.NaN;
-        double viewScore = withVisits(totalDanger / totalScanWeight, w, dangerAngle, bandwidth, segments, surfWaveIndex);
+        double viewScore = withVisits(totalDanger / totalScanWeight, w, dangerAngle, bandwidth, segments, surfWaveIndex, 1.0);
         if (!mixAims) return viewScore;
         double mixed = aimMembers == null ? viewScore
             : aimMembers.danger(viewScore, aimScores(w, dangerAngle, bandwidth, segments));
@@ -1820,6 +1823,11 @@ public class MoveController {
             (List<?>) view.cachedNeighbors.get(surfWaveIndex);
     }
 
+    /** The weights of the two assumed guns of {@link #defaultDanger}: head-on, then 0.85 of the escape angle. */
+    private static final double[] DEFAULT_WEIGHTS = {3.0, 1.0};
+    /** VISIT-1: the sum of those weights: the fallback's size against a view's mean kernel of 1. */
+    static final double DEFAULT_WEIGHT_SUM = DEFAULT_WEIGHTS[0] + DEFAULT_WEIGHTS[1];
+
     /**
      * The danger with no data: the same kernel as {@link #getDangerScore}, summed (not
      * averaged) over two assumed guns: head-on (guess factor 0, weight 3) and one firing at
@@ -1827,7 +1835,7 @@ public class MoveController {
      */
     private double defaultDanger(Wave w, List<double[]> segments, double bandwidth) {
         double[] guessFactors = {0.0, 0.85};
-        double[] weights = {3.0, 1.0};
+        double[] weights = DEFAULT_WEIGHTS;
         double danger = 0;
         for (int i = 0; i < guessFactors.length; i++) {
             double firingAngle = w.firingAngle(guessFactors[i]);
