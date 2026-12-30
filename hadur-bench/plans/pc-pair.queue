@@ -1,0 +1,67 @@
+# pc-pair (BENCH-660): our own pair on the 129 robots that clearly lose to the removal of the ported code: the danger crowd pricing the surf (CROWD-1 to CROWD-10, `mov.engine=1`) with the reference bank, and the span gun (GUN-63, `gun.span=1`). Two stages; the second decides. Robots and stage sizes are pc-span-aim's (BENCH-657), so the two cards read side by side.
+# Arms: c master 3.27.3, aa its A/A copy, pr = master with the line LINE (set below) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line) and the reference bank built in.
+# To swap the arm, change LINE (one place) and nothing else; a rerun then needs a new work directory and new seeds.
+# The reference bank is not in the repository. prep makes it on the PC from the source BeepBoop 2.0 publishes inside its own jar, opponents/kc.mega.BeepBoop_2.0.jar (tools/crowd_bank.py reference), into ${W}/bank.txt, and build-ablation.sh bank swaps it into the build's temporary worktree. Commit nothing from ${W}/. The arm holds numbers that are not ours: a robot that holds is the bar for our own fitted bank, and its line is banked only with the bank's source credited.
+# Panel: panel-removal-sweep.txt, the 129 robots of pc-removal-sweep (BENCH-650).
+# Stage 1 (screen): c, aa and pr on the 129 robots, 4 seeds from 5220000 (1,548 battles). It is a filter and credits nothing; its pooled read (pr v c and v aa over the panel) is printed as the field read.
+#   tools/sweep_select.py picks a robot when the pair's mean lead over master reaches the larger of 1.0 share point and 1.5 standard deviations of the copy's lead over master, and it leads on 3 of the 4 seeds (at most 40 picks).
+#   Luck alone: a robot with no true gain clears a 1.5 standard deviation bar about 7 times in 100, and nearly all of those also lead on 3 of 4 seeds, so expect about 8 of the 129 to pass by chance. A count near 8 is no finding; the second stage decides.
+# Stage 2 (decides): c, aa and pr on the picks, 24 fresh seeds from 5221000 (72 battles a pick, at most 2,880).
+# Bank rule: a robot's line is banked when its 95% low end on the 24 seeds is above zero against master and against the copy, with skips under 60 (tools/hold_read.py). Stage 1 banks nothing.
+# Bank rule of prep: prep stops, and no battle is played, if BeepBoop's jar is not fetched, if tools/crowd_bank.py cannot make the bank from it, or if the built jar does not carry every line of the bank (tools/bank_in_jar.py). It needs python and the tools pc-span-aim needs, nothing more.
+# Fault rule: the pick step stops if any battle of the screen logged a fault, and the read stops if any battle of stage 2 did (tools/fault_check.py): a bank that does not load leaves the robot on its ordinary surf, and that battle is no test of the arm.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7 and C6): the engine alone is level with master and its copy in the cloud (enemy hit rate 7.11 v 7.21 and 7.14, 4 robots x 4 seeds), and the span gun alone raised our hit rate on two robots without a settled share gain. Neither part has earned credit alone. The case for the pair is that the removed mover gave back about a third of the lost share alone and nearly all of it together with its aim. Odds are fair for a handful of holders and low for a pooled gain over the whole panel.
+# Skip read: the bench steps halt at 60 skipped turns a battle on the pr arm; the read prints each arm's skipped turns a battle on each robot beside the limit (PASS or OVER). Both parts search their memories each turn, so this read matters.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle on the pr arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 1,217 battles, stage 1 1,548, stage 2 about 600 to 2,880; at 1,000 to 1,500 battles an hour allow 3 to 5 hours.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-pair --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-pair
+set LINE = mov.engine=1,gun.span=1
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "GUN_SPAN" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f tools/fault_check.py && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-sweep.txt && python3 tools/crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out ${W}/bank.txt && python3 tools/sweep_cfg.py panel-removal-sweep.txt "${LINE}" ${W}/cfg-pr.txt && CONFIG=${W}/cfg-pr.txt CONFIG_SUFFIX=p CROWD_BANK=${W}/bank.txt BANK_SUFFIX=r bash ./build-ablation.sh cfglist,bank > ${W}/build-pr.log 2>&1 && ! grep -q "would be dropped" ${W}/build-pr.log && test -f bisect/hadur117.Hadur_${V}pr.jar && python3 tools/bank_in_jar.py bisect/hadur117.Hadur_${V}pr.jar ${W}/bank.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24420 --arms plans/livematch.arms --out ${W}-livematch --label pc-pair-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pair-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-removal-sweep.txt --seeds 4 --seed-base 5220000 --arms plans/pc-pair-s1.arms --out ${W}-screen --label pc-pair-screen --shuffle-jobs
+  after: livematch
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms pr
+  stop: stall 30m
+
+select | python3 tools/fault_check.py ${W}-screen && python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms pr --control c --copy aa --seeds 4 --min-bar 1.0 --sd-mult 1.5 --min-wins 3 --max 40 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-pair-stage1.tsv
+  after: screen
+
+scan-pr | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-pr.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-pr.txt --seeds 24 --seed-base 5221000 --arms plans/pc-pair-pr.arms --out ${W}-scan-pr --label pc-pair-pr --shuffle-jobs; fi
+  after: select
+  watch: field=40
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms pr
+  stop: stall 30m
+
+read | (test ! -d ${W}-scan-pr/battles || python3 tools/fault_check.py ${W}-scan-pr) && for t in pr; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in pr; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-pair-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-pair-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-pair-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 60 --out ${OUT}/pc-pair-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-pair-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-pair-hold-$t.md ${OUT}/pc-pair-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-pair-per-robot-$t.md --out-tsv ${OUT}/pc-pair-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-pair-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-pair-stage1-rounds.tsv.gz && (python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-pair-field.md || echo "field read: the copy is outside its band, no pooled read")
+  after: scan-pr
+
+pr | bash tools/open_results_pr.sh claude/pc-pair-results "Our own pair, the danger crowd with the reference bank and the span gun, on the 129 robots that lose most to the removal: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-pair-livematch.md ${OUT}/pc-pair-stage1.tsv $(ls ${OUT}/pc-pair-hold-*.md ${OUT}/pc-pair-multiarm-*.md ${OUT}/pc-pair-per-robot-*.md ${OUT}/pc-pair-per-robot-*.tsv ${OUT}/pc-pair-skips-*.txt ${OUT}/pc-pair-host-*.md ${OUT}/pc-pair-arms-*.tsv.gz) ${OUT}/pc-pair-stage1-arms.tsv.gz ${OUT}/pc-pair-stage1-rounds.tsv.gz $(ls ${OUT}/pc-pair-field.md 2>/dev/null)
+  after: read

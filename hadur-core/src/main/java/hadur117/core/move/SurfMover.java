@@ -165,6 +165,11 @@ public class SurfMover {
     /** CROWD-11: where the enemy is this tick. */
     private Point2D.Double wholeEnemy;
 
+    /** CROWD-11: where the enemy is, as {@code move} files it each tick; for tests that price an option directly. */
+    void wholeEnemy(Point2D.Double enemy) {
+        this.wholeEnemy = enemy;
+    }
+
     /** CROWD-11: turns the whole-plan price on or off. It reads the danger crowd's picture, so it needs the crowd on. */
     public void setWhole(boolean on) {
         this.whole = on;
@@ -1051,6 +1056,8 @@ public class SurfMover {
         RobotState passedState = startState;
         boolean wavePassed = false;
         boolean waveHit = false;
+        // CROWD-11: a leg of a whole plan ends when its wave has passed all of us, not at our centre.
+        boolean legFull = wholeOn(moveCtrl);
 
         do {
             // The first tick the wave will reach our hit box within the tick (capping the test
@@ -1059,6 +1066,12 @@ public class SurfMover {
             // from this tick. Those states give the intersection the wave is scored at.
             // MOVE-92: with the drive-through on they keep the option's own drive instead, the path the
             // next wave's leg starts from (a stop's drive is the brake, so a stop is scored the same).
+            // CROWD-11: the wave is priced on the states the leg really drives through, to the tick it has gone.
+            if (legFull && surfWave.checkWavePosition(predicted,
+                    Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
+                if (surfWave.checkWavePosition(predicted, true) != Wave.WavePosition.GONE) dangerStates.add(predicted);
+                waveHit = true;
+            }
             if (!waveHit && surfWave.checkWavePosition(predicted,
                     Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
                 double crossVelocity = driveThrough ? maxVelocity : 0;
@@ -1072,7 +1085,7 @@ public class SurfMover {
 
             // Stop the leg once the wave reaches our centre: the next wave's leg starts here.
             Wave.WavePosition pos = surfWave.checkWavePosition(predicted, true);
-            if (pos == Wave.WavePosition.BREAKING_CENTER
+            if ((!legFull && pos == Wave.WavePosition.BREAKING_CENTER)
                     || pos == Wave.WavePosition.GONE) {
                 passedState = predicted;
                 wavePassed = true;
