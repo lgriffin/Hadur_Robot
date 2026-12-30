@@ -40,7 +40,7 @@ final class CrowdBank {
         "knn walls taught=bullets band=0:1 k=40 over=3 cap=20000 fall=6"
             + " in=flight:3,lateral:3,escape-ahead:3,escape-behind:2",
         "knn timers taught=bullets band=0:1 k=40 over=3 cap=20000 fall=6"
-            + " in=flight:3,lateral:2,accel:3,speed-change:3,moved-12:2",
+            + " in=flight:3,lateral:2,accel:3,speed-change:3,moved-10:2",
         "knn turns taught=bullets band=0:1 k=40 over=3 cap=20000 fall=6"
             + " in=flight:3,speed:2,reversal:3,brake:2,moved-20:2",
         "knn full taught=bullets band=0:1 k=40 over=3 cap=20000 fall=6"

@@ -170,8 +170,9 @@ Ideas credited: several team modes are our own code on ideas read in OgiTeam
 and momentum (TMODE-49, on since PR #826), which drives each escape spot from the
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
 The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
-the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL): members that each say where a
-wave's bullet is, weighed by the bullets seen. No BeepBoop code or fitted number is in the robot.
+the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
+of its situation inputs and their scales follow that robot. The code is written by us and none of
+its fitted models is in the robot.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),

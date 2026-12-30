@@ -98,9 +98,9 @@ class DangerCrowdTest {
         assertEquals(0.0, raw[CrowdInputs.RAW_ACCEL], 1e-12, "steady now");
         assertEquals(4.0, raw[CrowdInputs.RAW_SPEED_CHANGE], 1e-12, "four ticks since the speed last changed");
         assertEquals(4.0, raw[CrowdInputs.RAW_BRAKE], 1e-12, "and since we last braked");
-        assertEquals(36.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "never reversed: the round's ticks so far");
-        assertEquals(4 * 4 + 4 + 6 + 6 * 8, raw[CrowdInputs.RAW_MOVED_12], 1e-9,
-            "the last 12 ticks: four at 4, one at 4, one at 6, six at 8");
+        assertEquals(35.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "never reversed: the ticks since the round's first");
+        assertEquals(4 * 4 + 4 + 6 + 4 * 8, raw[CrowdInputs.RAW_MOVED_10], 1e-9,
+            "the last 10 ticks: four at 4, one at 4, one at 6, four at 8");
         assertEquals(17.0, raw[CrowdInputs.RAW_SHOTS], 0.0);
         // Reversing: the way we go is the newest tick's, and the timer counts from the flip.
         ticks.record(t++, x += 2, 300, 2);
@@ -108,7 +108,15 @@ class DangerCrowdTest {
         ticks.record(t++, x -= 1, 300, -1);
         ticks.record(t++, x -= 2, 300, -2);
         raw = ticks.raw(17, 3, 0.25);
-        assertEquals(2.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "two ticks since we last went the other way");
+        assertEquals(1.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "one tick since the tick we set off the other way");
+        assertEquals(0.0, raw[CrowdInputs.RAW_SPEED_CHANGE], 0.0, "the speed changed this tick");
+        // The same tick recorded again replaces it: had we held -1, the speed would not have changed.
+        ticks.record(t - 1, x, 300, -1);
+        raw = ticks.raw(17, 3, 0.25);
+        assertEquals(0.0, raw[CrowdInputs.RAW_SPEED_CHANGE] - 1.0, 1e-12, "steady for one tick");
+        assertEquals(1.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "and the reversal is where it was");
+        ticks.record(t - 1, x, 300, -2);
+        raw = ticks.raw(17, 3, 0.25);
         assertEquals(1.0, raw[CrowdInputs.RAW_ACCEL], 1e-12, "speeding up the new way");
 
         Wave w = wave(40, 8);
@@ -121,7 +129,7 @@ class DangerCrowdTest {
         assertEquals(1.0, in[CrowdInputs.LATERAL], 1e-9, "square to the line of fire");
         assertEquals(0.5, in[CrowdInputs.ADVANCE], 1e-9, "neither closing nor leaving");
         assertEquals(1.5, in[CrowdInputs.ACCEL], 1e-12);
-        assertEquals(2.0 / flight, in[CrowdInputs.REVERSAL], 1e-12);
+        assertEquals(1.0 / flight, in[CrowdInputs.REVERSAL], 1e-12);
         assertEquals(0.017, in[CrowdInputs.SHOTS], 1e-12);
         assertEquals(0.6, in[CrowdInputs.VIRTUALITY], 1e-12, "three ticks from a shot");
         w.firingWave = true;
@@ -423,10 +431,10 @@ class DangerCrowdTest {
         }
         double[] kept = crowded.crowd().raw(w);
         assertNotNull(kept);
-        assertEquals(40.0, kept[CrowdInputs.RAW_MOVED_12], 1e-9, "five ticks of 8 px so far");
+        assertEquals(40.0, kept[CrowdInputs.RAW_MOVED_10], 1e-9, "five ticks of 8 px so far");
         assertEquals(6.0, kept[CrowdInputs.RAW_VIRTUALITY], 1e-12, "no shot yet: the lesser of gun heat and ticks since the start");
         assertEquals(0.0, kept[CrowdInputs.RAW_HERE], 0.0, "no bullet in the air");
-        assertEquals(40.0 / 80.0, crowded.crowd().inputs(w)[CrowdInputs.MOVED_12], 1e-12, "and the inputs read it");
+        assertEquals(40.0 / 80.0, crowded.crowd().inputs(w)[CrowdInputs.MOVED_10], 1e-12, "and the inputs read it");
         crowded.initRound();
         assertNull(crowded.crowd().raw(w), "a new round forgets the last one's waves");
     }
