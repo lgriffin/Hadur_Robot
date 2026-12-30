@@ -1179,7 +1179,7 @@ public class SurfMover {
         }
         // MOVE-111: a straight or circular extension of our motion is where a simple gun fires; a path that
         // ends there costs more, weighted up with the distance the shot travels.
-        if (simpleWeight > 0 && intersection != null) {
+        if (simpleWeight != 0 && intersection != null) {
             double[] sa = surfWave.simpleAims();
             if (sa != null) {
                 double dist = surfWave.sourceLocation.distance(passed);
@@ -1195,7 +1195,7 @@ public class SurfMover {
                         best = Math.max(best, Math.exp(-gf * gf / (2 * 0.1 * 0.1)));
                     }
                 }
-                danger *= 1 + simpleWeight * rw * best;
+                danger *= Math.max(0.05, 1 + simpleWeight * rw * best);
             }
         }
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
