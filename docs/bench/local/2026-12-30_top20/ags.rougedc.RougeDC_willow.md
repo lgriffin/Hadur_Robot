@@ -1,4 +1,4 @@
-# ags.rougedc.RougeDC willow (rumble-1) vs hadur117.Hadur 3.27.3l2
+# ags.rougedc.RougeDC willow (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 65.4% | 60.0% | 68.4% | 6 / 10 | 14.7% | 10.2% | 1 | 0 | 1.47 / 19.1 |
-| 2 | 72.8% | 80.0% | 65.8% | 8 / 10 | 12.2% | 10.1% | 2 | 0 | 1.44 / 15.3 |
-| 3 | 86.0% | 90.0% | 81.9% | 9 / 10 | 14.7% | 11.3% | 5 | 0 | 1.46 / 16.2 |
-| 4 | 78.9% | 80.0% | 76.4% | 8 / 10 | 15.6% | 9.3% | 2 | 0 | 1.45 / 14.8 |
-| 5 | 77.0% | 90.0% | 65.7% | 9 / 10 | 14.9% | 11.1% | 1 | 0 | 1.47 / 18.4 |
-| 6 | 70.8% | 80.0% | 61.5% | 8 / 10 | 13.9% | 7.7% | 1 | 0 | 1.40 / 15.7 |
-| 7 | 81.4% | 80.0% | 80.7% | 8 / 10 | 15.1% | 11.0% | 4 | 0 | 1.37 / 16.6 |
-| 8 | 74.9% | 80.0% | 69.2% | 8 / 10 | 15.1% | 8.6% | 0 | 0 | 1.44 / 14.4 |
+| 1 | 56.6% | 60.0% | 53.8% | 6 / 10 | 14.5% | 11.8% | 3 | 0 | 1.44 / 18.4 |
+| 2 | 69.3% | 70.0% | 67.4% | 7 / 10 | 13.7% | 10.3% | 2 | 0 | 1.40 / 17.4 |
+| 3 | 77.7% | 90.0% | 66.4% | 9 / 10 | 15.8% | 9.3% | 1 | 0 | 1.38 / 15.9 |
+| 4 | 81.2% | 90.0% | 72.9% | 9 / 10 | 14.4% | 10.4% | 1 | 0 | 1.35 / 16.7 |
+| 5 | 70.3% | 70.0% | 69.3% | 7 / 10 | 13.8% | 9.7% | 5 | 0 | 1.38 / 18.1 |
+| 6 | 61.4% | 70.0% | 54.6% | 7 / 10 | 17.7% | 12.4% | 1 | 0 | 1.45 / 13.6 |
+| 7 | 78.8% | 90.0% | 68.5% | 9 / 10 | 13.1% | 8.3% | 4 | 0 | 1.39 / 25.9 |
+| 8 | 66.7% | 70.0% | 63.1% | 7 / 10 | 14.4% | 10.1% | 1 | 0 | 1.41 / 13.4 |
 
-Mean score share 75.9% ± 5.4.
+Mean score share 70.3% ± 7.2.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 75.9% ± 5.4.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 16 over 8 battles (2.0 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 18 over 8 battles (2.3 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | rumble-1 | 75.9% ± 5.4 | 80.0% ± 7.7 | 71.2% ± 6.3 | 64 / 80 | 14.5% ± 0.9 | 9.9% ± 1.1 | 16 | 0 | 1.47 / 19.1 |
+| ags.rougedc.RougeDC willow | rumble-1 | 70.3% ± 7.2 | 76.3% ± 9.9 | 64.5% ± 5.8 | 61 / 80 | 14.7% ± 1.2 | 10.3% ± 1.1 | 18 | 0 | 1.45 / 25.9 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | 8 | 355 | 28.1% | 62.2% | 0.0% | 9.7% | 1183 |
+| ags.rougedc.RougeDC willow | 8 | 449 | 26.5% | 63.0% | 0.0% | 10.5% | 1064 |
 
 ## Trust
 
@@ -43,7 +43,7 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | 8 | 8 | 0 | 0 | 0.20 | 0 | 0 | 0 |
+| ags.rougedc.RougeDC willow | 8 | 8 | 0 | 0 | 0.23 | 0 | 0 | 0 |
 
 8 of 8 battles trusted.
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | 6796 | 24 | 6796 | 6796 (100.0%) | 0 (0.0%) | 0 (0.0%) | 457 | 130 | 6 |
+| ags.rougedc.RougeDC willow | 5775 | 19 | 5774 | 5774 (100.0%) | 1 (0.0%) | 0 (0.0%) | 375 | 115 | 10 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| ags.rougedc.RougeDC willow | 6274 | 612 (9.8%) | 4540 |
+| ags.rougedc.RougeDC willow | 5529 | 489 (8.8%) | 2995 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | 650 | 417 | 619 | 1033 | 55.6 / 22.1 | 608 | 522 | 340 |
+| ags.rougedc.RougeDC willow | 650 | 414 | 650 | 914 | 50.8 / 28.3 | 349 | 990 | 376 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | 9.9% | 16 | 96 | 1 | 84.7 | 612 / 612 (100%) | 0 | 0 |
+| ags.rougedc.RougeDC willow | 10.3% | 18 | 81 | 1 | 72.1 | 488 / 489 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ags.rougedc.RougeDC willow | ags.rougedc.RougeDC | 1 | 10 | 314 | 10.2% | 6.8% ± 2.3 | 14.1% | - / 24.3% | 9.4% | 0 / 0 | T2/M? | 75% |
+| ags.rougedc.RougeDC willow | ags.rougedc.RougeDC | 1 | 10 | 314 | 9.9% | 6.9% ± 2.0 | 13.8% | - / 21.9% | 9.7% | 0 / 0 | T2/M? | 66% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

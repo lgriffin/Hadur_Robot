@@ -1,4 +1,4 @@
-# cz.libors.Ogi v1 (rumble-1) vs hadur117.Hadur 3.27.3l2
+# cz.libors.Ogi v1 (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 42.2% | 30.0% | 53.7% | 3 / 10 | 11.7% | 10.4% | 0 | 0 | 1.33 / 11.2 |
-| 2 | 28.4% | 10.0% | 47.8% | 1 / 10 | 9.7% | 11.7% | 0 | 0 | 1.29 / 14.4 |
-| 3 | 71.2% | 80.0% | 62.8% | 8 / 10 | 13.4% | 10.0% | 2 | 0 | 1.23 / 12.8 |
-| 4 | 59.5% | 60.0% | 58.0% | 6 / 10 | 11.0% | 10.8% | 2 | 0 | 1.34 / 10.8 |
-| 5 | 73.5% | 80.0% | 67.4% | 8 / 10 | 13.5% | 10.4% | 2 | 0 | 1.30 / 12.7 |
-| 6 | 63.7% | 60.0% | 65.8% | 6 / 10 | 11.0% | 10.4% | 1 | 0 | 1.33 / 12.0 |
-| 7 | 52.7% | 50.0% | 54.8% | 5 / 10 | 10.7% | 11.3% | 1 | 0 | 1.33 / 15.7 |
-| 8 | 67.4% | 70.0% | 64.2% | 7 / 10 | 10.2% | 10.6% | 3 | 0 | 1.25 / 14.3 |
+| 1 | 67.5% | 70.0% | 64.3% | 7 / 10 | 11.2% | 10.5% | 0 | 0 | 1.24 / 14.5 |
+| 2 | 66.9% | 70.0% | 63.4% | 7 / 10 | 12.4% | 10.1% | 1 | 0 | 1.30 / 13.1 |
+| 3 | 63.4% | 70.0% | 57.1% | 7 / 10 | 13.4% | 10.5% | 3 | 0 | 1.31 / 14.0 |
+| 4 | 52.4% | 50.0% | 53.5% | 5 / 10 | 8.7% | 12.3% | 2 | 0 | 1.28 / 14.1 |
+| 5 | 50.2% | 40.0% | 59.3% | 4 / 10 | 10.4% | 10.4% | 2 | 0 | 1.26 / 10.4 |
+| 6 | 60.2% | 50.0% | 67.7% | 5 / 10 | 13.5% | 8.0% | 3 | 0 | 1.25 / 12.7 |
+| 7 | 79.5% | 90.0% | 69.5% | 9 / 10 | 14.6% | 7.8% | 2 | 0 | 1.23 / 12.2 |
+| 8 | 66.2% | 70.0% | 62.3% | 7 / 10 | 13.3% | 11.0% | 1 | 0 | 1.26 / 9.9 |
 
-Mean score share 57.3% ± 13.0.
+Mean score share 63.3% ± 7.7.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 57.3% ± 13.0.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 11 over 8 battles (1.4 per battle, most in one battle 3). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 14 over 8 battles (1.8 per battle, most in one battle 3). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | rumble-1 | 57.3% ± 13.0 | 55.0% ± 20.5 | 59.3% ± 5.7 | 44 / 80 | 11.4% ± 1.2 | 10.7% ± 0.5 | 11 | 0 | 1.34 / 15.7 |
+| cz.libors.Ogi v1 | rumble-1 | 63.3% ± 7.7 | 63.7% ± 13.4 | 62.1% ± 4.5 | 51 / 80 | 12.2% ± 1.6 | 10.1% ± 1.3 | 14 | 0 | 1.31 / 14.5 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | 8 | 601 | 37.4% | 49.1% | 0.1% | 13.4% | 985 |
+| cz.libors.Ogi v1 | 8 | 535 | 33.9% | 53.8% | 0.1% | 12.3% | 948 |
 
 ## Trust
 
@@ -43,9 +43,9 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | 8 | 8 | 0 | 0 | 0.14 | 0 | 0 | 0 |
+| cz.libors.Ogi v1 | 8 | 7 | 0 | 0 | 0.18 | 1 | 1 | 0 |
 
-8 of 8 battles trusted.
+7 of 8 battles trusted.
 
 ## Wave fidelity
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | 5151 | 4 | 5152 | 5149 (100.0%) | 2 (0.0%) | 3 (0.1%) | 191 | 69 | 6 |
+| cz.libors.Ogi v1 | 4847 | 0 | 4847 | 4845 (100.0%) | 2 (0.0%) | 2 (0.0%) | 172 | 62 | 8 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| cz.libors.Ogi v1 | 4826 | 434 (9.0%) | 4786 |
+| cz.libors.Ogi v1 | 4553 | 392 (8.6%) | 4518 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | 650 | 357 | 650 | 835 | 43.6 / 29.5 | 162 | 675 | 42 |
+| cz.libors.Ogi v1 | 650 | 361 | 650 | 796 | 47.1 / 28.8 | 217 | 636 | 1 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | 10.7% | 11 | 69 | 1 | 63.4 | 434 / 434 (100%) | 0 | 0 |
+| cz.libors.Ogi v1 | 10.1% | 14 | 72 | 1 | 59.2 | 392 / 392 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cz.libors.Ogi v1 | cz.libors.Ogi | 1 | 10 | 282 | 11.7% | 6.3% ± 1.9 | 10.2% | - / 19.4% | 13.4% | 0 / 0 | T2/M? | 67% |
+| cz.libors.Ogi v1 | cz.libors.Ogi | 1 | 10 | 282 | 11.5% | 6.9% ± 2.2 | 11.6% | - / 20.1% | 13.4% | 0 / 0 | T2/M? | 66% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

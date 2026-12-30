@@ -1,4 +1,4 @@
-# lxx.Tomcat 3.68 (rumble-1) vs hadur117.Hadur 3.27.3l2
+# lxx.Tomcat 3.68 (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 65.1% | 90.0% | 42.9% | 9 / 10 | 9.7% | 8.8% | 2 | 0 | 1.77 / 21.7 |
-| 2 | 74.1% | 90.0% | 55.0% | 9 / 10 | 10.1% | 7.8% | 2 | 0 | 1.78 / 26.2 |
-| 3 | 72.0% | 90.0% | 51.9% | 9 / 10 | 9.2% | 7.7% | 5 | 0 | 1.72 / 23.5 |
-| 4 | 69.5% | 100.0% | 38.2% | 10 / 10 | 9.3% | 8.5% | 4 | 0 | 1.77 / 17.4 |
-| 5 | 65.8% | 90.0% | 42.6% | 9 / 10 | 9.4% | 7.9% | 2 | 0 | 1.75 / 16.7 |
-| 6 | 81.8% | 100.0% | 59.3% | 10 / 10 | 9.9% | 6.5% | 3 | 0 | 1.72 / 17.7 |
-| 7 | 67.0% | 90.0% | 42.5% | 9 / 10 | 10.0% | 8.0% | 3 | 0 | 1.76 / 15.4 |
-| 8 | 76.6% | 100.0% | 50.7% | 10 / 10 | 9.2% | 7.5% | 3 | 0 | 1.83 / 18.3 |
+| 1 | 70.3% | 90.0% | 47.5% | 9 / 10 | 7.9% | 6.9% | 5 | 0 | 1.83 / 15.6 |
+| 2 | 77.0% | 100.0% | 48.3% | 10 / 10 | 9.2% | 7.3% | 1 | 0 | 1.82 / 17.6 |
+| 3 | 58.4% | 80.0% | 38.6% | 8 / 10 | 9.4% | 8.0% | 1 | 0 | 1.79 / 20.3 |
+| 4 | 78.5% | 100.0% | 54.6% | 10 / 10 | 10.3% | 7.5% | 3 | 0 | 1.79 / 15.8 |
+| 5 | 75.6% | 100.0% | 49.7% | 10 / 10 | 9.9% | 8.4% | 0 | 0 | 1.80 / 15.5 |
+| 6 | 76.0% | 100.0% | 47.9% | 10 / 10 | 9.1% | 8.0% | 4 | 0 | 1.88 / 21.6 |
+| 7 | 80.2% | 100.0% | 55.8% | 10 / 10 | 9.1% | 6.9% | 3 | 0 | 1.86 / 24.6 |
+| 8 | 77.1% | 100.0% | 50.6% | 10 / 10 | 9.5% | 7.8% | 1 | 0 | 1.80 / 14.5 |
 
-Mean score share 71.5% ± 4.9.
+Mean score share 74.1% ± 5.8.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 71.5% ± 4.9.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 24 over 8 battles (3.0 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 18 over 8 battles (2.3 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | rumble-1 | 71.5% ± 4.9 | 93.8% ± 4.3 | 47.9% ± 6.2 | 75 / 80 | 9.6% ± 0.3 | 7.8% ± 0.6 | 24 | 0 | 1.83 / 26.2 |
+| lxx.Tomcat 3.68 | rumble-1 | 74.1% ± 5.8 | 96.3% ± 6.2 | 49.1% ± 4.4 | 77 / 80 | 9.3% ± 0.6 | 7.6% ± 0.5 | 18 | 0 | 1.88 / 24.6 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | 8 | 357 | 8.8% | 86.9% | 0.1% | 4.3% | 2185 |
+| lxx.Tomcat 3.68 | 8 | 321 | 5.9% | 91.1% | 0.1% | 3.0% | 2218 |
 
 ## Trust
 
@@ -43,7 +43,7 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | 8 | 8 | 0 | 0 | 0.30 | 0 | 0 | 0 |
+| lxx.Tomcat 3.68 | 8 | 8 | 0 | 0 | 0.23 | 0 | 0 | 0 |
 
 8 of 8 battles trusted.
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | 13526 | 41 | 13532 | 13526 (100.0%) | 0 (0.0%) | 6 (0.0%) | 1053 | 86 | 14 |
+| lxx.Tomcat 3.68 | 13661 | 32 | 13663 | 13661 (100.0%) | 0 (0.0%) | 2 (0.0%) | 1066 | 78 | 11 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| lxx.Tomcat 3.68 | 13495 | 1588 (11.8%) | 12559 |
+| lxx.Tomcat 3.68 | 13737 | 1486 (10.8%) | 12845 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | 650 | 528 | 650 | 2035 | 28.1 / 31.0 | 24 | 89 | 5 |
+| lxx.Tomcat 3.68 | 650 | 526 | 650 | 2068 | 28.0 / 29.2 | 28 | 365 | 3 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | 7.8% | 24 | 189 | 1 | 169.1 | 1588 / 1588 (100%) | 0 | 0 |
+| lxx.Tomcat 3.68 | 7.6% | 18 | 239 | 1 | 170.7 | 1485 / 1486 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lxx.Tomcat 3.68 | lxx.Tomcat | 1 | 10 | 274 | 7.4% | 6.3% ± 1.2 | 9.0% | 22.3% / 21.8% | 9.5% | 0 / 0 | T2/M1 | 71% |
+| lxx.Tomcat 3.68 | lxx.Tomcat | 1 | 10 | 274 | 8.2% | 7.0% ± 1.3 | 9.7% | 21.5% / 22.7% | 8.6% | 0 / 0 | T2/M1 | 76% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

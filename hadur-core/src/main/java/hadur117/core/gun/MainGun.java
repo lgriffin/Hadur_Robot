@@ -328,6 +328,20 @@ public class MainGun {
         return Angles.normalAbsoluteAngle(bestAngle);
     }
 
+    /** GUN-56: whether the hold is on and {@code angle} is past what the target can reach (walls and half a body included). */
+    boolean pastReach(Wave w, Point2D.Double me, double angle) {
+        if (!hold) return false;
+        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
+        double off = Angles.normalRelativeAngle(angle - w.absBearing);
+        try {
+            double lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
+            double hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
+            return off > hi || off < -lo;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     /**
      * GUN-56: the furthest the target can get to on each side of head-on, walls included, plus half its body;
      * an angle past it goes back to the strongest candidate inside it (the edge when none is).

@@ -623,14 +623,17 @@ public class GunController {
                             long currentTime) {
         aimedGun = use;
         prepRecall(w, currentTime);
-        if (use == Opening.SAMPLED) {
-            return sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation);
-        }
-        if (use == Opening.HYBRID) {
-            return hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime);
-        }
-        if (use == Opening.ANTI_SURFER) {
-            return antiSurferGun.aim(w, views, myNextLocation, currentTime);
+        if (use == Opening.SAMPLED || use == Opening.HYBRID || use == Opening.ANTI_SURFER) {
+            double other = use == Opening.SAMPLED
+                ? sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation)
+                : use == Opening.HYBRID
+                    ? hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime)
+                    : antiSurferGun.aim(w, views, myNextLocation, currentTime);
+            // GUN-56: a shot past the target's reach is chosen again by the main gun, among reachable spots.
+            if (mainGun.pastReach(w, myNextLocation, other) && !tripHammer) {
+                return mainGun.aim(w, mainView, myNextLocation, currentTime);
+            }
+            return other;
         }
         if (tripHammer) {
             // GUN-8: the TripHammer view aims for the main candidate.

@@ -1,4 +1,4 @@
-# legrande.Grande 1.8 (rumble-1) vs hadur117.Hadur 3.27.3l2
+# legrande.Grande 1.8 (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 71.2% | 100.0% | 37.7% | 10 / 10 | 11.7% | 8.8% | 4 | 0 | 1.65 / 12.9 |
-| 2 | 65.0% | 90.0% | 39.5% | 9 / 10 | 13.5% | 8.6% | 1 | 0 | 1.65 / 12.1 |
-| 3 | 50.2% | 70.0% | 31.5% | 7 / 10 | 10.9% | 9.9% | 3 | 0 | 1.70 / 11.6 |
-| 4 | 72.3% | 100.0% | 35.6% | 10 / 10 | 12.8% | 8.6% | 0 | 0 | 1.67 / 10.8 |
-| 5 | 61.6% | 80.0% | 40.4% | 8 / 10 | 12.1% | 8.0% | 3 | 0 | 1.68 / 15.6 |
-| 6 | 68.6% | 90.0% | 40.7% | 9 / 10 | 11.4% | 7.8% | 2 | 0 | 1.62 / 13.1 |
-| 7 | 75.2% | 100.0% | 43.5% | 10 / 10 | 11.0% | 8.2% | 0 | 0 | 1.73 / 13.1 |
-| 8 | 58.3% | 80.0% | 35.6% | 8 / 10 | 10.2% | 8.9% | 0 | 0 | 1.67 / 15.0 |
+| 1 | 63.8% | 90.0% | 37.0% | 9 / 10 | 12.0% | 9.0% | 1 | 0 | 1.62 / 10.8 |
+| 2 | 64.2% | 90.0% | 37.5% | 9 / 10 | 11.8% | 9.2% | 1 | 0 | 1.62 / 13.4 |
+| 3 | 64.5% | 90.0% | 37.0% | 9 / 10 | 11.2% | 8.4% | 0 | 0 | 1.60 / 17.1 |
+| 4 | 61.3% | 80.0% | 39.0% | 8 / 10 | 10.6% | 8.3% | 0 | 0 | 1.53 / 13.9 |
+| 5 | 57.6% | 80.0% | 34.8% | 8 / 10 | 11.3% | 9.9% | 1 | 0 | 1.64 / 14.5 |
+| 6 | 55.9% | 80.0% | 30.7% | 8 / 10 | 11.4% | 9.0% | 0 | 0 | 1.61 / 15.3 |
+| 7 | 66.3% | 90.0% | 39.4% | 9 / 10 | 10.6% | 9.6% | 3 | 0 | 1.72 / 13.1 |
+| 8 | 61.3% | 80.0% | 38.8% | 8 / 10 | 9.9% | 8.2% | 0 | 0 | 1.61 / 14.8 |
 
-Mean score share 65.3% ± 6.9.
+Mean score share 61.9% ± 3.0.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 65.3% ± 6.9.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 13 over 8 battles (1.6 per battle, most in one battle 4). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 6 over 8 battles (0.8 per battle, most in one battle 3). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | rumble-1 | 65.3% ± 6.9 | 88.8% ± 9.4 | 38.1% ± 3.1 | 71 / 80 | 11.7% ± 0.9 | 8.6% ± 0.5 | 13 | 0 | 1.73 / 15.6 |
+| legrande.Grande 1.8 | rumble-1 | 61.9% ± 3.0 | 85.0% ± 4.5 | 36.8% ± 2.4 | 68 / 80 | 11.1% ± 0.6 | 9.0% ± 0.5 | 6 | 0 | 1.72 / 17.1 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | 8 | 417 | 13.5% | 81.1% | 0.0% | 5.4% | 2224 |
+| legrande.Grande 1.8 | 8 | 464 | 16.2% | 77.6% | 0.0% | 6.3% | 2393 |
 
 ## Trust
 
@@ -43,7 +43,7 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | 8 | 8 | 0 | 0 | 0.16 | 0 | 0 | 0 |
+| legrande.Grande 1.8 | 8 | 8 | 0 | 0 | 0.08 | 0 | 0 | 0 |
 
 8 of 8 battles trusted.
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | 13733 | 6 | 13734 | 13733 (100.0%) | 0 (0.0%) | 1 (0.0%) | 1538 | 111 | 7 |
+| legrande.Grande 1.8 | 14953 | 5 | 14963 | 14953 (100.0%) | 0 (0.0%) | 10 (0.1%) | 1687 | 128 | 5 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| legrande.Grande 1.8 | 14810 | 1463 (9.9%) | 13084 |
+| legrande.Grande 1.8 | 16035 | 1630 (10.2%) | 13997 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | 650 | 490 | 650 | 2074 | 20.6 / 33.8 | 0 | 6247 | 102 |
+| legrande.Grande 1.8 | 650 | 487 | 650 | 2243 | 20.9 / 36.0 | 0 | 5443 | 123 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | 8.6% | 13 | 147 | 1 | 171.6 | 1463 / 1463 (100%) | 0 | 0 |
+| legrande.Grande 1.8 | 9.0% | 6 | 141 | 1 | 187.0 | 1630 / 1630 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| legrande.Grande 1.8 | legrande.Grande | 1 | 10 | 292 | 9.6% | 7.5% ± 1.2 | 9.8% | 21.6% / 20.9% | 5.5% | 0 / 0 | T3/M1 | 58% |
+| legrande.Grande 1.8 | legrande.Grande | 1 | 10 | 292 | 8.9% | 7.0% ± 1.2 | 9.5% | 21.2% / 21.6% | 6.1% | 0 / 0 | T2/M1 | 61% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

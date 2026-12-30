@@ -1,4 +1,4 @@
-# zen.Mirage 0.9.5 (rumble-1) vs hadur117.Hadur 3.27.3l2
+# zen.Mirage 0.9.5 (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 68.7% | 80.0% | 57.6% | 8 / 10 | 11.4% | 7.2% | 1 | 0 | 1.59 / 10.4 |
-| 2 | 61.5% | 80.0% | 46.0% | 8 / 10 | 11.8% | 9.2% | 2 | 0 | 1.54 / 14.3 |
-| 3 | 70.0% | 90.0% | 51.5% | 9 / 10 | 12.0% | 9.1% | 1 | 0 | 1.69 / 10.7 |
-| 4 | 81.0% | 90.0% | 71.1% | 9 / 10 | 11.4% | 7.1% | 5 | 0 | 1.54 / 10.0 |
-| 5 | 80.1% | 100.0% | 60.5% | 10 / 10 | 12.3% | 8.6% | 0 | 0 | 1.59 / 12.4 |
-| 6 | 87.1% | 100.0% | 72.7% | 10 / 10 | 12.3% | 7.3% | 2 | 0 | 1.48 / 16.4 |
-| 7 | 59.5% | 66.7% | 53.1% | 7 / 10 | 11.4% | 10.2% | 1 | 0 | 1.47 / 9.9 |
-| 8 | 77.2% | 100.0% | 57.4% | 10 / 10 | 13.4% | 9.2% | 0 | 0 | 1.55 / 16.6 |
+| 1 | 74.7% | 90.0% | 60.0% | 9 / 10 | 10.9% | 9.4% | 3 | 0 | 1.68 / 11.3 |
+| 2 | 77.0% | 100.0% | 52.8% | 10 / 10 | 11.5% | 8.6% | 1 | 0 | 1.65 / 10.2 |
+| 3 | 82.4% | 100.0% | 62.3% | 10 / 10 | 10.8% | 6.9% | 5 | 0 | 1.68 / 13.4 |
+| 4 | 64.8% | 80.0% | 51.7% | 8 / 10 | 12.1% | 9.8% | 3 | 0 | 1.65 / 11.6 |
+| 5 | 72.8% | 90.0% | 55.4% | 9 / 10 | 11.6% | 9.4% | 2 | 0 | 1.51 / 16.3 |
+| 6 | 63.1% | 80.0% | 48.2% | 8 / 10 | 12.1% | 9.7% | 3 | 0 | 1.56 / 12.7 |
+| 7 | 80.5% | 100.0% | 61.1% | 10 / 10 | 12.5% | 8.5% | 3 | 0 | 1.47 / 9.1 |
+| 8 | 80.2% | 100.0% | 59.2% | 10 / 10 | 10.9% | 7.8% | 2 | 0 | 1.48 / 12.4 |
 
-Mean score share 73.1% ± 8.2.
+Mean score share 74.4% ± 6.0.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 73.1% ± 8.2.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 12 over 8 battles (1.5 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 22 over 8 battles (2.8 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | rumble-1 | 73.1% ± 8.2 | 88.3% ± 10.1 | 58.7% ± 7.7 | 71 / 80 | 12.0% ± 0.6 | 8.5% ± 1.0 | 12 | 0 | 1.69 / 16.6 |
+| zen.Mirage 0.9.5 | rumble-1 | 74.4% ± 6.0 | 92.5% ± 7.4 | 56.3% ± 4.3 | 74 / 80 | 11.6% ± 0.5 | 8.8% ± 0.9 | 22 | 0 | 1.68 / 16.3 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | 8 | 368 | 15.3% | 78.4% | 0.1% | 6.3% | 1935 |
+| zen.Mirage 0.9.5 | 8 | 351 | 10.7% | 85.1% | 0.1% | 4.1% | 1895 |
 
 ## Trust
 
@@ -43,7 +43,7 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | 8 | 8 | 0 | 0 | 0.15 | 0 | 0 | 0 |
+| zen.Mirage 0.9.5 | 8 | 8 | 0 | 0 | 0.28 | 0 | 0 | 0 |
 
 8 of 8 battles trusted.
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | 10514 | 1 | 10516 | 10514 (100.0%) | 0 (0.0%) | 2 (0.0%) | 968 | 105 | 7 |
+| zen.Mirage 0.9.5 | 10363 | 3 | 10363 | 10363 (100.0%) | 0 (0.0%) | 0 (0.0%) | 942 | 110 | 11 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| zen.Mirage 0.9.5 | 11556 | 1080 (9.3%) | 8880 |
+| zen.Mirage 0.9.5 | 11368 | 1114 (9.8%) | 10419 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | 650 | 440 | 650 | 1785 | 40.3 / 28.9 | 15 | 605 | 2 |
+| zen.Mirage 0.9.5 | 650 | 441 | 650 | 1745 | 38.2 / 29.9 | 17 | 453 | 0 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | 8.5% | 12 | 128 | 1 | 131.2 | 1080 / 1080 (100%) | 0 | 0 |
+| zen.Mirage 0.9.5 | 8.8% | 22 | 123 | 1 | 129.3 | 1114 / 1114 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| zen.Mirage 0.9.5 | zen.Mirage | 1 | 10 | 276 | 9.5% | 6.8% ± 1.4 | 12.1% | 21.1% / 23.1% | 4.3% | 0 / 0 | T2/M1 | 72% |
+| zen.Mirage 0.9.5 | zen.Mirage | 1 | 10 | 276 | 8.3% | 6.0% ± 1.5 | 10.6% | 21.8% / 22.9% | 4.2% | 0 / 0 | T2/M1 | 79% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

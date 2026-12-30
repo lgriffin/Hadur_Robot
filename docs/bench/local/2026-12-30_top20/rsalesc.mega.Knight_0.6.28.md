@@ -1,4 +1,4 @@
-# rsalesc.mega.Knight 0.6.28 (rumble-1) vs hadur117.Hadur 3.27.3l2
+# rsalesc.mega.Knight 0.6.28 (rumble-1) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 74.7% | 100.0% | 49.3% | 10 / 10 | 10.7% | 9.2% | 3 | 0 | 2.26 / 25.8 |
-| 2 | 75.7% | 100.0% | 51.3% | 10 / 10 | 10.6% | 9.0% | 2 | 0 | 2.23 / 30.4 |
-| 3 | 74.4% | 100.0% | 49.5% | 10 / 10 | 10.9% | 9.3% | 2 | 0 | 2.20 / 22.2 |
-| 4 | 70.2% | 90.0% | 49.5% | 9 / 10 | 10.2% | 8.9% | 5 | 0 | 2.27 / 26.2 |
-| 5 | 74.4% | 100.0% | 49.1% | 10 / 10 | 10.6% | 9.2% | 3 | 0 | 2.25 / 29.9 |
-| 6 | 75.2% | 100.0% | 50.8% | 10 / 10 | 10.9% | 9.2% | 3 | 0 | 2.24 / 28.2 |
-| 7 | 75.2% | 100.0% | 50.0% | 10 / 10 | 10.7% | 9.0% | 3 | 0 | 2.35 / 25.9 |
-| 8 | 70.7% | 90.0% | 50.9% | 9 / 10 | 11.0% | 9.3% | 5 | 0 | 2.29 / 37.4 |
+| 1 | 75.5% | 100.0% | 51.5% | 10 / 10 | 11.1% | 9.2% | 6 | 0 | 2.34 / 36.5 |
+| 2 | 70.0% | 90.0% | 51.1% | 9 / 10 | 11.3% | 9.5% | 2 | 0 | 2.35 / 25.2 |
+| 3 | 75.3% | 100.0% | 49.2% | 10 / 10 | 10.1% | 8.5% | 16 | 0 | 2.40 / 34.0 |
+| 4 | 74.3% | 100.0% | 47.2% | 10 / 10 | 9.8% | 8.7% | 1 | 0 | 2.37 / 25.1 |
+| 5 | 74.6% | 100.0% | 48.9% | 10 / 10 | 10.2% | 9.0% | 4 | 0 | 2.30 / 38.1 |
+| 6 | 73.7% | 100.0% | 47.8% | 10 / 10 | 10.5% | 9.3% | 2 | 0 | 2.23 / 25.4 |
+| 7 | 74.3% | 100.0% | 49.3% | 10 / 10 | 11.0% | 9.5% | 3 | 0 | 2.28 / 23.2 |
+| 8 | 74.7% | 100.0% | 48.9% | 10 / 10 | 10.3% | 9.0% | 3 | 0 | 2.26 / 23.3 |
 
-Mean score share 73.8% ± 1.8.
+Mean score share 74.1% ± 1.4.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 73.8% ± 1.8.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 26 over 8 battles (3.3 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 37 over 8 battles (4.6 per battle, most in one battle 16). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | rumble-1 | 73.8% ± 1.8 | 97.5% ± 3.9 | 50.0% ± 0.7 | 78 / 80 | 10.7% ± 0.2 | 9.1% ± 0.1 | 26 | 0 | 2.35 / 37.4 |
+| rsalesc.mega.Knight 0.6.28 | rumble-1 | 74.1% ± 1.4 | 98.8% ± 3.0 | 49.2% ± 1.2 | 79 / 80 | 10.5% ± 0.4 | 9.1% ± 0.3 | 37 | 0 | 2.40 / 38.1 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 8 | 350 | 3.6% | 95.7% | 0.0% | 0.7% | 6956 |
+| rsalesc.mega.Knight 0.6.28 | 8 | 345 | 1.8% | 97.5% | 0.0% | 0.7% | 7029 |
 
 ## Trust
 
@@ -43,7 +43,7 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 8 | 8 | 0 | 0 | 0.33 | 0 | 0 | 0 |
+| rsalesc.mega.Knight 0.6.28 | 8 | 8 | 0 | 0 | 0.46 | 0 | 0 | 0 |
 
 8 of 8 battles trusted.
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 48296 | 3 | 48299 | 48296 (100.0%) | 0 (0.0%) | 3 (0.0%) | 4737 | 321 | 12 |
+| rsalesc.mega.Knight 0.6.28 | 48835 | 1 | 48835 | 48835 (100.0%) | 0 (0.0%) | 0 (0.0%) | 4714 | 349 | 23 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 48828 | 5414 (11.1%) | 47179 |
+| rsalesc.mega.Knight 0.6.28 | 49435 | 5605 (11.3%) | 47908 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 650 | 521 | 650 | 6806 | 33.5 / 33.5 | 0 | 184 | 0 |
+| rsalesc.mega.Knight 0.6.28 | 650 | 519 | 650 | 6879 | 32.7 / 33.6 | 0 | 156 | 34 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | 9.1% | 26 | 662 | 1 | 603.7 | 5414 / 5414 (100%) | 0 | 0 |
+| rsalesc.mega.Knight 0.6.28 | 9.1% | 37 | 843 | 1 | 610.4 | 5605 / 5605 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| rsalesc.mega.Knight 0.6.28 | rsalesc.mega.Knight | 1 | 10 | 314 | 9.6% | 7.8% ± 0.9 | 11.0% | 23.7% / 21.5% | 12.9% | 0 / 0 | T3/M1 | 69% |
+| rsalesc.mega.Knight 0.6.28 | rsalesc.mega.Knight | 1 | 10 | 314 | 9.2% | 7.4% ± 0.9 | 10.3% | 23.1% / 21.0% | 11.9% | 0 / 0 | T3/M1 | 73% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.

@@ -1,4 +1,4 @@
-# abc.Shadow 3.83c (beep-gap 20.2) vs hadur117.Hadur 3.27.3l2
+# abc.Shadow 3.83c (beep-gap 20.2) vs hadur117.Hadur 3.27.3l4
 
 10 rounds x 8 seeds (data wiped) per opponent on 800x600. Engine Robocode 1.13.0, security manager on. Java 21.0.13.1, 4 cores. robocode.cpu.constant=3272413 (pinned with --cpu-constant). Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v5796, no other Robocode JVMs running, parallel 1. Battle JVM flags: -Xmx2G.
 
@@ -6,16 +6,16 @@
 
 | Seed | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 66.0% | 90.0% | 41.1% | 9 / 10 | 9.5% | 7.4% | 1 | 0 | 1.15 / 11.5 |
-| 2 | 75.7% | 100.0% | 48.8% | 10 / 10 | 9.4% | 7.0% | 0 | 0 | 1.10 / 12.3 |
-| 3 | 71.5% | 100.0% | 43.7% | 10 / 10 | 11.3% | 7.3% | 1 | 0 | 1.15 / 13.6 |
-| 4 | 67.3% | 100.0% | 32.8% | 10 / 10 | 7.9% | 8.4% | 1 | 0 | 1.12 / 13.3 |
-| 5 | 64.2% | 90.0% | 40.0% | 9 / 10 | 10.6% | 7.2% | 3 | 0 | 1.14 / 15.4 |
-| 6 | 71.5% | 90.0% | 48.4% | 9 / 10 | 8.0% | 6.4% | 1 | 0 | 1.11 / 12.2 |
-| 7 | 57.9% | 80.0% | 37.7% | 8 / 10 | 10.3% | 7.8% | 3 | 0 | 1.30 / 14.9 |
-| 8 | 74.2% | 100.0% | 45.8% | 10 / 10 | 9.7% | 6.8% | 4 | 0 | 1.15 / 20.6 |
+| 1 | 71.6% | 100.0% | 40.8% | 10 / 10 | 10.4% | 7.4% | 2 | 0 | 1.19 / 14.4 |
+| 2 | 72.7% | 100.0% | 45.9% | 10 / 10 | 11.5% | 8.4% | 3 | 0 | 1.14 / 14.5 |
+| 3 | 48.9% | 70.0% | 31.3% | 7 / 10 | 10.3% | 9.1% | 1 | 0 | 1.15 / 13.3 |
+| 4 | 47.0% | 60.0% | 35.0% | 6 / 10 | 7.7% | 10.8% | 1 | 0 | 1.18 / 13.6 |
+| 5 | 30.8% | 22.2% | 38.4% | 3 / 10 | 7.5% | 10.8% | 3 | 0 | 1.15 / 16.9 |
+| 6 | 79.5% | 100.0% | 54.8% | 10 / 10 | 10.1% | 5.5% | 2 | 0 | 1.11 / 14.1 |
+| 7 | 45.2% | 60.0% | 34.9% | 6 / 10 | 11.5% | 9.9% | 5 | 0 | 1.18 / 13.4 |
+| 8 | 72.4% | 100.0% | 42.0% | 10 / 10 | 10.1% | 7.4% | 2 | 0 | 1.15 / 24.3 |
 
-Mean score share 68.5% ± 4.9.
+Mean score share 58.5% ± 14.8.
 
 ## Full report
 
@@ -23,11 +23,11 @@ Mean score share 68.5% ± 4.9.
 
 Shares are Hadur's fraction of the two robots' total, mean ± 95% interval over battles.
 
-Skipped turns: 14 over 8 battles (1.8 per battle, most in one battle 4). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+Skipped turns: 19 over 8 battles (2.4 per battle, most in one battle 5). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
 
 | Opponent | Role | Score share | Survival share | Bullet-damage share | Rounds won | Our hit rate | Their hit rate | Skipped turns | Faults | Turn p95 / max (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | beep-gap 20.2 | 68.5% ± 4.9 | 93.8% ± 6.2 | 42.3% ± 4.6 | 75 / 80 | 9.6% ± 1.0 | 7.3% ± 0.5 | 14 | 0 | 1.30 / 20.6 |
+| abc.Shadow 3.83c | beep-gap 20.2 | 58.5% ± 14.8 | 76.5% ± 23.9 | 40.4% ± 6.2 | 62 / 80 | 9.9% ± 1.3 | 8.7% ± 1.6 | 19 | 0 | 1.19 / 24.3 |
 
 ## Where their points come from
 
@@ -35,7 +35,7 @@ The opponent's score split by source, pooled over the battles: survival, bullet 
 
 | Opponent | Battles | Their score | Survival | Bullet damage | Ram damage | Bonuses | Ticks / round |
 |---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | 8 | 401 | 7.8% | 88.4% | 0.0% | 3.8% | 1006 |
+| abc.Shadow 3.83c | 8 | 559 | 20.1% | 71.3% | 0.0% | 8.6% | 961 |
 
 ## Trust
 
@@ -43,9 +43,9 @@ A battle is trusted when it finished, spent no ticks in duress, skipped at most 
 
 | Opponent | Battles | Trusted | Duress ticks | Engine disables | Skips / round | Rounds without R | Final R missing | Security errors |
 |---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | 8 | 8 | 0 | 0 | 0.18 | 0 | 0 | 0 |
+| abc.Shadow 3.83c | 8 | 7 | 0 | 0 | 0.24 | 1 | 1 | 0 |
 
-8 of 8 battles trusted.
+7 of 8 battles trusted.
 
 ## Wave fidelity
 
@@ -53,7 +53,7 @@ How well Hadur's inferred enemy waves match the bullets the enemy really fired (
 
 | Opponent | Real shots | Unseen | Waves found | Matched | Missed | False waves | Ledger phantoms | Hidden shots | Radar reacquire ticks |
 |---|---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | 4765 | 57 | 4765 | 4765 (100.0%) | 0 (0.0%) | 0 (0.0%) | 259 | 53 | 7 |
+| abc.Shadow 3.83c | 4550 | 192 | 4540 | 4539 (99.8%) | 11 (0.2%) | 1 (0.0%) | 244 | 53 | 12 |
 
 ## Bullet shielding
 
@@ -61,7 +61,7 @@ How many of Hadur's bullets an enemy bullet destroyed. A share well above a few 
 
 | Opponent | Our shots | Shot down | Jittered shots |
 |---|---|---|---|
-| abc.Shadow 3.83c | 5219 | 414 (7.9%) | 2466 |
+| abc.Shadow 3.83c | 4742 | 357 (7.5%) | 2569 |
 
 ## Aggression
 
@@ -69,7 +69,7 @@ The opening distance is where the distance controller started in each battle (se
 
 | Opponent | Opening distance | Fighting distance | Final target | Round length (ticks) | Damage per round (dealt / taken) | Full-power shots | Finish ticks | Ram ticks |
 |---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | 650 | 471 | 650 | 856 | 25.8 / 35.5 | 12 | 1251 | 113 |
+| abc.Shadow 3.83c | 650 | 465 | 650 | 802 | 26.4 / 39.9 | 36 | 725 | 119 |
 
 ## Unhittable
 
@@ -77,7 +77,7 @@ Shadowed waves are enemy firing waves one of our bullets crossed, so part of the
 
 | Opponent | Their hit rate | Skipped turns | Slow ticks | Highest level | Shadowed waves per round | Intercepts in a shadow | Flavour changes | Last step |
 |---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | 7.3% | 14 | 99 | 1 | 59.4 | 414 / 414 (100%) | 0 | 0 |
+| abc.Shadow 3.83c | 8.7% | 19 | 102 | 1 | 55.5 | 356 / 357 (100%) | 0 | 0 |
 
 ## Opponent memory
 
@@ -93,6 +93,6 @@ Decoded from Hadur's data directory after the opponent's last battle. Hit rates 
 
 | Opponent | Key | Battles | Rounds | Bytes | Their hit rate | Their normalised rate | Our hit rate | Main / anti-surfer rating | Stopped | Seeds | Tiers | Recorded score share |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| abc.Shadow 3.83c | abc.Shadow | 1 | 10 | 276 | 7.4% | 6.7% ± 2.2 | 9.7% | - / 19.7% | 10.5% | 0 / 0 | T2/M? | 73% |
+| abc.Shadow 3.83c | abc.Shadow | 1 | 10 | 276 | 7.8% | 7.4% ± 2.2 | 8.7% | - / 20.9% | 10.2% | 0 / 0 | T3/M? | 66% |
 
 Turn times are wall-clock per engine turn (both robots plus the engine), measured by the harness. Skipped turns are counted from the engine's messages in Hadur's console. Hit rates and faults come from Hadur's own R and FAULT records (RES-5); hit rates are per-round means, and "-" means the robot wrote no R records.
