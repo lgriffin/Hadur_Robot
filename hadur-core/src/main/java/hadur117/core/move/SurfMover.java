@@ -611,6 +611,123 @@ public class SurfMover {
         sideKnown = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
+        if (tree != null) tree.reset();
+    }
+
+    /** TREE-1: 0 off, 1 the path tree drives the surf, 2 with its position factor (TREE-4). */
+    private int treeMode;
+    private int treeWaves = 3;
+    private double treeMargin;
+    private boolean treePlain;
+    private boolean treeWide;
+    private PathTree tree;
+    /** TREE-4: true while the tree prices with its own position factor. */
+    private boolean treeBare;
+
+    /**
+     * TREE-1: switches the path tree on or off with its shape.
+     *
+     * @param mode 0 off, 1 on, 2 on with the position factor in place of the surf's distance, rail and escape terms
+     * @param waves how many waves it looks at, 1 to 3
+     * @param margin the share of the last plan's price another path must undercut
+     * @param plain true leaves the timed legs out (TREE-2)
+     * @param wide true gives every orbit a timed leg for each way of arriving (TREE-2)
+     */
+    public void setPathTree(int mode, int waves, double margin, boolean plain, boolean wide) {
+        treeWide = wide;
+        treePlain = plain;
+        treeMode = mode;
+        treeWaves = waves;
+        treeMargin = margin;
+        tree = null;
+    }
+
+    /** TREE-1: 0 off, 1 the path tree drives, 2 with its position factor. */
+    public int treeMode() {
+        return treeMode;
+    }
+
+    /** TREE-5: the tick the tree last drove on. */
+    private long treeTick = Long.MIN_VALUE;
+
+    /**
+     * TREE-5: the path the tree chose on a tick, for the gun's cover.
+     *
+     * @param time the tick asked about
+     * @return our predicted states from the next tick on; empty unless the tree drove on that tick
+     */
+    public List<RobotState> treePath(long time) {
+        return tree == null || time != treeTick ? java.util.Collections.emptyList() : tree.path();
+    }
+
+    /** TREE-1: legs the last search ran (0 when off). */
+    public int treeEvaluated() {
+        return tree == null ? 0 : tree.evaluated();
+    }
+
+    private boolean treeMove(BotOrders.Builder orders, RobotState myState, MoveController moveCtrl,
+                             Point2D.Double enemyLocation) {
+        List<Wave> ws = new ArrayList<>();
+        for (int i = 0; i < treeWaves; i++) {
+            Wave w = moveCtrl.findSurfableWave(i, myState);
+            if (w == null) break;
+            ws.add(w);
+        }
+        if (ws.isEmpty()) {
+            if (tree != null) tree.reset();
+            return false;
+        }
+        if (tree == null) {
+            tree = new PathTree(battleField, predictor, this::surfAttackAngle, wallStick, treeWaves, treeMargin,
+                treeMode == 2, 117L);
+            tree.setTimedLegs(!treePlain);
+            tree.setWide(treeWide);
+        }
+        if (ws.get(0) != lastWaveSurfed) {
+            moveCtrl.clearNeighborCache();
+            lastWaveSurfed = ws.get(0);
+            lastSurfDestination = null;
+            stopDestination = null;
+        }
+        sideKnown = true;
+        treeBare = treeMode == 2;
+        PathTree.Step step;
+        try {
+            step = tree.search(myState, ws, enemyLocation, new PathTree.Pricer() {
+                @Override
+                public double crossing(int i, List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
+                    return waveDanger(myState, moveCtrl, ws.get(i), i, crossing, start, passed);
+                }
+
+                @Override
+                public double spot(int i, Point2D.Double at) {
+                    Wave w = ws.get(i);
+                    double reach = Math.max(18.0, w.sourceLocation.distance(at));
+                    return moveCtrl.getDangerScore(w, new Wave.Intersection(
+                        DiaUtils.absoluteBearing(w.sourceLocation, at), Math.atan(18.0 / reach)), i);
+                }
+            });
+        } finally {
+            treeBare = false;
+        }
+        treeTick = myState.time;
+        // MOVE-8: the tree's plan, published as the surf's is: where its path crosses each wave it searched.
+        List<PlanInterval> crossings = new ArrayList<>(ws.size());
+        for (Wave w : ws) {
+            List<RobotState> in = new ArrayList<>();
+            for (RobotState q : tree.path()) {
+                Wave.WavePosition at = w.checkWavePosition(q);
+                if (at != Wave.WavePosition.MIDAIR && at != Wave.WavePosition.GONE) in.add(q);
+            }
+            Wave.Intersection x = w.preciseIntersection(in);
+            if (x != null) crossings.add(PlanInterval.of(w, x, moveCtrl.normalizedEnemyHitRate()));
+        }
+        moveCtrl.publishPlan(crossings);
+        orders.maxVelocity(step.speed);
+        DiaUtils.setBackAsFront(orders, myState.heading, tree.firstHeading());
+        // The side held, also through a brake, so the surf picks up on it when the tree stands down.
+        lastSurfOption = step.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        return true;
     }
 
     /**
@@ -663,6 +780,8 @@ public class SurfMover {
             orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
+        // TREE-1: the path tree, when on, drives in place of the surf while the tick budget allows.
+        if (treeMode > 0 && goToAllowed && treeMove(orders, myState, moveCtrl, enemyLocation)) return;
         // DODGE-6: the planner, when on, takes the tick while the dodger has an expert for the wave.
         if (dodgePlanner != null) {
             if (goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl, moveCtrl.shotDodger(),
@@ -1181,8 +1300,8 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
-        if (wholeOn(moveCtrl)) {
-            // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
+        if (treeBare || wholeOn(moveCtrl)) {
+            // CROWD-11, TREE-4: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
             double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
                 - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
             return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
@@ -1222,10 +1341,13 @@ public class SurfMover {
         if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
-        danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
-            : distancingDanger(start, passed, distancingFrom);
-        danger *= railFactor(dangerStates, surfWave.sourceLocation);
-        double escape = escapeFactor(passed, surfWave);
+        // TREE-4: the tree's position factor, when on, stands in for the distance, rail and escape terms.
+        if (!treeBare) {
+            danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
+                : distancingDanger(start, passed, distancingFrom);
+            danger *= railFactor(dangerStates, surfWave.sourceLocation);
+        }
+        double escape = treeBare ? 1.0 : escapeFactor(passed, surfWave);
         danger *= escape;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
