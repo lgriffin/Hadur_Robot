@@ -1,9 +1,12 @@
 {
  "plan": "sweep-test",
- "updated": 1798629082.3665497,
+ "updated": 1798629207.4251316,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "interrupted",
+   "exit": 130,
+   "seconds": 125,
+   "end": "2026-12-30T11:13:27"
   },
   "livematch": {
    "status": "pending"
