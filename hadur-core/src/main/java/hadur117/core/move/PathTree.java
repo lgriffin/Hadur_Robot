@@ -32,9 +32,9 @@ import java.util.function.DoubleUnaryOperator;
  * factor on (TREE-4), a path's whole price is multiplied by how its first leg leaves us placed: nearer the
  * enemy costs more, less room for us to escape in costs more, and less room for the enemy costs less.</p>
  *
- * <p>It grew from {@code PathSearch} (SEARCH-1), which tries every chain of fixed-length segments. The
- * shape of the tree (a level a wave, the last plan kept, a coarse last wave, a factor for position) follows
- * ideas read in BeepBoop by Kevin Clark (https://robowiki.net/wiki/BeepBoop); the code is ours.</p>
+ * <p>It grew from {@code PathSearch} (SEARCH-1), which tries every chain of fixed-length segments. Credit for
+ * ideas: BeepBoop by Kevin Clark (https://robowiki.net/wiki/BeepBoop), as the README credits; the code is
+ * ours.</p>
  */
 public final class PathTree {
 
@@ -407,8 +407,7 @@ public final class PathTree {
         evaluated++;
 
         List<RobotState> crossing = new ArrayList<>();
-        Point2D.Double passed = null;
-        passed = gather(wave, trail, crossing, passed);
+        Point2D.Double passed = gather(wave, trail, crossing, null);
         passed = gather(wave, c.states, crossing, passed);
         if (crossing.isEmpty()) {
             c.passed = t.location;

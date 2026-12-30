@@ -1,0 +1,53 @@
+{
+  "version": "3.27.3",
+  "comment": "The arms of pc-path-tree (BENCH-656) as factors, one cell an arm. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py, tools/crowd_bank.py, build-ablation.sh cfglist and cfglist,bank), not by matrix.py gen. The tree's part on a bank is kt less ke and rt less kr; the position factor's part is kp less kt and rp less rt.",
+  "factors": {
+    "T": {
+      "line": "mov.tree=1",
+      "note": "The path tree drives the surf (TREE-1 to TREE-3, TREE-5)"
+    },
+    "P": {
+      "line": "mov.tree=2",
+      "note": "The tree's position factor in place of the surf's distance, rail and escape terms (TREE-4); always with T"
+    },
+    "E": {
+      "line": "mov.engine=1",
+      "note": "The danger crowd prices the surf (CROWD-1), with our own bank unless R says otherwise"
+    },
+    "R": {
+      "note": "The reference bank (bench only)"
+    }
+  },
+  "cells": {
+    "t1": [
+      "T"
+    ],
+    "ke": [
+      "E"
+    ],
+    "kt": [
+      "E",
+      "T"
+    ],
+    "kp": [
+      "E",
+      "T",
+      "P"
+    ],
+    "kr": [
+      "E",
+      "R"
+    ],
+    "rt": [
+      "E",
+      "R",
+      "T"
+    ],
+    "rp": [
+      "E",
+      "R",
+      "T",
+      "P"
+    ]
+  }
+}

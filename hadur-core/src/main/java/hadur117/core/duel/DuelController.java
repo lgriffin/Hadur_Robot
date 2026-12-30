@@ -2423,6 +2423,11 @@ public final class DuelController {
         return surfMover.goToAlways();
     }
 
+    /** TREE-1: the path tree's mode against this opponent; 0 when no line sets it. */
+    int pathTreeMode() {
+        return surfMover.treeMode();
+    }
+
     /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
     double nearCost() {
         return surfMover.nearCost();

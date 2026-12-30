@@ -620,6 +620,11 @@ public class SurfMover {
         tree = null;
     }
 
+    /** TREE-1: 0 off, 1 the path tree drives, 2 with its position factor. */
+    public int treeMode() {
+        return treeMode;
+    }
+
     /** TREE-1: legs the last search ran (0 when off). */
     public int treeEvaluated() {
         return tree == null ? 0 : tree.evaluated();
@@ -670,8 +675,8 @@ public class SurfMover {
         }
         orders.maxVelocity(step.speed);
         DiaUtils.setBackAsFront(orders, myState.heading, tree.heading(myState, step.side));
-        lastSurfOption = step.speed == 0 ? SurfOption.STOP
-            : step.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        // The side held, also through a brake, so the surf picks up on it when the tree stands down.
+        lastSurfOption = step.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         return true;
     }
 
