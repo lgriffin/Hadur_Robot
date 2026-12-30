@@ -1,7 +1,7 @@
 # The colony: a gun and a danger source that breed inside the battle
 
 Status: step 1 built (COLONY-1 to COLONY-10), off by default. Written 2026-12-30. No APS is credited to it;
-the first read is in section 7 and in the ledger (C6, C7). The card that judges it is `pc-colony` (BENCH-656).
+the first read is in section 7 and in the ledger (C6, C7). The card that judges it is `pc-colony` (BENCH-658).
 
 ## 1. What it is
 

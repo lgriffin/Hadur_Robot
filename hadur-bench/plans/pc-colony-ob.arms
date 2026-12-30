@@ -1,4 +1,4 @@
-# pc-colony (BENCH-656) stage-2 arms, arm ob = `gun.colony=1,mov.colony=0.5` (the pack and the watch together) laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, ob.
+# pc-colony (BENCH-658) stage-2 arms, arm ob = `gun.colony=1,mov.colony=0.5` (the pack and the watch together) laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, ob.
 c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
 aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
 ob | hadur117.Hadur 3.27.3ob | bisect/hadur117.Hadur_3.27.3ob.jar

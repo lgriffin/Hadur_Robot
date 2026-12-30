@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * BENCH-656: the colony (COLONY-6 to COLONY-9: the pack with its earned licence, the pack forced, the watch, and
+ * BENCH-658: the colony (COLONY-6 to COLONY-9: the pack with its earned licence, the pack forced, the watch, and
  * the pack with the watch) on the 129 robots that lose most to the removal, as a matrix in two stages
  * (plans/pc-colony.queue).
  */
@@ -37,7 +37,7 @@ class PcColonyPlanTest {
     }
 
     @Test
-    @Tag("BENCH-656")
+    @Tag("BENCH-658")
     @DisplayName("pc-colony: stage 1 crosses the four uses of the colony on 129 robots, 3 seeds, against c and A/A and reads them as a matrix; the sweep's fixed rule picks one arm a robot; stage 2 reads each arm's picks on 24 fresh seeds against both controls")
     void twoStageMatrixCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-colony.queue"));

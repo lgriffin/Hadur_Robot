@@ -1,6 +1,6 @@
 {
   "version": "3.27.3",
-  "comment": "The colony of pc-colony (BENCH-656) as factors, one cell an arm. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py), not by matrix.py gen.",
+  "comment": "The colony of pc-colony (BENCH-658) as factors, one cell an arm. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py), not by matrix.py gen.",
   "factors": {
     "P": {
       "line": "gun.colony=1",
