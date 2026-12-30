@@ -68,8 +68,14 @@ class SweepTest(unittest.TestCase):
 
     def test_cap_keeps_the_largest_leads(self):
         per = {"r%d.R 1" % i: {"c": [50] * 3, "aa": [50] * 3, "x": [52 + i] * 3, "y": [50] * 3} for i in range(4)}
-        code, sets, _ = self.run_select(per, ["--max", "2"])
+        code, sets, tsv = self.run_select(per, ["--max", "2"])
         self.assertEqual({"x": ["r3.R 1", "r2.R 1"], "y": []}, sets)
+        self.assertIn("# 2 more met the bar and were left out by the cut at 2: r1.R 1, r0.R 1\n", tsv)
+
+    def test_no_cut_line_when_every_pass_is_picked(self):
+        per = {"r%d.R 1" % i: {"c": [50] * 3, "aa": [50] * 3, "x": [52 + i] * 3, "y": [50] * 3} for i in range(4)}
+        code, sets, tsv = self.run_select(per, ["--max", "9"])
+        self.assertNotIn("left out", tsv)
 
     def test_cfg_lines(self):
         panel = self.path("panel.txt", "# p\na.A 1.0 | t | a.jar\nb.B 2 | t | b.jar\n")
