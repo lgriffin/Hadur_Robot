@@ -268,8 +268,8 @@ floor; the crowd fires the simple aims itself.
 | Step | What | State |
 |---|---|---|
 | 1 | The danger crowd in our own code, switch `mov.engine=1`, pricing the surf we have. First bank set by hand, twelve inputs | built; read worse than the control on four learners (ledger C7) |
-| 2 | Every fitted number as data: eighteen inputs (CROWD-6), a bank of text lines for the settings and the members (CROWD-7), a memory with either distance | built; `DangerCrowdTest` (12), requirements CROWD-1 to CROWD-7 |
-| 2a | The same engine with two banks, ours by hand and the reference read on the bench, beside a control and its copy | first read below; card `pc-crowd-bank` for the PC is the next commit on this branch |
+| 2 | Every fitted number as data: eighteen inputs (CROWD-6), a bank of text lines for the settings and the members (CROWD-7), a memory with either distance. The bench builds the robot with any bank (`build-ablation.sh bank`) and makes the reference bank from the opponent jar it already holds (`tools/crowd_bank.py`) | built; `DangerCrowdTest` (12), requirements CROWD-1 to CROWD-7 |
+| 2a | The same engine with two banks, ours by hand and the reference read on the bench, beside a control and its copy | first read below; card `pc-crowd-bank` (BENCH-655) for the PC |
 | 3 | The path search priced on the crowd. Start from `PathSearch` (SEARCH-1) on the branch `claude/rebuild-1v1-movement`, which searches chains of drives over the waves in the air and read level on the shipped views | to do |
 | 4 | Our own bank: the control's truth logs replayed through the crowd, the members' inputs, weights and fall-off and the crowd's settings fitted on them, the fitted bank against a control and its copy | to do; needs the target question below settled first |
 | 5 | The unit against the release jar on Grande, Shadow and Tomcat: the bar is the release's enemy hit rate there (7.0 to 7.9 against our 8.9 to 9.5), then a PC card against master and its copy | to do |
@@ -298,13 +298,14 @@ target. Card `pc-crowd-bank` crosses the two halves (one bank's settings with th
 which, and the C7 replay that re-fires recorded shots at a new path is the better judge of a picture than a
 first-sight score.
 
-### Card pc-crowd-bank (BENCH-655, the next commit on this branch)
+### Card pc-crowd-bank (BENCH-655)
 
 Six arms on the 129 robots of `panel-removal-sweep.txt`, 3 seeds: `c`, `aa`, `ke` (our bank), `kr` (the
 reference bank), `ks` (the reference's settings with our members) and `km` (our settings with the
 reference's members); then the control alone with truth logs on, 2 seeds, for step 4. The reference bank is
 made on the PC from the opponent jar the bench already holds, into the card's work folder, and is not
-committed.
+committed. Pooled over 129 robots and 3 seeds an arm's lead is read to about 0.4 of a share point, so the
+cloud's lead of 2 to 3 points shows or fails plainly. Allow about 3 hours; it needs this branch on master.
 
 ### Other work on the same ground
 
