@@ -34,3 +34,16 @@
 16:56:52 scan-sh exit=0 in 572 s
 16:56:52 start scan-cc
 16:56:52 watching scan-cc: 4 stop rule(s)
+17:08:48 scan-cc exit=0 in 716 s
+17:08:48 start scan-em
+17:08:48 watching scan-em: 4 stop rule(s)
+17:12:24 scan-em exit=0 in 215 s
+17:12:24 start scan-ra
+17:12:24 watching scan-ra: 4 stop rule(s)
+17:14:29 progress scan-ra: 122/144 (85%) battles, 3509/h, ETA 0 min, 0 failed, skips 14.5/battle (last 100), aa -0.02, ra -0.04
+17:14:54 scan-ra exit=0 in 150 s
+17:14:54 start read
+17:15:05 read exit=0 in 10 s
+17:15:05 start pr
+17:15:18 pr exit=0 in 12 s
+17:15:18 ALLDONE
