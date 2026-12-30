@@ -4,9 +4,9 @@
 a 1v1 duelist that remembers each opponent across battles, with a melee brain for
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
-**Hadur 3.27.3 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.66 APS, PWIN 99.92, its best ever), 2nd of 48 in the
-TeamRumble (HadurTeam 3.27.1, 85.63; 3.25.1 read 85.77, its best) and 5th of 413 in the MeleeRumble (3.27.1, 70.92, up from
-3.25's 69.67), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
+**Hadur 3.27.3 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.61 APS, PWIN 99.84), 2nd of 48 in the
+TeamRumble (HadurTeam 3.27.3, 86.31, PWIN 100.00), 3rd of 412 in the MeleeRumble (3.27.3, 71.45; 3.25 read 69.67) and 2nd of 30 in
+the GigaRumble (77.36), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
 of them have ranked 1st in their rumbles. All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
@@ -40,11 +40,12 @@ The server still flagged the rankings as not stable that day, because stelo.Neur
 
 | Rumble | Entry | Rank | APS | PWIN | Pairings | Battles |
 |---|---|---|---|---|---|---|
-| 1v1 (read 2026-12-29 23:33 UTC) | `hadur117.Hadur 3.27.3` | **1st of 1,220** | **95.66** ± 0.18 | **99.92%** | 1,219 | 2,079 |
-| Team (read 2026-12-24 21:24 UTC) | `hadur117.HadurTeam 3.27.1` | 2nd of 48 | 85.63 ± 0.51 | 95.65% | 46 of 47 | 220 |
-| Melee (read 2026-12-24 21:24 UTC) | `hadur117.Hadur 3.27.1` | 5th of 413 | 70.92 ± 0.24 | 98.54% | 411 | 1,228 |
+| 1v1 (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | **1st of 1,220** | **95.61** ± 0.15 | **99.84%** | 1,219 | 2,724 |
+| Team (read 2026-12-30 20:18 UTC) | `hadur117.HadurTeam 3.27.3` | 2nd of 48 | 86.31 ± 0.94 | 100.00% | 47 of 47 | 93 |
+| Melee (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | 3rd of 412 | 71.45 ± 0.17 | 99.27% | 411 | 2,038 |
+| Giga (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | 2nd of 30 | 77.36 ± 1.07 | 96.55% | 29 | 61 |
 
-3.27.1 ([notes](docs/releases/v3.27.1.md), [live notes](docs/bench/live-3.27.1.md)) is the patch that carries melee and team forward. The team pairing against L337Team never returns a result, so the server keeps the TeamRumble page at "not stable" with 46 of 47 pairings in.
+3.27.1 ([notes](docs/releases/v3.27.1.md), [live notes](docs/bench/live-3.27.1.md)) is the patch that carries melee and team forward. On 3.27.1 the team pairing against L337Team never returned a result and the TeamRumble page stayed at "not stable" with 46 of 47 pairings in; on 3.27.3 all 47 are in and the page reads stable, though with only 93 battles the team row is still wide (± 0.94). The 1v1 and melee pages read "not stable" at this time.
 
 Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and its saved pages in
 [data/rumble/](data/rumble/).
