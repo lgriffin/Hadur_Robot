@@ -7,15 +7,25 @@ import re
 import sys
 
 
+def norm(name):
+    """The host report writes a jar's name (Robot_1.0), the hold report the robot's (Robot 1.0)."""
+    return name.replace("_", " ").strip()
+
+
 def rejected(host_text):
-    return {(m.group(1), m.group(2)) for m in re.finditer(r"^NOT COUNTED: (.+?) arm (\S+?):", host_text, re.M)}
+    return {(norm(m.group(1)), m.group(2)) for m in re.finditer(r"^NOT COUNTED: (.+?) arm (\S+?):", host_text, re.M)}
 
 
 def apply(hold_text, bad):
     out, held, total = [], 0, 0
     for line in hold_text.split("\n"):
         m = re.match(r"^\| (.+?) / (\S+) \|", line)
-        if m and line.rstrip().endswith("| HOLD |") and (m.group(1), m.group(2)) in bad:
+        if m:
+            reject = (norm(m.group(1)), m.group(2)) in bad
+        else:  # a single-arm hold report names the robot alone: any rejected arm of that robot counts
+            m = re.match(r"^\| (.+?) \| \d+ \|", line)
+            reject = bool(m) and any(b[0] == norm(m.group(1)) for b in bad)
+        if m and reject and line.rstrip().endswith("| HOLD |"):
             line = line.rstrip()[:-len("| HOLD |")] + "| NOT COUNTED (opponent skips) |"
         if m:
             total += 1
