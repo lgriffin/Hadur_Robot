@@ -1,6 +1,8 @@
 package hadur117.core.move;
 
 import hadur117.core.model.Wave;
+import hadur117.core.physics.BattleField;
+import hadur117.core.physics.DiaUtils;
 
 /**
  * CROWD-6: our situation on an enemy wave's fire tick, as the danger crowd's members read it: eighteen
@@ -261,24 +263,40 @@ final class CrowdInputs {
     }
 
     /**
-     * The eighteen inputs for an enemy wave, at its present bullet speed.
+     * The eighteen inputs for an enemy wave whose state is its own: {@link #of(Wave, Wave, double[])} with
+     * the wave as both.
      *
      * @param w the wave, whose target is us
+     * @param raw what was kept for the wave ({@link #raw}), or null
+     * @return a new array, indexed by the constants above
+     */
+    static double[] of(Wave w, double[] raw) {
+        return of(w, w, raw);
+    }
+
+    /**
+     * The eighteen inputs for an enemy wave, at its present bullet speed. Our state is read from
+     * {@code state}, the wave made the tick before: a gun aims on what it saw then, and the bullet leaves
+     * a tick later.
+     *
+     * @param state the wave whose fields say where we were and how we moved
+     * @param w the wave the inputs are for: its bullet speed, and whether it is a real shot's
      * @param raw what was kept for the wave ({@link #raw}), or null: the inputs that need our last ticks
      *     then read as nothing having changed
      * @return a new array, indexed by the constants above
      */
-    static double[] of(Wave w, double[] raw) {
+    static double[] of(Wave state, Wave w, double[] raw) {
         double[] in = new double[COUNT];
-        double flight = Math.max(1.0, w.targetDistance / w.bulletSpeed());
-        double speed = Math.abs(w.targetVelocity);
+        double flight = Math.max(1.0, state.targetDistance / w.bulletSpeed());
+        double speed = Math.abs(state.targetVelocity);
         in[FLIGHT] = flight / 100.0;
         in[SPEED] = speed / 8.0;
-        in[LATERAL] = speed * Math.abs(Math.sin(w.targetRelativeHeading)) / 8.0;
-        in[ADVANCE] = (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0;
-        in[ORBIT_AHEAD] = w.targetWallDistance / 1.5;
-        in[ORBIT_BEHIND] = w.targetRevWallDistance / 1.5;
-        double[] walls = w.wallFeatures();
+        in[LATERAL] = speed * Math.abs(Math.sin(state.targetRelativeHeading)) / 8.0;
+        in[ADVANCE] = (Math.cos(state.targetRelativeHeading) + 1.0) / 2.0;
+        double open = Math.asin(8.0 / w.bulletSpeed());
+        in[ORBIT_AHEAD] = orbitWall(state, state.orbitDirection, open) / 1.5;
+        in[ORBIT_BEHIND] = orbitWall(state, -state.orbitDirection, open) / 1.5;
+        double[] walls = state.wallFeatures(w.bulletSpeed());
         in[ESCAPE_AHEAD] = walls[0];
         in[ESCAPE_BEHIND] = walls[1];
         in[STICK_AHEAD] = walls[2];
@@ -297,6 +315,36 @@ final class CrowdInputs {
         in[SHOTS] = raw[RAW_SHOTS] / 1000.0;
         in[VIRTUALITY] = w.firingWave ? 0.0 : raw[RAW_VIRTUALITY] / 5.0;
         return in;
+    }
+
+    /** How many times the orbit-wall reading narrows its span. */
+    private static final int ORBIT_STEPS = 12;
+
+    /**
+     * The wall along our orbit one way, as the bank's members read it: in escape angles, 0 to 1.5. The
+     * span from 0 to just over 1.5 escape angles is narrowed {@link #ORBIT_STEPS} times about its middle,
+     * to the near part when the point at the middle (at our distance from the shooter) is in the field and
+     * to the far part when it is not, and the last middle is the reading. So it is near 0 with open field
+     * three quarters of the way round and climbs towards 1.5 as the wall closes in: a wall-near reading,
+     * not the room left. The bank's weights are set for it.
+     */
+    static double orbitWall(Wave state, int way, double open) {
+        BattleField field = state.field();
+        if (field == null) return 0.0;
+        double bearing = DiaUtils.absoluteBearing(state.sourceLocation, state.targetLocation);
+        double radius = state.sourceLocation.distance(state.targetLocation);
+        double near = 0.0;
+        double far = 1.5 * open + 0.01;
+        double middle = 0.0;
+        for (int step = 0; step < ORBIT_STEPS; step++) {
+            middle = (near + far) / 2.0;
+            double at = bearing + way * middle;
+            boolean inside = field.rectangle.contains(state.sourceLocation.x + Math.sin(at) * radius,
+                state.sourceLocation.y + Math.cos(at) * radius);
+            if (inside) far = middle;
+            else near = middle;
+        }
+        return Math.min(1.5, middle / open);
     }
 
     /** The index of the input a bank calls {@code name}; -1 when there is none. */

@@ -44,7 +44,7 @@ RULE = {"hot": "aim hot {b} spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5",
         "nanoLinearFixedSpeed": "aim simple-linear {b} spread=20 say=simple-linear@1:1",
         "currentGF": "here here {b} mirror=0.5"}
 
-SETTINGS_FIXED = "floor=0.0001 gain=2 scale=reach metric=block margin=1.282,0.842,50 idle=0"
+SETTINGS_FIXED = "floor=0.0001 gain=2 body=1.414 scale=reach metric=block margin=1.282,0.842,50 idle=0"
 
 
 def numbers(text):
