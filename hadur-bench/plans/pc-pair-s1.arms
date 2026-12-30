@@ -1,0 +1,4 @@
+# pc-pair (BENCH-657) stage-1 arms: c master 3.27.3, aa its A/A copy, sp = master with gun.span=1 on every robot of panel-removal-sweep.txt.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+pr | hadur117.Hadur 3.27.3pr | bisect/hadur117.Hadur_3.27.3pr.jar
