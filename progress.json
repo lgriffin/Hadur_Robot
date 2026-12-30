@@ -1,0 +1,22 @@
+{
+ "plan": "dry-crowd-bank",
+ "updated": 1798652248.4292088,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "logs": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
