@@ -516,6 +516,16 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("TREE-1")
+    @DisplayName("a tree line turns the path tree on against the robot it names, and no line leaves it off")
+    void treeLineTurnsThePathTreeOn() {
+        assertEquals(0, duelAfter(List.of()).pathTreeMode(), "no line: the surf as it is");
+        assertEquals(1, duelAfter(List.of("config: mov.tree=1 a.B")).pathTreeMode());
+        assertEquals(2, duelAfter(List.of("config: mov.engine=1,mov.tree=2,mov.tree-waves=2,mov.tree-margin=0.05 a.B")).pathTreeMode());
+        assertEquals(0, duelAfter(List.of("config: mov.tree=1 c.D")).pathTreeMode(), "another robot's line");
+    }
+
+    @Test
     @Tag("CROWD-1")
     @DisplayName("an engine line turns the danger crowd on against the robot it names, and no line leaves it off")
     void engineLineTurnsTheCrowdOn() {

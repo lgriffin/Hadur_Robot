@@ -2483,6 +2483,11 @@ public final class DuelController {
         return surfMover.goToAlways();
     }
 
+    /** TREE-1: the path tree's mode against this opponent; 0 when no line sets it. */
+    int pathTreeMode() {
+        return surfMover.treeMode();
+    }
+
     /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
     double nearCost() {
         return surfMover.nearCost();
@@ -2646,6 +2651,10 @@ public final class DuelController {
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        // TREE-1: the path tree, off unless this robot's line sets it.
+        surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
+            c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
+            false);
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));

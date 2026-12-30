@@ -171,7 +171,8 @@ member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is
 The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
 the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
 of its situation inputs and their scales follow that robot. The code is written by us and none of
-its fitted models is in the robot.
+its fitted models is in the robot. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
+code on ideas from the same robot's movement, credited the same way.
 
 The span gun (GUN-63, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit

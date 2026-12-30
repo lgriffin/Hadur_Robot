@@ -185,6 +185,14 @@ public enum Knob {
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
     MOV_ENGINE("mov.engine", 0, 1, true),
+    /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
+    MOV_TREE("mov.tree", 0, 2, true),
+    /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
+    MOV_TREE_WAVES("mov.tree-waves", 1, 3, true),
+    /** TREE-5: the share of the last plan's price another path must undercut to replace it (0 when not set). */
+    MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
+    /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
+    MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
     /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
     MOV_WHOLE("mov.whole", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
@@ -281,7 +289,7 @@ public enum Knob {
     MOV_HERD("mov.herd", 0, 2, true),
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
-    GUN_SPAN("gun.span", 0, 2, true),
+    GUN_SPAN("gun.span", 0, 3, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

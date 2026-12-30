@@ -116,4 +116,31 @@ final class SpanBankText {
         "use even moved20 1 0 1",
         "use even reachAhead 1 0 1",
         "use even reachBehind 1 0 1");
+
+    /**
+     * GUN-64: a bank fitted on our own recorded battles (docs/bench/local, the fit's note): one space, its
+     * numbers chosen by replaying the gun over the enemy movement in our own truth logs, whole robots held out.
+     */
+    static final String OWN_LINES = String.join("\n",
+        "space own falloff -1.0000 near 5 200 per 5.0 cap 50000",
+        "use own virtuality 1.4167 0.2291 0.6803",
+        "use own flight 9.7388 0.0987 0.5973",
+        "use own accel 3.9188 0.0296 0.4982",
+        "use own speed 6.3418 0.0973 0.7857",
+        "use own fullSpeed 0.2868 0.1032 1.3640",
+        "use own advance 9.7134 0.1183 0.5291",
+        "use own sinceTurn 1.9051 0.0605 0.3034",
+        "use own sinceBrake 0.3898 0.1513 1.1686",
+        "use own moved12 0.1862 0.1115 2.5906",
+        "use own moved20 2.8547 0.0852 0.7489",
+        "use own mirror 0.3650 0.1295 1.5185",
+        "use own reachAhead 4.4208 0.1032 1.0426",
+        "use own reachBehind 2.1688 0.1589 0.5694",
+        "use own stickAhead 0.4781 0.1864 0.8573",
+        "use own stickBehind 0.1088 0.1420 0.5624",
+        "use own headStickAhead 0.5759 0.0479 1.0269",
+        "use own headStickBehind 0.1187 0.0696 1.9988",
+        "use own stickAheadZero 0.3040 0.1063 1.4043",
+        "use own stickBehindZero 0.2499 0.1012 1.2075",
+        "use own shots 0.5117 0.1479 1.1872");
 }
