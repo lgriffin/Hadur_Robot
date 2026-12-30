@@ -328,3 +328,4 @@ shd.heavy-first=1 divineomega.PatrollerBot 1.0
 shd.heavy-first=1 pi.PineappleBot 1.6
 shd.heavy-first=1 grybgoofy.GoofyBot 0.10
 shd.heavy-first=1 mld.jdc.nano.LittleBlackBook 1.0
+shd.heavy-first=1 deo.FlowerBot 1.0

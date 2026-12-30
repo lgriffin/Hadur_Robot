@@ -329,3 +329,4 @@ divineomega.PatrollerBot 1.0 | pc-new-form | divineomega.PatrollerBot_1.0.jar
 pi.PineappleBot 1.6 | pc-new-form | pi.PineappleBot_1.6.jar
 grybgoofy.GoofyBot 0.10 | pc-new-form-screen2 | grybgoofy.GoofyBot_0.10.jar
 mld.jdc.nano.LittleBlackBook 1.0 | pc-new-form-screen2 | mld.jdc.nano.LittleBlackBook_1.0.jar
+deo.FlowerBot 1.0 | pc-removal-lines | deo.FlowerBot_1.0.jar
