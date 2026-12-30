@@ -68,6 +68,8 @@ public enum Knob {
 
     /** POW-36 at 1: the energy race picks every duel shot's power from the gun's own hit chance for that shot (off when 0 or not set). */
     POW_VALUE("pow.value", 0, 1, true),
+    /** POW-36 with pow.value: a shot is held while the race values holding fire above every shot (at most 40 ticks in a row). */
+    POW_VALUE_HOLD("pow.value-hold", 0, 1, true),
     /** POW-5 at any value: the power cap against a T3 gun beyond {@link #POW_FAR_RANGE} (1.7 when not set). */
     POW_FAR_CAP("pow.far-cap", 0.5, 3.0, false),
     /** POW-5 at any value: the distance in px beyond which a T3 gun's shot is capped (500 when not set). */

@@ -36,6 +36,17 @@ public final class EnergyRace {
     private double swing = ROUND_SWING;
     /** The powers we choose among. */
     static final double[] POWERS = {0.1, 0.5, 1.0, 1.5, 1.95, 2.5, 3.0};
+    /** POW-36: the shot's own chance replaces the battle rate only for candidate powers of this much or more (the heavy class, where it separated hits best). */
+    static final double CHANCE_MIN_POWER = 1.2;
+    /** POW-36: holding fire wins only by this many score points over the best shot. */
+    static final double HOLD_MARGIN = 2.0;
+    private boolean lastHold;
+
+    /** POW-36: whether the last {@link #choose} found holding fire worth more than every shot, by {@link #HOLD_MARGIN}. */
+    public boolean holds() {
+        return lastHold;
+    }
+
     /** Energy grid, finer at the low end. */
     static final double[] GRID = {0, 0.3, 1, 2, 3, 4.5, 6, 8, 10, 12.5, 15, 17.5, 20, 25, 30, 35,
         40, 45, 50, 55, 60, 70, 80, 90, 100, 110, 120};
@@ -162,6 +173,7 @@ public final class EnergyRace {
                 pick = p;
             }
         }
+        lastHold = !Double.isNaN(pick) && holdValue(m, ourEnergy, theirEnergy) > best + HOLD_MARGIN;
         return pick;
     }
 
@@ -363,7 +375,7 @@ public final class EnergyRace {
         double ru = 1.0 / coolTicks(p);
         double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
         double total = ru + rt;
-        double h = Double.isNaN(shotChance) || !(shotPower > 0)
+        double h = Double.isNaN(shotChance) || !(shotPower > 0) || p < CHANCE_MIN_POWER
             ? m.ourHit(p) : clampRate(shotChance * escape(shotPower) / escape(p));
         double v = ru / total * (h * (Math.min(Rules.getBulletDamage(p), et)
                 + interp(eu + 2 * p, et - Rules.getBulletDamage(p)))
@@ -375,6 +387,15 @@ public final class EnergyRace {
                 + (1 - g) * interp(eu, et - q));
         }
         return v;
+    }
+
+    /** POW-36: the value of firing nothing while they keep firing as they have (nothing changes if they cannot fire). */
+    private double holdValue(Model m, double eu, double et) {
+        double q = theirPowerAt(m, et);
+        if (Double.isNaN(q)) return interp(eu, et);
+        double g = m.theirRate;
+        return g * (-Math.min(Rules.getBulletDamage(q), eu) + interp(eu - Rules.getBulletDamage(q), et + 2 * q))
+            + (1 - g) * interp(eu, et - q);
     }
 
     /** The interpolated value at any pair of energies, terminal outside the grid. */

@@ -822,9 +822,13 @@ public final class DuelController {
         // POW-36: with pow.value the race picks every duel shot, from the gun's own chance for the shot it is aimed for.
         boolean valueRace = valuePower && enemiesTotal <= 1;
         double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace
-            ? (valueRace ? race.choose(in.energy(), e.energy(), gunController.lastHitChance(), lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
+            ? (valueRace ? race.choose(in.energy(), e.energy(), e.distance() <= VALUE_CHANCE_RANGE ? gunController.lastHitChance() : Double.NaN,
+                lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
                 : race.choose(in.energy(), e.energy())) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
+        // POW-36: holding fire, at most 40 ticks in a row.
+        raceHold = valueRace && valueHold && raceOn && race.holds() && raceHoldTicks < RACE_HOLD_MAX;
+        raceHoldTicks = raceHold ? raceHoldTicks + 1 : 0;
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
@@ -1391,6 +1395,15 @@ public final class DuelController {
     private boolean racePower;
     /** POW-36: the race picks each duel shot's power from the gun's own hit chance for it (pow.value). */
     private boolean valuePower;
+    /** POW-36: pow.value-hold; the race may hold a shot. */
+    private boolean valueHold;
+    private boolean raceHold;
+    private int raceHoldTicks;
+    static final int RACE_HOLD_MAX = 40;
+    /** POW-36: the gun's chance feeds the race only inside this distance, px. */
+    static final double VALUE_CHANCE_RANGE = 350;
+    /** POW-36: pow.value-hold on for an opponent whose config does not set it; off, a test build flips it. */
+    static final boolean VALUE_HOLD_DEFAULT = false;
     /** POW-36: whether pow.value is on for an opponent whose config does not set it. Off; a test build flips it to play the rule field-wide. */
     static final boolean VALUE_POWER_DEFAULT = false;
     /**
@@ -2387,6 +2400,7 @@ public final class DuelController {
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
         valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
+        valueHold = c.on(Knob.POW_VALUE_HOLD, VALUE_HOLD_DEFAULT);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
@@ -3219,7 +3233,7 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = gapHolds(in);
+        boolean gapHold = gapHolds(in) || raceHold;
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0
