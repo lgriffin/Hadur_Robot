@@ -1,0 +1,43 @@
+{
+ "plan": "pc-counter-moves",
+ "updated": 1798659886.9615479,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "select": {
+   "status": "pending"
+  },
+  "scan-ks": {
+   "status": "pending"
+  },
+  "scan-kx": {
+   "status": "pending"
+  },
+  "scan-kg": {
+   "status": "pending"
+  },
+  "scan-kf": {
+   "status": "pending"
+  },
+  "scan-kv": {
+   "status": "pending"
+  },
+  "scan-kz": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
