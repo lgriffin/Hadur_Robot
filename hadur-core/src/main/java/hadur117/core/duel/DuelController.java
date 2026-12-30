@@ -108,6 +108,8 @@ public final class DuelController {
     /** Explains the enemy's energy changes so only bullets become waves (WAVE-1, WAVE-2). */
     private final EnergyLedger ledger;
     /** Where the line records go; the duel does no I/O itself (RES-6). */
+    /** SURF-4: waves the surf looks ahead at full computation when mov.waves is set; 0 is off. */
+    private int wavesAhead;
     private final Telemetry telemetry;
     /** Watches how our duel bullets end, for a bullet shielder (SHIELD-1). */
     private final ShieldDetector shieldDetector = new ShieldDetector();
@@ -1227,7 +1229,7 @@ public final class DuelController {
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -2531,6 +2533,9 @@ public final class DuelController {
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
+        if (c.has(Knob.MOV_KERNEL)) moveController.setKernelScale(c.get(Knob.MOV_KERNEL, 1.0));
+        if (c.has(Knob.MOV_VIEW_K)) moveController.scaleNeighbours(c.get(Knob.MOV_VIEW_K, 1.0));
+        wavesAhead = c.has(Knob.MOV_WAVES) ? (int) c.get(Knob.MOV_WAVES, 2.0) : 0;
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
