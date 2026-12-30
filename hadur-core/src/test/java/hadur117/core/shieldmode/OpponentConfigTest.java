@@ -56,6 +56,15 @@ class OpponentConfigTest {
     }
 
     @Test
+    @Tag("POW-39")
+    @DisplayName("pow.score takes 0 or 1 and refuses a value outside it")
+    void powScoreRange() {
+        assertEquals(1, OpponentConfig.parse("pow.score=1").get(Knob.POW_SCORE, 0.0));
+        assertNull(OpponentConfig.parse("pow.score=2"), "a value over 1 refuses the line");
+        assertNull(OpponentConfig.parse("pow.score=-1"), "a negative value refuses the line");
+    }
+
+    @Test
     @Tag("GUN-59")
     @DisplayName("gun.force takes 1, 2 or 3 (main, anti-surfer, hybrid), refuses a value outside 0 to 3, and is unset (0) by default")
     void gunForceKnob() {

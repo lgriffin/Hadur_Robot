@@ -3,27 +3,13 @@ package hadur117.core.policy;
 /**
  * POW-39: bullet power chosen by the share of the battle's score it is expected to leave us with.
  *
- * <p>The other power rules each look at one thing, and the energy race (POW-17) solves the rest of the
- * round on a grid of seven powers. This one prices every power from 0.1 to 3.0 in steps of 0.05 in
- * closed form, each tick, on four questions:</p>
- * <ol>
- * <li>How fast does each side lose energy? Firing costs the power each time the gun is cool, a hit
- *     gives three times the power back, and being hit costs the bullet's damage. Hit chances are this
- *     battle's own counts with a prior, moved to another power by the ratio of escape angles.</li>
- * <li>How long does the round last at those rates? Until the first side's energy would run out.</li>
- * <li>Who is left alive? At that moment the expected energy margin between the two sides has a spread
- *     that comes from the hits being chance; the chance we win is the chance that margin is on our
- *     side, on a normal curve.</li>
- * <li>What is that worth? Each side's bullet damage for the round, the bonus a kill pays on it, and the
- *     survivor's 60 points, added to the battle's score so far and read as our share of both scores,
- *     which is what the rumble ranks by.</li>
- * </ol>
+ * <p>Every power from 0.1 to 3.0 in steps of 0.05 is priced each tick from the two sides' energy and this battle's
+ * own hit counts, and the power that leaves the largest share of both scores is fired. Within 100 px the shot is near
+ * full power; kill shots, the energy we can pay and the endgame stay with the rules that follow it in the duel. Six
+ * counters and four totals; nothing is allocated per tick (RES-2).</p>
  *
- * <p>Within 100 px the shot is near full power whatever the sums say. Kill shots, the energy we can pay
- * and the endgame stay with the rules that follow it in the duel. Six counters and four totals; nothing
- * is allocated per tick (RES-2). The design is read from BeepBoop 2.0 by Kevin Clark, whose robot
- * publishes its source; the model of who is left alive and the share objective for the whole battle are
- * ours.</p>
+ * <p>The idea of choosing power by expected score is BeepBoop's (BeepBoop 2.0 by Kevin Clark, whose source is public);
+ * this class is our own code, with its own energy, survival and hit-rate models.</p>
  */
 public final class ScorePower {
 
