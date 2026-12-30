@@ -297,6 +297,9 @@ public final class DuelController {
      */
     private long enemyTicksSinceReversal;
     /** GUN-62: scans since the enemy last slowed down, put on the gun's waves. */
+    private long enemyScansThisRound;
+    private long enemyLastForwardScan;
+    private long enemyLastBackwardScan;
     private long enemyTicksSinceVelocityRose;
     private long enemyTicksSinceVelocityFell;
     /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
@@ -632,6 +635,9 @@ public final class DuelController {
         enemyVelocitySign = 1;
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
+        enemyScansThisRound = 0;
+        enemyLastForwardScan = 0;
+        enemyLastBackwardScan = 0;
         enemyTicksSinceVelocityRose = 0;
         enemyTicksSinceVelocityFell = 0;
         myTicksSinceReversal = 0;
@@ -796,6 +802,11 @@ public final class DuelController {
         else enemyTicksSinceVelocityRose++;
         if (enemyVel < prevEnemyVelocity) enemyTicksSinceVelocityFell = 0;
         else enemyTicksSinceVelocityFell++;
+        enemyScansThisRound++;
+        if (enemyVel > 0) enemyLastForwardScan = enemyScansThisRound;
+        else if (enemyVel < 0) enemyLastBackwardScan = enemyScansThisRound;
+        long enemyLastOtherWay = enemyVelocitySign < 0 ? enemyLastForwardScan : enemyLastBackwardScan;
+        long enemyTicksThisWay = enemyLastOtherWay == 0 ? enemyScansThisRound : enemyScansThisRound - enemyLastOtherWay - 1;
         long enemyTicksSinceBrake = enemyVelocitySign < 0 ? enemyTicksSinceVelocityRose : enemyTicksSinceVelocityFell;
         double enemySpeedChange = Math.abs(enemyVel - prevEnemyVelocity);
         if (Math.abs(enemyVel) < Math.abs(prevEnemyVelocity)) enemySpeedChange = -enemySpeedChange;
@@ -1005,6 +1016,8 @@ public final class DuelController {
             .setTicksSinceReversal(enemyTicksSinceReversal)
             .setTicksSinceBrake(enemyTicksSinceBrake)
             .setSpeedChange(enemySpeedChange)
+            .setTicksThisWay(enemyTicksThisWay)
+            .setDistanceLast12Ticks(enemyStateLog.getDisplacementDistance(enemyPos, time, 12))
             .setOrbitChanges40(enemyOrbitChanges40)
             .setTargetEnergy(e.energy())
             .setSourceEnergy(in.energy())

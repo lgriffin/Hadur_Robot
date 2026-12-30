@@ -12,7 +12,7 @@ final class SpanInputs {
     /** The names a bank line may use, in the order {@link #read} fills them. */
     static final String[] NAMES = {
         "power", "virtuality", "flight", "accel", "speed", "fullSpeed", "advance", "sinceTurn", "sinceBrake",
-        "moved8", "moved20", "mirror", "reachAhead", "reachBehind", "stickAhead", "stickBehind",
+        "moved12", "moved20", "mirror", "reachAhead", "reachBehind", "stickAhead", "stickBehind",
         "headStickAhead", "headStickBehind", "stickAheadZero", "stickBehindZero", "shots", "hit", "met"};
 
     private SpanInputs() { }
@@ -53,9 +53,9 @@ final class SpanInputs {
         out[4] = speed / 8.0;
         out[5] = speed > 7.9 ? 1.0 : 0.0;
         out[6] = (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0;
-        out[7] = Math.min(w.targetTicksSinceReversal, 70) / flight;
+        out[7] = Math.min(w.targetTicksThisWay, 70) / flight;
         out[8] = Math.min(w.targetTicksSinceBrake, 70) / flight;
-        out[9] = w.targetDl8t / 64.0;
+        out[9] = w.targetDl12t / 80.0;
         out[10] = w.targetDl20t / 160.0;
         out[11] = w.centreAngle() + Math.PI;
         out[12] = wall[0];

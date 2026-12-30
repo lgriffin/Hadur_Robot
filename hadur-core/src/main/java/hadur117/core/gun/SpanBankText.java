@@ -41,7 +41,7 @@ final class SpanBankText {
         "use dodger advance 0.6232 0.1955 1.6019",
         "use dodger sinceTurn 0.2710 0.0056 0.1494",
         "use dodger sinceBrake 0.7536 0.0182 0.2313",
-        "use dodger moved8 0.0950 0.0582 0.5642",
+        "use dodger moved12 0.0950 0.0582 0.5642",
         "use dodger mirror 0.2834 0.1904 1.2034",
         "use dodger reachAhead 2.0943 0.3160 1.0635",
         "use dodger reachBehind 1.2343 0.0954 1.3740",

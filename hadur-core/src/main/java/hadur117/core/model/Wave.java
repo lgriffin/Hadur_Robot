@@ -666,6 +666,22 @@ public class Wave implements Cloneable {
     /** GUN-62: sets {@link #targetSpeedChange}. */
     public Wave setSpeedChange(double c) { this.targetSpeedChange = c; return this; }
 
+    /** GUN-62: pixels between the target's position at fire time and 12 ticks earlier. */
+    public double targetDl12t;
+
+    /** GUN-62: sets {@link #targetDl12t}, pixels. */
+    public Wave setDistanceLast12Ticks(double d) { this.targetDl12t = d; return this; }
+
+    /**
+     * GUN-62: scans the target has driven its present way, counted from the scan after it was last seen
+     * driving the other way, so scans spent at rest in between count; the scans seen this round when it has
+     * driven one way only.
+     */
+    public long targetTicksThisWay;
+
+    /** GUN-62: sets {@link #targetTicksThisWay}. */
+    public Wave setTicksThisWay(long t) { this.targetTicksThisWay = t; return this; }
+
     /**
      * GUN-62: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
      * the travel turned round, each a share of a quarter turn (0 to 1). {@link #wallFeatures()} gives the
@@ -1150,6 +1166,8 @@ public class Wave implements Cloneable {
         w.targetTicksSinceReversal = targetTicksSinceReversal;
         w.targetTicksSinceBrake = targetTicksSinceBrake;
         w.targetSpeedChange = targetSpeedChange;
+        w.targetDl12t = targetDl12t;
+        w.targetTicksThisWay = targetTicksThisWay;
         w.targetOrbitChanges40 = targetOrbitChanges40;
         w.targetEnergy = targetEnergy;
         w.sourceEnergy = sourceEnergy;
