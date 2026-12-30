@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-656: write the config-line file of the `n` arm of pc-restore: each robot of a set gets the settings of its form.
+"""BENCH-657: write the config-line file of the `n` arm of pc-restore: each robot of a set gets the settings of its form.
 
 A set row is `name version | restore-FORM | jar`, FORM mover, pair or pairpower. The settings file has one line a form,
 `FORM = knob=val,knob=val`. While any setting still holds the word PLACEHOLDER (the rewrite has not named its final

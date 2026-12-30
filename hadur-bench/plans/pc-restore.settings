@@ -1,4 +1,4 @@
-# pc-restore (BENCH-656): the settings of each form, one config-line fragment a form (tools/restore_cfg.py merges it over each robot's shipped line).
+# pc-restore (BENCH-657): the settings of each form, one config-line fragment a form (tools/restore_cfg.py merges it over each robot's shipped line).
 # DRAFT: every value is PLACEHOLDER until the rewritten danger, path, aim and power parts beat the control (low end above zero on the 129-robot clear-loser panel, skips within master + 5). prep refuses to run while one is left.
 mover = PLACEHOLDER
 pair = PLACEHOLDER

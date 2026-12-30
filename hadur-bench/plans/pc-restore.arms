@@ -1,4 +1,4 @@
-# pc-restore (BENCH-656) arms: c master 3.27.3, aa its A/A copy, n the rewrite's settings of each robot's form (panel-restore.txt, plans/pc-restore.settings).
+# pc-restore (BENCH-657) arms: c master 3.27.3, aa its A/A copy, n the rewrite's settings of each robot's form (panel-restore.txt, plans/pc-restore.settings).
 c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
 aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
 n | hadur117.Hadur 3.27.3n | bisect/hadur117.Hadur_3.27.3n.jar

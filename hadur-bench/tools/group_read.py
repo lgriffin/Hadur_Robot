@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-656: pooled read of a restore arm by form group (mover, pair, pair+power) against the control and its A/A copy.
+"""BENCH-657: pooled read of a restore arm by form group (mover, pair, pair+power) against the control and its A/A copy.
 
 Per robot the paired mean difference over its seeds (tools/hold_read.py), then per group the mean of those robot means
 and its 95% low end (Student t over the robots of the group). A group HOLDS when both low ends are above zero and the

@@ -1,4 +1,4 @@
-# pc-restore (BENCH-656): the 344 robots whose own-rebuild form is mover, pair or pair+power (docs/bench/local/own-rebuild-target-map.tsv; the one `other` row is left out). `name version | restore-FORM | jar`, FORM = mover, pair or pairpower: the settings of that form are filled in plans/pc-restore.settings. A robot is added or taken out by a row; the queue reads the count (tools/restore_cfg.py writes the lines, fetch-opponents.sh fetches the jar).
+# pc-restore (BENCH-657): the 344 robots whose own-rebuild form is mover, pair or pair+power (docs/bench/local/own-rebuild-target-map.tsv; the one `other` row is left out). `name version | restore-FORM | jar`, FORM = mover, pair or pairpower: the settings of that form are filled in plans/pc-restore.settings. A robot is added or taken out by a row; the queue reads the count (tools/restore_cfg.py writes the lines, fetch-opponents.sh fetches the jar).
 nn.PokerFace 1.9.1 | restore-pairpower | nn.PokerFace_1.9.1.jar
 stelo.NeuroVortex 1.8 | restore-pair | stelo.NeuroVortex_1.8.jar
 cz.libors.Ogi v1 | restore-pairpower | cz.libors.Ogi_v1.jar

@@ -12,11 +12,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-656: the rewrite's settings on the robots that had older lines, one stage (plans/pc-restore.queue). Draft: settings are PLACEHOLDER. */
+/** BENCH-657: the rewrite's settings on the robots that had older lines, one stage (plans/pc-restore.queue). Draft: settings are PLACEHOLDER. */
 class PcRestorePlanTest {
 
     @Test
-    @Tag("BENCH-656")
+    @Tag("BENCH-657")
     @DisplayName("pc-restore: each robot plays its form's settings v c and A/A on 4 seeds, groups are read, and prep refuses placeholder settings")
     void restoreCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-restore.queue"));
