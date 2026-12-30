@@ -1450,6 +1450,10 @@ public class MoveController {
     }
 
     private boolean lateWave;
+    private int earlyTicks;
+
+    /** MOVE-117: hand a wave over to the next one this many ticks before its front reaches our centre, when a next wave exists. */
+    public void setEarlyTicks(int n) { earlyTicks = n; }
 
     /** MOVE-116: keep surfing the first wave until it has wholly left our box. */
     public void setLateWave(boolean on) { lateWave = on; }
@@ -1467,6 +1471,15 @@ public class MoveController {
         // our centre next tick it is too late to dodge it.
         // MOVE-116: with the late-wave switch on, the oldest wave stays the first surf wave after its front
         // has passed our centre, until it has wholly left our box; the later waves keep their place after it.
+        if (earlyTicks > 0 && !lateWave) {
+            RobotState ahead = RobotState.newBuilder().setLocation(myState.location)
+                .setHeading(myState.heading).setVelocity(myState.velocity)
+                .setTime(myState.time + earlyTicks).build();
+            if (waveManager.findSurfableWave(0, ahead, Wave.WavePosition.BREAKING_CENTER) != null) {
+                Wave w = waveManager.findSurfableWave(surfIndex, ahead, Wave.WavePosition.BREAKING_CENTER);
+                return w;
+            }
+        }
         Wave late = null;
         if (lateWave) {
             late = waveManager.findSurfableWave(0, myState, Wave.WavePosition.GONE);
