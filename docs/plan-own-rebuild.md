@@ -293,7 +293,7 @@ reference bank), `ks` (the reference's settings with our members) and `km` (our 
 reference's members); then the control and its copy with truth logs on, 2 seeds, for step 4. The reference bank is
 made on the PC from the opponent jar the bench already holds, into the card's work folder, and is not
 committed. Pooled over 129 robots and 3 seeds an arm's lead is read to about 0.4 of a share point, so the
-cloud's lead of 2 to 3 points shows or fails plainly. Allow about 3 hours; it needs this branch on master.
+cloud's lead of 2 to 3 points shows or fails plainly. Allow about 2 h 30 (from the rates the sweep card ran at on the same robots).
 
 ### Other work on the same ground
 
