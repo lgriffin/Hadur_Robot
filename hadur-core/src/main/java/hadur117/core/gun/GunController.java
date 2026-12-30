@@ -1164,6 +1164,11 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /** GUN-54: the main gun's extra lead, pixels and ticks of sideways speed (0, 0: off). */
+    public void setLead(double px, double ticks) {
+        mainGun.setLead(px, ticks);
+    }
+
     /** GUN-35: the main gun's sampling temperature (0: best angle). */
     public double sampleT() {
         return mainGun.sampleT();

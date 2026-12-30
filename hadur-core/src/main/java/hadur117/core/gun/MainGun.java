@@ -47,6 +47,17 @@ public class MainGun {
     /** GUN-36: false makes this aim deterministic (the best candidate), whatever peak-k and sample-t say. */
     private boolean spread = true;
 
+    /** GUN-54: extra lead, pixels at the target, along its way round; 0 is off. */
+    private double leadPx = 0;
+    /** GUN-54: extra lead in ticks of the target's sideways speed; 0 is off. */
+    private double leadTicks = 0;
+
+    /** GUN-54: shifts every aim along the target's way round by {@code px} plus {@code ticks} of its sideways speed. */
+    public void setLead(double px, double ticks) {
+        this.leadPx = px;
+        this.leadTicks = ticks;
+    }
+
     /** GUN-36: whether this aim may spread its fired angle (peak-k, sample-t); false gives the best candidate. */
     public void setSpread(boolean on) {
         this.spread = on;
@@ -285,6 +296,11 @@ public class MainGun {
             bestAngle = sampleAngle(firingAngles, valid, densities, bestDensity, w.fireTime, bestAngle);
         } else if (densities != null) {
             bestAngle = pickPeak(firingAngles, valid, densities, bandwidth, w.fireTime, bestAngle);
+        }
+        if (leadPx != 0 || leadTicks != 0) {
+            double lat = Math.abs(w.targetVelocity * Math.sin(w.targetRelativeHeading));
+            double dist = Math.max(50, myNextLocation.distance(w.targetLocation));
+            bestAngle += w.orbitDirection * (leadPx + leadTicks * lat) / dist;
         }
         return Angles.normalAbsoluteAngle(bestAngle);
     }

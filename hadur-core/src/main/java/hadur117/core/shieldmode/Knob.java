@@ -237,6 +237,10 @@ public enum Knob {
     GUN_SWAP_MARGIN("gun.swap-margin", 0, 10, false),
     /** GUN-28: the static guess-factor gun aims after this many broken firing waves. */
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
+    /** GUN-54: the main gun aims this many pixels further along the target's way round (0 unless set: off). */
+    GUN_LEAD("gun.lead", -10, 10, false),
+    /** GUN-54: the main gun aims this many ticks of the target's sideways speed further along its way round (0 unless set: off). */
+    GUN_LEAD_T("gun.lead-t", -3, 3, false),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
