@@ -491,8 +491,9 @@ public class GunController {
         boolean shadowed = SHADOW_AIM && shadow != null && shadow.active();
         aimedGun = null;
         aimMass = null;
-        wantMass = shadowed;
+        wantMass = shadowed || CHANCE_LOG;
         double base = plainAim(w, myNextLocation, currentTime);
+        lastAimAngle = base;
         if (!shadowed || aimedGun == null) return base;
         double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         ShadowAim.Mass mass = aimMass != null ? aimMass : ShadowAim.Mass.around(base, 2.0 * halfWidth);
@@ -561,6 +562,23 @@ public class GunController {
     private ShadowAim.Mass aimMass;
     /** GUN-7: whether the main gun is to keep its mass for this aim. */
     private boolean wantMass;
+    /**
+     * POW-36 (bench only): when set by a build-time constant, the main gun keeps its mass on every aim, not only
+     * when shadow aim is on, so {@link #lastHitChance()} can be read. The mass is built from the same search and the
+     * angle returned is the same, so no aim or power changes.
+     */
+    private static final boolean CHANCE_LOG = false;
+    /** POW-36: the angle the last {@link #aim(Wave, Point2D.Double, long, ShadowValue)} returned. */
+    private double lastAimAngle = Double.NaN;
+
+    /**
+     * POW-36: the gun's own chance that a bullet fired along the last aim hits, from the mass behind that aim.
+     *
+     * @return a probability in [0, 1], or NaN when the aiming gun kept no mass (read-only; nothing here changes an aim)
+     */
+    public double lastHitChance() {
+        return aimMass == null || tripHammer || Double.isNaN(lastAimAngle) ? Double.NaN : aimMass.at(lastAimAngle);
+    }
 
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
         if (staticGfMin > 0) {
