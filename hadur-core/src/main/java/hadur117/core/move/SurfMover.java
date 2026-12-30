@@ -1107,7 +1107,10 @@ public class SurfMover {
         // AES-1: the first wave's terms, when this option is being recorded.
         double[] cap = surfWaveIndex == 0 ? aesCapture : null;
         double[] parts = cap == null ? null : new double[2 * moveCtrl.viewCount() + 1];
-        double viewScore = moveCtrl.getDangerScore(surfWave, intersection, surfWaveIndex, parts);
+        double viewScore = moveCtrl.dangerBlend() != null && intersection != null
+            ? moveCtrl.dangerBlend().mass(surfWave, intersection)
+            : moveCtrl.getDangerScore(surfWave, intersection, surfWaveIndex, parts);
+        if (moveCtrl.dangerBlend() != null) hitRate = 0;
         // DODGE-2: against a gun that fires one simple aim, the danger is whether that aim's
         // bullet crosses us here; the views only break ties between the options it misses, and
         // a floor keeps the distancing and escape terms in play among the safe ones (with a

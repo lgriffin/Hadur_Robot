@@ -2486,6 +2486,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_PLAN)) surfMover.setPlanMode((int) c.get(Knob.MOV_PLAN, 0));
         if (c.has(Knob.MOV_PLAN_MARGIN)) surfMover.setPlanMargin(c.get(Knob.MOV_PLAN_MARGIN, 0.1));
         if (c.has(Knob.MOV_PLAN_FLOOR)) surfMover.setPlanFloor(c.get(Knob.MOV_PLAN_FLOOR, 0.0));
+        if (c.get(Knob.MOV_SEARCH, 0) >= 3) moveController.setDangerBlend(new hadur117.core.move.DangerBlend(battleField));
         surfMover.setPathSearch(c.get(Knob.MOV_SEARCH, 0) >= 1, (int) c.get(Knob.MOV_SEARCH_SEG, 8),
             (int) c.get(Knob.MOV_SEARCH_DEPTH, 3), c.get(Knob.MOV_SEARCH_MARGIN, 0.08),
             (int) c.get(Knob.MOV_SEARCH_WAVES, 3), c.get(Knob.MOV_SEARCH, 0) >= 2);

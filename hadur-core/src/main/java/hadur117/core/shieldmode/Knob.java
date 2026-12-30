@@ -156,8 +156,8 @@ public enum Knob {
     /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */
     MOV_PLAN_FLOOR("mov.plan-floor", 0.0, 0.2, false),
     MOV_PLAN_PAD("mov.plan-pad", 0.0, 0.3, false),
-    /** SEARCH-1: the path search drives the duel's surf (0, off, when not set). 2 searches only orbit either way and brake. */
-    MOV_SEARCH("mov.search", 0, 2, true),
+    /** SEARCH-1: the path search drives the duel's surf (0, off, when not set). 2 searches only orbit either way and brake; 3 also prices with the blended danger (SEARCH-2) in place of the views. */
+    MOV_SEARCH("mov.search", 0, 3, true),
     /** SEARCH-1: ticks in a segment of the searched chain (8 when not set). */
     MOV_SEARCH_SEG("mov.search-seg", 2, 20, true),
     /** SEARCH-1: segments in the searched chain (3 when not set). */

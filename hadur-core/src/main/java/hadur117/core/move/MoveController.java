@@ -297,6 +297,23 @@ public class MoveController {
     }
 
     /** DODGE-2: sets the dodger the surf asks for each wave's danger; null turns it off. */
+    /** SEARCH-2: the blended danger the path search prices with, or null (the views price). */
+    private DangerBlend blend;
+
+    /**
+     * SEARCH-2: gives the path search a blended danger in place of the views; it learns every wave that breaks.
+     *
+     * @param b the blend, or null for the views
+     */
+    public void setDangerBlend(DangerBlend b) {
+        blend = b;
+    }
+
+    /** @return the blended danger, or null when the views price */
+    public DangerBlend dangerBlend() {
+        return blend;
+    }
+
     public void setShotDodger(ShotDodger dodger) {
         this.shotDodger = dodger;
     }
@@ -1098,6 +1115,7 @@ public class MoveController {
         if (intersection == null) return;
 
         int currentRound = w.fireRound;
+        if (blend != null && !w.bulletHitBullet) blend.learn(w, intersection);
         // DODGE-5: a bullet that neither hit us nor met ours missed: no expert it would have hit us with is its gun's.
         if (dodgePasses && shotDodger != null && !w.hitByBullet && !w.bulletHitBullet) {
             shotDodger.observePass(w.simpleAims(), intersection.angle, intersection.bandwidth);
@@ -1150,6 +1168,7 @@ public class MoveController {
         // The bullet lies on its firing line, so its bearing from the source is the exact
         // angle it was fired at.
         double hitGF = hitWave.guessFactor(bulletLocation);
+        if (blend != null) blend.noteHit(hitWave, hitGF);
         // MOVE-29: score the aim members on this bullet before the views learn it.
         if (aimMembers != null) learnAimMembers(hitWave, hitGF);
         // MOVE-110: and score the views on it, as each stood before it learned this hit.
