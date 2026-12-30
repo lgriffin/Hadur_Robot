@@ -52,6 +52,14 @@ public class MainGun {
     /** GUN-54: extra lead in ticks of the target's sideways speed; 0 is off. */
     private double leadTicks = 0;
 
+    /** GUN-58: the weight of the round-phase features in views made after the call; 0 is off. */
+    private double phase = 0;
+
+    /** GUN-58: sets {@link #phase}. */
+    public void setPhase(double w) {
+        this.phase = w;
+    }
+
     /** GUN-56: an aim past the target's reach is chosen again among the reachable spots. */
     private boolean hold = false;
 
@@ -475,7 +483,7 @@ public class MainGun {
      * @return the view, named {@link #viewName()}
      */
     public KnnView<TimestampedFiringAngle> createView(int enemiesTotal) {
-        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal))
+        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal, phase))
             .setK(kSize).setKDivisor(kDivisor)
             .visitsOn().virtualWavesOn().meleeOn()
             .setName(VIEW_NAME);

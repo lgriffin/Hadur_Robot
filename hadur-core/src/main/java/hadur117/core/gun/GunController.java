@@ -1177,6 +1177,11 @@ public class GunController {
         mainGun.setHold(on);
     }
 
+    /** GUN-58: the weight of the round-phase features in the main view (0: off); set before the views are made. */
+    public void setPhase(double w) {
+        mainGun.setPhase(w);
+    }
+
     /** GUN-55: the main gun's stretch of its offset from head-on (0: off). */
     public void setStretch(double f) {
         mainGun.setStretch(f);

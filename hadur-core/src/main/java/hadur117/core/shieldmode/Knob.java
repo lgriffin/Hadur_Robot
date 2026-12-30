@@ -243,6 +243,8 @@ public enum Knob {
     GUN_LEAD_T("gun.lead-t", -3, 3, false),
     /** GUN-55: the main gun's offset from head-on is multiplied by this and held to the escape angle (0 unless set: off). */
     GUN_STRETCH("gun.stretch", 0, 2, false),
+    /** GUN-58: the weight of the tick in the round and the target's energy share in the main gun's search (0 unless set: off). */
+    GUN_PHASE("gun.phase", 0, 10, false),
     /** GUN-56: an aim past the furthest spot the target can reach (walls included, plus half its body) is chosen again among the reachable spots (0 unless set: off). */
     GUN_HOLD("gun.hold", 0, 1, true),
 

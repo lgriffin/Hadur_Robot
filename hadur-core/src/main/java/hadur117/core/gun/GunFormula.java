@@ -51,12 +51,38 @@ public class GunFormula extends DistanceFormula {
      * @param enemiesTotal the opponents at the start of the battle
      */
     public GunFormula(int enemiesTotal) {
+        this(enemiesTotal, 0);
+    }
+
+    /** GUN-58: the weight of the two round-phase features (0: not in the point, ten features as before). */
+    private final double phaseWeight;
+
+    /**
+     * The main gun's formula with GUN-58's round-phase features.
+     *
+     * @param enemiesTotal the opponents at the start of the battle
+     * @param phaseWeight the weight of the tick in the round and the target's energy share; 0 leaves them out
+     */
+    public GunFormula(int enemiesTotal, double phaseWeight) {
         this.enemiesTotal = enemiesTotal;
-        this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2};
+        this.phaseWeight = phaseWeight;
+        this.weights = phaseWeight > 0
+            ? new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2, phaseWeight, phaseWeight}
+            : new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2};
     }
 
     @Override
     public double[] dataPointFromWave(Wave w, boolean aiming) {
+        double[] base = baseFeatures(w, aiming);
+        if (phaseWeight <= 0) return base;
+        double[] point = java.util.Arrays.copyOf(base, base.length + 2);
+        // GUN-58: where in the round the wave was fired, over 300 ticks, and how much energy the target had.
+        point[base.length] = Math.min(1.0, w.fireTime / 300.0);
+        point[base.length + 1] = Math.min(1.0, w.targetEnergy / 100.0);
+        return point;
+    }
+
+    private double[] baseFeatures(Wave w, boolean aiming) {
         return new double[]{
             Math.min(91.0, w.targetDistance / w.bulletSpeed()) / 91.0,
             // The sign is the target's last non-zero direction, so this is its speed.
