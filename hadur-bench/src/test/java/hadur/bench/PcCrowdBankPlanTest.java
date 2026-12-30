@@ -57,7 +57,7 @@ class PcCrowdBankPlanTest {
         assertTrue(queue.contains("--set panel-removal-sweep.txt --seeds 3 --seed-base 4997000 --arms plans/pc-crowd-bank.arms --out ${W}-screen"), "the screen");
         assertTrue(queue.contains("${C} ${PL} --set panel-removal-sweep.txt --seeds 2 --seed-base 4998000 --arms plans/pc-crowd-bank-logs.arms --out ${W}-logs"), "the logs step");
         assertTrue(queue.contains("set P = --parallel 16 --no-truth-log --failed-ok") && queue.contains("set PL = --parallel 16 --failed-ok"), "truth logs only where they are wanted");
-        assertTrue(queue.contains("stop: skips 80 over 100 arms c aa") && queue.contains("stop: skips 80 over 100 arms c\n"), "skip stops");
+        assertTrue(queue.split("stop: skips 80 over 100 arms c aa\n", -1).length == 3, "skip stops on the screen and on the logs");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-crowd-bank.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "screen", "logs", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
 
