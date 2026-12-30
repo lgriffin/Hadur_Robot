@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
 import java.util.Random;
 import java.util.function.DoubleUnaryOperator;
 
@@ -120,8 +121,10 @@ public final class PathTree {
 
     /** Full speed, px a tick. */
     private static final double FULL = 8.0;
-    /** The most ticks one leg is run. */
-    private static final int LEG_CAP = 70;
+    /** The most ticks one leg is run, whatever its wave. */
+    private static final int LEG_CAP = 130;
+    /** A leg is run this many ticks past the tick its wave would reach us where we stand. */
+    private static final int LEG_SLACK = 10;
     /** Added to every path's price, so the position factor still ranks paths no wave prices. */
     private static final double FLOOR = 0.001;
     /** What the cheapest price of a later wave in the last search is trusted at as a bound. */
@@ -142,7 +145,7 @@ public final class PathTree {
     private final int maxWaves;
     private final double margin;
     private final boolean position;
-    private final Random random;
+    private final long seed;
 
     /** The legs the last search chose, already moved one tick on, and the waves they were for. */
     private Leg[] planLegs = new Leg[0];
@@ -162,6 +165,7 @@ public final class PathTree {
     private final List<RobotState> trail = new ArrayList<>();
     private Leg[] current;
     private Leg[] bestLegs;
+    private List<RobotState> bestPath = Collections.emptyList();
     private double best;
     private boolean bestIsPlan;
     private int evaluated;
@@ -186,7 +190,7 @@ public final class PathTree {
         this.maxWaves = Math.max(1, Math.min(3, maxWaves));
         this.margin = Math.max(0, margin);
         this.position = position;
-        this.random = new Random(seed);
+        this.seed = seed;
     }
 
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
@@ -194,6 +198,18 @@ public final class PathTree {
         planLegs = new Leg[0];
         planWaves = new Wave[0];
         cheapest.clear();
+        bestPath = Collections.emptyList();
+        lastSide = 1;
+    }
+
+    /**
+     * TREE-5: the path the last search chose, for readers outside the movement (the gun's cover).
+     *
+     * @return our predicted states tick by tick from the tick after the search, until the last wave a leg was
+     *     run for has passed; empty before a search and after a reset. The list cannot be changed.
+     */
+    public List<RobotState> path() {
+        return bestPath;
     }
 
     /** @return how many legs the last search ran */
@@ -314,6 +330,7 @@ public final class PathTree {
                 best = total;
                 bestLegs = current.clone();
                 bestIsPlan = onPlan;
+                bestPath = Collections.unmodifiableList(new ArrayList<>(trail.subList(1, trail.size())));
             }
             return;
         }
@@ -392,7 +409,8 @@ public final class PathTree {
         RobotState t = from;
         int side = held;
         double gone = 0;
-        for (int k = 0; k < LEG_CAP; k++) {
+        int cap = legTicks(wave, from);
+        for (int k = 0; k < cap; k++) {
             int order = leg.sideAt(k);
             if (order != 0) side = order;
             double go = heading(t, side);
@@ -418,6 +436,13 @@ public final class PathTree {
         }
         c.factor = level == 0 && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
         return c;
+    }
+
+    /** How long a leg for a wave may run: until the wave would reach us where we stand, and a little more. */
+    private static int legTicks(Wave wave, RobotState from) {
+        double left = wave.sourceLocation.distance(from.location) - wave.distanceTraveled(from.time);
+        int eta = (int) Math.ceil(Math.max(0.0, left) / wave.bulletSpeed());
+        return Math.max(LEG_SLACK, Math.min(LEG_CAP, eta + LEG_SLACK));
     }
 
     private static Point2D.Double gather(Wave wave, List<RobotState> states, List<RobotState> crossing,
@@ -450,7 +475,8 @@ public final class PathTree {
         }
         if (at < 0 || at >= ticks - 2) return null;
         double target = sweep.progress[at + 1];
-        double draw = random.nextDouble();
+        // One draw a wave and side, so the arrival holds from tick to tick while the wave is in the air.
+        double draw = new Random(seed + 31L * waves.get(level).fireTime + side).nextDouble();
         Arrival how = draw < 0.5 ? Arrival.STOPPED : draw < 0.75 ? Arrival.RISING : Arrival.RETURNING;
         int first = how == Arrival.RISING ? 0 : side;
         int second = how == Arrival.STOPPED ? 0 : how == Arrival.RISING ? side : -side;

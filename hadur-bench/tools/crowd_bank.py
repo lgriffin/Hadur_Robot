@@ -30,7 +30,7 @@ WAVE = "kc/mega/wave/Wave.java"
 # Its inputs under our names (CrowdInputs.NAMES); both sides scale them alike.
 INPUT = {"bft": "flight", "vel": "speed", "latVel": "lateral", "accel": "accel", "advDir": "advance",
          "vChangeTimer": "speed-change", "dirChangeTimer": "reversal", "decelTimer": "brake",
-         "distanceLast10": "moved-12", "distanceLast20": "moved-20", "orbitalWallAhead": "orbit-ahead",
+         "distanceLast10": "moved-10", "distanceLast20": "moved-20", "orbitalWallAhead": "orbit-ahead",
          "orbitalWallReverse": "orbit-behind", "maeWallAhead": "escape-ahead", "maeWallReverse": "escape-behind",
          "stickWallAhead": "stick-ahead", "stickWallReverse": "stick-behind", "shotsFired": "shots",
          "virtuality": "virtuality"}

@@ -37,7 +37,7 @@ class PcCrowdBankPlanTest {
         for (String a : BANK_ARMS) {
             assertTrue(arms.contains("\n" + a + " | hadur117.Hadur 3.27.3" + a + " | bisect/hadur117.Hadur_3.27.3" + a + ".jar"), "arm " + a);
         }
-        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master alone");
+        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar", "aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master and its copy: a multi-arm run needs two arms");
 
         // prep: the switch and the bank's marks are on master, our bank is built by its line, the others by a swapped bank.
         assertTrue(queue.contains("grep -q \"MOV_ENGINE\" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java"), "prep needs the switch on master");
@@ -57,7 +57,7 @@ class PcCrowdBankPlanTest {
         assertTrue(queue.contains("--set panel-removal-sweep.txt --seeds 3 --seed-base 4997000 --arms plans/pc-crowd-bank.arms --out ${W}-screen"), "the screen");
         assertTrue(queue.contains("${C} ${PL} --set panel-removal-sweep.txt --seeds 2 --seed-base 4998000 --arms plans/pc-crowd-bank-logs.arms --out ${W}-logs"), "the logs step");
         assertTrue(queue.contains("set P = --parallel 16 --no-truth-log --failed-ok") && queue.contains("set PL = --parallel 16 --failed-ok"), "truth logs only where they are wanted");
-        assertTrue(queue.contains("stop: skips 80 over 100 arms c aa") && queue.contains("stop: skips 80 over 100 arms c\n"), "skip stops");
+        assertTrue(queue.split("stop: skips 80 over 100 arms c aa\n", -1).length == 3, "skip stops on the screen and on the logs");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-crowd-bank.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "screen", "logs", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
 

@@ -220,55 +220,43 @@ Nothing is credited before stage 2 holds.
 ## 9. The rebuild as one unit
 
 Sections 5 to 8 stage the rebuild part by part with a gate on each part, and every part alone reads level.
-The ported movement was not a set of parts: it was one design, and this section rebuilds that design in
-our own code. Its ideas are read from BeepBoop 2.0 by Kev (licence RWPCL: reuse with credit and an open
-source robot), as the README credits ideas read in OgiTeam. No code is copied. His fitted weights and
-thresholds are used on the bench as a reference and never enter the repository; what ships is fitted on
-our own logs.
+The removed movement was one design, and this section rebuilds it as one unit in our own code. Credit: the
+design, the choice of situation inputs and their scales follow BeepBoop 2.0 by Kev (licence RWPCL: reuse
+with credit and an open source robot), as the README says. The code is written by us; none of that robot's
+fitted models enters the repository. They are used on the bench as a reference only, and what ships is
+fitted on our own logs.
 
-### What was removed, and what stands in its place
+### What is here
 
-The removal took out the package `hadur117.ref` in the robot shell: 50 files, 7,854 lines. It was a second
-robot inside the robot: its own model of the game's state, its own waves and wave inputs, its danger
-estimation with 22 models and their fitted numbers, its path search, its own nearest-neighbour tree and
-trigonometry, with gun, shield and scan classes beside them, and a 686-line adapter of ours that ran its turn
-beside Hadur's and handed it the body. It used none of the core's waves, views or surf. With it went 12 test
-files, the core's hooks for it and 466 bench panel and card files: 542 files and 22,195 lines in all.
-
-| Part of the removed unit | State here | How |
+| Part | State | Where |
 |---|---|---|
-| A wave on every tick, the bullet's wave, a wave ahead of the gun cooling | wired in | the core's own wave manager; nothing new |
-| The situation inputs its models read (18) | replicated in our own code | `CrowdInputs`: nine read from the wave and from what the core already works out (the orbit room, MOVE-109's in-field escape angle and wall stick, the enemy gun's heat), nine from a small record of our own last ticks that is new |
-| The danger estimation: many members, each saying where a wave's bullet is, weighed by the bullets seen, switched on by the enemy's hit rate or by proving themselves, smoothed, cut by our bullets' shadows | replicated in our own code | `DangerCrowd`, `CrowdMember`, `CrowdBins`, `CrowdStore`, `CrowdBank`; it prices the core's one danger function, so the surf, the shadows, the hit and intercept hooks and the simple aims (`SimpleAims`) are the core's own |
-| Its pattern-matching flattener (1 of the 22 members), its rules against rammers and mirror robots | not built | the core has its own answers to rammers and mirrors |
-| The fitted numbers of its 22 models | not in the repository | bench only, read from its published source into our bank format; our own bank is set by hand and is to be fitted on our logs |
-| The path search (a tree over three waves) and its factor for position | not built yet | step 3; today the crowd prices the three-option surf we have |
+| A wave on every tick, the bullet's own wave, a wave ahead of the gun cooling | wired in | the core's own wave manager; nothing new |
+| Eighteen inputs of our situation on a wave's fire tick | built | `CrowdInputs`: nine read from the wave and from what the core already works out (the orbit room, MOVE-109's in-field escape angle and wall stick, the enemy gun's heat), nine from running counts of our own last ticks |
+| The danger crowd: many members, each with a say on where a wave's bullet is, weighed by the bullets seen | built | `DangerCrowd`, `CrowdMember`, `CrowdBins`, `CrowdStore`, `CrowdBank`; it prices the core's one danger function, so the surf, the shadows, the hit and intercept hooks and the simple aims (`SimpleAims`) are the core's own |
+| Rules against rammers and mirror robots | not built | the core has its own |
+| Our own fitted bank | to do | the bank built in is set by hand |
+| A path search priced on the crowd, with a factor for position | to do | step 3; today the crowd prices the three-option surf we have |
 
 New because nothing in the core fitted: a nearest-neighbour memory with a city-block distance (the core's
-tree measures squared straight-line distance only), the timers of our own last ticks, and the bank's text
+tree measures squared straight-line distance only), the counts of our own last ticks, and the bank's text
 format. Bypassed while the crowd is on: the shipped danger views, the aim members (MOVE-29) and the head-on
 floor; the crowd fires the simple aims itself.
 
-### The design, in three parts built for each other
+### The design
 
 1. A wave on every tick the enemy could fire, so the flatteners learn every crossing; the real bullet's
    wave; a wave ahead of time when the enemy's gun is about to cool. We have all three.
-2. A crowd that gives one distribution over guess-factor bins for a wave: simple aims fired as rules,
-   a bank of nearest-neighbour members with different views of our situation taught by every bullet seen,
-   and flatteners taught by our crossings. A member's weight is how much of its say lay on the bullets
-   seen, so the crowd finds during the battle which member this enemy's gun shoots like. In the original
-   the bank's views were each fitted offline to one family of enemy gun; that bank is what its write-up
-   calls learned offline.
-3. A search over real paths (a small tree over three waves: keep the last plan, forward, back, halt, and
-   paths to the cheapest reachable spot at a varied end speed), priced on the crowd's distribution over
-   what each path crosses, times a factor for escape room.
+2. A crowd that gives one distribution over guess-factor bins for a wave (requirements CROWD-1 to CROWD-7
+   say exactly how). A member's weight is how much of its say lay on the bullets seen, so the crowd finds
+   during the battle which member this enemy's gun shoots like. Everything fitted is data in a bank.
+3. A search over real paths, priced on the crowd's distribution over what each path crosses.
 
 ### Steps
 
 | Step | What | State |
 |---|---|---|
 | 1 | The danger crowd in our own code, switch `mov.engine=1`, pricing the surf we have. First bank set by hand, twelve inputs | built; read worse than the control on four learners (ledger C7) |
-| 2 | Every fitted number as data: eighteen inputs (CROWD-6), a bank of text lines for the settings and the members (CROWD-7), a memory with either distance. The bench builds the robot with any bank (`build-ablation.sh bank`) and makes the reference bank from the opponent jar it already holds (`tools/crowd_bank.py`) | built; `DangerCrowdTest` (12), requirements CROWD-1 to CROWD-7 |
+| 2 | Every fitted number as data: eighteen inputs (CROWD-6), a bank of text lines for the settings and the members (CROWD-7), a memory with either distance. The bench builds the robot with any bank (`build-ablation.sh bank`) and makes a reference bank for the bench only (`tools/crowd_bank.py`) | built; `DangerCrowdTest` (12), requirements CROWD-1 to CROWD-7 |
 | 2a | The same engine with two banks, ours by hand and the reference read on the bench, beside a control and its copy | first read below; card `pc-crowd-bank` (BENCH-655) for the PC |
 | 3 | The path search priced on the crowd. Start from `PathSearch` (SEARCH-1) on the branch `claude/rebuild-1v1-movement`, which searches chains of drives over the waves in the air and read level on the shipped views | to do |
 | 4 | Our own bank: the control's truth logs replayed through the crowd, the members' inputs, weights and fall-off and the crowd's settings fitted on them, the fitted bank against a control and its copy | to do; needs the target question below settled first |
@@ -302,7 +290,7 @@ first-sight score.
 
 Six arms on the 129 robots of `panel-removal-sweep.txt`, 3 seeds: `c`, `aa`, `ke` (our bank), `kr` (the
 reference bank), `ks` (the reference's settings with our members) and `km` (our settings with the
-reference's members); then the control alone with truth logs on, 2 seeds, for step 4. The reference bank is
+reference's members); then the control and its copy with truth logs on, 2 seeds, for step 4. The reference bank is
 made on the PC from the opponent jar the bench already holds, into the card's work folder, and is not
 committed. Pooled over 129 robots and 3 seeds an arm's lead is read to about 0.4 of a share point, so the
 cloud's lead of 2 to 3 points shows or fails plainly. Allow about 3 hours; it needs this branch on master.

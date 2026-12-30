@@ -596,6 +596,7 @@ public class SurfMover {
         sideKnown = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
+        if (tree != null) tree.reset();
     }
 
     /** TREE-1: 0 off, 1 the path tree drives the surf, 2 with its position factor (TREE-4). */
@@ -623,6 +624,19 @@ public class SurfMover {
     /** TREE-1: 0 off, 1 the path tree drives, 2 with its position factor. */
     public int treeMode() {
         return treeMode;
+    }
+
+    /** TREE-5: the tick the tree last drove on. */
+    private long treeTick = Long.MIN_VALUE;
+
+    /**
+     * TREE-5: the path the tree chose on a tick, for the gun's cover.
+     *
+     * @param time the tick asked about
+     * @return our predicted states from the next tick on; empty unless the tree drove on that tick
+     */
+    public List<RobotState> treePath(long time) {
+        return tree == null || time != treeTick ? java.util.Collections.emptyList() : tree.path();
     }
 
     /** TREE-1: legs the last search ran (0 when off). */
@@ -673,6 +687,7 @@ public class SurfMover {
         } finally {
             treeBare = false;
         }
+        treeTick = myState.time;
         orders.maxVelocity(step.speed);
         DiaUtils.setBackAsFront(orders, myState.heading, tree.heading(myState, step.side));
         // The side held, also through a brake, so the surf picks up on it when the tree stands down.

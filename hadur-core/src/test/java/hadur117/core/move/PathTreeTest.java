@@ -127,6 +127,33 @@ class PathTreeTest {
     }
 
     @Test
+    @Tag("TREE-1")
+    @DisplayName("a wave far off is still run to its crossing: its legs are priced, not left at nothing")
+    void farWaveIsRunToItsCrossing() {
+        // 950 px from the source: the wave takes about 67 ticks to arrive.
+        Point2D.Double far = new Point2D.Double(400, 1400);
+        Wave w = PlanPublishTest.firingWave(far, ME);
+        w.fireTime = 40;
+        int[] priced = {0};
+        PathTree.Pricer count = new PathTree.Pricer() {
+            @Override
+            public double crossing(int i, List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
+                priced[0]++;
+                return 0.5;
+            }
+
+            @Override
+            public double spot(int i, Point2D.Double at) {
+                return 0.5;
+            }
+        };
+        PathTree t = tree(1, 0, false);
+        t.search(now(), List.of(w), far, count);
+        assertTrue(priced[0] >= 3, "both orbits and the brake reach the crossing");
+        assertTrue(t.path().size() > 60, "the chosen path runs until the wave has passed");
+    }
+
+    @Test
     @Tag("TREE-3")
     @DisplayName("with three waves the third is priced coarsely and the first two by legs")
     void thirdWaveIsCoarse() {
@@ -245,6 +272,13 @@ class PathTreeTest {
         BotOrders.Builder b = BotOrders.builder();
         plain.move(b, now(), moves, SOURCE, 2);
         assertEquals(0, plain.treeEvaluated());
+        // TREE-5: the chosen path is handed on for the tick it was chosen on, and only then.
+        assertFalse(on.treePath(40).isEmpty(), "the path of this tick");
+        assertEquals(41, on.treePath(40).get(0).time, "from the next tick on");
+        assertTrue(on.treePath(41).isEmpty(), "not for another tick");
+        assertTrue(plain.treePath(40).isEmpty(), "and nothing while the tree is off");
+        on.initRound();
+        assertTrue(on.treePath(40).isEmpty(), "a new round forgets it");
         // The position factor's mode prices without the surf's own distance terms and still drives.
         SurfMover two = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
         two.setPathTree(2, 2, 0.05);
