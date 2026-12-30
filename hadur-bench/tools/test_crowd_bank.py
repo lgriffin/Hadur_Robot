@@ -85,7 +85,7 @@ class CrowdBankTest(unittest.TestCase):
         self.assertEqual(["mystery"], skipped, "a rule member with no member of ours is left out and named")
         self.assertEqual("crowd settings bins=99 lambda=9 trust=0.8 renorm=1 keep=0.5 power=2 proven=2 "
                          + crowd_bank.SETTINGS_FIXED, lines[0])
-        self.assertEqual("aim hot band=0:1 factor=1.5 spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5", lines[1])
+        self.assertEqual("aim hot band=0:1 factor=1.5 open=2 spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5", lines[1])
         self.assertEqual("knn alpha taught=bullets band=0.05:0.9 factor=1.25 k=30 least=5 over=4 cap=1000 fall=3 "
                          "in=flight:2.5,lateral:4", lines[2])
         self.assertEqual("knn beta taught=visits band=0.1:1 factor=2 k=40 least=5 over=2 cap=2000 fall=0.5 "
@@ -161,6 +161,22 @@ class CrowdBankTest(unittest.TestCase):
             z.writestr("readme.txt", "nothing")
         with self.assertRaises(SystemExit):
             crowd_bank.main(["reference", "--jar", empty, "--out", out])
+
+
+class FaultCheckTest(unittest.TestCase):
+    def test_a_faulted_battle_fails_the_run(self):
+        import fault_check
+        d = tempfile.mkdtemp()
+        self.assertEqual(2, fault_check.main(["fault_check.py", d]), "no logs is not a pass")
+        for name, text in (("a", "0,1,Round 1 of 35\n0,9,EW,1,2\n"), ("b", "0,1,P,FAULT is only a word here\n")):
+            os.makedirs(os.path.join(d, "battles", name))
+            with open(os.path.join(d, "battles", name, "hadur.log"), "w", encoding="utf-8") as f:
+                f.write(text)
+        self.assertEqual(0, fault_check.main(["fault_check.py", d]))
+        with open(os.path.join(d, "battles", "b", "hadur.log"), "a", encoding="utf-8") as f:
+            f.write("0,8,FAULT,0,8,IllegalArgumentException:no such input\n")
+        self.assertEqual(1, fault_check.main(["fault_check.py", d]))
+        self.assertEqual(2, fault_check.main(["fault_check.py"]))
 
 
 if __name__ == "__main__":

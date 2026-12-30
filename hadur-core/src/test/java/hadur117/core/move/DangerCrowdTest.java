@@ -573,4 +573,183 @@ class DangerCrowdTest {
         assertEquals(0.0, CrowdInputs.orbitWall(new Wave("x", ENEMY, ME, 0, 1, 2.0, 0, 0, 1, null, null), 1, open), 0.0,
             "no field, no wall");
     }
+
+    @Test
+    @Tag("CROWD-8")
+    @DisplayName("a member's opening factor counts while the enemy's bullets keep to the middle, and the first bullet off it ends that")
+    void opening() {
+        CrowdMember middle = fixed("middle", 0.0, 0);
+        middle.opening = 2.0;
+        DangerCrowd crowd = new DangerCrowd(List.of(middle, fixed("side", 0.6, 0)));
+        Wave w = wave(1, 8);
+        CrowdBins bins = crowd.bins();
+        double before = bins.mass(crowd.distribution(w), -0.2, 0.2) / bins.mass(crowd.distribution(w), 0.4, 0.8);
+        assertEquals(2.0, before, 0.03, "twice the other's say while it lasts");
+        assertTrue(crowd.middling());
+        crowd.onBullet(w, w.firingAngle(0.05));
+        assertTrue(crowd.middling(), "a bullet at the middle changes nothing");
+        crowd.onBullet(w, w.firingAngle(0.6));
+        assertFalse(crowd.middling(), "one bullet off the middle ends the opening");
+        Wave later = wave(2, 8);
+        double[] d = crowd.distribution(later);
+        double after = bins.mass(d, -0.2, 0.2) / bins.mass(d, 0.4, 0.8);
+        middle.opening = 50.0;
+        double[] again = crowd.distribution(wave(3, 8));
+        assertEquals(after, bins.mass(again, -0.2, 0.2) / bins.mass(again, 0.4, 0.8), 1e-9, "and the factor no longer counts");
+
+        DangerCrowd old = new DangerCrowd(List.of(fixed("middle", 0.0, 0), fixed("side", 0.6, 0)));
+        for (int round = 0; round < 7; round++) old.onRound();
+        old.onBullet(w, w.firingAngle(0.6));
+        assertTrue(old.middling(), "from the bank's round on, one bullet off the middle is forgiven");
+        old.onBullet(w, w.firingAngle(-0.6));
+        assertFalse(old.middling(), "the second is not");
+    }
+
+    @Test
+    @Tag("CROWD-9")
+    @DisplayName("the pattern member finds where the run of ticks before a wave occurred before and says we go on as we went on then")
+    void pattern() {
+        CrowdMember.Pattern pattern = new CrowdMember.Pattern("pattern", 0, 1, 1.0, 64, 40, 10, 1000);
+        DangerCrowd crowd = new DangerCrowd(List.of(pattern));
+        Wave w = wave(400, 8);
+        double[] raw = new double[CrowdInputs.RAW];
+        crowd.tag(w, raw);
+        assertNull(pattern.say(w, crowd.inputs(w), crowd), "nothing kept, nothing to say");
+        // 25 ticks one way, 25 the other, over and over; fractions of a px are dropped.
+        for (int t = 0; t < 400; t++) crowd.onTick(t % 50 < 25 ? 8.9 : -8.9);
+        assertEquals(400, crowd.ticks());
+        assertEquals(400, pattern.size());
+        raw[CrowdInputs.RAW_TICK] = 400;
+        raw[CrowdInputs.RAW_SPAN] = 71;
+        double[] say = pattern.say(w, crowd.inputs(w), crowd);
+        assertNotNull(say);
+        // The wave is made as a spell the other way ends, so each earlier such place was followed by a
+        // spell at +8: 22 ticks of flight at 14 px a tick over 300 px, 176 px across.
+        int expected = crowd.bins().bin(crowd.guessFactor(w, w.absBearing + 176.0 / 300.0));
+        double total = 0;
+        for (int b = 0; b < say.length; b++) {
+            total += say[b];
+            if (b != expected) assertEquals(0.0, say[b], 0.0, "all of it at one place: bin " + b);
+        }
+        // Six places share the whole run of 40 (40, 20, 13, 10, 8, 6 in whole parts), then the nearest four
+        // speak again for a run of 39 (5, 4, 4, 3).
+        assertEquals(113.0, total, 0.0);
+        raw[CrowdInputs.RAW_TICK] = 5000;
+        raw[CrowdInputs.RAW_SPAN] = 71;
+        assertNull(pattern.say(w, crowd.inputs(w), crowd), "a wave from ticks it does not hold");
+        assertNull(pattern.say(wave(401, 8), crowd.inputs(w), crowd), "a wave it was told nothing of");
+        pattern.teach(new double[CrowdInputs.COUNT], 0.3);
+        assertEquals(400, pattern.size(), "crossings teach it nothing: it reads our ticks");
+        // It keeps no more than its cap, and still answers from what it holds.
+        for (int t = 400; t < 2400; t++) crowd.onTick(t % 50 < 25 ? 8 : -8);
+        assertEquals(1000, pattern.size());
+        raw[CrowdInputs.RAW_TICK] = 2400;
+        raw[CrowdInputs.RAW_SPAN] = 71;
+        assertNotNull(pattern.say(w, crowd.inputs(w), crowd));
+        assertThrows(IllegalArgumentException.class, () -> new CrowdMember.Pattern("p", 0, 1, 1, 64, 40, 10, 100));
+
+        DangerCrowd made = CrowdBank.build(new String[] {
+            "crowd settings middle=0.2,3",
+            "aim hot band=0:1 factor=0.5 open=2 spread=0 centre=0.01 say=head-on@1:2",
+            "pattern pattern band=0.06:1 factor=0.5 ahead=64 longest=40 places=10 cap=30000",
+        });
+        assertEquals(0.2, made.settings().middle, 0.0);
+        assertEquals(3, made.settings().middleRounds);
+        assertEquals(2.0, made.members().get(0).opening, 0.0);
+        assertEquals(1.0, made.members().get(1).opening, 0.0);
+        assertFalse(made.members().get(1).taughtByBullets, "a flattener");
+        assertThrows(IllegalArgumentException.class, () -> CrowdBank.build(new String[] {"crowd settings middle=0.2", "here h"}));
+    }
+
+    @Test
+    @Tag("CROWD-10")
+    @DisplayName("the crowd's own simple aims: walking on straight, stopping at a wall, turning on, at our mean speed, and the one-line rule")
+    void ownAims() {
+        // We are 200 px north of the shooter, heading east at 8.
+        double[] s = {400, 300, Math.PI / 2, 8, 0, 8, 400, 100, 0};
+        double walk = CrowdAims.angle(CrowdAims.WALK, s, 14, FIELD, 8);
+        // 16 ticks are walked (16 x 14 = 224 falls short of the 233 px we are off by then; 17 x 14 does not): 128 px east.
+        assertEquals(Math.atan2(128, 200), walk, 1e-12);
+        assertEquals(walk, CrowdAims.angle(CrowdAims.WALK_STOP, s, 14, FIELD, 8), 0.0, "no wall in the way");
+        assertEquals(walk, CrowdAims.angle(CrowdAims.ARC_STOP, s, 14, FIELD, 8), 0.0, "no turn: the same walk");
+        assertEquals(0.0, CrowdAims.angle(CrowdAims.WALK_MEAN, s, 14, FIELD, 0), 1e-12, "a mean speed of nothing: where we stand");
+        assertEquals(walk, CrowdAims.angle(CrowdAims.WALK_MEAN, s, 14, FIELD, 8), 0.0);
+        assertEquals(Math.asin(8.0 / 13.0), CrowdAims.angle(CrowdAims.FIXED, s, 14, FIELD, 8), 1e-12, "square to the line at 8, over 13");
+        // Next to the east wall the walk that stops ends at the wall; the plain one walks through it.
+        double[] near = {760, 300, Math.PI / 2, 8, 0, 8, 400, 100, 0};
+        assertEquals(Math.atan2(782 - 400, 200), CrowdAims.angle(CrowdAims.WALK_STOP, near, 14, FIELD, 8), 1e-12);
+        assertTrue(CrowdAims.angle(CrowdAims.WALK, near, 14, FIELD, 8) > CrowdAims.angle(CrowdAims.WALK_STOP, near, 14, FIELD, 8));
+        assertEquals(CrowdAims.angle(CrowdAims.WALK, near, 14, FIELD, 8), CrowdAims.angle(CrowdAims.WALK_STOP, near, 14, null, 8), 0.0,
+            "no field, no wall");
+        // Turning: a turn no robot at that speed can make is cut to the one it can (10 degrees less 0.75 a px of speed).
+        double[] hard = {400, 300, Math.PI / 2, 8, 1.0, 8, 400, 100, 0};
+        double[] most = {400, 300, Math.PI / 2, 8, Math.PI / 18 - 8 * Math.PI / 240, 8, 400, 100, 0};
+        assertEquals(CrowdAims.angle(CrowdAims.ARC_STOP, most, 14, FIELD, 8), CrowdAims.angle(CrowdAims.ARC_STOP, hard, 14, FIELD, 8), 0.0);
+        assertTrue(CrowdAims.angle(CrowdAims.ARC_STOP, most, 14, FIELD, 8) != walk, "and the turn bends the walk");
+
+        // A bank names them like the core's aims, and the member speaks from the wave's states.
+        DangerCrowd made = CrowdBank.build(new String[] {
+            "aim walker spread=0 say=walk@1:1,walk-mean@1:1,linear@1:1",
+        });
+        Wave w = wave(5, 8);
+        assertNull(made.members().get(0).say(w, made.inputs(w), made), "no states on the wave, nothing to say");
+        w.aimStates = new double[][] {null, s};
+        double[] raw = new double[CrowdInputs.RAW];
+        raw[CrowdInputs.RAW_MEAN_SPEED] = 0;
+        made.tag(w, raw);
+        double[] say = made.members().get(0).say(w, made.inputs(w), made);
+        assertNotNull(say);
+        double all = 0;
+        for (double v : say) all += v;
+        assertEquals(3.0, all, 1e-9, "all three spoke, a share of 1 each: the wave has its states now");
+        assertTrue(say[made.bins().bin(made.guessFactor(w, CrowdAims.angle(CrowdAims.WALK, s, w.bulletSpeed(), w.field(), 8)))] >= 1.0,
+            "the walk at its own angle");
+        assertTrue(say[made.bins().bin(made.guessFactor(w, CrowdAims.angle(CrowdAims.WALK_MEAN, s, w.bulletSpeed(), w.field(), 0)))] >= 1.0,
+            "the mean-speed walk, at the mean the wave kept, where we stand");
+        assertThrows(IllegalArgumentException.class, () -> CrowdBank.build(new String[] {"aim a say=stroll@1:1"}));
+
+        // The mean speed and the span a wave keeps.
+        CrowdInputs ticks = new CrowdInputs();
+        for (int t = 0; t < 100; t++) ticks.record(t, 100 + 8 * t, 300, 8);
+        double[] kept = ticks.raw(0, 0, 0);
+        assertEquals(8.0, kept[CrowdInputs.RAW_MEAN_SPEED], 1e-9, "steady: the mean is the speed");
+        assertEquals(71.0, kept[CrowdInputs.RAW_SPAN], 0.0, "nothing has changed all round: the longest span");
+        ticks.record(100, 892, 300, -8);
+        ticks.record(101, 886, 300, -6);
+        kept = ticks.raw(0, 0, 0);
+        assertEquals(32.0, kept[CrowdInputs.RAW_SPAN], 0.0, "all three changes just seen: the shortest span");
+        assertTrue(kept[CrowdInputs.RAW_MEAN_SPEED] < 8 && kept[CrowdInputs.RAW_MEAN_SPEED] > 0, "the newest ticks count most, the old way still shows");
+        CrowdInputs young = new CrowdInputs();
+        young.record(0, 100, 100, 4);
+        assertEquals(1.0, young.raw(0, 0, 0)[CrowdInputs.RAW_SPAN], 0.0, "no more than the round holds");
+    }
+
+    @Test
+    @Tag("CROWD-11")
+    @DisplayName("a plan's factor: nearer the enemy costs more, our room cut by a wall costs more (squared), the enemy's cut costs less")
+    void planFactor() {
+        java.awt.geom.Point2D.Double enemy = new java.awt.geom.Point2D.Double(400, 300);
+        java.awt.geom.Point2D.Double start = new java.awt.geom.Point2D.Double(400, 500);
+        // Open field either end, the same distance: e alone.
+        assertEquals(Math.E, PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 100), enemy, 14, FIELD), 1e-3);
+        assertEquals(1.0, PlanFactor.room(enemy, start, 14, FIELD), 1e-3);
+        // Ending nearer costs more, further less.
+        assertTrue(PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 400), enemy, 14, FIELD) > Math.E);
+        assertTrue(PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 560), enemy, 14, FIELD) < Math.E);
+        // Ending in a corner: our room is cut, and the price rises by more than the distance gained takes off.
+        java.awt.geom.Point2D.Double corner = new java.awt.geom.Point2D.Double(30, 570);
+        double ours = PlanFactor.room(enemy, corner, 14, FIELD);
+        assertTrue(ours < 0.8 && ours >= 0.03, "the corner leaves us a part of the room: " + ours);
+        assertEquals(Math.exp(200 / corner.distance(enemy)) * PlanFactor.room(corner, enemy, 14, FIELD) / (ours * ours),
+            PlanFactor.factor(start, corner, enemy, 14, FIELD), 1e-12);
+        // An enemy in a corner has less room, which takes the price down.
+        java.awt.geom.Point2D.Double cornered = new java.awt.geom.Point2D.Double(30, 30);
+        java.awt.geom.Point2D.Double mid = new java.awt.geom.Point2D.Double(300, 300);
+        assertTrue(PlanFactor.room(mid, cornered, 14, FIELD) < 1.0);
+        assertTrue(PlanFactor.factor(mid, mid, cornered, 14, FIELD) < Math.E);
+        // On top of the enemy, and a slow bullet: guarded.
+        assertTrue(PlanFactor.factor(start, enemy, enemy, 8.0, FIELD) > 0);
+        assertEquals(1.0, PlanFactor.room(enemy, enemy, 14, FIELD), 0.0);
+        assertEquals(0.01, PlanFactor.FLOOR, 0.0);
+    }
 }
