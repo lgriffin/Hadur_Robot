@@ -1,0 +1,9 @@
+# pc-counter-moves (BENCH-653) stage-1 arms: c master 3.27.3, aa its A/A copy, and one arm a counter-movement or pair (one config line each laid on every robot of panel-removal-sweep.txt; tools/sweep_cfg.py writes the lines).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+ks | hadur117.Hadur 3.27.3ks | bisect/hadur117.Hadur_3.27.3ks.jar
+kx | hadur117.Hadur 3.27.3kx | bisect/hadur117.Hadur_3.27.3kx.jar
+kg | hadur117.Hadur 3.27.3kg | bisect/hadur117.Hadur_3.27.3kg.jar
+kf | hadur117.Hadur 3.27.3kf | bisect/hadur117.Hadur_3.27.3kf.jar
+kv | hadur117.Hadur 3.27.3kv | bisect/hadur117.Hadur_3.27.3kv.jar
+kz | hadur117.Hadur 3.27.3kz | bisect/hadur117.Hadur_3.27.3kz.jar

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-651: the visit view (VISIT-1) on Grande 1.8 alone, one stage on 24 seeds (plans/pc-visit-grande.queue). */
+/** BENCH-652: the visit view (VISIT-1) on Grande 1.8 alone, one stage on 24 seeds (plans/pc-visit-grande.queue). */
 class PcVisitGrandePlanTest {
 
     private static List<String> rows(String file) throws IOException {
@@ -20,7 +20,7 @@ class PcVisitGrandePlanTest {
     }
 
     @Test
-    @Tag("BENCH-651")
+    @Tag("BENCH-652")
     @DisplayName("pc-visit-grande: the visit line on Grande on 24 seeds v c and v A/A, a skip stop on the line arm, the 95% low ends read against both controls")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-visit-grande.queue"));
@@ -32,6 +32,7 @@ class PcVisitGrandePlanTest {
             "prep builds the line arm from the lines file");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("host_level.py ${W}-scan --control c"));
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm vg --control c --copy aa --max-skips 60 --out ${OUT}/pc-visit-grande-hold.md"), "both low ends are read");
+        assertTrue(queue.contains("verdict.py ${OUT}/pc-visit-grande-hold.md ${OUT}/pc-visit-grande-host.md"), "a hold the host check rejects is not published as held");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-visit-grande.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertTrue(queue.contains("open_results_pr.sh claude/pc-visit-grande-results"));

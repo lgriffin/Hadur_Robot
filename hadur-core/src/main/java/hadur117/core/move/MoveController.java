@@ -230,17 +230,28 @@ public class MoveController {
     /**
      * VISIT-1: turns on the visit view: where we crossed every enemy wave, filed by our situation on the
      * wave's fire tick as a gun that learns from our movement files it ({@link VisitFormula}). Once it holds
-     * {@value #VISIT_MIN} crossings, the danger of an intersection is the other views' score times
+     * {@value #VISIT_MIN} crossings, the views' score at an intersection is that score times
      * {@code 1 - share} plus the view's own density there times {@code share}. The view is never among
      * {@link #viewCount()}'s views: the records that list those keep their layout.
      *
-     * @param share the view's share of the danger, clamped to [0, 1]; 0 leaves the danger as it is
+     * <p>The mix is made on the views' score, before the aim members (MOVE-29) and the head-on floor are
+     * laid over it: the views' member of that ensemble is priced, and taught, with the visit density in it,
+     * so against a gun the members have found to fire one simple aim the view fades with the views' weight.
+     * Where the other views hold no data, the same mix is made on their fallback score, which is on its own
+     * scale (the sum of two assumed guns at weights 3 and 1). Like every view's, its neighbours are searched
+     * once per surfed wave, so crossings filed while that wave is in the air join at the next wave.</p>
+     *
+     * @param share the view's share of the views' score, clamped to [0, 1]; 0 turns the view off and drops
+     *     what it held
      * @param everyWave VISIT-2: false files only the waves that carried a bullet
      */
     public void setVisitView(double share, boolean everyWave) {
         visitShare = Math.max(0.0, Math.min(1.0, share));
         visitEveryWave = everyWave;
-        if (visitShare > 0 && visitView == null) {
+        if (visitShare <= 0) {
+            // Off: nothing is filed and nothing is kept, so another opponent's crossings never price this one.
+            visitView = null;
+        } else if (visitView == null) {
             visitView = new KnnView<TimestampedGuessFactor>(new VisitFormula())
                 .setK(VISIT_K).setKDivisor(VISIT_K_DIVISOR).setMaxDataPoints(VISIT_CAP).visitsOn()
                 .setName("visit");

@@ -1,0 +1,4 @@
+# pc-counter-moves (BENCH-653) stage-2 arms, arm kf = `mov.flutter=1` (Flutter) laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, kf.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+kf | hadur117.Hadur 3.27.3kf | bisect/hadur117.Hadur_3.27.3kf.jar

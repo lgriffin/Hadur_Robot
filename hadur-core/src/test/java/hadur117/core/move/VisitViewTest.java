@@ -137,4 +137,62 @@ class VisitViewTest {
         assertEquals(65, every.visitCount(), "a bullet's wave is filed once");
         assertEquals(5, shots.visitCount());
     }
+
+    @Test
+    @Tag("VISIT-1")
+    @DisplayName("turned off, the view drops what it held and files nothing until it is on again")
+    void offDropsTheView() {
+        MoveController m = controller();
+        m.setVisitView(0.5, true);
+        long t = pass(m, 1, 60, false);
+        assertEquals(60, m.visitCount());
+        m.setVisitView(0, true);
+        assertEquals(0, m.visitCount(), "a share of 0 drops the crossings");
+        t = pass(m, t, 20, false);
+        assertEquals(0, m.visitCount(), "and none is filed while it is off");
+        m.setVisitView(0.5, true);
+        pass(m, t, 5, false);
+        assertEquals(5, m.visitCount(), "on again, it starts from nothing");
+    }
+
+    /** {@code w} with the aim states of a target standing still, so the simple aims have angles on it. */
+    private static Wave aimed(Wave w) {
+        double[] still = {ME.x, ME.y, 0, 0, 0, 0, w.sourceLocation.x, w.sourceLocation.y, 0};
+        w.aimStates = new double[][] {still, still, still};
+        w.targetDistance = 300;
+        return w;
+    }
+
+    /** The danger at guess factor 0.5 after one hit there and enough crossings at 0, at {@code share}; {@code members} null for none. */
+    private static double afterAHit(double share, AimMembers members) {
+        MoveController m = controller();
+        if (members != null) m.setAimMembers(members);
+        m.setVisitView(share, true);
+        Wave hit = aimed(wave(1));
+        double angle = hit.firingAngle(0.5);
+        m.logBulletHit(hit, new Point2D.Double(hit.sourceLocation.x + 280 * Math.sin(angle),
+            hit.sourceLocation.y + 280 * Math.cos(angle)), 0, 30);
+        long t = pass(m, 40, MoveController.VISIT_MIN + 50, false);
+        return dangerAt(m, aimed(wave(t)), 0.5);
+    }
+
+    @Test
+    @Tag("VISIT-1")
+    @DisplayName("with hit data the share mixes the views' score, under the aim members: the aims keep their weight at any share")
+    void mixSitsUnderTheAimMembers() {
+        double[] bare = {afterAHit(0, null), afterAHit(0.5, null), afterAHit(1, null)};
+        AimMembers members = new AimMembers();
+        double[] membered = {afterAHit(0, members), afterAHit(0.5, new AimMembers()), afterAHit(1, new AimMembers())};
+        assertTrue(bare[0] > 0.9, "the hit at 0.5 is what the views price there: " + bare[0]);
+        assertTrue(bare[2] < bare[0] / 2, "at share 1 the views' score is the visit density, and we never crossed at 0.5: " + bare[2]);
+        assertEquals((bare[0] + bare[2]) / 2, bare[1], 1e-9, "the views' score is the stated mix");
+        assertEquals((membered[0] + membered[2]) / 2, membered[1], 1e-9, "and the members' mean keeps it linear in the share");
+        // The members weigh the views' score with the simple aims, so the same change of share moves the danger
+        // by the views' weight among the members, not by all of it: the share is the views' share.
+        double all = 0;
+        for (int i = 0; i < AimMembers.MEMBERS; i++) all += members.weight(i);
+        double ratio = (membered[2] - membered[0]) / (bare[2] - bare[0]);
+        assertEquals(members.weight(0) / all, ratio, 1e-9);
+        assertTrue(ratio < 0.95, "the aims hold real weight in this case: " + ratio);
+    }
 }
