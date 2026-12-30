@@ -192,6 +192,8 @@ public final class DuelController {
      * S5: our duel bullets' outcomes and their waves' outcomes, rolling, across rounds while
      * the duel opponent stays the same one.
      */
+    /** POW-36 (bench only): log each real shot's gun hit chance and each outcome; a build-time constant, false in the repo. */
+    private static final boolean CHANCE_LOG = false;
     private final HitWindow ourWindow = new HitWindow();
     /** S5: the outcomes of their firing waves as they break on us, rolling (DIST-1, POW-2). */
     private final HitWindow theirWindow = new HitWindow();
@@ -817,9 +819,16 @@ public final class DuelController {
         // MEND-6: a melee's final duel after the hand-off races too.
         boolean endgameRace = meleeCharter && enemiesTotal > 1 && in.others() == 1;
         boolean autoRace = autoRaceStart(AUTO_RACE, enemiesTotal, round, race.ourShots(), race.ourHits());
-        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace
-            ? race.choose(in.energy(), e.energy()) : Double.NaN;
+        // POW-36: with pow.value the race picks every duel shot, from the gun's own chance for the shot it is aimed for.
+        boolean valueRace = valuePower && enemiesTotal <= 1;
+        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace
+            ? (valueRace ? race.choose(in.energy(), e.energy(), e.distance() <= VALUE_CHANCE_RANGE ? gunController.lastHitChance() : Double.NaN,
+                lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
+                : race.choose(in.energy(), e.energy())) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
+        // POW-36: holding fire, at most 40 ticks in a row.
+        raceHold = valueRace && valueHold && raceOn && race.holds() && raceHoldTicks < RACE_HOLD_MAX;
+        raceHoldTicks = raceHold ? raceHoldTicks + 1 : 0;
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
@@ -1384,6 +1393,19 @@ public final class DuelController {
     private boolean x5Power;
     /** POW-17: the table names this opponent for the energy-race power pick. */
     private boolean racePower;
+    /** POW-36: the race picks each duel shot's power from the gun's own hit chance for it (pow.value). */
+    private boolean valuePower;
+    /** POW-36: pow.value-hold; the race may hold a shot. */
+    private boolean valueHold;
+    private boolean raceHold;
+    private int raceHoldTicks;
+    static final int RACE_HOLD_MAX = 40;
+    /** POW-36: the gun's chance feeds the race only inside this distance, px. */
+    static final double VALUE_CHANCE_RANGE = 350;
+    /** POW-36: pow.value-hold on for an opponent whose config does not set it; off, a test build flips it. */
+    static final boolean VALUE_HOLD_DEFAULT = false;
+    /** POW-36: whether pow.value is on for an opponent whose config does not set it. Off; a test build flips it to play the rule field-wide. */
+    static final boolean VALUE_POWER_DEFAULT = false;
     /**
      * MEND-6: this battle is a melee off a team, set once by the core: its final duel (after the
      * hand-off) takes its power from the energy race, deciding from the race's priors at once.
@@ -1691,6 +1713,7 @@ public final class DuelController {
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",1");
             countOurs(e.power(), true);
         }
         if (foreign) return;
@@ -1793,6 +1816,7 @@ public final class DuelController {
             shieldDetector.bulletMissed();
             baitFate(false);
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
     }
@@ -1826,6 +1850,7 @@ public final class DuelController {
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
             }
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
@@ -2374,6 +2399,8 @@ public final class DuelController {
         OpponentConfig c = config;
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
+        valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
+        valueHold = c.on(Knob.POW_VALUE_HOLD, VALUE_HOLD_DEFAULT);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
@@ -3206,7 +3233,7 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = gapHolds(in);
+        boolean gapHold = gapHolds(in) || raceHold;
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0
@@ -3216,6 +3243,12 @@ public final class DuelController {
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
+            if (CHANCE_LOG) {
+                int pc = BattleHitRates.classOf(firePower);
+                telemetry.emit("SC," + round + "," + in.time() + "," + String.format(java.util.Locale.ROOT, "%.3f,%.1f,%.5f,%.4f,%.4f,%d,%d",
+                    firePower, lastGunWave.sourceLocation.distance(lastGunWave.targetLocation), in.gunHeading(), gunController.lastHitChance(),
+                    ourRates.estimate(pc).value(), ourRates.shots(pc), pc));
+            }
             lastFiredPower = firePower;
             rhythmCount++;
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
