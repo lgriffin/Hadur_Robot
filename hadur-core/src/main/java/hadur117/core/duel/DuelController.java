@@ -192,6 +192,8 @@ public final class DuelController {
      * S5: our duel bullets' outcomes and their waves' outcomes, rolling, across rounds while
      * the duel opponent stays the same one.
      */
+    /** POW-36 (bench only): log each real shot's gun hit chance and each outcome; a build-time constant, false in the repo. */
+    private static final boolean CHANCE_LOG = false;
     private final HitWindow ourWindow = new HitWindow();
     /** S5: the outcomes of their firing waves as they break on us, rolling (DIST-1, POW-2). */
     private final HitWindow theirWindow = new HitWindow();
@@ -1691,6 +1693,7 @@ public final class DuelController {
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",1");
             countOurs(e.power(), true);
         }
         if (foreign) return;
@@ -1793,6 +1796,7 @@ public final class DuelController {
             shieldDetector.bulletMissed();
             baitFate(false);
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
     }
@@ -1826,6 +1830,7 @@ public final class DuelController {
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
             }
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
@@ -3216,6 +3221,12 @@ public final class DuelController {
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
+            if (CHANCE_LOG) {
+                int pc = BattleHitRates.classOf(firePower);
+                telemetry.emit("SC," + round + "," + in.time() + "," + String.format(java.util.Locale.ROOT, "%.3f,%.1f,%.5f,%.4f,%.4f,%d,%d",
+                    firePower, lastGunWave.sourceLocation.distance(lastGunWave.targetLocation), in.gunHeading(), gunController.lastHitChance(),
+                    ourRates.estimate(pc).value(), ourRates.shots(pc), pc));
+            }
             lastFiredPower = firePower;
             rhythmCount++;
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
