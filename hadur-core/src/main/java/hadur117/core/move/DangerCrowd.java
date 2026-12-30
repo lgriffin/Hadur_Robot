@@ -51,6 +51,10 @@ final class DangerCrowd {
         double gain;
         /** CROWD-3: the body's half-width in a score, in half-widths of a robot; the square root of 2 is its diagonal. */
         double body = 1.0;
+        /** CROWD-8: a seen bullet further than this from guess factor 0 is off the middle. */
+        double middle = 0.1;
+        /** CROWD-8: from this round on, one bullet off the middle is forgiven. */
+        int middleRounds = 5;
         /** CROWD-5: true to scale a guess factor by the escape angle the field leaves on its side; false for the open one. */
         boolean reach;
         /** CROWD-4: how many standard errors either side the hit rate is taken to lie, before {@link #lateFrom} shots. */
@@ -72,6 +76,11 @@ final class DangerCrowd {
         double ahead;
         double behind;
         double[] dist;
+        /** The whole wave's mass through its shadows, and what it was worked out from. */
+        double whole;
+        double[] wholeDist;
+        List<double[]> wholeShadows;
+        List<double[]> wholePossible;
     }
 
     private final Settings settings;
@@ -87,6 +96,12 @@ final class DangerCrowd {
     /** The most waves' values kept in a round before the oldest round's worth is dropped. */
     static final int RAW_CAP = 8192;
     private int bullets;
+    /** CROWD-8: seen bullets off the middle, and whether the enemy still counts as aiming at the middle. */
+    private int offMiddle;
+    private boolean middling = true;
+    private int rounds;
+    /** CROWD-9: ticks of our movement given to the members. */
+    private long ticks;
     private int shots;
     private int passes;
     private int hits;
@@ -173,6 +188,31 @@ final class DangerCrowd {
         cache.clear();
         raws.clear();
         states.clear();
+        rounds++;
+    }
+
+    /** CROWD-8: whether the enemy's seen bullets have so far kept to the middle. */
+    boolean middling() {
+        return middling;
+    }
+
+    /**
+     * CROWD-9: one more tick of our movement: our speed across the enemy's line of fire, px, positive
+     * clockwise round the enemy. Members that read our movement keep its whole part.
+     */
+    void onTick(double across) {
+        for (CrowdMember m : members) m.tick((int) across);
+        ticks++;
+    }
+
+    /** CROWD-9: how many ticks of our movement the members have been given. */
+    long ticks() {
+        return ticks;
+    }
+
+    /** CROWD-6: the wave a tagged wave's state is read from: the one made the tick before it, or itself. */
+    Wave state(Wave w) {
+        return states.getOrDefault(w, w);
     }
 
     /**
@@ -287,6 +327,10 @@ final class DangerCrowd {
         for (CrowdMember m : members) {
             if (m.taughtByBullets) m.teach(e.in, gf);
         }
+        // CROWD-8: the first bullet off the middle ends the opening (the second from the bank's round on).
+        if (Math.abs(gf) > settings.middle && ++offMiddle > (Math.max(0, rounds - 1) < settings.middleRounds ? 0 : 1)) {
+            middling = false;
+        }
         bullets++;
         reweigh();
         clearDistributions();
@@ -352,7 +396,7 @@ final class DangerCrowd {
             double total = 0;
             for (double v : own) total += v;
             if (!(total > 0)) continue;
-            double scale = weight[i] * m.multiplier / total;
+            double scale = weight[i] * m.multiplier * (middling ? m.opening : 1.0) / total;
             for (int b = 0; b < bins.n; b++) sum[b] += scale * own[b];
         }
         double[] dist = bins.smooth(sum, settings.lambda);
@@ -376,8 +420,17 @@ final class DangerCrowd {
         double mass = through(w, dist, segments);
         if (!settings.renorm || !(mass > 0)) return mass;
         // The whole wave, from one end of its guess factors to the other, cut at the same shadows.
-        double span = settings.reach ? Math.max(entry(w).ahead, entry(w).behind) : w.maxEscapeAngle();
-        double left = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+        // It changes only with the distribution or the wave's shadows (each replaced whole, never edited), and
+        // a tick prices many intersections of one wave: worked out once for each.
+        Entry e = entry(w);
+        if (e.wholeDist != dist || e.wholeShadows != w.shadows() || e.wholePossible != w.possibleShadows()) {
+            double span = settings.reach ? Math.max(e.ahead, e.behind) : w.maxEscapeAngle();
+            e.whole = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+            e.wholeDist = dist;
+            e.wholeShadows = w.shadows();
+            e.wholePossible = w.possibleShadows();
+        }
+        double left = e.whole;
         return left > 0 ? Math.min(1.0, mass / left) : mass;
     }
 
