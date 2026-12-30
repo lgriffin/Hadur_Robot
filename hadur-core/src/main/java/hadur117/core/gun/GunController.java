@@ -1167,6 +1167,11 @@ public class GunController {
         mainGun.setPeakK(k);
     }
 
+    /** GUN-56: the target's latest position, for the hold's reach. */
+    public void setHoldEnemy(Point2D.Double p) {
+        mainGun.setHoldEnemy(p);
+    }
+
     /** GUN-56: the main gun chooses again among reachable spots when its aim is past the target's reach. */
     public void setHold(boolean on) {
         mainGun.setHold(on);

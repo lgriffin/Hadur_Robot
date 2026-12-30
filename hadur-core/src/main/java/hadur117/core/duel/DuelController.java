@@ -2957,6 +2957,7 @@ public final class DuelController {
         }
 
         aimedBulletPower = wavePower;
+        gunController.setHoldEnemy(lastEnemyLocation);
         double aimAngle;
         // Head-on at a disabled enemy (it cannot move, so head-on is exact), and while the gun
         // is more than 3 ticks from cool, when no shot can use the real aim: the KNN search is
@@ -3048,6 +3049,7 @@ public final class DuelController {
      */
     private boolean shieldDrive(BotInput in, BotOrders.Builder orders, int level, boolean mayFire) {
         Point2D.Double me = in.location();
+        gunController.setHoldEnemy(lastEnemyLocation);
         double aimAngle;
         // SHIELD-66: with the switch on, no aim search on a turn whose attack shot the shield holds anyway.
         if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(in.gunHeat(), in) > 3

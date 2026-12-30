@@ -330,26 +330,37 @@ public class MainGun {
         return Angles.normalAbsoluteAngle(bestAngle);
     }
 
+    /** GUN-56: where the target is now (last scan), set before each aim; the hold's reach is measured round it. */
+    private Point2D.Double holdEnemy;
+
+    /** GUN-56: the target's latest position, the centre of the spots it can still reach. */
+    public void setHoldEnemy(Point2D.Double p) {
+        this.holdEnemy = p;
+    }
+
+    /**
+     * GUN-56: the bearing from {@code me} to the target now and the most the target can get off it before the
+     * bullet arrives: the classic escape angle plus half its body. Null when the hold is off or there is no scan.
+     */
+    private double[] reach(Wave w, Point2D.Double me) {
+        if (!hold || holdEnemy == null) return null;
+        double centre = DiaUtils.absoluteBearing(me, holdEnemy);
+        double lim = w.maxEscapeAngle() + DiaUtils.botWidthAimAngle(me.distance(holdEnemy));
+        return new double[] {centre, lim};
+    }
+
     /**
      * GUN-56: candidates past what the target can reach stop counting, here and for GUN-7's choice among the
      * candidates; when none is reachable they all stay and {@link #holdInside} takes the edge.
      */
     private void dropUnreachable(Wave w, Point2D.Double me, double[] angles, boolean[] valid) {
-        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
-        double lo;
-        double hi;
-        try {
-            lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
-            hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
-        } catch (RuntimeException e) {
-            return;
-        }
+        double[] r = reach(w, me);
+        if (r == null) return;
         boolean[] keep = new boolean[valid.length];
         boolean any = false;
         for (int i = 0; i < valid.length; i++) {
             if (!valid[i]) continue;
-            double o = Angles.normalRelativeAngle(angles[i] - w.absBearing);
-            if (o <= hi && o >= -lo) {
+            if (Math.abs(Angles.normalRelativeAngle(angles[i] - r[0])) <= r[1]) {
                 keep[i] = true;
                 any = true;
             }
@@ -357,48 +368,30 @@ public class MainGun {
         if (any) System.arraycopy(keep, 0, valid, 0, valid.length);
     }
 
-    /** GUN-56: whether the hold is on and {@code angle} is past what the target can reach (walls and half a body included). */
+    /** GUN-56: whether the hold is on and {@code angle} is past what the target can reach. */
     boolean pastReach(Wave w, Point2D.Double me, double angle) {
-        if (!hold) return false;
-        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
-        double off = Angles.normalRelativeAngle(angle - w.absBearing);
-        try {
-            double lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
-            double hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
-            return off > hi || off < -lo;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        double[] r = reach(w, me);
+        return r != null && Math.abs(Angles.normalRelativeAngle(angle - r[0])) > r[1];
     }
 
-    /**
-     * GUN-56: the furthest the target can get to on each side of head-on, walls included, plus half its body;
-     * an angle past it goes back to the strongest candidate inside it (the edge when none is).
-     */
+    /** GUN-56: an angle past the reach goes back to the strongest candidate inside it (the edge when none is). */
     private double holdInside(Wave w, Point2D.Double me, double[] angles, boolean[] valid,
                               double[] densities, double best) {
-        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
-        double lo, hi;
-        try {
-            lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
-            hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
-        } catch (RuntimeException e) {
-            return best;
-        }
-        double off = Angles.normalRelativeAngle(best - w.absBearing);
-        if (off <= hi && off >= -lo) return best;
+        double[] r = reach(w, me);
+        if (r == null) return best;
+        double off = Angles.normalRelativeAngle(best - r[0]);
+        if (Math.abs(off) <= r[1]) return best;
         double pick = Double.NaN;
         double pickDensity = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < angles.length; i++) {
             if (!valid[i]) continue;
-            double o = Angles.normalRelativeAngle(angles[i] - w.absBearing);
-            if (o <= hi && o >= -lo && densities[i] > pickDensity) {
+            if (Math.abs(Angles.normalRelativeAngle(angles[i] - r[0])) <= r[1] && densities[i] > pickDensity) {
                 pick = angles[i];
                 pickDensity = densities[i];
             }
         }
         if (pick == pick) return pick;
-        return w.absBearing + Math.max(-lo, Math.min(hi, off));
+        return r[0] + Math.signum(off) * r[1];
     }
 
     /**
