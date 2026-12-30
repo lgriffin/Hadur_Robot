@@ -151,11 +151,16 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.plan-pad` | 0 to 0.3 | the share of the wave's escape angle the plan surf widens each path's footprint by when it prices it, so a path that threads a gap between data points no longer looks free; the published leg is unchanged (0, off) | none |
 | Movement | `mov.rail` | 0 to 0.9 | while the enemy is at the target distance (`mov.dist`) or further when a wave breaks, the surf multiplies a path's danger by 1 less this times the share of its crossing states inside 30 px of a wall, so the wall band is cheap while we stand far out (0, off) | none |
 | Movement | `mov.cruise` | 0.5 to 3 | multiplies the stop option's danger in the surf and the plan surf, so standing still costs more (over 1) or less (1, off) | none |
+| Movement | `mov.wave2` | 0 to 4 | multiplies the second wave's best danger that the surf adds to each option's price for the first wave (1, off) | none |
+| Movement | `mov.kernel` | 0.25 to 4 | multiplies the danger kernel's width in every view (1, off) | none |
+| Movement | `mov.view-k` | 0.25 to 4 | multiplies the neighbour count of every danger view that averages more than one (1, off) | none |
+| Movement | `mov.waves` | 1 to 3 | how many waves the surf looks ahead at full computation (2, off) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
 | Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside; with `gun.trip` the main gun is TripHammer; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |
+| Gun | `gun.cap` | 0 to 50000 (whole) | in a duel the main gun's view keeps at most this many points, the oldest dropped first (GUN-61); 0 or unset keeps the default 50,000; the log prints `CAP,<cap>,<points kept>` every 2,000th broken wave | none |
 | Gun | `gun.mix` | 0 or 1 | main and anti-surfer mixed (GUN-30) | `gun-mix:` |
 | Gun | `gun.static` | 10 to 500, whole | static guess-factor gun after N waves | `static-gf:` |
 | Shield mode | `shd.stay` | 50 to 2000 | damage the stay leaves at (150) | `shield-exit4:` 400, `shield-exit0:` |
