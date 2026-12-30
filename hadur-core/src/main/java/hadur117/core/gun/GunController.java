@@ -259,6 +259,19 @@ public class GunController {
 
     /** GUN-61: the most points the main view keeps in a duel; 0 leaves the default. */
     private int mainCap;
+    /** GUN-62: the weight of the wall-distance feature in the main view in a duel; 0 leaves the ten features. */
+    private double mainWall;
+
+    /**
+     * GUN-62: gives the main gun's view in a duel a wall-distance feature at {@code weight}. Set before the first view is
+     * made.
+     *
+     * @param weight the weight, 0 for none
+     */
+    public void setMainWall(double weight) {
+        this.mainWall = Math.max(0, weight);
+    }
+
     /** GUN-61: how many waves have broken with the cap on, for the log. */
     private int capBreaks;
 
@@ -470,7 +483,7 @@ public class GunController {
     public Map<String, KnnView<TimestampedFiringAngle>> getOrCreateViews(String botName) {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
-            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal);
+            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal, is1v1 ? mainWall : 0, battleField);
             if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
             views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {

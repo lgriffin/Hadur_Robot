@@ -46,6 +46,16 @@ class OpponentConfigTest {
     }
 
     @Test
+    @Tag("GUN-62")
+    @DisplayName("gun.wall takes a whole number from 0 to 20 and refuses a value outside it")
+    void gunWallRange() {
+        assertEquals(6, OpponentConfig.parse("gun.wall=6").get(Knob.GUN_WALL, 0.0));
+        assertNull(OpponentConfig.parse("gun.wall=21"), "a value over 20 refuses the line");
+        assertNull(OpponentConfig.parse("gun.wall=-1"), "a negative value refuses the line");
+        assertNull(OpponentConfig.parse("gun.wall=2.5"), "a weight takes a whole number");
+    }
+
+    @Test
     @Tag("GUN-59")
     @DisplayName("gun.force takes 1, 2 or 3 (main, anti-surfer, hybrid), refuses a value outside 0 to 3, and is unset (0) by default")
     void gunForceKnob() {

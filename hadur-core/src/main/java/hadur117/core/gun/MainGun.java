@@ -368,7 +368,19 @@ public class MainGun {
      * @return the view, named {@link #viewName()}
      */
     public KnnView<TimestampedFiringAngle> createView(int enemiesTotal) {
-        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal))
+        return createView(enemiesTotal, 0, null);
+    }
+
+    /**
+     * As {@link #createView(int)}, with GUN-62's wall-distance feature at {@code wallWeight} (0 for the ten-feature view).
+     *
+     * @param enemiesTotal the opponents at the start of the battle, for the crowd feature
+     * @param wallWeight the weight of the wall-distance feature, 0 for none
+     * @param field the battlefield, for the wall distance
+     * @return the view, named {@link #viewName()}
+     */
+    public KnnView<TimestampedFiringAngle> createView(int enemiesTotal, double wallWeight, BattleField field) {
+        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal, wallWeight, field))
             .setK(kSize).setKDivisor(kDivisor)
             .visitsOn().virtualWavesOn().meleeOn()
             .setName(VIEW_NAME);
