@@ -156,6 +156,16 @@ public enum Knob {
     /** MOVE-93: a path's price is floored at this, and a tie goes to the steady plan (0 when not set: off). */
     MOV_PLAN_FLOOR("mov.plan-floor", 0.0, 0.2, false),
     MOV_PLAN_PAD("mov.plan-pad", 0.0, 0.3, false),
+    /** SEARCH-1: the path search drives the duel's surf (0, off, when not set). 2 searches only orbit either way and brake. */
+    MOV_SEARCH("mov.search", 0, 2, true),
+    /** SEARCH-1: ticks in a segment of the searched chain (8 when not set). */
+    MOV_SEARCH_SEG("mov.search-seg", 2, 20, true),
+    /** SEARCH-1: segments in the searched chain (3 when not set). */
+    MOV_SEARCH_DEPTH("mov.search-depth", 1, 5, true),
+    /** SEARCH-1: the share of the incumbent chain's price a challenger must undercut (0.08 when not set). */
+    MOV_SEARCH_MARGIN("mov.search-margin", 0.0, 0.5, false),
+    /** SEARCH-1: how many waves the search prices at once (3 when not set). */
+    MOV_SEARCH_WAVES("mov.search-waves", 1, 4, true),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */

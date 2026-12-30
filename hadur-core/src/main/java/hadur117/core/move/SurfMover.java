@@ -573,6 +573,78 @@ public class SurfMover {
         dodgePlanTicks = 0;
     }
 
+
+    /** SEARCH-1: whether the path search drives the surf (off by default). */
+    private boolean searchOn;
+    private int searchSeg = 8;
+    private int searchDepth = 3;
+    private double searchMargin = 0.08;
+    private int searchWaves = 3;
+    private boolean searchThree;
+    private PathSearch search;
+    private PathSearch.Drive searchLast;
+
+    /**
+     * SEARCH-1: switches the path search on with its shape.
+     *
+     * @param on whether it drives
+     * @param seg ticks in a segment
+     * @param depth segments in a chain
+     * @param margin the share of the incumbent's cost a challenger must undercut
+     * @param waves how many waves it prices at once
+     * @param threeDrives true to search only orbit either way and brake, at full speed
+     */
+    public void setPathSearch(boolean on, int seg, int depth, double margin, int waves, boolean threeDrives) {
+        searchOn = on;
+        searchSeg = seg;
+        searchDepth = depth;
+        searchMargin = margin;
+        searchWaves = Math.max(1, waves);
+        searchThree = threeDrives;
+        search = null;
+    }
+
+    /** SEARCH-1: chains the last search priced (0 when off). */
+    public int searchEvaluated() {
+        return search == null ? 0 : search.evaluated();
+    }
+
+    private boolean searchMove(BotOrders.Builder orders, RobotState myState, MoveController moveCtrl,
+                               Point2D.Double enemyLocation) {
+        List<Wave> ws = new ArrayList<>();
+        for (int i = 0; i < searchWaves; i++) {
+            Wave w = moveCtrl.findSurfableWave(i, myState);
+            if (w == null) break;
+            ws.add(w);
+        }
+        if (ws.isEmpty()) {
+            if (search != null) search.reset();
+            return false;
+        }
+        if (search == null) {
+            search = new PathSearch(battleField, predictor, this::orbitAttackAngle, wallStick,
+                searchSeg, searchDepth, searchMargin, searchThree);
+        }
+        if (ws.get(0) != lastWaveSurfed) {
+            moveCtrl.clearNeighborCache();
+            lastWaveSurfed = ws.get(0);
+            lastSurfDestination = null;
+            stopDestination = null;
+        }
+        sideKnown = true;
+        PathSearch.Drive d = search.search(myState, ws, enemyLocation,
+            (i, crossing, start, passed) -> waveDanger(myState, moveCtrl, ws.get(i), i, crossing, start, passed));
+        int held = search.heldSide(searchLast, myState);
+        double angle = search.goAngle(myState, d, held);
+        orders.maxVelocity(d.speed);
+        DiaUtils.setBackAsFront(orders, myState.heading, angle);
+        if (d.side != 0) {
+            searchLast = d;
+            lastSurfOption = d.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        }
+        return true;
+    }
+
     /**
      * DODGE-6: lets the planner, when on, drive this tick outside the surf (RAM-2's escape asks it first).
      *
@@ -618,6 +690,8 @@ public class SurfMover {
             orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
+        // SEARCH-1: the path search, when on, drives instead of the surf.
+        if (searchOn && goToAllowed && searchMove(orders, myState, moveCtrl, enemyLocation)) return;
         // DODGE-6: the planner, when on, takes the tick while the dodger has an expert for the wave.
         if (dodgePlanner != null) {
             if (goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl, moveCtrl.shotDodger(),
