@@ -265,6 +265,22 @@ public class GunController {
      */
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
     private Opening forceGun;
+    /** GUN-60: whether the pick runs on lifetime ratings with the hybrid always a candidate, and keeps its gun until beaten. */
+    private boolean pickMode;
+    /** GUN-60: per opponent and power class, the gun the pick keeps until another beats it by its margin. */
+    private final Map<String, Opening> heldGun = new HashMap<>();
+
+    /**
+     * GUN-60: ratings are each gun's lifetime weighted hits over rated shots (no half-life), the hybrid is a
+     * candidate from the first wave, and the held gun (main to start) changes only when another gun's rating
+     * clears the wider of the two margins, so the choice cannot flap and the margin falls as shots build up.
+     *
+     * @param on whether the pick is on
+     */
+    public void setPickMode(boolean on) {
+        this.pickMode = on && is1v1;
+    }
+
     /** GUN-59: how many aims the forced gun has made, for the log. */
     private int forcedAims;
 
@@ -750,6 +766,7 @@ public class GunController {
     Opening liveVerdict(String botName, boolean light) {
         Ratings table = (light ? lightRatings : restRatings).get(botName);
         if (table == null) return null;
+        if (pickMode) return stickyVerdict(botName, light, table);
         GunStats m = table.main;
         GunStats a = table.antiSurfer;
         if (m.shotsFired == 0) return null;
@@ -784,6 +801,40 @@ public class GunController {
             if (gap <= widestMargin) return null;
         }
         return best;
+    }
+
+    /** GUN-60: the held gun, or the best-rated gun once it clears the held one's margin; never null. */
+    private Opening stickyVerdict(String botName, boolean light, Ratings table) {
+        Map<Opening, GunStats> candidates = new EnumMap<>(Opening.class);
+        candidates.put(Opening.MAIN, table.main);
+        candidates.put(Opening.ANTI_SURFER, table.antiSurfer);
+        candidates.put(Opening.HYBRID, table.hybrid);
+        if (light && table.sampled.lifetimeFired > 0) candidates.put(Opening.SAMPLED, table.sampled);
+        String key = botName + (light ? "/l" : "/r");
+        Opening held = heldGun.getOrDefault(key, Opening.MAIN);
+        GunStats heldStats = candidates.get(held);
+        Opening best = held;
+        double bestRating = lifetimeRating(heldStats);
+        for (Map.Entry<Opening, GunStats> e : candidates.entrySet()) {
+            double r = lifetimeRating(e.getValue());
+            if (e.getValue().lifetimeFired > 0 && r > bestRating) {
+                bestRating = r;
+                best = e.getKey();
+            }
+        }
+        if (best != held) {
+            GunStats bs = candidates.get(best);
+            double gap = bestRating - lifetimeRating(heldStats);
+            double widest = Math.max(margin(bs.lifetimeHit, bs.lifetimeFired),
+                margin(heldStats.lifetimeHit, heldStats.lifetimeFired));
+            if (gap > widest) held = best;
+        }
+        heldGun.put(key, held);
+        return held;
+    }
+
+    private static double lifetimeRating(GunStats s) {
+        return s.lifetimeFired == 0 ? 0.0 : s.lifetimeHit / s.lifetimeFired;
     }
 
     /**
