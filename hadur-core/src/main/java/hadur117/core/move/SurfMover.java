@@ -162,15 +162,17 @@ public class SurfMover {
     private double rail;
     /** CROWD-11: whether a plan is priced whole: its waves' shares of the picture, on a floor, times one factor for its place. */
     private boolean whole;
-    /** CROWD-13: bit 1 weighs each wave by bullet power over time to impact on the crowd's share alone, bit 2 prices every wave the drive touches. */
+    /** CROWD-13: bit 1 weighs each wave by bullet power over time to impact on the crowd's share alone, bit 2 prices every wave the drive touches, bit 4 looks a third wave ahead (a real one only) at {@link #THIRD_WAVE_WEIGHT}, bit 8 runs each leg until its wave has gone by all of us and prices it on the states driven. */
     private int waveMode;
-    static final int WAVES_WEIGH = 1, WAVES_TOUCHED = 2;
+    static final int WAVES_WEIGH = 1, WAVES_TOUCHED = 2, WAVES_THIRD = 4, WAVES_LEG = 8;
+    /** CROWD-13: how much a third wave counts in a plan's price, its crossing being the least certain. */
+    static final double THIRD_WAVE_WEIGHT = 0.75;
 
     /**
      * CROWD-13: turns the wave-pricing parts on, as bits. Both read the danger crowd's picture, so they need the
      * crowd on, and they are left to {@code mov.whole} (which prices both ways itself) where that is on.
      *
-     * @param mode {@link #WAVES_WEIGH} and/or {@link #WAVES_TOUCHED}; 0 is off
+     * @param mode the bits of WAVES_WEIGH, WAVES_TOUCHED, WAVES_THIRD and WAVES_LEG; 0 is off
      */
     public void setWaveMode(int mode) {
         this.waveMode = mode;
@@ -1045,6 +1047,8 @@ public class SurfMover {
                        int numWaves, double cutoff, RobotStateLog predictedLog) {
         // CROWD-11: a whole plan's price is not its waves' sum, so no option is cut off on a part of it.
         if (wholeOn(moveCtrl)) cutoff = Double.POSITIVE_INFINITY;
+        // CROWD-13: a third wave is looked at too, rated roughly (below).
+        if (wavesOn(moveCtrl, WAVES_THIRD) && numWaves < 3) numWaves = 3;
         // MOVE-8: nothing planned on this wave unless the leg below scores it.
         lastChain = List.of();
         Wave surfWave = moveCtrl.findSurfableWave(surfWaveIndex, myState);
@@ -1090,7 +1094,7 @@ public class SurfMover {
         boolean wavePassed = false;
         boolean waveHit = false;
         // CROWD-11: a leg of a whole plan ends when its wave has passed all of us, not at our centre.
-        boolean legFull = wholeOn(moveCtrl);
+        boolean legFull = wholeOn(moveCtrl) || wavesOn(moveCtrl, WAVES_LEG);
 
         do {
             // The first tick the wave will reach our hit box within the tick (capping the test
@@ -1136,7 +1140,13 @@ public class SurfMover {
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
         // the log, so the options do not see each other's states.
         List<PlanInterval> nextChain = List.of();
-        if (surfWaveIndex + 1 < numWaves && danger < cutoff) {
+        boolean lookOn = surfWaveIndex + 1 < numWaves && danger < cutoff;
+        // CROWD-13: the third wave is only looked at when it is a real shot, not a guessed one.
+        if (lookOn && surfWaveIndex == 1 && wavesOn(moveCtrl, WAVES_THIRD)) {
+            Wave third = moveCtrl.findSurfableWave(2, myState);
+            lookOn = third != null && third.firingWave;
+        }
+        if (lookOn) {
             double nextCcw = checkDanger(myState, moveCtrl, passedState,
                 SurfOption.COUNTER_CLOCKWISE, predictClockwise, surfWaveIndex + 1,
                 numWaves, cutoff, (RobotStateLog) predictedLog.clone());
@@ -1149,7 +1159,8 @@ public class SurfMover {
                 SurfOption.CLOCKWISE, predictClockwise, surfWaveIndex + 1,
                 numWaves, cutoff, (RobotStateLog) predictedLog.clone());
             double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
-            danger += surfWaveIndex == 0 ? nextMin * wave2 : nextMin;
+            danger += surfWaveIndex == 0 ? nextMin * wave2
+                : surfWaveIndex == 1 && wavesOn(moveCtrl, WAVES_THIRD) ? nextMin * THIRD_WAVE_WEIGHT : nextMin;
             // MOVE-8: the plan goes on along the cheapest of the three (the first on a tie).
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
         }

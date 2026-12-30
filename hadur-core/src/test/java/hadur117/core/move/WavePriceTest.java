@@ -86,4 +86,42 @@ class WavePriceTest {
         assertEquals(price(true, SurfMover.WAVES_WEIGH, false),
             price(true, SurfMover.WAVES_WEIGH | SurfMover.WAVES_TOUCHED, false), 0.0);
     }
+
+    /** The clockwise option's price and first planned interval against {@code count} waves, looking {@code look} waves ahead. */
+    private static Object[] plan(int mode, int count, int look, boolean thirdReal) {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.setWaveMode(mode);
+        long[] later = {-10, -4, 2};
+        for (int i = 0; i < count; i++) {
+            Wave w = second(later[i], 1.95);
+            if (i == 2) w.firingWave = thirdReal;
+            moves.addWave(w);
+        }
+        RobotState now = PlanPublishTest.at(ME, 40);
+        double price = surf.checkDanger(now, moves, now, SurfMover.SurfOption.CLOCKWISE, true, 0, look,
+            Double.POSITIVE_INFINITY, new RobotStateLog());
+        return new Object[] {price, surf.lastPlan().get(0)};
+    }
+
+    @Test
+    @Tag("CROWD-13")
+    @DisplayName("a third real wave is looked at when asked, a guessed one is not, and with two waves nothing changes")
+    void thirdWave() {
+        double plain = (double) plan(0, 3, 2, true)[0];
+        double third = (double) plan(SurfMover.WAVES_THIRD, 3, 2, true)[0];
+        assertTrue(third > plain, "third " + third + " plain " + plain);
+        assertEquals(plain, (double) plan(SurfMover.WAVES_THIRD, 3, 2, false)[0], 0.0);
+        assertEquals((double) plan(0, 2, 2, true)[0], (double) plan(SurfMover.WAVES_THIRD, 2, 2, true)[0], 0.0);
+    }
+
+    @Test
+    @Tag("CROWD-13")
+    @DisplayName("with the leg bit a leg runs until its wave has gone by all of us and is priced on the states driven")
+    void legRunsToTheEnd() {
+        PlanInterval braking = (PlanInterval) plan(0, 1, 1, true)[1];
+        PlanInterval driven = (PlanInterval) plan(SurfMover.WAVES_LEG, 1, 1, true)[1];
+        assertTrue(driven.width() > braking.width(), "driven " + driven.width() + " braking " + braking.width());
+    }
 }
