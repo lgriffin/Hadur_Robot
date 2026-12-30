@@ -13,3 +13,14 @@
 15:13:16 progress screen: 2220/3870 (57%) battles, 1702/h, ETA 58 min, 0 failed, skips 22.9/battle (last 100), aa -0.51, vl -0.63, wv -0.23, wa +0.02, wb -0.45, sh -0.98, cc -0.28, em -0.86, ra -0.29
 15:43:36 progress screen: 3007/3870 (78%) battles, 1550/h, ETA 33 min, 0 failed, skips 17.0/battle (last 100), aa -0.64, vl -0.51, wv +0.04, wa -0.19, wb -0.55, sh -0.97, cc -0.30, em -0.90, ra -0.38
 16:13:57 progress screen: 3759/3870 (97%) battles, 1486/h, ETA 4 min, 0 failed, skips 18.5/battle (last 100), aa -0.48, vl -0.53, wv -0.13, wa -0.22, wb -0.60, sh -0.74, cc -0.36, em -1.10, ra -0.23
+16:27:36 screen exit=0 in 9092 s
+16:27:36 start select
+16:27:37 select exit=0 in 0 s
+16:27:37 start scan-vl
+16:27:37 watching scan-vl: 4 stop rule(s)
+16:30:34 scan-vl exit=0 in 177 s
+16:30:34 start scan-wv
+16:30:34 watching scan-wv: 4 stop rule(s)
+16:34:44 scan-wv exit=0 in 250 s
+16:34:44 start scan-wa
+16:34:44 watching scan-wa: 4 stop rule(s)
