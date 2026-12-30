@@ -301,6 +301,14 @@ class SpanGunTest {
         assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
             "a lean towards the hit keeps the gun's own angle");
         gun.setSpanLean(1.0);
+        // With the trade on, the hit chance is divided by the danger left on the plan.
+        double far = Angles.normalAbsoluteAngle(base + 0.004);
+        gun.setSpanTrade(1.0);
+        double traded = gun.aim(query, GunOpeningTest.ME, 500, cover(far, 0.01));
+        assertEquals(far, traded, 1e-9, "all the plan's danger gone at the same hit chance");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
+            "no hit chance at all is never worth firing");
+        gun.setSpanTrade(0);
         for (int i = 0; i < 100; i++) gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50));
         assertTrue(log.stream().anyMatch(l -> l.startsWith("SPANC,")), "the SPANC line counts the covered aims");
         assertEquals(SpanGun.PRIOR_RATE, gun.spanHitRate("nobody 1.0"), 1e-12);
