@@ -195,6 +195,8 @@ public enum Knob {
     MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
     /** TREE-2: 1 gives every orbit of the path tree a timed leg for each of the three ways of arriving, in place of one drawn way (off when not set). */
     MOV_TREE_WIDE("mov.tree-wide", 0, 1, true),
+    /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
+    MOV_WHOLE("mov.whole", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
@@ -279,6 +281,9 @@ public enum Knob {
     GUN_CAP("gun.cap", 0, 50000, true),
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
+
+    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
+    GUN_SPAN("gun.span", 0, 2, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

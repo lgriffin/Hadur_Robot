@@ -228,6 +228,9 @@ public class MoveController {
     private final CrowdInputs crowdInputs = new CrowdInputs();
     /** CROWD-6: the tick of the enemy's last shot this round, 0 before one. */
     private long crowdLastShot;
+    /** CROWD-6: the enemy wave made on the last tick we were given one, and that tick. */
+    private Wave crowdState;
+    private long crowdStateTime = Long.MIN_VALUE;
 
     /**
      * CROWD-6: with the crowd on, files our state this tick and has the crowd keep, for the enemy wave made
@@ -241,19 +244,36 @@ public class MoveController {
      */
     public void tagCrowd(Wave w, long time, Point2D.Double me, double velocity, double enemyHeatTicks) {
         if (crowd == null) return;
-        crowdInputs.record(time, me.x, me.y, velocity);
-        double virtuality = Math.min(Math.floor(Math.max(0.0, enemyHeatTicks)), 1.0 + (time - crowdLastShot));
-        // Where we stand on the nearest bullet's wave still on its way, for guns that fire there again.
+        // A gun aims on what it saw the tick before its bullet leaves, so the wave is given our state of
+        // that tick: the wave made then, and our last ticks as they stood before this one is filed.
+        Wave state = crowdStateTime == time - 1 ? crowdState : null;
+        if (state == null) crowdInputs.record(time, me.x, me.y, velocity);
+        long seen = state == null ? time : time - 1;
+        Point2D.Double stood = state == null ? me : state.targetLocation;
+        double heat = Math.floor(Math.max(0.0, enemyHeatTicks)) + (state == null ? 0 : 1);
+        double virtuality = Math.min(heat, 1.0 + (seen - crowdLastShot));
+        // Where we stood on the nearest bullet's wave still on its way, for guns that fire there again.
         double[] nearest = {Double.POSITIVE_INFINITY, 0.0};
         waveManager.forAllWaves(other -> {
             if (!other.firingWave || other.altWave) return;
-            double toGo = other.sourceLocation.distance(me) - other.distanceTraveled(time);
+            double toGo = other.sourceLocation.distance(stood) - other.distanceTraveled(seen);
             if (toGo > 0 && toGo < nearest[0]) {
                 nearest[0] = toGo;
-                nearest[1] = crowd.guessFactor(other, DiaUtils.absoluteBearing(other.sourceLocation, me));
+                nearest[1] = crowd.guessFactor(other, DiaUtils.absoluteBearing(other.sourceLocation, stood));
             }
         });
-        crowd.tag(w, crowdInputs.raw(crowd.shots(), virtuality, nearest[1]));
+        // CROWD-9: our speed across the line of fire this tick, for the members that read our movement.
+        double across = Math.abs(w.targetVelocity) * Math.sin(w.targetRelativeHeading) * w.orbitDirection;
+        if (state == null) crowd.onTick(across);
+        double[] raw = crowdInputs.raw(crowd.shots(), virtuality, nearest[1]);
+        raw[CrowdInputs.RAW_TICK] = crowd.ticks();
+        crowd.tag(w, raw, state);
+        if (state != null) {
+            crowdInputs.record(time, me.x, me.y, velocity);
+            crowd.onTick(across);
+        }
+        crowdState = w;
+        crowdStateTime = time;
     }
 
     /** CROWD-1: the crowd, or null while it is off; for tests and records. */
@@ -905,6 +925,8 @@ public class MoveController {
         if (crowd != null) crowd.onRound();
         crowdInputs.newRound();
         crowdLastShot = 0;
+        crowdState = null;
+        crowdStateTime = Long.MIN_VALUE;
         raw1v1ShotsFiredThisRound = 0;
         raw1v1ShotsHitThisRound = 0;
         weighted1v1ShotsHitThisRound = 0;
