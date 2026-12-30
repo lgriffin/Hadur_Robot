@@ -1,0 +1,43 @@
+# pc-restore (BENCH-656) DRAFT, NOT TO RUN: gives the robots their own play back in one PC run. 344 robots in three forms by what their older lines did (docs/bench/local/own-rebuild-target-map.tsv): mover 25 (danger + path), pair 198 (+ aim), pair+power 121 (+ power selector). One arm n plays each robot's form settings (plans/pc-restore.settings, PLACEHOLDER until the rewrite is final: prep refuses to run), v master c and its A/A copy aa.
+# Size: one stage, 4 fresh seeds from 5000000, 3 arms: 12 battles a robot, 4,128 in the scan, plus 248 live-match battles. At the sweep's screen rate of 1,000 to 1,500 battles an hour the scan is 2.8 to 4.1 h; with prep (builds, 344 jars to fetch: 20 to 30 min) and live-match (14 min) the run is 3.5 to 5 h, cap 6 h by the stall and fail rules.
+# If it runs over: the jobs are shuffled, so a halted scan holds an even slice of seeds; the read needs 3 of 4 battles a cell, and a cell short of that fails the read. To cut before the start: `--seeds 3` (3,096 battles, 2.1 to 3.1 h; edit the 4 to 3 in the count rule and the plan test), or take the mover rows out of panel-restore.txt (25 robots, 300 battles; edit watch: field=).
+# Read: per group, each robot's mean difference over its seeds, the group mean and its 95% low end against c and against aa (tools/group_read.py); a group HOLDS when both low ends are above zero and the arm skips at most 5 turns a battle more than c. No robot is banked from this card: a holding group gets a second card with 20 seeds a robot, because 4 seeds cannot hold a robot alone (low end needs about 3 points per seed of spread).
+# Why it could win: the removed play gave the 345 robots their lead (ledger C8: +6.8 a robot on the panel lines); each part of the rewrite is tested alone first, this card tests the parts together on the robots that had them. Odds: unknown until the parts beat the control; nothing credited.
+# Stop rules (docs/bench/watch.md): halts on 30 failed battles, an arm scoring nothing in 8, the skip limit (80 on this machine's full field) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the rewrite switches and final settings):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-restore --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-restore
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && python3 tools/restore_cfg.py panel-restore.txt plans/pc-restore.settings ${W}/cfg-n.txt && CONFIG=${W}/cfg-n.txt CONFIG_SUFFIX=n bash ./build-ablation.sh cfglist > ${W}/build-n.log 2>&1 && ! grep -q "would be dropped" ${W}/build-n.log && test -f bisect/hadur117.Hadur_${V}n.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-restore.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-restore-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-restore-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-restore.txt --seeds 4 --seed-base 5000000 --arms plans/pc-restore.arms --out ${W}-scan --label pc-restore --shuffle-jobs
+  after: livematch
+  watch: field=344
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 200 arms c aa n
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' panel-restore.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 3) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-restore-arms.tsv.gz && python3 tools/group_read.py ${W}-scan/arms.tsv panel-restore.txt --arm n --control c --copy aa --max-skip-rise 5 --out ${OUT}/pc-restore-groups.md && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm n --control c --copy aa --max-skips 80 --out ${OUT}/pc-restore-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-restore-host.md || test $? -eq 2) && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms n --out ${OUT}/pc-restore-per-robot.md --out-tsv ${OUT}/pc-restore-per-robot.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-restore-results "The rewrite's settings on the 344 robots that had older lines: group reads v master and its A/A copy" ${OUT}/pc-restore-livematch.md ${OUT}/pc-restore-groups.md ${OUT}/pc-restore-hold.md ${OUT}/pc-restore-per-robot.md ${OUT}/pc-restore-per-robot.tsv ${OUT}/pc-restore-host.md ${OUT}/pc-restore-arms.tsv.gz
+  after: read
