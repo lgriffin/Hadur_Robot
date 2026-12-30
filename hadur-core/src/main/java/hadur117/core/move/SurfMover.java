@@ -711,6 +711,18 @@ public class SurfMover {
             treeBare = false;
         }
         treeTick = myState.time;
+        // MOVE-8: the tree's plan, published as the surf's is: where its path crosses each wave it searched.
+        List<PlanInterval> crossings = new ArrayList<>(ws.size());
+        for (Wave w : ws) {
+            List<RobotState> in = new ArrayList<>();
+            for (RobotState q : tree.path()) {
+                Wave.WavePosition at = w.checkWavePosition(q);
+                if (at != Wave.WavePosition.MIDAIR && at != Wave.WavePosition.GONE) in.add(q);
+            }
+            Wave.Intersection x = w.preciseIntersection(in);
+            if (x != null) crossings.add(PlanInterval.of(w, x, moveCtrl.normalizedEnemyHitRate()));
+        }
+        moveCtrl.publishPlan(crossings);
         orders.maxVelocity(step.speed);
         DiaUtils.setBackAsFront(orders, myState.heading, tree.firstHeading());
         // The side held, also through a brake, so the surf picks up on it when the tree stands down.
