@@ -15,3 +15,9 @@
 00:52:00 select exit=0 in 0 s
 00:52:00 start scan
 00:52:00 watching scan: 4 stop rule(s)
+01:16:35 scan exit=0 in 1474 s
+01:16:35 start read
+01:16:40 read exit=0 in 5 s
+01:16:40 start pr
+01:16:47 pr exit=0 in 7 s
+01:16:47 ALLDONE
