@@ -31,3 +31,6 @@
 16:47:20 scan-wb exit=0 in 191 s
 16:47:20 start scan-sh
 16:47:20 watching scan-sh: 4 stop rule(s)
+16:56:52 scan-sh exit=0 in 572 s
+16:56:52 start scan-cc
+16:56:52 watching scan-cc: 4 stop rule(s)

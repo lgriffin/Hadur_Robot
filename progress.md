@@ -1,6 +1,6 @@
 # Queue pc-removal-sweep: progress
 
-Updated 2026-12-30 16:51:17 PC time (16:51 UTC), runner pid 4264.
+Updated 2026-12-30 17:06:25 PC time (17:06 UTC), runner pid 4264.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 14 min
@@ -10,8 +10,8 @@ Updated 2026-12-30 16:51:17 PC time (16:51 UTC), runner pid 4264.
 - `scan-wv` done, exit 0 in 4 min
 - `scan-wa` done, exit 0 in 9 min
 - `scan-wb` done, exit 0 in 3 min
-- `scan-sh` running
-- `scan-cc` pending
+- `scan-sh` done, exit 0 in 10 min
+- `scan-cc` running
 - `scan-em` pending
 - `scan-ra` pending
 - `read` pending
@@ -173,35 +173,57 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-sh
 
-**32 of 72 battles** (44%), 0 failed. Running 4 min, 485 battles/h, about 5 min left (ends ~16:56 PC time). Last battle 0 min ago.
-Skipped turns a battle: 11.8 overall, first 32 11.8, last 32 11.8; engine disables 0.
+**72 of 72 battles** (100%), 0 failed. Running 10 min, 453 battles/h, about 0 min left (ends ~16:56 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.7 overall, first 72 10.7, last 72 10.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 13 | 0 | 71.67 | - | - | - | 12.6 |
-| aa | 7 | 0 | 73.50 | +0.03 (1 robots) | - | - | 10.1 |
-| sh | 12 | 0 | 72.39 | +0.00 (1 robots) | - | - | 11.9 |
+| c | 24 | 0 | 71.26 | - | - | - | 11.4 |
+| aa | 24 | 0 | 71.39 | +0.00 (1 robots) | - | - | 9.6 |
+| sh | 24 | 0 | 73.02 | +0.03 (1 robots) | - | - | 11.1 |
 
 APS = mean difference over the robots read x 1 panel robots / 60 pairings.
-A/A: aa - c +1.83 pts over 1 robots; 1% band ±3.87 (inside).
+A/A: aa - c +0.14 pts over 1 robots; 1% band ±2.38 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 32 |
+| `fails 30` | halt | ok | 0 failed of 72 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 80 over 24 arms sh` | halt | waiting | 12 of 24 battles to read |
+| `skips 80 over 24 arms sh` | halt | ok | 11.1 a battle over the last 24 (first 24: 11.1) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 40 battles unrun (about 5 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### scan-cc
+
+**327 of 360 battles** (91%), 0 failed. Running 10 min, 2053 battles/h, about 1 min left (ends ~17:07 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.9 overall, first 100 12.7, last 100 13.0; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 108 | 0 | 70.65 | - | - | - | 13.0 |
+| aa | 109 | 0 | 70.45 | -0.02 (5 robots) | ±0.03 | -0.07 .. +0.03 | 12.9 |
+| cc | 110 | 0 | 69.31 | -0.10 (5 robots) | ±0.12 | -0.29 .. +0.08 | 12.9 |
+
+APS = mean difference over the robots read x 5 panel robots / 60 pairings.
+A/A: aa - c -0.20 pts over 5 robots; 1% band ±1.12 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 327 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 80 over 24 arms cc` | halt | ok | 13.5 a battle over the last 24 (first 24: 12.5) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 33 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-16:27:37 start scan-vl
-16:27:37 watching scan-vl: 4 stop rule(s)
-16:30:34 scan-vl exit=0 in 177 s
 16:30:34 start scan-wv
 16:30:34 watching scan-wv: 4 stop rule(s)
 16:34:44 scan-wv exit=0 in 250 s
@@ -214,4 +236,7 @@ Stopping now would leave 40 battles unrun (about 5 min); every battle already fo
 16:47:20 scan-wb exit=0 in 191 s
 16:47:20 start scan-sh
 16:47:20 watching scan-sh: 4 stop rule(s)
+16:56:52 scan-sh exit=0 in 572 s
+16:56:52 start scan-cc
+16:56:52 watching scan-cc: 4 stop rule(s)
 ```
