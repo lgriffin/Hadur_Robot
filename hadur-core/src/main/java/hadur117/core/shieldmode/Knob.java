@@ -172,7 +172,7 @@ public enum Knob {
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
-    /** SURF-1: multiplies the second wave's best danger added to each option's price in the surf (1 when not set: off). */
+    /** SURF-1: multiplies the best danger of the waves after the first (the second, and the third too when mov.waves=3) added to each option's price in the surf (1 when not set: off). */
     MOV_WAVE2("mov.wave2", 0.0, 4.0, false),
     /** SURF-2: multiplies every danger view's kernel width (1 when not set: off). */
     MOV_KERNEL("mov.kernel", 0.25, 4.0, false),
