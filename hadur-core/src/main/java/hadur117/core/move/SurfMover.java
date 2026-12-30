@@ -1225,46 +1225,51 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
-        if (wavesOn(moveCtrl, WAVES_WEIGH)) return viewScore * powerOverTime(surfWave, myState);
         if (wholeOn(moveCtrl)) {
             // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
             double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
                 - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
             return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
         }
-        // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
-        // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
-        double revWeight = reversalPrior();
-        if (revWeight > 0 && intersection != null) {
-            double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
-            double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
-            double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
-            danger *= 1 + revWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
-        }
-        // MOVE-99: the same for the aim the gun has been seen to take at this wave's band of the keyed feature.
-        if (featureAim != null && intersection != null) {
-            double learned = featureAim.aim(surfWave);
-            if (!Double.isNaN(learned)) {
-                double aim = surfWave.firingAngle(learned);
+        // CROWD-13: the crowd's share alone, weighed by bullet power over time to impact; the distancing, rail and
+        // escape factors below still apply, but not the hit-rate term, the damage, the time divisor or the priors above.
+        boolean weigh = wavesOn(moveCtrl, WAVES_WEIGH);
+        if (weigh) danger = viewScore * powerOverTime(surfWave, myState);
+        double currentDistW = myState.location.distance(surfWave.sourceLocation);
+        double timeToImpact = Math.max(1.0, (currentDistW - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
+        if (!weigh) {
+            // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
+            // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
+            double revWeight = reversalPrior();
+            if (revWeight > 0 && intersection != null) {
+                double aim = surfWave.firingAngle(reversalAimFactor(surfWave.targetTicksSinceReversal));
                 double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
                 double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
-                danger *= 1 + featureAimWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+                danger *= 1 + revWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
             }
-        }
-        // COUNTER-3: this wave's own preference over its firing angles. Like MOVE-97 it only ranks the
-        // options, so the published leg above does not carry it.
-        if (mix > 0 && intersection != null) danger *= 1 + mix * MixField.at(surfWave, intersection.angle);
-        // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
-        danger *= Rules.getBulletDamage(surfWave.bulletPower());
-        // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
-        if (surfWave.uncertain) danger *= 0.5;
+            // MOVE-99: the same for the aim the gun has been seen to take at this wave's band of the keyed feature.
+            if (featureAim != null && intersection != null) {
+                double learned = featureAim.aim(surfWave);
+                if (!Double.isNaN(learned)) {
+                    double aim = surfWave.firingAngle(learned);
+                    double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - aim)) - intersection.bandwidth;
+                    double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+                    danger *= 1 + featureAimWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
+                }
+            }
+            // COUNTER-3: this wave's own preference over its firing angles. Like MOVE-97 it only ranks the
+            // options, so the published leg above does not carry it.
+            if (mix > 0 && intersection != null) danger *= 1 + mix * MixField.at(surfWave, intersection.angle);
+            // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
+            danger *= Rules.getBulletDamage(surfWave.bulletPower());
+            // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
+            if (surfWave.uncertain) danger *= 0.5;
 
-        // Ticks until the wave reaches our centre as we stand now, at least 1: a wave about
-        // to arrive weighs more than one far off.
-        double currentDist = myState.location.distance(surfWave.sourceLocation);
-        double currentWaveDist = currentDist - surfWave.distanceTraveled(myState.time);
-        double timeToImpact = Math.max(1.0, currentWaveDist / surfWave.bulletSpeed());
-        if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
+            // Ticks until the wave reaches our centre as we stand now, at least 1: a wave about
+            // to arrive weighs more than one far off.
+            if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
+
+        }
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
