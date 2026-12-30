@@ -270,4 +270,19 @@ class PowerPolicyTest {
         assertNotEquals(PowerPolicy.Reason.POW_2, PowerPolicy.reason(Tiers.Gun.UNKNOWN, 80, 80, any, 1.9,
             Estimate.of(40, 100), Estimate.of(3, 100), PowerPolicy.POW_3_RANGE, PowerPolicy.OUR_RATE, 0.03));
     }
+
+    @Test
+    @Tag("POW-37")
+    @DisplayName("POW-37: a planned power in 0.5 to 2.0 is raised while energy and lead allow, never past 3.0 or the kill")
+    void liftRaisesWithinTheBand() {
+        assertEquals(1.15, PowerPolicy.lifted(1.0, 0.15, 60, 60, Double.NaN), 1e-9);
+        assertEquals(1.0, PowerPolicy.lifted(1.0, 0, 60, 60, Double.NaN), 1e-9, "no lift set");
+        assertEquals(0.4, PowerPolicy.lifted(0.4, 0.3, 60, 60, Double.NaN), 1e-9, "under the band");
+        assertEquals(2.4, PowerPolicy.lifted(2.4, 0.3, 60, 60, Double.NaN), 1e-9, "over the band");
+        assertEquals(3.0, PowerPolicy.lifted(2.0, 1.0, 60, 60, Double.NaN), 1e-9, "never past 3.0");
+        assertEquals(1.0, PowerPolicy.lifted(1.0, 0.3, 25, 20, Double.NaN), 1e-9, "low energy");
+        assertEquals(1.0, PowerPolicy.lifted(1.0, 0.3, 50, 80, Double.NaN), 1e-9, "lead at risk");
+        assertEquals(1.2, PowerPolicy.lifted(1.0, 0.3, 60, 60, 1.2), 1e-9, "not past the kill");
+        assertEquals(1.0, PowerPolicy.lifted(1.0, 0.3, 60, 60, 0.6), 1e-9, "a kill under the plan leaves the plan");
+    }
 }
