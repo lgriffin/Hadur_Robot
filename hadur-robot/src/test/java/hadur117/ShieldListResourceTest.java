@@ -356,6 +356,12 @@ class ShieldListResourceTest {
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("doka.Test 1.0"), "doka.Test line parses whole");
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("krzysiek.robbo2.Robbo 1.0.0"), "Robbo line parses whole");
         assertNotSame(hadur117.core.shieldmode.OpponentConfig.NONE, list.configFor("tango.Recrimpo 2.51"), "Recrimpo line parses whole");
+        // pc-removal-lines (PR #3205): FlowerBot is shield-listed and gets the crossing shield; Pasta gets reverse prior 8 and is not shield-listed.
+        assertTrue(ShieldList.parse(Arrays.asList(ShieldListData.lines())).matches("deo.FlowerBot 1.0"), "FlowerBot is on the shield list");
+        assertTrue(list.configFor("deo.FlowerBot 1.0").on(hadur117.core.shieldmode.Knob.SHD_CROSS, false), "FlowerBot plays the crossing shield");
+        assertEquals(8.0, list.configFor("md.Pasta 1.1").get(hadur117.core.shieldmode.Knob.MOV_REV_PRIOR, 0.0), 1e-9, "Pasta plays reverse prior 8");
+        assertTrue(!list.configFor("md.Pasta 1.1").on(hadur117.core.shieldmode.Knob.SHD_CROSS, false), "Pasta does not play the crossing shield");
+        assertTrue(!list.configFor("deo.FlowerBot 1.0").on(hadur117.core.shieldmode.Knob.MOV_REV_PRIOR, false), "FlowerBot does not play reverse prior");
         // GHOST-1: the wall-bump drive is on for BeepBoop 2.0 and for no other robot the table names.
         assertTrue(list.configFor("kc.mega.BeepBoop 2.0").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "BeepBoop 2.0 plays the drive");
         assertTrue(!list.configFor("stelo.NeuroVortex 1.3").on(hadur117.core.shieldmode.Knob.MOV_GHOST, false), "NeuroVortex does not play the drive");
