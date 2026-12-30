@@ -317,10 +317,12 @@ public class MainGun {
         }
         if (hold && densities != null) bestAngle = holdInside(w, myNextLocation, firingAngles, valid, densities, bestAngle);
         if (stretch > 0) {
-            double off = Angles.normalRelativeAngle(bestAngle - w.absBearing) * stretch;
+            // From the line to the target now (the wave's own bearing is from where it was fired, ticks ago).
+            double centre = holdEnemy != null ? DiaUtils.absoluteBearing(myNextLocation, holdEnemy) : w.absBearing;
+            double off = Angles.normalRelativeAngle(bestAngle - centre) * stretch;
             double cap = w.maxEscapeAngle();
             if (cap > 0) off = Math.max(-cap, Math.min(cap, off));
-            bestAngle = w.absBearing + off;
+            bestAngle = centre + off;
         }
         if (leadPx != 0 || leadTicks != 0) {
             double lat = Math.abs(w.targetVelocity * Math.sin(w.targetRelativeHeading));
