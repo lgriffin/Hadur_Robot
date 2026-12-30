@@ -822,14 +822,16 @@ public final class DuelController {
         boolean endgameRace = meleeCharter && enemiesTotal > 1 && in.others() == 1;
         boolean autoRace = autoRaceStart(AUTO_RACE, enemiesTotal, round, race.ourShots(), race.ourHits());
         // POW-36: with pow.value the race picks every duel shot, from the gun's own chance for the shot it is aimed for.
-        boolean valueRace = valuePower && enemiesTotal <= 1;
-        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace
+        // POW-39: with pow.score the score model picks the power, and neither the race's pick nor its hold is used.
+        boolean scoreMode = scorePower && enemiesTotal <= 1;
+        boolean valueRace = valuePower && enemiesTotal <= 1 && !scoreMode;
+        double racePick = !scoreMode && ((racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace)
             ? (valueRace ? race.choose(in.energy(), e.energy(), e.distance() <= VALUE_CHANCE_RANGE ? gunController.lastHitChance() : Double.NaN,
                 lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
                 : race.choose(in.energy(), e.energy())) : Double.NaN;
         // POW-39: with pow.score the shot's power is the one that leaves us the largest expected share of the battle's
         // score, in place of the gun's choice and the race; the rules below apply to it as they do to the race.
-        if (scorePower && enemiesTotal <= 1) racePick = scorePick.choose(in.energy(), e.energy(), e.distance(), in.gunCoolingRate());
+        if (scoreMode) racePick = scorePick.choose(in.energy(), e.energy(), e.distance(), in.gunCoolingRate());
         boolean raceOn = !Double.isNaN(racePick);
         // POW-36: holding fire, at most 40 ticks in a row.
         raceHold = valueRace && valueHold && raceOn && race.holds() && raceHoldTicks < RACE_HOLD_MAX;
