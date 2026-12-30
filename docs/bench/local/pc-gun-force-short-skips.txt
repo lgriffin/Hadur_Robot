@@ -1,0 +1,6 @@
+aa v kms.Royal 0.15M skips 17.8 a battle (limit 80: PASS)
+aa v legrande.Grande 1.8 skips 13.2 a battle (limit 80: PASS)
+c v kms.Royal 0.15M skips 18.3 a battle (limit 80: PASS)
+c v legrande.Grande 1.8 skips 14.7 a battle (limit 80: PASS)
+g v kms.Royal 0.15M skips 18.7 a battle (limit 80: PASS)
+g v legrande.Grande 1.8 skips 14.7 a battle (limit 80: PASS)

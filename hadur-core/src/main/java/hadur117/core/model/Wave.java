@@ -563,6 +563,9 @@ public class Wave implements Cloneable {
     /** The classic escape angle {@code asin(8 / bulletSpeed)}, radians: guess factor 1. */
     public double maxEscapeAngle() { return maxEscapeAngle; }
 
+    /** The field the wave was made on, or null. */
+    public BattleField field() { return battleField; }
+
     /**
      * The target's direction of travel at fire time, radians in [0, 2 pi): its body heading,
      * turned half a circle when it was driving backwards.
@@ -633,10 +636,21 @@ public class Wave implements Cloneable {
      * @return {escape ahead, escape behind, stick ahead, stick behind}; zeros with no field
      */
     public double[] wallFeatures() {
+        return wallFeatures(bulletSpeed());
+    }
+
+    /**
+     * MOVE-109 for a bullet of another speed: {@link #wallFeatures()} as it would read were the wave's
+     * bullet travelling at {@code speed} (CROWD-6 reads the tick before a shot at the shot's own speed).
+     *
+     * @param speed the bullet's speed, px per tick
+     * @return {escape ahead, escape behind, stick ahead, stick behind}; zeros with no field
+     */
+    public double[] wallFeatures(double speed) {
         if (battleField == null) return new double[4];
-        double open = Math.asin(8.0 / bulletSpeed());
+        double open = Math.asin(8.0 / speed);
         double[] reach = EscapeRange.reaches(battleField.width, battleField.height, sourceLocation,
-            targetLocation, bulletSpeed());
+            targetLocation, speed);
         double ahead = orbitDirection < 0 ? reach[0] : reach[1];
         double behind = orbitDirection < 0 ? reach[1] : reach[0];
         double headAhead = absBearing + orbitDirection * Math.PI / 2.0;
