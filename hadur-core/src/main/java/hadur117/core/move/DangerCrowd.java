@@ -1,0 +1,372 @@
+package hadur117.core.move;
+
+import hadur117.core.model.Wave;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * CROWD-1 to CROWD-7: the danger crowd. For an enemy wave it gives one distribution over the guess-factor
+ * bins: where that wave's bullet is likely to be. The distribution is the weighted sum of many members'
+ * (simple aims fired as rules, nearest-neighbour members with different views of our situation taught by
+ * the enemy's bullets, and flatteners taught by our own crossings), and a member's weight is how much of
+ * its say lay on the bullets we have since seen. So the crowd finds out, during a battle, which of its
+ * members this enemy's gun shoots like.
+ *
+ * <p>Everything that is fitted is data: the members, their inputs and weights and the crowd's own
+ * settings come from a bank ({@link CrowdBank}), so the engine here stays the same while the bank is
+ * fitted on our own logs.</p>
+ *
+ * <p>The design follows the crowd of danger estimators in BeepBoop by Kev (RWPCL), read for its ideas;
+ * the code is our own.</p>
+ */
+final class DangerCrowd {
+
+    /** Half a robot's width, in px. */
+    static final double HALF_BODY = 18.0;
+    /** A guess factor on the field-reach scale is kept this far inside -1 and 1. */
+    static final double EDGE = 0.99999;
+
+    /** CROWD-7: the crowd's own settings, as a bank gives them. The defaults are our first hand-set ones. */
+    static final class Settings {
+        /** CROWD-5: how many guess-factor bins. */
+        int bins = 121;
+        /** CROWD-5: the smoothing rate: a say reaches about 1 / lambda of a guess factor either side. */
+        double lambda = 12.0;
+        /** CROWD-1: the share of a bullet shadow that is believed: 1 takes a shadowed angle as safe. */
+        double trust = 1.0;
+        /** CROWD-1: whether a wave's danger is scaled to sum to 1 again after the shadows are taken off. */
+        boolean renorm;
+        /** CROWD-3: the share of its past a member's rolling mean keeps at each bullet, under 1. */
+        double keep = 0.95;
+        /** CROWD-3: a member's weight is its mean score to this power. */
+        double power = 2.0;
+        /** CROWD-4: a member whose share of all weight is over this many equal shares is on whatever its band. */
+        double proven = 1.5;
+        /** CROWD-3: a score is never less than this. */
+        double floor = 1e-4;
+        /** CROWD-3: how much the smoothed say at the bullet's bin counts in a score, beside the say on the body. */
+        double gain;
+        /** CROWD-5: true to scale a guess factor by the escape angle the field leaves on its side; false for the open one. */
+        boolean reach;
+        /** CROWD-4: how many standard errors either side the hit rate is taken to lie, before {@link #lateFrom} shots. */
+        double early = 1.28;
+        /** CROWD-4: the same from {@link #lateFrom} shots on. */
+        double late = 0.84;
+        /** CROWD-4: the shot count from which {@link #late} is used. */
+        int lateFrom = 50;
+        /** CROWD-2: whether the flatteners have a say on a wave no bullet has been seen for. */
+        boolean flattenIdle = true;
+    }
+
+    /** What is kept for a wave: its inputs and reach at one bullet speed, and its distribution. */
+    private static final class Entry {
+        double speed = Double.NaN;
+        /** Whether the wave was a real shot's when the inputs were worked out. */
+        boolean firing;
+        double[] in;
+        double ahead;
+        double behind;
+        double[] dist;
+    }
+
+    private final Settings settings;
+    private final CrowdBins bins;
+    private final List<CrowdMember> members;
+    private final double[] weight;
+    private final boolean[] on;
+    private final Map<Wave, Entry> cache = new IdentityHashMap<>();
+    /** CROWD-6: what each of this round's waves was given when it was made. */
+    private final Map<Wave, double[]> raws = new IdentityHashMap<>();
+    /** The most waves' values kept in a round before the oldest round's worth is dropped. */
+    static final int RAW_CAP = 8192;
+    private int bullets;
+    private int shots;
+    private int passes;
+    private int hits;
+
+    DangerCrowd(Settings settings, List<CrowdMember> members) {
+        if (!(settings.keep >= 0 && settings.keep < 1)) throw new IllegalArgumentException("keep is a share under 1");
+        this.settings = settings;
+        this.bins = new CrowdBins(settings.bins);
+        this.members = new ArrayList<>(members);
+        this.weight = new double[members.size()];
+        this.on = new boolean[members.size()];
+        reweigh();
+    }
+
+    /** A crowd with the default settings. */
+    DangerCrowd(List<CrowdMember> members) {
+        this(new Settings(), members);
+    }
+
+    /** The crowd's bins. */
+    CrowdBins bins() {
+        return bins;
+    }
+
+    /** The crowd's settings; not to be changed. */
+    Settings settings() {
+        return settings;
+    }
+
+    /** The members, in order. */
+    List<CrowdMember> members() {
+        return members;
+    }
+
+    /** CROWD-3: member {@code i}'s share of the weight among the members that are on; 0 when it is off. */
+    double weight(int i) {
+        return on[i] ? weight[i] : 0;
+    }
+
+    /** CROWD-4: whether member {@code i} is on. */
+    boolean on(int i) {
+        return on[i];
+    }
+
+    /** How many enemy bullets the crowd has seen, hit or met by ours. */
+    int bullets() {
+        return bullets;
+    }
+
+    /** CROWD-6: how many shots the enemy has fired this battle. */
+    int shots() {
+        return shots;
+    }
+
+    /** CROWD-4: the enemy's hit rate on us: hits over the bullet waves that have passed or hit, 0 before any. */
+    double hitRate() {
+        return hits / (double) Math.max(1, passes);
+    }
+
+    /** CROWD-4: how far either side the true hit rate is taken to lie. */
+    double hitRateMargin() {
+        double p = hitRate();
+        return (passes < settings.lateFrom ? settings.early : settings.late) * Math.sqrt(p * (1 - p) / Math.max(1, passes));
+    }
+
+    /** CROWD-6: the enemy fired. */
+    void onShot() {
+        shots++;
+    }
+
+    /**
+     * CROWD-4: a bullet's wave went by us.
+     *
+     * @param hit whether the bullet hit us
+     */
+    void onPass(boolean hit) {
+        passes++;
+        if (hit) hits++;
+        refresh();
+    }
+
+    /** A new round: the waves of the last one are gone. What the members learned stays. */
+    void onRound() {
+        cache.clear();
+        raws.clear();
+    }
+
+    /**
+     * CROWD-6: keeps, for a wave just made, what its inputs need beyond the wave's own fields.
+     *
+     * @param w the wave
+     * @param raw the values, as {@link CrowdInputs#raw} lays them out
+     */
+    void tag(Wave w, double[] raw) {
+        if (raws.size() >= RAW_CAP) raws.clear();
+        raws.put(w, raw);
+        cache.remove(w);
+    }
+
+    /** CROWD-6: what was kept for the wave, or null. */
+    double[] raw(Wave w) {
+        return raws.get(w);
+    }
+
+    private void refresh() {
+        boolean[] was = on.clone();
+        reweigh();
+        if (!Arrays.equals(was, on)) clearDistributions();
+    }
+
+    private void clearDistributions() {
+        for (Entry e : cache.values()) e.dist = null;
+    }
+
+    private Entry entry(Wave w) {
+        Entry e = cache.get(w);
+        if (e == null) {
+            if (cache.size() > 64) cache.clear();
+            e = new Entry();
+            cache.put(w, e);
+        }
+        // A waiting wave that turns out to be a real shot changes its inputs even at the guessed power.
+        if (e.speed != w.bulletSpeed() || e.firing != w.firingWave) {
+            e.speed = w.bulletSpeed();
+            e.firing = w.firingWave;
+            e.in = CrowdInputs.of(w, raws.get(w));
+            double open = Math.asin(8.0 / Math.max(8.5, e.speed));
+            e.ahead = Math.max(1e-3, e.in[CrowdInputs.ESCAPE_AHEAD] * open);
+            e.behind = Math.max(1e-3, e.in[CrowdInputs.ESCAPE_BEHIND] * open);
+            e.dist = null;
+        }
+        return e;
+    }
+
+    /** CROWD-6: the wave's eighteen inputs; not to be changed. */
+    double[] inputs(Wave w) {
+        return entry(w).in;
+    }
+
+    /**
+     * CROWD-5: the crowd's guess factor for an absolute firing angle on a wave: on the open scale the
+     * wave's own, on the field-reach scale the angle over the escape angle the field leaves on its side,
+     * kept just inside -1 and 1.
+     */
+    double guessFactor(Wave w, double angle) {
+        if (!settings.reach) return w.guessFactor(angle);
+        double off = w.guessAngle(angle);
+        Entry e = entry(w);
+        return Math.max(-EDGE, Math.min(EDGE, off / (off >= 0 ? e.ahead : e.behind)));
+    }
+
+    /** Half a body's width at the wave's fire distance, in guess factor on the side {@code gf} lies. */
+    private double halfBody(Wave w, double gf) {
+        double angle = Math.atan(HALF_BODY / Math.max(w.targetDistance, HALF_BODY));
+        if (!settings.reach) return angle / w.maxEscapeAngle();
+        Entry e = entry(w);
+        return angle / (gf >= 0 ? e.ahead : e.behind);
+    }
+
+    /**
+     * CROWD-3: an enemy bullet seen, hit or met by ours. Every member is scored on how much of its own say
+     * lay on the bullet: the share on a body's width there, plus (by the bank's gain) what the smoothing
+     * gathers at the bullet's bin. Then the bullet-taught members learn it.
+     *
+     * @param w the bullet's wave
+     * @param angle the bullet's absolute firing angle from the wave's source
+     */
+    void onBullet(Wave w, double angle) {
+        Entry e = entry(w);
+        double gf = guessFactor(w, angle);
+        double half = halfBody(w, gf);
+        for (CrowdMember m : members) {
+            double[] own = m.say(w, e.in, this);
+            double estimate = settings.floor;
+            if (own != null && CrowdBins.normalise(own) > 0) {
+                estimate += bins.mass(own, gf - half, gf + half);
+                if (settings.gain > 0) estimate += settings.gain * bins.smoothedAt(own, bins.bin(gf), settings.lambda);
+            }
+            m.score(estimate, settings.keep);
+        }
+        for (CrowdMember m : members) {
+            if (m.taughtByBullets) m.teach(e.in, gf);
+        }
+        bullets++;
+        reweigh();
+        clearDistributions();
+    }
+
+    /**
+     * CROWD-2: our crossing of an enemy wave, bullet or not: the flatteners learn it. The distributions
+     * kept for the waves in the air are left as they are until the next bullet is seen (CROWD-5): we cross
+     * a wave on most ticks, and working every wave's distribution out again each time would cost the turn.
+     *
+     * @param w the wave
+     * @param angle the absolute angle from the wave's source at which we crossed it
+     */
+    void onVisit(Wave w, double angle) {
+        Entry e = null;
+        for (CrowdMember m : members) {
+            if (m.taughtByBullets) continue;
+            if (e == null) e = entry(w);
+            m.teach(e.in, guessFactor(w, angle));
+        }
+    }
+
+    /** CROWD-3, CROWD-4: who is on, and each one's share of the weight. */
+    private void reweigh() {
+        int n = members.size();
+        double[] raw = new double[n];
+        double all = 0;
+        for (int i = 0; i < n; i++) {
+            raw[i] = members.get(i).rawWeight(settings.keep, settings.power);
+            all += raw[i];
+        }
+        double rate = hitRate();
+        double margin = hitRateMargin();
+        double total = 0;
+        for (int i = 0; i < n; i++) {
+            CrowdMember m = members.get(i);
+            boolean inBand = m.minRate <= rate + margin && m.maxRate >= rate - margin;
+            boolean proven = all > 0 && raw[i] / all > settings.proven / n;
+            on[i] = inBand || proven;
+            if (on[i]) total += raw[i];
+        }
+        for (int i = 0; i < n; i++) weight[i] = on[i] && total > 0 ? raw[i] / total : 0;
+    }
+
+    /**
+     * CROWD-5: the wave's distribution: every member that is on and has something to say, each scaled to
+     * sum to 1 and weighed, added, smoothed and scaled to sum to 1. With nothing to go on it is flat.
+     * Kept for the wave until the next bullet is seen.
+     *
+     * @param w an enemy wave
+     * @return one value a bin, summing to 1; not to be changed
+     */
+    double[] distribution(Wave w) {
+        Entry e = entry(w);
+        if (e.dist != null) return e.dist;
+        double[] sum = new double[bins.n];
+        for (int i = 0; i < members.size(); i++) {
+            if (!on[i]) continue;
+            CrowdMember m = members.get(i);
+            if (!m.taughtByBullets && !w.firingWave && !settings.flattenIdle) continue;
+            double[] own = m.say(w, e.in, this);
+            if (own == null) continue;
+            double total = 0;
+            for (double v : own) total += v;
+            if (!(total > 0)) continue;
+            double scale = weight[i] * m.multiplier / total;
+            for (int b = 0; b < bins.n; b++) sum[b] += scale * own[b];
+        }
+        double[] dist = bins.smooth(sum, settings.lambda);
+        if (!(CrowdBins.normalise(dist) > 0)) Arrays.fill(dist, 1.0 / bins.n);
+        e.dist = dist;
+        return dist;
+    }
+
+    /**
+     * CROWD-1: the share of the wave's distribution on an intersection, counting each part by what our
+     * bullets' shadows let through (a shadow is believed by the bank's trust). Where the bank asks, the
+     * share is of what is left of the whole wave after its shadows.
+     *
+     * @param w the wave
+     * @param segments the intersection cut at the shadows' edges: {@code {from, to, transmission}} in
+     *     absolute firing angles, as {@link Wave#transmission} gives them
+     * @return the mass, in [0, 1]
+     */
+    double mass(Wave w, List<double[]> segments) {
+        double[] dist = distribution(w);
+        double mass = through(w, dist, segments);
+        if (!settings.renorm || !(mass > 0)) return mass;
+        // The whole wave, from one end of its guess factors to the other, cut at the same shadows.
+        double span = settings.reach ? Math.max(entry(w).ahead, entry(w).behind) : w.maxEscapeAngle();
+        double left = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+        return left > 0 ? Math.min(1.0, mass / left) : mass;
+    }
+
+    private double through(Wave w, double[] dist, List<double[]> segments) {
+        double mass = 0;
+        for (double[] s : segments) {
+            double let = 1.0 - (1.0 - s[2]) * settings.trust;
+            if (let <= 0) continue;
+            mass += let * bins.mass(dist, guessFactor(w, s[0]), guessFactor(w, s[1]));
+        }
+        return mass;
+    }
+}

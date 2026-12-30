@@ -342,6 +342,8 @@
 #   dplist the lines in $DIST_PIN ("px name") pin DIST-4's per-opponent duel distance. Suffix dn (dp is sdplanlist's), or $DIST_PIN_SUFFIX.
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
 #   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix ct (sl is slearn's), or $CONTACT_SLIDE_SUFFIX.
+#   bank    CROWD-7, bench only: the bank lines in $CROWD_BANK replace CrowdBank's own lines (the danger crowd then runs that bank where a
+#         config line sets mov.engine=1). Suffix bk, or $BANK_SUFFIX. With cfglist: ./build-ablation.sh cfglist,bank
 #   cfglist the lines in $CONFIG ("key=value,key=value name") become CONF-1 config lines (ShieldTableData.configs()): one
 #         opponent's values for any knobs of core/shieldmode/Knob.java (power, movement, gun, shield mode, radar), laid
 #         over its other lines. Suffix cfg, or $CONFIG_SUFFIX (one suffix an arm, so a card builds several).
@@ -1814,7 +1816,24 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        bank)
+            # CROWD-7, bench only: the lines of the file $CROWD_BANK (one bank line each; blank lines and # lines skipped)
+            # replace CrowdBank's own lines, so a card can run the danger crowd with another bank. Nothing is committed:
+            # the edit is made in the build's temporary worktree. Suffix bk, or $BANK_SUFFIX.
+            [[ -n "${CROWD_BANK:-}" && -f "$CROWD_BANK" ]] || { echo "bank needs CROWD_BANK=<file>" >&2; exit 2; }
+            python3 -c 'import sys
+p,f=sys.argv[1:]
+lines=[l.strip() for l in open(f,encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")]
+if not lines: sys.exit("bank: %s holds no bank line" % f)
+bad=[l for l in lines if chr(34) in l or chr(92) in l]
+if bad: sys.exit("bank: a line holds a quote or a backslash: %s" % bad[0])
+s=open(p,encoding="utf-8").read()
+if s.count("    // BANK-BEGIN")!=1 or s.count("    // BANK-END")!=1: sys.exit("bank: CrowdBank.java has no BANK-BEGIN / BANK-END marks")
+a=s.index("    // BANK-BEGIN"); z=s.index("    // BANK-END")
+body="    static final String[] OURS = {\n"+"".join("        \"%s\",\n" % l for l in lines)+"    };\n"
+open(p,"w",encoding="utf-8").write(s[:a]+body+s[z:])' "$src/hadur-core/src/main/java/$pkg/core/move/CrowdBank.java" "$CROWD_BANK" || exit 2
+            version="${version}${BANK_SUFFIX:-bk}" ;;
+        *) echo "unknown ablation: $a (aa, bb, bank, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 
