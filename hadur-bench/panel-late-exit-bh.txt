@@ -1,0 +1,3 @@
+# BENCH-557 pc-late-exit-bh: the robots of the card, in fetch-opponents set form (name | role | jar).
+cx.CigaretBH 1.03 | both | cx.CigaretBH_1.03.jar
+cx.Princess 1.0 | rank210-band4 | cx.Princess_1.0.jar

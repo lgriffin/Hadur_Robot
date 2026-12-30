@@ -19,10 +19,10 @@
 # over the last 200 (the panel's healthy level is ~16-21), or no battle in 30 minutes; every battle fought is kept and
 # a rerun resumes. A halt leaves the rest of the screen, the gate and the PR unrun. No A/A or futility rule: pc-shield-
 # still and pc-shield-power both halted on an interim A/A that settled; the gate judges the A/A at the end.
-# ALERT opens an issue for Leigh on any stop. Nothing here ships: a pass goes on master by PR for the next census
+# ALERT opens an issue for the owner on any stop. Nothing here ships: a pass goes on master by PR for the next census
 # (the switch reaches every surfed opponent, so the census is its real gate); the release rule stands.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G
 set W = work/mimic

@@ -1,0 +1,3 @@
+# BENCH-619 pc-room: dist 450 (build-ablation.sh cfglist), one robot a line.
+mov.dist=450 mn.micro.perceptual.Mimic 1.0.0
+mov.dist=450 nat.Samekh 0.4

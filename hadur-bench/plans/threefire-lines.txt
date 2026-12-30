@@ -1,0 +1,1 @@
+shd.cross=1 cx.Princess 1.0

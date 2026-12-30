@@ -1,0 +1,4 @@
+# BENCH-620 pc-surf: cruise (build-ablation.sh cfglist), one robot a line.
+mov.cruise=1.5 oog.mega.saguaro.Saguaro 1.1.4
+mov.cruise=1.5 frst.Incognito 1.1
+mov.cruise=1.5 cz.libors.Ogi v1

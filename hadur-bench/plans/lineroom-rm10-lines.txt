@@ -1,0 +1,10 @@
+# BENCH-619 pc-room: plan surf (build-ablation.sh cfglist), one robot a line.
+mov.plan=257,mov.plan-margin=0.1 synapse.Geomancy 15
+mov.plan=257,mov.plan-margin=0.1 cf.OldMan.OldManXP 0.1
+mov.plan=257,mov.plan-margin=0.1 strider.Festis 1.2.1
+mov.plan=257,mov.plan-margin=0.1 dans.Cinnamon 1.2
+mov.plan=257,mov.plan-margin=0.1 non.mega.NaN 0.1
+mov.plan=257,mov.plan-margin=0.1 stelo.Mirror 1.1
+mov.plan=257,mov.plan-margin=0.1 mn.micro.perceptual.Mimic 1.0.0
+mov.plan=257,mov.plan-margin=0.1 ntc.Swim 0.9
+mov.plan=257,mov.plan-margin=0.1 nat.Samekh 0.4

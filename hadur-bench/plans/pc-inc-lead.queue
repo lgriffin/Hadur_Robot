@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): with the aim pair and the 0.1 cap master wins 91% of rounds against R5 and ends a won round with 67 energy unspent, yet scores 65 to 67% because R5 deals 935 bullet damage a battle to our 184: our capped shots carry no damage. Lifting the cap alone changes nothing (the normal pick is still about 0.17) and lifting it from a lead of 15 loses 5.7 (rounds lost). Lifting it only from a lead of 50, with a floor of 0.1 + 0.03 a point of lead (1.6 at a lead of 50), spends energy the round can afford. Cloud, 12 seeds from 2517001: lead 50 +7.65 (90% low +4.97) v c and +9.30 (+7.66) v aa, share 72.6 v 64.9; lead 30 +3.93 (+1.03) and +5.58 (+3.91). The rerun on 16 fresh seeds from 2518001 is in the ledger row. A line is banked only if it holds v c and v aa; if both hold, the larger one.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with POW-32 and the aim pair line on the robot):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-inc-lead --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-inc-lead

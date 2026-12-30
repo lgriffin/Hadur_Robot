@@ -48,6 +48,21 @@ class ConfigDuelTest {
         return play(lines, enemies, 0);
     }
 
+    private static Seen playShots(List<String> lines, double shotPower) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        List<BotOrders> orders = new ArrayList<>();
+        core.newRound(0);
+        double energy = 100;
+        for (long t = 1; t <= 300; t++) {
+            if (t == 20 || t == 40 || t == 60) energy -= shotPower; // the enemy's first three shots
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, energy, 8, 0));
+            orders.add(core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events)));
+        }
+        return new Seen(orders.subList(100, orders.size()), core.duel().liveModes(), core.duel().configValues());
+    }
+
     private static Seen play(List<String> lines, int enemies, double enemySpeed) {
         BattleFacts facts = new BattleFacts(800, 600, enemies, List.of(), "", 100, 0, 1);
         HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
@@ -168,6 +183,116 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("GUN-44")
+    @DisplayName("the bait is off unless a config sets it, fires only the least power when set, and the knob keeps its range")
+    void baitIsOffUnlessSet() {
+        Seen plain = play(List.of(), 1, 8);
+        Seen other = play(List.of("config: gun.bait=1 a.Other"), 1, 8);
+        assertEquals(plain.orders(), other.orders(), "a line for another robot changes nothing");
+        assertTrue(plain.mostFired() > 0.1, "the duel's own gun fires over the least power");
+        Seen on = play(List.of("config: gun.bait=1 a.B"), 1, 8);
+        assertEquals(0.1, on.mostFired(), 1e-9, "every bait shot goes at the least power");
+        Seen melee = play(List.of("config: gun.bait=1 a.B"), 2, 8);
+        assertTrue(melee.mostFired() > 0.1, "outside a duel the bait is off");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait=2"), "over the range");
+    }
+
+    @Test
+    @Tag("GUN-44")
+    @DisplayName("the bait drops for the battle once under a quarter of the last 20 bullets are shot down after the first 400 ticks, and after a round with no shielder")
+    void baitDropsWhenNotShotDown() {
+        // Shot down while the shield learns, then every bullet missing from tick 420: the bait holds until then and drops after.
+        double[] most = baitRun(true);
+        assertEquals(0.1, most[0], 1e-9, "the bait fires the least power while its bullets are shot down");
+        assertTrue(most[1] > 0.1, "dropped, the duel's own gun fires over the least power: " + most[1]);
+        // No bullet ever shot down: the first round plays the bait, the next round has dropped it.
+        double[] none = baitRun(false);
+        assertEquals(0.1, none[0], 1e-9, "the first round plays the bait");
+        assertTrue(none[2] > 0.1, "the round after a round with no shielder plays the duel's own gun: " + none[2]);
+    }
+
+    /** Most power fired: [0] round one to tick 400, [1] round one after tick 470, [2] round two. */
+    private static double[] baitRun(boolean shotDown) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 2);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: gun.bait=1 a.B")));
+        double[] most = new double[3];
+        for (int round = 0; round < 2; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 600; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 0, 0));
+                if (round == 0 && t > 30 && t % 2 == 0) {
+                    if (shotDown && t < 420) events.add(new BotEvent.BulletHitBullet(0.1, 400, 300, 0.1));
+                    else events.add(new BotEvent.BulletMissed(0.1));
+                }
+                BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+                if (Double.isNaN(o.firePower())) continue;
+                int slot = round == 1 ? 2 : t <= 400 ? 0 : t > 470 ? 1 : -1;
+                if (slot >= 0) most[slot] = Math.max(most[slot], o.firePower());
+            }
+        }
+        return most;
+    }
+
+    @Test
+    @Tag("GUN-45")
+    @DisplayName("over its floor the bait shoots at the spend power, at or under it the least power, and the knobs keep their ranges")
+    void baitSpendsDownToItsFloor() {
+        String line = "config: gun.bait=1,gun.bait-floor=90,gun.bait-spend=1 a.B";
+        assertEquals(1.0, baitTrace(line, 100)[0][1], 1e-9, "over the floor every bait shot spends");
+        assertEquals(0.1, baitTrace(line, 85)[0][1], 1e-9, "at or under the floor the bait is back at the least power");
+        assertEquals(0.1, baitTrace("config: gun.bait=1 a.B", 100)[0][1], 1e-9, "no floor, no spend");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-floor=90,gun.bait-spend=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-floor=101"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-spend=0.05"), "under the range");
+    }
+
+    @Test
+    @Tag("GUN-46")
+    @DisplayName("dumped spend shots wait out the first round's trial; a quiet spell at the floor lays the next shots off the line; the knobs keep their ranges")
+    void baitDumpsWideAndPokesAfterAQuietSpell() {
+        String spend = "gun.bait=1,gun.bait-floor=90,gun.bait-spend=1";
+        double[][] dumped = baitTrace("config: " + spend + ",gun.bait-dump=1 a.B", 100);
+        assertEquals(0.1, dumped[0][0], 1e-9, "no spend shot in the first round's trial");
+        assertEquals(1.0, dumped[0][1], 1e-9, "spend shots once the trial is over");
+        double[][] plain = baitTrace("config: " + spend + " a.B", 85);
+        double[][] poked = baitTrace("config: " + spend + ",gun.bait-poke=300 a.B", 85);
+        for (int t = 1; t <= 300; t++) {
+            assertEquals(plain[1][t], poked[1][t], 1e-12, "no poke before the quiet spell ends, tick " + t);
+        }
+        boolean moved = false;
+        for (int t = 302; t < 600; t++) moved |= Math.abs(plain[1][t] - poked[1][t]) > 1e-6;
+        assertTrue(moved, "past the quiet spell the gun is laid off the line");
+        assertEquals(0.1, poked[0][1], 1e-9, "pokes go at the least power");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-poke=300,gun.bait-dump=1"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-poke=2001"), "over the range");
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("gun.bait-dump=2"), "over the range");
+    }
+
+    /**
+     * One first round with the bait's bullets all shot down, at a fixed energy: [0][0] most power fired to tick 40,
+     * [0][1] most power fired after tick 60, [1][t] the gun turn ordered at tick t.
+     */
+    private static double[][] baitTrace(String line, double energy) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of(line)));
+        double[][] out = {new double[2], new double[601]};
+        core.newRound(0);
+        for (long t = 1; t <= 600; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 0, 0));
+            if (t > 30 && t % 2 == 0) events.add(new BotEvent.BulletHitBullet(0.1, 400, 300, 0.1));
+            BotOrders o = core.tick(new BotInput(t, 0, 200, 300, 0, 0, energy, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+            out[1][(int) t] = o.gunTurn();
+            if (Double.isNaN(o.firePower())) continue;
+            if (t <= 40) out[0][0] = Math.max(out[0][0], o.firePower());
+            if (t > 60) out[0][1] = Math.max(out[0][1], o.firePower());
+        }
+        return out;
+    }
+
+    @Test
     @Tag("GUN-35")
     @DisplayName("the sampled aim is off unless a config sets it, and the knob keeps its range")
     void sampledAimIsOffUnlessSet() {
@@ -224,6 +349,44 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("POW-33")
+    @DisplayName("the light-opener cap holds only in a round whose first three enemy shots average under 0.6, and only until the lead lifts it")
+    void lightOpenerCapHoldsOnlyAfterALightOpening() {
+        Seen plain = playShots(List.of(), 0.2);
+        assertTrue(plain.mostFired() > 0.2 + 1e-9, "without a line the gun fires past 0.2: " + plain.mostFired());
+        Seen light = playShots(List.of("config: pow.lo-cap=0.2 a.B"), 0.2);
+        assertTrue(light.mostFired() <= 0.2 + 1e-9, "after a light opening the cap holds: " + light.mostFired());
+        Seen heavy = playShots(List.of("config: pow.lo-cap=0.2 a.B"), 1.5);
+        Seen heavyPlain = playShots(List.of(), 1.5);
+        assertEquals(heavyPlain.mostFired(), heavy.mostFired(), 1e-9, "a heavy opening leaves the cap off");
+        Seen lifted = playShots(List.of("config: pow.lo-cap=0.2,pow.lo-lead=0 a.B"), 0.2);
+        assertEquals(plain.mostFired(), lifted.mostFired(), 1e-9, "at the lead the cap is lifted");
+    }
+
+    @Test
+    @Tag("POW-34")
+    @DisplayName("the rich floor is off unless a config sets it, holds while the enemy has the energy, and a cap or melee play as without it")
+    void richFloorHoldsWhileTheEnemyHasEnergy() {
+        Seen plain = play(List.of("config: pow.cap=3 a.B"), 1);
+        Seen same = play(List.of("config: pow.rich-power=2.5 a.Other"), 1);
+        assertEquals(plain.mostFired(), same.mostFired(), 1e-9, "a line for another robot changes nothing");
+        Seen rich = play(List.of("config: pow.rich-power=2.5,pow.rich-energy=50 a.B"), 1);
+        assertTrue(rich.leastFired() >= 2.4 - 1e-9, "every shot at a rich enemy goes at the floor: " + rich.leastFired());
+        Seen poorPlain = playShots(List.of(), 3.0);
+        Seen poor = playShots(List.of("config: pow.rich-power=2.5,pow.rich-energy=100 a.B"), 3.0);
+        assertEquals(poorPlain.mostFired(), poor.mostFired(), 1e-9, "an enemy under the energy leaves the floor off");
+        Seen lo = playShots(List.of("config: pow.lo-cap=0.2,pow.rich-power=2.5 a.B"), 0.2);
+        assertTrue(lo.mostFired() <= 0.2 + 1e-9, "the light-opener cap holds over the floor: " + lo.mostFired());
+        Seen capped = play(List.of("config: pow.cap=0.3,pow.rich-power=2.5 a.B"), 1);
+        assertTrue(capped.mostFired() <= 0.3 + 1e-9, "the cap holds over the floor: " + capped.mostFired());
+        Seen melee = play(List.of("config: pow.rich-power=2.5 a.B"), 2);
+        Seen meleePlain = play(List.of("config: pow.cap=3 a.B"), 2);
+        assertEquals(meleePlain.mostFired(), melee.mostFired(), 1e-9, "a duel rule");
+        assertNotNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.rich-power=1.9,pow.rich-energy=50"));
+        assertNull(hadur117.core.shieldmode.OpponentConfig.parse("pow.rich-power=3.5"), "over the range");
+    }
+
+    @Test
     @Tag("GUN-39")
     @DisplayName("the idle line is off unless a config sets it, raises the idle shot to its power, and the knobs keep their ranges")
     void idleLineIsOffUnlessSet() {
@@ -276,6 +439,97 @@ class ConfigDuelTest {
         Seen plain = play(List.of(), 1);
         Seen learned = play(List.of("config: mov.view-learn=3 a.B"), 1);
         assertEquals(plain.mostFired(), learned.mostFired(), 1e-9, "no hit yet, so every view keeps its own weight");
+    }
+
+    @Test
+    @Tag("VISIT-1")
+    @DisplayName("a visit line gives the view its share against the robot it names, and no line leaves it off")
+    void visitLineReachesTheSurf() {
+        assertEquals(0.0, duelAfter(List.of()).visitShare(), 0.0, "no line: off");
+        assertEquals(0, duelAfter(List.of()).visitCount(), "no line: nothing filed");
+        DuelController on = duelAfter(List.of("config: mov.visit=0.5 a.B"));
+        assertEquals(0.5, on.visitShare(), 0.0);
+        assertTrue(on.visitCount() > 0, "the enemy's waves that passed us are filed, bullet or not");
+        assertEquals(0.0, duelAfter(List.of("config: mov.visit=0.5 c.D")).visitShare(), 0.0, "another robot's line");
+    }
+
+    @Test
+    @Tag("VISIT-2")
+    @DisplayName("a shots-only visit line files no wave while the enemy has not fired")
+    void visitShotsOnlyWaitsForBullets() {
+        DuelController shots = duelAfter(List.of("config: mov.visit=0.5,mov.visit-shots=1 a.B"));
+        assertEquals(0.5, shots.visitShare(), 0.0);
+        assertEquals(0, shots.visitCount(), "the enemy never fired in this round");
+    }
+
+    @Test
+    @Tag("COUNTER-1")
+    @Tag("COUNTER-2")
+    @Tag("COUNTER-3")
+    @Tag("COUNTER-4")
+    @Tag("COUNTER-5")
+    @DisplayName("each counter-movement line reaches the surf against the robot it names, and no line leaves all five off")
+    void counterMoveLinesReachTheSurf() {
+        DuelController plain = duelAfter(List.of());
+        assertFalse(plain.goToAlways());
+        assertEquals(0.0, plain.nearCost(), 0.0);
+        assertEquals(0.0, plain.mix(), 0.0);
+        assertEquals(0.0, plain.gear(), 0.0);
+        assertEquals(0.0, plain.flutter(), 0.0);
+        DuelController on = duelAfter(List.of("config: mov.goto=1,mov.near=0.5,mov.mix=0.3,mov.gear=4,mov.flutter=1 a.B"));
+        assertTrue(on.goToAlways());
+        assertEquals(0.5, on.nearCost(), 0.0);
+        assertEquals(0.3, on.mix(), 0.0);
+        assertEquals(4.0, on.gear(), 0.0);
+        assertEquals(1.0, on.flutter(), 0.0);
+        DuelController other = duelAfter(List.of("config: mov.goto=1,mov.near=0.5,mov.mix=0.3,mov.gear=4 c.D"));
+        assertFalse(other.goToAlways(), "another robot's line");
+        assertEquals(0.0, other.mix(), 0.0);
+        assertEquals(0.0, other.gear(), 0.0);
+        assertEquals(-0.5, duelAfter(List.of("config: mov.goto=1,mov.near=-0.5 a.B")).nearCost(), 0.0, "below 0: the farther end");
+    }
+
+    @Test
+    @Tag("CROWD-1")
+    @DisplayName("an engine line turns the danger crowd on against the robot it names, and no line leaves it off")
+    void engineLineTurnsTheCrowdOn() {
+        assertEquals(-1, duelAfter(List.of()).crowdBullets(), "no line: no crowd");
+        assertEquals(0, duelAfter(List.of("config: mov.engine=1 a.B")).crowdBullets(), "on, and no bullet seen in this round");
+        assertEquals(-1, duelAfter(List.of("config: mov.engine=1 c.D")).crowdBullets(), "another robot's line");
+    }
+
+    @Test
+    @Tag("VISIT-1")
+    @DisplayName("the visit view keeps its crossings from round to round against the robot its line names")
+    void visitViewOutlivesTheRound() {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of("config: mov.visit=0.5 a.B")));
+        int before = 0;
+        for (int round = 0; round < 3; round++) {
+            core.newRound(round);
+            for (long t = 1; t <= 200; t++) {
+                List<BotEvent> events = new ArrayList<>();
+                events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+                core.tick(new BotInput(t, round, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+            }
+            int now = core.duel().visitCount();
+            assertTrue(now > before + 100, "round " + round + ": " + before + " crossings became " + now);
+            assertEquals(0.5, core.duel().visitShare(), 0.0);
+            before = now;
+        }
+    }
+
+    /** The duel after one 300-tick round against {@code a.B}, which stands 400 px east and never fires. */
+    private static DuelController duelAfter(List<String> lines) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        core.newRound(0);
+        for (long t = 1; t <= 300; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+            core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+        }
+        return core.duel();
     }
 
     @Test

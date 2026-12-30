@@ -1,0 +1,40 @@
+# battle: team
+# Team: BREAK on Polylunar's members (TMODE-67, BENCH-513), read on the PC clock and constant.
+# Team thread: team-only, duel and melee untouched (TMODE-67 acts in the team movement pull only, in Polylunar's table entries).
+#   aa      master, BREAK on in Polylunar's five entries
+#   bb      its A/A copy
+#   nb      BREAK taken out (tmnobreak): the baseline both arms are paired against
+# Screen: aa and bb against nb on Polylunar, 24 fresh seeds from 4340000, 12 rounds. aa beats nb when its paired share
+#   difference has its 95% low end above zero, and bb (aa's copy) reads level with aa.
+# Why it should win: against Polylunar we win most rounds (survival 86%) but take 61-64% of the score, because its
+#   guns pile onto fewer of our members (members with an enemy inside 200 px: theirs 56%, ours 36%). A member with two
+#   enemies inside 250 px stepping 220 px away from them, instead of closing on a teammate, read on the cloud team
+#   bench (24 fresh seeds, 1200x1200, constant 3272413) +3.8 +- 1.7 share points v master and +4.0 +- 1.8 v master's A/A
+#   copy. The first 12-seed read had been +3.5 +- 4.0, so the 24 were a different seed block. This card reads it again
+#   on the PC's constant and clock before anyone counts it.
+# Size: 2 x 24 battles plus nb's 24 paired: about 70 battles, about 10 minutes at the team rate. It resumes where it stopped.
+# Stop rules on every battle step (halt; every battle fought is kept and a rerun resumes): 10 failed battles, no
+# battle in 30 minutes, or 60+ skipped turns a battle over the last 200.
+# The team thread reads claude/pc-team-break-results.
+#   ./queue.sh run pc-team-break        (or  .\queue.ps1 run pc-team-break)
+# Run it from master (one bench queue at a time, RoboRumble workers at 0):
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+tbprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && for a in aa bb nb; do rm -f bisect/hadur117.HadurTeam_"$V"$a.jar; done && rm -f ${OUT}/team-break-aa.md ${OUT}/team-break-bb.md && mkdir -p work && rm -rf work/team-break-"$V"-* && rm -f work/team-break-*.args && ./fetch-opponents.sh --set plans/team-break-set.txt && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh tmnobreak && for a in aa bb; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" plans/team-break-screen.args > work/team-break-$a.args || exit 1; done && for a in aa bb nb; do test -f bisect/hadur117.HadurTeam_"$V"$a.jar || exit 1; done && mvn -q compile
+tbaa | rm -f ${OUT}/team-break-aa.md; mvn -q exec:java "-Dexec.args=@work/team-break-aa.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-break-aa.md
+  after: tbprep
+  watch: battles=48
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tbbb | rm -f ${OUT}/team-break-bb.md; mvn -q exec:java "-Dexec.args=@work/team-break-bb.args"; r=$?; test $r -le 1 && test -s ${OUT}/team-break-bb.md
+  after: tbaa
+  watch: battles=48
+  stop: fails 10
+  stop: stall 30m
+  stop: skips 60 over 200
+tbpr | test -s ${OUT}/team-break-aa.md && test -s ${OUT}/team-break-bb.md && bash tools/open_results_pr.sh claude/pc-team-break-results "Team: BREAK on Polylunar (TMODE-67)" $(ls ${OUT}/team-break-*.md 2>/dev/null | grep -v smoke)
+  after: tbbb

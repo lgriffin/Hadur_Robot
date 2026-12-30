@@ -1,0 +1,21 @@
+# shield-listed robots with the largest gap beyond 2 standard errors in the 27 Dec gap table (top 20)
+cx.CigaretBH 1.03 | shield | cx.CigaretBH_1.03.jar
+cx.mini.Cigaret 1.31 | shield | cx.mini.Cigaret_1.31.jar
+cx.Princess 1.0 | shield | cx.Princess_1.0.jar
+pez.mako.Mako 1.5 | shield | pez.mako.Mako_1.5.jar
+CharlieN.Omega.Omega 1.03 | shield | CharlieN.Omega.Omega_1.03.jar
+ers.nano.meroka.Meroka 1.8a | shield | ers.nano.meroka.Meroka_1.8a.jar
+ds.OoV4 0.3b | shield | ds.OoV4_0.3b.jar
+intruder.PrairieWolf 2.61 | shield | intruder.PrairieWolf_2.61.jar
+fnc.bandit2002.Bandit2002 4.0.2 | shield | fnc.bandit2002.Bandit2002_4.0.2.jar
+wcsv.mega.PowerHouse2 0.2 | shield | wcsv.mega.PowerHouse2_0.2.jar
+bvh.fnr.Fenrir 0.36l | shield | bvh.fnr.Fenrir_0.36l.jar
+kawigi.f.FhqwhgadsMicro 1.0 | shield | kawigi.f.FhqwhgadsMicro_1.0.jar
+djc.Aardvark 0.3.6 | shield | djc.Aardvark_0.3.6.jar
+starpkg.StarViewerZ 1.26 | shield | starpkg.StarViewerZ_1.26.jar
+oog.micro.Claudius 1.11 | shield | oog.micro.Claudius_1.11.jar
+pez.gloom.GloomyDark 0.9.2 | shield | pez.gloom.GloomyDark_0.9.2.jar
+simonton.beta.LifelongObsession 0.5.1 | shield | simonton.beta.LifelongObsession_0.5.1.jar
+voidious.micro.Jen 1.11 | shield | voidious.micro.Jen_1.11.jar
+tango.Recrimpo 2.51 | shield | tango.Recrimpo_2.51.jar
+rz.GlowBlowMelee 1.4 | shield | rz.GlowBlowMelee_1.4.jar

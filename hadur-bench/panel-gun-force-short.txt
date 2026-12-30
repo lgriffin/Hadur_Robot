@@ -1,0 +1,3 @@
+# pc-gun-force-short (BENCH-652): robots that play one forced duel gun (GUN-59 `gun.force`), `name version | gun-force-N | jar`, N = 1 main, 2 anti-surfer, 3 hybrid. Add a robot by adding a row (the queue reads the count, tools/gun_cfg.py writes the lines, fetch-opponents.sh fetches the jar). A row belongs here only after another run played that gun on it and it gained.
+legrande.Grande 1.8 | gun-force-3 | legrande.Grande_1.8.jar
+kms.Royal 0.15M | gun-force-3 | kms.Royal_0.15M.jar

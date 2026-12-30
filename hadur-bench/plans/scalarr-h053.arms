@@ -1,0 +1,3 @@
+# ScalarR 0.005h.053-noshield, pinned baseline: c master, aa its A/A copy. The pin is on the run line, not in this file: --cpu-constant 3272413 --parallel 1 --seeds 12 --seed-base 4334001 (bench-top20.sh reads it from the command line).
+c | hadur117.Hadur 3.27.3sc | bisect/hadur117.Hadur_3.27.3sc.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar

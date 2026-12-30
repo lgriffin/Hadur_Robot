@@ -22,9 +22,23 @@
 #   tmnoconcord (team only) TMODE-34 off: CONCORD on no team, as before it shipped. Suffix ncn.
 #   mhard  MGUN-29: off a team with 7+ opponents alive and 50+ energy, non-finisher shots fire 3 with no
 #          lead cap. Off on master. Suffix hd.
+#   mfloor3 / mfloor3l MGUN-50: off a team with exactly two opponents alive, a non-finisher shot is raised to power 1.5 / 1.0
+#          (capped by the kill power and a sixth of own energy; 20+ energy). Off on master. Suffix fa / fb.
 #   mswing MEND-7: the melee final duel's energy race plays for 150 (a melee last duel's prize), not 80. Off on master. Suffix mz.
 #   msmooth MGUN-30: off a team with 2+ opponents, power 1300 / closest robot's distance (max 3), capped by
 #          own energy / 6, / 15 beyond 325 px, and the strongest opponent's energy. Off on master. Suffix smp.
+#   mcrowd MGUN-31: off a team, crowd attributes (nearest robot, walls along the motion, acceleration,
+#          crowd size and centre) join the melee gun's situations. On on master since pc-melee-on (no-op there). Suffix mc.
+#   mtdmg  MGUN-32: off a team, each opponent's solutions weigh the damage of the power it would be shot at
+#          times sqrt(100/distance), in place of 1/distance, energy lean and boosts. On on master since pc-melee-on (no-op there). Suffix dw.
+#   mwall  MGUN-34: off a team, melee gun solutions whose played-forward path leaves the field get no
+#          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
+#   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
+#          and 12 ticks back join the melee gun's situations. Off on master. Suffix sq.
+#   mflat  MGUN-40: the melee gun's neighbour search runs over a flat list of the situations in place of
+#          the k-d tree: the same neighbours at a cost that does not grow late in a battle. Off on master. Suffix fx.
+#   msweep MRADAR-4: with 4+ opponents the radar turns to the opponent scanned longest ago in place of the
+#          spin, spinning while that scan is over 10 ticks old. Off on master. Suffix rsw.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
 #          likely target, as wide as the escape angle). Off on master. Suffix ml.
 #   mtwolegd MMOVE-36: mtwoleg with the chosen second leg driven once the first is reached. Off on master. Suffix tj.
@@ -205,6 +219,23 @@
 #         the build before FITTED shipped (FORCE_FITTED). Suffix nfi.
 #   tmnomomentum (team only) TMODE-49 off: each candidate's drive starts from a standstill pointed at it, the
 #         build before MOMENTUM shipped (FORCE_MOMENTUM, and Mode.MOMENTUM off every shipped entry). Suffix nmo.
+#   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
+#         config line (the table's power and gun lines). Off on master. Suffix en.
+#   tmtightds (team only) BENCH-576: the tight pack against DiamondStealers' member classes (table entries). Suffix td.
+#   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
+#   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.
+#   tmopenpow (team only) TMODE-80: AlephTeam, CombatTeam and ShadowTeam get a fire-power floor of 2.3 for the first 300 ticks (OPEN_POWER_ON). Suffix op.
+#   tmopenaleph (team only) TMODE-80: the same floor on AlephTeam alone (OPEN_POWER_ALEPH_ON). Suffix oa.
+#   tmpoolgf (team only) TMODE-81: OgiTeam's table entry gets the pooled guess-factor gun (POOL_GF_ON; on in master now, so a no-op there). Suffix pg.
+#   tmnopoolgf (team only) TMODE-81 off: OgiTeam's table entry without the pooled guess-factor gun. Suffix np.
+#   tmpause (team only) TMODE-82: OgiTeam's table entry gets a pause pulse, the drive held to 2 px a tick for 6 of every 16 ticks (PAUSE_ON). Suffix pz.
+#   tmheavy (team only) TMODE-85: the five leading teams' dodge weighs wave damage 6 against its risk scale, not 3 (HEAVY_ON). Suffix hv.
+#   tmslow (team only) TMODE-83: OgiTeam's dodge also prices each candidate drive at 2 px a tick, its wave damage at 0.7, and drives slowly when that scores lowest (SLOW_ON). Suffix sl.
+#   tmcalib (team only) TMODE-76: the calibrated shot profile in the team dodge against the six learner teams' member classes. Suffix ca.
+#   tmform (team only) BENCH-561: DODGE in the table entries of NightmareTeam's droid and of ImpactTeam, and fitted aims
+#         (TMODE-50) for the member classes of NightmareTeam, ImpactTeam, TeamDeathTeam and ConceptATeam. Suffix fm.
+#   tmprof (team only) TMODE-75: the team dodge writes one PR record (fire tick, shooter, power, the headings and shares it priced)
+#         for every shot it profiles, for the hit forensics read. Changes no play. Suffix pr.
 #   tmnolast (team only) TMODE-47 off: with one enemy left each member hands over to the duel,
 #         the build before LAST shipped (FORCE_LAST, and Mode.LAST off every shipped entry). Suffix nla.
 #   tmnoclose (team only) TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE
@@ -255,6 +286,7 @@
 #   sdmg400  SHIELD-11's battle exit after 400 enemy bullet damage, not 150 (gap-to-2nd shield read:
 #         listed robots leak ~150 by mid-battle, then the surf takes 3-5x more). Suffix s4.
 #   sdmgoff  SHIELD-11's damage exit never fires (the silent exit and the budget stay). Suffix s0.
+#   cfgdrop    the robots named in the file $CONFIG_DROP (one per line) lose every config line of ShieldTableData.configs(); other tables stay. Suffix cfd, or $CONFIG_SUFFIX.
 #   slistdrop  the robots named in the file $SHIELD_DROP (one per line, or a pick TSV) leave the shield
 #         list, so Hadur surfs them (the gap-to-2nd re-pick, docs/bench/gap-to-2nd.md). Suffix md.
 #   slistadd  the robots named in the file $SHIELD_ADD (one per line, or a pick TSV) join the shield
@@ -310,6 +342,8 @@
 #   dplist the lines in $DIST_PIN ("px name") pin DIST-4's per-opponent duel distance. Suffix dn (dp is sdplanlist's), or $DIST_PIN_SUFFIX.
 #   hplist the lines in $HARD_PIN ("px name") become MOVE-79 hard distance pins. Suffix hp, or $HARD_PIN_SUFFIX.
 #   cslist the robots named in $CONTACT_SLIDE get MOVE-78: in contact, slide out sideways before the ram escape drives. Suffix ct (sl is slearn's), or $CONTACT_SLIDE_SUFFIX.
+#   bank    CROWD-7, bench only: the bank lines in $CROWD_BANK replace CrowdBank's own lines (the danger crowd then runs that bank where a
+#         config line sets mov.engine=1). Suffix bk, or $BANK_SUFFIX. With cfglist: ./build-ablation.sh cfglist,bank
 #   cfglist the lines in $CONFIG ("key=value,key=value name") become CONF-1 config lines (ShieldTableData.configs()): one
 #         opponent's values for any knobs of core/shieldmode/Knob.java (power, movement, gun, shield mode, radar), laid
 #         over its other lines. Suffix cfg, or $CONFIG_SUFFIX (one suffix an arm, so a card builds several).
@@ -352,6 +386,8 @@
 #   rfanlist the robots named in $RAM_FAN get RAM-17, the rammer escape dodging their linear/circular aims as +-4 deg fans at RAM-14's weight. Suffix rfn.
 #   rplist the robots named in $RACE_POWER get the energy race's power pick (POW-17,
 #         ShieldTableData.racePowers()). Suffix rp, or $RACE_POWER_SUFFIX.
+#   turnlog BENCH-617: the robot logs each long turn's wall time and running totals. Suffix tl.
+#   sidle  SHIELD-66 for every shield opponent: no attack-aim search while the shield holds its attack. Suffix si.
 #   snull  all five at once: Nullstride-style design.
 #   strim (3.13) the 22 listed robots that 3.13 lost to in both plan90-gate runs come off the shield
 #         list, so they are fought in normal mode: does the shield still pay against them
@@ -376,6 +412,19 @@ repo="$(git -C "$here" rev-parse --show-toplevel)"
 work="$(mktemp -d)"
 trap 'git -C "$repo" worktree remove --force "$work/src" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 git -C "$repo" worktree add --detach "$work/src" "$ref" >/dev/null
+# The jar is built from REF's commit, not from the working tree: code that is not committed is not in the jar,
+# and a config key the committed code does not know is dropped with its whole line. Refuse the first rather
+# than build a jar that silently lacks the change (ALLOW_DIRTY=1 to build the commit anyway).
+if [[ "$ref" == HEAD && "${ALLOW_DIRTY:-}" != 1 ]]; then
+    # Source and build files only: results, notes and the bench's own work folders do not enter the jar.
+    # Untracked files count (a new source file is not in the commit either); no pipe, so pipefail cannot trip on it.
+    dirty="$(git -C "$repo" status --porcelain --untracked-files=normal -- pom.xml hadur-core hadur-robot hadur-bench/pom.xml hadur-bench/src hadur-bench/build-ablation.sh)"
+    if [[ -n "$dirty" ]]; then
+        echo "uncommitted changes would not be in the jar (commit them, or ALLOW_DIRTY=1):" >&2
+        printf '%s\n' "$dirty" | sed -n '1,5p' >&2
+        exit 2
+    fi
+fi
 src="$work/src"
 # The robot's package: hadur117 since the 2026-10-27 rename, hadur2 in a --ref from before it.
 pkg=hadur117
@@ -656,6 +705,19 @@ for a in "${list[@]}"; do
             if [[ "$a" == tpow ]]; then raise="3.0"; version="${version}tw"; else raise="power + 1.0"; version="${version}tb"; fi
             edit "$fgun" "if (power <= 0) continue;" \
                 "if (power <= 0) continue; if (teamPower && energy >= 30) power = Math.min(Math.min(3.0, $raise), MeleeEnergyPolicy.killPower(e.energy));"
+            ;;
+        grecallaim)
+            # NG-2: the learned recall density blended into the main and anti-surfer aim in a duel.
+            version="${version}ra"
+            edit "$src/hadur-core/src/main/java/$pkg/core/gun/GunController.java" \
+                "public static final boolean RECALL_AIM = false;" "public static final boolean RECALL_AIM = true;"
+            ;;
+        gsincein)
+            # GUN-50: our real shots since our last hit as a thirteenth anti-surfer attribute.
+            version="${version}hx"
+            edit "$src/hadur-core/src/main/java/$pkg/core/gun/AntiSurferFormula.java" \
+                "public static final boolean SINCE_HIT_INPUT = false;" \
+                "public static final boolean SINCE_HIT_INPUT = true;"
             ;;
         gtol)
             version="${version}gt"
@@ -949,6 +1011,22 @@ for n in names:
     s=s.replace(found[0],"")
 open(p,"w").write(s)' "$listdata" "$SHIELD_DROP" || exit 2
             version="${version}md" ;;
+        cfgdrop)
+            # Old-lines audit: every config line (ShieldTableData.configs()) of the robots named one per line in
+            # $CONFIG_DROP is removed, so the robot plays as if it had no line. Other tables are left alone.
+            [[ -n "${CONFIG_DROP:-}" && -f "$CONFIG_DROP" ]] || { echo "cfgdrop needs CONFIG_DROP=<file>" >&2; exit 2; }
+            python3 -c 'import sys,re
+p,f=sys.argv[1:]
+names=[l.split("\t")[0].strip() for l in open(f) if l.strip() and not l.startswith("#")]
+s=open(p).read()
+a=s.index("static String[] configs()"); b=s.index("        };", a)
+body=s[a:b]
+for n in names:
+    pat=re.compile(r"^            \"[^\" ]+ %s\",[^\n]*\n" % re.escape(n), re.M)
+    if not pat.search(body): sys.exit("cfgdrop: %s has no config line" % n)
+    body=pat.sub("", body)
+open(p,"w").write(s[:a]+body+s[b:])' "$tabledata" "$CONFIG_DROP" || exit 2
+            version="${version}${CONFIG_SUFFIX:-cfd}" ;;
         slistadd)
             # Mode table v1 (docs/plan-shield-quality.md): the robots named one per line in the file
             # $SHIELD_ADD (a pick TSV's first column; blank lines and # lines skipped) join the shield list.
@@ -1045,6 +1123,22 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(out)), 
             elif [[ "$a" == orlist ]]; then file="${STEADY_ORBIT:-}"; method="steadyOrbits"; version="${version}or"
             else file="${STOP_GO2:-}"; method="stopGoShifts"; version="${version}wm"; fi
             [[ -n "$file" && -f "$file" ]] || { echo "$a needs SHIELD_MOVE / SHIELD_AIM / SHOT_DODGE / STOP_GO / STOP_GO2 / HEAT_JIT / GUN_STACK / SHIELD_EXIT4 / SHIELD_EXIT0 / SHIELD_STILL / SURF_KEY / FLAT_ON / MIMIC_ON / FULL_OFF / X5_POWER / RACE_POWER / MIRROR_OFF / VEL_JITTER / SPEED_BAND / DIST_PIN / HARD_PIN / FIRE_GAP / STATIC_GF / CONTACT_SLIDE / RAM_HEAVY / RAM_FAN / RAM_BEND / PM_MIMIC / PM_MEGAS / AIM_WEIGHT / COPY_LIST / SHIELD_TINY / SHIELD_BAIL / SHIELD_STEP / SHIELD_FIRE / RAM_WAIT / STEADY_ORBIT / CONFIG=<file>" >&2; exit 2; }
+            # Every key of every line must be a Knob of the committed code, or the line would be ignored.
+            [[ "$a" != cfglist ]] || python3 - "$file" "$src/hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java" <<'PYEOF' || exit 2
+import re,sys
+known=set(re.findall(r'^\s*[A-Z][A-Z0-9_]*\(\s*"([^"]+)"', open(sys.argv[2]).read(), re.M))
+bad=[]
+for l in open(sys.argv[1]):
+    l=l.split("\t")[0].strip()
+    if not l or l.startswith("#"): continue
+    head=l.split(None,1)[0]
+    for kv in head.split(","):
+        k,eq,v=kv.partition("=")
+        if not eq or not v or k not in known: bad.append((k or kv or "(empty)",l))
+if bad:
+    sys.stderr.write("cfglist: keys the committed code does not know (the line would be dropped): %s\n" % ", ".join(sorted({k for k,_ in bad})))
+    sys.exit(1)
+PYEOF
             add="$(python3 -c 'import sys,json
 lines=[l.split("\t")[0].strip() for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
 print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines)), end="")' "$file")"
@@ -1080,6 +1174,15 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$design" 'public static final ShieldDesign SHIPPED = parse("' \
                 "public static final ShieldDesign SHIPPED = parse(\"$flag,"
             version="${version}${suffix}" ;;
+        turnlog)
+            # BENCH-617: the robot writes each long turn's wall time (TURNT) and running totals (TURNS). Suffix tl.
+            edit "$robot" "static final boolean TURN_LOG = false;" "static final boolean TURN_LOG = true;"
+            version="${version}tl" ;;
+        sidle)
+            # SHIELD-66 on for every shield opponent with no shd.idle-aim line: no attack-aim search while the
+            # shield holds its attack. Suffix si.
+            edit "$shieldmode" "public static final boolean IDLE_AIM_OFF = false;" "public static final boolean IDLE_AIM_OFF = true;"
+            version="${version}si" ;;
         g24)
             # Melee Stage 2 (docs/plan-melee-top5.md): Ogi's 24 situations an opponent off a team,
             # not MGUN-7's 12. A team keeps its own K. Suffix g4.
@@ -1125,6 +1228,44 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
                 "public static final boolean OPENING_HARD = false;" "public static final boolean OPENING_HARD = true;"
             version="${version}hd" ;;
+        mendwall)
+            # MEND-17 (docs/requirements/melee.md): the melee final duel's wall smoothing reaches 220 px, not the duel's
+            # 160, so the duel stays off the walls. Off a team, after the hand-off only. Off on master (0).
+            # Duel and team fixtures bit for bit. Suffix wd.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final double MEND_WALL_STICK = 0.0;" "public static final double MEND_WALL_STICK = 220.0;"
+            version="${version}wd" ;;
+        mendk)
+            # MEND-18 (docs/requirements/melee.md): the melee final duel's gun averages over 200 neighbours, not its own.
+            # Off a team, after the hand-off only. Off on master (0). Suffix wk.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_K = 0;" "public static final int MEND_GUN_K = 200;"
+            version="${version}wk" ;;
+        mendd)
+            # MEND-18: the melee final duel's gun needs 20 points before it aims by its data. Suffix wm.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final int MEND_GUN_DATA_MIN = 0;" "public static final int MEND_GUN_DATA_MIN = 20;"
+            version="${version}wm" ;;
+        mfloor3|mfloor3l)
+            # MGUN-50 (docs/requirements/melee.md): off a team with exactly two opponents alive, a non-finisher
+            # shot is raised to power 1.5 (mfloor3) or 1.0 (mfloor3l), capped by what kills the target and a
+            # sixth of own energy, with 20+ own energy. Off on master. Duel and team fixtures bit for bit.
+            # Suffix fa (1.5) or fb (1.0).
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
+                "public static final boolean TWO_LEFT_FLOOR = false;" "public static final boolean TWO_LEFT_FLOOR = true;"
+            if [ "$a" = "mfloor3l" ]; then
+                edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeEnergyPolicy.java" \
+                    "static final double TWO_LEFT_POWER = 1.5;" "static final double TWO_LEFT_POWER = 1.0;"
+                version="${version}fb"
+            else
+                version="${version}fa"
+            fi ;;
+        raceauto)
+            # POW-35 (docs/requirements/duel.md): in a 1v1 the energy race of POW-17 starts by itself from round 3, once
+            # 40 of our shots have resolved and fewer than 1 in 8 hit. Off on master. Suffix rg.
+            edit "$src/hadur-core/src/main/java/$pkg/core/duel/DuelController.java" \
+                "public static final boolean AUTO_RACE = false;" "public static final boolean AUTO_RACE = true;"
+            version="${version}rg" ;;
         mswing)
             # MEND-7 (docs/requirements/melee.md): the melee final duel's energy race plays for 150, a melee
             # round's last duel, not 1v1's 80. Off a team, after the hand-off only. Off on master (80).
@@ -1146,6 +1287,172 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean LINE_UP = false;" "public static final boolean LINE_UP = true;"
             version="${version}ln" ;;
+        mclose)
+            # Melee closest-robot factor 4 in place of 2 (MMOVE-37 ledger row, nearest-shooter read): a candidate
+            # where Hadur would be an opponent's nearest robot pays double what master charges. The constant is
+            # shared with the team's closest-robot risk, so a team fixture is NOT unchanged: use this arm on
+            # melee benches only. Duel fixtures bit for bit. Suffix cq.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double CLOSEST_FACTOR = 2.0;" "static final double CLOSEST_FACTOR = 4.0;"
+            version="${version}cq" ;;
+        mlpath)
+            # MMOVE-38 time-resolved lane price: off a team with three or more opponents, a reranked destination's
+            # drive is checked against lane shots fired on each of six ticks (0-25) of the next 30; the expected
+            # hits join its wave damage. Duel and team fixtures bit for bit. Suffix lp.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
+            version="${version}lp" ;;
+        mwallpts)
+            # MMOVE-72: off a team with three or more opponents alive, up to two points 50 px off the nearest wall (straight
+            # out and 150 px along it either way, when the wall is within 350 px and no opponent within 250 px of the
+            # point) join the destinations driven. Duel and team fixtures bit for bit. Suffix wpt.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_POINTS = false;" "public static final boolean WALL_POINTS = true;"
+            version="${version}wpt" ;;
+        mwallpts2)
+            # MMOVE-72 with the gated wall cut (MMOVE-71 at 60% within 250 px): the wall points join the destinations and
+            # their enemy risk is cut while no opponent is near. Suffix wpq.
+            for k in "WALL_POINTS" "WALL_GATE"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wpq" ;;
+        mwallgate)
+            # MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut by up
+            # to 20% near a wall while no opponent stands within 250 px of it (all of it from 500 px). Duel and team
+            # fixtures bit for bit. Suffix wg.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
+            version="${version}wg" ;;
+        mwallgate2)
+            # MMOVE-71 stronger: the cut up to 60% within 250 px of a wall (the 20% / 150 px arm left the wall distance
+            # where it was). Duel and team fixtures bit for bit. Suffix wh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean WALL_GATE = false;" "public static final boolean WALL_GATE = true;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_K = 0.2;" "static final double WALL_GATE_K = 0.6;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_GATE_EDGE = 150;" "static final double WALL_GATE_EDGE = 250;"
+            version="${version}wh" ;;
+        mmomentum)
+            # MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+            # flies (heading, velocity, turn rate, brake, the 4 px a tick turn cap), in place of a straight drive from a
+            # standstill. Duel and team fixtures bit for bit. Suffix mo.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean MOMENTUM_SOLO = false;" "public static final boolean MOMENTUM_SOLO = true;"
+            version="${version}mo" ;;
+        mkeep)
+            # MMOVE-69: off a team with three or four opponents alive, a destination within 450 px of an opponent pays
+            # a pull scaled by that opponent's gun readiness (from the tracker's own last fire event) and energy. Duel and team fixtures bit for bit. Suffix kq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean KEEP_APART = false;" "public static final boolean KEEP_APART = true;"
+            version="${version}kq" ;;
+        mbehind)
+            # MMOVE-68: off a team with three or more opponents, up to two points just behind another opponent as
+            # seen from the nearest one join the reranked destinations. Duel and team fixtures bit for bit. Suffix bh.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean BEHIND = false;" "public static final boolean BEHIND = true;"
+            version="${version}bh" ;;
+        mlpool)
+            # MMOVE-40: the lane price (mlpath) over a spread rerank set: the reranked destinations are at least 0.6 rad
+            # apart in bearing from Hadur where the pool allows. Duel and team fixtures bit for bit. Suffix lq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_POOL = false;" "public static final boolean LANE_POOL = true;"
+            version="${version}lq" ;;
+        mlready)
+            # MMOVE-39: the time-resolved lane price (mlpath) with each shooter's shots timed from its last seen shot
+            # and its gun cooling, in place of six uniform fire ticks. Duel and team fixtures bit for bit. Suffix lr.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_PATH = false;" "public static final boolean LANE_PATH = true;"
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_PATH_READY = false;" "public static final boolean LANE_PATH_READY = true;"
+            version="${version}lr" ;;
+        mlpoolk)
+            # MMOVE-41: the spread lane price (mlpool) with the wave score's damage weight 4.5 in place of 3. Duel and
+            # team fixtures bit for bit. Suffix lk.
+            for k in "LANE_PATH" "LANE_POOL"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_POOL_K = false;" "public static final boolean LANE_POOL_K = true;"
+            version="${version}lk" ;;
+        mltimed)
+            # MMOVE-42: the spread lane price (mlpool) with each destination also priced held back 10 ticks; a held drive
+            # that scores least stays put this tick. Duel and team fixtures bit for bit. Suffix lt.
+            for k in "LANE_PATH" "LANE_POOL"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_TIMED = false;" "public static final boolean LANE_TIMED = true;"
+            version="${version}lt" ;;
+        mlside)
+            # MMOVE-43: the timed route price (mltimed) with the held drive sliding 80 px to the cheaper side of the line to
+            # its destination in place of standing still. Duel and team fixtures bit for bit. Suffix ls.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_SIDE = false;" "public static final boolean LANE_SIDE = true;"
+            version="${version}ls" ;;
+        mlfar)
+            # MMOVE-44: the timed route price (mltimed) priced only while every opponent is 350 px or more away. Duel and
+            # team fixtures bit for bit. Suffix lf.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_FAR = false;" "public static final boolean LANE_FAR = true;"
+            version="${version}lf" ;;
+        mlfar5)
+            # The far-only timed route price (mlfar) with the held drive 5 ticks in place of 10. A build-script edit of
+            # TIMED_HOLD only. Duel and team fixtures bit for bit. Suffix l5.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED" "LANE_FAR"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final int TIMED_HOLD = 10;" "static final int TIMED_HOLD = 5;"
+            version="${version}l5" ;;
+        mllift)
+            # MMOVE-45: the timed route price (mltimed) priced only while no recent shot is in flight at Hadur (Hadur is
+            # the shooter's nearest, or the shot is within 0.25 rad of the line to Hadur). Duel and team fixtures bit for
+            # bit. Suffix ll.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_LIFT = false;" "public static final boolean LANE_LIFT = true;"
+            version="${version}ll" ;;
+        mlholdk)
+            # MMOVE-46: the far-only timed route price (mlfar) with the aimed fire a still target draws added to the held
+            # drive's price. Duel and team fixtures bit for bit. Suffix lh.
+            for k in "LANE_PATH" "LANE_POOL" "LANE_TIMED" "LANE_FAR"; do
+                edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                    "public static final boolean $k = false;" "public static final boolean $k = true;"
+            done
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "public static final boolean LANE_HOLDK = false;" "public static final boolean LANE_HOLDK = true;"
+            version="${version}lh" ;;
+        mperim)
+            # Melee perimeter pull (nearest-robot read): the centre term 0.25 -> 0.75 and the wall term 0.3 -> 0.15, so
+            # the destination choice sits nearer the walls and away from the middle. The constants are shared with the
+            # team's risk, so a team fixture is NOT unchanged: melee benches only. Duel fixtures bit for bit. Suffix pe.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double CENTRE_K = 0.25;" "static final double CENTRE_K = 0.75;"
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
+                "static final double WALL_K = 0.3;" "static final double WALL_K = 0.15;"
+            version="${version}pe" ;;
         mtwoleg)
             # MMOVE-34 (docs/requirements/melee.md): off a team, each reranked destination's wave damage is
             # the least over stopping there or a second leg of 140 px, 50 ticks in all. Duel and team fixtures
@@ -1183,6 +1490,36 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MinimumRiskMovement.java" \
                 "public static final boolean FIRE_LANES = false;" "public static final boolean FIRE_LANES = true;"
             version="${version}ml" ;;
+        mseq)
+            # MGUN-35 the opponent's recent speed and turn sequence in the melee gun's situations, off a team. Suffix sq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+                "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
+            version="${version}sq" ;;
+        mflat)
+            # MGUN-40 flat neighbour search in the melee gun. Suffix fx.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+                "public static final boolean FLAT_SEARCH = false;" "public static final boolean FLAT_SEARCH = true;"
+            version="${version}fx" ;;
+        msweep)
+            # MRADAR-4 oldest-scan radar at any crowd size (spin while the stalest is over 10 ticks). Suffix rsw.
+            edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeRadar.java" \
+                "public static final boolean SWEEP_ALL = false;" "public static final boolean SWEEP_ALL = true;"
+            version="${version}rsw" ;;
+        mwall)
+            # MGUN-34 wall-crossing paths dropped in the melee gun, off a team. Suffix wq.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+                "public static final boolean WALL_PATHS = false;" "public static final boolean WALL_PATHS = true;"
+            version="${version}wq" ;;
+        mtdmg)
+            # MGUN-32 damage-and-range target weight in the melee gun, off a team. Suffix dw.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/FieldGun.java" \
+                "public static final boolean DAMAGE_TARGETS = false;" "public static final boolean DAMAGE_TARGETS = true;"
+            version="${version}dw" ;;
+        mcrowd)
+            # MGUN-31 crowd attributes in the melee gun's situations, off a team. Suffix mc.
+            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
+                "public static final boolean CROWD_AIM = false;" "public static final boolean CROWD_AIM = true;"
+            version="${version}mc" ;;
         msurf)
             # The melee surfer (MMOVE-15), off a team only; duel and team fixtures bit for bit. It ships
             # on from 3.21, so on master msurf builds the robot as it is.
@@ -1220,6 +1557,91 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$modes" "public static final boolean FORCE_CLOSE = false;" "public static final boolean FORCE_CLOSE = true;"
             sed -i -E '/^        t\.put\(/{/Mode\.CLOSE/!s/\)\);$/, Mode.CLOSE));/}' "$modes"
             fi
+            ;;
+        tmgang)
+            # TMODE-3 on the two teams that gang us (exposure read, 22 Dec): GANG joins the table entries of NightmareTeam (Nightmare
+            # and the NigitmareDroid spelling its droid carries) and Polylunar, and the help pull is taken before HUNT's place while this
+            # member or a teammate has GANG_SIZE enemies inside GANG_RANGE (the pull otherwise returns HUNT's place first and GANG never
+            # plays). Suffix gg.
+            version="${version}gg"
+            sed -i -E '/^        t\.put\("(ustimaw\.(Nightmare|Nigitmare)|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            edit "$trisk" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {" "if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY && !(modes.contains(TeamModes.Mode.GANG) && (enemiesNear(me, enemies, now) >= GANG_SIZE || mates.stream().anyMatch(m -> enemiesNear(m.at(now), enemies, now) >= GANG_SIZE)))) {"
+            ;;
+        tmbreak)
+            # Break off (22 Dec, ledger C11 after tmgang lost): a member with GANG_SIZE enemies inside GANG_RANGE steps away from them (220 px
+            # from their centre, kept 60 px inside the walls) instead of closing on a mate, so friendly fire does not rise as it did when
+            # GANG pulled members together. Table entries of Nightmare, its droid and Polylunar get GANG so the branch plays. Suffix bk.
+            version="${version}bk"
+            sed -i -E '/^        t\.put\("(ustimaw\.(Nightmare|Nigitmare)|ags\.polylunar\.)/{/Mode\.GANG/!s/of\(Mode\./of(Mode.GANG, Mode./}' "$modes"
+            edit "$trisk" "        if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {" "        if (modes.contains(TeamModes.Mode.GANG) && enemiesNear(me, enemies, now) >= GANG_SIZE) {
+            double cx = 0, cy = 0; int k = 0;
+            for (EnemyInfo e : enemies) {
+                if (e.age(now) < CAP_MAX_AGE && e.location.distance(me) <= GANG_RANGE) { cx += e.location.x; cy += e.location.y; k++; }
+            }
+            cx /= k; cy /= k;
+            double d = Math.max(1, Math.hypot(me.x - cx, me.y - cy));
+            double bx = Math.max(60, Math.min(1140, me.x + (me.x - cx) / d * 220));
+            double by = Math.max(60, Math.min(1140, me.y + (me.y - cy) / d * 220));
+            return new Pull(new Point2D.Double(bx, by), 0, GANG_PULL);
+        }
+        if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {"
+            ;;
+        tmnbreak)
+            # Nightmare's break-off (ledger C11): BREAK, shipped on Polylunar's members, joins the table entries of NightmareTeam and its droid
+            # (with GANG), and the step is 350 px, not 220 (the 220 px read +0.1 +-5.7 on Nightmare: still inside its 350 px pack ring).
+            # Suffix nk.
+            version="${version}nk"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
+            edit "$trisk" "static final double BREAK_STEP = 220;" "static final double BREAK_STEP = 350;"
+            # BREAK_STEP is shared by every BREAK user, Polylunar's members included: fight this arm on Nightmare only.
+            grep -q 'ustimaw.Nightmare", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmnbreak did not apply" >&2; exit 1; }
+            ;;
+        tmhold)
+            # TMODE-69 on (team only): HOLD joins the table entries of NightmareTeam and its droid, so HUNT's place is 500 px from the prey
+            # for the first 400 ticks of a round (ledger C11, opening hold). Suffix ho.
+            version="${version}ho"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.HOLD/!s/of\(Mode\./of(Mode.HOLD, Mode./}' "$modes"
+            grep -q 'ustimaw.Nightmare", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply" >&2; exit 1; }
+            grep -q 'ustimaw.NigitmareDroid", of(Mode.HOLD' "$modes" || { echo "tmhold did not apply to droid" >&2; exit 1; }
+            ;;
+        tmspread)
+            # TMODE-70 on (team only): SPREAD joins the table entries of NightmareTeam and its droid, so members sharing a prey sit 110 degrees apart,
+            # not 70, for the first 400 ticks of a round (ledger C11, opening spread). Suffix tsp.
+            version="${version}tsp"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.SPREAD/!s/of\(Mode\./of(Mode.SPREAD, Mode./}' "$modes"
+            grep -q 'ustimaw.Nightmare", of(Mode.SPREAD' "$modes" || { echo "tmspread did not apply" >&2; exit 1; }
+            grep -q 'ustimaw.NigitmareDroid", of(Mode.SPREAD' "$modes" || { echo "tmspread did not apply to droid" >&2; exit 1; }
+            ;;
+        tmfocus)
+            # TMODE-71 on (team only): FOCUS joins the table entries of NightmareTeam and its droid, so all five members take one prey for the
+            # first 400 ticks of a round (ledger C11, opening focus). Suffix tfo.
+            version="${version}tfo"
+            sed -i -E '/^        t\.put\("ustimaw\.(Nightmare|Nigitmare)/{/Mode\.FOCUS/!s/of\(Mode\./of(Mode.FOCUS, Mode./}' "$modes"
+            grep -q 'ustimaw.Nightmare", of(Mode.FOCUS' "$modes" || { echo "tmfocus did not apply" >&2; exit 1; }
+            grep -q 'ustimaw.NigitmareDroid", of(Mode.FOCUS' "$modes" || { echo "tmfocus did not apply to droid" >&2; exit 1; }
+            ;;
+        tmbrkid)
+            # BREAK (TMODE-67, 220 px) with GANG joins the table entries of ImpactTeam (mn.nano.perceptual.Impact) and TeamDeathTeam (amz.TeamDeath),
+            # the two head-on/linear teams we outlive at level share (ledger C11, break-off on the untouched teams). Suffix tbd.
+            version="${version}tbd"
+            sed -i -E '/^        t\.put\("(mn\.nano\.perceptual\.Impact|amz\.TeamDeath)"/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
+            grep -q 'mn.nano.perceptual.Impact", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmbrkid did not apply to Impact" >&2; exit 1; }
+            grep -q 'amz.TeamDeath", of(Mode.GANG, Mode.BREAK' "$modes" || { echo "tmbrkid did not apply to TeamDeath" >&2; exit 1; }
+            ;;
+        tmbrklrn)
+            # BREAK (TMODE-67, 220 px) with GANG joins the table entries of the learner teams (Ogi, Combat, Firestarter, Shadow, Xmen, Aleph),
+            # ledger C11 cause (a), where their guns learn and kill our members. Suffix tbl.
+            version="${version}tbl"
+            sed -i -E '/^        t\.put\("(cz\.libors\.Ogi|mn\.Combat|cb\.fire\.Firestarter|abc\.Shadow|florent\.XSeries\.X2|rz\.Aleph)"/{/Mode\.BREAK/!s/of\(Mode\./of(Mode.GANG, Mode.BREAK, Mode./}' "$modes"
+            for k in cz.libors.Ogi mn.Combat cb.fire.Firestarter abc.Shadow florent.XSeries.X2 rz.Aleph; do
+                grep -q "$k\", of(Mode.GANG, Mode.BREAK" "$modes" || { echo "tmbrklrn did not apply to $k" >&2; exit 1; }
+            done
+            ;;
+        tmnobreak)
+            # TMODE-67 off (team only): BREAK, which ships in Polylunar's five table entries, is taken out of them, GANG with it. Suffix nb.
+            version="${version}nb"
+            sed -i -E '/^        t\.put\("ags\.polylunar\./s/of\(Mode\.GANG, Mode\.BREAK, Mode\./of(Mode./' "$modes"
+            grep -q 'ags.polylunar.Charon", of(Mode.GANG' "$modes" && { echo "tmnobreak did not apply" >&2; exit 1; }
             ;;
         tmquarters)
             # TMODE-45 on every team: the default and every shipped entry play QUARTERS. Suffix qt.
@@ -1272,6 +1694,89 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit "$modes" "public static final boolean FORCE_LAST = true;" "public static final boolean FORCE_LAST = false;"
             sed -i -E '/^        t\.put\(/s/, Mode\.LAST([,)])/\1/' "$modes"
             ;;
+        tmtightds)
+            # BENCH-576: the tight pack (TIGHT on the default modes) against DiamondStealers' five member classes. Suffix td.
+            version="${version}td"
+            ds=""
+            for c in Alfa Beta Gamma Delta Epsilon; do
+                ds="${ds}        t.put(\"jab.${c}\", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));"$'\n'
+            done
+            edit "$modes" '        t.put("abc.Shadow", of(' "${ds}"'        t.put("abc.Shadow", of('
+            ;;
+        tmlook)
+            # TMODE-79: the team dodge looks 60 ticks ahead, not 30. Suffix lk.
+            version="${version}lk"
+            edit "$modes" "public static final boolean LOOK_AHEAD = false;" "public static final boolean LOOK_AHEAD = true;"
+            ;;
+        tmdroid)
+            # TMODE-78: the hunt takes NightmareTeam's droid first (a quarter of the squared prey cost). Suffix dr.
+            version="${version}dr"
+            edit "$modes" "public static final boolean DROID_FIRST = false;" "public static final boolean DROID_FIRST = true;"
+            ;;
+        tmopenpow)
+            # TMODE-80: a power floor of 2.3 in ticks 0-300 against AlephTeam, CombatTeam and ShadowTeam. Suffix op.
+            version="${version}op"
+            edit "$modes" "public static final boolean OPEN_POWER_ON = false;" "public static final boolean OPEN_POWER_ON = true;"
+            ;;
+        tmopenaleph)
+            # TMODE-80: the same power floor on AlephTeam alone. Suffix oa.
+            version="${version}oa"
+            edit "$modes" "public static final boolean OPEN_POWER_ALEPH_ON = false;" "public static final boolean OPEN_POWER_ALEPH_ON = true;"
+            ;;
+        tmpoolgf)
+            # TMODE-81: the pooled guess-factor gun against OgiTeam. Suffix pg.
+            version="${version}pg"
+            edit_or_on "$modes" "public static final boolean POOL_GF_ON = false;" "public static final boolean POOL_GF_ON = true;"
+            ;;
+        tmnopoolgf)
+            # TMODE-81 off: OgiTeam's table entry without the pooled guess-factor gun. Suffix np.
+            version="${version}np"
+            edit "$modes" "public static final boolean POOL_GF_ON = true;" "public static final boolean POOL_GF_ON = false;"
+            ;;
+        tmpause)
+            version="${version}pz"
+            edit "$modes" "public static final boolean PAUSE_ON = false;" "public static final boolean PAUSE_ON = true;"
+            ;;
+        tmheavy)
+            version="${version}hv"
+            edit "$modes" "public static final boolean HEAVY_ON = false;" "public static final boolean HEAVY_ON = true;"
+            ;;
+        tmslow)
+            version="${version}sl"
+            edit "$modes" "public static final boolean SLOW_ON = false;" "public static final boolean SLOW_ON = true;"
+            ;;
+        tmcalib)
+            # TMODE-76: half the aims' weight spread evenly, a kernel twice as wide and the uniform part thickest at head-on, against
+            # the member classes of the six learner teams. Suffix ca.
+            version="${version}ca"
+            edit_or_on "$modes" "public static final boolean CALIB_ON = false;" "public static final boolean CALIB_ON = true;"
+            ;;
+        tmform)
+            # BENCH-561: the dodge always on against NightmareTeam (its droid's entry left it out, and a member takes the first enemy's
+            # entry) and against ImpactTeam, with a fitted aim (TMODE-50, docs/bench/local/team-aimfit-fidelity.md) for each class of
+            # the four formula-gun teams that had none. Suffix fm.
+            version="${version}fm"
+            sed -i -E '/^        t\.put\("(ustimaw\.NigitmareDroid|mn\.nano\.perceptual\.Impact)"/{/Mode\.DODGE/!s/Mode\.PATH, /Mode.PATH, Mode.DODGE, /}' "$modes"
+            for k in ustimaw.NigitmareDroid mn.nano.perceptual.Impact; do
+                grep -q "\"$k\", of(.*Mode.DODGE" "$modes" || { echo "tmform did not apply to $k" >&2; exit 1; }
+            done
+            edit "$modes" '        t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));' '        t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));
+        t.put("ustimaw.Nightmare", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("ustimaw.NigitmareDroid", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("mn.nano.perceptual.Impact", new FittedAim(1, 0, 1.0, 0.0, 0.6));
+        t.put("amz.TeamDeath", new FittedAim(1, 17, 1.0, 0.0, 0.6));
+        t.put("lxx.ConceptA", new FittedAim(6, 0, 0.0, 0.0, 0.7));'
+            ;;
+        tmprof)
+            # TMODE-75 on: the team dodge writes a PR record for every shot it profiles; no play changes. Suffix pr.
+            version="${version}pr"
+            edit "$modes" "public static final boolean LOG_PROFILES = false;" "public static final boolean LOG_PROFILES = true;"
+            ;;
+        tmend)
+            # TMODE-67 on: the team's last member, alone against the last enemy, plays that robot's 1v1 config line. Suffix en.
+            version="${version}en"
+            edit "$modes" "public static final boolean FORCE_END_LINES = false;" "public static final boolean FORCE_END_LINES = true;"
+            ;;
         tmnoclose)
             # TMODE-42 off: the hunt place 350 px on every team, the build before CLOSE shipped. Suffix ncl.
             version="${version}ncl"
@@ -1311,7 +1816,24 @@ for row in open(f):
     S[p]=s[:hits[0].start()]+s[hits[0].end():]
 for p in S: open(p,"w").write(S[p])' "$tabledata" "$listdata" "$LINE_DROP" || exit 2
             version="${version}td" ;;
-        *) echo "unknown ablation: $a (aa, bb, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, strim, slistadd, tinyauto, notinyauto, slistdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mlane, mline, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        bank)
+            # CROWD-7, bench only: the lines of the file $CROWD_BANK (one bank line each; blank lines and # lines skipped)
+            # replace CrowdBank's own lines, so a card can run the danger crowd with another bank. Nothing is committed:
+            # the edit is made in the build's temporary worktree. Suffix bk, or $BANK_SUFFIX.
+            [[ -n "${CROWD_BANK:-}" && -f "$CROWD_BANK" ]] || { echo "bank needs CROWD_BANK=<file>" >&2; exit 2; }
+            python3 -c 'import sys
+p,f=sys.argv[1:]
+lines=[l.strip() for l in open(f,encoding="utf-8") if l.strip() and not l.lstrip().startswith("#")]
+if not lines: sys.exit("bank: %s holds no bank line" % f)
+bad=[l for l in lines if chr(34) in l or chr(92) in l]
+if bad: sys.exit("bank: a line holds a quote or a backslash: %s" % bad[0])
+s=open(p,encoding="utf-8").read()
+if s.count("    // BANK-BEGIN")!=1 or s.count("    // BANK-END")!=1: sys.exit("bank: CrowdBank.java has no BANK-BEGIN / BANK-END marks")
+a=s.index("    // BANK-BEGIN"); z=s.index("    // BANK-END")
+body="    static final String[] OURS = {\n"+"".join("        \"%s\",\n" % l for l in lines)+"    };\n"
+open(p,"w",encoding="utf-8").write(s[:a]+body+s[z:])' "$src/hadur-core/src/main/java/$pkg/core/move/CrowdBank.java" "$CROWD_BANK" || exit 2
+            version="${version}${BANK_SUFFIX:-bk}" ;;
+        *) echo "unknown ablation: $a (aa, bb, bank, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 

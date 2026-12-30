@@ -25,11 +25,11 @@
 # after 20%; every battle fought is kept and a rerun resumes. The still step also finishes early once sz
 # cannot reach +0.05 APS at z 3 after 30% (492 of 1,638 battles): that leaves at most 1,146 battles (about
 # 55 min) unrun, the add step still runs, the gate reads the rows so far and the results PR says it stopped
-# early. ALERT opens an issue for Leigh on any stop.
+# early. ALERT opens an issue for the owner on any stop.
 # Nothing here ships: on a pass a PR turns SHIELD-20 on (and adds the 64 or the picked ones) for the next
 # census; the release rule stands.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G --engine 1.11.1
 set W = work/shield-still

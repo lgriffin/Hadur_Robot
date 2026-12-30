@@ -1,0 +1,2 @@
+# The one team whose table entries carry BREAK (TMODE-67): Polylunar.
+ags.polylunar.Polylunar 1.6 | team-7 | ags.polylunar.Polylunar_1.6.jar

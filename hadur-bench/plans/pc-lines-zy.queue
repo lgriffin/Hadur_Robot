@@ -1,0 +1,64 @@
+# pc-lines-zy (BENCH-643): the stop-and-go go length (`mov.stop-go-len=1`, POISON-5) on the robots fought with stop-and-go, in two stages on one card.
+# Arms (plans/pc-lines-zy.arms): c master 3.27.3, aa its A/A copy, ln = master with `mov.stop-go-len=1` laid over the lines of every robot of the card (plans/lineszy-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zy-s1.arms).
+# Stage 1 (filter, credits nothing): panel-lines-zy.txt, the 75 robots fought with stop-and-go (list entries and config lines) that carry no reference-drive line and are not shield-lined, 4 seeds from 4930000: 75 x 2 x 4 = 600 battles.
+# Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 0.7 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 40 leads are kept. The cut is loose on purpose: gains here are about 1.5 points and a higher bar on 4 seeds misses about half of the true ones. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds.
+# Stage 2 (the only stage that counts): the picks plus the one robot of panel-lines-zy-direct.txt (RaikoMX 0.32, which held the line on 36 and again on 16 fresh cloud seeds against master and its A/A copy), 24 fresh seeds from 4931000, three arms: at most 41 x 3 x 24 = 2,952 battles.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so at most 1.0 of 41, about one robot; a holder with a low end under about 0.3 is the likeliest to be that one.
+# Size: 248 live-match + 600 + up to 2,952 = up to 3,800 battles. At the rates the PC ran on 28 Dec (live-match about 1,050 an hour, the bench steps about 3,400) that is 14 + 11 + 52 minutes and 11 of prep: allow about 1 hour 30.
+# No robot of this card is on another open card.
+# Cloud dry run (1 seed, pinned turn time, on 3.27.2 before the version bump): prep builds (the zy jar from plans/lineszy-ln-lines.txt, the A/A copy), stage 1 on 6 robots of the panel from 4929000 (12 of 12 battles finished), the selection step, stage 2 on a pick and RaikoMX from 4929500 (6 of 6) and the read commands (multiarm, hold_read, host_level, per_robot): no failure, skips 0 to 1 a battle. The live-match and results-PR steps were not run.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C3): on RaikoMX 0.32 the go length drawn at every shot scored 91.5 (sd 2.1, no battle under 87) against master 82.4 (sd 15.1, 5 of 36 under 70) and its copy 84.5 over 36 fresh cloud seeds, +9.09 (low +3.84) / +6.96 (low +3.70), and the merged code 92.0 against 85.3 / 85.8 on 16 more (+6.72, low +3.71 / +6.19, low +1.39); cloud, pinned turn time 3272413, one battle at a time; not credited. Master's go ends at one offset on every shot; the line spreads it. The other 75 robots have never been read with it: stage 1 is their first read.
+#
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle on each stage-2 robot beside the limit of 60 (PASS or OVER) and the opponent's skipped turns per 1,000 by arm into the results PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zy --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zy
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/lineszy-ln-lines.txt CONFIG_SUFFIX=zy bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}zy.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zy.txt && ./fetch-opponents.sh --set panel-lines-zy-direct.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zy-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zy-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-lines-zy.txt --seeds 4 --seed-base 4930000 --arms plans/pc-lines-zy-s1.arms --out ${W}-screen --label pc-lines-zy-screen --shuffle-jobs
+  after: livematch
+  watch: field=75
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+select | python3 tools/stage_select.py ${W}-screen/arms.tsv --panel panel-lines-zy.txt --direct panel-lines-zy-direct.txt --control c --arm ln --seeds 4 --min-lead 0.7 --min-wins 3 --all-lead 0.5 --max 40 --out-set ${W}/stage2.txt --out-tsv ${OUT}/pc-lines-zy-stage1.tsv
+  after: screen
+
+scan | ./bench-top20.sh ${C} ${P} --set ${W}/stage2.txt --seeds 24 --seed-base 4931000 --arms plans/pc-lines-zy.arms --out ${W}-scan --label pc-lines-zy --shuffle-jobs
+  after: select
+  watch: field=41
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zy-arms.tsv.gz && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-lines-zy-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-lines-zy-stage1-rounds.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zy-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zy-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zy-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-lines-zy-host.md || test $? -eq 2) && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zy-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zy-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zy-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zy-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zy-results "Stop-and-go go length on robots fought with stop-and-go: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-lines-zy-livematch.md ${OUT}/pc-lines-zy-stage1.tsv ${OUT}/pc-lines-zy-hold.md ${OUT}/pc-lines-zy-multiarm.md ${OUT}/pc-lines-zy-per-robot-ln.md ${OUT}/pc-lines-zy-per-robot-ln-vc.tsv ${OUT}/pc-lines-zy-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zy-arms.tsv.gz ${OUT}/pc-lines-zy-stage1-arms.tsv.gz ${OUT}/pc-lines-zy-stage1-rounds.tsv.gz ${OUT}/pc-lines-zy-skips.txt ${OUT}/pc-lines-zy-host.md
+  after: read

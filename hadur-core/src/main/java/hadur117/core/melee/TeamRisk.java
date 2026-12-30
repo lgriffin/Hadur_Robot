@@ -90,6 +90,12 @@ final class TeamRisk {
     static final double HUNT_RADIUS = 350;
     /** TMODE-42: HUNT's place with CLOSE, px from the prey. */
     static final double HUNT_CLOSE = 250;
+    /** TMODE-69, HOLD: HUNT's place, px from the prey, while the round is younger than {@link #HOLD_TICKS}. */
+    static final double HOLD_RADIUS = 500;
+    /** TMODE-69, HOLD: ticks of a round the members keep {@link #HOLD_RADIUS} before closing to the usual place. */
+    static final long HOLD_TICKS = 400;
+    /** TMODE-70, SPREAD: the angle between members sharing a prey while the round is younger than {@link #HOLD_TICKS}. */
+    static final double OPEN_SPREAD = Math.toRadians(110);
 
     /**
      * TMODE-21, TMODE-22: the weight of a shot's one virtual bullet against a team that aims
@@ -165,13 +171,19 @@ final class TeamRisk {
         return modes.contains(TeamModes.Mode.NEAR);
     }
 
+    /** TMODE-67: how far from the enemies' centre the break-off place lies. */
+    static final double BREAK_STEP = 220;
+    /** TMODE-67: the break-off place is kept this far inside the walls. */
+    static final double BREAK_MARGIN = 60;
+
     /**
      * TMODE-3, TMODE-4: the point a team member is drawn to, or null. With
      * {@link TeamModes.Mode#FINISH}, one enemy left by the engine's count ({@code others} less
      * the teammates in view), seen lately, and at least {@link #FINISH_ENERGY}, that enemy, to
      * {@link #FINISH_FLOOR}: early in a round the tracker holds only the enemies scanned so far. Else with {@link TeamModes.Mode#GANG}: when
      * {@link #GANG_SIZE} enemies are within {@link #GANG_RANGE} of Hadur, its nearest teammate;
-     * when they are of a teammate, the nearest such teammate, to {@link #HELP_FLOOR}.
+     * when they are of a teammate, the nearest such teammate, to {@link #HELP_FLOOR}. With {@link TeamModes.Mode#BREAK} (TMODE-67), before the hunt place: when {@link #GANG_SIZE} enemies are
+     * within {@link #GANG_RANGE} of Hadur, a place {@link #BREAK_STEP} from their centre, away from them.
      */
     static Pull pull(Point2D.Double me, double energy, int others, List<EnemyInfo> enemies, long now,
                      List<Roster.Mate> mates, Set<TeamModes.Mode> modes) {
@@ -181,6 +193,13 @@ final class TeamRisk {
     /** As above, with {@code name} this member's name for TMODE-13's order (null: first). */
     static Pull pull(Point2D.Double me, String name, double energy, int others, List<EnemyInfo> enemies,
                      long now, List<Roster.Mate> mates, Set<TeamModes.Mode> modes) {
+        return pull(me, name, energy, others, enemies, now, mates, modes, null);
+    }
+
+    /** As above, with {@code field} the battlefield TMODE-67's break-off place is kept inside (null: not clamped). */
+    static Pull pull(Point2D.Double me, String name, double energy, int others, List<EnemyInfo> enemies,
+                     long now, List<Roster.Mate> mates, Set<TeamModes.Mode> modes,
+                     hadur117.core.physics.BattleField field) {
         // TMODE-47: under LAST the members close on the one enemy left as FINISH would.
         if (modes.contains(TeamModes.Mode.LAST) && others == 1 && enemies.size() == 1
                 && enemies.get(0).age(now) < CAP_MAX_AGE && energy >= FINISH_ENERGY) {
@@ -190,11 +209,49 @@ final class TeamRisk {
                 && enemies.get(0).age(now) < CAP_MAX_AGE && energy >= FINISH_ENERGY) {
             return new Pull(enemies.get(0).location, FINISH_FLOOR, FINISH_PULL);
         }
+        // TMODE-67: a member with GANG_SIZE enemies inside GANG_RANGE steps away from them, before the hunt place is read.
+        if (modes.contains(TeamModes.Mode.BREAK) && enemiesNear(me, enemies, now) >= GANG_SIZE) {
+            double cx = 0, cy = 0;
+            int k = 0;
+            for (EnemyInfo e : enemies) {
+                if (e.age(now) < CAP_MAX_AGE && e.location.distance(me) <= GANG_RANGE) {
+                    cx += e.location.x;
+                    cy += e.location.y;
+                    k++;
+                }
+            }
+            cx /= k;
+            cy /= k;
+            double dx = me.x - cx;
+            double dy = me.y - cy;
+            if (Math.hypot(dx, dy) < 1) {
+                // Enemies on both sides: the centre is the member itself. Leave toward the middle of the field (or +x without one).
+                dx = field != null ? field.width / 2 - me.x : 1;
+                dy = field != null ? field.height / 2 - me.y : 0;
+                if (Math.hypot(dx, dy) < 1) {
+                    dx = 1;
+                    dy = 0;
+                }
+            }
+            double d = Math.hypot(dx, dy);
+            double bx = me.x + dx / d * BREAK_STEP;
+            double by = me.y + dy / d * BREAK_STEP;
+            if (field != null) {
+                bx = Math.max(BREAK_MARGIN, Math.min(field.width - BREAK_MARGIN, bx));
+                by = Math.max(BREAK_MARGIN, Math.min(field.height - BREAK_MARGIN, by));
+            }
+            return new Pull(new Point2D.Double(bx, by), 0, GANG_PULL);
+        }
         if (modes.contains(TeamModes.Mode.HUNT) && energy >= PACK_ENERGY) {
             // TMODE-42: CLOSE brings the place in; TMODE-60: NEAR brings it nearer still.
             double radius = near(modes) ? HUNT_NEAR
                 : modes.contains(TeamModes.Mode.CLOSE) ? HUNT_CLOSE : HUNT_RADIUS;
-            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius);
+            // TMODE-69: HOLD keeps the members out at HOLD_RADIUS while the round is young, so they close as a pack.
+            if (modes.contains(TeamModes.Mode.HOLD) && now < HOLD_TICKS) radius = HOLD_RADIUS;
+            double spreadAngle = modes.contains(TeamModes.Mode.SPREAD) && now < HOLD_TICKS ? OPEN_SPREAD : PACK_SPREAD;
+            // TMODE-71: FOCUS lets every member take the same prey while the round is young (no crowd factor below the pack's size).
+            int cap = modes.contains(TeamModes.Mode.FOCUS) && now < HOLD_TICKS ? mates.size() + 1 : HUNT_MAX_GROUP;
+            Point2D.Double slot = huntSlot(me, name, enemies, now, mates, radius, spreadAngle, cap);
             // TMODE-59: TIGHT, while it plays, draws the member to its place at full strength.
             double strength = tight(modes, TeamModes.TIGHT_ON) ? HUNT_TIGHT_PULL : HUNT_PULL;
             if (slot != null) return new Pull(slot, PACK_FLOOR, strength, false);
@@ -223,6 +280,24 @@ final class TeamRisk {
      * into {@code enemies}, in the order of {@code pack}; -1 with no fresh enemy.
      */
     static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now) {
+        return huntAssign(pack, enemies, now, HUNT_MAX_GROUP);
+    }
+
+    /** As above, with {@code maxGroup} members on an enemy before the crowd factor applies. */
+    static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now, int maxGroup) {
+        return huntAssign(pack, enemies, now, maxGroup, TeamModes.DROID_FIRST ? DROID_PREY_COST : 1.0);
+    }
+
+    /** TMODE-78: the prey cost of NightmareTeam's droid, as a share of an ordinary enemy's (squared cost). */
+    static final double DROID_PREY_COST = 0.25;
+
+    /** TMODE-78: whether {@code e} is NightmareTeam's droid. */
+    static boolean droidPrey(EnemyInfo e) {
+        return e.name.contains("NigitmareDroid");
+    }
+
+    /** As above, with {@code droidCost} the factor on the squared cost of the droid (1 leaves it as any enemy). */
+    static int[] huntAssign(List<Point2D.Double> pack, List<EnemyInfo> enemies, long now, int maxGroup, double droidCost) {
         int[] group = new int[enemies.size()];
         int[] prey = new int[pack.size()];
         for (int m = 0; m < pack.size(); m++) {
@@ -233,7 +308,8 @@ final class TeamRisk {
                 if (e.age(now) >= CAP_MAX_AGE) continue;
                 double c = e.location.distance(pack.get(m)) + PACK_ENERGY_WEIGHT * e.energy;
                 c *= c;
-                if (group[i] >= HUNT_MAX_GROUP) c *= HUNT_CROWD;
+                if (group[i] >= maxGroup) c *= HUNT_CROWD;
+                if (droidCost != 1.0 && droidPrey(e) && group[i] < maxGroup) c *= droidCost; // the discount stops once the pack of three is on it
                 // Ties go to the name, so every member makes the same choice.
                 if (c < bestCost || (c == bestCost && e.name.compareTo(enemies.get(best).name) < 0)) {
                     bestCost = c;
@@ -259,6 +335,18 @@ final class TeamRisk {
     /** As above, at {@code radius} from the prey. */
     static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
                                    List<Roster.Mate> mates, double radius) {
+        return huntSlot(me, name, enemies, now, mates, radius, PACK_SPREAD);
+    }
+
+    /** As above, with {@code between} radians between members that share a prey. */
+    static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
+                                   List<Roster.Mate> mates, double radius, double between) {
+        return huntSlot(me, name, enemies, now, mates, radius, between, HUNT_MAX_GROUP);
+    }
+
+    /** As above, with {@code maxGroup} members on a prey before the crowd factor applies. */
+    static Point2D.Double huntSlot(Point2D.Double me, String name, List<EnemyInfo> enemies, long now,
+                                   List<Roster.Mate> mates, double radius, double between, int maxGroup) {
         List<Roster.Mate> sorted = new ArrayList<>(mates);
         sorted.sort((a, b) -> a.name.compareTo(b.name));
         List<Point2D.Double> pack = new ArrayList<>(mates.size() + 1);
@@ -268,7 +356,7 @@ final class TeamRisk {
             pack.add(m.at(now));
         }
         pack.add(self, me);
-        int[] prey = huntAssign(pack, enemies, now);
+        int[] prey = huntAssign(pack, enemies, now, maxGroup);
         if (prey[self] < 0) return null;
         Point2D.Double t = enemies.get(prey[self]).location;
         List<Integer> group = new ArrayList<>();
@@ -290,7 +378,7 @@ final class TeamRisk {
             if (off < mine || (off == mine && m < self)) rank++;
         }
         int n = group.size();
-        double spread = Math.min(PACK_SPREAD, 2 * Math.PI / n);
+        double spread = Math.min(between, 2 * Math.PI / n);
         double angle = mean + (rank - (n - 1) / 2.0) * spread;
         return DiaUtils.project(t, angle, radius);
     }
@@ -315,12 +403,9 @@ final class TeamRisk {
                                    List<Point2D.Double> candidates, View v) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
-        double[] risk = new double[pool.size()];
+        double[] risk = move.risks(pool, v);
         Integer[] order = new Integer[pool.size()];
-        for (int i = 0; i < pool.size(); i++) {
-            risk[i] = move.risk(pool.get(i), v);
-            order[i] = i;
-        }
+        for (int i = 0; i < pool.size(); i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Double.compare(risk[a], risk[b]));
         List<Point2D.Double> picked = new ArrayList<>();
         List<Double> pickedRisk = new ArrayList<>();

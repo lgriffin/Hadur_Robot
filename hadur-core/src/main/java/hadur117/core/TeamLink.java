@@ -92,6 +92,22 @@ final class TeamLink {
     private final List<Report.Dodge> mateDodges = new ArrayList<>();
     /** TMODE-9: this tick's teammates' shots, each with its sender, in merge order. */
     private final List<MateShot> mateShots = new ArrayList<>();
+    /** TMODE-81: this tick's teammates' shots with their own views of them. */
+    private final List<MateGf> mateGfs = new ArrayList<>();
+
+    static final class MateGf {
+        final Report.Shot shot;
+        final Report.GfShot view;
+
+        MateGf(Report.Shot shot, Report.GfShot view) {
+            this.shot = shot;
+            this.view = view;
+        }
+    }
+
+    List<MateGf> mateGfs() {
+        return mateGfs;
+    }
 
     /** TMODE-9: one bullet a teammate reported firing. */
     static final class MateShot {
@@ -167,6 +183,7 @@ final class TeamLink {
         mateSightings.clear();
         mateDodges.clear();
         mateShots.clear();
+        mateGfs.clear();
         boolean sentries = in.numSentries() > 0;
         List<Report> reports = new ArrayList<>();
         List<String> senders = new ArrayList<>();
@@ -272,6 +289,7 @@ final class TeamLink {
             }
             mateDodges.addAll(r.dodges());
             for (Report.Shot sh : r.shots()) mateShots.add(new MateShot(sender, sh));
+            if (!r.shots().isEmpty()) for (Report.GfShot g : r.gfShots()) mateGfs.add(new MateGf(r.shots().get(0), g));
             for (String dead : r.deaths()) {
                 if (dead.equals(facts.name())) continue;
                 boolean known = roster.enemyDead(dead);
@@ -429,6 +447,11 @@ final class TeamLink {
 
     /** As above, carrying {@code dodges}: the enemy bullets that hit us, as samples (MMOVE-10). */
     byte[] report(BotInput in, BotOrders orders, List<Report.Dodge> dodges) {
+        return report(in, orders, dodges, List.of());
+    }
+
+    /** TMODE-81: as above, with this tick's shot's view when it fires. */
+    byte[] report(BotInput in, BotOrders orders, List<Report.Dodge> dodges, List<Report.GfShot> gfs) {
         List<String> deaths = new ArrayList<>(roster.deadEnemies());
         deaths.addAll(roster.deadMates());
         List<Report.Shot> shots = orders.firePower() > 0
@@ -438,9 +461,11 @@ final class TeamLink {
         List<Report.Sighting> sightings = fresh.size() > 255 ? fresh.subList(0, 255) : fresh;
         // The message's aim field (TMODE-19's, retired) is never filled.
         Report.Aim aim = null;
-        return LinkCodec.encode(new Report(in.round(), in.time(), in.x(), in.y(), in.heading(), in.velocity(),
+        Report rep = new Report(in.round(), in.time(), in.x(), in.y(), in.heading(), in.velocity(),
             in.energy(), sightings, deaths.size() > 255 ? deaths.subList(0, 255) : deaths, shots,
-            dodges.size() > 255 ? dodges.subList(0, 255) : dodges, aim));
+            dodges.size() > 255 ? dodges.subList(0, 255) : dodges, aim);
+        if (!shots.isEmpty() && !gfs.isEmpty()) rep = rep.withGfShots(gfs);
+        return LinkCodec.encode(rep);
     }
 
     /** The team's round record: {@code T,round,tick,teammateHits,teammateBulletHits,collisions,blockedShots,reportsMerged,linkRejected,enemiesAlive,fenced}. */

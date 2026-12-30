@@ -1,0 +1,41 @@
+# pc-three-fire (BENCH-624): the crossing shield with shield fire on the three shield robots that score at half turn time what the PC does at the live turn time, read at both speeds.
+# Arms (plans/pc-three-fire.arms): c master 3.27.3, aa its A/A copy, cr = master with shield fire (SHIELD-40, plans/threefire-fire.txt) on CigaretBH and Princess and `shd.cross=1` on Princess (plans/threefire-lines.txt; CigaretBH carries the crossing shield on master already). All three are built from master at run time.
+# Legs: live turn time (--cpu-constant live) and half turn time (--cpu-constant 1636206), both on CigaretBH and Princess (pc-cross-fire's Princess read is a 6-seed screen, so this card reads both speeds itself). 24 seeds a robot and speed: 2 x 24 x 3 = 144 battles a leg, 288 in all, about 30 minutes at the PC's rate.
+# Bank rule, fixed here (tools/two_speed_read.py): a robot is banked when cr leads both c and aa at one speed with the 95% low end of each above zero and is not behind either by 1.0 share point or more at the other speed, and has at least 22 finished pairs against both controls at each speed (--min-pairs 22; a robot short of that, or missing a speed, is printed no).
+# Why it should win (ledger C4, C9): on the cloud at the half turn time Princess read +7.7 (low +0.8) v master and +9.4 (low +4.8) v its copy over 12 seeds, CigaretBH and Cigaret level; at the normal turn time pooled +3.7 (low +1.4) over 24 pairs. The cloud reads CigaretBH below the PC, so this card reads it at the PC's own speeds.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes. No skip stop: the half turn time skips on purpose.
+# Cloud dry run (1 seed, pinned turn time): the cr jar built from the two lists, the half leg (6 of 6 battles) and the live leg on CigaretBH (3 of 3) finished; CigaretBH skips 0 to 3 a battle at the normal and 15 to 26 at half turn time.
+# A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-three-fire --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-three-fire
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/threefire-lines.txt CONFIG_SUFFIX=tc SHIELD_FIRE=plans/threefire-fire.txt SHIELD_FIRE_SUFFIX=f3 bash ./build-ablation.sh cfglist,sfirelist && test -f bisect/hadur117.Hadur_${V}tcf3.jar && ./fetch-opponents.sh --set panel-three-fire.txt
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-three-fire.txt --seeds 24 --seed-base 4680000 --arms plans/pc-three-fire.arms --out ${W}-live --label pc-three-fire-live --shuffle-jobs
+  after: prep
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-three-fire.txt --seeds 24 --seed-base 4681000 --arms plans/pc-three-fire.arms --out ${W}-half --label pc-three-fire-half --shuffle-jobs
+  after: live
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | python3 tools/two_speed_read.py --live ${W}-live/arms.tsv --half ${W}-half/arms.tsv --arm cr --out ${OUT}/pc-three-fire-read.md && gzip -c ${W}-live/arms.tsv > ${OUT}/pc-three-fire-live-arms.tsv.gz && gzip -c ${W}-half/arms.tsv > ${OUT}/pc-three-fire-half-arms.tsv.gz
+  after: half
+
+pr | bash tools/open_results_pr.sh claude/pc-three-fire-results "The crossing shield with shield fire on CigaretBH and Princess at the live and the half turn time v master and its A/A copy" ${OUT}/pc-three-fire-read.md ${OUT}/pc-three-fire-live-arms.tsv.gz ${OUT}/pc-three-fire-half-arms.tsv.gz
+  after: read

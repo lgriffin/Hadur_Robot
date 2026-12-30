@@ -20,7 +20,7 @@
 # Read: each arm against c and aa pooled. P passes when its low end against c is above +0.3 and it is inside XR's
 # interval; it is then Eveimear 0.5 on Leigh's word. Stop rules: fails 30, dead 8, skips 60 over 200, stall 30m
 # (halt; every battle fought is kept and a rerun resumes), aa after 20% (halt), futility P below 0.3 after 20%
-# (finish). ALERT opens an issue for Leigh on a stop.
+# (finish). ALERT opens an issue for the owner on a stop.
 
 set C = --skip-build --skip-fetch --rounds 35 --parallel auto --child-heap 512M --no-truth-log
 set SRC = ../eveimear/src/main/java/hadur117/micro/Eveimear.java

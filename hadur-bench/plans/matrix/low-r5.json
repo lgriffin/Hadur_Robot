@@ -1,0 +1,15 @@
+{
+  "version": "3.27.3",
+  "comment": "Five factors in eight cells (2^(5-2)): D = R xor O, X = R xor G. Cells p1..p7 plus the control and its A/A copy.",
+  "factors": {
+    "R": {"ablation": "raceauto", "note": "POW-35 energy race starts from a low hit rate"},
+    "O": {"line": "mov.ref-aim=0", "note": "ported aim off: our own gun fires"},
+    "G": {"ablation": "grecallaim", "note": "learned-recall density blended into the aims"},
+    "D": {"line": "mov.dist=380,mov.dist-hard=1", "note": "hard distance pin"},
+    "X": {"line": "gun.cover=3,gun.cover-keep=0.5", "note": "cover line on the gun"}
+  },
+  "cells": {
+    "q1": ["R", "D", "X"], "q2": ["O", "D"], "q3": ["R", "O", "X"], "q4": ["G", "X"],
+    "q5": ["R", "G", "D"], "q6": ["O", "G", "D", "X"], "q7": ["R", "O", "G"]
+  }
+}

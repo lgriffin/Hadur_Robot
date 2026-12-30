@@ -14,7 +14,7 @@
 #   - Scope: per-opponent lists, off for every other robot, team and melee.
 #   - Volume: 48 robots x 12 arms x 6 seeds = 3456 battles, which the cloud box would need about a day for.
 #
-# Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): as the lock cards. ALERT opens an issue for the owner on any stop.
 #   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
 #   screen     panel-sweep45.txt, c / aa and the ten lever arms, 6 fresh seeds from 135000, in work/pc-sweep45-scr
 #   gate       checks no arm lost over a tenth of its battles, then the multiarm pooled table and the per-robot table of every
@@ -25,7 +25,7 @@
 # zl only acts on shield-listed robots; for the unlisted ones its arm is an extra control and its column is not a lever read.
 # 124 live-match battles + 48 robots x 12 arms x 6 seeds = 3580. Allow about 3 hours.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sweep45

@@ -14,7 +14,7 @@
 #   - Evidence: per-robot ty on 20 tiny-led robots +0.74 +-0.58 (8 seeds); 60 random shield-listed +0.25 +-0.52 (4 seeds).
 #
 # Stop rules (docs/bench/watch.md): as the lock cards. The live-match step stops the card if the PC no longer scores us
-# and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for the owner on any stop.
 #   lock       panel-tiny44.txt c / aa, 12 fresh seeds from 134000, in work/pc-tiny44-ctl
 #   lock-ty    arm ty on the same robots and seeds, c battles copied in so the bench reads them back (BENCH-95)
 #   gate       multiarm pooled table, per robot table, mode_table at margin 0
@@ -23,7 +23,7 @@
 #   .\queue.ps1 run pc-tiny44
 # 78 robots x 12 seeds: 124 live-match + 1872 c/aa + 936 ty = 2932 battles. Allow about 5 hours.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-tiny44

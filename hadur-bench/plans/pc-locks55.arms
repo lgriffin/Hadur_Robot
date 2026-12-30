@@ -1,6 +1,6 @@
 # pc-locks55 (BENCH-334) round 55: c is master, aa its A/A copy; mtky adds the shield list plus the close-range yield for Audace; pl turns the plan surf on for Snow; cx adds the shield list and shd.cross=1 for MatchupMicro, LightningBug and Mjolnir.
-c | hadur117.Hadur 3.27 | bisect/hadur117.Hadur_3.27.jar
-aa | hadur117.Hadur 3.27aa | bisect/hadur117.Hadur_3.27aa.jar
-mtky | hadur117.Hadur 3.27mtky | bisect/hadur117.Hadur_3.27mtky.jar
-pl | hadur117.Hadur 3.27pl | bisect/hadur117.Hadur_3.27pl.jar
-cx | hadur117.Hadur 3.27mtcx | bisect/hadur117.Hadur_3.27mtcx.jar
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+mtky | hadur117.Hadur 3.27.3mtky | bisect/hadur117.Hadur_3.27.3mtky.jar
+pl | hadur117.Hadur 3.27.3pl | bisect/hadur117.Hadur_3.27.3pl.jar
+cx | hadur117.Hadur 3.27.3mtcx | bisect/hadur117.Hadur_3.27.3mtcx.jar

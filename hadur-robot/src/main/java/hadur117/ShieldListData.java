@@ -409,6 +409,22 @@ final class ShieldListData {
             "cx.mini.Cigaret 1.31",               // +6.1 (with the crossing shield)
             // pc-locks round 70 (BENCH-388, PR #1411): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shu.nitro.LENIN .T34",               // +3.2 (with the crossing shield)
+            // pc-lines-zt (BENCH-623, PR #3008): 48 PC seeds at the live turn time, with the crossing shield and the shield fire
+            "pi.Dark 10",                         // +11.59 (with the crossing shield and the shield fire)
+            // pc-new-form-screen (BENCH-626, PR #3026): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()); 24 PC seeds at stage 2 over master and its A/A copy, the 95% low end above zero on both
+            "dev.kurtw.KurtBot 0.3",                 // +14.02 (with the new form)
+            "demetrix.ForceMajeure 0.75",            // +9.12 (with the new form)
+            "hadur117.nano.Sanara 0.2",              // +3.20 (with the new form)
+            // pc-new-form (BENCH-625, PR #3052): the new shield form (this shield list, the shield fire of shieldFires(), `shd.cross=1`, the reference pair off, configs()) on four robots; 48 PC seeds at the live turn time over master and its A/A copy, the 95% low end above zero on both.
+            "dam.MogBot 2.9",                        // +5.50 (with the new form)
+            "KiraNL.SpaceKees 0.1",                  // +3.25 (with the new form)
+            "divineomega.PatrollerBot 1.0",          // +1.92 (with the new form)
+            "pi.PineappleBot 1.6",                   // +9.88 (with the new form)
+            // pc-new-form-screen2 (BENCH-629, PR #3059): the new shield form on two more robots; 24 PC seeds at the live turn time, 95% low end above zero v master and its A/A copy
+            "grybgoofy.GoofyBot 0.10",               // +1.93 (with the new form)
+            "mld.jdc.nano.LittleBlackBook 1.0",      // +1.24 (with the new form)
+            // pc-removal-lines (BENCH-649, PR #3175; results PR #3205): our own shield with `shd.cross=1` (configs()) on FlowerBot over the removal build; 24 PC seeds at the live turn time, +11.13 v master and +9.40 v its A/A copy
+            "deo.FlowerBot 1.0",                     // +11.13
         };
     }
 }

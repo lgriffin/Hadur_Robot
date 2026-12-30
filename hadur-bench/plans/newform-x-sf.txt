@@ -1,0 +1,6 @@
+dmp.micro.Aurora 1.41
+rz.GlowBlowMelee 1.4
+stelo.MatchupWS 1.2c
+cx.mini.BlackSwans 0.60
+amk.ChumbaMini 0.2
+suh.micro.MirrorPM 1.00

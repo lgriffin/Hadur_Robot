@@ -1,0 +1,13 @@
+# BENCH-617 pc-idle-aim turn-log leg: the twelve shield-listed robots of the cloud lock (name | role | jar)
+axeBots.Musashi 2.18 | shieldlog | axeBots.Musashi_2.18.jar
+bvh.fnr.Fenrir 0.36l | shieldlog | bvh.fnr.Fenrir_0.36l.jar
+bvh.mini.Mjolnir 0.3 | shieldlog | bvh.mini.Mjolnir_0.3.jar
+cx.mini.BlackSwans 0.60 | shieldlog | cx.mini.BlackSwans_0.60.jar
+darkcanuck.Holden 1.13a | shieldlog | darkcanuck.Holden_1.13a.jar
+djc.Aardvark 0.3.6 | shieldlog | djc.Aardvark_0.3.6.jar
+kid.Gladiator .7.2 | shieldlog | kid.Gladiator_.7.2.jar
+mladjo.Startko 1.0 | shieldlog | mladjo.Startko_1.0.jar
+slugzilla.OrbitGF 1.0 | shieldlog | slugzilla.OrbitGF_1.0.jar
+slugzilla.OrbitLinear 1.1 | shieldlog | slugzilla.OrbitLinear_1.1.jar
+slugzilla.RandomGF 1.0 | shieldlog | slugzilla.RandomGF_1.0.jar
+suh.micro.MirrorPM 1.00 | shieldlog | suh.micro.MirrorPM_1.00.jar

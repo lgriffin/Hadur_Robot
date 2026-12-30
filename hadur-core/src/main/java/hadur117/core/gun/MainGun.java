@@ -188,6 +188,23 @@ public class MainGun {
             2.0 * DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation)));
     }
 
+    /** NG-2: the learned recall density for {@link #recallWave}, blended into the candidates' density; null: off. */
+    double[] recall;
+    Wave recallWave;
+
+    /**
+     * NG-2: a candidate's kernel density as a share of the view's total weight per target-width of guess-factor bins,
+     * plus the learned density's share at the candidate's bin (weight {@code wt}).
+     */
+    static double recallBlend(double density, double totalWeight, double gfPlain, double bandwidth, double mea,
+                              double[] learned, double wt) {
+        double nb = bandwidth / mea / 0.04 + 1;
+        double share = totalWeight > 0 ? density / (totalWeight * nb) : 0;
+        int b = (int) Math.round((gfPlain + 1.2) / 0.04);
+        double l = b >= 0 && b < learned.length ? learned[b] : 0;
+        return share + wt * l;
+    }
+
     private double aimFrom(Wave w, List<KdTree.Entry<TimestampedFiringAngle>> neighbors,
                            Point2D.Double myNextLocation, long currentTime, Scored keep) {
         int numScans = neighbors.size();
@@ -224,6 +241,10 @@ public class MainGun {
         double bandwidth = 2.0 * DiaUtils.botWidthAimAngle(
             myNextLocation.distance(w.targetLocation));
 
+        double[] learned = recall != null && recallWave == w ? recall : null;
+        double totalWeight = 0;
+        if (learned != null) for (int i = 0; i < numScans; i++) if (valid[i]) totalWeight += weights[i];
+        double mea = w.maxEscapeAngle();
         for (int x = 0; x < numScans; x++) {
             if (!valid[x]) continue;
             double xAngle = firingAngles[x];
@@ -238,6 +259,11 @@ public class MainGun {
                         xAngle - firingAngles[y]) / bandwidth;
                     density += weights[y] * Math.exp(-0.5 * ux * ux);
                 }
+            }
+            if (learned != null && mea > 0) {
+                double gf = w.orbitDirection * Angles.normalRelativeAngle(xAngle - w.absBearing) / mea;
+                density = recallBlend(density + (seeded ? 0 : weights[x]), totalWeight, gf, bandwidth, mea, learned,
+                    GunController.RECALL_WT);
             }
             if (densities != null) densities[x] = density;
             if (density > bestDensity) {
@@ -342,7 +368,19 @@ public class MainGun {
      * @return the view, named {@link #viewName()}
      */
     public KnnView<TimestampedFiringAngle> createView(int enemiesTotal) {
-        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal))
+        return createView(enemiesTotal, 0, null);
+    }
+
+    /**
+     * As {@link #createView(int)}, with GUN-62's wall-distance feature at {@code wallWeight} (0 for the ten-feature view).
+     *
+     * @param enemiesTotal the opponents at the start of the battle, for the crowd feature
+     * @param wallWeight the weight of the wall-distance feature, 0 for none
+     * @param field the battlefield, for the wall distance
+     * @return the view, named {@link #viewName()}
+     */
+    public KnnView<TimestampedFiringAngle> createView(int enemiesTotal, double wallWeight, BattleField field) {
+        return new KnnView<TimestampedFiringAngle>(new GunFormula(enemiesTotal, wallWeight, field))
             .setK(kSize).setKDivisor(kDivisor)
             .visitsOn().virtualWavesOn().meleeOn()
             .setName(VIEW_NAME);

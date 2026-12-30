@@ -106,6 +106,9 @@ public class EnemyTracker {
         lastScanShot = null;
         if (!Double.isNaN(shot)) {
             lastScanShot = inferredShot(name, before, previousScan, location, time, shot);
+            e.lastFireTime = lastScanShot.fireTime;
+            e.lastFirePower = lastScanShot.power;
+            e.lastFireWindow = lastScanShot.window;
             addShot(lastScanShot, time);
         }
         return e;

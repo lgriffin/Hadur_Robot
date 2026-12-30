@@ -66,6 +66,16 @@ public final class StopAndGo {
     /** POISON-3: for each shot heat (in hundredths) the gaps seen after a shot of that heat, tick by tick. */
     private final java.util.Map<Integer, int[]> gapCounts = new java.util.HashMap<>();
 
+    /** POISON-5: the go lengths drawn from, in ticks of full drive ({@link #GO_FULL}: until the brake point, as POISON-1). */
+    static final int GO_FULL = Integer.MAX_VALUE;
+    static final int[] GO_LENGTHS = {0, 3, 5, GO_FULL};
+    /** POISON-5: whether the go lengths are drawn, and the running mix of the play so far that they are drawn from. */
+    private boolean goDrawn;
+    private long goMix = 0x9E3779B97F4A7C15L;
+    /** POISON-5: the go ticks allowed after the last enemy shot, and those used. */
+    private int goLimit = GO_FULL;
+    private int goUsed;
+
     /**
      * @param battleField the field, for wall smoothing
      * @param prefireTicks ticks before the enemy's gun is ready that the reverse crawl comes
@@ -80,6 +90,8 @@ public final class StopAndGo {
         direction = 0;
         lastShot = Long.MIN_VALUE;
         moving = false;
+        goLimit = GO_FULL;
+        goUsed = 0;
         prevShot = Long.MIN_VALUE;
         java.util.Arrays.fill(phaseTicks, 0);
     }
@@ -92,6 +104,29 @@ public final class StopAndGo {
      */
     public void setAdaptive(boolean on) {
         adaptive = on;
+    }
+
+    /**
+     * POISON-5: draw the length of each go afresh for every enemy shot, so the go no longer ends at one spot.
+     * The crawl, the reverse crawl and their timing stay as they are.
+     *
+     * The draw is a mix of the battle's own play (shot ticks and both robots' places), so the core stays
+     * deterministic: the same play gives the same draws.
+     *
+     * @param on whether the lengths are drawn; off, every go runs in full
+     */
+    public void setGoLengths(boolean on) {
+        goDrawn = on;
+    }
+
+    /** POISON-5: the next draw, an index into {@link #GO_LENGTHS}, from the mix moved on by this shot's facts. */
+    private int draw(long shot, Point2D.Double me, Point2D.Double enemy) {
+        long z = goMix + shot * 0xBF58476D1CE4E5B9L + Double.doubleToLongBits(me.x) + 31 * Double.doubleToLongBits(me.y)
+            + 131 * Double.doubleToLongBits(enemy.x) + 524287 * Double.doubleToLongBits(enemy.y);
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        goMix = z ^ (z >>> 31);
+        return (int) Math.floorMod(goMix >>> 20, (long) GO_LENGTHS.length);
     }
 
     /** POISON-3: the lateness in force, ticks past the heat model's ready tick (0 until {@link #LATE_NEEDED} shots). */
@@ -148,6 +183,8 @@ public final class StopAndGo {
             if (adaptive) learn(lastEnemyShot, enemyGunHeat, coolingRate, me.time);
             lastShot = lastEnemyShot;
             moving = true;
+            goUsed = 0;
+            goLimit = goDrawn ? GO_LENGTHS[draw(lastEnemyShot, me.location, enemy)] : GO_FULL;
         }
         if (direction == 0) direction = roomier(me.location, enemy);
         if (tooSharp(me.location, enemy, direction) && !tooSharp(me.location, enemy, -direction)) direction = -direction;
@@ -175,7 +212,8 @@ public final class StopAndGo {
             crawl(orders, me.heading, heading, -CRAWL);
             return count(Phase.REVERSE);
         }
-        if (moving && ready > braking + 1) {
+        if (moving && ready > braking + 1 && goUsed < goLimit) {
+            goUsed++;
             orders.maxVelocity(8.0);
             DiaUtils.setBackAsFront(orders, me.heading, heading);
             return count(Phase.GO);

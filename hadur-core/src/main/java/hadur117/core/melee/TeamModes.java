@@ -25,6 +25,8 @@ public final class TeamModes {
     public enum Mode {
         /** TMODE-3: a member near two or more enemies is drawn to a teammate; a free one to a ganged teammate. */
         GANG,
+        /** TMODE-67: a member with two or more enemies inside 250 px steps 220 px away from them instead of closing on a teammate (Polylunar). */
+        BREAK,
         /** TMODE-4: against the last enemy, with energy to spare, close in. */
         FINISH,
         /** TMODE-9: the teammates' bullets in flight count as danger, as an enemy's do (CombatTeam). */
@@ -75,6 +77,21 @@ public final class TeamModes {
          */
         QUARTERS,
         /**
+         * TMODE-69, opening hold: HUNT's place is {@link TeamRisk#HOLD_RADIUS} px from the prey for the first
+         * {@link TeamRisk#HOLD_TICKS} ticks of a round, then the usual place. Off in the shipped build (ablation tmhold).
+         */
+        HOLD,
+        /**
+         * TMODE-70, opening spread: members that share a prey sit {@link TeamRisk#OPEN_SPREAD} apart round it, not
+         * {@link TeamRisk#PACK_SPREAD}, for the first {@link TeamRisk#HOLD_TICKS} ticks of a round. Off in the shipped build (ablation tmspread).
+         */
+        SPREAD,
+        /**
+         * TMODE-71, opening focus: for the first {@link TeamRisk#HOLD_TICKS} ticks of a round every member takes the same
+         * prey (HUNT's crowd factor is off), then the usual groups of two or three. Off in the shipped build (ablation tmfocus).
+         */
+        FOCUS,
+        /**
          * TMODE-47, last enemy: with one enemy left and a teammate alive the members keep the
          * melee role (spacing, teammates' bullets, PATH, DODGE) instead of each handing over to
          * the duel, and close on it to {@link TeamRisk#FINISH_FLOOR}. The last member alone still
@@ -107,8 +124,79 @@ public final class TeamModes {
          * than CLOSE's, for a team whose guns gain little at that range while ours gain much. Only
          * through the table, per team (DemoniacNimrods). Means nothing without HUNT.
          */
-        NEAR
+        NEAR,
+        /**
+         * TMODE-80, opening power: for the first {@link #OPEN_POWER_TICKS} ticks of a round the member's
+         * fire power is at least {@link #OPEN_POWER}. Only through the table and only where {@link #OPEN_POWER_ON}
+         * is set (ablation tmopenpow): AlephTeam, CombatTeam and ShadowTeam, whose early shots are heavier than ours.
+         */
+        OPENPOW,
+        /**
+         * TMODE-81, the pooled guess-factor gun ({@link TeamGfGun}): each member aims at the field gun's target by
+         * a guess-factor memory of all five members' shots, each shot's view carried in its report. Only through the
+         * table and only where {@link #POOL_GF_ON} is set (ablation tmpoolgf): OgiTeam, +5.89 ± 3.70 share points v
+         * master and +7.46 ± 3.71 v its copy on 16 fresh cloud seeds; it cost CombatTeam, ShadowTeam and
+         * FirestarterTeam 6-8 points, so no other team carries it.
+         */
+        POOLGF,
+        /**
+         * TMODE-82, pause pulse: the member's drive is held to {@link #PAUSE_CAP} px a tick for the first
+         * {@link #PAUSE_TICKS} ticks of every {@link #PAUSE_PERIOD}. Only through the table and only where
+         * {@link #PAUSE_ON} is set (ablation tmpause): OgiTeam, whose shots hit a slow member less often.
+         */
+        PAUSE,
+        /**
+         * TMODE-83, slow candidates: the team dodge prices each of its candidate drives a second time at a
+         * speed held to {@link #SLOW_CAP}, the wave damage scaled by {@link #SLOW_DAMAGE}, and drives slowly
+         * when that variant scores lowest. Only through the table and only where {@link #SLOW_ON} is set
+         * (ablation tmslow): OgiTeam. Means nothing without DODGE and MOMENTUM.
+         */
+        SLOW,
+        /**
+         * TMODE-85, heavy damage weight: the team dodge's score weighs the waves' damage {@link #HEAVY_K} times its
+         * risk scale instead of 3. Only through the table and only where {@link #HEAVY_ON} is set (ablation tmheavy):
+         * the five leading teams.
+         */
+        HEAVY
     }
+
+    /** TMODE-85: the heavy damage weight is laid on the table's five leading teams; off in the shipped build. */
+    public static final boolean HEAVY_ON = false;
+    /** TMODE-85: the damage weight of the team dodge's score under HEAVY (the shipped weight is 3). */
+    public static final double HEAVY_K = 6.0;
+
+    /** TMODE-83: the slow candidates are laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean SLOW_ON = false;
+    /** TMODE-83: the speed limit of a slow candidate drive. */
+    public static final double SLOW_CAP = 2.0;
+    /** TMODE-83: the share of wave damage a slow candidate is priced at (OgiTeam hit a slow member 0.68 to 0.98 against 1.35 a shot). */
+    public static final double SLOW_DAMAGE = 0.7;
+
+    /** TMODE-82: the pause pulse is laid on the table's OgiTeam entry; off in the shipped build. */
+    public static final boolean PAUSE_ON = false;
+    /** TMODE-82: the speed limit while a pause holds. */
+    public static final double PAUSE_CAP = 2.0;
+    /** TMODE-82: ticks of each period the pause holds. */
+    public static final long PAUSE_TICKS = 6;
+    /** TMODE-82: the length of the pause cycle in ticks. */
+    public static final long PAUSE_PERIOD = 16;
+
+    /** TMODE-82: the drive's speed limit this tick under PAUSE, or 0 for none. */
+    static double speedCap(Set<Mode> modes, long time) {
+        return modes.contains(Mode.PAUSE) && time % PAUSE_PERIOD < PAUSE_TICKS ? PAUSE_CAP : 0;
+    }
+
+    /** TMODE-81: the pooled guess-factor gun is laid on the table's OgiTeam entry; on in the shipped build (ablation tmnopoolgf turns it off). */
+    public static final boolean POOL_GF_ON = true;
+
+    /** TMODE-80: the opening-power floor is laid on the table's Aleph, Combat and Shadow entries; off in the shipped build. */
+    public static final boolean OPEN_POWER_ON = false;
+    /** TMODE-80: the opening-power floor on the table's Aleph entry alone; off in the shipped build (ablation tmopenaleph). */
+    public static final boolean OPEN_POWER_ALEPH_ON = false;
+    /** TMODE-80: the power floor of the opening. */
+    public static final double OPEN_POWER = 2.3;
+    /** TMODE-80: ticks of a round the opening-power floor holds. */
+    public static final long OPEN_POWER_TICKS = 300;
 
     /**
      * Ablation switches: the mode for every team the table does not name. MATEFIRE is on in
@@ -126,6 +214,35 @@ public final class TeamModes {
     public static final boolean FORCE_QUARTERS = false;
     /** TMODE-47: LAST on every team, as pc-team-guard measured it (PR #790). */
     public static final boolean FORCE_LAST = true;
+
+    /**
+     * TMODE-67: the last member of a team, alone against the last enemy, plays the 1v1 config line of that
+     * enemy's robot (ablation tmend turns it on). Off in the shipped build; duel and melee never read it.
+     */
+    public static final boolean FORCE_END_LINES = false;
+    /**
+     * TMODE-75: the team dodge writes one {@code PR} record for every shot it profiles (ablation tmprof turns it on), for the
+     * forensic read of each hit on a member against what the dodge priced. Off in the shipped build; changes no play.
+     */
+    public static final boolean LOG_PROFILES = false;
+    /**
+     * TMODE-78, droid first: HUNT's prey cost of NightmareTeam's droid is a quarter of an enemy's ({@link TeamRisk#DROID_PREY_COST}),
+     * so the members hunt it until it is dead and then play the usual packs. Off in the shipped build (ablation tmdroid).
+     */
+    public static final boolean DROID_FIRST = false;
+    /**
+     * TMODE-79: the team dodge prices each candidate drive against the waves that arrive within
+     * {@link MinimumRiskMovement#TEAM_WAVE_TICKS} (60) ticks, not {@link MinimumRiskMovement#WAVE_TICKS} (30). Off in the shipped
+     * build (ablation tmlook turns it on).
+     */
+    public static final boolean LOOK_AHEAD = false;
+
+    /**
+     * TMODE-76: against the {@link #CALIBRATED} classes the team dodge prices a shot with half its aims' weight spread evenly
+     * over them, a kernel as wide as the robot and the rest thickest at head-on. On in the shipped build, as pc-team-calib measured it
+     * (+0.19 +- 0.13 APS over the 47 teams); ablation tmcalib is now a no-op.
+     */
+    public static final boolean CALIB_ON = true;
     /** TMODE-49: MOMENTUM on every team, as pc-team-momentum measured it (PR #826). */
     public static final boolean FORCE_MOMENTUM = true;
 
@@ -188,12 +305,34 @@ public final class TeamModes {
         t.put("myl.micro.TroodonDroid", new FittedAim(5, 0, 0.0, 0.0, 0.7));
         t.put("jeremyreeder.collective.Prophet", new FittedAim(0, 13, 1.0, 0.0, 0.6));
         t.put("jeremyreeder.collective.Disciple", new FittedAim(0, 13, 1.0, 0.0, 0.6));
+        // pc-team-formula (BENCH-561), 48 fresh seeds a team: fitted aims for the four formula-gun teams whose classes had none
+        // (the fit explains NightmareTeam 57% of shots, ImpactTeam 74%, TeamDeathTeam 75%, ConceptATeam 90%), with DODGE on for
+        // the Nightmare droid and Impact below: +0.11 +- 0.05 APS over the 47 teams, low end above zero.
+        t.put("ustimaw.Nightmare", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("ustimaw.NigitmareDroid", new FittedAim(2, 0, 1.0, 0.0, 0.5));
+        t.put("mn.nano.perceptual.Impact", new FittedAim(1, 0, 1.0, 0.0, 0.6));
+        t.put("amz.TeamDeath", new FittedAim(1, 17, 1.0, 0.0, 0.6));
+        t.put("lxx.ConceptA", new FittedAim(6, 0, 0.0, 0.0, 0.7));
         return Collections.unmodifiableMap(t);
+    }
+
+    /** TMODE-76: the member classes of the six learner teams whose hits the dodge had an aim near but priced low. */
+    static final Set<String> CALIBRATED = Set.of("cz.libors.Ogi", "mn.Combat", "abc.Shadow", "cb.fire.Firestarter",
+        "rz.Aleph", "florent.XSeries.X2");
+
+    /** TMODE-76: whether {@code shooter}'s shots take the calibrated profile. */
+    static boolean calibrated(String shooter) {
+        return CALIB_ON && CALIBRATED.contains(key(shooter));
     }
 
     /** TMODE-50: the fitted aim of {@code shooter}'s class, or null (none, or FITTED off). */
     static FittedAim fitted(String shooter) {
         return FORCE_FITTED ? FITTED.get(key(shooter)) : null;
+    }
+
+    /** TMODE-80: the power floor while OPENPOW plays and the round is young, or 0. */
+    static double openingFloor(Set<Mode> modes, long time) {
+        return modes.contains(Mode.OPENPOW) && time < OPEN_POWER_TICKS ? OPEN_POWER : 0;
     }
 
     /** No modes: today's team movement. */
@@ -240,15 +379,15 @@ public final class TeamModes {
         // pooled): NEAR (TMODE-60) against the Nightmare class, +1.4 ± 2.7 there and +3.3 ± 1.7 on 48 cloud seeds;
         // QUARTERS against ImpactTeam, +0.9 ± 1.6.
         t.put("ustimaw.Nightmare", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ustimaw.NigitmareDroid", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("mn.nano.perceptual.Impact", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ustimaw.NigitmareDroid", of(Mode.MATEFIRE, Mode.HUNT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("mn.nano.perceptual.Impact", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack4 (PR #1042): the default modes with QUARTERS against Polylunar, +1.6 ± 2.6 on 24 seeds and
         // +3.3 ± 1.8 on 48 cloud seeds, and against TeamDeathTeam, +1.4 ± 1.2 (+1.3 ± 1.3 after the A/A).
-        t.put("ags.polylunar.Charon", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Europa", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Io", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Luna", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
-        t.put("ags.polylunar.Phobos", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Charon", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Europa", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Io", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Luna", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
+        t.put("ags.polylunar.Phobos", of(Mode.GANG, Mode.BREAK, Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         t.put("amz.TeamDeath", of(Mode.MATEFIRE, Mode.HUNT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.QUARTERS, Mode.LAST, Mode.MOMENTUM));
         // pc-team-noconcord (PR #538), 24 fresh seeds: CONCORD off (TMODE-35), OgiTeam +4.2 ± 3.0,
         // CombatTeam +2.6 ± 3.8, FirestarterTeam +1.7 ± 3.3; +0.24 ± 0.16 APS with NightmareTeam.
@@ -269,6 +408,35 @@ public final class TeamModes {
         t.put("cx.mini.Nimrod", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.NEAR, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
         // pc-team-pack3 (PR #1033): ArmyOfShiz joins the tight pack, +2.6 ± 1.2 on 24 seeds (+2.6 ± 1.3 after the A/A).
         t.put("kawigi.micro.Shiz", of(Mode.MATEFIRE, Mode.HUNT, Mode.TIGHT, Mode.PATH, Mode.DODGE, Mode.CONCORD, Mode.CLOSE, Mode.LAST, Mode.MOMENTUM));
+        if (HEAVY_ON) {
+            for (String k : new String[] {"cz.libors.Ogi", "mn.Combat", "abc.Shadow", "cb.fire.Firestarter", "rz.Aleph"}) {
+                EnumSet<Mode> m = EnumSet.copyOf(t.get(k));
+                m.add(Mode.HEAVY);
+                t.put(k, Collections.unmodifiableSet(m));
+            }
+        }
+        if (SLOW_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.SLOW);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
+        }
+        if (PAUSE_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.PAUSE);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
+        }
+        if (OPEN_POWER_ON || OPEN_POWER_ALEPH_ON) {
+            for (String k : OPEN_POWER_ON ? new String[] {"mn.Combat", "abc.Shadow", "rz.Aleph"} : new String[] {"rz.Aleph"}) {
+                EnumSet<Mode> m = EnumSet.copyOf(t.get(k));
+                m.add(Mode.OPENPOW);
+                t.put(k, Collections.unmodifiableSet(m));
+            }
+        }
+        if (POOL_GF_ON) {
+            EnumSet<Mode> m = EnumSet.copyOf(t.get("cz.libors.Ogi"));
+            m.add(Mode.POOLGF);
+            t.put("cz.libors.Ogi", Collections.unmodifiableSet(m));
+        }
         return Collections.unmodifiableMap(t);
     }
 

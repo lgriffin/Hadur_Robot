@@ -1,0 +1,11 @@
+# BENCH-619 pc-room: faim (build-ablation.sh cfglist), one robot a line.
+mov.faim=8,mov.faim-key=2 synapse.Geomancy 15
+mov.faim=8,mov.faim-key=2 cf.OldMan.OldManXP 0.1
+mov.faim=8,mov.faim-key=2 strider.Festis 1.2.1
+mov.faim=8,mov.faim-key=2 dans.Cinnamon 1.2
+mov.faim=8,mov.faim-key=2 non.mega.NaN 0.1
+mov.faim=8,mov.faim-key=2 stelo.Mirror 1.1
+mov.faim=8,mov.faim-key=2 mn.micro.perceptual.Mimic 1.0.0
+mov.faim=8,mov.faim-key=2 ntc.Swim 0.9
+mov.faim=8,mov.faim-key=2 nat.Samekh 0.4
+mov.faim=8,mov.faim-key=2 suh.mega.WaveSurferPG 1.06

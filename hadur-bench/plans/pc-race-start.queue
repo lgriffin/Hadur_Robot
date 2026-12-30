@@ -1,0 +1,42 @@
+# pc-race-start (BENCH-600): does the energy race, started by itself from our own low hit rate, pay against the robots we lose to? Master (c), its A/A copy (aa) and master with POW-35 on (rg, build-ablation raceauto, suffix rg), 24 fresh seeds a robot from 3000000, 35 rounds, no truth logs, after the live-match check, on DrussGT 4.0.0, ScalarR 0.005g.047 and Incognito 1.1.
+# Why it should be run (the PC card rule of 2026-11-03; ledger C3): an exploration card, with no cloud lead. POW-35 starts the POW-17 energy race in a 1v1 from round 4 once 40 of our shots have resolved and fewer than 1 in 8 hit, which is the case against the robots we lose to and not against the ones we beat. On eight robots we already beat (cloud, 32 pairs) it fired in most battles and the share was level (+0.4); on DrussGT 4.0.0 the cloud's first 4 seeds read master 68.8, its copy 66.5 and the arm 64.8, too few to call. The cloud run of these three robots reaches about 10 battles an hour on the box that restarts hourly, so the PC reads it at the live turn time.
+# Arms (plans/pc-race-start.arms): c master 3.27.3, aa its A/A copy, rg = master with POW-35 on. Read: rg against c and against aa per robot; the credit rule is the low end above zero against both.
+# A/A rule: if the A/A copy lands outside its band the read still writes the table, flagged void in its header, and the results PR opens so the numbers are kept; a void run earns no credit.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 250+ skipped turns a battle over the last 16 battles of c, aa and rg, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-race-start --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-race-start
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q 'AUTO_RACE' ../hadur-core/src/main/java/hadur117/core/duel/DuelController.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash ./build-ablation.sh raceauto || exit 1; test -f bisect/hadur117.Hadur_${V}rg.jar || exit 1 && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-rs3.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-race-start-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-race-start-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-rs3.txt --seeds 24 --seed-base 3000000 --arms plans/pc-race-start.arms --out ${W}-scan --label pc-race-start --shuffle-jobs
+  after: livematch
+  watch: field=3
+  stop: fails 30
+  stop: dead 8
+  stop: skips 250 over 16 arms c aa rg
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{exit !(o && k && n["c"]>=71 && n["aa"]>=71 && n["rg"]>=71 && s["c"]/n["c"]<250 && s["aa"]/n["aa"]<250 && s["rg"]/n["rg"]<250)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-race-start-arms.tsv.gz && { python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-race-start-multiarm.md || python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --out ${OUT}/pc-race-start-multiarm.md; } && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1]++; s[$1]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 250: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 250 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv > ${OUT}/pc-race-start-skips.txt && for a in rg; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-race-start-per-robot-$a.md --out-tsv ${OUT}/pc-race-start-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-race-start-per-robot-$a-$k.md --out-tsv ${OUT}/pc-race-start-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-race-start-results "The energy race started by our own low hit rate (POW-35) against three robots we lose to: master, its A/A copy and the arm, skipped turns beside the score" ${OUT}/pc-race-start-livematch.md ${OUT}/pc-race-start-multiarm.md ${OUT}/pc-race-start-per-robot-rg.md ${OUT}/pc-race-start-per-robot-rg-vc.tsv ${OUT}/pc-race-start-per-robot-rg-vaa.tsv ${OUT}/pc-race-start-arms.tsv.gz ${OUT}/pc-race-start-skips.txt
+  after: read

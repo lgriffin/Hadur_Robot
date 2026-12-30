@@ -24,7 +24,7 @@
 # resumes): 20 failed battles (a broken or missing jar), no battle in 30 minutes (a hung step), or
 # skipped turns over 40 a battle over the last 100. A halt at worst leaves the rest of that step and
 # the steps after it unrun, at most 4,032 battles (about 30 min). No early finish on score: each step
-# is one robot. ALERT opens an issue for Leigh on a stop.
+# is one robot. ALERT opens an issue for the owner on a stop.
 
 set MVN = mvn -q -Drobocode.version=1.11.1 compile exec:java
 set OUT = ../docs/bench/local

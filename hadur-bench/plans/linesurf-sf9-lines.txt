@@ -1,0 +1,3 @@
+# BENCH-620 pc-surf: reverse prior (build-ablation.sh cfglist), one robot a line.
+mov.rev-prior=8 oog.mega.saguaro.Saguaro 1.1.4
+mov.rev-prior=8 jk.mega.DrussGT 4.0.0

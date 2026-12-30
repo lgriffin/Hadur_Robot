@@ -1,0 +1,5 @@
+# BENCH-620 pc-surf: plan surf (build-ablation.sh cfglist), one robot a line.
+mov.plan=257,mov.plan-margin=0.1 oog.mega.saguaro.Saguaro 1.1.4
+mov.plan=257,mov.plan-margin=0.1 jk.mega.DrussGT 4.0.0
+mov.plan=257,mov.plan-margin=0.1 frst.Incognito 1.1
+mov.plan=257,mov.plan-margin=0.1 cz.libors.Ogi v1

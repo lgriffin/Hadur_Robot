@@ -5,7 +5,7 @@
 # Why it should win (PC card rule; ledger C10): cover alone leaned on these learners without holding; paired with the peak pick it held on five surfers on the cloud (PR 1714). Cloud, 12 fresh seeds from 1030000, arms c / aa / tp / peak-k 5 alone, pooled over the four robots (48 pairs): tp +1.86 (95% low end +0.07) v c and +2.15 (+0.42) v aa; the peak pick alone +1.38 (-0.62) and +1.68 (-0.40), so the pairing is what clears both low ends, narrowly (tp v peak pick alone +0.48, low -1.34). By robot v c: Wavelet +3.35, Saguaro +3.07, Knight +0.57, Yersinia +0.43. The card decides, pooled over the four and per robot.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-37, gun.cover, gun.cover-keep and gun.cover-pmax):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-tinypk --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-tinypk

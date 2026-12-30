@@ -11,7 +11,7 @@
 # A line is banked per robot only where it holds v c and v aa. Cloud screens read host-load artefacts today, so none of the cloud leads above is used as evidence here beyond choosing the robots.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-37, GUN-34 and MOVE-110):
@@ -19,7 +19,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-nearmiss --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-nearmiss

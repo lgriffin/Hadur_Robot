@@ -42,7 +42,8 @@ import robocode.control.snapshot.ITurnSnapshot;
  *     {@code name:x:y:heading:velocity}, ';'-separated; {@code -} for ours, which add an 11th
  *     field listing the living enemies the same way, BENCH-149) and
  *     {@code round,turn,H,id,owner,victim,power} when it hits a robot, so the shots members
- *     infer from energy drops can be matched to the engine's truth.</li>
+ *     infer from energy drops can be matched to the engine's truth, and
+ *     {@code round,turn,X,id,owner,power} when it ends on another bullet (BENCH-572).</li>
  * </ul>
  *
  * <p>{@code focusFireRatio} (the last column, BENCH-42) is, from the engine's bullet snapshots,
@@ -73,7 +74,10 @@ public class TeamHarvester extends BattleAdaptor {
     private final Map<Integer, Double> damageByEnemy = new HashMap<>();
     private final BufferedWriter debug;
     private final BufferedWriter bulletLog;
+    /** team-exposure.csv: every fifth turn, round,turn,our members alive,enemies alive,ours with an enemy inside 200 px,enemies with one of ours inside 200 px. */
+    private final BufferedWriter exposureLog;
     private final Set<Integer> hits = new HashSet<>();
+    private final Set<Integer> stopped = new HashSet<>();
     /** TMODE-48 read: each robot's energy when first seen this round (200 marks a team leader) and the dead. */
     private final Map<Integer, Double> startEnergy = new HashMap<>();
     private final Set<Integer> dead = new HashSet<>();
@@ -89,6 +93,7 @@ public class TeamHarvester extends BattleAdaptor {
         rounds.write(HEADER + "\n");
         this.debug = Files.newBufferedWriter(dir.resolve("friendly.log"), StandardCharsets.UTF_8);
         this.bulletLog = Files.newBufferedWriter(dir.resolve("bullets.log"), StandardCharsets.UTF_8);
+        this.exposureLog = Files.newBufferedWriter(dir.resolve("team-exposure.csv"), StandardCharsets.UTF_8);
         this.deathLog = Files.newBufferedWriter(dir.resolve("deaths.log"), StandardCharsets.UTF_8);
     }
 
@@ -131,6 +136,20 @@ public class TeamHarvester extends BattleAdaptor {
             boolean mine = r.getTeamIndex() == ourTeam;
             if (alive && mine) mates++;
             if (alive && !mine && !r.isSentryRobot()) enemies++;
+        }
+        if (turn % 5 == 0) {
+            int ourNear = 0, enemyNear = 0;
+            for (IRobotSnapshot a : robots) {
+                if (!a.getState().isAlive() || a.isSentryRobot()) continue;
+                boolean mineA = a.getTeamIndex() == ourTeam;
+                boolean near = false;
+                for (IRobotSnapshot b : robots) {
+                    if (b == a || !b.getState().isAlive() || b.isSentryRobot() || (b.getTeamIndex() == ourTeam) == mineA) continue;
+                    if (Math.hypot(a.getX() - b.getX(), a.getY() - b.getY()) < 200) { near = true; break; }
+                }
+                if (near) { if (mineA) ourNear++; else enemyNear++; }
+            }
+            write(exposureLog, String.format(Locale.ROOT, "%d,%d,%d,%d,%d,%d%n", round, turn, mates, enemies, ourNear, enemyNear));
         }
         for (IRobotSnapshot r : robots) {
             if (r.getTeamIndex() != ourTeam) continue;
@@ -255,6 +274,11 @@ public class TeamHarvester extends BattleAdaptor {
         return travelled < target - HALF_WIDTH ? "walkin" : "beyond";
     }
 
+    /** BENCH-572: the {@code X} row of a bullet that ended on another bullet. */
+    static String stopRow(int round, int turn, int id, String owner, double power) {
+        return String.format(Locale.ROOT, "%d,%d,X,%d,%s,%.2f%n", round, turn, id, owner, power);
+    }
+
     private void logBullet(IBulletSnapshot b, IRobotSnapshot[] robots, int turn) {
         int o = b.getOwnerIndex();
         String owner = o >= 0 && o < robots.length ? robots[o].getName() : "-";
@@ -290,6 +314,9 @@ public class TeamHarvester extends BattleAdaptor {
             write(bulletLog, String.format(Locale.ROOT, "%d,%d,H,%d,%s,%s,%.2f%n", round, turn, b.getBulletId(),
                 owner, robots[v].getName(), b.getPower()));
         }
+        if (b.getState() == BulletState.HIT_BULLET && stopped.add(b.getBulletId())) {
+            write(bulletLog, stopRow(round, turn, b.getBulletId(), owner, b.getPower()));
+        }
     }
 
     private BufferedWriter log(int robotIndex) {
@@ -314,6 +341,7 @@ public class TeamHarvester extends BattleAdaptor {
         rounds.close();
         debug.close();
         bulletLog.close();
+        exposureLog.close();
         deathLog.close();
         for (BufferedWriter w : logs.values()) w.close();
     }

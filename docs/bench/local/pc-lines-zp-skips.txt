@@ -1,0 +1,6 @@
+aa v non.mega.NoName 0.0 skips 26.0 a battle (limit 60: PASS)
+aa v staticline.whiskey.Whiskey 0.6 skips 24.7 a battle (limit 60: PASS)
+c v non.mega.NoName 0.0 skips 27.7 a battle (limit 60: PASS)
+c v staticline.whiskey.Whiskey 0.6 skips 25.4 a battle (limit 60: PASS)
+ln v non.mega.NoName 0.0 skips 28.8 a battle (limit 60: PASS)
+ln v staticline.whiskey.Whiskey 0.6 skips 25.4 a battle (limit 60: PASS)

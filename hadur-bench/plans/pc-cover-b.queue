@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): the same line held on the PC on ScalarR (+4.80 v c, +6.13 v aa) and DrussGT (+5.05, +4.13) and is banked there: our own bullets, aimed where they meet an on-course enemy bullet while keeping half the gun's hit chance, stop more of the shots that would hit us. Cloud screen of eight more strong surfers, 12 seeds from 1650001: JKHydra +3.46 v c (low end +1.74) and +4.02 v aa (low +1.84), Nene +2.47 / +2.03, Diamond +1.63 / +3.27, five others flat. Rerun of the three on 16 fresh seeds from 1660001: JKHydra +3.47 (low +1.61) / +3.21 (low +1.81), Diamond +4.64 (low +2.11) / +3.49 (low +0.81), Nene +1.60 / +1.43 (low ends below zero; over both seed sets +1.97 / +1.68). JKHydra holds on both sets and Diamond on the fresh one; Nene is a lean the card decides. A line is banked per robot only where it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-37, gun.cover and gun.cover-keep):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-b --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-b

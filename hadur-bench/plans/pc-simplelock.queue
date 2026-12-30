@@ -29,10 +29,10 @@
 # turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its z 3 band after 20%;
 # every battle fought is kept and a rerun resumes. It finishes early once sk cannot reach +0.02 APS at z 3 after 30%
 # (2,182 of 7,272 battles): that leaves at most 5,090 battles (about 5 hours) unrun, the gate reads the rows so far
-# and the results PR says it stopped early. ALERT opens an issue for Leigh on any stop.
+# and the results PR says it stopped early. ALERT opens an issue for the owner on any stop.
 # Nothing here ships: on a pass a PR turns the switch on for the next release; the release rule stands.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-simplelock

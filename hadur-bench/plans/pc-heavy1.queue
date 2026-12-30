@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03): the shield plans the earliest crossing bullet first; on Exterminator the heaviest-first order cuts the damage it takes from 163 to 95 a battle. Cloud, fresh seeds, live constant, one battle at a time: 16 seeds from 2205000 +2.15 (95% low end +1.58) v master, +2.47 (+1.81) v its A/A copy; with the 12-seed screen, 28 seeds +1.95 (+1.43) / +2.07 (+1.52). Level pooled over 28 shield robots (+0.24, low end -0.53) and failed on its three group leads (Fenrir 0.36l, Fuatisha, DuelistMicro) on fresh seeds, so this is Exterminator only. A line ships only on this card's own read: master and its A/A copy, low end above zero.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (after the knob, PR 2185, is on master):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-heavy1 --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-heavy1

@@ -161,4 +161,18 @@ class GunControllerTest {
     private static long firstSwapped() {
         for (long t = 0; ; t++) if (GunController.mixed(GunController.Opening.MAIN, t) != GunController.Opening.MAIN) return t;
     }
+
+    @Test
+    @Tag("MEND-18")
+    @DisplayName("MEND-18: setMainGun gives an existing main view its k and divisor")
+    void setMainGunReachesExistingViews() {
+        GunController g = controller();
+        var main = g.getOrCreateViews(BOT).get(hadur117.core.gun.MainGun.viewName());
+        g.setMainGun(200, 7, 20);
+        assertEquals(200, main.kSize);
+        assertEquals(7, main.kDivisor);
+        g.setMainGun(100, 5, 9);
+        assertEquals(100, main.kSize);
+        assertEquals(5, main.kDivisor);
+    }
 }

@@ -1,0 +1,64 @@
+# pc-lines-zz (BENCH-644): stop-and-go with the go length drawn per enemy shot (`mov.stop-go=2,mov.stop-go-len=1`, POISON-2 and POISON-5) on robots never fought with stop-and-go, in two stages on one card. A first read, not a confirmed lead.
+# Arms (plans/pc-lines-zz.arms): c master 3.27.3, aa its A/A copy, ln = master with the line laid on every robot of the card (plans/lineszz-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zz-s1.arms).
+# Stage 1 (filter, credits nothing): panel-lines-zz.txt, 78 robots, 4 seeds from 4940000: 78 x 2 x 4 = 624 battles. The panel is every robot under 98 on the live board that drives on our own surf with no config line, is not shield-listed, is on neither stop-and-go list and has no movement, ram, dodge or shield table entry (323 robots at 98 or more, 50 already on the stop-and-go lists, 52 with such a table entry and 19 lined or shield-listed are left out), less the nine older robots that plain stop-and-go already lost on (ledger C8, 27 Dec row) and the robots other cards hold. Learners that surf us are left out: plain stop-and-go collapses on them in every battle (ledger C3, 28 Dec row). Ranked by room below 98 (252 share points in all).
+# Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 0.7 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 30 leads are kept. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds. The tools have no early drop inside a stage; the 4-seed stage 1 is the early drop, and the cap of 30 bounds stage 2.
+# Stage 2 (the only stage that counts): the picks plus the one robot of panel-lines-zz-direct.txt (Mimic 1.0.0, where plain stop-and-go read level with master on 16 PC seeds of card pc-room: -0.14, 10 of 16 seeds ahead; it also keeps stage 2 from being empty), 24 fresh seeds from 4941000, three arms: at most 31 x 3 x 24 = 2,232 battles.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so at most 0.8 of 31, under one robot; a holder with a low end under about 0.3 is the likeliest to be that one.
+# Size: 248 live-match + 624 + up to 2,232 = up to 3,104 battles. At the rates the PC ran pc-lines-zy on 29 Dec (live-match about 1,000 an hour, the bench steps 3,400 to 4,200) that is 15 + 11 + 40 minutes and 5 of prep: allow about 1 hour 30, and up to 3 hours if stop-and-go rounds run long on these robots.
+# No robot of this card is on another open card.
+# Cloud dry run (1 seed, pinned turn time 3272413, one battle at a time, 3.27.3): prep builds (the zz jar from plans/lineszz-ln-lines.txt, the A/A copy), stage 1 on the first 6 robots of the panel from 4939000 (12 of 12 battles finished), the selection step, stage 2 on a pick and Mimic from 4939500 (6 of 6) and the read commands (multiarm, hold_read, host_level, per_robot): no failure, skips 1 to 5 a battle. The live-match and results-PR steps were not run.
+#
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C3): the odds are low and nothing here is a confirmed lead. On the robots already fought with stop-and-go, card pc-lines-zy found the drawn go length worth +5.6 to +13.3 on four robots and nothing on the other 72 (results PR #3135). Stop-and-go itself has never been screened across the robots with no line: the kept reads cover about 24 robots outside the lists, and it lost on most (11 older robots down on all 11, five robots of card pc-room -0.1 to -5.1). Those reads all used the fixed go length, which ends each go at one offset; the drawn length removes that offset, so a robot turned down then is not read by them. Expect most of the 78 to lose at stage 1 and zero to three holders; the card costs about two idle hours and is the first read of this population.
+#
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle on each stage-2 robot beside the limit of 60 (PASS or OVER) and the opponent's skipped turns per 1,000 by arm into the results PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zz --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zz
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/lineszz-ln-lines.txt CONFIG_SUFFIX=zz bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}zz.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zz.txt && ./fetch-opponents.sh --set panel-lines-zz-direct.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zz-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zz-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-lines-zz.txt --seeds 4 --seed-base 4940000 --arms plans/pc-lines-zz-s1.arms --out ${W}-screen --label pc-lines-zz-screen --shuffle-jobs
+  after: livematch
+  watch: field=78
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+select | python3 tools/stage_select.py ${W}-screen/arms.tsv --panel panel-lines-zz.txt --direct panel-lines-zz-direct.txt --control c --arm ln --seeds 4 --min-lead 0.7 --min-wins 3 --all-lead 0.5 --max 30 --out-set ${W}/stage2.txt --out-tsv ${OUT}/pc-lines-zz-stage1.tsv
+  after: screen
+
+scan | ./bench-top20.sh ${C} ${P} --set ${W}/stage2.txt --seeds 24 --seed-base 4941000 --arms plans/pc-lines-zz.arms --out ${W}-scan --label pc-lines-zz --shuffle-jobs
+  after: select
+  watch: field=31
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zz-arms.tsv.gz && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-lines-zz-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-lines-zz-stage1-rounds.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zz-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zz-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zz-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-lines-zz-host.md || test $? -eq 2) && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zz-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zz-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zz-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zz-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zz-results "Stop-and-go with a drawn go length on robots never fought with stop-and-go: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-lines-zz-livematch.md ${OUT}/pc-lines-zz-stage1.tsv ${OUT}/pc-lines-zz-hold.md ${OUT}/pc-lines-zz-multiarm.md ${OUT}/pc-lines-zz-per-robot-ln.md ${OUT}/pc-lines-zz-per-robot-ln-vc.tsv ${OUT}/pc-lines-zz-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zz-arms.tsv.gz ${OUT}/pc-lines-zz-stage1-arms.tsv.gz ${OUT}/pc-lines-zz-stage1-rounds.tsv.gz ${OUT}/pc-lines-zz-skips.txt ${OUT}/pc-lines-zz-host.md
+  after: read

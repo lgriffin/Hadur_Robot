@@ -1,0 +1,4 @@
+# pc-new-form (BENCH-625) arms: c master 3.27.3, aa its A/A copy, nf = master with the shield list, the shield fire and `shd.cross=1` with the pair off (plans/newform-*.txt), on the robots of panel-new-form.txt.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+nf | hadur117.Hadur 3.27.3mtsfnf | bisect/hadur117.Hadur_3.27.3mtsfnf.jar

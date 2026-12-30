@@ -1,0 +1,8 @@
+# pc-room (BENCH-619) stage-1 arms for suh.mega.WaveSurferPG 1.06: master and every switch not yet read on it that can act on it.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+arm2 | hadur117.Hadur 3.27.3rm2 | bisect/hadur117.Hadur_3.27.3rm2.jar
+arm3 | hadur117.Hadur 3.27.3rm3 | bisect/hadur117.Hadur_3.27.3rm3.jar
+arm5 | hadur117.Hadur 3.27.3rm5 | bisect/hadur117.Hadur_3.27.3rm5.jar
+arm9 | hadur117.Hadur 3.27.3rm9 | bisect/hadur117.Hadur_3.27.3rm9.jar
+arm11 | hadur117.Hadur 3.27.3rm11 | bisect/hadur117.Hadur_3.27.3rm11.jar
+asp2 | hadur117.Hadur 3.27.3sp2 | bisect/hadur117.Hadur_3.27.3sp2.jar

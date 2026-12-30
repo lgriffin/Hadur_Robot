@@ -1,0 +1,57 @@
+# pc-new-form-screen2 (BENCH-629): the second pass of pc-new-form-screen. The new shield form (shield list, shield fire SHIELD-40, `shd.cross=1`, the reference pair off) on the robots that card's one-seed screen did not send to stage 2, in two stages on one card. Live turn time.
+# Why a second pass: one seed has a standard error of about 3 share points, so a robot with a true +3 clears the +3.0 bar of the first card only about half the time. The first card's pick rule left roughly half of the good robots behind; three robots that sat below an earlier cut held on pc-cross-fire.
+# Needs: the first card's results on master (`docs/bench/local/pc-new-form-screen-stage1.tsv`, from its results PR). Without that file the first step stops with the message "STOP: ... not there" (tools/screen2_set.py exit 2) before anything is built; run pc-new-form-screen first, merge its results, then `git pull` and rerun.
+# Robots, stage 1 (written at run time to ${W}/stage1.txt by tools/screen2_set.py from panel-new-form-screen.txt): every robot of that panel that was read, was not picked, and whose one seed lost by no more than 8 share points. The 8 point floor was checked against the known holders: the paired lead of nf over c on 24 cloud seeds had a seed-to-seed standard deviation of 1.7 to 2.0 (SpaceKees +2.50, PatrollerBot +2.07), and no holder seed lost by more than 1.8. A true +3 robot reaching -8 on one seed is a 3-sigma event at the card's own 3-point error, so the floor drops the clear losers and keeps every plausible holder.
+# Arms: stage 1 (plans/pc-new-form-screen1.arms) c master 3.27.3 and nf; stage 2 (plans/pc-new-form-screen.arms) c, aa its A/A copy and nf. nf = master with the lists and lines of plans/newform2-*.txt in one jar (the panel's lists already cover every robot here). All arms are built from master at run time.
+# Stage 1 (filter, credits nothing; 6 fresh seeds from 4750000): selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when nf leads c by a mean of 1.0 share points or more and is ahead on at least 5 of the 6 seeds; the 30 largest leads are kept.
+# Stage 2 (the only stage that counts for a per-robot bank): the picks, 24 fresh seeds from 4751000, three arms: at most 30 x 3 x 24 = 2,160 battles.
+# Per-robot bank rule, fixed here: nf holds on a robot when its mean lead is 1.0 share points or more and its two-sided 95% low end is above zero against master AND against the A/A copy on the stage-2 seeds, with skips under 60 a battle (tools/hold_read.py --min-lead 1.0 --max-skips 60, tools/host_level.py). Stage 1 never banks.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the nf arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A robot that holds here and on pc-new-form-screen, pc-new-form or pc-lines-zs is not banked on two lines alone: they would need a run together first.
+# Size: the first card's table has 62 robots between -8 and +3 (36 from -8 to -3, 19 from -3 to 0, 7 from 0 to 3; 280 lost by more than 8 and 6 were picked): 248 live-match + 62 x 2 x 6 = 744 + at most 30 x 3 x 24 = 2,160 = at most 3,152 battles, 2.9 hours at the 1,070 an hour the PC managed today on the live-match step (about 1.2 hours if 5 robots are picked); across the 650 to 1,260 an hour of the cards before it, 2.5 to 4.9 hours.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with the first card's results on it):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-new-form-screen2 --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-new-form-screen2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && python3 tools/screen2_set.py ${OUT}/pc-new-form-screen-stage1.tsv --panel panel-new-form-screen.txt --floor -8 --out ${W}/stage1.txt && test -s ${W}/stage1.txt && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && SHIELD_ADD=plans/newform2-add.txt SHIELD_FIRE=plans/newform2-sf.txt SHIELD_FIRE_SUFFIX=sf CONFIG=plans/newform2-nf-lines.txt CONFIG_SUFFIX=n2 bash ./build-ablation.sh slistadd,sfirelist,cfglist && test -f bisect/hadur117.Hadur_${V}mtsfn2.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-new-form-screen.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24340 --arms plans/livematch.arms --out ${W}-livematch --label pc-new-form-screen2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-new-form-screen2-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set ${W}/stage1.txt --seeds 6 --seed-base 4750000 --arms plans/pc-new-form-screen1.arms --out ${W}-screen --label pc-new-form-screen2-s1 --shuffle-jobs
+  after: livematch
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+select | python3 tools/stage_select.py ${W}-screen/arms.tsv --panel ${W}/stage1.txt --control c --arm nf --seeds 6 --min-lead 1.0 --min-wins 5 --all-lead 99 --max 30 --out-set ${W}/stage2.txt --out-tsv ${OUT}/pc-new-form-screen2-stage1.tsv; test -s ${W}/stage2.txt
+  after: screen
+
+scan | { N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt); test $? -le 1; } && { [ "$N" -eq 0 ] || ./bench-top20.sh ${C} ${P} --set ${W}/stage2.txt --seeds 24 --seed-base 4751000 --arms plans/pc-new-form-screen.arms --out ${W}-scan --label pc-new-form-screen2 --shuffle-jobs; }
+  after: select
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms nf
+  stop: stall 30m
+
+read | gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-new-form-screen2-stage1-arms.tsv.gz && { N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt); test $? -le 1; } && if [ "$N" -eq 0 ]; then echo "no robot went to stage 2" > ${OUT}/pc-new-form-screen2-hold.md; echo "no stage 2" > ${OUT}/pc-new-form-screen2-host.md; : | gzip -c > ${OUT}/pc-new-form-screen2-arms.tsv.gz; echo "no stage 2" > ${OUT}/pc-new-form-screen2-skips.txt; else awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-new-form-screen2-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --all-arms --conf 0.95 --min-lead 1.0 --max-skips 60 --out ${OUT}/pc-new-form-screen2-hold.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-new-form-screen2-skips.txt && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-new-form-screen2-host.md || test $? -eq 2); fi
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-new-form-screen2-results "The new shield form on unlisted robots: six-seed screen and 24-seed read v master and its A/A copy" ${OUT}/pc-new-form-screen2-livematch.md ${OUT}/pc-new-form-screen2-stage1.tsv ${OUT}/pc-new-form-screen2-stage1-arms.tsv.gz ${OUT}/pc-new-form-screen2-hold.md ${OUT}/pc-new-form-screen2-arms.tsv.gz ${OUT}/pc-new-form-screen2-skips.txt ${OUT}/pc-new-form-screen2-host.md
+  after: read

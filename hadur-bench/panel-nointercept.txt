@@ -1,0 +1,3 @@
+bvh.mini.Mjolnir 0.3 | nointercept | bvh.mini.Mjolnir_0.3.jar
+apc.botM 3.0 | nointercept | apc.botM_3.0.jar
+stelo.MatchupAGF 1.1 | nointercept | stelo.MatchupAGF_1.1.jar

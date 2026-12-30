@@ -70,7 +70,8 @@ class RivalPicksPlanTest {
             if (!shipped.contains(n)) assertTrue(listData.contains("\"" + n + "\","), n + " is on the shield list to drop");
         }
         for (String n : add) {
-            if (!shipped.contains(n)) assertFalse(listData.contains("\"" + n + "\","), n + " is not on the shield list yet");
+            // KurtBot 0.3, ForceMajeure 0.75 and Sanara 0.2 joined with the new form (PR #3026); MogBot 2.9 and SpaceKees 0.1 joined with pc-new-form.
+            if (!shipped.contains(n) && !n.equals("demetrix.ForceMajeure 0.75") && !n.equals("dam.MogBot 2.9") && !n.equals("KiraNL.SpaceKees 0.1")) assertFalse(listData.contains("\"" + n + "\","), n + " is not on the shield list yet");
         }
 
         String[][] arms = {
@@ -80,7 +81,7 @@ class RivalPicksPlanTest {
         for (String[] a : arms) {
             String text = Files.readString(Path.of(a[0]));
             for (int i = 1; i < a.length; i++) {
-                assertTrue(text.contains("\n" + a[i] + " | hadur117.Hadur 3.27" + (i == 1 ? "" : a[i]) + " | "), a[0] + " " + a[i]);
+                assertTrue(text.contains("\n" + a[i] + " | hadur117.Hadur 3.27.3" + (i == 1 ? "" : a[i]) + " | "), a[0] + " " + a[i]);
             }
         }
 

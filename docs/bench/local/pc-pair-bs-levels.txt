@@ -1,0 +1,9 @@
+half leg, aa v cx.mini.BlackSwans 0.60: share 71.92, skips 44.2 a battle, 24 battles
+half leg, c v cx.mini.BlackSwans 0.60: share 71.03, skips 46.6 a battle, 24 battles
+half leg, pa v cx.mini.BlackSwans 0.60: share 77.28, skips 73.4 a battle, 24 battles
+quarter leg, aa v cx.mini.BlackSwans 0.60: share 74.22, skips 2260.5 a battle, 24 battles
+quarter leg, c v cx.mini.BlackSwans 0.60: share 73.97, skips 2215.5 a battle, 24 battles
+quarter leg, pa v cx.mini.BlackSwans 0.60: share 66.80, skips 3738.6 a battle, 24 battles
+live leg, aa v cx.mini.BlackSwans 0.60: share 98.12, skips 13.8 a battle, 24 battles
+live leg, c v cx.mini.BlackSwans 0.60: share 98.38, skips 12.3 a battle, 24 battles
+live leg, pa v cx.mini.BlackSwans 0.60: share 97.74, skips 14.3 a battle, 24 battles

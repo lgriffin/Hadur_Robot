@@ -1,0 +1,23 @@
+# PC card pc-melee-cost (BENCH-520): master and mcrowd after the MGUN-33 neighbour cache, on the 46 census fields x the first 2 of pc-melee-crowd's seeds (3341-3342), at the machine's melee width (@C@) and CPU constant. Template: costprep writes work/melee-cost-<arm>.args with @V@ = the robot.release and @A@ = the arm suffix (aa, mc).
+--suite
+melee-census-317.txt
+--seeds
+2
+--seed-base
+3340
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+auto
+--robot-jar
+bisect/hadur117.Hadur_@V@@A@.jar
+--robot
+hadur117.Hadur @V@@A@
+--out
+work/melee-cost-@V@-@A@
+--report
+../docs/bench/local/melee-cost-@A@.md

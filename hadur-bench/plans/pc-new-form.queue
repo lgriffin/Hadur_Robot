@@ -1,0 +1,72 @@
+# pc-new-form (BENCH-625): the new shield form (shield list, shield fire SHIELD-40, `shd.cross=1`, the reference pair off) on robots whose cloud locks held, three arms, 48 seeds, live turn time.
+# Arms (plans/pc-new-form.arms): c master 3.27.3, aa its A/A copy, nf = master with the lists and lines of plans/newform-*.txt in one jar: each robot joins the shield list (plans/newform-add.txt) and the shield-fire list (plans/newform-sf.txt) and gets `shd.cross=1,mov.ref=0,mov.ref-aim=0` (plans/newform-nf-lines.txt; configs merge key by key, so a robot with a shipped pair line needs the pair set to 0 for the shield to stand).
+# Panel: panel-new-form.txt, 48 seeds from 4700000, 35 rounds, no truth logs: robots x 3 x 48 battles plus 248 live-match battles. Late entries only change the three newform lists, the panel and the cell count in the read step.
+# Bank rule (tools/per_robot.py, ledger credit rule): a robot is banked when nf leads master AND the A/A copy with the 95% low end above zero; skips are read beside it.
+#
+# Why it should win (ledger C4): cloud locks, pinned turn time 3272413, one battle at a time, v master / v copy with the low end: MogBot 24 fresh seeds +4.6 (low +3.2) / +4.1 (low +3.0); SpaceKees 24 fresh seeds +2.50 (low +1.76) / +3.17 (low +2.11); PatrollerBot 24 fresh seeds +2.07 (low +1.24) / +2.22 (low +1.10); PineappleBot 1.6 18 fresh seeds +9.86 (low +8.57) / +10.92 (low +9.64), its banked pair line replaced. The same form held on Dark (+8.8) and failed on five other robots, so each robot is read alone.
+#
+# Second read on the same card (arm cs, plans/pc-new-form-cs.arms, panel-new-form-cs.txt): `shd.close-fire=80,shd.stay=2000` on PointInLineRRAL and Yoda 1.0.6c.fix, which already stand in the shield. Cloud, 24 fresh seeds from 4730001, pinned, one at a time, v master / v copy (low end): PointInLineRRAL 96.0 v 92.0 / 93.2, +3.91 (+2.16) / +2.71 (+1.05); Yoda 98.5 v 95.7 / 94.7, +2.83 (+0.91) / +3.84 (+0.88). 48 seeds from 4701000, bank rule as above (lead 1.0 or more, both low ends above zero).
+# Third read on the same card (arm xf, plans/pc-new-form-x.arms, panel-new-form-x.txt, lines plans/newform-x-lines.txt, shield fire plans/newform-x-sf.txt): six robots already on the shield list that held on the cloud with other forms. Aurora 1.41, GlowBlowMelee 1.4, MatchupWS 1.2c and ChumbaMini 0.2 (24 fresh seeds, pinned: +4.37 low +2.58 v master, +4.11 low +2.44 v copy) take the crossing shield with the shield fire and nothing else (`shd.cross=1`; 24 fresh seeds from 4680000, one battle at a time, pinned: Aurora +4.76 low +2.34 v master and +4.76 low +2.38 v copy; GlowBlowMelee +3.19 low +1.01 / +3.52 low +1.73; MatchupWS +3.44 low +1.80 / +2.27 low +0.40). BlackSwans 0.60 keeps its pair and adds the crossing shield, yield and lean with the shield fire (`shd.cross=1,mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1`; 24 fresh seeds from 4590001, pinned: 97.4 v 95.0 master and 94.0 copy, +2.37 low +0.68 / +3.35 low +0.84). The Aurora, GlowBlowMelee and MatchupWS reads and the BlackSwans one were taken one battle at a time; the PC loads the shield turn harder, so the skips are read beside the leads. MirrorPM 1.00 takes the crossing shield with the pair off (`shd.cross=1,mov.ref=0,mov.ref-aim=0`; 24 fresh seeds from 4504001, one battle at a time, pinned: 93.7 v 91.2 master, +2.5 low +1.3 v master and +2.6 low +1.7 v copy; the fuller form was no better). 48 seeds from 4702000, 6 x 3 x 48 = 864 battles, bank rule as for nf, hold_read.py arm xf.
+# Cloud dry run (1 seed, 4699900, pinned turn time, one battle at a time): the nf jar built from the three lists and 9 of 9 battles finished on the first three robots and 3 of 3 on PineappleBot.
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the nf arm; the read prints each arm's skipped turns a battle on each robot beside the limit of 60 (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 44 of its 48 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the nf arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-new-form --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-new-form
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in nf; do SHIELD_ADD=plans/newform-add.txt SHIELD_FIRE=plans/newform-sf.txt SHIELD_FIRE_SUFFIX=sf CONFIG=plans/newform-$a-lines.txt CONFIG_SUFFIX=nf bash ./build-ablation.sh slistadd,sfirelist,cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}mtsfnf.jar || exit 1; done && CONFIG=plans/newform-cs-lines.txt CONFIG_SUFFIX=cs bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}cs.jar && SHIELD_FIRE=plans/newform-x-sf.txt SHIELD_FIRE_SUFFIX=xs CONFIG=plans/newform-x-lines.txt CONFIG_SUFFIX=xl bash ./build-ablation.sh sfirelist,cfglist && test -f bisect/hadur117.Hadur_${V}xsxl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-new-form.txt && ./fetch-opponents.sh --set panel-new-form-cs.txt && ./fetch-opponents.sh --set panel-new-form-x.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22950 --arms plans/livematch.arms --out ${W}-livematch --label pc-new-form-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-new-form-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-new-form.txt --seeds 48 --seed-base 4700000 --arms plans/pc-new-form.arms --out ${W}-scan --label pc-new-form --shuffle-jobs
+  after: livematch
+  watch: field=4
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms nf
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 44) exit 1}; exit !(o && p && c == 12)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-new-form-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-new-form-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-new-form-skips.txt && for a in nf; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-new-form-per-robot-$a.md --out-tsv ${OUT}/pc-new-form-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-new-form-per-robot-$a-$k.md --out-tsv ${OUT}/pc-new-form-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+scancs | ./bench-top20.sh ${C} ${P} --set panel-new-form-cs.txt --seeds 48 --seed-base 4701000 --arms plans/pc-new-form-cs.arms --out ${W}-cs --label pc-new-form-cs --shuffle-jobs
+  after: read
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms cs
+  stop: stall 30m
+
+readcs | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 44) exit 1}; exit !(o && p && c == 6)}' ${W}-cs/arms.tsv && gzip -c ${W}-cs/arms.tsv > ${OUT}/pc-new-form-cs-arms.tsv.gz && python3 tools/hold_read.py ${W}-cs/arms.tsv --arm cs --conf 0.95 --out ${OUT}/pc-new-form-cs-hold.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-cs/arms.tsv | sort > ${OUT}/pc-new-form-cs-skips.txt
+  after: scancs
+
+scanx | ./bench-top20.sh ${C} ${P} --set panel-new-form-x.txt --seeds 48 --seed-base 4702000 --arms plans/pc-new-form-x.arms --out ${W}-x --label pc-new-form-x --shuffle-jobs
+  after: readcs
+  watch: field=6
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms xf
+  stop: stall 30m
+
+readx | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 44) exit 1}; exit !(o && p && c == 18)}' ${W}-x/arms.tsv && gzip -c ${W}-x/arms.tsv > ${OUT}/pc-new-form-x-arms.tsv.gz && python3 tools/hold_read.py ${W}-x/arms.tsv --arm xf --conf 0.95 --out ${OUT}/pc-new-form-x-hold.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-x/arms.tsv | sort > ${OUT}/pc-new-form-x-skips.txt
+  after: scanx
+
+pr | bash tools/open_results_pr.sh claude/pc-new-form-results "The shield list, shield fire and crossing shield with the pair off on the robots of tonight's list, v master and its A/A copy" ${OUT}/pc-new-form-livematch.md ${OUT}/pc-new-form-multiarm.md ${OUT}/pc-new-form-per-robot-nf.md ${OUT}/pc-new-form-per-robot-nf-vc.tsv ${OUT}/pc-new-form-per-robot-nf-vaa.tsv ${OUT}/pc-new-form-arms.tsv.gz ${OUT}/pc-new-form-skips.txt ${OUT}/pc-new-form-cs-arms.tsv.gz ${OUT}/pc-new-form-cs-hold.md ${OUT}/pc-new-form-cs-skips.txt ${OUT}/pc-new-form-x-arms.tsv.gz ${OUT}/pc-new-form-x-hold.md ${OUT}/pc-new-form-x-skips.txt
+  after: readx

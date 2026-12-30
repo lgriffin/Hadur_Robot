@@ -9,14 +9,14 @@
 #   - Volume: 28 robots x 14 arms x 8 seeds = 3136 battles.
 #   - Nothing ships from here: a draw whose arm beats c and aa on a robot goes to a cloud lock on fresh seeds (winner's curse), then a PC lock round.
 #
-# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24, no battle in 30 minutes or the A/A copy outside its band. There is no futility rule: the gate wants 6 finished battles a robot on every arm, and one collapsing draw wastes only its own 28 robots x 8 seeds. ALERT opens an issue for Leigh on any stop.
+# Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24, no battle in 30 minutes or the A/A copy outside its band. There is no futility rule: the gate wants 6 finished battles a robot on every arm, and one collapsing draw wastes only its own 28 robots x 8 seeds. ALERT opens an issue for the owner on any stop.
 # Leigh starts it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-tempo-a
 # 124 live-match battles + 3136 = 3260. Allow about 2 hours.
 #
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-tempo-a

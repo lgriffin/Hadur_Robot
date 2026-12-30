@@ -78,6 +78,7 @@ class MeleeControllerTest {
     @Test
     @Tag("MGUN-2")
     void neverFiresMoreThanNeededToKill() {
+        controller.damageTargets(false); // MGUN-2's finisher weight, which MGUN-32 replaces off a team
         scan(controller.tracker, "a", 400, 450, 1.0, 0);
         scan(controller.tracker, "b", 100, 100, 100, 0);
         scan(controller.tracker, "c", 700, 100, 100, 0);

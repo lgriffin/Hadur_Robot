@@ -1,0 +1,54 @@
+# pc-idle-aim (BENCH-617): SHIELD-66, no attack-aim search while the shield holds its attack, on every shield-listed robot of the live field, v master and its A/A copy at this machine's usual load
+# Arms (plans/pc-idle-aim.arms): c master 3.27.3, aa its A/A copy, si master with SHIELD-66 on for every shield opponent. Panel: panel-idle-aim.txt (316 robots).
+# Main leg: 35 rounds, live turn time, 16 battles at a time, 4 seeds from 4560000: 316 x 3 x 4 = 3,792 battles. Turn-log leg: the twelve robots of panel-idle-aim-log.txt, master and the switch both built with the turn log (plans/pc-idle-aim-log.arms), 2 seeds from 4561000: 48 battles. Plus 248 live-match battles. Allow about 3 hours.
+#
+# Why it should win (ledger C9): on shield robots a skipped turn of ours lets a shot through. Under load most skips follow a turn of ours that was held up while it computed, and most of a shield turn is the main gun's aim search, which runs near gun-cool although the held attack never fires it. With the search dropped the mean turn fell from 177 to 100 microseconds and skips fell with it on a loaded cloud leg (eight at a time on four cores): 12 robots x 12 seeds, +2.07 v master (95% low end +0.95), +2.29 v the A/A copy (+1.14); level one battle at a time. This machine's usual load gives about 17 skips a battle, the level where the loss shows.
+#
+# Pass rule, fixed here before the run (tools/pooled_read.py; each robot's mean paired difference is one observation): the pooled 95% low end is above zero against master AND against the A/A copy, and the si arm's skips a battle are below both controls'. Then SHIELD-66 may ship on for every shield opponent.
+# Robots that lose: a robot where si trails both controls by 2 points or more is flagged LOSES. A flagged robot does not fail the build: it is reread on 12 fresh seeds, and one that still trails both gets the per-robot line `shd.idle-aim=0`, which keeps the search for it. With 316 robots on 4 seeds about 10 flags are expected from noise alone (battle sd about 4), so a flag is a reread, not a verdict.
+# If the pooled rule fails, nothing ships on; robots that led both controls by 2 or more may be reread for a per-robot line `shd.idle-aim=1`.
+# Turn-log leg (tools/turn_log_read.py): says whether this machine's skips are the same kind as the cloud's (the turn before a skip long in the core call, long outside it, or not long at all), and the mean turn time with and without the switch. It decides nothing by itself.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. No skip stop: skipped turns are what this card measures.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-idle-aim --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-idle-aim
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && bash ./build-ablation.sh sidle && bash ./build-ablation.sh turnlog && bash ./build-ablation.sh sidle,turnlog && test -f bisect/hadur117.Hadur_${V}aa.jar && test -f bisect/hadur117.Hadur_${V}si.jar && test -f bisect/hadur117.Hadur_${V}tl.jar && test -f bisect/hadur117.Hadur_${V}sitl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-idle-aim.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24310 --arms plans/livematch.arms --out ${W}-livematch --label pc-idle-aim-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-idle-aim-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-idle-aim.txt --seeds 4 --seed-base 4560000 --arms plans/pc-idle-aim.arms --out ${W}-scan --label pc-idle-aim --shuffle-jobs
+  after: livematch
+  watch: field=316
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+turnlog | ./bench-top20.sh ${C} ${P} --set panel-idle-aim-log.txt --seeds 2 --seed-base 4561000 --arms plans/pc-idle-aim-log.arms --out ${W}-log --label pc-idle-aim-log --shuffle-jobs
+  after: scan
+  watch: field=12
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 3) exit 1}; exit !(o && p && c == 948)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-idle-aim-arms.tsv.gz && gzip -c ${W}-log/arms.tsv > ${OUT}/pc-idle-aim-log-arms.tsv.gz && python3 tools/pooled_read.py ${W}-scan/arms.tsv --arm si --control c --copy aa --min-pairs 3 --lose 2.0 --out ${OUT}/pc-idle-aim-pooled.md && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm si --control c --copy aa --out ${OUT}/pc-idle-aim-hold.md && python3 tools/turn_log_read.py ${W}-log --out ${OUT}/pc-idle-aim-turns.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-idle-aim-host.md || test $? -eq 2) && (cd ${W}-log/battles && tar czf - */hadur.log) > ${OUT}/pc-idle-aim-turn-logs.tgz
+  after: turnlog
+
+pr | bash tools/open_results_pr.sh claude/pc-idle-aim-results "No attack-aim search while the shield holds (SHIELD-66) on every shield-listed robot, v master and its A/A copy" ${OUT}/pc-idle-aim-livematch.md ${OUT}/pc-idle-aim-pooled.md ${OUT}/pc-idle-aim-hold.md ${OUT}/pc-idle-aim-turns.md ${OUT}/pc-idle-aim-host.md ${OUT}/pc-idle-aim-arms.tsv.gz ${OUT}/pc-idle-aim-log-arms.tsv.gz ${OUT}/pc-idle-aim-turn-logs.tgz
+  after: read

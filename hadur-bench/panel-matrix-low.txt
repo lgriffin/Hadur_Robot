@@ -1,0 +1,22 @@
+# panel-matrix-low: the 21 no-line robots of the 70 to 85 live band (live 3.26 control 75.8 to 84.7), shield-listed and not.
+lancel.Lynx 1.09 | low | lancel.Lynx_1.09.jar
+cb.mega.RandomBot 1.0 | low | cb.mega.RandomBot_1.0.jar
+xander.cat.XanderCat 12.9 | low | xander.cat.XanderCat_12.9.jar
+jam.RaikoMX 0.32 | low | jam.RaikoMX_0.32.jar
+apv.Aspid 1.7 | low | apv.Aspid_1.7.jar
+synapse.Geomancy 15 | low | synapse.Geomancy_15.jar
+pi.Dark 10 | low | pi.Dark_10.jar
+gh.micro.GrubbmThree 1.01 | low | gh.micro.GrubbmThree_1.01.jar
+dz.OthoMicro 0.12 | low | dz.OthoMicro_0.12.jar
+dz.OthoMini 0.15 | low | dz.OthoMini_0.15.jar
+gre.svman4.Morfeas 1.4.3 | low | gre.svman4.Morfeas_1.4.3.jar
+sheldor.micro.Epeeist 3.7 | low | sheldor.micro.Epeeist_3.7.jar
+ary.micro.Weak 1.2 | low | ary.micro.Weak_1.2.jar
+non.mega.NoName 0.0 | low | non.mega.NoName_0.0.jar
+whind.Wisdom 0.5.1 | low | whind.Wisdom_0.5.1.jar
+mue.Hyperion 0.8 | low | mue.Hyperion_0.8.jar
+apv.LauLectrik 1.2 | low | apv.LauLectrik_1.2.jar
+staticline.whiskey.Whiskey 0.6 | low | staticline.whiskey.Whiskey_0.6.jar
+catcat20.helios.Helios 1.5 | low | catcat20.helios.Helios_1.5.jar
+gadsky.Gadsky 1.01 | low | gadsky.Gadsky_1.01.jar
+arthord.MannyPacquiao Delta2 | low | arthord.MannyPacquiao_Delta2.jar

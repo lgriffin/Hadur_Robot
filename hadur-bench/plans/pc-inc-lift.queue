@@ -1,0 +1,64 @@
+# pc-inc-lift (BENCH-637): the 0.1 power cap on Incognito 1.1 lifted while we lead on energy (POW-32 `pow.cap-lead` with the POW-29 floor), at 30 and at 20 points.
+# Arms (plans/pc-inc-lift.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); l3 = lift at a 30-point lead (plans/inc-lift-l30.cfg); l2 = at 20 points (plans/inc-lift-l20.cfg), each laid over the shipped line.
+# Panel: panel-inc-lift.txt (Incognito), 48 seeds from 2810000: 4 x 48 = 192 battles; panel-grande-lift.txt (Grande 1.8, arms c, aa, l3 only), 48 seeds from 2820000: 144 battles; 35 rounds, no truth logs; plus 248 live-match battles, at 12 battles at a time.
+#   Grande 1.8: master wins 34 to 35 of 35 rounds there and deals 690 damage a battle (cloud, 1 seed), so the same lift is tried on it, with its own bank test.
+# Memory: a 512M battle heap (a rumble client's), as pc-nv23.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C6, C8):
+#   - Grande: ledger row POW-27 (12 Dec) tried a lead-linked cap on Roborio and others, no holder; Grande has no lead-linked row.
+#   - Cloud, pinned at the live turn time, one battle at a time, 8 seeds from 4598001, master 67.0 and its A/A copy 69.6: lift at 30 71.7 (+3.4, se 2.9), at 50 69.8 (+1.5, se 1.7); rounds won level (32 to 34 of 35), damage dealt 181 to 496.
+#     Flat caps of 0.3, 0.6 and 1.2 lose 16 to 26 points (rounds won 15, 9, 7 of 35), so only a lift that spends a lead the round already has is tried.
+#   - Bank test (set before the run), for each of l3 and l2: 95% low end above zero against c and against aa, and skips under 60 a battle (tools/round_halves.py). At most 3 tests (l3 and l2 on Incognito, l3 on Grande).
+#     The halves of the seeds (lower 24 and upper 24) are printed as a check, not as a rule.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 150+ skipped
+# turns a battle over the last 24 or no battle in 60 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-inc-lift --fresh
+#
+set V = 3.27.3
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set H = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 512M
+set W = work/pc-inc-lift
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "POW_CAP_LEAD" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in mc ma; do CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && CONFIG=plans/inc-lift-l30.cfg CONFIG_SUFFIX=l3 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}l3.jar && CONFIG=plans/inc-lift-l20.cfg CONFIG_SUFFIX=l2 bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}l2.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-inc-lift.txt && test -f opponents/frst.Incognito_1.1.jar && ./fetch-opponents.sh --set panel-grande-lift.txt && test -f opponents/legrande.Grande_1.8.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-inc-lift-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-inc-lift-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${H} ${P} --set panel-inc-lift.txt --seeds 48 --seed-base 2810000 --arms plans/pc-inc-lift.arms --out ${W}-scan --label pc-inc-lift --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 150 over 24
+  stop: stall 60m
+
+scang | ./bench-top20.sh ${H} ${P} --set panel-grande-lift.txt --seeds 48 --seed-base 2820000 --arms plans/pc-grande-lift.arms --out ${W}-scang --label pc-inc-lift-g --shuffle-jobs
+  after: scan
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 150 over 24
+  stop: stall 60m
+
+
+read | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter(r['arm'] for r in rows); bad=[(a,o[a]) for a in ('c','aa','l3','l2') if o[a] < 46]; sys.exit('an arm has under 46 of 48 finished battles: %s' % bad if bad else 0)" && python3 tools/round_halves.py ${W}-scan --arm l3 --controls c,aa --skips 60 --out ${OUT}/pc-inc-lift-read-l3.md && python3 tools/round_halves.py ${W}-scan --arm l2 --controls c,aa --skips 60 --out ${OUT}/pc-inc-lift-read-l2.md && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-inc-lift-multiarm.md && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-inc-lift-skips.md
+  after: scan
+
+readg | python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scang/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter(r['arm'] for r in rows); bad=[(a,o[a]) for a in ('c','aa','l3') if o[a] < 46]; sys.exit('an arm has under 46 of 48 finished battles: %s' % bad if bad else 0)" && python3 tools/round_halves.py ${W}-scang --arm l3 --controls c,aa --skips 60 --out ${OUT}/pc-inc-lift-read-g.md && python3 ../data/tools/multiarm.py ${W}-scang/arms.tsv --require-aa --out ${OUT}/pc-inc-lift-multiarm-g.md
+  after: scang
+
+pr | bash tools/open_results_pr.sh claude/pc-inc-lift-results "The 0.1 power cap lifted at a 30 and a 20 point energy lead, on Incognito 1.1 and Grande 1.8, v master and its A/A copy, 48 PC seeds" ${OUT}/pc-inc-lift-livematch.md ${OUT}/pc-inc-lift-read-l3.md ${OUT}/pc-inc-lift-read-l2.md ${OUT}/pc-inc-lift-read-g.md ${OUT}/pc-inc-lift-multiarm.md ${OUT}/pc-inc-lift-skips.md
+  after: readg

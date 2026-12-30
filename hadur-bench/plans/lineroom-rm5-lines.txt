@@ -1,0 +1,6 @@
+# BENCH-619 pc-room: stop-go (build-ablation.sh cfglist), one robot a line.
+mov.stop-go=2,mov.stop-go-adapt=1 cf.OldMan.OldManXP 0.1
+mov.stop-go=2,mov.stop-go-adapt=1 strider.Festis 1.2.1
+mov.stop-go=2,mov.stop-go-adapt=1 dans.Cinnamon 1.2
+mov.stop-go=2,mov.stop-go-adapt=1 mn.micro.perceptual.Mimic 1.0.0
+mov.stop-go=2,mov.stop-go-adapt=1 suh.mega.WaveSurferPG 1.06

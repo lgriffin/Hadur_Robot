@@ -1,0 +1,230 @@
+# pc-room (BENCH-619): switches already in the code, tried on ten robots where a rival's lead over us held on fresh seeds, in two stages on one card.
+# Robots (panel-room.txt): synapse.Geomancy 15, cf.OldMan.OldManXP 0.1, strider.Festis 1.2.1, dans.Cinnamon 1.2, non.mega.NaN 0.1, stelo.Mirror 1.1, mn.micro.perceptual.Mimic 1.0.0, ntc.Swim 0.9, nat.Samekh 0.4, suh.mega.WaveSurferPG 1.06.
+# Switches (plans/lineroom-*-lines.txt, one arm each): peak-k = `gun.peak-k=5`; cover = `gun.cover=3,gun.cover-keep=0.5`; cover+peak-k = `gun.cover=3,gun.cover-keep=0.5,gun.peak-k=5`; pass = `gun.pass=1`; stop-go = `mov.stop-go=2,mov.stop-go-adapt=1`; dist 450 = `mov.dist=450`; dist 600 = `mov.dist=600`; cruise = `mov.cruise=1.5`; faim = `mov.faim=8,mov.faim-key=2`; plan surf = `mov.plan=257,mov.plan-margin=0.1`; head-on = `mov.head-on=1`; planner = shot-dodge planner entry.
+# Each robot runs only the switches that have not been read on it (a ledger row naming the robot and the switch) and that can act on it (not already in its shipped line); 82 robot-switch cells in all, 1 to 12 a robot.
+# Stage 1 (filter, credits nothing): per robot, master and its switches (plans/pc-room-s1-<robot>.arms), 16 seeds from 4620000: 1472 battles.
+# Selection rule, fixed here (tools/room_select.py): a robot's two switches with the largest mean lead over master on its paired seeds go to stage 2, each only with a mean lead of 0.5 share points or more and at least 14 of the 16 pairs finished; a robot with no such switch drops out.
+# Stage 2 (the only stage that counts): the picks and master and its A/A copy, 48 fresh seeds from 4630000: at most 1920 battles.
+# Bank rule, fixed here for at most 20 tests (10 robots x 2 switches): a switch holds on a robot when its mean lead is 1.0 share points or more and its one-sided 99.5% low end (a two-sided 99% Student t on the paired differences) is above zero against master and against the A/A copy, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the switch (tools/host_level.py). A switch with no real gain passes one control 0.5% of the time and must pass both, so at most 0.1 false holders over the 20 tests; a holder is expected to be real. tools/hold_read.py --all-arms --conf 0.99 prints both low ends for every stage-2 switch into the results PR.
+# Size: 248 live-match + 1472 stage 1 + up to 1920 stage 2 = up to 3640 battles. At the pc-lines-zs rate (4,872 battles in 7 to 8 hours, about 650 an hour) that is 5.6 hours; the pair robots (Samekh, WaveSurferPG) are the slowest and the cut is at stage 2, which has at most 1920 battles, so the card stays near 6 hours.
+# Runs after pc-lines-zs (its robots, 227 with no config line and nine direct, include none of these ten: checked against panel-lines-zs.txt and panel-lines-zs-direct.txt, and its arm is the reverse prior, which is not in this card).
+# Why it should win: ledger rows show a rival ahead on each of these robots (Saguaro v master on fresh seeds: Geomancy +6.9, Festis, Cinnamon, NaN, Mirror, OldManXP, Mimic, Swim, Samekh, WaveSurferPG), and the pair, planner, cover, peak-k and pass switches held on older robots of the same kind (gun.peak-k on PulsarMax and Roborio, cover on Raven, Tomcat and Nene, pass on AdvancedEFD, the planner on Electron) while each of these ten has had only some of them read.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the switch arms or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-room --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-room
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/lineroom-rm1-lines.txt CONFIG_SUFFIX=rm1 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm2-lines.txt CONFIG_SUFFIX=rm2 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm3-lines.txt CONFIG_SUFFIX=rm3 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm4-lines.txt CONFIG_SUFFIX=rm4 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm5-lines.txt CONFIG_SUFFIX=rm5 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm6-lines.txt CONFIG_SUFFIX=rm6 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm7-lines.txt CONFIG_SUFFIX=rm7 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm8-lines.txt CONFIG_SUFFIX=rm8 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm9-lines.txt CONFIG_SUFFIX=rm9 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm10-lines.txt CONFIG_SUFFIX=rm10 bash ./build-ablation.sh cfglist && CONFIG=plans/lineroom-rm11-lines.txt CONFIG_SUFFIX=rm11 bash ./build-ablation.sh cfglist && SHOT_DODGE_PLAN=plans/lineroom-sp2-lines.txt bash ./build-ablation.sh sdplanlist && test -f bisect/hadur117.Hadur_${V}rm1.jar && test -f bisect/hadur117.Hadur_${V}rm2.jar && test -f bisect/hadur117.Hadur_${V}rm3.jar && test -f bisect/hadur117.Hadur_${V}rm4.jar && test -f bisect/hadur117.Hadur_${V}rm5.jar && test -f bisect/hadur117.Hadur_${V}rm6.jar && test -f bisect/hadur117.Hadur_${V}rm7.jar && test -f bisect/hadur117.Hadur_${V}rm8.jar && test -f bisect/hadur117.Hadur_${V}rm9.jar && test -f bisect/hadur117.Hadur_${V}rm10.jar && test -f bisect/hadur117.Hadur_${V}rm11.jar && test -f bisect/hadur117.Hadur_${V}sp2.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-room.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24300 --arms plans/livematch.arms --out ${W}-livematch --label pc-room-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-room-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+s1geomancy | grep -F -e 'synapse.Geomancy 15 |' panel-room.txt > ${W}/geomancy.set && ./bench-top20.sh ${C} ${P} --set ${W}/geomancy.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-geomancy.arms --out ${W}-s1-geomancy --label pc-room-s1-geomancy --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm4 arm8 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1oldmanxp | grep -F -e 'cf.OldMan.OldManXP 0.1 |' panel-room.txt > ${W}/oldmanxp.set && ./bench-top20.sh ${C} ${P} --set ${W}/oldmanxp.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-oldmanxp.arms --out ${W}-s1-oldmanxp --label pc-room-s1-oldmanxp --shuffle-jobs
+  after: s1geomancy
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm5 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1festis | grep -F -e 'strider.Festis 1.2.1 |' panel-room.txt > ${W}/festis.set && ./bench-top20.sh ${C} ${P} --set ${W}/festis.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-festis.arms --out ${W}-s1-festis --label pc-room-s1-festis --shuffle-jobs
+  after: s1oldmanxp
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm8 arm9 arm10 arm11
+  stop: stall 30m
+
+s1cinnamon | grep -F -e 'dans.Cinnamon 1.2 |' panel-room.txt > ${W}/cinnamon.set && ./bench-top20.sh ${C} ${P} --set ${W}/cinnamon.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-cinnamon.arms --out ${W}-s1-cinnamon --label pc-room-s1-cinnamon --shuffle-jobs
+  after: s1festis
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm8 arm9 arm10 arm11
+  stop: stall 30m
+
+s1nan | grep -F -e 'non.mega.NaN 0.1 |' panel-room.txt > ${W}/nan.set && ./bench-top20.sh ${C} ${P} --set ${W}/nan.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-nan.arms --out ${W}-s1-nan --label pc-room-s1-nan --shuffle-jobs
+  after: s1cinnamon
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm8 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1mirror | grep -F -e 'stelo.Mirror 1.1 |' panel-room.txt > ${W}/mirror.set && ./bench-top20.sh ${C} ${P} --set ${W}/mirror.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-mirror.arms --out ${W}-s1-mirror --label pc-room-s1-mirror --shuffle-jobs
+  after: s1nan
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm4 arm8 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1mimic | grep -F -e 'mn.micro.perceptual.Mimic 1.0.0 |' panel-room.txt > ${W}/mimic.set && ./bench-top20.sh ${C} ${P} --set ${W}/mimic.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-mimic.arms --out ${W}-s1-mimic --label pc-room-s1-mimic --shuffle-jobs
+  after: s1mirror
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm4 arm5 arm6 arm7 arm8 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1swim | grep -F -e 'ntc.Swim 0.9 |' panel-room.txt > ${W}/swim.set && ./bench-top20.sh ${C} ${P} --set ${W}/swim.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-swim.arms --out ${W}-s1-swim --label pc-room-s1-swim --shuffle-jobs
+  after: s1mimic
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm2 arm3 arm9 arm10 arm11 asp2
+  stop: stall 30m
+
+s1samekh | grep -F -e 'nat.Samekh 0.4 |' panel-room.txt > ${W}/samekh.set && ./bench-top20.sh ${C} ${P} --set ${W}/samekh.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-samekh.arms --out ${W}-s1-samekh --label pc-room-s1-samekh --shuffle-jobs
+  after: s1swim
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm1 arm4 arm6 arm7 arm8 arm9 arm10
+  stop: stall 30m
+
+s1wavesurferpg | grep -F -e 'suh.mega.WaveSurferPG 1.06 |' panel-room.txt > ${W}/wavesurferpg.set && ./bench-top20.sh ${C} ${P} --set ${W}/wavesurferpg.set --seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-wavesurferpg.arms --out ${W}-s1-wavesurferpg --label pc-room-s1-wavesurferpg --shuffle-jobs
+  after: s1samekh
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms arm2 arm3 arm5 arm9 arm11 asp2
+  stop: stall 30m
+
+pickgeomancy | python3 tools/room_select.py ${W}-s1-geomancy/arms.tsv --arms plans/pc-room-s1-geomancy.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/geomancy-s2.arms --out-tsv ${OUT}/pc-room-geomancy-stage1.tsv
+  after: s1wavesurferpg
+
+pickoldmanxp | python3 tools/room_select.py ${W}-s1-oldmanxp/arms.tsv --arms plans/pc-room-s1-oldmanxp.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/oldmanxp-s2.arms --out-tsv ${OUT}/pc-room-oldmanxp-stage1.tsv
+  after: s1wavesurferpg
+
+pickfestis | python3 tools/room_select.py ${W}-s1-festis/arms.tsv --arms plans/pc-room-s1-festis.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/festis-s2.arms --out-tsv ${OUT}/pc-room-festis-stage1.tsv
+  after: s1wavesurferpg
+
+pickcinnamon | python3 tools/room_select.py ${W}-s1-cinnamon/arms.tsv --arms plans/pc-room-s1-cinnamon.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/cinnamon-s2.arms --out-tsv ${OUT}/pc-room-cinnamon-stage1.tsv
+  after: s1wavesurferpg
+
+picknan | python3 tools/room_select.py ${W}-s1-nan/arms.tsv --arms plans/pc-room-s1-nan.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/nan-s2.arms --out-tsv ${OUT}/pc-room-nan-stage1.tsv
+  after: s1wavesurferpg
+
+pickmirror | python3 tools/room_select.py ${W}-s1-mirror/arms.tsv --arms plans/pc-room-s1-mirror.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/mirror-s2.arms --out-tsv ${OUT}/pc-room-mirror-stage1.tsv
+  after: s1wavesurferpg
+
+pickmimic | python3 tools/room_select.py ${W}-s1-mimic/arms.tsv --arms plans/pc-room-s1-mimic.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/mimic-s2.arms --out-tsv ${OUT}/pc-room-mimic-stage1.tsv
+  after: s1wavesurferpg
+
+pickswim | python3 tools/room_select.py ${W}-s1-swim/arms.tsv --arms plans/pc-room-s1-swim.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/swim-s2.arms --out-tsv ${OUT}/pc-room-swim-stage1.tsv
+  after: s1wavesurferpg
+
+picksamekh | python3 tools/room_select.py ${W}-s1-samekh/arms.tsv --arms plans/pc-room-s1-samekh.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/samekh-s2.arms --out-tsv ${OUT}/pc-room-samekh-stage1.tsv
+  after: s1wavesurferpg
+
+pickwavesurferpg | python3 tools/room_select.py ${W}-s1-wavesurferpg/arms.tsv --arms plans/pc-room-s1-wavesurferpg.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/wavesurferpg-s2.arms --out-tsv ${OUT}/pc-room-wavesurferpg-stage1.tsv
+  after: s1wavesurferpg
+
+s2geomancy | ([ ! -s ${W}/geomancy-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/geomancy.set --seeds 48 --seed-base 4630000 --arms ${W}/geomancy-s2.arms --out ${W}-s2-geomancy --label pc-room-s2-geomancy --shuffle-jobs)
+  after: pickwavesurferpg
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2oldmanxp | ([ ! -s ${W}/oldmanxp-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/oldmanxp.set --seeds 48 --seed-base 4630000 --arms ${W}/oldmanxp-s2.arms --out ${W}-s2-oldmanxp --label pc-room-s2-oldmanxp --shuffle-jobs)
+  after: s2geomancy
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2festis | ([ ! -s ${W}/festis-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/festis.set --seeds 48 --seed-base 4630000 --arms ${W}/festis-s2.arms --out ${W}-s2-festis --label pc-room-s2-festis --shuffle-jobs)
+  after: s2oldmanxp
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2cinnamon | ([ ! -s ${W}/cinnamon-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/cinnamon.set --seeds 48 --seed-base 4630000 --arms ${W}/cinnamon-s2.arms --out ${W}-s2-cinnamon --label pc-room-s2-cinnamon --shuffle-jobs)
+  after: s2festis
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2nan | ([ ! -s ${W}/nan-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/nan.set --seeds 48 --seed-base 4630000 --arms ${W}/nan-s2.arms --out ${W}-s2-nan --label pc-room-s2-nan --shuffle-jobs)
+  after: s2cinnamon
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2mirror | ([ ! -s ${W}/mirror-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/mirror.set --seeds 48 --seed-base 4630000 --arms ${W}/mirror-s2.arms --out ${W}-s2-mirror --label pc-room-s2-mirror --shuffle-jobs)
+  after: s2nan
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2mimic | ([ ! -s ${W}/mimic-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/mimic.set --seeds 48 --seed-base 4630000 --arms ${W}/mimic-s2.arms --out ${W}-s2-mimic --label pc-room-s2-mimic --shuffle-jobs)
+  after: s2mirror
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2swim | ([ ! -s ${W}/swim-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/swim.set --seeds 48 --seed-base 4630000 --arms ${W}/swim-s2.arms --out ${W}-s2-swim --label pc-room-s2-swim --shuffle-jobs)
+  after: s2mimic
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2samekh | ([ ! -s ${W}/samekh-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/samekh.set --seeds 48 --seed-base 4630000 --arms ${W}/samekh-s2.arms --out ${W}-s2-samekh --label pc-room-s2-samekh --shuffle-jobs)
+  after: s2swim
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+s2wavesurferpg | ([ ! -s ${W}/wavesurferpg-s2.arms ] || ./bench-top20.sh ${C} ${P} --set ${W}/wavesurferpg.set --seeds 48 --seed-base 4630000 --arms ${W}/wavesurferpg-s2.arms --out ${W}-s2-wavesurferpg --label pc-room-s2-wavesurferpg --shuffle-jobs)
+  after: s2samekh
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?arm1 ?arm2 ?arm3 ?arm4 ?arm5 ?arm6 ?arm7 ?arm8 ?arm9 ?arm10 ?arm11 ?asp2
+  stop: stall 30m
+
+read | for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ -s ${W}/$r-s2.arms ] || { echo "no switch went to stage 2 on $r" > ${OUT}/pc-room-$r-hold.md; echo "no stage 2 on $r" > ${OUT}/pc-room-$r-host.md; : | gzip -c > ${OUT}/pc-room-$r-arms.tsv.gz; }; done && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/room_select.py --count ${W}-s2-$r/arms.tsv --arms ${W}/$r-s2.arms --seeds 48 --min-ok 44; } || exit 1; done && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ ! -s ${W}/$r-s2.arms ] || { gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-room-$r-arms.tsv.gz; } || exit 1; done && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-room-$r-hold.md; } || exit 1; done && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ ! -s ${W}/$r-s2.arms ] || { (python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-room-$r-host.md || test $? -eq 2); } || exit 1; done && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/verdict.py ${OUT}/pc-room-$r-hold.md ${OUT}/pc-room-$r-host.md; } || exit 1; done && head -1 ${OUT}/pc-room-geomancy-stage1.tsv > ${OUT}/pc-room-stage1-all.tsv && for r in geomancy oldmanxp festis cinnamon nan mirror mimic swim samekh wavesurferpg; do tail -n +2 ${OUT}/pc-room-$r-stage1.tsv >> ${OUT}/pc-room-stage1-all.tsv; done
+  after: s2wavesurferpg
+
+pr | bash tools/open_results_pr.sh claude/pc-room-results "Per-robot switches on ten robots with a proven rival lead: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-room-livematch.md ${OUT}/pc-room-stage1-all.tsv ${OUT}/pc-room-geomancy-hold.md ${OUT}/pc-room-geomancy-arms.tsv.gz ${OUT}/pc-room-geomancy-host.md ${OUT}/pc-room-oldmanxp-hold.md ${OUT}/pc-room-oldmanxp-arms.tsv.gz ${OUT}/pc-room-oldmanxp-host.md ${OUT}/pc-room-festis-hold.md ${OUT}/pc-room-festis-arms.tsv.gz ${OUT}/pc-room-festis-host.md ${OUT}/pc-room-cinnamon-hold.md ${OUT}/pc-room-cinnamon-arms.tsv.gz ${OUT}/pc-room-cinnamon-host.md ${OUT}/pc-room-nan-hold.md ${OUT}/pc-room-nan-arms.tsv.gz ${OUT}/pc-room-nan-host.md ${OUT}/pc-room-mirror-hold.md ${OUT}/pc-room-mirror-arms.tsv.gz ${OUT}/pc-room-mirror-host.md ${OUT}/pc-room-mimic-hold.md ${OUT}/pc-room-mimic-arms.tsv.gz ${OUT}/pc-room-mimic-host.md ${OUT}/pc-room-swim-hold.md ${OUT}/pc-room-swim-arms.tsv.gz ${OUT}/pc-room-swim-host.md ${OUT}/pc-room-samekh-hold.md ${OUT}/pc-room-samekh-arms.tsv.gz ${OUT}/pc-room-samekh-host.md ${OUT}/pc-room-wavesurferpg-hold.md ${OUT}/pc-room-wavesurferpg-arms.tsv.gz ${OUT}/pc-room-wavesurferpg-host.md
+  after: read

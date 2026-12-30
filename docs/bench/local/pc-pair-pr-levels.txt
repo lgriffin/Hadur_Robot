@@ -1,0 +1,9 @@
+half leg, aa v cx.Princess 1.0: share 81.04, skips 35.1 a battle, 24 battles
+half leg, c v cx.Princess 1.0: share 78.51, skips 36.6 a battle, 24 battles
+half leg, pa v cx.Princess 1.0: share 78.89, skips 59.6 a battle, 24 battles
+quarter leg, aa v cx.Princess 1.0: share 67.62, skips 2026.2 a battle, 24 battles
+quarter leg, c v cx.Princess 1.0: share 66.10, skips 2002.5 a battle, 24 battles
+quarter leg, pa v cx.Princess 1.0: share 49.67, skips 3579.5 a battle, 24 battles
+live leg, aa v cx.Princess 1.0: share 90.82, skips 14.8 a battle, 24 battles
+live leg, c v cx.Princess 1.0: share 92.09, skips 16.3 a battle, 24 battles
+live leg, pa v cx.Princess 1.0: share 91.57, skips 16.8 a battle, 24 battles

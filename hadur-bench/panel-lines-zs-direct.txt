@@ -1,0 +1,10 @@
+# BENCH-616 pc-lines-zs: the robots that enter stage 2 directly (two cloud holds, one near line and six leaders of a 4-seed cloud screen), in fetch-opponents set form (name | role | jar).
+spinnercat.haiku.Refrigerator 1.1 | lineszs | spinnercat.haiku.Refrigerator_1.1.jar
+bots.UnterBot 1.0 | lineszs | bots.UnterBot_1.0.jar
+sgp.JollyNinja 3.53 | lineszs | sgp.JollyNinja_3.53.jar
+apv.LauLectrik 1.2 | lineszs | apv.LauLectrik_1.2.jar
+jam.RaikoMX 0.32 | lineszs | jam.RaikoMX_0.32.jar
+ary.nano.AceSurf 1.2 | lineszs | ary.nano.AceSurf_1.2.jar
+tjk.deBroglie rev0108 | lineszs | tjk.deBroglie_rev0108.jar
+spin.Bugstard 0.012b | lineszs | spin.Bugstard_0.012b.jar
+demetrix.nano.Neutrino 0.27 | lineszs | demetrix.nano.Neutrino_0.27.jar

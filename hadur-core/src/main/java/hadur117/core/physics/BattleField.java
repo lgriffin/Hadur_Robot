@@ -90,19 +90,68 @@ public class BattleField {
         // target 8 px a tick sideways at most, so the angle's sine is 8 / v. The bullet's
         // speed is 20 - 3 × power (Rules.getBulletSpeed, without its clamp).
         double maxEscapeAngle = Math.asin(8.0 / (20.0 - 3.0 * bulletPower));
-        double wallDistance = 2.0;
-        for (int x = 0; x < 200; x++) {
-            // A point on the circle round the source through the target, x hundredths of
-            // an escape angle along the orbit.
-            double testAngle = absBearing + direction * ((double) x / 100.0) * maxEscapeAngle;
-            double testX = sourceLocation.x + Math.sin(testAngle) * distance;
-            double testY = sourceLocation.y + Math.cos(testAngle) * distance;
-            if (!rectangle.contains(testX, testY)) {
-                wallDistance = (double) x / 100.0;
-                break;
-            }
+        // Step 0 is the target itself: outside the field, the wall is at 0.
+        if (outsideAt(0, sourceLocation, absBearing, distance, maxEscapeAngle, direction)) return 0.0;
+        if (direction == 0 || !(distance > 1e-9)) return 2.0;
+        // TIME-21: the circle crosses a wall only at the angles that solve the wall's equation, so the walk starts two
+        // steps before the first of them instead of at step 1. Every step it skips lies on the inside of all four walls,
+        // and the steps it tests use the same arithmetic as before, so the answer is the same one the 200-step walk gave.
+        double first = firstCrossing(sourceLocation, absBearing, distance, maxEscapeAngle, direction);
+        if (!(first < 203.0)) return 2.0;
+        for (int x = Math.max(1, (int) Math.floor(first) - 2); x < 200; x++) {
+            if (outsideAt(x, sourceLocation, absBearing, distance, maxEscapeAngle, direction)) return (double) x / 100.0;
         }
-        return wallDistance;
+        return 2.0;
+    }
+
+    /** How far past tangent a circle may be and still count as meeting an edge: it costs a scan, never a wrong answer. */
+    private static final double TANGENT = 1e-9;
+
+    /** Whether the orbit's point at step {@code x} (hundredths of the escape angle) is outside the legal centre rectangle. */
+    private boolean outsideAt(int x, Point2D.Double source, double absBearing, double distance,
+            double maxEscapeAngle, int direction) {
+        // A point on the circle round the source through the target, x hundredths of
+        // an escape angle along the orbit.
+        double testAngle = absBearing + direction * ((double) x / 100.0) * maxEscapeAngle;
+        double testX = source.x + Math.sin(testAngle) * distance;
+        double testY = source.y + Math.cos(testAngle) * distance;
+        return !rectangle.contains(testX, testY);
+    }
+
+    /**
+     * The smallest distance along the orbit, in hundredths of the escape angle, at which the circle round the source
+     * through the target meets one of the rectangle's four edges; infinity when it meets none. The start is inside.
+     */
+    private double firstCrossing(Point2D.Double source, double absBearing, double distance, double maxEscapeAngle,
+            int direction) {
+        double best = Double.POSITIVE_INFINITY;
+        double[] vertical = {rectangle.x, rectangle.x + rectangle.width};
+        double[] horizontal = {rectangle.y, rectangle.y + rectangle.height};
+        for (double edge : vertical) {
+            double r = (edge - source.x) / distance;
+            if (r < -1.0 - TANGENT || r > 1.0 + TANGENT) continue;
+            double a = Math.asin(Math.max(-1.0, Math.min(1.0, r)));
+            best = Math.min(best, stepsTo(a, absBearing, maxEscapeAngle, direction));
+            best = Math.min(best, stepsTo(Math.PI - a, absBearing, maxEscapeAngle, direction));
+        }
+        for (double edge : horizontal) {
+            double r = (edge - source.y) / distance;
+            if (r < -1.0 - TANGENT || r > 1.0 + TANGENT) continue;
+            double a = Math.acos(Math.max(-1.0, Math.min(1.0, r)));
+            best = Math.min(best, stepsTo(a, absBearing, maxEscapeAngle, direction));
+            best = Math.min(best, stepsTo(-a, absBearing, maxEscapeAngle, direction));
+        }
+        return best;
+    }
+
+    /** Hundredths of the escape angle from the target to the circle point at angle {@code theta}, going the orbit's way. */
+    private static double stepsTo(double theta, double absBearing, double maxEscapeAngle, int direction) {
+        double delta = direction * (theta - absBearing);
+        double turn = 2.0 * Math.PI;
+        double along = delta - turn * Math.floor(delta / turn);
+        // A meeting at the start itself, or a hair behind it, is at step 0, not nearly a whole turn away.
+        if (along > turn - 1e-6) along -= turn;
+        return along / maxEscapeAngle * 100.0;
     }
 
     /**

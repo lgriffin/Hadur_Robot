@@ -1,0 +1,5 @@
+shd.close-fire=80,shd.stay=2000 tobe.Saturn lambda
+shd.close-fire=80,shd.stay=2000 ph.mini.Archer 0.6.6
+shd.cross=1 simonton.nano.WeekendObsession_S 1.7
+shd.cross=1 wiki.mako.MakoHT 1.2.2.1
+mov.rev-prior=8 lechu.Ala 0.0.4

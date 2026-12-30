@@ -291,6 +291,8 @@ public final class HadurCore {
         this.duel = new DuelController(facts.width(), facts.height(), enemiesTotal, telemetry,
             library, survivorLibrary, stats, charter == Charter.TEAM ? ShieldList.NONE : shieldList, facts.rounds());
         duel.meleeCharter(charter == Charter.MELEE);
+        // TMODE-67: the team's last member reads the opponent's config line (off in the shipped build).
+        if (charter == Charter.TEAM && TeamModes.FORCE_END_LINES) duel.teamLines(shieldList);
         this.duelSeam = new DuelSeam(this, duel);
         // ROLE-6: only the charter's roles are built.
         if (charter.has(RoleId.MELEE)) {
@@ -433,6 +435,9 @@ public final class HadurCore {
             handOffPending = in.others() == 1;
         }
         inMelee = melee;
+        // TMODE-67: no teammate lives, one enemy is left and the duel drives: the config line applies.
+        if (teamLink != null && in.others() == 1) duel.onePhase(in.time(), in.energy(), teamLink.living().size());
+        if (teamLink != null) duel.teamEnd(!melee && in.others() == 1 && !teamLink.hasLivingTeammate(), in.time(), in.energy());
         // A duel with several opponents alive fights one of them (GATE-3, GATE-4); the focus
         // is dropped once that stops, so the next focusing starts from the closest robot.
         boolean wasFocusing = focusing;
@@ -452,6 +457,7 @@ public final class HadurCore {
         if (teamLink != null && meleeSeam != null) meleeSeam.mateDodges(teamLink.mateDodges());
         // TMODE-9: the teammates' bullets, for the movement's MATEFIRE mode.
         if (teamLink != null && meleeSeam != null) meleeSeam.mateShots(teamLink.mateShots());
+        if (teamLink != null && meleeSeam != null) meleeSeam.mateGfs(teamLink.mateGfs());
 
         // The events in the order the adapter queued them, which is the engine's own. HitWall
         // needs no handling: the ledger infers the enemy's wall hits, and our own wall damage
@@ -510,7 +516,8 @@ public final class HadurCore {
         }
         // LINK-4: while a teammate lives, the completed tick's orders carry our report.
         if (teamLink != null && teamLink.hasLivingTeammate()) {
-            built = built.send(teamLink.report(raw, built, meleeSeam == null ? List.of() : meleeSeam.takeDodges()));
+            built = built.send(teamLink.report(raw, built, meleeSeam == null ? List.of() : meleeSeam.takeDodges(),
+                meleeSeam == null ? List.of() : meleeSeam.takeGfShots()));
         }
         // The bench's count check (WORLD-8): the count of enemies alive, each time it changes.
         if (teamLink != null && in.others() != lastEnemiesAlive) {

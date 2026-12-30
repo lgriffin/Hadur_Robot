@@ -1,0 +1,6 @@
+aa v jp.Perpy 16.0 skips 12.4 a battle (limit 60: PASS)
+aa v satan.R0 0.2 skips 13.9 a battle (limit 60: PASS)
+c v jp.Perpy 16.0 skips 14.4 a battle (limit 60: PASS)
+c v satan.R0 0.2 skips 13.6 a battle (limit 60: PASS)
+ln v jp.Perpy 16.0 skips 15.0 a battle (limit 60: PASS)
+ln v satan.R0 0.2 skips 14.5 a battle (limit 60: PASS)

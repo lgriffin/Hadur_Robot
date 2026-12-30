@@ -27,7 +27,7 @@
 # seed 4). 5 arms x 112 robots x 12 fresh seeds from 33000 x 35 rounds = 6,720 battles.
 # Read: each arm against c and aa pooled, per opponent, mean and 95% over the 112. Stop rules: fails 30, dead 8,
 # skips 60 over 200, stall 30m (halt; every battle fought is kept and a rerun resumes), aa after 20% (halt), futility
-# r2,r27 below -0.5 after 20% (finish). ALERT opens an issue for Leigh on a stop.
+# r2,r27 below -0.5 after 20% (finish). ALERT opens an issue for the owner on a stop.
 
 set C = --skip-build --skip-fetch --rounds 35 --parallel auto --child-heap 512M --no-truth-log
 set SRC = ../eveimear/src/main/java/hadur117/micro/Eveimear.java

@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): against R5 we spend 91 energy a round to its 61 and win 17 to 24% of rounds; our full-power shots hit 6.3% while our tiny shots, aimed by the pass rule since pc-gun-pass, hit 9.8%. The 12 Dec cap rows lost on R5 and the ledger put that down to tiny-shot aim, which the pass rule has since raised, so the cap is paired with it here. Cloud, 12 seeds from 2434001: pow.cap=0.15 +7.18 (90% low +3.48) v c and +8.81 (+5.66) v aa, while caps 0.5 and 1.0 lose about 4. Rerun on 16 fresh seeds from 2435001: cap 0.15 +8.74 (+5.67) v c and +4.44 (+1.35) v aa; cap 0.1 +12.62 (+9.42) v c and +8.32 (+6.43) v aa, 16 of 16 seeds up on both. A line is banked only if it holds v c and v aa; if both hold, the larger one.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with the gun.pass line on the robot):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-inc-cap --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-inc-cap

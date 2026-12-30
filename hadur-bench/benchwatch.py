@@ -28,7 +28,7 @@ two-sided a look), not the 95% the gates use, so looking every minute does not t
     fails N                       N failed battles (crash, broken jar, engine refusing a robot). halt
     dead K                        an arm with K or more battles and not one point scored in any of them:
                                   a jar that does not load or a stale/wrong build. halt
-    skips S [over W] [arms A B ..]
+    skips S [over W] [arms A ?B ..]  (an arm written ?B may be absent from the arms file)
                                   the last W battles (default 100) skip S or more turns a battle on
                                   average: the skipped-turn build-up of PR #331. halt. With arms, only
                                   those arms' battles count (a card whose arms include other robots'
@@ -119,9 +119,14 @@ class Rule:
         self.kind, rest = words[0], words[1:]
         self.after = 0.0
         self.arms = ()
+        self.optional = set()
         if self.kind == "skips" and "arms" in rest:
             i = rest.index("arms")
-            self.arms = tuple(rest[i + 1:])
+            toks = rest[i + 1:]
+            # An arm written ?name is optional: a card whose arms file keeps only the arms that earned a place (the
+            # picks of a two-stage card) names every arm it may hold, and the check does not refuse the absent ones.
+            self.optional = {a[1:] for a in toks if a.startswith("?")}
+            self.arms = tuple(a.lstrip("?") for a in toks)
             rest = rest[:i]
             if not self.arms:
                 raise WatchError(f"stop: {self.text}: 'arms' needs at least one arm")
@@ -216,7 +221,7 @@ class Spec:
             if r.kind == "skips" and r.arms:
                 if not self.multiarm:
                     raise WatchError(f"stop: {r.text}: 'arms' needs an --arms step (a step log has no arm per battle)")
-                missing = [a for a in r.arms if self.arm_labels and a not in self.arm_labels]
+                missing = [a for a in r.arms if self.arm_labels and a not in self.arm_labels and a not in r.optional]
                 if missing:
                     raise WatchError(f"stop: {r.text}: no arm '{missing[0]}' in {self.arms_file}")
             if r.kind == "aa" and self.arm_labels and self.aa not in self.arm_labels:

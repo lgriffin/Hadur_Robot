@@ -27,7 +27,7 @@
 # Stop rules (docs/bench/watch.md): no aa stop rule (aa is read in the gate). Each bench step halts on 30 failed
 # battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 30 minutes. The
 # live-match step stops the card if the PC no longer scores us and BeepBoop as live does (tools/live_match.py exit 3).
-# ALERT opens an issue for Leigh on any stop.
+# ALERT opens an issue for the owner on any stop.
 #   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live, in its
 #              own folder (work/pc-locks41-livematch)
 #   lock       panel-locks41.txt  c / aa, 48 fresh seeds from 130000, --cpu-constant live, in work/pc-locks41-ctl
@@ -44,7 +44,7 @@
 # long (~7,500 ticks), so allow 4 to 5 hours.
 # The prep step stops if any panel robot's jar is missing.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks41

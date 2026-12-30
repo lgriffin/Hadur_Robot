@@ -108,6 +108,8 @@ public final class DuelController {
     /** Explains the enemy's energy changes so only bullets become waves (WAVE-1, WAVE-2). */
     private final EnergyLedger ledger;
     /** Where the line records go; the duel does no I/O itself (RES-6). */
+    /** SURF-4: waves the surf looks ahead at full computation when mov.waves is set; 0 is off. */
+    private int wavesAhead;
     private final Telemetry telemetry;
     /** Watches how our duel bullets end, for a bullet shielder (SHIELD-1). */
     private final ShieldDetector shieldDetector = new ShieldDetector();
@@ -192,6 +194,8 @@ public final class DuelController {
      * S5: our duel bullets' outcomes and their waves' outcomes, rolling, across rounds while
      * the duel opponent stays the same one.
      */
+    /** POW-36 (bench only): log each real shot's gun hit chance and each outcome; a build-time constant, false in the repo. */
+    private static final boolean CHANCE_LOG = false;
     private final HitWindow ourWindow = new HitWindow();
     /** S5: the outcomes of their firing waves as they break on us, rolling (DIST-1, POW-2). */
     private final HitWindow theirWindow = new HitWindow();
@@ -313,6 +317,8 @@ public final class DuelController {
     private double swapMargin = 1.0;
     /** The tick of our last real duel shot, a gun-wave feature. */
     private long lastRealBulletFireTime;
+    /** GUN-50: our real shots since our last bullet hit the enemy; kept over rounds. */
+    private int shotsSinceOurHit;
     /** GUN-7: the tick the surf last published a plan on; -1 for none this round. */
     private long planTime = -1;
     /** The tick of the duel opponent's last scan (RADAR-1 reads its age). */
@@ -402,99 +408,73 @@ public final class DuelController {
     }
 
     /**
-     * REF-1: whether the reference drive owns the body this battle, so this duel skips its own movement branch and
-     * the robot shell runs {@code hadur117.ref.RefDrive} for the body orders instead.
+     * TMODE-67: the table whose config lines the last member of a team plays against the last enemy. Off a team,
+     * or with none set, nothing changes. Only the config line is read from it; no other per-opponent switch.
      *
-     * @return true against an opponent a {@code mov.ref} config line names, one on one
+     * @param lines the robot's list, or null for none
      */
-    public boolean refDrive() {
-        return refOn;
+    public void teamLines(ShieldList lines) {
+        this.teamLines = enemiesTotal > 1 ? lines : null;
     }
 
     /**
-     * REF-17: whether the ported aimer fires at the ported selector's power.
+     * TMODE-67: the team's last member is (or stops being) alone against the last enemy. On the change, the
+     * opponent's config line from {@link #teamLines} is laid over the duel's state, or taken off again.
      *
-     * @return true when {@code mov.ref-pow} is set with the pair
+     * @param on true while no teammate lives, one enemy is left and the duel drives
+     * @param time the tick, for the telemetry
+     * @param ourEnergy our energy, for the telemetry
      */
-    /**
-     * REF-18: whether the reference drive steps aside this tick because shield mode drives.
-     *
-     * @return true when {@code mov.ref-yield} is set and shield mode gave this tick's orders (a shield that
-     *         is on but steps back for a tick, for a break-off or a close-range yield, leaves the body to the
-     *         reference drive)
-     */
-    public boolean refYield() {
-        return refOn && refYieldOn && shieldDrove;
-    }
-
-    public boolean refPow() {
-        return refAim() && refPowOn;
-    }
-
-    /**
-     * REF-2: whether the reference drive's aim also fires, so this duel's gun aims and learns but never fires.
-     *
-     * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
-     */
-    public boolean refAim() {
-        return refOn && refAimOn && !ghostOn && (shield == null || !shield.active());
-    }
-
-    /**
-     * REF-2: whether a shot may leave this tick (the duel's firing permission), for the reference aim.
-     *
-     * @return true if the reference aim may fire
-     */
-    public boolean refMayFire() {
-        return refMayFire;
-    }
-
-    /**
-     * REF-2: the bullet power this duel's power policy chose on the last scan, for the reference aim to fire at.
-     *
-     * @return the power, or NaN before the first scan
-     */
-    public double refPower() {
-        return refPower;
+    public void teamEnd(boolean on, long time, double ourEnergy) {
+        if (teamLines == null) return;
+        if (on && teamEndOn && time % 100 == 0) {
+            telemetry.emit("TENDT," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy);
+        }
+        String name = duelOpponent != null ? duelOpponent : opponentName;
+        if (on && name == null) return;
+        if (on == teamEndOn && (!on || name.equals(teamEndName))) return;
+        teamEndOn = on;
+        teamEndName = on ? name : null;
+        if (on) {
+            config = teamLines.configFor(name);
+        } else {
+            config = OpponentConfig.NONE;
+            // The power settings a config line sets are not undone by an empty config.
+            powerCap = Double.NaN;
+            hardPower = Double.NaN;
+            leadSlope = Double.NaN;
+            richPower = Double.NaN;
+            richEnergy = 50;
+            idleLine = 0;
+            baitOn = false;
+            powerBand = null;
+        }
+        applyConfig(name == null ? "" : name);
+        telemetry.emit("TEND," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + (on ? 1 : 0) + "," + clean(name) + ",0," + config.toString().length());
     }
 
     /**
-     * REF-2: a bullet the reference aim fired, so the movement's shadows count it as ours.
-     *
-     * @param time the tick it left
-     * @param from where it left
-     * @param heading its heading in radians
-     * @param power its power
+     * TMODE-67 telemetry: the first tick of a round with one enemy left on a team, with our energy, the enemy's last
+     * known energy and the teammates alive. Records only.
      */
-    public void refShotFired(long time, Point2D.Double from, double heading, double power) {
-        moveController.ourBulletFired(new OurBullet(time, from, heading, power));
+    public void onePhase(long time, double ourEnergy, int mates) {
+        if (teamLines == null || onePhaseRound == round) return;
+        onePhaseRound = round;
+        telemetry.emit("ONE," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + mates);
     }
 
-    /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
-    public void dropRefDrive() {
-        refOn = false;
-        refAimOn = false;
-        refPowOn = false;
-        refPlanOn = false;
-        refYieldOn = false;
+    /** TMODE-67: whether the config's duel-only knobs act: a one-enemy battle, or a team's last member on the last enemy. */
+    private boolean duelLike() {
+        return enemiesTotal <= 1 || teamEndOn;
     }
 
     /**
-     * REF-8: the most points each of the reference drive's learning trees keeps.
+     * PLAN-1: how the round that ended was decided, told before {@link #roundEnded(long, boolean)}.
      *
-     * @return the {@code mov.ref-cap} value while the reference drive owns the body, else 0 (no cap)
+     * @param draw whether both robots went down on the same tick
      */
-    public int refCap() {
-        return refOn ? refCap : 0;
-    }
-
-    /**
-     * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
-     *
-     * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
-     */
-    public boolean refPlan() {
-        return refOn && refPlanOn && !refAimOn;
+    public void roundDecided(boolean draw) {
+        lastRoundDraw = draw;
     }
 
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
@@ -555,10 +535,35 @@ public final class DuelController {
      * @param stats the round's counters
      */
     public void newRound(int round, RoundStats stats) {
+        openShots = 0;
+        openSum = 0;
+        if (teamEndOn) teamEnd(false, 0, 0);
         this.round = round;
+        // GUN-44: the bait pays only against a shield that reads it; with no shielder found by the end of the
+        // first round, the gun goes back to its own aim and power for the rest of the battle.
+        if (baitOn && round >= 1 && !shieldDetector.shielded()) {
+            baitOn = false;
+            baitDropped = true;
+        }
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
+        // PLAN-1: a round counts when it was not a draw.
+        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && planRace;
+        if (planCounts && planSwitch.update(lastRoundWon)) {
+            // The plan just taken is watched too, so a plan that collapses after the change can be left; two changes at most.
+            planSwitchesLeft--;
+            if (planSwitchesLeft > 0) planSwitch = new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD);
+            if (planOnLine) {
+                racePower = false;
+                planOnLine = false;
+                telemetry.emit("PLAN," + round + ",own");
+            } else {
+                racePower = true;
+                planOnLine = true;
+                telemetry.emit("PLAN," + round + ",line");
+            }
+        }
         roundTaken = 0;
         java.util.Arrays.fill(aimRingTime, -1);
         aimVelocityCount = 0;
@@ -592,6 +597,10 @@ public final class DuelController {
 
     /** Forgets the duel's view of the enemy, at a round's start and when the Duel takes over mid-round. */
     public void resetTracking() {
+        if (meleeGunSet) {
+            meleeGunSet = false;
+            gunController.setMainGun(gunK, gunKDiv, gunDataMin);
+        }
         ledger.newRound();
         rammer.newRound();
         ramActive = false;
@@ -636,6 +645,7 @@ public final class DuelController {
         lastNormalHeavyFireTime = 0;
         ghost.reset();
         lastScanTime = 0;
+        baitDamageTime = 0;
         lastEnemyAbsBearing = 0;
         reacquireRun = 0;
         radarLock = Double.NaN;
@@ -810,9 +820,17 @@ public final class DuelController {
         // SHIELD-4, END-3, RAM-1 and POW-10 below still apply to it.
         // MEND-6: a melee's final duel after the hand-off races too.
         boolean endgameRace = meleeCharter && enemiesTotal > 1 && in.others() == 1;
-        double racePick = (racePower && enemiesTotal <= 1) || endgameRace
-            ? race.choose(in.energy(), e.energy()) : Double.NaN;
+        boolean autoRace = autoRaceStart(AUTO_RACE, enemiesTotal, round, race.ourShots(), race.ourHits());
+        // POW-36: with pow.value the race picks every duel shot, from the gun's own chance for the shot it is aimed for.
+        boolean valueRace = valuePower && enemiesTotal <= 1;
+        double racePick = (racePower && enemiesTotal <= 1) || endgameRace || autoRace || valueRace
+            ? (valueRace ? race.choose(in.energy(), e.energy(), e.distance() <= VALUE_CHANCE_RANGE ? gunController.lastHitChance() : Double.NaN,
+                lastGunWave == null ? Double.NaN : lastGunWave.bulletPower())
+                : race.choose(in.energy(), e.energy())) : Double.NaN;
         boolean raceOn = !Double.isNaN(racePick);
+        // POW-36: holding fire, at most 40 ticks in a row.
+        raceHold = valueRace && valueHold && raceOn && race.holds() && raceHoldTicks < RACE_HOLD_MAX;
+        raceHoldTicks = raceHold ? raceHoldTicks + 1 : 0;
         if (raceOn != raceApplied) {
             raceApplied = raceOn;
             emitPolicy(round, time, "race-power", raceOn ? racePick : Double.NaN, Double.NaN, raceOn ? "race_on" : "race_off");
@@ -889,23 +907,31 @@ public final class DuelController {
         // POW-18: against an opponent the table names, every shot is capped, after every rule above.
         // POW-32: where a config sets the cap lead, the cap does not hold while our energy leads the enemy's by that much.
         final double powerCap = !Double.isNaN(capLead) && in.energy() - e.energy() >= capLead ? Double.NaN : this.powerCap;
-        if (!Double.isNaN(powerCap) && enemiesTotal <= 1) bulletPower = Math.min(bulletPower, powerCap);
+        if (!Double.isNaN(powerCap) && duelLike()) bulletPower = Math.min(bulletPower, powerCap);
+        // POW-33: in a round whose enemy opened light (its first three shots average under 0.6), a second cap holds until our lead recovers.
+        if (!Double.isNaN(loCap) && openShots >= 3 && openSum < 3 * LIGHT_OPENER && duelLike()
+                && !(!Double.isNaN(loLead) && in.energy() - e.energy() >= loLead)) {
+            bulletPower = Math.min(bulletPower, loCap);
+        }
         // POW-19: against an opponent the table names, while our energy is high, never under its hard power (never
         // past the least power that kills): BeepBoop fires hard while its energy is high, light once it is low.
-        if (!Double.isNaN(hardPower) && enemiesTotal <= 1 && in.energy() >= hardEnergy) {
+        if (!Double.isNaN(hardPower) && duelLike() && in.energy() >= hardEnergy) {
             bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
         }
         // POW-29: where a config sets the lead slope, the shot is never under a floor that rises with our energy lead
         // over the enemy, never past the least power that kills nor a POW-18 cap.
-        if (!Double.isNaN(leadSlope) && enemiesTotal <= 1) {
+        if (!Double.isNaN(leadSlope) && duelLike()) {
             double floor = PowerPolicy.leadFloor(leadBase, leadSlope, in.energy(), e.energy());
             if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
             if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
             bulletPower = Math.max(bulletPower, floor);
         }
+        // POW-34: while the enemy still holds the configured energy, the shot is never under the rich floor (never past
+        // the least power that kills nor a POW-18 cap): what it holds is what our hits can still take.
+        bulletPower = richFloor(bulletPower, in.energy(), e.energy(), killPower);
         // GUN-43: once the enemy has been silent for the configured ticks the shot goes at the idle power (never past the
         // least power that kills nor a POW-18 cap); the aim below then fires at the line.
-        if (idleLine > 0 && enemiesTotal <= 1 && idleNow(time)) {
+        if (idleLine > 0 && duelLike() && idleNow(time)) {
             double ip = idlePower;
             if (!Double.isNaN(killPower)) ip = Math.min(ip, killPower);
             if (!Double.isNaN(powerCap)) ip = Math.min(ip, powerCap);
@@ -914,7 +940,7 @@ public final class DuelController {
         // POW-20: against an opponent the table names, while our energy is 20 or more, the power is scaled by its band's
         // multiplier (BeepBoop's power over ours there), kept within 0.1 to 3.0 and never raised past the least power
         // that kills nor past a POW-18 cap. Under 20 energy the endgame rules decide alone.
-        if (powerBand != null && enemiesTotal <= 1 && in.energy() >= 20) {
+        if (powerBand != null && duelLike() && in.energy() >= 20) {
             double e0 = in.energy();
             double m = powerBand[e0 < 40 ? 0 : e0 < 60 ? 1 : e0 < 80 ? 2 : 3];
             double scaled = Math.max(0.1, Math.min(3.0, bulletPower * m));
@@ -926,13 +952,27 @@ public final class DuelController {
                 bulletPower = Math.max(bulletPower, Double.isNaN(killPower) ? hardPower : Math.min(hardPower, killPower));
             }
         }
+        // POW-34: a POW-20 band may scale the shot back down: the rich floor stands over it.
+        bulletPower = richFloor(bulletPower, in.energy(), e.energy(), killPower);
         // POW-23: once this round has cost hardAt damage, the shot is capped (a config sets both).
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // GUN-44: every shot at the least power, whatever the rules above chose; GUN-45: at the spend power while
+        // our energy is over the floor.
+        if (baitOn) {
+            bulletPower = baitPower(in.energy());
+        }
+        // POW-37: where a config line sets pow.lift, a planned power of 0.5 to 2.0 is raised, unless this robot has a power line
+        // of its own, the race, a bait or rhythm plan or a ram plan chose the shot, or the energy lead is at risk.
+        // Non-short-circuit '&' so the gate is one branch; every operand is a plain field read.
+        if ((powerLift > 0) & duelLike() & !raceOn & !baitOn & !ram1 & Double.isNaN(powerCap) & Double.isNaN(hardPower)
+                & (powerBand == null) & Double.isNaN(leadSlope) & (rhythmTiny <= 0) & (idleLine <= 0)
+                & Double.isNaN(loCap) & Double.isNaN(hardCap) & !fullOff & !x5Power) {
+            bulletPower = PowerPolicy.lifted(bulletPower, powerLift, in.energy(), e.energy(), killPower);
+        }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
-        refPower = bulletPower;
 
         // Our gun wave: from us to the enemy at the power we would fire. Every scan makes
         // one; only those a real shot left from become firing waves, but all of them teach
@@ -953,7 +993,8 @@ public final class DuelController {
             .setSourceEnergy(in.energy())
             .setGunHeat(in.gunHeat())
             .setEnemiesAlive(in.others())
-            .setLastBulletFiredTime(lastRealBulletFireTime);
+            .setLastBulletFiredTime(lastRealBulletFireTime)
+            .setShotsSinceHit(shotsSinceOurHit);
         lastGunWave.setWallDistances();
         gunWaveManager.addWave(lastGunWave);
 
@@ -980,8 +1021,13 @@ public final class DuelController {
         // MOVE-97: only where the reversal-timed prior is on, so every other battle's waves stay as they were.
         if (surfMover.reversalTimingOn()) moveWave.setTicksSinceReversal(myTicksSinceReversal);
         moveWave.setWallDistances();
+        // CROWD-6: with the danger crowd on, the wave carries what its inputs need of our last ticks.
+        if (moveController.crowdBullets() >= 0) {
+            moveController.tagCrowd(moveWave, time, myPos, myVel, enemyGunHeat(in).at(time) / in.gunCoolingRate());
+        }
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
-        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null) {
+        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null
+                || moveController.crowdBullets() >= 0) {
             moveWave.aimStates = aimStates(time, myPos, myHead, myVel, enemyPos, enemyHead);
         }
         // MOVE-56: the mimic aims a shot from this tick with the history and geometry of the scan before;
@@ -1054,6 +1100,7 @@ public final class DuelController {
                 if (at != null) gunCopy.shot(at, reading.corrected());
             }
             roundEnemyShot = fireTime;
+            if (openShots < 3) { openShots++; openSum += reading.corrected(); }
             // RAM-5: the escape keeps each shot, aimed at us as we were the tick before it left; a
             // shot from before the logs begin (the round's first scans) has no such state and is left out.
             if (duelOnly(MoveDesign.RAM_BREAK, enemiesTotal)) {
@@ -1114,7 +1161,6 @@ public final class DuelController {
             orders.turnRadarRight(Double.POSITIVE_INFINITY);
             return;
         }
-        refMayFire = mayFire;
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
@@ -1126,7 +1172,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire && !refAim());
+            TickBudget.shadowAim(level) && !matchWon, mayFire);
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1147,15 +1193,7 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (refOn) {
-            // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
-            // movement branches below stay out of it, and its gun, power and radar go on as usual.
-            // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
-            if (refPlanOn && !refAimOn) {
-                moveController.publishExternalPlan(refPlanRecords);
-                refPlanRecords = new double[0][];
-            }
-        } else if (endgame == Endgame.State.RAM && !wavesInAir) {
+        if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
             // MIR-1: a planned path, so the gun knows where the mirror image will be. It
@@ -1196,7 +1234,7 @@ public final class DuelController {
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -1345,6 +1383,13 @@ public final class DuelController {
     private double lockTaken;
     /** POW-23: bullet damage taken this round. */
     private double roundTaken;
+    /** PLAN-1: the round win rate of a plan that is working, and of one that is not, for the count. */
+    private static final double PLAN_GOOD = 0.6;
+    private static final double PLAN_BAD = 0.3;
+    /** PLAN-1: the most plan changes a battle makes. */
+    private static final int PLAN_SWITCHES = 2;
+    private double planH;
+    private int planSwitchesLeft;
     /** POW-23: the cap on the power once this round has cost {@link #hardAt} damage; NaN is off. */
     private double hardCap = Double.NaN;
     /** POW-23: the damage a round must have cost before {@link #hardCap} holds. */
@@ -1363,6 +1408,21 @@ public final class DuelController {
     private boolean x5Power;
     /** POW-17: the table names this opponent for the energy-race power pick. */
     private boolean racePower;
+    /** POW-36: the race picks each duel shot's power from the gun's own hit chance for it (pow.value). */
+    private boolean valuePower;
+    /** POW-36: pow.value-hold; the race may hold a shot. */
+    private boolean valueHold;
+    /** POW-37: the raise on a planned power in 0.5 to 2.0 (0 when no config line sets pow.lift). */
+    private double powerLift;
+    private boolean raceHold;
+    private int raceHoldTicks;
+    static final int RACE_HOLD_MAX = 40;
+    /** POW-36: the gun's chance feeds the race only inside this distance, px. */
+    static final double VALUE_CHANCE_RANGE = 350;
+    /** POW-36: pow.value-hold on for an opponent whose config does not set it; off, a test build flips it. */
+    static final boolean VALUE_HOLD_DEFAULT = false;
+    /** POW-36: whether pow.value is on for an opponent whose config does not set it. Off; a test build flips it to play the rule field-wide. */
+    static final boolean VALUE_POWER_DEFAULT = false;
     /**
      * MEND-6: this battle is a melee off a team, set once by the core: its final duel (after the
      * hand-off) takes its power from the energy race, deciding from the race's priors at once.
@@ -1374,6 +1434,55 @@ public final class DuelController {
      * team never reach {@link #meleeCharter}.
      */
     public static final double ENDGAME_RACE_SWING = 80.0;
+
+    /**
+     * POW-35: whether the energy race of POW-17 starts by itself in a 1v1: from round {@link #AUTO_RACE_ROUND} (the
+     * fourth), once {@link #AUTO_RACE_SHOTS} of our shots have resolved, while fewer than 1 in 8 of them hit. Off
+     * ({@code false}) as shipped; the arm {@code raceauto} (suffix {@code rg}) sets it. A race-power line still starts
+     * the race for its opponent from 8 resolved shots a side.
+     */
+    public static final boolean AUTO_RACE = false;
+    /** POW-35: the first round (0-based) the automatic race may start. */
+    static final int AUTO_RACE_ROUND = 3;
+    /** POW-35: our resolved shots needed before the hit rate decides. */
+    static final double AUTO_RACE_SHOTS = 40;
+
+    /**
+     * POW-35: the automatic race start.
+     *
+     * @param on whether the switch is on
+     * @param enemiesTotal the opponents at the battle's start
+     * @param round the round, from 0
+     * @param shots our resolved shots against this opponent
+     * @param hits our hits among them
+     * @return true in a 1v1, from the fourth round, with enough shots and under 1 in 8 of them hitting
+     */
+    public static boolean autoRaceStart(boolean on, int enemiesTotal, int round, double shots, double hits) {
+        return on && enemiesTotal <= 1 && round >= AUTO_RACE_ROUND && shots >= AUTO_RACE_SHOTS && hits * 8 < shots;
+    }
+
+    /**
+     * MEND-17: the wall smoothing's reach, px, the surf holds in a melee's final duel (the duel's own is 160); 0 leaves
+     * it. The arm {@code mendwall} (suffix {@code wd}) sets 220.
+     */
+    public static final double MEND_WALL_STICK = 0.0;
+
+    /**
+     * MEND-18: the neighbours the duel's gun averages over in a melee's final duel; 0 keeps the gun's own. The duel
+     * starts with a few shots of data of its own, so far-offset peaks rest on little; a wider average is the test.
+     * The arm {@code mendk} (suffix {@code wk}) sets 200, the arm {@code mendd} (suffix {@code wm}) raises the data
+     * threshold to 20.
+     */
+    public static final int MEND_GUN_K = 0;
+
+    /** MEND-18: the points the duel's gun needs before it aims by its data in a melee's final duel; 0 keeps its own. */
+    public static final int MEND_GUN_DATA_MIN = 0;
+
+    /** MEND-18: whether the final duel's gun settings are in force, so the next round's start gives them back. */
+    private boolean meleeGunSet;
+
+    /** MEND-17: the surf's own wall smoothing reach, kept so a later round's duel with several opponents gets it back. */
+    private double baseWallStick = Double.NaN;
 
     private boolean meleeCharter;
     /** RAM-11: whether this opponent has a {@code ram-circ:} line. */
@@ -1399,6 +1508,12 @@ public final class DuelController {
     /** POW-18: the cap the table sets on our power against this opponent, NaN for none. */
     private double powerCap = Double.NaN;
     private double capLead = Double.NaN;
+    /** POW-33: the light-opener cap, its lead lift, and this round's first three enemy shot powers. */
+    private static final double LIGHT_OPENER = 0.6;
+    private double loCap = Double.NaN;
+    private double loLead = Double.NaN;
+    private int openShots;
+    private double openSum;
     /**
      * POW-18: the most the duel fires at an opponent the table names with a power-cap line. In a
      * long war of low-power shots where both guns hit about one bullet in eight, a heavier shot
@@ -1416,9 +1531,82 @@ public final class DuelController {
     /** POW-29: the lead-linked floor's slope (NaN: off) and its base. */
     private double leadSlope = Double.NaN;
     private double leadBase = 0.1;
+    /**
+     * POW-34: the shot raised to the rich floor while the enemy holds {@link #richEnergy} (never past the least power
+     * that kills, a POW-18 cap, or the POW-33 light-opener cap while that holds).
+     */
+    private double richFloor(double power, double ownEnergy, double enemyEnergy, double killPower) {
+        if (Double.isNaN(richPower) || !duelLike() || enemyEnergy < richEnergy) return power;
+        double floor = richPower;
+        if (!Double.isNaN(killPower)) floor = Math.min(floor, killPower);
+        if (!Double.isNaN(powerCap)) floor = Math.min(floor, powerCap);
+        if (!Double.isNaN(loCap) && openShots >= 3 && openSum < 3 * LIGHT_OPENER
+                && !(!Double.isNaN(loLead) && ownEnergy - enemyEnergy >= loLead)) {
+            floor = Math.min(floor, loCap);
+        }
+        return Math.max(power, floor);
+    }
+
+    /** POW-34: the floor while the enemy holds {@link #richEnergy} (NaN: off) and its energy threshold. */
+    private double richPower = Double.NaN;
+    private double richEnergy = 50;
     /** GUN-43: ticks of enemy silence after which we aim at the line (0 = off), and the power then. */
     private int idleLine = 0;
+    /** GUN-45: our energy above which the bait shoots at the spend power (off when 0). */
+    private double baitFloor = 0;
+    /** GUN-45: the bait's power above the floor. */
+    private double baitSpend = 1.0;
+    /** GUN-46: ticks without bullet damage after which the bait pokes (off when 0). */
+    private int baitPoke = 0;
+    /** GUN-46: the last tick a bullet did damage either way this round. */
+    private long baitDamageTime = 0;
+    /** GUN-46: the side the next poke is laid to. */
+    private int baitPokeSide = 1;
+    /** GUN-46: spend shots go wide of the enemy, and only once the first round's shield trial is over. */
+    private boolean baitDump = false;
+
+    /** GUN-44, GUN-45: the bait's shot power at our energy. */
+    private double baitPower(double energy) {
+        return baitSpending(energy) ? baitSpend : Rules.MIN_BULLET_POWER;
+    }
+
+    /** GUN-45, GUN-46: whether the bait's next shot spends (over the floor; with dumping, never in the first round's trial). */
+    private boolean baitSpending(double energy) {
+        return baitFloor > 0 && energy > baitFloor && !(baitDump && round == 0 && lastScanTime <= 40);
+    }
+
+    /** GUN-44: the first round's ticks in which a shield still learning the bait is not judged on it. */
+    private static final long BAIT_LEARN_TICKS = 400;
+    /** GUN-44: the latest resolved bullets the bait is judged on. */
+    private static final int BAIT_WINDOW = 20;
+    /** GUN-44: the fates of those bullets, true where one was shot down, as a ring. */
+    private final boolean[] baitFates = new boolean[BAIT_WINDOW];
+    private int baitSize;
+    private int baitNext;
+    private int baitIntercepts;
+    /** GUN-44: the least power at the line, every shot, with no anti-shield offset. */
+    private boolean baitOn = false;
+    /** GUN-44: set for the battle once a round has passed without the enemy found shooting our bullets down. */
+    private boolean baitDropped = false;
     private double idlePower = 1.5;
+
+    /**
+     * GUN-44: the bait is dropped for the battle once fewer than a quarter of our last 20 resolved bullets were shot
+     * down, so a shield that has stopped reading it (or never did) is fought with the opponent's other lines. Not
+     * judged in the first round's first {@link #BAIT_LEARN_TICKS} ticks, while a shield is still learning the shot.
+     */
+    private void baitFate(boolean intercepted) {
+        if (baitSize == BAIT_WINDOW && baitFates[baitNext]) baitIntercepts--;
+        baitFates[baitNext] = intercepted;
+        if (intercepted) baitIntercepts++;
+        baitNext = (baitNext + 1) % BAIT_WINDOW;
+        if (baitSize < BAIT_WINDOW) baitSize++;
+        if (baitOn && (round >= 1 || lastScanTime >= BAIT_LEARN_TICKS)
+                && baitSize == BAIT_WINDOW && 4 * baitIntercepts < BAIT_WINDOW) {
+            baitOn = false;
+            baitDropped = true;
+        }
+    }
 
     /** GUN-43: whether the enemy has not fired for {@code idleLine} ticks (a round with no enemy shot yet counts). */
     private boolean idleNow(long now) {
@@ -1473,25 +1661,25 @@ public final class DuelController {
     private int fireGap;
     /** GHOST-1: whether the wall-bump drive holds body and gun against this opponent. */
     private boolean ghostOn;
-    /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
-    private boolean refOn;
-    private boolean refAimOn;
-    private boolean refPowOn;
-    /** REF-18: the reference drive yields to an active shield. */
-    private boolean refYieldOn;
-    /** REF-18: whether shield mode gave this tick's orders. */
-    private boolean shieldDrove;
-    /** REF-3: the reference drive's plan is published to the gun. */
-    private boolean refPlanOn;
-    private int refCap;
-    private double[][] refPlanRecords = new double[0][];
+    /** PLAN-1: the round-result count that changes plan (twice at most), or null when the line sets no threshold. */
+    private PlanSwitch planSwitch;
+    /** PLAN-1: whether the line's plan is the energy-race power. */
+    private boolean planRace;
+    /** PLAN-1: whether the line's plan (the race power) is the one being played now. */
+    private boolean planOnLine;
+    /** PLAN-1: whether the round just ended was won. */
+    private boolean lastRoundWon;
+    /** PLAN-1: whether the round just ended was a draw, which is neither a win nor a loss for the count. */
+    private boolean lastRoundDraw;
+    /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
+    private ShieldList teamLines;
+    /** TMODE-67: whether the team's last member is dueling the last enemy now, so the config line is applied. */
+    private boolean teamEndOn;
+    private String teamEndName;
+    private int onePhaseRound = -1;
 
-    /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
-    public void refPlanPut(double[][] records) {
-        refPlanRecords = records == null ? new double[0][] : records;
-    }
-    private boolean refMayFire = true;
-    private double refPower = Double.NaN;
+    /** Whether shield mode gave this tick's orders. */
+    private boolean shieldDrove;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
@@ -1538,12 +1726,16 @@ public final class DuelController {
         if (!shieldShot) moveController.ourBulletGone(e.bulletHeading(), e.power());
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
+            shotsSinceOurHit = 0;
             shieldDetector.bulletHit();
+            baitFate(false);
             ourWindow.record(true);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",1");
             countOurs(e.power(), true);
         }
         if (foreign) return;
         lockDealt += Rules.getBulletDamage(e.power());
+        baitDamageTime = lastScanTime;
         if (shield != null) shield.onOurBulletHit(e.power());
         if (folder != null && driving) folder.ourHit(lastEnemyDistance, Rules.getBulletDamage(e.power()));
         ledger.ourBulletHit(e.power());
@@ -1563,6 +1755,7 @@ public final class DuelController {
         ledger.enemyBulletHitUs(e.power());
         moveController.lockHit(in.time(), e.power());
         lockTaken += Rules.getBulletDamage(e.power());
+        baitDamageTime = in.time();
         roundTaken += Rules.getBulletDamage(e.power());
         // POW-11: the hit is certain from the event itself, whether or not a wave carried it
         // or later breaks with an outcome; counted here once (checkDistance skips hits), and only
@@ -1638,7 +1831,9 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), false);
         if (ownOutcome && !shieldShot) {
             shieldDetector.bulletMissed();
+            baitFate(false);
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
     }
@@ -1666,11 +1861,13 @@ public final class DuelController {
             // ours is a coincidence more often than a shield.
             boolean byStillEnemy = shieldDetector.bulletIntercepted(
                 enemiesTotal <= 1 && !stillness.movedThisRound() && !matchWon);
+            baitFate(true);
             if (byStillEnemy && !shieldAnnounced) {
                 shieldAnnounced = true;
                 emitPolicy(round, in.time(), "shield", Double.NaN, Double.NaN, "shield_3");
             }
             ourWindow.record(false);
+            if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
@@ -1711,6 +1908,58 @@ public final class DuelController {
      */
     public void ourTick(BotInput in, boolean explained) {
         ledger.ourTick(in.time(), in.energy(), explained);
+        // MEND-17: a melee's final duel keeps its wall smoothing's reach (off at 0).
+        if (MEND_WALL_STICK > 0 && meleeCharter && enemiesTotal > 1) {
+            if (Double.isNaN(baseWallStick)) baseWallStick = surfMover.wallStick();
+            double stick = meleeEndWallStick(MEND_WALL_STICK, true, enemiesTotal, in.others(), baseWallStick);
+            if (stick != surfMover.wallStick()) surfMover.setWallStick(stick);
+        }
+        // MEND-18: a melee's final duel aims with its own k and data threshold (off at 0).
+        if (meleeEndGunApplies(MEND_GUN_K, MEND_GUN_DATA_MIN, meleeGunSet, meleeCharter, enemiesTotal, in.others())) {
+            meleeGunSet = true;
+            gunController.setMainGun(meleeEndGunK(MEND_GUN_K, gunK), gunKDiv, meleeEndGunK(MEND_GUN_DATA_MIN, gunDataMin));
+        }
+    }
+
+    /**
+     * MEND-17: the wall smoothing's reach the surf holds in a melee's final duel.
+     *
+     * @param reach the switch's reach in px; 0 is off
+     * @param meleeCharter whether the battle is a melee off a team
+     * @param enemiesTotal the opponents at the battle's start
+     * @param others the opponents alive now
+     * @param current the reach the surf holds now
+     * @return {@code reach} once one of several opponents is left in a melee, otherwise {@code current}
+     */
+    public static double meleeEndWallStick(double reach, boolean meleeCharter, int enemiesTotal, int others, double current) {
+        return reach > 0 && meleeCharter && enemiesTotal > 1 && others == 1 ? reach : current;
+    }
+
+    /**
+     * MEND-18: whether the duel's gun settings change now.
+     *
+     * @param k the switch's neighbour count, 0 off
+     * @param dataMin the switch's data threshold, 0 off
+     * @param alreadySet whether the settings already changed this round
+     * @param meleeCharter whether the battle is a melee off a team
+     * @param enemiesTotal the opponents at the battle's start
+     * @param others the opponents alive now
+     * @return true once, when one of several opponents is left in a melee and either switch is on
+     */
+    public static boolean meleeEndGunApplies(int k, int dataMin, boolean alreadySet, boolean meleeCharter,
+                                             int enemiesTotal, int others) {
+        return (k > 0 || dataMin > 0) && !alreadySet && meleeCharter && enemiesTotal > 1 && others == 1;
+    }
+
+    /**
+     * MEND-18: the value the final duel's gun takes for one setting.
+     *
+     * @param override the switch's value, 0 off
+     * @param own the gun's own value
+     * @return {@code override} when it is on, otherwise {@code own}
+     */
+    public static int meleeEndGunK(int override, int own) {
+        return override > 0 ? override : own;
     }
 
     /** WAVE-1: a collision with the duel's enemy costs it energy too. */
@@ -1728,6 +1977,7 @@ public final class DuelController {
      * @param won whether Hadur won it
      */
     public void roundEnded(long tick, boolean won) {
+        lastRoundWon = won;
         stats.targetDistance = distance.controllerTarget();
         stats.shadowedWaves = moveController.shadowedWaves();
         stats.flavourStep = flavour.step().ordinal();
@@ -2083,8 +2333,11 @@ public final class DuelController {
         hardPower = duelOnly(stackList.hardFire(name), enemiesTotal) ? HARD_POWER : Double.NaN;
         leadSlope = Double.NaN;
         leadBase = 0.1;
+        richPower = Double.NaN;
+        richEnergy = 50;
         idleLine = 0;
         idlePower = 1.5;
+        baitOn = false;
         // MOVE-44: velocity jitter for the opponents the table names.
         velJitterOn = duelOnly(stackList.velocityJitter(name), enemiesTotal);
         // MOVE-45: speed-band jitter for the opponents the table names.
@@ -2105,11 +2358,6 @@ public final class DuelController {
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         ghostOn = false;
-        refOn = false;
-        refAimOn = false;
-        refPowOn = false;
-        refPlanOn = false;
-        refYieldOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2160,6 +2408,46 @@ public final class DuelController {
             ghostOn ? 1 : 0};
     }
 
+    /** VISIT-1: the visit view's share of the surf's danger against this opponent; 0 when no line sets it. */
+    double visitShare() {
+        return moveController.visitShare();
+    }
+
+    /** VISIT-2: the crossings the visit view holds; 0 while it is off. */
+    int visitCount() {
+        return moveController.visitCount();
+    }
+
+    /** COUNTER-1: whether go-to surfing is forced against this opponent. */
+    boolean goToAlways() {
+        return surfMover.goToAlways();
+    }
+
+    /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
+    double nearCost() {
+        return surfMover.nearCost();
+    }
+
+    /** COUNTER-3: the size of the per-wave preference field against this opponent; 0 when no line sets it. */
+    double mix() {
+        return surfMover.mix();
+    }
+
+    /** COUNTER-4: the surf's second cruise speed against this opponent; 0 when no line sets it. */
+    double gear() {
+        return surfMover.gear();
+    }
+
+    /** COUNTER-5: the width of the surf's speed band against this opponent; 0 when no line sets it. */
+    double flutter() {
+        return surfMover.flutter();
+    }
+
+    /** CROWD-1: how many enemy bullets the danger crowd has seen against this opponent; -1 while it is off. */
+    int crowdBullets() {
+        return moveController.crowdBullets();
+    }
+
     /**
      * CONF-2: lays the opponent's config over the per-opponent state {@link #duelModes} has just set. A knob the
      * config does not set leaves that state alone, so an opponent with no config line plays exactly as before.
@@ -2168,6 +2456,9 @@ public final class DuelController {
         OpponentConfig c = config;
         hardEnergy = c.get(Knob.POW_FLOOR_ENERGY, HARD_ENERGY);
         radarGain = c.get(Knob.RAD_LOCK, RADAR_LOCK);
+        valuePower = c.on(Knob.POW_VALUE, VALUE_POWER_DEFAULT);
+        valueHold = c.on(Knob.POW_VALUE_HOLD, VALUE_HOLD_DEFAULT);
+        powerLift = c.get(Knob.POW_LIFT, 0);
         farRange = c.get(Knob.POW_FAR_RANGE, PowerPolicy.POW_5_RANGE);
         farCap = c.get(Knob.POW_FAR_CAP, PowerPolicy.POW_5_CAP);
         fullRange = c.get(Knob.POW_FULL_RANGE, PowerPolicy.POW_3_RANGE);
@@ -2195,6 +2486,9 @@ public final class DuelController {
         shadowAvoidance.setCover((int) c.get(Knob.GUN_COVER, 0));
         shadowAvoidance.setCoverTrade(c.get(Knob.GUN_COVER_W, 1), c.get(Knob.GUN_COVER_KEEP, 0));
         shadowAvoidance.setCoverMaxPower(c.get(Knob.GUN_COVER_PMAX, 0));
+        // GUN-54: off (0) unless the line sets it.
+        shadowAvoidance.setCoverPick((int) c.get(Knob.GUN_COVER_PICK, 0),
+            p -> moveController.dangerPeak(p.wave, p.low, p.high, 7));
         swapPower = c.get(Knob.GUN_SWAP, 0);
         swapMin = c.get(Knob.GUN_SWAP_MIN, 1.0);
         swapMargin = c.get(Knob.GUN_SWAP_MARGIN, 1.0);
@@ -2223,23 +2517,40 @@ public final class DuelController {
         }
         powerCap = c.get(Knob.POW_CAP, powerCap);
         capLead = c.get(Knob.POW_CAP_LEAD, Double.NaN);
+        loCap = c.get(Knob.POW_LO_CAP, Double.NaN);
+        loLead = c.get(Knob.POW_LO_LEAD, Double.NaN);
         hardCap = c.get(Knob.POW_HARD_CAP, hardCap);
         hardAt = c.get(Knob.POW_HARD_AT, hardAt);
         hardPower = c.get(Knob.POW_FLOOR, hardPower);
         leadSlope = c.get(Knob.POW_LEAD_SLOPE, leadSlope);
         leadBase = c.get(Knob.POW_LEAD_BASE, leadBase);
+        richPower = c.get(Knob.POW_RICH, richPower);
+        richEnergy = c.get(Knob.POW_RICH_ENERGY, richEnergy);
         idleLine = (int) c.get(Knob.GUN_IDLE_LINE, idleLine);
         idlePower = c.get(Knob.GUN_IDLE_POWER, idlePower);
+        baitOn = enemiesTotal <= 1 && c.on(Knob.GUN_BAIT, false) && !baitDropped;
+        baitFloor = c.get(Knob.GUN_BAIT_FLOOR, 0);
+        baitSpend = c.get(Knob.GUN_BAIT_SPEND, 1.0);
+        baitPoke = (int) c.get(Knob.GUN_BAIT_POKE, 0);
+        baitDump = c.on(Knob.GUN_BAIT_DUMP, false);
         // A floor above the cap would fire over the cap: where the config sets either, the cap wins.
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         ghostOn = c.on(Knob.MOV_GHOST, false);
-        refOn = enemiesTotal <= 1 && c.on(Knob.MOV_REF, false);
-        refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
-        refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
-        refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false);
-        refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
-        refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
+        // PLAN-1: mov.plan-race=1 makes the line's plan the energy-race power (POW-17); a line with mov.plan-h counts
+        // round results of the plan being played, and on a long losing run the battle changes plan, twice at most.
+        // mov.plan-start=0 starts on the duel's own drive and enters the race on lost rounds.
+        planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
+        planH = c.get(Knob.MOV_PLAN_H, 0);
+        planSwitchesLeft = PLAN_SWITCHES;
+        planSwitch = planRace && enemiesTotal <= 1 && planH > 0
+                ? new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD) : null;
+        planOnLine = planRace;
+        boolean planStartOnLine = c.get(Knob.MOV_PLAN_START, 1) >= 1;
+        if (planSwitch != null && planRace) {
+            racePower = planStartOnLine;
+            planOnLine = planStartOnLine;
+        }
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
         distPinHard = !Double.isNaN(distPin) && c.on(Knob.MOV_DIST_HARD, distPinHard);
@@ -2264,8 +2575,23 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
         if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));
         if (c.has(Knob.MOV_VIEW_LEARN)) moveController.setViewLearn(c.get(Knob.MOV_VIEW_LEARN, 0.0));
+        // VISIT-1, VISIT-2: our own crossings as a share of the danger, from every wave or from bullets' waves only.
+        // VISIT-1: set from every config, so an opponent with no line never plays on another's view.
+        moveController.setVisitView(c.get(Knob.MOV_VISIT, 0.0), !c.on(Knob.MOV_VISIT_SHOTS, false));
+        // COUNTER-1 to COUNTER-5: the counter-movements, each off unless this robot's line sets it.
+        surfMover.setGoToAlways(c.on(Knob.MOV_GOTO, false));
+        surfMover.setNearCost(c.get(Knob.MOV_NEAR, 0.0));
+        surfMover.setMix(c.get(Knob.MOV_MIX, 0.0));
+        surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
+        surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
+        // CROWD-1: the danger crowd, off unless this robot's line sets it.
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
+        if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
+        if (c.has(Knob.MOV_KERNEL)) moveController.setKernelScale(c.get(Knob.MOV_KERNEL, 1.0));
+        if (c.has(Knob.MOV_VIEW_K)) moveController.scaleNeighbours(c.get(Knob.MOV_VIEW_K, 1.0));
+        wavesAhead = c.has(Knob.MOV_WAVES) ? (int) c.get(Knob.MOV_WAVES, 2.0) : 0;
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
@@ -2276,10 +2602,15 @@ public final class DuelController {
             stopGoTicks = pre;
         }
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
+        // POISON-5: each go runs a length drawn afresh for every enemy shot.
+        if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
         applyOpeningGun();
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
+        gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
+        gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
+        gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);
@@ -2601,6 +2932,7 @@ public final class DuelController {
      * to round): what the windows and the distance controller learned was about another gun.
      */
     private void forgetDuelOpponent() {
+        shotsSinceOurHit = 0;
         if (handOffOpening != null) {
             // The last survivor's opening was about another robot.
             handOffOpening = null;
@@ -2731,7 +3063,7 @@ public final class DuelController {
             }
             // GUN-43: the pass gun's answer for the bullet that leaves next tick, as an offset from the line to the
             // enemy, replaces the main gun's angle once it has learnt a pass.
-            if (passGunOn && passGun != null && enemiesTotal <= 1) {
+            if (passGunOn && passGun != null && enemiesTotal <= 1 && !gunController.isGunForced()) {
                 Integer at = passIndexByTime.get(in.time());
                 double angle = at == null ? Double.NaN : passGun.aim(at + 1, aimedBulletPower);
                 if (!Double.isNaN(angle)) {
@@ -2753,7 +3085,22 @@ public final class DuelController {
         }
         // Recorded with the aim, so the shot fired from it next tick knows whether it carries
         // the offset (the shielded check in fireIfGunTurned).
-        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror;
+        // GUN-44: the line to the enemy from where we stand as the gun is laid (the bearing a shield reads first,
+        // before it has learnt anything), with no offset.
+        if (baitOn) {
+            aimAngle = DiaUtils.absoluteBearing(in.location(), lastGunWave.targetLocation);
+            aimedBulletPower = baitPower(in.energy());
+            aimIsMirror = false;
+            // GUN-46: past the quiet spell, at the floor, a shot laid inside the enemy's body but off the line
+            // every predictor of a still robot reads, so it lands and restarts the inactivity count.
+            if (baitDump && baitSpending(in.energy())) aimAngle += Math.PI / 2;
+            else if (baitPoke > 0 && baitFloor > 0 && in.energy() <= baitFloor && in.time() - baitDamageTime > baitPoke) {
+                double d = in.location().distance(lastGunWave.targetLocation);
+                aimAngle += baitPokeSide * 0.6 * Math.atan(18.0 / Math.max(d, 36.0));
+                baitPokeSide = -baitPokeSide;
+            }
+        }
+        aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
         if (aimCarriesJitter) {
             // SHIELD-2: a shielder predicts our heading exactly; move it by an amount it can't.
             aimAngle += aimJitter.offset(myNext.distance(lastGunWave.targetLocation));
@@ -2775,7 +3122,9 @@ public final class DuelController {
     private boolean shieldDrive(BotInput in, BotOrders.Builder orders, int level, boolean mayFire) {
         Point2D.Double me = in.location();
         double aimAngle;
-        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(in.gunHeat(), in) > 3) {
+        // SHIELD-66: with the switch on, no aim search on a turn whose attack shot the shield holds anyway.
+        if (lastGunWave.targetEnergy == 0 || ticksUntilGunCool(in.gunHeat(), in) > 3
+                || shield.attackHeld(lastEnemyEnergy, me.distance(lastEnemyLocation))) {
             aimAngle = DiaUtils.absoluteBearing(me, lastGunWave.targetLocation);
         } else {
             aimAngle = gunController.aim(lastGunWave, me, in.time());
@@ -2824,12 +3173,15 @@ public final class DuelController {
             orders.fire(shot);
             if (c.attack) {
                 lastGunWave.firingWave = true;
+                lastGunWave.firedHeading = in.gunHeading();
+                gunController.recallShot(lastGunWave);
                 // GUN-5: rated in the class of the power the shield fired at, which it may
                 // have cut from the wave's; the sampled gun's phase moves on as for any shot.
                 double firedPower = Math.min(in.energy(), shot);
                 gunController.shieldAttackFired(lastGunWave, me, in.time(), firedPower,
                     TickBudget.virtualGuns(level));
                 lastRealBulletFireTime = in.time();
+                shotsSinceOurHit++;
                 stats.shotsFired++;
                 if (shot >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
                 if (carried) {
@@ -2871,6 +3223,7 @@ public final class DuelController {
             orders.fire(c.firePower);
             lastFiredPower = c.firePower;
             lastRealBulletFireTime = in.time();
+            shotsSinceOurHit++;
             stats.shotsFired++;
             if (folder != null) folder.ourShot(lastEnemyDistance);
             if (gunCopy != null) gunCopy.ourShot();
@@ -2937,7 +3290,8 @@ public final class DuelController {
         // has to be within 0.05 degrees. Kept exactly as it was; S1 changes no behaviour.
         // SHIELD-2: once a shielder is found, hold the shot the gun settled on before, since
         // that aim is the predictable one. SHIELD-7: a mirror aim is never held.
-        boolean predictable = AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
+        // GUN-44: the bait shot is meant to be read, so it is never held for that.
+        boolean predictable = !baitOn && AimJitter.holdsShot(shieldDetector.shielded(), aimCarriesJitter, aimIsMirror);
         // POW-10: the shot goes at the aimed power, lowered to what our energy can pay for if a
         // hit on us since the aim has made it dear, and only held when no power can be paid for.
         // The holds that stay are intentional: SHIELD-2's (a shielder predicts the settled
@@ -2955,7 +3309,7 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = gapHolds(in);
+        boolean gapHold = gapHolds(in) || raceHold;
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0
@@ -2965,10 +3319,18 @@ public final class DuelController {
                 && !Double.isNaN(firePower) && lastGunWave != null && !predictable
                 && mayFire && !end4 && !gapHold) {
             orders.fire(firePower);
+            if (CHANCE_LOG) {
+                int pc = BattleHitRates.classOf(firePower);
+                telemetry.emit("SC," + round + "," + in.time() + "," + String.format(java.util.Locale.ROOT, "%.3f,%.1f,%.5f,%.4f,%.4f,%d,%d",
+                    firePower, lastGunWave.sourceLocation.distance(lastGunWave.targetLocation), in.gunHeading(), gunController.lastHitChance(),
+                    ourRates.estimate(pc).value(), ourRates.shots(pc), pc));
+            }
             lastFiredPower = firePower;
             rhythmCount++;
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
+            lastGunWave.firedHeading = in.gunHeading();
+            gunController.recallShot(lastGunWave);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {
@@ -2981,6 +3343,7 @@ public final class DuelController {
             if (virtualGuns) gunController.fireVirtualBullets(lastGunWave, myNext, in.time(), firePower);
             gunController.shotFired();
             lastRealBulletFireTime = in.time();
+            shotsSinceOurHit++;
             stats.shotsFired++;
             if (firePower >= PowerPolicy.FULL_POWER) stats.fullPowerShots++;
             if (aimCarriesJitter) stats.jitteredShots++;

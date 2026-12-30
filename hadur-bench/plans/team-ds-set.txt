@@ -1,0 +1,2 @@
+# DiamondStealers: the one team of the six-team tight-pack screen that held on fresh seeds (ledger C12).
+jab.DiamondStealers 5 | team | jab.DiamondStealers_5.jar

@@ -93,6 +93,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.bait` | 5 to 400, whole | ticks fire is held after a shot of 1.5 or more (off) | none |
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Power | `pow.lead-slope` | 0.002 to 0.05 | power added per point of energy lead over the enemy (off) | none |
+| Power | `pow.lo-cap`, `pow.lo-lead` | 0.1 to 3; 0 to 100 | main-gun cap in a round whose enemy's first three shots average under 0.6, and the lead that lifts it (off) | none |
+| Power | `pow.lift` | 0.05 to 1.0 | power added to a planned shot of 0.5 to 2.0 while energy and lead allow; never in races, under caps, floors, bands, bait, rhythm, idle line, full-off or x5 (off); see POW-37 | none |
 | Power | `pow.cap-lead` | 0 to 100 | energy lead over the enemy at which the `pow.cap` cap stops holding (off) | none |
 | Gun | `gun.idle-line` | 0 to 200 | ticks of enemy silence after which the gun aims at the line (off) | none |
 | Gun | `gun.idle-power` | 0.1 to 3.0 | power fired in that idle state (1.5) | none |
@@ -108,6 +110,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.cross-early` | 0 or 1 | SHIELD-50: with the crossing shield, fire each crossing at the first tick that has one, never waiting for a more forgiving one (off) | none |
 | Shield mode | `shd.cross-pick` | 1 to 4, whole | SHIELD-51: with the crossing shield, trust this head-on guess with no offset until two enemy bullets agree on one (off) | none |
 | Shield mode | `shd.edge` | 0 to 7.5 | SHIELD-52: with no shield plan under the half-diagonal contact bound, plan again up to where the bullet line enters the body box, this many px short of it (off) | none |
+| Power | `pow.rich-power`, `pow.rich-energy` | 0.1 to 3, 0 to 100 | POW-34: while the enemy holds this much energy (default 50) the main gun fires at least this power (off) | none |
 | Shield mode | `shd.close-fire` | 50 to 250 | SHIELD-53: with no shield plan and the enemy inside this many px, lift the hold and fire the main gun's shot (off) | none |
 | Shield mode | `shd.wild-exit` | 1 to 10 | SHIELD-54: with the crossing shield, leave shield mode for the battle once this many rounds were left on wild hits (off) | none |
 | Shield mode | `shd.late-exit` | 2 to 100 | SHIELD-55: with the crossing shield, leave shield mode for the battle once the enemy has fired this many shots 2 to 11 ticks after its gun was cool (off) | none |
@@ -122,6 +125,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.flee-release` | 150 to 800 | distance that ends it (300) | none |
 | Movement | `mov.drive-through` | 0 or 1 | MOVE-92, section 6 | none |
 | Movement | `mov.stop-go-adapt` | 0 or 1 | POISON-3: stop-and-go times its reverse crawl from the gaps the enemy's gun has left; needs `mov.stop-go` | off |
+| Movement | `mov.stop-go-len` | 0 or 1 | POISON-5: stop-and-go draws the length of each go per enemy shot (none, 3, 5 ticks or full); needs stop-and-go on | off |
 | Shield | `shd.open` | 0 or 1 | SHIELD-17: the opening drive off or on for a shield-listed opponent; unset keeps the lists' policy | lists |
 | Movement | `mov.flat-at` | 1 to 15 | hit % that turns the surf's flattener views on (4.5) | none |
 | Movement | `mov.decay` | 1 to 5 | decay divisor of the surf's decaying views (1.8) | none |
@@ -134,10 +138,9 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.lock-at` | whole 0 to 4 | heavy (power 1.5 or more) hits inside `mov.lock-hold` ticks that turn the surf's flattener views on, over the duel's flattener-off setting (0, off) | none |
 | Movement | `mov.lock-hold` | whole 30 to 600 | ticks a heavy hit counts toward `mov.lock-at` (150; no effect unless `mov.lock-at` is above 0) | none |
 | Movement | `mov.ghost` | 0 or 1 | GHOST-1: the wall-bump drive in place of the surf and the gun (0, off) | none |
-| Movement | `mov.ref` | 0 or 1 | REF-1: the reference drive (`hadur117.ref`, the wave-surfing movement of BeepBoop 2.0 by Kevin Clark) orders the body in place of Hadur's movement; the gun, power and radar stay Hadur's (0, off) | none |
-| Movement | `mov.ref-aim` | 0 or 1 | REF-2: with `mov.ref`, the reference drive's aimer fires the gun at Hadur's chosen bullet power; Hadur's gun aims and learns without firing (0, off) | none |
-| Movement | `mov.ref-plan` | 0 or 1 | REF-3: with `mov.ref` (and without `mov.ref-aim`), the reference drive publishes the intervals its plan occupies on each enemy wave in the air, so Hadur's shadow aim and `gun.cover` read them; without it they read no plan under the reference drive and do nothing. Off by default. |
-| Movement | `mov.ref-cap` | 100 to 50000 | REF-8: with `mov.ref`, the most points each of the reference drive's learning trees keeps (its own sizes are 3000 to 50000), to cut its turn time. Off when not set. |
+| Movement | `mov.plan-h` | 0 to 10 | PLAN-1: with `mov.plan-race`, the running-count threshold on the plan's round results: each lost round adds and each won round subtracts (floor 0), a draw counts for nothing, and when the count reaches this value the battle changes plan; the plan taken is counted afresh, and a battle changes plan twice at most. Off when not set (0). |
+| Movement | `mov.plan-start` | 0 to 1 | PLAN-1: with `mov.plan-h`, 1 (as set when absent) starts on the line's plan and leaves it; 0 starts on the duel's own power and enters the line's plan. |
+| Movement | `mov.plan-race` | 0 to 1 | PLAN-1: with `mov.plan-h`, 1 makes the line's plan the energy-race power (POW-17). Off when not set. |
 | Movement | `mov.rev-prior` | 0 to 16 | MOVE-97: weight of the reversal-timed aim prior on each enemy wave (0, off) | none |
 | Movement | `mov.rev-auto` | 0 to 16 | MOVE-98: the reversal-timed prior's weight once the in-battle detector finds the gun keys on our reversals (0, off) | none |
 | Movement | `mov.faim` | 0 to 16 | MOVE-99: the weight of the learned feature-keyed aim prior on an enemy wave (0, off) | none |
@@ -148,10 +151,25 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.plan-pad` | 0 to 0.3 | the share of the wave's escape angle the plan surf widens each path's footprint by when it prices it, so a path that threads a gap between data points no longer looks free; the published leg is unchanged (0, off) | none |
 | Movement | `mov.rail` | 0 to 0.9 | while the enemy is at the target distance (`mov.dist`) or further when a wave breaks, the surf multiplies a path's danger by 1 less this times the share of its crossing states inside 30 px of a wall, so the wall band is cheap while we stand far out (0, off) | none |
 | Movement | `mov.cruise` | 0.5 to 3 | multiplies the stop option's danger in the surf and the plan surf, so standing still costs more (over 1) or less (1, off) | none |
+| Movement | `mov.wave2` | 0 to 4 | multiplies the second wave's best danger that the surf adds to each option's price for the first wave (1, off) | none |
+| Movement | `mov.kernel` | 0.25 to 4 | multiplies the danger kernel's width in every view (1, off) | none |
+| Movement | `mov.view-k` | 0.25 to 4 | multiplies the neighbour count of every danger view that averages more than one (1, off) | none |
+| Movement | `mov.waves` | 1 to 3 | how many waves the surf looks ahead at full computation (2, off) | none |
+| Movement | `mov.visit` | 0 to 1 | the share of the views' score (under the aim members) read from our own crossings of every enemy wave, filed by our situation as the main gun files a target; it joins once it holds 150 crossings (VISIT-1; 0, off) | none |
+| Movement | `mov.visit-shots` | 0 or 1 | with `mov.visit`, 1 files only the waves that carried a bullet, the ablation of VISIT-2 (0, every wave) | none |
+| Movement | `mov.goto` | 0 or 1 | 1 surfs every wave by stop points along both orbits from the first wave on, not only after MOVE-2's step (COUNTER-1, Sidestep; 0, off) | none |
+| Movement | `mov.near` | -0.9 to 3 | the go-to surf's price on travel: a candidate's danger times 1 plus this times its distance as a share of the farthest candidate's, so above 0 the nearer end wins a near-tie and below 0 the farther (COUNTER-2, Matador; 0, off; needs go-to surfing) | none |
+| Movement | `mov.mix` | 0 to 0.9 | the size of a per-wave preference field multiplied into every option's danger, so near-ties fall differently from wave to wave (COUNTER-3, Shuffle; 0, off) | none |
+| Movement | `mov.gear` | 1 to 7.5 | a second cruise speed, in px a tick, the three-option surf also rates both orbits at and takes when clearly cheaper (COUNTER-4, Gearbox; off) | none |
+| Movement | `mov.flutter` | 0 to 2 | the width, in px a tick, of a band under the cruise speed our speed cap is drawn in each tick, the same draw in the surf's predictions as in the drive (COUNTER-5, Flutter; 0, off; three-option surf and no-wave orbit) | none |
+| Movement | `mov.engine` | 0 or 1 | 1 prices the surf on the danger crowd: one distribution a wave from simple aims, nearest-neighbour members taught by the enemy's bullets and flatteners taught by our crossings, weighed by how much of each lay on the bullets seen (CROWD-1 to CROWD-7; 0, off) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
+| Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside; with `gun.trip` the main gun is TripHammer; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |
+| Gun | `gun.cap` | 0 to 50000 (whole) | in a duel the main gun's view keeps at most this many points, the oldest dropped first (GUN-61); 0 or unset keeps the default 50,000; the log prints `CAP,<cap>,<points kept>` every 2,000th broken wave | none |
+| Gun | `gun.wall` | 0 to 20 (whole) | in a duel the main gun's key gets an eleventh feature, the enemy's distance to its nearest wall (over 300 px, capped at 1), at this weight (GUN-62); 0 or unset keeps the ten features | none |
 | Gun | `gun.mix` | 0 or 1 | main and anti-surfer mixed (GUN-30) | `gun-mix:` |
 | Gun | `gun.static` | 10 to 500, whole | static guess-factor gun after N waves | `static-gf:` |
 | Shield mode | `shd.stay` | 50 to 2000 | damage the stay leaves at (150) | `shield-exit4:` 400, `shield-exit0:` |

@@ -38,6 +38,15 @@ public class EnemyInfo {
     private final Deque<Long> hitsOnHadur = new ArrayDeque<>();
     static final int HITS_KEPT = 8;
 
+    /**
+     * The last shot inferred from its energy drop (MMOVE-69): the tick, the power and the window the tick could
+     * lie in either side; -1 until one is seen. Kept apart from the bullets the mover prices, which are filtered
+     * by where they fly.
+     */
+    public long lastFireTime = -1;
+    public double lastFirePower;
+    public long lastFireWindow;
+
     private double prevHeading;
     private long prevScanTime = -1;
     private Point2D.Double prevLocation;

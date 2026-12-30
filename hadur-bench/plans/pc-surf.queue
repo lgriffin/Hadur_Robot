@@ -1,0 +1,125 @@
+# pc-surf (BENCH-620): switches already in the code, tried on the four live surfers that read lowest on the PC (Saguaro 1.1.4, DrussGT 4.0.0, Incognito 1.1, Ogi v1), in two stages on one card, with a master and A/A read of Pris 0.92 added.
+# Robots (panel-surf.txt): oog.mega.saguaro.Saguaro 1.1.4, jk.mega.DrussGT 4.0.0, frst.Incognito 1.1, cz.libors.Ogi v1; Pris 0.92 (panel-surf-pris.txt) is read at master and copy only, 12 seeds from 4660000.
+# Switches (plans/linesurf-*-lines.txt, one arm each): peak-k = `gun.peak-k=5`; pass = `gun.pass=1`; stop-go = `mov.stop-go=2,mov.stop-go-adapt=1`; dist 450 = `mov.dist=450`; cruise = `mov.cruise=1.5`; faim = `mov.faim=8,mov.faim-key=2`; plan surf = `mov.plan=257,mov.plan-margin=0.1`; head-on = `mov.head-on=1`; reverse prior = `mov.rev-prior=8`; ported power = `mov.ref-pow=1`; planner = shot-dodge planner entry.
+# Each robot runs only the switches that no ledger row names for that robot and that are not already in its shipped line; 21 robot-switch cells in all, 5 to 6 a robot. Left out on purpose: switches read on that robot or on similar surfers (the fq, lock-break, view-learn, cover and peak-k lines, the ported power on Saguaro, the hard distance pins on Saguaro and DrussGT, the shield and race start).
+# Stage 1 (filter, credits nothing): per robot, master and its switches (plans/pc-surf-s1-<robot>.arms), 16 seeds from 4640000: 400 battles.
+# Selection rule, fixed here (tools/room_select.py): a robot's two switches with the largest mean lead over master on its paired seeds go to stage 2, each only with a mean lead of 0.5 share points or more and at least 14 of the 16 pairs finished; a robot with no such switch drops out.
+# Stage 2 (the only stage that counts): the picks and master and its A/A copy, 48 fresh seeds from 4650000: at most 768 battles.
+# Every robot plays stage 2: a robot with no pick plays master and its A/A copy alone (plans/pc-surf-ctl.arms) on the same 48 seeds, so each of the four has a 48-seed master and copy read on the PC; the size cap stays 768.
+# Bank rule, fixed here for at most 8 tests (4 robots x 2 switches): a switch holds on a robot when its mean lead is 1.0 share points or more and its two-sided 99% Student t low end on the paired differences is above zero against master and against the A/A copy, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the switch (tools/host_level.py). A switch with no real gain passes one control 0.5% of the time and must pass both, so at most 0.04 false holders over the 8 tests. tools/hold_read.py --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 prints both low ends for every stage-2 switch into the results PR. Master and its copy in stage 2 are also the current score of each robot on the PC.
+# Size: 248 live-match + 400 stage 1 + up to 768 stage 2 + 24 for Pris = up to 1440 battles. These robots are learners and slower than the pc-room set, so read the rate at 300 to 650 battles an hour: 2.2 to 4.8 hours; the cut is stage 2, which has at most 768 battles.
+# Runs after pc-room (no robot overlap with it, pc-lines-zs or pc-close-fire).
+# Why it should win: these four are the lowest live pairings that carry no line for most of the switches below (live 3.27.3 on the PC: Saguaro 63.6 to 71.8, DrussGT 64.5 to 66.3, Incognito 65.5 to 67.9, Ogi 67.4), and each switch below is in the code, has held on a robot of the same kind (the planner, plan surf, faim, stop-go, head-on, reverse prior, peak-k, pass, ported power) and has not been read on the robot it is tried on.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the switch arms or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-surf --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-surf
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/linesurf-sf1-lines.txt CONFIG_SUFFIX=sf1 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf2-lines.txt CONFIG_SUFFIX=sf2 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf3-lines.txt CONFIG_SUFFIX=sf3 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf4-lines.txt CONFIG_SUFFIX=sf4 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf5-lines.txt CONFIG_SUFFIX=sf5 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf6-lines.txt CONFIG_SUFFIX=sf6 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf7-lines.txt CONFIG_SUFFIX=sf7 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf8-lines.txt CONFIG_SUFFIX=sf8 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf9-lines.txt CONFIG_SUFFIX=sf9 bash ./build-ablation.sh cfglist && CONFIG=plans/linesurf-sf10-lines.txt CONFIG_SUFFIX=sf10 bash ./build-ablation.sh cfglist && SHOT_DODGE_PLAN=plans/linesurf-sp2-lines.txt bash ./build-ablation.sh sdplanlist && test -f bisect/hadur117.Hadur_${V}sf1.jar && test -f bisect/hadur117.Hadur_${V}sf2.jar && test -f bisect/hadur117.Hadur_${V}sf3.jar && test -f bisect/hadur117.Hadur_${V}sf4.jar && test -f bisect/hadur117.Hadur_${V}sf5.jar && test -f bisect/hadur117.Hadur_${V}sf6.jar && test -f bisect/hadur117.Hadur_${V}sf7.jar && test -f bisect/hadur117.Hadur_${V}sf8.jar && test -f bisect/hadur117.Hadur_${V}sf9.jar && test -f bisect/hadur117.Hadur_${V}sf10.jar && test -f bisect/hadur117.Hadur_${V}sp2.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-surf.txt && ./fetch-opponents.sh --set panel-surf-pris.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24340 --arms plans/livematch.arms --out ${W}-livematch --label pc-surf-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-surf-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+s1saguaro | grep -F -e 'oog.mega.saguaro.Saguaro 1.1.4 |' panel-surf.txt > ${W}/saguaro.set && ./bench-top20.sh ${C} ${P} --set ${W}/saguaro.set --seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-saguaro.arms --out ${W}-s1-saguaro --label pc-surf-s1-saguaro --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms asf3 asf5 asf6 asf7 asf9
+  stop: stall 30m
+
+s1drussgt | grep -F -e 'jk.mega.DrussGT 4.0.0 |' panel-surf.txt > ${W}/drussgt.set && ./bench-top20.sh ${C} ${P} --set ${W}/drussgt.set --seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-drussgt.arms --out ${W}-s1-drussgt --label pc-surf-s1-drussgt --shuffle-jobs
+  after: s1saguaro
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms asf6 asf7 asf8 asf9 asp2
+  stop: stall 30m
+
+s1incognito | grep -F -e 'frst.Incognito 1.1 |' panel-surf.txt > ${W}/incognito.set && ./bench-top20.sh ${C} ${P} --set ${W}/incognito.set --seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-incognito.arms --out ${W}-s1-incognito --label pc-surf-s1-incognito --shuffle-jobs
+  after: s1drussgt
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms asf3 asf4 asf5 asf6 asf7 asf10
+  stop: stall 30m
+
+s1ogi | grep -F -e 'cz.libors.Ogi v1 |' panel-surf.txt > ${W}/ogi.set && ./bench-top20.sh ${C} ${P} --set ${W}/ogi.set --seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-ogi.arms --out ${W}-s1-ogi --label pc-surf-s1-ogi --shuffle-jobs
+  after: s1incognito
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms asf1 asf2 asf5 asf6 asf7
+  stop: stall 30m
+
+picksaguaro | python3 tools/room_select.py ${W}-s1-saguaro/arms.tsv --arms plans/pc-surf-s1-saguaro.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/saguaro-s2.arms --out-tsv ${OUT}/pc-surf-saguaro-stage1.tsv
+  after: s1ogi
+
+pickdrussgt | python3 tools/room_select.py ${W}-s1-drussgt/arms.tsv --arms plans/pc-surf-s1-drussgt.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/drussgt-s2.arms --out-tsv ${OUT}/pc-surf-drussgt-stage1.tsv
+  after: s1ogi
+
+pickincognito | python3 tools/room_select.py ${W}-s1-incognito/arms.tsv --arms plans/pc-surf-s1-incognito.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/incognito-s2.arms --out-tsv ${OUT}/pc-surf-incognito-stage1.tsv
+  after: s1ogi
+
+pickogi | python3 tools/room_select.py ${W}-s1-ogi/arms.tsv --arms plans/pc-surf-s1-ogi.arms --control c --seeds 16 --min-pairs 14 --min-lead 0.5 --take 2 --out-arms ${W}/ogi-s2.arms --out-tsv ${OUT}/pc-surf-ogi-stage1.tsv
+  after: s1ogi
+
+s2saguaro | (if [ -s ${W}/saguaro-s2.arms ]; then cp ${W}/saguaro-s2.arms ${W}/saguaro-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/saguaro-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/saguaro.set --seeds 48 --seed-base 4650000 --arms ${W}/saguaro-s2run.arms --out ${W}-s2-saguaro --label pc-surf-s2-saguaro --shuffle-jobs
+  after: pickogi
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
+  stop: stall 30m
+
+s2drussgt | (if [ -s ${W}/drussgt-s2.arms ]; then cp ${W}/drussgt-s2.arms ${W}/drussgt-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/drussgt-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/drussgt.set --seeds 48 --seed-base 4650000 --arms ${W}/drussgt-s2run.arms --out ${W}-s2-drussgt --label pc-surf-s2-drussgt --shuffle-jobs
+  after: s2saguaro
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
+  stop: stall 30m
+
+s2incognito | (if [ -s ${W}/incognito-s2.arms ]; then cp ${W}/incognito-s2.arms ${W}/incognito-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/incognito-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/incognito.set --seeds 48 --seed-base 4650000 --arms ${W}/incognito-s2run.arms --out ${W}-s2-incognito --label pc-surf-s2-incognito --shuffle-jobs
+  after: s2drussgt
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
+  stop: stall 30m
+
+s2ogi | (if [ -s ${W}/ogi-s2.arms ]; then cp ${W}/ogi-s2.arms ${W}/ogi-s2run.arms; else cp plans/pc-surf-ctl.arms ${W}/ogi-s2run.arms; fi) && ./bench-top20.sh ${C} ${P} --set ${W}/ogi.set --seeds 48 --seed-base 4650000 --arms ${W}/ogi-s2run.arms --out ${W}-s2-ogi --label pc-surf-s2-ogi --shuffle-jobs
+  after: s2incognito
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa ?asf1 ?asf2 ?asf3 ?asf4 ?asf5 ?asf6 ?asf7 ?asf8 ?asf9 ?asf10 ?asp2
+  stop: stall 30m
+
+pris | ./bench-top20.sh ${C} ${P} --set panel-surf-pris.txt --seeds 12 --seed-base 4660000 --arms plans/pc-surf-pris.arms --out ${W}-pris --label pc-surf-pris --shuffle-jobs
+  after: s2ogi
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms c aa
+  stop: stall 30m
+
+read | for r in saguaro drussgt incognito ogi; do [ -s ${W}/$r-s2.arms ] || { python3 tools/room_select.py --count ${W}-s2-$r/arms.tsv --arms plans/pc-surf-ctl.arms --seeds 48 --min-ok 44 && gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-surf-$r-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-s2-$r/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-$r-hold.md && echo "no switch went to stage 2 on $r; master and its A/A copy played the 48 stage-2 seeds (see the hold file)" > ${OUT}/pc-surf-$r-host.md; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/room_select.py --count ${W}-s2-$r/arms.tsv --arms ${W}/$r-s2.arms --seeds 48 --min-ok 44; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { gzip -c ${W}-s2-$r/arms.tsv > ${OUT}/pc-surf-$r-arms.tsv.gz; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/hold_read.py ${W}-s2-$r/arms.tsv --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 --control c --copy aa --out ${OUT}/pc-surf-$r-hold.md; } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { (python3 tools/host_level.py ${W}-s2-$r --control c --out ${OUT}/pc-surf-$r-host.md || test $? -eq 2); } || exit 1; done && for r in saguaro drussgt incognito ogi; do [ ! -s ${W}/$r-s2.arms ] || { python3 tools/verdict.py ${OUT}/pc-surf-$r-hold.md ${OUT}/pc-surf-$r-host.md; } || exit 1; done && python3 ../data/tools/multiarm.py ${W}-pris/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-pris-multiarm.md && head -1 ${OUT}/pc-surf-saguaro-stage1.tsv > ${OUT}/pc-surf-stage1-all.tsv && for r in saguaro drussgt incognito ogi; do tail -n +2 ${OUT}/pc-surf-$r-stage1.tsv >> ${OUT}/pc-surf-stage1-all.tsv; done
+  after: pris
+
+pr | bash tools/open_results_pr.sh claude/pc-surf-results "Per-robot switches on Saguaro, DrussGT, Incognito and Ogi, and Pris at master: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-surf-livematch.md ${OUT}/pc-surf-stage1-all.tsv ${OUT}/pc-surf-pris-multiarm.md ${OUT}/pc-surf-saguaro-hold.md ${OUT}/pc-surf-saguaro-arms.tsv.gz ${OUT}/pc-surf-saguaro-host.md ${OUT}/pc-surf-drussgt-hold.md ${OUT}/pc-surf-drussgt-arms.tsv.gz ${OUT}/pc-surf-drussgt-host.md ${OUT}/pc-surf-incognito-hold.md ${OUT}/pc-surf-incognito-arms.tsv.gz ${OUT}/pc-surf-incognito-host.md ${OUT}/pc-surf-ogi-hold.md ${OUT}/pc-surf-ogi-arms.tsv.gz ${OUT}/pc-surf-ogi-host.md
+  after: read

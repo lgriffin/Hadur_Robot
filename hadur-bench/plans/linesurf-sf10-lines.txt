@@ -1,0 +1,2 @@
+# BENCH-620 pc-surf: ported power (build-ablation.sh cfglist), one robot a line.
+mov.ref-pow=1 frst.Incognito 1.1

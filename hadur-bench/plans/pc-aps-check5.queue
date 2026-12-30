@@ -14,9 +14,9 @@
 # Projection: the gate's summed gain, added to the final live read of v3.26 (94.17 +- 0.13 at 3,551 battles; BeepBoop 94.82; the release itself projected about 0.3 above its live read, so the projection is an upper bound), is the projected live APS of the next release; the results PR states it with the gain's own interval.
 # gate: m at +0.0 APS, the arm minus pooled c and aa over the 1,212 robots / 1,217 pairings, 95% low end above 0, A/A inside its band; per-robot differences beside it.
 # Stop rules (docs/bench/watch.md): the census step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 200 for c and aa, no battle in 30 minutes, or an A/A outside its
-# z 3 band after 20%; every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
+# z 3 band after 20%; every battle fought is kept and a rerun resumes. ALERT opens an issue for the owner on any stop.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-aps-check5

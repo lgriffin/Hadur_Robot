@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-245 live-match check: does this bench, at this turn time, score us AND BeepBoop as live does?
+"""BENCH-245 live-match check: does this bench, at this turn time, keep the gap between us and BeepBoop, and BeepBoop's own level, where live has them? (Our own level is reported as a note only; the verdict does not gate it.)
 
 Reads a multi-arm arms.tsv holding our arm (default c) and BeepBoop's arm (default bb) on the same opponents
 and seeds, and the live LiteRumble scores per opponent (plans/live-1v1-*.tsv: robot, hadur, beepboop). On the
@@ -157,7 +157,16 @@ def report(res, arms_path, us, bb):
     if res.get("notes"):
         lines += ["Marginal:", ""] + [f"- {r}" for r in res["notes"]] + [""]
     if not res["reasons"]:
-        lines += ["The bench scores both robots as live does, so A/B results on it carry to live.", ""]
+        lines += ["The gap between the two robots on the bench is within tolerance of the live gap, so a lead over master on this bench is read as a lead over master live.", ""]
+    if res["n"] > 1 and not math.isnan(res["d_us"][1]):
+        # mean_ci uses 1.96; widen to the Student-t critical value for n-1 degrees of freedom (two-sided 95%)
+        t95 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23, 15: 2.13, 20: 2.09, 30: 2.04}
+        df = res["n"] - 1
+        t = t95.get(df) or next((t95[k] for k in sorted(t95) if k >= df), 1.96)
+        if abs(res["d_us"][0]) - res["d_us"][1] / 1.96 * t > 0:
+            lines += [f"Level, not checked by the verdict: our own score on the bench is {pm(res['d_us'])} points off live (the whole Student-t 95% interval is off zero), so the bench reads our absolute level "
+                      f"{'above' if res['d_us'][0] > 0 else 'below'} live; trust differences against master on the same host, not the level. "
+                      "If the opponents were chosen for a low live score (the pc-r31 panel was chosen for a live gap), part of the offset is live noise on a few battles, not a lighter bench.", ""]
     return "\n".join(lines)
 
 

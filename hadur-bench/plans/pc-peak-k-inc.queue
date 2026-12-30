@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): cloud lead on Incognito, 12 seeds from 830500 then 16 fresh from 831500 (c 31.3, aa 32.1, K=5 34.8): K=5 +3.5 +-1.5 (lo +0.5) v c, +2.7 +-1.7 (lo -0.6) v aa; the 12-seed screen K=5 +2.5 / +5.6. Not a lock on 28 seeds, so the card reads 24 more on the PC. Incognito does not learn our fired angles (hit rate flat by round, 5.4-6.1%), so the cause here is not the learning-spread one pc-peak-k tests on DrussGT and ScalarR; K=5 may pay through the same variation of aim at a different learner. Closed levers on Incognito (not rerun): pow.cap, light-shot style, shield add.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-34):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k-inc --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k-inc-b

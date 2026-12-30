@@ -69,8 +69,9 @@ class TeamModesTest {
         assertEquals(EnumSet.of(TeamModes.Mode.MATEFIRE, TeamModes.Mode.HUNT, TeamModes.Mode.PATH, TeamModes.Mode.DODGE,
             TeamModes.Mode.CONCORD, TeamModes.Mode.CLOSE, TeamModes.Mode.LAST, TeamModes.Mode.MOMENTUM), TeamModes.DEFAULT);
         // The table names only the teams whose counters passed on fresh seeds (PR #370), and the two
-        // teams DODGE lost to, confirmed on fresh seeds (PR #465); the Nightmare class plays it again (PR #1030).
-        Set<String> dodgeOff = Set.of("ustimaw.NigitmareDroid", "mn.nano.perceptual.Impact");
+        // teams DODGE lost to, confirmed on fresh seeds (PR #465); the Nightmare class plays it again (PR #1030),
+        // and the droid and Impact play it with fitted aims (pc-team-formula, TMODE-77).
+        Set<String> dodgeOff = Set.of();
         // and the teams CONCORD lost to, confirmed on fresh seeds (PR #538); CombatTeam plays it again (PR #1033).
         Set<String> concordOff = Set.of("ustimaw.Nightmare", "ustimaw.NigitmareDroid", "cz.libors.Ogi",
             "cb.fire.Firestarter");
@@ -416,6 +417,32 @@ class TeamModesTest {
     }
 
     @Test
+    @Tag("TMODE-83")
+    @DisplayName("TMODE-83: with slow candidates on, the re-rank prices each drive twice, picks one of the candidates and reports the cap it chose")
+    void slowCandidates() {
+        MinimumRiskMovement move = new MinimumRiskMovement(field(1200, 1200));
+        move.newRound();
+        move.mateShot("m0", pt(600, 300), 75, 0, 3.0);
+        List<VirtualBullet> b = move.mateBullets(pt(600, 700), 100);
+        List<EnemyInfo> far = enemies(pt(100, 1100)).alive();
+        MinimumRiskMovement.View v = move.view(pt(600, 700), 100, 100, 3, far, MeleeStrategy.Plan.normal(), mates(pt(600, 300)));
+        v.momentum = true;
+        v.heading = 0;
+        v.velocity = 8;
+        v.slowCap = TeamModes.SLOW_CAP;
+        List<Point2D.Double> candidates = List.of(pt(600, 400), pt(300, 700));
+        for (boolean ownFire : new boolean[] {true, false}) {
+            Point2D.Double pick = move.rerankBest(candidates, v, 12, List.of(), b, ownFire);
+            assertTrue(candidates.contains(pick));
+            double cap = move.chosenCap();
+            assertTrue(cap == 0 || cap == TeamModes.SLOW_CAP, "cap " + cap);
+        }
+        v.slowCap = 0;
+        move.rerankBest(candidates, v, 12, List.of(), b, true);
+        assertEquals(0, move.chosenCap(), 0, "no slow variants, no cap");
+    }
+
+    @Test
     @Tag("TMODE-59")
     @DisplayName("TMODE-59: TIGHT makes the hunt pull 1.0 where the switch is on (on in the shipped build), means nothing without HUNT, and is only in the five locked teams' entries")
     void tightPull() {
@@ -494,5 +521,15 @@ class TeamModesTest {
         assertEquals(TeamRisk.HUNT_CLOSE, close.at.distance(600, 1000), 1e-6);
         assertEquals(250, TeamRisk.HUNT_CLOSE, 0);
         assertNull(TeamRisk.pull(pt(600, 400), "n", 100, 3, prey, 100, mates(pt(700, 400)), EnumSet.of(TeamModes.Mode.CLOSE)));
+    }
+
+    @Test
+    @DisplayName("TMODE-84: a member's class key drops duplicate markers and versions, and keeps a marker that is not a number")
+    void classKey() {
+        assertEquals("cz.libors.Ogi", TeamModes.key("cz.libors.Ogi 1.0 (2)"));
+        assertEquals("cz.libors.Ogi", TeamModes.key("cz.libors.Ogi (3) (4)"));
+        assertEquals("a.B", TeamModes.key("a.B (x)"));
+        assertEquals("a.B", TeamModes.key("a.B ()"));
+        assertEquals("a.B)", TeamModes.key("a.B)"));
     }
 }

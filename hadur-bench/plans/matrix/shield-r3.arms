@@ -1,0 +1,10 @@
+# matrix arms: c master, aa its A/A copy, one arm a cell (ids m*) (factors.json)
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+s1 | hadur117.Hadur 3.27.3s1 | bisect/hadur117.Hadur_3.27.3s1.jar
+s2 | hadur117.Hadur 3.27.3s2 | bisect/hadur117.Hadur_3.27.3s2.jar
+s3 | hadur117.Hadur 3.27.3s3 | bisect/hadur117.Hadur_3.27.3s3.jar
+s4 | hadur117.Hadur 3.27.3s4 | bisect/hadur117.Hadur_3.27.3s4.jar
+s5 | hadur117.Hadur 3.27.3s5 | bisect/hadur117.Hadur_3.27.3s5.jar
+s6 | hadur117.Hadur 3.27.3s6 | bisect/hadur117.Hadur_3.27.3s6.jar
+s7 | hadur117.Hadur 3.27.3s7 | bisect/hadur117.Hadur_3.27.3s7.jar

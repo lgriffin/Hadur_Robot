@@ -1,0 +1,27 @@
+# PC card pc-team-forensics (BENCH-547): the tmprof build (TMODE-75, no play changed) against the 45 teams of team-census46.txt, 6 seeds from 4400000, 12 rounds, no baseline. Template: the card's prep writes the work copy with @V@.
+--team
+true
+--seeds
+6
+--seed-base
+4400000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+auto
+--set
+team-census46.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@pr.jar
+--robot
+hadur117.HadurTeam @V@pr
+--member
+hadur117.Hadur
+--out
+work/team-forensics-pr-@V@
+--report
+../docs/bench/local/team-forensics-run.md

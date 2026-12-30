@@ -1,0 +1,7 @@
+shrub.Vapour v159 | lines2r | shrub.Vapour_v159.jar
+darkcanuck.Pris 0.92 | lines2r | darkcanuck.Pris_0.92.jar
+mn.nano.perceptual.Impact 1.3.0 | lines2r | mn.nano.perceptual.Impact_1.3.0.jar
+oog.nano.Caligula 1.15 | lines2r | oog.nano.Caligula_1.15.jar
+demetrix.nano.SledgeHammer 0.22 | lines2r | demetrix.nano.SledgeHammer_0.22.jar
+sul.Bicephal 1.2 | lines2r | sul.Bicephal_1.2.jar
+hamilton.Hamilton 1.0 | lines2r | hamilton.Hamilton_1.0.jar

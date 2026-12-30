@@ -1,0 +1,25 @@
+robot | base n | tight n | tight c / aa | base mean | tight-base | upper90 | skips tight / base | verdict
+CharlieN.Omega.Omega 1.03 | 20 | 12 | 96.5 / 98.7 | 97.5 | +0.1 | +2.1 | 27 / 13 | not turn-time sensitive
+bvh.fnr.Fenrir 0.36l | 20 | 12 | 94.0 / 90.4 | 92.9 | -0.7 | +3.0 | 31 / 14 | not turn-time sensitive
+cx.CigaretBH 1.03 | 20 | 12 | 78.1 / 78.4 | 94.8 | -16.6 | -14.3 | 38 / 15 | REAL COLLAPSE
+cx.Princess 1.0 | 20 | 12 | 74.2 / 80.8 | 90.3 | -12.9 | -8.2 | 30 / 13 | REAL COLLAPSE
+cx.mini.Cigaret 1.31 | 20 | 12 | 73.2 / 71.2 | 95.9 | -23.7 | -19.5 | 36 / 12 | REAL COLLAPSE
+dft.Cyprus 3.0 | 20 | 12 | 96.0 / 95.3 | 94.6 | +1.0 | +3.6 | 28 / 13 | not turn-time sensitive
+djc.Aardvark 0.3.6 | 20 | 12 | 94.5 / 91.7 | 96.3 | -3.2 | -0.6 | 32 / 12 | not turn-time sensitive
+ds.OoV4 0.3b | 20 | 12 | 98.3 / 97.0 | 99.9 | -2.3 | +0.4 | 27 / 13 | not turn-time sensitive
+ers.nano.meroka.Meroka 1.8a | 20 | 12 | 92.6 / 92.8 | 92.4 | +0.3 | +1.6 | 28 / 13 | not turn-time sensitive
+fnc.bandit2002.Bandit2002 4.0.2 | 20 | 12 | 99.1 / 96.6 | 97.7 | +0.2 | +2.4 | 30 / 13 | not turn-time sensitive
+intruder.PrairieWolf 2.61 | 20 | 12 | 94.6 / 94.2 | 93.9 | +0.5 | +4.6 | 36 / 13 | not turn-time sensitive
+kawigi.f.FhqwhgadsMicro 1.0 | 20 | 12 | 96.2 / 97.9 | 95.0 | +2.0 | +4.5 | 28 / 13 | not turn-time sensitive
+oog.micro.Claudius 1.11 | 20 | 12 | 92.5 / 93.6 | 92.2 | +0.9 | +3.7 | 32 / 12 | not turn-time sensitive
+oog.nano.Fuatisha 1.1 | 20 | 12 | 97.0 / 95.7 | 98.4 | -2.0 | -0.7 | 27 / 14 | not turn-time sensitive
+pez.gloom.GloomyDark 0.9.2 | 20 | 12 | 97.7 / 97.4 | 96.7 | +0.8 | +3.1 | 28 / 13 | not turn-time sensitive
+pez.mako.Mako 1.5 | 20 | 12 | 99.6 / 99.7 | 99.2 | +0.4 | +0.9 | 30 / 14 | not turn-time sensitive
+rz.GlowBlowAPM 1.0 | 20 | 12 | 99.6 / 98.6 | 99.8 | -0.7 | -0.1 | 28 / 12 | not turn-time sensitive
+simonton.beta.LifelongObsession 0.5.1 | 20 | 12 | 99.6 / 99.4 | 99.4 | +0.2 | +1.0 | 27 / 14 | not turn-time sensitive
+starpkg.StarViewerZ 1.26 | 20 | 12 | 96.5 / 97.0 | 97.8 | -1.1 | +0.7 | 30 / 13 | not turn-time sensitive
+suh.micro.MirrorPM 1.00 | 20 | 12 | 90.7 / 92.6 | 91.0 | +0.6 | +1.9 | 32 / 13 | not turn-time sensitive
+tango.Recrimpo 2.51 | 20 | 12 | 93.5 / 92.9 | 94.8 | -1.6 | +1.0 | 33 / 13 | not turn-time sensitive
+voidious.micro.Jen 1.11 | 20 | 12 | 94.2 / 93.9 | 94.8 | -0.8 | +2.4 | 28 / 12 | not turn-time sensitive
+wcsv.mega.PowerHouse2 0.2 | 20 | 12 | 98.7 / 98.7 | 98.9 | -0.2 | +0.5 | 28 / 13 | not turn-time sensitive
+wiki.mini.Griffon 0.1 | 20 | 12 | 98.7 / 98.8 | 98.9 | -0.1 | +0.5 | 30 / 14 | not turn-time sensitive

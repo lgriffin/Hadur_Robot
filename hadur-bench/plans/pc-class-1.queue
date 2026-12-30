@@ -19,10 +19,10 @@
 #   - Picks need the 3-point margin with the 95% low end above 0 on 8 seeds; the rest stay as master.
 # Pilot and stop rules (docs/bench/watch.md): each class's aa arm halts the card after 20% if master and its copy
 # disagree; halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 200, or
-# no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Bank: the owning cloud thread adds the held lines on this card's results PR. Nothing is released by the card.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G
 set W = work/pc-class-1

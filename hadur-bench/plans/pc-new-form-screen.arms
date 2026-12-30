@@ -1,0 +1,4 @@
+# BENCH-626 pc-new-form-screen arms (stage 2 and the jar build): c master 3.27.3, aa its A/A copy, nf = master with the shield list, shield fire and `shd.cross=1` with the pair off on every robot of plans/newform2-*.txt.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+nf | hadur117.Hadur 3.27.3mtsfn2 | bisect/hadur117.Hadur_3.27.3mtsfn2.jar

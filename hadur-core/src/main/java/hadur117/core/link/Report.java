@@ -143,8 +143,55 @@ public final class Report {
         }
     }
 
+    /**
+     * TMODE-81: the shooter's own view of a shot it fired on the report's tick: the
+     * target, the bearing to it and its lateral sign at the shot, and the shot's situation.
+     */
+    public static final class GfShot {
+        public final String target;
+        public final double bearing;
+        public final double sign;
+        private final float[] situation;
+
+        public GfShot(String target, double bearing, double sign, float[] situation) {
+            this.target = Objects.requireNonNull(target);
+            this.bearing = bearing;
+            this.sign = sign;
+            this.situation = situation.clone();
+        }
+
+        public float[] situation() {
+            return situation.clone();
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof GfShot)) return false;
+            GfShot g = (GfShot) o;
+            return target.equals(g.target) && Double.compare(bearing, g.bearing) == 0
+                && Double.compare(sign, g.sign) == 0 && java.util.Arrays.equals(situation, g.situation);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(target, bearing, sign) * 31 + java.util.Arrays.hashCode(situation);
+        }
+    }
+
     /** The highest round a report can carry: the wire gives the round 16 bits. */
     public static final int MAX_ROUND = 0xFFFF;
+    private List<GfShot> gfShots = List.of();
+
+    /** TMODE-81: this report with {@code g} as its shooter's views of its shots. */
+    public Report withGfShots(List<GfShot> g) {
+        Report r = new Report(round, tick, x, y, heading, velocity, energy, sightings, deaths, shots, dodges, aim);
+        r.gfShots = List.copyOf(g);
+        return r;
+    }
+
+    public List<GfShot> gfShots() {
+        return gfShots;
+    }
 
     private final int round;
     private final long tick;
@@ -286,7 +333,7 @@ public final class Report {
             && Double.compare(y, r.y) == 0 && Double.compare(heading, r.heading) == 0
             && Double.compare(velocity, r.velocity) == 0 && Double.compare(energy, r.energy) == 0
             && sightings.equals(r.sightings) && deaths.equals(r.deaths) && shots.equals(r.shots)
-            && dodges.equals(r.dodges) && Objects.equals(aim, r.aim);
+            && dodges.equals(r.dodges) && Objects.equals(aim, r.aim) && gfShots.equals(r.gfShots);
     }
 
     @Override

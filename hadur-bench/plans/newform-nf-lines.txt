@@ -1,0 +1,4 @@
+shd.cross=1 dam.MogBot 2.9
+shd.cross=1 KiraNL.SpaceKees 0.1
+shd.cross=1 divineomega.PatrollerBot 1.0
+shd.cross=1 pi.PineappleBot 1.6

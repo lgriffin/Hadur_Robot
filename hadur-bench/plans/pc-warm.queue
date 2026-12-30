@@ -26,11 +26,11 @@
 # read: per build warm minus cold, sa minus aa warm, the cold pair as an A/A, the robots memory hurts and helps most.
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, 60+ skipped turns a battle over the last 200, or no
 # battle in 30 minutes; every battle fought is kept and a rerun resumes. A halt leaves the rest of the step, the
-# steps after it and the PR unrun. ALERT opens an issue for Leigh on any stop. Nothing here ships: it decides whether K3 ships profiles
+# steps after it and the PR unrun. ALERT opens an issue for the owner on any stop. Nothing here ships: it decides whether K3 ships profiles
 # (warm beats cold), whether memory needs a fix first (warm loses), whether lukewarm is that fix, and which robots
 # each applies to.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G
 set W = work/warm

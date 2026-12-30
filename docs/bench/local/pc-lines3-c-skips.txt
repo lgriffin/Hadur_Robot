@@ -1,0 +1,3 @@
+aa v pez.mini2.Pugilist 2.5.15 skips 11.0 a battle (limit 60: PASS)
+c v pez.mini2.Pugilist 2.5.15 skips 12.4 a battle (limit 60: PASS)
+ln v pez.mini2.Pugilist 2.5.15 skips 14.0 a battle (limit 60: PASS)

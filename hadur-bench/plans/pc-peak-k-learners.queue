@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): learners learn where our real bullets go and our main gun is deterministic, so the angles it fires hit about 10% while the same gun's next-tick angle hits 15-17% (the cause the DrussGT and ScalarR peak-k cards test). Cloud lead on learners: pk5 pooled +2.2 v c and +2.9 v aa on three of these robots, 12 seeds; this card reads 24 seeds on all five.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-34):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-peak-k-learners --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-peak-k-learners

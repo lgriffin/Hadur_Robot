@@ -1,0 +1,18 @@
+# battle: melee
+# Melee: where crowd aim's skipped turns come from (BENCH-517). A read of pc-melee-crowd's own logs: no battles, no build.
+# Why it should win: pc-melee-crowd's crowd aim arm passed on score (+0.60 +-0.17 APS) but skipped 218 turns a battle
+# against the baseline's 38, about 5x on every field. On the cloud the same builds skip only 5-7% more, at both this
+# machine's CPU constant and the cloud's, and a timed build puts crowd aim's cost at 0.917 ms a turn against 0.877
+# (+5%) with no more turns over 2 or 4 ms. Splitting this machine's skips by round, round start and slow-tick runs tells a
+# steady per-turn cost from one that grows with the battle or sits at round start, which sets the fix before crowd
+# aim (and pc-melee-target on top of it) runs again.
+# Needs pc-melee-crowd's run folders (work/melee-crowd-<version>-{aa,bb,mc}); run pc-melee-crowd first if they are gone.
+#   ./queue.sh run pc-melee-skips        (or  .\queue.ps1 run pc-melee-skips)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+skipread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-crowd-"$V" && for a in aa bb mc; do test -d "$W"-$a || { echo "run pc-melee-crowd first: $W-$a is missing"; exit 1; }; done && python3 tools/melee_skip_read.py --out ${OUT}/melee-skips-read.md aa="$W"-aa bb="$W"-bb mc="$W"-mc && test -s ${OUT}/melee-skips-read.md
+skippr | bash tools/open_results_pr.sh claude/pc-melee-skips-results "Melee: where crowd aim's skipped turns come from" ${OUT}/melee-skips-read.md
+  after: skipread

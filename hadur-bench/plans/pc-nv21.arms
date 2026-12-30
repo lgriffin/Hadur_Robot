@@ -1,0 +1,6 @@
+# pc-nv21 (BENCH-605) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
+# fr: master with the NeuroVortex race line (plans/nv20-race.txt, rplist). rs: master as it was before REF-30 (built from d8c7851e236) with that line.
+c | hadur117.Hadur 3.27.3mc | bisect/hadur117.Hadur_3.27.3mc.jar
+aa | hadur117.Hadur 3.27.3ma | bisect/hadur117.Hadur_3.27.3ma.jar
+fr | hadur117.Hadur 3.27.3fr | bisect/hadur117.Hadur_3.27.3fr.jar
+rs | hadur117.Hadur 3.27.3rs | bisect/hadur117.Hadur_3.27.3rs.jar

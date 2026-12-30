@@ -1,6 +1,7 @@
 package hadur117.core;
 
 import hadur117.core.link.Report;
+import hadur117.core.melee.EnemyHistory;
 import hadur117.core.melee.MeleeController;
 import hadur117.core.melee.MeleeRadar;
 import hadur117.core.melee.TeamDanger;
@@ -168,6 +169,23 @@ final class MeleeSeam implements Role {
         }
     }
 
+    /** TMODE-81: teammates' shots with their own views, for the team-pooled guess-factor gun. */
+    void mateGfs(List<TeamLink.MateGf> gfs) {
+        for (TeamLink.MateGf m : gfs) {
+            guard(() -> melee.mateGf(new Point2D.Double(m.shot.x, m.shot.y), m.shot.tick, m.shot.power,
+                m.view.target, m.view.bearing, m.view.sign, m.view.situation()));
+        }
+    }
+
+    /** TMODE-81: this tick's shot's view, for the report. */
+    List<hadur117.core.link.Report.GfShot> takeGfShots() {
+        List<hadur117.core.link.Report.GfShot> out = new java.util.ArrayList<>();
+        for (hadur117.core.melee.MeleeController.ShotView v : melee.takeGfShots()) {
+            out.add(new hadur117.core.link.Report.GfShot(v.target, v.bearing, v.sign, v.situation()));
+        }
+        return out;
+    }
+
     /** TMODE-9: the teammates' bullets, for the movement to keep clear of when MATEFIRE is on. */
     void mateShots(List<TeamLink.MateShot> shots) {
         for (TeamLink.MateShot m : shots) {
@@ -200,6 +218,7 @@ final class MeleeSeam implements Role {
             EnemyInfo info = core.scanInfo();
             if (worldFed && info != null && info.name.equals(e.name())) {
                 guard(() -> {
+                    if (EnemyHistory.CROWD_AIM || EnemyHistory.SEQ_AIM) melee.scanContext(in.location(), !core.livingTeammates().isEmpty());
                     melee.scanned(info, core.scanShot(), e.distance(), e.velocity(), time);
                 });
             }
@@ -335,11 +354,14 @@ final class MeleeSeam implements Role {
         MeleeController.Command c = melee.tick(new MeleeController.Situation(
             in.location(), in.gunHeading(), in.radarHeading(), in.energy(), in.time(),
             in.others(), in.heading(), in.velocity(), in.gunHeat(), core.livingTeammates()));
+        if (hadur117.core.melee.TeamModes.LOG_PROFILES) {
+            for (String record : melee.drainProfileProbe()) core.emit(record);
+        }
         // M2's check: a tick aimed at a robot that has died is a ghost tick.
         if (c.target != null && core.diedThisRound(c.target)) ghostTicks++;
         orders.turnRadarRight(c.radarTurn);
         orders.turnGunRight(c.gunTurn);
-        if (c.destination != null) goTo(in, c.destination, orders, c.quarters);
+        if (c.destination != null) goTo(in, c.destination, orders, c.quarters, c.speedCap);
         lastCommand = c;
     }
 
@@ -349,7 +371,8 @@ final class MeleeSeam implements Role {
      * This is where melee lowers the speed limit that MELEE-2 lifts on hand-over.
      * With {@code quarters} (TMODE-45) a sharp turn is driven at full speed.
      */
-    private static void goTo(BotInput in, Point2D.Double destination, BotOrders.Builder orders, boolean quarters) {
+    private static void goTo(BotInput in, Point2D.Double destination, BotOrders.Builder orders, boolean quarters,
+                             double speedCap) {
         Point2D.Double me = in.location();
         double turn = Angles.normalRelativeAngle(
             DiaUtils.absoluteBearing(me, destination) - in.heading());
@@ -362,7 +385,9 @@ final class MeleeSeam implements Role {
         // Slow down for sharp turns so the robot doesn't swing wide.
         // (Robocode turns a body slower the faster it goes: 10 - 0.75 * |velocity| degrees a tick.)
         // TMODE-45: with a chaser at close quarters, speed is worth more than a tight turn.
-        orders.maxVelocity(!quarters && Math.abs(turn) > Math.PI / 4 ? 4.0 : Rules.MAX_VELOCITY);
+        double limit = !quarters && Math.abs(turn) > Math.PI / 4 ? 4.0 : Rules.MAX_VELOCITY;
+        // TMODE-82: a pause pulse holds the drive under its cap.
+        orders.maxVelocity(speedCap > 0 ? Math.min(limit, speedCap) : limit);
         orders.ahead(distance);
     }
 

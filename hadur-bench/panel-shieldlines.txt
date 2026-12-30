@@ -1,0 +1,21 @@
+# lines-100, shielding share: shield-listed robots with the largest likely gain, not on pc-shield-live or pc-matrix-shield, not in the earlier pair-yield rows (name | role | jar).
+rz.GlowBlowMelee 1.4 | shieldlines | rz.GlowBlowMelee_1.4.jar
+stelo.MatchupWS 1.2c | shieldlines | stelo.MatchupWS_1.2c.jar
+gu.MicroScoob 1.3 | shieldlines | gu.MicroScoob_1.3.jar
+dmp.micro.Aurora 1.41 | shieldlines | dmp.micro.Aurora_1.41.jar
+ers.micro.speusippus.Speusippus 0.3 | shieldlines | ers.micro.speusippus.Speusippus_0.3.jar
+whind.Strength 0.6.4 | shieldlines | whind.Strength_0.6.4.jar
+ary.Help 1.0 | shieldlines | ary.Help_1.0.jar
+darkcanuck.Holden 1.13a | shieldlines | darkcanuck.Holden_1.13a.jar
+ph.micro.Pikeman 0.4.5 | shieldlines | ph.micro.Pikeman_0.4.5.jar
+nat.nano.OcnirpPM 1.0 | shieldlines | nat.nano.OcnirpPM_1.0.jar
+ejbots.AngryGrandpappy 1.2 | shieldlines | ejbots.AngryGrandpappy_1.2.jar
+kawigi.nano.ThnikkaBot 0.9 | shieldlines | kawigi.nano.ThnikkaBot_0.9.jar
+spinnercat.Kitten 1.6 | shieldlines | spinnercat.Kitten_1.6.jar
+nz.jdc.nano.PatternAdept 1.0 | shieldlines | nz.jdc.nano.PatternAdept_1.0.jar
+pez.mini.Gouldingi 1.5 | shieldlines | pez.mini.Gouldingi_1.5.jar
+EH.kms.LightningStorm 0.11B | shieldlines | EH.kms.LightningStorm_0.11B.jar
+cjm.Che 1.2 | shieldlines | cjm.Che_1.2.jar
+wiki.mini.BlackDestroyer 0.9.0 | shieldlines | wiki.mini.BlackDestroyer_0.9.0.jar
+bvh.mini.Fenrir 0.39 | shieldlines | bvh.mini.Fenrir_0.39.jar
+theo.QuarkSoup 1.5fga | shieldlines | theo.QuarkSoup_1.5fga.jar

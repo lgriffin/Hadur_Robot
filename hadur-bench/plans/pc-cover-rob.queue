@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C10): the pair holds on Raven and Tomcat on the PC (pc-cover-pk) and the tiny-shot form on Knight (pc-cover-tinypk); Roborio is the same family of surfer and learns fired angles the same way. Cloud screen of the pair on 13 more surfers, 12 seeds from 1840001: Roborio +2.31 v c (low end +0.20) and +1.84 v aa (low -0.11). Rerun on 16 fresh seeds from 1860001: +1.54 v c (low +0.02) and +1.94 v aa (low +0.47); all 28 pairs +1.87 (low +0.63) v c and +1.90 (low +0.73) v aa, A/A -0.03. The line is banked only if it holds v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-37 and GUN-34: gun.cover, gun.cover-keep and gun.peak-k):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-cover-rob --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cover-rob

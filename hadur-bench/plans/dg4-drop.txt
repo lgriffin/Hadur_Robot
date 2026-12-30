@@ -1,0 +1,2 @@
+# pc-dg4-cap: the line the nc arm removes from master (tdrop: method<TAB>entry).
+configs	pow.cap=0.1 jk.mega.DrussGT 3.1.20

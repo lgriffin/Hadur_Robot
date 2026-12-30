@@ -1,0 +1,6 @@
+aa v conscience.Electron 1.3g skips 15.7 a battle (limit 60: PASS)
+aa v omens.CannonfodderMicro 1.4 skips 16.7 a battle (limit 60: PASS)
+c v conscience.Electron 1.3g skips 15.9 a battle (limit 60: PASS)
+c v omens.CannonfodderMicro 1.4 skips 15.8 a battle (limit 60: PASS)
+ln v conscience.Electron 1.3g skips 15.8 a battle (limit 60: PASS)
+ln v omens.CannonfodderMicro 1.4 skips 16.7 a battle (limit 60: PASS)

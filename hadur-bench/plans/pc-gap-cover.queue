@@ -7,7 +7,7 @@
 # 24 seeds read a lean of +2 at about +-1.1; the A/A copy per robot gives the null, and the 20 robots together give a pooled line. A line is banked per robot only where it holds v c and v aa on the PC read; a pooled lead that clears on many robots at once is the field-wide candidate for a second card.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-37 and GUN-34):
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-gap-cover --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gap-cover

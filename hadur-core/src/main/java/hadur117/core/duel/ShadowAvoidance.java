@@ -119,16 +119,41 @@ final class ShadowAvoidance implements ShadowValue {
         return coverMaxPower;
     }
 
+    /** GUN-54: 0 for the evenly spaced covering angles, 1 for the interval's danger peak alone, 2 for both. */
+    private int pick;
+    private java.util.function.ToDoubleFunction<PlanInterval> peak;
+
+    /**
+     * GUN-54: sets whether a covering angle is aimed at where the enemy's gun most likely fired within each interval.
+     *
+     * @param mode 0 for the evenly spaced angles only (the default), 1 for the peak's angle in their place, 2 for the
+     *     peak's angle as well as theirs
+     * @param finder the firing angle of an interval's danger peak, NaN when there is none
+     */
+    void setCoverPick(int mode, java.util.function.ToDoubleFunction<PlanInterval> finder) {
+        this.pick = finder == null ? 0 : Math.max(0, Math.min(2, mode));
+        this.peak = finder;
+    }
+
     /** The most covering angles one interval offers. */
     static final int MAX_COVER = 5;
 
     @Override
     public double[] coverAngles(double power) {
         if (cover == 0 || plan.isEmpty()) return NO_ANGLES;
-        double[] out = new double[plan.size() * cover];
+        double[] out = new double[plan.size() * (cover + 1)];
         int n = 0;
         double speed = Rules.getBulletSpeed(power);
         for (PlanInterval p : plan) {
+            if (pick > 0) {
+                double at = peak.applyAsDouble(p);
+                if (at == at) {
+                    double a = coverAngle(p.wave.sourceLocation, p.wave.bulletSpeed(),
+                        p.wave.distanceTraveled(fireTime), at, source, speed);
+                    if (a == a) out[n++] = a;
+                    if (pick == 1) continue;
+                }
+            }
             for (int i = 0; i < cover; i++) {
                 double enemyAngle = p.low + (i + 0.5) / cover * (p.high - p.low);
                 double a = coverAngle(p.wave.sourceLocation, p.wave.bulletSpeed(),

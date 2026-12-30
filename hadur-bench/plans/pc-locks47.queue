@@ -16,7 +16,7 @@
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
-# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for the owner on any stop.
 # Rerun of 2 Dec: the first run (seeds 139200, work/pc-locks47) fought every battle but its A/A read +0.49 +-0.34 over 14 robots, just
 # outside the +-0.45 band, so the gate voided it (WallPM pmx read +11.9, NekoNinja zl +2.5 in the void run). This run is a clean reread
 # on fresh seeds 139300 in a new work folder (work/pc-locks47b); nothing from the first run is reused.
@@ -25,7 +25,7 @@
 #   .\queue.ps1 run pc-locks47 --fresh
 # 124 live-match battles and 14 robots x 2 arms x 48 = 1344 lock battles, plus WallPM on pmx and NekoNinja on zl (96): 1564. Allow 2.5 hours.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks47b

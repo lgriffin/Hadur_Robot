@@ -1,0 +1,3 @@
+# pc-nv21 (BENCH-605): the version on the participants list and the one the rumble board has met.
+stelo.NeuroVortex 2.1 | live | stelo.NeuroVortex_2.1.jar
+stelo.NeuroVortex 1.9 | board | stelo.NeuroVortex_1.9.jar

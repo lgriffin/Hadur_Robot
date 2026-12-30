@@ -1,0 +1,16 @@
+AIR.iRobot 1.0
+metal.small.MCool 1.21
+slugzilla.OscillateGF 1.0
+tcf.Repat3 2
+kcn.unnamed.Unnamed 1.21
+cx.mini.Nimrod 0.55
+ers.nano.lig.LigMA 1.9
+oog.mini.AlphaDragon 0.1
+davidalves.net.DuelistMini 1.1
+ha2.T3 0.2
+cf.proto.Shiva 2.2
+stefw.Tigger 0.0.23
+jcs.Megatron 1.2
+rz.Apollon 0.23
+kid.Toa .0.5
+ph.mini.Archer 0.6.6

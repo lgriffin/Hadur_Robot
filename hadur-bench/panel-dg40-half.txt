@@ -1,0 +1,3 @@
+# half-constant read
+cx.mini.BlackSwans 0.60 | pc-shards | cx.mini.BlackSwans_0.60.jar
+darkcanuck.Holden 1.13a | rank54-band3 | darkcanuck.Holden_1.13a.jar

@@ -161,6 +161,8 @@ public class Wave implements Cloneable {
     public int enemiesAlive;
     /** Gun waves: the tick of our last real bullet this round, 0 when none yet. */
     public long lastBulletFiredTime;
+    /** GUN-50: our real shots at this opponent since our last bullet hit it (whole battle). */
+    public int shotsSinceHit;
     /**
      * Movement waves: the enemy's bullet on this wave hit us, set when the bullet is matched
      * to the wave. Its break then reports a hit to their rolling hit rate.
@@ -174,6 +176,8 @@ public class Wave implements Cloneable {
      * virtual.
      */
     public boolean firingWave;
+    /** NG-2: the gun heading a real shot left at, radians; NaN on a virtual wave. */
+    public double firedHeading = Double.NaN;
     /**
      * An alternative wave, which bullet matching, the gun's logging and the last-fire-time
      * lookup skip. Nothing in the core currently sets it.
@@ -199,6 +203,8 @@ public class Wave implements Cloneable {
     private MovementPredictor predictor;
 
     /** The precise escape angle on the positive guess-factor side, once computed. */
+    /** The tick of the wave's first check by its {@link WaveManager}; {@code Long.MIN_VALUE} before it. */
+    long logFrom = Long.MIN_VALUE;
     private Double cachedPositiveEscapeAngle;
     /** The precise escape angle on the negative guess-factor side, once computed. */
     private Double cachedNegativeEscapeAngle;
@@ -545,6 +551,8 @@ public class Wave implements Cloneable {
     public Wave setEnemiesAlive(int n) { this.enemiesAlive = n; return this; }
     /** Sets {@link #lastBulletFiredTime}, a tick. */
     public Wave setLastBulletFiredTime(long t) { this.lastBulletFiredTime = t; return this; }
+
+    public Wave setShotsSinceHit(int n) { this.shotsSinceHit = n; return this; }
     /** Sets {@link #firingWave}. */
     public Wave setFiringWave(boolean b) { this.firingWave = b; return this; }
 
@@ -554,6 +562,9 @@ public class Wave implements Cloneable {
     public double bulletSpeed() { return bulletSpeed; }
     /** The classic escape angle {@code asin(8 / bulletSpeed)}, radians: guess factor 1. */
     public double maxEscapeAngle() { return maxEscapeAngle; }
+
+    /** The field the wave was made on, or null. */
+    public BattleField field() { return battleField; }
 
     /**
      * The target's direction of travel at fire time, radians in [0, 2 pi): its body heading,
@@ -625,10 +636,21 @@ public class Wave implements Cloneable {
      * @return {escape ahead, escape behind, stick ahead, stick behind}; zeros with no field
      */
     public double[] wallFeatures() {
+        return wallFeatures(bulletSpeed());
+    }
+
+    /**
+     * MOVE-109 for a bullet of another speed: {@link #wallFeatures()} as it would read were the wave's
+     * bullet travelling at {@code speed} (CROWD-6 reads the tick before a shot at the shot's own speed).
+     *
+     * @param speed the bullet's speed, px per tick
+     * @return {escape ahead, escape behind, stick ahead, stick behind}; zeros with no field
+     */
+    public double[] wallFeatures(double speed) {
         if (battleField == null) return new double[4];
-        double open = Math.asin(8.0 / bulletSpeed());
+        double open = Math.asin(8.0 / speed);
         double[] reach = EscapeRange.reaches(battleField.width, battleField.height, sourceLocation,
-            targetLocation, bulletSpeed());
+            targetLocation, speed);
         double ahead = orbitDirection < 0 ? reach[0] : reach[1];
         double behind = orbitDirection < 0 ? reach[1] : reach[0];
         double headAhead = absBearing + orbitDirection * Math.PI / 2.0;

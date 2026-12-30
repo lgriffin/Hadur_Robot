@@ -16,11 +16,11 @@
 # Stop rules (docs/bench/watch.md): halts on 30 failed battles, an arm scoring nothing in 8, 40+ skipped turns
 # a battle over the last 200, or no battle in 30 minutes; every battle fought is kept and a rerun resumes.
 # No A/A or futility rule: 40 robots read too few for either before the end (pc-shield-still's A/A rule halted
-# it on noise at 1.00 points); the gate judges the A/A at the end. ALERT opens an issue for Leigh on any stop.
+# it on noise at 1.00 points); the gate judges the A/A at the end. ALERT opens an issue for the owner on any stop.
 # Nothing here ships: on a pass a PR adds the picked robots' shield-still lines (and the shield entries of
 # BeepBoop's picked robots) for the next census; the release rule stands.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G --engine 1.11.1
 set W = work/shield-still2

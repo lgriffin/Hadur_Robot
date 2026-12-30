@@ -1,0 +1,4 @@
+# BENCH-600 pc-race-start: the three robots of the card, in fetch-opponents set form (name | role | jar).
+jk.mega.DrussGT 4.0.0 | rs | jk.mega.DrussGT_4.0.0.jar
+aaa.r.ScalarR 0.005g.047 | rs | aaa.r.ScalarR_0.005g.047.jar
+frst.Incognito 1.1 | rs | frst.Incognito_1.1.jar

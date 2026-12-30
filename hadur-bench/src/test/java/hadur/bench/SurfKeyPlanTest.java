@@ -53,8 +53,8 @@ class SurfKeyPlanTest {
         }
         assertTrue(confirm.contains("stop: dead 8"));
         String arms = Files.readString(Path.of("plans/surf-key.arms"));
-        for (String a : new String[] {"c | hadur117.Hadur 3.27 | ", "aa | hadur117.Hadur 3.27aa | ",
-            "kl | hadur117.Hadur 3.27kl | ", "klbb | hadur117.Hadur 3.27klbb | "}) {
+        for (String a : new String[] {"c | hadur117.Hadur 3.27.3 | ", "aa | hadur117.Hadur 3.27.3aa | ",
+            "kl | hadur117.Hadur 3.27.3kl | ", "klbb | hadur117.Hadur 3.27.3klbb | "}) {
             assertTrue(arms.contains("\n" + a), a);
         }
         String gate = step(queue, "gate", "pr");

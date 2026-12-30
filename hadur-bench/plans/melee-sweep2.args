@@ -1,0 +1,23 @@
+# PC card pc-melee-sweep2 (MRADAR-4 oldest-scan radar with four or more opponents, BENCH-639): master (crowd aim, target weight, speed sequence, wall drop and flat search on), its A/A copy and msweep on the 46 census fields x 8 fresh seeds (3431-3438) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: sxprep writes work/melee-sweep2-<arm>.args with @V@ = the robot.release and @A@ = the arm suffix (aa, bb, rsw).
+--suite
+melee-census-317.txt
+--seeds
+8
+--seed-base
+3430
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+auto
+--robot-jar
+bisect/hadur117.Hadur_@V@@A@.jar
+--robot
+hadur117.Hadur @V@@A@
+--out
+work/melee-sweep2-@V@-@A@
+--report
+../docs/bench/local/melee-sweep2-@A@.md

@@ -37,6 +37,12 @@ final class Momentum {
      */
     static double[][] drive(double x, double y, double heading, double velocity, double toX, double toY,
                             int ticks, boolean fullSpeed, double width, double height) {
+        return drive(x, y, heading, velocity, toX, toY, ticks, fullSpeed, MAX_VELOCITY, width, height);
+    }
+
+    /** As above, the drive's speed also held to {@code speedCap} (TMODE-83). */
+    static double[][] drive(double x, double y, double heading, double velocity, double toX, double toY,
+                            int ticks, boolean fullSpeed, double speedCap, double width, double height) {
         double[][] out = new double[ticks][];
         double h = heading, v = velocity;
         for (int t = 0; t < ticks; t++) {
@@ -48,7 +54,7 @@ final class Momentum {
                 turn = Angles.normalRelativeAngle(turn + Math.PI);
                 distance = -distance;
             }
-            double cap = !fullSpeed && Math.abs(turn) > Math.PI / 4 ? TURN_SPEED : MAX_VELOCITY;
+            double cap = Math.min(speedCap, !fullSpeed && Math.abs(turn) > Math.PI / 4 ? TURN_SPEED : MAX_VELOCITY);
             double maxTurn = Math.toRadians(10 - 0.75 * Math.abs(v));
             h += Math.max(-maxTurn, Math.min(maxTurn, turn));
             v = newVelocity(v, distance, cap);

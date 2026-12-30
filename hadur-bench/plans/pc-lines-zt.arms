@@ -1,0 +1,4 @@
+# pc-lines-zt (BENCH-623) arms: c master 3.27.3, aa its A/A copy, ln = master with the lists and lines of plans/lineszt-*.txt, on the robots of panel-lines-zt.txt.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+ln | hadur117.Hadur 3.27.3mtx0sfzt | bisect/hadur117.Hadur_3.27.3mtx0sfzt.jar

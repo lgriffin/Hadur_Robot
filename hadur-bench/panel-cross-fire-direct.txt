@@ -1,0 +1,4 @@
+# BENCH-621 pc-cross-fire: robots that go straight to stage 2 (cloud screen leads Holden, RaikoNano, MirrorPM). Set form: name | role | jar
+darkcanuck.Holden 1.13a | crossfire | darkcanuck.Holden_1.13a.jar
+wiki.nano.RaikoNano 1.1 | crossfire | wiki.nano.RaikoNano_1.1.jar
+suh.micro.MirrorPM 1.00 | crossfire | suh.micro.MirrorPM_1.00.jar

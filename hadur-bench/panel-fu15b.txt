@@ -1,0 +1,7 @@
+florent.test.Toad 0.14t | shield | florent.test.Toad_0.14t.jar
+apv.NanoLauLectrikTheCannibal 1.1 | shield | apv.NanoLauLectrikTheCannibal_1.1.jar
+suh.micro.MirrorPM 1.00 | shield | suh.micro.MirrorPM_1.00.jar
+rz.GlowBlowMelee 1.4 | shield | rz.GlowBlowMelee_1.4.jar
+wiki.nano.RaikoNano 1.1 | shield | wiki.nano.RaikoNano_1.1.jar
+nz.jdc.micro.HedgehogP 1.2 | shield | nz.jdc.micro.HedgehogP_1.2.jar
+fnc.bandit2002.Bandit2002 4.0.2 | shield | fnc.bandit2002.Bandit2002_4.0.2.jar

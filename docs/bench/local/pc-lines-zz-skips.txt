@@ -1,0 +1,6 @@
+aa v lechu.Lechu 1.1 skips 18.0 a battle (limit 60: PASS)
+aa v mn.micro.perceptual.Mimic 1.0.0 skips 16.9 a battle (limit 60: PASS)
+c v lechu.Lechu 1.1 skips 18.3 a battle (limit 60: PASS)
+c v mn.micro.perceptual.Mimic 1.0.0 skips 17.5 a battle (limit 60: PASS)
+ln v lechu.Lechu 1.1 skips 17.8 a battle (limit 60: PASS)
+ln v mn.micro.perceptual.Mimic 1.0.0 skips 17.1 a battle (limit 60: PASS)

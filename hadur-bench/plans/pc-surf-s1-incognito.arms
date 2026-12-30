@@ -1,0 +1,8 @@
+# pc-surf (BENCH-620) stage-1 arms for frst.Incognito 1.1: master and every switch not yet read on it that can act on it.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+asf3 | hadur117.Hadur 3.27.3sf3 | bisect/hadur117.Hadur_3.27.3sf3.jar
+asf4 | hadur117.Hadur 3.27.3sf4 | bisect/hadur117.Hadur_3.27.3sf4.jar
+asf5 | hadur117.Hadur 3.27.3sf5 | bisect/hadur117.Hadur_3.27.3sf5.jar
+asf6 | hadur117.Hadur 3.27.3sf6 | bisect/hadur117.Hadur_3.27.3sf6.jar
+asf7 | hadur117.Hadur 3.27.3sf7 | bisect/hadur117.Hadur_3.27.3sf7.jar
+asf10 | hadur117.Hadur 3.27.3sf10 | bisect/hadur117.Hadur_3.27.3sf10.jar

@@ -15,13 +15,13 @@
 #
 # A lead is read per robot against c and against aa apart, 95% low end above 0 on both, before any lock or bank.
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24
-# or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-orbitlead --fresh
 # 124 live-match battles + 1536 screen battles (8 x 4 x 48) = 1660. Allow about 3 hours.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-orbitlead

@@ -6,6 +6,8 @@ import hadur117.core.knn.*;
 import hadur117.core.gun.*;
 import hadur117.core.move.*;
 
+import java.util.Arrays;
+
 
 /**
  * The anti-surfer views' feature space: the first nine features of {@link GunFormula},
@@ -31,17 +33,27 @@ public class AntiSurferFormula extends DistanceFormula {
     private static final double MAX_ORBIT_CHANGES = 8.0;
     /** GUN-2: the 20-tick displacement is capped over roughly the most a robot can cover in 20 ticks. */
     private static final double MAX_DL20 = 160.0;
+    /**
+     * GUN-50 test switch: a thirteenth attribute, our real shots since our last hit on the
+     * target (over {@link #MAX_SHOTS_SINCE_HIT}, capped at 1). A surfer learns from our hits,
+     * so how long its data has gone without one keys what it does next. Off by default.
+     */
+    public static final boolean SINCE_HIT_INPUT = false;
+    private static final double MAX_SHOTS_SINCE_HIT = 16.0;
+    private static final double SINCE_HIT_WEIGHT = 2;
 
     /** The anti-surfer formula, with its twelve weights. */
     public AntiSurferFormula() {
-        this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2};
+        this.weights = SINCE_HIT_INPUT
+            ? new double[]{3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2, SINCE_HIT_WEIGHT}
+            : new double[]{3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2};
     }
 
     /** {@inheritDoc} See {@link GunFormula} for what the first nine values mean. */
     @Override
     public double[] dataPointFromWave(Wave w, boolean aiming) {
         double flightTime = w.targetDistance / w.bulletSpeed();
-        return new double[]{
+        double[] point = new double[]{
             Math.min(91.0, flightTime) / 91.0,
             ((double) w.targetVelocitySign * w.targetVelocity + 0.1) / 8.1,
             Math.sin(w.targetRelativeHeading),
@@ -60,5 +72,9 @@ public class AntiSurferFormula extends DistanceFormula {
             // capped at 1; a surfer that keeps reversing which way it orbits scores high.
             Math.min(1.0, w.targetOrbitChanges40 / MAX_ORBIT_CHANGES)
         };
+        if (!SINCE_HIT_INPUT) return point;
+        double[] withHit = Arrays.copyOf(point, point.length + 1);
+        withHit[point.length] = Math.min(1.0, w.shotsSinceHit / MAX_SHOTS_SINCE_HIT);
+        return withHit;
     }
 }

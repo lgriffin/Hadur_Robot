@@ -22,8 +22,15 @@ class TickPerfBudgetTest {
     private static final Path REPLAY = Path.of("../hadur-core/src/test/resources/replay");
 
     private static void within(String fixture, double kbPerTick) throws IOException {
+        within(fixture, kbPerTick, null);
+    }
+
+    /** {@code unlined}: an opponent whose per-robot lines are left out, because the recording was made before it had any. */
+    private static void within(String fixture, double kbPerTick, String unlined) throws IOException {
         List<String> lines = TickPerf.read(REPLAY.resolve(fixture));
-        ShieldList shield = ShieldList.parse(Hadur.shieldListLines());
+        List<String> table = new java.util.ArrayList<>(Hadur.shieldListLines());
+        if (unlined != null) table.removeIf(l -> l.endsWith(" " + unlined) || l.contains(" " + unlined + " "));
+        ShieldList shield = ShieldList.parse(table);
         TickPerf.run(lines, shield);
         // The least of three warm passes: how much escape analysis removes varies with JIT timing.
         double kb = Double.MAX_VALUE;
@@ -40,7 +47,7 @@ class TickPerfBudgetTest {
     @Tag("TIME-11")
     @Tag("TIME-12")
     void duelStaysInBudget() throws IOException {
-        within("sample.Walls.txt.gz", 35);
+        within("sample.Walls.txt.gz", 35, "sample.Walls");
     }
 
     @Test

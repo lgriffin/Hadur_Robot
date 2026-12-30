@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""BENCH-617: what the skipped turns of a turn-log build are, per arm.
+
+Reads every battle folder of a work directory whose robot was built with the turnlog ablation: TURNT lines (a turn over
+0.8 ms: round, turn, wall clock ms, turn microseconds, core call microseconds), TURNS lines (running totals) and the
+engine's skipped-turn lines in hadur.log, and the arm from arm-row.tsv. The first skipped turn of each run is put in
+one class: the turn before it was long and so was its core call (our turn held up while it computes), the turn was
+long outside the core call, or no long turn of ours was logged (a stall outside our code). Standard library only.
+"""
+import argparse
+import glob
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+
+TURNT = re.compile(r"TURNT,(\d+),(\d+),\d+,(\d+),(-?\d+)")
+TURNS = re.compile(r"TURNS,\d+,\d+,(\d+),(\d+)")
+SKIP = re.compile(r"^(\d+),\d+,SYSTEM: .* skipped turn (\d+)")
+LONG_US = 2500
+
+CORE, OUTSIDE, STALL = "our turn long in the core call", "our turn long outside the core call", "no long turn of ours (stall outside our code)"
+
+
+def battle(lines):
+    """Returns (turns, total microseconds, turns over 3 ms, skips, Counter of first-skip classes)."""
+    long_turn, skipped = {}, []
+    turns = micros = over = 0
+    for line in lines:
+        m = SKIP.match(line)
+        if m:
+            skipped.append((int(m.group(1)), int(m.group(2))))
+            continue
+        m = TURNT.search(line)
+        if m:
+            r, t, wall, core = (int(g) for g in m.groups())
+            long_turn[(r, t)] = (wall, core)
+            over += wall > 3000
+            continue
+        m = TURNS.search(line)
+        if m:
+            turns, micros = int(m.group(1)), int(m.group(2))
+    kinds = Counter()
+    seen = set(skipped)
+    for r, t in skipped:
+        if (r, t - 1) in seen:
+            continue
+        cause = next((long_turn[(r, t - d)] for d in (1, 0, 2) if (r, t - d) in long_turn and long_turn[(r, t - d)][0] > LONG_US), None)
+        kinds[STALL if cause is None else CORE if cause[1] > LONG_US else OUTSIDE] += 1
+    return turns, micros, over, len(skipped), kinds
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("work", help="a bench work directory with battles/*/hadur.log")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    arms = defaultdict(lambda: [0, 0, 0, 0, 0, Counter()])
+    for d in sorted(glob.glob(os.path.join(a.work, "battles", "*"))):
+        try:
+            with open(os.path.join(d, "arm-row.tsv")) as f:
+                arm = f.read().split("\t")[0]
+            with open(os.path.join(d, "hadur.log"), errors="ignore") as f:
+                turns, micros, over, skips, kinds = battle(f)
+        except OSError:
+            continue
+        if turns == 0:
+            continue
+        s = arms[arm]
+        s[0] += 1
+        s[1] += turns
+        s[2] += micros
+        s[3] += over
+        s[4] += skips
+        s[5].update(kinds)
+    with open(a.out, "w") as f:
+        f.write("# Turn log: what the skipped turns are, per arm\n\n")
+        f.write("| arm | battles | mean turn us | turns over 3 ms a battle | skips a battle | first skips | %s | %s | %s |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n" % (CORE, OUTSIDE, STALL))
+        for arm in sorted(arms):
+            n, turns, micros, over, skips, kinds = arms[arm]
+            first = sum(kinds.values())
+            share = lambda k: "n/a" if first == 0 else "%.0f%%" % (100.0 * kinds[k] / first)
+            f.write("| %s | %d | %.0f | %.1f | %.1f | %d | %s | %s | %s |\n" % (arm, n, micros / turns, over / n, skips / n, first, share(CORE), share(OUTSIDE), share(STALL)))
+        if not arms:
+            f.write("No battle with a turn log was found.\n")
+    print("turn log: %d arms" % len(arms))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

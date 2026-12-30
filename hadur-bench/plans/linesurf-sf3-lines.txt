@@ -1,0 +1,3 @@
+# BENCH-620 pc-surf: stop-go (build-ablation.sh cfglist), one robot a line.
+mov.stop-go=2,mov.stop-go-adapt=1 oog.mega.saguaro.Saguaro 1.1.4
+mov.stop-go=2,mov.stop-go-adapt=1 frst.Incognito 1.1

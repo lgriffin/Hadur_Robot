@@ -1,0 +1,2 @@
+shd.cross=1 deo.FlowerBot 1.0
+mov.rev-prior=8 md.Pasta 1.1

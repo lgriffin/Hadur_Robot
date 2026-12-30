@@ -1,0 +1,10 @@
+cell	factors	pairs	v_control	low90	v_copy	low90
+r	R	60	+4.15	+1.94	+3.69	+1.79
+ox	L	60	-2.59	-4.29	-3.05	-4.63
+p3	R+L	60	-5.98	-8.21	-6.43	-8.56
+copy v control		60	+0.45
+
+effect	aliased contrast, points of share (not an interaction test)
+R	+0.38
+L	-6.36
+RxL	-5.98

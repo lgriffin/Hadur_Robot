@@ -1,0 +1,6 @@
+aa v deo.FlowerBot 1.0 skips 16.0 a battle (limit 60: PASS)
+aa v md.Pasta 1.1 skips 16.5 a battle (limit 60: PASS)
+c v deo.FlowerBot 1.0 skips 16.3 a battle (limit 60: PASS)
+c v md.Pasta 1.1 skips 15.7 a battle (limit 60: PASS)
+ln v deo.FlowerBot 1.0 skips 15.7 a battle (limit 60: PASS)
+ln v md.Pasta 1.1 skips 16.7 a battle (limit 60: PASS)

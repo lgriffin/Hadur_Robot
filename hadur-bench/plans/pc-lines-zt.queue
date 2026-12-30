@@ -1,0 +1,49 @@
+# pc-lines-zt (BENCH-623): four per-robot shield lines that held on fresh cloud seeds or on a 4-seed PC read, three arms, 48 seeds.
+# Arms (plans/pc-lines-zt.arms): c master 3.27.3, aa its A/A copy, ln = master with the lists and lines of plans/lineszt-*.txt in one jar:
+#   Pugio 1.49 on the exit-off list (SHIELD-19: no battle exit on damage); Spark 0.6 on the shield-fire list (SHIELD-40);
+#   Claudius 1.11 with `shd.idle-aim=1`; Dark 10 on the shield list and the shield-fire list with `shd.cross=1`.
+# Panel: panel-lines-zt.txt (4 robots), 48 seeds from 4534000, 35 rounds, no truth logs: 4 x 3 x 48 = 576 battles, plus 248 live-match battles; allow about 2 hours.
+# Cloud dry run of the scan step (1 seed, 4533900, pinned turn time): 12 of 12 battles finished, no failure, skips 0 to 13.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C4), v master / v its A/A copy with the 95% low end, cloud, turn time pinned at 3272413: Pugio exit off on 12 fresh seeds +2.22 (+0.26) / +1.41 (+0.04), after +5.09 / +0.41 on the first 12 (the copy is missed on the pooled 24, hence 48 seeds here). Spark shield fire +3.1 (+1.1) / +2.1 (+1.1) on 8 seeds, then +3.72 (+1.07) / +2.72 (+0.88) on 12 fresh. Dark with the three parts +8.8 (+6.6) v master on 24 fresh seeds. Claudius with idle aim +6.55 (+4.15) / +7.24 (+4.75) on the 4 seeds of the pc-idle-aim card, a pick out of 316 robots that the card rule sends to this reread.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the 12 arm and robot cells has at least 44 of its 48 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zt --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zt
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q -e 'shd.idle-aim=1 oog.micro.Claudius' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do SHIELD_ADD=plans/lineszt-add.txt SHIELD_EXIT0=plans/lineszt-x0.txt SHIELD_FIRE=plans/lineszt-sf.txt SHIELD_FIRE_SUFFIX=sf CONFIG=plans/lineszt-$a-lines.txt CONFIG_SUFFIX=zt bash ./build-ablation.sh slistadd,sx0list,sfirelist,cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}mtx0sfzt.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zt.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zt-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zt-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zt.txt --seeds 48 --seed-base 4534000 --arms plans/pc-lines-zt.arms --out ${W}-scan --label pc-lines-zt --shuffle-jobs
+  after: livematch
+  watch: field=4
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 44) exit 1}; exit !(o && p && c == 12)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zt-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zt-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zt-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zt-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zt-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zt-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zt-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zt-results "Four per-robot shield lines, v master and its A/A copy" ${OUT}/pc-lines-zt-livematch.md ${OUT}/pc-lines-zt-multiarm.md ${OUT}/pc-lines-zt-per-robot-ln.md ${OUT}/pc-lines-zt-per-robot-ln-vc.tsv ${OUT}/pc-lines-zt-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zt-arms.tsv.gz ${OUT}/pc-lines-zt-skips.txt
+  after: read

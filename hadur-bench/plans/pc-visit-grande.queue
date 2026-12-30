@@ -1,0 +1,46 @@
+# pc-visit-grande (BENCH-654): the visit view (VISIT-1, `mov.visit=0.5`) on Grande 1.8 alone, the one robot where it cut the enemy's hit rate on us on the cloud. One stage, 24 seeds.
+# Arms (plans/pc-visit-grande.arms): c master 3.27.3, aa its A/A copy, vg = master with the line of plans/visit-grande-lines.txt.
+# Panel (panel-visit-grande.txt): legrande.Grande 1.8. Cloud, 10 seeds at the pinned constant and 512 MB, one battle at a time: the enemy's hit rate on us per bullet fell in 10 of 10 paired battles v master, 9.95% to 9.08% (-0.87, 95% interval -1.15 to -0.59), and by 0.5 and 0.7 v two renamed copies of master on four of those seeds; share +3.3 v master (interval -0.5 to +7.2) and level v the copies. On Shadow, Tomcat, Mirage, Ogi, PinkPanther and NeuralPremier the same line read level (docs/plan-own-rebuild.md, section 7).
+# Bank rule: the line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no into the results PR.
+# Why it could win, and the odds (the PC card rule of 2026-11-03): the line moved its own quantity on every cloud seed, and Grande is the robot that lost most when the reference package went (about 20 share points on the cloud). Odds: modest. Grande's shots are light (about 0.57), so 8% fewer hits is about 2 share points; 24 seeds read about 2 either way, so the card may come back unsure and a rerun on fresh seeds would then be owed before any verdict. Cheap card: 1 robot, 72 battles.
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle beside the limit of 60 (PASS or OVER). The view adds one neighbour search a surfed wave; the cloud read showed no rise in skips (1 to 12 a battle in both arms).
+# Count rule: the read stops, and no results PR opens, unless each arm's cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with VISIT-1 merged and without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-visit-grande --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-visit-grande
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/visit-grande-lines.txt CONFIG_SUFFIX=vg bash ./build-ablation.sh cfglist && test -f bisect/hadur117.Hadur_${V}vg.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-visit-grande.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-visit-grande-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-visit-grande-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-visit-grande.txt --seeds 24 --seed-base 4990000 --arms plans/pc-visit-grande.arms --out ${W}-scan --label pc-visit-grande --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms vg
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' panel-visit-grande.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-visit-grande-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-visit-grande-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-visit-grande-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm vg --control c --copy aa --max-skips 60 --out ${OUT}/pc-visit-grande-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-visit-grande-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-visit-grande-hold.md ${OUT}/pc-visit-grande-host.md && for a in vg; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-visit-grande-per-robot-$a.md --out-tsv ${OUT}/pc-visit-grande-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-visit-grande-per-robot-$a-$k.md --out-tsv ${OUT}/pc-visit-grande-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-visit-grande-results "Visit view (VISIT-1) on Grande 1.8: 24 seeds v master and its A/A copy" ${OUT}/pc-visit-grande-livematch.md ${OUT}/pc-visit-grande-hold.md ${OUT}/pc-visit-grande-multiarm.md ${OUT}/pc-visit-grande-per-robot-vg.md ${OUT}/pc-visit-grande-per-robot-vg-vc.tsv ${OUT}/pc-visit-grande-per-robot-vg-vaa.tsv ${OUT}/pc-visit-grande-arms.tsv.gz ${OUT}/pc-visit-grande-skips.txt ${OUT}/pc-visit-grande-host.md
+  after: read

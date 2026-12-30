@@ -20,10 +20,10 @@
 # Stop rules (docs/bench/watch.md): both battle steps halt on 30 failed battles, an arm scoring nothing in 8, 40+
 # skipped turns a battle over the last 200, or no battle in 30 minutes; the screen also halts on its A/A outside
 # its band after 20%. A halt leaves the rest of that step and every later step unrun; every battle fought is kept
-# and a rerun resumes. No futility rule: the screen is for picks, not a global gate. ALERT opens an issue for Leigh.
+# and a rerun resumes. No futility rule: the screen is for picks, not a global gate. ALERT opens an issue for the owner.
 # Nothing here ships: on a pass a PR adds the confirmed robots' flat-on lines for the next census; the release rule stands.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G --engine 1.11.1
 set W = work/flat-on

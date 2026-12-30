@@ -24,6 +24,29 @@ public class LinkCodecTest {
 
     @Test
     @Tag("LINK-1")
+    @DisplayName("TMODE-81: a report with the shooter's view of its shot reads back exactly, as version 5")
+    void shooterViewRoundTrips() {
+        Report r = sample().withGfShots(List.of(new Report.GfShot("sample.Walls", 1.25, -1,
+            new float[] {0.5f, 0.25f, 1f, 0f, -0.375f})));
+        byte[] b = LinkCodec.encode(r);
+        assertEquals(LinkCodec.VERSION_GF, b[2]);
+        Report back = LinkCodec.decode(b);
+        assertEquals(r, back);
+        assertEquals(1, back.gfShots().size());
+        assertEquals(-0.375f, back.gfShots().get(0).situation()[4]);
+    }
+
+    @Test
+    @Tag("LINK-1")
+    @DisplayName("TMODE-81: a report without a shooter's view is written as before and reads back with none")
+    void noViewKeepsTheOldFormat() {
+        byte[] b = LinkCodec.encode(sample());
+        assertEquals(LinkCodec.VERSION, b[2]);
+        assertTrue(LinkCodec.decode(b).gfShots().isEmpty());
+    }
+
+    @Test
+    @Tag("LINK-1")
     @DisplayName("LINK-1: a report reads back exactly, NaN included")
     void roundTrip() {
         Report r = sample();
@@ -110,7 +133,7 @@ public class LinkCodecTest {
     void refusesWhatItCannotRead() {
         byte[] good = LinkCodec.encode(sample());
         byte[] future = good.clone();
-        future[2] = 5;
+        future[2] = 6;
         reseal(future);
         assertTrue(assertThrows(LinkFormatException.class, () -> LinkCodec.decode(future)).getMessage()
             .startsWith("version"));

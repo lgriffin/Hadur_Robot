@@ -1,0 +1,2 @@
+# BENCH-654 pc-visit-grande: the robot the visit view cut the enemy's hit rate on, in fetch-opponents set form (name | role | jar).
+legrande.Grande 1.8 | learner | legrande.Grande_1.8.jar

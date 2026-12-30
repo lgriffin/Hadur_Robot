@@ -319,3 +319,14 @@ apc.botM 3.0 | pc-locks57 | apc.botM_3.0.jar
 cx.CigaretBH 1.03 | pc-cigaret | cx.CigaretBH_1.03.jar
 cx.mini.Cigaret 1.31 | pc-cigaret | cx.mini.Cigaret_1.31.jar
 shu.nitro.LENIN .T34 | pc-locks70 | shu.nitro.LENIN_.T34.jar
+pi.Dark 10 | pc-locks70 | pi.Dark_10.jar
+dev.kurtw.KurtBot 0.3 | pc-new-form-screen | dev.kurtw.KurtBot_0.3.jar
+demetrix.ForceMajeure 0.75 | pc-new-form-screen | demetrix.ForceMajeure_0.75.jar
+hadur117.nano.Sanara 0.2 | pc-new-form-screen | hadur117.nano.Sanara_0.2.jar
+dam.MogBot 2.9 | pc-new-form | dam.MogBot_2.9.jar
+KiraNL.SpaceKees 0.1 | pc-new-form | KiraNL.SpaceKees_0.1.jar
+divineomega.PatrollerBot 1.0 | pc-new-form | divineomega.PatrollerBot_1.0.jar
+pi.PineappleBot 1.6 | pc-new-form | pi.PineappleBot_1.6.jar
+grybgoofy.GoofyBot 0.10 | pc-new-form-screen2 | grybgoofy.GoofyBot_0.10.jar
+mld.jdc.nano.LittleBlackBook 1.0 | pc-new-form-screen2 | mld.jdc.nano.LittleBlackBook_1.0.jar
+deo.FlowerBot 1.0 | pc-removal-lines | deo.FlowerBot_1.0.jar

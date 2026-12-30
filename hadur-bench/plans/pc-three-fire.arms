@@ -1,0 +1,4 @@
+# BENCH-624 pc-three-fire arms: c master 3.27.3, aa its A/A copy, cr = master with the shield fire (SHIELD-40) on CigaretBH and Princess and the crossing shield on Princess (CigaretBH has it already).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+cr | hadur117.Hadur 3.27.3tcf3 | bisect/hadur117.Hadur_3.27.3tcf3.jar

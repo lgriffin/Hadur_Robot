@@ -14,7 +14,7 @@
 #     (winner's curse), then a bank PR.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a
-# battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 #   livematch  the released jar and BeepBoop 2.0 on the 31-robot panel at the live constant, read against live
 #   audit      panel-stopgo-audit.txt, c / aa / off, 16 fresh seeds from 236000, in work/pc-stopgo-audit
 #   gate       checks every arm is there and none lost over a tenth of its battles, then the multiarm table and aa-against-c band (multiarm --require-aa stops the gate outside it), then paired per-robot tables of off against c and against aa
@@ -24,7 +24,7 @@
 # 124 live-match battles + 90 robots x 3 arms x 16 seeds = 4444. Allow about 2 hours.
 #
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-stopgo-audit

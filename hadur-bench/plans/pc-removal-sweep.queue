@@ -1,0 +1,115 @@
+# pc-removal-sweep (BENCH-650): eight settings of our own surf, one per arm, laid on the 129 robots that clearly lose to the removal of the ported code, in two stages on one card. Which arm wins is picked per robot; only stage 2 counts.
+# Arms (plans/pc-removal-sweep-s1.arms): c master 3.27.3 (the build without the removed code), aa its A/A copy, and one arm per knob line, each laid on every robot of the card: vl `mov.view-learn=1.5`, wv `mov.wall-view=150`, wa `mov.wall-stick=110`, wb `mov.wall-stick=210`, sh `mov.shadow-disc=4`, cc `mov.close-cost=3.8`, em `mov.escape-mul=3`, ra `mov.rev-auto=8` (the reversal prior, switched on by its own detector only where the enemy's gun keys on our reversals). Lines are written by tools/sweep_cfg.py and merge key by key over each robot's shipped line.
+# Robots (panel-removal-sweep.txt): the 129 robots PC check 8 read as clearly losing (lower 90% end of the shrunk loss above zero and above 1.64 noise floors, power-rebuild loss read); none was banked on 30 Dec; robots with no live score are not in that read.
+# Not run, with the reason: the plan-based path search (level on 18 robots on this build, ledger C8); mov.dist-max (tested on the removal build, ledger C8); mov.flat-at (screened on the removal build); mov.flip-bias 1.4 (collapses, 15.4 against 7.9 enemy hit rate) and 0.7 (+0.9); mov.cruise 0.6 (collapses).
+# Stage 1 (filter, credits nothing): all 129 robots, 10 arms (c, aa and the eight), 3 seeds from 4980000: 129 x 10 x 3 = 3,870 battles. Selection rule, fixed here (tools/sweep_select.py): per robot the best arm (largest mean lead over c on the 3 paired seeds) goes to stage 2 when that mean reaches the bar and the arm leads on at least 2 of the 3 seeds, and all 3 pairs of the arm, c and aa finished. The bar is set by the controls: the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 60 leads are kept. By simulation, a robot with no real effect passes with the best of eight arms 27% of the time at 1.5 standard deviations (49% at 1.0, 12% at 2.0): about 35 of the 129 pick themselves by chance, so most of stage 2 is chance picks, which is what its 24 fresh seeds against two controls sort out. The bar and the ranking of every robot and arm go into the results PR.
+# Stage 2 (the only stage that counts): each arm on the robots it won, 24 fresh seeds from 4981000, three arms a run (c, aa, the arm): at most 60 x 3 x 24 = 4,320 battles. Bank rule: a setting holds on a robot when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 80 and the opponent's skipped turns per 1,000 not risen with it (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so about 0.5 of the 35 chance picks (one in two runs) and a few more if real gains are small: a holder with a low end under about 0.3 is the likeliest to be one.
+# Size: 248 live-match + 3,870 + up to 4,320 = up to 8,440 battles. At the rates the PC ran on 28 and 29 Dec (live-match about 1,050 an hour, the bench steps 700 to 3,400 an hour with large learners at the slow end) that is 14 minutes + 1 h 15 + 1 h 30 and 25 of prep (nine builds): allow about 3 h 30, cap 6 h by the stall and fail rules.
+# Why it could win (the PC card rule of 2026-11-03; ledger C8): on the cloud, 2 seeds on four learners (Shadow, WaveSerpent, SilverSurfer, HadMatter), view-learn 1.5 read 6.99 and wall-view 150 7.04 enemy hit rate against 7.56 for the control and 7.38 for its copy, no arm cut it by 0.5 against both and the mean over robots is level; our older lines worked robot by robot, and 129 robots clearly lose now. Odds: low per robot, the card finds out where a setting pays and gives a robot a line only on a two-sided stage-2 read. Not credited anywhere.
+# Skip limit: PC check 8 read about 49 skipped turns a battle as normal for this machine on the full field, so the 60-skip stop that card used sat close to it. The stops here are 80 over 100 battles on c and aa (stage 1) and 80 over 24 on the arm (stage 2), and the read prints each arm's skips a battle beside 80 (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of every stage-2 run has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, the skip limits above or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without this card's tools yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-removal-sweep --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-removal-sweep
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && for kv in vl:mov.view-learn=1.5 wv:mov.wall-view=150 wa:mov.wall-stick=110 wb:mov.wall-stick=210 sh:mov.shadow-disc=4 cc:mov.close-cost=3.8 em:mov.escape-mul=3 ra:mov.rev-auto=8; do t=$(echo $kv | cut -d: -f1); k=$(echo $kv | cut -d: -f2); python3 tools/sweep_cfg.py panel-removal-sweep.txt "$k" ${W}/cfg-$t.txt && CONFIG=${W}/cfg-$t.txt CONFIG_SUFFIX=$t bash ./build-ablation.sh cfglist > ${W}/build-$t.log 2>&1 && ! grep -q "would be dropped" ${W}/build-$t.log && test -f bisect/hadur117.Hadur_${V}$t.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-sweep.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-removal-sweep-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-removal-sweep-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-removal-sweep.txt --seeds 3 --seed-base 4980000 --arms plans/pc-removal-sweep-s1.arms --out ${W}-screen --label pc-removal-sweep-screen --shuffle-jobs
+  after: livematch
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms vl,wv,wa,wb,sh,cc,em,ra --control c --copy aa --seeds 3 --min-bar 1.0 --sd-mult 1.5 --min-wins 2 --max 60 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-removal-sweep-stage1.tsv
+  after: screen
+
+scan-vl | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-vl.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-vl.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-vl.arms --out ${W}-scan-vl --label pc-removal-sweep-vl --shuffle-jobs; fi
+  after: select
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms vl
+  stop: stall 30m
+
+scan-wv | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-wv.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-wv.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-wv.arms --out ${W}-scan-wv --label pc-removal-sweep-wv --shuffle-jobs; fi
+  after: scan-vl
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms wv
+  stop: stall 30m
+
+scan-wa | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-wa.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-wa.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-wa.arms --out ${W}-scan-wa --label pc-removal-sweep-wa --shuffle-jobs; fi
+  after: scan-wv
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms wa
+  stop: stall 30m
+
+scan-wb | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-wb.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-wb.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-wb.arms --out ${W}-scan-wb --label pc-removal-sweep-wb --shuffle-jobs; fi
+  after: scan-wa
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms wb
+  stop: stall 30m
+
+scan-sh | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-sh.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-sh.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-sh.arms --out ${W}-scan-sh --label pc-removal-sweep-sh --shuffle-jobs; fi
+  after: scan-wb
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms sh
+  stop: stall 30m
+
+scan-cc | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-cc.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-cc.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-cc.arms --out ${W}-scan-cc --label pc-removal-sweep-cc --shuffle-jobs; fi
+  after: scan-sh
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms cc
+  stop: stall 30m
+
+scan-em | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-em.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-em.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-em.arms --out ${W}-scan-em --label pc-removal-sweep-em --shuffle-jobs; fi
+  after: scan-cc
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms em
+  stop: stall 30m
+
+scan-ra | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-ra.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-ra.txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-ra.arms --out ${W}-scan-ra --label pc-removal-sweep-ra --shuffle-jobs; fi
+  after: scan-em
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms ra
+  stop: stall 30m
+
+read | for t in vl wv wa wb sh cc em ra; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in vl wv wa wb sh cc em ra; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-removal-sweep-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-removal-sweep-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 80: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 80 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-removal-sweep-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 80 --out ${OUT}/pc-removal-sweep-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-removal-sweep-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-removal-sweep-hold-$t.md ${OUT}/pc-removal-sweep-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-removal-sweep-per-robot-$t.md --out-tsv ${OUT}/pc-removal-sweep-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-removal-sweep-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-removal-sweep-stage1-rounds.tsv.gz
+  after: scan-ra
+
+pr | bash tools/open_results_pr.sh claude/pc-removal-sweep-results "Eight own-surf settings on the 129 robots that lose most to the removal: stage-1 screen and stage-2 reads v master and its A/A copy" ${OUT}/pc-removal-sweep-livematch.md ${OUT}/pc-removal-sweep-stage1.tsv $(ls ${OUT}/pc-removal-sweep-hold-*.md ${OUT}/pc-removal-sweep-multiarm-*.md ${OUT}/pc-removal-sweep-per-robot-*.md ${OUT}/pc-removal-sweep-per-robot-*.tsv ${OUT}/pc-removal-sweep-skips-*.txt ${OUT}/pc-removal-sweep-host-*.md ${OUT}/pc-removal-sweep-arms-*.tsv.gz) ${OUT}/pc-removal-sweep-stage1-arms.tsv.gz ${OUT}/pc-removal-sweep-stage1-rounds.tsv.gz
+  after: read

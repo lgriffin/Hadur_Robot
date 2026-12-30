@@ -1,0 +1,47 @@
+# battle: melee
+# Melee: the oldest-scan radar with four or more opponents (MRADAR-4, BENCH-639), read again on master as it is now.
+# Nothing here reaches 1v1 play. The melee radar also turns a team member's radar, so a team battle with four or more
+# opponents left would see it too; this card reads melee only. Off by default: the switch stays off in the shipped build.
+# Why again: pc-melee-sweep (23 Dec, 3.27, before the speed sequence, wall drop, flat search and the exact speed cuts)
+# read +0.16 +-0.10 APS (low end +0.06), under its +0.3 bar, and skips 64.9 a battle against 43.4 (+50%), over the 20%
+# rule. Master since carries MGUN-34/35/40 (skips 32.3 against 41.9 on pc-melee-fast) and TIME-17/18, so the radar's
+# extra shots and the turn time it costs are priced on a different master. The mechanism read (shots +3%, hit rate level)
+# is unchanged; this is the same lever, not a new design, run for the skip and gain question only.
+#   rsw msweep: MRADAR-4 on (spin again while the stalest scan is over 10 ticks old)
+# Arms on master as it is: aa, bb (A/A copy) and rsw, on the 46 census fields x 8 fresh seeds (3431-3438, none used by
+# an earlier melee card), 35 rounds, 368 battles an arm, paired battle for battle with the mean of aa and bb.
+# Pass bar, declared before the run: rsw +0.15 census APS or more over the mean of aa and bb with the 95% low end above 0,
+# Hadur's share of others outlived no more than 1 point lower, the 1-30 endgame wins no more than 3 points lower, skips no
+# more than 20% over aa's (melee_s0.py's BENCH-287 rule), and the bb copy reads clean within +-0.25. That is the card's
+# verdict, as the tool prints it against the mean of aa and bb. The ledger's credit rule is stricter (the low end above
+# zero against aa and against bb alone): the queue does not compute it, so the reader of the results works it out from the
+# per-arm reports before any credit, and a pass on the mean alone banks nothing. Level or under: the ledger records
+# MRADAR-4 as tried on this master.
+# Size: 3 x 368 battles, about 50 minutes an arm (pc-melee-fast: 49, 50, 48 min), about 2.7 h with prep and the read.
+# The card ends in a results PR on claude/pc-melee-sweep2-results whatever the verdict.
+#   ./queue.sh run pc-melee-sweep2        (or  .\queue.ps1 run pc-melee-sweep2)
+# Run it from master, one bench queue at a time:
+#   git checkout master && git pull
+
+set OUT = ../docs/bench/local
+
+sxprep | git checkout -q master && V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && test -n "$V" && C=${MELEE_WORKERS} && rm -f bisect/hadur117.Hadur_"$V"aa.jar bisect/hadur117.Hadur_"$V"bb.jar bisect/hadur117.Hadur_"$V"rsw.jar && bash ./build-ablation.sh aa && bash ./build-ablation.sh bb && bash ./build-ablation.sh msweep && test -f bisect/hadur117.Hadur_"$V"aa.jar && test -f bisect/hadur117.Hadur_"$V"bb.jar && test -f bisect/hadur117.Hadur_"$V"rsw.jar && mkdir -p work && for a in aa bb rsw; do sed -e "s/@V@/$V/g" -e "s/@A@/$a/g" -e "s/@C@/$C/g" plans/melee-sweep2.args > work/melee-sweep2-$a.args || exit 1; done && rm -f ${OUT}/melee-sweep2-*.md && for f in melee-census-317/f*.txt; do ./fetch-opponents.sh --set "$f" || exit 1; done && mvn -q compile
+sxaa | mvn -q exec:java "-Dexec.args=@work/melee-sweep2-aa.args"
+  after: sxprep
+  watch: battles=368
+  stop: fails 10
+  stop: stall 30m
+sxbb | mvn -q exec:java "-Dexec.args=@work/melee-sweep2-bb.args"
+  after: sxaa
+  watch: battles=368
+  stop: fails 10
+  stop: stall 30m
+sxrsw | mvn -q exec:java "-Dexec.args=@work/melee-sweep2-rsw.args"
+  after: sxbb
+  watch: battles=368
+  stop: fails 10
+  stop: stall 30m
+sxread | V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml) && W=work/melee-sweep2-"$V" && { python3 tools/melee_s0.py screen "$W"-aa --base2 "$W"-bb --arm bb="$W"-bb --arm rsw="$W"-rsw --census melee-census-317.txt --seeds 8 --gain 0.15 --survival-slack 1 --out ${OUT}/melee-sweep2-read.md --title "Melee: oldest-scan radar with four or more opponents (MRADAR-4), $V" || true; } && python3 tools/melee_skip_read.py --same-battles --out ${OUT}/melee-sweep2-skips.md aa="$W"-aa bb="$W"-bb rsw="$W"-rsw && test -s ${OUT}/melee-sweep2-read.md && test -s ${OUT}/melee-sweep2-skips.md
+  after: sxrsw
+sxpr | bash tools/open_results_pr.sh claude/pc-melee-sweep2-results "Melee: oldest-scan radar with four or more opponents (MRADAR-4)" ${OUT}/melee-sweep2-read.md ${OUT}/melee-sweep2-skips.md $(ls ${OUT}/melee-sweep2-aa.md ${OUT}/melee-sweep2-bb.md ${OUT}/melee-sweep2-rsw.md 2>/dev/null)
+  after: sxread

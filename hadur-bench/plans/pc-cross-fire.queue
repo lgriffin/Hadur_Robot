@@ -1,0 +1,65 @@
+# pc-cross-fire (BENCH-621): the crossing shield with shield fire across the shield-listed robots under about 98.5 at PC load, in two stages on one card. The idle-aim arm was dropped after pc-idle-aim failed on the PC (pooled -0.03 over 316 robots, Holden -15.7).
+# Arms (plans/pc-cross-fire.arms): c master 3.27.3, aa its A/A copy, cf = master with `shd.cross=1` and the shield fire (SHIELD-40: attack shots while shielding when no threat is in flight) on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
+# Robots, stage 1 (panel-cross-fire.txt, 112): the 90 lowest scoring shield-listed robots of the live field (panel-idle-aim.txt, scored by the live board plus what master has banked, 27 Dec table; the 90 run from 70.1 to 97.9, so 23 more under 98.5 are left out to hold the hours), six robots of the 28 Dec cloud screen (Constitution, Pugio, Tardis, C22H30N2O2S, NanoLauLectrikTheCannibal and TimXJ, which the crossing shield alone hurt by 14 on cloud and which stays in so a default is judged where it can lose), and 16 robots at 98.7 to 100 as controls (panel-cross-fire-controls.txt, Archer among them), since a default would touch them. Left out: robots that already carry the crossing shield or a pair line.
+# Robots, straight to stage 2 (panel-cross-fire-direct.txt, 3): Holden, RaikoNano and MirrorPM, the three leads of the cloud screen (cross + shield fire +12.4, +5.3, +4.3 over master on 6 seeds), whatever stage 1 shows.
+# Stage 1 (filter, credits nothing; 6 seeds from 4650000): 112 robots x 3 arms x 6 seeds = 2,016 battles. Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the arm leads master by 2.0 share points or more on the mean of its 6 paired seeds with at least 5 seeds ahead, or leads on all 6 seeds with a mean of 1.0 or more; all 6 pairs must have finished; the 12 largest leads are kept.
+# Stage 1 also gives the group read (tools/pooled_read.py, each robot's mean paired difference is one observation, 5 of 6 pairs needed): cf pooled over the 112 robots and over the 16 controls alone, with a LOSES flag on every robot behind both controls by 3.0 points or more.
+# Stage 2 (the only stage that counts for a per-robot bank): the picks plus the three direct robots, 24 fresh seeds from 4660000, three arms: at most 15 x 3 x 24 = 1,080 battles.
+# Per-robot bank rule, fixed here: the arm holds on a robot when its mean lead is 1.0 share points or more and its two-sided 95% low end is above zero against master AND against the A/A copy on the stage-2 seeds, with skips under 60 a battle and the opponent's skipped turns per 1,000 not risen with the arm (tools/hold_read.py --min-lead 1.0 --max-skips 60, tools/host_level.py). A gain that fails the skip limit or the lead is printed as no, never HOLD. A no-gain arm passes both controls 0.06% of the time, so over at most 15 tests the expected false holders are 0.01.
+# Default rule over the group, fixed here (read from stage 1, a default is then built on its own PR and rechecked on the next card): ALL of (a) the 112-robot pooled low end above zero against master and against the A/A copy; (b) the 16 controls pooled mean lead of -1.0 or better; (c) at most 5 of the 112 robots flagged LOSES (3.0 behind both) and none behind both by 8.0 or more; (d) cf's skips a battle under both controls' plus 5 on every stage-2 robot. A robot flagged LOSES is a per-robot opt-out to reread on 12 fresh seeds before any line, and the average does not excuse it: robots such as TimXJ (-14 with the crossing shield alone on cloud) are counted by (c), not hidden by (a).
+# Hours are held by the cut at stage 2; the cloud lock of the three direct robots (12 seeds a robot so far) is not part of this card.
+# Size: 248 live-match + 2,016 stage 1 + up to 1,080 stage 2 = up to 3,344 battles; at the 650 to 1,260 an hour of the cards before it that is 2.7 to 5.1 hours, and the cut is at stage 2 (at most 15 robots); expect about 3.5 to 4 hours.
+# Cloud dry run (1 seed, pinned turn time): prep builds (the cf jar from plans/crossfire-lines.txt and plans/crossfire-fire.txt), stage 1 on 6 robots of the panel from 4649000 (18 of 18 battles finished), the selection step with the three direct robots (6 picked, 3 direct), stage 2 on the 3 direct robots from 4649500 (9 of 9), and the pooled, hold and host reads: no failure, skips 3 to 10 a battle on the direct robots, the plan tests pass.
+#
+# Why it should win (ledger C4): on Dark (not shield-listed) the crossing shield with shield fire held 24 fresh seeds at +8.8 (low end +6.6) over master with the shield on all 35 rounds, where the crossing shield alone dealt half the damage and scored level; on the shield-listed robots of the 28 Dec cloud screen the crossing shield alone took less damage on 9 of 10 but dealt half, and with the fire six of eight led master (Holden +12.4, RaikoNano +5.3, MirrorPM +4.3 over 6 seeds), shield fire alone losing on five. Whether that carries across the list at PC load is what this card reads.
+#
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the cf arm; the read prints each arm's skipped turns a battle on each stage-2 robot beside the limit of 60 (PASS or OVER) and the opponent's skipped turns per 1,000 by arm.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished and stage 1 has at least 5 of 6 battles in every cell.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the cf arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-cross-fire --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-cross-fire
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG=plans/crossfire-lines.txt CONFIG_SUFFIX=cx SHIELD_FIRE=plans/crossfire-fire.txt SHIELD_FIRE_SUFFIX=f1 bash ./build-ablation.sh cfglist,sfirelist && test -f bisect/hadur117.Hadur_${V}cxf1.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-cross-fire.txt && ./fetch-opponents.sh --set panel-cross-fire-direct.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24330 --arms plans/livematch.arms --out ${W}-livematch --label pc-cross-fire-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-cross-fire-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-cross-fire.txt --seeds 6 --seed-base 4650000 --arms plans/pc-cross-fire.arms --out ${W}-screen --label pc-cross-fire-screen --shuffle-jobs
+  after: livematch
+  watch: field=112
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms cf
+  stop: stall 30m
+
+select | python3 tools/stage_select.py ${W}-screen/arms.tsv --panel panel-cross-fire.txt --direct panel-cross-fire-direct.txt --control c --arm cf --seeds 6 --min-lead 2.0 --min-wins 5 --all-lead 1.0 --max 12 --out-set ${W}/stage2.txt --out-tsv ${OUT}/pc-cross-fire-stage1.tsv; test -s ${W}/stage2.txt
+  after: screen
+
+scan | N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt) && { [ "$N" -eq 0 ] || ./bench-top20.sh ${C} ${P} --set ${W}/stage2.txt --seeds 24 --seed-base 4660000 --arms plans/pc-cross-fire.arms --out ${W}-scan --label pc-cross-fire --shuffle-jobs; }
+  after: select
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms cf
+  stop: stall 30m
+
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 5) exit 1}; exit !(o && p && c == 336)}' ${W}-screen/arms.tsv && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-cross-fire-stage1-arms.tsv.gz && python3 tools/pooled_read.py ${W}-screen/arms.tsv --arm cf --control c --copy aa --min-pairs 5 --lose 3.0 --out ${OUT}/pc-cross-fire-pooled-cf.md  && awk -F"\t" 'NR==FNR{k[$1]=1; next} FNR==1{for (i=1;i<=NF;i++) if ($i=="opponent") p=i; print; next} (($p) in k)' panel-cross-fire-controls.txt ${W}-screen/arms.tsv > ${W}/controls.tsv && python3 tools/pooled_read.py ${W}/controls.tsv --arm cf --control c --copy aa --min-pairs 5 --lose 3.0 --out ${OUT}/pc-cross-fire-controls-cf.md && N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2.txt) && if [ "$N" -eq 0 ]; then echo "no robot went to stage 2" > ${OUT}/pc-cross-fire-hold.md; echo "no stage 2" > ${OUT}/pc-cross-fire-host.md; : | gzip -c > ${OUT}/pc-cross-fire-arms.tsv.gz; echo "no stage 2" > ${OUT}/pc-cross-fire-skips.txt; else awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-cross-fire-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --all-arms --conf 0.95 --min-lead 1.0 --max-skips 60 --out ${OUT}/pc-cross-fire-hold.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-cross-fire-skips.txt && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-cross-fire-host.md || test $? -eq 2); fi
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-cross-fire-results "The crossing shield with shield fire across the shield-listed robots: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-cross-fire-livematch.md ${OUT}/pc-cross-fire-pooled-cf.md ${OUT}/pc-cross-fire-controls-cf.md ${OUT}/pc-cross-fire-stage1.tsv ${OUT}/pc-cross-fire-stage1-arms.tsv.gz ${OUT}/pc-cross-fire-hold.md ${OUT}/pc-cross-fire-arms.tsv.gz ${OUT}/pc-cross-fire-skips.txt ${OUT}/pc-cross-fire-host.md
+  after: read

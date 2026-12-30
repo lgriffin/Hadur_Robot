@@ -1,0 +1,3 @@
+# lines2 12-seed check: PointInLineRRAL, Krazy (name | role | jar)
+sheldor.micro.PointInLineRRAL 1.0 | lines2 | sheldor.micro.PointInLineRRAL_1.0.jar
+dft.Krazy 1.5 | lines2 | dft.Krazy_1.5.jar

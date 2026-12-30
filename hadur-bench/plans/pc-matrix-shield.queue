@@ -1,0 +1,45 @@
+# pc-matrix-shield (BENCH-601): the shield switches crossed in full on 24 shield-listed robots: cap on shield shot power, late-shot exit, missed-shot exit
+# Arms (plans/matrix/shield-r3.arms): c master, aa its A/A copy, seven cells s1..s7 of the full 2^3 over cap (shd.cap=0.1), late-shot exit (shd.late-exit=5,shd.late-by=14) and missed-shot exit (shd.miss-exit=3).
+# Panel: panel-matrix-shield.txt (24 shield-listed robots, 16 of them with a crossing shield so the late-shot exit can act; the cap and missed-shot exit act on all 24), 8 seeds from 4520000, 35 rounds, no truth logs: 24 x 9 x 8 = 1,728 battles, plus 248 live-match battles, at 12 at a time: allow about 4 hours.
+#
+# Why it should win (the PC card rule of 2026-11-03): the three exits were each screened alone on one or two robots (ledger C4: the 0.1 cap on two stand-still shielders pooled -1.0; late-shot exit banked on one robot only; missed-shot exit on two). A cap that spends 0.1 per intercept changes how long a shield can hold, which is what an exit trades against; this is the first run that crosses them and the first on a stratified shield panel.
+#   - Reading: tools/matrix.py read gives each cell v master and v its A/A copy with a 90% low end, then aliased contrasts per factor and pair. A cell leads when its low end is above zero v both; a lead is then run alone.
+#   - Master is unchanged elsewhere; every cell is a config line or a switch that is off on master.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 or no battle in 45 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-matrix-shield --fresh
+#
+set V = 3.27.3
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-matrix-shield
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "SHD_CAP" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && bash plans/matrix/shield-r3.build.sh && for a in aa s1 s2 s3 s4 s5 s6 s7; do ls bisect/hadur117.Hadur_${V}*$a.jar > /dev/null || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-matrix-shield.txt && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-matrix-shield-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-matrix-shield-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-matrix-shield.txt --seeds 8 --seed-base 4520000 --arms plans/matrix/shield-r3.arms --out ${W}-scan --label pc-matrix-shield --shuffle-jobs
+  after: livematch
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24
+  stop: stall 45m
+
+read | mkdir -p ${W} && python3 tools/matrix.py read ${W}-scan/arms.tsv --factors plans/matrix/shield-r3.json --lines plans/matrix/shield-r3 > ${OUT}/pc-matrix-shield-read.txt && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --out ${OUT}/pc-matrix-shield-multiarm.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-matrix-shield-results "the shield switches crossed in full on 24 shield-listed robots: cap on shield shot power, late-shot exit, missed-shot exit" ${OUT}/pc-matrix-shield-livematch.md ${OUT}/pc-matrix-shield-read.txt ${OUT}/pc-matrix-shield-multiarm.md
+  after: read

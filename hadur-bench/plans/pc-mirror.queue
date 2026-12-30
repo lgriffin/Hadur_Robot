@@ -32,11 +32,11 @@
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a
 # battle over Hadur's (c and aa) last 200 battles, or no battle in 30 minutes. The rivals' jars skip 140 to 180 turns
 # a battle by design (issue #657: the first run's all-arms skips rule halted the pilot at 784 battles), so the skips
-# rule watches Hadur's arms only; every battle fought is kept and a rerun resumes. ALERT opens an issue for Leigh on any stop.
+# rule watches Hadur's arms only; every battle fought is kept and a rerun resumes. ALERT opens an issue for the owner on any stop.
 # Nullstride has no archive jar: prep copies it from the RoboRumble client's robots directory when it is there and
 # adds the ns arm; without it the mirror runs c, aa, bb and sg.
 
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant 1488498 --child-heap 2G
 set W = work/mirror

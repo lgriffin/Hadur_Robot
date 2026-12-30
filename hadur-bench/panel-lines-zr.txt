@@ -1,0 +1,3 @@
+# BENCH-613 pc-lines-zr: the robots of the card, in fetch-opponents set form (name | role | jar).
+conscience.Electron 1.3g | lineszr | conscience.Electron_1.3g.jar
+omens.CannonfodderMicro 1.4 | lineszr | omens.CannonfodderMicro_1.4.jar

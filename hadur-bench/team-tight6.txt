@@ -1,0 +1,6 @@
+rz.GlowingHawks 0.2 | team-8 | rz.GlowingHawks_0.2.jar
+kid.team.OmegaSquad .0.2 | team-12 | kid.team.OmegaSquad_.0.2.jar
+tmnr.TMNR 1.01 | team-14 | tmnr.TMNR_1.01.jar
+Krabb.sliNk.SlartibartfassTeam 0.5 | team-16 | Krabb.sliNk.SlartibartfassTeam_0.5.jar
+bvh.team.Valkiries 1.0 | team-17 | bvh.team.Valkiries_1.0.jar
+apvteam.MambaTeam 0.7.5 | team-20 | apvteam.MambaTeam_0.7.5.jar

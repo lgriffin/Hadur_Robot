@@ -1,0 +1,12 @@
+{
+  "version": "3.27.3",
+  "comment": "Three shield switches crossed in full (2^3, seven cells and the control): C cap on shield shot power, L late-shot exit, M missed-shot exit.",
+  "factors": {
+    "C": {"line": "shd.cap=0.1", "note": "no shield shot above 0.1 power"},
+    "L": {"line": "shd.late-exit=5,shd.late-by=14", "note": "crossing shield leaves after 5 late enemy shots"},
+    "M": {"line": "shd.miss-exit=3", "note": "shield leaves after 3 hits from bullets it missed"}
+  },
+  "cells": {
+    "s1": ["C"], "s2": ["L"], "s3": ["M"], "s4": ["C", "L"], "s5": ["C", "M"], "s6": ["L", "M"], "s7": ["C", "L", "M"]
+  }
+}

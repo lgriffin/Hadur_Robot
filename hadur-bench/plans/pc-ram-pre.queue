@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C5): the plain chargers fire on the first tick their gun is cool and aim from our velocity on that tick, so the next shot is known 14 to 16 ticks ahead. On 6 cloud seeds of master's truth logs against these nine (13,292 shots fired under 100 px) our nearest turn sits one tick AFTER the shot shows for 46% of shots and at two or three ticks for under 1%: master turns on seeing the shot. In a test with simple dodge robots against the real charger jars (490 rounds a rule, one escape shape, only the swerve tick changed) the hit rate at 60 to 100 px fell from 41% (on seeing the shot) to 15% (one tick before the gun is cool), under 60 px from 79% to 62%, their damage a round from 49.6 to 37.3, our share from 70.7 to 74.4; the ledger has master hit 78% / 33% there and BeepBoop 56% / 19%. Gate: hit rate under 60 px at 68% or less (from 78%) with the share low end above 0 v c and v aa.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with RAM-28 merged):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-ram-pre --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-ram-pre

@@ -1,0 +1,52 @@
+# pc-late-exit-cg (BENCH-630): SHIELD-55 late exit (shd.late-exit=5,shd.late-by=14) laid over Cigaret 1.31's banked lines, three arms, 24 seeds a leg.
+# Arms (plans/pc-late-exit-cg.arms): c master 3.27.3, aa its A/A copy, le = the line of plans/lateexitcg-le-lines.txt (`shd.late-exit=5,shd.late-by=14`, laid over master's own lines on Cigaret 1.31).
+# Panel: panel-late-exit-cg.txt (1 robot), 35 rounds, no truth logs, two legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4552000) and the live constant (from 4553000): 2 x 1 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 45 minutes.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C9 and C4): at half the live turn time Cigaret 1.31 skips 630 to 840 of its own turns a battle, its shots come late and the shield misses them: this machine read master at 73.2 there against 95.9 at the live turn time (pc-shield-live), and the live board has it at 78.3. The late exit counts the late shots and leaves the shield for the battle; it is banked on CigaretBH (pc-late-exit-bh) and was read on Cigaret 1.31 only at the normal constant, where it seldom fires. Cloud, one battle at a time, 28 Dec: half turn time, 6 seeds from 4535601, 77.4 v master 58.7, +18.7 (low end +15.9); then 12 fresh seeds from 4536201: 78.3 v master 59.2 and its A/A copy 57.7, +19.2 (low +16.3) / +20.7 (low +18.3), with the opponent skipping 30 of its turns per 1,000 against 23 under master, which is why the gain counts only once this machine reads it; normal constant, 6 seeds from 4535901, 96.8 v master 95.7 and its A/A copy 95.0, +1.1 (low -0.2) / +1.9 (low +0.5).
+#
+# Pass rule, fixed before any PC battle: (1) the collapse shows on this machine: master's mean share on the half leg is at least 10 points under its live-leg mean (pc-late-exit-cg-levels.txt); (2) on the half leg the line beats c and aa with the 95% low end above 0 on both; (3) on the live leg the line is not below c or aa with the whole 95% interval under 0. The intervals are those of the hold tables (pc-late-exit-cg-half-hold.md, pc-late-exit-cg-live-hold.md: mean and 95% low end of the paired per-seed differences against c and against aa; the high end is the mean plus the same distance). If (1) fails the card says only that this machine does not reproduce the tight clock, and nothing is banked.
+# Count rule: the read stops, and no results PR opens, unless each of the 3 arm cells of each leg has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8 or no battle in 30 minutes; skipped turns are the variable on the half leg, so no leg has a skips rule. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without this line yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-late-exit-cg --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
+set W = work/pc-late-exit-cg
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q 'shd.late-exit=5,shd.late-by=14 cx.mini.Cigaret 1.31' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in le; do CONFIG=plans/lateexitcg-$a-lines.txt CONFIG_SUFFIX=q$a bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}q$a.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-late-exit-cg.txt
+
+livematch | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-late-exit-cg-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-late-exit-cg-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+half | ./bench-top20.sh ${C} --cpu-constant 1636206 ${P} --set panel-late-exit-cg.txt --seeds 24 --seed-base 4552000 --arms plans/pc-late-exit-cg.arms --out ${W}-half --label pc-late-exit-cg-half --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+live | ./bench-top20.sh ${C} --cpu-constant live ${P} --set panel-late-exit-cg.txt --seeds 24 --seed-base 4553000 --arms plans/pc-late-exit-cg.arms --out ${W}-live --label pc-late-exit-cg-live --shuffle-jobs
+  after: half
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | mkdir -p ${W} && rm -f ${OUT}/pc-late-exit-cg-levels.txt && for g in half live; do awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 3)}' ${W}-$g/arms.tsv || exit 1; gzip -c ${W}-$g/arms.tsv > ${OUT}/pc-late-exit-cg-$g-arms.tsv.gz || exit 1; python3 ../data/tools/multiarm.py ${W}-$g/arms.tsv --require-aa --battle-sd 12 --out ${OUT}/pc-late-exit-cg-$g-multiarm.md || exit 1; awk -F"\t" -v g=$g 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i; if ($i=="score_share") s=i; if ($i=="skippedTurns") k=i}; next} $o=="true"{n[$1 " v " $p]++; t[$1 " v " $p]+=$s; z[$1 " v " $p]+=$k} END{for (a in n) printf "%s leg, %s: share %.2f, skips %.1f a battle, %d battles\n", g, a, 100*t[a]/n[a], z[a]/n[a], n[a]}' ${W}-$g/arms.tsv > ${W}/levels-$g.txt || exit 1; test -s ${W}/levels-$g.txt || exit 1; sort ${W}/levels-$g.txt >> ${OUT}/pc-late-exit-cg-levels.txt || exit 1; python3 tools/hold_read.py ${W}-$g/arms.tsv --arm le --control c --copy aa --out ${OUT}/pc-late-exit-cg-$g-hold.md || exit 1; for a in le; do python3 tools/per_robot.py ${W}-$g/arms.tsv --arms $a --out ${OUT}/pc-late-exit-cg-$g-per-robot-$a.md --out-tsv ${OUT}/pc-late-exit-cg-$g-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-$g/arms.tsv > ${W}/arms-$g-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$g-$a-$k.tsv --arms $a --out ${OUT}/pc-late-exit-cg-$g-per-robot-$a-$k.md --out-tsv ${OUT}/pc-late-exit-cg-$g-per-robot-$a-$k.tsv || exit 1; done; done; done
+  after: live
+
+pr | bash tools/open_results_pr.sh claude/pc-late-exit-cg-results "Late exit on Cigaret 1.31 at half the live turn time and the live one, v master and its A/A copy" ${OUT}/pc-late-exit-cg-livematch.md ${OUT}/pc-late-exit-cg-levels.txt ${OUT}/pc-late-exit-cg-half-hold.md ${OUT}/pc-late-exit-cg-live-hold.md ${OUT}/pc-late-exit-cg-half-multiarm.md ${OUT}/pc-late-exit-cg-half-per-robot-le.md ${OUT}/pc-late-exit-cg-half-per-robot-le-vc.tsv ${OUT}/pc-late-exit-cg-half-per-robot-le-vaa.tsv ${OUT}/pc-late-exit-cg-half-arms.tsv.gz ${OUT}/pc-late-exit-cg-live-multiarm.md ${OUT}/pc-late-exit-cg-live-per-robot-le.md ${OUT}/pc-late-exit-cg-live-per-robot-le-vc.tsv ${OUT}/pc-late-exit-cg-live-per-robot-le-vaa.tsv ${OUT}/pc-late-exit-cg-live-arms.tsv.gz
+  after: read

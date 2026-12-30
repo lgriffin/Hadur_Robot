@@ -1,0 +1,10 @@
+# rm: matrix cells on master 3.27.3. c master, aa its A/A copy. R race start, O ported aim off, D distance pin 380, X cover line.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+ma | hadur117.Hadur 3.27.3rgma | bisect/hadur117.Hadur_3.27.3rgma.jar
+mb | hadur117.Hadur 3.27.3mb | bisect/hadur117.Hadur_3.27.3mb.jar
+mc | hadur117.Hadur 3.27.3rgmc | bisect/hadur117.Hadur_3.27.3rgmc.jar
+md | hadur117.Hadur 3.27.3md | bisect/hadur117.Hadur_3.27.3md.jar
+me | hadur117.Hadur 3.27.3rgme | bisect/hadur117.Hadur_3.27.3rgme.jar
+mf | hadur117.Hadur 3.27.3mf | bisect/hadur117.Hadur_3.27.3mf.jar
+mg | hadur117.Hadur 3.27.3rgmg | bisect/hadur117.Hadur_3.27.3rgmg.jar

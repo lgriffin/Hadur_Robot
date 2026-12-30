@@ -46,6 +46,28 @@ public class FieldGun {
     public static final long MAX_AGE = 8;
     static final double ISOLATED_RANGE = 350;
     static final double FINISHER_BOOST = 2.0;
+    /**
+     * MGUN-32: off a team, an opponent's solutions weigh the damage of the power it would be shot
+     * at times the square root of 100/distance ({@link #damageWeight}), in place of
+     * {@link #weight}'s 1/distance, energy lean and boosts. Off on master; with MGUN-31 on it
+     * gained +0.63 +- 0.18 APS over 184 census pairs (docs/findings-ledger.md).
+     */
+    public static final boolean DAMAGE_TARGETS = true;
+    /** MGUN-32 as this gun plays it: {@link #DAMAGE_TARGETS}, or MGUN-1's weights where a test sets it off. */
+    private boolean damageTargets = DAMAGE_TARGETS;
+    /**
+     * MGUN-34: off a team, a solution whose played-forward path left the field before the bullet
+     * reached it gets no weight, while at least one of that opponent's solutions stayed inside;
+     * otherwise every path is clamped to the walls as before. On since the pc-melee-fast card.
+     */
+    public static final boolean WALL_PATHS = true;
+    /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
+    private boolean leftField;
+
+    /** MGUN-34: whether the last {@link #playForward} path left the field before the bullet met it. */
+    boolean leftField() {
+        return leftField;
+    }
     static final double ISOLATED_BOOST = 1.3;
     static final double SHOOTER_BOOST = 1.5;
     static final long SHOOTER_WINDOW = 200;
@@ -127,6 +149,13 @@ public class FieldGun {
     }
 
     /** MGUN-6: whether Hadur has a living teammate this tick, set before any aim of the tick. */
+    /** TMODE-80: the power floor this tick (0 for none); set by the controller before {@link #aim}. */
+    private double openFloor;
+
+    public void openFloor(double floor) {
+        this.openFloor = floor;
+    }
+
     public void onTeam(boolean onTeam) {
         this.onTeam = onTeam;
     }
@@ -143,10 +172,15 @@ public class FieldGun {
 
     /** An opponent was scanned {@code distance} from Hadur. */
     public void onScan(EnemyInfo e, double distance, long time) {
+        onScan(e, distance, time, null);
+    }
+
+    /** As above, with every other robot's last known place for MGUN-31 (null on a team). */
+    public void onScan(EnemyInfo e, double distance, long time, List<Point2D.Double> others) {
         EnemyHistory h = history(e.name);
         if (h != null) {
             h.onScan(time, e.location.x, e.location.y, e.heading, e.velocity, distance,
-                e.turnRate(), field);
+                e.turnRate(), field, others);
         }
     }
 
@@ -182,8 +216,9 @@ public class FieldGun {
             double power = MeleeEnergyPolicy.power(distance, energy, e.energy, others);
             if (power <= 0) continue;
             if (onTeam) power = MeleeEnergyPolicy.teamPower(power, energy, e.energy);
-            else power = MeleeEnergyPolicy.openingHard(
-                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others);
+            else power = MeleeEnergyPolicy.twoLeftFloor(MeleeEnergyPolicy.openingHard(
+                MeleeEnergyPolicy.crowdPower(power, distance, energy, e.energy, others), energy, e.energy, others),
+                energy, e.energy, others);
             if (!onTeam && MeleeEnergyPolicy.SMOOTH_POWER) {
                 power = MeleeEnergyPolicy.smoothPower(power, closest, energy, e.energy, strongest, others);
             }
@@ -191,7 +226,9 @@ public class FieldGun {
                 power = CONCORD_POWER;
             }
             if (power <= 0) continue;
-            double weight = weight(e, me, alive, now);
+            // TMODE-80: the opening-power floor is part of the shot, so the aim and the solutions' weights use its bullet speed.
+            if (onTeam && openFloor > 0) power = Math.min(Math.max(power, openFloor), MeleeEnergyPolicy.killPower(e.energy));
+            double weight = damageTargets && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
             EnemyHistory h = history(e.name);
             double[] attributes = h == null ? null : h.current();
             List<KdTree.Entry<float[]>> near;
@@ -209,12 +246,24 @@ public class FieldGun {
             }
             double total = 0;
             double[] w = new double[near.size()];
+            Point2D.Double[] at = new Point2D.Double[near.size()];
+            boolean wallPaths = WALL_PATHS && !onTeam;
+            boolean[] left = wallPaths ? new boolean[near.size()] : null;
+            boolean anyInside = false;
             for (int i = 0; i < near.size(); i++) {
-                w[i] = 1.0 / (0.01 + near.get(i).distance);
+                at[i] = playForward(me, e, near.get(i).value, power, now);
+                if (wallPaths) {
+                    left[i] = leftField;
+                    anyInside |= !leftField;
+                }
+            }
+            for (int i = 0; i < near.size(); i++) {
+                w[i] = wallPaths && anyInside && left[i] ? 0 : 1.0 / (0.01 + near.get(i).distance);
                 total += w[i];
             }
             for (int i = 0; i < near.size(); i++) {
-                Point2D.Double p = playForward(me, e, near.get(i).value, power, now);
+                if (w[i] == 0) continue;
+                Point2D.Double p = at[i];
                 out.add(new Solution(e.name, DiaUtils.absoluteBearing(me, p), tolerance(me, p),
                     weight * w[i] / total, power, p));
             }
@@ -222,16 +271,37 @@ public class FieldGun {
         return out;
     }
 
+    /**
+     * {@link Angles#normalRelativeAngle} with the remainder skipped when {@code d} is already
+     * inside one turn, where the remainder returns {@code d} unchanged: the same result (TIME-17).
+     */
+    static double relative(double d) {
+        if (!(Math.abs(d) < Angles.TWO_PI)) return Angles.normalRelativeAngle(d);
+        if (d >= 0) return d < Math.PI ? d : d - Angles.TWO_PI;
+        return d >= -Math.PI ? d : d + Angles.TWO_PI;
+    }
+
     /** The peak of the summed density over every solution, or null with none. */
     public Aim aim(Point2D.Double me, double energy, int others, List<EnemyInfo> alive, long now) {
         List<Solution> all = solutions(me, energy, others, alive, now);
         if (all.isEmpty()) return null;
+        // TIME-17: the angles, tolerances and weights in arrays, and the angle test without the
+        // remainder when the difference is already inside one turn; the same sums in the same order.
+        int n = all.size();
+        double[] angle = new double[n], tolerance = new double[n], weight = new double[n];
+        for (int i = 0; i < n; i++) {
+            Solution o = all.get(i);
+            angle[i] = o.angle;
+            tolerance[i] = o.tolerance;
+            weight[i] = o.weight;
+        }
         Aim best = null;
-        for (Solution s : all) {
+        for (int i = 0; i < n; i++) {
+            Solution s = all.get(i);
             double density = 0;
-            for (Solution o : all) {
-                if (Math.abs(Angles.normalRelativeAngle(s.angle - o.angle)) <= o.tolerance) {
-                    density += o.weight;
+            for (int j = 0; j < n; j++) {
+                if (Math.abs(relative(angle[i] - angle[j])) <= tolerance[j]) {
+                    density += weight[j];
                 }
             }
             if (best == null || density > best.density + 1e-12) {
@@ -262,6 +332,19 @@ public class FieldGun {
             }
         }
         return best;
+    }
+
+    /**
+     * MGUN-32: the weight of an opponent shot at {@code power} from {@code distance}: the bullet's
+     * damage times the square root of 100/distance (distance floored at 50).
+     */
+    /** MGUN-32 on or off for this gun; tests of MGUN-1's weights off a team set it off. */
+    void damageTargets(boolean on) {
+        damageTargets = on;
+    }
+
+    static double damageWeight(double power, double distance) {
+        return (4 * power + 2 * Math.max(0, power - 1)) * Math.sqrt(100.0 / Math.max(50.0, distance));
     }
 
     /**
@@ -353,11 +436,33 @@ public class FieldGun {
         // TIME-12: one offset buffer and plain coordinates; the point is built once, at the end.
         double[] o = new double[2];
         boolean moved = false;
+        leftField = false;
         double px = 0, py = 0;
+        // TIME-17: the sample times only grow, so the interpolation cursor carries from tick to
+        // tick: the same samples and arithmetic as EnemyHistory.offset, without its scan from the
+        // first sample.
+        int k = 0;
+        double pt = 0, pf = 0, ps = 0;
         for (int tick = 1; tick <= EnemyHistory.HORIZON + MAX_AGE; tick++) {
-            EnemyHistory.offset(t, elapsed + tick, o);
+            double dt = elapsed + tick;
+            while (k < t.length && !(dt <= t[k])) {
+                pt = t[k];
+                pf = t[k + 1];
+                ps = t[k + 2];
+                k += 3;
+            }
+            if (k < t.length) {
+                double nt = t[k], nf = t[k + 1], ns = t[k + 2];
+                double f = nt == pt ? 1 : (dt - pt) / (nt - pt);
+                o[0] = pf + f * (nf - pf);
+                o[1] = ps + f * (ns - ps);
+            } else {
+                o[0] = pf;
+                o[1] = ps;
+            }
             double x = e.location.x + o[0] * sin + o[1] * cos;
             double y = e.location.y + o[0] * cos - o[1] * sin;
+            if (x < 18 || x > field.width - 18 || y < 18 || y > field.height - 18) leftField = true;
             px = DiaUtils.limit(18, x, field.width - 18);
             py = DiaUtils.limit(18, y, field.height - 18);
             moved = true;

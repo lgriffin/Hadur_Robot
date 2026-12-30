@@ -1,2 +1,0 @@
-mov.ref-pow=1 jk.melee.Neuromancer 7.12
-mov.ref-pow=1 cz.libors.Ogi v1

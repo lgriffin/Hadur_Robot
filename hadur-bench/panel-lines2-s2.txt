@@ -1,0 +1,2 @@
+tobe.calypso.Calypso 4.1 | lines2s | tobe.calypso.Calypso_4.1.jar
+jab.avk.ManuelGallegus 0.6 | lines2s | jab.avk.ManuelGallegus_0.6.jar

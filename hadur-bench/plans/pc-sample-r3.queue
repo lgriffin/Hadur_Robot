@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03; ledger C6): these surfers learn where our main gun fires; in rounds 0-2 our fired angles hit as often as the gun's own next-tick angle, and from round 3 the fired angles fall behind (10% v 16-17%), so a deterministic pick is what they learn. Drawing the shot by density temperature from round 3 keeps the early aim and denies the learner a fixed target. Cloud (master without the peak-k lines): 12 seeds from 913000 +3.85 v c (low end +1.35) and +4.76 v aa (low +2.07); lock on 16 fresh seeds from 945000 +4.79 v c (low +2.62) and +3.14 v aa (low +1.39), every robot positive. This card measures it over today's master, which already plays gun.peak-k on all three; the sample replaces the peak pick from round 3.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session (needs master with GUN-35, gun.sample-t and gun.sample-from):
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-sample-r3 --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-sample-r3

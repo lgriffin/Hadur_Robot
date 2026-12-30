@@ -1,0 +1,6 @@
+# pc-inc-lift (BENCH-637) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
+# l3: master with the cap lifted at a 30-point energy lead; l2: at a 20-point lead (plans/inc-lift-l30.cfg, inc-lift-l20.cfg), laid over the shipped line.
+c | hadur117.Hadur 3.27.3mc | bisect/hadur117.Hadur_3.27.3mc.jar
+aa | hadur117.Hadur 3.27.3ma | bisect/hadur117.Hadur_3.27.3ma.jar
+l3 | hadur117.Hadur 3.27.3l3 | bisect/hadur117.Hadur_3.27.3l3.jar
+l2 | hadur117.Hadur 3.27.3l2 | bisect/hadur117.Hadur_3.27.3l2.jar

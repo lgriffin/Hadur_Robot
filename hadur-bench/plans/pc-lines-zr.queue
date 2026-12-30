@@ -1,0 +1,47 @@
+# pc-lines-zr (BENCH-613): the shot-dodge planner (DODGE-4 to DODGE-6) on two older robots with simple guns, three arms, 24 seeds.
+# Arms (plans/pc-lines-zr.arms): c master 3.27.3, aa its A/A copy, ln = master with the planner entries of plans/lineszr-ln-lines.txt (`-1 name`: the expert is learned in the battle).
+# Panel: panel-lines-zr.txt (2 robots), 24 seeds from 4450000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
+# Cloud dry run of the scan step (1 seed, 4449000, pinned turn time): 6 of 6 battles finished, no failure, skips 0 to 2.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C7): on 41 older robots that another robot beats while taking almost no damage, the planner and the simple-aim dodge were screened v master (2 seeds from 4442001, turn time pinned at 3272413; level as a group). Ten leaders went to a 12-seed lock beside master and its A/A copy (from 4443001), four of them to 12 more fresh seeds (from 4444001). The planner holds on both runs, v master / v its copy with the 95% low end: Electron 1.3g +2.05 (+0.86) / +1.61 (+0.96), then +1.86 (+1.10) / +2.41 (+1.31); CannonfodderMicro 1.4 +1.68 (+0.34) / +1.02 (+0.59), then +0.79 (+0.36) / +1.68 (+1.05). Skips 1 to 3 a battle.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR. A line is banked only if it holds v c and v aa with skips under 60.
+# Count rule: the read stops, and no results PR opens, unless each of the 6 arm and robot cells has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zr --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zr
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && ! grep -q -e '-1 conscience.Electron' ../hadur-robot/src/main/java/hadur117/ShieldTableData.java  && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && for a in ln; do SHOT_DODGE_PLAN=plans/lineszr-$a-lines.txt bash ./build-ablation.sh sdplanlist || exit 1; test -f bisect/hadur117.Hadur_${V}sp2.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zr.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 22900 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zr-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zr-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zr.txt --seeds 24 --seed-base 4450000 --arms plans/pc-lines-zr.arms --out ${W}-scan --label pc-lines-zr --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 6)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zr-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zr-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zr-skips.txt && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zr-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zr-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zr-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zr-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zr-results "Shot-dodge planner on two older robots, v master and its A/A copy" ${OUT}/pc-lines-zr-livematch.md ${OUT}/pc-lines-zr-multiarm.md ${OUT}/pc-lines-zr-per-robot-ln.md ${OUT}/pc-lines-zr-per-robot-ln-vc.tsv ${OUT}/pc-lines-zr-per-robot-ln-vaa.tsv ${OUT}/pc-lines-zr-arms.tsv.gz ${OUT}/pc-lines-zr-skips.txt
+  after: read

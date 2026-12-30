@@ -14,13 +14,13 @@
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 or no battle in 30 minutes. The live-match step stops the card if the PC no longer
-# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for Leigh on any stop.
+# scores us and BeepBoop as live does (tools/live_match.py exit 3). ALERT opens an issue for the owner on any stop.
 # Start it once the PC is free:
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-locks52 --fresh
 # 124 live-match battles and 16 robots x 2 arms x 48 = 1536 lock battles, plus four robots on kb (192): 124 + 1536 + 192 = 1852. Allow 4 hours.
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-locks52

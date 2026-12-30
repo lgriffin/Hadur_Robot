@@ -1,0 +1,23 @@
+# wompi.Wallaby 5.1 in melee (C): hadur117.Hadur 3.26
+
+35 rounds per battle, 6 battles, 1000x1000.
+
+robocode.cpu.constant=3747372. Host: Intel(R) Xeon(R) Processor @ 2.10GHz, 4 logical cores, Linux 6.18.44-fc-v3140, no other Robocode JVMs running, parallel 2. Battle JVM flags: -XX:ActiveProcessorCount=2 -Xmx2G.
+
+## Battles
+
+| Seed | Hadur place | Hadur score | wompi.Wallaby 5.1 score | Pairwise share | Skipped turns | Rounds as a duel with it | Hadur won those |
+|---|---|---|---|---|---|---|---|
+| 1 | 4 | 10688 | 7165 | 59.9% | 18 | 0 | 0 |
+| 2 | 4 | 10994 | 7760 | 58.6% | 18 | 0 | 0 |
+| 3 | 3 | 11886 | 8489 | 58.3% | 18 | 0 | 0 |
+| 4 | 3 | 12193 | 8037 | 60.3% | 8 | 2 | 1 |
+| 5 | 1 | 12101 | 5640 | 68.2% | 23 | 1 | 1 |
+| 6 | 6 | 9924 | 7641 | 56.5% | 17 | 1 | 0 |
+
+Mean pairwise share 60.3% ± 4.3.
+
+Skipped turns: 102 over 6 battles (17.0 per battle, most in one battle 23). Issue #102 trusts a parallel run when the mean stays near the sequential run's.
+
+Duress ticks: 0 over 6 battles (0.0 per battle, most in one battle 0).
+

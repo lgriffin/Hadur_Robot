@@ -1,0 +1,48 @@
+# pc-lines-zx (BENCH-638): the old-line audit. 49 robots whose config lines were banked before 24 Dec and have never been read against "line removed" on 3.27.3; three arms, 24 seeds.
+# Arms (plans/pc-lines-zx.arms): c master 3.27.3, aa its A/A copy, rm = master with every config line of these robots removed (plans/lineszx-drop.txt; ShieldTableData.configs() only, so a shield-list, stop-and-go or other table entry of the robot stays).
+# Robots: of the 279 lined robots with a bench level and a live LiteRumble score, the 51 whose live score sits one standard error or more below that bench level (live battles are 1 to 4 a robot, so this is a pick list, not evidence); Cigaret and Recrimpo are left out (already read by their own cards). The other pre-24-Dec lined robots have no usable gap read and are not on this card.
+# Robots with more than one line or switch (the whole line is removed in rm; split a hit afterwards): axeBots.HataMoto 3.09 (mov.ref=1 + mov.ref=1,mov.ref-aim=1); barontrozo.BaronTrozo 1.7.6 (mov.stop-go=2,mov.stop-go-adapt=1); davidalves.net.DuelistMicro 1.22 (shd.cross=1 + shd.fire-late=2); krzysiek.robbo2.Robbo 1.0.0 (mov.dist=260 + mov.ref=1,mov.ref-aim=1); pez.mako.Mako 1.5 (mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25); sheldor.mini.Foilist 1.3.1 (gun.pass=1 + mov.ref=1,mov.ref-aim=1); synnalagma.test.MiniNeural 1.1 (mov.faim=8,mov.faim-key=2); tw.Exterminator 1.0 (mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25 + shd.heavy-first=1); ultra.Defender 1.2 (mov.rev-prior=8 + mov.ref=1,mov.ref-aim=1).
+# Panel: panel-lines-zx.txt (49 robots), 24 seeds from 4910000, 35 rounds, no truth logs: 49 x 3 x 24 = 3528 battles, plus 248 live-match battles; allow about 1.5 hours.
+# Bar to REMOVE a line, as strict as to add one (same hold_read): a line comes off a robot only when the 99% low end of rm minus c is above zero AND the 99% low end of rm minus the A/A copy is above zero, with a mean lead of 1.0 or more (pc-lines-zx-hold99.md), skips under 60 a battle. Over 49 robots at once, the 95% table (pc-lines-zx-hold.md) is printed for reference and removes nothing. A line that reads level is kept.
+# Why it might win (ledger C8): many of these lines were banked on 4 to 12 cloud seeds before the 3.27.3 pinning and PC rules; a stale line shows as a robot that scores below its bench level on LiteRumble. A robot where rm falls well below c confirms its line.
+#
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the line arm; the read also prints each arm's skipped turns a battle on each robot over all its finished battles beside the limit of 60 (PASS or OVER) into the results PR.
+# Count rule: the read stops, and no results PR opens, unless each of the 147 arm and robot cells has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-zx --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-zx
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && CONFIG_DROP=plans/lineszx-drop.txt CONFIG_SUFFIX=zx bash ./build-ablation.sh cfgdrop && test -f bisect/hadur117.Hadur_${V}zx.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-zx.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24360 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-zx-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-zx-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-zx.txt --seeds 24 --seed-base 4910000 --arms plans/pc-lines-zx.arms --out ${W}-scan --label pc-lines-zx --shuffle-jobs
+  after: livematch
+  watch: field=49
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms rm
+  stop: stall 30m
+
+read | mkdir -p ${W} && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == 147)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-zx-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-lines-zx-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-zx-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm rm --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zx-hold.md && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm rm --control c --copy aa --max-skips 60 --conf 0.99 --min-lead 1.0 --out ${OUT}/pc-lines-zx-hold99.md && for a in rm; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-lines-zx-per-robot-$a.md --out-tsv ${OUT}/pc-lines-zx-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-lines-zx-per-robot-$a-$k.md --out-tsv ${OUT}/pc-lines-zx-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-zx-results "The old-line audit: master v its A/A copy v the config lines of 49 robots removed" ${OUT}/pc-lines-zx-livematch.md ${OUT}/pc-lines-zx-hold.md ${OUT}/pc-lines-zx-hold99.md ${OUT}/pc-lines-zx-multiarm.md ${OUT}/pc-lines-zx-per-robot-rm.md ${OUT}/pc-lines-zx-per-robot-rm-vc.tsv ${OUT}/pc-lines-zx-per-robot-rm-vaa.tsv ${OUT}/pc-lines-zx-arms.tsv.gz ${OUT}/pc-lines-zx-skips.txt
+  after: read

@@ -5,7 +5,7 @@
 # Why it should win (the PC card rule of 2026-11-03): pc-fire-late (PR 2133, 320 shield-listed robots, 6 PC seeds) was -0.29 field-wide but led on four robots, and the rule fires on the shield's late-shot cadence only where the enemy's gun cools off-beat. Cloud, fresh seeds, live constant: Yuugao +5.52 (low +3.00) v master, +5.35 (+2.70) v A/A, dealt 27 to 667 a battle and taken 274 to 225 (12 seeds from 2197000); DuelistMicro +6.13 (+4.96) / +5.81 (+4.69) (12 seeds from 2173000). PC screen at 6 seeds: Yuugao +3.6/+3.6, DuelistMicro +4.6/+3.2. PointInLineRRAL and Mako did not hold on the cloud and are not here. A line ships only on this card's own read: master and its A/A copy, low end above zero.
 #
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
-# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for Leigh on any stop.
+# turns a battle over the last 24 or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
 # Steps for the PC session:
@@ -13,7 +13,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-fire-late2 --fresh
 #
-set V = 3.27
+set V = 3.27.3
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-fire-late2

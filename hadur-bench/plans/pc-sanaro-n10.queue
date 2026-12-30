@@ -25,7 +25,7 @@
 # - 40+ skipped turns a battle over the last 100 (the PR #331 build-up).
 # A halt at worst leaves the rest of that step and the steps after it unrun: at most 4,300 battles,
 # about 4 h 10 min. There is no early finish on score. A census step is one robot, so there is no
-# arm to compare against before the read. ALERT opens an issue for Leigh on a stop.
+# arm to compare against before the read. ALERT opens an issue for the owner on a stop.
 
 set MVN = mvn -q -Drobocode.version=1.11.1 compile exec:java
 set OUT = ../docs/bench/local

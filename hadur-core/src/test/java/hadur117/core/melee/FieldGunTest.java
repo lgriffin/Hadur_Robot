@@ -119,6 +119,7 @@ class FieldGunTest {
     @Tag("MGUN-7")
     @DisplayName("MGUN-7: off a team an opponent with history gets twenty-four solutions, sharing its weight")
     void twelveLearnedSolutionsOffATeam() {
+        gun.damageTargets(false); // MGUN-1's weights, which MGUN-32 replaces off a team
         for (long t = 0; t <= 200; t++) scanned("a", 500, 800, 100, Math.PI / 2, 8, t);
         List<FieldGun.Solution> s = gun.solutions(me, 100, 5, tracker.alive(), 200);
         assertEquals(24, FieldGun.MELEE_K);
@@ -177,6 +178,7 @@ class FieldGunTest {
     @Tag("MGUN-2")
     @DisplayName("MGUN-2: a finisher's weight doubles and it gets the power that kills it")
     void finisherWeight() {
+        gun.damageTargets(false); // MGUN-2's doubling, which MGUN-32 replaces off a team
         EnemyInfo weak = scanned("weak", 500, 800, 16, 0, 0, 1);
         EnemyInfo other = scanned("other", 500, 200, 100, 0, 0, 1);
         EnemyInfo far = scanned("far", 900, 900, 100, 0, 0, 1);

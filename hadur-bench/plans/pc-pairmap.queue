@@ -1,0 +1,47 @@
+# 1v1, PC card pc-pairmap: one master run over the robots that carry the reference pair and have room to gain, kept per battle and per round, so three add-ons can be screened on the type each one wins on.
+# Cause: three add-ons over the pair were found one robot at a time, each on a type of robot: the ported power where the energy race loses 9% of rounds or more, the hand-back where the pair is good or bad by battle (DumDum 1.8 and 1.9),
+#   the starting set where the first five rounds lose outright (PokerFace). Nobody has looked for the rest of each type, because the per-battle and per-round records of the pair robots were never kept in one place.
+# What it is: master only (no lever, no A/A arm), 146 robots with a shipped pair line and a live score under 92 (not NeuroVortex, not DumDum), 8 fresh seeds each, 35 rounds, the live turn time.
+# Results: tools/pairmap_rank.py prints three rankings, with cut-offs fixed here before any battle runs (they are also in the tool's header and test):
+#   energy: rounds lost 9.0% or more of rounds;
+#   spread: battle-to-battle share sd 8.0 or more, gap between the lower and upper half of the battles 12.0 or more, and gap / within-half spread 4.0 or more;
+#   start: win rate in rounds 0 to 4 under 60% and the rate in later rounds at least 12 points higher.
+#   A robot is ranked from 6 counted battles (result ok, at most 70 skipped turns). The report also keeps skips ours and theirs a battle (BENCH-612), a per-battle and a per-robot table.
+# Why it should win (the PC card rule of 2026-11-03): this card does not bank a lever; it supplies the list the lines boxes run each add-on on, on fresh seeds. Per-opponent tailoring is unchanged: nothing is built, every robot plays as master.
+#   Cause: ported power +2.26 on the 5 of 52 pair robots that lose 9% or more of rounds against +0.24 on the rest; hand-back +12 to +15 on DumDum 1.8 and 1.9, level or worse on 8 learners with a steady pair; starting set +4.9 to +9.8 on PokerFace, 0 to +2.5 on four robots whose first rounds are not weak.
+#   Cloud lead: none needed; the bench result on the live-match check decides whether the run counts.
+# Stop rules (docs/bench/watch.md): halt on 60 failed battles of 1168, 60+ skipped turns a battle over the last 24, or no battle in 30 minutes. The dead-arm rule needs a multi-arm step, so it is omitted.
+# Baseline: prep builds the robot jar in a separate worktree of the pinned commit BASE, not from the master of the day, so a line banked later cannot move the run. The panel, the ranking tool and the queue come from the checked-out master (they are not in BASE).
+# Start it once the PC is free (PowerShell):
+#   cd hadur-bench; git checkout master; git pull
+#   .\queue.ps1 run pc-pairmap --fresh
+# 124 live-match battles and 146 robots x 8 seeds = 1168 battles. Allow 3 hours (about 430 battles an hour at 16 in parallel, as pc-dd19 ran).
+set V = 3.27.3
+set BASE = d63bae3cc91365120f1c34060c01012b25167be4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-pairmap
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | (git cat-file -e ${BASE}^{commit} 2>/dev/null || git fetch -q origin ${BASE}) && mkdir -p bisect work && (git worktree remove --force work/pm-base 2>/dev/null; git worktree prune; git worktree add --detach work/pm-base ${BASE}) && (cd work/pm-base && mvn -q -DskipTests package) && cp work/pm-base/hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && cp bisect/hadur117.Hadur_${V}.jar bisect/plain-pm.jar && ./fetch-opponents.sh --set panel-pairmap.txt && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 22000 --arms plans/livematch.arms --out ${W}-livematch --label pc-pairmap-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-pairmap-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+map | ./bench-top20.sh ${C} ${P} --robot-jar bisect/plain-pm.jar --robot "hadur117.Hadur ${V}" --set panel-pairmap.txt --seeds 8 --seed-base 4600000 --out ${W}-map --label pc-pairmap --shuffle-jobs
+  after: livematch
+  watch: field=1217
+  stop: fails 60
+  stop: skips 60 over 24
+  stop: stall 30m
+
+rank | python3 tools/pairmap_rank.py ${W}-map ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv
+  after: map
+
+pr | bash tools/open_results_pr.sh claude/pc-pairmap-results "1v1 pair robots: master per battle and per round on 146 robots, three rankings" ${OUT}/pc-pairmap-livematch.md ${OUT}/pc-pairmap-rankings.md ${OUT}/pc-pairmap-battles.tsv ${OUT}/pc-pairmap-robots.tsv ${OUT}/*_pc-pairmap*.md && git checkout -q master
+  after: rank

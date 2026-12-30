@@ -78,6 +78,96 @@ public class GunController {
      */
     public static final boolean SHADOW_AIM = true;
 
+    /**
+     * NG-2 test switch, off by default: in a duel, the learned recall density (RecallNet) is blended into the
+     * main and anti-surfer guns' candidate densities, for real and virtual aims alike.
+     */
+    public static final boolean RECALL_AIM = false;
+    static final double RECALL_WT = 1.0;
+    private RecallNet recall;
+    /** NG-2: our real shots' fire ticks (round x 100000 + tick), and our real waves' breaks with whether they hit. */
+    private final List<Long> recallShots = new ArrayList<>();
+    private final List<Long> recallHitBreaks = new ArrayList<>();
+    private Wave recallWaveCached;
+    private long recallTimeCached = -1;
+    private double recallPowerCached = Double.NaN;
+    private double[] recallCached;
+    private int recallQueries;
+
+    private boolean recallOn(Wave w) {
+        return RECALL_AIM && is1v1 && w != null;
+    }
+
+    private static int countBefore(List<Long> sorted, long t) {
+        int lo = 0, hi = sorted.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (sorted.get(mid) < t) lo = mid + 1; else hi = mid;
+        }
+        return lo;
+    }
+
+    private static double[] recallFeatures(Wave w, boolean real) {
+        double v = w.targetVelocity * w.targetVelocitySign;
+        return RecallNet.features(Math.abs(v * Math.sin(w.targetRelativeHeading)), -v * Math.cos(w.targetRelativeHeading),
+            w.targetDistance / w.bulletSpeed(), w.targetAccel, Math.min(w.targetTicksSinceReversal, 60),
+            Math.min(w.fireTime - w.targetVchangeTime, 60), w.targetDl8t, Math.min(w.targetWallDistance, 1.5),
+            Math.min(w.targetRevWallDistance, 1.5), w.bulletPower(), real);
+    }
+
+    /** NG-2: a real shot left on this wave's fire tick. */
+    public void recallShot(Wave w) {
+        if (!recallOn(w)) return;
+        recallShots.add(w.fireRound * 100000L + w.fireTime);
+    }
+
+    /** NG-2: the learned density for a shot on {@code w} now, cached for the tick; null while off or warming up. */
+    private double[] recallFor(Wave w, long currentTime) {
+        if (!recallOn(w)) return null;
+        if (w == recallWaveCached && currentTime == recallTimeCached && w.bulletPower() == recallPowerCached) return recallCached;
+        if (recall == null) recall = new RecallNet();
+        long g = w.fireRound * 100000L + w.fireTime;
+        recallCached = recall.density(recallFeatures(w, true), g, countBefore(recallShots, g),
+            countBefore(recallHitBreaks, g), w.fireRound);
+        recallWaveCached = w;
+        recallTimeCached = currentTime;
+        recallPowerCached = w.bulletPower();
+        if (recallCached != null && ++recallQueries % 500 == 1) {
+            gateLog.accept("NG2," + w.fireRound + "," + currentTime + ",memory," + recall.size() + ",queries," + recallQueries);
+        }
+        return recallCached;
+    }
+
+    private void prepRecall(Wave w, long currentTime) {
+        double[] d = recallFor(w, currentTime);
+        mainGun.recall = d;
+        mainGun.recallWave = d == null ? null : w;
+        antiSurferGun.recall = d;
+        antiSurferGun.recallWave = d == null ? null : w;
+    }
+
+    /** NG-2: a broken wave joins the recall's memory. */
+    private void recallBroke(Wave w, List<RobotState> waveBreakStates) {
+        if (!recallOn(w)) return;
+        Wave.Intersection in = w.preciseIntersection(waveBreakStates);
+        double mea = w.maxEscapeAngle();
+        if (in == null || in.bandwidth <= 0 || !(mea > 0)) return;
+        if (recall == null) recall = new RecallNet();
+        double c = w.orbitDirection * Angles.normalRelativeAngle(in.angle - w.absBearing) / mea;
+        double h = in.bandwidth / mea;
+        long g = w.fireRound * 100000L + w.fireTime;
+        recall.add(recallFeatures(w, w.firingWave), c - h, c + h, g, countBefore(recallShots, g),
+            countBefore(recallHitBreaks, g), w.fireRound);
+        if (w.firingWave && !Double.isNaN(w.firedHeading)) {
+            double f = w.orbitDirection * Angles.normalRelativeAngle(w.firedHeading - w.absBearing) / mea;
+            if (f >= c - h && f <= c + h) {
+                RobotState s = waveBreakStates.get(waveBreakStates.size() - 1);
+                recallHitBreaks.add(w.fireRound * 100000L + s.time);
+                java.util.Collections.sort(recallHitBreaks);
+            }
+        }
+    }
+
     /** A gun seed sample: the main view's 10 data-point values, the guess factor, the displacement. */
     public static final int SAMPLE_WIDTH = 13;
 
@@ -165,6 +255,53 @@ public class GunController {
                     k -> tripHammerGun.createView().setKShare(kShare));
             }
         }
+    }
+
+    /** GUN-61: the most points the main view keeps in a duel; 0 leaves the default. */
+    private int mainCap;
+    /** GUN-62: the weight of the wall-distance feature in the main view in a duel; 0 leaves the ten features. */
+    private double mainWall;
+
+    /**
+     * GUN-62: gives the main gun's view in a duel a wall-distance feature at {@code weight}. Set before the first view is
+     * made.
+     *
+     * @param weight the weight, 0 for none
+     */
+    public void setMainWall(double weight) {
+        this.mainWall = Math.max(0, weight);
+    }
+
+    /** GUN-61: how many waves have broken with the cap on, for the log. */
+    private int capBreaks;
+
+    /**
+     * GUN-61: caps the main gun's view in a duel at {@code points} points, the oldest dropped first. Set before the
+     * first view is made.
+     *
+     * @param points the cap, 0 for the default of 50,000
+     */
+    public void setMainCap(int points) {
+        this.mainCap = Math.max(0, points);
+    }
+
+    /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
+    private Opening forceGun;
+    /** GUN-59: whether a gun is forced (static GF aim and the pass gun then stand aside; gun.trip makes TripHammer the main gun; the idle line, head-on before the enemy fires, is unchanged). */
+    public boolean isGunForced() {
+        return forceGun != null;
+    }
+
+    /** GUN-59: how many aims the forced gun has made, for the log. */
+    private int forcedAims;
+
+    /**
+     * GUN-59: aims every duel shot with one gun.
+     *
+     * @param code 0 for the ratings' choice, 1 main, 2 anti-surfer, 3 hybrid
+     */
+    public void setForceGun(int code) {
+        this.forceGun = code == 1 ? Opening.MAIN : code == 2 ? Opening.ANTI_SURFER : code == 3 ? Opening.HYBRID : null;
     }
 
     /**
@@ -346,7 +483,9 @@ public class GunController {
     public Map<String, KnnView<TimestampedFiringAngle>> getOrCreateViews(String botName) {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
-            views.put(MainGun.viewName(), mainGun.createView(enemiesTotal).setKShare(kShare));
+            KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal, is1v1 ? mainWall : 0, battleField);
+            if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
+            views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {
                 views.put(asView.name, asView.setKShare(kShare));
             }
@@ -401,8 +540,9 @@ public class GunController {
         boolean shadowed = SHADOW_AIM && shadow != null && shadow.active();
         aimedGun = null;
         aimMass = null;
-        wantMass = shadowed;
+        wantMass = shadowed || CHANCE_LOG;
         double base = plainAim(w, myNextLocation, currentTime);
+        lastAimAngle = base;
         if (!shadowed || aimedGun == null) return base;
         double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         ShadowAim.Mass mass = aimMass != null ? aimMass : ShadowAim.Mass.around(base, 2.0 * halfWidth);
@@ -471,14 +611,35 @@ public class GunController {
     private ShadowAim.Mass aimMass;
     /** GUN-7: whether the main gun is to keep its mass for this aim. */
     private boolean wantMass;
+    /**
+     * POW-36 (bench only): when set by a build-time constant, the main gun keeps its mass on every aim, not only
+     * when shadow aim is on, so {@link #lastHitChance()} can be read. The mass is built from the same search and the
+     * angle returned is the same, so no aim or power changes.
+     */
+    private static final boolean CHANCE_LOG = false;
+    /** POW-36: the angle the last {@link #aim(Wave, Point2D.Double, long, ShadowValue)} returned. */
+    private double lastAimAngle = Double.NaN;
+
+    /**
+     * POW-36: the gun's own chance that a bullet fired along the last aim hits, from the mass behind that aim.
+     *
+     * @return a probability in [0, 1], or NaN when the aiming gun kept no mass (read-only; nothing here changes an aim)
+     */
+    public double lastHitChance() {
+        return aimMass == null || tripHammer || Double.isNaN(lastAimAngle) ? Double.NaN : aimMass.at(lastAimAngle);
+    }
 
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
-        if (staticGfMin > 0) {
+        if (staticGfMin > 0 && !(is1v1 && forceGun != null)) {
             double angle = staticGfAim(w);
             if (!Double.isNaN(angle)) return angle;
         }
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
         KnnView<TimestampedFiringAngle> mainView = views.get(MainGun.viewName());
+        if (is1v1 && forceGun != null) {
+            if (++forcedAims % 100 == 0) gateLog.accept("FORCE," + forceGun + "," + forcedAims);
+            return fireWith(forceGun, w, views, mainView, myNextLocation, currentTime);
+        }
         // GUN-5: the wave carries the power the shot will go at (D1 decides power before aim),
         // so the class is known here and the gun is picked from that class's ratings.
         boolean light = isLight(w.bulletPower());
@@ -514,6 +675,7 @@ public class GunController {
                             KnnView<TimestampedFiringAngle> mainView, Point2D.Double myNextLocation,
                             long currentTime) {
         aimedGun = use;
+        prepRecall(w, currentTime);
         if (use == Opening.SAMPLED) {
             return sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation);
         }
@@ -769,6 +931,7 @@ public class GunController {
      */
     public void fireVirtualBullets(Wave w, Point2D.Double myNextLocation,
                                     long currentTime, double firedPower) {
+        prepRecall(w, currentTime);
         if (!is1v1) return;
         boolean light = isLight(firedPower);
 
@@ -839,6 +1002,9 @@ public class GunController {
 
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
 
+        if (mainCap > 0 && is1v1 && ++capBreaks % 2000 == 0) {
+            gateLog.accept("CAP," + mainCap + "," + views.get(MainGun.viewName()).size());
+        }
         if (is1v1 && w.firingWave) {
             scoreVirtualGuns(w, waveBreakStates);
             if (staticGfMin > 0) logStaticGf(w, waveBreakStates);
@@ -969,6 +1135,7 @@ public class GunController {
                 view.logWave(w, tfa);
             }
         }
+        if (RECALL_AIM && !w.altWave) recallBroke(w, waveBreakStates);
         if (sampleSink != null && is1v1 && w.firingWave && !w.altWave) {
             // The layout seed() reads back: ten features, gf, dv.x, dv.y.
             double[] sample = Arrays.copyOf(sampleFormula.dataPointFromWave(w), SAMPLE_WIDTH);
@@ -1070,7 +1237,8 @@ public class GunController {
 
     /**
      * CONF-2: the main gun's k ({@code gun.k}), points per neighbour ({@code gun.k-div}) and the points it needs
-     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them.
+     * before it leaves the head-on warm-up ({@code gun.data-min}); views made after the call use them, and so do the
+     * main views that already exist (MEND-18: a melee's survivor has one before its final duel starts).
      *
      * @param k the most neighbours one aim uses
      * @param kDivisor the points in the view per neighbour
@@ -1079,6 +1247,10 @@ public class GunController {
     public void setMainGun(int k, int kDivisor, int dataMin) {
         mainGun.setNeighbours(k, kDivisor);
         this.dataThreshold = dataMin;
+        for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
+            KnnView<TimestampedFiringAngle> main = views.get(MainGun.viewName());
+            if (main != null) main.setK(k).setKDivisor(kDivisor);
+        }
     }
 
     /**

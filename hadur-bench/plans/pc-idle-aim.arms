@@ -1,0 +1,4 @@
+# BENCH-617 pc-idle-aim arms: c master 3.27.3, aa its A/A copy, si master with SHIELD-66 on for every shield opponent (build-ablation sidle).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+si | hadur117.Hadur 3.27.3si | bisect/hadur117.Hadur_3.27.3si.jar

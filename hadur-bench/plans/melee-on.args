@@ -1,0 +1,23 @@
+# PC card pc-melee-on (MGUN-31 crowd attributes and MGUN-32 target weight together, with the MGUN-33 neighbour cache, BENCH-522): master, its A/A copy and mcrowd,mtdmg on the 46 census fields x 8 fresh seeds (3401-3408) at the machine's melee width (@C@, fixed at prep) and CPU constant. Template: onprep writes work/melee-on-<arm>.args with @V@ = the robot.release and @A@ = the arm suffix (aa, bb, mcdw).
+--suite
+melee-census-317.txt
+--seeds
+8
+--seed-base
+3400
+--rounds
+35
+--parallel
+@C@
+--child-heap
+2G
+--cpu-constant
+auto
+--robot-jar
+bisect/hadur117.Hadur_@V@@A@.jar
+--robot
+hadur117.Hadur @V@@A@
+--out
+work/melee-on-@V@-@A@
+--report
+../docs/bench/local/melee-on-@A@.md

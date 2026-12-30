@@ -43,7 +43,7 @@
 # seat reruns from its start): 20 failed battles (a broken jar), no battle in 30 minutes (a hung
 # step), or 40+ skipped turns a battle over the last 100 (the PR #331 build-up). A halt at worst
 # leaves the rest of that seat and the seats after it unrun, at most 1,380 battles (about 1.6 h).
-# No early finish on score: a census seat is one robot. ALERT opens an issue for Leigh on a stop.
+# No early finish on score: a census seat is one robot. ALERT opens an issue for the owner on a stop.
 
 set MVN = mvn -q -Drobocode.version=1.11.1 compile exec:java
 set OUT = ../docs/bench/local

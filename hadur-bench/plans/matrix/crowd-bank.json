@@ -1,0 +1,34 @@
+{
+  "version": "3.27.3",
+  "comment": "The banks of pc-crowd-bank (BENCH-655) as factors, one cell an arm: the engine with our bank, and the reference bank's two halves crossed onto it. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py, tools/crowd_bank.py, build-ablation.sh cfglist,bank), not by matrix.py gen. The settings' part is kr less km and ks less ke; the members' part is kr less ks and km less ke.",
+  "factors": {
+    "E": {
+      "line": "mov.engine=1",
+      "note": "The danger crowd prices the surf (CROWD-1), with our own bank unless S or M says otherwise"
+    },
+    "S": {
+      "note": "The reference bank's settings: bins, smoothing, trust in shadows and the price scaled to what they leave, weights, proof, the field-reach scale, flatteners on bullet waves only (bench only)"
+    },
+    "M": {
+      "note": "The reference bank's members and the distance their weights were fitted for (bench only)"
+    }
+  },
+  "cells": {
+    "ke": [
+      "E"
+    ],
+    "ks": [
+      "E",
+      "S"
+    ],
+    "km": [
+      "E",
+      "M"
+    ],
+    "kr": [
+      "E",
+      "S",
+      "M"
+    ]
+  }
+}

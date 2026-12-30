@@ -1,0 +1,52 @@
+# pc-nv21 (BENCH-605): the energy-race line for NeuroVortex (POW-17 race-power line), with and without REF-30, on stelo.NeuroVortex 2.1 (the version on the participants list) and 1.9 (the version the rumble board has met), at the live turn time.
+# Arms (plans/pc-nv21.arms): c and aa = master (two A/A copies, plans/nv20-pre.cfg changes nothing); fr = master with a race-power line for NeuroVortex
+#   (plans/nv20-race.txt, rplist); rs = master as it was before REF-30 (built from d8c7851e236) with that line. Master carries no race line.
+# Panel: panel-nv21.txt (2 robots), 16 seeds from 2700000, 35 rounds, no truth logs: 2 x 4 x 16 = 128 battles, plus 248 live-match battles, at 12 battles at a time.
+# Rounds with the race on run about twice as long; allow about 3 hours.
+# The robots' jars are compiled for Java 8 and load on the bench as published.
+#
+# Why it should win (the PC card rule of 2026-11-03; ledger C8):
+#   - Cloud, pinned at the live turn time, one battle at a time, 4 seeds on 2.0: the race start read 73.7 against master's 40.0 (every seed ahead by 28 to 39); skips per 1,000 ticks level.
+#   - Cloud, pinned, 2 seeds on 1.9: the race line 77.3 and 79.7 against master's 31.4 and 41.0.
+#   - REF-30 alone lost 4.9 on the PC (pc-nv20); rs against fr says whether REF-30 helps or hurts once the race is on.
+#   - The paired reads use only the battles (robot and seed) that every arm finished (${W}/arms-paired.tsv).
+#   - Skipped turns: the read step writes skips a battle and per 1,000 ticks by arm, split by whether the race picks the power.
+#
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 150+ skipped
+# turns a battle over the last 24 or no battle in 60 minutes. ALERT opens an issue on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-nv21 --fresh
+#
+set V = 3.27.3
+set P = --parallel 12 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-nv21
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "slowStepWallDamage" ../hadur-robot/src/main/java/hadur117/ref/game/GameState.java && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && for s in mc ma; do CONFIG=plans/nv20-pre.cfg CONFIG_SUFFIX=$s bash ./build-ablation.sh cfglist || exit 1; test -f bisect/hadur117.Hadur_${V}$s.jar || exit 1; done && RACE_POWER=plans/nv20-race.txt RACE_POWER_SUFFIX=fr bash ./build-ablation.sh rplist && test -f bisect/hadur117.Hadur_${V}fr.jar && RACE_POWER=plans/nv20-race.txt RACE_POWER_SUFFIX=rs bash ./build-ablation.sh --ref d8c7851e236 rplist && test -f bisect/hadur117.Hadur_${V}rs.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-nv21.txt && test -f opponents/stelo.NeuroVortex_2.1.jar && test -f opponents/stelo.NeuroVortex_1.9.jar
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 23950 --arms plans/livematch.arms --out ${W}-livematch --label pc-nv21-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-nv21-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-nv21.txt --seeds 16 --seed-base 2700000 --arms plans/pc-nv21.arms --out ${W}-scan --label pc-nv21 --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 150 over 24
+  stop: stall 60m
+
+read | mkdir -p ${W} && python3 -c "import csv,sys,collections; rows=[r for r in csv.DictReader(open('${W}-scan/arms.tsv'),delimiter='\t') if r.get('ok')=='true']; o=collections.Counter((r['arm'],r['opponent']) for r in rows); names=[l.split('|')[0].strip() for l in open('panel-nv21.txt') if l.strip() and not l.startswith('#')]; bad=[(a,n,o[(a,n)]) for n in names for a in ('c','aa','fr','rs') if o[(a,n)] < 15]; sys.exit('a robot has under 15 of 16 finished battles on an arm: %s' % bad if bad else 0)" && python3 -c "import csv,collections; arms=('c','aa','fr','rs'); src=open('${W}-scan/arms.tsv'); rd=csv.DictReader(src,delimiter='\t'); rows=[r for r in rd if r.get('ok')=='true']; have=collections.defaultdict(set); [have[(r['opponent'],r['seed'])].add(r['arm']) for r in rows]; keep=[r for r in rows if have[(r['opponent'],r['seed'])] >= set(arms)]; out=open('${W}/arms-paired.tsv','w',newline=''); wr=csv.DictWriter(out,fieldnames=rd.fieldnames,delimiter='\t',lineterminator='\n'); wr.writeheader(); wr.writerows(keep); print('paired rows', len(keep), 'of', len(rows))" && python3 ../data/tools/multiarm.py ${W}/arms-paired.tsv --require-aa --out ${OUT}/pc-nv21-multiarm.md && for a in fr rs; do awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}/arms-paired.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}/arms-paired.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-nv21-per-robot-$a-$k.md --out-tsv ${OUT}/pc-nv21-per-robot-$a-$k.tsv || exit 1; done; done && python3 tools/skip_rate.py ${W}-scan --out ${OUT}/pc-nv21-skips.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-nv21-results "The NeuroVortex energy-race line with and without REF-30 on 2.1 and 1.9, v master and its A/A copy, 16 PC seeds" ${OUT}/pc-nv21-livematch.md ${OUT}/pc-nv21-multiarm.md ${OUT}/pc-nv21-per-robot-fr-vc.md ${OUT}/pc-nv21-per-robot-fr-vc.tsv ${OUT}/pc-nv21-per-robot-fr-vaa.md ${OUT}/pc-nv21-per-robot-fr-vaa.tsv ${OUT}/pc-nv21-per-robot-rs-vc.md ${OUT}/pc-nv21-per-robot-rs-vc.tsv ${OUT}/pc-nv21-per-robot-rs-vaa.md ${OUT}/pc-nv21-per-robot-rs-vaa.tsv ${OUT}/pc-nv21-skips.md
+  after: read

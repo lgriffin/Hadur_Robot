@@ -1,0 +1,10 @@
+# lines2 cause map: 9 learners at 70-85 with a BeepBoop lead and no ledger work (name | role | jar)
+rh.Intra 2.1DomoKN | lines2c | rh.Intra_2.1DomoKN.jar
+paulk.PaulV3 1.7 | lines2c | paulk.PaulV3_1.7.jar
+zen.Mirage 0.9.5 | lines2c | zen.Mirage_0.9.5.jar
+wcsv.Stampede2.Stampede2 1.1.0 | lines2c | wcsv.Stampede2.Stampede2_1.1.0.jar
+dz.OthoMini 0.15 | lines2c | dz.OthoMini_0.15.jar
+ags.Midboss 1q.fast | lines2c | ags.Midboss_1q.fast.jar
+darkcanuck.Pris 0.92 | lines2c | darkcanuck.Pris_0.92.jar
+pi.Dark 10 | lines2c | pi.Dark_10.jar
+gadsky.Gadsky 1.01 | lines2c | gadsky.Gadsky_1.01.jar

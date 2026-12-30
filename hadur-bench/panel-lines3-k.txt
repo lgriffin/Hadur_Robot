@@ -1,0 +1,11 @@
+dz.OthoMicro 0.12 | lines3 | dz.OthoMicro_0.12.jar
+gadsky.Gadsky 1.01 | lines3 | gadsky.Gadsky_1.01.jar
+tjk.AFlatNatural 1.0 | lines3 | tjk.AFlatNatural_1.0.jar
+penguin.MrFreeze 1.0a | lines3 | penguin.MrFreeze_1.0a.jar
+ntc.Swim 0.9 | lines3 | ntc.Swim_0.9.jar
+stuff.Vlad 0.1 | lines3 | stuff.Vlad_0.1.jar
+ntc.Lasers.Lasers 0.9 | lines3 | ntc.Lasers.Lasers_0.9.jar
+sigterm.Sigterm 1.0 | lines3 | sigterm.Sigterm_1.0.jar
+mld.jdc.nano.LittleBlackBook 1.0 | lines3 | mld.jdc.nano.LittleBlackBook_1.0.jar
+synapse.Geomancy 15 | lines3 | synapse.Geomancy_15.jar
+whind.Wisdom 0.5.1 | lines3 | whind.Wisdom_0.5.1.jar

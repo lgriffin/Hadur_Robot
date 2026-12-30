@@ -1,0 +1,3 @@
+aa v pi.PineappleBot 1.6 skips 14.0 a battle (limit 60: PASS)
+c v pi.PineappleBot 1.6 skips 13.8 a battle (limit 60: PASS)
+ln v pi.PineappleBot 1.6 skips 20.2 a battle (limit 60: PASS)

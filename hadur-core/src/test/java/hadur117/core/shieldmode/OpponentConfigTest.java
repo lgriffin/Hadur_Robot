@@ -35,6 +35,38 @@ class OpponentConfigTest {
     }
 
     @Test
+    @Tag("GUN-61")
+    @DisplayName("gun.cap takes a whole number from 0 to 50000 and refuses a value outside it")
+    void gunCapRange() {
+        assertEquals(6000, OpponentConfig.parse("gun.cap=6000").get(Knob.GUN_CAP, 0.0));
+        assertEquals(0, OpponentConfig.parse("gun.cap=0").get(Knob.GUN_CAP, 0.0));
+        assertNull(OpponentConfig.parse("gun.cap=50001"), "a value over 50000 refuses the line");
+        assertNull(OpponentConfig.parse("gun.cap=-1"), "a negative value refuses the line");
+        assertNull(OpponentConfig.parse("gun.cap=2.5"), "a cap takes a whole number");
+    }
+
+    @Test
+    @Tag("GUN-62")
+    @DisplayName("gun.wall takes a whole number from 0 to 20 and refuses a value outside it")
+    void gunWallRange() {
+        assertEquals(6, OpponentConfig.parse("gun.wall=6").get(Knob.GUN_WALL, 0.0));
+        assertNull(OpponentConfig.parse("gun.wall=21"), "a value over 20 refuses the line");
+        assertNull(OpponentConfig.parse("gun.wall=-1"), "a negative value refuses the line");
+        assertNull(OpponentConfig.parse("gun.wall=2.5"), "a weight takes a whole number");
+    }
+
+    @Test
+    @Tag("GUN-59")
+    @DisplayName("gun.force takes 1, 2 or 3 (main, anti-surfer, hybrid), refuses a value outside 0 to 3, and is unset (0) by default")
+    void gunForceKnob() {
+        assertEquals(0, OpponentConfig.NONE.get(Knob.GUN_FORCE, 0.0), "no key leaves the picker alone");
+        for (int n = 0; n <= 3; n++) assertEquals(n, OpponentConfig.parse("gun.force=" + n).get(Knob.GUN_FORCE, 0.0));
+        assertNull(OpponentConfig.parse("gun.force=4"), "a value over 3 refuses the line");
+        assertNull(OpponentConfig.parse("gun.force=-1"), "a negative value refuses the line");
+        assertNull(OpponentConfig.parse("gun.force=2.5"), "a switch takes a whole number");
+    }
+
+    @Test
     @Tag("CONF-1")
     @DisplayName("a line is taken whole or not at all: any bad pair refuses it")
     void badSettingsRefuseTheLine() {
@@ -106,5 +138,15 @@ class OpponentConfigTest {
         assertSame(OpponentConfig.NONE, ShieldList.NONE.configFor("a.B 1.0"));
         assertFalse(l.matches("a.B 1.0"), "not a shield entry");
         assertFalse(l.powerCap("a.B 1.0") || l.gunMix("a.B 1.0"), "the older lines are not touched");
+    }
+
+    @Test
+    @DisplayName("PLAN-1: mov.plan-h and mov.plan-start parse, and are absent unless the line sets them")
+    void planKnobs() {
+        OpponentConfig c = OpponentConfig.parse("mov.plan-h=2.5,mov.plan-start=0");
+        assertEquals(2.5, c.get(Knob.MOV_PLAN_H, 0), 1e-9);
+        assertEquals(0, c.get(Knob.MOV_PLAN_START, 1));
+        assertFalse(OpponentConfig.parse("mov.plan-race=1").has(Knob.MOV_PLAN_H));
+        assertEquals(1, OpponentConfig.parse("mov.plan-race=1,mov.plan-h=2").get(Knob.MOV_PLAN_RACE, 0));
     }
 }

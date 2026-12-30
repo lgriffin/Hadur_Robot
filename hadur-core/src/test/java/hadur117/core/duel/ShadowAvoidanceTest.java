@@ -209,6 +209,57 @@ class ShadowAvoidanceTest {
     }
 
     @Test
+    @Tag("GUN-54")
+    @DisplayName("the danger peak's covering angle replaces or joins the evenly spaced ones, and without a peak nothing changes")
+    void coverPickAimsAtThePeak() {
+        Wave w = wave();
+        Point2D.Double from = new Point2D.Double(330, 120);
+        PlanInterval p = interval(w, 0.2);
+        ShadowAvoidance s = new ShadowAvoidance(800, 600).prepare(List.of(p), from, 33);
+        s.setCover(3);
+        double[] even = s.coverAngles(1.95);
+        double peak = p.low + 0.8 * (p.high - p.low);
+        s.setCoverPick(1, x -> peak);
+        double[] only = s.coverAngles(1.95);
+        assertEquals(1, only.length, "the peak alone");
+        // Independent check: fly both bullets along their own lines; ours must reach the enemy
+        // bullet that left along the peak heading, and a different heading gives a different aim.
+        assertTrue(closestApproach(w, from, only[0], peak) < 0.5, "meets the bullet along the peak");
+        double other = p.low + 0.2 * (p.high - p.low);
+        s.setCoverPick(1, x -> other);
+        double[] elsewhere = s.coverAngles(1.95);
+        assertTrue(closestApproach(w, from, elsewhere[0], other) < 0.5, "meets the bullet along the other heading");
+        assertTrue(closestApproach(w, from, elsewhere[0], peak) > 0.5, "the other aim does not meet the peak bullet");
+        s.setCoverPick(1, x -> peak);
+        s.setCoverPick(2, x -> peak);
+        double[] both = s.coverAngles(1.95);
+        assertEquals(4, both.length, "the peak and the evenly spaced angles");
+        assertEquals(only[0], both[0], 1e-12);
+        for (int i = 0; i < 3; i++) assertEquals(even[i], both[i + 1], 1e-12);
+        s.setCoverPick(1, x -> Double.NaN);
+        assertEquals(3, s.coverAngles(1.95).length, "no peak: the evenly spaced angles");
+        s.setCoverPick(0, x -> peak);
+        assertEquals(3, s.coverAngles(1.95).length, "off");
+        s.setCoverPick(1, null);
+        assertEquals(3, s.coverAngles(1.95).length, "no finder: off");
+    }
+
+    /** Closest distance, over the next 200 ticks, between our bullet (angle, power 1.95) and an enemy bullet on a heading. */
+    private static double closestApproach(Wave w, Point2D.Double from, double ourAngle, double enemyAngle) {
+        double ours = Rules.getBulletSpeed(1.95);
+        double travelled = w.distanceTraveled(34);
+        double best = Double.MAX_VALUE;
+        for (double t = 0; t <= 200; t += 0.01) {
+            double ox = from.x + ours * t * Math.sin(ourAngle);
+            double oy = from.y + ours * t * Math.cos(ourAngle);
+            double ex = w.sourceLocation.x + (travelled + w.bulletSpeed() * t) * Math.sin(enemyAngle);
+            double ey = w.sourceLocation.y + (travelled + w.bulletSpeed() * t) * Math.cos(enemyAngle);
+            best = Math.min(best, Math.hypot(ox - ex, oy - ey));
+        }
+        return best;
+    }
+
+    @Test
     @Tag("GUN-37")
     @DisplayName("an enemy bullet that cannot be caught gives no covering angle")
     void noCoverForABulletFlyingAway() {

@@ -1,0 +1,2 @@
+# BENCH-620 pc-surf: head-on (build-ablation.sh cfglist), one robot a line.
+mov.head-on=1 jk.mega.DrussGT 4.0.0

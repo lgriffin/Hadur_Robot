@@ -21,9 +21,9 @@
 # Stop rules (docs/bench/watch.md): halt on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle
 # over the last 200, no battle in 30 minutes, or the A/A outside its band at z 3 after 20%; every battle fought is
 # kept and a rerun resumes. A halt leaves the gate unrun. No futility rule: the per-robot picks need every battle.
-# ALERT opens an issue for Leigh on any stop. Nothing here ships: a pass goes on master by PR, census-gated.
+# ALERT opens an issue for the owner on any stop. Nothing here ships: a pass goes on master by PR, census-gated.
 
-set V = 3.27
+set V = 3.27.3
 set C = --skip-build --skip-fetch --rounds 35 --parallel 12 --no-truth-log --cpu-constant 1488498 --child-heap 2G --engine 1.11.1
 set W = work/shield-power
 set OUT = ../docs/bench/local

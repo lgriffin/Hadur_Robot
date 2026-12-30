@@ -4,3 +4,12 @@
 cs.Nene_1.1.0.jar https://file.csdgn.org/robocode/cs.Nene_1.1.0.jar
 cs.s2.Seraphim_2.4.0.jar http://file.csdgn.org/robocode/cs.s2.Seraphim_2.4.0.jar
 stelo.NeuroVortex_1.0.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.0.jar
+stelo.NeuroVortex_1.3.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.3.jar
+stelo.NeuroVortex_1.4.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.4.jar
+stelo.NeuroVortex_1.6.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.6.jar
+stelo.NeuroVortex_1.8.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_1.8.jar
+stelo.NeuroVortex_2.0.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.0.jar
+stelo.NeuroVortex_1.9.jar https://robocode-archive.strangeautomata.com/robots/stelo.NeuroVortex_1.9.jar
+stelo.NeuroVortex_2.1.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.1.jar
+stelo.NeuroVortex_2.3.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.3.jar
+fnh.mega.DumDum_1.9.jar https://rumble.planethofstede.be/jars/94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86.jar

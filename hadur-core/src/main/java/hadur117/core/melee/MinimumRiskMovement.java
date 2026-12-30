@@ -156,6 +156,8 @@ public class MinimumRiskMovement {
     /** TMODE-11: the share of a shot spread evenly over its escape angle, and the least median damage. */
     static final double WAVE_UNIFORM = 0.3;
     static final double WAVE_MEDIAN_FLOOR = 0.1;
+    /** TMODE-76: on a calibrated wave the uniform share's standard deviation about head-on, as a share of the escape angle. */
+    static final double CALIB_SPREAD = 0.4;
     /** TMODE-11: a robot's half-width, px: a wave hits the box it crosses. */
     static final double WAVE_HALF = 18;
     /** The ring never shrinks below a robot's width, so Hadur can always move. */
@@ -182,6 +184,147 @@ public class MinimumRiskMovement {
     /** MMOVE-31: the crowd shot the lanes assume, for the escape angle. */
     static final double LANE_POWER = 2.0;
     static final double LANE_HALF_WIDTH = 18.0;
+    /**
+     * MMOVE-38: off a team with three or more opponents, the time-resolved lane price. A reranked
+     * destination's drive is checked against the shots each opponent could fire down each of its
+     * {@link #lanes} on any of {@link #LANE_PATH_FIRES} ticks of the next {@link #WAVE_TICKS}: the
+     * shot is a bullet flying the lane at {@link #LANE_POWER}'s speed, and it counts where Hadur's box
+     * is on it on the tick it passes. The expected hits, times {@link #LANE_PATH_DAMAGE} and the
+     * lane's weight, join the drive's wave damage. A candidate that crosses a lane at a time no shot
+     * can be there pays nothing, one that drives along it pays. Off: the screen arm {@code mlpath}.
+     */
+    public static final boolean LANE_PATH = false;
+    /**
+     * MMOVE-40: with {@link #LANE_PATH}, off a team with three or more opponents, the reranked
+     * destinations are spread: walking the candidates from least risk up, one whose bearing from Hadur
+     * is within {@link #POOL_SPREAD} of one already taken is passed over, so the drives the wave and
+     * lane checks choose among head different ways. Short of {@link #WAVE_RERANK} spread picks, the
+     * passed-over candidates fill in by risk. Off: the screen arm {@code mlpool}.
+     */
+    public static final boolean LANE_POOL = false;
+    static final double POOL_SPREAD = 0.6;
+    /**
+     * MMOVE-70: off a team, the wave check prices each reranked destination along the drive the robot really
+     * flies ({@link Momentum#drive}: its heading and velocity, the engine's turn rate, the brake, the 4 px a tick
+     * cap through a turn over 45 degrees) in place of a straight drive from a standstill already pointed at it.
+     * A destination behind the robot then costs the turn and the brake it needs. TMODE-49 does this on a team.
+     * Not applied while {@link #TWO_LEG} or {@link #LANE_PATH} is on: those price from a standstill and the drives would disagree.
+     * Off: the screen arm {@code mmomentum}.
+     */
+    public static final boolean MOMENTUM_SOLO = false;
+    /**
+     * MMOVE-69: off a team with three or four opponents alive, a destination within {@link #KEEP_RANGE} px of
+     * an opponent pays {@link #KEEP_K} x (1 - d / range)^2 for it, scaled by what that opponent can do: its gun
+     * counts in full when the cooling of its last shot the tracker inferred (at the latest tick it could have
+     * fired) ends within {@link #KEEP_READY} ticks (or none was seen) and a {@link #KEEP_COLD} share otherwise, and by its energy over {@link #KEEP_ENERGY}
+     * (at most 1; nothing at 0.1 or less). MMOVE-47's flat pull cut damage taken a fifth and left APS level.
+     * Off: the screen arm {@code mkeep}.
+     */
+    public static final boolean KEEP_APART = false;
+    static final double KEEP_RANGE = 450;
+    static final double KEEP_K = 1.0;
+    static final int KEEP_READY = 12;
+    static final double KEEP_COLD = 0.3;
+    static final double KEEP_ENERGY = 50;
+
+    /**
+     * MMOVE-71: off a team with three or more opponents alive, the enemy part of a destination's risk is cut near a
+     * wall while no opponent stands near the destination, in place of the always-on perimeter pull the ledger row for
+     * {@code mperim} closed (it also cut the risk next to shooters, which raised the aimed fire taken).
+     * The cut is {@link #WALL_GATE_K} x how close the point is to a wall x how far its nearest opponent is
+     * (nothing inside {@link #WALL_GATE_NEAR}, all of it from {@link #WALL_GATE_FAR}). Off: screen arm {@code mwallgate}.
+     */
+    public static final boolean WALL_GATE = false;
+    static final double WALL_GATE_K = 0.2;
+    static final double WALL_GATE_EDGE = 150;
+    static final double WALL_GATE_NEAR = 250;
+    static final double WALL_GATE_FAR = 500;
+    /**
+     * MMOVE-68: off a team with three or more opponents, the destinations driven to also include up to
+     * {@link #BEHIND_MAX} points just behind another opponent as seen from the opponent nearest Hadur
+     * ({@link #BEHIND_OFFSET} px past it on that line), taken by least risk and always among the reranked
+     * destinations, so the wave check can choose a spot whose nearest shooter has another robot in its line.
+     * The ring candidates the lane prices (MMOVE-38 to 46) chose among differed too little to separate.
+     * Off: the screen arm {@code mbehind}.
+     */
+    public static final boolean BEHIND = false;
+    /**
+     * MMOVE-72: off a team with three or more opponents alive, up to {@link #WALL_PTS_MAX} points
+     * {@link #WALL_PTS_GAP} px off the nearest wall (straight out from Hadur and {@link #WALL_PTS_ALONG} px along the wall
+     * either way) join the destinations driven, by least risk, when that wall is within {@link #WALL_PTS_REACH} px and
+     * no opponent is within {@link #WALL_PTS_NEAR} px of the point. The ring never offers a point at the wall, and the
+     * wall cut that priced it instead (MMOVE-71) left the wall distance where it was. Only the melee surfer's wave check (rerankBest) offers them, as for {@link #BEHIND}. Off: the screen arm {@code mwallpts}.
+     */
+    public static final boolean WALL_POINTS = false;
+    static final int WALL_PTS_MAX = 2;
+    static final double WALL_PTS_GAP = 50;
+    static final double WALL_PTS_ALONG = 150;
+    static final double WALL_PTS_REACH = 350;
+    static final double WALL_PTS_NEAR = 250;
+    static final int BEHIND_MAX = 2;
+    static final double BEHIND_OFFSET = 80;
+    static final double BEHIND_RANGE = 450;
+    /**
+     * MMOVE-41: with {@link #LANE_POOL}, the damage term of the wave score weighs {@link #POOL_DAMAGE_K}
+     * in place of {@link #WAVE_DAMAGE_K}, so the aimed shots in flight price as heavily against the lane
+     * term as they do against risk. Off: the screen arm {@code mlpoolk}.
+     */
+    public static final boolean LANE_POOL_K = false;
+    /**
+     * MMOVE-42: with {@link #LANE_PATH}, each reranked destination is also priced with the drive held back
+     * {@link #TIMED_HOLD} ticks (the lane shots in flight go by before it moves). When a held drive scores
+     * least, Hadur stays where it is this tick and decides again next tick. Off: the screen arm
+     * {@code mltimed}.
+     */
+    public static final boolean LANE_TIMED = false;
+    static final int TIMED_HOLD = 10;
+    /**
+     * MMOVE-43: with {@link #LANE_TIMED}, the held drive slides {@link #SIDE_STEP} px to the side of the
+     * line to its destination (the side whose lane price is less) for the held ticks in place of standing
+     * still, and Hadur drives to that spot when the held drive scores least. Off: the screen arm
+     * {@code mlside}.
+     */
+    public static final boolean LANE_SIDE = false;
+    static final double SIDE_STEP = 80;
+    /**
+     * MMOVE-44: with {@link #LANE_TIMED}, a held drive is priced only while every opponent is at least
+     * {@link #FAR_HOLD} px away, so the held ticks give no near shooter a settled target. Off: the screen
+     * arm {@code mlfar}.
+     */
+    public static final boolean LANE_FAR = false;
+    static final double FAR_HOLD = 350;
+    /**
+     * MMOVE-46: with {@link #LANE_TIMED}, a held drive also costs the aimed fire a still target draws: per
+     * opponent that has Hadur for its nearest robot, the shots its gun fires over the held ticks, times
+     * {@link #HOLD_NEAR} for the chance it aims at Hadur and {@link #HOLD_HIT} for a still target being hit,
+     * at {@link #LANE_PATH_DAMAGE} a hit. Off: the screen arm {@code mlholdk}.
+     */
+    public static final boolean LANE_HOLDK = false;
+    static final double HOLD_NEAR = 0.44;
+    static final double HOLD_HIT = 0.5;
+    /**
+     * MMOVE-45: with {@link #LANE_TIMED}, a held drive is not priced while a shot fired in the last
+     * {@link #LIFT_AGE} ticks is in flight at Hadur: Hadur is the shooter's nearest robot, or the shot's
+     * assumed heading is within {@link #LIFT_ARC} rad of the line from the shooter to Hadur. Off: the
+     * screen arm {@code mllift}.
+     */
+    public static final boolean LANE_LIFT = false;
+    static final int LIFT_AGE = 20;
+    static final double LIFT_ARC = 0.25;
+    static final double POOL_DAMAGE_K = 4.5;
+    /**
+     * MMOVE-39: with {@link #LANE_PATH}, a shooter's shots fire when its gun is ready, in place of any of
+     * {@link #LANE_PATH_FIRES} ticks: from its last seen shot, power p heats the gun 1 + p/5 and the
+     * default cooling takes 10 + 2p ticks to clear it; the next shot comes within {@link #READY_SLACK}
+     * ticks of that and the one after a cooling later, over the drive's ticks. A shooter with no shot
+     * seen is ready now. Off: the screen arm {@code mlready}.
+     */
+    public static final boolean LANE_PATH_READY = false;
+    static final int READY_SLACK = 6;
+    static final int READY_STEP = 3;
+    static final int LANE_PATH_FIRES = 6;
+    static final int LANE_PATH_STEP = 5;
+    static final double LANE_PATH_DAMAGE = 8.0;
     /**
      * MMOVE-32: off a team with two opponents left, the line-up. In the traced census (BENCH-362)
      * Hadur takes 2.25 times the damage a tick when the two enemies stand more than 90 degrees apart
@@ -263,10 +406,32 @@ public class MinimumRiskMovement {
         boolean momentum;
         /** TMODE-49: whether the drive keeps full speed through a sharp turn (QUARTERS with a chaser, TMODE-45). */
         boolean fullSpeed;
+        /** TMODE-83: the speed limit of the slow candidate drives, or 0 for none. */
+        double slowCap;
+        /** TMODE-85: the damage weight of the wave score under HEAVY, or 0 for the shipped weight. */
+        double damageK;
         /** TMODE-49: the member's body heading and velocity this tick. */
         double heading, velocity;
         /** MMOVE-31: per opponent, its lanes (bearing, weight) to each other opponent; built on first use. */
         double[][] laneBearing, laneWeight;
+        /** TIME-18: {@link #bullets} and {@link #mateBullets} laid out for scoring many points; built on first use. */
+        private ShotTerm shots, mateShots;
+        private List<VirtualBullet> mateShotsOf;
+
+        /** The bullets' danger at {@code p} (MMOVE-3). */
+        double shotRisk(Point2D.Double p) {
+            if (shots == null) shots = new ShotTerm(bullets);
+            return shots.at(p, me, now);
+        }
+
+        /** The teammates' bullets' danger at {@code p} (TMODE-9). */
+        double mateShotRisk(Point2D.Double p) {
+            if (mateShotsOf != mateBullets) {
+                mateShots = new ShotTerm(mateBullets);
+                mateShotsOf = mateBullets;
+            }
+            return mateShots.at(p, me, now);
+        }
 
         View(Point2D.Double me, double energy, long now, int others, List<EnemyInfo> enemies,
              List<VirtualBullet> bullets, MeleeStrategy.Plan plan) {
@@ -331,7 +496,7 @@ public class MinimumRiskMovement {
         return shot == null ? null : weighed.get(shot);
     }
     private final Deque<Point2D.Double> past = new ArrayDeque<>();
-    private Point2D.Double destination;
+    Point2D.Double destination;
     private Point2D.Double openingSpot;
     private long round = -1;
     /** MMOVE-15: whether this movement surfs off a team. */
@@ -454,9 +619,21 @@ public class MinimumRiskMovement {
      * heading and velocity ({@link Momentum#drive}).
      */
     double[][] drivePath(View v, Point2D.Double to, int ticks) {
-        return Momentum.drive(v.me.x, v.me.y, v.heading, v.velocity, to.x, to.y, ticks, v.fullSpeed,
+        return drivePath(v, to, ticks, Momentum.MAX_VELOCITY);
+    }
+
+    /** TMODE-83: as above with the drive's speed held to {@code speedCap}. */
+    double[][] drivePath(View v, Point2D.Double to, int ticks, double speedCap) {
+        return Momentum.drive(v.me.x, v.me.y, v.heading, v.velocity, to.x, to.y, ticks, v.fullSpeed, speedCap,
             field.width, field.height);
     }
+
+    /** TMODE-83: the speed limit the last destination was chosen to be driven at, or 0 for none. */
+    public double chosenCap() {
+        return chosenCap;
+    }
+
+    private double chosenCap;
 
     /** TMODE-25, TMODE-49: the teammates' bullets met driving to {@code to}, simulated under MOMENTUM, else from a standstill. */
     double pathDamageFor(View v, Point2D.Double to, List<VirtualBullet> bullets) {
@@ -683,9 +860,10 @@ public class MinimumRiskMovement {
                                             MeleeStrategy.Plan plan, List<Roster.Mate> mates,
                                             Set<TeamModes.Mode> modes) {
         remember(me, now);
+        chosenCap = 0;
         if (openingSpot == null) openingSpot = openingSpot(me);
         View v = new View(me, energy, now, others, enemies, new ArrayList<>(bullets), plan, mates);
-        if (!mates.isEmpty() && !modes.isEmpty()) v.pull = pull(me, teamName, energy, others, enemies, now, mates, modes);
+        if (!mates.isEmpty() && !modes.isEmpty()) v.pull = pull(me, teamName, energy, others, enemies, now, mates, modes, field);
         if (!mates.isEmpty() && modes.contains(TeamModes.Mode.MATEFIRE)) v.mateBullets = relevant(mateBullets(me, now), me, now);
         v.concord = TeamConcord.MOVE && TeamConcord.RISK && !mates.isEmpty() && modes.contains(TeamModes.Mode.CONCORD);
         // TMODE-45: a chaser no longer caps the ring, so the far rings are there to flee to.
@@ -696,6 +874,15 @@ public class MinimumRiskMovement {
             v.heading = heading;
             v.velocity = velocity;
             v.fullSpeed = quartered;
+            if (modes.contains(TeamModes.Mode.SLOW)) v.slowCap = TeamModes.SLOW_CAP;
+            if (modes.contains(TeamModes.Mode.HEAVY)) v.damageK = TeamModes.HEAVY_K;
+        }
+        // Not with the two-leg or lane prices (MMOVE-34 to 46): they price from a standstill, so the two drives would disagree.
+        if (MOMENTUM_SOLO && !TWO_LEG && !LANE_PATH && surf && !onTeam(mates)) {
+            v.momentum = true;
+            v.heading = heading;
+            v.velocity = velocity;
+            v.fullSpeed = false;
         }
         List<Point2D.Double> candidates = candidates(me, others, quartered ? without(enemies, v.chaser) : enemies, now, mates);
         lastCandidates = candidates.size();
@@ -725,11 +912,11 @@ public class MinimumRiskMovement {
         }
         Point2D.Double best = null;
         double bestRisk = Double.POSITIVE_INFINITY;
-        for (Point2D.Double p : candidates) {
-            double r = risk(p, v);
-            if (r < bestRisk) {
-                bestRisk = r;
-                best = p;
+        double[] risks = risks(candidates, v);
+        for (int i = 0; i < risks.length; i++) {
+            if (risks[i] < bestRisk) {
+                bestRisk = risks[i];
+                best = candidates.get(i);
             }
         }
         if (destination != null && destination.distance(me) > REACHED
@@ -787,6 +974,77 @@ public class MinimumRiskMovement {
             }
         }
         return out;
+    }
+
+    /** MMOVE-72: points at the nearest wall that no opponent stands near, least risk first. */
+    List<Point2D.Double> wallPoints(View v) {
+        double w = field.width, h = field.height;
+        double dl = v.me.x, dr = w - v.me.x, db = v.me.y, dt = h - v.me.y;
+        double m = Math.min(Math.min(dl, dr), Math.min(db, dt));
+        List<Point2D.Double> out = new ArrayList<>();
+        if (m > WALL_PTS_REACH) return out;
+        double[][] raw;
+        if (m == dl) raw = new double[][] {{WALL_PTS_GAP, v.me.y}, {WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == dr) raw = new double[][] {{w - WALL_PTS_GAP, v.me.y}, {w - WALL_PTS_GAP, v.me.y + WALL_PTS_ALONG}, {w - WALL_PTS_GAP, v.me.y - WALL_PTS_ALONG}};
+        else if (m == db) raw = new double[][] {{v.me.x, WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, WALL_PTS_GAP}};
+        else raw = new double[][] {{v.me.x, h - WALL_PTS_GAP}, {v.me.x + WALL_PTS_ALONG, h - WALL_PTS_GAP}, {v.me.x - WALL_PTS_ALONG, h - WALL_PTS_GAP}};
+        for (double[] r : raw) {
+            Point2D.Double p = clip(new Point2D.Double(r[0], r[1]));
+            boolean near = false;
+            for (EnemyInfo e : v.enemies) {
+                if (e.age(v.now) >= CAP_MAX_AGE) continue;
+                if (e.location.distance(p) < WALL_PTS_NEAR) {
+                    near = true;
+                    break;
+                }
+            }
+            boolean same = false;
+            for (Point2D.Double q : out) same |= q.distance(p) < 1;
+            if (!near && !same && p.distance(v.me) > REACHED) out.add(p);
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > WALL_PTS_MAX ? new ArrayList<>(out.subList(0, WALL_PTS_MAX)) : out;
+    }
+
+    /** MMOVE-68: points just behind another opponent as seen from the opponent nearest Hadur, least risk first. */
+    private List<Point2D.Double> behindPoints(View v) {
+        EnemyInfo s0 = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            double d = e.location.distance(v.me);
+            if (d < nearest) {
+                nearest = d;
+                s0 = e;
+            }
+        }
+        List<Point2D.Double> out = new ArrayList<>();
+        if (s0 == null) return out;
+        for (EnemyInfo t : v.enemies) {
+            if (t == s0 || t.age(v.now) >= CAP_MAX_AGE) continue;
+            if (t.location.distance(v.me) > BEHIND_RANGE) continue;
+            double a = DiaUtils.absoluteBearing(s0.location, t.location);
+            out.add(clip(DiaUtils.project(t.location, a, BEHIND_OFFSET)));
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> risk(p, v)));
+        return out.size() > BEHIND_MAX ? new ArrayList<>(out.subList(0, BEHIND_MAX)) : out;
+    }
+
+    /** MMOVE-69: the keep-apart pull, weighed by each opponent's gun readiness and energy. */
+    private double keepApartRisk(Point2D.Double p, View v) {
+        double total = 0;
+        for (EnemyInfo e : v.enemies) {
+            if (e.age(v.now) >= CAP_MAX_AGE || e.energy <= 0.1) continue;
+            double d = p.distance(e.location);
+            if (d >= KEEP_RANGE) continue;
+            // The tracker's own last fire event, at the latest tick it could have fired (the gun is not ready sooner).
+            double ready = e.lastFireTime < 0 ? 0
+                : Math.max(0, e.lastFireTime + e.lastFireWindow + 10 + 2 * e.lastFirePower - v.now);
+            double gun = ready <= KEEP_READY ? 1.0 : KEEP_COLD;
+            double near = 1 - d / KEEP_RANGE;
+            total += KEEP_K * near * near * gun * Math.min(1.0, e.energy / KEEP_ENERGY);
+        }
+        return total;
     }
 
     Point2D.Double clip(Point2D.Double p) {
@@ -847,48 +1105,126 @@ public class MinimumRiskMovement {
     Point2D.Double rerankBest(List<Point2D.Double> candidates, View v, int rerank, List<Wave> waves,
                               List<VirtualBullet> mateBullets, boolean ownFire, boolean twoLeg) {
         List<Point2D.Double> pool = new ArrayList<>(candidates);
+        int ringCount = pool.size();
+        if (BEHIND && v.others >= 3 && !onTeam(v.mates)) pool.addAll(behindPoints(v));
+        if (WALL_POINTS && v.others >= 3 && !onTeam(v.mates)) pool.addAll(wallPoints(v));
+        int behindCount = pool.size() - ringCount;
         boolean hold = destination != null && destination.distance(v.me) > REACHED;
         if (hold) pool.add(destination);
-        double[] risk = new double[pool.size()];
+        double[] risk = risks(pool, v);
         Integer[] order = new Integer[pool.size()];
-        for (int i = 0; i < pool.size(); i++) {
-            risk[i] = risk(pool.get(i), v);
-            order[i] = i;
-        }
+        for (int i = 0; i < pool.size(); i++) order[i] = i;
         java.util.Arrays.sort(order, (a, b) -> Double.compare(risk[a], risk[b]));
         List<Integer> picked = new ArrayList<>();
-        for (int i = 0; i < order.length && picked.size() < rerank; i++) picked.add(order[i]);
+        if (LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
+            for (int i = 0; i < order.length && picked.size() < rerank; i++) {
+                double b = DiaUtils.absoluteBearing(v.me, pool.get(order[i]));
+                boolean near = false;
+                for (int k : picked) {
+                    if (Math.abs(DiaUtils.normalizeAngle(b - DiaUtils.absoluteBearing(v.me, pool.get(k)), 0)) < POOL_SPREAD) {
+                        near = true;
+                        break;
+                    }
+                }
+                if (!near) picked.add(order[i]);
+            }
+        }
+        for (int i = 0; i < order.length && picked.size() < rerank; i++) {
+            if (!picked.contains(order[i])) picked.add(order[i]);
+        }
+        for (int b = ringCount; b < ringCount + behindCount; b++) if (!picked.contains(b)) picked.add(b);
         if (hold && !picked.contains(pool.size() - 1)) picked.add(pool.size() - 1);
-        double[] damage = new double[picked.size()];
-        double[] r = new double[picked.size()];
+        boolean timed = LANE_TIMED && LANE_PATH && v.others >= 3 && !onTeam(v.mates) && (!LANE_FAR || farFrom(v)) && (!LANE_LIFT || !shotAtMe(v));
+        int n = picked.size();
+        boolean slow = v.slowCap > 0 && v.momentum && !timed && !twoLeg;
+        double[] damage = new double[n * (timed || slow ? 2 : 1)];
+        double[] r = new double[damage.length];
+        Point2D.Double[] sideTo = new Point2D.Double[picked.size()];
         Point2D.Double[] seconds = new Point2D.Double[picked.size()];
         for (int k = 0; k < picked.size(); k++) {
             Point2D.Double p = pool.get(picked.get(k));
             r[k] = risk[picked.get(k)];
-            double[][] path = v.momentum ? drivePath(v, p, Math.max(WAVE_TICKS, TeamRisk.PATH_TICKS)) : null;
-            damage[k] = path != null ? waveDamage(path, v.now, waves) : waveDamage(v.me, p, v.now, waves);
+            // TMODE-79: on a team with the look-ahead on, the drive is priced against the waves of the next TEAM_WAVE_TICKS.
+            int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+            double[][] path = v.momentum ? drivePath(v, p, Math.max(look, TeamRisk.PATH_TICKS)) : null;
+            damage[k] = path != null ? waveDamage(path, v.now, waves, look) : waveDamage(v.me, p, v.now, waves, look);
             if (twoLeg && path == null && !waves.isEmpty()) {
                 double[] second = new double[1];
                 damage[k] = twoLegDamage(v, p, r[k], waves, second);
                 seconds[k] = lastSecond;
                 if (TWO_LEG_PRICE && !Double.isNaN(second[0])) r[k] = 0.5 * (r[k] + second[0]);
             }
+            if (LANE_PATH && v.others >= 3 && !onTeam(v.mates)) {
+                if (timed) {
+                    int h = picked.size() + k;
+                    r[h] = r[k];
+                    if (LANE_SIDE) {
+                        double a = DiaUtils.absoluteBearing(v.me, p);
+                        Point2D.Double left = clip(DiaUtils.project(v.me, a - Math.PI / 2, SIDE_STEP));
+                        Point2D.Double right = clip(DiaUtils.project(v.me, a + Math.PI / 2, SIDE_STEP));
+                        double dl = lanePathDamage(v, p, TIMED_HOLD, left), dr = lanePathDamage(v, p, TIMED_HOLD, right);
+                        sideTo[k] = dl <= dr ? left : right;
+                        damage[h] = damage[k] + Math.min(dl, dr);
+                    } else {
+                        damage[h] = damage[k] + lanePathDamage(v, p, TIMED_HOLD, null);
+                    }
+                    if (LANE_HOLDK) damage[h] += holdAimed(v);
+                }
+                damage[k] += lanePathDamage(v, p, 0, null);
+            }
             if (mateBullets.isEmpty()) continue;
+            if (timed) damage[picked.size() + k] += pathDamage(v.me, p, v.now, mateBullets);
             double own = path != null ? TeamRisk.pathDamage(path, v.now, mateBullets) : pathDamage(v.me, p, v.now, mateBullets);
             if (ownFire) r[k] += PATH_K * own;
             else damage[k] += own;
         }
-        double[] score = waveScores(r, damage);
+        if (slow) {
+            // TMODE-83: each candidate again, driven at the slow cap, its wave damage priced at SLOW_DAMAGE.
+            int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+            for (int k = 0; k < n; k++) {
+                Point2D.Double p = pool.get(picked.get(k));
+                double[][] path = drivePath(v, p, Math.max(look, TeamRisk.PATH_TICKS), v.slowCap);
+                r[n + k] = risk[picked.get(k)];
+                damage[n + k] = TeamModes.SLOW_DAMAGE * waveDamage(path, v.now, waves, look);
+                if (!mateBullets.isEmpty()) {
+                    double own = TeamRisk.pathDamage(path, v.now, mateBullets);
+                    if (ownFire) r[n + k] += PATH_K * own;
+                    else damage[n + k] += own;
+                }
+            }
+        }
+        double[] score = LANE_POOL_K && LANE_POOL && LANE_PATH && v.others >= 3 && !onTeam(v.mates)
+            ? waveScores(r, damage, POOL_DAMAGE_K) : waveScores(r, damage, v.damageK > 0 ? v.damageK : WAVE_DAMAGE_K);
+        if (logDecisions && v.momentum && !timed && !twoLeg && !waves.isEmpty()) {
+            logDecision(v, pool, picked, risk, r, damage, score, waves, hold);
+        }
         Point2D.Double best = null;
         Point2D.Double bestSecond = null;
         double bestScore = Double.POSITIVE_INFINITY;
-        for (int k = 0; k < picked.size(); k++) {
+        if (timed) {
+            double least = Double.POSITIVE_INFINITY;
+            for (int k = 0; k < picked.size(); k++) {
+                least = Math.min(least, hold && picked.get(k) == pool.size() - 1 ? score[k] * SWITCH_GAIN : score[k]);
+            }
+            for (int k = 0; k < picked.size(); k++) {
+                if (score[picked.size() + k] < least) {
+                    if (twoLeg && TWO_LEG_DRIVE) {
+                        firstLeg = null;
+                        secondLeg = null;
+                    }
+                    return LANE_SIDE && sideTo[k] != null ? sideTo[k] : v.me;
+                }
+            }
+        }
+        for (int k = 0; k < (slow ? 2 * n : n); k++) {
+            int c = k % n;
             double sc = score[k];
-            if (hold && picked.get(k) == pool.size() - 1) sc *= SWITCH_GAIN;
+            if (hold && picked.get(c) == pool.size() - 1) sc *= SWITCH_GAIN;
             if (sc < bestScore) {
                 bestScore = sc;
-                best = pool.get(picked.get(k));
-                bestSecond = seconds[k];
+                best = pool.get(picked.get(c));
+                bestSecond = seconds[c];
+                chosenCap = k >= n ? v.slowCap : 0;
             }
         }
         if (twoLeg && TWO_LEG_DRIVE) {
@@ -898,12 +1234,79 @@ public class MinimumRiskMovement {
         return best;
     }
 
+    /** TMODE-84: the decision records since the last drain (only filled while {@link #logDecisions} is on). */
+    private final List<String> decisions = new ArrayList<>();
+    /** TMODE-84: whether the decision records are written; {@link TeamModes#LOG_PROFILES}, or set by a test. */
+    boolean logDecisions = TeamModes.LOG_PROFILES;
+
+    /** TMODE-84: the decision records of the ticks since the last drain. */
+    public List<String> drainDecisions() {
+        if (decisions.isEmpty()) return java.util.Collections.emptyList();
+        List<String> out = new ArrayList<>(decisions);
+        decisions.clear();
+        return out;
+    }
+
+    private static boolean held(boolean hold, List<Integer> picked, List<Point2D.Double> pool, int k) {
+        return hold && picked.get(k) == pool.size() - 1;
+    }
+
+    /**
+     * TMODE-84, read only: a record for a tick on which the waves price the member's own place, saying why the pick stayed
+     * in or left a priced lane: {@code DD,now,meX,meY,pool,picked,stay,chosenDamage,chosenRisk,chosenScore,hold,
+     * poolMin,poolClear,pickedClear,bestClearScore,bestClearRisk,bestClearDamage}. A candidate is clear when its wave
+     * damage is a tenth of staying's or less.
+     */
+    private void logDecision(View v, List<Point2D.Double> pool, List<Integer> picked, double[] risk, double[] r,
+                             double[] damage, double[] score, List<Wave> waves, boolean hold) {
+        int look = TeamModes.LOOK_AHEAD && onTeam(v.mates) ? TEAM_WAVE_TICKS : WAVE_TICKS;
+        double[][] stayPath = new double[look][];
+        for (int t = 0; t < look; t++) stayPath[t] = new double[] {v.me.x, v.me.y};
+        double stay = waveDamage(stayPath, v.now, waves, look);
+        if (stay < 0.05) return;
+        double clear = 0.1 * stay;
+        int n = picked.size();
+        int chosen = 0;
+        // the pick as rerankBest makes it: the held destination's score takes SWITCH_GAIN, the first least wins ties
+        double chosenScore = held(hold, picked, pool, 0) ? score[0] * SWITCH_GAIN : score[0];
+        for (int k = 1; k < n; k++) {
+            double sc = held(hold, picked, pool, k) ? score[k] * SWITCH_GAIN : score[k];
+            if (sc < chosenScore) {
+                chosenScore = sc;
+                chosen = k;
+            }
+        }
+        int poolClear = 0;
+        double poolMin = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < pool.size(); i++) {
+            double dm = waveDamage(drivePath(v, pool.get(i), look), v.now, waves, look);
+            poolMin = Math.min(poolMin, dm);
+            if (dm <= clear) poolClear++;
+        }
+        int pickedClear = 0;
+        int bestClear = -1;
+        for (int k = 0; k < n; k++) {
+            if (damage[k] <= clear) {
+                pickedClear++;
+                if (bestClear < 0 || score[k] < score[bestClear]) bestClear = k;
+            }
+        }
+        decisions.add(String.format(java.util.Locale.ROOT, "DD,%d,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.3f,%d,%.3f,%d,%d,%.3f,%.3f,%.3f",
+            v.now, Math.round(v.me.x), Math.round(v.me.y), pool.size(), n, stay, damage[chosen], r[chosen], score[chosen],
+            hold && picked.get(chosen) == pool.size() - 1 ? 1 : 0, poolMin, poolClear, pickedClear,
+            bestClear < 0 ? -1 : score[bestClear], bestClear < 0 ? -1 : r[bestClear], bestClear < 0 ? -1 : damage[bestClear]));
+    }
+
     /**
      * TMODE-11: each destination's score from its risk and wave damage. The posture term may
      * make a risk negative, so each risk is measured from the least of them, which keeps the
      * order and gives the median a positive scale.
      */
     static double[] waveScores(double[] risk, double[] damage) {
+        return waveScores(risk, damage, WAVE_DAMAGE_K);
+    }
+
+    static double[] waveScores(double[] risk, double[] damage, double damageK) {
         double least = Double.POSITIVE_INFINITY;
         for (double x : risk) least = Math.min(least, x);
         double[] shifted = new double[risk.length];
@@ -912,7 +1315,7 @@ public class MinimumRiskMovement {
         double damageMedian = Math.max(WAVE_MEDIAN_FLOOR, median(damage));
         double[] out = new double[risk.length];
         for (int k = 0; k < risk.length; k++) {
-            out[k] = shifted[k] / riskMedian + WAVE_DAMAGE_K * damage[k] / damageMedian;
+            out[k] = shifted[k] / riskMedian + damageK * damage[k] / damageMedian;
         }
         return out;
     }
@@ -931,11 +1334,16 @@ public class MinimumRiskMovement {
      * {@link #WAVE_TICKS} ticks. Each wave counts once, on the tick its front crosses the box.
      */
     static double waveDamage(Point2D.Double me, Point2D.Double to, long now, List<Wave> waves) {
+        return waveDamage(me, to, now, waves, WAVE_TICKS);
+    }
+
+    /** TMODE-79: as above, over {@code ticks} ticks. */
+    static double waveDamage(Point2D.Double me, Point2D.Double to, long now, List<Wave> waves, int ticks) {
         if (waves.isEmpty()) return 0;
         boolean[] done = new boolean[waves.size()];
         double total = 0;
         double x = me.x, y = me.y, speed = 0;
-        for (int t = 1; t <= WAVE_TICKS; t++) {
+        for (int t = 1; t <= ticks; t++) {
             double left = Math.hypot(to.x - x, to.y - y);
             if (left > 0.5) {
                 speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
@@ -1004,10 +1412,18 @@ public class MinimumRiskMovement {
 
     /** TMODE-49: as {@link #waveDamage(Point2D.Double, Point2D.Double, long, List)} along a simulated {@code path} ({@link Momentum#drive}), up to {@link #WAVE_TICKS} ticks. */
     static double waveDamage(double[][] path, long now, List<Wave> waves) {
+        return waveDamage(path, now, waves, WAVE_TICKS);
+    }
+
+    /** TMODE-79: the ticks a team member's drive is checked against the waves while {@link TeamModes#LOOK_AHEAD} is on. */
+    static final int TEAM_WAVE_TICKS = 60;
+
+    /** TMODE-79: as above, up to {@code ticks} ticks of the {@code path}; a path that has reached its end holds there. */
+    static double waveDamage(double[][] path, long now, List<Wave> waves, int ticks) {
         if (waves.isEmpty()) return 0;
         boolean[] done = new boolean[waves.size()];
         double total = 0;
-        for (int t = 1; t <= Math.min(WAVE_TICKS, path.length); t++) {
+        for (int t = 1; t <= Math.min(ticks, path.length); t++) {
             total += waveHits(path[t - 1][0], path[t - 1][1], now + t, waves, done);
         }
         return total;
@@ -1044,8 +1460,11 @@ public class MinimumRiskMovement {
         final double[] shares;
         final double centre;
         final double escape;
+        /** TMODE-76: priced with the wider kernel, the uniform part thickest at {@link #centre}. */
+        final boolean calibrated;
 
         Wave(EnemyShot shot, List<VirtualBullet> bullets) {
+            calibrated = false;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1078,6 +1497,12 @@ public class MinimumRiskMovement {
          * part centred on {@code centre}, the head-on heading.
          */
         Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre) {
+            this(shot, aimed, headings, shares, centre, false);
+        }
+
+        /** TMODE-76: as above, {@code calibrated} choosing how {@link #mass} spreads the profile. */
+        Wave(EnemyShot shot, double aimed, double[] headings, double[] shares, double centre, boolean calibrated) {
+            this.calibrated = calibrated;
             source = shot.source;
             shooter = shot.shooter;
             fireTime = shot.fireTime;
@@ -1111,13 +1536,17 @@ public class MinimumRiskMovement {
         /** The expected damage to a box at {@code bearing} from the source, {@code half} radians each side. */
         double mass(double bearing, double half) {
             double m = 0;
-            double sigma = Math.max(1e-3, half / 2);
+            double sigma = Math.max(1e-3, calibrated ? half : half / 2);
             for (int i = 0; i < headings.length; i++) {
                 double off = Angles.normalRelativeAngle(bearing - headings[i]);
                 m += shares[i] * (phi((off + half) / sigma) - phi((off - half) / sigma));
             }
             m *= 1 - WAVE_UNIFORM;
             double off = Math.abs(Angles.normalRelativeAngle(bearing - centre));
+            if (calibrated) {
+                double sd = CALIB_SPREAD * escape;
+                return aimed * (m + WAVE_UNIFORM * (phi((off + half) / sd) - phi((off - half) / sd))) * damage;
+            }
             double lo = Math.max(off - half, -escape), hi = Math.min(off + half, escape);
             if (hi > lo) m += WAVE_UNIFORM * (hi - lo) / (2 * escape);
             return aimed * m * damage;
@@ -1133,6 +1562,20 @@ public class MinimumRiskMovement {
         return z >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
     }
 
+    /**
+     * TIME-18: the {@link #risk} of each point. Where the ring cap folds two rings of the same
+     * stagger onto each other the later point is the earlier one, so it takes its risk.
+     */
+    double[] risks(List<Point2D.Double> points, View v) {
+        double[] out = new double[points.size()];
+        for (int i = 0; i < out.length; i++) {
+            Point2D.Double p = points.get(i);
+            Point2D.Double q = i < 2 * ANGLES ? null : points.get(i - 2 * ANGLES);
+            out[i] = q != null && p.x == q.x && p.y == q.y ? out[i - 2 * ANGLES] : risk(p, v);
+        }
+        return out;
+    }
+
     /** The whole risk of {@code p}. */
     public double risk(Point2D.Double p, View v) {
         double r = 0;
@@ -1144,18 +1587,20 @@ public class MinimumRiskMovement {
             }
             r += w * enemyRisk(p, v, i);
         }
+        if (WALL_GATE && v.others >= 3 && !onTeam(v.mates)) r *= wallGateFactor(p, v);
         // TMODE-13: a pull that leaves the bullets alone adds them after it scales the rest.
         boolean apart = v.pull != null && !v.pull.scalesBullets;
         double shots = 0;
         if (apart) {
-            shots = bulletRisk(p, v.me, v.bullets, v.now);
-            if (!v.mateBullets.isEmpty()) shots += bulletRisk(p, v.me, v.mateBullets, v.now);
+            shots = v.shotRisk(p);
+            if (!v.mateBullets.isEmpty()) shots += v.mateShotRisk(p);
         } else {
-            r += bulletRisk(p, v.me, v.bullets, v.now);
-            if (!v.mateBullets.isEmpty()) r += bulletRisk(p, v.me, v.mateBullets, v.now);
+            r += v.shotRisk(p);
+            if (!v.mateBullets.isEmpty()) r += v.mateShotRisk(p);
         }
         r += centreRisk(p) + wallRisk(p) + cornerRisk(p) + pastRisk(p) + noise(p);
         if (FIRE_LANES && v.others >= 3 && !onTeam(v.mates)) r += laneRisk(p, v);
+        if (KEEP_APART && v.others >= 3 && v.others <= 4 && !onTeam(v.mates)) r += keepApartRisk(p, v);
         if (lineUpApplies(LINE_UP, v.others, onTeam(v.mates))) r += lineUpRisk(p, v);
         if (v.now < OPENING_TICKS && openingSpot != null) {
             r += OPENING_K * p.distance(openingSpot) / 500.0;
@@ -1225,6 +1670,124 @@ public class MinimumRiskMovement {
         double gap = Math.abs(DiaUtils.normalizeAngle(DiaUtils.absoluteBearing(p, a.location)
             - DiaUtils.absoluteBearing(p, b.location), 0));
         return LINEUP_K * gap / Math.PI * Math.min(a.freshness(v.now), b.freshness(v.now));
+    }
+
+    /**
+     * MMOVE-38: the expected damage of lane shots met driving from {@code v.me} straight to
+     * {@code to} (1 px a tick up to 8) for {@link #WAVE_TICKS} ticks: per lane, the share of the
+     * {@link #LANE_PATH_FIRES} fire ticks whose bullet is inside Hadur's box on some tick, times the
+     * lane's weight and {@link #LANE_PATH_DAMAGE}.
+     */
+    boolean shotAtMe(View v) {
+        for (VirtualBullet b : v.bullets) {
+            if (v.now - b.shot.fireTime > LIFT_AGE) continue;
+            double d = b.shot.source.distance(v.me);
+            double off = Math.abs(DiaUtils.normalizeAngle(b.heading - DiaUtils.absoluteBearing(b.shot.source, v.me), 0));
+            boolean nearest = true;
+            for (EnemyInfo e : v.enemies) {
+                if (!e.name.equals(b.shot.shooter) && e.location.distance(b.shot.source) < d) {
+                    nearest = false;
+                    break;
+                }
+            }
+            if (nearest || off < LIFT_ARC) return true;
+        }
+        return false;
+    }
+
+    double holdAimed(View v) {
+        double shots = TIMED_HOLD / (10 + 2 * LANE_POWER);
+        double total = 0;
+        for (EnemyInfo e : v.enemies) {
+            double d = e.location.distance(v.me);
+            boolean nearest = true;
+            for (EnemyInfo o : v.enemies) {
+                if (o != e && o.location.distance(e.location) < d) {
+                    nearest = false;
+                    break;
+                }
+            }
+            if (nearest) total += e.freshness(v.now);
+        }
+        return LANE_PATH_DAMAGE * total * shots * HOLD_NEAR * HOLD_HIT;
+    }
+
+    boolean farFrom(View v) {
+        for (EnemyInfo e : v.enemies) {
+            if (e.location.distance(v.me) < FAR_HOLD) return false;
+        }
+        return true;
+    }
+
+    double lanePathDamage(View v, Point2D.Double to) {
+        return lanePathDamage(v, to, 0, null);
+    }
+
+    double lanePathDamage(View v, Point2D.Double to, int delay, Point2D.Double via) {
+        if (v.laneBearing == null) lanes(v);
+        double[] px = new double[WAVE_TICKS + 1], py = new double[WAVE_TICKS + 1];
+        double x = v.me.x, y = v.me.y, speed = 0;
+        px[0] = x;
+        py[0] = y;
+        for (int t = 1; t <= WAVE_TICKS; t++) {
+            Point2D.Double aim = t <= delay ? via : to;
+            double left = aim == null ? 0 : Math.hypot(aim.x - x, aim.y - y);
+            if (left > 0.5) {
+                speed = Math.min(MAX_SPEED, Math.min(speed + 1, left));
+                x += (aim.x - x) / left * speed;
+                y += (aim.y - y) / left * speed;
+            }
+            px[t] = x;
+            py[t] = y;
+        }
+        double bulletSpeed = 20 - 3 * LANE_POWER;
+        double total = 0;
+        int[] ready = new int[v.enemies.size()], cool = new int[v.enemies.size()];
+        for (int s = 0; s < v.enemies.size(); s++) {
+            cool[s] = (int) Math.round(10 + 2 * LANE_POWER);
+            if (!LANE_PATH_READY) continue;
+            VirtualBullet last = null;
+            for (VirtualBullet b : v.bullets) {
+                if (b.shot.shooter.equals(v.enemies.get(s).name) && (last == null || b.shot.fireTime > last.shot.fireTime)) last = b;
+            }
+            if (last != null) {
+                cool[s] = (int) Math.round(10 + 2 * last.shot.power);
+                ready[s] = (int) Math.max(0, last.shot.fireTime + cool[s] - v.now);
+            }
+        }
+        for (int s = 0; s < v.enemies.size(); s++) {
+            double[] bearing = v.laneBearing[s];
+            if (bearing == null) continue;
+            EnemyInfo shooter = v.enemies.get(s);
+            double fresh = shooter.freshness(v.now);
+            for (int j = 0; j < bearing.length; j++) {
+                double w = v.laneWeight[s][j];
+                if (w <= 0) continue;
+                double sx = Math.sin(bearing[j]), sy = Math.cos(bearing[j]);
+                int hits = 0;
+                for (int f = 0; f < LANE_PATH_FIRES || LANE_PATH_READY; f++) {
+                    int fire = f * LANE_PATH_STEP;
+                    if (LANE_PATH_READY) {
+                        int cycle = f / (READY_SLACK / READY_STEP);
+                        fire = ready[s] + f % (READY_SLACK / READY_STEP) * READY_STEP + cycle * cool[s];
+                        if (fire >= WAVE_TICKS || cycle > 2) break;
+                    }
+                    for (int t = fire + 1; t <= WAVE_TICKS; t++) {
+                        double run = bulletSpeed * (t - fire);
+                        double dx = px[t] - (shooter.location.x + sx * run);
+                        double dy = py[t] - (shooter.location.y + sy * run);
+                        if (Math.abs(dx) < WAVE_HALF + bulletSpeed / 2 && Math.abs(dy) < WAVE_HALF + bulletSpeed / 2
+                            && dx * dx + dy * dy < (WAVE_HALF + bulletSpeed / 2) * (WAVE_HALF + bulletSpeed / 2)) {
+                            hits++;
+                            break;
+                        }
+                    }
+                }
+                if (LANE_PATH_READY) total += fresh * w * hits / (double) (READY_SLACK / READY_STEP);
+                else total += fresh * w * hits / LANE_PATH_FIRES;
+            }
+        }
+        return LANE_PATH_DAMAGE * total;
     }
 
     double laneRisk(Point2D.Double p, View v) {
@@ -1374,23 +1937,27 @@ public class MinimumRiskMovement {
 
     public static double bulletRisk(Point2D.Double p, Point2D.Double me,
                                     List<VirtualBullet> bullets, long now) {
-        if (bullets.isEmpty()) return 0;
-        double travel = p.distance(me) / TRAVEL_SPEED;
-        double r = 0;
-        for (VirtualBullet b : bullets) {
-            double window = HIT_WINDOW + b.shot.window;
-            double arrive = now + travel;
-            double d = b.closestApproach(p, Math.max(now, arrive - window), arrive + window);
-            double damage = 4 * b.shot.power + Math.max(0, 2 * (b.shot.power - 1));
-            double x = d / HIT_RADIUS;
-            r += b.weight * BULLET_K * damage / 4.0 * Math.exp(-x * x);
-        }
-        return r;
+        return bullets.isEmpty() ? 0 : new ShotTerm(bullets).at(p, me, now);
     }
 
     double centreRisk(Point2D.Double p) {
         double reach = Math.min(field.width, field.height) / 2;
         return CENTRE_K * Math.max(0, 1 - p.distance(centre) / reach);
+    }
+
+    /** MMOVE-71: the factor on the enemy risk at {@code p}: under 1 near a wall when no opponent is close. */
+    double wallGateFactor(Point2D.Double p, View v) {
+        double wall = Math.min(Math.min(p.x, field.width - p.x), Math.min(p.y, field.height - p.y));
+        double edge = DiaUtils.limit(0, 1 - wall / WALL_GATE_EDGE, 1);
+        if (edge <= 0) return 1;
+        double near = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < v.enemies.size(); i++) {
+            EnemyInfo e = v.enemies.get(i);
+            if (e.age(v.now) >= CAP_MAX_AGE) continue;
+            near = Math.min(near, p.distance(e.location));
+        }
+        double gate = DiaUtils.limit(0, (near - WALL_GATE_NEAR) / (WALL_GATE_FAR - WALL_GATE_NEAR), 1);
+        return 1 - WALL_GATE_K * edge * gate;
     }
 
     double wallRisk(Point2D.Double p) {

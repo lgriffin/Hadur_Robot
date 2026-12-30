@@ -1,0 +1,3 @@
+tmnr.TMNR 1.01 | team-14 | tmnr.TMNR_1.01.jar
+bvh.team.Valkiries 1.0 | team-17 | bvh.team.Valkiries_1.0.jar
+apvteam.MambaTeam 0.7.5 | team-20 | apvteam.MambaTeam_0.7.5.jar

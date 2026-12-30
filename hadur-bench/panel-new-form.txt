@@ -1,0 +1,5 @@
+# BENCH-625 pc-new-form: the robots of the card, in fetch-opponents set form (name | role | jar).
+dam.MogBot 2.9 | newform | dam.MogBot_2.9.jar
+KiraNL.SpaceKees 0.1 | newform | KiraNL.SpaceKees_0.1.jar
+divineomega.PatrollerBot 1.0 | newform | divineomega.PatrollerBot_1.0.jar
+pi.PineappleBot 1.6 | newform | pi.PineappleBot_1.6.jar

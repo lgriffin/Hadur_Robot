@@ -1,0 +1,3 @@
+aa v mld.jdc.nano.LittleBlackBook 1.0 skips 17.0 a battle (limit 60: PASS)
+c v mld.jdc.nano.LittleBlackBook 1.0 skips 17.2 a battle (limit 60: PASS)
+ln v mld.jdc.nano.LittleBlackBook 1.0 skips 19.2 a battle (limit 60: PASS)

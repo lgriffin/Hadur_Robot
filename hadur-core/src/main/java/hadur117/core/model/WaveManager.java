@@ -36,13 +36,23 @@ public class WaveManager {
 
     /** The waves in flight, in the order they were added. */
     private final List<Wave> waves = new ArrayList<>();
-    /** The target's states during each wave's flight; one entry per active wave at most. */
-    private final Map<Wave, RobotStateLog> stateLogs = new HashMap<>();
+    /**
+     * TIME-22: the target's states at every tick checked, one log for all the waves in flight. A wave's
+     * own log held exactly these states from the tick of its first check, so a wave reads this log
+     * from {@link Wave#logFrom} on (see {@link #getWaveBreakStates}).
+     */
+    private final RobotStateLog states = new RobotStateLog();
+    /** The first tick still held in {@link #states}; the ticks before it were dropped. */
+    private long statesFrom = Long.MIN_VALUE;
+    /** Waves in flight that have had a first check: what the per-wave logs counted. */
+    private int logged;
 
     /** Forgets every wave and its states, at the start of a round. */
     public void initRound() {
         waves.clear();
-        stateLogs.clear();
+        states.clear();
+        statesFrom = Long.MIN_VALUE;
+        logged = 0;
     }
 
     /** Adds a wave; it is checked from the next call to {@link #checkActiveWaves} on. */
@@ -68,26 +78,29 @@ public class WaveManager {
         // between are filled in by interpolation when a wave breaks.
         if (lastScanState.time != currentTime) return;
 
+        states.addState(lastScanState);
         Iterator<Wave> it = waves.iterator();
+        long oldest = currentTime;
         while (it.hasNext()) {
             Wave w = it.next();
-            addRobotState(w, lastScanState);
+            if (w.logFrom == Long.MIN_VALUE) {
+                w.logFrom = currentTime;
+                logged++;
+            }
             // GONE: every corner of the target's box is inside the wave's current radius, so
             // no bullet on this wave can still touch it.
             if (w.checkWavePosition(lastScanState) == Wave.WavePosition.GONE) {
                 List<RobotState> breakStates = getWaveBreakStates(w, currentTime);
                 listener.onWaveBreak(w, breakStates);
                 it.remove();
-                // RES-2: the wave's state log goes with it.
-                stateLogs.remove(w);
+                logged--;
+            } else if (w.fireTime < oldest) {
+                oldest = w.fireTime;
             }
         }
-    }
-
-    /** Records {@code state} in {@code w}'s own log of its target, creating the log if needed. */
-    void addRobotState(Wave w, RobotState state) {
-        RobotStateLog log = stateLogs.computeIfAbsent(w, k -> new RobotStateLog());
-        log.addState(state);
+        // RES-2: the ticks no wave in flight reads any more go; at most one wave's flight is held.
+        if (statesFrom == Long.MIN_VALUE) statesFrom = oldest;
+        while (statesFrom < oldest) states.remove(statesFrom++);
     }
 
     /**
@@ -100,11 +113,11 @@ public class WaveManager {
      */
     List<RobotState> getWaveBreakStates(Wave w, long currentTime) {
         List<RobotState> breakStates = new ArrayList<>();
-        RobotStateLog log = stateLogs.get(w);
-        if (log == null) return breakStates;
+        if (w.logFrom == Long.MIN_VALUE) return breakStates;
 
-        for (long time = w.fireTime; time < currentTime; time++) {
-            RobotState state = log.getState(time);
+        // Before its first check the wave's own log held nothing, so those ticks are left out.
+        for (long time = Math.max(w.fireTime, w.logFrom); time < currentTime; time++) {
+            RobotState state = states.getState(time);
             if (state != null && w.checkWavePosition(state).isBreaking()) {
                 breakStates.add(state);
             }
@@ -198,7 +211,7 @@ public class WaveManager {
 
     /** Per-wave state logs held; one per active wave at most (RES-2). */
     int stateLogCount() {
-        return stateLogs.size();
+        return logged;
     }
 
     /** Waves in flight. */

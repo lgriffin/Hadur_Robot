@@ -33,7 +33,7 @@
 # skipped turns a battle over the last 100 (the PR #331 build-up). A halt at worst leaves the rest
 # of that arm and the arms after it unrun, at most 1,290 battles (about 1.4 h). There is no early
 # finish on score: a census step is one robot, so there is no arm to call futile mid-step. ALERT
-# opens an issue for Leigh on a stop.
+# opens an issue for the owner on a stop.
 
 set MVN = mvn -q -Drobocode.version=1.11.1 compile exec:java
 set OUT = ../docs/bench/local

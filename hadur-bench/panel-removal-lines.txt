@@ -1,0 +1,3 @@
+# BENCH-649 pc-removal-lines: robots confirmed on the cloud on the removal build, in fetch-opponents set form (name | role | jar).
+deo.FlowerBot 1.0 | removal | deo.FlowerBot_1.0.jar
+md.Pasta 1.1 | removal | md.Pasta_1.1.jar

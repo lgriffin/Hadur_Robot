@@ -50,6 +50,7 @@ final class DuelSeam implements Role {
 
     @Override
     public void roundEnded(RoundResult result) {
+        duel.roundDecided("draw".equals(result.result()));
         duel.roundEnded(result.tick(), result.won());
         duel.libraryStats();
     }

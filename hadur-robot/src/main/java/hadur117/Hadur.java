@@ -10,7 +10,6 @@ import hadur117.core.port.ProfileStore;
 import hadur117.core.role.Charter;
 import hadur117.core.role.RoleId;
 import hadur117.core.shieldmode.ShieldList;
-import hadur117.ref.RefDrive;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -124,11 +123,6 @@ public class Hadur extends TeamRobot {
             // TIME-5: warm up class loading and JIT compilation on a throwaway core before
             // the real one's first tick pays for it.
             warmUp(getBattleFieldWidth(), getBattleFieldHeight(), getOthers());
-            // REF-22: the reference drive's tables too, in a duel (a mov.ref line is only read in one).
-            if (getOthers() == 1) {
-                String refFailure = RefDrive.prepare(this);
-                if (refFailure != null) console.println("REFPREP,failed," + refFailure);
-            }
             long warmed = System.nanoTime();
             // First round of the battle. The telemetry lambdas go through the static
             // console rather than capturing this round's `out`.
@@ -164,26 +158,19 @@ public class Hadur extends TeamRobot {
         setAdjustRadarForGunTurn(true);
 
         while (true) {
+            long turnTop = TURN_LOG ? System.nanoTime() : 0;
             if (firstTurn < 0) firstTurn = getTime();
             // TIME-1: the last tick's duration goes in first, ahead of the engine's events.
             // The core never reads a clock (RES-6), so a replay sees the same time (CORE-2).
             if (lastTickNanos >= 0) pending.add(0, new BotEvent.TickTime(lastTickNanos, TICK_ALLOWANCE_NANOS));
             BotInput in = input();
             // Only the guarded core call is timed: that is what the budget can change.
-            if (core != null && core.duel() != null && core.duel().refPlan()) core.duel().refPlanPut(RefDrive.takePlan());
             long start = System.nanoTime();
             BotOrders orders = guard.tick(in);
             lastTickNanos = System.nanoTime() - start;
             ticked(in, orders);
-            // REF-1: against an opponent a mov.ref line names, the reference drive orders the body (see execute()).
-            if (RefDrive.faulted() && core != null && core.duel() != null) core.duel().dropRefDrive();
-            RefDrive.setActive(core != null && core.duel() != null && core.duel().refDrive());
-            RefDrive.setAim(core != null && core.duel() != null && core.duel().refAim());
-            RefDrive.setYield(core != null && core.duel() != null && core.duel().refYield());
-            RefDrive.setPortedPower(core != null && core.duel() != null && core.duel().refPow());
-            RefDrive.setPlan(core != null && core.duel() != null && core.duel().refPlan());
-            if (core != null && core.duel() != null) hadur117.ref.utils.TreeCap.set(core.duel().refCap());
             apply(orders);
+            if (TURN_LOG) turnLog(turnTop);
             execute();
         }
     }
@@ -476,71 +463,6 @@ public class Hadur extends TeamRobot {
         }
     }
 
-    // REF-1: while the reference drive (hadur117.ref) is on, its turn runs before the engine carries the turn's
-    // orders out, and each order channel takes the orders of the one that owns it. With the drive off every
-    // override below passes its order straight on.
-
-    /** Runs the reference drive's turn, if it is on, then carries the turn's orders out. */
-    @Override
-    public void execute() {
-        if (RefDrive.aiming() && core != null && core.duel() != null) RefDrive.setHadurPower(core.duel().refPower());
-        RefDrive.turn(this);
-        super.execute();
-    }
-
-    @Override
-    public void setAhead(double distance) {
-        if (RefDrive.passBody()) super.setAhead(distance);
-    }
-
-    @Override
-    public void setBack(double distance) {
-        if (RefDrive.passBody()) super.setBack(distance);
-    }
-
-    @Override
-    public void setTurnRightRadians(double radians) {
-        if (RefDrive.passBody()) super.setTurnRightRadians(radians);
-    }
-
-    @Override
-    public void setTurnLeftRadians(double radians) {
-        if (RefDrive.passBody()) super.setTurnLeftRadians(radians);
-    }
-
-    @Override
-    public void setMaxVelocity(double v) {
-        if (RefDrive.passBody()) super.setMaxVelocity(v);
-    }
-
-    @Override
-    public void setTurnGunRightRadians(double radians) {
-        if (RefDrive.passGun()) super.setTurnGunRightRadians(radians);
-    }
-
-    @Override
-    public void setTurnRadarRightRadians(double radians) {
-        if (RefDrive.passRadar()) super.setTurnRadarRightRadians(radians);
-    }
-
-    @Override
-    public void setFire(double power) {
-        if (!RefDrive.active()) {
-            super.setFire(power);
-            return;
-        }
-        if (!RefDrive.passGun()) return;
-        if (RefDrive.aiming() && core != null && core.duel() != null && !core.duel().refMayFire()) return;
-        double x = getX();
-        double y = getY();
-        double heading = getGunHeadingRadians();
-        Bullet b = setFireBullet(power);
-        if (b != null) RefDrive.shotFired(getTime(), x, y, heading, b.getPower());
-        if (b != null && RefDrive.aiming() && core != null && core.duel() != null) {
-            core.duel().refShotFired(getTime(), new java.awt.geom.Point2D.Double(x, y), heading, b.getPower());
-        }
-    }
-
     // Events arrive during execute(), in the engine's priority order, and are handed to
     // the core with the next tick's input.
 
@@ -549,7 +471,6 @@ public class Hadur extends TeamRobot {
     public void onScannedRobot(ScannedRobotEvent e) {
         pending.add(new BotEvent.Scan(e.getName(), e.getBearingRadians(), e.getDistance(),
             e.getEnergy(), e.getHeadingRadians(), e.getVelocity(), e.isSentryRobot()));
-        RefDrive.onScanned(e);
     }
 
     /** An enemy bullet hit us: the shooter, its power, where it hit and its heading. */
@@ -558,7 +479,6 @@ public class Hadur extends TeamRobot {
         Bullet b = e.getBullet();
         pending.add(new BotEvent.HitByBullet(e.getName(), e.getPower(), b.getX(), b.getY(),
             e.getHeadingRadians()));
-        RefDrive.onHitByBullet(e);
     }
 
     /**
@@ -570,7 +490,6 @@ public class Hadur extends TeamRobot {
     public void onBulletHit(BulletHitEvent e) {
         pending.add(new BotEvent.BulletHit(e.getName(), e.getBullet().getPower(), e.getEnergy(),
             e.getBullet().getHeadingRadians()));
-        RefDrive.onBulletHit(e);
     }
 
     /**
@@ -583,7 +502,6 @@ public class Hadur extends TeamRobot {
         pending.add(new BotEvent.BulletHitBullet(e.getBullet().getPower(), hit.getX(), hit.getY(),
             hit.getPower(), e.getBullet().getHeadingRadians(), hit.getName(),
             hit.getHeadingRadians()));
-        RefDrive.onBulletHitBullet(e);
     }
 
     /**
@@ -618,7 +536,6 @@ public class Hadur extends TeamRobot {
     public void onHitRobot(HitRobotEvent e) {
         pending.add(new BotEvent.HitRobot(e.getName(), e.getBearingRadians(), e.getEnergy(),
             e.isMyFault()));
-        RefDrive.onHitRobot(e);
     }
 
     /** A robot died; melee drops it within the tick (MSENSE-1). */
@@ -628,6 +545,25 @@ public class Hadur extends TeamRobot {
     }
 
     /** The engine skipped one of our turns: the core counts it and sheds nothing (TIME-15). */
+    /**
+     * BENCH-617: a bench build writes each long turn's wall time to the robot's console, so a run can tell a turn of
+     * ours held up while it computes from a stall outside it. Off in every release.
+     */
+    static final boolean TURN_LOG = false;
+    private static long turnLogTurns;
+    private static long turnLogMicros;
+
+    /** BENCH-617: TURNT for a turn over 0.8 ms (round, turn, wall clock ms, turn us, core call us); TURNS every 500 turns (turns, total us). */
+    private void turnLog(long top) {
+        long micros = (System.nanoTime() - top) / 1000;
+        turnLogTurns++;
+        turnLogMicros += micros;
+        if (micros > 800) {
+            out.println("TURNT," + getRoundNum() + "," + getTime() + "," + System.currentTimeMillis() + "," + micros + "," + lastTickNanos / 1000);
+        }
+        if (turnLogTurns % 500 == 0) out.println("TURNS," + getRoundNum() + "," + getTime() + "," + turnLogTurns + "," + turnLogMicros);
+    }
+
     @Override
     public void onSkippedTurn(SkippedTurnEvent e) {
         pending.add(new BotEvent.SkippedTurn(e.getSkippedTurn()));
@@ -636,7 +572,6 @@ public class Hadur extends TeamRobot {
         skipRun = e.getSkippedTurn() == lastSkippedTurn + 1 ? skipRun + 1 : 1;
         lastSkippedTurn = e.getSkippedTurn();
         longestSkipRun = Math.max(longestSkipRun, skipRun);
-        RefDrive.onSkippedTurn(e);
     }
 
     /** We won the round. No file I/O here; the save waits for {@link #onRoundEnded}. */
@@ -649,7 +584,6 @@ public class Hadur extends TeamRobot {
     @Override
     public void onDeath(DeathEvent e) {
         reportRound("loss");
-        RefDrive.onDeath(e);
     }
 
     /** The round is over: report it if nothing else has, then checkpoint the profile. */

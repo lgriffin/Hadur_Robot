@@ -1,0 +1,6 @@
+# The live leaders of 25 Dec other than master and DrussGT.
+kc.mega.BeepBoop 2.0 | live-1 | kc.mega.BeepBoop_2.0.jar
+stelo.NeuroVortex 1.3 | live-2 | stelo.NeuroVortex_1.3.jar
+frst.Incognito 1.1 | live-3 | frst.Incognito_1.1.jar
+fnh.mega.DumDum 1.7 | live-4 | fnh.mega.DumDum_1.7.jar
+oog.mega.saguaro.Saguaro 1.1.4 | live-5 | oog.mega.saguaro.Saguaro_1.1.4.jar

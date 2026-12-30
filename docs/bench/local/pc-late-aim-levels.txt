@@ -1,0 +1,9 @@
+half leg, aa v axeBots.Musashi 2.18: share 78.36, skips 65.3 a battle, 24 battles
+half leg, c v axeBots.Musashi 2.18: share 79.54, skips 61.3 a battle, 24 battles
+half leg, la v axeBots.Musashi 2.18: share 97.87, skips 35.4 a battle, 24 battles
+quarter leg, aa v axeBots.Musashi 2.18: share 72.56, skips 3485.4 a battle, 24 battles
+quarter leg, c v axeBots.Musashi 2.18: share 71.06, skips 3501.7 a battle, 24 battles
+quarter leg, la v axeBots.Musashi 2.18: share 72.71, skips 3441.9 a battle, 24 battles
+live leg, aa v axeBots.Musashi 2.18: share 86.99, skips 17.9 a battle, 24 battles
+live leg, c v axeBots.Musashi 2.18: share 83.36, skips 15.5 a battle, 24 battles
+live leg, la v axeBots.Musashi 2.18: share 99.26, skips 17.3 a battle, 24 battles

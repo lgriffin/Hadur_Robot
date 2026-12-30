@@ -1,0 +1,31 @@
+# PC card pc-team-open (BENCH-640): the screen, arm @A@ on AlephTeam (oa, the opening power floor, or aa, master's A/A copy), 120 seeds from 4660000, 12 rounds, against bb (master), at the live turn time. Template: the card's prep writes the work copy with @V@ and @A@.
+--team
+true
+--seeds
+120
+--seed-base
+4660000
+--rounds
+12
+--parallel
+auto
+--child-heap
+2G
+--cpu-constant
+live
+--set
+plans/team-open-set.txt
+--robot-jar
+bisect/hadur117.HadurTeam_@V@@A@.jar
+--robot
+hadur117.HadurTeam @V@@A@
+--member
+hadur117.Hadur
+--out
+work/team-open-@V@-@A@
+--report
+../docs/bench/local/team-open-@A@.md
+--baseline
+bisect/hadur117.HadurTeam_@V@bb.jar
+--baseline-robot
+hadur117.HadurTeam @V@bb

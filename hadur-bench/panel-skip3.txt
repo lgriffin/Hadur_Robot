@@ -1,0 +1,3 @@
+cx.CigaretBH 1.03 | shieldlive | cx.CigaretBH_1.03.jar
+cx.mini.Cigaret 1.31 | shieldlive | cx.mini.Cigaret_1.31.jar
+cx.Princess 1.0 | shieldlive | cx.Princess_1.0.jar
