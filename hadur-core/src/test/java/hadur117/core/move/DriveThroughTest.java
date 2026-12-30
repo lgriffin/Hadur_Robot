@@ -95,4 +95,24 @@ class DriveThroughTest {
         // Ending the leg nearer the enemy costs more than ending it further off, the same wave either way.
         assertTrue((double) whole(SurfMover.SurfOption.STOP, true, true)[0] > 0);
     }
+
+    @Test
+    @Tag("CROWD-1")
+    @DisplayName("with the crowd on, the plan the gun reads carries the leg's footprint and the crowd's price for it")
+    void crowdPricePublished() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        hadur117.core.model.Wave wave = PlanPublishTest.firingWave(SOURCE, ME);
+        moves.addWave(wave);
+        RobotState now = PlanPublishTest.at(ME, 40);
+        surf.checkDanger(now, moves, now, SurfMover.SurfOption.CLOCKWISE, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+        PlanInterval leg = surf.lastPlan().get(0);
+        hadur117.core.model.Wave.Intersection footprint =
+            new hadur117.core.model.Wave.Intersection((leg.low + leg.high) / 2, (leg.high - leg.low) / 2);
+        double crowd = moves.crowd().mass(wave, wave.transmission(footprint));
+        assertTrue(crowd > 0, "the crowd puts mass on the footprint");
+        assertEquals(moves.normalizedEnemyHitRate() + crowd, leg.danger, 1e-9,
+            "the hit-rate floor plus the crowd's share, not the views' score");
+    }
 }
