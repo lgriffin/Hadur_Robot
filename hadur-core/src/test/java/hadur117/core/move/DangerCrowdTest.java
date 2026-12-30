@@ -1,5 +1,6 @@
 package hadur117.core.move;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -100,9 +101,9 @@ class DangerCrowdTest {
         assertEquals(0.0, raw[CrowdInputs.RAW_ACCEL], 1e-12, "steady now");
         assertEquals(4.0, raw[CrowdInputs.RAW_SPEED_CHANGE], 1e-12, "four ticks since the speed last changed");
         assertEquals(4.0, raw[CrowdInputs.RAW_BRAKE], 1e-12, "and since we last braked");
-        assertEquals(35.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "never reversed: the ticks since the round's first");
-        assertEquals(4 * 4 + 4 + 6 + 4 * 8, raw[CrowdInputs.RAW_MOVED_10], 1e-9,
-            "the last 10 ticks: four at 4, one at 4, one at 6, four at 8");
+        assertEquals(36.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "never reversed: every tick of the round so far");
+        assertEquals(4 * 4 + 4 + 6 + 6 * 8, raw[CrowdInputs.RAW_MOVED_10], 1e-9,
+            "twelve places back: four at 4, one at 4, one at 6, six at 8");
         assertEquals(17.0, raw[CrowdInputs.RAW_SHOTS], 0.0);
         // Reversing: the way we go is the newest tick's, and the timer counts from the flip.
         ticks.record(t++, x += 2, 300, 2);
@@ -110,13 +111,16 @@ class DangerCrowdTest {
         ticks.record(t++, x -= 1, 300, -1);
         ticks.record(t++, x -= 2, 300, -2);
         raw = ticks.raw(17, 3, 0.25);
-        assertEquals(1.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "one tick since the tick we set off the other way");
+        assertEquals(2.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12,
+            "counted from the tick after we last went the old way: the tick we stood and the one we set off");
         assertEquals(0.0, raw[CrowdInputs.RAW_SPEED_CHANGE], 0.0, "the speed changed this tick");
+        assertEquals(40.0, raw[CrowdInputs.RAW_BRAKE], 1e-12,
+            "read against the way we go now, our speed has only ever risen: the whole round");
         // The same tick recorded again replaces it: had we held -1, the speed would not have changed.
         ticks.record(t - 1, x, 300, -1);
         raw = ticks.raw(17, 3, 0.25);
         assertEquals(0.0, raw[CrowdInputs.RAW_SPEED_CHANGE] - 1.0, 1e-12, "steady for one tick");
-        assertEquals(1.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "and the reversal is where it was");
+        assertEquals(2.0, raw[CrowdInputs.RAW_REVERSAL], 1e-12, "and the reversal is where it was");
         ticks.record(t - 1, x, 300, -2);
         raw = ticks.raw(17, 3, 0.25);
         assertEquals(1.0, raw[CrowdInputs.RAW_ACCEL], 1e-12, "speeding up the new way");
@@ -131,7 +135,7 @@ class DangerCrowdTest {
         assertEquals(1.0, in[CrowdInputs.LATERAL], 1e-9, "square to the line of fire");
         assertEquals(0.5, in[CrowdInputs.ADVANCE], 1e-9, "neither closing nor leaving");
         assertEquals(1.5, in[CrowdInputs.ACCEL], 1e-12);
-        assertEquals(1.0 / flight, in[CrowdInputs.REVERSAL], 1e-12);
+        assertEquals(2.0 / flight, in[CrowdInputs.REVERSAL], 1e-12);
         assertEquals(0.017, in[CrowdInputs.SHOTS], 1e-12);
         assertEquals(0.6, in[CrowdInputs.VIRTUALITY], 1e-12, "three ticks from a shot");
         w.firingWave = true;
@@ -334,7 +338,7 @@ class DangerCrowdTest {
         DangerCrowd made = CrowdBank.build(new String[] {
             "# a comment",
             "crowd settings bins=151 lambda=13 trust=0.9 renorm=1 keep=0.9 power=3 proven=2 floor=0.001 gain=2"
-                + " scale=reach metric=block margin=1.5,1,30 idle=0",
+                + " body=1.4 scale=reach metric=block margin=1.5,1,30 idle=0",
             "aim hot band=0:0.5 factor=0.7 spread=20 centre=0.01 say=head-on@1:1,head-on@0:0.5",
             "here last band=0.05:1 mirror=0.25",
             "knn one taught=visits band=0.1:1 factor=2 k=50 least=5 over=10 cap=3000 fall=4 in=flight:2.5,stick-ahead:1",
@@ -346,6 +350,8 @@ class DangerCrowdTest {
         assertTrue(s.renorm && s.reach && !s.flattenIdle);
         assertEquals(3.0, s.power, 0.0);
         assertEquals(2.0, s.gain, 0.0);
+        assertEquals(1.4, s.body, 0.0, "the body's width in a score");
+        assertEquals(1.0, CrowdBank.ours().settings().body, 0.0, "one robot wide unless the bank says");
         assertEquals(1.5, s.early, 0.0);
         assertEquals(30, s.lateFrom);
         assertEquals(3, made.members().size());
@@ -489,11 +495,82 @@ class DangerCrowdTest {
         }
         double[] kept = crowded.crowd().raw(w);
         assertNotNull(kept);
-        assertEquals(40.0, kept[CrowdInputs.RAW_MOVED_10], 1e-9, "five ticks of 8 px so far");
-        assertEquals(6.0, kept[CrowdInputs.RAW_VIRTUALITY], 1e-12, "no shot yet: the lesser of gun heat and ticks since the start");
+        assertEquals(32.0, kept[CrowdInputs.RAW_MOVED_10], 1e-9, "read as the tick before stood: four ticks of 8 px");
+        assertEquals(5.0, kept[CrowdInputs.RAW_VIRTUALITY], 1e-12, "no shot yet: the lesser of gun heat and ticks since the start, a tick ago");
         assertEquals(0.0, kept[CrowdInputs.RAW_HERE], 0.0, "no bullet in the air");
-        assertEquals(40.0 / 80.0, crowded.crowd().inputs(w)[CrowdInputs.MOVED_10], 1e-12, "and the inputs read it");
+        assertEquals(32.0 / 80.0, crowded.crowd().inputs(w)[CrowdInputs.MOVED_10], 1e-12, "and the inputs read it");
         crowded.initRound();
         assertNull(crowded.crowd().raw(w), "a new round forgets the last one's waves");
+    }
+
+    private static Wave waveAt(Point2D.Double enemy, Point2D.Double me, double heading, double velocity, double power) {
+        Wave w = new Wave("abc.Shadow 3.83c", enemy, me, 0, 10, power, heading, velocity, 1, FIELD,
+            new MovementPredictor(FIELD));
+        w.setAccel(0).setDistance(me.distance(enemy)).setVchangeTime(10).setTargetEnergy(100)
+            .setSourceEnergy(100).setGunHeat(0).setEnemiesAlive(1).setLastBulletFiredTime(0);
+        w.setWallDistances();
+        return w;
+    }
+
+    @Test
+    @Tag("CROWD-6")
+    @DisplayName("what each input measures is fixed: our state is the earlier wave's, the bullet the later one's, and the orbit wall reads near, not room")
+    void inputsLocked() {
+        // The tick before: 300 px off, crossing at full speed. The shot's own wave: a tick on, slower, power 3.
+        Wave state = waveAt(ENEMY, ME, Math.PI / 2, 8, 2.0);
+        Wave shot = waveAt(ENEMY, new Point2D.Double(404, 200), Math.PI / 2, 4, 3.0);
+        shot.firingWave = true;
+        double[] raw = new double[CrowdInputs.RAW];
+        raw[CrowdInputs.RAW_ACCEL] = -2;
+        raw[CrowdInputs.RAW_SPEED_CHANGE] = 3;
+        raw[CrowdInputs.RAW_REVERSAL] = 90;
+        raw[CrowdInputs.RAW_BRAKE] = 12;
+        raw[CrowdInputs.RAW_MOVED_10] = 60;
+        raw[CrowdInputs.RAW_MOVED_20] = 120;
+        raw[CrowdInputs.RAW_SHOTS] = 250;
+        raw[CrowdInputs.RAW_VIRTUALITY] = 4;
+        double[] in = CrowdInputs.of(state, shot, raw);
+        assertEquals(CrowdInputs.COUNT, in.length);
+        assertEquals(18, CrowdInputs.NAMES.length, "eighteen inputs, one name each");
+        double flight = 300.0 / 11.0;
+        assertEquals(flight / 100, in[CrowdInputs.FLIGHT], 1e-12, "the distance of the tick before at the shot's own bullet speed");
+        assertEquals(1.0, in[CrowdInputs.SPEED], 1e-12, "the speed of the tick before, over 8");
+        assertEquals(1.0, in[CrowdInputs.LATERAL], 1e-9, "its part across the line of fire, over 8");
+        assertEquals(0.5, in[CrowdInputs.ADVANCE], 1e-9, "half when neither closing nor leaving");
+        assertEquals(0.0, in[CrowdInputs.ACCEL], 1e-12, "2 plus the change over 2, never under 0");
+        assertEquals(3.0 / flight, in[CrowdInputs.SPEED_CHANGE], 1e-12, "timers are ticks over the flight");
+        assertEquals(70.0 / flight, in[CrowdInputs.REVERSAL], 1e-12, "and never more than 70 ticks");
+        assertEquals(12.0 / flight, in[CrowdInputs.BRAKE], 1e-12);
+        assertEquals(60.0 / 80, in[CrowdInputs.MOVED_10], 1e-12, "the short distance over 80 px");
+        assertEquals(120.0 / 160, in[CrowdInputs.MOVED_20], 1e-12, "the long one over 160");
+        assertEquals(0.25, in[CrowdInputs.SHOTS], 1e-12, "shots over 1,000");
+        assertEquals(0.0, in[CrowdInputs.VIRTUALITY], 0.0, "a real shot's wave");
+        shot.firingWave = false;
+        assertEquals(4.0 / 5, CrowdInputs.of(state, shot, raw)[CrowdInputs.VIRTUALITY], 1e-12, "a waiting wave: ticks over 5");
+        double[] walls = state.wallFeatures(shot.bulletSpeed());
+        assertEquals(walls[0], in[CrowdInputs.ESCAPE_AHEAD], 0.0, "the walls of the tick before at the shot's speed");
+        assertEquals(walls[1], in[CrowdInputs.ESCAPE_BEHIND], 0.0);
+        assertEquals(walls[2], in[CrowdInputs.STICK_AHEAD], 0.0);
+        assertEquals(walls[3], in[CrowdInputs.STICK_BEHIND], 0.0);
+        assertArrayEquals(state.wallFeatures(), state.wallFeatures(state.bulletSpeed()), 0.0, "the wave's own walls are unchanged");
+
+        // The orbit wall: open field three quarters of an escape angle round reads next to nothing ...
+        assertTrue(in[CrowdInputs.ORBIT_AHEAD] < 0.001 && in[CrowdInputs.ORBIT_BEHIND] < 0.001,
+            "open field: " + in[CrowdInputs.ORBIT_AHEAD] + " " + in[CrowdInputs.ORBIT_BEHIND]);
+        // ... and in a corner, where the orbit leaves the field both ways, it reads full.
+        Wave cornered = waveAt(new Point2D.Double(400, 300), new Point2D.Double(780, 580), Math.PI / 2, 8, 2.0);
+        double[] tight = CrowdInputs.of(cornered, cornered, raw);
+        assertEquals(1.0, tight[CrowdInputs.ORBIT_AHEAD], 1e-12, "walled in ahead");
+        assertEquals(1.0, tight[CrowdInputs.ORBIT_BEHIND], 1e-12, "and behind");
+        // Near the top wall: open the way that leads down the field, walled the other.
+        double open = Math.asin(8.0 / 14.0);
+        Wave side = waveAt(new Point2D.Double(400, 300), new Point2D.Double(700, 500), Math.PI / 2, 8, 2.0);
+        double ahead = CrowdInputs.orbitWall(side, 1, open);
+        double behind = CrowdInputs.orbitWall(side, -1, open);
+        assertTrue(ahead < 0.001 && behind == 1.5, "open one way, walled the other: " + ahead + " " + behind);
+        assertEquals(CrowdInputs.orbitWall(side, side.orbitDirection, open) / 1.5,
+            CrowdInputs.of(side, side, raw)[CrowdInputs.ORBIT_AHEAD], 1e-12, "ahead is the way we orbit, over 1.5");
+        assertEquals(0.0, CrowdInputs.orbitWall(new Wave("x", ENEMY, ME, 0, 1, 2.0, 0, 0, 1, null, null), 1, open), 0.0,
+            "no field, no wall");
     }
 }

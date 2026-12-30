@@ -49,6 +49,8 @@ final class DangerCrowd {
         double floor = 1e-4;
         /** CROWD-3: how much the smoothed say at the bullet's bin counts in a score, beside the say on the body. */
         double gain;
+        /** CROWD-3: the body's half-width in a score, in half-widths of a robot; the square root of 2 is its diagonal. */
+        double body = 1.0;
         /** CROWD-5: true to scale a guess factor by the escape angle the field leaves on its side; false for the open one. */
         boolean reach;
         /** CROWD-4: how many standard errors either side the hit rate is taken to lie, before {@link #lateFrom} shots. */
@@ -80,6 +82,8 @@ final class DangerCrowd {
     private final Map<Wave, Entry> cache = new IdentityHashMap<>();
     /** CROWD-6: what each of this round's waves was given when it was made. */
     private final Map<Wave, double[]> raws = new IdentityHashMap<>();
+    /** CROWD-6: for a tagged wave, the wave made the tick before it. */
+    private final Map<Wave, Wave> states = new IdentityHashMap<>();
     /** The most waves' values kept in a round before the oldest round's worth is dropped. */
     static final int RAW_CAP = 8192;
     private int bullets;
@@ -168,6 +172,7 @@ final class DangerCrowd {
     void onRound() {
         cache.clear();
         raws.clear();
+        states.clear();
     }
 
     /**
@@ -177,8 +182,24 @@ final class DangerCrowd {
      * @param raw the values, as {@link CrowdInputs#raw} lays them out
      */
     void tag(Wave w, double[] raw) {
-        if (raws.size() >= RAW_CAP) raws.clear();
+        tag(w, raw, null);
+    }
+
+    /**
+     * CROWD-6: as {@link #tag(Wave, double[])}, with the wave made the tick before: our state for the
+     * wave's inputs is read from it, since a gun aims on what it saw a tick before its bullet leaves.
+     *
+     * @param w the wave
+     * @param raw the values, as {@link CrowdInputs#raw} lays them out
+     * @param state the wave made a tick earlier, or null to read the wave's own fields
+     */
+    void tag(Wave w, double[] raw, Wave state) {
+        if (raws.size() >= RAW_CAP) {
+            raws.clear();
+            states.clear();
+        }
         raws.put(w, raw);
+        if (state != null) states.put(w, state);
         cache.remove(w);
     }
 
@@ -208,7 +229,7 @@ final class DangerCrowd {
         if (e.speed != w.bulletSpeed() || e.firing != w.firingWave) {
             e.speed = w.bulletSpeed();
             e.firing = w.firingWave;
-            e.in = CrowdInputs.of(w, raws.get(w));
+            e.in = CrowdInputs.of(states.getOrDefault(w, w), w, raws.get(w));
             double open = Math.asin(8.0 / Math.max(8.5, e.speed));
             e.ahead = Math.max(1e-3, e.in[CrowdInputs.ESCAPE_AHEAD] * open);
             e.behind = Math.max(1e-3, e.in[CrowdInputs.ESCAPE_BEHIND] * open);
@@ -236,7 +257,7 @@ final class DangerCrowd {
 
     /** Half a body's width at the wave's fire distance, in guess factor on the side {@code gf} lies. */
     private double halfBody(Wave w, double gf) {
-        double angle = Math.atan(HALF_BODY / Math.max(w.targetDistance, HALF_BODY));
+        double angle = Math.atan(settings.body * HALF_BODY / Math.max(w.targetDistance, HALF_BODY));
         if (!settings.reach) return angle / w.maxEscapeAngle();
         Entry e = entry(w);
         return angle / (gf >= 0 ? e.ahead : e.behind);

@@ -12,7 +12,7 @@ import java.util.Map;
  *
  * <pre>
  * crowd settings bins=121 lambda=12 trust=1 renorm=0 keep=0.95 power=2 proven=1.5 floor=0.0001 gain=0
- *       scale=open|reach metric=line|block margin=1.28,0.84,50 idle=1
+ *       body=1 scale=open|reach metric=line|block margin=1.28,0.84,50 idle=1
  * aim   NAME band=0:1 factor=0.5 spread=0 centre=0 say=head-on@1:1,linear@1:0.5
  * here  NAME band=0.08:1 factor=1 mirror=0.5
  * knn   NAME taught=bullets|visits band=0:1 factor=1 k=40 least=1 over=3 cap=20000 fall=6
@@ -86,6 +86,7 @@ final class CrowdBank {
                 settings.proven = number(kv, "proven", settings.proven, text);
                 settings.floor = number(kv, "floor", settings.floor, text);
                 settings.gain = number(kv, "gain", settings.gain, text);
+                settings.body = number(kv, "body", settings.body, text);
                 settings.flattenIdle = number(kv, "idle", settings.flattenIdle ? 1 : 0, text) != 0;
                 settings.reach = choice(kv, "scale", "open", "reach", settings.reach, text);
                 cityBlock = choice(kv, "metric", "line", "block", cityBlock, text);
