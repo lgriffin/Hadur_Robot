@@ -169,9 +169,33 @@ public enum Knob {
     MOV_WALL_VIEW("mov.wall-view", 0.0, 1000.0, false),
     /** MOVE-110: weights each danger view by the density it put where bullets hit us, to this power (0 when not set: off). */
     MOV_VIEW_LEARN("mov.view-learn", 0.0, 6.0, false),
+    /** VISIT-1: the share of the views' score (under the aim members and the head-on floor) read from our own crossings of every enemy wave, filed as a gun that learns from our movement files them (0 when not set: off). */
+    MOV_VISIT("mov.visit", 0.0, 1.0, false),
+    /** VISIT-2: with {@code mov.visit}, 1 files only the waves that carried a bullet (0 when not set: every wave). */
+    MOV_VISIT_SHOTS("mov.visit-shots", 0, 1, true),
+    /** COUNTER-1 (Sidestep): 1 surfs every wave by stop points along both orbits, from the first wave on (off when not set). */
+    MOV_GOTO("mov.goto", 0, 1, true),
+    /** COUNTER-2 (Matador): the go-to surf's price on travel, as a share of the farthest candidate's; above 0 the nearer of two like-priced ends wins, below 0 the farther (0 when not set: off; needs go-to surfing). */
+    MOV_NEAR("mov.near", -0.9, 3.0, false),
+    /** COUNTER-3 (Shuffle): the size of the per-wave preference field multiplied into every option's danger (0 when not set: off). */
+    MOV_MIX("mov.mix", 0.0, 0.9, false),
+    /** COUNTER-4 (Gearbox): the second cruise speed, in px a tick, the three-option surf also rates both orbits at (off when not set). */
+    MOV_GEAR("mov.gear", 1.0, 7.5, false),
+    /** COUNTER-5 (Flutter): the width, in px a tick, of the band under the cruise speed our speed cap is drawn in each tick, known to the surf's predictions (0 when not set: off). */
+    MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
+    /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
+    MOV_ENGINE("mov.engine", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
+    /** SURF-1: multiplies the best danger of the waves after the first (the second, and the third too when mov.waves=3) added to each option's price in the surf (1 when not set: off). */
+    MOV_WAVE2("mov.wave2", 0.0, 4.0, false),
+    /** SURF-2: multiplies every danger view's kernel width (1 when not set: off). */
+    MOV_KERNEL("mov.kernel", 0.25, 4.0, false),
+    /** SURF-3: multiplies the neighbour count of every danger view that averages more than one (1 when not set: off). */
+    MOV_VIEW_K("mov.view-k", 0.25, 4.0, false),
+    /** SURF-4: how many waves the surf looks ahead when it has the time (2 when not set: off). */
+    MOV_WAVES("mov.waves", 1, 3, true),
     /** MOVE-102: the weight k of the certain-shadow discount exp(-k cover^2) on each surf option's price (0 when not set: off; 0.95 is the offline fit). */
     MOV_SHADOW_DISC("mov.shadow-disc", 0.0, 10.0, false),
     /** MOVE-93 bench read: 1 prints a PLN telemetry record each tick the plan surf drives and an STP record each tick the stop wins (0 when not set); 2 also prints a PLA record per family path (price and footprint) the first tick of each surfed wave. */
@@ -241,6 +265,10 @@ public enum Knob {
     GUN_STATIC("gun.static", ShieldList.STATIC_GF_MIN, ShieldList.STATIC_GF_MAX, true),
     /** GUN-59: in a duel, every shot aims with one gun whatever the ratings say: 1 main, 2 anti-surfer, 3 hybrid (0 unless set: off). */
     GUN_FORCE("gun.force", 0, 3, true),
+    /** GUN-61: the most points the main gun's view keeps, the oldest dropped first (0 unless set: the default 50,000). */
+    GUN_CAP("gun.cap", 0, 50000, true),
+    /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
+    GUN_WALL("gun.wall", 0, 20, true),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

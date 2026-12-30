@@ -1,0 +1,45 @@
+# pc-gun-force-short (BENCH-652): one forced duel gun (GUN-59 `gun.force`, off by default) on each robot of panel-gun-force-short.txt, v master and its A/A copy. It replaces the 333-robot card (PR 3219, not run): the cloud forced runs on about 30 robots found a gain on only a few, so the card plays only the robots another run named. A robot is added by a row of the panel file, nothing else changes.
+# Arms (plans/pc-gun-force-short.arms): c master 3.27.3, aa its A/A copy, g `gun.force=N` on each robot, N from the robot's row (tools/gun_cfg.py; the line merges key by key over the robot's shipped line, an unknown key fails prep).
+# Size: one stage, 24 fresh seeds from 4995000, 3 arms: 72 battles a robot (Grande and Royal 0.15M: 144), plus 248 live-match battles. At the 28 and 29 Dec rates (live-match about 1,050 an hour, bench steps 700 to 3,400 an hour) that is about 15 minutes of prep, 14 minutes of live-match and 12 to 20 minutes for the 144-battle scan: allow 45 to 60 minutes for the two robots (a robot added costs about 6 to 10 minutes), cap 3 h by the stall and fail rules.
+# Bank rule: a forced gun holds on a robot when its 95% low end is above zero against master and against the A/A copy, with skips under 80 and the opponent's skipped turns per 1,000 not risen with it (tools/hold_read.py, tools/host_level.py, tools/verdict.py). Robots are not pooled: each is read alone. A robot that held on the cloud and fails here is the usual result of a cloud-only gain (ledger C6).
+# Why it could win (PC card rule of 2026-11-03; ledger C6): forcing the hybrid read +1.2 points of our hit rate on Grande (the picker never lets the hybrid in there); the trace of the picker's ratings named the other robots. Odds: low per robot, nothing credited.
+# Skip limit: PC check 8 read about 49 skipped turns a battle as normal for this machine on the full field; the stop is 80 over 24 battles on c and aa and the arm, and the read prints each arm's skips a battle beside 80.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): halts on 30 failed battles, an arm scoring nothing in 8, the skip limit above or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with GUN-59):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-gun-force-short --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-gun-force-short
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && python3 tools/gun_cfg.py panel-gun-force-short.txt ${W}/cfg-g.txt && CONFIG=${W}/cfg-g.txt CONFIG_SUFFIX=g bash ./build-ablation.sh cfglist > ${W}/build-g.log 2>&1 && ! grep -q "would be dropped" ${W}/build-g.log && test -f bisect/hadur117.Hadur_${V}g.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-gun-force-short.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-gun-force-short-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-gun-force-short-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-gun-force-short.txt --seeds 24 --seed-base 4995000 --arms plans/pc-gun-force-short.arms --out ${W}-scan --label pc-gun-force-short --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms c aa g
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' panel-gun-force-short.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-gun-force-short-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-gun-force-short-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 80: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 80 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-gun-force-short-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm g --control c --copy aa --max-skips 80 --out ${OUT}/pc-gun-force-short-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-gun-force-short-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-gun-force-short-hold.md ${OUT}/pc-gun-force-short-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms g --out ${OUT}/pc-gun-force-short-per-robot.md --out-tsv ${OUT}/pc-gun-force-short-per-robot.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-gun-force-short-results "One forced duel gun on each robot of the short list: reads v master and its A/A copy" ${OUT}/pc-gun-force-short-livematch.md ${OUT}/pc-gun-force-short-hold.md ${OUT}/pc-gun-force-short-multiarm.md ${OUT}/pc-gun-force-short-per-robot.md ${OUT}/pc-gun-force-short-per-robot.tsv ${OUT}/pc-gun-force-short-skips.txt ${OUT}/pc-gun-force-short-host.md ${OUT}/pc-gun-force-short-arms.tsv.gz
+  after: read

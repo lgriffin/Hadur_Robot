@@ -1,0 +1,4 @@
+# pc-visit-grande (BENCH-654) arms: c master 3.27.3, aa its A/A copy, vg = master with the line of plans/visit-grande-lines.txt (VISIT-1 on Grande 1.8).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+vg | hadur117.Hadur 3.27.3vg | bisect/hadur117.Hadur_3.27.3vg.jar

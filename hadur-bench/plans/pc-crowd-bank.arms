@@ -1,0 +1,7 @@
+# pc-crowd-bank (BENCH-655) arms: c master 3.27.3, aa its A/A copy, and the danger crowd (`mov.engine=1` on every robot of panel-removal-sweep.txt) with four banks: ke our own as committed, kr the reference bank made on the PC, ks the reference's settings with our members, km our settings with the reference's members (tools/crowd_bank.py; build-ablation.sh cfglist,bank)
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+ke | hadur117.Hadur 3.27.3ke | bisect/hadur117.Hadur_3.27.3ke.jar
+kr | hadur117.Hadur 3.27.3kr | bisect/hadur117.Hadur_3.27.3kr.jar
+ks | hadur117.Hadur 3.27.3ks | bisect/hadur117.Hadur_3.27.3ks.jar
+km | hadur117.Hadur 3.27.3km | bisect/hadur117.Hadur_3.27.3km.jar

@@ -55,8 +55,40 @@ public class GunFormula extends DistanceFormula {
         this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2};
     }
 
+    /**
+     * GUN-62: the main gun's formula with an eleventh feature, the target's distance to the nearest wall (over 300 px,
+     * capped at 1), at {@code wallWeight}. With a weight of 0 or less it is the ten-feature formula.
+     *
+     * @param enemiesTotal the opponents at the start of the battle
+     * @param wallWeight the weight of the wall-distance feature, 0 for none
+     * @param field the battlefield, for the wall distance
+     */
+    public GunFormula(int enemiesTotal, double wallWeight, BattleField field) {
+        this(enemiesTotal);
+        if (wallWeight > 0) {
+            this.wallWeight = wallWeight;
+            this.field = field;
+            this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2, wallWeight};
+        }
+    }
+
+    /** GUN-62: the weight of the wall-distance feature; 0 when the formula has ten features. */
+    private double wallWeight;
+    /** GUN-62: the field the wall distance is read from. */
+    private BattleField field;
+
     @Override
     public double[] dataPointFromWave(Wave w, boolean aiming) {
+        double[] p = tenFeatures(w, aiming);
+        if (wallWeight <= 0) return p;
+        double[] q = java.util.Arrays.copyOf(p, 11);
+        double x = w.targetLocation.x, y = w.targetLocation.y;
+        double d = Math.min(Math.min(x, field.width - x), Math.min(y, field.height - y));
+        q[10] = Math.min(1.0, Math.max(0.0, d) / 300.0);
+        return q;
+    }
+
+    private double[] tenFeatures(Wave w, boolean aiming) {
         return new double[]{
             Math.min(91.0, w.targetDistance / w.bulletSpeed()) / 91.0,
             // The sign is the target's last non-zero direction, so this is its speed.
