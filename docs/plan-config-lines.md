@@ -94,6 +94,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Power | `pow.rhythm` | 1 to 20, whole | tiny shots after each normal shot (off) | none |
 | Power | `pow.lead-slope` | 0.002 to 0.05 | power added per point of energy lead over the enemy (off) | none |
 | Power | `pow.lo-cap`, `pow.lo-lead` | 0.1 to 3; 0 to 100 | main-gun cap in a round whose enemy's first three shots average under 0.6, and the lead that lifts it (off) | none |
+| Power | `pow.lift` | 0.05 to 1.0 | power added to a planned shot of 0.5 to 2.0 while energy and lead allow; never in races, under caps, floors, bands, bait, rhythm, idle line, full-off or x5 (off); see POW-37 | none |
 | Power | `pow.cap-lead` | 0 to 100 | energy lead over the enemy at which the `pow.cap` cap stops holding (off) | none |
 | Gun | `gun.idle-line` | 0 to 200 | ticks of enemy silence after which the gun aims at the line (off) | none |
 | Gun | `gun.idle-power` | 0.1 to 3.0 | power fired in that idle state (1.5) | none |
