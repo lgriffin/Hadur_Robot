@@ -124,6 +124,11 @@ class PathTreeTest {
             found = p.spot(0, s.location) < 0.1;
         }
         assertTrue(found, "driving the tree's first tick each turn ends inside the band");
+        // With the timed legs off the same band is out of reach: only orbits and a brake are tried.
+        PathTree plain = tree(1, 0, false);
+        plain.setTimedLegs(false);
+        plain.search(now(), waves(1), SOURCE, p);
+        assertTrue(plain.evaluated() <= 4, "the plan's leg, two orbits and the brake at most");
     }
 
     @Test
@@ -261,7 +266,7 @@ class PathTreeTest {
     void wiredIntoTheSurf() {
         SurfMover plain = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
         SurfMover on = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
-        on.setPathTree(1, 3, 0.0);
+        on.setPathTree(1, 3, 0.0, false);
         assertEquals(0, on.treeEvaluated());
         MoveController moves = PlanPublishTest.moveController();
         moves.addWave(PlanPublishTest.firingWave(SOURCE, ME));
@@ -281,17 +286,17 @@ class PathTreeTest {
         assertTrue(on.treePath(40).isEmpty(), "a new round forgets it");
         // The position factor's mode prices without the surf's own distance terms and still drives.
         SurfMover two = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
-        two.setPathTree(2, 2, 0.05);
+        two.setPathTree(2, 2, 0.05, true);
         two.move(BotOrders.builder(), now(), moves, SOURCE, 2);
         assertTrue(two.treeEvaluated() > 0);
         // Short of time (TIME-1) the tree stands down for the three options.
         SurfMover late = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
-        late.setPathTree(1, 3, 0.0);
+        late.setPathTree(1, 3, 0.0, false);
         late.move(BotOrders.builder(), now(), moves, SOURCE, 1, false);
         assertEquals(0, late.treeEvaluated());
         // No wave: the tree does not drive.
         SurfMover idle = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
-        idle.setPathTree(1, 3, 0.0);
+        idle.setPathTree(1, 3, 0.0, false);
         idle.move(BotOrders.builder(), now(), PlanPublishTest.moveController(), SOURCE, 2);
         assertEquals(0, idle.treeEvaluated());
     }

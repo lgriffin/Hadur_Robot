@@ -135,6 +135,8 @@ public final class PathTree {
     private static final double COARSE_WEIGHT = 0.75;
     /** Spots sampled across the reach on the coarse wave. */
     private static final int COARSE_SPOTS = 7;
+    /** The least share of escape range the position factor counts. */
+    private static final double ROOM_FLOOR = 0.03;
     /** Half the robot's width, px. */
     private static final double HALF_BODY = 18.0;
 
@@ -146,6 +148,8 @@ public final class PathTree {
     private final double margin;
     private final boolean position;
     private final long seed;
+    /** TREE-2: false leaves the timed legs out, so a level holds only the plan's leg, the orbits and the brake. */
+    private boolean timedLegs = true;
 
     /** The legs the last search chose, already moved one tick on, and the waves they were for. */
     private Leg[] planLegs = new Leg[0];
@@ -191,6 +195,15 @@ public final class PathTree {
         this.margin = Math.max(0, margin);
         this.position = position;
         this.seed = seed;
+    }
+
+    /**
+     * TREE-2: turns the timed legs on or off.
+     *
+     * @param on false searches only the plan's leg, both orbits and the brake at each level
+     */
+    public void setTimedLegs(boolean on) {
+        timedLegs = on;
     }
 
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
@@ -287,9 +300,20 @@ public final class PathTree {
     double positionFactor(Point2D.Double from, Point2D.Double to, double bulletSpeed) {
         double before = from.distance(enemy);
         double after = Math.max(1.0, to.distance(enemy));
-        double ours = EscapeRange.share(field.width, field.height, enemy, to, bulletSpeed);
-        double theirs = EscapeRange.share(field.width, field.height, to, enemy, bulletSpeed);
+        double ours = room(enemy, to, bulletSpeed);
+        double theirs = room(to, enemy, bulletSpeed);
         return Math.exp(before / after - 1.0) * theirs / (ours * ours);
+    }
+
+    /**
+     * The share of its open-field escape range the walls leave a target, from 1 in the open down to
+     * {@link #ROOM_FLOOR} against a wall. MOVE-108's share stops at 0.15, which is flat near a wall, where
+     * this factor has to keep rising.
+     */
+    private double room(Point2D.Double source, Point2D.Double target, double bulletSpeed) {
+        double[] reach = EscapeRange.reaches(field.width, field.height, source, target, bulletSpeed);
+        double open = 2.0 * Math.asin(8.0 / Math.max(8.5, bulletSpeed));
+        return Math.max(ROOM_FLOOR, Math.min(1.0, (reach[0] + reach[1]) / open));
     }
 
     private int heldSide(RobotState s) {
@@ -344,7 +368,7 @@ public final class PathTree {
         for (int side = 1; side >= -1; side -= 2) {
             Child sweep = side > 0 ? cw : ccw;
             if (sweep == null) sweep = find(kids, side);
-            Leg timed = sweep == null ? null : timedLeg(level, s, held, sweep, side);
+            Leg timed = sweep == null || !timedLegs ? null : timedLeg(level, s, held, sweep, side);
             if (timed != null && !known(kids, timed)) add(kids, run(timed, level, s, held, start), false);
         }
         // The plan's leg first, then the cheapest: a good path early makes the bound bite.

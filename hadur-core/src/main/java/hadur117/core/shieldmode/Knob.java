@@ -191,6 +191,8 @@ public enum Knob {
     MOV_TREE_WAVES("mov.tree-waves", 1, 3, true),
     /** TREE-5: the share of the last plan's price another path must undercut to replace it (0 when not set). */
     MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
+    /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
+    MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),
