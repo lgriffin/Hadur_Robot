@@ -220,7 +220,7 @@
 #   tmnomomentum (team only) TMODE-49 off: each candidate's drive starts from a standstill pointed at it, the
 #         build before MOMENTUM shipped (FORCE_MOMENTUM, and Mode.MOMENTUM off every shipped entry). Suffix nmo.
 #   tmend (team only) TMODE-67: the last member of the team, alone against the last enemy, plays that robot's 1v1
-#         config line (the table's mov.ref pair, power and gun lines). Off on master. Suffix en.
+#         config line (the table's power and gun lines). Off on master. Suffix en.
 #   tmtightds (team only) BENCH-576: the tight pack against DiamondStealers' member classes (table entries). Suffix td.
 #   tmlook (team only) TMODE-79: the team dodge prices drives against the waves of the next 60 ticks, not 30 (LOOK_AHEAD). Suffix lk.
 #   tmdroid (team only) TMODE-78: the hunt takes NightmareTeam's droid first (DROID_FIRST). Suffix dr.

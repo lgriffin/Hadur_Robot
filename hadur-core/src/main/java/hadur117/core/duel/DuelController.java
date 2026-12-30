@@ -404,127 +404,6 @@ public final class DuelController {
     }
 
     /**
-     * REF-1: whether the reference drive owns the body this battle, so this duel skips its own movement branch and
-     * the robot shell runs {@code hadur117.ref.RefDrive} for the body orders instead.
-     *
-     * @return true against an opponent a {@code mov.ref} config line names, one on one
-     */
-    public boolean refDrive() {
-        return refLive();
-    }
-
-    /**
-     * REF-19: whether the reference drive plays this tick: it is on for the battle and, under {@code mov.ref-yield=2},
-     * the shield has left the battle (a shield that is only off for a round leaves the body to this duel's own drive).
-     */
-    private boolean refLive() {
-        boolean live = refOn && !baitOn && !(refYieldBattle && shield != null && shield.listed() && !shield.battleOff());
-        if (live) planPlayed = true;
-        return live;
-    }
-
-    /**
-     * REF-17: whether the ported aimer fires at the ported selector's power.
-     *
-     * @return true when {@code mov.ref-pow} is set with the pair
-     */
-    /**
-     * REF-18: whether the reference drive steps aside this tick because shield mode drives.
-     *
-     * @return true when {@code mov.ref-yield} is set and shield mode gave this tick's orders (a shield that
-     *         is on but steps back for a tick, for a break-off or a close-range yield, leaves the body to the
-     *         reference drive)
-     */
-    public boolean refYield() {
-        return refOn && refYieldOn && shieldDrove;
-    }
-
-    /**
-     * REF-33: whether the reference drive leaves out its path search and aim on this tick's yield.
-     *
-     * @return true when {@code mov.ref-lean} is set on a yielding line
-     */
-    public boolean refLean() {
-        return refLeanOn;
-    }
-
-    /**
-     * REF-25: whether this duel's own drive keeps the body while the reference drive owns the gun.
-     *
-     * @return true when {@code mov.ref-body} is set with the pair and the reference drive plays
-     */
-    public boolean refKeepBody() {
-        return refLive() && refBodyOn;
-    }
-
-    /**
-     * REF-26: whether the ported shield owns the body on the ticks it shields, beside {@link #refKeepBody()}.
-     *
-     * @return true when {@code mov.ref-body=2} is set and the reference drive plays
-     */
-    public boolean refBodyShield() {
-        return refKeepBody() && refBodyShield;
-    }
-
-    /** REF-28: whether only the bullet's power is the ported one (mov.ref-pow=3). */
-    public boolean refPowerSwap() {
-        return refLive() && refPowerAlone && refPowerSwap;
-    }
-
-    /**
-     * REF-27: whether this duel keeps its own body and gun and fires at the ported selector's power.
-     *
-     * @return true when {@code mov.ref-pow=2} is set without the aim and the reference drive plays
-     */
-    public boolean refPowerAlone() {
-        return refLive() && refPowerAlone;
-    }
-
-    public boolean refPow() {
-        return refAim() && refPowOn;
-    }
-
-    /**
-     * REF-2: whether the reference drive's aim also fires, so this duel's gun aims and learns but never fires.
-     *
-     * @return true when {@code mov.ref-aim} is set and the reference drive owns the body
-     */
-    public boolean refAim() {
-        return refLive() && refAimOn && !ghostOn && !baitOn && (shield == null || !shield.active());
-    }
-
-    /**
-     * REF-2: whether a shot may leave this tick (the duel's firing permission), for the reference aim.
-     *
-     * @return true if the reference aim may fire
-     */
-    public boolean refMayFire() {
-        return refMayFire;
-    }
-
-    /**
-     * REF-2: the bullet power this duel's power policy chose on the last scan, for the reference aim to fire at.
-     *
-     * @return the power, or NaN before the first scan
-     */
-    public double refPower() {
-        return refPower;
-    }
-
-    /**
-     * REF-2: a bullet the reference aim fired, so the movement's shadows count it as ours.
-     *
-     * @param time the tick it left
-     * @param from where it left
-     * @param heading its heading in radians
-     * @param power its power
-     */
-    public void refShotFired(long time, Point2D.Double from, double heading, double power) {
-        moveController.ourBulletFired(new OurBullet(time, from, heading, power));
-        shotsSinceOurHit++;
-    }
-
-    /**
      * TMODE-67: the table whose config lines the last member of a team plays against the last enemy. Off a team,
      * or with none set, nothing changes. Only the config line is read from it; no other per-opponent switch.
      *
@@ -555,7 +434,6 @@ public final class DuelController {
         if (on) {
             config = teamLines.configFor(name);
         } else {
-            dropRefDrive();
             config = OpponentConfig.NONE;
             // The power settings a config line sets are not undone by an empty config.
             powerCap = Double.NaN;
@@ -568,7 +446,7 @@ public final class DuelController {
             powerBand = null;
         }
         applyConfig(name == null ? "" : name);
-        telemetry.emit("TEND," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + (on ? 1 : 0) + "," + clean(name) + "," + (refOn ? 1 : 0) + "," + config.toString().length());
+        telemetry.emit("TEND," + round + "," + time + "," + (int) ourEnergy + "," + (int) lastEnemyEnergy + "," + (on ? 1 : 0) + "," + clean(name) + ",0," + config.toString().length());
     }
 
     /**
@@ -593,79 +471,6 @@ public final class DuelController {
      */
     public void roundDecided(boolean draw) {
         lastRoundDraw = draw;
-    }
-
-    /** REF-1: the reference drive failed too often to steer; the duel's own movement takes the body again. */
-    public void dropRefDrive() {
-        // PLAN-1: another exit (the damage hand-back, a fault) took the line's plan away: the count has nothing to watch.
-        if (!planRace) planOnLine = false;
-        refOn = false;
-        refYieldBattle = false;
-        refAimOn = false;
-        refPowOn = false;
-        refPlanOn = false;
-        refYieldOn = false;
-        refLeanOn = false;
-        refBodyOn = false;
-        refBodyShield = false;
-        refPowerAlone = false;
-        refPowerSwap = false;
-    }
-
-    /** PLAN-1: the reference drive's flags as the config set them, so a battle that starts on the duel's own drive can enter the line's plan. */
-    private boolean[] refFlags() {
-        return new boolean[] {refOn, refYieldBattle, refAimOn, refPowOn, refPlanOn, refYieldOn, refBodyOn, refBodyShield,
-            refPowerAlone, refPowerSwap};
-    }
-
-    /** PLAN-1: puts the reference drive's flags back as {@link #refFlags()} read them. */
-    private void restoreRefFlags(boolean[] f) {
-        refOn = f[0];
-        refYieldBattle = f[1];
-        refAimOn = f[2];
-        refPowOn = f[3];
-        refPlanOn = f[4];
-        refYieldOn = f[5];
-        refBodyOn = f[6];
-        refBodyShield = f[7];
-        refPowerAlone = f[8];
-        refPowerSwap = f[9];
-    }
-
-    /**
-     * REF-29: whether the reference drive's hit-fed danger stores start with the shipped points.
-     *
-     * @return the {@code mov.ref-seed} value (1 load, 2 load and record) while the reference drive plays, else 0
-     */
-    public int refSeed() {
-        return refLive() ? refSeed : 0;
-    }
-
-    /**
-     * REF-8: the most points each of the reference drive's learning trees keeps.
-     *
-     * @return the {@code mov.ref-cap} value while the reference drive owns the body, else 0 (no cap)
-     */
-    public int refCap() {
-        return refLive() ? refCap : 0;
-    }
-
-    /**
-     * REF-34: the most points each of the reference aim's learning trees keeps.
-     *
-     * @return the {@code mov.ref-aim-mem} value while the reference drive and its aim play, else 0 (their own size)
-     */
-    public int refAimMem() {
-        return refLive() && refAimOn ? refAimMem : 0;
-    }
-
-    /**
-     * REF-3: whether the reference drive publishes its plan to this duel's shadow and cover aim.
-     *
-     * @return true when {@code mov.ref-plan} is set, the reference drive owns the body and its aim does not fire
-     */
-    public boolean refPlan() {
-        return refLive() && refPlanOn && !refAimOn;
     }
 
     /** MOVE-80: whether the surf leaves the flattener views out now, for tests. */
@@ -739,42 +544,18 @@ public final class DuelController {
         // GUN-35: the sampled aim plays from its config's first round (gun.sample-from), the best angle before.
         if (sampleT > 0) gunController.setSampleT(round >= sampleFrom ? sampleT : 0);
         this.stats = stats;
-        // REF-31: the reference drive hands back to the duel's own drive once the last three rounds cost this much
-        // damage a round on average (a shooter that has learned the reference mover), for the rest of the battle.
-        if (refOn && refBailAt > 0 && round >= 1) {
-            refTakenHist.add(roundTaken);
-            int n = refTakenHist.size();
-            if (n >= 3) {
-                double mean = (refTakenHist.get(n - 1) + refTakenHist.get(n - 2) + refTakenHist.get(n - 3)) / 3.0;
-                if (mean >= refBailAt) {
-                    dropRefDrive();
-                    // PLAN-1: a drive bailed out for damage does not come back by a later plan entry.
-                    planLineFlags = null;
-                    telemetry.emit("RBAIL," + round + "," + (int) mean);
-                }
-            }
-        }
-        // PLAN-1: a round counts only if the plan being watched played in it (the race plan has no yield, so it always
-        // does) and it was not a draw; with the line's
-        // plan gone by another exit (and no entry waiting) there is nothing left to watch.
-        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && (planPlayed || !planOnLine || planRace)
-                && (planRace || planOnLine || planLineFlags != null);
-        planPlayed = false;
+        // PLAN-1: a round counts when it was not a draw.
+        boolean planCounts = planSwitch != null && round >= 1 && !lastRoundDraw && planRace;
         if (planCounts && planSwitch.update(lastRoundWon)) {
             // The plan just taken is watched too, so a plan that collapses after the change can be left; two changes at most.
             planSwitchesLeft--;
             if (planSwitchesLeft > 0) planSwitch = new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD);
             if (planOnLine) {
-                if (planRace) racePower = false;
-                else dropRefDrive();
+                racePower = false;
                 planOnLine = false;
                 telemetry.emit("PLAN," + round + ",own");
-            } else if (planRace) {
+            } else {
                 racePower = true;
-                planOnLine = true;
-                telemetry.emit("PLAN," + round + ",line");
-            } else if (planLineFlags != null) {
-                restoreRefFlags(planLineFlags);
                 planOnLine = true;
                 telemetry.emit("PLAN," + round + ",line");
             }
@@ -1166,22 +947,13 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
-        // REF-27: under mov.ref-pow=2 the ported selector's power (the last turn's, one tick old at most) is the
-        // power this tick aims, waves and fires at; a no-fire answer (below the 0.1 floor) holds this tick's shot.
-        refNoFire = false;
-        if (refLive() && refPowerAlone && !refPowerSwap && !Double.isNaN(refPowerIn)) {
-            if (refPowerIn >= 0.1) bulletPower = Math.min(3.0, refPowerIn);
-            else refNoFire = true;
-        }
         // GUN-44: every shot at the least power, whatever the rules above chose; GUN-45: at the spend power while
         // our energy is over the floor.
         if (baitOn) {
             bulletPower = baitPower(in.energy());
-            refNoFire = false;
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
         if (!Double.isNaN(payable)) bulletPower = payable;
-        refPower = bulletPower;
 
         // Our gun wave: from us to the enemy at the power we would fire. Every scan makes
         // one; only those a real shot left from become firing waves, but all of them teach
@@ -1365,7 +1137,6 @@ public final class DuelController {
             orders.turnRadarRight(Double.POSITIVE_INFINITY);
             return;
         }
-        refMayFire = mayFire;
         gunController.setKShare(TickBudget.kShare(level));
         moveController.setKShare(TickBudget.kShare(level));
         // SHIELD-5, SHIELD-6: on a listed opponent the shield drives body and gun until it is left.
@@ -1377,7 +1148,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire && !refAim());
+            TickBudget.shadowAim(level) && !matchWon, mayFire);
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1398,15 +1169,7 @@ public final class DuelController {
         // MOVE-78: against a listed charger the contact slide drives before the ram escape.
         boolean slideOn = contactSlideOn && lastEnemyLocation != null
             && contactSlide.update(in.location().distance(lastEnemyLocation));
-        if (refLive() && !refBodyOn && !refPowerAlone) {
-            // REF-1: the reference drive orders the body (the robot shell runs it beside this tick); Hadur's
-            // movement branches below stay out of it, and its gun, power and radar go on as usual.
-            // REF-3: its plan, left by the last turn, goes to the gun as the surf's would.
-            if (refPlanOn && !refAimOn) {
-                moveController.publishExternalPlan(refPlanRecords);
-                refPlanRecords = new double[0][];
-            }
-        } else if (endgame == Endgame.State.RAM && !wavesInAir) {
+        if (endgame == Endgame.State.RAM && !wavesInAir) {
             surfMover.ram(orders, currentState(in), lastEnemyLocation);
         } else if (mirrorActive) {
             // MIR-1: a planned path, so the gun knows where the mirror image will be. It
@@ -1859,74 +1622,25 @@ public final class DuelController {
     private int fireGap;
     /** GHOST-1: whether the wall-bump drive holds body and gun against this opponent. */
     private boolean ghostOn;
-    /** REF-1: the reference drive owns the body (config line {@code mov.ref}). */
-    private boolean refOn;
-    /** REF-31: the three-round mean damage that ends the reference drive for the battle (0: never). */
-    private double refBailAt;
-    /** REF-31: the damage taken in each finished round while the reference drive plays. */
-    private final java.util.List<Double> refTakenHist = new java.util.ArrayList<>();
     /** PLAN-1: the round-result count that changes plan (twice at most), or null when the line sets no threshold. */
     private PlanSwitch planSwitch;
-    /** PLAN-1: whether the line's plan is the energy-race power, not the reference drive. */
+    /** PLAN-1: whether the line's plan is the energy-race power. */
     private boolean planRace;
-    /** PLAN-1: whether the line's plan (the reference drive, or the race power) is the one being played now. */
+    /** PLAN-1: whether the line's plan (the race power) is the one being played now. */
     private boolean planOnLine;
-    /** PLAN-1: the reference drive's flags as configured, for entering the line's plan from the duel's own drive. */
-    private boolean[] planLineFlags;
     /** PLAN-1: whether the round just ended was won. */
     private boolean lastRoundWon;
     /** PLAN-1: whether the round just ended was a draw, which is neither a win nor a loss for the count. */
     private boolean lastRoundDraw;
-    /** PLAN-1: whether the line's plan played at least one tick of the round now running. */
-    private boolean planPlayed;
-    /** REF-19: {@code mov.ref-yield=2}: the reference drive plays only after the shield's battle exit. */
-    private boolean refYieldBattle;
     /** TMODE-67: the table the last member of a team reads its config line from (null: none). */
     private ShieldList teamLines;
     /** TMODE-67: whether the team's last member is dueling the last enemy now, so the config line is applied. */
     private boolean teamEndOn;
     private String teamEndName;
     private int onePhaseRound = -1;
-    private boolean refAimOn;
-    private boolean refPowOn;
-    /** REF-18: the reference drive yields to an active shield. */
-    private boolean refYieldOn;
-    /** REF-33: the reference drive leaves out its search and aim on the ticks it yields. */
-    private boolean refLeanOn;
-    /** REF-25: this duel keeps the body under the reference aim. */
-    private boolean refBodyOn;
-    /** REF-26: the ported shield owns body and gun on the ticks it shields. */
-    private boolean refBodyShield;
-    /** REF-27: own body and gun, the ported selector's bullet power. */
-    private boolean refPowerAlone;
-    /** REF-28: under {@code mov.ref-pow=3} only the bullet's power is the ported one; the duel's aim, wave and accounting keep its own. */
-    private boolean refPowerSwap;
-    /** REF-27: the ported selector's power from the last turn (NaN until one is made this round). */
-    private double refPowerIn = Double.NaN;
-    /** REF-27: the selector declined to fire this tick. */
-    private boolean refNoFire;
 
-    /** REF-27: the ported selector's latest power for the duel's own gun, NaN when none is current. */
-    public void refPowerPut(double power) {
-        refPowerIn = power;
-    }
-    /** REF-18: whether shield mode gave this tick's orders. */
+    /** Whether shield mode gave this tick's orders. */
     private boolean shieldDrove;
-    /** REF-3: the reference drive's plan is published to the gun. */
-    private boolean refPlanOn;
-    /** REF-29: the {@code mov.ref-seed} value of this opponent's lines. */
-    private int refSeed;
-    private int refCap;
-    /** REF-34: the {@code mov.ref-aim-mem} value of this opponent's lines. */
-    private int refAimMem;
-    private double[][] refPlanRecords = new double[0][];
-
-    /** REF-3: the reference drive's plan from the last turn, as {fireTime, power, low, high} records. */
-    public void refPlanPut(double[][] records) {
-        refPlanRecords = records == null ? new double[0][] : records;
-    }
-    private boolean refMayFire = true;
-    private double refPower = Double.NaN;
     private final GhostDrive ghost = new GhostDrive();
     /** GUN-30: whether the duel gun mixes its main and anti-surfer guns against this opponent. */
     private boolean gunMixOn;
@@ -2602,17 +2316,6 @@ public final class DuelController {
         // POW-21: the least gap between real shots for the opponents the table names.
         fireGap = enemiesTotal <= 1 ? stackList.fireGapFor(name) : 0;
         ghostOn = false;
-        refOn = false;
-        refBodyOn = false;
-        refBodyShield = false;
-        refPowerAlone = false;
-        refPowerSwap = false;
-        refYieldBattle = false;
-        refAimOn = false;
-        refPowOn = false;
-        refPlanOn = false;
-        refYieldOn = false;
-        refLeanOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
         // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
@@ -2749,40 +2452,19 @@ public final class DuelController {
         if (!Double.isNaN(powerCap) && !Double.isNaN(hardPower)) hardPower = Math.min(hardPower, powerCap);
         fireGap = (int) c.get(Knob.POW_GAP, fireGap);
         ghostOn = c.on(Knob.MOV_GHOST, false);
-        refOn = (enemiesTotal <= 1 || teamEndOn) && c.on(Knob.MOV_REF, false);
-        refAimOn = refOn && c.on(Knob.MOV_REF_AIM, false);
-        refPowOn = refAimOn && c.on(Knob.MOV_REF_POW, false);
-        refYieldOn = refOn && c.on(Knob.MOV_REF_YIELD, false) && c.get(Knob.MOV_REF_YIELD, 0) < 2;
-        refYieldBattle = refOn && c.get(Knob.MOV_REF_YIELD, 0) >= 2;
-        refLeanOn = refYieldOn && c.on(Knob.MOV_REF_LEAN, false);
-        refBodyOn = refAimOn && c.on(Knob.MOV_REF_BODY, false);
-        refBodyShield = refBodyOn && c.get(Knob.MOV_REF_BODY, 0) >= 2;
-        refPowerAlone = refOn && !refAimOn && c.get(Knob.MOV_REF_POW, 0) >= 2;
-        refPowerSwap = refPowerAlone && c.get(Knob.MOV_REF_POW, 0) >= 3;
-        refPlanOn = refOn && c.on(Knob.MOV_REF_PLAN, false);
-        refCap = refOn ? (int) c.get(Knob.MOV_REF_CAP, 0) : 0;
-        refAimMem = refAimOn ? (int) c.get(Knob.MOV_REF_AIM_MEM, 0) : 0;
-        refBailAt = refOn && enemiesTotal <= 1 ? c.get(Knob.MOV_REF_BAIL, 0) : 0;
-        refTakenHist.clear();
-        refSeed = refOn ? (int) c.get(Knob.MOV_REF_SEED, 0) : 0;
-        // PLAN-1: a line with mov.plan-h counts round results of the plan being played; on a long losing run the
-        // battle changes plan, twice at most. mov.plan-start=0 starts on the duel's own drive and enters the line's plan.
-        // mov.plan-race=1 makes the line's plan the energy-race power (POW-17), played on top of the drive the line sets.
+        // PLAN-1: mov.plan-race=1 makes the line's plan the energy-race power (POW-17); a line with mov.plan-h counts
+        // round results of the plan being played, and on a long losing run the battle changes plan, twice at most.
+        // mov.plan-start=0 starts on the duel's own drive and enters the race on lost rounds.
         planRace = enemiesTotal <= 1 && c.on(Knob.MOV_PLAN_RACE, false);
         planH = c.get(Knob.MOV_PLAN_H, 0);
         planSwitchesLeft = PLAN_SWITCHES;
-        planSwitch = (refOn || planRace) && enemiesTotal <= 1 && planH > 0
+        planSwitch = planRace && enemiesTotal <= 1 && planH > 0
                 ? new PlanSwitch(planH, PLAN_GOOD, PLAN_BAD) : null;
-        planLineFlags = null;
-        planOnLine = planRace || refOn;
+        planOnLine = planRace;
         boolean planStartOnLine = c.get(Knob.MOV_PLAN_START, 1) >= 1;
         if (planSwitch != null && planRace) {
             racePower = planStartOnLine;
             planOnLine = planStartOnLine;
-        } else if (planSwitch != null && !planStartOnLine) {
-            planLineFlags = refFlags();
-            dropRefDrive();
-            planOnLine = false;
         }
         holdFlatOn = duelOnly(stackList.holdFlat(name), enemiesTotal) && fireGap > 0;
         distPin = c.get(Knob.MOV_DIST, distPin);
@@ -3224,7 +2906,7 @@ public final class DuelController {
         // The power this tick's wave was made for: the next aim's, whatever the shot below went
         // out at (a fired wave takes the fired power on, POW-10).
         double wavePower = lastGunWave.bulletPower();
-        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire && !refNoFire)) {
+        if (fireIfGunTurned(in, orders, aimedBulletPower, myNext, virtualGuns, mayFire)) {
             // The power the engine will actually fire: clamped to [0.1, 3.0] and to our
             // energy, as Robocode clamps it. Its heat is 1 + power / 5.
             double firedPower = Math.min(in.energy(), Math.min(

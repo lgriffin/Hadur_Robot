@@ -100,7 +100,7 @@ class PcMatrixPlanTest {
         for (String l : panel) {
             String robot = l.split(" \\| ")[0];
             String bare = robot.substring(0, robot.lastIndexOf(' '));
-            assertTrue(cfg.stream().anyMatch(c -> c.endsWith(" " + bare) && c.startsWith("mov.ref-aim=0,gun.cover=3,gun.cover-keep=0.5 ")), "config line for " + bare);
+            assertTrue(cfg.stream().anyMatch(c -> c.endsWith(" " + bare) && c.startsWith("gun.cover=3,gun.cover-keep=0.5 ")), "config line for " + bare);
         }
     }
 
