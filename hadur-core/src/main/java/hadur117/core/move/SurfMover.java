@@ -175,7 +175,7 @@ public class SurfMover {
         this.whole = on;
     }
 
-    /** CROWD-12: 0 off; 1 adds spot legs with a drawn arrival; 2 adds them with the arrival always a stop. */
+    /** CROWD-12: 0 off; 1 adds spot legs with an arrival drawn once a wave; 2 with the arrival always a stop; 3 with arrival and place drawn afresh every tick. */
     private int spot;
     /** CROWD-12: the draw of a spot leg's arrival. */
     private java.util.Random spotRandom = new java.util.Random(0x5107L);
@@ -191,7 +191,7 @@ public class SurfMover {
     /**
      * CROWD-12: turns the spot legs on or off. A spot is found on the danger crowd's picture, so they need the crowd on.
      *
-     * @param mode 0 off, 1 with a drawn arrival, 2 with the arrival always a stop
+     * @param mode 0 off, 1 with an arrival drawn once a wave, 2 with the arrival always a stop, 3 with arrival and place drawn every tick
      */
     public void setSpot(int mode) {
         this.spot = mode;
@@ -1040,9 +1040,18 @@ public class SurfMover {
             at = predictSurfLocation(at, dest, capAt(at.time, Rules.MAX_VELOCITY), side);
             count++;
         }
-        if (best <= 0 || best >= count - 1) return null;
         long arrival = at.time;
         boolean stop = spotStops[side.ordinal()];
+        if (spot == 3) {
+            // A fresh draw every tick, of the arrival and, half the time, of the place: over a wave's flight
+            // many legs are tried, and the one driven is kept and rated again, so the best so far stays.
+            stop = spotRandom.nextBoolean();
+            if (count > 2 && spotRandom.nextBoolean()) {
+                best = 1 + spotRandom.nextInt(count - 2);
+                bestTime = myState.time + best;
+            }
+        }
+        if (best <= 0 || best >= count - 1) return null;
         if (stop) {
             return new SpotLeg(side, Rules.MAX_VELOCITY, 0.0, Math.max(myState.time, bestTime - SPOT_BRAKE_LEAD), surfWave);
         }
