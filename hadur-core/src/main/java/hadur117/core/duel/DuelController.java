@@ -1027,6 +1027,8 @@ public final class DuelController {
             .setShotsSinceHit(shotsSinceOurHit);
         lastGunWave.setWallDistances();
         gunWaveManager.addWave(lastGunWave);
+        // COLONY-6: the pack's colony opens the wave's situation as it is made (nothing while the pack is off).
+        gunController.waveAdded(lastGunWave);
 
         gunWaveManager.checkActiveWaves(time, enemyState,
             (w, bs) -> gunController.onWaveBreak(w, bs));
@@ -2446,6 +2448,26 @@ public final class DuelController {
         return moveController.visitShare();
     }
 
+    /** COLONY-7: the pack's mode against this opponent: 0 off (no line), 1 earned, 2 forced. */
+    int gunColony() {
+        return gunController.colonyMode();
+    }
+
+    /** COLONY-9: the most of the surf's price the watch may carry against this opponent; 0 when no line sets it. */
+    double movColony() {
+        return moveController.colonyCeiling();
+    }
+
+    /** COLONY-9: the share of the surf's price the watch carries now; 0 while off. */
+    double movColonyShare() {
+        return moveController.colonyShare();
+    }
+
+    /** COLONY-8: the enemy waves the watch has seen pass us against this opponent; 0 while off. */
+    int movColonyVisits() {
+        return moveController.colonyVisits();
+    }
+
     /** VISIT-2: the crossings the visit view holds; 0 while it is off. */
     int visitCount() {
         return moveController.visitCount();
@@ -2642,6 +2664,9 @@ public final class DuelController {
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
+        // COLONY-6 to COLONY-9: the pack and the watch, set from every config so an opponent with no line plays without them.
+        gunController.setColony(enemiesTotal <= 1 ? (int) c.get(Knob.GUN_COLONY, 0.0) : 0, telemetry::emit);
+        moveController.setColony(enemiesTotal <= 1 ? c.get(Knob.MOV_COLONY, 0.0) : 0.0, c.on(Knob.MOV_COLONY_FIXED, false), telemetry::emit);
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));

@@ -225,6 +225,18 @@ public class GunController {
     /** Seeded samples so far; their time, so they keep their order. */
     private int seedsLoaded;
 
+    /** COLONY-6: the pack, the colony as a gun; null while off (duel only). */
+    private ColonyGun colonyGun;
+    /** COLONY-7: 1 the pack fires the share of the shots it has earned, 2 every shot it has a proposal for. */
+    private int colonyMode;
+    /**
+     * COLONY-7: the tick the pack's angle was last returned on. A shot leaves along the angle aimed the tick
+     * before, so a shot fired one tick later is the pack's.
+     */
+    private long colonyAimedTime = Long.MIN_VALUE;
+    /** COLONY-6: where the pack's round line goes (the duel's telemetry line sink). */
+    private Consumer<String> colonyLog = line -> { };
+
     /**
      * A gun for a battle.
      *
@@ -239,6 +251,51 @@ public class GunController {
         this.antiSurferGun = new AntiSurferGun(battleField, is1v1);
         this.hybridGun = new HybridGun(battleField, is1v1);
         this.sampleFormula = new GunFormula(enemiesTotal);
+    }
+
+    /**
+     * COLONY-6, COLONY-7: in a duel, turns the pack on or off ({@link ColonyGun}). At 1 the pack learns from
+     * every gun wave, proposes an angle for every shot, and is given a share of the real shots that it earns
+     * on those shots' own outcomes against the gun that would otherwise fire; at 2 it fires every shot it has
+     * a proposal for (the bench's ablation). The forced gun (GUN-59) and the static histogram (GUN-28) are
+     * never replaced. Ignored with several opponents.
+     *
+     * @param mode 0 off, 1 earned, 2 forced
+     * @param log where the pack's line for each finished round goes; null for nowhere
+     */
+    public void setColony(int mode, Consumer<String> log) {
+        colonyMode = is1v1 ? Math.max(0, Math.min(2, mode)) : 0;
+        if (colonyMode == 0) {
+            colonyGun = null;
+        } else if (colonyGun == null) {
+            colonyGun = new ColonyGun();
+        }
+        colonyLog = log == null ? line -> { } : log;
+    }
+
+    /** COLONY-6: the pack, or null while off. */
+    ColonyGun colonyGun() {
+        return colonyGun;
+    }
+
+    /** COLONY-7: 0 the pack is off, 1 it fires the share it has earned, 2 every shot it has a proposal for. */
+    public int colonyMode() {
+        return colonyMode;
+    }
+
+    /** COLONY-7: how many real shots the pack has aimed so far in the battle; 0 while off. */
+    public int colonyShots() {
+        return colonyGun == null ? 0 : colonyGun.packShots();
+    }
+
+    /**
+     * COLONY-6: a gun wave was made. The pack's colony opens its situation now, so what its cells are later
+     * paid on is what they believed before the wave left.
+     *
+     * @param w the wave, just added to the gun's waves
+     */
+    public void waveAdded(Wave w) {
+        if (colonyGun != null && !w.altWave) colonyGun.waveAdded(w);
     }
 
     /**
@@ -526,6 +583,12 @@ public class GunController {
      */
     public void initRound() {
         virtualBullets.clear();
+        // COLONY-5: the pack reports the round that ended, then its colony turns over.
+        if (colonyGun != null) {
+            if (colonyGun.colony().truths() > 0) colonyLog.accept(colonyGun.report());
+            colonyGun.onRound();
+            colonyAimedTime = Long.MIN_VALUE;
+        }
         for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
             for (KnnView<TimestampedFiringAngle> view : views.values()) {
                 view.clearCache();
@@ -603,10 +666,31 @@ public class GunController {
         wantMass = shadowed || CHANCE_LOG;
         double base = plainAim(w, myNextLocation, currentTime);
         lastAimAngle = base;
+        // COLONY-7: the shot may be the pack's; a gun must have aimed (no head-on warm-up), and neither the
+        // forced gun, the span gun nor the static histogram is replaced.
+        if (colonyGun != null && aimedGun != null && forceGun == null && staticGfMin == 0 && !spanOn) {
+            double pack = colonyGun.aim(w, colonyMode >= 2);
+            if (!Double.isNaN(pack)) {
+                colonyAimedTime = currentTime;
+                return pack;
+            }
+        }
         if (!shadowed || aimedGun == null) return base;
         double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         ShadowAim.Mass mass = aimMass != null ? aimMass : ShadowAim.Mass.around(base, 2.0 * halfWidth);
         return ShadowAim.choose(base, mass, halfWidth, w.bulletPower(), shadow);
+    }
+
+    /**
+     * COLONY-7: the gun {@link #plainAim} picks for a real shot on this wave when nothing is forced: the
+     * live verdict, else the opening, else the main gun, mixed as GUN-30 mixes it. Null in the head-on
+     * warm-up, where no gun aims.
+     */
+    private Opening pickFor(Wave w, boolean light, KnnView<TimestampedFiringAngle> mainView) {
+        if (opening == null && mainView.effectiveSize() < dataThreshold) return null;
+        Opening live = liveVerdict(w.botName, light);
+        Opening use = live != null ? live : opening != null ? opening : Opening.MAIN;
+        return gunMix ? mixed(use, w.fireTime) : use;
     }
 
     /** GUN-38: the power the last {@link #aimSwap} chose, or 0 when it kept the planned power. */
@@ -1026,6 +1110,13 @@ public class GunController {
             shot.fired = lastMainAim;
         }
         virtualBullets.put(w, shot);
+        // COLONY-7: the shot is remembered with whose it was and with both guns' angles, until its wave breaks.
+        if (colonyGun != null && forceGun == null && staticGfMin == 0 && !spanOn) {
+            Opening pick = pickFor(w, light, views.get(MainGun.viewName()));
+            double other = pick == null ? Double.NaN : pick == Opening.ANTI_SURFER ? asAngle
+                : pick == Opening.HYBRID ? hybridAngle : pick == Opening.SAMPLED ? sampledAngle : mainAngle;
+            colonyGun.fired(w, other, colonyAimedTime == currentTime - 1);
+        }
 
         // Records exist from the first virtual bullet, so liveVerdict can read them.
         (light ? lightRatings : restRatings).computeIfAbsent(w.botName, k -> new Ratings(undecayed));
@@ -1082,6 +1173,8 @@ public class GunController {
         if (spanOn) spanFor(w.botName).learn(w, w.preciseIntersection(waveBreakStates));
 
         logWaveData(w, waveBreakStates, views);
+        // COLONY-6: the pack's colony is paid on the wave and learns it: a real bullet's wave as truth, any other as a rehearsal.
+        if (colonyGun != null && !w.altWave) colonyGun.broke(w, waveBreakStates);
     }
 
     /**
@@ -1120,6 +1213,8 @@ public class GunController {
         score(table.antiSurfer, vb.antiSurfer, hitAngle, tolerance, hitWeight);
         score(table.hybrid, vb.hybrid, hitAngle, tolerance, hitWeight);
         if (vb.light) score(table.sampled, vb.sampled, hitAngle, tolerance, hitWeight);
+        // COLONY-7: the real bullet's outcome joins the licence of the gun that fired it.
+        if (colonyGun != null) colonyGun.scored(w, hitAngle, tolerance, hitWeight);
         if (!Double.isNaN(vb.fired) && !Double.isNaN(vb.best)) {
             gateRecord(w.botName, gateScore(vb.fired, hitAngle, tolerance, hitWeight),
                 gateScore(vb.best, hitAngle, tolerance, hitWeight));

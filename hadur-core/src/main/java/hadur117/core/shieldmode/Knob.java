@@ -269,6 +269,12 @@ public enum Knob {
     GUN_CAP("gun.cap", 0, 50000, true),
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
+    /** COLONY-6, COLONY-7: in a duel, the pack (the colony as a gun): 1 it is given the share of the real shots it has earned on those shots' own outcomes against the gun pick, 2 every shot it has a proposal for (0 unless set: off). */
+    GUN_COLONY("gun.colony", 0, 2, true),
+    /** COLONY-8 to COLONY-10: in a duel, the most of the surf's price the watch (the colony as a model of their gun) may carry; what it carries is earned on every enemy bullet, by telling the crossings that are hit from those that are not (0 unless set: off). */
+    MOV_COLONY("mov.colony", 0.0, 1.0, false),
+    /** COLONY-9: with {@code mov.colony}, 1 holds the watch's share at its most from the first wave, the ablation of the earned share (0 unless set: earned). */
+    MOV_COLONY_FIXED("mov.colony-fixed", 0, 1, true),
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 2, true),

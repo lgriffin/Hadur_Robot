@@ -1,0 +1,33 @@
+{
+  "version": "3.27.3",
+  "comment": "The colony of pc-colony (BENCH-656) as factors, one cell an arm. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py), not by matrix.py gen.",
+  "factors": {
+    "P": {
+      "line": "gun.colony=1",
+      "note": "The pack with its earned licence (COLONY-6, COLONY-7)"
+    },
+    "F": {
+      "line": "gun.colony=2",
+      "note": "The pack on every shot it has a proposal for (COLONY-7, the ablation)"
+    },
+    "W": {
+      "line": "mov.colony=0.5",
+      "note": "The watch, its share earned on every enemy bullet up to a half (COLONY-8 to COLONY-10)"
+    }
+  },
+  "cells": {
+    "op": [
+      "P"
+    ],
+    "of": [
+      "F"
+    ],
+    "ow": [
+      "W"
+    ],
+    "ob": [
+      "P",
+      "W"
+    ]
+  }
+}

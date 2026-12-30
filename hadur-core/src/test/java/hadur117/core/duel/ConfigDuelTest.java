@@ -454,6 +454,29 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("COLONY-6")
+    @Tag("COLONY-8")
+    @Tag("COLONY-9")
+    @DisplayName("a colony line turns the pack and the watch on against the robot it names, and no line leaves both off")
+    void colonyLinesReachTheGunAndTheSurf() {
+        DuelController plain = duelAfter(List.of());
+        assertEquals(0, plain.gunColony(), "no line: the pack is off");
+        assertEquals(0.0, plain.movColony(), 0.0, "no line: the watch is off");
+        assertEquals(0, plain.movColonyVisits());
+        DuelController on = duelAfter(List.of("config: gun.colony=1,mov.colony=0.5 a.B"));
+        assertEquals(1, on.gunColony());
+        assertEquals(0.5, on.movColony(), 0.0);
+        assertTrue(on.movColonyVisits() > 0, "the enemy's waves that passed us are the watch's rehearsals");
+        assertEquals(0.0, on.movColonyShare(), 0.0, "the enemy never fired: no share earned");
+        DuelController fixed = duelAfter(List.of("config: gun.colony=2,mov.colony=0.5,mov.colony-fixed=1 a.B"));
+        assertEquals(2, fixed.gunColony());
+        assertEquals(0.5, fixed.movColonyShare(), 0.0, "fixed: the ceiling from the first wave");
+        DuelController other = duelAfter(List.of("config: gun.colony=2,mov.colony=0.5 c.D"));
+        assertEquals(0, other.gunColony(), "another robot's line");
+        assertEquals(0.0, other.movColony(), 0.0);
+    }
+
+    @Test
     @Tag("VISIT-2")
     @DisplayName("a shots-only visit line files no wave while the enemy has not fired")
     void visitShotsOnlyWaitsForBullets() {

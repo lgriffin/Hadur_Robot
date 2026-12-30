@@ -338,6 +338,66 @@ public class MoveController {
         return visitView == null ? 0 : visitView.size();
     }
 
+    /** COLONY-8: the watch, the colony as a model of their gun; null while off (duel only). */
+    private ColonyWatch watch;
+    /** COLONY-8: where the watch's round line goes (the duel's telemetry line sink). */
+    private Consumer<String> watchLog = line -> { };
+
+    /**
+     * COLONY-8 to COLONY-10: turns the watch on or off ({@link ColonyWatch}). On, every enemy wave teaches it
+     * where we crossed, every enemy bullet pays and teaches it (its line when we see it, else the range we
+     * stood on, which it missed), and the views' score at an
+     * intersection is that score times 1 less the watch's share plus the watch's own mass there times the
+     * share. The share is earned up to {@code ceiling}, or held at it when {@code fixed}. Like the visit
+     * view, the mix is made on the views' score, under the aim members and the head-on floor.
+     *
+     * @param ceiling the most of the price the watch may carry, in [0, 1]; 0 is off
+     * @param fixed whether the share is held at the ceiling from the first wave
+     * @param log where the watch's line for each finished round goes; null for nowhere
+     */
+    public void setColony(double ceiling, boolean fixed, Consumer<String> log) {
+        double most = Math.max(0.0, Math.min(1.0, ceiling));
+        if (most <= 0) {
+            watch = null;
+        } else if (watch == null || watch.ceiling() != most || watch.fixed() != fixed) {
+            watch = new ColonyWatch(most, fixed);
+        }
+        watchLog = log == null ? line -> { } : log;
+    }
+
+    /** COLONY-8: the watch, or null while off. */
+    ColonyWatch watch() {
+        return watch;
+    }
+
+    /** COLONY-9: the share of the price the watch carries now; 0 while off. */
+    public double colonyShare() {
+        return watch == null ? 0.0 : watch.share();
+    }
+
+    /** COLONY-9: the most of the price the watch may carry; 0 while off. */
+    public double colonyCeiling() {
+        return watch == null ? 0.0 : watch.ceiling();
+    }
+
+    /** COLONY-8: the enemy waves the watch has seen pass us; 0 while off. */
+    public int colonyVisits() {
+        return watch == null ? 0 : watch.visits();
+    }
+
+    /**
+     * COLONY-8: {@code score} with the watch's mass over the intersection's open segments mixed in at the
+     * watch's share. Unchanged while the watch is off or has earned no share.
+     *
+     * @param scale the size of {@code score} against a view's mean kernel, as {@link #withVisits} takes it
+     */
+    private double withWatch(double score, Wave w, List<double[]> segments, double scale) {
+        if (watch == null) return score;
+        double share = watch.share();
+        if (!(share > 0)) return score;
+        return (1.0 - share) * score + share * scale * watch.mass(w, segments);
+    }
+
     /**
      * VISIT-1: {@code score} with the visit view's density mixed in at its share: each neighbour puts the
      * surf's kernel at the guess factor we crossed its wave at, weighing 1 over its feature distance plus
@@ -368,12 +428,23 @@ public class MoveController {
      * state touched (scans missed while it crossed us) files nothing.
      */
     private void onIdleWaveBreak(Wave w, List<RobotState> breakStates, long currentTime) {
-        Wave.Intersection intersection = w.preciseIntersection(breakStates);
-        if (intersection == null) return;
-        double gf = w.guessFactor(intersection.angle);
-        if (visitView != null && visitEveryWave) visitView.logWave(w, new TimestampedGuessFactor(w.fireRound, currentTime, gf));
-        // CROWD-2: every wave we cross teaches the crowd's flatteners.
-        if (crowd != null) crowd.onVisit(w, intersection.angle);
+        if ((visitView != null && visitEveryWave) || crowd != null) {
+            Wave.Intersection intersection = w.preciseIntersection(breakStates);
+            if (intersection == null) return;
+            double gf = w.guessFactor(intersection.angle);
+            if (visitView != null && visitEveryWave) visitView.logWave(w, new TimestampedGuessFactor(w.fireRound, currentTime, gf));
+            // CROWD-2: every wave we cross teaches the crowd's flatteners.
+            if (crowd != null) crowd.onVisit(w, intersection.angle);
+            // COLONY-8: and it is a rehearsal for the watch.
+            if (watch != null) watch.visit(w, gf, intersection.bandwidth / w.maxEscapeAngle());
+            return;
+        }
+        // COLONY-8: a crossing of a wave that carried no bullet is a rehearsal for the watch. Our place on the
+        // last tick the wave was on us is near enough for a rehearsal, and costs no intersection.
+        if (watch != null && watch.rehearses(w) && !breakStates.isEmpty()) {
+            Point2D.Double at = breakStates.get(breakStates.size() - 1).location;
+            watch.visit(w, w.guessFactor(at), bodyHalfWidth(w, at));
+        }
     }
 
     /** DODGE-2: the simple-aim dodger the surf asks, or null when it is off (duel only). */
@@ -919,6 +990,11 @@ public class MoveController {
         crowdLastShot = 0;
         crowdState = null;
         crowdStateTime = Long.MIN_VALUE;
+        // COLONY-5: the watch reports the round that ended, then its colony turns over.
+        if (watch != null) {
+            if (watch.visits() > 0) watchLog.accept(watch.report());
+            watch.onRound();
+        }
         raw1v1ShotsFiredThisRound = 0;
         raw1v1ShotsHitThisRound = 0;
         weighted1v1ShotsHitThisRound = 0;
@@ -1284,7 +1360,7 @@ public class MoveController {
         waveManager.checkActiveWaves(currentTime, myState, (w, breakStates) -> {
             if (w.firingWave) {
                 onFiringWaveBreak(w, breakStates, currentTime);
-            } else if (((visitView != null && visitEveryWave) || crowd != null) && !w.altWave) {
+            } else if (((visitView != null && visitEveryWave) || crowd != null || watch != null) && !w.altWave) {
                 onIdleWaveBreak(w, breakStates, currentTime);
             }
         });
@@ -1324,6 +1400,15 @@ public class MoveController {
         if (crowd != null) {
             crowd.onVisit(w, intersection.angle);
             if (!w.bulletHitBullet) crowd.onPass(w.hitByBullet);
+        }
+        // COLONY-8: the watch rehearses on every crossing, a bullet's wave included. COLONY-10: and the bullet
+        // was on the range we crossed at or was not: a bullet that neither hit us nor met one of ours was not,
+        // which is truth as well.
+        if (watch != null) {
+            double gf = w.guessFactor(intersection.angle);
+            double hw = intersection.bandwidth / w.maxEscapeAngle();
+            watch.visit(w, gf, hw);
+            watch.passed(w, gf, hw, w.hitByBullet, w.bulletHitBullet);
         }
 
         // A bullet that met one of ours never had its chance at us, so it is no shot at us.
@@ -1365,6 +1450,8 @@ public class MoveController {
         // The bullet lies on its firing line, so its bearing from the source is the exact
         // angle it was fired at.
         double hitGF = hitWave.guessFactor(bulletLocation);
+        // COLONY-8: a bullet that hit us is truth for the watch: it pays the wave's ticket, then teaches.
+        if (watch != null) watch.bullet(hitWave, hitGF, bodyHalfWidth(hitWave, bulletLocation), true);
         // MOVE-29: score the aim members on this bullet before the views learn it.
         if (aimMembers != null) learnAimMembers(hitWave, hitGF);
         // MOVE-110: and score the views on it, as each stood before it learned this hit.
@@ -1549,6 +1636,8 @@ public class MoveController {
     public void addWave(Wave w) {
         waveManager.addWave(w);
         newestWave = w;
+        // COLONY-8: the watch opens our situation on the wave as it is made.
+        if (watch != null && !w.altWave) watch.tag(w);
     }
 
     /**
@@ -1632,6 +1721,8 @@ public class MoveController {
                 w.setBulletPower(bulletPower);
                 // WAVE-4: the wall room is a function of the power's escape angle.
                 w.setWallDistances();
+                // COLONY-8: the watch opens the wave again at the bullet's real power.
+                if (watch != null) watch.retag(w);
                 lastBulletPower = bulletPower;
                 lastFiringWave = w;
                 return fireTime;
@@ -1774,10 +1865,12 @@ public class MoveController {
             if (parts != null) parts[2 * views.size()] = fallback;
             // VISIT-1: the parts keep the views' own sums; the visit view joins the score returned.
             fallback = withVisits(fallback, w, dangerAngle, bandwidth, segments, surfWaveIndex, DEFAULT_WEIGHT_SUM);
+            fallback = withWatch(fallback, w, segments, DEFAULT_WEIGHT_SUM);
             return mixAims ? withHeadOnFloor(w, fallback, dangerAngle, bandwidth, segments) : fallback;
         }
         if (parts != null) parts[2 * views.size()] = Double.NaN;
         double viewScore = withVisits(totalDanger / totalScanWeight, w, dangerAngle, bandwidth, segments, surfWaveIndex, 1.0);
+        viewScore = withWatch(viewScore, w, segments, 1.0);
         if (!mixAims) return viewScore;
         double mixed = aimMembers == null ? viewScore
             : aimMembers.danger(viewScore, aimScores(w, dangerAngle, bandwidth, segments));
@@ -1963,11 +2056,19 @@ public class MoveController {
         if (w == null) return;
         if (owner != null && !owner.isEmpty() && !owner.equals(w.botName)) return;
         double gf = w.guessFactor(bulletLocation);
+        // COLONY-8: a bullet one of ours met is truth for the watch as a hit is.
+        if (watch != null) watch.bullet(w, gf, bodyHalfWidth(w, bulletLocation), false);
         for (KnnView<TimestampedGuessFactor> view : views) {
             if (!view.logBulletHits) continue;
             view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
         }
         if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
+    }
+
+    /** COLONY-8: half our width as seen from a wave's source at a bullet's range, in the wave's classic guess factor. */
+    private static double bodyHalfWidth(Wave w, Point2D.Double bulletLocation) {
+        double range = Math.max(HitForensics.HALF_WIDTH, w.sourceLocation.distance(bulletLocation));
+        return Math.atan(HitForensics.HALF_WIDTH / range) / w.maxEscapeAngle();
     }
 
     /** Floor for a neighbour's squared distance, so an exact match weighs a lot but not infinitely. */
