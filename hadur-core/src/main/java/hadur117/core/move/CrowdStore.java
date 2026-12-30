@@ -1,0 +1,85 @@
+package hadur117.core.move;
+
+/**
+ * CROWD-2: what one nearest-neighbour member of the danger crowd remembers: points in its own view of our
+ * situation, each with the guess factor that followed. It keeps the newest {@code cap} of them and finds
+ * the nearest by looking at every one, which at a few thousand points of a dozen inputs costs well under a
+ * millisecond and needs no tree to keep in step. The distance is the sum of the inputs' differences
+ * (city-block) or the straight-line one, as the bank asks; the member's weights are already in the points.
+ */
+final class CrowdStore {
+
+    private final int dims;
+    private final int cap;
+    private final boolean cityBlock;
+    private final double[] points;
+    private final double[] values;
+    private int size;
+    private int next;
+
+    /**
+     * @param dims how many inputs a point has
+     * @param cap the most points kept; the oldest goes first
+     * @param cityBlock true for the sum of differences, false for the straight-line distance
+     */
+    CrowdStore(int dims, int cap, boolean cityBlock) {
+        if (dims < 1 || cap < 1) throw new IllegalArgumentException("a point and a place for it");
+        this.dims = dims;
+        this.cap = cap;
+        this.cityBlock = cityBlock;
+        this.points = new double[cap * dims];
+        this.values = new double[cap];
+    }
+
+    /** How many points it holds. */
+    int size() {
+        return size;
+    }
+
+    /** Files a point with its guess factor, over the oldest once full. */
+    void add(double[] point, double value) {
+        System.arraycopy(point, 0, points, next * dims, dims);
+        values[next] = value;
+        next = (next + 1) % cap;
+        if (size < cap) size++;
+    }
+
+    /**
+     * The nearest points to {@code query}.
+     *
+     * @param query the point asked about
+     * @param k the most neighbours wanted
+     * @param distances filled with the neighbours' distances, nearest first; at least {@code k} long
+     * @param found filled with their guess factors, in the same order
+     * @return how many were found: {@code k}, or every point when there are fewer
+     */
+    int nearest(double[] query, int k, double[] distances, double[] found) {
+        int kept = 0;
+        for (int p = 0; p < size; p++) {
+            int at = p * dims;
+            double d = 0;
+            if (cityBlock) {
+                for (int i = 0; i < dims; i++) d += Math.abs(points[at + i] - query[i]);
+            } else {
+                for (int i = 0; i < dims; i++) {
+                    double diff = points[at + i] - query[i];
+                    d += diff * diff;
+                }
+            }
+            if (kept == k && d >= distances[kept - 1]) continue;
+            // Insertion into the short sorted list: k is a few dozen at most.
+            int slot = kept < k ? kept++ : k - 1;
+            while (slot > 0 && distances[slot - 1] > d) {
+                distances[slot] = distances[slot - 1];
+                found[slot] = found[slot - 1];
+                slot--;
+            }
+            distances[slot] = d;
+            found[slot] = values[p];
+        }
+        if (!cityBlock) {
+            for (int i = 0; i < kept; i++) distances[i] = Math.sqrt(distances[i]);
+        }
+        return kept;
+    }
+}
