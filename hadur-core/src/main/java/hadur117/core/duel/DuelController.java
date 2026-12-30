@@ -2546,6 +2546,7 @@ public final class DuelController {
         // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
+        gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);
@@ -2998,7 +2999,7 @@ public final class DuelController {
             }
             // GUN-43: the pass gun's answer for the bullet that leaves next tick, as an offset from the line to the
             // enemy, replaces the main gun's angle once it has learnt a pass.
-            if (passGunOn && passGun != null && enemiesTotal <= 1) {
+            if (passGunOn && passGun != null && enemiesTotal <= 1 && !gunController.isGunForced()) {
                 Integer at = passIndexByTime.get(in.time());
                 double angle = at == null ? Double.NaN : passGun.aim(at + 1, aimedBulletPower);
                 if (!Double.isNaN(angle)) {
