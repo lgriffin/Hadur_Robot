@@ -2530,6 +2530,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_VIEW_LEARN)) moveController.setViewLearn(c.get(Knob.MOV_VIEW_LEARN, 0.0));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
+        if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));

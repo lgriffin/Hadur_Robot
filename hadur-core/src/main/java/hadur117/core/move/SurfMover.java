@@ -164,6 +164,8 @@ public class SurfMover {
     private double escapeMul;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
     private double cruise = 1.0;
+    /** SURF-1: the multiplier on the second wave's best danger that the first wave's price adds; 1 is off. */
+    private double wave2 = 1.0;
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
     private double shadowDiscount;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
@@ -989,7 +991,7 @@ public class SurfMover {
                 SurfOption.CLOCKWISE, predictClockwise, surfWaveIndex + 1,
                 numWaves, cutoff, (RobotStateLog) predictedLog.clone());
             double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
-            danger += nextMin;
+            danger += surfWaveIndex == 0 ? nextMin * wave2 : nextMin;
             // MOVE-8: the plan goes on along the cheapest of the three (the first on a tie).
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
         }
@@ -1190,6 +1192,11 @@ public class SurfMover {
      */
     public void setShadowDiscount(double k) {
         this.shadowDiscount = Math.max(0, k);
+    }
+
+    /** SURF-1: multiply the second wave's best danger, as the first wave's price adds it, by this (1 is off). */
+    public void setWave2(double wave2) {
+        this.wave2 = Math.max(0, wave2);
     }
 
     /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
