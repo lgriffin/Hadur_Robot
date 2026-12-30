@@ -237,4 +237,14 @@ class SpanGunTest {
             if (line.startsWith("use ")) assertTrue(line.endsWith(" 1 0 1"), line);
         }
     }
+
+    @Test
+    @Tag("GUN-64")
+    @DisplayName("the bank fitted on our own battles reads as one space with no net and no pick line")
+    void ownBankReads() {
+        SpanBank bank = SpanBank.parse(SpanBankText.OWN_LINES);
+        assertEquals(List.of("own"), bank.names());
+        assertNull(bank.pickName());
+        assertNotNull(bank.open("own"));
+    }
 }
