@@ -865,6 +865,12 @@ final class ShieldTableData {
             "simonton.nano.WeekendObsession_S 1.7", // +3.74 (95% low end +1.26)
             "wiki.mini.BlackDestroyer 0.9.0", // +3.21 (95% low end +1.03)
             "dft.Virgin 1.25",               // +1.65 (95% low end +0.34)
+            // pc-yield-close (BENCH-646, PR #3143; results PR #3157): with the 90 / 160 px lines in configs(); 24 PC seeds at the live turn time
+            "kawigi.f.FhqwhgadsMicro 1.0",   // +3.31 (95% low end +0.81)
+            "lrem.magic.TormentedAngel Antiquitie", // +2.92 (95% low end +1.18)
+            "ph.mini.Archer 0.6.6",          // +1.90 (95% low end +0.81)
+            "robar.nano.Prestige 1.0",       // +1.26 (95% low end +0.12)
+            "Krabb.krabby.Krabby 1.18b",     // +1.23 (95% low end +0.35)
         };
     }
 
@@ -2302,6 +2308,12 @@ final class ShieldTableData {
             "shd.yield-near=90,shd.yield-back=160 simonton.nano.WeekendObsession_S 1.7", // +3.74
             "shd.yield-near=90,shd.yield-back=160 wiki.mini.BlackDestroyer 0.9.0", // +3.21
             "shd.yield-near=90,shd.yield-back=160 dft.Virgin 1.25", // +1.65
+            // pc-yield-close (BENCH-646, PR #3143; results PR #3157): the close-range yield at 90 / 160 px on five more shield robots (they are on closeYields() too); 24 PC seeds at the live turn time, v master / v its A/A copy with the 95% low end: FhqwhgadsMicro +3.31 (+0.81) / +3.14 (+0.82), TormentedAngel +2.92 (+1.18) / +2.91 (+0.80), Archer +1.90 (+0.81) / +1.02 (+0.29), Prestige +1.26 (+0.12) / +1.11 (+0.02), Krabby +1.23 (+0.35) / +1.05 (+0.19). Skips 15 to 16 a battle in every arm.
+            "shd.yield-near=90,shd.yield-back=160 kawigi.f.FhqwhgadsMicro 1.0", // +3.31
+            "shd.yield-near=90,shd.yield-back=160 lrem.magic.TormentedAngel Antiquitie", // +2.92
+            "shd.yield-near=90,shd.yield-back=160 ph.mini.Archer 0.6.6", // +1.90
+            "shd.yield-near=90,shd.yield-back=160 robar.nano.Prestige 1.0", // +1.26
+            "shd.yield-near=90,shd.yield-back=160 Krabb.krabby.Krabby 1.18b", // +1.23
         };
     }
 }
