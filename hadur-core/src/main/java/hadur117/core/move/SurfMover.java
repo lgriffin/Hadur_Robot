@@ -584,6 +584,12 @@ public class SurfMover {
     private PathSearch search;
     private PathSearch.Drive searchLast;
     private int startPriorRounds;
+    private java.util.function.Consumer<String> probeSink;
+
+    /** TRACE-2: where the search's plan-v-views lines go, or null (off). */
+    public void setProbeSink(java.util.function.Consumer<String> sink) {
+        probeSink = sink;
+    }
 
     /**
      * START-1: sets how many rounds the fixed starting belief fades over; 0 turns it off.
@@ -642,8 +648,28 @@ public class SurfMover {
             stopDestination = null;
         }
         sideKnown = true;
+        Wave first = ws.get(0);
+        long toImpact = Math.round((myState.location.distance(first.sourceLocation)
+            - first.distanceTraveled(myState.time)) / first.bulletSpeed());
+        boolean probing = probeSink != null && toImpact >= 1 && toImpact <= 3;
+        if (probing) {
+            moveCtrl.probeReset();
+            search.setProbe((i, crossing, start, passed) -> {
+                Wave.Intersection x = first.preciseIntersection(crossing);
+                return x == null ? Double.NaN : moveCtrl.probeScore(first, x);
+            });
+        } else {
+            search.setProbe(null);
+        }
         PathSearch.Drive d = search.search(myState, ws, enemyLocation,
             (i, crossing, start, passed) -> waveDanger(myState, moveCtrl, ws.get(i), i, crossing, start, passed));
+        if (probing) {
+            double[] r = search.probeResult(search.keptIncumbent());
+            if (r != null) {
+                probeSink.accept(String.format(java.util.Locale.ROOT, "XRQ,%d,%d,%.5f,%.5f,%.5f,%d",
+                    first.fireTime, toImpact, r[0], r[1], r[2], search.keptIncumbent() ? 1 : 0));
+            }
+        }
         int held = search.heldSide(searchLast, myState);
         double angle = search.goAngle(myState, d, held);
         orders.maxVelocity(d.speed);

@@ -312,6 +312,17 @@ public class MoveController {
 
     private static final int TRACE_INDEX = 9;
 
+    /** TRACE-2: the views' own rating of a crossing, as the trace rates it; call {@link #probeReset} between waves. */
+    double probeScore(Wave w, Wave.Intersection x) {
+        return getDangerScore(w, x, TRACE_INDEX, null);
+    }
+
+    /** TRACE-2: forgets the probe's cached neighbours. */
+    void probeReset() {
+        cacheOwners.remove(TRACE_INDEX);
+        for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(TRACE_INDEX);
+    }
+
     private void traceCrossing(Wave w, Wave.Intersection x, String tag) {
         double[] parts = new double[2 * views.size() + 1];
         double score = getDangerScore(w, x, TRACE_INDEX, parts);

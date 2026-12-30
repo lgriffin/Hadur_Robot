@@ -96,6 +96,33 @@ public final class PathSearch {
     private final Drive[] chain;
     private int evaluated;
 
+    /** TRACE-2: when set, each leaf's first-wave crossing is also rated by this (views only). */
+    private Pricer probe;
+    private double leafProbe;
+    private double bestProbe;
+    private double heldProbe;
+    private double probeMin;
+    private double probeSum;
+    private int probeN;
+
+    /** TRACE-2: sets the probe for the next search, or null for none. */
+    public void setProbe(Pricer p) {
+        probe = p;
+    }
+
+    /** @return {chosen path's probe, lowest probe over all leaves, mean probe over leaves}, or null with no probe */
+    public double[] probeResult(boolean heldChosen) {
+        if (probe == null || probeN == 0) return null;
+        return new double[] {heldChosen ? heldProbe : bestProbe, probeMin, probeSum / probeN};
+    }
+
+    /** @return whether the last search kept the incumbent chain */
+    public boolean keptIncumbent() {
+        return keptHeld;
+    }
+
+    private boolean keptHeld;
+
     /**
      * @param field the battlefield, for wall smoothing
      * @param predictor the engine's movement rules
@@ -146,8 +173,14 @@ public final class PathSearch {
         this.pricer = price;
         this.evaluated = 0;
         memo.clear();
+        probeMemo.clear();
         this.bestChain = null;
         this.bestCost = Double.POSITIVE_INFINITY;
+        probeMin = Double.POSITIVE_INFINITY;
+        probeSum = 0;
+        probeN = 0;
+        bestProbe = Double.NaN;
+        heldProbe = Double.NaN;
 
         int firstLen = incumbent == null ? seg : Math.max(1, rem);
         int startSide = heldSide(null, me);
@@ -158,13 +191,15 @@ public final class PathSearch {
             trail.clear();
             trail.add(me);
             incumbentCost = price(me, held, firstLen, startSide);
+            heldProbe = leafProbe;
         }
         trail.clear();
         trail.add(me);
         descend(me, 0, firstLen, startSide);
 
         Drive[] pick = bestChain;
-        if (held != null && bestCost > incumbentCost * (1 - margin)) pick = held;
+        keptHeld = held != null && bestCost > incumbentCost * (1 - margin);
+        if (keptHeld) pick = held;
         Drive first = pick[0];
         rem = firstLen - 1;
         if (rem <= 0) {
@@ -207,6 +242,7 @@ public final class PathSearch {
             if (cost < bestCost) {
                 bestCost = cost;
                 bestChain = chain.clone();
+                bestProbe = leafProbe;
             }
             return;
         }
@@ -249,6 +285,7 @@ public final class PathSearch {
 
     /** Runs the last drive on until the waves have passed, then prices the trail. */
     private double leaf(RobotState end, Drive last, int side) {
+        leafProbe = Double.NaN;
         int mark = trail.size();
         RobotState s = end;
         for (int k = 0; k < TAIL_CAP && !allGone(s); k++) {
@@ -274,10 +311,35 @@ public final class PathSearch {
             if (crossing.isEmpty()) continue;
             if (passed == null) passed = crossing.get(crossing.size() - 1).location;
             total += memoPrice(w, crossing, start, passed);
+            if (w == 0 && probe != null) {
+                leafProbe = probePrice(crossing, start, passed);
+                if (!Double.isNaN(leafProbe)) {
+                    probeMin = Math.min(probeMin, leafProbe);
+                    probeSum += leafProbe;
+                    probeN++;
+                }
+            }
             start = passed;
         }
         while (trail.size() > mark) trail.remove(trail.size() - 1);
         return total;
+    }
+
+    private final java.util.HashMap<Long, Double> probeMemo = new java.util.HashMap<>();
+
+    private double probePrice(List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
+        RobotState a = crossing.get(0);
+        RobotState z = crossing.get(crossing.size() - 1);
+        long h = q(a.location.x);
+        h = h * 1000003L + q(a.location.y);
+        h = h * 1000003L + q(z.location.x);
+        h = h * 1000003L + q(z.location.y);
+        h = h * 1000003L + crossing.size();
+        Double hit = probeMemo.get(h);
+        if (hit != null) return hit;
+        double v = probe.price(0, crossing, start, passed);
+        probeMemo.put(h, v);
+        return v;
     }
 
     private final java.util.HashMap<Long, Double> memo = new java.util.HashMap<>();

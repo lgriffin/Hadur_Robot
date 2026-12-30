@@ -2500,6 +2500,7 @@ public final class DuelController {
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) == 2);
         moveController.setCrossTrace(c.get(Knob.MOV_PLAN_TRACE, 0) >= 3 ? telemetry::emit : null);
+        surfMover.setProbeSink(c.get(Knob.MOV_PLAN_TRACE, 0) >= 3 ? telemetry::emit : null);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
         if (c.has(Knob.MOV_FLEE_START)) ramFleeOn = true;
         if (c.has(Knob.MOV_STOP_GO)) {
