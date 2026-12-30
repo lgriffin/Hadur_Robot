@@ -115,7 +115,7 @@ def main(argv=None):
             f.write("%s\t%s\t%.2f\t%d\t%s\t%s\n" % (robot, best, row[best][0], row[best][1], "yes" if robot in picked else "no",
                     "\t".join("%.2f" % row[x][0] if x in row else "n/a" for x in arms)))
     print("bar %.2f; stage 2: %d robots (%s)" % (b, len(picks), ", ".join("%s %d" % (x, len(by_arm[x])) for x in arms)))
-    return 0 if picks else 1
+    return 0  # no picks is a result: empty stage-2 sets, and the card goes on to its results PR
 
 
 if __name__ == "__main__":

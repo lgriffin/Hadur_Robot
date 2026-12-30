@@ -53,7 +53,7 @@ class SweepTest(unittest.TestCase):
         # copy leads over the control scatter widely (sd about 3), so a +2.5 lead is under the bar
         per = {"r%d.R 1" % i: {"c": [50, 50, 50], "aa": [50 + v] * 3, "x": [52.5] * 3, "y": [50] * 3} for i, v in enumerate([-4, -2, 0, 2, 4, 3, -3])}
         code, sets, table = self.run_select(per)
-        self.assertEqual(1, code)
+        self.assertEqual(0, code)
         self.assertEqual({"x": [], "y": []}, sets)
         self.assertTrue(table.startswith("# bar 3."), table.splitlines()[0])
 

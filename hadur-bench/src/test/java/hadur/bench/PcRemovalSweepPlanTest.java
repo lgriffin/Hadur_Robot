@@ -44,6 +44,7 @@ class PcRemovalSweepPlanTest {
             assertTrue(queue.contains(k), "knob " + k);
         assertTrue(queue.contains("would be dropped"), "prep fails when a knob line would be dropped");
         assertTrue(queue.contains("hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 80") && queue.contains("host_level.py ${W}-scan-$t --control c"), "both low ends and the host level are read");
+        assertTrue(queue.contains("verdict.py ${OUT}/pc-removal-sweep-hold-$t.md ${OUT}/pc-removal-sweep-host-$t.md"), "a hold the host check rejects is not published as held");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell of every stage-2 run");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-removal-sweep.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "screen", "select", "scan-ra", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
