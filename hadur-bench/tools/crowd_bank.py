@@ -4,8 +4,7 @@
   crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out WORK/bank-kr.txt
       Reads the danger models of BeepBoop 2.0 by Kev (licence RWPCL) from the source published inside its own
       jar and writes them as a bank in our line format (CrowdBank's): its settings on the `crowd` line and one
-      line a member, on our own inputs and simple aims. Its pattern flattener has no member of ours and is left
-      out. The models' weights, bands and factors and the estimator's constants are read from the jar when
+      line a member, on our own inputs and simple aims. The models' weights, bands and factors and the estimator's constants are read from the jar when
       this runs; the few constants of its mechanics that live elsewhere in its source (the hit-rate margin, the
       least neighbours, the rule members' spread and shares) are written below, where the mapping needs them.
       The output holds numbers that are not ours: it belongs in the card's work folder and is never
@@ -36,7 +35,8 @@ INPUT = {"bft": "flight", "vel": "speed", "latVel": "lateral", "accel": "accel",
          "virtuality": "virtuality"}
 
 # Its rule members on our own simple aims, one tick back (the tick it aims from). {b} is the band and factor.
-RULE = {"hot": "aim hot {b} spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5",
+RULE = {"hot": "aim hot {b} open=2 spread=0 centre=0.01 say=head-on@1:2,head-on@0:0.5",
+        "apmFlattener": "pattern pattern {b} ahead=64 longest=40 places=10 cap=30000",
         "linear": "aim linear {b} spread=20 say=asin-linear@1:1",
         "linearWithWalls": "aim linear-walls {b} spread=20 say=linear@1:1",
         "circular": "aim circular {b} spread=20 say=circular@1:1",

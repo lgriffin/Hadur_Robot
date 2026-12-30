@@ -20,6 +20,9 @@ abstract class CrowdMember {
     /** CROWD-3: a fixed factor on the member's weight. */
     final double multiplier;
 
+    /** CROWD-8: a further factor on the member's weight while the enemy's bullets keep to the middle; 1 for none. */
+    double opening = 1.0;
+
     /** CROWD-3: the rolling sum the member's mean score is read from. */
     private double rolling;
     /** CROWD-3: how many bullets are in the rolling sum. */
@@ -50,6 +53,10 @@ abstract class CrowdMember {
 
     /** How many outcomes it holds. */
     abstract int size();
+
+    /** CROWD-9: one more tick of our movement across the line of fire, for a member that reads it; nothing by default. */
+    void tick(int across) {
+    }
 
     /**
      * CROWD-3: scores the member on a bullet just seen. The first bullet it is shown is not counted (it had
@@ -237,6 +244,109 @@ abstract class CrowdMember {
         @Override
         int size() {
             return 0;
+        }
+    }
+
+    /**
+     * CROWD-9: a flattener that needs no teaching: it plays a gun that matches patterns in how we move.
+     * It keeps, tick by tick, our speed across the line of fire as a whole number of px. For a wave it
+     * takes the ticks that led up to it, looks through the past for the places where the same run of
+     * ticks occurred, and says we shall go on from the wave as we went on from each place.
+     */
+    static final class Pattern extends CrowdMember {
+        private final int ahead;
+        private final int longest;
+        private final int most;
+        private final short[] kept;
+        private long total;
+        /** Places found a length, nearest in time first: {@code places[length][n]}. */
+        private final long[][] places;
+        private final int[] found;
+
+        /**
+         * @param ahead a place counts only when it lies at least this many ticks before the wave's
+         * @param longest the longest run of ticks compared
+         * @param most the most places it speaks from
+         * @param cap the most ticks it keeps
+         */
+        Pattern(String name, double minRate, double maxRate, double multiplier, int ahead, int longest, int most, int cap) {
+            super(name, false, minRate, maxRate, multiplier);
+            if (ahead < 1 || longest < 1 || most < 1 || cap <= ahead + longest) throw new IllegalArgumentException("pattern sizes");
+            this.ahead = ahead;
+            this.longest = longest;
+            this.most = most;
+            this.kept = new short[cap];
+            this.places = new long[longest + 1][most];
+            this.found = new int[longest + 1];
+        }
+
+        @Override
+        void tick(int across) {
+            kept[(int) (total % kept.length)] = (short) across;
+            total++;
+        }
+
+        private int at(long tick) {
+            return kept[(int) (tick % kept.length)];
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+        }
+
+        @Override
+        int size() {
+            return (int) Math.min(total, kept.length);
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double[] raw = crowd.raw(w);
+            if (raw == null || size() <= ahead) return null;
+            // The wave's own run ends at the tick its inputs were read on.
+            long end = (long) raw[CrowdInputs.RAW_TICK] - 1;
+            long oldest = total - size();
+            if (end < oldest || end >= total) return null;
+            int run = (int) Math.min(longest, end - oldest + 1);
+            java.util.Arrays.fill(found, 0);
+            int last = at(end);
+            // One pass back through the past: how long a run each place shares with the wave's.
+            for (long place = end + 1 - ahead; place >= oldest; place--) {
+                if (at(place) != last) continue;
+                int same = 1;
+                int limit = (int) Math.min(run, place - oldest + 1);
+                while (same < limit && at(place - same) == at(end - same)) same++;
+                if (found[same] < most) places[same][found[same]++] = place;
+            }
+            Wave state = crowd.state(w);
+            double distance = Math.max(1.0, state.targetDistance);
+            int flight = Math.max(1, (int) Math.ceil(distance / w.bulletSpeed()));
+            int allowed = Math.min(most, size() / 10);
+            double[] out = new double[crowd.bins().n];
+            int spoken = 0;
+            // The longest run first; a place that shares a longer run speaks again at each shorter one.
+            for (int length = run; length >= 1 && spoken < allowed; length--) {
+                long before = Long.MAX_VALUE;
+                while (spoken < allowed) {
+                    // The nearest place in time, not yet taken at this length, that shares at least this run.
+                    long next = Long.MIN_VALUE;
+                    for (int l = length; l <= run; l++) {
+                        for (int k = 0; k < found[l]; k++) {
+                            long place = places[l][k];
+                            if (place < before && place > next) next = place;
+                        }
+                    }
+                    if (next == Long.MIN_VALUE) break;
+                    before = next;
+                    double across = 0;
+                    for (long t = next + 1; t <= next + flight && t < total; t++) across += at(t);
+                    double gf = crowd.guessFactor(w, state.absBearing + across / distance);
+                    // Whole parts only: a long run at the head of the list counts, the tail hardly.
+                    out[crowd.bins().bin(gf)] += length / (spoken + 1);
+                    spoken++;
+                }
+            }
+            return spoken == 0 ? null : out;
         }
     }
 }

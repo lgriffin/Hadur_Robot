@@ -12,12 +12,16 @@ import java.util.Map;
  *
  * <pre>
  * crowd settings bins=121 lambda=12 trust=1 renorm=0 keep=0.95 power=2 proven=1.5 floor=0.0001 gain=0
- *       body=1 scale=open|reach metric=line|block margin=1.28,0.84,50 idle=1
+ *       body=1 scale=open|reach metric=line|block margin=1.28,0.84,50 idle=1 middle=0.1,5
  * aim   NAME band=0:1 factor=0.5 spread=0 centre=0 say=head-on@1:1,linear@1:0.5
  * here  NAME band=0.08:1 factor=1 mirror=0.5
  * knn   NAME taught=bullets|visits band=0:1 factor=1 k=40 least=1 over=3 cap=20000 fall=6
  *       in=flight:4,lateral:4,advance:1
+ * pattern NAME band=0.06:1 factor=0.5 ahead=64 longest=40 places=10 cap=30000
  * </pre>
+ *
+ * <p>Any member line may carry {@code open=2}: a further factor while the enemy's bullets keep to the middle
+ * (CROWD-8). A pattern member plays a gun that matches patterns in how we move (CROWD-9).</p>
  *
  * <p>{@code band} is the enemy hit rates, as shares of its shots, between which the member is on (CROWD-4).
  * An aim is one of {@code head-on, linear, circular, average-linear, simple-linear, asin-linear}, aimed
@@ -87,6 +91,12 @@ final class CrowdBank {
                 settings.floor = number(kv, "floor", settings.floor, text);
                 settings.gain = number(kv, "gain", settings.gain, text);
                 settings.body = number(kv, "body", settings.body, text);
+                if (kv.containsKey("middle")) {
+                    String[] m = kv.remove("middle").split(",");
+                    if (m.length != 2) throw new IllegalArgumentException("middle=guess factor,rounds: " + text);
+                    settings.middle = parse(m[0], text);
+                    settings.middleRounds = (int) parse(m[1], text);
+                }
                 settings.flattenIdle = number(kv, "idle", settings.flattenIdle ? 1 : 0, text) != 0;
                 settings.reach = choice(kv, "scale", "open", "reach", settings.reach, text);
                 cityBlock = choice(kv, "metric", "line", "block", cityBlock, text);
@@ -121,6 +131,7 @@ final class CrowdBank {
             max = parse(b[1], text);
         }
         double factor = number(kv, "factor", 1.0, text);
+        double opening = number(kv, "open", 1.0, text);
         CrowdMember made;
         switch (parts[0]) {
             case "aim": {
@@ -166,9 +177,15 @@ final class CrowdBank {
                     cap, cityBlock);
                 break;
             }
+            case "pattern":
+                made = new CrowdMember.Pattern(name, min, max, factor, (int) number(kv, "ahead", 64, text),
+                    (int) number(kv, "longest", 40, text), (int) number(kv, "places", 10, text),
+                    (int) number(kv, "cap", 30_000, text));
+                break;
             default:
                 throw new IllegalArgumentException("unknown kind " + parts[0] + ": " + text);
         }
+        made.opening = opening;
         if (!kv.isEmpty()) throw new IllegalArgumentException("unknown key " + kv.keySet() + ": " + text);
         return made;
     }

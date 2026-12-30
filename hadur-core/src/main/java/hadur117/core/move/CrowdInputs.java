@@ -87,8 +87,10 @@ final class CrowdInputs {
     static final int RAW_VIRTUALITY = 7;
     /** Kept for a wave: our guess factor on the nearest enemy wave when this one was made. */
     static final int RAW_HERE = 8;
+    /** Kept for a wave: how many ticks of our movement the crowd had been given when its inputs were read (CROWD-9). */
+    static final int RAW_TICK = 9;
     /** How many values are kept for a wave. */
-    static final int RAW = 9;
+    static final int RAW = 10;
 
     /** How many of our last places are kept: enough to look 20 ticks back. */
     static final int KEPT = 21;

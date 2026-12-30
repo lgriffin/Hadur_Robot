@@ -573,4 +573,88 @@ class DangerCrowdTest {
         assertEquals(0.0, CrowdInputs.orbitWall(new Wave("x", ENEMY, ME, 0, 1, 2.0, 0, 0, 1, null, null), 1, open), 0.0,
             "no field, no wall");
     }
+
+    @Test
+    @Tag("CROWD-8")
+    @DisplayName("a member's opening factor counts while the enemy's bullets keep to the middle, and the first bullet off it ends that")
+    void opening() {
+        CrowdMember middle = fixed("middle", 0.0, 0);
+        middle.opening = 2.0;
+        DangerCrowd crowd = new DangerCrowd(List.of(middle, fixed("side", 0.6, 0)));
+        Wave w = wave(1, 8);
+        CrowdBins bins = crowd.bins();
+        double before = bins.mass(crowd.distribution(w), -0.2, 0.2) / bins.mass(crowd.distribution(w), 0.4, 0.8);
+        assertEquals(2.0, before, 0.03, "twice the other's say while it lasts");
+        assertTrue(crowd.middling());
+        crowd.onBullet(w, w.firingAngle(0.05));
+        assertTrue(crowd.middling(), "a bullet at the middle changes nothing");
+        crowd.onBullet(w, w.firingAngle(0.6));
+        assertFalse(crowd.middling(), "one bullet off the middle ends the opening");
+        Wave later = wave(2, 8);
+        double[] d = crowd.distribution(later);
+        double after = bins.mass(d, -0.2, 0.2) / bins.mass(d, 0.4, 0.8);
+        middle.opening = 50.0;
+        double[] again = crowd.distribution(wave(3, 8));
+        assertEquals(after, bins.mass(again, -0.2, 0.2) / bins.mass(again, 0.4, 0.8), 1e-9, "and the factor no longer counts");
+
+        DangerCrowd old = new DangerCrowd(List.of(fixed("middle", 0.0, 0), fixed("side", 0.6, 0)));
+        for (int round = 0; round < 7; round++) old.onRound();
+        old.onBullet(w, w.firingAngle(0.6));
+        assertTrue(old.middling(), "from the bank's round on, one bullet off the middle is forgiven");
+        old.onBullet(w, w.firingAngle(-0.6));
+        assertFalse(old.middling(), "the second is not");
+    }
+
+    @Test
+    @Tag("CROWD-9")
+    @DisplayName("the pattern member finds where the run of ticks before a wave occurred before and says we go on as we went on then")
+    void pattern() {
+        CrowdMember.Pattern pattern = new CrowdMember.Pattern("pattern", 0, 1, 1.0, 64, 40, 10, 1000);
+        DangerCrowd crowd = new DangerCrowd(List.of(pattern));
+        Wave w = wave(400, 8);
+        double[] raw = new double[CrowdInputs.RAW];
+        crowd.tag(w, raw);
+        assertNull(pattern.say(w, crowd.inputs(w), crowd), "nothing kept, nothing to say");
+        // 25 ticks one way, 25 the other, over and over; fractions of a px are dropped.
+        for (int t = 0; t < 400; t++) crowd.onTick(t % 50 < 25 ? 8.9 : -8.9);
+        assertEquals(400, crowd.ticks());
+        assertEquals(400, pattern.size());
+        raw[CrowdInputs.RAW_TICK] = 400;
+        double[] say = pattern.say(w, crowd.inputs(w), crowd);
+        assertNotNull(say);
+        // The wave is made as a spell the other way ends, so each earlier such place was followed by a
+        // spell at +8: 22 ticks of flight at 14 px a tick over 300 px, 176 px across.
+        int expected = crowd.bins().bin(crowd.guessFactor(w, w.absBearing + 176.0 / 300.0));
+        double total = 0;
+        for (int b = 0; b < say.length; b++) {
+            total += say[b];
+            if (b != expected) assertEquals(0.0, say[b], 0.0, "all of it at one place: bin " + b);
+        }
+        // Six places share the whole run of 40 (40, 20, 13, 10, 8, 6 in whole parts), then the nearest four
+        // speak again for a run of 39 (5, 4, 4, 3).
+        assertEquals(113.0, total, 0.0);
+        raw[CrowdInputs.RAW_TICK] = 5000;
+        assertNull(pattern.say(w, crowd.inputs(w), crowd), "a wave from ticks it does not hold");
+        assertNull(pattern.say(wave(401, 8), crowd.inputs(w), crowd), "a wave it was told nothing of");
+        pattern.teach(new double[CrowdInputs.COUNT], 0.3);
+        assertEquals(400, pattern.size(), "crossings teach it nothing: it reads our ticks");
+        // It keeps no more than its cap, and still answers from what it holds.
+        for (int t = 400; t < 2400; t++) crowd.onTick(t % 50 < 25 ? 8 : -8);
+        assertEquals(1000, pattern.size());
+        raw[CrowdInputs.RAW_TICK] = 2400;
+        assertNotNull(pattern.say(w, crowd.inputs(w), crowd));
+        assertThrows(IllegalArgumentException.class, () -> new CrowdMember.Pattern("p", 0, 1, 1, 64, 40, 10, 100));
+
+        DangerCrowd made = CrowdBank.build(new String[] {
+            "crowd settings middle=0.2,3",
+            "aim hot band=0:1 factor=0.5 open=2 spread=0 centre=0.01 say=head-on@1:2",
+            "pattern pattern band=0.06:1 factor=0.5 ahead=64 longest=40 places=10 cap=30000",
+        });
+        assertEquals(0.2, made.settings().middle, 0.0);
+        assertEquals(3, made.settings().middleRounds);
+        assertEquals(2.0, made.members().get(0).opening, 0.0);
+        assertEquals(1.0, made.members().get(1).opening, 0.0);
+        assertFalse(made.members().get(1).taughtByBullets, "a flattener");
+        assertThrows(IllegalArgumentException.class, () -> CrowdBank.build(new String[] {"crowd settings middle=0.2", "here h"}));
+    }
 }
