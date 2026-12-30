@@ -3,7 +3,7 @@
 The census halted at 09:56 UTC on 30 Dec on the rule 'skips 60 over 200 arms c aa' (60.7 a battle over the last 200 of c and aa). The queue did not write arms.tsv, so it was rebuilt from the kept per-battle rows (arm-row.tsv) with no battle run again and the stop rule unchanged. Read: multiarm.py on all 6,865 battles; the trimmed read leaves out the last 200 battles of c and aa (m -0.87 ± 0.19, aa -0.07 ± 0.13).
 
 
-Files: `C:/Users/leigh/AppData/Local/Temp/claude/s/191022859279/scratchpad/arms-full.tsv`
+Files: `scratchpad/arms-full.tsv`
 
 ## All files pooled
 
