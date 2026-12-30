@@ -506,15 +506,21 @@ public final class PathTree {
     private Leg timedLeg(int level, RobotState from, Child sweep, int side, Arrival how) {
         int ticks = sweep.states.size();
         if (ticks < 4) return null;
+        // The cheapest spot; where a run of spots is as cheap, its middle, so a leg a little off still lands in it.
         int at = -1;
+        int runEnd = -1;
         double low = pricer.spot(level, from.location);
         for (int i = 1; i < ticks; i += 2) {
             double p = pricer.spot(level, sweep.states.get(i).location);
             if (p < low) {
                 low = p;
                 at = i;
+                runEnd = i;
+            } else if (p == low && runEnd == i - 2) {
+                runEnd = i;
             }
         }
+        if (at > 0) at = (at + runEnd) / 2;
         if (at < 0 || at >= ticks - 2) return null;
         double target = sweep.progress[at + 1];
         int first = how == Arrival.RISING ? 0 : side;

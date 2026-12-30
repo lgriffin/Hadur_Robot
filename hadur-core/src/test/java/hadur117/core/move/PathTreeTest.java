@@ -109,8 +109,8 @@ class PathTreeTest {
     @Tag("TREE-2")
     @DisplayName("a cheap spot part of the way round an orbit is reached by a timed leg no plain drive ends on")
     void timedLegReachesAMiddleSpot() {
-        // Cheap only 35 to 75 px east: a full orbit overshoots it and a brake never gets there.
-        PathTree.Pricer p = band(ME.x + 35, ME.x + 75);
+        // Cheap only 12 to 40 px east: a full orbit ends about 55 px east, past it, and a brake never gets there.
+        PathTree.Pricer p = band(ME.x + 12, ME.x + 40);
         boolean found = false;
         for (long seed = 1; seed <= 6 && !found; seed++) {
             PathTree t = new PathTree(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR, d -> 0.0, 160, 1, 0, false, seed);
