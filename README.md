@@ -4,9 +4,8 @@
 a 1v1 duelist that remembers each opponent across battles, with a melee brain for
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
-**Hadur 3.27.3 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.66 APS, PWIN 99.92, its best ever), 2nd of 48 in the
-TeamRumble (HadurTeam 3.27.1, 85.63; 3.25.1 read 85.77, its best) and 5th of 413 in the MeleeRumble (3.27.1, 70.92, up from
-3.25's 69.67), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
+**Hadur 3.27.3 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.61 APS, PWIN 99.84), 2nd of 48 in the
+TeamRumble (HadurTeam 3.27.3, 86.31, PWIN 100.00), and 3rd of 412 in the MeleeRumble (3.27.3, 71.45; 3.25 read 69.67), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
 of them have ranked 1st in their rumbles. All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
 
@@ -40,11 +39,11 @@ The server still flagged the rankings as not stable that day, because stelo.Neur
 
 | Rumble | Entry | Rank | APS | PWIN | Pairings | Battles |
 |---|---|---|---|---|---|---|
-| 1v1 (read 2026-12-29 23:33 UTC) | `hadur117.Hadur 3.27.3` | **1st of 1,220** | **95.66** ± 0.18 | **99.92%** | 1,219 | 2,079 |
-| Team (read 2026-12-24 21:24 UTC) | `hadur117.HadurTeam 3.27.1` | 2nd of 48 | 85.63 ± 0.51 | 95.65% | 46 of 47 | 220 |
-| Melee (read 2026-12-24 21:24 UTC) | `hadur117.Hadur 3.27.1` | 5th of 413 | 70.92 ± 0.24 | 98.54% | 411 | 1,228 |
+| 1v1 (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | **1st of 1,220** | **95.61** ± 0.15 | **99.84%** | 1,219 | 2,724 |
+| Team (read 2026-12-30 20:18 UTC) | `hadur117.HadurTeam 3.27.3` | 2nd of 48 | 86.31 ± 0.94 | 100.00% | 47 of 47 | 93 |
+| Melee (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | 3rd of 412 | 71.45 ± 0.17 | 99.27% | 411 | 2,038 |
 
-3.27.1 ([notes](docs/releases/v3.27.1.md), [live notes](docs/bench/live-3.27.1.md)) is the patch that carries melee and team forward. The team pairing against L337Team never returns a result, so the server keeps the TeamRumble page at "not stable" with 46 of 47 pairings in.
+3.27.1 ([notes](docs/releases/v3.27.1.md), [live notes](docs/bench/live-3.27.1.md)) is the patch that carries melee and team forward. On 3.27.1 the team pairing against L337Team never returned a result and the TeamRumble page stayed at "not stable" with 46 of 47 pairings in; on 3.27.3 all 47 are in and the page reads stable, though with only 93 battles the team row is still wide (± 0.94). The 1v1 and melee pages read "not stable" at this time.
 
 Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and its saved pages in
 [data/rumble/](data/rumble/).
@@ -80,7 +79,7 @@ Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and it
 | 3.26 | 2026-12-09 | 94.17 | 98.3% (read at 94.06) | 2nd (1v1 only; melee and team still on 3.25) | Per-opponent lines from further PC rounds and a rev-prior gun aim by time since our reversal ([live notes](docs/bench/live-3.26.md)) |
 | 3.27 | 2026-12-22 | **95.30** (PWIN 100.00) | 99.10% | **1st** (1v1 only; melee and team still on 3.25) | Pair lines (reference mover and aim) on about ninety robots, race power and gun-pass lines, shield fire-idle and crossing lines ([live notes](docs/bench/live-3.27.md)) |
 | 3.27.1 | 2026-12-24 | | | Melee **5th** at 70.92 (3.25: 7th at 69.67), **2nd team** at 85.63 (3.25.1: 85.77) | Crowd aim and damage-and-range target weight in melee, break-off on Polylunar's team members, about ninety further 1v1 lines and the DumDum 1.7 line ([live notes](docs/bench/live-3.27.1.md)) |
-| 3.27.3 | 2026-12-29 | **95.66** (PWIN 99.92) | 99.18% | **1st** of 1,220 in 1v1 (melee and team on 3.27.3 not yet read) | The 3.27.2 per-opponent 1v1 lines on 72 robots, the oldest-scan radar in melee ([notes](docs/releases/v3.27.3.md)) |
+| 3.27.3 | 2026-12-29 | **95.66** (PWIN 99.92) | 99.18% | **1st** of 1,220 in 1v1; melee **3rd** of 412 at 71.45 and **2nd team** at 86.31 (read 2026-12-30 20:18 UTC) | The 3.27.2 per-opponent 1v1 lines on 72 robots, the oldest-scan radar in melee ([notes](docs/releases/v3.27.3.md)) |
 
 3.0 and 3.1 slid 5 to 8 APS within hours on live clients; a one-JVM session bench traced it to a
 round-end profile save that grew with every opponent on disk, fixed in 3.4
@@ -169,6 +168,14 @@ Ideas credited: several team modes are our own code on ideas read in OgiTeam
 (cz.libors): the dodge re-rank through shot profiles (TMODE-27), the team brain (TMODE-33),
 and momentum (TMODE-49, on since PR #826), which drives each escape spot from the
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
+The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
+the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
+of its situation inputs and their scales follow that robot. The code is written by us and none of
+its fitted models is in the robot.
+
+The span gun (GUN-63, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
+(kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
+and aims at their deepest overlap. Its settings are his fitted numbers, used with credit. No BeepBoop code is copied.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),

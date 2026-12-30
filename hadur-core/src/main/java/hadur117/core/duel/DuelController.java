@@ -108,6 +108,8 @@ public final class DuelController {
     /** Explains the enemy's energy changes so only bullets become waves (WAVE-1, WAVE-2). */
     private final EnergyLedger ledger;
     /** Where the line records go; the duel does no I/O itself (RES-6). */
+    /** SURF-4: waves the surf looks ahead at full computation when mov.waves is set; 0 is off. */
+    private int wavesAhead;
     private final Telemetry telemetry;
     /** Watches how our duel bullets end, for a bullet shielder (SHIELD-1). */
     private final ShieldDetector shieldDetector = new ShieldDetector();
@@ -294,6 +296,12 @@ public final class DuelController {
      * speed change over 0.5 px/tick, not only a direction change.
      */
     private long enemyTicksSinceReversal;
+    /** GUN-63: scans since the enemy last slowed down, put on the gun's waves. */
+    private long enemyScansThisRound;
+    private long enemyLastForwardScan;
+    private long enemyLastBackwardScan;
+    private long enemyTicksSinceVelocityRose;
+    private long enemyTicksSinceVelocityFell;
     /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
     private long myTicksSinceReversal;
     /** MOVE-97: whether we have moved yet this round, so the first way we drive is not counted as a reversal. */
@@ -627,6 +635,11 @@ public final class DuelController {
         enemyVelocitySign = 1;
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
+        enemyScansThisRound = 0;
+        enemyLastForwardScan = 0;
+        enemyLastBackwardScan = 0;
+        enemyTicksSinceVelocityRose = 0;
+        enemyTicksSinceVelocityFell = 0;
         myTicksSinceReversal = 0;
         myMoved = false;
         enemyOrbitHistory.clear();
@@ -782,6 +795,21 @@ public final class DuelController {
 
         double enemyAccel = DiaUtils.accel(enemyVel, prevEnemyVelocity);
         double myAccel = DiaUtils.accel(myVel, prevMyVelocity);
+
+        // GUN-63: scans since the enemy last slowed down.
+        // Against the way it now drives: a velocity that fell while it drives forward, or rose while it backs.
+        if (enemyVel > prevEnemyVelocity) enemyTicksSinceVelocityRose = 0;
+        else enemyTicksSinceVelocityRose++;
+        if (enemyVel < prevEnemyVelocity) enemyTicksSinceVelocityFell = 0;
+        else enemyTicksSinceVelocityFell++;
+        enemyScansThisRound++;
+        if (enemyVel > 0) enemyLastForwardScan = enemyScansThisRound;
+        else if (enemyVel < 0) enemyLastBackwardScan = enemyScansThisRound;
+        long enemyLastOtherWay = enemyVelocitySign < 0 ? enemyLastForwardScan : enemyLastBackwardScan;
+        long enemyTicksThisWay = enemyLastOtherWay == 0 ? enemyScansThisRound : enemyScansThisRound - enemyLastOtherWay - 1;
+        long enemyTicksSinceBrake = enemyVelocitySign < 0 ? enemyTicksSinceVelocityRose : enemyTicksSinceVelocityFell;
+        double enemySpeedChange = Math.abs(enemyVel - prevEnemyVelocity);
+        if (Math.abs(enemyVel) < Math.abs(prevEnemyVelocity)) enemySpeedChange = -enemySpeedChange;
 
         // Counted in scans, which in a duel with a working lock are ticks.
         if (Math.abs(enemyVel - prevEnemyVelocity) > 0.5) enemyVchangeTime = 0;
@@ -986,6 +1014,10 @@ public final class DuelController {
             .setDistanceLast20Ticks(eDl20)
             .setDistanceLast40Ticks(eDl40)
             .setTicksSinceReversal(enemyTicksSinceReversal)
+            .setTicksSinceBrake(enemyTicksSinceBrake)
+            .setSpeedChange(enemySpeedChange)
+            .setTicksThisWay(enemyTicksThisWay)
+            .setDistanceLast12Ticks(enemyStateLog.getDisplacementDistance(enemyPos, time, 12))
             .setOrbitChanges40(enemyOrbitChanges40)
             .setTargetEnergy(e.energy())
             .setSourceEnergy(in.energy())
@@ -1019,8 +1051,13 @@ public final class DuelController {
         // MOVE-97: only where the reversal-timed prior is on, so every other battle's waves stay as they were.
         if (surfMover.reversalTimingOn()) moveWave.setTicksSinceReversal(myTicksSinceReversal);
         moveWave.setWallDistances();
+        // CROWD-6: with the danger crowd on, the wave carries what its inputs need of our last ticks.
+        if (moveController.crowdBullets() >= 0) {
+            moveController.tagCrowd(moveWave, time, myPos, myVel, enemyGunHeat(in).at(time) / in.gunCoolingRate());
+        }
         // DODGE-1: what the simple aims read, only while the dodge is on (or RAM-20's shot model, which reads them too).
-        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null) {
+        if (moveController.shotDodger() != null || moveController.aimMembers() != null || ramEscape.learned() != null
+                || moveController.crowdBullets() >= 0) {
             moveWave.aimStates = aimStates(time, myPos, myHead, myVel, enemyPos, enemyHead);
         }
         // MOVE-56: the mimic aims a shot from this tick with the history and geometry of the scan before;
@@ -1227,7 +1264,7 @@ public final class DuelController {
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -1720,6 +1757,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shotsSinceOurHit = 0;
+            gunController.ourBulletHit(e.power());
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
@@ -1828,6 +1866,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
+            gunController.ourBulletMissed(e.power());
         }
     }
 
@@ -1862,6 +1901,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
+            gunController.ourBulletMet(e.power());
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
         // No name: the event does not say whose bullet ours met, so the firing wave of that
@@ -2401,6 +2441,46 @@ public final class DuelController {
             ghostOn ? 1 : 0};
     }
 
+    /** VISIT-1: the visit view's share of the surf's danger against this opponent; 0 when no line sets it. */
+    double visitShare() {
+        return moveController.visitShare();
+    }
+
+    /** VISIT-2: the crossings the visit view holds; 0 while it is off. */
+    int visitCount() {
+        return moveController.visitCount();
+    }
+
+    /** COUNTER-1: whether go-to surfing is forced against this opponent. */
+    boolean goToAlways() {
+        return surfMover.goToAlways();
+    }
+
+    /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
+    double nearCost() {
+        return surfMover.nearCost();
+    }
+
+    /** COUNTER-3: the size of the per-wave preference field against this opponent; 0 when no line sets it. */
+    double mix() {
+        return surfMover.mix();
+    }
+
+    /** COUNTER-4: the surf's second cruise speed against this opponent; 0 when no line sets it. */
+    double gear() {
+        return surfMover.gear();
+    }
+
+    /** COUNTER-5: the width of the surf's speed band against this opponent; 0 when no line sets it. */
+    double flutter() {
+        return surfMover.flutter();
+    }
+
+    /** CROWD-1: how many enemy bullets the danger crowd has seen against this opponent; -1 while it is off. */
+    int crowdBullets() {
+        return moveController.crowdBullets();
+    }
+
     /**
      * CONF-2: lays the opponent's config over the per-opponent state {@link #duelModes} has just set. A knob the
      * config does not set leaves that state alone, so an opponent with no config line plays exactly as before.
@@ -2528,8 +2608,24 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
         if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));
         if (c.has(Knob.MOV_VIEW_LEARN)) moveController.setViewLearn(c.get(Knob.MOV_VIEW_LEARN, 0.0));
+        // VISIT-1, VISIT-2: our own crossings as a share of the danger, from every wave or from bullets' waves only.
+        // VISIT-1: set from every config, so an opponent with no line never plays on another's view.
+        moveController.setVisitView(c.get(Knob.MOV_VISIT, 0.0), !c.on(Knob.MOV_VISIT_SHOTS, false));
+        // COUNTER-1 to COUNTER-5: the counter-movements, each off unless this robot's line sets it.
+        surfMover.setGoToAlways(c.on(Knob.MOV_GOTO, false));
+        surfMover.setNearCost(c.get(Knob.MOV_NEAR, 0.0));
+        surfMover.setMix(c.get(Knob.MOV_MIX, 0.0));
+        surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
+        surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
+        // CROWD-1: the danger crowd, off unless this robot's line sets it.
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
+        if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
+        if (c.has(Knob.MOV_KERNEL)) moveController.setKernelScale(c.get(Knob.MOV_KERNEL, 1.0));
+        if (c.has(Knob.MOV_VIEW_K)) moveController.scaleNeighbours(c.get(Knob.MOV_VIEW_K, 1.0));
+        wavesAhead = c.has(Knob.MOV_WAVES) ? (int) c.get(Knob.MOV_WAVES, 2.0) : 0;
         surfMover.setPlanTrace(c.on(Knob.MOV_PLAN_TRACE, false) ? telemetry::emit : null);
         surfMover.setPlanTraceAll(c.get(Knob.MOV_PLAN_TRACE, 0) >= 2);
         if (c.has(Knob.MOV_DECAY)) moveController.setDecay(c.get(Knob.MOV_DECAY, 0.0));
@@ -2547,6 +2643,9 @@ public final class DuelController {
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
+        gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
+        gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
+        gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);

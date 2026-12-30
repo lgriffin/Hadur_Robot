@@ -1,4 +1,0 @@
-# pc-surf-mix (BENCH-654) arms: c master 3.27.3 (the build without the removed code), aa its A/A copy, mx = master with the lines of plans/surf-mix-lines.txt.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-mx | hadur117.Hadur 3.27.3mx | bisect/hadur117.Hadur_3.27.3mx.jar

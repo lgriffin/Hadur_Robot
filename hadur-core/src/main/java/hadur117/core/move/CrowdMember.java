@@ -1,0 +1,365 @@
+package hadur117.core.move;
+
+import hadur117.core.model.Wave;
+
+/**
+ * CROWD-2, CROWD-3: one member of the danger crowd: something that says, for an enemy wave, where its bullet
+ * is likely to be, as values over the guess-factor bins. The crowd weighs its members by how much of their
+ * say sat on the bullets we have since seen.
+ */
+abstract class CrowdMember {
+
+    /** The member's name, for records and tests. */
+    final String name;
+    /** True when enemy bullets teach it; false when our own crossings do (a flattener). */
+    final boolean taughtByBullets;
+    /** CROWD-4: the enemy hit rates, as shares of its shots, between which the member is on whatever its record. */
+    final double minRate;
+    /** CROWD-4: the upper end of that band. */
+    final double maxRate;
+    /** CROWD-3: a fixed factor on the member's weight. */
+    final double multiplier;
+
+    /** CROWD-8: a further factor on the member's weight while the enemy's bullets keep to the middle; 1 for none. */
+    double opening = 1.0;
+
+    /** CROWD-3: the rolling sum the member's mean score is read from. */
+    private double rolling;
+    /** CROWD-3: how many bullets are in the rolling sum. */
+    private int counted;
+    /** CROWD-3: how many bullets it has been shown. */
+    private int seen;
+
+    CrowdMember(String name, boolean taughtByBullets, double minRate, double maxRate, double multiplier) {
+        this.name = name;
+        this.taughtByBullets = taughtByBullets;
+        this.minRate = minRate;
+        this.maxRate = maxRate;
+        this.multiplier = multiplier;
+    }
+
+    /**
+     * Where this member puts the wave's bullet: one value a bin, of any scale, or null when it has nothing
+     * to say (no data yet, or no angle for the wave).
+     *
+     * @param w the wave
+     * @param in the wave's eighteen inputs ({@link DangerCrowd#inputs})
+     * @param crowd the crowd asking, for its bins and its guess-factor scale
+     */
+    abstract double[] say(Wave w, double[] in, DangerCrowd crowd);
+
+    /** Files one outcome: a bullet's guess factor for a bullet-taught member, our crossing's for a flattener. */
+    abstract void teach(double[] in, double guessFactor);
+
+    /** How many outcomes it holds. */
+    abstract int size();
+
+    /** CROWD-9: one more tick of our movement across the line of fire, for a member that reads it; nothing by default. */
+    void tick(int across) {
+    }
+
+    /**
+     * CROWD-3: scores the member on a bullet just seen. The first bullet it is shown is not counted (it had
+     * nothing to go on).
+     *
+     * @param estimate how much of its say lay on the bullet
+     * @param keep the share of its past the rolling mean keeps at each bullet
+     */
+    final void score(double estimate, double keep) {
+        if (seen > 0) {
+            rolling = keep * rolling + (1 - keep) * estimate;
+            counted++;
+        }
+        seen++;
+    }
+
+    /**
+     * CROWD-3: the rolling mean of its scores, corrected for the mean's cold start so that the first score
+     * counts in full; 0 until one is counted.
+     */
+    final double mean(double keep) {
+        return counted == 0 ? 0 : rolling / (1 - Math.pow(keep, counted));
+    }
+
+    /** CROWD-3: the member's weight before the crowd scales the weights to sum to 1. */
+    final double rawWeight(double keep, double power) {
+        return seen <= 1 ? 1.0 : Math.pow(mean(keep), power);
+    }
+
+    /**
+     * A member that keeps the outcomes it was taught and looks up the nearest in its own view of our
+     * situation: a chosen few of the inputs, with a weight each.
+     */
+    static final class Knn extends CrowdMember {
+        private final int[] inputs;
+        private final double[] weights;
+        private final int most;
+        private final int least;
+        private final double divisor;
+        private final double fall;
+        private final CrowdStore store;
+        private final double[] distances;
+        private final double[] found;
+
+        /**
+         * @param inputs which inputs it reads, by {@link CrowdInputs}' constants
+         * @param weights one weight an input, in the same order
+         * @param most the most neighbours it reads
+         * @param least the fewest it asks for, however little it holds
+         * @param divisor it reads at most its outcomes over this many
+         * @param fall how fast a neighbour's say falls with its distance beyond the nearest one's
+         * @param cap the most outcomes it keeps
+         * @param cityBlock true to measure by the sum of the inputs' differences
+         */
+        Knn(String name, boolean taughtByBullets, double minRate, double maxRate, double multiplier, int[] inputs,
+            double[] weights, int most, int least, double divisor, double fall, int cap, boolean cityBlock) {
+            super(name, taughtByBullets, minRate, maxRate, multiplier);
+            if (inputs.length != weights.length || inputs.length == 0) throw new IllegalArgumentException("one weight an input");
+            if (most < 1 || least < 1 || !(divisor > 0)) throw new IllegalArgumentException("neighbours");
+            this.inputs = inputs.clone();
+            this.weights = weights.clone();
+            this.most = most;
+            this.least = least;
+            this.divisor = divisor;
+            this.fall = fall;
+            this.store = new CrowdStore(inputs.length, cap, cityBlock);
+            this.distances = new double[most];
+            this.found = new double[most];
+        }
+
+        private double[] point(double[] in) {
+            double[] p = new double[inputs.length];
+            for (int i = 0; i < p.length; i++) p[i] = weights[i] * in[inputs[i]];
+            return p;
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            if (store.size() == 0) return null;
+            int k = Math.min(most, Math.max(least, (int) (store.size() / divisor)));
+            int n = store.nearest(point(in), k, distances, found);
+            CrowdBins bins = crowd.bins();
+            double[] out = new double[bins.n];
+            // A neighbour's say falls off with how much farther it is than the nearest one.
+            for (int i = 0; i < n; i++) out[bins.bin(found[i])] += Math.exp(-fall * (distances[i] - distances[0]));
+            return out;
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+            store.add(point(in), guessFactor);
+        }
+
+        @Override
+        int size() {
+            return store.size();
+        }
+    }
+
+    /**
+     * A member that fires simple aims as rules (head-on, linear and the like): its say sits round each
+     * aim's angle, with a share each, and it can add a standing say that leans to the middle.
+     */
+    static final class Aim extends CrowdMember {
+        private final int[] aims;
+        private final double[] shares;
+        private final double spread;
+        private final double centre;
+
+        /**
+         * @param aims the aims, as indices into {@link Wave#simpleAims()}
+         * @param shares each aim's share of the say
+         * @param spread how fast the say falls either side of an aim, per guess factor; 0 for the aim's bin alone
+         * @param centre the size of the standing say, which is {@code centre / (0.05 + |guess factor|)} a bin
+         */
+        Aim(String name, double minRate, double maxRate, double multiplier, int[] aims, double[] shares,
+            double spread, double centre) {
+            super(name, true, minRate, maxRate, multiplier);
+            if (aims.length != shares.length) throw new IllegalArgumentException("one share an aim");
+            this.aims = aims.clone();
+            this.shares = shares.clone();
+            this.spread = spread;
+            this.centre = centre;
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double[] angles = w.simpleAims();
+            CrowdBins bins = crowd.bins();
+            double[] out = new double[bins.n];
+            boolean any = false;
+            for (int i = 0; i < aims.length; i++) {
+                if (aims[i] >= CrowdAims.BASE) {
+                    // CROWD-10: a rule of the crowd's own, read from our state that many ticks back.
+                    int back = (aims[i] - CrowdAims.BASE) / 10;
+                    double[] s = w.aimStates == null || back >= w.aimStates.length ? null : w.aimStates[back];
+                    if (s == null) continue;
+                    double[] raw = crowd.raw(w);
+                    double mean = raw == null ? s[3] : raw[CrowdInputs.RAW_MEAN_SPEED];
+                    double angle = CrowdAims.angle((aims[i] - CrowdAims.BASE) % 10, s, w.bulletSpeed(), w.field(), mean);
+                    bins.addSpread(out, crowd.guessFactor(w, angle), spread, shares[i]);
+                    any = true;
+                    continue;
+                }
+                if (angles == null || aims[i] >= angles.length || Double.isNaN(angles[aims[i]])) continue;
+                bins.addSpread(out, crowd.guessFactor(w, angles[aims[i]]), spread, shares[i]);
+                any = true;
+            }
+            if (centre > 0) {
+                for (int b = 0; b < bins.n; b++) out[b] += centre / (0.05 + Math.abs(bins.centre(b)));
+                any = true;
+            }
+            return any ? out : null;
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+            // Nothing to learn: the aim is a rule.
+        }
+
+        @Override
+        int size() {
+            return 0;
+        }
+    }
+
+    /**
+     * A member for guns that fire where we stood on their last wave: its say is at our guess factor on the
+     * nearest enemy wave when this one was made, and a share of it at the mirror of that.
+     */
+    static final class Here extends CrowdMember {
+        private final double mirror;
+
+        /** @param mirror the mirrored guess factor's share against the guess factor's own 1 */
+        Here(String name, double minRate, double maxRate, double multiplier, double mirror) {
+            super(name, true, minRate, maxRate, multiplier);
+            this.mirror = mirror;
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double[] raw = crowd.raw(w);
+            if (raw == null) return null;
+            CrowdBins bins = crowd.bins();
+            double here = raw[CrowdInputs.RAW_HERE];
+            double[] out = new double[bins.n];
+            out[bins.bin(here)] += 1.0;
+            out[bins.bin(-here)] += mirror;
+            return out;
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+            // Nothing to learn: where we stood is read off the wave.
+        }
+
+        @Override
+        int size() {
+            return 0;
+        }
+    }
+
+    /**
+     * CROWD-9: a flattener that needs no teaching: it plays a gun that matches patterns in how we move.
+     * It keeps, tick by tick, our speed across the line of fire as a whole number of px. For a wave it
+     * takes the ticks that led up to it, looks through the past for the places where the same run of
+     * ticks occurred, and says we shall go on from the wave as we went on from each place.
+     */
+    static final class Pattern extends CrowdMember {
+        private final int ahead;
+        private final int longest;
+        private final int most;
+        private final short[] kept;
+        private long total;
+        /** Places found a length, nearest in time first: {@code places[length][n]}. */
+        private final long[][] places;
+        private final int[] found;
+
+        /**
+         * @param ahead a place counts only when it lies at least this many ticks before the wave's
+         * @param longest the longest run of ticks compared
+         * @param most the most places it speaks from
+         * @param cap the most ticks it keeps
+         */
+        Pattern(String name, double minRate, double maxRate, double multiplier, int ahead, int longest, int most, int cap) {
+            super(name, false, minRate, maxRate, multiplier);
+            if (ahead < 1 || longest < 1 || most < 1 || cap <= ahead + longest) throw new IllegalArgumentException("pattern sizes");
+            this.ahead = ahead;
+            this.longest = longest;
+            this.most = most;
+            this.kept = new short[cap];
+            this.places = new long[longest + 1][most];
+            this.found = new int[longest + 1];
+        }
+
+        @Override
+        void tick(int across) {
+            kept[(int) (total % kept.length)] = (short) across;
+            total++;
+        }
+
+        private int at(long tick) {
+            return kept[(int) (tick % kept.length)];
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+        }
+
+        @Override
+        int size() {
+            return (int) Math.min(total, kept.length);
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double[] raw = crowd.raw(w);
+            if (raw == null || size() <= ahead) return null;
+            // The wave's own run ends at the tick its inputs were read on.
+            long end = (long) raw[CrowdInputs.RAW_TICK] - 1;
+            long oldest = total - size();
+            if (end < oldest || end >= total) return null;
+            int run = (int) Math.min(Math.min(longest, end - oldest + 1), Math.max(1.0, raw[CrowdInputs.RAW_SPAN]));
+            java.util.Arrays.fill(found, 0);
+            int last = at(end);
+            // One pass back through the past: how long a run each place shares with the wave's.
+            for (long place = end + 1 - ahead; place >= oldest; place--) {
+                if (at(place) != last) continue;
+                int same = 1;
+                int limit = (int) Math.min(run, place - oldest + 1);
+                while (same < limit && at(place - same) == at(end - same)) same++;
+                if (found[same] < most) places[same][found[same]++] = place;
+            }
+            Wave state = crowd.state(w);
+            double distance = Math.max(1.0, state.targetDistance);
+            int flight = Math.max(1, (int) Math.ceil(distance / w.bulletSpeed()));
+            int allowed = Math.min(most, size() / 10);
+            double[] out = new double[crowd.bins().n];
+            int spoken = 0;
+            // The longest run first; a place that shares a longer run speaks again at each shorter one.
+            for (int length = run; length >= 1 && spoken < allowed; length--) {
+                long before = Long.MAX_VALUE;
+                while (spoken < allowed) {
+                    // The nearest place in time, not yet taken at this length, that shares at least this run.
+                    long next = Long.MIN_VALUE;
+                    for (int l = length; l <= run; l++) {
+                        for (int k = 0; k < found[l]; k++) {
+                            long place = places[l][k];
+                            if (place < before && place > next) next = place;
+                        }
+                    }
+                    if (next == Long.MIN_VALUE) break;
+                    before = next;
+                    double across = 0;
+                    // No further than the wave's own tick: what it says must not change as more ticks are filed.
+                    for (long t = next + 1; t <= next + flight && t <= end; t++) across += at(t);
+                    double gf = crowd.guessFactor(w, state.absBearing + across / distance);
+                    // Whole parts only: a long run at the head of the list counts, the tail hardly.
+                    out[crowd.bins().bin(gf)] += length / (spoken + 1);
+                    spoken++;
+                }
+            }
+            return spoken == 0 ? null : out;
+        }
+    }
+}

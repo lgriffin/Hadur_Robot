@@ -1,0 +1,4 @@
+# pc-gun-force-short (BENCH-652) arms: c master 3.27.3, aa its A/A copy, g the forced gun of each robot (panel-gun-force-short.txt).
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+g | hadur117.Hadur 3.27.3g | bisect/hadur117.Hadur_3.27.3g.jar

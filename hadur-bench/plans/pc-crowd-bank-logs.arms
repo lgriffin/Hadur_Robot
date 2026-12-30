@@ -1,0 +1,3 @@
+# pc-crowd-bank (BENCH-655) logs arms: master 3.27.3 and its A/A copy (the same code), truth logs on, for the offline fit of our own bank
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar

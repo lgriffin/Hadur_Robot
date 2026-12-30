@@ -154,7 +154,32 @@ public class MoveController {
 
     /** SKEY-2: the kernel width {@code view} uses: the key's width on a keyed view, else the bare bandwidth. */
     private double viewBandwidth(KnnView<TimestampedGuessFactor> view, double bandwidth) {
-        return keyed(view) ? bandwidth * keyWidth : bandwidth;
+        return (keyed(view) ? bandwidth * keyWidth : bandwidth) * kernelScale;
+    }
+
+    /** SURF-3: whether the neighbour counts have been scaled (once a battle). */
+    private boolean neighboursScaled;
+
+    /** SURF-2: the multiplier on every view's kernel width; 1 is off. */
+    private double kernelScale = 1.0;
+
+    /** SURF-2: widen (over 1) or narrow (under 1) every danger view's kernel. */
+    public void setKernelScale(double scale) {
+        this.kernelScale = scale > 0 ? scale : 1.0;
+    }
+
+    /**
+     * SURF-3: scale the neighbour count of every view that averages more than one: its cap by {@code m} and
+     * its points per neighbour by {@code 1/m}, so a search returns about {@code m} times as many. Call once, at set-up.
+     */
+    public void scaleNeighbours(double m) {
+        if (!(m > 0) || m == 1.0 || neighboursScaled) return;
+        neighboursScaled = true;
+        for (KnnView<TimestampedGuessFactor> v : views) {
+            if (v.kSize <= 1) continue;
+            v.kSize = Math.max(2, (int) Math.round(v.kSize * m));
+            v.kDivisor = Math.max(1, (int) Math.round(v.kDivisor / m));
+        }
     }
 
     /** SKEY-2: the kernel width's multiplier now in force (1 with no surf key). */
@@ -179,6 +204,184 @@ public class MoveController {
      */
     double kernel(double at, double bandwidth, List<double[]> segments) {
         return kernelMass(at, bandwidth, segments);
+    }
+
+    /** VISIT-1: the view of our own crossings on the enemy's waves, null while off (duel only). */
+    private KnnView<TimestampedGuessFactor> visitView;
+
+    /** CROWD-1: the danger crowd, null while off (duel only). */
+    private DangerCrowd crowd;
+
+    /**
+     * CROWD-1: turns the danger crowd on or off. On, the views' score at an intersection is the share of
+     * the crowd's distribution for the wave that lies on it, and the aim members and the head-on floor are
+     * not laid over it (the crowd fires the simple aims itself). Off drops the crowd and what it learned.
+     *
+     * @param on whether the crowd prices the surf
+     */
+    public void setCrowd(boolean on) {
+        if (!on) crowd = null;
+        else if (crowd == null) crowd = CrowdBank.ours();
+    }
+
+    /** CROWD-6: our last ticks, which the crowd's inputs are read from. */
+    private final CrowdInputs crowdInputs = new CrowdInputs();
+    /** CROWD-6: the tick of the enemy's last shot this round, 0 before one. */
+    private long crowdLastShot;
+    /** CROWD-6: the enemy wave made on the last tick we were given one, and that tick. */
+    private Wave crowdState;
+    private long crowdStateTime = Long.MIN_VALUE;
+
+    /**
+     * CROWD-6: with the crowd on, files our state this tick and has the crowd keep, for the enemy wave made
+     * on it, what its inputs need beyond the wave's own fields. Does nothing while the crowd is off.
+     *
+     * @param w the enemy wave made this tick
+     * @param time the tick
+     * @param me where we are
+     * @param velocity our velocity, px per tick, signed as the engine gives it
+     * @param enemyHeatTicks ticks until the enemy's gun is cool, estimated
+     */
+    public void tagCrowd(Wave w, long time, Point2D.Double me, double velocity, double enemyHeatTicks) {
+        if (crowd == null) return;
+        // A gun aims on what it saw the tick before its bullet leaves, so the wave is given our state of
+        // that tick: the wave made then, and our last ticks as they stood before this one is filed.
+        Wave state = crowdStateTime == time - 1 ? crowdState : null;
+        if (state == null) crowdInputs.record(time, me.x, me.y, velocity);
+        long seen = state == null ? time : time - 1;
+        Point2D.Double stood = state == null ? me : state.targetLocation;
+        double heat = Math.floor(Math.max(0.0, enemyHeatTicks)) + (state == null ? 0 : 1);
+        double virtuality = Math.min(heat, 1.0 + (seen - crowdLastShot));
+        // Where we stood on the nearest bullet's wave still on its way, for guns that fire there again.
+        double[] nearest = {Double.POSITIVE_INFINITY, 0.0};
+        waveManager.forAllWaves(other -> {
+            if (!other.firingWave || other.altWave) return;
+            double toGo = other.sourceLocation.distance(stood) - other.distanceTraveled(seen);
+            if (toGo > 0 && toGo < nearest[0]) {
+                nearest[0] = toGo;
+                nearest[1] = crowd.guessFactor(other, DiaUtils.absoluteBearing(other.sourceLocation, stood));
+            }
+        });
+        // CROWD-9: our speed across the line of fire this tick, for the members that read our movement.
+        double across = Math.abs(w.targetVelocity) * Math.sin(w.targetRelativeHeading) * w.orbitDirection;
+        if (state == null) crowd.onTick(across);
+        double[] raw = crowdInputs.raw(crowd.shots(), virtuality, nearest[1]);
+        raw[CrowdInputs.RAW_TICK] = crowd.ticks();
+        crowd.tag(w, raw, state);
+        if (state != null) {
+            crowdInputs.record(time, me.x, me.y, velocity);
+            crowd.onTick(across);
+        }
+        crowdState = w;
+        crowdStateTime = time;
+    }
+
+    /** CROWD-1: the crowd, or null while it is off; for tests and records. */
+    DangerCrowd crowd() {
+        return crowd;
+    }
+
+    /** CROWD-1: how many enemy bullets the crowd has seen; -1 while it is off. */
+    public int crowdBullets() {
+        return crowd == null ? -1 : crowd.bullets();
+    }
+
+    /** VISIT-1: the visit view's share of the danger, in [0, 1]; 0 is off. */
+    private double visitShare;
+
+    /** VISIT-2: whether a wave that carried no bullet teaches the visit view (true unless a line says otherwise). */
+    private boolean visitEveryWave = true;
+
+    /** VISIT-1: the crossings the visit view holds before it joins the danger. */
+    static final int VISIT_MIN = 150;
+
+    /** VISIT-1: the most neighbours the visit view reads, and the crossings it holds per neighbour. */
+    static final int VISIT_K = 100, VISIT_K_DIVISOR = 10;
+
+    /** VISIT-1: the most crossings the visit view keeps, oldest dropped first (RES-2). */
+    static final int VISIT_CAP = 30_000;
+
+    /** VISIT-1: added to a neighbour's feature distance, so a crossing filed in the same situation counts for much, not for all. */
+    static final double VISIT_FLOOR = 0.05;
+
+    /**
+     * VISIT-1: turns on the visit view: where we crossed every enemy wave, filed by our situation on the
+     * wave's fire tick as a gun that learns from our movement files it ({@link VisitFormula}). Once it holds
+     * {@value #VISIT_MIN} crossings, the views' score at an intersection is that score times
+     * {@code 1 - share} plus the view's own density there times {@code share}. The view is never among
+     * {@link #viewCount()}'s views: the records that list those keep their layout.
+     *
+     * <p>The mix is made on the views' score, before the aim members (MOVE-29) and the head-on floor are
+     * laid over it: the views' member of that ensemble is priced, and taught, with the visit density in it,
+     * so against a gun the members have found to fire one simple aim the view fades with the views' weight.
+     * Where the other views hold no data, the same mix is made on their fallback score, which is on its own
+     * scale (the sum of two assumed guns at weights 3 and 1). Like every view's, its neighbours are searched
+     * once per surfed wave, so crossings filed while that wave is in the air join at the next wave.</p>
+     *
+     * @param share the view's share of the views' score, clamped to [0, 1]; 0 turns the view off and drops
+     *     what it held
+     * @param everyWave VISIT-2: false files only the waves that carried a bullet
+     */
+    public void setVisitView(double share, boolean everyWave) {
+        visitShare = Math.max(0.0, Math.min(1.0, share));
+        visitEveryWave = everyWave;
+        if (visitShare <= 0) {
+            // Off: nothing is filed and nothing is kept, so another opponent's crossings never price this one.
+            visitView = null;
+        } else if (visitView == null) {
+            visitView = new KnnView<TimestampedGuessFactor>(new VisitFormula())
+                .setK(VISIT_K).setKDivisor(VISIT_K_DIVISOR).setMaxDataPoints(VISIT_CAP).visitsOn()
+                .setName("visit");
+            visitView.setKShare(kShare);
+        }
+    }
+
+    /** VISIT-1: the visit view's share of the danger. */
+    public double visitShare() {
+        return visitShare;
+    }
+
+    /** VISIT-1: the crossings the visit view holds; 0 while it is off. */
+    public int visitCount() {
+        return visitView == null ? 0 : visitView.size();
+    }
+
+    /**
+     * VISIT-1: {@code score} with the visit view's density mixed in at its share: each neighbour puts the
+     * surf's kernel at the guess factor we crossed its wave at, weighing 1 over its feature distance plus
+     * {@value #VISIT_FLOOR}; the bullet shadows cut the kernel as they do for every view. Unchanged while
+     * the view is off or holds fewer than {@value #VISIT_MIN} crossings.
+     *
+     * @param scale the size of {@code score} against a view's mean kernel: 1 for the views' own score, the
+     *     sum of the fallback's weights for the no-data fallback, so the share is a share of like-sized scores
+     */
+    private double withVisits(double score, Wave w, double dangerAngle, double bandwidth, List<double[]> segments,
+                              int surfWaveIndex, double scale) {
+        if (visitView == null || visitShare <= 0 || visitView.size() < VISIT_MIN) return score;
+        List<KdTree.Entry<TimestampedGuessFactor>> neighbors = getNearestNeighbors(visitView, w, surfWaveIndex);
+        double density = 0;
+        double weight = 0;
+        for (KdTree.Entry<TimestampedGuessFactor> entry : neighbors) {
+            double scanWeight = 1.0 / (VISIT_FLOOR + Math.sqrt(Math.max(entry.distance, 0.0)));
+            double angle = DiaUtils.normalizeAngle(w.firingAngle(entry.value.guessFactor), dangerAngle);
+            density += scanWeight * kernel(angle, bandwidth, segments);
+            weight += scanWeight;
+        }
+        if (!(weight > 0)) return score;
+        return (1.0 - visitShare) * score + visitShare * scale * density / weight;
+    }
+
+    /**
+     * VISIT-2: files our crossing of a wave that carried no bullet in the visit view. A wave no logged
+     * state touched (scans missed while it crossed us) files nothing.
+     */
+    private void onIdleWaveBreak(Wave w, List<RobotState> breakStates, long currentTime) {
+        Wave.Intersection intersection = w.preciseIntersection(breakStates);
+        if (intersection == null) return;
+        double gf = w.guessFactor(intersection.angle);
+        if (visitView != null && visitEveryWave) visitView.logWave(w, new TimestampedGuessFactor(w.fireRound, currentTime, gf));
+        // CROWD-2: every wave we cross teaches the crowd's flatteners.
+        if (crowd != null) crowd.onVisit(w, intersection.angle);
     }
 
     /** DODGE-2: the simple-aim dodger the surf asks, or null when it is off (duel only). */
@@ -719,6 +922,11 @@ public class MoveController {
      */
     public void initRound() {
         waveManager.initRound();
+        if (crowd != null) crowd.onRound();
+        crowdInputs.newRound();
+        crowdLastShot = 0;
+        crowdState = null;
+        crowdStateTime = Long.MIN_VALUE;
         raw1v1ShotsFiredThisRound = 0;
         raw1v1ShotsHitThisRound = 0;
         weighted1v1ShotsHitThisRound = 0;
@@ -786,6 +994,7 @@ public class MoveController {
         for (KnnView<TimestampedGuessFactor> view : views) {
             view.clearCache();
         }
+        if (visitView != null) visitView.clearCache();
         cacheOwners.clear();
     }
 
@@ -799,6 +1008,7 @@ public class MoveController {
     private void validateCache(Wave w, int surfWaveIndex) {
         if (cacheOwners.get(surfWaveIndex) == w) return;
         for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(surfWaveIndex);
+        if (visitView != null) visitView.cachedNeighbors.remove(surfWaveIndex);
         cacheOwners.put(surfWaveIndex, w);
     }
 
@@ -814,6 +1024,7 @@ public class MoveController {
         if (kShare == this.kShare) return;
         this.kShare = kShare;
         for (KnnView<TimestampedGuessFactor> view : views) view.setKShare(kShare);
+        if (visitView != null) visitView.setKShare(kShare);
         clearNeighborCache();
     }
 
@@ -1081,6 +1292,8 @@ public class MoveController {
         waveManager.checkActiveWaves(currentTime, myState, (w, breakStates) -> {
             if (w.firingWave) {
                 onFiringWaveBreak(w, breakStates, currentTime);
+            } else if (((visitView != null && visitEveryWave) || crowd != null) && !w.altWave) {
+                onIdleWaveBreak(w, breakStates, currentTime);
             }
         });
     }
@@ -1109,6 +1322,16 @@ public class MoveController {
             // Visits are logged even for a wave our bullet destroyed: we were still there.
             double gf = w.guessFactor(intersection.angle);
             view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
+        }
+        // VISIT-1: the visit view files every crossing, a bullet's wave included.
+        if (visitView != null) {
+            visitView.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, w.guessFactor(intersection.angle)));
+        }
+        // CROWD-2, CROWD-4: a bullet's wave is a crossing for the flatteners and, unless our bullet met it, a
+        // shot for the hit rate.
+        if (crowd != null) {
+            crowd.onVisit(w, intersection.angle);
+            if (!w.bulletHitBullet) crowd.onPass(w.hitByBullet);
         }
 
         // A bullet that met one of ours never had its chance at us, so it is no shot at us.
@@ -1159,6 +1382,8 @@ public class MoveController {
             view.logWave(hitWave, new TimestampedGuessFactor(
                 currentRound, currentTime, hitGF));
         }
+        // CROWD-3: a bullet seen scores every member of the crowd and teaches the bullet-taught ones.
+        if (crowd != null) crowd.onBullet(hitWave, DiaUtils.absoluteBearing(hitWave.sourceLocation, bulletLocation));
         if (sampleSink != null) {
             // Laid out as setSampleSink says: the flattener point, then two extra slots.
             double[] sample = Arrays.copyOf(sampleFormula.dataPointFromWave(hitWave), SAMPLE_WIDTH);
@@ -1406,6 +1631,10 @@ public class MoveController {
             if (w != null) {
                 w.firingWave = true;
                 w.uncertain = uncertain;
+                if (crowd != null) {
+                    crowd.onShot();
+                    crowdLastShot = fireTime;
+                }
                 // The wave was made at the guessed power; the real one fixes its speed and
                 // escape angle.
                 w.setBulletPower(bulletPower);
@@ -1502,6 +1731,11 @@ public class MoveController {
         double totalScanWeight = 0;
         int enabledSize = 0;
         double[] estimate = viewEstimate();
+        // CROWD-1: with the crowd on, the surf is priced on its distribution alone.
+        if (crowd != null && mixAims) {
+            if (parts != null) parts[2 * views.size()] = Double.NaN;
+            return crowd.mass(w, segments);
+        }
 
         for (int vi = 0; vi < views.size(); vi++) {
             KnnView<TimestampedGuessFactor> view = views.get(vi);
@@ -1546,10 +1780,12 @@ public class MoveController {
         if (enabledSize == 0 || !(totalScanWeight > 0)) {
             double fallback = defaultDanger(w, segments, bandwidth);
             if (parts != null) parts[2 * views.size()] = fallback;
+            // VISIT-1: the parts keep the views' own sums; the visit view joins the score returned.
+            fallback = withVisits(fallback, w, dangerAngle, bandwidth, segments, surfWaveIndex, DEFAULT_WEIGHT_SUM);
             return mixAims ? withHeadOnFloor(w, fallback, dangerAngle, bandwidth, segments) : fallback;
         }
         if (parts != null) parts[2 * views.size()] = Double.NaN;
-        double viewScore = totalDanger / totalScanWeight;
+        double viewScore = withVisits(totalDanger / totalScanWeight, w, dangerAngle, bandwidth, segments, surfWaveIndex, 1.0);
         if (!mixAims) return viewScore;
         double mixed = aimMembers == null ? viewScore
             : aimMembers.danger(viewScore, aimScores(w, dangerAngle, bandwidth, segments));
@@ -1689,6 +1925,11 @@ public class MoveController {
             (List<?>) view.cachedNeighbors.get(surfWaveIndex);
     }
 
+    /** The weights of the two assumed guns of {@link #defaultDanger}: head-on, then 0.85 of the escape angle. */
+    private static final double[] DEFAULT_WEIGHTS = {3.0, 1.0};
+    /** VISIT-1: the sum of those weights: the fallback's size against a view's mean kernel of 1. */
+    static final double DEFAULT_WEIGHT_SUM = DEFAULT_WEIGHTS[0] + DEFAULT_WEIGHTS[1];
+
     /**
      * The danger with no data: the same kernel as {@link #getDangerScore}, summed (not
      * averaged) over two assumed guns: head-on (guess factor 0, weight 3) and one firing at
@@ -1696,7 +1937,7 @@ public class MoveController {
      */
     private double defaultDanger(Wave w, List<double[]> segments, double bandwidth) {
         double[] guessFactors = {0.0, 0.85};
-        double[] weights = {3.0, 1.0};
+        double[] weights = DEFAULT_WEIGHTS;
         double danger = 0;
         for (int i = 0; i < guessFactors.length; i++) {
             double firingAngle = w.firingAngle(guessFactors[i]);
@@ -1734,6 +1975,7 @@ public class MoveController {
             if (!view.logBulletHits) continue;
             view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
         }
+        if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
     }
 
     /** Floor for a neighbour's squared distance, so an exact match weighs a lot but not infinitely. */

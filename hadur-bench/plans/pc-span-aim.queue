@@ -1,0 +1,63 @@
+# pc-span-aim (BENCH-657): the span gun (GUN-63, `gun.span=1`), our own second gun over the spans of guess factors that hit, on the 129 robots that clearly lose to the removal of the ported code. Two stages; the second decides.
+# Arms: c master 3.27.3, aa its A/A copy, sp = master with `gun.span=1` laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line).
+# Panel: panel-removal-sweep.txt, the 129 robots of pc-removal-sweep (BENCH-650).
+# Stage 1 (screen): c, aa and sp on the 129 robots, 4 seeds from 5200000 (1,548 battles). It is a filter and credits nothing; its pooled read (sp v c and v aa over the panel) is printed as the field read.
+#   tools/sweep_select.py picks a robot when the gun's mean lead over master reaches the larger of 1.0 share point and 1.5 standard deviations of the copy's lead over master, and it leads on 3 of the 4 seeds (at most 40 picks).
+#   Luck alone: a robot with no true gain clears a 1.5 standard deviation bar about 7 times in 100, and nearly all of those also lead on 3 of 4 seeds, so expect about 8 of the 129 to pass by chance. A count near 8 is no finding; the second stage is what decides.
+# Stage 2 (decides): c, aa and sp on the picks, 24 fresh seeds from 5201000 (72 battles a pick, at most 2,880).
+# Bank rule: a robot's `gun.span=1` line is banked when its 95% low end on the 24 seeds is above zero against master and against the copy, with skips under 60 (tools/hold_read.py). Stage 1 banks nothing.
+# Why it could win, and the odds (the PC card rule of 2026-11-03): with power pinned to 2.0 in every arm the span gun hit 16.0% v 10.3% and 10.3% on dmh.robocode.robot.PinkPanther 1.1 and 23.2% v 21.1% and 21.0% on synnalagma.NeuralPremier 0.51 (cloud, 6 seeds an arm from 5100201, live turn time), and score share read +8.3 / +4.2 and +1.7 / +1.9 against the two controls, not separated from zero on 6 seeds. Most of this panel loses on being hit rather than on aim, so odds are fair for a handful of holders (3 to 10 robots) and low for a pooled gain over the whole panel.
+# Skip read: the bench steps halt at 60 skipped turns a battle on the sp arm; the read prints each arm's skipped turns a battle on each robot beside the limit (PASS or OVER). The span gun searches its whole memory on each aim, so this read matters.
+# Log check: every sp battle's hadur.log carries `SPAN` lines (one every hundredth aim); none means the line did not load.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle on the sp arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 1,217 battles, stage 1 1,548, stage 2 about 600 to 2,880; at 1,000 to 1,500 battles an hour allow 3 to 5 hours.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-span-aim --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-span-aim
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && python3 tools/sweep_cfg.py panel-removal-sweep.txt "gun.span=1" ${W}/cfg-sp.txt && CONFIG=${W}/cfg-sp.txt CONFIG_SUFFIX=sp bash ./build-ablation.sh cfglist > ${W}/build-sp.log 2>&1 && ! grep -q "would be dropped" ${W}/build-sp.log && test -f bisect/hadur117.Hadur_${V}sp.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-sweep.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24380 --arms plans/livematch.arms --out ${W}-livematch --label pc-span-aim-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-span-aim-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-removal-sweep.txt --seeds 4 --seed-base 5200000 --arms plans/pc-span-aim-s1.arms --out ${W}-screen --label pc-span-aim-screen --shuffle-jobs
+  after: livematch
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms sp
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms sp --control c --copy aa --seeds 4 --min-bar 1.0 --sd-mult 1.5 --min-wins 3 --max 40 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-span-aim-stage1.tsv
+  after: screen
+
+scan-sp | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-sp.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-sp.txt --seeds 24 --seed-base 5201000 --arms plans/pc-span-aim-sp.arms --out ${W}-scan-sp --label pc-span-aim-sp --shuffle-jobs; fi
+  after: select
+  watch: field=40
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms sp
+  stop: stall 30m
+
+read | for t in sp; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in sp; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-span-aim-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-span-aim-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-span-aim-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 60 --out ${OUT}/pc-span-aim-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-span-aim-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-span-aim-hold-$t.md ${OUT}/pc-span-aim-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-span-aim-per-robot-$t.md --out-tsv ${OUT}/pc-span-aim-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-span-aim-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-span-aim-stage1-rounds.tsv.gz && (python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-span-aim-field.md || echo "field read: the copy is outside its band, no pooled read")
+  after: scan-sp
+
+pr | bash tools/open_results_pr.sh claude/pc-span-aim-results "The span gun (GUN-63) on the 129 robots that lose most to the removal: stage-1 screen and stage-2 read v master and its A/A copy" ${OUT}/pc-span-aim-livematch.md ${OUT}/pc-span-aim-stage1.tsv $(ls ${OUT}/pc-span-aim-hold-*.md ${OUT}/pc-span-aim-multiarm-*.md ${OUT}/pc-span-aim-per-robot-*.md ${OUT}/pc-span-aim-per-robot-*.tsv ${OUT}/pc-span-aim-skips-*.txt ${OUT}/pc-span-aim-host-*.md ${OUT}/pc-span-aim-arms-*.tsv.gz) ${OUT}/pc-span-aim-stage1-arms.tsv.gz ${OUT}/pc-span-aim-stage1-rounds.tsv.gz $(ls ${OUT}/pc-span-aim-field.md 2>/dev/null)
+  after: read

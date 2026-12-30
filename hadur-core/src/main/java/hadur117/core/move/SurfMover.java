@@ -160,10 +160,44 @@ public class SurfMover {
     private double planPad;
     /** MOVE-100: how much cheaper the wall band prices a path while the enemy is at the target distance or further; 0 is off. */
     private double rail;
+    /** CROWD-11: whether a plan is priced whole: its waves' shares of the picture, on a floor, times one factor for its place. */
+    private boolean whole;
+    /** CROWD-11: where the enemy is this tick. */
+    private Point2D.Double wholeEnemy;
+
+    /** CROWD-11: turns the whole-plan price on or off. It reads the danger crowd's picture, so it needs the crowd on. */
+    public void setWhole(boolean on) {
+        this.whole = on;
+    }
+
     /** MOVE-108: the power of the escape-range share dividing a wave's danger (0 is off). */
     private double escapeMul;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
     private double cruise = 1.0;
+    /** SURF-1: the multiplier on the second wave's best danger that the first wave's price adds; 1 is off. */
+    private double wave2 = 1.0;
+    /** COUNTER-1: go-to surfing from the first wave on, whatever steps MOVE-2 has added. */
+    private boolean goToAlways;
+    /** COUNTER-2: the go-to surf's price on travel, as a share of the farthest candidate's; 0 is off. */
+    private double nearCost;
+    /** COUNTER-3: the size of the per-wave preference field on every option's danger; 0 is off. */
+    private double mix;
+    /** COUNTER-4: the second cruise speed of the three-option surf, in px a tick; 0 is off. */
+    private double gear;
+    /** COUNTER-4: the speed the orbit options are predicted and driven at on the first wave this tick. */
+    private double cruiseSpeed = Rules.MAX_VELOCITY;
+    /** COUNTER-4: the wave the second speed was last taken on, so the gear is held rather than hunted. */
+    private Wave gearedWave;
+    /** COUNTER-4: ticks driven on the second speed, for the bench read. */
+    private long gearTicks;
+    /** COUNTER-4: a change up to the second speed needs its best option under this share of the full-speed best. */
+    static final double GEAR_MARGIN = 0.9;
+    /** COUNTER-5: the width of the band under the cruise speed our speed cap is drawn in each tick, in px a tick; 0 is off. */
+    private double flutter;
+    /** COUNTER-5: whether the three-option surf is rating or driving, the only time the band applies to a prediction. */
+    private boolean fluttering;
+    /** COUNTER-5: changes each round, so two rounds do not show the same speeds on the same ticks. */
+    private long flutterKey;
     /** MOVE-102: the weight of the certain-shadow discount on each option's price; 0 is off. */
     private double shadowDiscount;
     /** MOVE-102: the certain shadow share of the first wave's intersection on the last option rated. */
@@ -562,6 +596,7 @@ public class SurfMover {
 
     /** Forgets the wave surfed and its destinations; the mode and distance are kept. */
     public void initRound() {
+        flutterKey += 0x632BE59BD9B4E019L;
         lastSurfDestination = null;
         stopDestination = null;
         lastWaveSurfed = null;
@@ -605,6 +640,11 @@ public class SurfMover {
     public void move(BotOrders.Builder orders, RobotState myState,
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
+        wholeEnemy = enemyLocation;
+        // COUNTER-4: the gear is chosen afresh by the three-option surf; every other surf runs at full speed.
+        cruiseSpeed = Rules.MAX_VELOCITY;
+        // COUNTER-5: only the three-option surf predicts with the band.
+        fluttering = false;
         Wave surfWave = moveCtrl.findSurfableWave(0, myState);
         if (surfWave != null) sideKnown = true;
         if (surfWave == null) {
@@ -631,7 +671,8 @@ public class SurfMover {
             dodgePlanner.reset();
         }
         // The mode changes only between waves, never under a wave half-dodged (MOVE-2).
-        if (surfWave != lastWaveSurfed) mode = nextMode;
+        // COUNTER-1: with go-to forced, every wave is surfed by stop points.
+        if (surfWave != lastWaveSurfed) mode = goToAlways ? Mode.GO_TO : nextMode;
         if ((planMode & PLAN_ON) != 0 && mode != Mode.GO_TO && goToAllowed) {
             planSurf(orders, myState, moveCtrl, surfWave, wavesToSurf);
         } else if (mode == Mode.GO_TO && goToAllowed) {
@@ -663,7 +704,8 @@ public class SurfMover {
      */
     private void orbit(BotOrders.Builder orders, double heading, Point2D.Double myLocation,
                        Point2D.Double enemyLocation, long time) {
-        orders.maxVelocity(8.0);
+        // COUNTER-5: the no-wave orbit shows the same band of speeds as the surf.
+        orders.maxVelocity(flutterCap(time, Rules.MAX_VELOCITY));
         // The bearing from the enemy to us: the "straight away" direction.
         double orbitAbsBearing = DiaUtils.absoluteBearing(enemyLocation, myLocation);
         double retreatAngle = orbitAttackAngle(myLocation.distance(enemyLocation));
@@ -734,8 +776,12 @@ public class SurfMover {
             captures = new double[SurfOption.values().length][];
             for (int o = 0; o < captures.length; o++) captures[o] = AesRecord.capture(moveCtrl.viewCount());
         }
+        cruiseSpeed = Rules.MAX_VELOCITY;
+        fluttering = flutter > 0;
         updateSurfDangers(myState, moveCtrl, wavesToSurf, goingClockwise,
             captures != null, captures);
+        // COUNTER-4: the same two orbits at the second speed; kept when clearly cheaper.
+        if (gear > 0) regear(myState, moveCtrl, wavesToSurf, goingClockwise, surfWave);
 
         double ccwDanger = surfOptionDangers.getOrDefault(SurfOption.COUNTER_CLOCKWISE, 0.0);
         double stopDanger = surfOptionDangers.getOrDefault(SurfOption.STOP, 0.0);
@@ -786,7 +832,10 @@ public class SurfMover {
             orders.maxVelocity(0.0);
             lastSurfDestination = null;
         } else {
-            orders.maxVelocity(8.0);
+            // COUNTER-4: driven at the speed the options were rated at (full speed unless the gear was taken).
+            // COUNTER-5: capped as the prediction capped this tick.
+            orders.maxVelocity(capAt(myState.time, cruiseSpeed));
+            if (cruiseSpeed < Rules.MAX_VELOCITY) gearTicks++;
             lastSurfOption = takeClockwise
                 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
             chosen = lastSurfOption;
@@ -833,6 +882,67 @@ public class SurfMover {
         goAngle = battleField.wallSmoothing(myState.location, goAngle,
             lastSurfOption.direction, wallStick);
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
+    }
+
+    /**
+     * COUNTER-4: rates both orbits again at the second cruise speed and keeps those ratings when their best
+     * is under {@link #GEAR_MARGIN} of the best full-speed option (under all of it while the gear is already
+     * in on this wave, so the gear is not hunted tick by tick). Otherwise the full-speed ratings are put
+     * back. The stop is the same at either speed and is rated once.
+     */
+    private void regear(RobotState myState, MoveController moveCtrl, int wavesToSurf,
+                        boolean goingClockwise, Wave surfWave) {
+        SurfOption[] orbits = {SurfOption.COUNTER_CLOCKWISE, SurfOption.CLOCKWISE};
+        double fullBest = Double.POSITIVE_INFINITY;
+        for (SurfOption o : SurfOption.values()) {
+            fullBest = Math.min(fullBest, surfOptionDangers.getOrDefault(o, Double.POSITIVE_INFINITY));
+        }
+        Map<SurfOption, Double> dangers = new EnumMap<>(SurfOption.class);
+        Map<SurfOption, Double> raws = new EnumMap<>(SurfOption.class);
+        Map<SurfOption, double[]> covers = new EnumMap<>(SurfOption.class);
+        Map<SurfOption, List<PlanInterval>> chains = new EnumMap<>(SurfOption.class);
+        Map<SurfOption, Point2D.Double> dests = new EnumMap<>(SurfOption.class);
+        for (SurfOption o : orbits) {
+            dangers.put(o, surfOptionDangers.get(o));
+            raws.put(o, surfOptionRaw.get(o));
+            covers.put(o, surfOptionCover.get(o));
+            chains.put(o, surfOptionChains.get(o));
+            dests.put(o, surfOptionDestinations.get(o));
+        }
+        cruiseSpeed = gear;
+        double slowBest = Double.POSITIVE_INFINITY;
+        for (SurfOption o : orbits) {
+            firstWaveCover = 0;
+            firstWaveShadowed = 0;
+            double danger = checkDanger(myState, moveCtrl, myState, o, goingClockwise, 0, wavesToSurf,
+                Double.POSITIVE_INFINITY, new RobotStateLog());
+            double rated = shadowDiscount > 0 ? ShadowDiscount.apply(danger, firstWaveCover, shadowDiscount) : danger;
+            surfOptionDangers.put(o, rated);
+            surfOptionRaw.put(o, danger);
+            if (planTrace != null) surfOptionCover.put(o, new double[] {firstWaveCover, firstWaveShadowed});
+            surfOptionChains.put(o, lastChain);
+            slowBest = Math.min(slowBest, rated);
+        }
+        double bar = gearedWave == surfWave ? 1.0 : GEAR_MARGIN;
+        if (slowBest < bar * fullBest) {
+            gearedWave = surfWave;
+            return;
+        }
+        cruiseSpeed = Rules.MAX_VELOCITY;
+        gearedWave = null;
+        for (SurfOption o : orbits) {
+            put(surfOptionDangers, o, dangers.get(o));
+            put(surfOptionRaw, o, raws.get(o));
+            put(surfOptionCover, o, covers.get(o));
+            put(surfOptionChains, o, chains.get(o));
+            put(surfOptionDestinations, o, dests.get(o));
+        }
+    }
+
+    /** Puts {@code v} back under {@code k}, or clears the entry when there was none. */
+    private static <V> void put(Map<SurfOption, V> m, SurfOption k, V v) {
+        if (v == null) m.remove(k);
+        else m.put(k, v);
     }
 
     /**
@@ -895,6 +1005,8 @@ public class SurfMover {
                        RobotState startState, SurfOption option,
                        boolean prevClockwise, int surfWaveIndex,
                        int numWaves, double cutoff, RobotStateLog predictedLog) {
+        // CROWD-11: a whole plan's price is not its waves' sum, so no option is cut off on a part of it.
+        if (wholeOn(moveCtrl)) cutoff = Double.POSITIVE_INFINITY;
         // MOVE-8: nothing planned on this wave unless the leg below scores it.
         lastChain = List.of();
         Wave surfWave = moveCtrl.findSurfableWave(surfWaveIndex, myState);
@@ -919,7 +1031,9 @@ public class SurfMover {
         SurfOption smoothOption = option == SurfOption.STOP
             ? (predictClockwise ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE)
             : option;
-        double maxVelocity = option == SurfOption.STOP ? 0 : 8.0;
+        // COUNTER-4: the first wave's orbit runs at the speed being rated; later waves at full speed.
+        double maxVelocity = option == SurfOption.STOP ? 0
+            : surfWaveIndex == 0 ? cruiseSpeed : Rules.MAX_VELOCITY;
 
         // The destination: a stop already under way keeps its point; otherwise the precise
         // escape point for this side (see surfDestination).
@@ -951,7 +1065,7 @@ public class SurfMover {
                 RobotState ds = predicted;
                 do {
                     dangerStates.add(ds);
-                    ds = predictSurfLocation(ds, surfDest, crossVelocity, smoothOption);
+                    ds = predictSurfLocation(ds, surfDest, capAt(ds.time, crossVelocity), smoothOption);
                 } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
                 waveHit = true;
             }
@@ -965,7 +1079,7 @@ public class SurfMover {
                 continue;
             }
             predictedLog.addState(predicted);
-            predicted = predictSurfLocation(predicted, surfDest, maxVelocity, smoothOption);
+            predicted = predictSurfLocation(predicted, surfDest, capAt(predicted.time, maxVelocity), smoothOption);
         } while (!wavePassed);
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
@@ -989,11 +1103,16 @@ public class SurfMover {
                 SurfOption.CLOCKWISE, predictClockwise, surfWaveIndex + 1,
                 numWaves, cutoff, (RobotStateLog) predictedLog.clone());
             double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
-            danger += nextMin;
+            danger += surfWaveIndex == 0 ? nextMin * wave2 : nextMin;
             // MOVE-8: the plan goes on along the cheapest of the three (the first on a tie).
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
         }
         lastChain = chain(own, nextChain);
+        // CROWD-11: the whole plan, on its floor, times the factor for where its first leg ends.
+        if (surfWaveIndex == 0 && wholeOn(moveCtrl)) {
+            danger = (PlanFactor.FLOOR + danger) * PlanFactor.factor(myState.location, passedState.location,
+                wholeEnemy, surfWave.bulletSpeed(), battleField);
+        }
         return danger;
     }
 
@@ -1049,6 +1168,12 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
+        if (wholeOn(moveCtrl)) {
+            // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
+            double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
+                - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
+            return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
+        }
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         double revWeight = reversalPrior();
@@ -1068,6 +1193,9 @@ public class SurfMover {
                 danger *= 1 + featureAimWeight * Math.exp(-gf * gf / (2 * REV_PRIOR_SPREAD * REV_PRIOR_SPREAD));
             }
         }
+        // COUNTER-3: this wave's own preference over its firing angles. Like MOVE-97 it only ranks the
+        // options, so the published leg above does not carry it.
+        if (mix > 0 && intersection != null) danger *= 1 + mix * MixField.at(surfWave, intersection.angle);
         // Robocode's damage: 4 * power, plus 2 * (power - 1) above power 1.
         danger *= Rules.getBulletDamage(surfWave.bulletPower());
         // WAVE-3: a wave whose power came from an ambiguous wall-hit split is trusted at half.
@@ -1192,9 +1320,128 @@ public class SurfMover {
         this.shadowDiscount = Math.max(0, k);
     }
 
+    /** SURF-1: multiply the second wave's best danger, as the first wave's price adds it, by this (1 is off). */
+    public void setWave2(double wave2) {
+        this.wave2 = Math.max(0, wave2);
+    }
+
     /** MOVE-100: multiply the stop option's danger by this, so standing still costs more (over 1) or less. */
     public void setCruise(double cruise) {
         this.cruise = cruise;
+    }
+
+    /**
+     * COUNTER-1 (Sidestep): surf every wave by stop points along both orbits, from the first wave on, so the
+     * end of a dodge can be placed between the three options' ends.
+     *
+     * @param on whether go-to surfing is forced
+     */
+    public void setGoToAlways(boolean on) {
+        goToAlways = on;
+    }
+
+    /** COUNTER-1: whether go-to surfing is forced. */
+    public boolean goToAlways() {
+        return goToAlways;
+    }
+
+    /**
+     * COUNTER-2 (Matador): the go-to surf multiplies a candidate's first-wave danger by
+     * {@code 1 + cost * travel / farthest}, where travel is the candidate's distance from us and farthest the
+     * largest such distance among the candidates. Above 0 the nearer of two like-priced ends wins (a narrow
+     * dodge); below 0 the farther one does.
+     *
+     * @param cost the share, -0.9 to 3; 0 is off
+     */
+    public void setNearCost(double cost) {
+        nearCost = cost;
+    }
+
+    /** COUNTER-2: the go-to surf's price on travel. */
+    public double nearCost() {
+        return nearCost;
+    }
+
+    /**
+     * COUNTER-3 (Shuffle): every option's danger on a wave is multiplied by {@code 1 + mix * field}, the
+     * field being {@link MixField}'s draw for that wave at the option's firing angle.
+     *
+     * @param mix the field's size, 0 to 0.9; 0 is off
+     */
+    public void setMix(double mix) {
+        this.mix = mix;
+    }
+
+    /** COUNTER-3: the size of the per-wave preference field. */
+    public double mix() {
+        return mix;
+    }
+
+    /**
+     * COUNTER-4 (Gearbox): the three-option surf also rates both orbits at this cruise speed on the first
+     * wave and drives the slower pair when its best is clearly cheaper, so a dodge can end between a stop and
+     * a full-speed orbit without stopping.
+     *
+     * @param speed the second cruise speed in px a tick, 1 to 7.5; 0 is off
+     */
+    public void setGear(double speed) {
+        gear = speed;
+    }
+
+    /** COUNTER-4: the second cruise speed; 0 when off. */
+    public double gear() {
+        return gear;
+    }
+
+    /** COUNTER-4: ticks driven on the second speed so far. */
+    public long gearTicks() {
+        return gearTicks;
+    }
+
+    /**
+     * COUNTER-5 (Flutter): each tick the three-option surf and the no-wave orbit cap our speed at the cruise
+     * speed less a share of this band, the share drawn from the tick by a fixed hash. The surf's predictions
+     * use the same cap for every future tick, so the plan and the drive agree; to their gun our speed and
+     * acceleration read differently from tick to tick whatever we mean to do.
+     *
+     * @param band the band's width in px a tick, 0 to 2; 0 is off
+     */
+    public void setFlutter(double band) {
+        flutter = band;
+    }
+
+    /** COUNTER-5: the band's width; 0 when off. */
+    public double flutter() {
+        return flutter;
+    }
+
+    /**
+     * COUNTER-5: the speed cap on {@code time} for a cruise speed of {@code speed}: the speed less the band
+     * times a number in [0, 1) fixed by the tick and the round, never under 1 px a tick.
+     *
+     * @param time the tick the cap is ordered on
+     * @param speed the cruise speed, in px a tick
+     * @return the cap, in px a tick
+     */
+    double flutterCap(long time, double speed) {
+        if (flutter <= 0 || speed <= 0) return speed;
+        double share = MixField.unit(MixField.mix(time * 0x9E3779B97F4A7C15L + flutterKey));
+        return Math.max(1.0, speed - flutter * share);
+    }
+
+    /** COUNTER-5: {@link #flutterCap} while the three-option surf rates or drives, the plain speed otherwise. */
+    private double capAt(long time, double speed) {
+        return fluttering ? flutterCap(time, speed) : speed;
+    }
+
+    /** COUNTER-4, a seam for tests: the speed the next {@link #checkDanger} call rates the first wave's orbits at. */
+    void rateAt(double speed) {
+        cruiseSpeed = speed;
+    }
+
+    /** COUNTER-4, a seam for tests: the speed the last surf rated and drove its orbit at. */
+    double cruiseSpeed() {
+        return cruiseSpeed;
     }
 
     /** MOVE-93: widen each plan's footprint on the wave by this share of the wave's escape angle when pricing it. */
@@ -1418,6 +1665,13 @@ public class SurfMover {
         return danger;
     }
 
+    /** CROWD-11: whether plans are priced whole this tick. */
+    private boolean wholeOn(MoveController moveCtrl) {
+        // The three-option surf only: the committed-plan and go-to surfs keep their own prices.
+        return whole && wholeEnemy != null && moveCtrl.crowdBullets() >= 0 && (planMode & PLAN_ON) == 0
+            && mode != Mode.GO_TO;
+    }
+
     /** One tick of {@code candidate}'s drive from {@code state}. */
     private RobotState planStep(RobotState state, CommittedPlan candidate,
                                 Point2D.Double destCw, Point2D.Double destCcw) {
@@ -1465,6 +1719,8 @@ public class SurfMover {
         for (Point2D.Double c : candidates) {
             options.add(goToDanger(myState, moveCtrl, surfWave, c));
         }
+        // COUNTER-2: the price on travel, before the candidates are ranked.
+        if (nearCost != 0) options = travelPriced(options, myState.location, nearCost);
         options.sort(Comparator.comparingDouble(o -> o.danger));
         GoToOption best = options.get(0);
         List<PlanInterval> bestPlan = chain(best.first, List.of());
@@ -1489,6 +1745,26 @@ public class SurfMover {
         // Recorded so a later three-option wave, or a stop, starts on this side.
         lastSurfOption = orbitSide(surfWave, myState, best.point);
         goTo(orders, myState, best.point);
+    }
+
+    /**
+     * COUNTER-2: the candidates with each first-wave danger multiplied by {@code 1 + cost * travel / farthest}.
+     *
+     * @param options the rated candidates
+     * @param from where we stand, in px
+     * @param cost the share; above 0 a nearer end is cheaper, below 0 a farther one
+     * @return the same candidates, in the same order, re-priced
+     */
+    static List<GoToOption> travelPriced(List<GoToOption> options, Point2D.Double from, double cost) {
+        double farthest = 0;
+        for (GoToOption o : options) farthest = Math.max(farthest, o.point.distance(from));
+        if (farthest <= 0) return options;
+        List<GoToOption> out = new ArrayList<>(options.size());
+        for (GoToOption o : options) {
+            double factor = Math.max(0.0, 1 + cost * o.point.distance(from) / farthest);
+            out.add(new GoToOption(o.point, o.danger * factor, o.passed, o.log, o.first));
+        }
+        return out;
     }
 
     /**
@@ -1664,7 +1940,7 @@ public class SurfMover {
     }
 
     /** A go-to candidate with its first-wave danger and what the second wave needs from it. */
-    private static final class GoToOption {
+    static final class GoToOption {
         final Point2D.Double point;
         final double danger;
         final RobotState passed;
