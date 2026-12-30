@@ -1,0 +1,49 @@
+{
+ "plan": "pc-removal-sweep",
+ "updated": 1798637659.9477503,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "select": {
+   "status": "pending"
+  },
+  "scan-vl": {
+   "status": "pending"
+  },
+  "scan-wv": {
+   "status": "pending"
+  },
+  "scan-wa": {
+   "status": "pending"
+  },
+  "scan-wb": {
+   "status": "pending"
+  },
+  "scan-sh": {
+   "status": "pending"
+  },
+  "scan-cc": {
+   "status": "pending"
+  },
+  "scan-em": {
+   "status": "pending"
+  },
+  "scan-ra": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
