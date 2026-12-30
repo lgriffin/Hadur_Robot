@@ -442,6 +442,40 @@ class ConfigDuelTest {
     }
 
     @Test
+    @Tag("VISIT-1")
+    @DisplayName("a visit line gives the view its share against the robot it names, and no line leaves it off")
+    void visitLineReachesTheSurf() {
+        assertEquals(0.0, duelAfter(List.of()).visitShare(), 0.0, "no line: off");
+        assertEquals(0, duelAfter(List.of()).visitCount(), "no line: nothing filed");
+        DuelController on = duelAfter(List.of("config: mov.visit=0.5 a.B"));
+        assertEquals(0.5, on.visitShare(), 0.0);
+        assertTrue(on.visitCount() > 0, "the enemy's waves that passed us are filed, bullet or not");
+        assertEquals(0.0, duelAfter(List.of("config: mov.visit=0.5 c.D")).visitShare(), 0.0, "another robot's line");
+    }
+
+    @Test
+    @Tag("VISIT-2")
+    @DisplayName("a shots-only visit line files no wave while the enemy has not fired")
+    void visitShotsOnlyWaitsForBullets() {
+        DuelController shots = duelAfter(List.of("config: mov.visit=0.5,mov.visit-shots=1 a.B"));
+        assertEquals(0.5, shots.visitShare(), 0.0);
+        assertEquals(0, shots.visitCount(), "the enemy never fired in this round");
+    }
+
+    /** The duel after one 300-tick round against {@code a.B}, which stands 400 px east and never fires. */
+    private static DuelController duelAfter(List<String> lines) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(lines));
+        core.newRound(0);
+        for (long t = 1; t <= 300; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, Math.PI / 2, 400, 100, 8, 0));
+            core.tick(new BotInput(t, 0, 200, 300, 0, 0, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events));
+        }
+        return core.duel();
+    }
+
+    @Test
     @Tag("CONF-2")
     @DisplayName("where a config sets a floor above its cap the cap wins, and no shot leaves above it")
     void capStandsOverTheFloor() {

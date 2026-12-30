@@ -56,6 +56,7 @@ and in [strategy-evolution.md](strategy-evolution.md).
 | [plan-90.md](plan-90.md), [plan-midrange.md](plan-midrange.md), [plan-top5.md](plan-top5.md), [plan-top3.md](plan-top3.md), [top5-pc-cards.html](top5-pc-cards.html) | The 1v1 climb from 87.7 APS toward the top 3 |
 | [plan-mode-table.md](plan-mode-table.md), [plan-shield-quality.md](plan-shield-quality.md), [plan-aes.md](plan-aes.md) | Per-opponent mode table, SHIELD-16, the AES assessment |
 | [plan-config-lines.md](plan-config-lines.md) | Config lines: a per-opponent value for knobs in every part of the robot (CONF-1, CONF-2, MOVE-92), and the staged plan to screen, lock and bank them |
+| [plan-own-rebuild.md](plan-own-rebuild.md) | The play the removed reference package gave us, rebuilt in our own code: the robots that lost a line, what each one's gap is made of, the parts, their gates and stages, and the first part built (VISIT-1, VISIT-2) |
 | [top3-movement-study.md](top3-movement-study.md) | How the best movers move |
 | [plan-melee-top5.md](plan-melee-top5.md) | Melee to the top 5 |
 | [plan-team-top5.md](plan-team-top5.md) | HadurTeam to the top 5 |
