@@ -185,6 +185,8 @@ public enum Knob {
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
     MOV_ENGINE("mov.engine", 0, 1, true),
+    /** COVER-1: the least share of the danger our coming shot's shadow must add before the last ticks before the shot brake to move the firing place (0 when not set: off). */
+    MOV_COMING("mov.coming", 0.0, 1.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

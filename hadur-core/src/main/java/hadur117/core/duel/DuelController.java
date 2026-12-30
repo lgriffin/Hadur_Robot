@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.ComingShot;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
@@ -215,6 +216,8 @@ public final class DuelController {
     private DistancePolicy distance = new DistancePolicy(OpeningBook.STRANGER_DISTANCE);
     /** Null until the first duel tick tells the cooling rate. */
     private EnemyGunHeat enemyGunHeat;
+    /** COVER-1: the coming shot's cover; null unless the config sets mov.coming. */
+    private ComingShot comingShot;
     /** S5: the endgame state as of the last duel tick (END-1, END-2). */
     private Endgame.State endgame = Endgame.State.NONE;
     /** S5: why the last scan's bullet power was chosen, so a P record marks each change (POW-1, POW-2). */
@@ -1265,6 +1268,8 @@ public final class DuelController {
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
                 wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            // COVER-1: over the last ticks before our shot, brake so it leaves from where its shadow covers more.
+            if (comingShot != null) coverComingShot(in, orders);
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -2619,6 +2624,9 @@ public final class DuelController {
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        // COVER-1: the coming shot's cover, off unless this robot's line sets it.
+        comingShot = c.get(Knob.MOV_COMING, 0.0) > 0
+            ? new ComingShot(c.get(Knob.MOV_COMING, 0.0), battleField.width, battleField.height) : null;
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
@@ -3666,6 +3674,25 @@ public final class DuelController {
     }
 
     /** Ticks until a gun at {@code gunHeat} can fire, at the battle's cooling rate. */
+    /**
+     * COVER-1: with the gun one to four ticks from firing and a plan on the waves in the air, lowers the
+     * speed cap this tick's drive carries when {@link ComingShot} finds a firing place whose shadow stops more.
+     */
+    private void coverComingShot(BotInput in, BotOrders.Builder orders) {
+        long ticks = ticksUntilGunCool(in.gunHeat(), in);
+        if (ticks < 1 || ticks > 4 || lastGunWave == null || lastGunWave.targetLocation == null
+                || moveController.planIntervals().isEmpty()) return;
+        BotOrders now = orders.build();
+        if (Double.isNaN(now.ahead()) || now.ahead() == 0) return;
+        double pathCap = Double.isNaN(now.maxVelocity()) ? Rules.MAX_VELOCITY : Math.min(now.maxVelocity(), Rules.MAX_VELOCITY);
+        ComingShot.Choice pick = comingShot.choose(in.location(), in.heading(), in.velocity(),
+            now.ahead() > 0 ? 1 : -1, pathCap, (int) ticks, lastGunWave.targetLocation,
+            Math.max(aimedBulletPower, Rules.MIN_BULLET_POWER), in.time() + ticks, moveController.planIntervals());
+        if (pick.gain > 0) {
+            orders.maxVelocity(pick.cap);
+        }
+    }
+
     private static long ticksUntilGunCool(double gunHeat, BotInput in) {
         return Math.round(Math.ceil(gunHeat / in.gunCoolingRate()));
     }
