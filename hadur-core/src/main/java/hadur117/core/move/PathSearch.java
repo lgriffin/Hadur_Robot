@@ -92,6 +92,14 @@ public final class PathSearch {
     private Pricer pricer;
     private final List<RobotState> trail = new ArrayList<>();
     private Drive[] bestChain;
+    /** MOVE-112: chains within this share of the best are drawn from at random when the plan changes; 0 off. */
+    private double tie;
+    private final java.util.Random rnd = new java.util.Random(7);
+    private final java.util.ArrayList<Drive[]> leafChains = new java.util.ArrayList<>();
+    private final java.util.ArrayList<Double> leafCosts = new java.util.ArrayList<>();
+
+    public void setTie(double t) { tie = t; }
+
     private double bestCost;
     private final Drive[] chain;
     private int evaluated;
@@ -148,6 +156,8 @@ public final class PathSearch {
         memo.clear();
         this.bestChain = null;
         this.bestCost = Double.POSITIVE_INFINITY;
+        leafChains.clear();
+        leafCosts.clear();
 
         int firstLen = incumbent == null ? seg : Math.max(1, rem);
         int startSide = heldSide(null, me);
@@ -163,6 +173,13 @@ public final class PathSearch {
         trail.add(me);
         descend(me, 0, firstLen, startSide);
 
+        if (tie > 0 && !leafChains.isEmpty()) {
+            java.util.ArrayList<Drive[]> near = new java.util.ArrayList<>();
+            for (int i = 0; i < leafChains.size(); i++) {
+                if (leafCosts.get(i) <= bestCost * (1 + tie)) near.add(leafChains.get(i));
+            }
+            bestChain = near.get(rnd.nextInt(near.size()));
+        }
         Drive[] pick = bestChain;
         if (held != null && bestCost > incumbentCost * (1 - margin)) pick = held;
         Drive first = pick[0];
@@ -204,6 +221,7 @@ public final class PathSearch {
         if (level == depth) {
             double cost = leaf(s, chain[depth - 1], heldSideOf(chain[depth - 1], heldSide));
             evaluated++;
+            if (tie > 0) { leafChains.add(chain.clone()); leafCosts.add(cost); }
             if (cost < bestCost) {
                 bestCost = cost;
                 bestChain = chain.clone();

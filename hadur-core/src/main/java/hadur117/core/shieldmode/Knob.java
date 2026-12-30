@@ -166,6 +166,13 @@ public enum Knob {
     MOV_SEARCH_MARGIN("mov.search-margin", 0.0, 0.5, false),
     /** SEARCH-1: how many waves the search prices at once (3 when not set). */
     MOV_SEARCH_WAVES("mov.search-waves", 1, 4, true),
+    /** MOVE-111: price weight (x0.1) for ending on a simple gun's aim; 0 off. */
+    /** MOVE-112: chains within this share of the best cost are drawn at random when the search re-plans; 0 off. */
+    MOV_SEARCH_TIE("mov.search-tie", 0.0, 0.5, false),
+    /** MOVE-113: danger times 1 + this at end points 40 to 140 px off a wall; 0 off. */
+    MOV_MID_BAND("mov.mid-band", 0.0, 2.0, false),
+    MOV_SIMPLE("mov.simple", 0, 100, true),
+    MOV_SIMPLE_RANGE("mov.simple-range", 100, 600, true),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */

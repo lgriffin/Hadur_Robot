@@ -173,6 +173,25 @@ public class SurfMover {
     /** MOVE-102 bench read: each option's first-wave certain and shadowed shares, for the SRC trace record. */
     private final Map<SurfOption, double[]> surfOptionCover = new HashMap<>();
     /** The widening in force for the one wave being priced; 0 outside planDanger. */
+    /** MOVE-110: the weight of the simple-aim price, 0 off; and the range, px, where it is half on. */
+    private double simpleWeight = 0;
+    private double simpleRange = 300;
+
+    private double searchTie;
+    private double midBand;
+
+    public void setMidBand(double k) { midBand = k; }
+
+    public void setSearchTie(double t) {
+        searchTie = t;
+        if (search != null) search.setTie(t);
+    }
+
+    public void setSimpleAimPrice(double weight, double range) {
+        simpleWeight = weight;
+        simpleRange = range;
+    }
+
     private double scorePad;
     /** MOVE-93: the plan surf's own chain of intervals, for the gun to read. */
     private List<PlanInterval> planChain = List.of();
@@ -624,6 +643,7 @@ public class SurfMover {
         if (search == null) {
             search = new PathSearch(battleField, predictor, this::orbitAttackAngle, wallStick,
                 searchSeg, searchDepth, searchMargin, searchThree);
+            search.setTie(searchTie);
         }
         if (ws.get(0) != lastWaveSurfed) {
             moveCtrl.clearNeighborCache();
@@ -1126,6 +1146,32 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
+        // MOVE-113: the mid band, 40 to 140 px off a wall, is where we are hit most (12% v 10% at 20-40 px and past 140 px).
+        if (midBand > 0) {
+            double wd = Math.min(Math.min(passed.x, battleField.width - passed.x), Math.min(passed.y, battleField.height - passed.y));
+            if (wd >= 40 && wd <= 140) danger *= 1 + midBand;
+        }
+        // MOVE-111: a straight or circular extension of our motion is where a simple gun fires; a path that
+        // ends there costs more, weighted up with the distance the shot travels.
+        if (simpleWeight > 0 && intersection != null) {
+            double[] sa = surfWave.simpleAims();
+            if (sa != null) {
+                double dist = surfWave.sourceLocation.distance(passed);
+                double rw = Math.max(0, Math.min(1, (dist - simpleRange + 100) / 200.0));
+                double best = 0;
+                for (int lag = 0; lag < 2; lag++) {
+                    for (int type : new int[] {hadur117.core.physics.SimpleAims.LINEAR,
+                        hadur117.core.physics.SimpleAims.CIRCULAR, hadur117.core.physics.SimpleAims.AVERAGE_LINEAR}) {
+                        double a = sa[lag * hadur117.core.physics.SimpleAims.TYPES + type];
+                        if (Double.isNaN(a)) continue;
+                        double off = Math.abs(Angles.normalRelativeAngle(intersection.angle - a)) - intersection.bandwidth;
+                        double gf = Math.max(0, off) / surfWave.maxEscapeAngle();
+                        best = Math.max(best, Math.exp(-gf * gf / (2 * 0.1 * 0.1)));
+                    }
+                }
+                danger *= 1 + simpleWeight * rw * best;
+            }
+        }
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         double revWeight = reversalPrior();

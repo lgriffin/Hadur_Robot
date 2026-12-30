@@ -29,7 +29,7 @@ anything on a cause listed here (see `CLAUDE.md`).
 - **Update rule.** Every new result on a cause adds a row to its lever table in the same PR (or
   the next) that reports it. A new cause gets a new entry before it is built on.
 
-Last updated 30 Dec 2026 (ported movement, aim and power code removed, its rows retired; before that 27 Dec: C8: plan switch on round results, PLAN-1: NeuroVortex 1.9, 2.0 and 2.1, DumDum 1.7, 1.8 and 1.9 cloud reads).
+Last updated 30 Dec 2026 (C13 added: 1v1 movement rebuild reads; ported movement, aim and power code removed, its rows retired; before that 27 Dec: C8: plan switch on round results, PLAN-1: NeuroVortex 1.9, 2.0 and 2.1, DumDum 1.7, 1.8 and 1.9 cloud reads).
 
 ## Index
 
@@ -47,6 +47,7 @@ Last updated 30 Dec 2026 (ported movement, aim and power code removed, its rows 
 | [C10](#c10-own-bullet-cover-our-shots-stop-fewer-on-course-enemy-bullets) | Own-bullet cover: our shots stop fewer on-course enemy bullets than BeepBoop's | open, design untried |
 | [C11](#c11-team-where-hadurteam-loses-share) | Team: where HadurTeam loses share, by opposing team | open, approach design untried |
 | [C12](#c12-team-the-last-member-plays-the-default-duel) | Team: the last member plays the default duel | open, first levers null |
+| [C13](#c13-1v1-movement-without-the-ported-code-long-range-hits-taken) | 1v1 movement without the ported code: more hits taken at 300 px and over than release 3.27.3 | open, no lever yet |
 
 ---
 
@@ -2226,3 +2227,41 @@ Each of the five fields five copies of one solo robot, and the 1v1 table has lin
 | Melee per-tick cost with three or more alive, and three exact cuts (TIME-17, branch `claude/melee-speed-25dec`, on current master) | 25 Dec 2026, cloud: timing run on 12 census fields x 1 seed (2766000, 35 rounds, 3272413) with per-part timers; then the cuts and the earlier build side by side on the same fields at the same time | Per tick with 2 / 3 / 4-5 / 6+ opponents the tick took 0.80 / 1.07 / 0.98 / 1.22 ms. The destination choice took 0.59 / 0.74 / 0.59 / 0.49 ms, nearly all candidate risk, and of that the bullet term 0.41 / 0.54 / 0.38 / 0.24 ms. Gun solutions took 0.15 / 0.24 / 0.28 / 0.48 ms (paths played forward 0.09 / 0.16 / 0.22 / 0.37), gun density 0.02 / 0.03 / 0.06 / 0.19 ms. Cuts: a played path carries its interpolation place from tick to tick, the density reads arrays and skips a remainder it doesn't need, a virtual bullet's closest approach keeps its heading's sine and cosine and builds no points. Every replay recording matches and a test checks the new arithmetic bit for bit. Side by side the tick fell to 0.72 / 0.96 / 0.88 / 1.05 ms (10-14%), bullet term -16 to -20%, density -25 to -44%, paths played -4 to -7%; skips 70.0 v 69.9 a battle on that run. A 46-field census (2768000 x2) with a same-time master control was stopped at 10 of 92 battles when the melee lane was paused | Exact cuts take 10-14% off the melee tick where it is heaviest without changing any decision; the bullet term stays the largest cost (each candidate against each bullet in flight, with an exponential per pair). Whether the cut reaches skips and score is not yet measured | parked pending design (census against a same-time master control, then a code PR; next cut: prune bullets that cannot reach a candidate before the exponential) |
 | Melee exact speed cuts (TIME-17) census against a same-time master control (the branch merged onto current master and master built the same minute; 12 census fields x 2 seeds from 2794000, 35 rounds, fixed CPU constant 3,000,000, both builds run at once, 24 battles each, paired battle for battle) | 26 Dec, cloud, melee | Skipped turns a battle: 53.8 with the cuts against 68.9 for master (-22%), lower on 11 of 12 fields; APS +0.05 +-0.52 (level, as the cuts change no decision) | The cuts take about a fifth off skipped turns on this load without moving the score, so they are the first piece of the melee speed lane that holds; the skip cut is the credit, not APS (a skipped turn costs score only through later play, and APS stays level at this size). Not an APS credit | HELD for skips: code PR opened (branch `claude/melee-speed-census-26dec`); next cost: the bullet term (each candidate against each bullet in flight, with an exponential per pair) |
 | Melee bullet term, exact cut (TIME-18, branch `claude/melee-bullet-speed`): a bullet too far from a candidate to move the running sum is left out before its square root and exponential; a shot's flight is worked out once for all its aims | 26 Dec, PC, melee: replay of four recorded census fields (49,166 ticks); then two censuses against a same-time master control, each 12 census fields x 2 seeds, 35 rounds, both builds at once, 24 battles each, paired: CPU constant 600,000 (seeds from 2796000) and this PC's live 1,756,609 (2797000) | Replay: zero differing ticks; 55% of bullet and candidate pairs left out; mean tick 228 to 202 us warm (-11%), lower in 6 of 6 rotated rounds. Skipped turns a battle at 600,000: 3,131 against 3,485 (-10%, per-field difference -354 +-238), lower on 10 of 12 fields, APS +0.10 +-0.65. At the live constant: 35.6 against 34.8 (level, +0.8 +-3.6), lower on 6 of 12, APS +0.15 +-0.53. One battle of the new build (F01) hung at 600,000 and was refought; F01 alone on fresh seeds at that constant hung 4 battles of each build before the check was stopped: the engine's battle thread dies at the battle's end closing the files of a Diamond 1.8.28 thread that would not stop, and no Hadur thread was in any dump | The cut makes the tick cheaper without changing a decision, and saves skips only where turn time is short; at this PC's live turn time it saves none. No APS credit. F01 at 600,000 is not a usable field: its hangs are the engine's and Diamond's | Exact cut, tick -11%, skips level at the live turn time: code PR; next cost: the gun's paths played forward |
+
+---
+
+## C13. 1v1 movement without the ported code: long-range hits taken
+
+**Statement.** The build without the ported movement is hit more per enemy shot at 300 px and over than
+release 3.27.3 on the parity-panel robots Shadow, Mirage and Tomcat: 10.7% v 9.7% (mean of the three, 8 seeds x
+10 rounds each, 24 battles an arm; Shadow 9.7 v 8.3, Mirage 12.0 v 11.3, Tomcat 10.5 v 9.4). The gap holds inside
+each shot-power class, so it is our path, not what the enemy fires.
+
+**Evidence.**
+- Where it sits: removal minus release hit rate is +2.6 points 80-150 px off a wall, +2.8 ten to 25 ticks after our
+  last reversal, +2.2 when nearly stopped, +1.2 at 500 px and over, about 0 within 40 px of a wall. No one situation holds
+  more than about a third of the excess hits. The release stands within 40 px of a wall for 13.9k shots v 5.3k
+  (a correlate, see C1).
+- Our hit rate by wall distance (removal): 10.3% at 20-40 px, 11.2-12.1% at 40-120 px, 10.0-10.8% past 140 px.
+
+**Levers tried** (hits taken per shot at 300 px and over, mean of Shadow, Mirage, Tomcat; 24 battles an arm, seeds from
+4680001; release 9.7, removal 10.7 / 11.0 / 10.9 as three copies, so noise is about +-0.3).
+
+| Lever | PR / date | Result | Status |
+|---|---|---|---|
+| Path search (3 drives, depth 3, 2 waves, price memo), shipped views | branch, 30 Dec | 11.0 | level with removal; closed as built |
+| Search with a danger blend (density + state regression + visit density) | branch, 30 Dec | 2 seeds of 35 rounds on Shadow: share 32-45% v 53-68% for removal | closed, code dropped |
+| Simple-aim price (end points of a straight or circular extension cost more, from 200 px up), weight 2 / 5, on search and on the plain path | branch, 30 Dec | 10.9 / 11.0 on search; 10.9 / 11.1 on plain | closed |
+| mov.dist 450 / 600 | 30 Dec | 11.7 / 10.9 | closed (also C1) |
+| mov.wall-stick 120 / 200 | 30 Dec | 11.3 / 10.9 | closed (also C1) |
+| mov.close-cost 3.5 | 30 Dec | 11.0 | closed |
+| mov.flip-bias 0.7 / 1.5 | 30 Dec | 11.5 / 21.5 (collapse, share 0.3) | closed |
+| mov.cruise 1.5 (stop costs more) | 30 Dec | 11.2 | closed |
+| Random pick among search chains within 5% / 15% of the best cost | branch, 30 Dec | 11.0 / 11.0 v search control 11.1 | closed |
+| Mid-band price (end points 40-140 px off a wall cost x1.3 / x1.6) | branch, 30 Dec | 10.8 / 11.0 v removal 10.9 | closed (also C1) |
+
+**Status.** Open: a 1 point gap that no one-change path lever moves on these three robots.
+
+**Next untried design.** Choose where to be by what the path leaves unpredictable to a learning gun (spread of
+arrival points over the reachable range, and how well the next point follows from the last few), not by a
+price on one situation.
