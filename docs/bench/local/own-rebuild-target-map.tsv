@@ -1,0 +1,346 @@
+name	form	gain_est	source	control_share
+nn.PokerFace 1.9.1	pair+power	40.0	line	
+stelo.NeuroVortex 1.8	pair	21.0	line	
+cz.libors.Ogi v1	pair+power	17.53	pool+line	54.27
+frst.Incognito 1.1	pair	16.53	card	
+legrande.Grande 1.8	pair	14.6	line	
+jk.mega.DrussGT 3.1.20	pair	13.9	line	
+abc.Shadow 3.83c	pair	13.78	pool	60.83
+fnh.mega.DumDum 1.7	pair	13.7	card	
+jkong.JKHydra 1.4	pair+power	12.12	pool+line	64.64
+zyx.mega.YersiniaPestis 3.0	pair	11.89	pool	61.56
+davidalves.PhoenixOS 1.1	pair+power	11.79	pool+line	71.72
+EFD.AdvancedEFD 0.4.5a	pair+power	11.76	pool+line	68.81
+zen.Mirage 0.9.5	pair	11.33	pool	72.46
+dmh.robocode.robot.PinkPanther 1.1	pair	10.53	pool	75.03
+rsalesc.mega.Knight 0.6.28	pair	10.13	pool	70.98
+zen.Ronin 1.0.0	pair	10.12	pool	71.53
+jk.melee.Neuromancer 7.12	pair+power	10.0	line	63.84
+deo.FlowerBot 1.0	pair+power	10.0	line	
+damij.mega.Boque aaah	pair	9.82	pool	73.98
+fnh.mega.DumDum 1.0.1	pair	9.76	pool	72.65
+Krabb.sliNk.Garm 0.9u	pair	9.75	pool	72.25
+kc.serpent.WaveSerpent 2.11	pair	9.72	pool	64.91
+positive.Portia 1.26e	pair	9.68	pool	70.89
+mue.Ascendant 1.2.27	pair	9.36	pool	67.66
+cb.fire.Firestarter 2.0f	pair	9.26	pool	71.64
+dft.Cardigan 1.09	pair	9.05	pool	74.06
+dsekercioglu.mega.Raven 3.56j8	pair	8.94	pool	69.31
+cs.s2.Seraphim 2.4.0	pair	8.77	pool	69.11
+ebo.Tahoe 1.1.79	pair+power	8.52	pool+line	73.0
+ags.rougedc.RougeDC willow	pair	8.26	pool	71.59
+lxx.Tomcat 3.68	pair	7.96	pool	73.44
+dft.Immortal 1.40	pair	7.91	pool	75.71
+ags.Midboss 1q.fast	pair	7.68	pool	75.91
+robar.micro.Topaz 0.25	pair	7.65	pool	77.52
+mn.Combat 3.25.0	pair	7.61	pool	75.69
+eem.EvBotNG v12.8	pair	7.57	pool	72.31
+cs.Nene 1.1.0	pair	7.45	pool	68.34
+justin.DemonicRage 3.20	pair	7.4	pool	76.13
+sheldor.mini.Foilist 1.3.1	pair	7.39	pool	72.86
+cx.Lacrimas 1.36	pair	7.38	pool	75.52
+jk.precise.Wintermute 0.8	pair	7.22	pool	72.65
+cb.Domogled 1.2	pair	7.01	pool	77.89
+axeBots.SilverSurfer 2.53.33fix	pair	6.98	pool	73.68
+cs.PumpkinPie 1.0	pair	6.89	pool	80.44
+ags.Glacier 0.3.2	pair	6.88	pool	70.85
+pa3k.Viper 5.03	pair	6.81	pool	83.83
+ur4n0.UR4NO 1.0	pair	6.79	pool	77.29
+kawigi.sbf.Teancum 1.3	pair	6.72	pool	80.6
+alpha.BlackIce 1.0	pair	6.53	pair3	92.47
+rh.Intra 2.1DomoKN	pair	6.38	pool	74.78
+cx.mini.BlackSwans 0.60	pair	6.3	line	
+DM.mega.Regicide 2.0rrr	pair	6.29	pool	77.92
+voidious.Diamond 1.8.22	pair	6.1	pool	73.45
+dsekercioglu.mega.WhiteFang 2.8.1	pair	6.1	pool	74.52
+sheldor.mini.FoilistMC 1.0	pair	6.03	pool	82.87
+jab.micro.Sanguijuela 0.8	mover	6.0	charger	
+hope.mad.HadMatter .varBullSF	pair	5.83	pool	72.9
+hope.Identity .pope69	pair	5.77	pool	74.42
+DTF.Kludgy 1.2b	pair	5.74	pool	81.17
+cx.BlestPain 1.41	pair	5.73	pool	78.47
+rsalesc.roborio.Roborio 1.2.4	pair	5.73	pool	79.23
+conscience.Bulldozer 1.0a	pair	5.67	pool	87.16
+fromHell.BlackBox 0.0.2	pair	5.66	pool	74.97
+gh.GresSuffurd 0.4.13	pair	5.58	pool	68.82
+oog.mega.saguaro.Saguaro 1.1.4	pair	5.54	pool	64.39
+ara.Shera 0.88	pair	5.49	pool	81.99
+bvh.fry.Freya 0.82	pair	5.44	pool	82.41
+jab.DiamondStealer 5	pair	5.38	pool	84.69
+kc.micro.Needle 0.101	pair	5.35	pool	81.6
+wiki.WaveRammer 1.0	pair	5.28	pool	80.54
+ds.Versatile RB1.0.1	pair	5.25	pool	85.25
+mahrgell.mahrram 1.3	pair	5.24	pool	85.26
+suh.mega.WaveSurferPG 1.06	pair	5.23	pool	84.8
+sheldor.nano.SabreuseNano 1.1	mover	5.2	charger	
+axeBots.Okami 1.04	pair	5.16	pool	79.12
+paulk.PaulV3 1.7	pair	5.03	pool	79.23
+nat.Samekh 0.4	pair	4.97	pool	72.22
+alpha.RainingFire 1.0	pair	4.93	pool	77.19
+sheldor.micro.Continuation 1.1	pair	4.91	pool	74.73
+voidious.Dookious 1.573c	pair	4.9	line	75.27
+slugzilla.SquirmyToad 3.9	pair+power	4.9	line	
+pc.Wavelet 1.5	pair	4.87	pool	68.07
+bts.wiki.RipCurl 0.9b	pair	4.84	pool	80.91
+bvh.mini.Wodan 0.50	pair	4.8	line	80.36
+pe.SandboxDT 3.02	pair	4.79	pool	72.7
+benhorner.PureAggression 0.2.6	mover	4.7	charger	
+apc.LeeroyJenkins2 1.0	pair	4.67	pool	85.24
+kvk.HebusLeTroll 0.41	pair	4.59	pool	86.45
+fushi.PvP1.PvP1 2004-02-16	pair	4.56	pool	87.83
+abc.tron3.Tron 3.11	pair	4.53	pool	75.75
+eem.zapper v6.03	pair	4.3	pool	76.09
+synnalagma.NeuralPremier 0.51	pair+power	4.21	pool+line	85.94
+sheldor.nano.Sabreur 1.1.2	mover	4.2	charger	
+seed.Weed 3.0.2	pair	4.2	line	
+apv.ScruchiPu 1.0	pair	4.17	pool	80.51
+dz.GalbaMicro 0.11	pair	4.05	pool	86.65
+deo.virtual.RainbowBot 1.0	pair+power	4.0	line	
+lazarecki.mega.PinkerStinker 0.7	pair+power	4.0	line	79.5
+dz.GalbaMini 0.121	pair	3.98	pool	75.46
+dummy.mini.Parakeet 2.40	pair+power	3.97	pool+line	86.36
+pedersen.Ugluk 1.0	pair	3.75	pool	79.08
+tad.Dalek98 0.98	pair	3.73	pool	87.04
+apv.TheBrainPi 0.5fix	pair	3.72	pool	80.42
+cbot.cbot.CBot 0.8	pair	3.64	pool	83.56
+xander.cat.Fiona 1.4	pair	3.6	line	
+robar.nano.Vespa 0.95	pair+power	3.6	line	
+drm.Magazine 0.39	pair	3.56	pool	81.63
+ary.micro.Weak 1.2	pair	3.54	line	82.82
+alk.lap.LoudAndProud 2.23	pair+power	3.5	line	85.53
+bvh.tyr.Tyr 1.74	pair	3.4	line	
+timmit.mini.TimVA 0.43	pair+power	3.4	line	81.94
+myl.nano.Kakuru 1.20	pair	3.38	pool	81.19
+xander.cat.Mikey 1.2	pair	3.36	pool	89.21
+darkcanuck.Gaff 1.50	pair	3.31	pool	75.37
+demetrix.nano.SledgeHammer 0.22	mover	3.3	charger	
+mn.nano.perceptual.Impact 1.3.0	mover	3.3	charger	
+whind.StrengthBee 0.6.4	pair	3.25	pool	76.4
+lj.Dapps 0.2	pair	3.2	pool	83.99
+dev.kurtw.KurtBot 0.2	pair	3.2	line	
+test.Podgy 4.0	pair+power	3.2	line	88.01
+krzysiek.robbo2.Robbo 1.0.0	pair	3.15	pair3	92.56
+oog.PricklyPear 1.0.6	pair	3.14	pool	80.57
+kc.micro.rammer.MaxRisk 0.6	pair	3.1	line	
+bayen.UbaRamLT 1.0	mover	3.1	charger	
+simonton.micro.WeeklongObsession 3.4.1	pair	3.08	pool	79.13
+stelo.NeuroVortex 2.3	other:mov.ref-aim-mem	3.05	line	
+dcs.PM.Eater_of_Worlds_PM 1.2	pair	3.01	pool	81.69
+kc.nano.Splinter 1.2	pair+power	3.0	line	
+rdt.Wraith.Wraith 0.3	pair+power	3.0	line	86.43
+unarmedlad.nano.VirginSteele 2.2	pair	2.99	pair3	96.51
+mz.NanoDeath 2.56	mover	2.9	charger	
+ender.EnderRobot 1.1	pair	2.9	line	
+ar.TheoryOfEverything 1.2.1	pair	2.9	line	
+pl.Drum 0.1	pair+power	2.9	line	
+dk.stable.Gorgatron 1.1	pair	2.88	pair3	90.38
+eem.EvBot v4.6.4	pair	2.83	pool	89.04
+emp.Yngwie 1.11	pair	2.81	pool	85.63
+fromHell.C4H10O 1.5.1	pair	2.81	pool	77.88
+sul.Bicephal 1.2	mover	2.8	charger	
+oog.nano.Caligula 1.15	mover	2.7	charger	
+suh.nano.RammingC 1.00	pair	2.7	line	
+asd.Cthulhu 1.2	pair	2.7	line	
+apv.Aspid 1.7	pair+power	2.7	line	80.56
+robar.nano.Scytodes 0.3	pair	2.67	pair3	95.13
+catcat20.Rabbit 0.001	pair	2.6	line	90.69
+cre.Karolos 0.32	pair+power	2.5	line	
+lrem.Spectre 0.4.4	pair	2.43	pool	89.14
+gadsky.Gadsky 1.01	pair+power	2.42	line	84.89
+kano.gamma.KanoGamma 1.8	pair	2.4	line	
+pez.mini.ChironexFleckeri 0.5	pair	2.4	line	
+stelo.FretNano 1.1	pair	2.4	line	
+robar.nano.Assertive 0.3	pair	2.39	pool	87.94
+bvh.mini.Mjolnir 0.3	pair	2.38	line	
+kawam.kmBot9 1.0	pair	2.33	pair3	96.64
+drm.CobraBora 1.12	pair	2.33	pool	80.44
+catcat20.atom.Atom 0.51	pair	2.31	pool	86.71
+nz.jdc.nano.NeophytePRAL 1.4	mover	2.3	line	
+marksteam.Phoenix 1.0	pair	2.3	line	
+qohnil.blot.BlotBot 3.61	pair	2.21	pool	86.11
+supersample.SuperSpinBot 1.0	pair	2.2	line	
+nic.Nicator 2.4	pair	2.2	line	
+EBBU.Sim2 1.02	pair	2.2	line	
+maribo.IotaCT 1.0	pair	2.2	line	
+pl.Patton.GeneralPatton 1.54	pair+power	2.2	line	
+florent.FloatingTadpole 1.2.6	pair+power	2.2	line	83.07
+non.mega.NoName 0.0	pair+power	2.2	line	86.28
+sadoner.killer 0.2	pair	2.19	pool	90.57
+gf.Centaur.Centaur 0.6.7	pair	2.14	pool	87.42
+pmc.SniperBot 1.0	mover	2.1	charger	
+Polkwane.Piyane 0.7b	pair	2.1	line	
+ebo.Sparse 0.02	pair+power	2.1	line	
+staticline.whiskey.Whiskey 0.6	pair+power	2.1	line	85.98
+muf.CrazyKitten 0.9	pair	2.07	pool	89.45
+doka.KillerRabbit 1.0	pair	2.01	pool	86.61
+elloco.Flower 0.1r1	pair	2.0	line	
+hp.Athena 0.1	pair+power	2.0	line	
+kinsen.melee.Angsaichmophobia 1.8c	pair+power	2.0	line	
+gh.micro.GrubbmThree 1.01	pair+power	1.97	line	
+wcsv.Stampede2.Stampede2 1.1.0	pair	1.96	pool	80.75
+ultra.Defender 1.2	pair	1.95	pair3	96.03
+vft.Valkyrie 1.0	pair	1.94	pair3	93.02
+ajs.Solveit 1.3	pair	1.9	line	
+com.arsenic.NewTest 1.0	pair	1.9	line	
+romz.robot.Test 0.1.0	pair	1.9	line	
+suh.nano.AngularMirrorC 1.00	pair	1.9	line	
+lrem.micro.MoggFanatic 0.2	pair	1.9	line	
+ph.Thinker 0.2.5	pair	1.9	line	
+nan.Ihivatar_Mk_1 1.0	pair+power	1.9	line	
+hlavko.micro.Flex 1.5	pair	1.82	pool	83.95
+axeBots.HataMoto 3.09	pair	1.8	line	88.26
+maribo.FollowFire 1.11	pair	1.8	line	
+bzdp.BoxCar 2.0	pair	1.8	line	
+am.Miedzix 3.0	pair+power	1.8	line	
+jw.Booring 1.11	pair+power	1.8	line	
+bjl.LoneDragon 0.5	pair	1.77	pair3	94.36
+acid.Syzygy 1.0.4	pair	1.7	line	
+dsx724.VSAB_EP3_ATR 1.1	pair+power	1.7	line	
+mz.NanoGod 2.02	pair+power	1.7	line	
+dft.Krazy 1.5	pair+power	1.7	line	
+panzer.Panzer 0.2	pair	1.61	pair3	96.79
+ethdsy.Malacka 2.4	pair	1.6	line	
+rdt.AgentSmith.AgentSmithRedux 0.02	pair	1.6	line	
+florent.XSeries.X2 0.17	pair	1.6	line	
+scheronimus.AntiRebel 1.1	pair+power	1.6	line	
+nz.jdc.nano.AralT 1.1	pair	1.58	pair3	94.1
+romz.robot.guessfactor.TeasingFox 0.2	pair	1.55	pair3	90.18
+suh.nano.CornerRL 1.00	pair	1.53	pair3	95.83
+hapiel.Spiral 0.1	pair	1.5	line	
+as.xbots 1.0	pair	1.5	line	
+ghent.ArthurPanzergon 1.0.0	pair	1.5	line	
+tornyil.Lajcsi2.Lajcsi2sm 1.0	mover	1.5	line	
+EH.Fusion 0.32	pair	1.5	line	
+amc.ROBv301 1.1	pair+power	1.5	line	
+fullsail.LaxativeTeaTwo 1.0	pair+power	1.5	line	
+davidalves.net.Duelist 0.1.6src	pair	1.47	pool	88.39
+tango.Recrimpo 2.51	pair+power	1.42	line	
+projectx.ProjectNano 2.0	pair	1.4	line	
+amk.ShizzleStiX.ShizzleStiX 0.6	pair	1.4	line	
+rcp.Kuramatron 1.0	pair	1.4	line	
+xiongan.Xiongan 1.1	pair+power	1.4	line	
+step.NanoBidu 1.0	pair+power	1.4	line	
+gtf.robocode.Strafer 2.1.1	pair+power	1.4	line	
+boe.Minerva 0.80	pair+power	1.4	line	
+amc.ROBv400 1.0	pair+power	1.4	line	
+ar.QuantumChromodynamics 1.2.1	pair+power	1.4	line	
+dmh.robocode.robot.GreenDragon 1.0	pair	1.31	pair3	95.29
+md.Pasta 1.1	pair	1.3	line	
+strider.Mer 1.1.0	pair	1.3	line	
+bvh.loki.Loki 0.5	pair	1.3	line	
+TCMI.Enyo 0.4	pair	1.3	line	
+blir.nano.Bruce R1.0.0	pair+power	1.3	line	
+supersample.SuperRamFire 1.0	pair+power	1.3	line	
+dy.LevelOne 2.0	pair+power	1.3	line	
+kinsen.nano.Senticous 1.0	mover	1.22	pool	86.65
+e32.Omni 0.06	pair	1.2	line	
+matt.BlueMind 0.8.00	pair	1.2	line	
+winamp32.micro.MicroMacro 1.0	pair+power	1.2	line	
+ratosh.Wesco 1.4	pair+power	1.2	line	
+labg.Cataclysm 2.05	pair+power	1.2	line	91.78
+jdw.Hornet 1.0	pair+power	1.2	line	
+Grystrion.RandomTrackerNOREV 1.0	pair+power	1.2	line	
+Fenix.FenixTrack 1.0	pair	1.15	pair3	97.77
+stelo.MirrorMicro 1.1	pair	1.1	line	
+mld.LittleBlackBook 1.69e	pair	1.1	line	
+gjr.Cephalosporin 0.2	pair	1.1	line	
+jje.BagPuss 1.2	pair	1.1	line	
+sos.SOS 1.0	pair+power	1.1	line	
+kms.Royal 0.15M	pair+power	1.1	line	
+froh.micro.Aversari 0.31	pair+power	1.1	line	
+dft.Calliope 5.6	pair	1.0	line	
+doka.Shinigami 2.2	pair	1.0	line	
+ndn.DyslexicMonkey 1.1	pair	1.0	line	
+myl.micro.Troodon 1.10	pair+power	1.0	line	
+csm.NthGeneration 0.04	pair+power	1.0	line	
+dcs.Eater_of_Worlds_Mini 1.0	pair+power	1.0	line	
+krillr.mega.Psyche 0.0.3	pair+power	1.0	line	
+jeremyreeder.Vincent 2011.12.09	pair+power	1.0	line	
+ms.Ares 0.19	pair	0.98	pair3	96.34
+kneels.ToNoone 0.2	pair	0.93	pair3	97.54
+serenity.serenityFire 1.29	pair	0.9	line	
+jcz.linio.Linio 2.0.H	pair	0.9	line	
+josago.Jorgito 0.16	pair	0.9	line	
+dmh.robocode.robot.BlueBerry 0.5	pair	0.9	line	
+kjc.etc.Dharok 1.0	pair	0.9	line	
+test.Fuzzer 1.0.1	pair+power	0.9	line	
+mc2.enemy.Original 0.9	pair+power	0.9	line	
+rapture.Rapture 2.13	pair+power	0.9	line	
+blir.mini.oops.Splooshlu 2.0	pair+power	0.9	line	
+js.PinBall 1.6	pair+power	0.9	line	
+whitesquare.robots.SkynetAdvanced 1.1	pair+power	0.9	line	
+braaropolis.Abot 1.0	pair+power	0.9	line	
+amc.ROBv203 1.0	pair+power	0.9	line	
+sam.ChipmunkDuelist 1.0	pair+power	0.9	line	
+jmcd.BeoWulf 2.8	pair	0.82	pool	84.87
+robots.Lucky 1.2	pair	0.8	line	
+lunchie.Lunchbox 0.93	pair	0.8	line	95.83
+awesomeness.Elite 1.0	pair	0.8	line	
+hvilela.HVilela 0.9	pair	0.8	line	
+tlp.ThreeLeggedPig 1	pair+power	0.8	line	
+joe.ADinosaur 1.0	pair+power	0.8	line	
+pa.Improved 1.1	pair+power	0.8	line	
+testantiswapgun.AntiSwap 1.0	pair+power	0.8	line	
+amc.ROBv300 1.1	pair+power	0.8	line	
+hlavko.nano.Phoenix 1.0	pair+power	0.8	line	
+amk.jointstrike.JointStrike 0.2	pair+power	0.8	line	
+gg.Wolverine 2.0	pair+power	0.8	line	
+oog.nano.SavantWS 0.1	pair+power	0.8	line	
+fire219.cymba.Cymba 1.8	pair	0.7	pair3	94.67
+dcs.Eater_of_Worlds 1.1.3-A	pair+power	0.7	line	
+uccc.Dorito 1.12	pair+power	0.7	line	
+sp.AstherNano 1.0	pair+power	0.7	line	
+ntc.Plains 0.9	pair+power	0.7	line	
+sample.RamFire 1.0	pair+power	0.7	line	
+geep.mini.GPBotA 1.0	pair+power	0.7	line	
+mme.NikeEnhanced 2.0	pair+power	0.7	line	
+maribo.melee.BMV 0.1	pair+power	0.7	line	
+dks.MicroDanMK2 1.0	pair+power	0.7	line	
+velas.Beta_2_0 2.0	pair+power	0.7	line	
+pb.Oscillator 1.0	pair	0.68	pair3	97.56
+rus.vv.Snezhok 1.1	pair	0.68	pair3	97.69
+ers.nano.sunderer.Sunderer 1.23a	pair	0.6	line	89.73
+tobe.mini.Charon 0.9	pair+power	0.6	line	
+acid.Bl4ck 1.0	pair+power	0.6	line	
+dsx724.VSAB_EP3a 1.0	pair+power	0.6	line	
+amk.superstrike.SuperStrike 0.3	pair+power	0.6	line	
+jcs.Seth 1.8	pair+power	0.6	line	
+matt.UnderDark4 0.4.00	pair+power	0.6	line	
+scheronimus.ScheroBot 2.3	pair+power	0.6	line	
+lundal.Mark8 2012.09.15	pair+power	0.6	line	
+TCMI.nano.Copper 0.2	pair+power	0.6	line	
+mb.Beast 0.4.1	pair+power	0.6	line	
+eld.Hmm 1.0	pair	0.5	line	
+Legend.BoulderZY 1.4.9	pair+power	0.5	line	
+oa.weak.FlyMk1 0.1	pair+power	0.5	line	
+dittman.BlindSquirl Retired	pair+power	0.5	line	
+EH.nano.NightBird M	pair+power	0.5	line	
+ha2.T2b 0.2b	pair+power	0.5	line	
+sample.Crazy 1.0	pair+power	0.5	line	
+dhn.Immortal 1.0	pair+power	0.4	line	
+PSW.Relentless 0.1	pair+power	0.4	line	
+nosteel.Welby 0.0.3	pair+power	0.4	line	
+ntc.Evader 1.2	pair+power	0.4	line	
+blir.micro.blixi.Blixi 1.2	pair+power	0.4	line	
+ao.T100 0.9	pair+power	0.4	line	
+sample.Walls 1.0	pair+power	0.4	line	
+pak.JakeTheTestingRobot .1b	pair	0.4	line	
+kawigi.micro.Shiz 1.1	pair	0.3	line	
+kb.PingPong 1.0	pair+power	0.3	line	
+gh.nano.Grofvuil 0.2	pair+power	0.3	line	
+robar.nano.Mosquito 1.1	pair+power	0.3	line	
+maye.SlashBot 1.0	pair+power	0.3	line	
+is.fon.rs.Kamikaza 1.0	pair+power	0.2	line	
+agrach.RobotSlayer 1.0	pair+power	0.2	line	
+traker.Eraser 1	pair+power	0.2	line	
+radnor.RamRod 1.0	mover	-0.94	pool	83.42
+GarmBox.Oranges 1.0.1	mover			
+ary.nano.ColorNanoP 1.1	mover			
+bts.mega.Gnarly 1.4	mover			
+exauge.Leopard 1.1.019	mover			
+hamilton.Hamilton 1.0	mover			
+jk.nano.Machete 2.0	mover			
+lrem.micro.FalseProphet Alpha	mover			
+mb.Monte 0.1.0	mover			
+suzushin7.nano.Galaxy03 1.01	mover			
+rampancy.Durandal 2.2d	mover	-8.62	pool	90.2

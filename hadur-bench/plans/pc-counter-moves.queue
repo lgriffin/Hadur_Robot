@@ -1,0 +1,99 @@
+# pc-counter-moves (BENCH-653): five counter-movements of our own surf, each a different answer to why a learning gun hits us, and one pair, as a matrix on the 129 robots that clearly lose to the removal of the ported code, in two stages on one card. Which arm wins is picked per robot; only stage 2 counts.
+# Arms (plans/pc-counter-moves-s1.arms): c master 3.27.3, aa its A/A copy, and one arm a design or pair, each laid on every robot of the card: ks Sidestep `mov.goto=1` (go-to surfing from the first wave: many end points, COUNTER-1), kx Shuffle `mov.mix=0.3` (a per-wave preference field on every danger: near-ties fall differently each wave, COUNTER-3), kg Gearbox `mov.gear=4` (a second cruise speed the three-option surf may take, COUNTER-4), kf Flutter `mov.flutter=1` (a speed band the surf's predictions know, COUNTER-5), kv the visit view `mov.visit=0.5` (VISIT-1), kz Gearbox with the visit view `mov.gear=4,mov.visit=0.5`. Lines are written by tools/sweep_cfg.py and merge key by key over each robot's shipped line. The same cells are in plans/matrix/counter-moves.json for the matrix read.
+# Robots (panel-removal-sweep.txt): the 129 robots of pc-removal-sweep (BENCH-650), so its stage-1 screen of eight surf settings and this one read the same robots.
+# Not run, with the reason: Matador `mov.near=0.5` (COUNTER-2, the go-to surf's price on travel): on the cloud it raised the enemy's hit rate on us by 2.3 to 5.5 points on each of four learners, as `mov.cruise=0.6` did (BENCH-650's header); Sidestep with Shuffle (+0.5 to +2.1 points on the same four); Shuffle with the visit view (+0.3 against the control and +0.6 against its copy, over both in 7 of 8 battles, where each alone read level or better); Shuffle at 0.6 (not screened; at 0.3 it moves nothing on three of the four).
+# Stage 1 (filter, credits nothing): all 129 robots, 8 arms (c, aa and the six), 3 seeds from 4992000: 129 x 8 x 3 = 3,096 battles. It is read twice. As a matrix (tools/matrix.py read): each cell against master and against the copy with a 90% low end, then contrasts by design and by pair; a design whose cell sits under zero against both is closed as a class lever whatever stage 2 finds for single robots. And per robot, by BENCH-650's selection rule, fixed here (tools/sweep_select.py): the best arm (largest mean lead over c on the 3 paired seeds) goes to stage 2 when that mean reaches the bar and the arm leads on at least 2 of the 3 seeds, and all 3 pairs of the arm, c and aa finished. The bar is set by the controls: the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 60 leads are kept. By simulation, a robot with no real effect passes with the best of six arms 24% of the time at 1.5 standard deviations (45% at 1.0, 10% at 2.0): about 31 of the 129 pick themselves by chance, so most of stage 2 is chance picks, which is what its 24 fresh seeds against two controls sort out. The bar and the ranking of every robot and arm go into the results PR.
+# Stage 2 (the only stage that counts): each arm on the robots it won, 24 fresh seeds from 4993000, three arms a run (c, aa, the arm): at most 60 x 3 x 24 = 4,320 battles. Bank rule: a design holds on a robot when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 80 and the opponent's skipped turns per 1,000 not risen with it (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot into the results PR. False holders to expect: a robot with no real gain passes one control 2.5% of the time and must pass both, so about 0.4 of the 31 chance picks (two runs in five) and a few more if real gains are small: a holder with a low end under about 0.3 is the likeliest to be one.
+# Size: 248 live-match + 3,096 + up to 4,320 = up to 7,664 battles; at the rates pc-removal-sweep's header gives, allow about 3 h 15, cap 6 h by the stall and fail rules.
+# Why it could win (the PC card rule of 2026-11-03; ledger C7, C8): every single setting of the surf has read level, so these are whole changes of how the surf moves, one for each open reason a learner hits us (end points too coarse, the pick too readable, the speed too readable, our own crossings too regular), crossed so a pair can be read. Cloud lead, enemy hit rate on us in points against the mean of the control and its copy, four learners (Shadow, Grande, Tomcat, Mirage): 2 seeds (Sidestep one), against the control / against its copy, which itself reads 0.3 under the control: visit view -0.55 / -0.24 (under both in 6 of 8 battles), Shuffle -0.29 / +0.03 (Shadow alone -0.77 / -0.47), Gearbox -0.25 / +0.06, Gearbox with the visit view -0.20 / +0.12, Flutter +0.20 / +0.52, Sidestep +0.52 / +0.78. Share against the control: none ahead (the pair -0.1, Gearbox -0.3, Shuffle -1.4, visit view -2.8, Flutter -5.8, Sidestep -8.2; the copy -0.6). So no arm is a lead on these four, the hardest guns of the panel; four read level, and Sidestep and Flutter are long shots carried so the matrix opens or closes them on 129 robots. Odds: low per robot and low for a class lever; the card finds out which design pays on which robot and gives a robot a line only on a two-sided stage-2 read. Not credited anywhere.
+# Skip limit: as pc-removal-sweep: 80 over 100 battles on c and aa (stage 1) and 80 over 24 on the arm (stage 2), and the read prints each arm's skips a battle beside 80 (PASS or OVER). Gearbox rates two more options a tick, so its arm's skips are the ones to look at first.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of every stage-2 run has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, the skip limits above or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master with COUNTER-1 to COUNTER-5 and VISIT-1):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-counter-moves --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-counter-moves
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_FLUTTER" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_VISIT" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && for kv in ks:mov.goto=1 kx:mov.mix=0.3 kg:mov.gear=4 kf:mov.flutter=1 kv:mov.visit=0.5 kz:mov.gear=4,mov.visit=0.5; do t=$(echo $kv | cut -d: -f1); k=$(echo $kv | cut -d: -f2); python3 tools/sweep_cfg.py panel-removal-sweep.txt "$k" ${W}/cfg-$t.txt && CONFIG=${W}/cfg-$t.txt CONFIG_SUFFIX=$t bash ./build-ablation.sh cfglist > ${W}/build-$t.log 2>&1 && ! grep -q "would be dropped" ${W}/build-$t.log && test -f bisect/hadur117.Hadur_${V}$t.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-sweep.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24390 --arms plans/livematch.arms --out ${W}-livematch --label pc-counter-moves-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-counter-moves-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-removal-sweep.txt --seeds 3 --seed-base 4992000 --arms plans/pc-counter-moves-s1.arms --out ${W}-screen --label pc-counter-moves-screen --shuffle-jobs
+  after: livematch
+  watch: field=129
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms ks,kx,kg,kf,kv,kz --control c --copy aa --seeds 3 --min-bar 1.0 --sd-mult 1.5 --min-wins 2 --max 60 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-counter-moves-stage1.tsv && (python3 tools/matrix.py read ${W}-screen/arms.tsv --factors plans/matrix/counter-moves.json --max-skips 80 > ${OUT}/pc-counter-moves-matrix.txt 2>&1 || true)
+  after: screen
+
+scan-ks | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-ks.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-ks.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-ks.arms --out ${W}-scan-ks --label pc-counter-moves-ks --shuffle-jobs; fi
+  after: select
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms ks
+  stop: stall 30m
+
+scan-kx | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-kx.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-kx.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-kx.arms --out ${W}-scan-kx --label pc-counter-moves-kx --shuffle-jobs; fi
+  after: scan-ks
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms kx
+  stop: stall 30m
+
+scan-kg | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-kg.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-kg.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-kg.arms --out ${W}-scan-kg --label pc-counter-moves-kg --shuffle-jobs; fi
+  after: scan-kx
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms kg
+  stop: stall 30m
+
+scan-kf | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-kf.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-kf.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-kf.arms --out ${W}-scan-kf --label pc-counter-moves-kf --shuffle-jobs; fi
+  after: scan-kg
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms kf
+  stop: stall 30m
+
+scan-kv | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-kv.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-kv.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-kv.arms --out ${W}-scan-kv --label pc-counter-moves-kv --shuffle-jobs; fi
+  after: scan-kf
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms kv
+  stop: stall 30m
+
+scan-kz | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-kz.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-kz.txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-kz.arms --out ${W}-scan-kz --label pc-counter-moves-kz --shuffle-jobs; fi
+  after: scan-kv
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms kz
+  stop: stall 30m
+
+read | for t in ks kx kg kf kv kz; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in ks kx kg kf kv kz; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-counter-moves-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-counter-moves-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 80: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 80 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-counter-moves-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 80 --out ${OUT}/pc-counter-moves-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-counter-moves-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-counter-moves-hold-$t.md ${OUT}/pc-counter-moves-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-counter-moves-per-robot-$t.md --out-tsv ${OUT}/pc-counter-moves-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-counter-moves-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-counter-moves-stage1-rounds.tsv.gz
+  after: scan-kz
+
+pr | bash tools/open_results_pr.sh claude/pc-counter-moves-results "Five counter-movements and their pairs on the 129 robots that lose most to the removal: stage-1 matrix and stage-2 reads v master and its A/A copy" ${OUT}/pc-counter-moves-livematch.md ${OUT}/pc-counter-moves-stage1.tsv ${OUT}/pc-counter-moves-matrix.txt $(ls ${OUT}/pc-counter-moves-hold-*.md ${OUT}/pc-counter-moves-multiarm-*.md ${OUT}/pc-counter-moves-per-robot-*.md ${OUT}/pc-counter-moves-per-robot-*.tsv ${OUT}/pc-counter-moves-skips-*.txt ${OUT}/pc-counter-moves-host-*.md ${OUT}/pc-counter-moves-arms-*.tsv.gz) ${OUT}/pc-counter-moves-stage1-arms.tsv.gz ${OUT}/pc-counter-moves-stage1-rounds.tsv.gz
+  after: read

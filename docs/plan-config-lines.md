@@ -155,6 +155,13 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.kernel` | 0.25 to 4 | multiplies the danger kernel's width in every view (1, off) | none |
 | Movement | `mov.view-k` | 0.25 to 4 | multiplies the neighbour count of every danger view that averages more than one (1, off) | none |
 | Movement | `mov.waves` | 1 to 3 | how many waves the surf looks ahead at full computation (2, off) | none |
+| Movement | `mov.visit` | 0 to 1 | the share of the views' score (under the aim members) read from our own crossings of every enemy wave, filed by our situation as the main gun files a target; it joins once it holds 150 crossings (VISIT-1; 0, off) | none |
+| Movement | `mov.visit-shots` | 0 or 1 | with `mov.visit`, 1 files only the waves that carried a bullet, the ablation of VISIT-2 (0, every wave) | none |
+| Movement | `mov.goto` | 0 or 1 | 1 surfs every wave by stop points along both orbits from the first wave on, not only after MOVE-2's step (COUNTER-1, Sidestep; 0, off) | none |
+| Movement | `mov.near` | -0.9 to 3 | the go-to surf's price on travel: a candidate's danger times 1 plus this times its distance as a share of the farthest candidate's, so above 0 the nearer end wins a near-tie and below 0 the farther (COUNTER-2, Matador; 0, off; needs go-to surfing) | none |
+| Movement | `mov.mix` | 0 to 0.9 | the size of a per-wave preference field multiplied into every option's danger, so near-ties fall differently from wave to wave (COUNTER-3, Shuffle; 0, off) | none |
+| Movement | `mov.gear` | 1 to 7.5 | a second cruise speed, in px a tick, the three-option surf also rates both orbits at and takes when clearly cheaper (COUNTER-4, Gearbox; off) | none |
+| Movement | `mov.flutter` | 0 to 2 | the width, in px a tick, of a band under the cruise speed our speed cap is drawn in each tick, the same draw in the surf's predictions as in the drive (COUNTER-5, Flutter; 0, off; three-option surf and no-wave orbit) | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
