@@ -2490,6 +2490,7 @@ public final class DuelController {
         surfMover.setPathSearch(c.get(Knob.MOV_SEARCH, 0) >= 1, (int) c.get(Knob.MOV_SEARCH_SEG, 8),
             (int) c.get(Knob.MOV_SEARCH_DEPTH, 3), c.get(Knob.MOV_SEARCH_MARGIN, 0.08),
             (int) c.get(Knob.MOV_SEARCH_WAVES, 3), c.get(Knob.MOV_SEARCH, 0) >= 2);
+        surfMover.setStartPrior((int) c.get(Knob.MOV_START_PRIOR, 0));
         if (c.has(Knob.MOV_PLAN_PAD)) surfMover.setPlanPad(c.get(Knob.MOV_PLAN_PAD, 0.0));
         if (c.has(Knob.MOV_RAIL)) surfMover.setRail(c.get(Knob.MOV_RAIL, 0.0));
         if (c.has(Knob.MOV_WALL_VIEW)) moveController.addWallView(c.get(Knob.MOV_WALL_VIEW, 0.0));

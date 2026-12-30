@@ -166,6 +166,8 @@ public enum Knob {
     MOV_SEARCH_MARGIN("mov.search-margin", 0.0, 0.5, false),
     /** SEARCH-1: how many waves the search prices at once (3 when not set). */
     MOV_SEARCH_WAVES("mov.search-waves", 1, 4, true),
+    /** START-1: a fixed starting belief about the bullet angle replaces the views' score at 300 px and over, fading out over this many rounds (0 when not set: off). */
+    MOV_START_PRIOR("mov.start-prior", 0, 20, true),
     /** MOVE-100: the surf prices the wall band (inside 30 px) down by this share while the enemy is at the target distance or further (0 when not set: off). */
     MOV_RAIL("mov.rail", 0.0, 0.9, false),
     /** MOVE-108: the surf divides each wave's danger by the share of the in-field escape range we keep at the end point, to this power (0 when not set: off; 2 is the strong learners' own price). */

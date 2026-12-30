@@ -583,6 +583,16 @@ public class SurfMover {
     private boolean searchThree;
     private PathSearch search;
     private PathSearch.Drive searchLast;
+    private int startPriorRounds;
+
+    /**
+     * START-1: sets how many rounds the fixed starting belief fades over; 0 turns it off.
+     *
+     * @param rounds the rounds
+     */
+    public void setStartPrior(int rounds) {
+        startPriorRounds = rounds;
+    }
 
     /**
      * SEARCH-1: switches the path search on with its shape.
@@ -1111,6 +1121,16 @@ public class SurfMover {
             ? moveCtrl.dangerBlend().mass(surfWave, intersection) * (1 - shadowed)
             : moveCtrl.getDangerScore(surfWave, intersection, surfWaveIndex, parts);
         if (moveCtrl.dangerBlend() != null) hitRate = 0;
+        // START-1: before the views have learned, the fixed starting belief carries the score at long range.
+        if (startPriorRounds > 0 && intersection != null && surfWave.targetDistance >= StartPrior.MIN_DISTANCE) {
+            double pw = StartPrior.weight(surfWave.fireRound, startPriorRounds);
+            if (pw > 0) {
+                double c = surfWave.guessFactor(intersection.angle);
+                double half = intersection.bandwidth / surfWave.maxEscapeAngle();
+                double prior = StartPrior.mass(surfWave.targetDistance, c - half, c + half) * (1 - shadowed);
+                viewScore = (1 - pw) * viewScore + pw * prior;
+            }
+        }
         // DODGE-2: against a gun that fires one simple aim, the danger is whether that aim's
         // bullet crosses us here; the views only break ties between the options it misses, and
         // a floor keeps the distancing and escape terms in play among the safe ones (with a
