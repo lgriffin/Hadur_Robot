@@ -152,8 +152,8 @@ The ledger rows of 30 Dec under C6 and C7 carry the numbers with their errors.
 | Pack, earned (`gun.colony=1`) | +0.38 / +0.37 | +0.43 / +0.20 | +0.3 / +3.9 |
 | Pack, forced (`gun.colony=2`) | -0.47 / -0.48 | +0.55 / +0.32 | -5.3 / -1.8 |
 | Pack, earned, no breeding (bench only) | +0.49 / +0.48 | +0.29 / +0.06 | -1.5 / +2.0 |
-| Watch, earned (`mov.colony=0.5`) | +0.31 / +0.30 | -0.02 / -0.25 | +0.3 / +3.9 |
-| Watch, held at a half (two runs) | +0.62 / +0.61 and -0.02 / -0.03 | +0.36 / +0.13 and -0.04 / -0.27 | -2.3 / +1.3 and -2.0 / +1.5 |
+| Watch, earned (`mov.colony=0.5`), two runs | +0.31 / +0.30 and +0.30 / +0.29 | -0.02 / -0.25 and +0.19 / -0.04 | +0.3 / +3.9 and -2.0 / +1.5 |
+| Watch, held at a half, three runs | +0.62 / +0.61, -0.02 / -0.03 and -0.34 / -0.35 | +0.36 / +0.13, -0.04 / -0.27 and +0.06 / -0.17 | -2.3 / +1.3, -2.0 / +1.5 and +0.3 / +3.9 |
 | Watch, held at 1 | +0.53 / +0.52 | +0.85 / +0.62 | -3.9 / -0.4 |
 | The copy v master | +0.01 | +0.23 | -3.6 |
 
@@ -166,21 +166,22 @@ What it says:
   14.8 v 14.3), it took 27 and 33%.
 - **Breeding's own part does not show** on ten pairs: the pack with breeding off reads the same.
 - **The watch has not cut hits.** Earned, and held at a half of the price, it reads level with master and
-  its copy. Held at 1, as the whole of the views' score, it costs 0.6 to 0.9 hits per 100 (over the control in
-  8 of 10 battles). A first build, which paid and taught the cells on the lines we see alone, read level too.
-- **The watch's danger does tell the bullets that hit from the rest.** Over 20 battles
-  (the earned run and one held-at-a-half run), bullets it called dangerous were on the range we crossed at
-  12.2% of the time (1,541 of 12,648) and bullets it called safe 7.1% (981 of 13,898): the same way round in
-  17 of the 20 battles and in all 12 on Shadow, Grande and Tomcat. A call is the watch's chance for that range,
-  as believed when the wave was made, over 1.25 times the hit rate's or under 0.8 of it; on the range counts a
-  hit, and a bullet one of ours met whose line lay there. The ledger's statement on the shipped picture (C7)
-  is that its danger for the path we took does not tell them apart; the two were not measured in the same
-  battles.
-- **Reading, not a result:** the watch knows when we are in trouble and steering by it does not get us out.
-  Its distribution is sharp where we have few places to go, and no choice of crossing changes that. The state
-  we are in when they fire might (section 9, the first item). It may also be no more than the range effect the
-  ledger already has (C7, the 30 Dec pre-fire row: 28.8% hits under 200 px against 9 to 12% beyond): a short
-  flight leaves few crossings open. The log line counts the calls apart by range to tell.
+  its copy in every run. Held at 1, as the whole of the views' score, it costs 0.6 to 0.9 hits per 100 (over
+  the control in 8 of 10 battles). A first build, which paid and taught the cells on the lines we see alone,
+  read level too.
+- **Its danger does tell which bullets are on course, as the visit view's did.** In the last run (20
+  battles), of the bullets that hit or missed us, those the watch called dangerous hit 10.5% of the time
+  (1,043 of 9,964) and those it called safe 6.5% (832 of 12,765). A call is the watch's chance for the range
+  we crossed at, as believed when the wave was made, over 1.25 times the hit rate's or under 0.8 of it. It is
+  not range: 96% of the called bullets were fired from 350 px or more, and there alone the gap is the same
+  (10.3% v 6.4%). By robot it is clear on Shadow, Grande and Tomcat (all 12 battles), weak on PinkPanther and
+  absent on NeuralPremier (6.7% v 9.6%, on few calls). This is the battle form of what the ledger already has
+  from the visit view's offline read (C7: density at the crossing flown v on-course, AUC 0.58 to 0.60), with
+  the beliefs fixed at the wave's making and the misses counted. It is a confirmation, not a new cause.
+- **And the conclusion is the visit view's too:** the density at our crossing tells which bullets are on
+  course, and a price on it does not take us out of their way. A reading, not a result: the distribution is
+  sharp where we have few places to go, and no choice of crossing changes that. The state we are in when
+  their gun fires might (section 9, the first item).
 
 ## 8. Cost
 
@@ -196,7 +197,7 @@ arm over 80 a battle.
    about 1,750 enemy shots at about 8% split four ways gives each a hit rate known to plus or minus 1.3
    points. They need a dense judge: the watch's chance of a hit at the crossing each temperament made, summed
    over its waves. That is only as good as the watch's evidence (section 6), and the first read gives it some
-   (section 7): bullets the watch called dangerous hit about twice as often as those it called safe. The read
+   (section 7): bullets the watch called dangerous hit 10.5% of the time and those it called safe 6.5%. The read
    also says what the temperaments should be about: not where we cross a wave, which the watch's danger did
    not improve, but the state we are in when their gun fires (speed, wall room, how many crossings are still
    open to us).
