@@ -963,8 +963,9 @@ public final class DuelController {
         }
         // POW-37: where a config line sets pow.lift, a planned power of 0.5 to 2.0 is raised, unless this robot has a power line
         // of its own, the race, a bait or rhythm plan or a ram plan chose the shot, or the energy lead is at risk.
-        if (powerLift > 0 && duelLike() && !raceOn && !baitOn && !ram1 && Double.isNaN(powerCap) && Double.isNaN(hardPower)
-                && powerBand == null && Double.isNaN(leadSlope) && rhythmTiny <= 0 && idleLine <= 0) {
+        // Non-short-circuit '&' so the gate is one branch; every operand is a plain field read.
+        if ((powerLift > 0) & duelLike() & !raceOn & !baitOn & !ram1 & Double.isNaN(powerCap) & Double.isNaN(hardPower)
+                & (powerBand == null) & Double.isNaN(leadSlope) & (rhythmTiny <= 0) & (idleLine <= 0)) {
             bulletPower = PowerPolicy.lifted(bulletPower, powerLift, in.energy(), e.energy(), killPower);
         }
         double payable = PowerPolicy.payable(bulletPower, in.energy());
