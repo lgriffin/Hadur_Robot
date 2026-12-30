@@ -723,4 +723,33 @@ class DangerCrowdTest {
         young.record(0, 100, 100, 4);
         assertEquals(1.0, young.raw(0, 0, 0)[CrowdInputs.RAW_SPAN], 0.0, "no more than the round holds");
     }
+
+    @Test
+    @Tag("CROWD-11")
+    @DisplayName("a plan's factor: nearer the enemy costs more, our room cut by a wall costs more (squared), the enemy's cut costs less")
+    void planFactor() {
+        java.awt.geom.Point2D.Double enemy = new java.awt.geom.Point2D.Double(400, 300);
+        java.awt.geom.Point2D.Double start = new java.awt.geom.Point2D.Double(400, 500);
+        // Open field either end, the same distance: e alone.
+        assertEquals(Math.E, PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 100), enemy, 14, FIELD), 1e-3);
+        assertEquals(1.0, PlanFactor.room(enemy, start, 14, FIELD), 1e-3);
+        // Ending nearer costs more, further less.
+        assertTrue(PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 400), enemy, 14, FIELD) > Math.E);
+        assertTrue(PlanFactor.factor(start, new java.awt.geom.Point2D.Double(400, 560), enemy, 14, FIELD) < Math.E);
+        // Ending in a corner: our room is cut, and the price rises by more than the distance gained takes off.
+        java.awt.geom.Point2D.Double corner = new java.awt.geom.Point2D.Double(30, 570);
+        double ours = PlanFactor.room(enemy, corner, 14, FIELD);
+        assertTrue(ours < 0.8 && ours >= 0.03, "the corner leaves us a part of the room: " + ours);
+        assertEquals(Math.exp(200 / corner.distance(enemy)) * PlanFactor.room(corner, enemy, 14, FIELD) / (ours * ours),
+            PlanFactor.factor(start, corner, enemy, 14, FIELD), 1e-12);
+        // An enemy in a corner has less room, which takes the price down.
+        java.awt.geom.Point2D.Double cornered = new java.awt.geom.Point2D.Double(30, 30);
+        java.awt.geom.Point2D.Double mid = new java.awt.geom.Point2D.Double(300, 300);
+        assertTrue(PlanFactor.room(mid, cornered, 14, FIELD) < 1.0);
+        assertTrue(PlanFactor.factor(mid, mid, cornered, 14, FIELD) < Math.E);
+        // On top of the enemy, and a slow bullet: guarded.
+        assertTrue(PlanFactor.factor(start, enemy, enemy, 8.0, FIELD) > 0);
+        assertEquals(1.0, PlanFactor.room(enemy, enemy, 14, FIELD), 0.0);
+        assertEquals(0.01, PlanFactor.FLOOR, 0.0);
+    }
 }

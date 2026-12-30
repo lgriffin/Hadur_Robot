@@ -160,6 +160,16 @@ public class SurfMover {
     private double planPad;
     /** MOVE-100: how much cheaper the wall band prices a path while the enemy is at the target distance or further; 0 is off. */
     private double rail;
+    /** CROWD-11: whether a plan is priced whole: its waves' shares of the picture, on a floor, times one factor for its place. */
+    private boolean whole;
+    /** CROWD-11: where the enemy is this tick. */
+    private Point2D.Double wholeEnemy;
+
+    /** CROWD-11: turns the whole-plan price on or off. It reads the danger crowd's picture, so it needs the crowd on. */
+    public void setWhole(boolean on) {
+        this.whole = on;
+    }
+
     /** MOVE-108: the power of the escape-range share dividing a wave's danger (0 is off). */
     private double escapeMul;
     /** MOVE-100: the multiplier on the stop option's danger; 1 is off. */
@@ -630,6 +640,7 @@ public class SurfMover {
     public void move(BotOrders.Builder orders, RobotState myState,
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
+        wholeEnemy = enemyLocation;
         // COUNTER-4: the gear is chosen afresh by the three-option surf; every other surf runs at full speed.
         cruiseSpeed = Rules.MAX_VELOCITY;
         // COUNTER-5: only the three-option surf predicts with the band.
@@ -994,6 +1005,8 @@ public class SurfMover {
                        RobotState startState, SurfOption option,
                        boolean prevClockwise, int surfWaveIndex,
                        int numWaves, double cutoff, RobotStateLog predictedLog) {
+        // CROWD-11: a whole plan's price is not its waves' sum, so no option is cut off on a part of it.
+        if (wholeOn(moveCtrl)) cutoff = Double.POSITIVE_INFINITY;
         // MOVE-8: nothing planned on this wave unless the leg below scores it.
         lastChain = List.of();
         Wave surfWave = moveCtrl.findSurfableWave(surfWaveIndex, myState);
@@ -1095,6 +1108,11 @@ public class SurfMover {
             nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
         }
         lastChain = chain(own, nextChain);
+        // CROWD-11: the whole plan, on its floor, times the factor for where its first leg ends.
+        if (surfWaveIndex == 0 && wholeOn(moveCtrl)) {
+            danger = (PlanFactor.FLOOR + danger) * PlanFactor.factor(myState.location, passedState.location,
+                wholeEnemy, surfWave.bulletSpeed(), battleField);
+        }
         return danger;
     }
 
@@ -1150,6 +1168,12 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
+        if (wholeOn(moveCtrl)) {
+            // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
+            double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
+                - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
+            return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
+        }
         // MOVE-97: the reversal-timed gun's aim costs more where this option meets the wave. It only
         // ranks the options, so it is applied after the published leg, which the gun reads as a hit chance.
         double revWeight = reversalPrior();
@@ -1639,6 +1663,11 @@ public class SurfMover {
         }
         lastChain = chain(own, nextChain);
         return danger;
+    }
+
+    /** CROWD-11: whether plans are priced whole this tick. */
+    private boolean wholeOn(MoveController moveCtrl) {
+        return whole && wholeEnemy != null && moveCtrl.crowdBullets() >= 0;
     }
 
     /** One tick of {@code candidate}'s drive from {@code state}. */

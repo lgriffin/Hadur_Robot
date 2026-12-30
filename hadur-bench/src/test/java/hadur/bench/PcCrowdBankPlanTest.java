@@ -62,6 +62,7 @@ class PcCrowdBankPlanTest {
         for (String after : List.of("prep", "livematch", "screen", "logs", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
 
         // The read: count rule, pooled, crossed and per robot.
+        assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-screen ${W}-logs && "), "no read of a run with a faulted battle");
         assertTrue(queue.contains("-v want=774") && queue.contains("if (n[a] < 2) exit 1"), "2 of 3 battles in each of the 6 x 129 cells");
         assertTrue(queue.contains("multiarm.py ${W}-screen/arms.tsv --require-aa"), "each arm against master and the copy, pooled");
         assertTrue(queue.contains("matrix.py read ${W}-screen/arms.tsv --factors plans/matrix/crowd-bank.json --max-skips 80"), "the two halves crossed");
