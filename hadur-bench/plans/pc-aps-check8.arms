@@ -1,0 +1,5 @@
+# pc-aps-check8 (BENCH-648): c and aa are the 1v1 robot live on the rumble (v3.27.3, built from its tag under two names, so their version strings read 3.27.3aa and 3.27.3bb),
+# m is master as the next release would ship it, with the ported reference package removed. m keeps the bare version string 3.27.3: the prep checks the jars apart by their contents.
+c | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+aa | hadur117.Hadur 3.27.3bb | bisect/hadur117.Hadur_3.27.3bb.jar
+m | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
