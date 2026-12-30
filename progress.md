@@ -1,6 +1,6 @@
 # Queue pc-yield-close: progress
 
-Updated 2026-12-30 00:32:47 PC time (00:32 UTC), runner pid 56560.
+Updated 2026-12-30 00:47:58 PC time (00:47 UTC), runner pid 56560.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -36,24 +36,24 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**1467 of 2416 battles** (61%), 0 failed. Running 30 min, 2982 battles/h, about 19 min left (ends ~00:51 PC time). Last battle -0 min ago.
-Skipped turns a battle: 21.6 overall, first 100 21.4, last 100 20.4; engine disables 146.
+**2226 of 2416 battles** (92%), 0 failed. Running 45 min, 2940 battles/h, about 4 min left (ends ~00:51 PC time). Last battle 0 min ago.
+Skipped turns a battle: 22.5 overall, first 100 21.4, last 100 22.4; engine disables 246.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 733 | 0 | 96.64 | - | - | - | 21.7 |
-| ln | 734 | 0 | 96.50 | -0.14 (151 robots) | ±0.26 | -0.54 .. +0.25 | 21.4 |
+| c | 1113 | 0 | 96.63 | - | - | - | 22.1 |
+| ln | 1113 | 0 | 96.41 | -0.22 (151 robots) | ±0.30 | -0.67 .. +0.24 | 22.8 |
 
 APS = mean difference over the robots read x 151 panel robots / 151 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1467 |
+| `fails 30` | halt | ok | 0 failed of 2226 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms ln` | halt | ok | 16.8 a battle over the last 24 (first 24: 24.2) |
-| `stall 30m` | halt | ok | last battle -0 min ago |
+| `skips 60 over 24 arms ln` | halt | ok | 16.9 a battle over the last 24 (first 24: 24.2) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 949 battles unrun (about 19 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 190 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
