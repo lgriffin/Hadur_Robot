@@ -3,7 +3,6 @@ package hadur117.core.move;
 import hadur117.core.model.RobotState;
 import hadur117.core.model.Wave;
 import hadur117.core.physics.BattleField;
-import hadur117.core.physics.EscapeRange;
 import hadur117.core.physics.MovementPredictor;
 
 import java.awt.geom.Point2D;
@@ -135,8 +134,6 @@ public final class PathTree {
     private static final double COARSE_WEIGHT = 0.75;
     /** Spots sampled across the reach on the coarse wave. */
     private static final int COARSE_SPOTS = 7;
-    /** The least share of escape range the position factor counts. */
-    private static final double ROOM_FLOOR = 0.03;
     /** Half the robot's width, px. */
     private static final double HALF_BODY = 18.0;
 
@@ -313,22 +310,12 @@ public final class PathTree {
      *     escape range the walls leave it, over the square of the share they leave us
      */
     double positionFactor(Point2D.Double from, Point2D.Double to, double bulletSpeed) {
-        double before = from.distance(enemy);
-        double after = Math.max(1.0, to.distance(enemy));
-        double ours = room(enemy, to, bulletSpeed);
-        double theirs = room(to, enemy, bulletSpeed);
-        return Math.exp(before / after - 1.0) * theirs / (ours * ours);
+        return PlanFactor.factor(from, to, enemy, bulletSpeed, field);
     }
 
-    /**
-     * The share of its open-field escape range the walls leave a target, from 1 in the open down to
-     * {@link #ROOM_FLOOR} against a wall. MOVE-108's share stops at 0.15, which is flat near a wall, where
-     * this factor has to keep rising.
-     */
-    private double room(Point2D.Double source, Point2D.Double target, double bulletSpeed) {
-        double[] reach = EscapeRange.reaches(field.width, field.height, source, target, bulletSpeed);
-        double open = 2.0 * Math.asin(8.0 / Math.max(8.5, bulletSpeed));
-        return Math.max(ROOM_FLOOR, Math.min(1.0, (reach[0] + reach[1]) / open));
+    /** What every path's price stands on: the shared plan floor with the position factor on. */
+    private double floor() {
+        return position ? PlanFactor.FLOOR : FLOOR;
     }
 
     private int heldSide(RobotState s) {
@@ -363,7 +350,7 @@ public final class PathTree {
                 note(waves.get(level), far);
                 total += far;
             }
-            total = (FLOOR + total) * factor;
+            total = (floor() + total) * factor;
             double bar = bestIsPlan ? best * (1.0 - margin) : best;
             if (bestLegs == null || total < bar) {
                 best = total;
@@ -395,7 +382,7 @@ public final class PathTree {
         for (Child kid : kids) {
             note(wave, kid.price);
             double f = level == 0 ? kid.factor : factor;
-            if (bestLegs != null && (FLOOR + cost + kid.price + bound[level]) * f >= best) {
+            if (bestLegs != null && (floor() + cost + kid.price + bound[level]) * f >= best) {
                 pruned++;
                 continue;
             }

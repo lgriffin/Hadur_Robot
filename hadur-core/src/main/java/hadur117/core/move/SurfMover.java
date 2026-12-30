@@ -1288,8 +1288,8 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
-        if (wholeOn(moveCtrl)) {
-            // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
+        if (treeBare || wholeOn(moveCtrl)) {
+            // CROWD-11, TREE-4: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
             double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
                 - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
             return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
