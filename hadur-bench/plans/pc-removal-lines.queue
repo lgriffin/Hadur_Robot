@@ -1,0 +1,46 @@
+# pc-removal-lines (BENCH-649): existing switches laid on robots that used the removed code, confirmed on the cloud on the removal build. One stage, 24 seeds, rows added until the PR opens.
+# Arms (plans/pc-removal-lines.arms): c master 3.27.3 (the build without the removed code), aa its A/A copy, ln = master with the lines of plans/removal-ln-lines.txt and the robots of plans/removal-ln-shield.txt on the shield list.
+# Panel (panel-removal-lines.txt): deo.FlowerBot 1.0 (own shield, `shd.cross=1`; cloud 12 seeds at 512 MB: +11.4 v control, +9.0 v copy) and md.Pasta 1.1 (`mov.rev-prior=8`; cloud 12 seeds at 512 MB: +2.5 v control, +3.3 v copy).
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot into the results PR.
+# Why it could win, and the odds (the PC card rule of 2026-11-03): both lines were read at the live turn time on the cloud, on 12 fresh seeds against both controls, and held with the low end above zero against each; the PC reads them at its own load. Odds: good for the shield line (+9 or more); modest for the reverse prior (about +2 to +3). Cheap card: 2 robots, 144 battles.
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle on each robot beside the limit of 60 (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+#
+# Steps for the PC session (needs master without these lines yet):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-removal-lines --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-removal-lines
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && SHIELD_ADD=plans/removal-ln-shield.txt CONFIG=plans/removal-ln-lines.txt CONFIG_SUFFIX=rl bash ./build-ablation.sh slistadd,cfglist && test -f bisect/hadur117.Hadur_${V}mtrl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-removal-lines.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24370 --arms plans/livematch.arms --out ${W}-livematch --label pc-removal-lines-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-removal-lines-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-removal-lines.txt --seeds 24 --seed-base 4950000 --arms plans/pc-removal-lines.arms --out ${W}-scan --label pc-removal-lines --shuffle-jobs
+  after: livematch
+  watch: field=31
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | N=$(grep -c -v -e '^#' -e '^$' panel-removal-lines.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-removal-lines-arms.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-removal-lines-multiarm.md && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-removal-lines-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-removal-lines-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-removal-lines-host.md || test $? -eq 2) && for a in ln; do python3 tools/per_robot.py ${W}-scan/arms.tsv --arms $a --out ${OUT}/pc-removal-lines-per-robot-$a.md --out-tsv ${OUT}/pc-removal-lines-per-robot-$a.tsv || exit 1; awk -F"\t" -v x=$a 'NR==1 || $1 == "c" || $1 == x' ${W}-scan/arms.tsv > ${W}/arms-$a-vc.tsv || exit 1; awk -F"\t" -v OFS="\t" -v x=$a 'NR==1 || $1 == "aa" || $1 == x {if ($1 == "aa") $1 = "c"; print}' ${W}-scan/arms.tsv > ${W}/arms-$a-vaa.tsv || exit 1; for k in vc vaa; do python3 tools/per_robot.py ${W}/arms-$a-$k.tsv --arms $a --out ${OUT}/pc-removal-lines-per-robot-$a-$k.md --out-tsv ${OUT}/pc-removal-lines-per-robot-$a-$k.tsv || exit 1; done; done
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-removal-lines-results "Existing switches on the removal build: own shield on one robot, reverse prior on another, v master and its A/A copy" ${OUT}/pc-removal-lines-livematch.md ${OUT}/pc-removal-lines-hold.md ${OUT}/pc-removal-lines-multiarm.md ${OUT}/pc-removal-lines-per-robot-ln.md ${OUT}/pc-removal-lines-per-robot-ln-vc.tsv ${OUT}/pc-removal-lines-per-robot-ln-vaa.tsv ${OUT}/pc-removal-lines-arms.tsv.gz ${OUT}/pc-removal-lines-skips.txt ${OUT}/pc-removal-lines-host.md
+  after: read
