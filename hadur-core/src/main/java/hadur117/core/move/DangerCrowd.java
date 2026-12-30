@@ -76,6 +76,11 @@ final class DangerCrowd {
         double ahead;
         double behind;
         double[] dist;
+        /** The whole wave's mass through its shadows, and what it was worked out from. */
+        double whole;
+        double[] wholeDist;
+        List<double[]> wholeShadows;
+        List<double[]> wholePossible;
     }
 
     private final Settings settings;
@@ -415,8 +420,17 @@ final class DangerCrowd {
         double mass = through(w, dist, segments);
         if (!settings.renorm || !(mass > 0)) return mass;
         // The whole wave, from one end of its guess factors to the other, cut at the same shadows.
-        double span = settings.reach ? Math.max(entry(w).ahead, entry(w).behind) : w.maxEscapeAngle();
-        double left = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+        // It changes only with the distribution or the wave's shadows (each replaced whole, never edited), and
+        // a tick prices many intersections of one wave: worked out once for each.
+        Entry e = entry(w);
+        if (e.wholeDist != dist || e.wholeShadows != w.shadows() || e.wholePossible != w.possibleShadows()) {
+            double span = settings.reach ? Math.max(e.ahead, e.behind) : w.maxEscapeAngle();
+            e.whole = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+            e.wholeDist = dist;
+            e.wholeShadows = w.shadows();
+            e.wholePossible = w.possibleShadows();
+        }
+        double left = e.whole;
         return left > 0 ? Math.min(1.0, mass / left) : mass;
     }
 
