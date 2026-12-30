@@ -205,6 +205,8 @@ public final class DuelController {
     private final BattleHitRates theirRates = new BattleHitRates();
     /** MATCH-1: whether this battle's duel reads as won on the guns, as of the last tick driven. */
     private boolean matchWon;
+    /** GUN-64: whether the span gun weighs cover against this opponent, which keeps the shadow term after the match reads as won. */
+    private boolean spanCoverOn;
     /** ADAPT-5: whether the profile records POW-7's hit-rate condition as standing; false for a stranger. */
     private boolean leadVerdict;
     /** POW-7: whether the lead-aware regime was in force at the last scan, so a P record marks each change. */
@@ -1202,7 +1204,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire);
+            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire);
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -2649,6 +2651,8 @@ public final class DuelController {
         // GUN-64: off (0) unless the line sets it; the covering angles come from the same seam as GUN-37's.
         int spanCover = (int) c.get(Knob.GUN_SPAN_COVER, 0.0);
         gunController.setSpanCover(spanCover > 0);
+        // MATCH-2 drops the shadow aim once the guns favour us; the span gun's cover leans on the hit instead.
+        spanCoverOn = spanCover > 0 && gunController.spanOn();
         gunController.setSpanTrade(c.get(Knob.GUN_SPAN_TRADE, 0.0));
         gunController.setSpanKeep(c.get(Knob.GUN_SPAN_KEEP, 0.0));
         if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
