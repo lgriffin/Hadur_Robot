@@ -667,6 +667,7 @@ public class SurfMover {
                 treeMode == 2, 117L);
             tree.setTimedLegs(!treePlain);
             tree.setWide(treeWide);
+            tree.setDriveThrough(driveThrough);
         }
         if (ws.get(0) != lastWaveSurfed) {
             moveCtrl.clearNeighborCache();

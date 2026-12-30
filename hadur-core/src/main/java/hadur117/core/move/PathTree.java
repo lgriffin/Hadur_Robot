@@ -23,7 +23,8 @@ import java.util.function.DoubleUnaryOperator;
  * level the tree tries the leg the last search chose, both full orbits and the brake, and for each orbit
  * one timed leg that is at the cheapest spot the orbit passes when the wave arrives: stopped there, coming
  * up to speed there, or coming back through it. Every leg is run with the engine's own movement rules until
- * its wave has passed and is priced on the states the wave crosses us in. The last wave of three is priced
+ * its wave reaches our centre and is priced, as the surf prices an option, on the states we would be in braking
+ * from the tick the wave first reaches our box. The last wave of three is priced
  * coarsely, as the cheapest spot either orbit could still reach, at a discount. A branch is dropped once its
  * price so far, with what the waves still to come cost at their cheapest in the last search, cannot beat the
  * best path found. Only the first tick of the best path is driven; the search runs again next tick with
@@ -137,6 +138,8 @@ public final class PathTree {
     private static final int COARSE_SPOTS = 7;
     /** The least share of escape range the position factor counts. */
     private static final double ROOM_FLOOR = 0.03;
+    /** The most ticks a crossing is run. */
+    private static final int CROSS_CAP = 14;
     /** Half the robot's width, px. */
     private static final double HALF_BODY = 18.0;
 
@@ -151,6 +154,7 @@ public final class PathTree {
     /** TREE-2: false leaves the timed legs out, so a level holds only the plan's leg, the orbits and the brake. */
     private boolean timedLegs = true;
     private boolean wide;
+    private boolean driveThrough;
 
     /** The legs the last search chose, already moved one tick on, and the waves they were for. */
     private Leg[] planLegs = new Leg[0];
@@ -214,6 +218,15 @@ public final class PathTree {
      */
     public void setWide(boolean on) {
         wide = on;
+    }
+
+    /**
+     * MOVE-92: whether a crossing is priced on the leg's own drive in place of a brake.
+     *
+     * @param on true keeps the drive through the crossing
+     */
+    public void setDriveThrough(boolean on) {
+        driveThrough = on;
     }
 
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
@@ -461,21 +474,16 @@ public final class PathTree {
             c.progress[k + 1] = gone;
             c.states.add(n);
             t = n;
-            if (wave.checkWavePosition(t, true) == Wave.WavePosition.GONE) break;
+            // The leg ends when the wave reaches our centre: the next wave's leg starts there.
+            Wave.WavePosition at = wave.checkWavePosition(t, true);
+            if (at == Wave.WavePosition.BREAKING_CENTER || at == Wave.WavePosition.GONE) break;
         }
         c.heldAfter = side;
         evaluated++;
 
-        List<RobotState> crossing = new ArrayList<>();
-        Point2D.Double passed = gather(wave, trail, crossing, null);
-        passed = gather(wave, c.states, crossing, passed);
-        if (crossing.isEmpty()) {
-            c.passed = t.location;
-            c.price = 0;
-        } else {
-            c.passed = passed != null ? passed : crossing.get(crossing.size() - 1).location;
-            c.price = pricer.crossing(level, crossing, start, c.passed);
-        }
+        c.passed = t.location;
+        List<RobotState> crossing = crossing(wave, c.states, leg, side);
+        c.price = crossing.isEmpty() ? 0 : pricer.crossing(level, crossing, start, c.passed);
         c.factor = level == 0 && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
         return c;
     }
@@ -487,15 +495,45 @@ public final class PathTree {
         return Math.max(LEG_SLACK, Math.min(LEG_CAP, eta + LEG_SLACK));
     }
 
-    private static Point2D.Double gather(Wave wave, List<RobotState> states, List<RobotState> crossing,
-                                         Point2D.Double passed) {
-        for (RobotState t : states) {
-            Wave.WavePosition pos = wave.checkWavePosition(t);
-            if (pos == Wave.WavePosition.MIDAIR || pos == Wave.WavePosition.GONE) continue;
-            crossing.add(t);
-            if (passed == null && pos == Wave.WavePosition.BREAKING_CENTER) passed = t.location;
+    /**
+     * The states a wave is priced on: from the first state of the path so far and this leg that the wave
+     * reaches our box in, braking until the wave is wholly past, as the surf prices its options (a leg is
+     * judged by where it puts us when the wave arrives; standing through the crossing is the least any plan
+     * exposes there). With the drive-through on (MOVE-92) the leg's own drive is kept in place of the brake.
+     */
+    private List<RobotState> crossing(Wave wave, List<RobotState> leg, Leg drive, int side) {
+        List<RobotState> out = new ArrayList<>();
+        RobotState hit = firstReached(wave, trail);
+        int tick = -1;
+        if (hit == null) {
+            for (int i = 0; i < leg.size() && hit == null; i++) {
+                if (reached(wave, leg.get(i))) {
+                    hit = leg.get(i);
+                    tick = i + 1;
+                }
+            }
         }
-        return passed;
+        if (hit == null) return out;
+        RobotState s = hit;
+        for (int k = 0; k < CROSS_CAP; k++) {
+            out.add(s);
+            int order = driveThrough && tick >= 0 ? drive.sideAt(tick + k) : 0;
+            s = predictor.nextLocation(s, order == 0 ? 0.0 : FULL, heading(s, order == 0 ? side : order), false);
+            if (wave.checkWavePosition(s, true) == Wave.WavePosition.GONE) break;
+        }
+        return out;
+    }
+
+    private static RobotState firstReached(Wave wave, List<RobotState> states) {
+        for (RobotState s : states) {
+            if (reached(wave, s)) return s;
+        }
+        return null;
+    }
+
+    /** Whether the wave reaches our box within the tick from a state, or has already. */
+    private static boolean reached(Wave wave, RobotState s) {
+        return wave.checkWavePosition(s, Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT;
     }
 
     /**
