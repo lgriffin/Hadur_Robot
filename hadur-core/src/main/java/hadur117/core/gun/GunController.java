@@ -271,7 +271,7 @@ public class GunController {
     private final Map<String, Opening> heldGun = new HashMap<>();
 
     /**
-     * GUN-60: ratings are each gun's lifetime weighted hits over rated shots (no half-life), the hybrid is a
+     * GUN-60: ratings are each gun's lifetime weighted hits (a bullet that would have hit, not near misses) over rated shots (no half-life), the hybrid is a
      * candidate from the first wave, and the held gun (main to start) changes only when another gun's rating
      * clears the wider of the two margins, so the choice cannot flap and the margin falls as shots build up.
      *
@@ -825,8 +825,8 @@ public class GunController {
         if (best != held) {
             GunStats bs = candidates.get(best);
             double gap = bestRating - lifetimeRating(heldStats);
-            double widest = Math.max(margin(bs.lifetimeHit, bs.lifetimeFired),
-                margin(heldStats.lifetimeHit, heldStats.lifetimeFired));
+            double widest = Math.max(margin(bs.lifetimeHard, bs.lifetimeFired),
+                margin(heldStats.lifetimeHard, heldStats.lifetimeFired));
             if (gap > widest) held = best;
         }
         heldGun.put(key, held);
@@ -834,7 +834,7 @@ public class GunController {
     }
 
     private static double lifetimeRating(GunStats s) {
-        return s.lifetimeFired == 0 ? 0.0 : s.lifetimeHit / s.lifetimeFired;
+        return s.lifetimeFired == 0 ? 0.0 : s.lifetimeHard / s.lifetimeFired;
     }
 
     /**
@@ -1123,6 +1123,7 @@ public class GunController {
         if (stats == null) return;
         double ux = Math.abs(Angles.normalRelativeAngle(angle - hitAngle)) / tolerance;
         stats.record(hitWeight * Math.pow(1.6, -ux));
+        if (ux <= 1.0) stats.lifetimeHard += hitWeight;
     }
 
     /**
@@ -1425,6 +1426,8 @@ public class GunController {
         /** The plain lifetime totals for the battle, what {@link #virtualGunScores} reads. */
         double lifetimeFired = 0.0;
         double lifetimeHit = 0.0;
+        /** GUN-60: the lifetime sum of the weight of each bullet that would have hit (no credit for near misses). */
+        double lifetimeHard = 0.0;
         /** The factor the older shots are scaled by per shot: {@link #DECAY}, or 1 for GUN-10. */
         final double decay;
 
