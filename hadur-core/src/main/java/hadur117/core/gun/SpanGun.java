@@ -125,8 +125,10 @@ public final class SpanGun {
      * @param in the angles from the wave's source that would have hit, or null for none
      */
     public void learn(Wave w, Wave.Intersection in) {
-        if (in == null || in.bandwidth <= 0 || w.targetEnergy <= 0) return;
+        if (w.targetEnergy <= 0) return;
+        // Every real bullet whose wave has passed counts against the hits, with or without a span to learn.
         if (w.firingWave) resolved++;
+        if (in == null || in.bandwidth <= 0) return;
         double a = factor(w, in.angle - in.bandwidth);
         double b = factor(w, in.angle + in.bandwidth);
         double low = Math.max(-EDGE, Math.min(a, b));

@@ -658,6 +658,15 @@ public class Wave implements Cloneable {
     public Wave setTicksSinceBrake(long t) { this.targetTicksSinceBrake = t; return this; }
 
     /**
+     * GUN-62: the size of the target's last change of velocity, negative when its speed fell and positive
+     * otherwise, so a turn-round through zero at the same or a higher speed counts as speeding up.
+     */
+    public double targetSpeedChange;
+
+    /** GUN-62: sets {@link #targetSpeedChange}. */
+    public Wave setSpeedChange(double c) { this.targetSpeedChange = c; return this; }
+
+    /**
      * GUN-62: how far the 160 px wall stick bends the target's own direction of travel, ahead and with
      * the travel turned round, each a share of a quarter turn (0 to 1). {@link #wallFeatures()} gives the
      * same for a square orbit of the source; this is for the heading the target really holds.
@@ -1140,6 +1149,7 @@ public class Wave implements Cloneable {
         w.targetDl40t = targetDl40t;
         w.targetTicksSinceReversal = targetTicksSinceReversal;
         w.targetTicksSinceBrake = targetTicksSinceBrake;
+        w.targetSpeedChange = targetSpeedChange;
         w.targetOrbitChanges40 = targetOrbitChanges40;
         w.targetEnergy = targetEnergy;
         w.sourceEnergy = sourceEnergy;

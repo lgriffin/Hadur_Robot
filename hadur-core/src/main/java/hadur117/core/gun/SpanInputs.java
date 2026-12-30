@@ -47,10 +47,9 @@ final class SpanInputs {
         double[] stick = w.headingSticks();
         double[] out = new double[NAMES.length];
         out[0] = w.bulletPower() / 3.0;
-        // Wave.virtuality() is in eighths of a tick count; a real bullet and a query are 0.
-        out[1] = query || w.firingWave ? 0.0 : w.virtuality() * 8.0 / 5.0;
+        out[1] = query || w.firingWave ? 0.0 : ticksFromRealShot(w) / 5.0;
         out[2] = flight / 100.0;
-        out[3] = Math.max(0.0, 2.0 + w.targetAccel) / 2.0;
+        out[3] = Math.max(0.0, 2.0 + w.targetSpeedChange) / 2.0;
         out[4] = speed / 8.0;
         out[5] = speed > 7.9 ? 1.0 : 0.0;
         out[6] = (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0;
@@ -71,5 +70,16 @@ final class SpanInputs {
         out[21] = !query && hit ? 1.0 : 0.0;
         out[22] = !query && met ? 1.0 : 0.0;
         return out;
+    }
+
+    /**
+     * How far a wave with no bullet sits from a real shot, in ticks: the whole ticks until the gun is cool
+     * (the next shot) or one more than the ticks since the last shot, whichever is nearer. With no shot yet
+     * this round the count runs from the round's start.
+     */
+    private static double ticksFromRealShot(Wave w) {
+        long untilCool = (long) (Math.max(0.0, w.gunHeat) / 0.1);
+        long sinceShot = w.fireTime - Math.max(0L, w.lastBulletFiredTime);
+        return Math.min(untilCool, 1 + sinceShot);
     }
 }

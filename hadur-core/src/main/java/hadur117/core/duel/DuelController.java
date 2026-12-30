@@ -297,7 +297,8 @@ public final class DuelController {
      */
     private long enemyTicksSinceReversal;
     /** GUN-62: scans since the enemy last slowed down, put on the gun's waves. */
-    private long enemyTicksSinceBrake;
+    private long enemyTicksSinceVelocityRose;
+    private long enemyTicksSinceVelocityFell;
     /** MOVE-97: our own scans since our velocity's sign last flipped, put on the enemy's waves. */
     private long myTicksSinceReversal;
     /** MOVE-97: whether we have moved yet this round, so the first way we drive is not counted as a reversal. */
@@ -631,7 +632,8 @@ public final class DuelController {
         enemyVelocitySign = 1;
         myVelocitySign = 1;
         enemyTicksSinceReversal = 0;
-        enemyTicksSinceBrake = 0;
+        enemyTicksSinceVelocityRose = 0;
+        enemyTicksSinceVelocityFell = 0;
         myTicksSinceReversal = 0;
         myMoved = false;
         enemyOrbitHistory.clear();
@@ -789,8 +791,14 @@ public final class DuelController {
         double myAccel = DiaUtils.accel(myVel, prevMyVelocity);
 
         // GUN-62: scans since the enemy last slowed down.
-        if (enemyAccel < 0) enemyTicksSinceBrake = 0;
-        else enemyTicksSinceBrake++;
+        // Against the way it now drives: a velocity that fell while it drives forward, or rose while it backs.
+        if (enemyVel > prevEnemyVelocity) enemyTicksSinceVelocityRose = 0;
+        else enemyTicksSinceVelocityRose++;
+        if (enemyVel < prevEnemyVelocity) enemyTicksSinceVelocityFell = 0;
+        else enemyTicksSinceVelocityFell++;
+        long enemyTicksSinceBrake = enemyVelocitySign < 0 ? enemyTicksSinceVelocityRose : enemyTicksSinceVelocityFell;
+        double enemySpeedChange = Math.abs(enemyVel - prevEnemyVelocity);
+        if (Math.abs(enemyVel) < Math.abs(prevEnemyVelocity)) enemySpeedChange = -enemySpeedChange;
 
         // Counted in scans, which in a duel with a working lock are ticks.
         if (Math.abs(enemyVel - prevEnemyVelocity) > 0.5) enemyVchangeTime = 0;
@@ -996,6 +1004,7 @@ public final class DuelController {
             .setDistanceLast40Ticks(eDl40)
             .setTicksSinceReversal(enemyTicksSinceReversal)
             .setTicksSinceBrake(enemyTicksSinceBrake)
+            .setSpeedChange(enemySpeedChange)
             .setOrbitChanges40(enemyOrbitChanges40)
             .setTargetEnergy(e.energy())
             .setSourceEnergy(in.energy())
