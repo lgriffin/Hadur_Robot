@@ -1,5 +1,6 @@
 package hadur117.core.move;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,8 +18,8 @@ import java.util.Map;
 public final class DangerPosterior {
 
     /** Guess-factor range kept: wall-limited shots stay inside it. */
-    static final double LO = -1.3, HI = 1.5;
-    static final int BINS = 48;
+    static final double LO = -1.7, HI = 1.7;
+    static final int BINS = 68;
     static final double BIN = (HI - LO) / BINS;
     /** Counts of the global density a cell starts with. */
     static final double PRIOR = 3.0;
@@ -33,7 +34,7 @@ public final class DangerPosterior {
     /** @param decay per-wave fade of every count, 1 keeps all */
     public DangerPosterior(double decay) {
         this.decay = decay;
-        java.util.Arrays.fill(global, 2.0 / BINS);
+        Arrays.fill(global, 2.0 / BINS);
     }
 
     /** The cell of a fire situation: lateral side times three distance bands. */
@@ -89,9 +90,12 @@ public final class DangerPosterior {
             for (int i = 0; i < BINS; i++) add[i] /= total;
         }
         double[] c = cells.computeIfAbsent(cell(lateralSpeed, distance), k -> new double[BINS]);
+        for (double[] other : cells.values()) {
+            for (int i = 0; i < BINS; i++) other[i] *= decay;
+        }
         for (int i = 0; i < BINS; i++) {
             global[i] = global[i] * decay + add[i];
-            c[i] = c[i] * decay + add[i];
+            c[i] += add[i];
         }
         waves++;
     }
