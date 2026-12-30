@@ -66,6 +66,18 @@ def pick(cells, arms, control, copy, seeds, min_bar, sd_mult, min_wins, cap):
     return b, picks[:cap], table, copy_means
 
 
+def left_out(table, b, min_wins, picked):
+    """The robots whose best arm met the bar and the seed count but fell to the --max cut, best lead first."""
+    out = []
+    for robot, row in table.items():
+        if not row or robot in picked:
+            continue
+        mean, wins = max(row.values())
+        if mean >= b and wins >= min_wins:
+            out.append((mean, robot))
+    return [r for _, r in sorted(out, key=lambda x: (-x[0], x[1]))]
+
+
 def set_lines(path):
     with open(path) as f:
         return [l.rstrip("\n") for l in f if l.strip() and not l.startswith("#")]
@@ -102,9 +114,12 @@ def main(argv=None):
             f.write("# stage 2, arm %s: %d picked from stage 1\n" % (arm, len(by_arm[arm])))
             f.write("".join(l + "\n" for l in by_arm[arm]))
     picked = {r: arm for _, r, arm in picks}
+    cut = left_out(table, b, a.min_wins, picked)
     with open(a.out_tsv, "w") as f:
         f.write("# bar %.2f share points (copy sd over %d robots %.2f, floor %.2f); %d picked\n" % (
             b, len(copy_means), (b / a.sd_mult) if a.sd_mult else 0, a.min_bar, len(picks)))
+        if cut:
+            f.write("# %d more met the bar and were left out by the cut at %d: %s\n" % (len(cut), a.max, ", ".join(cut)))
         f.write("robot\tbest_arm\tbest_mean_lead\tbest_seeds_ahead\tpicked\t" + "\t".join(arms) + "\n")
         for robot in sorted(panel, key=lambda r: (-(max((v[0] for v in (table.get(r) or {}).values()), default=-999)), r)):
             row = table.get(robot)
@@ -115,6 +130,8 @@ def main(argv=None):
             f.write("%s\t%s\t%.2f\t%d\t%s\t%s\n" % (robot, best, row[best][0], row[best][1], "yes" if robot in picked else "no",
                     "\t".join("%.2f" % row[x][0] if x in row else "n/a" for x in arms)))
     print("bar %.2f; stage 2: %d robots (%s)" % (b, len(picks), ", ".join("%s %d" % (x, len(by_arm[x])) for x in arms)))
+    if cut:
+        print("%d more met the bar and were left out by the cut at %d: %s" % (len(cut), a.max, ", ".join(cut)))
     return 0  # no picks is a result: empty stage-2 sets, and the card goes on to its results PR
 
 
