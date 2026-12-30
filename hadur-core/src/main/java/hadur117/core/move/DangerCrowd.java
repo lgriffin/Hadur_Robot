@@ -64,6 +64,8 @@ final class DangerCrowd {
     /** What is kept for a wave: its inputs and reach at one bullet speed, and its distribution. */
     private static final class Entry {
         double speed = Double.NaN;
+        /** Whether the wave was a real shot's when the inputs were worked out. */
+        boolean firing;
         double[] in;
         double ahead;
         double behind;
@@ -202,8 +204,10 @@ final class DangerCrowd {
             e = new Entry();
             cache.put(w, e);
         }
-        if (e.speed != w.bulletSpeed()) {
+        // A waiting wave that turns out to be a real shot changes its inputs even at the guessed power.
+        if (e.speed != w.bulletSpeed() || e.firing != w.firingWave) {
             e.speed = w.bulletSpeed();
+            e.firing = w.firingWave;
             e.in = CrowdInputs.of(w, raws.get(w));
             double open = Math.asin(8.0 / Math.max(8.5, e.speed));
             e.ahead = Math.max(1e-3, e.in[CrowdInputs.ESCAPE_AHEAD] * open);
@@ -268,7 +272,9 @@ final class DangerCrowd {
     }
 
     /**
-     * CROWD-2: our crossing of an enemy wave, bullet or not: the flatteners learn it.
+     * CROWD-2: our crossing of an enemy wave, bullet or not: the flatteners learn it. The distributions
+     * kept for the waves in the air are left as they are until the next bullet is seen (CROWD-5): we cross
+     * a wave on most ticks, and working every wave's distribution out again each time would cost the turn.
      *
      * @param w the wave
      * @param angle the absolute angle from the wave's source at which we crossed it

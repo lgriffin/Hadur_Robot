@@ -3,7 +3,9 @@ package hadur117.core.move;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -413,6 +415,62 @@ class DangerCrowdTest {
 
         crowded.setCrowd(false);
         assertNull(crowded.crowd(), "off drops the crowd");
+    }
+
+    @Test
+    @Tag("CROWD-6")
+    @DisplayName("a waiting wave that turns out to be a real shot at the guessed power has its inputs and distribution worked out again")
+    void waitingWaveBecomesAShot() {
+        DangerCrowd crowd = new DangerCrowd(List.of(member("near", true, 0.0)));
+        Wave w = wave(50, 8);
+        w.firingWave = false;
+        crowd.tag(w, new CrowdInputs().raw(4, 3, 0.0));
+        assertEquals(0.6, crowd.inputs(w)[CrowdInputs.VIRTUALITY], 1e-12, "three ticks from a shot while it waits");
+        double[] waiting = crowd.distribution(w);
+        assertSame(waiting, crowd.distribution(w), "kept while nothing changes");
+        double speed = w.bulletSpeed();
+        w.firingWave = true;
+        assertEquals(speed, w.bulletSpeed(), 0.0, "the shot came at the guessed power");
+        assertEquals(0.0, crowd.inputs(w)[CrowdInputs.VIRTUALITY], 0.0, "a bullet's own wave");
+        assertNotSame(waiting, crowd.distribution(w), "and its distribution is worked out again");
+    }
+
+    @Test
+    @Tag("CROWD-5")
+    @DisplayName("a crossing teaches the flatteners but leaves the distributions kept for waves in the air; the next bullet seen redoes them")
+    void crossingLeavesKeptDistributions() {
+        CrowdMember.Knn flattener = member("visits", false, 0.0);
+        DangerCrowd crowd = new DangerCrowd(List.of(member("near", true, 0.0), flattener));
+        Wave inAir = wave(60, 8);
+        double[] kept = crowd.distribution(inAir);
+        Wave crossed = wave(40, 8);
+        crowd.onVisit(crossed, crossed.absBearing + 0.1);
+        assertEquals(1, flattener.size(), "the flattener learned the crossing");
+        assertSame(kept, crowd.distribution(inAir), "the wave in the air keeps its distribution");
+        crowd.onBullet(crossed, crossed.absBearing + 0.1);
+        assertNotSame(kept, crowd.distribution(inAir), "a bullet seen redoes it");
+    }
+
+    @Test
+    @Tag("CROWD-6")
+    @DisplayName("the enemy gun's heat the crowd is given follows the recorded shots: set by a shot's power, cooling each tick, never under 0")
+    void heatFollowsTheShots() {
+        hadur117.core.policy.EnemyGunHeat heat = new hadur117.core.policy.EnemyGunHeat(0.1);
+        heat.newRound();
+        assertEquals(30.0, heat.at(0) / 0.1, 1e-9, "a round starts 30 ticks from a shot");
+        assertEquals(0.0, heat.at(31), 0.0, "cool by tick 30");
+        heat.shot(40, 2.0);
+        assertEquals(14.0, heat.at(40) / 0.1, 1e-9, "a power 2 shot heats the gun by 1.4");
+        assertEquals(9.0, heat.at(45) / 0.1, 1e-9, "five ticks on, nine to go");
+        assertEquals(0.0, heat.at(60), 0.0);
+        // What the crowd keeps is the lesser of those ticks and one more than the ticks since the last shot.
+        MoveController crowded = new MoveController(FIELD, new MovementPredictor(FIELD));
+        crowded.setCrowd(true);
+        Wave w = wave(3, 8);
+        crowded.tagCrowd(w, 3, ME, 8, heat.at(45) / 0.1);
+        assertEquals(4.0, crowded.crowd().raw(w)[CrowdInputs.RAW_VIRTUALITY], 1e-12, "no shot seen by the crowd yet: one more than the tick");
+        crowded.tagCrowd(w, 3, ME, 8, 2.0);
+        assertEquals(2.0, crowded.crowd().raw(w)[CrowdInputs.RAW_VIRTUALITY], 1e-12, "two ticks of heat left");
     }
 
     @Test
