@@ -260,6 +260,8 @@ public class MainGun {
             }
         }
 
+        if (hold) dropUnreachable(w, myNextLocation, firingAngles, valid);
+
         double bestAngle = 0;
         double bestDensity = Double.NEGATIVE_INFINITY;
         double[] densities = (spread && (peakK > 1 || sampleT > 0)) || hold ? new double[numScans] : null;
@@ -326,6 +328,33 @@ public class MainGun {
             bestAngle += w.orbitDirection * (leadPx + leadTicks * lat) / dist;
         }
         return Angles.normalAbsoluteAngle(bestAngle);
+    }
+
+    /**
+     * GUN-56: candidates past what the target can reach stop counting, here and for GUN-7's choice among the
+     * candidates; when none is reachable they all stay and {@link #holdInside} takes the edge.
+     */
+    private void dropUnreachable(Wave w, Point2D.Double me, double[] angles, boolean[] valid) {
+        double half = DiaUtils.botWidthAimAngle(me.distance(w.targetLocation));
+        double lo;
+        double hi;
+        try {
+            lo = w.preciseEscapeAngle(w.orbitDirection < 0) + half;
+            hi = w.preciseEscapeAngle(w.orbitDirection >= 0) + half;
+        } catch (RuntimeException e) {
+            return;
+        }
+        boolean[] keep = new boolean[valid.length];
+        boolean any = false;
+        for (int i = 0; i < valid.length; i++) {
+            if (!valid[i]) continue;
+            double o = Angles.normalRelativeAngle(angles[i] - w.absBearing);
+            if (o <= hi && o >= -lo) {
+                keep[i] = true;
+                any = true;
+            }
+        }
+        if (any) System.arraycopy(keep, 0, valid, 0, valid.length);
     }
 
     /** GUN-56: whether the hold is on and {@code angle} is past what the target can reach (walls and half a body included). */
