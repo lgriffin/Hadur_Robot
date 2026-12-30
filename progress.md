@@ -1,6 +1,6 @@
 # Queue pc-removal-sweep: progress
 
-Updated 2026-12-30 15:05:10 PC time (15:05 UTC), runner pid 4264.
+Updated 2026-12-30 15:20:20 PC time (15:20 UTC), runner pid 4264.
 
 - `prep` done, exit 0 in 8 min
 - `livematch` done, exit 0 in 14 min
@@ -43,33 +43,33 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### screen
 
-**1981 of 3870 battles** (51%), 0 failed. Running 1.2 h, 1672 battles/h, about 1.1 h left (ends ~16:12 PC time). Last battle 0 min ago.
-Skipped turns a battle: 21.4 overall, first 100 27.8, last 100 19.9; engine disables 181.
+**2436 of 3870 battles** (63%), 0 failed. Running 1.4 h, 1742 battles/h, about 49 min left (ends ~16:09 PC time). Last battle 0 min ago.
+Skipped turns a battle: 21.5 overall, first 100 27.8, last 100 24.7; engine disables 225.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 200 | 0 | 78.78 | - | - | - | 21.2 |
-| aa | 197 | 0 | 78.34 | -0.44 (115 robots) | ±0.81 | -1.68 .. +0.80 | 21.2 |
-| vl | 199 | 0 | 78.02 | -0.60 (115 robots) | ±0.65 | -1.59 .. +0.39 | 20.8 |
-| wv | 199 | 0 | 78.42 | -0.17 (115 robots) | ±0.60 | -1.09 .. +0.75 | 20.2 |
-| wa | 200 | 0 | 78.66 | +0.14 (115 robots) | ±0.62 | -0.82 .. +1.09 | 20.8 |
-| wb | 195 | 0 | 78.16 | -0.51 (113 robots) | ±0.66 | -1.51 .. +0.50 | 23.4 |
-| sh | 197 | 0 | 77.59 | -1.04 (114 robots) | ±0.73 | -2.16 .. +0.07 | 18.6 |
-| cc | 197 | 0 | 78.38 | -0.36 (113 robots) | ±0.65 | -1.35 .. +0.64 | 22.6 |
-| em | 199 | 0 | 77.54 | -0.98 (114 robots) | ±0.80 | -2.20 .. +0.24 | 22.3 |
-| ra | 198 | 0 | 78.28 | -0.37 (113 robots) | ±0.69 | -1.43 .. +0.68 | 22.7 |
+| c | 242 | 0 | 78.90 | - | - | - | 21.1 |
+| aa | 246 | 0 | 78.40 | -0.50 (121 robots) | ±0.72 | -1.61 .. +0.61 | 21.0 |
+| vl | 243 | 0 | 78.03 | -0.63 (121 robots) | ±0.60 | -1.55 .. +0.30 | 20.1 |
+| wv | 245 | 0 | 78.59 | -0.06 (121 robots) | ±0.57 | -0.94 .. +0.82 | 21.3 |
+| wa | 243 | 0 | 78.65 | -0.05 (120 robots) | ±0.56 | -0.91 .. +0.81 | 20.7 |
+| wb | 243 | 0 | 78.18 | -0.48 (121 robots) | ±0.61 | -1.41 .. +0.45 | 22.9 |
+| sh | 243 | 0 | 77.64 | -1.01 (121 robots) | ±0.64 | -1.99 .. -0.03 | 19.0 |
+| cc | 243 | 0 | 78.37 | -0.29 (121 robots) | ±0.61 | -1.22 .. +0.65 | 23.0 |
+| em | 244 | 0 | 77.80 | -0.85 (121 robots) | ±0.71 | -1.94 .. +0.24 | 23.3 |
+| ra | 244 | 0 | 78.20 | -0.39 (121 robots) | ±0.61 | -1.32 .. +0.54 | 22.2 |
 
 APS = mean difference over the robots read x 129 panel robots / 129 pairings.
-A/A: aa - c -0.44 pts over 115 robots; 1% band ±0.83 (inside).
+A/A: aa - c -0.50 pts over 121 robots; 1% band ±0.75 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1981 |
+| `fails 30` | halt | ok | 0 failed of 2436 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 80 over 100 arms c aa` | halt | ok | 20.1 a battle over the last 100 (first 100: 27.4) |
+| `skips 80 over 100 arms c aa` | halt | ok | 21.1 a battle over the last 100 (first 100: 27.4) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1889 battles unrun (about 1.1 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1434 battles unrun (about 49 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -86,4 +86,5 @@ Stopping now would leave 1889 battles unrun (about 1.1 h); every battle already 
 13:56:04 watching screen: 4 stop rule(s)
 14:12:39 progress screen: 538/3870 (14%) battles, 1946/h, ETA 1.7 h, 0 failed, skips 21.2/battle (last 100), aa -0.45, vl -0.87, wv -0.22, wa +0.01, wb -0.65, sh -1.65, cc -0.69, em -1.54, ra -1.17
 14:42:57 progress screen: 1358/3870 (35%) battles, 1626/h, ETA 1.5 h, 0 failed, skips 23.6/battle (last 100), aa -0.31, vl -1.03, wv -0.60, wa +0.01, wb -0.75, sh -1.09, cc -0.51, em -1.32, ra -0.63
+15:13:16 progress screen: 2220/3870 (57%) battles, 1702/h, ETA 58 min, 0 failed, skips 22.9/battle (last 100), aa -0.51, vl -0.63, wv -0.23, wa +0.02, wb -0.45, sh -0.98, cc -0.28, em -0.86, ra -0.29
 ```
