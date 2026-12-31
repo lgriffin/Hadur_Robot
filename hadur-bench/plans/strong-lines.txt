@@ -13,3 +13,4 @@ mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 non.mega.NoName 0.0
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 bvh.fry.Freya 0.82
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 rsalesc.mega.Knight 0.6.28
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1 fnh.mega.DumDum 1.9
