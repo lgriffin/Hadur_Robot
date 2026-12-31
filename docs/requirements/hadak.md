@@ -35,3 +35,10 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | PROOF-2 | Ubiquitous | The self-check shall run on a plain JDK, without Maven or any library. | K0 |
 | PROOF-3 | Ubiquitous | A benchmark shall compare implementations on the same samples, queries, scales and neighbour counts, and shall check that their answers agree before it times them. | K1 |
 | KNN-1 | Optional | Where `knn.engine` is 1, every view of the guns and the surf that holds 4,000 points or fewer shall answer with Hadak, and where it is 2 every view shall, and for the same points and query an answer shall list the same neighbours in the same order as the tree it replaces, up to ties at the k-th place. | K2 |
+| PURE-4 | Ubiquitous | In exact mode, a result shall depend only on the live samples and the query, never on the index or on when maintenance ran. | K4 |
+| LOAD-5 | State | While a rebuild is due and has not run, searches shall stay exact by scanning the unindexed tail. | K4 |
+| BLOCK-1 | Ubiquitous | The block directory shall return exactly what the scan returns for the same store and query. | K4 |
+| BLOCK-2 | Ubiquitous | The search shall skip a block only when its bound is strictly greater than the current k-th distance. | K4 |
+| BLOCK-3 | Ubiquitous | A block's bound shall never exceed the distance of any sample in the block. | K4 |
+| BLOCK-4 | Event | When an indexed sample has been evicted, the search shall not return it. | K4 |
+| BLOCK-5 | Ubiquitous | The partition shall choose pivots by position, so that the same samples always give the same blocks. | K4 |

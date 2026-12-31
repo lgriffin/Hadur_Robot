@@ -30,6 +30,8 @@ public final class DumpBench {
         final int limit;
         double[] weights;
         long nanos;
+        long addNanos;
+        long adds;
         long searches;
         long neighbours;
 
@@ -74,7 +76,10 @@ public final class DumpBench {
                 if (kind == 1) {
                     m.weights = v;
                 } else if (kind == 2) {
+                    long t1 = System.nanoTime();
                     m.backend.add(v);
+                    m.addNanos += System.nanoTime() - t1;
+                    m.adds++;
                 } else {
                     int want = Math.min(k, out.length);
                     long t0 = System.nanoTime();
@@ -86,10 +91,16 @@ public final class DumpBench {
             }
         }
         for (Mem m : mems.values()) {
-            long[] a = byShape.computeIfAbsent(m.axes + " x " + m.limit, s -> new long[3]);
+            long[] a = byShape.computeIfAbsent(m.axes + " x " + m.limit, s -> new long[5]);
             a[0] += m.nanos;
             a[1] += m.searches;
             a[2] += m.neighbours;
+            a[3] += m.addNanos;
+            a[4] += m.adds;
+            if (m.backend instanceof HadakBackend) {
+                HadakBackend hb = (HadakBackend) m.backend;
+                System.err.printf("%s %s points %d blocks %d searches %d%n", hb.name(), m.axes + "x" + m.limit, hb.points, hb.blocksRead, m.searches);
+            }
         }
         return byShape;
     }
@@ -101,10 +112,14 @@ public final class DumpBench {
         for (int round = 0; round < 2; round++) {
             names.clear();
             results.clear();
-            for (String which : new String[] {"kdtree", "scan-double", "scan-float"}) {
+            for (String which : args.length > 1 ? args[1].split(",") : new String[] {"kdtree", "scan-double", "index-64", "index-128", "index-256"}) {
                 Maker maker;
                 if (which.equals("kdtree")) {
                     maker = (axes, limit) -> reflect(axes, limit);
+                } else if (which.startsWith("index-")) {
+                    int leaf = Integer.parseInt(which.substring(6));
+                    maker = (axes, limit) -> new HadakBackend(axes, limit, Math.min(limit, 512), Precision.DOUBLE,
+                            leaf, Math.max(leaf, limit / 20));
                 } else {
                     Precision p = which.endsWith("float") ? Precision.FLOAT : Precision.DOUBLE;
                     maker = (axes, limit) -> new HadakBackend(axes, limit, Math.min(limit, 512), p);
@@ -136,6 +151,19 @@ public final class DumpBench {
             }
             System.out.println();
         }
+        long[] addTotal = new long[names.size()];
+        long[] addCount = new long[names.size()];
+        for (String s : shapes) {
+            for (int i = 0; i < names.size(); i++) {
+                addTotal[i] += results.get(i).get(s)[3];
+                addCount[i] += results.get(i).get(s)[4];
+            }
+        }
+        System.out.printf("%-14s %9s %8s |", "all adds us", "", "");
+        for (int i = 0; i < names.size(); i++) {
+            System.out.printf(" %12.2f", addCount[i] == 0 ? 0.0 : addTotal[i] / 1000.0 / addCount[i]);
+        }
+        System.out.println();
         System.out.printf("%-14s %9s %8s |", "all searches", "", "");
         for (long t : total) {
             System.out.printf(" %9.1f ms", t / 1e6);

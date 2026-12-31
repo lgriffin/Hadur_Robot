@@ -16,12 +16,23 @@ public final class HadakBackend implements Backend {
     private final Query query;
     private final Result result;
     private final String label;
+    public long points;
+    public long blocksRead;
 
     public HadakBackend(int dims, int capacity, int maxK, Precision precision) {
-        this.store = new Store(new StoreConfig(dims, capacity).precision(precision));
+        this(dims, capacity, maxK, precision, 0, 0);
+    }
+
+    /** With a block directory when {@code leaf} is above zero; the directory is rebuilt every {@code every} adds. */
+    public HadakBackend(int dims, int capacity, int maxK, Precision precision, int leaf, int every) {
+        StoreConfig c = new StoreConfig(dims, capacity).precision(precision).missing(hadak.MissingPolicy.SKIP_AXIS);
+        if (leaf > 0) {
+            c.directory(leaf, every);
+        }
+        this.store = new Store(c);
         this.query = new Query(dims);
         this.result = new Result(maxK);
-        this.label = "scan-" + precision.name().toLowerCase();
+        this.label = leaf > 0 ? "index-" + leaf : "scan-" + precision.name().toLowerCase();
     }
 
     @Override
@@ -32,12 +43,15 @@ public final class HadakBackend implements Backend {
     @Override
     public void add(double[] x) {
         store.add(x);
+        store.maintain();
     }
 
     @Override
     public int search(double[] point, double[] scales, int k, double[] distances) {
         query.set(point, scales, k);
         store.search(query, result);
+        points += result.points();
+        blocksRead += result.blocks();
         for (int i = 0; i < result.count(); i++) {
             distances[i] = result.distance(i);
         }

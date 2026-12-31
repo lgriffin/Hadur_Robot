@@ -21,31 +21,32 @@ public final class Store {
     private final Norm norm;
     private final int payloadWidth;
     private final FaultMode faultMode;
-    private final int dims;
-    private final int capacity;
+    final int dims;
+    final int capacity;
     private final boolean isFloat;
-    private final boolean squared;
-    private final double[][] cols;
+    final boolean squared;
+    final double[][] cols;
     private final float[][] fcols;
     private final double[] acc;
     private final float[] facc;
-    private final long[] seq;
+    final long[] seq;
     private final long[] stamp;
     private final double[] penalty;
     private final double[][] payload;
     private final float[] fq;
     private final float[] fs;
     private final boolean skipAxis;
-    private final boolean[] missing;
-    private int missingCount;
+    final boolean[] missing;
+    int missingCount;
 
     private final double limit;
 
-    private long nextSeq = 1;
-    private int cursor;
-    private int highWater;
+    long nextSeq = 1;
+    int cursor;
+    int highWater;
     private int live;
     private long faults;
+    private final Directory directory;
 
     public Store(StoreConfig config) {
         this.precision = config.precision;
@@ -54,6 +55,8 @@ public final class Store {
         this.faultMode = config.faultMode;
         this.dims = config.dims;
         this.capacity = config.capacity;
+        this.directory = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE
+                ? new Directory(this, config.directoryLeaf, config.directoryEvery) : null;
         this.isFloat = config.precision == Precision.FLOAT;
         this.squared = config.norm == Norm.SQUARED;
         this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
@@ -208,6 +211,21 @@ public final class Store {
         return true;
     }
 
+    /**
+     * Brings the block directory up to date when it is due. The only place an index is rebuilt. A store built
+     * without a directory does nothing here.
+     */
+    public void maintain() {
+        if (directory != null) {
+            directory.maintain();
+        }
+    }
+
+    /** Whether searches are answered through the block directory right now. */
+    public boolean indexed() {
+        return directory != null && directory.ready();
+    }
+
     /** Removes every sample. Sequence numbers keep rising, so an old reference never names a new sample. */
     public void clear() {
         Arrays.fill(seq, 0, highWater, 0L);
@@ -218,6 +236,9 @@ public final class Store {
         live = 0;
         cursor = 0;
         highWater = 0;
+        if (directory != null) {
+            directory.invalidate();
+        }
     }
 
     private int fault(String why) {
@@ -254,6 +275,11 @@ public final class Store {
                 fs[a] = (float) q.scales[a];
             }
         }
+        if (directory != null && directory.ready()) {
+            directory.search(q, r);
+            r.finish(k);
+            return;
+        }
         long blocks = 0;
         for (int from = 0; from < highWater; from += BLOCK) {
             int to = Math.min(from + BLOCK, highWater);
@@ -289,7 +315,7 @@ public final class Store {
      * Recomputes, exactly and in axis order, the distance of each live sample in the block that has a
      * missing coordinate: the vector loops add NaN for it, and it must add nothing.
      */
-    private void fixMissing(Query q, int from, int to) {
+    void fixMissing(Query q, int from, int to) {
         for (int p = from; p < to; p++) {
             if (!missing[p] || seq[p] == 0) {
                 continue;
@@ -327,7 +353,7 @@ public final class Store {
         }
     }
 
-    private void scanDouble(Query q, int from, int to, Result r) {
+    void scanDouble(Query q, int from, int to, Result r) {
         double[] a = acc;
         Arrays.fill(a, from, to, 0.0);
         if (squared) {
