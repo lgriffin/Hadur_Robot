@@ -230,7 +230,7 @@ zlib notice and say they are altered. What they do: tracking enemy waves and whi
 firing angle would have hit (`Wave`, `WaveManager`); predicting a robot's movement and its escape angle
 (`MovementPredictor`); robot state, field walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`);
 and the nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView` and the `*Formula`
-classes. Their names and signatures, and the choice of features, scales and settings in the formulas and guns, follow
+classes). Their names and signatures, and the choice of features, scales and settings in the formulas and guns, follow
 Diamond's, credited in each file. `KdTree`, which the measure leaves out of the matching count, is Rednaxela's public library (see below),
 altered; its own zlib notice is in the file. The danger crowd, the path mover, the span gun and the per-opponent lines
 are not in this list.
