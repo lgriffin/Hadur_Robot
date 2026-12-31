@@ -1,0 +1,50 @@
+"""Tests for wall_group.py (BENCH-671): python3 -m unittest discover -s hadur-bench/tools -p test_wall_group.py"""
+import os
+import tempfile
+import unittest
+
+import wall_group
+
+HEADER = "arm\topponent\tseed\tok\tscore_share\tskippedTurns"
+
+
+class WallGroupTest(unittest.TestCase):
+    def table(self, robots, seeds=16):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "arms.tsv")
+        rows = []
+        for robot, c, aa, wg, skip in robots:
+            for arm, v in (("c", c), ("aa", aa), ("wg", wg)):
+                for s in range(1, seeds + 1):
+                    rows.append((arm, robot, s, "true", v + (0.004 if s % 2 else -0.004), skip if arm == "wg" else 3))
+        with open(p, "w") as f:
+            f.write(HEADER + "\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
+        return wall_group.load(p)
+
+    def good(self):
+        return [("r%d.R 1" % i, 0.50, 0.50, 0.53, 4) for i in range(20)]
+
+    def test_group_passes_and_leaves_out_the_clear_loser_and_the_skipper(self):
+        t = self.table(self.good() + [("x.X 1", 0.50, 0.50, 0.40, 4), ("y.Y 1", 0.50, 0.50, 0.55, 70)])
+        passed, pool, rows, cp, band, per = wall_group.decide(t)
+        self.assertTrue(passed)
+        out = {n: why for n, _, _, _, why in per if why}
+        self.assertEqual({"x.X 1": ["behind"], "y.Y 1": ["skips"]}, out)
+        self.assertIn("CREDIT", wall_group.report(passed, pool, rows, cp, band, per))
+
+    def test_a_small_loss_is_not_left_out(self):
+        t = self.table(self.good() + [("x.X 1", 0.50, 0.50, 0.49, 4)])
+        _, _, _, _, _, per = wall_group.decide(t)
+        self.assertEqual([], [n for n, _, _, _, why in per if why])
+
+    def test_group_misses_when_the_lead_is_level(self):
+        t = self.table([("r%d.R 1" % i, 0.50, 0.50, 0.50 + (0.02 if i % 2 else -0.02), 4) for i in range(8)])
+        self.assertFalse(wall_group.decide(t)[0])
+
+    def test_refuses_an_incomplete_table(self):
+        with self.assertRaises(ValueError):
+            wall_group.decide(self.table(self.good(), seeds=8))
+
+
+if __name__ == "__main__":
+    unittest.main()
