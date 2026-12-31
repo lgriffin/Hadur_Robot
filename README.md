@@ -202,6 +202,8 @@ line-and-circle formula) are common idiom.
 
 What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1` (23 lines) and the fitted aim
 numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
+Counted in robots, as each resolves on master (its own config lines, else the group line it sits in): `mov.bank=1` runs
+against 271 robots and `gun.span=1` against 14, 272 robots in all.
 
 The closest other robot is Diamond 1.8.22 by Voidious, under the zlib licence. About 0.8% of our code matches it in
 runs of 30 tokens or more, and 1.7% in runs of 15; both are a floor, since design carried over in our own words is not
@@ -220,9 +222,11 @@ Every other robot whose source we compared shares at most 0.06% with current mas
 The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
 for this game end up with; it is common practice, not intent.
 
-Counted in tokens over all of the 1v1 core and the robot (308,279), what traces to others is Diamond's matching code at
-1.7%, the whole of the adapted `KdTree` at 1.2% and BeepBoop's two fitted tables at 0.1% (0.3% counted in lines), about
-3% together. The other 97% is our own work. Ideas we took from other robots and wrote ourselves count as ours, and each is credited
+Counted in tokens over all of the core (1v1, melee and team) and the robot (308,279; the benchmark tools and the course
+code are not part of the robot), what traces to others is the whole of three adapted or ported files, counted in full:
+the adapted `KdTree` (1.2%), the `TripHammer` gun ported from Diamond (0.4%) and the crossing shield adapted from another
+robot's zlib-licensed shield module (0.6%); then Diamond's matching code in the other files (1.6%) and BeepBoop's two
+fitted tables (0.1%, 0.3% counted in lines). That is about 4% together. The other 96% is our own work. Ideas we took from other robots and wrote ourselves count as ours, and each is credited
 where it is described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1:
 credit the author and publish your source under the same licence); the parts that came from others stay under their own licences.
 
@@ -235,7 +239,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, with Diamond code | all, fires when it rates best |
 | Hybrid gun | long-memory aim in the anti-surfer space | ours, with Diamond code | all, fires when its gate opens |
 | Sampled gun | aim for light bullets | ours | all, for light bullets |
-| Span gun | aims across the whole span of escape angles | our code on BeepBoop's design; 15 lines use BeepBoop's fitted numbers, the rest our own | named (about 270 robots) |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop's design; BeepBoop's fitted numbers on 14 robots, our own on the rest | named (268 robots; BeepBoop's numbers on 14, ours on 254) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
 | TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | named (25 robots) |
@@ -243,7 +247,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
 | Wave surf | dodges incoming bullet waves, three options per wave | ours, with some Diamond statements (credited) | all that are not on the path mover |
-| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop's design; 47 lines use BeepBoop's fitted table | named (about 275 robots) |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop's design; BeepBoop's fitted table on all 271 | named (271 robots: 259 on the path mover, 12 on the crowd with the surf) |
 | Near drive | handles a charger inside 120 px | ours | named (13 robots) |
 | Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
 | Contact break and slide | leaves contact when touching | ours | all, only in contact |
@@ -595,4 +599,4 @@ Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE).
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
 original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
-Diamond 1.8.22 (Voidious) or its `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.
+Diamond 1.8.22 (Voidious), its `KdTree` (Rednaxela) or the crossing shield's zlib-licensed original keep those authors' zlib notices in their headers.
