@@ -113,6 +113,7 @@ public final class PathMover {
     private static final double IDLE_LEAN = 1.5;
     /** How many ticks a leg with no wave to run to lasts. */
     private static final int IDLE_TICKS = 5;
+    private boolean driveOn;
     /** How much dearer a stop is with no wave in the air. */
     private static final double IDLE_STOP = 1.2;
     /** The longest leg simulated, in ticks. */
@@ -231,6 +232,11 @@ public final class PathMover {
      */
     public void setParts(int bits) {
         this.parts = bits;
+    }
+
+    /** CROWD-18: with no wave in the air, drive on the way we were going at full speed instead of pricing short legs (off by default). */
+    public void setDriveOn(boolean on) {
+        this.driveOn = on;
     }
 
     /** Sets where the draws start, so that a run can be repeated. */
@@ -377,6 +383,19 @@ public final class PathMover {
 
     /** With no wave in the air: short legs priced on the place they end in alone. */
     private Drive idle() {
+        if (driveOn) {
+            // With no wave in the air: keep circling the way we were going at full speed. The legs' own wall rules
+            // turn it at a wall; nothing else does.
+            Drive on = new Drive(Kind.ON, heldSide, FULL);
+            kept[0] = on;
+            keptEnd[0] = now.time + IDLE_TICKS;
+            kept[1] = null;
+            keptWaves[0] = null;
+            keptWaves[1] = null;
+            lastPrice = 0;
+            ctrl.publishPlan(List.of());
+            return on;
+        }
         Drive keptHere = (parts & PLAN_AS_ORDERS) != 0 || keptWaves[0] == null ? kept[0] : null;
         List<Drive> options = offers(now, heldSide, null, keptHere, null);
         Drive best = options.get(0);

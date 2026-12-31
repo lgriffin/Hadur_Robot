@@ -210,6 +210,8 @@ public enum Knob {
     MOV_PATH("mov.path", 0, 15, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
+    /** CROWD-18: with the path mover and no wave in the air, 1 drives on the way it was going at full speed, turning back only at walls (off when not set). */
+    MOV_DRIVE_ON("mov.drive-on", 0, 1, true),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
