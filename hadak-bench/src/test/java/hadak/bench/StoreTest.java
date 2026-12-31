@@ -59,16 +59,50 @@ class StoreTest {
 
     @Test
     @Tag("STORE-2")
-    void aRemovedSamplesSlotIsFilledBeforeAnyLiveSampleIsEvicted() {
+    void aRemovedSlotStaysEmptyUntilTheRingComesRound() {
         Store s = store(1, 3);
-        s.add(new double[] {0});
-        s.add(new double[] {1});
-        s.add(new double[] {2});
+        for (int i = 0; i < 3; i++) {
+            s.add(new double[] {i});
+        }
         assertTrue(s.remove(1));
-        assertEquals(1, s.add(new double[] {10}), "the free slot is taken");
+        assertEquals(0, s.add(new double[] {10}), "the ring's next slot, which holds the oldest, is taken");
+        assertEquals(2, s.size());
+        assertEquals(1, s.add(new double[] {11}), "the removed slot is reached in its turn");
         assertEquals(3, s.size());
-        assertEquals(0.0, s.coordinate(0, 0), "the oldest sample is still there");
-        assertEquals(0, s.add(new double[] {11}), "now full, the oldest goes");
+    }
+
+    @Test
+    @Tag("STORE-2")
+    void everyEvictionHitsTheLowestLiveSequence() {
+        java.util.Random rnd = new java.util.Random(11);
+        for (int run = 0; run < 3000; run++) {
+            int cap = 1 + rnd.nextInt(6);
+            Store s = store(1, cap);
+            for (int op = 0; op < 40; op++) {
+                if (rnd.nextInt(4) == 0 && s.highWater() > 0) {
+                    s.remove(rnd.nextInt(s.highWater()));
+                    continue;
+                }
+                long oldest = Long.MAX_VALUE;
+                for (int slot = 0; slot < s.highWater(); slot++) {
+                    if (s.isLive(slot)) {
+                        oldest = Math.min(oldest, s.sequence(slot));
+                    }
+                }
+                int before = s.size();
+                int slot = s.add(new double[] {op});
+                boolean oldestStillLive = false;
+                for (int other = 0; other < s.highWater(); other++) {
+                    oldestStillLive |= s.isLive(other) && s.sequence(other) == oldest;
+                }
+                if (before > 0 && s.size() == before) {
+                    assertTrue(!oldestStillLive, "an add that evicts must evict the oldest");
+                } else if (before > 0) {
+                    assertTrue(oldestStillLive, "an add that evicts nothing must keep every sample");
+                }
+                assertTrue(slot >= 0 && slot < cap);
+            }
+        }
     }
 
     @Test

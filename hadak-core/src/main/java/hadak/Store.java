@@ -33,7 +33,6 @@ public final class Store {
     private final float[] fq;
     private final float[] fs;
 
-    private int holes;
     private final double limit;
 
     private long nextSeq = 1;
@@ -154,23 +153,10 @@ public final class Store {
         if (Double.isNaN(penaltyValue) || penaltyValue < 0.0) {
             return fault("penalty must be zero or more");
         }
-        int slot;
-        if (holes > 0) {
-            // A removed sample left a free slot: fill it, so only a full store evicts (STORE-2).
-            slot = cursor;
-            while (seq[slot] != 0) {
-                slot = slot + 1 == capacity ? 0 : slot + 1;
-            }
-            holes--;
-            if (slot == cursor) {
-                cursor = cursor + 1 == capacity ? 0 : cursor + 1;
-            }
-        } else {
-            slot = cursor;
-            cursor = cursor + 1 == capacity ? 0 : cursor + 1;
-            if (seq[slot] != 0) {
-                live--;
-            }
+        int slot = cursor;
+        cursor = cursor + 1 == capacity ? 0 : cursor + 1;
+        if (seq[slot] != 0) {
+            live--;
         }
         if (slot >= highWater) {
             highWater = slot + 1;
@@ -192,14 +178,13 @@ public final class Store {
         return slot;
     }
 
-    /** Removes the sample in a slot. The slot is not reused until the ring comes round to it. */
+    /** Removes the sample in a slot. The slot stays empty until the ring comes round to it. */
     public boolean remove(int slot) {
         if (!isLive(slot)) {
             return false;
         }
         seq[slot] = 0;
         live--;
-        holes++;
         return true;
     }
 
@@ -209,7 +194,6 @@ public final class Store {
         live = 0;
         cursor = 0;
         highWater = 0;
-        holes = 0;
     }
 
     private int fault(String why) {

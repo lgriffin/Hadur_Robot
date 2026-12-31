@@ -14,7 +14,7 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | PURE-2 | Ubiquitous | The shipped modules shall use no clock, no randomness, no threads, no reflection and no I/O. | K0 |
 | PURE-3 | Ubiquitous | For the same sequence of calls, the engine shall return the same results bit for bit. | K1 |
 | STORE-1 | Ubiquitous | A store shall hold at most its configured capacity and shall allocate all of its storage when it is constructed. | K1 |
-| STORE-2 | Event | When a sample is added to a full store, the store shall evict its oldest sample and reuse that slot. | K1 |
+| STORE-2 | Event | When a sample is added where the ring holds a live sample, the store shall evict that sample, which is the oldest, and reuse its slot; a removed sample's slot stays empty until the ring comes round to it. | K1 |
 | STORE-3 | Ubiquitous | Every sample shall have a slot and a sequence number, and a (slot, sequence) pair shall never name two samples. | K1 |
 | STORE-4 | Unwanted | If an added sample has a NaN or infinite coordinate and the missing policy is reject, then the store shall refuse it and count a fault. | K1 |
 | STORE-5 | Ubiquitous | The store shall round each coordinate once, on entry, to its configured precision. | K1 |
