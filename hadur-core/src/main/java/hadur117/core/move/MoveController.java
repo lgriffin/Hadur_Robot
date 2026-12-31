@@ -244,13 +244,37 @@ public class MoveController {
      * @param second true for the second bank
      */
     public void setCrowd(boolean on, int limit, boolean second) {
+        setCrowd(on, limit, second, 0);
+    }
+
+    /**
+     * CROWD-28: as {@link #setCrowd(boolean, int, boolean)}, with the learned copy of this enemy's gun as one
+     * more member. A crowd already on is kept unless one of the settings changes.
+     *
+     * @param on whether the crowd prices the surf
+     * @param limit the most outcomes a member keeps; 0 for the bank's own caps
+     * @param second true for the second bank
+     * @param copy the fixed factor on the copy member's weight; 0 for no such member
+     */
+    public void setCrowd(boolean on, int limit, boolean second, double copy) {
         int effective = Math.max(0, limit);
+        double factor = Math.max(0, copy);
         if (!on) crowd = null;
-        else if (crowd == null || effective != crowdLimit || second != crowdSecond) {
+        else if (crowd == null || effective != crowdLimit || second != crowdSecond || factor != crowdCopy) {
             crowd = second ? CrowdBank.second(effective) : effective > 0 ? CrowdBank.ours(effective) : CrowdBank.ours();
+            if (factor > 0) crowd = crowd.with(new CrowdMember.Copy(factor));
         }
         crowdLimit = effective;
         crowdSecond = second;
+        crowdCopy = factor;
+    }
+
+    /** CROWD-28: the factor the crowd's copy member was made with; 0 for none. */
+    private double crowdCopy;
+
+    /** CROWD-28: the copy member's share of the crowd's weight, for records and tests; 0 with none. */
+    double crowdCopyWeight() {
+        return crowd == null || crowdCopy == 0 ? 0 : crowd.weight(crowd.members().size() - 1);
     }
 
     /** CROWD-26: whether the crowd was made from the second bank. */
@@ -309,6 +333,69 @@ public class MoveController {
         }
         crowdState = w;
         crowdStateTime = time;
+    }
+
+    /**
+     * RAM-41: the wave of a shot the enemy has not fired yet, without what the crowd reads: enough to time a dodge by.
+     *
+     * @param fired our state on the tick it leaves
+     * @param source where the enemy will be then
+     * @param power the shot's power
+     * @return the wave
+     */
+    Wave shotAhead(RobotState fired, Point2D.Double source, double power) {
+        // The round is the real one: the caches drop what belongs to another.
+        Wave w = new Wave("", source, fired.location, crowdState == null ? 0 : crowdState.fireRound, fired.time, power,
+            fired.heading, fired.velocity, fired.velocity < 0 ? -1 : 1, battleField, predictor);
+        w.setDistance(source.distance(fired.location));
+        return w;
+    }
+
+    /**
+     * RAM-41: tells the crowd what it reads of a shot not fired yet, at the end of a path we have not driven yet.
+     * Only for pricing: the caller has the crowd forget it afterwards.
+     *
+     * @param shot the wave, from {@link #shotAhead}
+     * @param path our states from now on, tick by tick; the shot leaves on the last one's tick
+     * @param air the waves in the air now
+     */
+    void readAhead(Wave shot, List<RobotState> path, List<Wave> air) {
+        Point2D.Double source = shot.sourceLocation;
+        RobotState fired = path.get(path.size() - 1);
+        // The gun aims on what it sees a tick before the bullet leaves.
+        RobotState seen = path.size() > 1 ? path.get(path.size() - 2) : fired;
+        CrowdInputs ahead = crowdInputs.copy();
+        for (int i = 0; i + 1 < path.size(); i++) {
+            RobotState s = path.get(i);
+            ahead.record(s.time, s.location.x, s.location.y, s.velocity);
+        }
+        double here = 0;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (Wave w : air) {
+            double toGo = w.sourceLocation.distance(seen.location) - w.distanceTraveled(seen.time);
+            if (toGo > 0 && toGo < nearest) {
+                nearest = toGo;
+                here = crowd.guessFactor(w, DiaUtils.absoluteBearing(w.sourceLocation, seen.location));
+            }
+        }
+        double[] raw = ahead.raw(crowd.shots(), 0, here);
+        // No tick of our recorded movement ends where this path does, so the pattern members keep silent.
+        raw[CrowdInputs.RAW_TICK] = 0;
+        Wave state = shotAhead(seen, source, shot.bulletPower());
+        state.setWallDistances();
+        shot.setWallDistances();
+        shot.firingWave = true;
+        shot.supposed = true;
+        double[][] aims = new double[hadur117.core.physics.SimpleAims.LAGS][];
+        for (int lag = 0; lag < aims.length && lag < path.size(); lag++) {
+            RobotState s = path.get(path.size() - 1 - lag);
+            double turn = lag + 1 < path.size()
+                ? Angles.normalRelativeAngle(s.heading - path.get(path.size() - 2 - lag).heading) : 0;
+            aims[lag] = new double[] {s.location.x, s.location.y, s.heading, s.velocity, turn,
+                raw[CrowdInputs.RAW_MEAN_SPEED], source.x, source.y, 0};
+        }
+        shot.aimStates = aims;
+        crowd.tag(shot, raw, state);
     }
 
     /** CROWD-1: the crowd, or null while it is off; for tests and records. */

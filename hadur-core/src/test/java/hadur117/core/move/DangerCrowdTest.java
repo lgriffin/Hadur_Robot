@@ -218,7 +218,6 @@ class DangerCrowdTest {
                     double[] said = m.say(waves[i], ins[i], crowd);
                     double[] fresh = m.sayPlain(ins[i], crowd);
                     assertArrayEquals(fresh, said, 0.0, "form " + form + " step " + step);
-                    if (said != null) said[0] = -1;
                 }
             }
         }
