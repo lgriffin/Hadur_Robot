@@ -19,6 +19,7 @@ import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
 import hadur117.core.move.NearDrive;
 import hadur117.core.move.PathMover;
+import hadur117.core.move.WallGlide;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
@@ -103,6 +104,10 @@ public final class DuelController {
     /** CROWD-17: the path mover, driving in place of the surf when {@code mov.engine=2}. */
     private final PathMover pathMover;
     private boolean pathMoverOn;
+    /** GLIDE-1: the movement beside a wall, off unless this robot's line sets it; whether it drives this tick. */
+    private final WallGlide wallGlide;
+    private boolean glideOn;
+    private boolean gliding;
     /** GUN-7: the gun's view of the plan movement publishes (MOVE-8); the duel is the only seam. */
     private final ShadowAvoidance shadowAvoidance;
     /** Our gun waves, one per duel scan, broken as the enemy crosses them to teach the gun. */
@@ -379,6 +384,7 @@ public final class DuelController {
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
         this.pathMover = new PathMover(battleField, predictor);
+        this.wallGlide = new WallGlide(battleField.width, battleField.height);
         this.nearDrive = new NearDrive(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
@@ -621,6 +627,8 @@ public final class DuelController {
         }
         ledger.newRound();
         pathMover.reset();
+        wallGlide.reset();
+        gliding = false;
         nearDrive.reset();
         rammer.newRound();
         ramActive = false;
@@ -998,6 +1006,8 @@ public final class DuelController {
         if (!Double.isNaN(hardCap) && enemiesTotal <= 1 && roundTaken >= hardAt) bulletPower = Math.min(bulletPower, hardCap);
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
+        // GLIDE-1: a shot on a touch goes at full power.
+        if (gliding) bulletPower = WallGlide.POWER;
         // GUN-44: every shot at the least power, whatever the rules above chose; GUN-45: at the spend power while
         // our energy is over the floor.
         if (baitOn) {
@@ -1215,8 +1225,12 @@ public final class DuelController {
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
+        // GLIDE-1: while the glide drives, a shot leaves only on a touch.
+        gliding = glideOn && pathMoverOn && enemiesTotal <= 1 && lastEnemyState != null && lastEnemyEnergy > 0
+            && moveController.crowdBullets() >= 0 && endgame != Endgame.State.RAM && !mirrorActive && !ramEscaping
+            && wallGlide.engage(currentState(in), in.energy(), lastEnemyState.location);
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire);
+            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire && (!gliding || wallGlide.canTouch(currentState(in))));
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1303,7 +1317,12 @@ public final class DuelController {
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
             Point2D.Double centre = orbitCentre();
-            if (pathMoverOn && lastEnemyState != null && moveController.crowdBullets() >= 0) {
+            if (gliding && lastRealBulletFireTime == in.time() && gunHeat > in.gunHeat()) {
+                wallGlide.touch(orders, currentState(in));
+            } else if (gliding) {
+                wallGlide.move(orders, currentState(in), (int) Math.ceil(gunHeat / in.gunCoolingRate() - 1e-9), pathMover,
+                    moveController, lastEnemyState);
+            } else if (pathMoverOn && lastEnemyState != null && moveController.crowdBullets() >= 0) {
                 // CROWD-17: the path mover takes the tick.
                 pathMover.setWantedDistance(surfMover.desiredDistance());
                 pathMover.move(orders, currentState(in), moveController, lastEnemyState);
@@ -2671,6 +2690,7 @@ public final class DuelController {
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
         pathMover.setSearch((int) c.get(Knob.MOV_SEARCH, 0));
+        glideOn = c.on(Knob.MOV_GLIDE, false);
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));

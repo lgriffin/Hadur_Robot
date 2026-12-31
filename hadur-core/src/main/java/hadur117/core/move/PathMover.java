@@ -392,6 +392,35 @@ public final class PathMover {
         lean = 1.0;
     }
 
+    private List<Wave> glideWaves = List.of();
+
+    /** GLIDE-1: the waves and the enemy's place that the coming calls of {@link #glidePrice} price against. */
+    void glideStart(RobotState me, MoveController moveCtrl, RobotState enemy) {
+        ctrl = moveCtrl;
+        now = me;
+        foresee(enemy);
+        factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
+        glideWaves = moveCtrl.wavesInAir(me);
+        glideWaves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
+        noteCrossed(glideWaves);
+        taken = 0;
+    }
+
+    /** GLIDE-1: the danger of a path given by its states; with {@code whole}, times the factor for where it ends. */
+    double glidePrice(Track path, boolean whole) {
+        int before = taken;
+        double sum = waveSum(underEach(path, glideWaves), null, glideWaves, Double.POSITIVE_INFINITY, false);
+        taken = before;
+        if (!whole) return FLOOR + sum;
+        endAt.setLocation(path.x[path.n - 1], path.y[path.n - 1]);
+        return (FLOOR + sum) * PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field);
+    }
+
+    /** GLIDE-1: the path the glide drives, for the gun. */
+    void glideDone(Track path) {
+        ctrl.publishPlan(plan(path, glideWaves));
+    }
+
     /** Where the enemy will be on the coming ticks if it brakes on its heading. */
     private void foresee(RobotState enemy) {
         enemyPath.clear();

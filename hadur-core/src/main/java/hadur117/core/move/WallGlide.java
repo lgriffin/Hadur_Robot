@@ -1,0 +1,343 @@
+package hadur117.core.move;
+
+import hadur117.core.model.BotOrders;
+import hadur117.core.model.RobotState;
+import hadur117.core.physics.Angles;
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * GLIDE-1: a duel movement that lives beside a wall. Between two shots the body slides along the wall, as far as
+ * it likes and either way, and each slide ends on the wall on the tick the gun is cool: the shot and the touch
+ * leave together. Each tick the slides that can still end so are played out and the cheapest one under the
+ * danger of the bullets in the air is driven ({@link PathMover#glidePrice}).
+ *
+ * <p>The place along the wall and the speed are planned on whole ticks by the engine's speed rule. The gap to the
+ * wall is held by a law of its own ({@link #tilt}), from the turn the body can make at its speed.</p>
+ */
+public final class WallGlide {
+
+    /** The power of a shot on a touch. */
+    public static final double POWER = 3.0;
+    /** The top speed on the tick of the shot: just over 2, so the touch costs a hundredth of energy. */
+    static final double TOUCH_SPEED = 2.02;
+    /** The speed a slide ends at, one tick before the touch. */
+    static final double END_SPEED = 2.0;
+    /** The gap a slide holds to the wall, px. */
+    static final double GAP = 0.2;
+    /** Under this gap the body is on the wall's lane and slides are planned. */
+    static final double LANE = 3.0;
+    /** The glide lets go with the enemy nearer than this, and takes hold again past {@link #HOLD}. */
+    static final double RELEASE = 150.0;
+    static final double HOLD = 220.0;
+    /** Under this energy a shot at full power cannot be paid for twice, and the usual duel drives. */
+    static final double ENERGY = 4.0;
+    private static final double HALF = 18.0;
+    /** A slide stays this far from the corners, px from the body's end stop. */
+    private static final double CORNER = 6.0;
+    private static final double FULL = 8.0;
+    /** The ticks after the touch that the second slide is played for: a full-power shot's cooling time. */
+    private static final int NEXT = 16;
+    /** The dearest slides are dropped before the second slide is tried on each. */
+    private static final int CARRY = 8;
+
+    private final double width;
+    private final double height;
+    /** 0 north, 1 east, 2 south, 3 west; -1 none. */
+    private int wall = -1;
+    private boolean on;
+    private boolean touched;
+
+    public WallGlide(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    /** A new round. */
+    public void reset() {
+        wall = -1;
+        on = false;
+        touched = false;
+    }
+
+    /** Whether the glide drives this tick, from our energy and the enemy's place. */
+    public boolean engage(RobotState me, double energy, Point2D.Double enemy) {
+        double apart = me.location.distance(enemy);
+        on = energy > ENERGY && apart > (on ? RELEASE : HOLD);
+        if (!on) wall = -1;
+        else if (wall < 0) wall = choose(me.location, enemy);
+        return on;
+    }
+
+    /** Whether an order given now can put the body on the wall at the touch speed. */
+    public boolean canTouch(RobotState me) {
+        if (!on || Math.abs(Math.abs(me.velocity) - END_SPEED) > 1e-6) return false;
+        double turn = turnRate(me.velocity);
+        double best = Math.sin(Math.min(Math.PI / 2, tiltNow(me) * Math.signum(me.velocity) + turn));
+        return TOUCH_SPEED * best > gap(me.location) + 0.02;
+    }
+
+    /** The touch: straight on at the touch speed, turned to the wall as far as the body turns. */
+    public void touch(BotOrders.Builder orders, RobotState me) {
+        double way = Math.signum(me.velocity);
+        orders.maxVelocity(TOUCH_SPEED);
+        orders.ahead(way * 1000);
+        orders.turnRight(turnOrder(me, way * Math.min(Math.PI / 4, way * tiltNow(me) + turnRate(me.velocity))));
+        touched = true;
+    }
+
+    /**
+     * One tick of the drive with no touch.
+     *
+     * @param ticks the ticks until the gun is cool, 0 when it is
+     * @param mover prices the slides
+     */
+    public void move(BotOrders.Builder orders, RobotState me, int ticks, PathMover mover, MoveController ctrl, RobotState enemy) {
+        double gap = gap(me.location);
+        double next;
+        if (gap > LANE) {
+            next = approach(me, enemy.location);
+        } else {
+            next = plan(me, Math.max(1, ticks), mover, ctrl, enemy);
+        }
+        orders.maxVelocity(Math.abs(next));
+        orders.ahead(next < 0 ? -1000 : 1000);
+        orders.turnRight(turnOrder(me, tilt(gap, next, me)));
+        touched = false;
+    }
+
+    /** The speed to take towards the wall: full, along it the way that leads from the enemy. */
+    private double approach(RobotState me, Point2D.Double enemy) {
+        double s = along(me.location);
+        double room = length() - 2 * HALF;
+        double away = s >= (wall % 2 == 0 ? enemy.x : enemy.y) ? 1 : -1;
+        if (away > 0 && s > HALF + room - 90) away = -1;
+        else if (away < 0 && s < HALF + 90) away = 1;
+        double want = away * facing(me) * FULL;
+        return speed(me.velocity, want);
+    }
+
+    /** The speed of the coming tick on the cheapest slide. */
+    private double plan(RobotState me, int ticks, PathMover mover, MoveController ctrl, RobotState enemy) {
+        List<double[]> firsts = List.of();
+        for (int r = ticks; r < ticks + 12 && firsts.isEmpty(); r++) firsts = slides(me.velocity, r, facing(me), along(me.location));
+        if (firsts.isEmpty()) return speed(me.velocity, 0);
+        mover.glideStart(me, ctrl, enemy);
+        double s0 = along(me.location);
+        List<Track> paths = new ArrayList<>(firsts.size());
+        double[] cost = new double[firsts.size()];
+        Integer[] order = new Integer[firsts.size()];
+        for (int i = 0; i < firsts.size(); i++) {
+            Track t = new Track();
+            t.add(me.location.x, me.location.y, me.heading, me.velocity, me.time);
+            lay(t, me, s0, firsts.get(i), me.time);
+            paths.add(t);
+            cost[i] = mover.glidePrice(t, false);
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(i -> cost[i]));
+        double least = Double.POSITIVE_INFINITY;
+        int best = order[0];
+        for (int n = 0; n < Math.min(CARRY, order.length); n++) {
+            int i = order[n];
+            if (cost[i] >= least) break;
+            Track head = paths.get(i);
+            int end = head.n - 1;
+            double s = along(new Point2D.Double(head.x[end], head.y[end]));
+            for (double[] second : slides(0, NEXT, facing(me), s)) {
+                Track t = new Track();
+                t.addAll(head);
+                lay(t, me, s, second, head.time[end]);
+                double price = mover.glidePrice(t, true);
+                if (price < least) {
+                    least = price;
+                    best = i;
+                }
+            }
+        }
+        mover.glideDone(paths.get(best));
+        return firsts.get(best)[0];
+    }
+
+    /** Adds the ticks of a slide to {@code t}, on the wall's lane. */
+    private void lay(Track t, RobotState me, double s, double[] speeds, long time) {
+        double facing = facing(me);
+        for (int k = 0; k < speeds.length; k++) {
+            s += facing * speeds[k];
+            Point2D.Double p = at(s);
+            t.add(p.x, p.y, me.heading, speeds[k], time + k + 1);
+        }
+    }
+
+    /**
+     * The speeds of the slides of {@code ticks} ticks that end at the end speed, with the touch as one tick more:
+     * one way or the other, at four paces, straight or changed for another once.
+     */
+    static List<double[]> slides(double from, int ticks, double facing, double s, double length) {
+        double[] paces = {FULL, -FULL, 4, -4, END_SPEED, -END_SPEED, 0};
+        int[] changes = {0, 3, 6, 9, 12};
+        List<double[]> out = new ArrayList<>(48);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (double second : paces) {
+            for (int change : changes) {
+                if (change >= ticks) break;
+                for (double first : paces) {
+                    if (change == 0 && first != paces[0]) break;
+                    if (change > 0 && first == second) continue;
+                    double[] v = play(from, ticks, first, second, change);
+                    if (v == null || !inside(v, facing, s, length)) continue;
+                    if (seen.add(java.util.Arrays.toString(v))) out.add(v);
+                }
+            }
+        }
+        return out;
+    }
+
+    private List<double[]> slides(double from, int ticks, double facing, double s) {
+        return slides(from, ticks, facing, s, length());
+    }
+
+    /** One slide's speeds, tick by tick, the touch last; null when it cannot end at the end speed. */
+    private static double[] play(double from, int ticks, double first, double second, int change) {
+        double[] v = new double[ticks + 1];
+        double at = from;
+        for (int k = 0; k < ticks; k++) {
+            int left = ticks - k - 1;
+            double want = speed(at, k < change ? first : second);
+            if (need(want) > left) {
+                // Out of time for that pace: towards the end speed, the way we are going (or the pace's, at rest).
+                double way = at != 0 ? Math.signum(at) : (k < change ? first : second) < 0 ? -1 : 1;
+                want = speed(at, way * END_SPEED);
+                if (need(want) > left) return null;
+            }
+            v[k] = want;
+            at = want;
+        }
+        if (Math.abs(Math.abs(at) - END_SPEED) > 1e-9) return null;
+        v[ticks] = Math.signum(at) * TOUCH_SPEED;
+        return v;
+    }
+
+    /** The least ticks from speed {@code v} to the end speed, going the same way (either way from rest). */
+    private static int need(double v) {
+        double a = Math.abs(v);
+        return (int) Math.ceil((a > END_SPEED ? (a - END_SPEED) / 2 : END_SPEED - a) - 1e-9);
+    }
+
+    private static boolean inside(double[] v, double facing, double s, double length) {
+        double at = s;
+        for (double x : v) {
+            at += facing * x;
+            if (at < HALF + CORNER && facing * x < 0 || at > length - HALF - CORNER && facing * x > 0) return false;
+        }
+        return true;
+    }
+
+    /** The engine's next speed from {@code v} when {@code want} is asked for. */
+    static double speed(double v, double want) {
+        if (want < 0) return 0 - speed(0 - v, 0 - want);
+        if (v >= 0) return Math.max(v - 2, Math.min(want, v + 1));
+        double rest = Math.min(1, -v / 2);
+        return Math.min(want, v + (rest >= 1 ? 2 : rest * 2 + (1 - rest)));
+    }
+
+    /**
+     * The tilt to the wall to be on after this tick's turn, for the speed {@code next} of the tick: what moves the
+     * gap to its place, less where the body could not turn back in time.
+     */
+    private double tilt(double gap, double next, RobotState me) {
+        double now = tiltNow(me);
+        double turn = turnRate(me.velocity);
+        double v = Math.abs(next);
+        double way = next < 0 ? -1 : 1;
+        if (v < 1e-9) return clamp(0, now - turn, now + turn);
+        double over = gap - GAP;
+        double step = gap > LANE ? over / 3 : over;
+        double want = Math.asin(clamp(step / v, -1, 1));
+        if (over > 0) want = Math.min(want, Math.min(Math.PI / 2, Math.sqrt(2 * over * turnRate(next) / v)));
+        want = clamp(want, way * now - turn, way * now + turn);
+        // Never into the wall on a tick with no shot.
+        double most = Math.asin(clamp((gap - 0.02) / v, -1, 1));
+        return way * Math.max(Math.min(want, most), way * now - turn);
+    }
+
+    /** The turn order that takes the body to {@code tilt}. */
+    private double turnOrder(RobotState me, double tilt) {
+        return facing(me) * handed() * (tilt - tiltNow(me));
+    }
+
+    /** The body's tilt towards the wall off the wall's line, positive where going ahead nears the wall. */
+    private double tiltNow(RobotState me) {
+        double towards = wall * Math.PI / 2;
+        return Math.asin(clamp(Math.cos(Angles.normalRelativeAngle(me.heading - towards)), -1, 1));
+    }
+
+    /** 1 where the body faces the way the wall's coordinate grows, -1 where it faces back. */
+    private double facing(RobotState me) {
+        return (wall % 2 == 0 ? Math.sin(me.heading) : Math.cos(me.heading)) >= 0 ? 1 : -1;
+    }
+
+    /** The sign that turns a facing into a turn to the wall: a right turn from the growing way nears east and south. */
+    private double handed() {
+        return wall == 1 || wall == 2 ? 1 : -1;
+    }
+
+    private double length() {
+        return wall % 2 == 0 ? width : height;
+    }
+
+    private double along(Point2D.Double p) {
+        return wall % 2 == 0 ? p.x : p.y;
+    }
+
+    private Point2D.Double at(double s) {
+        double c = clamp(s, HALF, length() - HALF);
+        switch (wall) {
+            case 0: return new Point2D.Double(c, height - HALF - GAP);
+            case 1: return new Point2D.Double(width - HALF - GAP, c);
+            case 2: return new Point2D.Double(c, HALF + GAP);
+            default: return new Point2D.Double(HALF + GAP, c);
+        }
+    }
+
+    private double gap(Point2D.Double p) {
+        return gap(wall, p);
+    }
+
+    private double gap(int side, Point2D.Double p) {
+        switch (side) {
+            case 0: return height - HALF - p.y;
+            case 1: return width - HALF - p.x;
+            case 2: return p.y - HALF;
+            default: return p.x - HALF;
+        }
+    }
+
+    /** The wall soonest reached, one the enemy stands near only when it is much the nearest. */
+    private int choose(Point2D.Double me, Point2D.Double enemy) {
+        int best = 0;
+        double least = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < 4; i++) {
+            double cost = gap(i, me) + Math.max(0, 300 - gap(i, enemy));
+            if (cost < least) {
+                least = cost;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static double turnRate(double velocity) {
+        return Math.toRadians(10 - 0.75 * Math.abs(velocity));
+    }
+
+    private static double clamp(double v, double low, double high) {
+        return Math.max(low, Math.min(high, v));
+    }
+
+    /** Whether the last tick's order was a touch. */
+    public boolean touched() {
+        return touched;
+    }
+}
