@@ -18,6 +18,9 @@ import hadur117.core.model.Wave;
  * two values (virtuality and crowd) describe the shooter's side and a melee, and have no
  * meaning for a wave we are crossing, so the eight are spelled out here; a test holds the two
  * formulas together.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public final class VisitFormula extends DistanceFormula {
 

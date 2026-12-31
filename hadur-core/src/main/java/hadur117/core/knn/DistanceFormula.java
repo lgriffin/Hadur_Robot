@@ -12,6 +12,9 @@ import hadur117.core.model.Wave;
  *
  * <p>A point has one value per weight. The view's {@link KdTree} is sized from the weights and reads
  * both by position.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public abstract class DistanceFormula {
     /**

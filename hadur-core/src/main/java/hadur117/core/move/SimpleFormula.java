@@ -14,6 +14,9 @@ import hadur117.core.model.Wave;
  * view waits until the enemy's hit rate on us clears its threshold. A stored surf sample keeps this formula's lateral-velocity value in
  * its own slot (index 11 of {@link MoveController#SAMPLE_WIDTH}), because it is not one of
  * {@link FlattenerFormula}'s dimensions.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class SimpleFormula extends DistanceFormula {
 

@@ -50,6 +50,9 @@ import java.util.function.Consumer;
  * <p>Growth is bounded (RES-2): views are per opponent name and each is capped by its tree;
  * the virtual bullets are keyed by wave and cleared at each round's start. Angles are
  * Robocode bearings in radians (0 north, clockwise); guess factors are in [-1, 1].</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class GunController {
     /**

@@ -15,6 +15,9 @@ import java.awt.geom.Point2D;
  * M3, or the main and anti-surfer guns' ratings already call for a switch), and fires it only once it
  * holds enough waves and leads the other two by more than the margin of error. Until then a third gun
  * costs nothing and noise cannot pick it.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class HybridGun {
     private static final String VIEW_NAME = "hybridView";

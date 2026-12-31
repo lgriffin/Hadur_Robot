@@ -173,8 +173,8 @@ the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the 
 of its situation inputs and their scales follow that robot. The code is written by us. On the same
 robots `mov.bank=1` (CROWD-26) runs the crowd on the
 settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The path mover
-(CROWD-17, on for the robots listed with `mov.engine=2`) is our own code and prices its paths on the same crowd. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
-code on ideas from the same robot's movement, credited the same way.
+(CROWD-17, on for the robots listed with `mov.engine=2`) is our own code and prices its paths on the same crowd. The 1v1 path tree (TREE-1 to TREE-5), our own code on ideas from the same robot's movement, was
+off and unused and has been removed.
 
 The span gun (GUN-63, on for the robots listed with `gun.span=1` or `gun.span=3`) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
@@ -187,7 +187,7 @@ tokens in the core (1v1, melee and team) and the robot, 302,646 in all.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
-| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 0.20% | matching logic in 20 files; the raw match is 0.88% |
+| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 0.20% | matching logic in 20 files; the raw match is 0.88% (0.23% of the code without plumbing) |
 | [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.26% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | at most 0.06% | runs of 30 or more identical tokens, raw |
@@ -197,7 +197,7 @@ tokens in the core (1v1, melee and team) and the robot, 302,646 in all.
 declarations, method and constructor headers, constructor bodies, and method bodies in which every statement only stores
 or forwards names and literals (setters, getters, field copies, a call that passes its arguments on). Anything with
 arithmetic, a comparison, a branch or a loop counts. The rule only removes tokens, so it can only lower a figure; the
-"every other robot" figure is the raw one, an upper bound. The raw figure (0.88%, 33 files) is what a plain token-run tool reports; the check script prints both side by side.
+"every other robot" figure is the raw one, an upper bound. The raw figure, 0.88% in 33 files, is what a plain token-run tool reports.
 
 Of the 599 robots whose own jars publish their source, 551 share no run of 30 tokens with us; the highest after
 Diamond is 0.06%, and all but one share 0.014% or less. The largest of those runs are loops over a list of waves, clamps
@@ -217,23 +217,25 @@ and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, u
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
 `mov.bank=1` runs against 281 robots and `gun.span=1` against 1 of them, 281 robots in all.
 
-**Diamond.** 0.20% of our code is matching logic in runs of 15 identical tokens or more (0.88% before the plumbing is
-left out; at runs of 30, 0.09% and 0.39%). Both are a floor, since design carried over in our own words is not
-measured, and the design here is Diamond's: the wave, state and escape-angle classes were rebuilt on its architecture on
-2026-05-15 and have since been rewritten in our own statements with play unchanged, checked by replaying recorded
-battles. What is still the same is the kind of code that has one natural form: Robocode's own physics and geometry
-(bullet flight, wall distances, how far a robot can turn or accelerate), the arithmetic that places a wave against a
-robot's box, and bookkeeping for robot state. It is not a decision rule or a gun or movement strategy. It sits in 20
-classes, the largest share in `Wave`, `DiaUtils`, `GunController`, `MovementPredictor`, `RobotState` and `BattleField`; fourteen
-others hold one or two matching statements of 15 to 54 tokens. The seven largest each name Diamond and Voidious, keep the
-zlib notice and say they are altered. What they do: tracking enemy waves and which
-firing angle would have hit (`Wave`, `WaveManager`); predicting a robot's movement and its escape angle
-(`MovementPredictor`); robot state, field walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`);
-and the nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView` and the `*Formula`
-classes). Their names and signatures, and the choice of features, scales and settings in the formulas and guns, follow
-Diamond's, credited in each file. `KdTree`, which the measure leaves out of the matching count, is Rednaxela's public library (see below),
-altered; its own zlib notice is in the file. The danger crowd, the path mover, the span gun and the per-opponent lines
-are not in this list.
+**Diamond.** 0.20% of our code is matching logic in runs of 15 identical tokens or more, 0.23% counted out of our code
+without its plumbing (0.88% raw, before the plumbing is left out; at runs of 30, 0.09% and 0.39%). All are a floor, since
+design carried over in our own words is not measured, and the design here is Diamond's: the wave, state and escape-angle
+classes were rebuilt on its architecture on 2026-05-15, and most of them have since been rewritten in our own statements
+with play unchanged, checked by replaying recorded battles. `Wave.projectLocation` (an iterative search for where a
+target will be) and `effectiveHeading` are still Diamond's, under its notice. What else still matches is mostly code
+with one natural form: Robocode's own physics and geometry (bullet flight, wall distances, how far a robot can turn or
+accelerate), the arithmetic that places a wave against a robot's box, and bookkeeping for robot state. It is not a
+decision rule or a gun or movement strategy. It sits in 20 classes, the largest share in `Wave`, `DiaUtils`,
+`GunController` (three loops over the list of aim views), `MovementPredictor`, `RobotState` and `BattleField`; the
+other fourteen hold a few matching tokens each. `Wave`, `RobotState`, `BattleField` and `MovementPredictor` keep
+Diamond's zlib notice and say they are altered; the other classes that follow it carry a one-line credit naming Diamond
+and Voidious. What they do: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`);
+predicting a robot's movement and its escape angle (`MovementPredictor`); robot state, field walls and geometry
+(`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`); and the nearest-neighbour views and feature spaces that the
+guns and the surf read through (`KnnView` and the `*Formula` classes). Their names and signatures, and the choice of
+features, scales and settings in the formulas and guns, follow Diamond's. `KdTree`, which the measure leaves out of the
+matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The danger
+crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
