@@ -81,6 +81,12 @@ final class DangerCrowd {
         double[] wholeDist;
         List<double[]> wholeShadows;
         List<double[]> wholePossible;
+        /** The running sum behind {@link #window}: the guess factors it is cut at, the mass below each, and what it was made from. */
+        double[] cuts;
+        double[] below;
+        double[] cutsDist;
+        List<double[]> cutsShadows;
+        List<double[]> cutsPossible;
     }
 
     private final Settings settings;
@@ -449,6 +455,89 @@ final class DangerCrowd {
         }
         double left = e.whole;
         return left > 0 ? Math.min(1.0, mass / left) : mass;
+    }
+
+    /**
+     * CROWD-17: {@link #mass} for one stretch of firing angles, read off a running sum that is made once
+     * for a wave's distribution and shadows. The same number to rounding, for a caller that asks for
+     * many stretches of one wave in a tick.
+     *
+     * @param w the wave
+     * @param low the stretch's lower firing angle, absolute radians
+     * @param high its upper firing angle
+     * @return the mass, in [0, 1]
+     */
+    double window(Wave w, double low, double high) {
+        double[] dist = distribution(w);
+        Entry e = entry(w);
+        if (e.cutsDist != dist || e.cutsShadows != w.shadows() || e.cutsPossible != w.possibleShadows()) cut(e, w, dist);
+        double mass = Math.abs(below(e, guessFactor(w, high)) - below(e, guessFactor(w, low)));
+        if (!settings.renorm || !(mass > 0)) return mass;
+        if (e.wholeDist != dist || e.wholeShadows != w.shadows() || e.wholePossible != w.possibleShadows()) {
+            double span = settings.reach ? Math.max(e.ahead, e.behind) : w.maxEscapeAngle();
+            e.whole = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+            e.wholeDist = dist;
+            e.wholeShadows = w.shadows();
+            e.wholePossible = w.possibleShadows();
+        }
+        return e.whole > 0 ? Math.min(1.0, mass / e.whole) : mass;
+    }
+
+    /** Makes the running sum: cut at every bin's edge and every shadow's edge, each piece counted by what gets through. */
+    private void cut(Entry e, Wave w, double[] dist) {
+        List<double[]> certain = spans(w, w.shadows());
+        List<double[]> possible = spans(w, w.possibleShadows());
+        java.util.TreeSet<Double> at = new java.util.TreeSet<>();
+        for (int i = 0; i <= bins.n; i++) at.add(Math.min(1.0, -1.0 + i * bins.width));
+        at.add(1.0);
+        for (List<double[]> list : List.of(certain, possible)) {
+            for (double[] span : list) {
+                if (span[0] > -1.0 && span[0] < 1.0) at.add(span[0]);
+                if (span[1] > -1.0 && span[1] < 1.0) at.add(span[1]);
+            }
+        }
+        double[] cuts = new double[at.size()];
+        int k = 0;
+        for (double c : at) cuts[k++] = c;
+        double[] below = new double[cuts.length];
+        for (k = 0; k + 1 < cuts.length; k++) {
+            double mid = (cuts[k] + cuts[k + 1]) / 2;
+            double stopped = possible.isEmpty() ? 0 : ((in(certain, mid) ? 1 : 0) + (in(possible, mid) ? 1 : 0)) / 2.0;
+            double let = Math.max(0.0, 1.0 - stopped * settings.trust);
+            below[k + 1] = below[k] + let * dist[bins.bin(mid)] * (cuts[k + 1] - cuts[k]) / bins.width;
+        }
+        e.cuts = cuts;
+        e.below = below;
+        e.cutsDist = dist;
+        e.cutsShadows = w.shadows();
+        e.cutsPossible = w.possibleShadows();
+    }
+
+    /** Shadows as stretches of guess factor, low end first. */
+    private List<double[]> spans(Wave w, List<double[]> shadows) {
+        List<double[]> out = new ArrayList<>(shadows.size());
+        for (double[] shadow : shadows) {
+            double from = guessFactor(w, shadow[0]);
+            double to = guessFactor(w, shadow[1]);
+            out.add(new double[] {Math.min(from, to), Math.max(from, to)});
+        }
+        return out;
+    }
+
+    private static boolean in(List<double[]> spans, double gf) {
+        for (double[] span : spans) {
+            if (gf >= span[0] && gf <= span[1]) return true;
+        }
+        return false;
+    }
+
+    /** The running sum at a guess factor. */
+    private static double below(Entry e, double gf) {
+        double g = Math.max(-1.0, Math.min(1.0, gf));
+        int k = java.util.Arrays.binarySearch(e.cuts, g);
+        if (k >= 0) return e.below[k];
+        k = -k - 2;
+        return e.below[k] + (e.below[k + 1] - e.below[k]) * (g - e.cuts[k]) / (e.cuts[k + 1] - e.cuts[k]);
     }
 
     private double through(Wave w, double[] dist, List<double[]> segments) {

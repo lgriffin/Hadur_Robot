@@ -271,4 +271,32 @@ class PathMoverTest {
         mover.move(BotOrders.builder(), PlanPublishTest.at(ME, 33), fresh, ENEMY);
         assertTrue(mover.crossed(far) == null);
     }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("the crowd's running sum gives a stretch the same mass as the full read, with shadows on the wave and without")
+    void windowIsTheMass() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        Wave w = PlanPublishTest.firingWave(SOURCE, ME);
+        moves.addWave(w);
+        double bearing = hadur117.core.physics.DiaUtils.absoluteBearing(SOURCE, ME);
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 1) {
+                List<double[]> certain = new ArrayList<>();
+                certain.add(new double[] {bearing - 0.11, bearing - 0.07});
+                List<double[]> possible = new ArrayList<>(certain);
+                possible.add(new double[] {bearing + 0.02, bearing + 0.05});
+                w.setShadows(certain, possible);
+            }
+            for (int k = -30; k <= 30; k++) {
+                for (double half : new double[] {0.004, 0.03, 0.09}) {
+                    double centre = bearing + k * 0.012;
+                    double full = moves.getDangerScore(w, new Wave.Intersection(centre, half), 0);
+                    assertEquals(full, moves.crowd().window(w, centre - half, centre + half), 1e-12,
+                        "pass " + pass + " centre " + k + " half " + half);
+                }
+            }
+        }
+    }
 }

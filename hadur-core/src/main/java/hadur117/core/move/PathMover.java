@@ -505,33 +505,42 @@ public final class PathMover {
     private List<Leg> legs(RobotState from, int side, Wave wave, Drive keptHere, int key) {
         Drive onDrive = new Drive(Kind.ON, side, FULL);
         Drive backDrive = new Drive(Kind.BACK, -side, FULL);
-        List<RobotState> on = drive(from, onDrive, wave);
-        List<RobotState> back = drive(from, backDrive, wave);
+        double[] onHeadings = new double[LEG_CAP];
+        double[] backHeadings = new double[LEG_CAP];
+        List<RobotState> on = drive(from, onDrive, wave, onHeadings);
+        List<RobotState> back = drive(from, backDrive, wave, backHeadings);
         List<Drive> drives = new ArrayList<>(6);
         if (keptHere != null) drives.add(keptHere.as(Kind.KEPT));
         add(drives, onDrive, from.time);
         add(drives, backDrive, from.time);
         add(drives, new Drive(Kind.BRAKE, side, 0), from.time);
         if (spots) {
-            add(drives, spot(from, side, wave, on, 2 * key), from.time);
-            add(drives, spot(from, -side, wave, back, 2 * key + 1), from.time);
+            add(drives, spot(from, side, wave, on, onHeadings, 2 * key), from.time);
+            add(drives, spot(from, -side, wave, back, backHeadings, 2 * key + 1), from.time);
         }
         List<Leg> out = new ArrayList<>(drives.size());
         for (Drive d : drives) {
             List<RobotState> states = d.sameFrom(onDrive, from.time) ? on
-                : d.sameFrom(backDrive, from.time) ? back : drive(from, d, wave);
+                : d.sameFrom(backDrive, from.time) ? back : drive(from, d, wave, null);
             out.add(new Leg(d, states));
         }
         return out;
     }
 
-    /** The states {@code drive} goes through from {@code from} until {@code wave} has passed all of the body. */
-    private List<RobotState> drive(RobotState from, Drive drive, Wave wave) {
+    /**
+     * The states {@code drive} goes through from {@code from} until {@code wave} has passed all of the body.
+     *
+     * @param headings null, or where to keep the heading each step was driven on, the step from
+     *     {@code from} first
+     */
+    private List<RobotState> drive(RobotState from, Drive drive, Wave wave, double[] headings) {
         List<RobotState> out = new ArrayList<>(48);
         RobotState at = from;
         for (int t = 0; t < LEG_CAP; t++) {
             if (wave.checkWavePosition(at) == Wave.WavePosition.GONE) break;
-            at = step(at, drive);
+            double heading = heading(at, drive.sideAt(at.time));
+            if (headings != null) headings[t] = heading;
+            at = predictor.nextLocation(at, drive.limitAt(at.time), heading, false);
             out.add(at);
         }
         return out;
@@ -762,9 +771,11 @@ public final class PathMover {
      * coming back at full speed (a quarter each). The run is one drive, or one changed for another once.
      *
      * @param orbit the states the plain orbit on {@code side} drives through from {@code from}
+     * @param headings the heading each of the orbit's steps was driven on
      * @param key the run's number this tick, which its draws hang on
      */
-    private Drive spot(RobotState from, int side, Wave wave, List<RobotState> orbit, int key) {
+    private Drive spot(RobotState from, int side, Wave wave, List<RobotState> orbit, double[] headings, int key) {
+        DangerCrowd crowd = ctrl.crowd();
         double gone = 0;
         double bestGone = 0;
         RobotState bestAt = null;
@@ -773,15 +784,19 @@ public final class PathMover {
         for (int t = 0; t < orbit.size(); t++) {
             RobotState at = t == 0 ? from : orbit.get(t - 1);
             double distance = Math.max(HALF_BODY, at.location.distance(wave.sourceLocation));
-            double mass = ctrl.getDangerScore(wave, new Wave.Intersection(
-                DiaUtils.absoluteBearing(wave.sourceLocation, at.location), Math.atan(HALF_BODY / distance)), 0);
+            double bearing = DiaUtils.absoluteBearing(wave.sourceLocation, at.location);
+            double half = Math.atan(HALF_BODY / distance);
+            // Many body-wide windows on one wave: read off the crowd's running sum, the same mass to rounding.
+            double mass = crowd != null ? crowd.window(wave, bearing - half, bearing + half)
+                : ctrl.getDangerScore(wave, new Wave.Intersection(bearing, half), 0);
             if (mass < least) {
                 least = mass;
                 bestAt = at;
                 bestGone = gone;
             }
             // Signed along the orbit: the ticks spent slowing from the other way take us back, not on.
-            gone += along(orbit.get(t), side);
+            RobotState next = orbit.get(t);
+            gone += along(next, t + 1 < orbit.size() ? headings[t + 1] : heading(next, side));
         }
         if (bestAt == null) return null;
         // The ticks from the leg's start until the wave has passed a body at that place, less one.
@@ -789,12 +804,12 @@ public final class PathMover {
             - wave.distanceTraveled(from.time)) / wave.bulletSpeed()) - 1;
         if (run < 1 || run > RUN_CAP) return null;
         startDraws(now.time, key);
-        return timed(from.time, side, along(from, side), run, bestGone, arrival(draw(4)));
+        return timed(from.time, side, along(from, headings[0]), run, bestGone, arrival(draw(4)));
     }
 
-    /** Our speed along {@code side}'s orbit at {@code at}: forward if we are going its way. */
-    private double along(RobotState at, int side) {
-        return Math.cos(Angles.normalRelativeAngle(at.heading - heading(at, side))) * at.velocity;
+    /** Our speed along an orbit whose heading at {@code at} is {@code orbitHeading}: forward if we are going its way. */
+    private static double along(RobotState at, double orbitHeading) {
+        return Math.cos(Angles.normalRelativeAngle(at.heading - orbitHeading)) * at.velocity;
     }
 
     /** The speed a run arrives at for a draw of 0 to 3: stopped for two of the four, on and coming back for one each. */
@@ -834,8 +849,14 @@ public final class PathMover {
                     double v2 = v;
                     double x2 = x;
                     for (int t = change; t < run; t++) {
+                        double was = v2;
                         v2 = speedAfter(v2, second);
                         x2 += v2;
+                        if (v2 == was) {
+                            // The speed has settled: the rest of the run is the same step again.
+                            x2 += v2 * (run - 1 - t);
+                            break;
+                        }
                     }
                     double miss = SPEED_WORTH * Math.abs(v2 - arrive) + Math.abs(x2 - distance) + 1e-3 * draw(1000);
                     if (miss < least) {
