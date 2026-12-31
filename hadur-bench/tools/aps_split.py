@@ -108,6 +108,8 @@ def mean_ci(xs):
 
 
 def fmt(m, h):
+    if math.isnan(m):
+        return "-"
     return f"{m:+.3f} ± {h:.3f}" if not math.isnan(h) else f"{m:+.3f}"
 
 
@@ -127,7 +129,7 @@ def report(shares, arms, changed, prior, field):
         v = [level[a][o] for o in both]
         pwin = 100 * sum(1.0 if x > 50 else 0.5 if x == 50 else 0.0 for x in v) / len(v)
         lines.append(f"| {a} | {statistics.mean(v):.2f} | {pwin:.2f} | {sum(x < 50 for x in v)} |")
-    lines += ["", "## Differences against c, in APS (points a robot, averaged over robots)", "",
+    lines += ["", "## Differences against c, in points a robot (the All robots column is the change in APS)", "",
               "| Arm | All robots | Changed, own or group line now | Changed, line lost | Everyone else |",
               "|---|---:|---:|---:|---:|"]
     for a in arms:
@@ -183,20 +185,22 @@ def borrowed_report(main, own, field, arm="o"):
     total = sum(d for *_, d in per)
     se = math.sqrt(sum(sm / nm + so / no for _, nm, no, _ in per))
     aps, half = total / field, 1.96 * se / field
+    band = f"± {half:.3f} APS" if var_m and var_o else "APS (no interval: one battle an arm per robot)"
     own_only = [statistics.mean(own[(r, "m")]) - statistics.mean(own[(r, arm)]) for r, *_ in per
                 if own.get((r, "m")) and own.get((r, arm))]
     lines = ["", "## Borrowed tables: m minus the own-tables arm", "",
              f"The own-tables arm is master with every borrowed table swapped for ours (mov.bank=1 -> 0, gun.span=1 -> 3) "
              f"on the {len(per)} robots that use one (tools/own_tables_cfg.py); on the other {field - len(per)} it is "
              f"master itself and adds nothing.", "",
-             f"**Borrowed data = {aps:+.3f} ± {half:.3f} APS** over the field of {field} (95%; "
+             f"**Borrowed data = {aps:+.3f} {band}** over the field of {field} (95%; "
              f"{statistics.mean(d for *_, d in per):+.2f} points a robot on the {len(per)}, m pooled over both steps).", ""]
     if own_only:
         m_, h_ = mean_ci(own_only)
         lines.append(f"Own step alone (m and the arm on the same seeds): {m_ * len(own_only) / field:+.3f} ± "
                      f"{h_ * len(own_only) / field:.3f} APS.")
     lines += ["", "Largest per robot (points; battles m / arm):", ""]
-    for r, nm, no, d in sorted(per, key=lambda x: x[3])[:5] + sorted(per, key=lambda x: x[3])[-5:]:
+    ranked = sorted(per, key=lambda x: x[3])
+    for r, nm, no, d in (ranked if len(ranked) <= 10 else ranked[:5] + ranked[-5:]):
         lines.append(f"- {r}: {d:+.1f} ({nm} / {no})")
     return lines
 
