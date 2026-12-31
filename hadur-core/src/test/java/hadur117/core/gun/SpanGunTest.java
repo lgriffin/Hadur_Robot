@@ -324,6 +324,22 @@ class SpanGunTest {
 
     @Test
     @Tag("GUN-63")
+    @DisplayName("gun.span-cap lowers each space's memory cap and never raises one")
+    void capLowersTheMemory() {
+        String capped = SpanBank.capped(SMALL_BANK, 20);
+        assertTrue(capped.contains("cap 20"), capped);
+        assertTrue(SpanBank.capped(SMALL_BANK, 9000).contains("cap 50"), "a cap under the limit is kept");
+        SpanGun gun = new SpanGun(SpanBank.parse(capped));
+        for (int i = 0; i < 30; i++) {
+            Wave w = wave(10 + i, 0.3, false);
+            gun.learn(w, hitAt(w, 0.6));
+        }
+        assertEquals(20, gun.size());
+        assertTrue(SpanBank.capped(SpanBankText.LINES, 12000).contains("cap 12000"));
+    }
+
+    @Test
+    @Tag("GUN-63")
     @DisplayName("the plain bank is one space with every reading at one weight and no second space to pick")
     void plainBankHasNoFittedNumber() {
         SpanBank bank = SpanBank.parse(SpanBankText.EVEN_LINES);

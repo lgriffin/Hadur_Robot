@@ -298,6 +298,18 @@ public class GunController {
     /** GUN-63: the bank the span guns are made from, read once. */
     private SpanBank spanBank;
     private int spanLevel;
+    /** GUN-63: the most points each of the span gun's memories keeps, 0 for the bank's own. */
+    private int spanCap;
+
+    /**
+     * GUN-63: holds each of the span gun's memories to at most {@code most} points, for long battles where a
+     * full memory costs turns. Read when the gun is made.
+     *
+     * @param most the most points, 0 to leave the bank's own cap
+     */
+    public void setSpanCap(int most) {
+        this.spanCap = Math.max(0, most);
+    }
     private int spanAims;
 
     /**
@@ -445,8 +457,9 @@ public class GunController {
     private SpanGun spanFor(String botName) {
         return spanGuns.computeIfAbsent(botName, k -> {
             if (spanBank == null) {
-                spanBank = SpanBank.parse(spanLevel == 2 ? SpanBankText.EVEN_LINES
-                    : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES);
+                String text = spanLevel == 2 ? SpanBankText.EVEN_LINES
+                    : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES;
+                spanBank = SpanBank.parse(spanCap > 0 ? SpanBank.capped(text, spanCap) : text);
             }
             return new SpanGun(spanBank);
         });
