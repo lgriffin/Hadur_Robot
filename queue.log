@@ -10,3 +10,8 @@
 00:20:15 watching screen: 4 stop rule(s)
 00:37:41 progress screen: 503/1548 (32%) battles, 1731/h, ETA 36 min, 0 failed, skips 16.3/battle (last 100), aa +0.30, sp +0.43
 01:07:58 progress screen: 1327/1548 (86%) battles, 1638/h, ETA 8 min, 0 failed, skips 17.3/battle (last 100), aa +0.33, sp +0.55
+01:22:09 screen exit=0 in 3714 s
+01:22:09 start select
+01:22:09 select exit=0 in 0 s
+01:22:09 start scan-sp
+01:22:09 watching scan-sp: 4 stop rule(s)
