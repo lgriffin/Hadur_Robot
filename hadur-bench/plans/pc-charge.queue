@@ -1,0 +1,51 @@
+# pc-charge (BENCH-666): the near drive (mov.ram-near=120, RAM-41) as per-robot lines on 21 robots that charge us, against master and its A/A copy. One stage, 24 fresh seeds.
+# Arms (plans/pc-charge.arms): c master 3.27.3, aa its A/A copy, nd = master with the lines of plans/charge-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds: the eight with the timed charger escape (mov.ram-rule) keep it outside 120 px.
+# The line: the path mover (mov.engine=2) with the orbit shape held out to 560 px (mov.shape=1, mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4), the span gun (gun.span=3), the fitted danger table (mov.bank=1), and the near drive inside 120 px of a confirmed charger. The same line on every robot, as tested on the cloud.
+# Panel (panel-charge.txt): the 23 chargers of the cloud runs less Kowari 1.6 and MaxRisk 0.6, which lost in both runs.
+# Cloud (ledger C5): all 23 on 4 fresh seeds +1.37 (+0.44..+2.30) v the mean of master and copy, 14 of 23 up, 24 skipped turns a battle v 5. The two left out were chosen on those runs, so expect less than the 21 robots' own cloud average here.
+# Bank rule, fixed before the run: a robot's line is banked when its 95% low end on the 24 seeds is above zero against master and against the copy, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/hold_read.py, tools/host_level.py). The pooled read (tools multiarm) is printed for the ledger and banks nothing: a robot that does not hold by itself keeps what it has. With 21 robots and both controls to clear, about one false hold in two runs is expected.
+# Other cards: none of the 21 is on pc-strong. Five are on pc-dodge (Sanguijuela, RamRod, Mjolnir, SabreuseNano, WaveRammer) and ten on pc-dodge-wide (Machete, xbots, UbaRamLT, Impact, NanoDeath, Bicephal, Sabreur, FollowFire, Galaxy03, RammingC); six are on neither. No setting clashes: those cards lay the same mover settings and table, and this line adds the near drive.
+#   A robot already banked from one of them when prep runs carries that line in c and aa too, so this card then reads the near drive on top of it. A robot both cards hold, with neither in the other's control, takes the line with the larger lead over master, never both. A robot this card holds leaves the group switch of pc-dodge-wide; one it does not hold follows that card's rule.
+# Why it could win, and the odds (the PC card rule of 2026-11-03): it passed on fresh cloud seeds at the live turn time. four to eight holders of 21. At 24 seeds a robot's 95% half width is about 1 to 1.5 points, so the +3 to +5 robots of the cloud (WaveRammer, RamRod, Bicephal, Sabreur) should show if they are real; +1 robots will not.
+# Skip read: the scan halts at 60 skipped turns a battle over the last 24 of the nd arm; the read prints each arm's skipped turns on each robot beside the limit (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the nd arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 1,217 battles and the panel 21 x 72 = 1,512; 2,729 battles at 1,000 to 1,500 an hour is 1.8 to 2.7 hours, plus a little for the near drive's extra thinking and prep: about 2 to 3 hours.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-charge --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-charge
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_SHAPE_FAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_RAM_NEAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/NearDrive.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && CONFIG=plans/charge-lines.txt CONFIG_SUFFIX=nd bash ./build-ablation.sh cfglist > ${W}/build-nd.log 2>&1 && ! grep -q "would be dropped" ${W}/build-nd.log && test -f bisect/hadur117.Hadur_${V}nd.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-charge.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24460 --arms plans/livematch.arms --out ${W}-livematch --label pc-charge-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-charge-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-charge.txt --seeds 24 --seed-base 5360000 --arms plans/pc-charge.arms --out ${W}-scan --label pc-charge --shuffle-jobs
+  after: livematch
+  watch: field=21
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms nd
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-charge.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-charge-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-charge-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm nd --control c --copy aa --max-skips 60 --out ${OUT}/pc-charge-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-charge-host.md || test $? -eq 2) && (python3 ../data/tools/multiarm.py ${W}-scan/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-charge-field.md || echo "field read: the copy is outside its band, no pooled read") && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms nd --out ${OUT}/pc-charge-per-robot.md --out-tsv ${OUT}/pc-charge-per-robot.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-charge-results "The near drive on 21 chargers as per-robot lines, v master and its A/A copy" ${OUT}/pc-charge-livematch.md ${OUT}/pc-charge-hold.md ${OUT}/pc-charge-per-robot.md ${OUT}/pc-charge-per-robot.tsv ${OUT}/pc-charge-skips.txt ${OUT}/pc-charge-host.md ${OUT}/pc-charge-arms.tsv.gz $(ls ${OUT}/pc-charge-field.md 2>/dev/null)
+  after: read
