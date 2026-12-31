@@ -2655,8 +2655,10 @@ public final class DuelController {
         surfMover.setMix(c.get(Knob.MOV_MIX, 0.0));
         surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
-        // CROWD-1: the danger crowd, off unless this robot's line sets it.
-        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0), c.on(Knob.MOV_BANK, false));
+        // CROWD-1: the danger crowd, off unless this robot's line sets it. CROWD-28: with our copy of this enemy's
+        // gun as a member, where the table has one and the line asks.
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0), c.on(Knob.MOV_BANK, false),
+            gunCopy == null ? 0 : c.get(Knob.MOV_CROWD_COPY, 0.0));
         // TREE-1: the path tree, off unless this robot's line sets it.
         surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
