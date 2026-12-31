@@ -3,13 +3,16 @@
 # Shera 0.88: the path mover (mov.engine=2) with the orbit shape out to 560 px (mov.shape=1,mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4), the fitted danger table (mov.bank=1) and the span gun at our own numbers (gun.span=3), laid over its shipped line mov.engine=1,mov.bank=1,gun.span=1, so the card reads the new line directly against that one.
 #   Cloud, 24 fresh seeds 5870001-24, one battle at a time, 0 faults, about 5 skips a battle in each arm: +4.08 (+2.66..+5.50) v master, +3.05 (+1.20..+4.90) v the copy (ledger row in PR 3410).
 # Neuromancer 7.12: the path mover with the orbit shape out to 560 px, the predicted next-shot wave, the fitted table, the span gun, the crowd-copy weight 4 and the value power pick (mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1), laid over its shipped entries.
-#   Cloud, 12 fresh seeds, pinned: +11.0 v master and +9.8 v the copy, up on 12 of 12.
-# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): the line held on the cloud with the low end above zero against both controls on 24 fresh seeds. The doubt is the PC: in pc-dodge's first stage the same settings led a master without Shera's present line by only 0.8 on 4 seeds, while that present line led by 4.4 on 24 seeds in pc-pair. Odds: fair for Shera, +2 to +4 if it holds; good for Neuromancer, whose lead is large on 12 of 12 seeds.
+#   Cloud, 12 fresh seeds 6011001-12, pinned, built from master f23a4872a7a: +11.04 (+7.99..+14.08) v master, +9.81 (+5.77..+13.85) v the copy, up on 12 of 12 against both, skips 7.8 a battle. On master Neuromancer has no bred gun copy, so mov.crowd-copy=4 is inert here as it was in the lock.
+# DrussGT 4.0.2 and PokerFace 1.9.1: the lines pc-strong (BENCH-664) carries on master, word for word (DrussGT: mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 over its shipped line; PokerFace: the same mover with pow.value=1). Both held 12 cloud seeds; pc-strong's PC run (results PR 3422) started before they reached its panel, so neither was played there.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): the line held on the cloud with the low end above zero against both controls on 24 fresh seeds. The doubt is the PC: in pc-dodge's first stage the same settings led a master without Shera's present line by only 0.8 on 4 seeds, while that present line led by 4.4 on 24 seeds in pc-pair. Odds: fair for Shera, +2 to +4 if it holds; good for Neuromancer, whose lead is large on 12 of 12 seeds; fair for DrussGT 4.0.2 and PokerFace, whose battles skip the most turns.
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot.
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
 # Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Seeds: PC seeds from 5400000, outside the cloud locks' 5870001-24. A rerun needs a new work directory and new seeds.
-# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms) and 72 battles a robot on the panel (144 with Shera and Neuromancer); 392 battles at 1,000 to 1,500 an hour is about 16 to 24 minutes, plus about 10 minutes of build and fetch.
+# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms) and 72 battles a robot on the panel (288 with these four); 536 battles at 1,000 to 1,500 an hour is about 22 to 32 minutes, more if DrussGT's and PokerFace's long battles run slow, plus about 10 minutes of build and fetch.
+#
+# Order: run after the APS check and once PR 3415 (fewer skipped turns with the path mover and the span gun) is on master; prep builds every arm from master as it stands then.
 #
 # Steps for the PC session (needs this card on master):
 #   git checkout master; git pull
@@ -35,7 +38,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-holders.txt --seeds 24 --seed-base 5400000 --arms plans/pc-holders.arms --out ${W}-scan --label pc-holders --shuffle-jobs
   after: livematch
-  watch: field=2
+  watch: field=4
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24 arms hl

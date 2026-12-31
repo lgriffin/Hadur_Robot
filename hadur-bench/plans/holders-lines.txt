@@ -1,3 +1,5 @@
 # pc-holders (BENCH-668): one line a robot, merged key by key over the robot's shipped line (build-ablation.sh cfglist).
 mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ara.Shera 0.88
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1 jk.melee.Neuromancer 7.12
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 jk.mega.DrussGT 4.0.2
+mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,pow.value=1 nn.PokerFace 1.9.1
