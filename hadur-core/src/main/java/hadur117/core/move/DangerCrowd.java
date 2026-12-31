@@ -529,6 +529,13 @@ final class DangerCrowd {
         for (double[] shadow : shadows) {
             double from = guessFactor(w, shadow[0]);
             double to = guessFactor(w, shadow[1]);
+            if (Math.abs(w.guessAngle(shadow[0]) - w.guessAngle(shadow[1])) > Math.PI) {
+                // A shadow across the direction straight behind the wave's bearing: its two ends lie at the far
+                // ends of either side, and what it covers is beyond each of them, not what lies between.
+                out.add(new double[] {Math.max(from, to), Double.POSITIVE_INFINITY});
+                out.add(new double[] {Double.NEGATIVE_INFINITY, Math.min(from, to)});
+                continue;
+            }
             out.add(new double[] {Math.min(from, to), Math.max(from, to)});
         }
         return out;
