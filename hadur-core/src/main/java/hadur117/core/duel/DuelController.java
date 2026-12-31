@@ -1258,8 +1258,8 @@ public final class DuelController {
         } else {
             // MOVE-11: the enemy's gun is cool by now or next tick, and the wave it will leave is surfed too.
             // MOVE-28: an opponent the table names gets heatjit (the gun-heat wave, no hold).
-            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn);
-            moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn)
+            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn && heatKnob != 1);
+            moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn || heatKnob > 0)
                 && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
@@ -1330,6 +1330,8 @@ public final class DuelController {
     private boolean dodgePlanOn;
     /** MOVE-28: the table names this opponent for stop-and-start. */
     private boolean heatJitOn;
+    /** MOVE-11: the gun-heat wave by setting: 0 off, 1 afresh each tick, 2 held. */
+    private int heatKnob;
     /** MOVE-44: the table names this opponent for velocity jitter. */
     private boolean velJitterOn;
     /** MOVE-47: the surf's steady orbit is on against this opponent. */
@@ -2623,6 +2625,7 @@ public final class DuelController {
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
         surfMover.setTouch((int) c.get(Knob.MOV_TOUCH, 0));
+        heatKnob = (int) c.get(Knob.MOV_HEAT_WAVE, 0);
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
