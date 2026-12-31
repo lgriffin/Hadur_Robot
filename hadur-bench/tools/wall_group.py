@@ -52,7 +52,8 @@ def check(names, lines, table_src, groups_src):
         bad.append("%s: a line but not on the panel" % n)
     for n in sorted(mine & set(add)):
         d = before.get(n, {})
-        if d:
+        # a setting master already plays at the line's own value (gun.span=3 on the three that fired TripHammer) changes nothing
+        if any(add[n].get(k) != v for k, v in d.items()):
             bad.append("%s: master already plays '%s'" % (n, own_tables_cfg.unparse(d)))
         elif after.get(n, {}) != add[n]:
             bad.append("%s: the arm plays '%s'" % (n, own_tables_cfg.unparse(after.get(n, {}))))
@@ -63,9 +64,12 @@ def check(names, lines, table_src, groups_src):
         raise ValueError("the wall-group arm does not resolve as meant:\n  " + "\n  ".join(bad))
 
 
+SEEDS = 16
+BEHIND_SEEDS = 12   # three quarters of the 16 scheduled seeds, whatever number of pairs finished
+
+
 def share_behind(table, arm, base):
-    d = leads(table, arm, base)
-    return sum(1 for x in d if x < 0) / len(d) >= 0.75
+    return sum(1 for x in leads(table, arm, base) if x < 0) >= BEHIND_SEEDS
 
 
 def decide(table, hosts=(), arm=ARM, need=NEED):
@@ -77,6 +81,8 @@ def decide(table, hosts=(), arm=ARM, need=NEED):
         bad |= {r for r, a in rejected(h) if a == arm}
     names = [n for n in sorted(table) if len(leads(table[n], arm, None)) >= 2]
     pool = [n for n in names if norm(n) not in bad]
+    if not pool:
+        raise ValueError("the host check rejected every robot: the group cannot be read; no group goes in and nothing is credited")
     mean = lambda v: sum(v) / len(v)  # noqa: E731
     rows = {k: interval([mean(leads(table[n], arm, b)) for n in pool]) for k, b in (("master", "c"), ("copy", "aa"), ("mean of both", None))}
     cp = mean([mean(leads(table[n], "aa", "c")) for n in pool])
