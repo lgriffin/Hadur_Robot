@@ -74,12 +74,12 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: the dodge-wide group names 192 distinct robots, FretNano and every robot with a line of its own aside")
+    @DisplayName("GROUP-1: the dodge-wide group names 187 distinct robots, FretNano and every robot with a line of its own aside")
     void dodgeWideMembers() {
         ShieldGroupData.Group g = ShieldGroupData.groups()[0];
         assertEquals("dodge-wide", g.name);
-        assertEquals(192, g.members.length, "the 199 of the pool less FretNano and the six pc-dodge-wide left out");
-        for (String out : new String[] {"maribo.FollowFire", "am.Miedzix", "doka.Shinigami", "ender.EnderRobot", "pez.mini.ChironexFleckeri", "sul.Bicephal"}) assertTrue(java.util.Arrays.stream(g.members).noneMatch(m -> m.startsWith(out + " ")), out + " is left out");
+        assertEquals(187, g.members.length, "the 199 of the pool less FretNano, the six pc-dodge-wide left out and the five the never-played read left out");
+        for (String out : new String[] {"maribo.FollowFire", "am.Miedzix", "doka.Shinigami", "ender.EnderRobot", "pez.mini.ChironexFleckeri", "sul.Bicephal", "test.Fuzzer", "demetrix.nano.SledgeHammer", "blir.nano.Bruce", "pb.Oscillator", "hamilton.Hamilton"}) assertTrue(java.util.Arrays.stream(g.members).noneMatch(m -> m.startsWith(out + " ")), out + " is left out");
         Set<String> bare = new HashSet<>();
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
         assertFalse(bare.contains("stelo.FretNano"), "FretNano is left out");
