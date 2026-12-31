@@ -111,6 +111,47 @@ class OrbitShapeTest {
         assertTrue(slow * 50 <= counted, "stretches of 40 ticks at under half speed: " + slow + " of " + counted);
     }
 
+    @Test
+    @Tag("ORBIT-4")
+    @DisplayName("looking a step on, long runs along the walls brake at most half as often, and the body still meets no wall")
+    void earlyTurnKeepsSpeed() {
+        OrbitShape early = new OrbitShape(FIELD);
+        early.setEarly(true);
+        int[] now = brakes(SHAPE);
+        int[] soon = brakes(early);
+        assertEquals(0, soon[1], "ticks with our centre nearer a wall than the body allows");
+        assertTrue(soon[0] * 2 <= now[0], "ticks braking " + soon[0] + " v " + now[0]);
+    }
+
+    /** Runs at full speed round enemies 300 px off or more: ticks braking once under way, and ticks too near a wall. */
+    private static int[] brakes(OrbitShape shape) {
+        Random r = new Random(5);
+        int braking = 0;
+        int late = 0;
+        for (int n = 0; n < 500; n++) {
+            RobotState s = at(140 + r.nextDouble() * 520, 140 + r.nextDouble() * 320, r.nextDouble() * 2 * Math.PI, 0);
+            Point2D.Double enemy;
+            do {
+                enemy = place(r, s.location);
+            } while (enemy.distance(s.location) < 300);
+            int direction = r.nextBoolean() ? 1 : -1;
+            int since = 0;
+            for (int t = 0; t < 200; t++, since++) {
+                if (r.nextInt(30) == 0) {
+                    direction = -direction;
+                    since = 0;
+                }
+                RobotState q = PREDICTOR.nextLocation(s, 8, shape.heading(s, direction, enemy, 1.0, false), true);
+                double x = q.location.x;
+                double y = q.location.y;
+                if (Math.min(Math.min(x, y), Math.min(800 - x, 600 - y)) < 18.0) late++;
+                if (since > 8 && Math.abs(q.velocity) < Math.abs(s.velocity) - 1e-9) braking++;
+                s = q;
+            }
+        }
+        return new int[] {braking, late};
+    }
+
     private static Point2D.Double place(Random r, Point2D.Double from) {
         Point2D.Double p;
         do {
