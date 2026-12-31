@@ -214,7 +214,7 @@ public final class PathMover {
     private final Wave.HitAngles sweptAngles = new Wave.HitAngles();
     private final Point2D.Double endAt = new Point2D.Double();
 
-    private Track track() {
+    Track track() {
         if (taken == tracks.size()) tracks.add(new Track());
         return tracks.get(taken++).clear();
     }
@@ -413,14 +413,23 @@ public final class PathMover {
         taken = 0;
     }
 
-    /** GLIDE-1: the danger of a path given by its states; with {@code whole}, times the factor for where it ends. */
-    double glidePrice(Track path, boolean whole) {
-        int before = taken;
-        double sum = waveSum(underEach(path, glideWaves), null, glideWaves, Double.POSITIVE_INFINITY, false);
-        taken = before;
-        if (!whole) return FLOOR + sum;
-        endAt.setLocation(path.x[path.n - 1], path.y[path.n - 1]);
-        return (FLOOR + sum) * PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field);
+    /** GLIDE-1: the states of a path that each wave's front is on the body at. */
+    Track[] glideUnder(Track path) {
+        return underEach(path, glideWaves);
+    }
+
+    /**
+     * GLIDE-1: the danger of a slide and the one after it, times the factor for where the second ends.
+     *
+     * @param head the first slide's states under each wave
+     * @param tail the second slide's states, or null for the first slide alone, with no factor
+     * @param best the least price so far: a dearer pair may come back at any price over it
+     */
+    double glidePrice(Track[] head, Track tail, double best) {
+        if (tail == null) return FLOOR + waveSum(head, null, glideWaves, Double.POSITIVE_INFINITY, false);
+        endAt.setLocation(tail.x[tail.n - 1], tail.y[tail.n - 1]);
+        double factor = PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field);
+        return (FLOOR + waveSum(head, tail, glideWaves, best / factor - FLOOR, false)) * factor;
     }
 
     /** GLIDE-1: the path the glide drives, for the gun. */
