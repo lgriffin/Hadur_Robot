@@ -277,6 +277,10 @@ public final class DuelController {
      * which is what tells the duel's main body it has something to work on.
      */
     private Wave lastGunWave;
+    /** WAVE-7: the ticks before fire an enemy wave takes its frame from; 0 leaves it at the fire tick. */
+    private int waveFrame;
+    /** WAVE-7: the enemy waves of the last ticks, newest first, for the frame of the next. */
+    private final Wave[] frameWaves = new Wave[2];
     /** Where the duel opponent was at its last scan, in field px. */
     private Point2D.Double lastEnemyLocation;
     /** The duel opponent's energy at its last scan. */
@@ -1086,6 +1090,15 @@ public final class DuelController {
         if (gunCopy != null) {
             moveWave.gunCopy = gunCopy;
             moveWave.copyIndex = gunCopy.size();
+        }
+        // WAVE-7: the frame of the scan the gun turned on, when that scan's wave is at hand.
+        if (waveFrame > 0) {
+            Wave earlier = frameWaves[waveFrame - 1];
+            if (earlier != null && earlier.fireRound == round && earlier.fireTime == time - waveFrame) {
+                moveWave.frameFrom(earlier);
+            }
+            frameWaves[1] = frameWaves[0];
+            frameWaves[0] = moveWave;
         }
         moveController.addWave(moveWave);
 
@@ -2662,6 +2675,7 @@ public final class DuelController {
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
             false);
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
+        waveFrame = (int) c.get(Knob.MOV_FRAME, 0);
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));

@@ -210,6 +210,8 @@ public enum Knob {
     MOV_PATH("mov.path", 0, 15, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
+    /** WAVE-7: the ticks before the fire tick an enemy wave takes its frame from (0, the fire tick itself, when not set). */
+    MOV_FRAME("mov.frame", 0, 2, true),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */

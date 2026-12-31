@@ -263,7 +263,8 @@ public class MoveController {
         if (crowd == null) return;
         // A gun aims on what it saw the tick before its bullet leaves, so the wave is given our state of
         // that tick: the wave made then, and our last ticks as they stood before this one is filed.
-        Wave state = crowdStateTime == time - 1 ? crowdState : null;
+        // WAVE-7: the state is read as the wave was made, whatever frame it was given after.
+        Wave state = crowdStateTime == time - 1 ? crowdState.asMade() : null;
         if (state == null) crowdInputs.record(time, me.x, me.y, velocity);
         long seen = state == null ? time : time - 1;
         Point2D.Double stood = state == null ? me : state.targetLocation;

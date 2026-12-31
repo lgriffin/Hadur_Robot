@@ -1159,6 +1159,45 @@ public class Wave implements Cloneable {
         }
     }
 
+    /** WAVE-7: this wave as it was made, before {@link #frameFrom} moved its frame; null when it never was. */
+    private Wave made;
+
+    /**
+     * WAVE-7: moves this wave's frame to an earlier tick. A gun turns on what it saw before its bullet
+     * leaves, so the bearing its guess factors are measured from, the way round, and the target's readings
+     * are taken from {@code earlier}, a wave made some ticks before this one. Where the bullet leaves from,
+     * when, and how fast stay this wave's own. The wave as it was made is kept, see {@link #asMade()}.
+     *
+     * @param earlier the wave made the earlier tick, as it was made
+     */
+    public void frameFrom(Wave earlier) {
+        made = (Wave) clone();
+        Wave from = earlier.asMade();
+        absBearing = from.absBearing;
+        orbitDirection = from.orbitDirection;
+        targetRelativeHeading = from.targetRelativeHeading;
+        targetLocation = from.targetLocation;
+        targetHeading = from.targetHeading;
+        targetVelocity = from.targetVelocity;
+        targetVelocitySign = from.targetVelocitySign;
+        targetAccel = from.targetAccel;
+        targetDistance = from.targetDistance;
+        targetDchangeTime = from.targetDchangeTime;
+        targetVchangeTime = from.targetVchangeTime;
+        targetDl8t = from.targetDl8t;
+        targetDl20t = from.targetDl20t;
+        targetDl40t = from.targetDl40t;
+        targetTicksSinceReversal = from.targetTicksSinceReversal;
+        targetEnergy = from.targetEnergy;
+        sourceEnergy = from.sourceEnergy;
+        setWallDistances();
+    }
+
+    /** WAVE-7: this wave with the frame of its own tick: itself, unless {@link #frameFrom} moved it. */
+    public Wave asMade() {
+        return made == null ? this : made;
+    }
+
     /**
      * A copy of this wave's fire-time snapshot and flags. The constructor recomputes the
      * orbit direction and relative heading, and the copy starts with no bullet shadows and

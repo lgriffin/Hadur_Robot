@@ -269,7 +269,7 @@ final class DangerCrowd {
         hitOnly = hitTaughtOnly ? copy : null;
         double[] raw = raws.get(made);
         if (raw == null) return;
-        tag(copy, raw, next ? made : states.get(made));
+        tag(copy, raw, next ? made.asMade() : states.get(made));
     }
 
     /** CROWD-6: what was kept for the wave, or null. */
