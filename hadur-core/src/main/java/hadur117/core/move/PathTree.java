@@ -167,6 +167,12 @@ public final class PathTree {
     private int budget;
     /** TREE-7: true drives every leg on the orbit round the enemy in place of the run at the far reach point. */
     private boolean orbit;
+    /** TREE-10: the level whose leg's end the position factor is taken at. */
+    private int placed;
+    /** TREE-10: whether that leg's wave is already at our centre, so the leg runs on past it. */
+    private boolean runOn;
+    /** TREE-10: how many ticks such a leg runs at least, so the place it ends at differs between paths. */
+    private static final int RUN_ON_TICKS = 5;
     /** TREE-7: true leans the orbit away from the enemy by range alone, never toward it. */
     private boolean awayOnly;
     /** TREE-7: the range at which the lean away reaches nothing, px. */
@@ -336,6 +342,13 @@ public final class PathTree {
         pruned = 0;
         coarseLast = waves.size() >= 3;
         levels = coarseLast ? waves.size() - 1 : waves.size();
+        // TREE-10: the position factor is taken where the leg of the first wave not yet at our centre ends;
+        // when every wave is at our centre, where the last one's leg ends, run on for a few ticks.
+        int atCentre = 0;
+        while (atCentre < levels && waves.get(atCentre).checkWavePosition(me, Wave.WavePosition.BREAKING_CENTER)
+                == Wave.WavePosition.BREAKING_CENTER) atCentre++;
+        runOn = levels > 0 && atCentre >= levels;
+        placed = Math.max(0, Math.min(atCentre, levels - 1));
         bound = bounds(me);
         cheapestNow = new IdentityHashMap<>();
         current = new Leg[levels];
@@ -467,8 +480,8 @@ public final class PathTree {
         int mark = trail.size();
         for (Child kid : kids) {
             note(wave, kid.price);
-            double f = level == 0 ? kid.factor : factor;
-            if (bestLegs != null && (floor() + cost + kid.price + bound[level]) * f >= best) {
+            double f = level == placed ? kid.factor : factor;
+            if (bestLegs != null && level >= placed && (floor() + cost + kid.price + bound[level]) * f >= best) {
                 pruned++;
                 continue;
             }
@@ -570,7 +583,8 @@ public final class PathTree {
             c.progress[k + 1] = gone;
             c.states.add(n);
             t = n;
-            if (wave.checkWavePosition(t, true) == Wave.WavePosition.GONE) break;
+            if (wave.checkWavePosition(t, true) == Wave.WavePosition.GONE
+                    && !(runOn && level == placed && k + 1 < RUN_ON_TICKS)) break;
         }
         c.heldAfter = side;
         evaluated++;
@@ -585,7 +599,7 @@ public final class PathTree {
             c.passed = passed != null ? passed : crossing.get(crossing.size() - 1).location;
             c.price = pricer.crossing(level, crossing, start, c.passed);
         }
-        c.factor = level == 0 && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
+        c.factor = level == placed && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
         return c;
     }
 
