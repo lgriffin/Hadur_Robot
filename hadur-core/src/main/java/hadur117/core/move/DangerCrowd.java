@@ -89,6 +89,8 @@ final class DangerCrowd {
     private final double[] weight;
     private final boolean[] on;
     private final Map<Wave, Entry> cache = new IdentityHashMap<>();
+    /** A wave fired this many ticks before the one being asked for has passed any robot on the field. */
+    private static final long STALE_TICKS = 150;
     /** CROWD-6: what each of this round's waves was given when it was made. */
     private final Map<Wave, double[]> raws = new IdentityHashMap<>();
     /** CROWD-6: for a tagged wave, the wave made the tick before it. */
@@ -272,7 +274,11 @@ final class DangerCrowd {
     private Entry entry(Wave w) {
         Entry e = cache.get(w);
         if (e == null) {
-            if (cache.size() > 64) cache.clear();
+            if (cache.size() > 64) {
+                // Only waves long gone are dropped, so a wave being priced keeps its distribution within a tick.
+                cache.keySet().removeIf(k -> k.fireRound != w.fireRound || k.fireTime < w.fireTime - STALE_TICKS);
+                if (cache.size() > 512) cache.clear();
+            }
             e = new Entry();
             cache.put(w, e);
         }
