@@ -2410,7 +2410,7 @@ final class ShieldTableData {
             "gun.span=3 el33t.EL33tGangstarr2 2.0", // +1.1
             "gun.span=3 sheldor.mini.Foilist 1.3.1", // +3.8
             "gun.span=3 cb.mega.RandomBot 1.0", // +1.1
-            "gun.span=3 pc.Wavelet 1.5", // +0.5
+            "gun.span=3 pc.Wavelet 1.5", // +2.8
         };
     }
 }
