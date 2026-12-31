@@ -187,7 +187,7 @@ tokens in the core (1v1, melee and team) and the robot, 318,835 in all.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
-| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 other files |
+| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 files |
 | [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.2% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
@@ -259,7 +259,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours | named (56 robots) |
 
-That is 8 guns and 11 movements, 19 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
+That is 7 guns and 11 movements, 18 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
 and none is a port any more: the TripHammer gun has been removed. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
