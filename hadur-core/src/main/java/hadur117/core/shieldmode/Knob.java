@@ -187,6 +187,8 @@ public enum Knob {
     MOV_ENGINE("mov.engine", 0, 1, true),
     /** CROWD-12: the most outcomes each member of the danger crowd keeps, a pattern member eight times that many ticks, never under what it looks back (the bank's own caps when not set). */
     MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
+    /** CROWD-18: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 used with credit, in place of our own hand-set one (our own when not set). */
+    MOV_BANK("mov.bank", 0, 1, true),
     /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
     MOV_TREE("mov.tree", 0, 2, true),
     /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
