@@ -2,7 +2,6 @@ package hadur117.core.physics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import hadur117.core.model.MaxEscapeTarget;
 import hadur117.core.model.RobotState;
 import java.awt.geom.Point2D;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 class MovementPredictorKeepsItsNumbersTest {
     // x, y, heading, velocity, side, sourceX, sourceY, bulletSpeed, distance, turn,
-    // then expected: x, y, heading, velocity after 12 ticks; escape angle, end x, end y, end tick
+    // then expected: x, y, heading, velocity after 12 ticks; escape angle, end x, end y, (end tick, no longer reported)
     private static final double[][] ROWS = {
         {570.5, 260.8, 3.953, 8.0, 1, 151.2, 26.1, 14.0, 83.0, 2.89, 494.57906337664207, 232.68780218700866, 4.879115334339491, 1.75, 0.28080919380514113, 553.5439526539566, 120.08678756267517, 119},
         {206.2, 221.0, 3.266, 1.0, -1, 281.6, 25.8, 16.0, 184.0, 2.95, 145.6697856036908, 181.30584212872486, 4.470277183876088, 8.0, 0.01641709454093443, 204.37399003392184, 216.35953903538385, 102},
@@ -47,12 +46,11 @@ class MovementPredictorKeepsItsNumbersTest {
             assertEquals(r[11], after.location.y, 1e-9, at);
             assertEquals(r[12], after.heading, 1e-9, at);
             assertEquals(r[13], after.velocity, 1e-9, at);
-            MaxEscapeTarget mea = predictor.preciseEscapeAngle((int) r[4], new Point2D.Double(r[5], r[6]), 90, r[7],
+            MovementPredictor.Escape mea = predictor.preciseEscapeAngle((int) r[4], new Point2D.Double(r[5], r[6]), 90, r[7],
                 start, 0.1, 120);
             assertEquals(r[14], mea.angle, 1e-9, at);
-            assertEquals(r[15], mea.location.x, 1e-9, at);
-            assertEquals(r[16], mea.location.y, 1e-9, at);
-            assertEquals((long) r[17], mea.time, at);
+            assertEquals(r[15], mea.place.x, 1e-9, at);
+            assertEquals(r[16], mea.place.y, 1e-9, at);
         }
     }
 }

@@ -336,9 +336,9 @@ public class MovementPredictor {
      * @param bulletSpeed the wave's speed, in px/tick; must exceed 8 so the wave catches the robot
      * @param startState the robot when the wave was fired
      * @param wallStick the wall-smoothing stick length, in px
-     * @return the widest escape found, with where and when it ends
+     * @return the widest escape found
      */
-    public MaxEscapeTarget preciseEscapeAngle(int predictDirection,
+    public Escape preciseEscapeAngle(int predictDirection,
             Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
             RobotState startState, double wallStick) {
         return preciseEscapeAngle(predictDirection, sourceLocation, fireTime,
@@ -365,110 +365,63 @@ public class MovementPredictor {
      * @param attackAngle how far to tilt the path off perpendicular, in radians: positive
      *     toward the source, negative away
      * @param wallStick the wall-smoothing stick length, in px
-     * @return the widest escape found: its angle in radians (positive in
-     *     {@code predictDirection}), the robot's end location (inside the field), the tick it
-     *     gets there, and {@code hitWall} true only when the straight run is returned and it
-     *     met a wall
+     * @return the widest escape found
      */
-    public MaxEscapeTarget preciseEscapeAngle(int predictDirection,
+    public Escape preciseEscapeAngle(int predictDirection,
             Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
             RobotState startState, double attackAngle, double wallStick) {
-        double absBearing = DiaUtils.absoluteBearing(sourceLocation, startState.location);
-        MaxEscapeTarget straightTarget = straightPreciseEscapeAngle(
-            predictDirection, absBearing, sourceLocation, fireTime,
-            bulletSpeed, startState, attackAngle);
+        double bearing = DiaUtils.absoluteBearing(sourceLocation, startState.location);
+        double sideways = bearing + predictDirection * (HALF_PI + attackAngle);
 
-        MaxEscapeTarget smoothTarget = null;
-        if (straightTarget.hitWall) {
-            smoothTarget = smoothingPreciseEscapeAngle(
-                predictDirection, absBearing, sourceLocation, fireTime,
-                bulletSpeed, startState, attackAngle, wallStick, PRECISE_MEA_ITERATIONS);
-        }
-        if (smoothTarget != null && smoothTarget.angle > straightTarget.angle) {
-            return smoothTarget;
-        }
-        return straightTarget;
-    }
+        // The straight run, walls ignored. It always ends, since the robot leaves the field in the end;
+        // a run that did reports the angle to the wall.
+        double[] st = stepState(startState);
+        boolean metWall = driveUntilWavePasses(st, startState.time, Angles.normalRelativeAngle(sideways), true, 0,
+            predictDirection, sourceLocation, fireTime, bulletSpeed).hitWall;
+        Escape straight = escapeTo(st, sourceLocation, bearing, predictDirection);
+        if (!metWall) return straight;
 
-    /**
-     * The straight run of the precise escape angle: drive at full speed along the fixed
-     * perpendicular heading (walls ignored) until the robot leaves the field or the wave
-     * passes it. It always ends, since the robot leaves the field eventually. The end point
-     * is clamped into the field, so a run that hit a wall reports the angle to the wall.
-     *
-     * @param predictDirection +1 clockwise round the source, -1 counter-clockwise
-     * @param absBearing the bearing from the source to the robot at the start, in radians
-     * @param sourceLocation where the wave was fired from
-     * @param fireTime the tick the wave was fired
-     * @param bulletSpeed the wave's speed, in px/tick
-     * @param startState the robot at the start
-     * @param attackAngle the tilt off perpendicular, in radians, positive toward the source
-     * @return the angle reached (positive in {@code predictDirection}), where and when, and
-     *     whether the run left the field
-     */
-    MaxEscapeTarget straightPreciseEscapeAngle(int predictDirection, double absBearing,
-            Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
-            RobotState startState, double attackAngle) {
-        double[] st = {startState.location.x, startState.location.y, startState.heading, startState.velocity, 0, 0};
-        double goAngle = Angles.normalRelativeAngle(absBearing + predictDirection * (HALF_PI + attackAngle));
-        Drive drive = driveUntilWavePasses(st, startState.time, goAngle, true, 0,
-            predictDirection, sourceLocation, fireTime, bulletSpeed);
-        Point2D.Double end = battleField.translateToField(new Point2D.Double(st[0], st[1]));
-        double swing = Angles.normalRelativeAngle(DiaUtils.absoluteBearing(sourceLocation, end) - absBearing);
-        return new MaxEscapeTarget(predictDirection * swing, end, drive.time, drive.hitWall);
-    }
-
-    /**
-     * The wall-smoothed run of the precise escape angle, for when the straight run meets a
-     * wall. Each pass drives at full speed from {@code startState}, back-as-front, re-smoothing
-     * the heading against the walls every tick, until the wave passes the robot. The first
-     * pass starts from the smoothed perpendicular heading; each later pass starts by heading
-     * straight at the point the previous pass reached, then smooths from there. The widest
-     * angle over all passes is kept, so an extra pass can only widen the answer.
-     *
-     * <p>Only the wave's passing ends a pass, so this relies on the wave outrunning the robot
-     * ({@code bulletSpeed} above 8 px/tick, true of every legal bullet, whose speed is 11 or
-     * more).</p>
-     *
-     * @param predictDirection +1 clockwise round the source, -1 counter-clockwise
-     * @param absBearing the bearing from the source to the robot at the start, in radians
-     * @param sourceLocation where the wave was fired from
-     * @param fireTime the tick the wave was fired
-     * @param bulletSpeed the wave's speed, in px/tick
-     * @param startState the robot at the start
-     * @param attackAngle the tilt off perpendicular, in radians, positive toward the source
-     * @param wallStick the wall-smoothing stick length, in px
-     * @param iterations how many passes to make
-     * @return the widest angle reached (0 at the start location if none was positive), where
-     *     and when; {@code hitWall} is always false
-     */
-    MaxEscapeTarget smoothingPreciseEscapeAngle(int predictDirection, double absBearing,
-            Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
-            RobotState startState, double attackAngle, double wallStick, int iterations) {
-        MaxEscapeTarget best = new MaxEscapeTarget(0, startState.location, startState.time, false);
-        double goAngle = absBearing + predictDirection * (HALF_PI + attackAngle);
-        goAngle = battleField.wallSmoothing(startState.location, goAngle, predictDirection, wallStick);
-
-        double[] st = new double[6];
-        for (int pass = 0; pass < iterations; pass++) {
-            st[0] = startState.location.x;
-            st[1] = startState.location.y;
-            st[2] = startState.heading;
-            st[3] = startState.velocity;
-            Drive drive = driveUntilWavePasses(st, startState.time, goAngle, false, wallStick,
+        // The wall-smoothed runs. Each drives flat out from the start, re-smoothing its course every tick,
+        // until the wave passes it (which it does, as every legal bullet outruns a robot). The first sets
+        // out sideways; each later one sets out straight for where the one before it ended.
+        Escape widest = null;
+        double course = battleField.wallSmoothing(startState.location, sideways, predictDirection, wallStick);
+        for (int pass = 0; pass < PRECISE_MEA_ITERATIONS; pass++) {
+            st = stepState(startState);
+            driveUntilWavePasses(st, startState.time, course, false, wallStick,
                 predictDirection, sourceLocation, fireTime, bulletSpeed);
-            goAngle = drive.goAngle;
-            Point2D.Double end = battleField.translateToField(new Point2D.Double(st[0], st[1]));
-            double swing = predictDirection * Angles.normalRelativeAngle(
-                DiaUtils.absoluteBearing(sourceLocation, end) - absBearing);
-            if (swing > best.angle) {
-                best = new MaxEscapeTarget(swing, end, drive.time, false);
-            }
-            if (pass + 1 < iterations) {
-                goAngle = DiaUtils.absoluteBearing(startState.location, end);
-            }
+            Escape run = escapeTo(st, sourceLocation, bearing, predictDirection);
+            if (run.angle > (widest == null ? 0 : widest.angle)) widest = run;
+            course = DiaUtils.absoluteBearing(startState.location, run.place);
         }
-        return best;
+        // No smoothed run gained anything on the way round: it counts as staying at the start.
+        if (widest == null) widest = new Escape(0, startState.location);
+        return widest.angle > straight.angle ? widest : straight;
+    }
+
+    /** The escape of a run that ended at {@code st}, held inside the field. */
+    private Escape escapeTo(double[] st, Point2D.Double source, double bearing, int side) {
+        Point2D.Double place = battleField.translateToField(new Point2D.Double(st[0], st[1]));
+        double swing = Angles.normalRelativeAngle(DiaUtils.absoluteBearing(source, place) - bearing);
+        return new Escape(side * swing, place);
+    }
+
+    /** {@code state} as the numbers {@link #nextLocation(double[], double, double, boolean)} steps in place. */
+    private static double[] stepState(RobotState state) {
+        return new double[] {state.location.x, state.location.y, state.heading, state.velocity, 0, 0};
+    }
+
+    /** How far round a wave's source a robot can get before the wave reaches it, on one side. */
+    public static final class Escape {
+        /** The angle seen from the source, from the bearing at the start; radians, positive on the side asked for. */
+        public final double angle;
+        /** Where the robot is by then, in px, inside the field. */
+        public final Point2D.Double place;
+
+        private Escape(double angle, Point2D.Double place) {
+            this.angle = angle;
+            this.place = place;
+        }
     }
 
     /** Where a run of {@link #driveUntilWavePasses} ended: the tick, whether it left the field, the last course. */

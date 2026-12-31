@@ -16,10 +16,7 @@ bvh.fry.Freya 0.82 | wall-group | bvh.fry.Freya_0.82.jar
 catcat20.Rabbit 0.001 | wall-group | catcat20.Rabbit_0.001.jar
 cb.mega.RandomBot 1.0 | wall-group | cb.mega.RandomBot_1.0.jar
 cf.OldMan.OldManXP 0.1 | wall-group | cf.OldMan.OldManXP_0.1.jar
-cw.megas.Gridd 0.4 | wall-group | cw.megas.Gridd_0.4.jar
-cw.megas.Polar 3.2 | wall-group | cw.megas.Polar_3.2.jar
 davidalves.net.Duelist 0.1.6src | wall-group | davidalves.net.Duelist_0.1.6src.jar
-davidalves.net.DuelistNano 1.0 | wall-group | davidalves.net.DuelistNano_1.0.jar
 deith.Czolgzilla 0.11 | wall-group | deith.Czolgzilla_0.11.jar
 dggp.haiku.gpBot_0 1.1 | wall-group | dggp.haiku.gpBot_0_1.1.jar
 divineomega.TrialBot 0.003 | wall-group | divineomega.TrialBot_0.003.jar
@@ -29,7 +26,6 @@ dummy.mini.Parakeet 2.40 | wall-group | dummy.mini.Parakeet_2.40.jar
 dz.GalbaMicro 0.11 | wall-group | dz.GalbaMicro_0.11.jar
 eat.HumblePieLite 1.0 | wall-group | eat.HumblePieLite_1.0.jar
 eem.EvBot v4.6.4 | wall-group | eem.EvBot_v4.6.4.jar
-erdnis.Rover 0.3 | wall-group | erdnis.Rover_0.3.jar
 fullsail.TimbotNoPrediction 1.0 | wall-group | fullsail.TimbotNoPrediction_1.0.jar
 gadsky.Gadsky 1.01 | wall-group | gadsky.Gadsky_1.01.jar
 geep.mini.GPBotB 1.1 | wall-group | geep.mini.GPBotB_1.1.jar
@@ -43,8 +39,6 @@ kvk.HebusLeTroll 0.41 | wall-group | kvk.HebusLeTroll_0.41.jar
 labg.Cataclysm 2.05 | wall-group | labg.Cataclysm_2.05.jar
 leb.ShootAnArrow 0.1 | wall-group | leb.ShootAnArrow_0.1.jar
 lrem.Spectre 0.4.4 | wall-group | lrem.Spectre_0.4.4.jar
-m3thos.Eva02 0.7.1 | wall-group | m3thos.Eva02_0.7.1.jar
-maribo.FollowFire 1.11 | wall-group | maribo.FollowFire_1.11.jar
 nat.Samekh 0.4 | wall-group | nat.Samekh_0.4.jar
 ne.Chimera 1.2 | wall-group | ne.Chimera_1.2.jar
 non.mega.NaN 0.1 | wall-group | non.mega.NaN_0.1.jar

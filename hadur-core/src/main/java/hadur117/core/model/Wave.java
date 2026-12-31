@@ -940,7 +940,7 @@ public class Wave implements Cloneable {
      * @param positiveGF true for the orbit-direction side, false for the other
      * @return the escape angle and where the target would be
      */
-    public MaxEscapeTarget calculatePreciseEscapeAngle(boolean positiveGF) {
+    public MovementPredictor.Escape calculatePreciseEscapeAngle(boolean positiveGF) {
         RobotState startState = RobotState.newBuilder()
             .setLocation((Point2D.Double) targetLocation.clone())
             .setHeading(targetHeading).setVelocity(targetVelocity)
