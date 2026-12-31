@@ -2365,6 +2365,21 @@ final class ShieldTableData {
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 pedersen.Ugluk 1.0", // +3.58
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 emp.Yngwie 1.11", // +3.43
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 oog.PricklyPear 1.0.6", // +3.28
+            // pc-charge (BENCH-666, results PR #3399): the near drive inside 120 px of a confirmed charger (mov.ram-near=120) on the path mover with the span gun, as the card played it, laid over
+            // each robot's earlier lines (Sanguijuela, RamRod, NanoDeath, Sabreur and SabreuseNano keep the timed escape outside 120 px); 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy. Share points, the lower of the two:
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 radnor.RamRod 1.0", // +4.83
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 conscience.Bulldozer 1.0a", // +4.60
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 jk.nano.Machete 2.0", // +4.29
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 mahrgell.mahrram 1.3", // +3.84
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 ers.nano.sunderer.Sunderer 1.23a", // +3.44
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 sul.Bicephal 1.2", // +2.74
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 jab.micro.Sanguijuela 0.8", // +2.34
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 sheldor.nano.Sabreur 1.1.2", // +2.02
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 suzushin7.nano.Galaxy03 1.01", // +1.72
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 lrem.micro.FalseProphet Alpha", // +1.64
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 demetrix.nano.SledgeHammer 0.22", // +1.34
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 sheldor.nano.SabreuseNano 1.1", // +1.16
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 mz.NanoDeath 2.56", // +1.12
         };
     }
 }
