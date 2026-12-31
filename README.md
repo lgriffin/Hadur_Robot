@@ -168,16 +168,17 @@ Ideas credited: several team modes are our own code on ideas read in OgiTeam
 (cz.libors): the dodge re-rank through shot profiles (TMODE-27), the team brain (TMODE-33),
 and momentum (TMODE-49, on since PR #826), which drives each escape spot from the
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
-The 1v1 danger crowd (CROWD-1 to CROWD-7, on for the robots listed with `mov.engine=1`) is our own code on the design of
+The 1v1 danger crowd (CROWD-1 to CROWD-7, on for the robots listed with `mov.engine=1` or `mov.engine=2`) is our own code on the design of
 the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
 of its situation inputs and their scales follow that robot. The code is written by us. On the same
 robots `mov.bank=1` (CROWD-26) runs the crowd on the
-settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
+settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The path mover
+(CROWD-17, on for the robots listed with `mov.engine=2`) is our own code and prices its paths on the same crowd. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
 code on ideas from the same robot's movement, credited the same way.
 
-The span gun (GUN-63, on for the robots listed with `gun.span=1`) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
+The span gun (GUN-63, on for the robots listed with `gun.span=1` or `gun.span=3`) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
-and aims at their deepest overlap. Its settings are his fitted numbers, used with credit. No BeepBoop code is copied.
+and aims at their deepest overlap. With `gun.span=1` its settings are his fitted numbers, used with credit; with `gun.span=3` they are fitted on our own battles. No BeepBoop code is copied.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
