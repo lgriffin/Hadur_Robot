@@ -76,9 +76,9 @@ def pooled(table, names):
     mean = lambda v: sum(v) / len(v)  # noqa: E731
     out = {k: interval([mean(leads(table[n], ARM, b)) for n in use]) for k, b in (("c", "c"), ("aa", "aa"), ("ref", None))}
     out["copy"] = mean([mean(leads(table[n], "aa", "c")) for n in use])
-    seeds = mean([len(leads(table[n], ARM, None)) for n in use])
+    seeds = mean([len(leads(table[n], "aa", "c")) for n in use])
     out["band"] = 2.58 * BATTLE_SD * math.sqrt(2 / seeds) / math.sqrt(len(use))
-    out["skips"] = mean([skips(table[n], ARM) - (skips(table[n], "c") + skips(table[n], "aa")) / 2 for n in use])
+    out["skips"] = mean([skips(table[n], ARM) - skips(table[n], "c") for n in use])
     out["n"] = len(use)
     return out
 
@@ -90,7 +90,7 @@ def decide(stage1, stage2, rows, hosts=()):
     role = {k: [n for n, r, _ in rows if r == k and norm(n) not in bad] for k in ("strong", "picked", "ordinary")}
     s, o = pooled(stage1, role["strong"]), pooled(stage1, role["ordinary"])
     s["pass"] = (s["c"][1] > 0 and s["aa"][1] > 0 and abs(s["copy"]) <= s["band"] and s["skips"] <= MAX_EXTRA_SKIPS)
-    o["pass"] = o["ref"][0] >= ORDINARY_FLOOR and o["ref"][2] > 0
+    o["pass"] = o["ref"][0] >= ORDINARY_FLOOR and o["ref"][2] >= 0
     second = []
     for n, r, _ in rows:
         if n not in stage2:
@@ -120,9 +120,9 @@ def report(d, stage1):
     for k, p in (("strong (under 90)", s), ("ordinary (90 or more)", o)):
         t.append("| %s | %d | %s | %s | %s | %+.2f (%.2f) | %+.1f | %s |" % (
             k, p["n"], rng(p["c"]), rng(p["aa"]), rng(p["ref"]), p["copy"], p["band"], p["skips"], "PASS" if p["pass"] else "FAIL"))
-    aps = [(FIELD[k] * p["ref"][0] / PAIRINGS, FIELD[k] * p["ref"][3] / PAIRINGS) for k, p in (("strong", s), ("ordinary", o))]
+    aps = [(FIELD[k] * p["ref"][0] / PAIRINGS, FIELD[k] * (p["ref"][2] - p["ref"][0]) / PAIRINGS) for k, p in (("strong", s), ("ordinary", o))]
     t += ["", "APS before any robot is left out: under 90 %+.3f +-%.3f, 90 or more %+.3f +-%.3f." % (
-        aps[0][0], 1.96 * aps[0][1], aps[1][0], 1.96 * aps[1][1])]
+        aps[0][0], aps[0][1], aps[1][0], aps[1][1])]
     if d["rejected"]:
         t += ["", "Not pooled, the opponent skipped more turns with the arm: %s." % ", ".join(d["rejected"])]
     t += ["", "Robots the rule was chosen on, read apart: " + ("; ".join(

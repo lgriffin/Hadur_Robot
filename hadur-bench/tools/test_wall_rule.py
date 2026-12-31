@@ -52,6 +52,27 @@ class WallRuleTest(unittest.TestCase):
         d = self.run_rule(1.5, 0.2, hosts=["NOT COUNTED: OPPONENT arm wr: x\nNOT COUNTED: s.S00_1 arm wr: 9 v 2\n"])
         self.assertEqual(29, d["strong"]["n"])
 
+    def test_skips_are_counted_against_master_alone(self):
+        t = table({n: 1.5 for n in self.strong}, skip=17)
+        for n in t:
+            t[n]["aa"] = {s: (v, 9) for s, (v, _) in t[n]["aa"].items()}
+        self.assertEqual(12, w.pooled(t, self.strong)["skips"])
+
+    def test_copy_band_ignores_battles_only_the_arm_lost(self):
+        t = table({n: 1.5 for n in self.strong}, seeds=16)
+        before = w.pooled(t, self.strong)
+        for n in t:
+            del t[n]["wr"]["1"], t[n]["wr"]["2"]
+        after = w.pooled(t, self.strong)
+        self.assertEqual((before["copy"], before["band"]), (after["copy"], after["band"]))
+
+    def test_level_ordinary_robots_pass(self):
+        t = table({n: 1.5 for n in self.strong})
+        t.update({n: {a: {str(s): (95.0, 5) for s in range(8)} for a in ("c", "aa", "wr")} for n in self.ordinary})
+        d = w.decide(t, {}, self.rows)
+        self.assertEqual("ON FOR EVERY PATH-MOVER ROBOT", d["verdict"])
+        self.assertIn("90 or more +0.000 +-0.000", w.report(d, t))
+
     def test_second_stage_leaves_out_only_clear_losers(self):
         two = table({"s.S00 1": -3.0, "s.S01 1": 1.0}, seeds=24, first=100)
         d = self.run_rule(1.5, 0.2, stage2=two)
