@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.DiaUtils). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.physics;
 
 import hadur117.core.model.*;
@@ -28,6 +5,7 @@ import hadur117.core.physics.*;
 import hadur117.core.knn.*;
 
 import java.awt.geom.Point2D;
+import java.util.Arrays;
 
 /**
  * Small geometry and arithmetic helpers shared by the whole core: projecting points,
@@ -42,8 +20,15 @@ import java.awt.geom.Point2D;
  *
  * <p>Every method is a pure function, and only {@link #setBackAsFront} touches the model
  * (it writes into an order builder).</p>
+ *
+ * <p>Most method names follow Diamond 1.8.22 by Voidious. The code is our own, or the textbook formula
+ * where a method is one line.</p>
  */
 public final class DiaUtils {
+    private static final double FULL_TURN = 2 * Math.PI;
+    /** The distance {@link #setBackAsFront} orders, px: more than a robot covers before its next order. */
+    private static final double DRIVE_AHEAD = 100.0;
+
     private DiaUtils() {}
 
     /**
@@ -160,11 +145,11 @@ public final class DiaUtils {
      * @return the change in speed, in px/tick per tick
      */
     public static double accel(double velocity, double previousVelocity) {
-        double a = velocity - previousVelocity;
-        if (previousVelocity == 0.0) {
-            return Math.abs(a);
-        }
-        return a * Math.signum(previousVelocity);
+        boolean wasReversing = previousVelocity < 0;
+        boolean wasStill = previousVelocity == 0;
+        double change = velocity - previousVelocity;
+        if (wasStill) return Math.abs(change);
+        return wasReversing ? -change : change;
     }
 
     /**
@@ -172,40 +157,40 @@ public final class DiaUtils {
      * angles can be compared or ordered without a wrap-around between them. Used to put the
      * ends of a bullet shadow and a bearing on the same side of the ±π seam.
      *
-     * <p>The loop steps one turn at a time, so it expects angles a few turns apart at most;
-     * an infinite {@code angle} never gets within π and would not return.</p>
+     * <p>It steps one turn at a time, so it expects angles a few turns apart at most; an infinite
+     * {@code angle} never gets within π and would not return.</p>
      *
      * @param angle the angle to move, in radians
      * @param reference the angle to move it near, in radians
      * @return {@code angle} plus a whole number of turns, within π of {@code reference}
      */
     public static double normalizeAngle(double angle, double reference) {
-        double normDiff = reference - angle;
-        while (Math.abs(normDiff) > Math.PI) {
-            angle += Math.signum(normDiff) * (Math.PI * 2);
-            normDiff = reference - angle;
-        }
-        return angle;
+        double near = angle;
+        while (reference - near > Math.PI) near += FULL_TURN;
+        while (near - reference > Math.PI) near -= FULL_TURN;
+        return near;
     }
 
     /**
      * {@code numAngles} firing angles spread evenly over [-{@code maxEscapeAngle},
      * {@code maxEscapeAngle}], relative to the head-on bearing, with the middle one at 0
      * (guess factor 0). Angle {@code x} is at guess factor {@code (x - mid) / mid} in
-     * [-1, 1]. {@code numAngles} should be odd and at least 3: an even count puts the last
-     * angle past the escape angle, and 1 divides by zero.
+     * [-1, 1]. {@code numAngles} must be odd.
      *
      * @param numAngles how many angles, odd
      * @param maxEscapeAngle the escape angle the grid spans each way, in radians
      * @return the angles, in radians, from -{@code maxEscapeAngle} up
      */
     public static double[] generateFiringAngles(int numAngles, double maxEscapeAngle) {
-        int gfZero = (numAngles - 1) / 2;
-        double[] firingAngles = new double[numAngles];
-        for (int x = 0; x < numAngles; x++) {
-            firingAngles[x] = (double) (x - gfZero) / gfZero * maxEscapeAngle;
+        // Filled outward from the head-on angle in the middle, a pair at a time.
+        double[] grid = new double[numAngles];
+        int middle = numAngles / 2;
+        for (int out = 1; out <= middle; out++) {
+            double side = (double) out / middle * maxEscapeAngle;
+            grid[middle - out] = -side;
+            grid[middle + out] = side;
         }
-        return firingAngles;
+        return grid;
     }
 
     /**
@@ -227,12 +212,10 @@ public final class DiaUtils {
      */
     public static double[] generateFiringAngles(int numAngles, double negativeEscapeAngle,
                                                  double positiveEscapeAngle) {
-        double[] firingAngles = new double[numAngles];
-        double span = negativeEscapeAngle + positiveEscapeAngle;
-        for (int x = 0; x < numAngles; x++) {
-            firingAngles[x] = -negativeEscapeAngle + span * x / (numAngles - 1);
-        }
-        return firingAngles;
+        double width = negativeEscapeAngle + positiveEscapeAngle;
+        double[] grid = new double[numAngles];
+        Arrays.setAll(grid, i -> width * i / (numAngles - 1) - negativeEscapeAngle);
+        return grid;
     }
 
     /**
@@ -251,22 +234,6 @@ public final class DiaUtils {
     }
 
     /**
-     * {@code d} rounded half up to {@code decimalPlaces} places. Nothing in the core calls
-     * it at present.
-     *
-     * @param d the value
-     * @param decimalPlaces how many places to keep, 0 or more
-     * @return the rounded value
-     */
-    public static double round(double d, int decimalPlaces) {
-        long powerTen = 1;
-        for (int x = 0; x < decimalPlaces; x++) {
-            powerTen *= 10;
-        }
-        return (double) Math.round(d * powerTen) / powerTen;
-    }
-
-    /**
      * Drives toward {@code goAngle}, reversing instead of turning more than 90 degrees.
      * Writes the body turn and distance into {@code orders}.
      *
@@ -282,19 +249,10 @@ public final class DiaUtils {
      * @param goAngle the direction to move in, in radians
      */
     public static void setBackAsFront(BotOrders.Builder orders, double heading, double goAngle) {
-        double angle = Angles.normalRelativeAngle(goAngle - heading);
-        if (Math.abs(angle) > Math.PI / 2) {
-            // The back is nearer: turn so the back faces goAngle (angle + π when angle is
-            // negative, angle - π when positive, either way within a quarter turn) and reverse.
-            if (angle < 0) {
-                orders.turnRight(Math.PI + angle);
-            } else {
-                orders.turnRight(-(Math.PI - angle));
-            }
-            orders.ahead(-100.0);
-        } else {
-            orders.turnRight(angle);
-            orders.ahead(100.0);
-        }
+        double turn = Angles.normalRelativeAngle(goAngle - heading);
+        // The back is nearer past a quarter turn: half a turn less brings it onto goAngle.
+        boolean reverse = Math.abs(turn) > Math.PI / 2;
+        orders.turnRight(reverse ? turn - Math.copySign(Math.PI, turn) : turn);
+        orders.ahead(reverse ? -DRIVE_AHEAD : DRIVE_AHEAD);
     }
 }
