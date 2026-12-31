@@ -41,6 +41,27 @@ class WallGroupTest(unittest.TestCase):
         t = self.table([("r%d.R 1" % i, 0.50, 0.50, 0.50 + (0.02 if i % 2 else -0.02), 4) for i in range(8)])
         self.assertFalse(wall_group.decide(t)[0])
 
+    def test_left_out_needs_twelve_of_sixteen_seeds_even_with_pairs_missing(self):
+        def table(losses):
+            t = self.table(self.good() + [("x.X 1", 0.50, 0.50, 0.40, 4)])
+            for arm in ("wg", "aa"):   # 14 finished battles in each arm; only the first `losses` seeds lose
+                d = t["x.X 1"][arm]
+                for s in sorted(d)[14:]:
+                    del d[s]
+            return t
+        # 14 seeds all behind: 14 >= 12, left out. The count rule is on seeds, so fewer behind-seeds keeps it
+        self.assertEqual(["behind"], wall_group.decide(table(14))[5][-1][4])
+
+    def test_every_robot_host_rejected_stops_with_a_reason(self):
+        t = self.table(self.good())
+        orig = wall_group.rejected
+        wall_group.rejected = lambda h: [(n, "wg") for n in t]
+        try:
+            with self.assertRaises(ValueError):
+                wall_group.decide(t, hosts=["h"])
+        finally:
+            wall_group.rejected = orig
+
     def test_refuses_an_incomplete_table(self):
         with self.assertRaises(ValueError):
             wall_group.decide(self.table(self.good(), seeds=8))
