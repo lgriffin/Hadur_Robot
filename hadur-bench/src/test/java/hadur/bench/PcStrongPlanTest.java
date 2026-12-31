@@ -36,16 +36,31 @@ class PcStrongPlanTest {
         assertTrue(queue.contains("python3 tools/verdict.py ${OUT}/pc-strong-hold.md ${OUT}/pc-strong-host.md && "), "a HOLD the host check rejected is published as NOT COUNTED");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-strong.queue", queue), "BENCH-245 timing rule");
-        for (String after : List.of("prep", "livematch", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
+        for (String after : List.of("prep", "livematch", "scan", "gaff", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms sl\n", -1).length - 1, "a skip stop on the line arm alone");
         assertTrue(!queue.contains("mov.crowd-cap="), "no crowd cap");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-strong-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
-        List<String> panel = rows("panel-strong.txt");
+        List<String> first = rows("panel-strong.txt");
+        List<String> second = rows("panel-strong-gaff.txt");
+        List<String> panel = new java.util.ArrayList<>(first);
+        panel.addAll(second);
         List<String> lines = rows("plans/strong-lines.txt");
-        assertEquals(lines.size(), panel.size(), "one line a robot");
+        assertEquals(lines.size(), panel.size(), "one line a robot over both steps");
+        List<String> group = rows("plans/strong-group-lines.txt");
+        assertEquals(second.size(), group.size(), "one group line a second-step robot");
+        for (String l : second) {
+            String name = l.substring(0, l.indexOf(" | "));
+            assertTrue(group.stream().anyMatch(x -> x.endsWith(" " + name)), "group line for " + name);
+        }
+        for (String c : rows("plans/strong-copies.txt")) assertTrue(panel.stream().anyMatch(p -> c.endsWith(" " + p.substring(0, p.indexOf(" | ")))), "a copy line names a panel robot: " + c);
+        assertTrue(queue.contains("COPY_LIST=plans/strong-copies.txt COPY_SUFFIX=t bash ./build-ablation.sh cfglist,copylist") && queue.contains("CONFIG=plans/strong-group-lines.txt CONFIG_SUFFIX=sg bash ./build-ablation.sh cfglist"), "prep builds the copies into the line arm and the group arm");
+        String garms = "\n" + Files.readString(Path.of("plans/pc-strong-gaff.arms"));
+        for (String a : List.of("c", "aa", "sl", "sg")) assertTrue(garms.contains("\n" + a + " | "), "second-step arm " + a);
+        assertTrue(queue.contains("--set panel-strong-gaff.txt --seeds 24 --seed-base 5301000 --arms plans/pc-strong-gaff.arms --out ${W}-gaff") && queue.contains("  watch: field=" + second.size() + "\n"), "second step on 24 seeds");
+        assertTrue(queue.contains("--arm sl --control sg --copy aa"), "the line is read against the group setting");
         assertEquals(panel.size(), new HashSet<>(panel).size(), "no robot twice");
-        assertTrue(queue.contains("  watch: field=" + panel.size() + "\n"), "the scan's field is the panel size");
+        assertTrue(queue.contains("  watch: field=" + first.size() + "\n"), "the scan's field is the panel size");
         for (String l : panel) {
             String name = l.substring(0, l.indexOf(" | "));
             assertTrue(lines.stream().anyMatch(x -> x.endsWith(" " + name)), "line for " + name);
@@ -63,7 +78,7 @@ class PcStrongPlanTest {
             for (String l : panel) {
                 String name = l.split("\\|")[0].trim();
                 boolean known = (other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2"))
-                        || (other.equals("panel-dodge.txt") && List.of("EFD.AdvancedEFD 0.4.5a", "abc.Shadow 3.83c", "hope.mad.HadMatter .varBullSF").contains(name));
+                        || (other.equals("panel-dodge.txt") && List.of("EFD.AdvancedEFD 0.4.5a", "abc.Shadow 3.83c", "hope.mad.HadMatter .varBullSF", "darkcanuck.Gaff 1.50").contains(name));
                 assertTrue(known || !o.contains(name), l + " is already on " + other);
             }
         }
