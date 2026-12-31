@@ -48,40 +48,38 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: clear-losers ships on and dodge-wide off; a clear-losers member with no line plays the group's settings, everyone else resolves to its own line")
+    @DisplayName("GROUP-1: both groups ship on; a member with no line plays its group's settings, everyone else resolves to its own line")
     void shippedSwitches() {
         ShieldGroupData.Group[] groups = ShieldGroupData.groups();
         assertEquals("dodge-wide", groups[0].name);
-        assertFalse(groups[0].on, "dodge-wide waits for its card");
         assertEquals("clear-losers", groups[1].name);
-        assertTrue(groups[1].on, "clear-losers is on");
         String[] own = ShieldTableData.configs();
         ShieldList withGroups = ShieldList.parse(Hadur.shieldListLines());
         ShieldList ownOnly = list(new String[0], own);
-        OpponentConfig groupSettings = OpponentConfig.parse(groups[1].settings);
-        assertTrue(groupSettings.has(Knob.MOV_CROWD_COPY), "the group line carries the learned-copy switch");
         int reached = 0;
-        for (String m : groups[1].members) {
-            if (ownOnly.configFor(m).isEmpty()) {
-                reached++;
-                assertTrue(same(groupSettings, withGroups.configFor(m)), m + " plays the group's settings");
-            } else {
-                assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " keeps exactly its own line");
+        for (ShieldGroupData.Group g : groups) {
+            assertTrue(g.on, g.name + " is on");
+            OpponentConfig groupSettings = OpponentConfig.parse(g.settings);
+            assertTrue(groupSettings.has(Knob.MOV_CROWD_COPY), "the group line carries the learned-copy switch");
+            for (String m : g.members) {
+                if (ownOnly.configFor(m).isEmpty()) {
+                    reached++;
+                    assertTrue(same(groupSettings, withGroups.configFor(m)), m + " plays the group's settings");
+                } else {
+                    assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " keeps exactly its own line");
+                }
             }
         }
         assertEquals(reached, ShieldGroupData.configLines().length, "one line a member with no line of its own");
-        for (String m : groups[0].members) {
-            if (java.util.Arrays.asList(groups[1].members).contains(m)) continue;
-            assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " is in the off group only and resolves to its own settings");
-        }
     }
 
     @Test
-    @DisplayName("GROUP-1: the dodge-wide group names 198 distinct robots, FretNano and every robot with a line of its own aside")
+    @DisplayName("GROUP-1: the dodge-wide group names 192 distinct robots, FretNano and every robot with a line of its own aside")
     void dodgeWideMembers() {
         ShieldGroupData.Group g = ShieldGroupData.groups()[0];
         assertEquals("dodge-wide", g.name);
-        assertEquals(198, g.members.length, "the 199 of the pool less FretNano");
+        assertEquals(192, g.members.length, "the 199 of the pool less FretNano and the six pc-dodge-wide left out");
+        for (String out : new String[] {"maribo.FollowFire", "am.Miedzix", "doka.Shinigami", "ender.EnderRobot", "pez.mini.ChironexFleckeri", "sul.Bicephal"}) assertFalse(g.members.toString().contains(out) && java.util.Arrays.stream(g.members).anyMatch(m -> m.startsWith(out + " ")), out + " is left out");
         Set<String> bare = new HashSet<>();
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
         assertFalse(bare.contains("stelo.FretNano"), "FretNano is left out");

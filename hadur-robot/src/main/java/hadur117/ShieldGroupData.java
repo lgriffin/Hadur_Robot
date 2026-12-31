@@ -39,14 +39,14 @@ final class ShieldGroupData {
     }
 
     /**
-     * GROUP-1: the shipped groups. dodge-wide stays false until its card has its results; clear-losers is on since pc-dodge
+     * GROUP-1: the shipped groups. both groups are on since pc-dodge and pc-dodge-wide
      * (pc-dodge-wide, BENCH-663, for the first).
      *
      * @return a fresh array of groups
      */
     static Group[] groups() {
         return new Group[] {
-            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", false, dodgeWide()),
+            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, dodgeWide()),
             new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, clearLosers()),
         };
     }
@@ -109,7 +109,6 @@ final class ShieldGroupData {
             "acid.Syzygy 1.0.4",
             "agrach.RobotSlayer 1.0",
             "alpha.BlackIce 1.0",
-            "am.Miedzix 3.0",
             "amc.ROBv203 1.0",
             "amc.ROBv300 1.1",
             "amc.ROBv301 1.1",
@@ -152,7 +151,6 @@ final class ShieldGroupData {
             "dmh.robocode.robot.BlueBerry 0.5",
             "dmh.robocode.robot.GreenDragon 1.0",
             "doka.KillerRabbit 1.0",
-            "doka.Shinigami 2.2",
             "dsx724.VSAB_EP3_ATR 1.1",
             "dsx724.VSAB_EP3a 1.0",
             "dy.LevelOne 2.0",
@@ -160,7 +158,6 @@ final class ShieldGroupData {
             "ebo.Sparse 0.02",
             "eem.zapper v6.03",
             "eld.Hmm 1.0",
-            "ender.EnderRobot 1.1",
             "ers.nano.sunderer.Sunderer 1.23a",
             "ethdsy.Malacka 2.4",
             "fire219.cymba.Cymba 1.8",
@@ -205,7 +202,6 @@ final class ShieldGroupData {
             "lrem.micro.MoggFanatic 0.2",
             "lunchie.Lunchbox 0.93",
             "lundal.Mark8 2012.09.15",
-            "maribo.FollowFire 1.11",
             "maribo.IotaCT 1.0",
             "maribo.melee.BMV 0.1",
             "matt.BlueMind 0.8.00",
@@ -236,7 +232,6 @@ final class ShieldGroupData {
             "pak.JakeTheTestingRobot .1b",
             "panzer.Panzer 0.2",
             "pb.Oscillator 1.0",
-            "pez.mini.ChironexFleckeri 0.5",
             "ph.Thinker 0.2.5",
             "pl.Drum 0.1",
             "pl.Patton.GeneralPatton 1.54",
@@ -272,7 +267,6 @@ final class ShieldGroupData {
             "suh.nano.AngularMirrorC 1.00",
             "suh.nano.CornerRL 1.00",
             "suh.nano.RammingC 1.00",
-            "sul.Bicephal 1.2",
             "supersample.SuperRamFire 1.0",
             "supersample.SuperSpinBot 1.0",
             "suzushin7.nano.Galaxy03 1.01",
