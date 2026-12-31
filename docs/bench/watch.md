@@ -22,6 +22,24 @@ rules the card declared before it started.
 - **An alert:** with `set ALERT = lgriffin` on the card, a tripped rule or a failed watched step opens a
   GitHub issue assigned to you.
 
+## Running cards one after another (BENCH-672)
+
+`hadur-bench/pcrun.py` works through `plans/pc-run-list.txt`, one card at a time, so a card added to
+the list on master runs with nothing more to type on the PC. It is fetched and started once, from the
+checkout's root, in PowerShell:
+
+```powershell
+gh api -H "Accept: application/vnd.github.raw" repos/lgriffin/Hadur_Robot/contents/hadur-bench/pcrun.py | Set-Content "$env:TEMP/hadur-pcrun.py"; python -I "$env:TEMP/hadur-pcrun.py" run --repo .
+```
+
+- `--after PLAN`: change nothing in the checkout until every step of PLAN is done and no queue runner
+  is alive (for pasting the line while a card is still running).
+- Stop: Ctrl+C in its window (the running card resumes next time), or from another window
+  `python -I "$env:TEMP/hadur-pcrun.py" stop --repo .` (`--after-card` lets the card finish).
+- A card that fails or halts is passed over; three in a row stop the runner. `name retry=1` in the
+  list runs it again, resuming from its failed step.
+- Its state and log: the branch `claude/pc-run-status` (`status.md`), and `work/pcrun.log` on the PC.
+
 ## How a card stops itself
 
 Rules are lines on the step, fixed before the run like the rest of the card:
