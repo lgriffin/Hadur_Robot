@@ -20,3 +20,4 @@
 10:36:08 scan-pd exit=0 in 3222 s
 10:36:08 start scan-pg
 10:36:08 watching scan-pg: 4 stop rule(s)
+10:42:57 progress scan-pg: 217/1584 (14%) battles, 1911/h, ETA 43 min, 0 failed, skips 14.3/battle (last 100), aa -0.02, pg +2.90
