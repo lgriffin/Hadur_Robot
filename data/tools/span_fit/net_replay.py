@@ -49,7 +49,9 @@ def net_hits(d, seed):
     cover = ((centers[None, :] >= low[:, None]) & (centers[None, :] <= high[:, None])).float()
     wt = 1.0 + (a.fw - 1.0) * firing.float()
     hits = torch.zeros(len(q), dtype=torch.bool); prev = 0; tt = 0.0
-    for j in range(len(q)):
+    # in the order the shots were fired, so the waves known only grow; a shot's own outcome readings are not known as it aims
+    XQ = X[q].clone(); XQ[:, [NAMES.index('hit'), NAMES.index('met')]] = 0
+    for j in torch.argsort(d["gf"][q], stable=True).tolist():
         h = int(held[j])
         if h > prev:
             t0 = time.perf_counter()
@@ -63,7 +65,7 @@ def net_hits(d, seed):
                 opt.zero_grad(); loss.backward(); opt.step()
             tt += time.perf_counter() - t0; prev = h
         with torch.no_grad():
-            out = fwd(X[q[j]][None, :])[0]
+            out = fwd(XQ[j][None, :])[0]
             gf = centers[int(out.argmax())]
         hits[j] = (gf >= low[q[j]]) & (gf <= high[q[j]])
     return hits, tt / max(1, len(q))
@@ -72,7 +74,7 @@ def choose(d, A, B, win):
     """Fire A (span) unless B's hits over the last `win` resolved shots beat A's."""
     q = d["q"]; gb = d["gb"][q]; gf = d["gf"][q]; out = torch.zeros(len(q), dtype=torch.bool); order = torch.argsort(gb)
     res = [];  k = 0
-    for j in range(len(q)):
+    for j in torch.argsort(gf, stable=True).tolist():
         while k < len(order) and gb[order[k]] <= gf[j]: res.append(int(order[k])); k += 1
         r = res[-win:] if win else res
         sa = sum(int(A[i]) for i in r); sb = sum(int(B[i]) for i in r)

@@ -57,7 +57,13 @@ resolved shots. Bar, named before: +0.5 over the first space on the held-out rob
 | mean | 16.46 | 16.35 | 16.65 |
 | v first space (standard error) | | -0.12 (0.35) | +0.19 (0.19) |
 
-A second seed gives -0.24 (0.38) alone and +0.15 (0.12) chosen. On 8 of the fit robots the forms tried, v the first space:
+A second seed gives -0.24 (0.38) alone and +0.15 (0.12) chosen.
+
+Correction: the table above let the net read each shot's own hit and met readings as it aimed, and took the shots in the
+order their waves broke, so a shot could be aimed by a net that had already learned from later waves. Both favour the net.
+With the shot's outcome readings blanked and the shots taken in firing order (`net_replay.py` as committed), the same form
+scores 16.09 alone (-0.37, 0.35) and 16.55 chosen (+0.09, 0.16) against 16.46. The forms below were tuned before the
+correction. On 8 of the fit robots the forms tried, v the first space:
 as above +0.20 (0.37); real shots at even weight +0.11; three steps a shot -0.90; two layers of 64 -0.37; a layer of 16
 +0.03; the later half of the battle only +0.08; real shots at twenty times -0.00; a faster rate -0.31. The learning step
 costs 0.7 ms a shot in the replay's own form.
