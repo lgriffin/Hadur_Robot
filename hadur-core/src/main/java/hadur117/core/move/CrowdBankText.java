@@ -1,7 +1,7 @@
 package hadur117.core.move;
 
 /**
- * CROWD-18: the danger crowd's second bank ({@code mov.bank=1}), a table of settings, member weights and bands
+ * CROWD-26: the danger crowd's second bank ({@code mov.bank=1}), a table of settings, member weights and bands
  * fitted by Kevin Clark for the danger models of BeepBoop 2.0 (kc.mega, RWPCL), which publishes its source,
  * and used here with credit. The numbers are his; the members that read them, the inputs they are read on
  * ({@link CrowdInputs}) and the engine that runs them ({@link DangerCrowd}) are our own code, and no BeepBoop
