@@ -36,17 +36,20 @@ class PcStrongPlanTest {
         assertTrue(queue.contains("python3 tools/verdict.py ${OUT}/pc-strong-hold.md ${OUT}/pc-strong-host.md && "), "a HOLD the host check rejected is published as NOT COUNTED");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-strong.queue", queue), "BENCH-245 timing rule");
-        for (String after : List.of("prep", "livematch", "scan", "gaff", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
+        for (String after : List.of("prep", "livematch", "scan", "gaff", "solo", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertEquals(2, queue.split("  stop: skips 60 over 24 arms sl\n", -1).length - 1, "a skip stop on the line arm alone, in each step");
         assertTrue(!queue.contains("mov.crowd-cap="), "no crowd cap");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-strong-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
         List<String> first = rows("panel-strong.txt");
         List<String> second = rows("panel-strong-gaff.txt");
+        List<String> solo = rows("panel-strong-solo.txt");
         List<String> panel = new java.util.ArrayList<>(first);
         panel.addAll(second);
+        panel.addAll(solo);
+        assertTrue(queue.contains("--set panel-strong-solo.txt --seeds 24 --seed-base 5302000 --arms plans/pc-strong.arms --out ${W}-solo") && queue.contains("fault_check.py ${W}-solo") && queue.contains("hold_read.py ${W}-solo/arms.tsv --arm sl --control c --copy aa --max-skips 60"), "the solo step on 24 seeds, read like the first");
         List<String> lines = rows("plans/strong-lines.txt");
-        assertEquals(lines.size(), panel.size(), "one line a robot over both steps");
+        assertEquals(lines.size(), panel.size(), "one line a robot over all steps");
         List<String> group = rows("plans/strong-group-lines.txt");
         assertEquals(second.size(), group.size(), "one group line a second-step robot");
         for (String l : second) {
