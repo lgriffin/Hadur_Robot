@@ -254,4 +254,30 @@ class DriveThroughTest {
         moves.setProvisionalReady(false, 31);
         assertEquals(null, moves.findSurfableWave(0, PlanPublishTest.at(ME, 31)), "gone when the gun is not about to be cool");
     }
+
+    @Test
+    @Tag("CROWD-12")
+    @Tag("CROWD-14")
+    @Tag("CROWD-15")
+    @DisplayName("with every part on the surf still gives an order each tick: waves in the air, one passing, and none")
+    void everyPartDrives() {
+        for (int[] set : new int[][] {{1, 8, 1}, {2, 24, 1}, {3, 10, 1}, {3, 5, 0}, {0, 0, 1}}) {
+            MoveController moves = PlanPublishTest.moveController();
+            moves.setCrowd(true);
+            hadur117.core.model.Wave near = PlanPublishTest.firingWave(SOURCE, ME);
+            moves.addWave(near);
+            moves.addWave(PlanPublishTest.firingWave(new java.awt.geom.Point2D.Double(700, 450), ME));
+            SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            surf.setSpot(set[0]);
+            surf.setPlain(set[1]);
+            surf.setTouch(set[2]);
+            // From the waves' fire tick until both have long gone.
+            for (long t = 31; t < 75; t++) {
+                hadur117.core.model.BotOrders.Builder orders = hadur117.core.model.BotOrders.builder();
+                surf.move(orders, PlanPublishTest.at(ME, t), moves, SOURCE, 2);
+                assertTrue(orders.build() != null, "an order at tick " + t);
+            }
+            if (set[0] > 0) assertTrue(surf.spotTicks() >= 0);
+        }
+    }
 }
