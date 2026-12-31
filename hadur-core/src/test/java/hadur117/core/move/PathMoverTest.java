@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import hadur117.core.model.BotOrders;
 import hadur117.core.model.RobotState;
 import hadur117.core.model.Wave;
+import hadur117.core.physics.BattleField;
+import hadur117.core.physics.MovementPredictor;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,5 +105,170 @@ class PathMoverTest {
         assertTrue(moves.lastPlanFor(air.get(0)) != null, "the plan covers the nearest wave");
         mover.reset();
         assertTrue(moves.wavesInAir(PlanPublishTest.at(ME, 200)).isEmpty(), "none once both have passed");
+    }
+
+    private static Wave wave(Point2D.Double source, Point2D.Double me, long fireTime, double power) {
+        Wave w = new Wave("abc.Shadow 3.83c", source, me, 0, fireTime, power, 3 * Math.PI / 2, 8, 1,
+            PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        w.setAccel(0).setDistance(me.distance(source)).setVchangeTime(10).setTargetEnergy(100)
+            .setSourceEnergy(100).setGunHeat(0).setEnemiesAlive(1).setLastBulletFiredTime(0);
+        w.setWallDistances();
+        w.firingWave = true;
+        return w;
+    }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("leaving unsearched the first legs that cannot win chooses the same drive at the same price, tick after tick")
+    void pruningKeepsTheChoice() {
+        for (long seed = 1; seed <= 6; seed++) {
+            MoveController moves = PlanPublishTest.moveController();
+            moves.setCrowd(true);
+            PathMover pruned = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            PathMover whole = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            pruned.setSeed(seed);
+            whole.setSeed(seed);
+            whole.setPruning(false);
+            RobotState at = PlanPublishTest.at(new Point2D.Double(150 + 90 * seed, 120), 31);
+            long fewer = 0;
+            for (int t = 0; t < 220; t++) {
+                // A new wave every 14 ticks, from a source that moves and at a power that changes.
+                if (t % 14 == 0) {
+                    Point2D.Double source = new Point2D.Double(250 + (t * 37 + seed * 61) % 300, 380 + (t * 13) % 150);
+                    moves.addWave(wave(source, at.location, at.time, 0.6 + (t * 7 + seed) % 5 * 0.6));
+                }
+                BotOrders.Builder a = BotOrders.builder();
+                BotOrders.Builder b = BotOrders.builder();
+                pruned.move(a, at, moves, ENEMY);
+                whole.move(b, at, moves, ENEMY);
+                assertEquals(whole.lastKind(), pruned.lastKind(), "seed " + seed + " tick " + t);
+                assertEquals(whole.lastPrice(), pruned.lastPrice(), 0.0, "seed " + seed + " tick " + t);
+                assertEquals(b.build(), a.build(), "the orders at seed " + seed + " tick " + t);
+                fewer += whole.priced() - pruned.priced();
+                // Our real drive changes side now and then, so the states are not one smooth orbit.
+                int side = (t / 23 + seed) % 2 == 0 ? 1 : -1;
+                at = PlanPublishTest.PREDICTOR.nextLocation(at, t % 31 < 5 ? 0.0 : 8.0, pruned.heading(at, side), false);
+            }
+            assertTrue(fewer > 0, "some paths were left unpriced at seed " + seed);
+        }
+    }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("the speed rule along a line and a timed run's distance are the game's own, tick for tick")
+    void timedRunsFollowTheGamesRules() {
+        Point2D.Double mid = new Point2D.Double(400, 300);
+        for (double v = -8; v <= 8; v += 0.25) {
+            for (int order = -1; order <= 1; order++) {
+                RobotState st = RobotState.newBuilder().setLocation(mid).setHeading(0).setVelocity(v).setTime(1).build();
+                RobotState next = PlanPublishTest.PREDICTOR.nextLocation(st, order == 0 ? 0.0 : 8.0, order < 0 ? Math.PI : 0.0, false);
+                assertEquals(next.velocity, PathMover.speedAfter(v, order), 1e-12, "from " + v + " order " + order);
+            }
+        }
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        // Every target a run of at most one change can reach exactly is reached to within the tie draw's 1 px.
+        for (double along = -8; along <= 8; along += 2) {
+            for (int run : new int[] {1, 2, 5, 9, 17, 30, 50}) {
+                for (int first = -1; first <= 1; first++) {
+                    for (int second = -1; second <= 1; second++) {
+                        for (int change : new int[] {0, run / 3, run / 2, run}) {
+                            double v = along;
+                            double x = 0;
+                            for (int t = 0; t < run; t++) {
+                                v = PathMover.speedAfter(v, t < change ? first : second);
+                                x += v;
+                            }
+                            mover.startDraws(run, first + 3 * second);
+                            int[] orders = mover.timedOrders(along, run, x, v);
+                            assertEquals(run, orders.length);
+                            int changes = 0;
+                            double v2 = along;
+                            double x2 = 0;
+                            // The same orders driven by the game's rules up a straight line from the bottom of a tall field.
+                            MovementPredictor tall = new MovementPredictor(new BattleField(800, 5000));
+                            RobotState st = RobotState.newBuilder().setLocation(new Point2D.Double(400, 2500))
+                                .setHeading(0).setVelocity(along).setTime(0).build();
+                            for (int t = 0; t < run; t++) {
+                                if (t > 0 && orders[t] != orders[t - 1]) changes++;
+                                v2 = PathMover.speedAfter(v2, orders[t]);
+                                x2 += v2;
+                                st = tall.nextLocation(st, orders[t] == 0 ? 0.0 : 8.0, orders[t] < 0 ? Math.PI : 0.0, false);
+                            }
+                            String what = "from " + along + " in " + run + " to " + x + " at " + v;
+                            assertTrue(changes <= 1, "at most one change of order, " + what);
+                            assertTrue(Math.abs(x2 - x) + 3 * Math.abs(v2 - v) <= 1.0, "the run arrives, " + what + ": " + x2 + " at " + v2);
+                            assertEquals(x2, st.location.y - 2500, 1e-9, "the game covers the same distance, " + what);
+                            assertEquals(v2, st.velocity, 1e-12, "and ends at the same speed, " + what);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("a run arrives stopped on half the draws and at full speed either way on a quarter each, and a run's draws do not hang on other runs")
+    void arrivalDraws() {
+        assertEquals(0.0, PathMover.arrival(0), 0.0);
+        assertEquals(0.0, PathMover.arrival(1), 0.0);
+        assertEquals(8.0, PathMover.arrival(2), 0.0);
+        assertEquals(-8.0, PathMover.arrival(3), 0.0);
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        mover.setSeed(11);
+        int[] count = new int[4];
+        for (long time = 0; time < 1000; time++) {
+            for (int key = 0; key < 14; key++) {
+                mover.startDraws(time, key);
+                count[mover.draw(4)]++;
+            }
+        }
+        for (int c : count) assertEquals(3500, c, 200);
+        mover.startDraws(40, 3);
+        int once = mover.draw(1000);
+        mover.startDraws(41, 0);
+        mover.draw(1000);
+        mover.startDraws(40, 3);
+        assertEquals(once, mover.draw(1000), "the same tick and run draw the same");
+    }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("the part of a wave that has really crossed our body is left out of a path's price")
+    void crossedPartIsLeftOut() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        Wave w = PlanPublishTest.firingWave(SOURCE, ME);
+        moves.addWave(w);
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        Wave.Intersection gone = null;
+        long tick = 31;
+        // We stand still while the front comes over us.
+        for (; tick < 80 && w.checkWavePosition(PlanPublishTest.at(ME, tick)) != Wave.WavePosition.GONE; tick++) {
+            mover.move(BotOrders.builder(), PlanPublishTest.at(ME, tick), moves, ENEMY);
+            assertTrue(gone == null || mover.crossed(w) != null, "once crossed, it stays crossed");
+            if (mover.crossed(w) != null) {
+                assertTrue(gone == null || mover.crossed(w).bandwidth >= gone.bandwidth, "and only grows");
+                gone = mover.crossed(w);
+            }
+        }
+        assertTrue(gone != null, "the front was on our body for more than a tick");
+        double bearing = hadur117.core.physics.DiaUtils.absoluteBearing(SOURCE, ME);
+        assertEquals(0.0, mover.mass(w, gone, 0), 0.0, "nothing is left in what has crossed");
+        Wave.Intersection wider = new Wave.Intersection(gone.angle, gone.bandwidth + 0.05);
+        double left = mover.mass(w, wider, 0);
+        double all = moves.getDangerScore(w, wider, 0);
+        double inside = moves.getDangerScore(w, gone, 0);
+        assertEquals(all - inside, left, 1e-9, "what is left is the part outside it");
+        Wave.Intersection apart = new Wave.Intersection(bearing + 1.0, 0.05);
+        assertEquals(moves.getDangerScore(w, apart, 0), mover.mass(w, apart, 0), 0.0, "angles it has not crossed keep their mass");
+        // A wave that has not reached us has crossed nothing.
+        mover.reset();
+        MoveController fresh = PlanPublishTest.moveController();
+        fresh.setCrowd(true);
+        Wave far = PlanPublishTest.firingWave(SOURCE, ME);
+        fresh.addWave(far);
+        mover.move(BotOrders.builder(), PlanPublishTest.at(ME, 33), fresh, ENEMY);
+        assertTrue(mover.crossed(far) == null);
     }
 }
