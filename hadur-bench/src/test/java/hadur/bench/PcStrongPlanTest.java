@@ -33,6 +33,7 @@ class PcStrongPlanTest {
         assertTrue(queue.contains("--set panel-strong.txt --seeds 24 --seed-base 5300000 --arms plans/pc-strong.arms --out ${W}-scan"), "24 fresh seeds");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm sl --control c --copy aa --max-skips 60 --out ${OUT}/pc-strong-hold.md") && queue.contains("host_level.py ${W}-scan --control c"), "both low ends are read");
+        assertTrue(queue.contains("python3 tools/verdict.py ${OUT}/pc-strong-hold.md ${OUT}/pc-strong-host.md && "), "a HOLD the host check rejected is published as NOT COUNTED");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-strong.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
