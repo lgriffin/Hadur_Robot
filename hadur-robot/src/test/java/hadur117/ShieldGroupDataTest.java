@@ -79,37 +79,50 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: switched on, a member with no line gets the group's settings; a member with a line, and a robot outside the group, resolve to what they have today")
+    @DisplayName("GROUP-1: switched on, a member with no line gets its group's settings; a member with a line, and a robot outside every group, resolve to what they have today")
     void switchedOnLeavesOthersAlone() {
         String[] own = ShieldTableData.configs();
         ShieldGroupData.Group[] on = switchedOn();
         String[] groupLines = ShieldGroupData.configLines(on, own);
         ShieldList ownOnly = list(new String[0], own);
         ShieldList both = list(groupLines, own);
-        OpponentConfig groupSettings = OpponentConfig.parse(on[0].settings);
+        Set<String> members = new HashSet<>();
         int given = 0;
-        int withOwn = 0;
-        for (String m : on[0].members) {
-            if (ownOnly.configFor(m).isEmpty()) {
-                given++;
-                assertTrue(same(groupSettings, both.configFor(m)), m + " plays the group's settings");
-            } else {
-                withOwn++;
-                assertTrue(same(ownOnly.configFor(m), both.configFor(m)), m + " keeps exactly its own line");
+        for (ShieldGroupData.Group g : on) {
+            OpponentConfig groupSettings = OpponentConfig.parse(g.settings);
+            for (String m : g.members) {
+                if (!members.add(m.substring(0, m.indexOf(' ')))) continue;
+                if (ownOnly.configFor(m).isEmpty()) {
+                    given++;
+                    assertTrue(same(groupSettings, both.configFor(m)), m + " plays its group's settings");
+                } else {
+                    assertTrue(same(ownOnly.configFor(m), both.configFor(m)), m + " keeps exactly its own line");
+                }
             }
         }
         assertEquals(given, groupLines.length, "one line a member with no line of its own");
-        assertEquals(on[0].members.length, given + withOwn);
-        Set<String> members = new HashSet<>();
-        for (String m : on[0].members) members.add(m.substring(0, m.indexOf(' ')));
-        // Every robot of the shipped table, member or not, and strangers: nothing outside the group moves.
-        List<String> others = new ArrayList<>(Arrays.asList("stelo.FretNano 1.1", "nobody.AtAll 1.0", "kc.mega.BeepBoop 2.0", "frst.Incognito 1.1"));
+        // Every robot of the shipped table, member or not, and strangers: nothing outside the groups moves.
+        List<String> others = new ArrayList<>(Arrays.asList("stelo.FretNano 1.1", "nobody.AtAll 1.0", "kc.mega.BeepBoop 2.0", "frst.Incognito 1.1",
+            "tornyil.bottomup.BottomUp 1.05", "dam.MogBot 2.9", "cb.mega.RandomBot 1.0"));
         for (String c : own) others.add(c.substring(c.indexOf(' ') + 1));
         for (String name : others) {
             if (members.contains(name.substring(0, name.indexOf(' ')))) continue;
-            assertTrue(same(ownOnly.configFor(name), both.configFor(name)), name + " is outside the group and unchanged");
+            assertTrue(same(ownOnly.configFor(name), both.configFor(name)), name + " is outside the groups and unchanged");
         }
         assertFalse(members.contains("stelo.FretNano"));
+    }
+
+    @Test
+    @DisplayName("GROUP-1: the clear-losers group names 126 distinct robots, off, with the three the reads kept out left out")
+    void clearLosersMembers() {
+        ShieldGroupData.Group g = ShieldGroupData.groups()[1];
+        assertEquals("clear-losers", g.name);
+        assertFalse(g.on);
+        assertEquals(126, g.members.length, "the 129 of pc-removal-sweep less BottomUp, MogBot and RandomBot");
+        Set<String> bare = new HashSet<>();
+        for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
+        for (String out : new String[] {"tornyil.bottomup.BottomUp", "dam.MogBot", "cb.mega.RandomBot"}) assertFalse(bare.contains(out), out + " is left out");
+        for (String m : ShieldGroupData.groups()[0].members) assertFalse(bare.contains(m.substring(0, m.indexOf(' '))), m + " is in one group only");
     }
 
     @Test
