@@ -1,3 +1,26 @@
+/*
+ * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.Wave). It is not the
+ * original software, and it has been changed from it. The notice of the original follows.
+ *
+ * Copyright (c) 2009-2012 - Voidious
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ *    1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software.
+ *
+ *    2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ *    3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
 package hadur117.core.model;
 
 import hadur117.core.model.*;
@@ -1085,7 +1108,7 @@ public class Wave implements Cloneable {
     }
 
     /** Adds the angles that hit a robot at ({@code x}, {@code y}) on the tick after {@code time}. */
-    private void cross(HitAngles aimAngles, double x, double y, long time) {
+    public void cross(HitAngles aimAngles, double x, double y, long time) {
         // The ring the bullet sweeps during the next tick, as in checkWavePosition.
         double waveStartR = bulletSpeed * (time - fireTime);
         double waveEndR = bulletSpeed * (time - fireTime + 1);
@@ -1110,27 +1133,65 @@ public class Wave implements Cloneable {
      * both pi and -pi. Normalising each within pi of the first keeps the span contiguous, since a robot
      * covers far less than half a turn.</p>
      */
-    private static final class HitAngles {
+    public static final class HitAngles {
+        /** How far inside the span, as a share of the arms' squared lengths, a point is taken to be inside it. */
+        private static final double CLEAR = 1e-9;
+
         private boolean any;
         private double first;
         private double min;
         private double max;
+        /** The points, seen from the source, that gave the least and the greatest angle. */
+        private double minX;
+        private double minY;
+        private double maxX;
+        private double maxY;
 
-        void add(double angle) {
+        /** Takes over what another has gathered, to go on from there. */
+        public void from(HitAngles o) {
+            any = o.any;
+            first = o.first;
+            min = o.min;
+            max = o.max;
+            minX = o.minX;
+            minY = o.minY;
+            maxX = o.maxX;
+            maxY = o.maxY;
+        }
+
+        /** Adds the bearing of the point ({@code x}, {@code y}), measured from the source. */
+        void add(double x, double y) {
+            // TIME-24: a point that plainly lies between the two ends changes neither, and most do: no arctangent.
+            if (any && x * minY - y * minX > CLEAR * (x * x + y * y + minX * minX + minY * minY)
+                && y * maxX - x * maxY > CLEAR * (x * x + y * y + maxX * maxX + maxY * maxY)
+                && x * minX + y * minY > 0 && x * maxX + y * maxY > 0) return;
+            double angle = Math.atan2(x, y);
             if (!any) {
                 any = true;
                 first = angle;
                 min = angle;
                 max = angle;
+                minX = x;
+                minY = y;
+                maxX = x;
+                maxY = y;
                 return;
             }
             double norm = DiaUtils.normalizeAngle(angle, first);
+            if (norm < min) {
+                minX = x;
+                minY = y;
+            }
+            if (norm > max) {
+                maxX = x;
+                maxY = y;
+            }
             min = Math.min(min, norm);
             max = Math.max(max, norm);
         }
 
         /** Stored as centre and half-width, the form the danger and scoring kernels use; null for no angle. */
-        Intersection span() {
+        public Intersection span() {
             if (!any) return null;
             double center = (min + max) / 2;
             return new Intersection(center, max - center);
@@ -1146,7 +1207,7 @@ public class Wave implements Cloneable {
         double py = sourceLocation.y - cy;
         double cornerDist = Math.sqrt(px * px + py * py);
         if (cornerDist <= outer && cornerDist >= inner) {
-            angles.add(Math.atan2(cx - sourceLocation.x, cy - sourceLocation.y)); // absoluteBearing, no point
+            angles.add(cx - sourceLocation.x, cy - sourceLocation.y);
         }
     }
 
@@ -1181,11 +1242,11 @@ public class Wave implements Cloneable {
         double t2 = (-b + disc) / (2 * a);
         // Only roots within [0, 1] lie on the segment itself.
         if (t1 >= 0 && t1 <= 1) {
-            angles.add(Math.atan2((x1 + t1 * dx) - center.x, (y1 + t1 * dy) - center.y));
+            angles.add((x1 + t1 * dx) - center.x, (y1 + t1 * dy) - center.y);
         }
         // A tangent gives a double root; add its point only once.
         if (t2 >= 0 && t2 <= 1 && Math.abs(t2 - t1) > 1e-10) {
-            angles.add(Math.atan2((x1 + t2 * dx) - center.x, (y1 + t2 * dy) - center.y));
+            angles.add((x1 + t2 * dx) - center.x, (y1 + t2 * dy) - center.y);
         }
     }
 

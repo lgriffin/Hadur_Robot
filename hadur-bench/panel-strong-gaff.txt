@@ -1,0 +1,2 @@
+# pc-strong (BENCH-664) second step: robots whose line is read against a group setting as well as master and the copy. Each needs its line in plans/strong-lines.txt and its group line in plans/strong-group-lines.txt.
+darkcanuck.Gaff 1.50 | strong | darkcanuck.Gaff_1.50.jar

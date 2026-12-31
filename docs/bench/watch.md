@@ -32,6 +32,7 @@ Rules are lines on the step, fixed before the run like the rest of the card:
   stop: dead 8                                 halt: an arm scoring nothing in 8+ battles (stale/bad jar)
   stop: skips 40 over 200                      halt: last 200 battles skip 40+ turns a battle (PR #331)
   stop: skips 60 over 200 arms c aa            the same, counting only the named arms (other robots' jars as arms skip by design)
+  stop: skips 80 over 400 rise 2 arms c aa     only a build-up: the last 400 at 80+ AND twice the first 400 (BENCH-667; a host that skips 50 from the start is not sick)
   stop: stall 30m                              halt: no battle finished in 30 minutes
   stop: aa after 20%                           halt: A/A outside its band at z 3 (bench defect)
   stop: futility s4,s0 below 0.10 after 30%    finish: no candidate can still reach the gate's bar

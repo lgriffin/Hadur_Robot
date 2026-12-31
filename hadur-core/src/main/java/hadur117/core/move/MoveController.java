@@ -1,3 +1,26 @@
+/*
+ * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.move.SurfMover and MoveEnemy). It is not the
+ * original software, and it has been changed from it. The notice of the original follows.
+ *
+ * Copyright (c) 2009-2012 - Voidious
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ *    1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software.
+ *
+ *    2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ *    3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
 package hadur117.core.move;
 
 import hadur117.core.model.*;
@@ -360,6 +383,17 @@ public class MoveController {
      * @param air the waves in the air now
      */
     void readAhead(Wave shot, List<RobotState> path, List<Wave> air) {
+        // The wave made this tick holds what was seen before the path begins.
+        Wave made = crowdStateTime == path.get(0).time ? crowdState : null;
+        if (path.size() == 1 && made != null && crowd.raw(made) != null) {
+            // A shot leaving now is the one this tick's wave stands for.
+            shot.setWallDistances();
+            shot.firingWave = true;
+            shot.supposed = true;
+            shot.aimStates = made.aimStates;
+            crowd.tag(shot, crowd.raw(made), crowd.state(made));
+            return;
+        }
         Point2D.Double source = shot.sourceLocation;
         RobotState fired = path.get(path.size() - 1);
         // The gun aims on what it sees a tick before the bullet leaves.
@@ -387,10 +421,16 @@ public class MoveController {
         shot.firingWave = true;
         shot.supposed = true;
         double[][] aims = new double[hadur117.core.physics.SimpleAims.LAGS][];
-        for (int lag = 0; lag < aims.length && lag < path.size(); lag++) {
-            RobotState s = path.get(path.size() - 1 - lag);
-            double turn = lag + 1 < path.size()
-                ? Angles.normalRelativeAngle(s.heading - path.get(path.size() - 2 - lag).heading) : 0;
+        double[][] before = made == null ? null : made.aimStates;
+        for (int lag = 0; lag < aims.length; lag++) {
+            int i = path.size() - 1 - lag;
+            if (i <= 0 && before != null && -i < before.length) {
+                aims[lag] = before[-i];
+                continue;
+            }
+            if (i < 0) break;
+            RobotState s = path.get(i);
+            double turn = i > 0 ? Angles.normalRelativeAngle(s.heading - path.get(i - 1).heading) : 0;
             aims[lag] = new double[] {s.location.x, s.location.y, s.heading, s.velocity, turn,
                 raw[CrowdInputs.RAW_MEAN_SPEED], source.x, source.y, 0};
         }
