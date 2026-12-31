@@ -77,26 +77,47 @@ def resolved(table_src, groups_src):
 
 def git_show(ref, path, root):
     r = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=root, capture_output=True, text=True)
-    return r.stdout if r.returncode == 0 else ""
+    if r.returncode != 0:
+        if path == GROUPS and ("does not exist" in r.stderr or "exists on disk, but not in" in r.stderr):
+            return ""  # a release from before GROUP-1 has no group class: no groups then
+        raise SystemExit(f"aps_split: cannot read {path} at {ref}: {r.stderr.strip()} (fetch the tags?)")
+    return r.stdout
 
 
-def changed_set(ref, root):
-    """{bare name: 'line' or 'lost'}: robots whose resolved settings differ between REF and HEAD; 'line' when the
-    robot has an own or group line at HEAD, 'lost' when it had one at REF and has none now."""
-    root = Path(root)
-    now = resolved((root / TABLE).read_text(), (root / GROUPS).read_text() if (root / GROUPS).exists() else "")
+def changed_set(ref, root, head="HEAD"):
+    """{bare name: 'line' or 'lost'}: robots whose resolved settings differ between REF and HEAD (the commit m was
+    built from, when given); 'line' when the robot has an own or group line at HEAD, 'lost' when it had one at REF
+    and has none now. Both sides come from git, so a checkout that moved on since the battles does not leak in."""
+    now = resolved(git_show(head, TABLE, root), git_show(head, GROUPS, root))
     then = resolved(git_show(ref, TABLE, root), git_show(ref, GROUPS, root))
     return {b: ("line" if b in now else "lost") for b in set(now) | set(then) if now.get(b) != then.get(b)}
 
 
 def read_shares(path):
-    shares = collections.defaultdict(list)
+    """{(opponent, arm): {seed: share in points}} over the battles that finished."""
+    shares = collections.defaultdict(dict)
     with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if row.get("ok", "true") != "true":
                 continue
-            shares[(row["opponent"], row["arm"])].append(100 * float(row["score_share"]))
+            shares[(row["opponent"], row["arm"])][row.get("seed", "")] = 100 * float(row["score_share"])
     return shares
+
+
+def common_levels(shares, arms):
+    """{arm: {opponent: mean share}} over the seeds every arm finished for that opponent, so no arm's mean carries
+    a seed the others lack; an opponent with no such seed is left out of every arm."""
+    level = {a: {} for a in arms}
+    for o in sorted({o for o, _ in shares}):
+        seeds = None
+        for a in arms:
+            got = set(shares.get((o, a), {}))
+            seeds = got if seeds is None else seeds & got
+        if not seeds:
+            continue
+        for a in arms:
+            level[a][o] = statistics.mean(shares[(o, a)][k] for k in seeds)
+    return level
 
 
 def mean_ci(xs):
@@ -115,7 +136,7 @@ def fmt(m, h):
 
 def report(shares, arms, changed, prior, field):
     opponents = sorted({o for o, _ in shares})
-    level = {a: {o: statistics.mean(shares[(o, a)]) for o in opponents if shares.get((o, a))} for a in arms}
+    level = common_levels(shares, arms)
     both = [o for o in opponents if all(o in level[a] for a in arms)]
     n_field = field or len(both)
     kind = {o: changed.get(bare(o), "rest") for o in both}
@@ -160,48 +181,65 @@ def report(shares, arms, changed, prior, field):
     return lines
 
 
-def borrowed_report(main, own, field, arm="o"):
+def borrowed_report(main, own, field, arm="o", panel=None):
     """BENCH-667: what the borrowed tables are worth: m - the own-tables arm, in APS over the whole field.
 
-    The own-tables arm plays only the robots that use a borrowed table (every other robot is master itself, so it
-    adds zero). m's battles on those robots are pooled from the main step and the own step. The error takes each
-    arm's within-robot spread pooled over the robots, so a robot with two battles an arm still counts fairly."""
-    robots = sorted({o for o, a in own if a == arm})
-    per, var_m, var_o, diffs = [], [], [], []
+    The own-tables arm plays only the robots that use a borrowed table (PANEL, the set file the prep wrote); every
+    other robot is master itself and adds zero. m's battles on the panel are pooled from the main step and the own
+    step. The interval keeps the pairing: m and o in the own step share seeds, so the covariance of their shares
+    (pooled over robots, about each robot's means) comes off the variance; m's main-step battles are independent.
+    A panel robot with no usable comparison is listed, and the field figure is then marked partial."""
+    robots = sorted(panel) if panel else sorted({o for o, a in own if a == arm})
+    per, missing = [], []
+    ss_m = ss_o = sp = 0.0
+    df_m = df_o = df_mo = 0
     for r in robots:
-        m = main.get((r, "m"), []) + own.get((r, "m"), [])
-        o = own.get((r, arm), [])
-        if not m or not o:
+        mm = list(main.get((r, "m"), {}).values())
+        om = own.get((r, "m"), {})
+        oo = own.get((r, arm), {})
+        m = mm + list(om.values())
+        if not m or not oo:
+            missing.append(r)
             continue
-        per.append((r, len(m), len(o), statistics.mean(m) - statistics.mean(o)))
-        if len(m) > 1:
-            var_m.append((statistics.variance(m), len(m) - 1))
-        if len(o) > 1:
-            var_o.append((statistics.variance(o), len(o) - 1))
+        paired = sorted(set(om) & set(oo))
+        per.append((r, len(mm), len(om), len(paired), len(oo), statistics.mean(m) - statistics.mean(oo.values())))
+        mu_m, mu_o = statistics.mean(m), statistics.mean(oo.values())
+        ss_m += sum((x - mu_m) ** 2 for x in m)
+        df_m += len(m) - 1
+        ss_o += sum((x - mu_o) ** 2 for x in oo.values())
+        df_o += len(oo) - 1
+        if len(paired) > 1:
+            pm, po = statistics.mean(om[k] for k in paired), statistics.mean(oo[k] for k in paired)
+            sp += sum((om[k] - pm) * (oo[k] - po) for k in paired)
+            df_mo += len(paired) - 1
+    lines = ["", "## Borrowed tables: m minus the own-tables arm", ""]
     if not per:
-        return ["", "## Borrowed tables", "", "No battles of the own-tables arm to read."]
-    pool = lambda vs: sum(v * d for v, d in vs) / max(1, sum(d for _, d in vs))  # noqa: E731
-    sm, so = pool(var_m), pool(var_o)
-    total = sum(d for *_, d in per)
-    se = math.sqrt(sum(sm / nm + so / no for _, nm, no, _ in per))
-    aps, half = total / field, 1.96 * se / field
-    band = f"± {half:.3f} APS" if var_m and var_o else "APS (no interval: one battle an arm per robot)"
-    own_only = [statistics.mean(own[(r, "m")]) - statistics.mean(own[(r, arm)]) for r, *_ in per
-                if own.get((r, "m")) and own.get((r, arm))]
-    lines = ["", "## Borrowed tables: m minus the own-tables arm", "",
-             f"The own-tables arm is master with every borrowed table swapped for ours (mov.bank=1 -> 0, gun.span=1 -> 3) "
-             f"on the {len(per)} robots that use one (tools/own_tables_cfg.py); on the other {field - len(per)} it is "
-             f"master itself and adds nothing.", "",
-             f"**Borrowed data = {aps:+.3f} {band}** over the field of {field} (95%; "
-             f"{statistics.mean(d for *_, d in per):+.2f} points a robot on the {len(per)}, m pooled over both steps).", ""]
-    if own_only:
-        m_, h_ = mean_ci(own_only)
-        lines.append(f"Own step alone (m and the arm on the same seeds): {m_ * len(own_only) / field:+.3f} ± "
-                     f"{h_ * len(own_only) / field:.3f} APS.")
-    lines += ["", "Largest per robot (points; battles m / arm):", ""]
-    ranked = sorted(per, key=lambda x: x[3])
-    for r, nm, no, d in (ranked if len(ranked) <= 10 else ranked[:5] + ranked[-5:]):
-        lines.append(f"- {r}: {d:+.1f} ({nm} / {no})")
+        return lines + ["No battles of the own-tables arm to read."]
+    vm = ss_m / df_m if df_m else float("nan")
+    vo = ss_o / df_o if df_o else float("nan")
+    cov = sp / df_mo if df_mo else 0.0
+    var = 0.0
+    for _, nmain, nown, npair, no, _ in per:
+        n = nmain + nown
+        # d = mean(m over n) - mean(o over no); the npair seeds m and o share give the covariance term.
+        var += vm / n + vo / no - 2 * cov * npair / (n * no)
+    total = sum(x[-1] for x in per)
+    aps = total / field
+    band = (f"± {1.96 * math.sqrt(max(var, 0.0)) / field:.3f} APS" if df_m and df_o
+            else "APS (no interval: one battle an arm per robot)")
+    lines += [f"The own-tables arm is master with every borrowed table swapped for ours (mov.bank=1 -> 0, gun.span=1 -> 3) "
+              f"on the {len(robots)} robots that use one (tools/own_tables_cfg.py); on the other {field - len(robots)} it is "
+              f"master itself and adds nothing.", "",
+              f"**Borrowed data = {aps:+.3f} {band}** over the field of {field} (95%; "
+              f"{statistics.mean(x[-1] for x in per):+.2f} points a robot on the {len(per)} read, m pooled over both steps, "
+              f"m and o paired on the own step's seeds).", ""]
+    if missing:
+        lines += [f"**Partial:** {len(missing)} of the {len(robots)} robots have no comparison and count as nothing in "
+                  f"the figure above: " + ", ".join(missing) + ".", ""]
+    ranked = sorted(per, key=lambda x: x[-1])
+    lines += ["Largest per robot (points; battles m / arm):", ""]
+    for r, nmain, nown, _, no, d in (ranked if len(ranked) <= 10 else ranked[:5] + ranked[-5:]):
+        lines.append(f"- {r}: {d:+.1f} ({nmain + nown} / {no})")
     return lines
 
 
@@ -216,20 +254,26 @@ def main():
     ap.add_argument("--commit", help="a file holding the commit m was built from")
     ap.add_argument("--title", default="APS check: expected APS, PWIN and the changed-robot split")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--own-panel", help="the own-tables step's set file: the robots the arm should cover")
     ap.add_argument("--own", help="the own-tables step's arms.tsv (arms m and o): adds the borrowed-tables line")
     ap.add_argument("--out-changed", help="write the changed robots' bare names here, one a line")
     a = ap.parse_args()
-    changed = changed_set(a.ref, a.root)
+    head = Path(a.commit).read_text().strip() if a.commit and Path(a.commit).exists() else "HEAD"
+    changed = changed_set(a.ref, a.root, head)
     lines = [f"# {a.title}", ""]
     if a.commit and Path(a.commit).exists():
         lines += [f"m built from commit {Path(a.commit).read_text().strip()}.", ""]
-    lines += [f"Changed set: robots whose resolved settings differ between {a.ref} and HEAD ({len(changed)} robot names "
+    lines += [f"Changed set: robots whose resolved settings differ between {a.ref} and {head[:12]} ({len(changed)} robot names "
               f"in the source).", ""]
     main_shares = read_shares(a.arms_tsv)
     lines += report(main_shares, a.arms, changed, a.prior, a.field)
     if a.own:
         field = a.field or len({o for o, _ in main_shares})
-        lines += borrowed_report(main_shares, read_shares(a.own) if Path(a.own).exists() else {}, field)
+        panel = None
+        if a.own_panel:
+            panel = [l.split(" | ")[0].strip() for l in open(a.own_panel, encoding="utf-8")
+                     if l.strip() and not l.startswith("#")]
+        lines += borrowed_report(main_shares, read_shares(a.own) if Path(a.own).exists() else {}, field, panel=panel)
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     if a.out_changed:
         Path(a.out_changed).write_text("".join(f"{b}\t{k}\n" for b, k in sorted(changed.items())), encoding="utf-8")

@@ -54,7 +54,7 @@ class PcApsCheck9PlanTest {
         assertTrue(queue.contains("python3 tools/own_tables_cfg.py --census census-live-31dec.txt --out-cfg work/aps9-own.cfg --out-set work/aps9-own-panel.txt && CONFIG=$(pwd)/work/aps9-own.cfg CONFIG_SUFFIX=o bash ./build-ablation.sh cfglist &&"),
             "the own-tables lines come from master's source when the card starts, checked, then built");
         assertTrue(queue.contains("--set work/aps9-own-panel.txt --seeds 2 --seed-base 3932000 --arms plans/pc-aps-check9-own.arms --out ${W}-own "));
-        assertTrue(queue.contains("--own ${W}-own/arms.tsv"), "the read prices the borrowed tables");
+        assertTrue(queue.contains("--own ${W}-own/arms.tsv --own-panel work/aps9-own-panel.txt"), "the read prices the borrowed tables over the planned panel");
         assertTrue(queue.indexOf("\npr | ") < queue.indexOf("\nown | ") && queue.contains("\n  after: pr\n"),
             "the main results PR comes before the own-tables step, so cutting that step loses nothing else");
         String census = Files.readString(Path.of("census-live-31dec.txt"));

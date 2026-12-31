@@ -247,7 +247,7 @@ class SummaryTest(unittest.TestCase):
             r_["skippedTurns"] = "120"
         s = self.summary(growing, ["skips 40 over 20 rise 2 arms c aa"])
         self.assertEqual(s["rules"][0]["state"], "TRIPPED")
-        for text in ("skips 40 rise", "skips 40 rise 1", "skips 40 rise x"):
+        for text in ("skips 40 rise", "skips 40 rise 1", "skips 40 rise x", "skips 40 rise nan", "skips 40 rise inf"):
             with self.assertRaises(benchwatch.WatchError):
                 benchwatch.Rule(text)
 

@@ -142,7 +142,7 @@ class Rule:
                 self.rise = float(rest[i + 1])
             except ValueError:
                 raise WatchError(f"stop: {self.text}: 'rise' needs a factor")
-            if self.rise <= 1.0:
+            if not math.isfinite(self.rise) or self.rise <= 1.0:
                 raise WatchError(f"stop: {self.text}: 'rise' needs a factor above 1")
             rest = rest[:i] + rest[i + 2:]
         if "after" in rest:

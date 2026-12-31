@@ -58,11 +58,32 @@ class ApsSplitTest(unittest.TestCase):
         self.assertNotEqual(wrong["d.Four"], own_tables_cfg.swapped(res["d.Four"]))
 
     def test_borrowed_report_prices_m_minus_the_arm_over_the_field(self):
-        main = {("r1", "m"): [80.0, 82.0], ("r2", "m"): [90.0, 90.0]}
-        own = {("r1", "m"): [81.0, 81.0], ("r1", "o"): [79.0, 77.0], ("r2", "m"): [90.0, 92.0], ("r2", "o"): [90.0, 91.0]}
+        main = {("r1", "m"): {"1": 80.0, "2": 82.0}, ("r2", "m"): {"1": 90.0, "2": 90.0}}
+        own = {("r1", "m"): {"1": 81.0, "2": 81.0}, ("r1", "o"): {"1": 79.0, "2": 77.0},
+               ("r2", "m"): {"1": 90.0, "2": 92.0}, ("r2", "o"): {"1": 90.0, "2": 91.0}}
         text = "\n".join(aps_split.borrowed_report(main, own, field=100))
         # r1: m 81.0 - o 78.0 = +3; r2: m 90.5 - o 90.5 = 0; sum 3 points over 100 robots = +0.030 APS.
-        self.assertIn("Borrowed data = +0.030", text)
+        self.assertIn("Borrowed data = +0.030 ±", text)
+        self.assertNotIn("Partial", text)
+
+    def test_a_panel_robot_with_failed_arm_battles_is_listed_not_counted_as_unchanged(self):
+        main = {("r1", "m"): {"1": 80.0}, ("r2", "m"): {"1": 90.0}}
+        own = {("r1", "m"): {"1": 81.0}, ("r1", "o"): {"1": 79.0}, ("r2", "m"): {"1": 90.0}}
+        text = "\n".join(aps_split.borrowed_report(main, own, field=100, panel=["r1", "r2"]))
+        self.assertIn("Partial:** 1 of the 2 robots", text)
+        self.assertIn("r2", text.split("Partial")[1])
+
+    def test_pairing_narrows_the_interval_when_m_and_o_move_together(self):
+        own_tied = {("r", "m"): {"1": 70.0, "2": 90.0, "3": 80.0}, ("r", "o"): {"1": 69.0, "2": 89.0, "3": 79.0}}
+        own_free = {("r", "m"): {"1": 70.0, "2": 90.0, "3": 80.0}, ("r", "o"): {"1": 89.0, "2": 69.0, "3": 79.0}}
+        half = lambda own: float(  # noqa: E731
+            "\n".join(aps_split.borrowed_report({}, own, field=1)).split("± ")[1].split(" ")[0])
+        self.assertLess(half(own_tied), half(own_free) / 5)
+
+    def test_levels_use_only_seeds_every_arm_finished(self):
+        shares = {("r", "c"): {"1": 50.0, "2": 90.0}, ("r", "m"): {"1": 52.0}}
+        level = aps_split.common_levels(shares, ["c", "m"])
+        self.assertEqual((level["c"]["r"], level["m"]["r"]), (50.0, 52.0))
 
 
 if __name__ == "__main__":

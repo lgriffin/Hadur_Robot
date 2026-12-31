@@ -67,7 +67,7 @@ own | ./bench-top20.sh ${C} ${P} --set work/aps9-own-panel.txt --seeds 2 --seed-
   stop: skips 80 over 400 rise 2 arms m o
   stop: stall 30m
 
-ownread | python3 tools/aps_split.py ${W}/arms.tsv --ref v3.27.3 --prior -0.86 --field 1219 --commit bisect/aps9/m-commit.txt --title "pc-aps-check9: expected APS, PWIN, the changed-robot split and the borrowed tables" --own ${W}-own/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check9-split.md --out-changed ${OUT}/pc-aps-check9-changed.tsv && cp work/aps9-own.cfg ${OUT}/pc-aps-check9-own-lines.txt
+ownread | python3 tools/aps_split.py ${W}/arms.tsv --ref v3.27.3 --prior -0.86 --field 1219 --commit bisect/aps9/m-commit.txt --title "pc-aps-check9: expected APS, PWIN, the changed-robot split and the borrowed tables" --own ${W}-own/arms.tsv --own-panel work/aps9-own-panel.txt --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check9-split.md --out-changed ${OUT}/pc-aps-check9-changed.tsv && cp work/aps9-own.cfg ${OUT}/pc-aps-check9-own-lines.txt
   after: own
 
 prown | bash tools/open_results_pr.sh claude/pc-aps-check9-results "1v1 APS check 9: master against the live v3.27.3 release, with the borrowed tables priced" ${OUT}/*_pc-aps-check9*.md ${OUT}/pc-aps-check9-livematch.md ${OUT}/pc-aps-check9-per-robot.tsv ${OUT}/pc-aps-check9-changed.tsv ${OUT}/pc-aps-check9-own-lines.txt
