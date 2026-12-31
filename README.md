@@ -220,6 +220,12 @@ Every other robot whose source we compared shares at most 0.06% with current mas
 The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
 for this game end up with; it is common practice, not intent.
 
+Counted in tokens over all of the 1v1 core and the robot (316,836), what traces to others is Diamond's matching code at
+1.6%, the whole of the adapted `KdTree` at 1.2% and BeepBoop's two fitted tables at 0.1% (0.3% counted in lines), about
+3% together. The other 97% is our own work. Ideas we took from other robots and wrote ourselves count as ours, and each is credited
+where it is described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1:
+credit the author and publish your source under the same licence); the parts that came from others stay under their own licences.
+
 Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
 compared, because their own jars publish it. Compiled code (instruction runs of 60, against our core) was compared for
 822, 391 of them also by source. Together that is 1,030 robots; 181 are too small to hold such a run or were not
