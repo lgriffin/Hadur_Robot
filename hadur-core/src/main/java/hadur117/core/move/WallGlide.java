@@ -40,7 +40,11 @@ public final class WallGlide {
     /** The ticks after the touch that the second slide is played for: a full-power shot's cooling time. */
     private static final int NEXT = 16;
     /** The dearest slides are dropped before the second slide is tried on each. */
-    private static final int CARRY = 8;
+    private static final int CARRY = 6;
+    /** A slide is driven on for this many ticks before it is priced against the others again, unless a wave comes or goes. */
+    private static final int KEEP = 4;
+    private static final int[] FIRST_CHANGES = {0, 3, 6, 9, 12};
+    private static final int[] SECOND_CHANGES = {0, 8};
 
     private final double width;
     private final double height;
@@ -48,6 +52,11 @@ public final class WallGlide {
     private int wall = -1;
     private boolean on;
     private boolean touched;
+    /** The slide being driven, the tick its first speed was for, and when it was priced against which waves. */
+    private double[] held;
+    private long heldFrom;
+    private long pricedAt;
+    private int heldWaves;
 
     public WallGlide(double width, double height) {
         this.width = width;
@@ -59,6 +68,7 @@ public final class WallGlide {
         wall = -1;
         on = false;
         touched = false;
+        held = null;
     }
 
     /** Whether the glide drives this tick, from our energy and the enemy's place. */
@@ -85,6 +95,7 @@ public final class WallGlide {
         orders.ahead(way * 1000);
         orders.turnRight(turnOrder(me, way * Math.min(Math.PI / 4, way * tiltNow(me) + turnRate(me.velocity))));
         touched = true;
+        held = null;
     }
 
     /**
@@ -98,6 +109,7 @@ public final class WallGlide {
         double next;
         if (gap > LANE) {
             next = approach(me, enemy.location);
+            held = null;
         } else {
             next = plan(me, Math.max(1, ticks), mover, ctrl, enemy);
         }
@@ -120,8 +132,18 @@ public final class WallGlide {
 
     /** The speed of the coming tick on the cheapest slide. */
     private double plan(RobotState me, int ticks, PathMover mover, MoveController ctrl, RobotState enemy) {
+        int waves = mover.glideWaves(me, ctrl);
+        int at = (int) (me.time - heldFrom);
+        // The held slide goes on while it still ends as the gun cools, off the corner, and nothing new is in the air.
+        if (held != null && waves == heldWaves && me.time - pricedAt < KEEP && at < held.length - 1 && held.length - 1 - at == ticks
+                && Math.abs(me.velocity - held[at - 1]) < 1e-6) {
+            return held[at];
+        }
         List<double[]> firsts = List.of();
-        for (int r = ticks; r < ticks + 12 && firsts.isEmpty(); r++) firsts = slides(me.velocity, r, facing(me), along(me.location));
+        for (int r = ticks; r < ticks + 12 && firsts.isEmpty(); r++) {
+            firsts = slides(me.velocity, r, facing(me), along(me.location), length(), FIRST_CHANGES);
+        }
+        held = null;
         if (firsts.isEmpty()) return speed(me.velocity, 0);
         mover.glideStart(me, ctrl, enemy);
         double s0 = along(me.location);
@@ -145,7 +167,7 @@ public final class WallGlide {
             Track head = paths.get(i);
             int end = head.n - 1;
             double s = along(new Point2D.Double(head.x[end], head.y[end]));
-            for (double[] second : slides(0, NEXT, facing(me), s)) {
+            for (double[] second : slides(0, NEXT, facing(me), s, length(), SECOND_CHANGES)) {
                 Track t = new Track();
                 t.addAll(head);
                 lay(t, me, s, second, head.time[end]);
@@ -157,7 +179,11 @@ public final class WallGlide {
             }
         }
         mover.glideDone(paths.get(best));
-        return firsts.get(best)[0];
+        held = firsts.get(best);
+        heldFrom = me.time;
+        pricedAt = me.time;
+        heldWaves = waves;
+        return held[0];
     }
 
     /** Adds the ticks of a slide to {@code t}, on the wall's lane. */
@@ -174,9 +200,8 @@ public final class WallGlide {
      * The speeds of the slides of {@code ticks} ticks that end at the end speed, with the touch as one tick more:
      * one way or the other, at four paces, straight or changed for another once.
      */
-    static List<double[]> slides(double from, int ticks, double facing, double s, double length) {
+    static List<double[]> slides(double from, int ticks, double facing, double s, double length, int[] changes) {
         double[] paces = {FULL, -FULL, 4, -4, END_SPEED, -END_SPEED, 0};
-        int[] changes = {0, 3, 6, 9, 12};
         List<double[]> out = new ArrayList<>(48);
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (double second : paces) {
@@ -192,10 +217,6 @@ public final class WallGlide {
             }
         }
         return out;
-    }
-
-    private List<double[]> slides(double from, int ticks, double facing, double s) {
-        return slides(from, ticks, facing, s, length());
     }
 
     /** One slide's speeds, tick by tick, the touch last; null when it cannot end at the end speed. */
