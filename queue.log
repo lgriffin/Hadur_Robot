@@ -15,3 +15,4 @@
 01:22:09 select exit=0 in 0 s
 01:22:09 start scan-sp
 01:22:09 watching scan-sp: 4 stop rule(s)
+01:38:15 progress scan-sp: 392/1008 (39%) battles, 1462/h, ETA 25 min, 0 failed, skips 12.1/battle (last 100), aa +0.02, sp +0.72
