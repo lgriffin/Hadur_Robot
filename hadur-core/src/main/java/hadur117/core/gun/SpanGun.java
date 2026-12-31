@@ -38,6 +38,15 @@ public final class SpanGun {
     /** GUN-67: the opponent's starting memory, which aims in place of the spaces; null for none. */
     private final SpanStart start;
     private double startDepth = Double.NaN;
+    /** GUN-67: the share of the two aims' ratings that one more shot replaces; 0 while the starting memory always aims. */
+    private final double swap;
+    private double startRate;
+    private double ownRate;
+    private boolean startAimed;
+    /** GUN-67: the last aim's two bearings, from the starting memory and from the gun's own. */
+    private double[] lastPair;
+    /** GUN-67: the two bearings of each real shot still in the air, by {round, fire time}. */
+    private final ArrayDeque<double[]> pairs = new ArrayDeque<>();
 
     /** A real bullet in the air or lately resolved: {round, fire time, power bits, hit, met, resolved}. */
     private final ArrayDeque<long[]> bullets = new ArrayDeque<>();
@@ -53,18 +62,21 @@ public final class SpanGun {
      * @param bank the settings
      */
     public SpanGun(SpanBank bank) {
-        this(bank, null);
+        this(bank, null, 0);
     }
 
     /**
-     * GUN-67: a span gun that aims from a starting memory. Its own memories still fill.
+     * GUN-67: a span gun that aims from a starting memory, always or while that has done at least as well
+     * lately as the gun's own memories, which fill either way.
      *
      * @param bank the settings
      * @param start the starting memory, or null for a gun that aims from its own
+     * @param swapShots the shots over which the two aims are compared, 0 for no comparison
      */
-    SpanGun(SpanBank bank, SpanStart start) {
+    SpanGun(SpanBank bank, SpanStart start, int swapShots) {
         this.bank = bank;
         this.start = start;
+        this.swap = start == null || swapShots <= 0 ? 0 : 1.0 / swapShots;
         for (String name : bank.names()) spaces.put(name, bank.open(name));
         this.first = spaces.values().iterator().next();
         this.picked = bank.pickName() == null ? null : spaces.get(bank.pickName());
@@ -92,6 +104,10 @@ public final class SpanGun {
      */
     public void shot(Wave w, double power) {
         shots++;
+        if (lastPair != null) {
+            pairs.addLast(new double[] {w.fireRound, w.fireTime, lastPair[0], lastPair[1]});
+            while (pairs.size() > OUTCOMES_KEPT) pairs.removeFirst();
+        }
         bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(power), 0, 0, 0});
         while (bullets.size() > OUTCOMES_KEPT) bullets.removeFirst();
     }
@@ -152,6 +168,7 @@ public final class SpanGun {
         if (w.targetEnergy <= 0) return;
         // Every real bullet whose wave has passed counts against the hits, with or without a span to learn.
         if (w.firingWave) resolved++;
+        if (w.firingWave && swap > 0) rate(w, in);
         if (in == null || in.bandwidth <= 0) return;
         double a = factor(w, in.angle - in.bandwidth);
         double b = factor(w, in.angle + in.bandwidth);
@@ -172,6 +189,27 @@ public final class SpanGun {
         for (SpanSpace space : spaces.values()) space.learn(readings, low, high);
     }
 
+    /** GUN-67: a real shot's wave has passed: each of its two aims counts as a hit or a miss in that aim's rating. */
+    private void rate(Wave w, Wave.Intersection in) {
+        for (java.util.Iterator<double[]> i = pairs.iterator(); i.hasNext();) {
+            double[] p = i.next();
+            if (p[0] != w.fireRound || p[1] != w.fireTime) continue;
+            i.remove();
+            startRate += swap * ((covers(in, p[2]) ? 1 : 0) - startRate);
+            ownRate += swap * ((covers(in, p[3]) ? 1 : 0) - ownRate);
+            return;
+        }
+    }
+
+    private static boolean covers(Wave.Intersection in, double bearing) {
+        return in != null && Math.abs(Angles.normalRelativeAngle(bearing - in.angle)) <= in.bandwidth;
+    }
+
+    /** GUN-67: the two aims' ratings, as {starting memory, own memories}. */
+    double[] rates() {
+        return new double[] {startRate, ownRate};
+    }
+
     /** The guess factor of an absolute bearing, each side over its own precise escape angle. */
     private static double factor(Wave w, double bearing) {
         double angle = w.guessAngle(bearing);
@@ -187,14 +225,22 @@ public final class SpanGun {
      */
     public double aim(Wave w, Point2D.Double myNextLocation) {
         double line = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
-        if (start != null) {
-            double[] scores = start.scores(SpanInputs.read(w, true, shots, false, false));
-            double gf = SpanStart.best(scores);
-            double top = Double.NEGATIVE_INFINITY;
-            for (double s : scores) top = Math.max(top, s);
-            startDepth = 1.0 / (1.0 + Math.exp(-top));
-            return Angles.normalAbsoluteAngle(line + bearingOffset(w, gf));
-        }
+        if (start == null) return ownAim(w, line);
+        double[] scores = start.scores(SpanInputs.read(w, true, shots, false, false));
+        double top = Double.NEGATIVE_INFINITY;
+        for (double s : scores) top = Math.max(top, s);
+        startDepth = 1.0 / (1.0 + Math.exp(-top));
+        double fromStart = Angles.normalAbsoluteAngle(line + bearingOffset(w, SpanStart.best(scores)));
+        startAimed = true;
+        if (!(swap > 0)) return fromStart;
+        double fromOwn = ownAim(w, line);
+        lastPair = new double[] {fromStart, fromOwn};
+        startAimed = startRate >= ownRate;
+        return startAimed ? fromStart : fromOwn;
+    }
+
+    /** The bearing the gun's own memories give; along {@code line} while they are empty. */
+    private double ownAim(Wave w, double line) {
         SpanSpace space = picked != null && bank.picks(hits, resolved) ? picked : first;
         SpanShape shape = space.recall(SpanInputs.read(w, true, shots, false, false));
         lastAimed = space;
@@ -295,13 +341,13 @@ public final class SpanGun {
 
     /** The space that aimed last, for the logs; null before the first aim. */
     public String lastSpace() {
-        if (start != null) return Double.isNaN(startDepth) ? null : "start";
+        if (startAimed) return "start";
         return lastAimed == null ? null : lastAimed.name;
     }
 
     /** The gun's own chance that its last aim hits: the depth of the stretch it fired at; NaN before a recall. */
     public double lastDepth() {
-        if (start != null) return startDepth;
+        if (startAimed) return startDepth;
         return lastShape == null ? Double.NaN : lastShape.bestDepth();
     }
 

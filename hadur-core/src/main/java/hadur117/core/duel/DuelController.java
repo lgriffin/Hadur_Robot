@@ -2704,6 +2704,7 @@ public final class DuelController {
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
         gunController.setSpanCap((int) c.get(Knob.GUN_SPAN_CAP, 0.0));
+        gunController.setSpanSwap((int) c.get(Knob.GUN_SPAN_SWAP, 0.0));
         gunController.setSpanStart((int) c.get(Knob.GUN_SPAN_START, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
         // GUN-65: off (0) unless the line sets it; the covering angles come from the same seam as GUN-37's.

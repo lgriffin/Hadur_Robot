@@ -430,4 +430,50 @@ class SpanGunTest {
         assertNull(bank.pickName());
         assertNotNull(bank.open("own"));
     }
+
+    /** A starting memory that always scores one guess factor best. */
+    private static SpanStart always(double gf) {
+        String zero = "" + SpanStart.SIGNS.charAt(45);
+        String[] lines = new String[1 + SpanStart.ANGLES];
+        lines[0] = "reads speed 0 1";
+        for (int i = 0; i < SpanStart.ANGLES; i++) {
+            boolean here = i == (int) Math.round((gf + 1) * 50);
+            lines[1 + i] = "row 0 1 " + zero + (here ? "" + SpanStart.SIGNS.charAt(46) : zero);
+        }
+        return SpanStart.parse(lines);
+    }
+
+    /** One real shot at a target that ends at {@code went}: aimed, fired, passed. Returns the guess factor aimed at. */
+    private static double play(SpanGun gun, long time, double went) {
+        Wave w = wave(time, 0.3, true);
+        double turn = Angles.normalRelativeAngle(gun.aim(w, GunOpeningTest.ME) - w.absBearing) * w.orbitDirection;
+        gun.shot(w);
+        gun.learn(w, hitAt(w, went));
+        return turn / w.preciseEscapeAngle(turn >= 0);
+    }
+
+    @Test
+    @Tag("GUN-67")
+    @DisplayName("a starting memory aims from the first shot, and without the comparison it always does")
+    void startAims() {
+        SpanGun gun = new SpanGun(SpanBank.parse(SMALL_BANK), always(-0.4), 0);
+        for (int i = 0; i < 20; i++) assertEquals(-0.4, play(gun, 10 + 30 * i, 0.6), 1e-6);
+        assertEquals("start", gun.lastSpace());
+        assertEquals(20, gun.size(), "the gun's own memories still fill");
+    }
+
+    @Test
+    @Tag("GUN-67")
+    @DisplayName("with the comparison, the aim that would have hit with more of the latest shots is fired, both ways")
+    void theBetterAimIsFired() {
+        SpanGun gun = new SpanGun(SpanBank.parse(SMALL_BANK), always(-0.4), 5);
+        for (int i = 0; i < 10; i++) assertEquals(-0.4, play(gun, 10 + 30 * i, -0.4), 1e-6);
+        double last = 0;
+        for (int i = 10; i < 40; i++) last = play(gun, 10 + 30 * i, 0.6);
+        assertEquals(0.6, last, 0.05, "the target left the starting memory's angle, the gun's own memories followed");
+        assertEquals("plain", gun.lastSpace());
+        assertTrue(gun.rates()[1] > gun.rates()[0]);
+        for (int i = 40; i < 44; i++) last = play(gun, 10 + 30 * i, -0.4);
+        assertEquals(-0.4, last, 1e-6, "back at the starting memory's angle, it aims again");
+    }
 }

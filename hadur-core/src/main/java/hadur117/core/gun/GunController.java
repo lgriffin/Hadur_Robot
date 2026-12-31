@@ -236,6 +236,19 @@ public class GunController {
     public void setSpanStart(int table) {
         this.spanStart = Math.max(0, table);
     }
+
+    /** GUN-67: the shots over which the starting memory and the span gun's own memories are compared, 0 for never. */
+    private int spanSwap;
+
+    /**
+     * GUN-67: with a starting memory, a shot is aimed by it or by the span gun's own memories, whichever would
+     * have hit with more of the latest real shots. Off as shipped. Read when the gun is made.
+     *
+     * @param shots the length of the comparison: one more shot replaces this part of each rating; 0 for off
+     */
+    public void setSpanSwap(int shots) {
+        this.spanSwap = Math.max(0, shots);
+    }
     private int spanAims;
 
     /**
@@ -387,7 +400,7 @@ public class GunController {
                     : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES;
                 spanBank = SpanBank.parse(spanCap > 0 ? SpanBank.capped(text, spanCap) : text);
             }
-            return new SpanGun(spanBank, SpanStarts.open(spanStart));
+            return new SpanGun(spanBank, SpanStarts.open(spanStart), spanSwap);
         });
     }
 
@@ -769,7 +782,8 @@ public class GunController {
             double angle = span.aim(w, myNextLocation);
             if (++spanAims % 100 == 0) {
                 int[] tally = span.tally();
-                gateLog.accept("SPAN," + span.lastSpace() + "," + spanAims + "," + span.size() + "," + tally[0] + "," + tally[1]);
+                gateLog.accept("SPAN," + span.lastSpace() + "," + spanAims + "," + span.size() + "," + tally[0] + "," + tally[1]
+                    + (spanSwap > 0 ? String.format(java.util.Locale.ROOT, ",%.3f,%.3f", span.rates()[0], span.rates()[1]) : ""));
             }
             return angle;
         }
