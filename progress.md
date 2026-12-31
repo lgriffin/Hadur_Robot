@@ -1,13 +1,13 @@
 # Queue pc-dodge: progress
 
-Updated 2026-12-31 10:24:48 PC time (10:24 UTC), runner pid 24396.
+Updated 2026-12-31 10:39:55 PC time (10:39 UTC), runner pid 24396.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
 - `screen` done, exit 0 in 1.3 h
 - `select` done, exit 0 in 0 min
-- `scan-pd` running
-- `scan-pg` pending
+- `scan-pd` done, exit 0 in 54 min
+- `scan-pg` running
 - `read` pending
 - `results` pending
 
@@ -62,35 +62,57 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-pd
 
-**636 of 720 battles** (88%), 0 failed. Running 42 min, 852 battles/h, about 6 min left (ends ~10:30 PC time). Last battle 0 min ago.
-Skipped turns a battle: 12.7 overall, first 100 14.0, last 100 12.4; engine disables 0.
+**720 of 720 battles** (100%), 0 failed. Running 54 min, 744 battles/h, about 0 min left (ends ~10:36 PC time). Last battle 0 min ago.
+Skipped turns a battle: 12.6 overall, first 100 14.0, last 100 12.1; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 208 | 0 | 78.62 | - | - | - | 12.4 |
-| aa | 214 | 0 | 78.26 | -0.09 (10 robots) | ±0.14 | -0.30 .. +0.12 | 12.3 |
-| pd | 214 | 0 | 81.19 | +0.69 (10 robots) | ±0.20 | +0.38 .. +0.99 | 13.3 |
+| c | 240 | 0 | 78.70 | - | - | - | 12.4 |
+| aa | 240 | 0 | 78.22 | -0.12 (10 robots) | ±0.12 | -0.30 .. +0.06 | 12.2 |
+| pd | 240 | 0 | 81.23 | +0.69 (10 robots) | ±0.21 | +0.37 .. +1.01 | 13.3 |
 
 APS = mean difference over the robots read x 10 panel robots / 40 pairings.
-A/A: aa - c -0.36 pts over 10 robots; 1% band ±0.80 (inside).
+A/A: aa - c -0.48 pts over 10 robots; 1% band ±0.75 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 636 |
+| `fails 30` | halt | ok | 0 failed of 720 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms pd` | halt | ok | 13.3 a battle over the last 24 (first 24: 15.0) |
+| `skips 60 over 24 arms pd` | halt | ok | 12.9 a battle over the last 24 (first 24: 15.0) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 84 battles unrun (about 6 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+> warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
+
+### scan-pg
+
+**135 of 1584 battles** (9%), 0 failed. Running 4 min, 2140 battles/h, about 41 min left (ends ~11:20 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.1 overall, first 100 15.4, last 100 14.6; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 45 | 0 | 77.30 | - | - | - | 15.0 |
+| aa | 42 | 0 | 78.22 | +0.70 (17 robots) | ±0.82 | -0.55 .. +1.95 | 14.5 |
+| pg | 48 | 0 | 82.63 | +2.90 (17 robots) | ±0.91 | +1.51 .. +4.30 | 15.8 |
+
+APS = mean difference over the robots read x 22 panel robots / 40 pairings.
+A/A: aa - c +1.27 pts over 17 robots; 1% band ±1.78 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 135 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms pg` | halt | ok | 14.8 a battle over the last 24 (first 24: 16.8) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 1449 battles unrun (about 41 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-08:11:26 start livematch
-08:11:26 watching livematch: 3 stop rule(s)
-08:11:36 progress livematch: 0/248 (0%) battles, 0 failed
 08:26:00 livematch exit=0 in 873 s
 08:26:00 start screen
 08:26:00 watching screen: 5 stop rule(s)
@@ -103,4 +125,7 @@ Stopping now would leave 84 battles unrun (about 6 min); every battle already fo
 09:42:25 watching scan-pd: 4 stop rule(s)
 09:42:28 progress scan-pd: 0/720 (0%) battles, 0 failed
 10:12:42 progress scan-pd: 474/720 (66%) battles, 944/h, ETA 16 min, 0 failed, skips 12.6/battle (last 100), aa -0.00, pd +0.65
+10:36:08 scan-pd exit=0 in 3222 s
+10:36:08 start scan-pg
+10:36:08 watching scan-pg: 4 stop rule(s)
 ```
