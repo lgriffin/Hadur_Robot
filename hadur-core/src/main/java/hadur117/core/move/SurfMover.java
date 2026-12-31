@@ -1938,7 +1938,7 @@ public class SurfMover {
         Point2D.Double source = wave.sourceLocation;
         double lean = surfAttackAngle(source.distance(from.location));
         return predictor.preciseEscapeAngle(option.direction, source, wave.fireTime, wave.bulletSpeed(),
-            from, lean, MEA_WALL_STICK).location;
+            from, lean, MEA_WALL_STICK).place;
     }
 
     /** Ticks until the wave reaches our centre if we drive clockwise at full speed, at least 1. */
