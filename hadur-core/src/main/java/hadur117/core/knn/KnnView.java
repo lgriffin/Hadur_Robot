@@ -76,7 +76,8 @@ public class KnnView<T> {
      */
     public final Map<Integer, List<KdTree.Entry<T>>> cachedNeighbors = new HashMap<>();
 
-    private KdTree<T> tree;
+    private NeighbourMemory<T> memory;
+    private NeighbourMemories.Engine engine = NeighbourMemories.Engine.TREE;
     /** Points filed since the tree was made, those the limit has pushed out included. */
     private long added;
     /** How many of them were seeds (ADAPT-3), and the weight they share; null while there are none. */
@@ -111,11 +112,26 @@ public class KnnView<T> {
      */
     public final KnnView<T> remember(int points) {
         maxDataPoints = points;
-        tree = new KdTree<>(formula.weights.length, points > 0 ? points : DEFAULT_MAX_DATA_POINTS);
-        tree.setWeights(formula.weights);
+        memory = NeighbourMemories.create(engine, formula.weights.length, points > 0 ? points : DEFAULT_MAX_DATA_POINTS);
+        memory.setWeights(formula.weights);
         added = 0;
         seeds = 0;
         seedWeight = null;
+        return this;
+    }
+
+    /**
+     * Answers from this engine from now on. A view that holds points keeps the engine it has, so the
+     * choice must come before the first point is filed.
+     *
+     * @param which the engine
+     * @return this view
+     */
+    public KnnView<T> engine(NeighbourMemories.Engine which) {
+        if (which != engine && memory.size() == 0) {
+            engine = which;
+            remember(maxDataPoints);
+        }
         return this;
     }
 
@@ -206,7 +222,7 @@ public class KnnView<T> {
 
     /** Files a point of this view's space. The view keeps the array, so the caller must let go of it. */
     public void logDataPoint(double[] point, T outcome) {
-        tree.addPoint(point, outcome);
+        memory.add(point, outcome);
         added++;
     }
 
@@ -234,12 +250,12 @@ public class KnnView<T> {
 
     /** Changes what each feature counts for, in the formula and in this view's tree. */
     public void setWeights(double[] each) {
-        tree.setWeights(formula.weights = each);
+        memory.setWeights(formula.weights = each);
     }
 
     /** The points held, seeds included, after eviction; at most the cap (RES-2). */
     public int size() {
-        return tree.size();
+        return memory.size();
     }
 
     /**
@@ -275,7 +291,7 @@ public class KnnView<T> {
 
     /** The {@code count} filed waves most like {@code w}, or all while there are fewer, in no order. */
     public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming, int count) {
-        return tree.nearestNeighbor(formula.dataPointFromWave(w, aiming), count);
+        return memory.nearest(formula.dataPointFromWave(w, aiming), count);
     }
 
     /**

@@ -42,11 +42,11 @@ public class ArchitectureTest {
 
     @Test
     @Tag("CORE-1")
-    @DisplayName("CORE-1: the core only uses the JDK and itself")
+    @DisplayName("CORE-1: the core only uses the JDK, itself and Hadak, our own engine")
     void coreOnlyUsesJdk() {
         noClasses().that().resideInAPackage(CORE)
             .should().dependOnClassesThat().resideOutsideOfPackages(
-                "hadur117.core..", "java.lang..", "java.util..", "java.awt.geom..")
+                "hadur117.core..", "hadak..", "java.lang..", "java.util..", "java.awt.geom..")
             .check(core);
     }
 

@@ -210,6 +210,7 @@ public class MoveController {
 
     /** VISIT-1: the view of our own crossings on the enemy's waves, null while off (duel only). */
     private KnnView<TimestampedGuessFactor> visitView;
+    private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
 
     /** CROWD-1: the danger crowd, null while off (duel only). */
     private DangerCrowd crowd;
@@ -472,8 +473,18 @@ public class MoveController {
         } else if (visitView == null) {
             visitView = new KnnView<TimestampedGuessFactor>("visit", new VisitFormula())
                 .remember(VISIT_CAP).closest(VISIT_K, VISIT_K_DIVISOR).learnsVisits(false, false);
-            visitView.setKShare(kShare);
+            visitView.setKShare(kShare).engine(knnEngine);
         }
+    }
+
+    /**
+     * The engine every surf view answers with, for the views while they hold no points. Set before the
+     * first wave.
+     */
+    public void setKnnEngine(NeighbourMemories.Engine engine) {
+        knnEngine = engine;
+        for (KnnView<TimestampedGuessFactor> view : views) view.engine(engine);
+        if (visitView != null) visitView.engine(engine);
     }
 
     /** VISIT-1: the visit view's share of the danger. */

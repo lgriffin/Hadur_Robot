@@ -29,7 +29,10 @@ public final class Oracle {
         }
     }
 
-    /** The distance of one sample, summed over axes in axis order, in the store's precision. */
+    /**
+     * The distance of one sample, summed over axes in axis order, in the store's precision. An axis where
+     * either side is NaN adds nothing.
+     */
     public static double distance(Store s, int slot, double[] point, double[] scales) {
         boolean sq = s.norm() == Norm.SQUARED;
         if (s.precision() == Precision.FLOAT) {
@@ -38,6 +41,9 @@ public final class Oracle {
                 float q = (float) point[a];
                 float x = (float) s.coordinate(slot, a);
                 float sc = (float) scales[a];
+                if (Float.isNaN(q) || Float.isNaN(x)) {
+                    continue;
+                }
                 if (sq) {
                     float t = sc * (q - x);
                     sum += t * t;
@@ -52,6 +58,9 @@ public final class Oracle {
             double q = point[a];
             double x = s.coordinate(slot, a);
             double sc = scales[a];
+            if (Double.isNaN(q) || Double.isNaN(x)) {
+                continue;
+            }
             if (sq) {
                 double t = sc * (q - x);
                 sum += t * t;

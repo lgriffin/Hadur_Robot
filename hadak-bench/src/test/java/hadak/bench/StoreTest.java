@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadak.FaultMode;
+import hadak.MissingPolicy;
 import hadak.Norm;
 import hadak.Precision;
 import hadak.Query;
@@ -144,6 +145,26 @@ class StoreTest {
         assertThrows(IllegalArgumentException.class, () -> t.add(new double[] {Double.NaN, 0}));
         Store f = new Store(new StoreConfig(1, 4).precision(Precision.FLOAT));
         assertEquals(-1, f.add(new double[] {1e300}), "a value that rounds to infinity is refused");
+    }
+
+    @Test
+    @Tag("STORE-6")
+    void underSkipAxisANanCoordinateAddsNothingOnEitherSide() {
+        Store s = new Store(new StoreConfig(2, 8).missing(MissingPolicy.SKIP_AXIS).faultMode(FaultMode.THROW));
+        s.add(new double[] {0, 0});
+        s.add(new double[] {3, 3});
+        s.add(new double[] {Double.NaN, 5});
+        Result r = new Result(3);
+        s.search(query(new double[] {1, 1}, new double[] {1, 1}, 3), r);
+        assertEquals(0, r.slot(0));
+        assertEquals(16.0, r.distance(2));
+        s.search(query(new double[] {Double.NaN, 1}, new double[] {1, 1}, 3), r);
+        assertEquals(1.0, r.distance(0));
+        assertEquals(0, r.slot(0));
+        s.search(query(new double[] {Double.NaN, Double.NaN}, new double[] {1, 1}, 3), r);
+        assertEquals(0.0, r.distance(2), "with every axis skipped all samples are at distance zero");
+        assertThrows(IllegalArgumentException.class, () -> s.add(new double[] {Double.POSITIVE_INFINITY, 0}),
+                "infinity is still refused");
     }
 
     @Test

@@ -23,7 +23,7 @@ class TraceabilityTest {
 
     private static boolean isTestFile(Path p) {
         String name = p.toString();
-        return name.contains("hadak-") && (name.endsWith("Test.java") || name.endsWith("Properties.java"));
+        return (name.contains("hadak-") || name.contains("/knn/")) && (name.endsWith("Test.java") || name.endsWith("Properties.java"));
     }
 
     @Test

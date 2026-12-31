@@ -35,6 +35,9 @@ public final class Store {
     private final double[][] payload;
     private final float[] fq;
     private final float[] fs;
+    private final boolean skipAxis;
+    private final boolean[] missing;
+    private int missingCount;
 
     private final double limit;
 
@@ -54,6 +57,8 @@ public final class Store {
         this.isFloat = config.precision == Precision.FLOAT;
         this.squared = config.norm == Norm.SQUARED;
         this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
+        this.skipAxis = config.missing == MissingPolicy.SKIP_AXIS;
+        this.missing = skipAxis ? new boolean[capacity] : null;
         this.seq = new long[capacity];
         this.stamp = new long[capacity];
         this.penalty = new double[capacity];
@@ -150,9 +155,12 @@ public final class Store {
         if (x.length != dims || (payloadValues == null ? payloadWidth != 0 : payloadValues.length != payloadWidth)) {
             return fault("sample has the wrong number of values");
         }
+        boolean hasMissing = false;
         for (int a = 0; a < dims; a++) {
             double v = isFloat ? (double) (float) x[a] : x[a];
-            if (Double.isNaN(v) || Math.abs(v) > limit) {
+            if (Double.isNaN(v) && skipAxis) {
+                hasMissing = true;
+            } else if (Double.isNaN(v) || Math.abs(v) > limit) {
                 return fault("non-finite coordinate on axis " + a);
             }
         }
@@ -177,6 +185,12 @@ public final class Store {
         for (int j = 0; j < payloadWidth; j++) {
             payload[j][slot] = payloadValues[j];
         }
+        if (skipAxis) {
+            if (missing[slot] != hasMissing) {
+                missingCount += hasMissing ? 1 : -1;
+                missing[slot] = hasMissing;
+            }
+        }
         stamp[slot] = stampValue;
         penalty[slot] = penaltyValue;
         seq[slot] = nextSeq++;
@@ -197,6 +211,10 @@ public final class Store {
     /** Removes every sample. Sequence numbers keep rising, so an old reference never names a new sample. */
     public void clear() {
         Arrays.fill(seq, 0, highWater, 0L);
+        if (skipAxis) {
+            Arrays.fill(missing, 0, highWater, false);
+            missingCount = 0;
+        }
         live = 0;
         cursor = 0;
         highWater = 0;
@@ -241,7 +259,7 @@ public final class Store {
             int to = Math.min(from + BLOCK, highWater);
             blocks++;
             if (isFloat) {
-                scanFloat(from, to, r);
+                scanFloat(q, from, to, r);
             } else {
                 scanDouble(q, from, to, r);
             }
@@ -254,6 +272,9 @@ public final class Store {
         for (int a = 0; a < dims; a++) {
             double p = q.point[a];
             double s = q.scales[a];
+            if (Double.isNaN(p) && skipAxis) {
+                p = 0.0;
+            }
             if (Double.isNaN(p) || Math.abs(p) > limit || Double.isNaN(s) || Double.isInfinite(s) || s < 0.0) {
                 return false;
             }
@@ -264,17 +285,66 @@ public final class Store {
         return true;
     }
 
+    /**
+     * Recomputes, exactly and in axis order, the distance of each live sample in the block that has a
+     * missing coordinate: the vector loops add NaN for it, and it must add nothing.
+     */
+    private void fixMissing(Query q, int from, int to) {
+        for (int p = from; p < to; p++) {
+            if (!missing[p] || seq[p] == 0) {
+                continue;
+            }
+            if (isFloat) {
+                float sum = 0.0f;
+                for (int axis = 0; axis < dims; axis++) {
+                    float x = fcols[axis][p];
+                    if (x == x && fq[axis] == fq[axis]) {
+                        if (squared) {
+                            float t = fs[axis] * (fq[axis] - x);
+                            sum += t * t;
+                        } else {
+                            sum += fs[axis] * Math.abs(fq[axis] - x);
+                        }
+                    }
+                }
+                facc[p] = sum;
+            } else {
+                double sum = 0.0;
+                for (int axis = 0; axis < dims; axis++) {
+                    double x = cols[axis][p];
+                    double qa = q.point[axis];
+                    if (x == x && qa == qa) {
+                        if (squared) {
+                            double t = q.scales[axis] * (qa - x);
+                            sum += t * t;
+                        } else {
+                            sum += q.scales[axis] * Math.abs(qa - x);
+                        }
+                    }
+                }
+                acc[p] = sum;
+            }
+        }
+    }
+
     private void scanDouble(Query q, int from, int to, Result r) {
         double[] a = acc;
         Arrays.fill(a, from, to, 0.0);
         if (squared) {
             for (int axis = 0; axis < dims; axis++) {
-                Kernel.addSq(a, cols[axis], q.point[axis], q.scales[axis], from, to);
+                if (q.point[axis] == q.point[axis]) {
+                    Kernel.addSq(a, cols[axis], q.point[axis], q.scales[axis], from, to);
+                }
             }
         } else {
             for (int axis = 0; axis < dims; axis++) {
-                Kernel.addAbs(a, cols[axis], q.point[axis], q.scales[axis], from, to);
+                if (q.point[axis] == q.point[axis]) {
+                    Kernel.addAbs(a, cols[axis], q.point[axis], q.scales[axis], from, to);
+                }
             }
+        }
+        if (missingCount > 0) {
+            fixMissing(q, from, to);
         }
         double bound = r.bound();
         for (int p = from; p < to; p++) {
@@ -286,17 +356,24 @@ public final class Store {
         }
     }
 
-    private void scanFloat(int from, int to, Result r) {
+    private void scanFloat(Query q, int from, int to, Result r) {
         float[] a = facc;
         Arrays.fill(a, from, to, 0.0f);
         if (squared) {
             for (int axis = 0; axis < dims; axis++) {
-                Kernel.addSq(a, fcols[axis], fq[axis], fs[axis], from, to);
+                if (fq[axis] == fq[axis]) {
+                    Kernel.addSq(a, fcols[axis], fq[axis], fs[axis], from, to);
+                }
             }
         } else {
             for (int axis = 0; axis < dims; axis++) {
-                Kernel.addAbs(a, fcols[axis], fq[axis], fs[axis], from, to);
+                if (fq[axis] == fq[axis]) {
+                    Kernel.addAbs(a, fcols[axis], fq[axis], fs[axis], from, to);
+                }
             }
+        }
+        if (missingCount > 0) {
+            fixMissing(q, from, to);
         }
         double bound = r.bound();
         for (int p = from; p < to; p++) {

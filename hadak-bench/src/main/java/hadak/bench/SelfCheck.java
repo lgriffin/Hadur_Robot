@@ -5,6 +5,7 @@
 package hadak.bench;
 
 import hadak.FaultMode;
+import hadak.MissingPolicy;
 import hadak.Norm;
 import hadak.Precision;
 import hadak.Query;
@@ -78,7 +79,9 @@ public final class SelfCheck {
             Precision prec = rnd.nextBoolean() ? Precision.FLOAT : Precision.DOUBLE;
             Norm norm = rnd.nextBoolean() ? Norm.SQUARED : Norm.CITY_BLOCK;
             int mode = rnd.nextInt(3);
-            Store store = new Store(new StoreConfig(dims, cap).precision(prec).norm(norm).faultMode(FaultMode.THROW));
+            boolean skip = rnd.nextInt(3) == 0;
+            Store store = new Store(new StoreConfig(dims, cap).precision(prec).norm(norm).faultMode(FaultMode.THROW)
+                    .missing(skip ? MissingPolicy.SKIP_AXIS : MissingPolicy.REJECT));
             int maxK = 1 + rnd.nextInt(Math.max(1, cap + 3));
             Query q = new Query(dims);
             Result r = new Result(maxK);
@@ -90,7 +93,7 @@ public final class SelfCheck {
                 int roll = rnd.nextInt(100);
                 if (roll < 62) {
                     for (int a = 0; a < dims; a++) {
-                        x[a] = coordinate(rnd, mode);
+                        x[a] = skip && rnd.nextInt(6) == 0 ? Double.NaN : coordinate(rnd, mode);
                     }
                     store.add(x);
                 } else if (roll < 68 && store.highWater() > 0) {
@@ -100,7 +103,7 @@ public final class SelfCheck {
                 } else {
                     int k = 1 + rnd.nextInt(maxK);
                     for (int a = 0; a < dims; a++) {
-                        point[a] = coordinate(rnd, mode);
+                        point[a] = skip && rnd.nextInt(8) == 0 ? Double.NaN : coordinate(rnd, mode);
                         int sm = rnd.nextInt(5);
                         scales[a] = sm == 0 ? 0.0 : sm == 1 ? 1.0 : rnd.nextDouble() * 3.0;
                     }
@@ -110,7 +113,7 @@ public final class SelfCheck {
                     if (bad != null) {
                         failures++;
                         out.println("FAIL scenario " + scenario + " op " + op + " dims " + dims + " cap " + cap + " " + prec
-                                + " " + norm + ": " + bad);
+                                + " " + norm + (skip ? " skip" : "") + ": " + bad);
                     }
                 }
             }

@@ -80,6 +80,7 @@
                             <artifactSet>
                                 <includes>
                                     <include>com.lgriffin:hadur-core</include>
+                                    <include>com.lgriffin:hadak-core</include>
                                 </includes>
                             </artifactSet>
                         </configuration>
