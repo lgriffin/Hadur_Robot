@@ -204,7 +204,7 @@ What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1`
 numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
 
 The closest other robot is Diamond 1.8.22 by Voidious, under the zlib licence. About 0.8% of our code matches it in
-runs of 30 tokens or more, and 1.6% in runs of 15; both are a floor, since design carried over in our own words is not
+runs of 30 tokens or more, and 1.7% in runs of 15; both are a floor, since design carried over in our own words is not
 measured. It is one whole class (`MaxEscapeTarget`, a value holder), five short whole methods and parts of
 about 22 more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel core on Diamond's
 architecture. Each of those files now names Diamond and Voidious, keeps the zlib notice and says it is altered. What they do, as
@@ -220,8 +220,8 @@ Every other robot whose source we compared shares at most 0.06% with current mas
 The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
 for this game end up with; it is common practice, not intent.
 
-Counted in tokens over all of the 1v1 core and the robot (316,836), what traces to others is Diamond's matching code at
-1.6%, the whole of the adapted `KdTree` at 1.2% and BeepBoop's two fitted tables at 0.1% (0.3% counted in lines), about
+Counted in tokens over all of the 1v1 core and the robot (308,279), what traces to others is Diamond's matching code at
+1.7%, the whole of the adapted `KdTree` at 1.2% and BeepBoop's two fitted tables at 0.1% (0.3% counted in lines), about
 3% together. The other 97% is our own work. Ideas we took from other robots and wrote ourselves count as ours, and each is credited
 where it is described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1:
 credit the author and publish your source under the same licence); the parts that came from others stay under their own licences.
