@@ -244,13 +244,37 @@ public class MoveController {
      * @param second true for the second bank
      */
     public void setCrowd(boolean on, int limit, boolean second) {
+        setCrowd(on, limit, second, 0);
+    }
+
+    /**
+     * CROWD-28: as {@link #setCrowd(boolean, int, boolean)}, with the learned copy of this enemy's gun as one
+     * more member. A crowd already on is kept unless one of the settings changes.
+     *
+     * @param on whether the crowd prices the surf
+     * @param limit the most outcomes a member keeps; 0 for the bank's own caps
+     * @param second true for the second bank
+     * @param copy the fixed factor on the copy member's weight; 0 for no such member
+     */
+    public void setCrowd(boolean on, int limit, boolean second, double copy) {
         int effective = Math.max(0, limit);
+        double factor = Math.max(0, copy);
         if (!on) crowd = null;
-        else if (crowd == null || effective != crowdLimit || second != crowdSecond) {
+        else if (crowd == null || effective != crowdLimit || second != crowdSecond || factor != crowdCopy) {
             crowd = second ? CrowdBank.second(effective) : effective > 0 ? CrowdBank.ours(effective) : CrowdBank.ours();
+            if (factor > 0) crowd = crowd.with(new CrowdMember.Copy(factor));
         }
         crowdLimit = effective;
         crowdSecond = second;
+        crowdCopy = factor;
+    }
+
+    /** CROWD-28: the factor the crowd's copy member was made with; 0 for none. */
+    private double crowdCopy;
+
+    /** CROWD-28: the copy member's share of the crowd's weight, for records and tests; 0 with none. */
+    double crowdCopyWeight() {
+        return crowd == null || crowdCopy == 0 ? 0 : crowd.weight(crowd.members().size() - 1);
     }
 
     /** CROWD-26: whether the crowd was made from the second bank. */

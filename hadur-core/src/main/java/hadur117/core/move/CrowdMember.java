@@ -289,6 +289,47 @@ abstract class CrowdMember {
     }
 
     /**
+     * CROWD-28: a member that speaks for the learned copy of this enemy's gun (COPY-2), where the opponent has
+     * one: its say sits at the copy's aim for the wave, with the copy's runner-up aims (COPY-4) at their shares.
+     * The copy learns outside the crowd; the crowd only weighs what it says, as it weighs every member.
+     */
+    static final class Copy extends CrowdMember {
+
+        /** @param multiplier the fixed factor on the member's weight */
+        Copy(double multiplier) {
+            super("copy", true, 0, 1, multiplier);
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double angle = w.patternAngle();
+            if (Double.isNaN(angle)) return null;
+            CrowdBins bins = crowd.bins();
+            double[] out = new double[bins.n];
+            double[] alts = w.patternAlts();
+            double[] shares = w.patternAltShares();
+            double rest = 1.0;
+            for (int a = 0; a < alts.length; a++) {
+                if (Double.isNaN(alts[a])) continue;
+                rest -= shares[a];
+                out[bins.bin(crowd.guessFactor(w, alts[a]))] += shares[a];
+            }
+            out[bins.bin(crowd.guessFactor(w, angle))] += Math.max(0.0, rest);
+            return out;
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+            // Nothing to learn here: the copy is taught by the duel, from its own history of us.
+        }
+
+        @Override
+        int size() {
+            return 0;
+        }
+    }
+
+    /**
      * A member for guns that fire where we stood on their last wave: its say is at our guess factor on the
      * nearest enemy wave when this one was made, and a share of it at the mirror of that.
      */

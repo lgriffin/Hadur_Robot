@@ -129,6 +129,13 @@ final class DangerCrowd {
         this(new Settings(), members);
     }
 
+    /** CROWD-28: a crowd with this one's settings and members and one member more; for a crowd that has seen nothing yet. */
+    DangerCrowd with(CrowdMember extra) {
+        List<CrowdMember> all = new ArrayList<>(members);
+        all.add(extra);
+        return new DangerCrowd(settings, all);
+    }
+
     /** The crowd's bins. */
     CrowdBins bins() {
         return bins;

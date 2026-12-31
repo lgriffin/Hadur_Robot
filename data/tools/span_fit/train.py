@@ -24,6 +24,7 @@ G = 101
 grid = torch.linspace(-1, 1, G)
 for n in names:
     for d in data[n]:
+        d["qcover"] = ((grid[None, :] >= d["ql"][:, None]) & (grid[None, :] <= d["qh"][:, None]))
         d["cover"] = ((grid[None, :] >= d["low"][:, None]) & (grid[None, :] <= d["high"][:, None]))
 drop = set(a.drop.split(",")) if a.drop else set()
 use = [n for n in NAMES if n not in drop]
@@ -35,9 +36,15 @@ if a.init == "even":
     g0 = [(st[n][1] if n in st else 0.05) * (-start.falloff / -a.falloff) for n in use]
 else:
     g0 = [0.3 for n in use]
-lg = torch.tensor([math.log(g) for g in g0], requires_grad=True)
-shr = torch.full((len(use),), math.log(math.exp(0.1) - 1), requires_grad=True)   # softplus^-1(0.1)
-lb = torch.zeros(len(use), requires_grad=True)
+sh0 = [0.1] * len(use); b0 = [1.0] * len(use)
+if a.init not in ("even", "flat"):
+    # go on from a table of the bank: its gains (moved to this falloff), shifts and bends
+    src = Table.parse(txt, a.init); st = {u[0]: u for u in src.use}
+    g0 = [(st[n][1] if n in st else 0.1) * (src.falloff / a.falloff) for n in use]
+    sh0 = [max(1e-3, st[n][2]) if n in st else 0.1 for n in use]; b0 = [st[n][3] if n in st else 1.0 for n in use]
+lg = torch.tensor([math.log(max(g, 1e-3)) for g in g0], requires_grad=True)
+shr = torch.tensor([math.log(math.expm1(x)) for x in sh0], requires_grad=True)
+lb = torch.tensor([math.log(max(x, 1e-3)) for x in b0], requires_grad=True)
 fo = torch.tensor(math.log(math.exp(-a.falloff) - 1) if -a.falloff < 20 else -a.falloff)
 opt = torch.optim.Adam([lg, shr, lb], lr=a.lr)
 zero_q = [i for i, n in enumerate(use) if n in ("virtuality", "hit", "met")]
@@ -64,7 +71,7 @@ for step in range(1, a.steps + 1):
     qi = d["q"][sel]; hh = d["held"][sel]
     nmax = int(hh.max())
     X = d["R"][:nmax, idx]
-    P = place(X); Q = place(d["R"][qi][:, idx], query=True)
+    P = place(X); Q = place(asked(d)[sel][:, idx], query=True)
     D = torch.cdist(Q, P, p=1)
     mask = torch.arange(nmax)[None, :] >= hh[:, None]
     D = D.masked_fill(mask, 1e9)
@@ -77,7 +84,7 @@ for step in range(1, a.steps + 1):
     cov = d["cover"][ik].float()                       # B K G
     depth = (w[:, :, None] * cov).sum(1) / (w.sum(1, keepdim=True) + 1e-9)
     p = torch.softmax(depth / a.tau, 1)
-    cq = d["cover"][qi].float()
+    cq = d["qcover"][sel].float()
     hit = (p * cq).sum(1)
     loss = -hit.mean() + a.l1 * lg.exp().sum()
     opt.zero_grad(); loss.backward(); opt.step()
