@@ -1,0 +1,4 @@
+# pc-dodge-wide (BENCH-663) arms: c master 3.27.3, aa its A/A copy, pw = master with the line LINE on every robot of panel-dodge-wide.txt and the reference bank built in.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+pw | hadur117.Hadur 3.27.3pw | bisect/hadur117.Hadur_3.27.3pw.jar

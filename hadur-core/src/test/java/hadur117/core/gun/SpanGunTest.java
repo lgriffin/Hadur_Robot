@@ -1,5 +1,6 @@
 package hadur117.core.gun;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,6 +27,49 @@ class SpanGunTest {
         "space plain falloff -1.0 near 2 8 per 2 cap 50",
         "use plain speed 1 0 1",
         "use plain flight 1 0 1");
+
+    @Test
+    @Tag("GUN-63")
+    @DisplayName("the memory's search, helped by its last answer, finds the plain search's points, nearest first, as the ring fills and turns over")
+    void memorySearchIsThePlainSearch() {
+        Random r = new Random(19);
+        for (int form = 0; form < 4; form++) {
+            int width = form < 2 ? 2 : 9;
+            SpanMemory m = new SpanMemory(width, 300);
+            int most = 40;
+            int[] slots = new int[most];
+            double[] gaps = new double[most];
+            int[] plainSlots = new int[most];
+            double[] plainGaps = new double[most];
+            double[] q = new double[width];
+            for (int step = 0; step < 1000; step++) {
+                double[] p = new double[width];
+                // Whole numbers that repeat on the odd forms: equal distances must settle the same way.
+                for (int d = 0; d < width; d++) p[d] = form % 2 == 1 ? r.nextInt(3) : r.nextGaussian();
+                m.keep(p, step, step + 1);
+                // Questions that drift like the gun's from tick to tick, with a jump now and then.
+                for (int d = 0; d < width; d++) q[d] = step % 37 == 0 ? r.nextGaussian() * 2 : q[d] + r.nextGaussian() * 0.05;
+                if (form % 2 == 1) for (int d = 0; d < width; d++) q[d] = Math.rint(q[d]);
+                int want = Math.min(most, Math.max(1, m.size() / 5));
+                int n = m.nearest(q, want, slots, gaps);
+                assertEquals(m.nearestByScan(q, want, plainSlots, plainGaps), n);
+                long[] a = new long[n];
+                long[] b = new long[n];
+                for (int i = 0; i < n; i++) {
+                    a[i] = slots[i];
+                    b[i] = plainSlots[i];
+                    if (i > 0) assertTrue(gaps[i - 1] < gaps[i] || (gaps[i - 1] == gaps[i] && slots[i - 1] < slots[i]), "nearest first at step " + step);
+                }
+                java.util.Arrays.sort(a);
+                java.util.Arrays.sort(b);
+                // Of points exactly as far as the farthest kept, which ones stay is the search's own business.
+                if (form % 2 == 0) assertArrayEquals(a, b, "the same points at step " + step);
+                double[] plainSorted = java.util.Arrays.copyOf(plainGaps, n);
+                java.util.Arrays.sort(plainSorted);
+                assertArrayEquals(plainSorted, java.util.Arrays.copyOf(gaps, n), 0.0, "as near at step " + step);
+            }
+        }
+    }
 
     @Test
     @Tag("GUN-63")

@@ -73,6 +73,11 @@ def rows(cells, arm, control, copy, level="0.95", min_lead=None, max_skips=None)
     return out
 
 
+def loses(r):
+    """Both high ends (the mean as far above itself as the low end is below) are under zero."""
+    return r[3] is not None and r[6] is not None and 2 * r[2] - r[3] < 0 and 2 * r[5] - r[6] < 0
+
+
 def fmt(x):
     return "n/a" if x is None else "%+.2f" % x
 
@@ -87,6 +92,7 @@ def main(argv=None):
     ap.add_argument("--conf", default="0.95", choices=sorted(CONF), help="two-sided level of the low end")
     ap.add_argument("--min-lead", type=float, default=None, help="a switch also needs this mean lead over both controls")
     ap.add_argument("--max-skips", type=float, default=None, help="no HOLD for an arm that skips this many turns a battle on average")
+    ap.add_argument("--losers", action="store_true", help="also mark LOSE where the high end is below zero against both, and list those robots (BENCH-663)")
     ap.add_argument("--all-arms", action="store_true", help="read every arm that is not the control or the copy (BENCH-619)")
     a = ap.parse_args(argv)
     cells = read(a.arms)
@@ -102,13 +108,18 @@ def main(argv=None):
     else:
         table = rows(cells, a.arm, a.control, a.copy, a.conf, a.min_lead, a.max_skips)
     held = sum(1 for r in table if r[7])
+    lost = [r[0] for r in table if a.losers and loses(r)]
     with open(a.out, "w") as f:
         f.write("# %s against %s and %s, per robot\n\n" % ("every arm" if a.all_arms else a.arm, a.control, a.copy))
         f.write("HOLD = the %s%% low end is above zero against both%s. %d of %d robots hold. Skips and the opponent's skipped turns are read beside this table.\n\n" % (int(float(a.conf) * 100), " with a mean lead of %.1f or more" % a.min_lead if a.min_lead is not None else "", held, len(table)))
         f.write("| robot | pairs v %s | mean | low end | pairs v %s | mean | low end | rule |\n|---|---:|---:|---:|---:|---:|---:|---|\n" % (a.control, a.copy))
         for robot, nc, mc, lc, na, ma, la, hold in table:
-            f.write("| %s | %d | %s | %s | %d | %s | %s | %s |\n" % (robot, nc, fmt(mc), fmt(lc), na, fmt(ma), fmt(la), "HOLD" if hold else "no"))
+            f.write("| %s | %d | %s | %s | %d | %s | %s | %s |\n" % (robot, nc, fmt(mc), fmt(lc), na, fmt(ma), fmt(la), "HOLD" if hold else "LOSE" if robot in lost else "no"))
+        if a.losers:
+            f.write("\nLOSE = the high end is below zero against both. %d of %d robots lose clearly%s\n" % (len(lost), len(table), ": " + ", ".join(lost) + "." if lost else "."))
     print("%d of %d robots hold" % (held, len(table)))
+    if a.losers:
+        print("%d of %d robots lose clearly" % (len(lost), len(table)))
     return 0
 
 

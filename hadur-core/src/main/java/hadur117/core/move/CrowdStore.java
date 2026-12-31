@@ -36,6 +36,34 @@ final class CrowdStore {
         return size;
     }
 
+    /** Whether the next point filed goes over the oldest. */
+    boolean full() {
+        return size == cap;
+    }
+
+    /** The distance between two points, as {@link #nearest} measures it. */
+    double distance(double[] query, double[] point) {
+        return measure(query, point, 0);
+    }
+
+    /** The distance from {@code query} to the point the next one filed will go over; only when {@link #full}. */
+    double distanceToOldest(double[] query) {
+        return measure(query, points, next * dims);
+    }
+
+    private double measure(double[] query, double[] from, int at) {
+        double d = 0;
+        if (cityBlock) {
+            for (int i = 0; i < dims; i++) d += Math.abs(from[at + i] - query[i]);
+            return d;
+        }
+        for (int i = 0; i < dims; i++) {
+            double diff = from[at + i] - query[i];
+            d += diff * diff;
+        }
+        return Math.sqrt(d);
+    }
+
     /** Files a point with its guess factor, over the oldest once full. */
     void add(double[] point, double value) {
         System.arraycopy(point, 0, points, next * dims, dims);
