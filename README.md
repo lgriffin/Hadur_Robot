@@ -220,11 +220,13 @@ Every other robot whose source we compared shares at most 0.06% with current mas
 The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
 for this game end up with; it is common practice, not intent.
 
-Limits. The percentages are shares of tokens, not lines or files. Source was compared for the 598 of 1,213 rumble robots
-whose own jars publish it. For most of the rest we compared compiled code (instruction runs of 60, against our core):
-of 822 robots, 789 share none and the highest, Diamond, is 0.9%. A robot whose jar is too small to hold such a
-run, and any rewrite that restates another robot's logic in new statements, would not show up in either. A token-run
-measure finds copied and renamed code; it does not find code written afresh from a reading of another robot's.
+Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
+compared, because their own jars publish it. Compiled code (instruction runs of 60, against our core) was compared for
+822, 391 of them also by source. Together that is 1,030 robots; 181 are too small to hold such a run or were not
+available, and are not covered, and 2 are no longer on the archive. Of the 822 compiled, 789 share nothing and the highest, Diamond, is 0.9%; the next
+matches are enum boilerplate that every Java compiler writes and a public KdTree. A rewrite that restates another
+robot's logic in new statements would not show up in either read. A token-run measure finds copied and renamed
+code; it does not find code written afresh from a reading of another robot's.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
