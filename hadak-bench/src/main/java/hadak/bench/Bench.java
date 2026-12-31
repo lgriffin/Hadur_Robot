@@ -88,7 +88,8 @@ public final class Bench {
     static double time(Backend b, double[][] queries, double[] scales, int k, int rounds) {
         double[] out = new double[k];
         long sink = 0;
-        for (int i = 0; i < Math.max(20, queries.length); i++) {
+        long warmUntil = System.nanoTime() + 400_000_000L;
+        for (int i = 0; i < 20 || System.nanoTime() < warmUntil; i++) {
             sink += b.search(queries[i % queries.length], scales, k, out);
         }
         double[] us = new double[rounds];
