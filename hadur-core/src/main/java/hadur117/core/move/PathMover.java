@@ -100,6 +100,11 @@ public final class PathMover {
     /** {@link #setParts}: the firing angles of a wave that have really crossed us are left out of its price. */
     public static final int LEAVE_CROSSED = 8;
 
+    /** {@link #setParts}: a kept second leg is dropped, not moved up, when its wave overtook the first leg's wave. */
+    public static final int NO_SWAPPED_PLAN = 16;
+    /** {@link #setParts}: a predicted shot's wave is left out when two real waves come before it. */
+    public static final int FORECAST_SECOND = 32;
+
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
     private static final double LONG_LOOK_RATE = 0.03;
@@ -151,6 +156,9 @@ public final class PathMover {
     private final Wave[] keptWaves = new Wave[2];
     /** The later parts that are on, as a sum: see {@link #setParts}. */
     private int parts;
+    /** How often two live waves changed places under a kept plan, and how often a predicted wave was left out as third. */
+    private long swaps;
+    private long forecastsDropped;
     /** The enemy's heading on the tick before, for its turn rate, and that tick. */
     private double enemyHeadingBefore;
     private long enemySeen = -2;
@@ -225,12 +233,17 @@ public final class PathMover {
 
     /**
      * Switches the later parts on, as a sum of {@link #PLAN_AS_ORDERS}, {@link #ENEMY_TURNS},
-     * {@link #DEAR_IDLE_STOP} and {@link #LEAVE_CROSSED}; 0, the default, is the mover as first battled.
+     * {@link #DEAR_IDLE_STOP}, {@link #LEAVE_CROSSED}, {@link #NO_SWAPPED_PLAN} and {@link #FORECAST_SECOND}; 0, the default, is the mover as first battled.
      *
      * @param bits the parts that are on
      */
     public void setParts(int bits) {
         this.parts = bits;
+    }
+
+    /** How often two live waves changed places under a kept plan, and how often a predicted wave was left out as third. */
+    public long[] waveOrderCounts() {
+        return new long[] {swaps, forecastsDropped};
     }
 
     /** Sets where the draws start, so that a run can be repeated. */
@@ -333,6 +346,15 @@ public final class PathMover {
         factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
         List<Wave> waves = moveCtrl.wavesInAir(me);
         waves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
+        // A predicted shot is a first or second wave or nothing: behind two real waves it is left out.
+        if ((parts & FORECAST_SECOND) != 0) {
+            for (int i = waves.size() - 1; i >= 2; i--) {
+                if (!waves.get(i).firingWave) {
+                    waves.remove(i);
+                    forecastsDropped++;
+                }
+            }
+        }
         lean = waves.isEmpty() ? IDLE_LEAN : 1.0;
         Drive best = waves.isEmpty() ? idle() : search(waves);
         // No path with a price that can be compared: keep orbiting the way we are going.
@@ -428,7 +450,11 @@ public final class PathMover {
         if ((parts & PLAN_AS_ORDERS) == 0 && keptWaves[0] != first) {
             // Tied to its waves, the kept plan moves up when the wave its first leg ran to has gone, and is
             // dropped when the first wave is any other.
-            kept[0] = keptWaves[1] == first ? kept[1] : null;
+            // The second leg moves up only when the wave of the first has gone; two waves that changed
+            // places leave a second leg that was planned from somewhere we never came to.
+            boolean swapped = keptWaves[1] == first && keptWaves[0] != null && waves.contains(keptWaves[0]);
+            if (swapped) swaps++;
+            kept[0] = keptWaves[1] == first && !(swapped && (parts & NO_SWAPPED_PLAN) != 0) ? kept[1] : null;
             keptWaves[0] = kept[0] == null ? null : first;
             kept[1] = null;
             keptWaves[1] = null;
