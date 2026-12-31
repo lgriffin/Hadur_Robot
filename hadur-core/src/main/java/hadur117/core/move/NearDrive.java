@@ -51,6 +51,8 @@ public final class NearDrive {
     /** Two bodies touch when their centres are nearer than this on both axes. */
     private static final double BODY = 36.0;
     private static final double FULL = 8.0;
+    /** A scan older than this many ticks says no more than one this old. */
+    private static final int OLDEST = 5;
 
     /** One leg's order: a heading held off the walls on one side, or a stop. */
     static final class Order {
@@ -120,6 +122,8 @@ public final class NearDrive {
     private long keptChange = Long.MIN_VALUE;
     private long keptTick = Long.MIN_VALUE;
     private double lastPrice = Double.NaN;
+    /** The charger's state while a tick of it is played. */
+    private final double[] charger = new double[6];
 
     /**
      * @param field the field
@@ -160,16 +164,15 @@ public final class NearDrive {
         if (ctrl.crowd() == null) return false;
         List<Wave> air = ctrl.wavesInAir(me);
         int lead = Math.min(FIRST_CAP, Math.max(0, ready));
+        // A gun that is hot past the longest first leg fires after the plan: only what is in the air is dodged.
+        boolean due = ready <= FIRST_CAP;
         boolean fresh = keptTick != me.time - 1;
         Order heldFirst = fresh ? null : me.time < keptChange ? keptFirst : keptSecond;
         Order heldSecond = fresh || me.time >= keptChange ? null : keptSecond;
 
         Run start = new Run();
         start.ours.add(me);
-        start.ex = enemy.location.x;
-        start.ey = enemy.location.y;
-        start.eh = enemy.heading;
-        start.ev = enemy.velocity;
+        place(start, enemy, me.time - enemy.time);
 
         double least = Double.POSITIVE_INFINITY;
         Order bestFirst = null;
@@ -177,7 +180,7 @@ public final class NearDrive {
         double damage = Rules.getBulletDamage(power);
         // With the gun cool already the shot leaves from here whatever we do: one empty first leg.
         List<Order> firsts = lead == 0 ? new ArrayList<>(java.util.Collections.singletonList((Order) null))
-            : orders(me.location, enemy.location.x, enemy.location.y, FIRST, heldFirst);
+            : orders(me.location, start.ex, start.ey, FIRST, heldFirst);
         // Every plan is driven first and priced on what costs nothing to ask: contact and the place it ends in. The
         // crowd is then asked plan by plan, cheapest first, and never once what is left cannot win.
         List<Plan> plans = new ArrayList<>(firsts.size() * (SECOND + 2));
@@ -185,21 +188,22 @@ public final class NearDrive {
         for (Order first : firsts) {
             Run one = new Run(start);
             for (int t = 0; t < lead; t++) step(one, first);
-            Wave shot = ctrl.shotAhead(one.last(), new Point2D.Double(one.ex, one.ey), power);
+            Wave shot = !due ? null : ctrl.shotAhead(one.last(), new Point2D.Double(one.ex, one.ey), power);
             RobotState turn = one.last();
             for (Order second : orders(turn.location, one.ex, one.ey, SECOND, lead == 0 ? heldFirst : heldSecond)) {
                 Run two = new Run(one);
-                for (int t = 0; t < SECOND_CAP && shot.checkWavePosition(two.last()) != Wave.WavePosition.GONE; t++) {
+                for (int t = 0; t < SECOND_CAP
+                    && (shot == null || shot.checkWavePosition(two.last()) != Wave.WavePosition.GONE); t++) {
                     step(two, second);
                 }
                 plans.add(new Plan(first == null ? second : first, second, one, two, shot,
                     TOUCH * (one.touching + two.touching), AFTER * damage * openChance(two, power)));
             }
         }
-        // Last tick's plan is most often the best again: priced first, it spares most of the others.
-        Plan held = plans.get(0);
+        // Last tick's plan, when there is one, is most often the best again: priced first, it spares most of the others.
+        Plan held = heldFirst != null && (lead == 0 || heldSecond != null) ? plans.get(0) : null;
         plans.sort(java.util.Comparator.comparingDouble(p -> p.touch + p.open));
-        plans.add(0, held);
+        if (held != null) plans.add(0, held);
         for (int i = 0; i < plans.size(); i++) {
             Plan plan = plans.get(i);
             if (i > 0 && plan == held) continue;
@@ -211,12 +215,14 @@ public final class NearDrive {
                 price += Rules.getBulletDamage(w.bulletPower()) * mass(ctrl.crowd(), w, plan.one.ours, plan.two.ours);
             }
             if (price >= least) continue;
-            if (!shots.contains(plan.shot)) {
-                if (shots.size() >= PICTURES) continue;
-                shots.add(plan.shot);
-                ctrl.readAhead(plan.shot, plan.one.ours, air);
+            if (plan.shot != null) {
+                if (!shots.contains(plan.shot)) {
+                    if (shots.size() >= PICTURES) continue;
+                    shots.add(plan.shot);
+                    ctrl.readAhead(plan.shot, plan.one.ours, air);
+                }
+                price += damage * mass(ctrl.crowd(), plan.shot, plan.two.ours, null);
             }
-            price += damage * mass(ctrl.crowd(), plan.shot, plan.two.ours, null);
             if (price < least) {
                 least = price;
                 bestFirst = plan.first;
@@ -234,6 +240,28 @@ public final class NearDrive {
         orders.maxVelocity(bestFirst.stop ? 0 : FULL);
         DiaUtils.setBackAsFront(orders, me.heading, going(me, bestFirst));
         return true;
+    }
+
+    /**
+     * Puts the charger where it is now: a scan can be missed close in, and it has then driven on the way it was going.
+     *
+     * @param run the run to start
+     * @param enemy its state at the last scan
+     * @param age how many ticks ago that was
+     */
+    void place(Run run, RobotState enemy, long age) {
+        charger[0] = enemy.location.x;
+        charger[1] = enemy.location.y;
+        charger[2] = enemy.heading;
+        charger[3] = enemy.velocity;
+        double way = enemy.velocity < 0 ? enemy.heading + Math.PI : enemy.heading;
+        for (long t = 0; t < Math.min(age, OLDEST); t++) {
+            predictor.nextLocation(charger, Math.abs(enemy.velocity), way, false);
+        }
+        run.ex = charger[0];
+        run.ey = charger[1];
+        run.eh = charger[2];
+        run.ev = charger[3];
     }
 
     /** The orders offered from a place: last tick's first, so that it wins a tie, then the headings, then a stop. */
@@ -286,16 +314,16 @@ public final class NearDrive {
         double aimX = to.location.x + Math.sin(to.heading) * to.velocity * reach;
         double aimY = to.location.y + Math.cos(to.heading) * to.velocity * reach;
         double want = Angles.normalRelativeAngle(bearing(aimX - run.ex, aimY - run.ey) - run.eh);
-        double most = Rules.getTurnRateRadians(Math.abs(run.ev));
-        int way = 1;
-        if (Math.abs(want) > Math.PI / 2) {
-            want -= Math.signum(want) * Math.PI;
-            way = -1;
-        }
-        run.eh += DiaUtils.limit(-most, want, most);
-        run.ev = PathMover.speedAfter(run.ev, way);
-        double ex = DiaUtils.limit(18.0, run.ex + Math.sin(run.eh) * run.ev, field.width - 18.0);
-        double ey = DiaUtils.limit(18.0, run.ey + Math.cos(run.eh) * run.ev, field.height - 18.0);
+        // The engine's own tick, walls included: it turns the short way round, backing where that is nearer.
+        charger[0] = run.ex;
+        charger[1] = run.ey;
+        charger[2] = run.eh;
+        charger[3] = run.ev;
+        predictor.nextLocation(charger, FULL, run.eh + want, false);
+        double ex = charger[0];
+        double ey = charger[1];
+        run.eh = charger[2];
+        run.ev = charger[3];
         if (Math.abs(to.location.x - ex) < BODY && Math.abs(to.location.y - ey) < BODY) {
             // They meet: whoever was driving into the other stays where it was, stopped.
             run.touching++;
@@ -329,8 +357,11 @@ public final class NearDrive {
         return Math.min(1.0, arc(18.0 / Math.max(18.0, gap)) / Math.asin(8.0 / Rules.getBulletSpeed(power)));
     }
 
-    /** The crowd's mass on the angles the body sweeps while the wave's front is on it, over one leg or two. */
-    private static double mass(DangerCrowd crowd, Wave w, List<RobotState> one, List<RobotState> two) {
+    /**
+     * The crowd's mass on the angles the body sweeps while the wave's front is on it, over one leg or two. A wave
+     * still short of the body at the plan's end is met where the plan ends: running from a bullet does not lose it.
+     */
+    static double mass(DangerCrowd crowd, Wave w, List<RobotState> one, List<RobotState> two) {
         List<RobotState> under = new ArrayList<>(8);
         for (RobotState s : one) {
             if (w.checkWavePosition(s).isBreaking()) under.add(s);
@@ -340,7 +371,14 @@ public final class NearDrive {
                 if (s != one.get(one.size() - 1) && w.checkWavePosition(s).isBreaking()) under.add(s);
             }
         }
-        Wave.Intersection swept = under.isEmpty() ? null : w.preciseIntersection(under);
+        if (under.isEmpty()) {
+            RobotState end = two != null ? two.get(two.size() - 1) : one.get(one.size() - 1);
+            if (w.checkWavePosition(end) != Wave.WavePosition.MIDAIR) return 0;
+            double at = DiaUtils.absoluteBearing(w.sourceLocation, end.location);
+            double half = Math.atan(18.0 / Math.max(18.0, w.sourceLocation.distance(end.location)));
+            return crowd.window(w, at - half, at + half);
+        }
+        Wave.Intersection swept = w.preciseIntersection(under);
         return swept == null ? 0 : crowd.window(w, swept.angle - swept.bandwidth, swept.angle + swept.bandwidth);
     }
 }
