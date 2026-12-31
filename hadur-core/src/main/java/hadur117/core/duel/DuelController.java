@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.NearDrive;
 import hadur117.core.move.PathMover;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
@@ -245,6 +246,9 @@ public final class DuelController {
     private EscapeTrial.Arm trialArm = EscapeTrial.Arm.FIGHT;
     /** RAM-40: never use the rammer escape (a per-robot line). */
     private boolean ramFight;
+    /** RAM-41: the range inside which the near drive takes the escape's ticks, px; 0 off. */
+    private double ramNear;
+    private final NearDrive nearDrive;
     /** RAM-3: our energy at the last scan, for the round's margin. */
     private double lastOurEnergy = Double.NaN;
     /** RAM-2: the movement while the rammer response is active. */
@@ -375,6 +379,7 @@ public final class DuelController {
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
         this.pathMover = new PathMover(battleField, predictor);
+        this.nearDrive = new NearDrive(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
         this.surfMover.setSurfKeyRecord(MoveDesign.SURF_KEY_RECORD);
@@ -616,6 +621,7 @@ public final class DuelController {
         }
         ledger.newRound();
         pathMover.reset();
+        nearDrive.reset();
         rammer.newRound();
         ramActive = false;
         ramEscaping = false;
@@ -1250,6 +1256,15 @@ public final class DuelController {
             if (dodgePlanOn && ShotDodgePlanner.KEEP_AWAY && shotDodger.planActive()) {
                 surfMover.setDodgeEnemy(lastEnemyState);
                 planned = surfMover.tryDodgePlan(orders, currentState(in), moveController, TickBudget.goToAllowed(level));
+            }
+            // RAM-41: close in, the near drive takes the tick where a line sets it and the crowd is on.
+            if (!planned && ramNear > 0 && currentState(in).location.distance(lastEnemyState.location) < ramNear) {
+                moveController.setProvisionalReady(false, in.time());
+                moveController.lockTick(in.time(), false);
+                int ready = (int) Math.ceil(enemyGunHeat(in).at(in.time()) / in.gunCoolingRate() - 1e-9);
+                planned = nearDrive.move(orders, currentState(in), moveController, lastEnemyState, ready,
+                    Math.max(0.1, Math.min(moveController.guessBulletPower(), lastEnemyEnergy)));
+                if (planned) stats.ramEscapeTicks++;
             }
             if (!planned) {
                 stats.ramEscapeTicks++;
@@ -2724,6 +2739,8 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
         // RAM-40: the rammer escape is never used where a line sets mov.ram-fight=1.
         ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
+        // RAM-41: the near drive, off unless a line sets its range.
+        ramNear = c.get(Knob.MOV_RAM_NEAR, 0);
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));

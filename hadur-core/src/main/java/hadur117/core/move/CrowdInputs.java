@@ -244,6 +244,21 @@ final class CrowdInputs {
         }
     }
 
+    /** RAM-41: a copy that can be carried on along a predicted path without touching this one. */
+    CrowdInputs copy() {
+        CrowdInputs c = new CrowdInputs();
+        System.arraycopy(speeds, 0, c.speeds, 0, SPAN_MOST);
+        System.arraycopy(xs, 0, c.xs, 0, KEPT);
+        System.arraycopy(ys, 0, c.ys, 0, KEPT);
+        c.speedHead = speedHead;
+        c.head = head;
+        c.count = count;
+        c.lastTime = lastTime;
+        c.now.copy(now);
+        c.before.copy(before);
+        return c;
+    }
+
     /** How many of our places are kept. */
     int kept() {
         return count;
