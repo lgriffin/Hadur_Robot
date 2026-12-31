@@ -4,3 +4,4 @@ slugzilla.Parallax 0.1 | strong | slugzilla.Parallax_0.1.jar
 unarmedlad.nano.VirginSteele 2.2 | strong | unarmedlad.nano.VirginSteele_2.2.jar
 cx.micro.Blur 0.2 | strong | cx.micro.Blur_0.2.jar
 ratosh.nano.Debo 1.36 | strong | ratosh.nano.Debo_1.36.jar
+fnh.mega.DumDum 1.7 | strong | fnh.mega.DumDum_1.7.jar
