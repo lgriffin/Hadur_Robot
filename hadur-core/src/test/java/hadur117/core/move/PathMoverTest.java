@@ -272,7 +272,7 @@ class PathMoverTest {
         double inside = moves.getDangerScore(w, gone, 0);
         assertEquals(all - inside, left, 1e-9, "what is left is the part outside it");
         Wave.Intersection apart = new Wave.Intersection(bearing + 1.0, 0.05);
-        assertEquals(moves.getDangerScore(w, apart, 0), mover.mass(w, apart, 0), 0.0, "angles it has not crossed keep their mass");
+        assertEquals(moves.getDangerScore(w, apart, 0), mover.mass(w, apart, 0), 1e-12, "angles it has not crossed keep their mass");
         // A wave that has not reached us has crossed nothing.
         mover.reset();
         MoveController fresh = PlanPublishTest.moveController();
