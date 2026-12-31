@@ -34,13 +34,23 @@ public final class OrbitShape {
 
     private final double width;
     private final double height;
+    private final double far;
 
     /**
      * @param field the field
      */
     public OrbitShape(BattleField field) {
+        this(field, FAR);
+    }
+
+    /**
+     * @param field the field
+     * @param far the range from which the orbit no longer retreats, px
+     */
+    public OrbitShape(BattleField field, double far) {
         this.width = field.width;
         this.height = field.height;
+        this.far = far;
     }
 
     /**
@@ -58,7 +68,7 @@ public final class OrbitShape {
         double y = me.location.y;
         double away = Math.atan2(x - enemy.x, y - enemy.y);
         double range = Math.hypot(x - enemy.x, y - enemy.y);
-        double retreat = Math.min(Math.PI / 2, lean * Math.max(0.0, (FAR - range) / FAR));
+        double retreat = Math.min(Math.PI / 2, lean * Math.max(0.0, (far - range) / far));
         double go = away + direction * (Math.PI / 2 - retreat);
         if (stick) go = swing(x, y, go, direction);
         // The heading asked for is cleared on the full-speed circle, so it does not move with our speed.
