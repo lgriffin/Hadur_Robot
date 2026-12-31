@@ -180,6 +180,34 @@ The span gun (GUN-63, on for the robots listed with `gun.span=1` or `gun.span=3`
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
 and aims at their deepest overlap. With `gun.span=1` its settings are his fitted numbers, used with credit; with `gun.span=3` they are fitted on our own battles. No BeepBoop code is copied.
 
+### How much is borrowed, measured
+
+We compared our source with the published source of BeepBoop 2.0 by token fingerprinting, run on our own machines
+(nothing uploaded). Comments, imports and whitespace are ignored; identifiers, numbers and strings are kept, so a
+match is the same statements written the same way. A match counts only inside a run of 30 or more identical tokens,
+about four to six statements. The Robocode API and the shared public KdTree are left out, and so are data tables,
+which are counted on their own. Two versions of ours were compared:
+
+| Ours | Our code inside a matching run | BeepBoop's code inside a matching run |
+|---|---|---|
+| 3.27.3 as released (before the removal of BeepBoop's code, 2026-12-30) | 12.0% | 88.4% |
+| Current master | 0.00% (no run of 30 tokens) | 0.00% |
+
+The released build scoring 88% of BeepBoop is the check that the measure finds copying. For scale, two versions of
+one robot score 84% and 55% on it, and a robot against its author's earlier robot scores 4% to 5%. Of the 598 other
+rumble robots whose own jars publish their source, 551 share no run of 30 tokens with current master. The 563 robots
+whose jars carry no source are not covered. Against runs of 15 tokens, 0.16% of master matches BeepBoop, in
+two-line geometry expressions and field lists; the two matches found when identifiers are blanked (a clamp and the
+line-and-circle formula) are common idiom.
+
+What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1` (23 lines) and the fitted aim
+numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
+
+The closest other robot is Diamond 1.8.22 by Voidious (zlib licence): about 0.8% of our code matches it, in the
+geometry, robot-state and nearest-neighbour helper classes (`RobotState`, `Wave`, `DiaUtils`, `KnnView`,
+`MovementPredictor`, `BattleField`). The percentages are shares of tokens, not lines or files. A token-run measure
+finds copied and renamed code; it does not find code written afresh from a reading of another robot's.
+
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
 and the fitted aim joins that team's shot profiles.
