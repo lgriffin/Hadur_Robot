@@ -689,6 +689,9 @@ class DangerCrowdTest {
                 waves.add(w);
                 if (waves.size() > 12) waves.remove(random.nextInt(6));
             }
+            // What the crowd does with a say it is given must leave the say as it was: the member keeps the array.
+            if (t % 40 == 0) crowd.onBullet(waves.get(random.nextInt(waves.size())), 0.2);
+            for (Wave w : waves) crowd.distribution(w);
             if (t % 5 != 0) continue;
             CrowdMember.Pattern fresh = new CrowdMember.Pattern("fresh", 0, 1, 1.0, 64, 40, 10, 700);
             for (int v : all) fresh.tick(v);
