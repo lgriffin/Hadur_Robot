@@ -752,4 +752,31 @@ class DangerCrowdTest {
         assertEquals(1.0, PlanFactor.room(enemy, enemy, 14, FIELD), 0.0);
         assertEquals(0.01, PlanFactor.FLOOR, 0.0);
     }
+
+    @Test
+    @DisplayName("CROWD-12: a store limit holds every knn member to it and leaves smaller caps alone")
+    void storeLimit() {
+        String[] bank = {
+            "knn big taught=visits band=0:1 k=5 cap=300 in=flight:1,lateral:1",
+            "knn small taught=visits band=0:1 k=5 cap=40 in=flight:1,lateral:1",
+        };
+        DangerCrowd capped = CrowdBank.build(bank, 100);
+        DangerCrowd plain = CrowdBank.build(bank);
+        for (DangerCrowd c : new DangerCrowd[] {capped, plain}) {
+            for (int i = 0; i < 500; i++) {
+                double[] in = new double[CrowdInputs.COUNT];
+                in[CrowdInputs.FLIGHT] = i % 7;
+                in[CrowdInputs.LATERAL] = i % 11;
+                for (int m = 0; m < 2; m++) memberTeach(c, m, in, (i % 21) / 10.0 - 1);
+            }
+        }
+        assertEquals(100, capped.held(0));
+        assertEquals(40, capped.held(1));
+        assertEquals(300, plain.held(0));
+        assertEquals(40, plain.held(1));
+    }
+
+    private static void memberTeach(DangerCrowd c, int m, double[] in, double gf) {
+        c.teachMember(m, in, gf);
+    }
 }
