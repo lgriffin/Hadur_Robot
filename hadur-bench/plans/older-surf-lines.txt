@@ -22,3 +22,4 @@ mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 lxx.Tomcat 3.68
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 rsalesc.roborio.Roborio 1.2.4
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 gf.Centaur.Centaur 0.6.7
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 jkong.JKHydra 1.4
