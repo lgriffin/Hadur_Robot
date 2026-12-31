@@ -173,6 +173,10 @@ public final class PathMover {
     private final IdentityHashMap<Wave, Wave.Intersection> crossed = new IdentityHashMap<>();
     /** The draws of the run being made. */
     private long stream = 1;
+    /** Whether prices are read off the crowd's running sum; off only while the audit re-runs a search on the full read. */
+    private boolean quick = true;
+    private final double[] headingsOn = new double[LEG_CAP];
+    private final double[] headingsBack = new double[LEG_CAP];
     /** LAST-TICK BOUND: whether paths are left out on what the waves ahead cost at the least last tick. */
     private boolean bound;
     private static final double BOUND_TRUST = 0.9;
@@ -436,13 +440,15 @@ public final class PathMover {
         rangeNow.clear();
         Pick pick = pick(waves, bound, true);
         if (audit) {
+            quick = false;
             Pick whole = pick(waves, false, false);
+            quick = true;
             auditTicks++;
             boolean same = pick.first < 0 ? whole.first < 0 : whole.first >= 0
                 && pick.firsts.get(pick.first).drive.sameFrom(whole.firsts.get(whole.first).drive, now.time);
             if (!same) {
                 auditChanged++;
-                if (whole.least > 0 && pick.first >= 0) auditDearer += pick.least / whole.least - 1;
+                if (whole.least > 0 && pick.first >= 0) auditDearer += Math.abs(pick.least / whole.least - 1);
             }
         }
         List<Leg> firsts = pick.firsts;
@@ -676,8 +682,9 @@ public final class PathMover {
     private List<Leg> legs(RobotState from, int side, Wave wave, Drive keptHere, int key) {
         Drive onDrive = new Drive(Kind.ON, side, FULL);
         Drive backDrive = new Drive(Kind.BACK, -side, FULL);
-        double[] onHeadings = new double[LEG_CAP];
-        double[] backHeadings = new double[LEG_CAP];
+        // A node's two orbits are finished with before the next node's are run, so the two arrays serve every node.
+        double[] onHeadings = headingsOn;
+        double[] backHeadings = headingsBack;
         List<RobotState> on = drive(from, onDrive, wave, onHeadings);
         List<RobotState> back = drive(from, backDrive, wave, backHeadings);
         List<Drive> drives = new ArrayList<>(6);
@@ -854,18 +861,25 @@ public final class PathMover {
      * a bullet in those angles would have hit us by now.
      */
     double mass(Wave w, Wave.Intersection swept, int slot) {
-        Wave.Intersection gone = (parts & LEAVE_CROSSED) != 0 ? crossed.get(w) : null;
-        if (gone == null) return ctrl.getDangerScore(w, swept, slot);
-        double centre = DiaUtils.normalizeAngle(gone.angle, swept.angle);
         double low = swept.angle - swept.bandwidth;
         double high = swept.angle + swept.bandwidth;
+        Wave.Intersection gone = (parts & LEAVE_CROSSED) != 0 ? crossed.get(w) : null;
+        if (gone == null) return stretch(w, low, high, slot);
+        double centre = DiaUtils.normalizeAngle(gone.angle, swept.angle);
         double goneLow = centre - gone.bandwidth;
         double goneHigh = centre + gone.bandwidth;
-        if (goneHigh <= low || goneLow >= high) return ctrl.getDangerScore(w, swept, slot);
+        if (goneHigh <= low || goneLow >= high) return stretch(w, low, high, slot);
         double sum = 0;
-        if (goneLow > low) sum += ctrl.getDangerScore(w, new Wave.Intersection((low + goneLow) / 2, (goneLow - low) / 2), slot);
-        if (goneHigh < high) sum += ctrl.getDangerScore(w, new Wave.Intersection((goneHigh + high) / 2, (high - goneHigh) / 2), slot);
+        if (goneLow > low) sum += stretch(w, low, goneLow, slot);
+        if (goneHigh < high) sum += stretch(w, goneHigh, high, slot);
         return sum;
+    }
+
+    /** The crowd's mass between two firing angles: off its running sum, which makes nothing new, where there is a crowd. */
+    private double stretch(Wave w, double low, double high, int slot) {
+        DangerCrowd crowd = quick ? ctrl.crowd() : null;
+        if (crowd != null) return crowd.window(w, low, high);
+        return ctrl.getDangerScore(w, new Wave.Intersection((low + high) / 2, (high - low) / 2), slot);
     }
 
     /** The firing angles of {@code w} the path's body is in while its front is on the body, or null if they never meet. */
@@ -886,11 +900,13 @@ public final class PathMover {
     private double roughly(Wave w, RobotState end, int side) {
         double a = reach(w, end, new Drive(Kind.ON, side, FULL));
         double b = a + Angles.normalRelativeAngle(reach(w, end, new Drive(Kind.BACK, -side, FULL)) - a);
+        DangerCrowd crowd = quick ? ctrl.crowd() : null;
         double least = Double.POSITIVE_INFINITY;
         double half = Math.atan(HALF_BODY / Math.max(HALF_BODY, end.location.distance(w.sourceLocation)));
         for (int k = 0; k < THIRD_PLACES; k++) {
             double angle = a + (b - a) * k / (THIRD_PLACES - 1);
-            least = Math.min(least, ctrl.getDangerScore(w, new Wave.Intersection(angle, half), MoveController.PASSING_SLOT));
+            least = Math.min(least, crowd != null ? crowd.window(w, angle - half, angle + half)
+                : ctrl.getDangerScore(w, new Wave.Intersection(angle, half), MoveController.PASSING_SLOT));
         }
         return least;
     }

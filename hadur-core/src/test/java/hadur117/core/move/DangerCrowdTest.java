@@ -192,6 +192,26 @@ class DangerCrowdTest {
     }
 
     @Test
+    @Tag("CROWD-9")
+    @DisplayName("the pattern member's shared runs are what comparing every place tick by tick gives")
+    void sharedRunsAreTheSlowCount() {
+        java.util.Random random = new java.util.Random(5);
+        for (int form = 0; form < 40; form++) {
+            int n = 1 + random.nextInt(300);
+            int values = 1 + form % 4;   // one value over and over, up to a few
+            int[] line = new int[n + 3];
+            for (int j = 0; j < line.length; j++) line[j] = random.nextInt(values);
+            int[] out = new int[line.length];
+            CrowdMember.Pattern.sharedRuns(line, n, out);
+            for (int j = 0; j < n; j++) {
+                int same = 0;
+                while (j + same < n && line[same] == line[j + same]) same++;
+                assertEquals(same, out[j], "place " + j + " of " + n);
+            }
+        }
+    }
+
+    @Test
     @Tag("CROWD-2")
     @DisplayName("bullets teach the bullet-taught members and crossings the flatteners, never the other way")
     void bulletsAndVisitsTeachTheirOwn() {

@@ -274,6 +274,35 @@ abstract class CrowdMember {
         /** Places found a length, nearest in time first: {@code places[length][n]}. */
         private final long[][] places;
         private final int[] found;
+        /** The past newest first, and each place's shared run: kept between questions so that none makes them anew. */
+        private int[] line = new int[0];
+        private int[] shared = new int[0];
+
+        /**
+         * For every place {@code j} of {@code line} (its first {@code n} entries), how many entries from
+         * there on are the same as the line's own from its start: {@code line[j + i] == line[i]} for that
+         * many {@code i}. Each place builds on the longest stretch already known to repeat the start, so
+         * the whole costs a few steps a place even when the line is one value over and over.
+         *
+         * @param line the entries
+         * @param n how many of them count
+         * @param out filled with the lengths; {@code out[0]} is {@code n}
+         */
+        static void sharedRuns(int[] line, int n, int[] out) {
+            if (n == 0) return;
+            out[0] = n;
+            int left = 0;
+            int right = 0;
+            for (int j = 1; j < n; j++) {
+                int same = j < right ? Math.min(right - j, out[j - left]) : 0;
+                while (j + same < n && line[same] == line[j + same]) same++;
+                out[j] = same;
+                if (j + same > right) {
+                    left = j;
+                    right = j + same;
+                }
+            }
+        }
 
         /**
          * @param ahead a place counts only when it lies at least this many ticks before the wave's
@@ -321,14 +350,25 @@ abstract class CrowdMember {
             if (end < oldest || end >= total) return null;
             int run = (int) Math.min(Math.min(longest, end - oldest + 1), Math.max(1.0, raw[CrowdInputs.RAW_SPAN]));
             java.util.Arrays.fill(found, 0);
-            int last = at(end);
-            // One pass back through the past: how long a run each place shares with the wave's.
-            for (long place = end + 1 - ahead; place >= oldest; place--) {
-                if (at(place) != last) continue;
-                int same = 1;
-                int limit = (int) Math.min(run, place - oldest + 1);
-                while (same < limit && at(place - same) == at(end - same)) same++;
-                if (found[same] < most) places[same][found[same]++] = place;
+            // The past laid out newest first from the wave's own tick, and how long a run each place shares
+            // with the wave's: worked out for all of them in one pass, however much the past repeats itself.
+            int n = (int) (end - oldest + 1);
+            if (line.length < n) {
+                line = new int[kept.length];
+                shared = new int[kept.length];
+            }
+            int from = (int) (end % kept.length);
+            for (int j = 0; j < n; j++) {
+                line[j] = kept[from];
+                if (--from < 0) from = kept.length - 1;
+            }
+            sharedRuns(line, n, shared);
+            int full = 0;
+            for (int j = ahead - 1; j < n && full < run; j++) {
+                int same = Math.min(shared[j], run);
+                if (same == 0 || found[same] == most) continue;
+                places[same][found[same]++] = end - j;
+                if (found[same] == most) full++;
             }
             Wave state = crowd.state(w);
             double distance = Math.max(1.0, state.targetDistance);
