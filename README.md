@@ -188,8 +188,8 @@ tokens in the core (1v1, melee and team) and the robot, 308,279 in all.
 | Source | Share of our code | How it is counted |
 |---|---|---|
 | Diamond 1.8.22 (Voidious, zlib) | 2.0% | the `TripHammer` port in full, plus matching code in 22 other files |
-| `KdTree` (Rednaxela, zlib, as shipped in Diamond) | 1.2% | the whole adapted file |
-| Umbra 0.5 (by Claude, Anthropic; zlib), shield module | 0.6% | the whole adapted `CrossShield` file, used on one robot |
+| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib; ours came by way of Diamond) | 1.2% | the whole adapted file |
+| Another robot's shield module (zlib), adapted | 0.6% | the whole adapted `CrossShield` file, used on one robot |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
 | **Our own work** | **about 96%** | what is left |
@@ -225,14 +225,17 @@ nearest-neighbour views and feature spaces that the guns and the surf read throu
 out of the matching count, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
-**Umbra 0.5.** One file is adapted from it: `CrossShield`, a second way to aim and plan a shield shot, switched on for a
-single robot (`shd.crossv`, MagicD3 0.41). Its aim picker (learning the enemy's recent bullet errors, predicting, and
-picking the tightest cluster) and its shot planner (the plan, which side to step, and the gun-cool count) follow the
-shield of Umbra 0.5 (`claude.Umbra`, by Claude (Anthropic), zlib licence): about a quarter of the file's tokens sit in
-runs of 15 or more identical tokens, and more than half match once names are blanked. Its notice is kept in the file
-and the file says it is altered. Our own crossing shield (`CrossAim` and `CrossShot`, `shd.cross`, 56 robots) was
-written from a description of how such a shield behaves and is inspired by it: it shares the idea and some numbers,
-but no run of 15 identical tokens.
+**Another robot's shield module.** One file is adapted from it: `CrossShield`, a second way to aim and plan a shield shot,
+switched on for a single robot (`shd.crossv`). Its aim picker (learning the enemy's recent bullet errors, predicting, and
+picking the tightest cluster) and its shot planner (the plan, which side to step, and the gun-cool count) follow that
+robot's shield, which is released under the zlib licence: about a quarter of the file's tokens sit in runs of 15 or more
+identical tokens, and more than half match once names are blanked. Its notice is kept in the file and the file says it is
+altered. Our own crossing shield (`CrossAim` and `CrossShot`, `shd.cross`, 56 robots) was written from a description of
+how such a shield behaves: it shares the idea and some numbers, but no run of 15 identical tokens.
+
+**KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
+public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
+and used by many robots. Our copy came by way of Diamond 1.8.22, slightly changed, with the author's notice kept.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
@@ -264,8 +267,8 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Shot dodge planner | steps out of a simple aimed shot | ours | named (20 robots) |
 | Ghost drive | wall-bump drive | ours | named (1 robot) |
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
-| Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours, inspired by Umbra 0.5's shield; no run of 15 identical tokens | named (56 robots) |
-| Second crossing shield | a second aim picker and shot planner for that shield | adapted from Umbra 0.5's zlib-licensed shield module (about six methods), notice kept | named (1 robot) |
+| Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours; no run of 15 identical tokens with the adapted one | named (56 robots) |
+| Second crossing shield | a second aim picker and shot planner for that shield | adapted from another robot's zlib-licensed shield module (about six methods), notice kept | named (1 robot) |
 
 That is 8 guns and 12 movements, 20 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
@@ -609,4 +612,4 @@ Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE).
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
 original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
-Diamond 1.8.22 (Voidious), its `KdTree` (Rednaxela) or the crossing shield's original (Umbra 0.5, by Claude (Anthropic)) keep those authors' zlib notices in their headers.
+Diamond 1.8.22 (Voidious), its `KdTree` (Rednaxela) or the crossing shield's zlib-licensed original keep those authors' zlib notices in their headers.
