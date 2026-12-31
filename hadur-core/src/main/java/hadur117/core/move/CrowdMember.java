@@ -1,5 +1,6 @@
 package hadur117.core.move;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -106,6 +107,11 @@ abstract class CrowdMember {
         /** CROWD-2: what it last said of each wave still about, kept while what it has learned since cannot change it. */
         private final Map<Wave, Said> saids = new IdentityHashMap<>();
         private int lastFound;
+        /** What the kept says that have gone leave behind, for the next. */
+        private final ArrayDeque<Said> spare = new ArrayDeque<>();
+        private double[] asking;
+        private final double[] filing;
+        private double[] passing;
 
         private static final int SAID_MOST = 64;
         private static final int SAID_TICKS = 150;
@@ -143,10 +149,11 @@ abstract class CrowdMember {
             this.store = new CrowdStore(inputs.length, cap, cityBlock);
             this.distances = new double[most];
             this.found = new double[most];
+            this.asking = new double[inputs.length];
+            this.filing = new double[inputs.length];
         }
 
-        private double[] point(double[] in) {
-            double[] p = new double[inputs.length];
+        private double[] point(double[] in, double[] p) {
             for (int i = 0; i < p.length; i++) p[i] = weights[i] * in[inputs[i]];
             return p;
         }
@@ -154,35 +161,46 @@ abstract class CrowdMember {
         @Override
         double[] say(Wave w, double[] in, DangerCrowd crowd) {
             if (store.size() == 0) return null;
-            double[] query = point(in);
+            double[] query = point(in, asking);
             // RAM-41: a supposed shot is gone when the tick is, so what is said of it is not kept.
-            if (w.supposed) return sayAfresh(query, crowd);
+            if (w.supposed) return sayAfresh(query, crowd, passing = room(passing, crowd));
             Said said = saids.get(w);
             if (said != null && said.good && Arrays.equals(said.query, query)) return said.out;
-            double[] out = sayAfresh(query, crowd);
             if (said == null) {
                 if (saids.size() > SAID_MOST) {
-                    saids.keySet().removeIf(k -> k.fireRound != w.fireRound || k.fireTime < w.fireTime - SAID_TICKS);
+                    saids.entrySet().removeIf(e -> {
+                        Wave k = e.getKey();
+                        if (k.fireRound == w.fireRound && k.fireTime >= w.fireTime - SAID_TICKS) return false;
+                        spare.addLast(e.getValue());
+                        return true;
+                    });
                     if (saids.size() > 8 * SAID_MOST) saids.clear();
                 }
-                said = new Said();
+                said = spare.isEmpty() ? new Said() : spare.removeLast();
                 saids.put(w, said);
             }
+            said.good = false;
+            // TIME-25: what a wave was told before goes, so its arrays serve again.
+            said.out = sayAfresh(query, crowd, room(said.out, crowd));
+            asking = said.query == null ? new double[inputs.length] : said.query;
             said.query = query;
-            said.out = out;
             said.asked = wanted();
             said.full = lastFound == said.asked;
             said.farthest = lastFound == 0 ? Double.NaN : distances[lastFound - 1];
             said.good = true;
-            return out;
+            return said.out;
+        }
+
+        private static double[] room(double[] kept, DangerCrowd crowd) {
+            return kept == null || kept.length != crowd.bins().n ? new double[crowd.bins().n] : kept;
         }
 
         /** The say worked out from the store: every point is looked at. */
-        double[] sayAfresh(double[] query, DangerCrowd crowd) {
+        private double[] sayAfresh(double[] query, DangerCrowd crowd, double[] out) {
             int n = store.nearest(query, wanted(), distances, found);
             lastFound = n;
             CrowdBins bins = crowd.bins();
-            double[] out = new double[bins.n];
+            Arrays.fill(out, 0);
             // A neighbour's say falls off with how much farther it is than the nearest one.
             for (int i = 0; i < n; i++) out[bins.bin(found[i])] += Math.exp(-fall * (distances[i] - distances[0]));
             return out;
@@ -190,7 +208,8 @@ abstract class CrowdMember {
 
         /** {@link #say} with nothing remembered, for tests. */
         double[] sayPlain(double[] in, DangerCrowd crowd) {
-            return store.size() == 0 ? null : sayAfresh(point(in), crowd);
+            return store.size() == 0 ? null
+                : sayAfresh(point(in, new double[inputs.length]), crowd, new double[crowd.bins().n]);
         }
 
         private int wanted() {
@@ -199,7 +218,7 @@ abstract class CrowdMember {
 
         @Override
         void teach(double[] in, double guessFactor) {
-            double[] point = point(in);
+            double[] point = point(in, filing);
             // A say given earlier still stands when the new point lies beyond its farthest neighbour, the point
             // that makes room for it did too, and it would ask for as many neighbours as before. A tie is
             // looked up again.
@@ -375,14 +394,39 @@ abstract class CrowdMember {
         private final int ahead;
         private final int longest;
         private final int most;
-        private final short[] kept;
+        private final int cap;
+        /**
+         * The past, newest first from {@link #newest} on. It is written from the back to the front, and the newest
+         * {@link #cap} move to the back again when the front is reached, so a wave's past needs no laying out.
+         */
+        private final int[] past;
+        private int newest;
         private long total;
         /** Places found a length, nearest in time first: {@code places[length][n]}. */
         private final long[][] places;
         private final int[] found;
-        /** The past newest first, and each place's shared run: kept between questions so that none makes them anew. */
-        private int[] line = new int[0];
+        /** Each place's shared run: kept between questions so that none makes them anew. */
         private int[] shared = new int[0];
+        /** TIME-25: what was said of each wave still about, and what it was said from. */
+        private final Map<Wave, Told> tolds = new IdentityHashMap<>();
+        private static final int TOLD_MOST = 64;
+        private static final int TOLD_TICKS = 150;
+
+        private static final class Told {
+            double[] raw;
+            Wave state;
+            double speed;
+            boolean firing;
+            double bearing;
+            double stateBearing;
+            double stateDistance;
+            int allowed;
+            long end;
+            int run;
+            /** The oldest tick any place it was said from reads. */
+            long reads;
+            double[] out;
+        }
 
         /**
          * For every place {@code j} of {@code line} (its first {@code n} entries), how many entries from
@@ -395,13 +439,18 @@ abstract class CrowdMember {
          * @param out filled with the lengths; {@code out[0]} is {@code n}
          */
         static void sharedRuns(int[] line, int n, int[] out) {
+            sharedRuns(line, 0, n, out);
+        }
+
+        /** As {@link #sharedRuns(int[], int, int[])}, for the entries of {@code line} from {@code at} on. */
+        static void sharedRuns(int[] line, int at, int n, int[] out) {
             if (n == 0) return;
             out[0] = n;
             int left = 0;
             int right = 0;
             for (int j = 1; j < n; j++) {
                 int same = j < right ? Math.min(right - j, out[j - left]) : 0;
-                while (j + same < n && line[same] == line[j + same]) same++;
+                while (j + same < n && line[at + same] == line[at + j + same]) same++;
                 out[j] = same;
                 if (j + same > right) {
                     left = j;
@@ -422,19 +471,25 @@ abstract class CrowdMember {
             this.ahead = ahead;
             this.longest = longest;
             this.most = most;
-            this.kept = new short[cap];
+            this.cap = cap;
+            this.past = new int[2 * cap];
+            this.newest = past.length;
             this.places = new long[longest + 1][most];
             this.found = new int[longest + 1];
         }
 
         @Override
         void tick(int across) {
-            kept[(int) (total % kept.length)] = (short) across;
+            if (newest == 0) {
+                newest = past.length - cap;
+                System.arraycopy(past, 0, past, newest, cap);
+            }
+            past[--newest] = (short) across;
             total++;
         }
 
         private int at(long tick) {
-            return kept[(int) (tick % kept.length)];
+            return past[newest + (int) (total - 1 - tick)];
         }
 
         @Override
@@ -443,7 +498,7 @@ abstract class CrowdMember {
 
         @Override
         int size() {
-            return (int) Math.min(total, kept.length);
+            return (int) Math.min(total, cap);
         }
 
         @Override
@@ -455,20 +510,26 @@ abstract class CrowdMember {
             long oldest = total - size();
             if (end < oldest || end >= total) return null;
             int run = (int) Math.min(Math.min(longest, end - oldest + 1), Math.max(1.0, raw[CrowdInputs.RAW_SPAN]));
+            Wave state = crowd.state(w);
+            double distance = Math.max(1.0, state.targetDistance);
+            int flight = Math.max(1, (int) Math.ceil(distance / w.bulletSpeed()));
+            int allowed = Math.min(most, size() / 10);
+            // TIME-25: ticks filed since a wave was asked about change nothing it was told, until the oldest go
+            // that a place it was told from reads. (A place cut short by their going is older than all of those,
+            // so it comes after them, and as many are nearer as may speak.)
+            Told told = tolds.get(w);
+            if (told != null && told.raw == raw && told.state == state && told.speed == w.bulletSpeed()
+                && told.firing == w.firingWave && told.bearing == w.absBearing && told.stateBearing == state.absBearing
+                && told.stateDistance == state.targetDistance && told.allowed == allowed
+                && told.end == end && told.run == run && told.reads >= oldest) {
+                return told.out;
+            }
             java.util.Arrays.fill(found, 0);
             // The past laid out newest first from the wave's own tick, and how long a run each place shares
             // with the wave's: worked out for all of them in one pass, however much the past repeats itself.
             int n = (int) (end - oldest + 1);
-            if (line.length < n) {
-                line = new int[kept.length];
-                shared = new int[kept.length];
-            }
-            int from = (int) (end % kept.length);
-            for (int j = 0; j < n; j++) {
-                line[j] = kept[from];
-                if (--from < 0) from = kept.length - 1;
-            }
-            sharedRuns(line, n, shared);
+            if (shared.length < n) shared = new int[cap];
+            sharedRuns(past, newest + (int) (total - 1 - end), n, shared);
             int full = 0;
             for (int j = ahead - 1; j < n && full < run; j++) {
                 int same = Math.min(shared[j], run);
@@ -476,10 +537,6 @@ abstract class CrowdMember {
                 places[same][found[same]++] = end - j;
                 if (found[same] == most) full++;
             }
-            Wave state = crowd.state(w);
-            double distance = Math.max(1.0, state.targetDistance);
-            int flight = Math.max(1, (int) Math.ceil(distance / w.bulletSpeed()));
-            int allowed = Math.min(most, size() / 10);
             double[] out = new double[crowd.bins().n];
             int spoken = 0;
             // The longest run first; a place that shares a longer run speaks again at each shorter one.
@@ -505,7 +562,32 @@ abstract class CrowdMember {
                     spoken++;
                 }
             }
-            return spoken == 0 ? null : out;
+            if (spoken == 0) out = null;
+            if (w.supposed) return out;
+            if (told == null) {
+                if (tolds.size() > TOLD_MOST) {
+                    tolds.keySet().removeIf(k -> k.fireRound != w.fireRound || k.fireTime < w.fireTime - TOLD_TICKS);
+                    if (tolds.size() > 8 * TOLD_MOST) tolds.clear();
+                }
+                told = new Told();
+                tolds.put(w, told);
+            }
+            told.raw = raw;
+            told.state = state;
+            told.speed = w.bulletSpeed();
+            told.firing = w.firingWave;
+            told.bearing = w.absBearing;
+            told.stateBearing = state.absBearing;
+            told.stateDistance = state.targetDistance;
+            told.allowed = allowed;
+            told.end = end;
+            told.run = run;
+            told.reads = Long.MAX_VALUE;
+            for (int l = 1; l <= run; l++) {
+                if (found[l] > 0) told.reads = Math.min(told.reads, places[l][found[l] - 1] - run);
+            }
+            told.out = out;
+            return out;
         }
     }
 }
