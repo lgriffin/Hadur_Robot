@@ -1,0 +1,2 @@
+# pc-strong (BENCH-664) third step: robots that play in a step of their own, so a robot with many skipped turns cannot halt the first step. Each needs its line in plans/strong-lines.txt.
+fnh.mega.DumDum 1.9 | strong | fnh.mega.DumDum_1.9.jar

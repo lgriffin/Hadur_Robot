@@ -4,17 +4,12 @@ slugzilla.Parallax 0.1 | strong | slugzilla.Parallax_0.1.jar
 unarmedlad.nano.VirginSteele 2.2 | strong | unarmedlad.nano.VirginSteele_2.2.jar
 cx.micro.Blur 0.2 | strong | cx.micro.Blur_0.2.jar
 ratosh.nano.Debo 1.36 | strong | ratosh.nano.Debo_1.36.jar
-fnh.mega.DumDum 1.7 | strong | fnh.mega.DumDum_1.7.jar
 EFD.AdvancedEFD 0.4.5a | strong | EFD.AdvancedEFD_0.4.5a.jar
 frst.Incognito 1.1 | strong | frst.Incognito_1.1.jar
 abc.Shadow 3.83c | strong | abc.Shadow_3.83c.jar
 hope.mad.HadMatter .varBullSF | strong | hope.mad.HadMatter_.varBullSF.jar
-fnh.mega.DumDum 1.9 | strong | fnh.mega.DumDum_1.9.jar
-jk.mega.DrussGT 3.1.20 | strong | jk.mega.DrussGT_3.1.20.jar
-dsekercioglu.mega.Raven 3.56j8 | strong-unresolved | dsekercioglu.mega.Raven_3.56j8.jar
 paulk.PaulV3 1.7 | strong-unresolved | paulk.PaulV3_1.7.jar
 bvh.mini.Mjolnir 0.3 | strong-unresolved | bvh.mini.Mjolnir_0.3.jar
 damij.mega.Boque aaah | strong-unresolved | damij.mega.Boque_aaah.jar
-ags.rougedc.RougeDC willow | strong-unresolved | ags.rougedc.RougeDC_willow.jar
 non.mega.NoName 0.0 | strong-unresolved | non.mega.NoName_0.0.jar
 bvh.fry.Freya 0.82 | strong-unresolved | bvh.fry.Freya_0.82.jar
