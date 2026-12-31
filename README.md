@@ -168,14 +168,14 @@ Ideas credited: several team modes are our own code on ideas read in OgiTeam
 (cz.libors): the dodge re-rank through shot profiles (TMODE-27), the team brain (TMODE-33),
 and momentum (TMODE-49, on since PR #826), which drives each escape spot from the
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
-The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
+The 1v1 danger crowd (CROWD-1 to CROWD-7, on for the robots listed with `mov.engine=1`) is our own code on the design of
 the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
-of its situation inputs and their scales follow that robot. The code is written by us. Its fitted
-models are not in the robot unless `mov.bank=1` (CROWD-18, off as shipped), which runs the crowd on the
+of its situation inputs and their scales follow that robot. The code is written by us. On the same
+robots `mov.bank=1` (CROWD-18) runs the crowd on the
 settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
 code on ideas from the same robot's movement, credited the same way.
 
-The span gun (GUN-63, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
+The span gun (GUN-63, on for the robots listed with `gun.span=1`) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
 and aims at their deepest overlap. Its settings are his fitted numbers, used with credit. No BeepBoop code is copied.
 
