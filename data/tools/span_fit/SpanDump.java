@@ -40,6 +40,8 @@ public final class SpanDump {
         RobotStateLog enemyLog = new RobotStateLog();
         List<float[]> rows = new ArrayList<>();
         Map<Wave, boolean[]> outcome = new HashMap<>();
+        Map<Wave, Double> aimOf = new HashMap<>();
+        List<Float> aims = new ArrayList<>();
 
         int round = -1;
         String[] prev = null;
@@ -110,6 +112,7 @@ public final class SpanDump {
                         heat = 1.0 + p / 5.0 - 0.1;
                         flying.computeIfAbsent(b.getKey(), k -> new ArrayList<>()).add(lastWave);
                         outcome.put(lastWave, new boolean[2]);
+                        aimOf.put(lastWave, Double.parseDouble(b.getKey().split(":")[0]));
                     }
                 }
                 // bullets gone: hit, met or wall
@@ -191,11 +194,19 @@ public final class SpanDump {
                     row[COLS - 2] = (float) low;
                     row[COLS - 1] = (float) high;
                     rows.add(row);
+                    Double aimed = aimOf.remove(bw);
+                    aims.add(aimed == null ? Float.NaN : (float) factor(bw, aimed));
                 });
             }
         }
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out)))) {
             for (float[] row : rows) for (float v : row) o.writeFloat(v);
+        }
+        // Optional third argument: for every row, the guess factor our real bullet on that wave was aimed at (NaN on a wave with none).
+        if (args.length > 2) {
+            try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(args[2])))) {
+                for (float v : aims) o.writeFloat(v);
+            }
         }
         System.out.println(in + " rows " + rows.size());
     }

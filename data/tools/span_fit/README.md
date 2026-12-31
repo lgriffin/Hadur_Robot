@@ -19,3 +19,7 @@ from the enemy movement recorded in our own bench truth logs.
    share by robot and the paired differences, with a 95% interval over robots.
 
 Needs Python 3 with numpy and torch (CPU).
+
+`net_replay.py` and `train_ctx.py` are two closed tries on the same dumps (a net that learns during the battle; readings of
+our own firing, which need `SpanDump`'s third argument, an `.aim` file beside each dump). Neither beat the first space in
+replay; see the findings ledger, C6.
