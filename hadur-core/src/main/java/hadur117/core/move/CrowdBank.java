@@ -65,7 +65,7 @@ final class CrowdBank {
     }
 
     /**
-     * CROWD-18: a crowd built from the second bank ({@link CrowdBankText#REFERENCE}), every member's store held
+     * CROWD-26: a crowd built from the second bank ({@link CrowdBankText#REFERENCE}), every member's store held
      * to at most {@code limit} outcomes.
      *
      * @param limit the most outcomes a member keeps; 0 or less leaves the bank's own caps

@@ -7,7 +7,7 @@
       line a member, on our own inputs and simple aims. The models' weights, bands and factors and the estimator's constants are read from the jar when
       this runs; the few constants of its mechanics that live elsewhere in its source (the hit-rate margin, the
       least neighbours, the rule members' spread and shares) are written below, where the mapping needs them.
-      The numbers are Kevin Clark's, used with credit (CROWD-18): the shipped copy is CrowdBankText.REFERENCE in
+      The numbers are Kevin Clark's, used with credit (CROWD-26): the shipped copy is CrowdBankText.REFERENCE in
       hadur-core, the lines of this output without the # line, and a test holds that they build a crowd. A card can still
       build a robot with another bank through build-ablation.sh bank.
 
