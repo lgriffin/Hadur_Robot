@@ -18,7 +18,7 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | STORE-3 | Ubiquitous | Every sample shall have a slot and a sequence number, and a (slot, sequence) pair shall never name two samples. | K1 |
 | STORE-4 | Unwanted | If an added sample has a NaN or infinite coordinate and the missing policy is reject, then the store shall refuse it and count a fault. | K1 |
 | STORE-5 | Ubiquitous | The store shall round each coordinate once, on entry, to its configured precision. | K1 |
-| STORE-6 | Optional | Where the missing policy is skip-axis, the store shall accept NaN coordinates, and the distance shall add nothing for that axis of that sample. | K2 |
+| STORE-6 | Optional | Where the missing policy is skip-axis, the store shall accept NaN coordinates, and the distance shall add nothing for an axis where the sample's or the query's coordinate is NaN. | K2 |
 | NORM-1 | Ubiquitous | The distance shall be the sum over axes, in axis order, of (scale × difference)² or of scale × the absolute difference, computed in the store's precision. | K1 |
 | NORM-2 | Ubiquitous | The engine shall accept a different set of scales on every query. | K1 |
 | NORM-3 | Ubiquitous | Results shall be ordered by distance, then by slot, ascending. | K1 |
@@ -34,3 +34,4 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | PROOF-1 | Ubiquitous | Every active requirement shall be named by at least one test. | K0 |
 | PROOF-2 | Ubiquitous | The self-check shall run on a plain JDK, without Maven or any library. | K0 |
 | PROOF-3 | Ubiquitous | A benchmark shall compare implementations on the same samples, queries, scales and neighbour counts, and shall check that their answers agree before it times them. | K1 |
+| KNN-1 | Optional | Where `knn.engine` is 1, every view of the guns and the surf shall answer with Hadak, and for the same points and query an answer shall list the same neighbours in the same order as the tree it replaces, up to ties at the k-th place. | K2 |

@@ -17,6 +17,8 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
     private Result result;
     private final double[] weights;
     private final double[] point;
+    private int[] slotBuf = new int[0];
+    private double[] distBuf = new double[0];
 
     HadakMemory(int axes, int limit) {
         store = new Store(new StoreConfig(axes, limit).missing(MissingPolicy.SKIP_AXIS));
@@ -60,22 +62,29 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
         query.set(point, weights, want);
         store.search(query, result);
         int n = result.count();
+        if (slotBuf.length < n) {
+            slotBuf = new int[result.maxK()];
+            distBuf = new double[result.maxK()];
+        }
+        for (int i = 0; i < n; i++) {
+            slotBuf[i] = result.slot(i);
+            distBuf[i] = result.distance(i);
+        }
         // The store breaks ties by slot; the port breaks them by age, which differs only after the ring wraps.
         for (int i = 1; i < n; i++) {
-            int slot = result.slot(i);
-            double d = result.distance(i);
+            int slot = slotBuf[i];
+            double d = distBuf[i];
             long age = store.sequence(slot);
-            int j = i - 1;
-            while (j >= 0 && result.distance(j) == d && store.sequence(result.slot(j)) > age) {
+            int j = i;
+            while (j > 0 && distBuf[j - 1] == d && store.sequence(slotBuf[j - 1]) > age) {
+                slotBuf[j] = slotBuf[j - 1];
                 j--;
             }
-            if (j != i - 1) {
-                result.moveBefore(i, j + 1);
-            }
+            slotBuf[j] = slot;
         }
         List<KdTree.Entry<T>> out = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            out.add(new KdTree.Entry<>(result.distance(i), (T) values[result.slot(i)]));
+            out.add(new KdTree.Entry<>(distBuf[i], (T) values[slotBuf[i]]));
         }
         return out;
     }

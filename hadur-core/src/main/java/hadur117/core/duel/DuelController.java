@@ -1,5 +1,6 @@
 package hadur117.core.duel;
 
+import hadur117.core.knn.NeighbourMemories;
 import hadur117.core.adapt.Opening;
 import hadur117.core.adapt.OpeningBook;
 import hadur117.core.adapt.SeedLoader;
@@ -2693,6 +2694,10 @@ public final class DuelController {
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
         // POISON-5: each go runs a length drawn afresh for every enemy shot.
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
+        NeighbourMemories.Engine knnEngine = c.on(Knob.KNN_ENGINE, false)
+            ? NeighbourMemories.Engine.HADAK : NeighbourMemories.Engine.TREE;
+        gunController.setKnnEngine(knnEngine);
+        moveController.setKnnEngine(knnEngine);
         applyOpeningGun();
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));

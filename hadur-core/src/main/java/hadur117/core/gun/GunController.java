@@ -109,6 +109,7 @@ public class GunController {
     private final boolean is1v1;
 
     /** Per opponent name: the main view, then the four anti-surfer views, by view name. */
+    private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
     private final Map<String, Map<String, KnnView<TimestampedFiringAngle>>> enemyViews =
         new HashMap<>();
     /**
@@ -591,8 +592,20 @@ public class GunController {
                 views.put(asView.name, asView.setKShare(kShare));
             }
             views.put(HybridGun.viewName(), hybridGun.createView().setKShare(kShare));
+            for (KnnView<TimestampedFiringAngle> view : views.values()) view.engine(knnEngine);
             return views;
         });
+    }
+
+    /**
+     * The engine every gun view answers with, from now on and for the views already made while they hold
+     * no points. Set before the first wave.
+     */
+    public void setKnnEngine(NeighbourMemories.Engine engine) {
+        knnEngine = engine;
+        for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
+            for (KnnView<TimestampedFiringAngle> view : views.values()) view.engine(engine);
+        }
     }
 
     /**

@@ -9,7 +9,7 @@ Hadur's requirements, written in EARS and traced to the tests that prove them. O
 | [Melee](melee.md) | 38 | MELEE MEND MGUN MMEM MMOVE MRADAR MSENSE |
 | [Team](team.md) | 30 | TMODE |
 | [Bench](bench.md) | 193 | BENCH |
-| [Hadak (nearest-neighbour engine)](hadak.md) | 27 | OWN PURE STORE NORM SCAN LOAD API PROOF |
+| [Hadak (nearest-neighbour engine)](hadak.md) | 29 | OWN PURE STORE NORM SCAN LOAD API PROOF KNN |
 | [Saor (MicroMelee)](saor.md) | 15 | SAOR |
 | [TwinSaor (Twin Duel)](twinsaor.md) | 14 | TWIN |
 | [Deise (MiniMelee)](deise.md) | 17 | DEISE |

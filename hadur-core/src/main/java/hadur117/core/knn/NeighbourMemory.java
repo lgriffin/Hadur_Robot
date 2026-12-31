@@ -9,8 +9,10 @@ import java.util.List;
  *
  * <p>The distance of a point to a query is the sum over axes of (weight times difference) squared, in
  * doubles and in axis order, with no square root; an axis where either side is NaN adds nothing. A
- * memory forgets its oldest point when it is full. An answer is a fresh list, nearest first, and among
- * equal distances the older point first, so every engine gives the same list for the same points.</p>
+ * memory forgets its oldest point when it is full. An answer is a fresh list. Hadak answers nearest first,
+ * the older point first among equal distances; the tree behind the port answers in the order it always
+ * has, which promises none. Callers add up in list order, so changing engine can move the last bit of
+ * an aim or a danger.</p>
  *
  * @param <T> what is filed with each point
  */
@@ -27,7 +29,7 @@ public interface NeighbourMemory<T> {
     /**
      * The {@code k} points nearest to {@code at}, or all of them while fewer are held.
      *
-     * @return a new list, nearest first, older first among equals; the caller may keep it
+     * @return a new list the caller may keep
      */
     List<KdTree.Entry<T>> nearest(double[] at, int k);
 }

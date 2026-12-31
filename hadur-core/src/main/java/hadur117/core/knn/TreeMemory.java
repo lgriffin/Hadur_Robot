@@ -1,26 +1,13 @@
 package hadur117.core.knn;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The current tree behind the port, with its answers put in the port's order: nearest first, the
- * older point first among equal distances.
+ * The current tree behind the port, unchanged: its answers come back in the order it has always given
+ * them, so play behind this engine is bit for bit what it was before the port.
  */
 final class TreeMemory<T> implements NeighbourMemory<T> {
-    /** A value with the order it was filed in. */
-    private static final class Filed<T> {
-        final long order;
-        final T value;
-
-        Filed(long order, T value) {
-            this.order = order;
-            this.value = value;
-        }
-    }
-
-    private final KdTree<Filed<T>> tree;
-    private long filed;
+    private final KdTree<T> tree;
 
     TreeMemory(int axes, int limit) {
         tree = new KdTree<>(axes, limit);
@@ -33,7 +20,7 @@ final class TreeMemory<T> implements NeighbourMemory<T> {
 
     @Override
     public void add(double[] point, T value) {
-        tree.addPoint(point, new Filed<>(filed++, value));
+        tree.addPoint(point, value);
     }
 
     @Override
@@ -43,17 +30,6 @@ final class TreeMemory<T> implements NeighbourMemory<T> {
 
     @Override
     public List<KdTree.Entry<T>> nearest(double[] at, int k) {
-        List<KdTree.Entry<Filed<T>>> found = tree.nearestNeighbor(at, k);
-        int n = found.size();
-        List<KdTree.Entry<Filed<T>>> sorted = new ArrayList<>(found);
-        sorted.sort((a, b) -> {
-            int c = Double.compare(a.distance, b.distance);
-            return c != 0 ? c : Long.compare(a.value.order, b.value.order);
-        });
-        List<KdTree.Entry<T>> out = new ArrayList<>(n);
-        for (KdTree.Entry<Filed<T>> e : sorted) {
-            out.add(new KdTree.Entry<>(e.distance, e.value.value));
-        }
-        return out;
+        return tree.nearestNeighbor(at, k);
     }
 }

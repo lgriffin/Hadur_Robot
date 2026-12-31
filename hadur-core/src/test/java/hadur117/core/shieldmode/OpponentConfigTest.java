@@ -104,7 +104,7 @@ class OpponentConfigTest {
         Set<String> keys = new HashSet<>();
         for (Knob k : Knob.values()) {
             assertTrue(keys.add(k.key), k.key + " twice");
-            assertTrue(k.key.matches("(pow|mov|gun|shd|rad)\\.[a-z][a-z0-9-]*"), k.key);
+            assertTrue(k.key.matches("(pow|mov|gun|shd|rad|knn)\\.[a-z][a-z0-9-]*"), k.key);
             assertTrue(k.min < k.max, k.key);
             assertTrue(k.accepts(k.min) && k.accepts(k.max), k.key);
             assertFalse(k.accepts(k.min - 1) || k.accepts(k.max + 1) || k.accepts(Double.NaN), k.key);
@@ -114,7 +114,7 @@ class OpponentConfigTest {
         assertNull(Knob.of("pow.nonsense"));
         Set<String> areas = new HashSet<>();
         for (Knob k : Knob.values()) areas.add(k.key.substring(0, 3));
-        assertEquals(Set.of("pow", "mov", "gun", "shd", "rad"), areas, "a knob in every part of the robot");
+        assertEquals(Set.of("pow", "mov", "gun", "shd", "rad", "knn"), areas, "a knob in every part of the robot");
     }
 
     @Test
