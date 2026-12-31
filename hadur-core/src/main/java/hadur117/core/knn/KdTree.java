@@ -1,5 +1,6 @@
 /*
- * This file is an altered version of ags.utils.KdTree (WeightedSqrEuclid variant) by Rednaxela, as shipped in
+ * This file is an altered version of ags.utils.KdTree (WeightedSqrEuclid variant) by Rednaxela, the public
+ * kD-tree library published at https://robowiki.net/wiki/User:Rednaxela/kD-Tree. Our copy came by way of
  * Voidious's Diamond 1.8.22. It is not the original software. The notice of the original follows.
  *
  * Copyright 2009 Rednaxela

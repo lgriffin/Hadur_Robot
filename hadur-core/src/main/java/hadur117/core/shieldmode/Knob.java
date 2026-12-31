@@ -187,7 +187,7 @@ public enum Knob {
     MOV_ENGINE("mov.engine", 0, 2, true),
     /** CROWD-12: the most outcomes each member of the danger crowd keeps, a pattern member eight times that many ticks, never under what it looks back (the bank's own caps when not set). */
     MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
-    /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 used with credit, in place of our own hand-set one (our own when not set). */
+    /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 by Kevin Clark used with credit, in place of our own hand-set one (our own when not set). */
     MOV_BANK("mov.bank", 0, 1, true),
     /** CROWD-28: against an opponent with a learned copy of its gun (COPY-2), the factor on the weight of the danger crowd's member that says where the copy aims (no such member when not set). */
     MOV_CROWD_COPY("mov.crowd-copy", 0, 20, false),
@@ -294,7 +294,7 @@ public enum Knob {
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
 
-    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
+    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off); 1 uses the settings Kevin Clark fitted for BeepBoop 2.0, used with credit, 3 our own. */
     GUN_SPAN("gun.span", 0, 3, true),
     /** GUN-63: the most points each of the span gun's memories keeps (unset: the bank's own, 50,000). */
     GUN_SPAN_CAP("gun.span-cap", 500, 50000, true),
@@ -319,8 +319,6 @@ public enum Knob {
     SHD_OPEN("shd.open", 0, 1, true),
     /** SHIELD-42: the crossing shield (the tightest head-on guess, the cheapest truly crossing shot, round exits) for a shield-listed opponent. */
     SHD_CROSS("shd.cross", 0, 1, true),
-    /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
-    SHD_CROSSV("shd.crossv", 0, 1, true),
     /** SHIELD-45: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
     SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
     /** SHIELD-48: 1 keeps the shield through skipped turns: a shot seen across missed scans is dated by the enemy's gun heat and based on spots drawn between the scans either side, and a shield shot whose fire tick was skipped is planned again (off when not set). */
