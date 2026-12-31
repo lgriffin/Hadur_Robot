@@ -3228,6 +3228,11 @@ public final class DuelController {
                 baitPokeSide = -baitPokeSide;
             }
         }
+        // GLIDE-2: at an enemy that stands on the spot, a shot down the line between us meets the bullet it fires
+        // back down the same line; laid to one side inside its body, then the other, ours goes by.
+        if (gliding && Math.abs(lastEnemyState.velocity) <= 1.5 && Math.abs(prevEnemyVelocity) <= 1.5) {
+            aimAngle += ((stats.shotsFired & 1) == 0 ? 1 : -1) * Math.atan(9.0 / Math.max(36.0, myNext.distance(lastGunWave.targetLocation)));
+        }
         aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
         if (aimCarriesJitter) {
             // SHIELD-2: a shielder predicts our heading exactly; move it by an amount it can't.

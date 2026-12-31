@@ -310,7 +310,11 @@ public final class WallGlide {
         double over = gap - GAP;
         double step = gap > LANE ? over / 3 : over;
         double want = Math.asin(clamp(step / v, -1, 1));
-        if (over > 0) want = Math.min(want, Math.min(Math.PI / 2, Math.sqrt(2 * over * turnRate(next) / v)));
+        if (over > 0) {
+            // What the body still drifts while it turns back to the wall's line, this tick's move with it, has to fit in the gap.
+            double back = turnRate(next);
+            want = Math.min(want, Math.min(Math.PI / 2, back * (Math.sqrt(0.25 + 2 * over / (v * back)) - 0.5)));
+        }
         want = clamp(want, way * now - turn, way * now + turn);
         // Never into the wall on a tick with no shot.
         double most = Math.asin(clamp((gap - 0.02) / v, -1, 1));
