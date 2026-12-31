@@ -199,7 +199,7 @@ public enum Knob {
     /** CROWD-17: the path mover's later parts as a sum: 1 the kept plan carried as its orders across a change of waves, 2 the foreseen enemy keeps its turn, 4 a stop is dearer with no wave in the air, 8 the angles of a wave that have crossed us are left out of its price (off when not set). */
     MOV_PATH("mov.path", 0, 15, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
-    MOV_SHAPE_FAR("mov.shape-far", 200, 1000, false),
+    MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
