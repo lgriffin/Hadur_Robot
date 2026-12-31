@@ -166,7 +166,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.bank` | 0 or 1 | 1 runs the danger crowd on its second bank, fitted numbers from BeepBoop 2.0 by Kevin Clark used with credit, in place of our own hand-set bank; applies wherever the danger crowd is on, mov.engine=1 or 2 (CROWD-26; 0, off) | none |
 | Movement | `mov.search` | 0 or 1 | the path mover's search parts as a sum (CROWD-32): 1 the orbit shape's wall rule looks a step on (ORBIT-4); 0 or unset, the mover as shipped | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
-| Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
+| Gun | `gun.trip` | 0 or 1 | retired with the TripHammer gun; read, sets nothing | none |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
 | Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
 | Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside; with `gun.trip` the main gun is TripHammer; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |

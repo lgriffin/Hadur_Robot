@@ -99,8 +99,6 @@ public class GunController {
     private final AntiSurferGun antiSurferGun;
     /** GUN-4: the third gun, rated and fired only while its gate is open. */
     private final HybridGun hybridGun;
-    /** GUN-8: Diamond's duel main gun; the main candidate's aim when {@link #tripHammer} is on. */
-    private final TripHammerGun tripHammerGun = new TripHammerGun();
     private final BattleField battleField;
     /** Opponents at the battle's start. */
     private final int enemiesTotal;
@@ -124,8 +122,6 @@ public class GunController {
     /** Builds the seed samples' first ten values, in the main view's space. */
     private final GunFormula sampleFormula;
     private Opening opening;
-    /** GUN-8: the main candidate aims from the TripHammer view (duel only; off by default). */
-    private boolean tripHammer;
     /** GUN-9: the live verdict is the best rating with no margin test (duel only; off by default). */
     private boolean freeGun;
     /** GUN-30: whether a duel wave's gun is mixed (see {@link #setGunMix}). */
@@ -158,23 +154,6 @@ public class GunController {
         this.antiSurferGun = new AntiSurferGun(battleField, is1v1);
         this.hybridGun = new HybridGun(battleField, is1v1);
         this.sampleFormula = new GunFormula(enemiesTotal);
-    }
-
-    /**
-     * GUN-8: in a duel, the main gun aims from a TripHammer view (and its virtual bullet and
-     * rating are the TripHammer's); the displacement view keeps logging. Set before the first
-     * wave; ignored with several opponents.
-     *
-     * @param on whether the TripHammer view is the main candidate's
-     */
-    public void setTripHammer(boolean on) {
-        this.tripHammer = on && is1v1;
-        if (tripHammer) {
-            for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
-                views.computeIfAbsent(TripHammerGun.viewName(),
-                    k -> tripHammerGun.createView().setKShare(kShare));
-            }
-        }
     }
 
     /** GUN-61: the most points the main view keeps in a duel; 0 leaves the default. */
@@ -408,7 +387,7 @@ public class GunController {
 
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */
     private Opening forceGun;
-    /** GUN-59: whether a gun is forced (static GF aim and the pass gun then stand aside; gun.trip makes TripHammer the main gun; the idle line, head-on before the enemy fires, is unchanged). */
+    /** GUN-59: whether a gun is forced (static GF aim and the pass gun then stand aside; the idle line, head-on before the enemy fires, is unchanged). */
     public boolean isGunForced() {
         return forceGun != null;
     }
@@ -554,8 +533,6 @@ public class GunController {
         TimestampedFiringAngle tfa = new TimestampedFiringAngle(Timestamped.SEED_ROUND, seedsLoaded++,
             sample[10], new Point2D.Double(sample[11], sample[12]), weight);
         for (KnnView<TimestampedFiringAngle> view : getOrCreateViews(botName).values()) {
-            // GUN-8: a seed sample holds the main view's features, not the TripHammer space's.
-            if (view.name.equals(TripHammerGun.viewName())) continue;
             view.logSeed(seedPoint(sample, view.formula), tfa, weight);
         }
     }
@@ -605,13 +582,12 @@ public class GunController {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
             KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal, is1v1 ? mainWall : 0, battleField);
-            if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
+            if (mainCap > 0 && is1v1) mainView.remember(mainCap);
             views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {
                 views.put(asView.name, asView.setKShare(kShare));
             }
             views.put(HybridGun.viewName(), hybridGun.createView().setKShare(kShare));
-            if (tripHammer) views.put(TripHammerGun.viewName(), tripHammerGun.createView().setKShare(kShare));
             return views;
         });
     }
@@ -748,7 +724,7 @@ public class GunController {
      * @return a probability in [0, 1], or NaN when the aiming gun kept no mass (read-only; nothing here changes an aim)
      */
     public double lastHitChance() {
-        return aimMass == null || tripHammer || Double.isNaN(lastAimAngle) ? Double.NaN : aimMass.at(lastAimAngle);
+        return aimMass == null || Double.isNaN(lastAimAngle) ? Double.NaN : aimMass.at(lastAimAngle);
     }
 
     private double plainAim(Wave w, Point2D.Double myNextLocation, long currentTime) {
@@ -814,16 +790,6 @@ public class GunController {
         }
         if (use == Opening.ANTI_SURFER) {
             return antiSurferGun.aim(w, views, myNextLocation, currentTime);
-        }
-        if (tripHammer) {
-            // GUN-8: the TripHammer view aims for the main candidate.
-            KnnView<TimestampedFiringAngle> thView = views.get(TripHammerGun.viewName());
-            if (wantMass) {
-                TripHammerGun.Aimed aimed = tripHammerGun.aimWithMass(w, thView);
-                aimMass = aimed.mass;
-                return aimed.angle;
-            }
-            return tripHammerGun.aim(w, thView);
         }
         mainGun.setSpread(!learnGateOn() || gateOpen(w.botName));
         double angle;
@@ -1067,18 +1033,15 @@ public class GunController {
 
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
         // Each gun's own choice, whichever gun actually aimed the real bullet.
-        // GUN-8: with the TripHammer on, the main candidate's virtual bullet is its aim.
         mainGun.setSpread(!learnGateOn() || gateOpen(w.botName));
-        double mainAngle = tripHammer
-            ? tripHammerGun.aim(w, views.get(TripHammerGun.viewName()))
-            : mainGun.aim(w, views.get(MainGun.viewName()), myNextLocation, currentTime);
+        double mainAngle = mainGun.aim(w, views.get(MainGun.viewName()), myNextLocation, currentTime);
         mainGun.setSpread(true);
         double asAngle = antiSurferGun.aim(w, views, myNextLocation, currentTime);
         double hybridAngle = hybridGun.aim(w, views.get(HybridGun.viewName()), myNextLocation, currentTime);
         double sampledAngle = light
             ? sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation) : Double.NaN;
         VirtualShot shot = new VirtualShot(light, mainAngle, asAngle, hybridAngle, sampledAngle);
-        if (learnGateOn() && !tripHammer && !gateOpen(w.botName) && lastMainAimWave != null
+        if (learnGateOn() && !gateOpen(w.botName) && lastMainAimWave != null
                 && lastMainAimWave.botName.equals(w.botName) && !Double.isNaN(lastMainAim)) {
             // GUN-36: the angle fired and the deterministic best one, scored alike on this wave when it breaks.
             mainGun.setSpread(false);
@@ -1286,11 +1249,7 @@ public class GunController {
      * when the view is built for them.
      */
     private boolean shouldLog(KnnView<?> view, Wave w) {
-        if (w.altWave) return false;
-        if (!view.logVisits) return false;
-        if (!w.firingWave && !view.logVirtual) return false;
-        if (enemiesTotal > 1 && !view.logMelee) return false;
-        return true;
+        return !w.altWave && view.learnsFrom(w.firingWave, enemiesTotal > 1);
     }
 
     /**
@@ -1383,7 +1342,7 @@ public class GunController {
         this.dataThreshold = dataMin;
         for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
             KnnView<TimestampedFiringAngle> main = views.get(MainGun.viewName());
-            if (main != null) main.setK(k).setKDivisor(kDivisor);
+            if (main != null) main.closest(k, kDivisor);
         }
     }
 
@@ -1408,27 +1367,16 @@ public class GunController {
      */
     private double calculate1v1BulletPower(double distance, double myEnergy,
                                             double enemyEnergy, Stakes stakes) {
-        double bulletPower = 1.95;
-        if (distance < closeRange) {
-            bulletPower = closePower;
-        }
+        double wanted = distance < closeRange ? closePower : 1.95;
         if (stakes == Stakes.CHAFF) {
-            bulletPower = Rules.MIN_BULLET_POWER;
+            wanted = Rules.MIN_BULLET_POWER;
         } else if (stakes == Stakes.NORMAL && distance > 325.0) { // DEFAULT skips it
             // 63 at an even or worse energy balance, 4 lower per point we lead, never below 35.
-            double powerDownPoint = DiaUtils.limit(35.0,
-                63.0 + (enemyEnergy - myEnergy) * 4.0, 63.0);
-            if (myEnergy < powerDownPoint) {
-                bulletPower = Math.min(bulletPower,
-                    Math.pow(myEnergy / powerDownPoint, 3) * 1.95);
-            }
+            double enough = DiaUtils.limit(35.0, 63.0 + (enemyEnergy - myEnergy) * 4.0, 63.0);
+            if (myEnergy < enough) wanted = Math.min(wanted, Math.pow(myEnergy / enough, 3) * 1.95);
         }
         // A bullet does at least 4 x power damage, so a quarter of their energy kills.
-        bulletPower = Math.min(bulletPower, enemyEnergy / 4.0);
-        // Robocode's minimum bullet power.
-        bulletPower = Math.max(bulletPower, 0.1);
-        bulletPower = Math.min(bulletPower, myEnergy);
-        return bulletPower;
+        return affordable(Math.min(wanted, enemyEnergy / 4.0), myEnergy);
     }
 
     /**
@@ -1440,19 +1388,23 @@ public class GunController {
      */
     private double calculateMeleeBulletPower(double distance, double myEnergy,
                                               double enemyEnergy, int enemiesAlive) {
-        double bulletPower = 2.999;
-        if (enemiesAlive <= 3) bulletPower = 1.999;
-        if (enemiesAlive <= 5 && distance > 500.0) bulletPower = 1.499;
-        if ((myEnergy < enemyEnergy && enemiesAlive <= 5 && distance > 300.0)
-                || distance > 700.0) {
-            bulletPower = 0.999;
+        boolean few = enemiesAlive <= 5;
+        boolean behind = myEnergy < enemyEnergy;
+        double wanted;
+        if (distance > 700.0 || (few && behind && distance > 300.0)) {
+            wanted = 0.999;
+        } else if (few && distance > 500.0) {
+            wanted = 1.499;
+        } else {
+            wanted = enemiesAlive <= 3 ? 1.999 : 2.999;
         }
-        if (myEnergy < 20.0 && myEnergy < enemyEnergy) {
-            bulletPower = Math.min(bulletPower, 2.0 - (20.0 - myEnergy) / 11.0);
-        }
-        bulletPower = Math.max(bulletPower, 0.1);
-        bulletPower = Math.min(bulletPower, myEnergy);
-        return bulletPower;
+        if (behind && myEnergy < 20.0) wanted = Math.min(wanted, 2.0 - (20.0 - myEnergy) / 11.0);
+        return affordable(wanted, myEnergy);
+    }
+
+    /** {@code power} brought to at least Robocode's minimum, then to no more than the energy we have. */
+    private static double affordable(double power, double myEnergy) {
+        return Math.min(Math.max(power, 0.1), myEnergy);
     }
 
     /**
@@ -1464,7 +1416,7 @@ public class GunController {
      * battle, since the profile is read across future battles too, where GUN-1's 100-shot
      * half-life (meant to let this battle's live choice track a surfer that changes
      * movement mid-fight) has no meaning. The core also checks the gun seed against the
-     * main gun's rating here (RES-4). With the TripHammer on (GUN-8) the main pair is zero. The hybrid gun's rating is not folded into the profile
+     * main gun's rating here (RES-4). The hybrid gun's rating is not folded into the profile
      * (GUN-4 is a live, in-battle gate only; the profile format is unchanged).</p>
      *
      * @param botName the opponent
@@ -1476,12 +1428,8 @@ public class GunController {
         for (Map<String, Ratings> classTable : List.of(restRatings, lightRatings)) {
             Ratings r = classTable.get(botName);
             if (r == null) continue;
-            // GUN-8: with the TripHammer on, the main rating is the TripHammer's, not the displacement
-            // gun the seeds and profiles describe, so it is left out (zero waves: no RES-4 check either).
-            if (!tripHammer) {
-                mFired += r.main.lifetimeFired;
-                mHit += r.main.lifetimeHit;
-            }
+            mFired += r.main.lifetimeFired;
+            mHit += r.main.lifetimeHit;
             aFired += r.antiSurfer.lifetimeFired;
             aHit += r.antiSurfer.lifetimeHit;
         }

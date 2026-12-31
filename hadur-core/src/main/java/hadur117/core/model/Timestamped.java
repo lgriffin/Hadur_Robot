@@ -62,7 +62,7 @@ public abstract class Timestamped implements Comparable<Timestamped> {
     /** Orders by round, then by tick: older samples first, seeds before all live ones. */
     @Override
     public int compareTo(Timestamped that) {
-        if (this.round != that.round) return Integer.compare(this.round, that.round);
-        return Long.compare(this.time, that.time);
+        int byRound = Integer.compare(round, that.round);
+        return byRound != 0 ? byRound : Long.compare(time, that.time);
     }
 }

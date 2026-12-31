@@ -33,9 +33,8 @@ class DuelOnlySwitchesTest {
     @Tag("GUN-8")
     @Tag("GUN-9")
     @Tag("GUN-10")
-    @DisplayName("the gun switches (thgun, freegun, nodecay) ship off")
+    @DisplayName("the gun switches (freegun, nodecay) ship off")
     void gunSwitchesShipOff() {
-        assertFalse(GunDesign.TRIPHAMMER);
         assertFalse(GunDesign.FREE_GUN);
         assertFalse(GunDesign.UNDECAYED);
     }
