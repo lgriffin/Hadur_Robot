@@ -36,16 +36,9 @@ final class SpanShape {
         double total = 0;
         for (int i = 0; i < n; i++) total += weight[i];
         if (n == 0 || !(total > 0)) return null;
-        Integer[] order = new Integer[2 * n];
-        for (int i = 0; i < 2 * n; i++) order[i] = i;
         // End 2i opens span i, end 2i + 1 closes it. At the same guess factor an opening comes first, so
         // two spans that only touch still count as meeting there.
-        Arrays.sort(order, (a, b) -> {
-            double ga = (a & 1) == 0 ? from[a >> 1] : to[a >> 1];
-            double gb = (b & 1) == 0 ? from[b >> 1] : to[b >> 1];
-            if (ga != gb) return ga < gb ? -1 : 1;
-            return (a & 1) - (b & 1);
-        });
+        int[] order = order(from, to, n);
         double[] cuts = new double[2 * n];
         double[] depth = new double[2 * n];
         double running = 0;
@@ -70,6 +63,36 @@ final class SpanShape {
         }
         double best = (cuts[topAt] + cuts[Math.min(topAt + 1, 2 * n - 1)]) / 2.0;
         return new SpanShape(cuts, depth, best, top);
+    }
+
+    /** The ends in order of guess factor, openings before closings and lower spans before higher where they meet. */
+    private static int[] order(double[] from, double[] to, int n) {
+        int[] order = new int[2 * n];
+        int[] other = new int[2 * n];
+        for (int i = 0; i < 2 * n; i++) order[i] = i;
+        // Runs are merged two by two, each pass from one array to the other.
+        for (int run = 1; run < 2 * n; run *= 2) {
+            for (int start = 0; start < 2 * n; start += 2 * run) {
+                int middle = Math.min(start + run, 2 * n);
+                int stop = Math.min(start + 2 * run, 2 * n);
+                int a = start;
+                int b = middle;
+                for (int k = start; k < stop; k++) {
+                    boolean second = a == middle || (b < stop && before(from, to, order[b], order[a]));
+                    other[k] = second ? order[b++] : order[a++];
+                }
+            }
+            int[] swap = order;
+            order = other;
+            other = swap;
+        }
+        return order;
+    }
+
+    private static boolean before(double[] from, double[] to, int a, int b) {
+        double ga = (a & 1) == 0 ? from[a >> 1] : to[a >> 1];
+        double gb = (b & 1) == 0 ? from[b >> 1] : to[b >> 1];
+        return ga < gb || (ga == gb && (a & 1) < (b & 1));
     }
 
     /** The guess factor in the middle of the deepest stretch. */
