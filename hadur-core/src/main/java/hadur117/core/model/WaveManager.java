@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.WaveManager). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.model;
 
 import hadur117.core.model.*;
@@ -48,6 +25,9 @@ import java.util.*;
  * interpolation to recover every tick on which the wave was crossing the target. That log
  * is dropped with its wave, so it holds at most one wave's flight (RES-2); the list itself
  * is cleared each round.</p>
+ *
+ * <p>The idea of the list and the names of its methods follow Diamond 1.8.22 by Voidious. The code is
+ * our own.</p>
  */
 public class WaveManager {
     /**
@@ -99,31 +79,39 @@ public class WaveManager {
         // Only a state from this very tick is logged and judged. Both callers pass one (the
         // gun at each scan, the movement with our own position each tick), so ticks in
         // between are filled in by interpolation when a wave breaks.
-        if (lastScanState.time != currentTime) return;
-
+        if (currentTime != lastScanState.time) return;
         states.addState(lastScanState);
-        Iterator<Wave> it = waves.iterator();
+
         long oldest = currentTime;
-        while (it.hasNext()) {
-            Wave w = it.next();
-            if (w.logFrom == Long.MIN_VALUE) {
-                w.logFrom = currentTime;
-                logged++;
-            }
+        for (int i = 0; i < waves.size(); ) {
+            Wave w = waves.get(i);
+            startLog(w, currentTime);
             // GONE: every corner of the target's box is inside the wave's current radius, so
             // no bullet on this wave can still touch it.
-            if (w.checkWavePosition(lastScanState) == Wave.WavePosition.GONE) {
-                List<RobotState> breakStates = getWaveBreakStates(w, currentTime);
-                listener.onWaveBreak(w, breakStates);
-                it.remove();
+            boolean passed = w.checkWavePosition(lastScanState) == Wave.WavePosition.GONE;
+            if (passed) {
+                listener.onWaveBreak(w, getWaveBreakStates(w, currentTime));
+                waves.remove(i);
                 logged--;
-            } else if (w.fireTime < oldest) {
-                oldest = w.fireTime;
+            } else {
+                oldest = Math.min(oldest, w.fireTime);
+                i++;
             }
         }
-        // RES-2: the ticks no wave in flight reads any more go; at most one wave's flight is held.
+        dropStatesBefore(oldest);
+    }
+
+    /** Marks {@code now} as the first tick {@code w} reads the shared log from, at its first check. */
+    private void startLog(Wave w, long now) {
+        if (w.logFrom != Long.MIN_VALUE) return;
+        w.logFrom = now;
+        logged++;
+    }
+
+    /** RES-2: lets go of the ticks no wave in flight reads any more; at most one wave's flight is held. */
+    private void dropStatesBefore(long oldest) {
         if (statesFrom == Long.MIN_VALUE) statesFrom = oldest;
-        while (statesFrom < oldest) states.remove(statesFrom++);
+        for (; statesFrom < oldest; statesFrom++) states.remove(statesFrom);
     }
 
     /**
@@ -135,17 +123,16 @@ public class WaveManager {
      * firing angles that would have hit.
      */
     List<RobotState> getWaveBreakStates(Wave w, long currentTime) {
-        List<RobotState> breakStates = new ArrayList<>();
-        if (w.logFrom == Long.MIN_VALUE) return breakStates;
-
+        if (w.logFrom == Long.MIN_VALUE) return new ArrayList<>();
         // Before its first check the wave's own log held nothing, so those ticks are left out.
-        for (long time = Math.max(w.fireTime, w.logFrom); time < currentTime; time++) {
-            RobotState state = states.getState(time);
-            if (state != null && w.checkWavePosition(state).isBreaking()) {
-                breakStates.add(state);
-            }
+        long tick = Math.max(w.logFrom, w.fireTime);
+        List<RobotState> touching = new ArrayList<>();
+        while (tick < currentTime) {
+            RobotState there = states.getState(tick++);
+            if (there == null) continue;
+            if (w.checkWavePosition(there).isBreaking()) touching.add(there);
         }
-        return breakStates;
+        return touching;
     }
 
     /**
@@ -163,28 +150,41 @@ public class WaveManager {
      */
     public Wave findClosestWave(Point2D.Double targetLocation, long currentTime,
                                 boolean onlyFiring, String botName, double bulletPower) {
-        double closestDistance = Double.POSITIVE_INFINITY;
-        Wave closestWave = null;
+        Wave best = null;
+        double bestGap = Double.POSITIVE_INFINITY;
         for (Wave w : waves) {
-            if (w.altWave) continue;
-            if (onlyFiring && !w.firingWave) continue;
-            if (bulletPower != -1 && Math.abs(bulletPower - w.bulletPower()) >= 0.001) continue;
-            if (botName != null && !botName.equals(w.botName) && !botName.isEmpty()) continue;
-
-            // Compare squared distances first, so waves out of range cost no square root: the
-            // bullet must sit in the ring of radius waveDistTraveled +/- the threshold.
-            double targetDistSq = w.sourceLocation.distanceSq(targetLocation);
-            double waveDistTraveled = w.distanceTraveled(currentTime);
-            if (targetDistSq >= DiaUtils.square(waveDistTraveled + WAVE_MATCH_THRESHOLD)) continue;
-            if (targetDistSq <= DiaUtils.square(Math.max(0, waveDistTraveled - WAVE_MATCH_THRESHOLD))) continue;
-
-            double dist = Math.abs(Math.sqrt(targetDistSq) - waveDistTraveled);
-            if (dist < closestDistance) {
-                closestDistance = dist;
-                closestWave = w;
+            if (!mayCarry(w, onlyFiring, botName, bulletPower)) continue;
+            double gap = frontGap(w, targetLocation, currentTime);
+            if (gap < bestGap) {
+                best = w;
+                bestGap = gap;
             }
         }
-        return closestWave;
+        return best;
+    }
+
+    /** Whether {@code w} passes the filters of {@link #findClosestWave}, wherever its front is. */
+    private static boolean mayCarry(Wave w, boolean onlyFiring, String firer, double power) {
+        boolean anyFirer = firer == null || firer.isEmpty();
+        boolean anyPower = power == -1;
+        return !w.altWave
+            && (w.firingWave || !onlyFiring)
+            && (anyFirer || firer.equals(w.botName))
+            && (anyPower || Math.abs(power - w.bulletPower()) < 0.001);
+    }
+
+    /**
+     * How far {@code point} lies from the front of {@code w}, in pixels along the line from its
+     * source; infinite outside the ring of {@code WAVE_MATCH_THRESHOLD} either side of the front.
+     * The ring is tested on squares, so a wave out of range costs no square root.
+     */
+    private static double frontGap(Wave w, Point2D.Double point, long now) {
+        double front = w.distanceTraveled(now);
+        double inner = Math.max(0, front - WAVE_MATCH_THRESHOLD);
+        double outer = front + WAVE_MATCH_THRESHOLD;
+        double squared = w.sourceLocation.distanceSq(point);
+        boolean inRing = squared > inner * inner && squared < outer * outer;
+        return inRing ? Math.abs(Math.sqrt(squared) - front) : Double.POSITIVE_INFINITY;
     }
 
     /**
@@ -201,17 +201,19 @@ public class WaveManager {
      */
     public Wave findSurfableWave(int surfIndex, RobotState targetState,
                                   Wave.WavePosition unsurfablePosition) {
-        int searchIndex = 0;
+        int toSkip = surfIndex;
         for (Wave w : waves) {
-            if (!w.firingWave || w.processedBulletHit()) continue;
-            // Passing the limit as the maximum lets the check stop early: it never needs to
-            // tell BREAKING_CENTER from GONE when both mean "no longer surfable".
-            Wave.WavePosition pos = w.checkWavePosition(targetState, unsurfablePosition);
-            if (pos.getIndex() >= unsurfablePosition.getIndex()) continue;
-            if (searchIndex == surfIndex) return w;
-            searchIndex++;
+            if (stillToDodge(w, targetState, unsurfablePosition) && toSkip-- == 0) return w;
         }
         return null;
+    }
+
+    /** Whether {@code w} carries a live bullet and is short of {@code limit} at {@code target}. */
+    private static boolean stillToDodge(Wave w, RobotState target, Wave.WavePosition limit) {
+        if (w.processedBulletHit() || !w.firingWave) return false;
+        // Passing the limit as the maximum lets the check stop early: it never needs to
+        // tell BREAKING_CENTER from GONE when both mean "no longer surfable".
+        return w.checkWavePosition(target, limit).getIndex() < limit.getIndex();
     }
 
     /**

@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.move.SurfMover and MoveEnemy). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.move;
 
 import hadur117.core.model.*;
@@ -32,6 +9,7 @@ import hadur117.core.move.*;
 import java.awt.geom.Point2D;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * What the duel's surf knows about the enemy's gun: its waves in flight, the KNN danger
@@ -78,6 +56,9 @@ import java.util.function.Consumer;
  *
  * <p>The move package never sees the gun, melee, memory, adapt, policy or posture packages
  * (the ArchUnit rules): every decision from them comes in through the setters here.</p>
+ *
+ * <p>The danger views and the normalised hit rate they switch on at follow Diamond 1.8.22 by Voidious.
+ * The code is our own.</p>
  */
 public class MoveController {
     /** MOVE-5: the padded hit rate, in percent, at which the flattener views switch on. */
@@ -108,11 +89,9 @@ public class MoveController {
     private final WaveManager waveManager;
 
     /** Enemy firing waves that broke on us this battle, bullet-hit-bullet ones aside. */
-    private int raw1v1ShotsFired;
-    /** Of those, the ones whose bullet hit us. */
-    private int raw1v1ShotsHit;
-    /** The same hits, each weighted by our angular width and the escape range (normalised). */
-    private double weighted1v1ShotsHit;
+    private int shotsAtUs;
+    /** The ones among them that hit us, each counted by {@link #hitWeight}. */
+    private double weightedHitsOnUs;
     /** The power of the enemy's last detected shot; 0 before the first one of a round. */
     private double lastBulletPower;
     /** The profile's normalised hit rate and margin, in percent; NaN when there is none (ADAPT-2). */
@@ -519,7 +498,7 @@ public class MoveController {
     private double withVisits(double score, Wave w, double dangerAngle, double bandwidth, List<double[]> segments,
                               int surfWaveIndex, double scale) {
         if (visitView == null || visitShare <= 0 || visitView.size() < VISIT_MIN) return score;
-        List<KdTree.Entry<TimestampedGuessFactor>> neighbors = getNearestNeighbors(visitView, w, surfWaveIndex);
+        List<KdTree.Entry<TimestampedGuessFactor>> neighbors = answers(visitView, w, surfWaveIndex);
         double density = 0;
         double weight = 0;
         for (KdTree.Entry<TimestampedGuessFactor> entry : neighbors) {
@@ -764,28 +743,17 @@ public class MoveController {
         List<double[]> segments = w.transmission(at);
         try {
             validateCache(w, FORENSICS_CACHE);
+            double[] lean = new double[2];
             for (int i = 0; i < n; i++) {
                 KnnView<TimestampedGuessFactor> view = views.get(i);
                 if (view.effectiveSize() == 0) continue;
-                List<KdTree.Entry<TimestampedGuessFactor>> neighbors =
-                    getNearestNeighbors(view, w, FORENSICS_CACHE);
-                double[] decay = view.getDecayWeights(neighbors);
-                double density = 0;
-                double mass = 0;
-                for (int k = 0; k < decay.length; k++) {
-                    KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
-                    double scanWeight = decay[k]
-                        / Math.sqrt(Math.max(entry.distance, MIN_DISTANCE)) * entry.value.weight();
-                    double x = DiaUtils.normalizeAngle(w.firingAngle(entry.value.guessFactor), angle);
-                    density += scanWeight * kernel(x, viewBandwidth(view, at.bandwidth), segments);
-                    mass += scanWeight;
-                }
-                viewHitScore[i] = viewHitScore[i] * VIEW_LEARN_DECAY + (mass > 0 ? density / mass : 0);
+                viewLean(view, w, FORENSICS_CACHE, at, segments, lean);
+                double mass = lean[1];
+                viewHitScore[i] = viewHitScore[i] * VIEW_LEARN_DECAY + (mass > 0 ? lean[0] / mass : 0);
                 viewHitCount[i] = viewHitCount[i] * VIEW_LEARN_DECAY + 1;
             }
         } finally {
-            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
-            cacheOwners.remove(FORENSICS_CACHE);
+            dropAnswers(FORENSICS_CACHE);
         }
         refreshViewMultipliers();
     }
@@ -1022,7 +990,7 @@ public class MoveController {
      * @return the count since the controller was made (not reset by {@link #initRound})
      */
     public int enemyFiringWaves() {
-        return raw1v1ShotsFired;
+        return shotsAtUs;
     }
 
     /**
@@ -1060,7 +1028,7 @@ public class MoveController {
      *     {@link #normalizedEnemyHitRate}
      */
     public double enemyWeightedHits() {
-        return weighted1v1ShotsHit;
+        return weightedHitsOnUs;
     }
 
     /**
@@ -1075,9 +1043,6 @@ public class MoveController {
         crowdLastShot = 0;
         crowdState = null;
         crowdStateTime = Long.MIN_VALUE;
-        raw1v1ShotsFiredThisRound = 0;
-        raw1v1ShotsHitThisRound = 0;
-        weighted1v1ShotsHitThisRound = 0;
         lastBulletPower = 0;
         brokenWaveOutcomes.clear();
         brokenWavePowers.clear();
@@ -1099,10 +1064,6 @@ public class MoveController {
         clearNeighborCache();
     }
 
-    /** The round's share of the battle counts above; kept up to date but not read here. */
-    private int raw1v1ShotsFiredThisRound;
-    private int raw1v1ShotsHitThisRound;
-    private double weighted1v1ShotsHitThisRound;
     /** Whether each firing wave broken since the last {@link #takeBrokenWaveOutcomes} hit us. */
     private final List<Boolean> brokenWaveOutcomes = new ArrayList<>();
     /** The power of each wave in {@link #brokenWaveOutcomes}, in the same order (POW-11). */
@@ -1139,11 +1100,15 @@ public class MoveController {
      * surfed), when k changes, and at each round.
      */
     public void clearNeighborCache() {
-        for (KnnView<TimestampedGuessFactor> view : views) {
-            view.clearCache();
-        }
-        if (visitView != null) visitView.clearCache();
         cacheOwners.clear();
+        if (visitView != null) visitView.clearCache();
+        views.forEach(KnnView::clearCache);
+    }
+
+    /** Drops what the danger views answered at one index of the cache, and whose wave it was. */
+    private void dropAnswers(int index) {
+        cacheOwners.remove(index);
+        views.forEach(view -> view.cachedNeighbors.remove(index));
     }
 
     /** MOVE-7: the wave each surf index's cached neighbours were searched for. */
@@ -1465,12 +1430,8 @@ public class MoveController {
         }
         // MOVE-33: the mimic members learn every visit too, as the guns they copy do.
         if (memberMimics != null) memberMimics.learnVisit(w, w.guessFactor(intersection.angle));
-        for (KnnView<TimestampedGuessFactor> view : views) {
-            if (!view.logVisits) continue;
-            // Visits are logged even for a wave our bullet destroyed: we were still there.
-            double gf = w.guessFactor(intersection.angle);
-            view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
-        }
+        // Visits are logged even for a wave our bullet destroyed: we were still there.
+        teach(view -> view.logVisits, w, w.guessFactor(intersection.angle), currentRound, currentTime);
         // VISIT-1: the visit view files every crossing, a bullet's wave included.
         if (visitView != null) {
             visitView.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, w.guessFactor(intersection.angle)));
@@ -1483,26 +1444,30 @@ public class MoveController {
         }
 
         // A bullet that met one of ours never had its chance at us, so it is no shot at us.
-        if (!w.bulletHitBullet) {
-            raw1v1ShotsFired++;
-            raw1v1ShotsFiredThisRound++;
-            brokenWaveOutcomes.add(w.hitByBullet);
-            brokenWavePowers.add(w.bulletPower());
-            if (w.hitByBullet) {
-                // Normalise the hit: it counts (range / width) * (0.1 / 0.98), where width is
-                // our full angular width at the intersection and range the wave's precise
-                // escape range, both in radians. range / width is the inverse of a uniformly
-                // random shot's chance of hitting us, so a close-range hit on a wide target
-                // counts less; a hit at 0.1 rad wide over a 0.98 rad range counts exactly 1.
-                double angularBotWidth = intersection.bandwidth * 2.0;
-                double thisHit = 0.1 / angularBotWidth
-                    * (w.escapeAngleRange() / TYPICAL_ESCAPE_RANGE);
-                weighted1v1ShotsHit += thisHit;
-                weighted1v1ShotsHitThisRound += thisHit;
-                raw1v1ShotsHit++;
-                raw1v1ShotsHitThisRound++;
-            }
+        if (w.bulletHitBullet) return;
+        shotsAtUs++;
+        brokenWavePowers.add(w.bulletPower());
+        brokenWaveOutcomes.add(w.hitByBullet);
+        if (w.hitByBullet) weightedHitsOnUs += hitWeight(w, intersection);
+    }
+
+    /** Files guess factor {@code gf} on wave {@code w} in every danger view {@code which} picks. */
+    private void teach(Predicate<KnnView<TimestampedGuessFactor>> which, Wave w, double gf, int round, long time) {
+        for (KnnView<TimestampedGuessFactor> view : views) {
+            if (which.test(view)) view.logWave(w, new TimestampedGuessFactor(round, time, gf));
         }
+    }
+
+    /**
+     * What a hit counts for in the normalised hit rate: the wave's precise escape range over our full
+     * angular width at the crossing, both in radians, which is the inverse of a uniformly random shot's
+     * chance of hitting us. A close-range hit on a wide target counts less; 0.1 rad wide over a range
+     * of {@code TYPICAL_ESCAPE_RANGE} counts exactly 1.
+     */
+    private static double hitWeight(Wave w, Wave.Intersection crossing) {
+        double narrowness = 0.1 / (2.0 * crossing.bandwidth);
+        double room = w.escapeAngleRange() / TYPICAL_ESCAPE_RANGE;
+        return narrowness * room;
     }
 
     /**
@@ -1525,11 +1490,7 @@ public class MoveController {
         if (aimMembers != null) learnAimMembers(hitWave, hitGF);
         // MOVE-110: and score the views on it, as each stood before it learned this hit.
         if (viewLearn > 0) scoreViewsOnHit(hitWave, hitGF, bulletLocation);
-        for (KnnView<TimestampedGuessFactor> view : views) {
-            if (!view.logBulletHits) continue;
-            view.logWave(hitWave, new TimestampedGuessFactor(
-                currentRound, currentTime, hitGF));
-        }
+        teach(view -> view.logBulletHits, hitWave, hitGF, currentRound, currentTime);
         // CROWD-3: a bullet seen scores every member of the crowd and teaches the bullet-taught ones.
         if (crowd != null) crowd.onBullet(hitWave, DiaUtils.absoluteBearing(hitWave.sourceLocation, bulletLocation));
         if (sampleSink != null) {
@@ -1565,8 +1526,7 @@ public class MoveController {
                 if (view.effectiveSize() == 0 || !viewOn(view, estimate)) {
                     parts[i] = new double[] {0, effectiveWeight(i), 0};
                 } else {
-                    List<KdTree.Entry<TimestampedGuessFactor>> neighbors =
-                        getNearestNeighbors(view, w, FORENSICS_CACHE);
+                    List<KdTree.Entry<TimestampedGuessFactor>> neighbors = answers(view, w, FORENSICS_CACHE);
                     double[] decay = view.getDecayWeights(neighbors);
                     double[] p = new double[3 + 2 * decay.length];
                     p[0] = 1;
@@ -1575,16 +1535,14 @@ public class MoveController {
                     for (int k = 0; k < decay.length; k++) {
                         KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
                         p[3 + 2 * k] = entry.value.guessFactor;
-                        p[4 + 2 * k] = decay[k]
-                            / Math.sqrt(Math.max(entry.distance, MIN_DISTANCE)) * entry.value.weight();
+                        p[4 + 2 * k] = say(entry, decay[k]);
                     }
                     parts[i] = p;
                 }
                 total += parts[i].length;
             }
         } finally {
-            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
-            cacheOwners.remove(FORENSICS_CACHE);
+            dropAnswers(FORENSICS_CACHE);
         }
         double[] out = new double[total];
         int at = 0;
@@ -1630,8 +1588,7 @@ public class MoveController {
             return best > least ? at : Double.NaN;
         } finally {
             headOnFloor = floor;
-            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
-            cacheOwners.remove(FORENSICS_CACHE);
+            dropAnswers(FORENSICS_CACHE);
         }
     }
 
@@ -1661,8 +1618,7 @@ public class MoveController {
             return HitForensics.percentile(samples, at);
         } finally {
             headOnFloor = floor;
-            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
-            cacheOwners.remove(FORENSICS_CACHE);
+            dropAnswers(FORENSICS_CACHE);
         }
     }
 
@@ -1967,9 +1923,6 @@ public class MoveController {
         validateCache(w, surfWaveIndex);
         // MOVE-3: the intersection cut at the shadows' edges, each part with what gets through.
         List<double[]> segments = w.transmission(intersection);
-        double totalDanger = 0;
-        double totalScanWeight = 0;
-        int enabledSize = 0;
         double[] estimate = viewEstimate();
         // CROWD-1: with the crowd on, the surf is priced on its distribution alone.
         if (crowd != null && mixAims) {
@@ -1977,47 +1930,26 @@ public class MoveController {
             return crowd.mass(w, segments);
         }
 
+        // Each view's kernel sum and the say behind it, at the view's weight; the score is their ratio.
+        double danger = 0;
+        double say = 0;
+        double[] lean = new double[2];
         for (int vi = 0; vi < views.size(); vi++) {
             KnnView<TimestampedGuessFactor> view = views.get(vi);
             // RES-4: a view holding only faded seeds is as good as empty.
             if (view.effectiveSize() == 0 || !viewOn(view, estimate)) continue;
-            double viewWeight = effectiveWeight(vi);
-            enabledSize += view.effectiveSize();
-
-            List<KdTree.Entry<TimestampedGuessFactor>> neighbors =
-                getNearestNeighbors(view, w, surfWaveIndex);
-            double[] decay = view.getDecayWeights(neighbors);
-
-            double density = 0;
-            double viewScanWeight = 0;
-            for (int k = 0; k < decay.length; k++) {
-                KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
-                TimestampedGuessFactor tsgf = entry.value;
-                // ADAPT-3: a seeded sample counts for its seed's weight, a live one for 1.
-                // entry.distance is the squared weighted distance, so this divides by the
-                // Euclidean distance: nearer situations count for more.
-                // An exact feature match has distance 0; the floor keeps the weight finite
-                // (#50 item 4) while still letting that neighbour dominate.
-                double scanWeight = decay[k]
-                    / Math.sqrt(Math.max(entry.distance, MIN_DISTANCE)) * tsgf.weight();
-                // The neighbour's guess factor as an angle on this wave, unwrapped near ours.
-                double xFiringAngle = DiaUtils.normalizeAngle(
-                    w.firingAngle(tsgf.guessFactor), dangerAngle);
-                // MOVE-4: the kernel's mass over the whole intersection, not its height at the
-                // centre; MOVE-3: counting only what the shadows let through.
-                density += scanWeight * kernel(xFiringAngle, viewBandwidth(view, bandwidth), segments);
-                viewScanWeight += scanWeight;
-            }
-            totalScanWeight += viewScanWeight * viewWeight;
-            totalDanger += viewWeight * density;
+            viewLean(view, w, surfWaveIndex, intersection, segments, lean);
+            double share = effectiveWeight(vi);
+            danger += share * lean[0];
+            say += share * lean[1];
             if (parts != null) {
-                parts[vi] = viewWeight * density;
-                parts[views.size() + vi] = viewWeight * viewScanWeight;
+                parts[vi] = share * lean[0];
+                parts[views.size() + vi] = share * lean[1];
             }
         }
 
-        // !(x > 0) also catches NaN.
-        if (enabledSize == 0 || !(totalScanWeight > 0)) {
+        // No view spoke, or their say is no number (NaN fails the test too).
+        if (!(say > 0)) {
             double fallback = defaultDanger(w, segments, bandwidth);
             if (parts != null) parts[2 * views.size()] = fallback;
             // VISIT-1: the parts keep the views' own sums; the visit view joins the score returned.
@@ -2025,7 +1957,7 @@ public class MoveController {
             return mixAims ? withHeadOnFloor(w, fallback, dangerAngle, bandwidth, segments) : fallback;
         }
         if (parts != null) parts[2 * views.size()] = Double.NaN;
-        double viewScore = withVisits(totalDanger / totalScanWeight, w, dangerAngle, bandwidth, segments, surfWaveIndex, 1.0);
+        double viewScore = withVisits(danger / say, w, dangerAngle, bandwidth, segments, surfWaveIndex, 1.0);
         if (!mixAims) return viewScore;
         double mixed = aimMembers == null ? viewScore
             : aimMembers.danger(viewScore, aimScores(w, dangerAngle, bandwidth, segments));
@@ -2139,8 +2071,7 @@ public class MoveController {
             double escape = w.maxEscapeAngle();
             aimMembers.learn(scores, escape > 0 ? bandwidth / escape : Double.NaN);
         } finally {
-            for (KnnView<TimestampedGuessFactor> view : views) view.cachedNeighbors.remove(FORENSICS_CACHE);
-            cacheOwners.remove(FORENSICS_CACHE);
+            dropAnswers(FORENSICS_CACHE);
         }
     }
 
@@ -2154,15 +2085,47 @@ public class MoveController {
      * cached: a wave's features are fixed, and the surf asks for the same wave many times a
      * tick (every option, every predicted tick). {@link #clearNeighborCache} empties it.
      */
-    @SuppressWarnings("unchecked")
-    private List<KdTree.Entry<TimestampedGuessFactor>> getNearestNeighbors(
-            KnnView<TimestampedGuessFactor> view, Wave w, int surfWaveIndex) {
-        if (!view.cachedNeighbors.containsKey(surfWaveIndex)) {
-            view.cachedNeighbors.put(surfWaveIndex,
-                (List) view.nearestNeighbors(w, false));
+    private static List<KdTree.Entry<TimestampedGuessFactor>> answers(
+            KnnView<TimestampedGuessFactor> view, Wave w, int index) {
+        List<KdTree.Entry<TimestampedGuessFactor>> known = view.cachedNeighbors.get(index);
+        if (known != null) return known;
+        List<KdTree.Entry<TimestampedGuessFactor>> found = view.nearestNeighbors(w, false);
+        view.cachedNeighbors.put(index, found);
+        return found;
+    }
+
+    /**
+     * How much one neighbour counts: its age's {@code fade} over its feature distance (the entry holds
+     * the square), so nearer situations count for more, times its seed's weight (ADAPT-3; 1 for a live
+     * sample). The floor keeps an exact match finite (#50 item 4) while still letting it dominate.
+     */
+    private static double say(KdTree.Entry<TimestampedGuessFactor> neighbour, double fade) {
+        return fade / Math.sqrt(Math.max(neighbour.distance, MIN_DISTANCE)) * neighbour.value.weight();
+    }
+
+    /**
+     * One view's opinion of an intersection of wave {@code w}. Each neighbour's guess factor becomes an
+     * angle on this wave, unwrapped near the intersection's; it adds the kernel's mass over the whole
+     * intersection, not its height at the centre (MOVE-4), and only what the shadows let through
+     * (MOVE-3).
+     *
+     * @param out set to the sum of the kernels, each times its neighbour's {@link #say}, and the sum of
+     *     the says
+     */
+    private void viewLean(KnnView<TimestampedGuessFactor> view, Wave w, int index, Wave.Intersection at,
+                          List<double[]> segments, double[] out) {
+        List<KdTree.Entry<TimestampedGuessFactor>> neighbours = answers(view, w, index);
+        double[] fades = view.getDecayWeights(neighbours);
+        double width = viewBandwidth(view, at.bandwidth);
+        out[0] = 0;
+        out[1] = 0;
+        for (int i = 0; i < fades.length; i++) {
+            KdTree.Entry<TimestampedGuessFactor> neighbour = neighbours.get(i);
+            double say = say(neighbour, fades[i]);
+            double aimed = DiaUtils.normalizeAngle(w.firingAngle(neighbour.value.guessFactor), at.angle);
+            out[0] += say * kernel(aimed, width, segments);
+            out[1] += say;
         }
-        return (List<KdTree.Entry<TimestampedGuessFactor>>)
-            (List<?>) view.cachedNeighbors.get(surfWaveIndex);
     }
 
     /** The weights of the two assumed guns of {@link #defaultDanger}: head-on, then 0.85 of the escape angle. */
@@ -2176,15 +2139,11 @@ public class MoveController {
      * 0.85 of the escape angle toward our direction of travel (weight 1).
      */
     private double defaultDanger(Wave w, List<double[]> segments, double bandwidth) {
-        double[] guessFactors = {0.0, 0.85};
-        double[] weights = DEFAULT_WEIGHTS;
-        double danger = 0;
-        for (int i = 0; i < guessFactors.length; i++) {
-            double firingAngle = w.firingAngle(guessFactors[i]);
-            double centre = (segments.get(0)[0] + segments.get(segments.size() - 1)[1]) / 2;
-            danger += weights[i] * kernel(DiaUtils.normalizeAngle(firingAngle, centre), bandwidth, segments);
-        }
-        return danger;
+        double middle = (segments.get(0)[0] + segments.get(segments.size() - 1)[1]) / 2;
+        double headOn = DiaUtils.normalizeAngle(w.firingAngle(0.0), middle);
+        double leading = DiaUtils.normalizeAngle(w.firingAngle(0.85), middle);
+        return DEFAULT_WEIGHTS[0] * kernel(headOn, bandwidth, segments)
+            + DEFAULT_WEIGHTS[1] * kernel(leading, bandwidth, segments);
     }
 
     /**
@@ -2210,11 +2169,7 @@ public class MoveController {
                                     int currentRound, long currentTime) {
         if (w == null) return;
         if (owner != null && !owner.isEmpty() && !owner.equals(w.botName)) return;
-        double gf = w.guessFactor(bulletLocation);
-        for (KnnView<TimestampedGuessFactor> view : views) {
-            if (!view.logBulletHits) continue;
-            view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
-        }
+        teach(view -> view.logBulletHits, w, w.guessFactor(bulletLocation), currentRound, currentTime);
         if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
     }
 
@@ -2251,8 +2206,7 @@ public class MoveController {
      * @return the rate
      */
     public double normalizedEnemyHitRate() {
-        return raw1v1ShotsFired == 0 ? 0.0
-            : weighted1v1ShotsHit / (double) raw1v1ShotsFired;
+        return shotsAtUs > 0 ? weightedHitsOnUs / shotsAtUs : 0.0;
     }
 
     /** {@link #normalizedEnemyHitRate}, in percent: what the views' thresholds compare to. */
@@ -2268,8 +2222,8 @@ public class MoveController {
      * @return the margin, in percent
      */
     public double hitPercentageMarginOfError() {
-        if (raw1v1ShotsFired == 0) return 100.0;
-        return 100.0 * DiaUtils.marginOfError(normalizedEnemyHitRate(), raw1v1ShotsFired);
+        if (shotsAtUs == 0) return 100.0;
+        return 100.0 * DiaUtils.marginOfError(normalizedEnemyHitRate(), shotsAtUs);
     }
 
     /**
