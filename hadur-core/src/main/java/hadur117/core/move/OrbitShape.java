@@ -50,6 +50,18 @@ public final class OrbitShape {
         far = px > 0 ? px : FAR;
     }
 
+    /** ORBIT-2: how far ahead the long look reaches, in px; {@link #STICK} unless set. */
+    private double stick = STICK;
+
+    /**
+     * ORBIT-2: sets how far ahead the long look reaches.
+     *
+     * @param px the reach, in px; 0 or less restores {@link #STICK}
+     */
+    public void setStick(double px) {
+        stick = px > 0 ? px : STICK;
+    }
+
     public OrbitShape(BattleField field) {
         this.width = field.width;
         this.height = field.height;
@@ -145,8 +157,8 @@ public final class OrbitShape {
     /** ORBIT-2: swings the heading the orbit's way until the point a stick ahead has room from every wall. */
     private double swing(double x, double y, double go, int direction) {
         for (int i = 0; i < 120; i++) {
-            double px = x + Math.sin(go) * STICK;
-            double py = y + Math.cos(go) * STICK;
+            double px = x + Math.sin(go) * stick;
+            double py = y + Math.cos(go) * stick;
             if (px >= STICK_ROOM && py >= STICK_ROOM && px <= width - STICK_ROOM && py <= height - STICK_ROOM) break;
             go += direction * SWING;
         }

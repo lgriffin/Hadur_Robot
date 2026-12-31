@@ -57,6 +57,22 @@ class OrbitShapeTest {
     }
 
     @Test
+    @Tag("ORBIT-2")
+    @DisplayName("a short reach lets the long look leave a heading that runs nearer a wall; 0 restores the shape's own")
+    void shortReach() {
+        Point2D.Double enemy = new Point2D.Double(640, 500);
+        RobotState me = at(640, 300, 0, 0);
+        OrbitShape own = new OrbitShape(PlanPublishTest.FIELD);
+        OrbitShape shortLook = new OrbitShape(PlanPublishTest.FIELD);
+        shortLook.setStick(10);
+        double plain = own.heading(me, -1, enemy, 0.0, false);
+        assertEquals(plain, shortLook.heading(me, -1, enemy, 0.0, true), 1e-9, "10 px ahead is clear of the wall, so no swing");
+        assertTrue(own.heading(me, -1, enemy, 0.0, true) < plain, "the shape's own 150 px reach swings");
+        shortLook.setStick(0);
+        assertEquals(own.heading(me, -1, enemy, 0.0, true), shortLook.heading(me, -1, enemy, 0.0, true), 1e-9);
+    }
+
+    @Test
     @Tag("ORBIT-3")
     @DisplayName("driven from 3,000 random states with reversals and stops, the body meets no wall and is not held in a corner")
     void noWallAndNoCorner() {

@@ -804,8 +804,22 @@ public final class PathMover {
      * @param far the range, in px; 0 for the shape's own
      */
     public void setShape(boolean on, double far) {
+        setShape(on, far, 0);
+    }
+
+    /**
+     * ORBIT-2: as {@link #setShape(boolean, double)}, with the reach of the shape's long look ahead for walls.
+     *
+     * @param on whether the shape is used
+     * @param far the range, in px; 0 for the shape's own
+     * @param stick the reach of the long look, in px; 0 for the shape's own
+     */
+    public void setShape(boolean on, double far, double stick) {
         shape = on ? new OrbitShape(field) : null;
-        if (shape != null) shape.setFar(far);
+        if (shape != null) {
+            shape.setFar(far);
+            shape.setStick(stick);
+        }
     }
 
     /**
