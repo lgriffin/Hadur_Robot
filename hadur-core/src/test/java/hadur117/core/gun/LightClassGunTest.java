@@ -235,7 +235,7 @@ class LightClassGunTest {
 
     /** A view that returns the neighbours it was given, in order, whatever the wave. */
     private static KnnView<TimestampedFiringAngle> viewOf(List<TimestampedFiringAngle> samples) {
-        return new KnnView<TimestampedFiringAngle>(new GunFormula(1)) {
+        return new KnnView<TimestampedFiringAngle>("fixed", new GunFormula(1)) {
             @Override
             public int effectiveSize() {
                 return samples.size();

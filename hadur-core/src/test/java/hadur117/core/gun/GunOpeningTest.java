@@ -109,8 +109,8 @@ class GunOpeningTest {
     /** Six seeded samples at {@code seeded}, four live ones at {@code live}; every neighbour in play. */
     static double aimWith(Wave w, double[] point, Point2D.Double seeded, Point2D.Double live,
                           SeedWeight weight) {
-        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>(new GunFormula(1))
-            .setK(100).setKDivisor(1);
+        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>("view", new GunFormula(1))
+            .closest(100, 1);
         for (int i = 0; i < 6; i++) {
             view.logSeed(point, new TimestampedFiringAngle(-1, i, 0, seeded, weight), weight);
         }
@@ -130,8 +130,8 @@ class GunOpeningTest {
         Point2D.Double live = new Point2D.Double(0, -3);
         for (double weight : new double[] {0.5, 0.0}) {
             SeedWeight sw = new SeedWeight(weight);
-            KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>(new GunFormula(1))
-                .setK(100).setKDivisor(1);
+            KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>("view", new GunFormula(1))
+                .closest(100, 1);
             view.logSeed(point, new TimestampedFiringAngle(-1, 0, 0, seeded, sw), sw);
             view.logDataPoint(point, new TimestampedFiringAngle(0, 0, 0, live));
             double aim = new MainGun(FIELD).aim(w, view, ME, 30);
@@ -161,8 +161,8 @@ class GunOpeningTest {
     @Tag("RES-4")
     @DisplayName("a view counts its faded seeds out of its effective size, evicted ones first")
     void effectiveSize() {
-        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>(new GunFormula(1))
-            .setK(100).setKDivisor(1).setMaxDataPoints(5);
+        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>("view", new GunFormula(1))
+            .closest(100, 1).remember(5);
         double[] point = new GunFormula(1).dataPointFromWave(wave(), true);
         SeedWeight sw = new SeedWeight(0.5);
         Point2D.Double d = new Point2D.Double(0, 0);
@@ -178,8 +178,8 @@ class GunOpeningTest {
 
     /** Where the main gun aims with one live sample at {@code displacement}. */
     static double aimAt(Wave w, double[] point, Point2D.Double displacement) {
-        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>(new GunFormula(1))
-            .setK(100).setKDivisor(1);
+        KnnView<TimestampedFiringAngle> view = new KnnView<TimestampedFiringAngle>("view", new GunFormula(1))
+            .closest(100, 1);
         view.logDataPoint(point, new TimestampedFiringAngle(0, 0, 0, displacement));
         view.logDataPoint(point, new TimestampedFiringAngle(0, 1, 0, displacement));
         return new MainGun(FIELD).aim(w, view, ME, 30);

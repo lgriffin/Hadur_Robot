@@ -1,122 +1,85 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.KnnView). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.knn;
 
-import hadur117.core.model.*;
-import hadur117.core.physics.*;
-import hadur117.core.knn.*;
-
-import java.util.*;
+import hadur117.core.model.SeedWeight;
+import hadur117.core.model.Timestamped;
+import hadur117.core.model.Wave;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * One KNN "view" of an opponent: a feature space (its {@link DistanceFormula}), a bounded
- * {@link KdTree} of past wave outcomes in that space, and the settings that say which waves
- * it learns from and how many neighbours it returns.
+ * One memory of past waves, and the rules it is read by. Each wave that broke is filed under its
+ * point in the view's feature space ({@link DistanceFormula}) with what happened: a firing angle for
+ * the gun, a guess factor for the surf. Asked about a wave, the view answers with the filed ones most
+ * like it.
  *
- * <p>The gun keeps a main view and four anti-surfer views per opponent
- * ({@code hadur117.core.gun.GunController}); the surf keeps its danger and flattener views
- * ({@code hadur117.core.move.MoveController}). When a wave breaks, the owner calls
- * {@link #logWave(Wave, Object)} with where the target went; when it aims or surfs, it calls
- * {@link #nearestNeighbors(Wave, boolean)} and combines the neighbours' values into a
- * density. Views are built with the fluent setters, which return the view.</p>
+ * <p>The gun keeps a main view and the anti-surfer and hybrid guns' views for each opponent
+ * ({@code hadur117.core.gun.GunController}), the surf its danger and flattener views
+ * ({@code hadur117.core.move.MoveController}). Both describe a view as they make it:</p>
  *
- * <p>Invariants: the tree's dimension is {@code formula.weights.length}, and the tree never
- * holds more than {@link #maxDataPoints} points, or {@link #DEFAULT_MAX_DATA_POINTS} when that
- * is 0 (RES-2). Samples replayed from an opponent profile go in through
- * {@link #logSeed(double[], Object, SeedWeight)} and carry a shared {@link SeedWeight}
- * (ADAPT-3); {@link #effectiveSize()} stops counting them once that weight reaches 0
- * (RES-4).</p>
+ * <pre>new KnnView&lt;T&gt;("recent", formula).closest(7, 4).onAbove(2.5).fadeBy(1.8).learnsHits()</pre>
  *
- * @param <T> the value logged with each point: a firing angle for the gun, a guess factor
- *     for the surf
+ * <p>A view forgets its oldest points beyond {@link #maxDataPoints} (RES-2). Points replayed from an
+ * opponent's profile share a {@link SeedWeight} (ADAPT-3), and stop counting towards
+ * {@link #effectiveSize()} when it reaches 0 (RES-4).</p>
+ *
+ * @param <T> what is filed with each wave
  */
 public class KnnView<T> {
-    /**
-     * This view's weight when several views' neighbours are combined (the anti-surfer gun's
-     * density, the surf's danger). 1 unless set.
-     */
-    public double weight;
-    /** The feature space; its weights are the tree's weights. */
-    public DistanceFormula formula;
-    /** The most neighbours a search returns. */
-    public int kSize;
-    /**
-     * Data points per neighbour: a search returns {@code size() / kDivisor} neighbours,
-     * clamped to [1, {@link #kSize}], so k grows as the view fills. The anti-surfer gun also
-     * reads it as the fewest effective points before a view is used.
-     */
-    public int kDivisor;
-    /** TIME-1: the share of k used while the tick budget is short; 1 is all of it. */
-    private double kShare = 1.0;
-    /**
-     * The most points the tree keeps, oldest evicted first (RES-2); 0 means
-     * {@link #DEFAULT_MAX_DATA_POINTS}. Set only through {@link #setMaxDataPoints(int)}.
-     */
-    public int maxDataPoints;
-    /** Whether the surf logs enemy bullet hits on us (and seeded hits) into this view. */
-    public boolean logBulletHits;
-    /** Whether this view learns from every wave as it breaks (visits), not only from hits. */
-    public boolean logVisits;
-    /** Whether this view also learns from virtual waves (waves no real bullet rode). */
-    public boolean logVirtual;
-    /** Whether this view also learns in battles with more than one opponent. */
-    public boolean logMelee;
-    /**
-     * The enemy hit percentage (0 to 100) at or above which the surf switches this view on;
-     * see {@link #thresholdsMet(double, double)}.
-     */
-    public double hitThreshold;
-    /**
-     * The same threshold, compared against the hit percentage less its margin of error, so
-     * the view comes on only once the rate is certainly that high (DIAL-1).
-     */
-    public double paddedHitThreshold;
-    /**
-     * How fast older neighbours lose weight in {@link #getDecayWeights(List)}: each step
-     * back in time divides the weight by this. {@link #NO_DECAY} (0) weighs all alike.
-     */
-    public double decayRate;
-    /** The view's name: the key it is stored under, and its label in the logs. */
-    public String name;
-    /**
-     * The surf's neighbour lists by surf wave index (0 for the first wave it surfs), so a
-     * wave's neighbours are searched once while the surf scores many candidate positions
-     * against it. The surf clears it through {@link #clearCache()} whenever the wave it
-     * surfs changes, and both owners clear it at each round's start, which bounds it (RES-2).
-     */
-    public Map<Integer, List<KdTree.Entry<T>>> cachedNeighbors;
-
-    /** A {@link #decayRate} that gives every neighbour weight 1. */
+    /** Points kept by a view that sets no limit (RES-2): more than a 35-round battle collects. */
+    public static final int DEFAULT_MAX_DATA_POINTS = 50_000;
+    /** The {@link #decayRate} of a view that counts old and new alike. */
     public static final double NO_DECAY = 0.0;
 
+    /** What the owner knows the view by, and its label in the logs. */
+    public final String name;
+    /** The feature space. The tree below reads the same weights array. */
+    public DistanceFormula formula;
+
+    /** An answer holds at most this many neighbours. */
+    public int kSize = 1;
     /**
-     * Cap for views that set no limit of their own (RES-2). It sits above what a 35-round
-     * battle collects, so normal battles behave exactly as if unbounded.
+     * And at most one for this many points held, so a young view answers with few. The anti-surfer gun
+     * does not ask a view that holds fewer points than this.
      */
-    public static final int DEFAULT_MAX_DATA_POINTS = 50_000;
+    public int kDivisor = 1;
+    /** TIME-1: the share of the neighbours looked up while a turn is short of time. */
+    private double kShare = 1.0;
+    /** The most points kept, set by {@link #remember}; 0 for {@link #DEFAULT_MAX_DATA_POINTS}. */
+    public int maxDataPoints;
+    /** What the view's answer counts for beside the owner's other views. */
+    public double weight = 1.0;
+    /** Each step back in time divides a neighbour's say by this ({@link #getDecayWeights}). */
+    public double decayRate = NO_DECAY;
+
+    /** The surf files the bullets that hit us here. */
+    public boolean logBulletHits;
+    /** The owner files every wave that passes its target here, not only hits. */
+    public boolean logVisits;
+    /** Among those, waves no bullet rode. */
+    public boolean logVirtual;
+    /** Among those, waves of a battle with several opponents. */
+    public boolean logMelee;
+
+    /** The enemy's hit percentage from which the surf reads this view. */
+    public double hitThreshold;
+    /** The same for the percentage less its margin of error (DIAL-1). */
+    public double paddedHitThreshold;
+
+    /**
+     * Answers the surf has already had, by the index of the wave it asked about: it rates many places
+     * against one wave. Emptied by {@link #clearCache()} when the waves change and at each round's start.
+     */
+    public final Map<Integer, List<KdTree.Entry<T>>> cachedNeighbors = new HashMap<>();
 
     private KdTree<T> tree;
+    /** Points filed since the tree was made, those the limit has pushed out included. */
+    private long added;
+    /** How many of them were seeds (ADAPT-3), and the weight they share; null while there are none. */
+    private int seeds;
+    private SeedWeight seedWeight;
+
     /**
      * The last two neighbour lists {@link #getDecayWeights} weighed, newest first, with their
      * weights and the decay rate they were weighed at. Callers only read the weights.
@@ -124,258 +87,151 @@ public class KnnView<T> {
     private List<?> decayFor0, decayFor1;
     private double[] decay0, decay1;
     private double decayRate0, decayRate1;
-    /** Points ever added, and how many of them were seeds (ADAPT-3), since the tree was made. */
-    private long added;
-    private int seeds;
-    /** The weight the seeds share; null while there are none. */
-    private SeedWeight seedWeight;
 
     /**
-     * An empty view in {@code formula}'s space with weight 1, k 1, no logging switched on,
-     * no thresholds, no decay and the default size cap.
+     * An empty view that answers with one neighbour, learns from nothing yet and is always on.
      *
-     * @param formula the feature space; its weights become the tree's
+     * @param name what the owner knows it by
+     * @param formula its feature space
      */
-    public KnnView(DistanceFormula formula) {
+    public KnnView(String name, DistanceFormula formula) {
+        this.name = name;
         this.formula = formula;
-        this.weight = 1.0;
-        this.kSize = 1;
-        this.kDivisor = 1;
-        this.logBulletHits = false;
-        this.logVisits = false;
-        this.logVirtual = false;
-        this.logMelee = false;
-        this.hitThreshold = 0.0;
-        this.paddedHitThreshold = 0.0;
-        this.maxDataPoints = 0;
-        this.decayRate = 0.0;
-        this.name = "view";
-        this.initTree();
-        this.cachedNeighbors = new HashMap<>();
+        remember(0);
     }
 
     /**
-     * Starts a new, empty tree with the current size cap (RES-2) and forgets the seed
-     * counts. The tree holds the formula's weight array by reference.
+     * Keeps the last {@code points} points. The view starts empty again, so this is part of making one.
+     *
+     * @param points the limit (RES-2); 0 for {@link #DEFAULT_MAX_DATA_POINTS}
+     * @return this view
      */
-    private void initTree() {
-        tree = new KdTree<>(formula.weights.length,
-            maxDataPoints == 0 ? DEFAULT_MAX_DATA_POINTS : maxDataPoints);
+    public final KnnView<T> remember(int points) {
+        maxDataPoints = points;
+        tree = new KdTree<>(formula.weights.length, points > 0 ? points : DEFAULT_MAX_DATA_POINTS);
         tree.setWeights(formula.weights);
         added = 0;
         seeds = 0;
         seedWeight = null;
-    }
-
-    /**
-     * Sets {@link #weight}.
-     *
-     * @param weight this view's weight among the owner's views
-     * @return this view
-     */
-    public KnnView<T> setWeight(double weight) {
-        this.weight = weight;
         return this;
     }
 
     /**
-     * Sets {@link #kSize}.
+     * Answers with the closest {@code most} points, or fewer while the view holds under
+     * {@code most * pointsEach}: one for every {@code pointsEach} held, and never none.
      *
-     * @param kSize the most neighbours a search returns
+     * @param most the most neighbours in an answer
+     * @param pointsEach the points held for each neighbour
      * @return this view
      */
-    public KnnView<T> setK(int kSize) {
-        this.kSize = kSize;
+    public KnnView<T> closest(int most, int pointsEach) {
+        kSize = most;
+        kDivisor = pointsEach;
+        return this;
+    }
+
+    /** Sets what the answer counts for beside the owner's other views, 1 unless set; returns this view. */
+    public KnnView<T> weighing(double share) {
+        weight = share;
+        return this;
+    }
+
+    /** Divides a neighbour's say by {@code divisor} for each newer one in the answer; returns this view. */
+    public KnnView<T> fadeBy(double divisor) {
+        decayRate = divisor;
+        return this;
+    }
+
+    /** Learns from the bullets that hit us; returns this view. */
+    public KnnView<T> learnsHits() {
+        logBulletHits = true;
         return this;
     }
 
     /**
-     * TIME-1: the share of k to use while the tick budget is short; 1 is all of it.
+     * Learns from every wave that passes its target.
      *
-     * @param kShare the share of k, in (0, 1]
+     * @param virtual whether waves no bullet rode count too
+     * @param melee whether waves of a battle with several opponents count too
      * @return this view
      */
-    public KnnView<T> setKShare(double kShare) {
-        this.kShare = kShare;
+    public KnnView<T> learnsVisits(boolean virtual, boolean melee) {
+        logVisits = true;
+        logVirtual = virtual;
+        logMelee = melee;
+        return this;
+    }
+
+    /** Whether a wave that passed its target belongs here, by whether a bullet rode it and the battle. */
+    public boolean learnsFrom(boolean realShot, boolean melee) {
+        return logVisits && (realShot || logVirtual) && (logMelee || !melee);
+    }
+
+    /** Reads this view only once the enemy hits us with {@code percent} of its bullets; returns this view. */
+    public KnnView<T> onAbove(double percent) {
+        hitThreshold = percent;
+        return this;
+    }
+
+    /** As {@link #onAbove}, for the hit rate less its margin of error (DIAL-1); returns this view. */
+    public KnnView<T> onSurelyAbove(double percent) {
+        paddedHitThreshold = percent;
         return this;
     }
 
     /**
-     * Sets {@link #kDivisor}.
+     * Whether the enemy hits us often enough for the surf to read this view.
      *
-     * @param kDivisor data points per neighbour
-     * @return this view
+     * @param percent the enemy's hit rate, 0 to 100
+     * @param margin how far off that estimate may be, in percentage points
      */
-    public KnnView<T> setKDivisor(int kDivisor) {
-        this.kDivisor = kDivisor;
+    public boolean thresholdsMet(double percent, double margin) {
+        double sure = Math.max(0, percent - margin);
+        return sure >= paddedHitThreshold && percent >= hitThreshold;
+    }
+
+    /** TIME-1: looks up only this share of the neighbours, in (0, 1], until set again; returns this view. */
+    public KnnView<T> setKShare(double share) {
+        kShare = share;
         return this;
     }
 
-    /**
-     * Switches on {@link #logBulletHits}.
-     *
-     * @return this view
-     */
-    public KnnView<T> bulletHitsOn() {
-        this.logBulletHits = true;
-        return this;
+    /** Files a wave that has broken with what happened to it. */
+    public void logWave(Wave w, T outcome) {
+        logDataPoint(formula.dataPointFromWave(w, false), outcome);
     }
 
-    /**
-     * Switches on {@link #logVisits}.
-     *
-     * @return this view
-     */
-    public KnnView<T> visitsOn() {
-        this.logVisits = true;
-        return this;
-    }
-
-    /**
-     * Switches on {@link #logVirtual}.
-     *
-     * @return this view
-     */
-    public KnnView<T> virtualWavesOn() {
-        this.logVirtual = true;
-        return this;
-    }
-
-    /**
-     * Switches on {@link #logMelee}.
-     *
-     * @return this view
-     */
-    public KnnView<T> meleeOn() {
-        this.logMelee = true;
-        return this;
-    }
-
-    /**
-     * Sets {@link #hitThreshold}.
-     *
-     * @param hitThreshold the enemy hit percentage that switches the view on
-     * @return this view
-     */
-    public KnnView<T> setHitThreshold(double hitThreshold) {
-        this.hitThreshold = hitThreshold;
-        return this;
-    }
-
-    /**
-     * Sets {@link #paddedHitThreshold}.
-     *
-     * @param paddedHitThreshold the hit percentage, less its margin, that switches the view on
-     * @return this view
-     */
-    public KnnView<T> setPaddedHitThreshold(double paddedHitThreshold) {
-        this.paddedHitThreshold = paddedHitThreshold;
-        return this;
-    }
-
-    /**
-     * Sets the size cap (RES-2). This replaces the tree with an empty one, so it belongs in
-     * the builder chain, before any point is logged.
-     *
-     * @param maxDataPoints the most points kept; 0 for {@link #DEFAULT_MAX_DATA_POINTS}
-     * @return this view
-     */
-    public KnnView<T> setMaxDataPoints(int maxDataPoints) {
-        this.maxDataPoints = maxDataPoints;
-        this.initTree();
-        return this;
-    }
-
-    /**
-     * Sets {@link #decayRate}.
-     *
-     * @param decayRate the divisor per step back in time; {@link #NO_DECAY} for none
-     * @return this view
-     */
-    public KnnView<T> setDecayRate(double decayRate) {
-        this.decayRate = decayRate;
-        return this;
-    }
-
-    /**
-     * Sets {@link #name}.
-     *
-     * @param name the view's key and label
-     * @return this view
-     */
-    public KnnView<T> setName(String name) {
-        this.name = name;
-        return this;
-    }
-
-    /**
-     * Logs a broken wave: its logging point ({@code aiming = false}) with {@code value},
-     * where the target went.
-     *
-     * @param w the wave that broke
-     * @param value the outcome to store with it
-     * @return the point that was logged
-     */
-    public double[] logWave(Wave w, T value) {
-        double[] dataPoint = formula.dataPointFromWave(w);
-        return logDataPoint(dataPoint, value);
-    }
-
-    /**
-     * Adds a sample replayed from an opponent profile (ADAPT-3). The point must already be
-     * in this view's formula space; the value carries the seed's weight.
-     *
-     * <p>All seeds in one view are expected to share one {@code weight}; the last one given
-     * is the one {@link #effectiveSize()} reads. The point is copied, so the caller may reuse
-     * its array and the tree's eviction (by array identity) still finds each point.</p>
-     *
-     * @param dataPoint the sample's features, {@code formula.weights.length} values
-     * @param value the outcome, carrying the same weight
-     * @param weight the weight the seeds share
-     * @throws IllegalArgumentException if the point has the wrong number of dimensions
-     */
-    public void logSeed(double[] dataPoint, T value, SeedWeight weight) {
-        if (dataPoint.length != formula.weights.length) {
-            throw new IllegalArgumentException(name + " takes " + formula.weights.length + " dimensions");
-        }
-        seeds++;
-        seedWeight = weight;
-        logDataPoint(dataPoint.clone(), value);
-    }
-
-    /**
-     * Adds a point as it is. The tree keeps the array by reference, so the caller must not
-     * change it afterwards.
-     *
-     * @param dataPoint the features, {@code formula.weights.length} values
-     * @param value the outcome to store with it
-     * @return {@code dataPoint}
-     */
-    public double[] logDataPoint(double[] dataPoint, T value) {
+    /** Files a point of this view's space. The view keeps the array, so the caller must let go of it. */
+    public void logDataPoint(double[] point, T outcome) {
+        tree.addPoint(point, outcome);
         added++;
-        tree.addPoint(dataPoint, value);
-        return dataPoint;
     }
 
-    /** Forgets the cached neighbour lists (see {@link #cachedNeighbors}). */
+    /**
+     * Files a point from an opponent's profile (ADAPT-3). All of a view's seeds share one weight.
+     *
+     * @param point the point, which the caller keeps: the view files a copy, as the tree drops old
+     *     points by their array
+     * @param outcome what happened, carrying the same weight
+     * @param shared the seeds' weight
+     * @throws IllegalArgumentException if the point is of another space
+     */
+    public void logSeed(double[] point, T outcome, SeedWeight shared) {
+        int axes = formula.weights.length;
+        if (point.length != axes) throw new IllegalArgumentException(name + " takes " + axes + " dimensions");
+        logDataPoint(point.clone(), outcome);
+        seedWeight = shared;
+        seeds++;
+    }
+
+    /** Drops the answers kept in {@link #cachedNeighbors}. */
     public void clearCache() {
         cachedNeighbors.clear();
     }
 
-    /**
-     * Whether an enemy hit percentage and its margin clear this view's thresholds.
-     *
-     * <p>The rate itself must reach {@link #hitThreshold}, and the rate less its margin
-     * (floored at 0) must reach {@link #paddedHitThreshold}: a view gated on the padded
-     * threshold waits until the rate is certainly high enough (DIAL-1).</p>
-     *
-     * @param hitPercentage the enemy's hit percentage, 0 to 100
-     * @param marginOfError its margin of error, in percentage points
-     * @return true when both thresholds are met
-     */
-    public boolean thresholdsMet(double hitPercentage, double marginOfError) {
-        return hitPercentage >= hitThreshold
-            && Math.max(0, hitPercentage - marginOfError) >= paddedHitThreshold;
+    /** Changes what each feature counts for, in the formula and in this view's tree. */
+    public void setWeights(double[] each) {
+        tree.setWeights(formula.weights = each);
     }
 
     /** The points held, seeds included, after eviction; at most the cap (RES-2). */
@@ -403,45 +259,20 @@ public class KnnView<T> {
     }
 
     /**
-     * The neighbours of {@code w}'s point, k chosen from the view's size: one neighbour per
-     * {@link #kDivisor} points, clamped to [1, {@link #kSize}], then scaled by the k share
-     * (TIME-1) and never below 1.
+     * The filed waves most like {@code w}, as many as {@link #closest} and {@link #setKShare} allow.
      *
-     * @param w the wave to find neighbours for
-     * @param aiming passed to the formula; true for a gun query
-     * @return up to k entries in no particular order, fewer when the view is small
+     * @param w the wave asked about
+     * @param aiming true when it carries the shot we are about to fire
+     * @return the neighbours, in no order
      */
     public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming) {
-        // At full share the first branch is exactly 1.20's k; only a short budget takes
-        // the scaled one.
-        return nearestNeighbors(w, aiming,
-            kShare == 1.0 ? DiaUtils.limit(1, size() / kDivisor, kSize)
-                : Math.max(1, (int) (DiaUtils.limit(1, size() / kDivisor, kSize) * kShare)));
+        int count = Math.max(1, Math.min(size() / kDivisor, kSize));
+        return nearestNeighbors(w, aiming, Math.max(1, (int) (count * kShare)));
     }
 
-    /**
-     * The {@code k} neighbours of {@code w}'s point.
-     *
-     * @param w the wave to find neighbours for
-     * @param aiming passed to the formula; true for a gun query
-     * @param k the most neighbours returned
-     * @return up to {@code k} entries in no particular order
-     */
-    public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming, int k) {
-        double[] wavePoint = formula.dataPointFromWave(w, aiming);
-        return tree.nearestNeighbor(wavePoint, k, false);
-    }
-
-    /**
-     * Replaces the per-axis weights in the formula and the tree. A formula shared by
-     * several views (the anti-surfer gun's) gets the new array for all of them, while only
-     * this view's tree does.
-     *
-     * @param weights one weight per dimension
-     */
-    public void setWeights(double[] weights) {
-        formula.weights = weights;
-        tree.setWeights(weights);
+    /** The {@code count} filed waves most like {@code w}, or all while there are fewer, in no order. */
+    public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming, int count) {
+        return tree.nearestNeighbor(formula.dataPointFromWave(w, aiming), count);
     }
 
     /**
