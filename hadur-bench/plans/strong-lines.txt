@@ -1,0 +1,1 @@
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 legrande.Grande 1.8
