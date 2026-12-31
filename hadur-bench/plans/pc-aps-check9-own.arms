@@ -1,0 +1,5 @@
+# pc-aps-check9 (BENCH-667), own-tables step: m is master (the same jar as the main step), o is master with every borrowed table swapped for ours
+# (mov.bank=1 -> 0, gun.span=1 -> 3) on the robots that use one: tools/own_tables_cfg.py writes the lines from master's source when the card starts,
+# checks each robot resolves to master's settings with only those keys changed, and build-ablation.sh cfglist builds the jar (suffix o).
+m | hadur117.Hadur 3.27.3m | bisect/aps9/hadur117.Hadur_3.27.3m.jar
+o | hadur117.Hadur 3.27.3o | bisect/hadur117.Hadur_3.27.3o.jar

@@ -28,11 +28,14 @@ two-sided a look), not the 95% the gates use, so looking every minute does not t
     fails N                       N failed battles (crash, broken jar, engine refusing a robot). halt
     dead K                        an arm with K or more battles and not one point scored in any of them:
                                   a jar that does not load or a stale/wrong build. halt
-    skips S [over W] [arms A ?B ..]  (an arm written ?B may be absent from the arms file)
+    skips S [over W] [rise X] [arms A ?B ..]  (an arm written ?B may be absent from the arms file)
                                   the last W battles (default 100) skip S or more turns a battle on
                                   average: the skipped-turn build-up of PR #331. halt. With arms, only
                                   those arms' battles count (a card whose arms include other robots'
                                   jars, which skip turns by design, watches Hadur's arms alone).
+                                  With rise X, it trips only when that average is also X times the
+                                  first W battles' (X above 1): a build-up during the step, not a host
+                                  that skips the same from its first battle (BENCH-667).
     stall M                       no battle finished for M (90s, 30m, 1h): a hung step. halt
     aa [after F%]                 the A/A arm's difference from the control outside its band at Z_STOP
                                   (multiarm.aa_check's band, 2.58 there): the bench has an arm defect,
@@ -118,6 +121,7 @@ class Rule:
             raise WatchError("empty stop rule")
         self.kind, rest = words[0], words[1:]
         self.after = 0.0
+        self.rise = 0.0
         self.arms = ()
         self.optional = set()
         if self.kind == "skips" and "arms" in rest:
@@ -130,6 +134,17 @@ class Rule:
             rest = rest[:i]
             if not self.arms:
                 raise WatchError(f"stop: {self.text}: 'arms' needs at least one arm")
+        if self.kind == "skips" and "rise" in rest:
+            i = rest.index("rise")
+            if i + 1 >= len(rest):
+                raise WatchError(f"stop: {self.text}: 'rise' needs a factor")
+            try:
+                self.rise = float(rest[i + 1])
+            except ValueError:
+                raise WatchError(f"stop: {self.text}: 'rise' needs a factor")
+            if not math.isfinite(self.rise) or self.rise <= 1.0:
+                raise WatchError(f"stop: {self.text}: 'rise' needs a factor above 1")
+            rest = rest[:i] + rest[i + 2:]
         if "after" in rest:
             i = rest.index("after")
             if i + 1 >= len(rest):
@@ -420,8 +435,13 @@ def evaluate(rule, spec, s):
             out.update(state="waiting", detail=f"{len(sk)} of {rule.window} battles to read")
             return out
         recent = st.mean(sk[-rule.window:])
-        out["detail"] = f"{recent:.1f} a battle over the last {rule.window} (first {rule.window}: {st.mean(sk[:rule.window]):.1f})"
-        if recent >= rule.limit:
+        first = st.mean(sk[:rule.window])
+        out["detail"] = f"{recent:.1f} a battle over the last {rule.window} (first {rule.window}: {first:.1f})"
+        # rise X: a build-up, not a level. A host that skips the same 50 turns a battle from the first battle to the
+        # last is playing at its own speed (check 8 stopped a sound run that way); one whose skips grow is sick.
+        if rule.rise:
+            out["detail"] += f", trips at {rule.limit:.0f}+ and {rule.rise:g}x the first"
+        if recent >= rule.limit and (not rule.rise or recent >= rule.rise * first):
             out["state"] = "TRIPPED"
     elif k == "stall":
         age = s["last_battle_age"]
