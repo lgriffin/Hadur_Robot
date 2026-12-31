@@ -39,13 +39,23 @@ def bar(copy_means, min_bar, sd_mult):
     return max(min_bar, sd_mult * sd)
 
 
-def pick(cells, arms, control, copy, seeds, min_bar, sd_mult, min_wins, cap):
+def pick(cells, arms, control, copy, seeds, min_bar, sd_mult, min_wins, cap, rank_spread=False):
     copy_means = []
     for c in cells.values():
         d = lead(c, copy, control, seeds)
         if d:
             copy_means.append(sum(d) / len(d))
     b = bar(copy_means, min_bar, sd_mult)
+    spread = {}
+    if rank_spread:
+        for robot, c in cells.items():
+            d = lead(c, copy, control, seeds)
+            if len(d) >= 2:
+                m = sum(d) / len(d)
+                spread[robot] = math.sqrt(sum((x - m) ** 2 for x in d) / (len(d) - 1))
+        ordered = sorted(spread.values())
+        floor = 0.5 * ordered[len(ordered) // 2] if ordered else 0.0
+        floor = max(floor, 1e-6)
     table, picks = {}, []
     for robot, c in cells.items():
         if not lead(c, copy, control, seeds):
@@ -62,7 +72,10 @@ def pick(cells, arms, control, copy, seeds, min_bar, sd_mult, min_wins, cap):
             mean, wins = row[best]
             if mean >= b and wins >= min_wins:
                 picks.append((mean, robot, best))
-    picks.sort(key=lambda p: (-p[0], p[1]))
+    if rank_spread:
+        picks.sort(key=lambda p: (-p[0] / max(spread.get(p[1], 0.0), floor), p[1]))
+    else:
+        picks.sort(key=lambda p: (-p[0], p[1]))
     return b, picks[:cap], table, copy_means
 
 
@@ -95,12 +108,13 @@ def main(argv=None):
     ap.add_argument("--sd-mult", type=float, default=1.0)
     ap.add_argument("--min-wins", type=int, default=2)
     ap.add_argument("--max", type=int, default=60)
+    ap.add_argument("--rank-spread", action="store_true", help="when more pass than --max, keep those with the largest lead over the spread of the copy's own per-seed lead (floored at half the median), not the largest raw lead")
     ap.add_argument("--out-prefix", required=True, help="writes <prefix>-<arm>.txt for each arm with picks")
     ap.add_argument("--out-tsv", required=True)
     a = ap.parse_args(argv)
     arms = a.arms.split(",")
     cells = read(a.arms_tsv)
-    b, picks, table, copy_means = pick(cells, arms, a.control, a.copy, a.seeds, a.min_bar, a.sd_mult, a.min_wins, a.max)
+    b, picks, table, copy_means = pick(cells, arms, a.control, a.copy, a.seeds, a.min_bar, a.sd_mult, a.min_wins, a.max, a.rank_spread)
     panel = {l.split(" | ")[0]: l for l in set_lines(a.panel)}
     missing = [r for _, r, _ in picks if r not in panel]
     if missing:

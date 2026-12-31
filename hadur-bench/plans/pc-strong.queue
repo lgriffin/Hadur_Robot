@@ -1,0 +1,48 @@
+# pc-strong (BENCH-664): per-robot lines of our own path mover on strong robots that no other card covers, each held on the cloud against master and its A/A copy on fresh seeds. One stage, 24 seeds, rows added until the card runs (one line in plans/strong-lines.txt and one row in panel-strong.txt a robot).
+# Arms (plans/pc-strong.arms): c master 3.27.3, aa its A/A copy, sl = master with the lines of plans/strong-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# The line: the path mover (mov.engine=2) with the orbit shape (mov.shape=1) held out to 560 px (mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4) and the fitted danger table (mov.bank=1); the robot's own gun, no crowd cap.
+# Panel (panel-strong.txt): legrande.Grande 1.8 (its shipped pow.cap=0.3 kept). Cloud at 512 MB, one battle at a time, pinned turn time, arms built from master eccdfe94e with the reference bank (the same table as mov.bank=1): 4 seeds 5031001-4 then 8 fresh seeds 5032001-8. On the 8 fresh seeds the line read 67.7 v 59.3 (master) and 60.4 (copy): +8.4 (95% +3.4..+13.5) v master and +7.4 (+2.2..+12.5) v the copy, ahead on 7 of 8 against each, rounds won 255 v 229 and 237 of 280, skipped turns 7.8 a battle v 4 to 5.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot into the results PR.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): the line was read at the live turn time on the cloud on 8 fresh seeds and held with the low end above zero against both controls; with the first 4 seeds it led on 11 of 12 seeds against each. Odds: good for Grande (+5 or more). Cheap card: 1 robot, 72 battles.
+# Skip read: each bench step halts at 60 skipped turns a battle over the last 24 of the line arm; the read prints each arm's skipped turns a battle on each robot beside the limit of 60 (PASS or OVER).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 1,217 battles and the panel 72 a robot (72 with Grande alone); at 1,000 to 1,500 an hour about 0.9 to 1.3 hours, plus about 5 minutes a robot added.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-strong --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-strong
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_SHAPE_FAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && CONFIG=plans/strong-lines.txt CONFIG_SUFFIX=st bash ./build-ablation.sh cfglist > ${W}/build-sl.log 2>&1 && ! grep -q "would be dropped" ${W}/build-sl.log && test -f bisect/hadur117.Hadur_${V}st.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-strong.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24450 --arms plans/livematch.arms --out ${W}-livematch --label pc-strong-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-strong-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-strong.txt --seeds 24 --seed-base 5300000 --arms plans/pc-strong.arms --out ${W}-scan --label pc-strong --shuffle-jobs
+  after: livematch
+  watch: field=1
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms sl
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-strong.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-strong-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-strong-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm sl --control c --copy aa --max-skips 60 --out ${OUT}/pc-strong-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-strong-host.md || test $? -eq 2) && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms sl --out ${OUT}/pc-strong-per-robot.md --out-tsv ${OUT}/pc-strong-per-robot.tsv
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-strong-results "Our own path mover with the fitted danger table as per-robot lines on strong robots, v master and its A/A copy" ${OUT}/pc-strong-livematch.md ${OUT}/pc-strong-hold.md ${OUT}/pc-strong-per-robot.md ${OUT}/pc-strong-per-robot.tsv ${OUT}/pc-strong-skips.txt ${OUT}/pc-strong-host.md ${OUT}/pc-strong-arms.tsv.gz
+  after: read

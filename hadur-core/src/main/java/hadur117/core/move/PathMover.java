@@ -99,6 +99,12 @@ public final class PathMover {
     public static final int DEAR_IDLE_STOP = 4;
     /** {@link #setParts}: the firing angles of a wave that have really crossed us are left out of its price. */
     public static final int LEAVE_CROSSED = 8;
+    /**
+     * {@link #setParts}, with {@link #LEAVE_CROSSED}: the slice of a passing wave's front that meets our body
+     * on the present tick counts as crossed. It meets the body where it stands now, before this tick's order
+     * moves it, so no path can change it and it is the same for every path.
+     */
+    public static final int PRESENT_SLICE = 16;
 
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
@@ -225,7 +231,8 @@ public final class PathMover {
 
     /**
      * Switches the later parts on, as a sum of {@link #PLAN_AS_ORDERS}, {@link #ENEMY_TURNS},
-     * {@link #DEAR_IDLE_STOP} and {@link #LEAVE_CROSSED}; 0, the default, is the mover as first battled.
+     * {@link #DEAR_IDLE_STOP}, {@link #LEAVE_CROSSED} and {@link #PRESENT_SLICE}; 0, the default, is the mover as
+     * first battled.
      *
      * @param bits the parts that are on
      */
@@ -647,7 +654,8 @@ public final class PathMover {
 
     /**
      * Notes which firing angles of each wave in the air have really crossed our body, from our real
-     * states on the ticks before this one, and forgets the waves that have gone.
+     * states on the ticks before this one, and with {@link #PRESENT_SLICE} on this one too, and forgets the
+     * waves that have gone.
      */
     private void noteCrossed(List<Wave> waves) {
         if (now.time <= lastTick) {
@@ -662,13 +670,17 @@ public final class PathMover {
             // The crowd makes a wave's distribution when it is first asked, and may then drop the others'
             // to make room. Asking for every wave here keeps each one the same through the whole search.
             ctrl.getDangerScore(w, new Wave.Intersection(w.absBearing, 1e-6), Math.min(i, MoveController.PASSING_SLOT));
+            boolean onUs = w.checkWavePosition(now).isBreaking();
+            boolean presentToo = (parts & PRESENT_SLICE) != 0;
+            // CROWD-17: with the present slice counted, where we stand now joins the real states first.
+            if (onUs && presentToo) underReal.computeIfAbsent(w, k -> new ArrayList<>(8)).add(now);
             List<RobotState> real = underReal.get(w);
             if (real != null) {
                 Wave.Intersection gone = w.preciseIntersection(real);
                 if (gone != null) crossed.put(w, gone);
             }
-            // This tick's slice of the front is still to come; it counts as crossed from the next tick on.
-            if (w.checkWavePosition(now).isBreaking()) underReal.computeIfAbsent(w, k -> new ArrayList<>(8)).add(now);
+            // Otherwise this tick's slice of the front is still to come; it counts as crossed from the next tick on.
+            if (onUs && !presentToo) underReal.computeIfAbsent(w, k -> new ArrayList<>(8)).add(now);
         }
     }
 

@@ -285,6 +285,34 @@ class PathMoverTest {
 
     @Test
     @Tag("CROWD-17")
+    @DisplayName("with the present slice counted, a wave is crossed from the first tick its front is on our body")
+    void presentSliceCountsAsCrossed() {
+        Wave.Intersection[] first = new Wave.Intersection[2];
+        long[] firstTick = new long[2];
+        for (int pass = 0; pass < 2; pass++) {
+            MoveController moves = PlanPublishTest.moveController();
+            moves.setCrowd(true);
+            Wave w = PlanPublishTest.firingWave(SOURCE, ME);
+            moves.addWave(w);
+            PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            mover.setParts(PathMover.LEAVE_CROSSED | (pass == 1 ? PathMover.PRESENT_SLICE : 0));
+            for (long tick = 31; tick < 80 && w.checkWavePosition(PlanPublishTest.at(ME, tick)) != Wave.WavePosition.GONE; tick++) {
+                boolean onUs = w.checkWavePosition(PlanPublishTest.at(ME, tick)).isBreaking();
+                mover.move(BotOrders.builder(), PlanPublishTest.at(ME, tick), moves, ENEMY);
+                if (pass == 1) assertEquals(onUs, mover.crossed(w) != null, "crossed exactly while the front is on us");
+                if (mover.crossed(w) != null && first[pass] == null) {
+                    first[pass] = mover.crossed(w);
+                    firstTick[pass] = tick;
+                    if (pass == 1) assertEquals(0.0, mover.mass(w, first[pass], 0), 0.0, "the present slice carries no price");
+                }
+            }
+            assertTrue(first[pass] != null, "the front was on our body");
+        }
+        assertEquals(firstTick[0] - 1, firstTick[1], "one tick sooner than without it");
+    }
+
+    @Test
+    @Tag("CROWD-17")
     @DisplayName("the crowd's running sum gives a stretch the same mass as the full read, with shadows on the wave and without")
     void windowIsTheMass() {
         MoveController moves = PlanPublishTest.moveController();

@@ -65,6 +65,16 @@ final class CrowdBank {
     }
 
     /**
+     * CROWD-26: a crowd built from the second bank ({@link CrowdBankText#REFERENCE}), every member's store held
+     * to at most {@code limit} outcomes.
+     *
+     * @param limit the most outcomes a member keeps; 0 or less leaves the bank's own caps
+     */
+    static DangerCrowd second(int limit) {
+        return build(CrowdBankText.REFERENCE, limit);
+    }
+
+    /**
      * CROWD-12: our own bank with every member's store held to at most {@code limit} outcomes (a pattern
      * member to eight times that many ticks), so that a long battle cannot make each look-up cost the turn.
      *
