@@ -1061,7 +1061,8 @@ public class GunController {
      */
     public void fireVirtualBullets(Wave w, Point2D.Double myNextLocation,
                                     long currentTime, double firedPower) {
-        if (!is1v1) return;
+        // TIME-25: the span gun aims every shot, so what these guns would have fired is never asked for.
+        if (!is1v1 || spanOn) return;
         boolean light = isLight(firedPower);
 
         Map<String, KnnView<TimestampedFiringAngle>> views = getOrCreateViews(w.botName);
@@ -1261,9 +1262,12 @@ public class GunController {
         TimestampedFiringAngle tfa = new TimestampedFiringAngle(
             w.fireRound, breakState.time, gf, dv);
 
-        for (KnnView<TimestampedFiringAngle> view : views.values()) {
-            if (shouldLog(view, w)) {
-                view.logWave(w, tfa);
+        // TIME-25: with the span gun on, no gun reads these views.
+        if (!spanOn) {
+            for (KnnView<TimestampedFiringAngle> view : views.values()) {
+                if (shouldLog(view, w)) {
+                    view.logWave(w, tfa);
+                }
             }
         }
         if (sampleSink != null && is1v1 && w.firingWave && !w.altWave) {

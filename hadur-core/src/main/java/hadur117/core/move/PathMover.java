@@ -206,6 +206,7 @@ public final class PathMover {
     private final List<Track> tracks = new ArrayList<>();
     private int taken;
     private final Track under = new Track();
+    private final Wave.HitAngles sweptAngles = new Wave.HitAngles();
     private final Point2D.Double endAt = new Point2D.Double();
 
     private Track track() {
@@ -844,8 +845,8 @@ public final class PathMover {
         }
     }
 
-    private static Wave.Intersection swept(Wave w, Track under) {
-        return w.preciseIntersection(under.x, under.y, under.time, under.n);
+    private Wave.Intersection swept(Wave w, Track under) {
+        return w.preciseIntersection(under.x, under.y, under.time, under.n, sweptAngles);
     }
 
     /**

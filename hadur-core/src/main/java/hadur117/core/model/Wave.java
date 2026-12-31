@@ -454,20 +454,23 @@ public class Wave implements Cloneable {
             out.add(new double[] {low, high, 1.0});
             return out;
         }
-        java.util.TreeSet<Double> cuts = new java.util.TreeSet<>();
-        cuts.add(low);
-        cuts.add(high);
+        double[] cuts = new double[2 + 2 * (shadows.size() + possibleShadows.size())];
+        int n = 0;
+        cuts[n++] = low;
+        cuts[n++] = high;
         for (List<double[]> list : List.of(shadows, possibleShadows)) {
             for (double[] shadow : list) {
                 double from = DiaUtils.normalizeAngle(shadow[0], intersection.angle);
                 double to = from + (shadow[1] - shadow[0]);
-                if (from > low && from < high) cuts.add(from);
-                if (to > low && to < high) cuts.add(to);
+                if (from > low && from < high) cuts[n++] = from;
+                if (to > low && to < high) cuts[n++] = to;
             }
         }
-        Double previous = null;
-        for (double cut : cuts) {
-            if (previous != null && cut > previous) {
+        java.util.Arrays.sort(cuts, 0, n);
+        double previous = cuts[0];
+        for (int i = 1; i < n; i++) {
+            double cut = cuts[i];
+            if (cut > previous) {
                 double mid = (previous + cut) / 2;
                 double stopped = ((contains(shadows, mid, intersection.angle) ? 1 : 0)
                     + (contains(possibleShadows, mid, intersection.angle) ? 1 : 0)) / 2.0;
@@ -1099,10 +1102,11 @@ public class Wave implements Cloneable {
      * @param y its other coordinate
      * @param time the ticks
      * @param n how many states there are
+     * @param aimAngles what to gather the angles in; cleared first
      */
-    public Intersection preciseIntersection(double[] x, double[] y, long[] time, int n) {
+    public Intersection preciseIntersection(double[] x, double[] y, long[] time, int n, HitAngles aimAngles) {
         if (n == 0) return null;
-        HitAngles aimAngles = new HitAngles();
+        aimAngles.clear();
         for (int i = 0; i < n; i++) cross(aimAngles, x[i], y[i], time[i]);
         return aimAngles.span();
     }
@@ -1146,6 +1150,12 @@ public class Wave implements Cloneable {
         private double minY;
         private double maxX;
         private double maxY;
+
+        /** Forgets what was gathered; returns itself. */
+        public HitAngles clear() {
+            any = false;
+            return this;
+        }
 
         /** Takes over what another has gathered, to go on from there. */
         public void from(HitAngles o) {

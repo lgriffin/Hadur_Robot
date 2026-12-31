@@ -68,6 +68,7 @@ public final class BoxTree {
     private int[] stack = new int[64];
     private double[] stackFar = new double[64];
     private final float[] rough = new float[LEAF];
+    private long[] likely = new long[4 * LEAF];
     private final float[] cutting = new float[LEAF];
     private final int[] cutOrder = new int[LEAF];
     /** The point being put in, and one being moved, as floats. */
@@ -205,9 +206,10 @@ public final class BoxTree {
      */
     public int nearest(double[] query, int want, int[] found, double[] gaps) {
         if (root == NONE || want < 1) return 0;
+        // The search runs on the floats' sums alone: near[0..held) holds every point that may still be in the
+        // answer, its sum above its slot in one number, so that numbers in order are points in order.
         int held = 0;
-        // found[0..held) is a heap with the last of them in the answer's order on top.
-        double limit = Double.POSITIVE_INFINITY;
+        int full = want + Math.max(8, want >> 2);
         double bar = Double.POSITIVE_INFINITY;
         int depth = 0;
         stack[depth] = root;
@@ -246,62 +248,88 @@ public final class BoxTree {
             int[] in = slots[bucket[node] >> PAGE_BITS];
             int first = first(bucket[node]);
             roughly(query, page, at(bucket[node]));
+            if (held + LEAF > likely.length) likely = Arrays.copyOf(likely, Math.max(2 * likely.length, held + LEAF));
+            long[] to = likely;
+            float[] sums = rough;
             for (int i = 0, n = count[node]; i < n; i++) {
-                if (rough[i] > bar) continue;
-                int slot = in[first + i];
-                double sum = sum(query, slot);
-                if (sum > limit) continue;
-                if (held < want) {
-                    int k = held++;
-                    while (k > 0) {
-                        int up = (k - 1) >> 1;
-                        if (!after(sum, slot, gaps[up], found[up])) break;
-                        gaps[k] = gaps[up];
-                        found[k] = found[up];
-                        k = up;
-                    }
-                    gaps[k] = sum;
-                    found[k] = slot;
-                    if (held < want) continue;
-                } else {
-                    if (!after(gaps[0], found[0], sum, slot)) continue;
-                    gaps[0] = sum;
-                    found[0] = slot;
-                    sink(found, gaps, 0, held);
+                if (sums[i] <= bar) to[held++] = (long) Float.floatToRawIntBits(sums[i]) << 32 | in[first + i];
+            }
+            if (held >= full || (held >= want && bar == Double.POSITIVE_INFINITY)) {
+                bar = Math.min(bar, bar(most(Float.intBitsToFloat((int) (select(to, held, want - 1) >>> 32)))));
+                int kept = 0;
+                for (int i = 0; i < held; i++) {
+                    if (Float.intBitsToFloat((int) (to[i] >>> 32)) <= bar) to[kept++] = to[i];
                 }
-                limit = gaps[0];
-                bar = bar(limit);
+                held = kept;
+                // Many points as near as each other can all stay: wait for as many again before the next look.
+                full = Math.max(full, held + Math.max(8, want >> 2));
             }
         }
-        for (int end = held - 1; end > 0; end--) {
-            double gap = gaps[0];
-            int slot = found[0];
-            gaps[0] = gaps[end];
-            found[0] = found[end];
-            gaps[end] = gap;
-            found[end] = slot;
-            sink(found, gaps, 0, end);
+        // Then the sums from the coordinates as given, for the few that are left. They come nearly in order.
+        long[] left = likely;
+        Arrays.sort(left, 0, held);
+        int answers = 0;
+        double limit = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < held; i++) {
+            if (answers == want && Float.intBitsToFloat((int) (left[i] >>> 32)) > bar(limit)) break;
+            int slot = (int) left[i];
+            double sum = sum(query, slot);
+            int k = answers;
+            if (answers == want) {
+                if (!after(gaps[want - 1], found[want - 1], sum, slot)) continue;
+                k--;
+            } else {
+                answers++;
+            }
+            while (k > 0 && after(gaps[k - 1], found[k - 1], sum, slot)) {
+                gaps[k] = gaps[k - 1];
+                found[k] = found[k - 1];
+                k--;
+            }
+            gaps[k] = sum;
+            found[k] = slot;
+            if (answers == want) limit = gaps[want - 1];
         }
         if (!cityBlock) {
-            for (int i = 0; i < held; i++) gaps[i] = Math.sqrt(gaps[i]);
+            for (int i = 0; i < answers; i++) gaps[i] = Math.sqrt(gaps[i]);
         }
-        return held;
+        return answers;
     }
 
-    private static void sink(int[] slots, double[] gaps, int i, int n) {
-        double gap = gaps[i];
-        int slot = slots[i];
-        while (true) {
-            int child = 2 * i + 1;
-            if (child >= n) break;
-            if (child + 1 < n && after(gaps[child + 1], slots[child + 1], gaps[child], slots[child])) child++;
-            if (!after(gaps[child], slots[child], gap, slot)) break;
-            gaps[i] = gaps[child];
-            slots[i] = slots[child];
-            i = child;
+    /** The most a sum over the coordinates as given can be (squared, by the straight line) when the one over their floats is {@code rough}. */
+    private double most(double rough) {
+        double off = 2 * FLOAT_OFF * greatest;
+        if (cityBlock) return (rough + dims * off) * (1 + 2 * dims * FLOAT_OFF);
+        double far = Math.sqrt(rough) * (1 + (dims + 2) * FLOAT_OFF) + Math.sqrt(dims) * off;
+        return far * far * (1 + FLOAT_OFF);
+    }
+
+    /** The number that would be at {@code k} were the first {@code n} in order; moves them about so that none before it is greater. */
+    private static long select(long[] of, int n, int k) {
+        int from = 0;
+        int to = n - 1;
+        while (from < to) {
+            int middle = (from + to) >>> 1;
+            long a = of[from];
+            long b = of[middle];
+            long c = of[to];
+            long pivot = a < b ? (b < c ? b : Math.max(a, c)) : (a < c ? a : Math.max(b, c));
+            int i = from;
+            int j = to;
+            while (i <= j) {
+                while (of[i] < pivot) i++;
+                while (of[j] > pivot) j--;
+                if (i <= j) {
+                    long swap = of[i];
+                    of[i++] = of[j];
+                    of[j--] = swap;
+                }
+            }
+            if (k <= j) to = j;
+            else if (k >= i) from = i;
+            else return of[k];
         }
-        gaps[i] = gap;
-        slots[i] = slot;
+        return of[k];
     }
 
     /** Whether the first point comes after the second in an answer. */
