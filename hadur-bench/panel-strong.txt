@@ -8,3 +8,4 @@ fnh.mega.DumDum 1.7 | strong | fnh.mega.DumDum_1.7.jar
 EFD.AdvancedEFD 0.4.5a | strong | EFD.AdvancedEFD_0.4.5a.jar
 frst.Incognito 1.1 | strong | frst.Incognito_1.1.jar
 abc.Shadow 3.83c | strong | abc.Shadow_3.83c.jar
+hope.mad.HadMatter .varBullSF | strong | hope.mad.HadMatter_.varBullSF.jar
