@@ -226,6 +226,39 @@ Counted in tokens over all of the 1v1 core and the robot (308,279), what traces 
 where it is described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1:
 credit the author and publish your source under the same licence); the parts that came from others stay under their own licences.
 
+Guns and movements we own, as of this section (robot counts are from the per-robot tables on master, with
+the credit shown). "All" means every opponent; "named" means only the robots listed.
+
+| Gun | What it does | Whose | Used against |
+|---|---|---|---|
+| Main gun | aims from the nearest recorded situations (nearest-neighbour vote) | ours, with Diamond code in the shared classes | all |
+| Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, with Diamond code | all, fires when it rates best |
+| Hybrid gun | long-memory aim in the anti-surfer space | ours, with Diamond code | all, fires when its gate opens |
+| Sampled gun | aim for light bullets | ours | all, for light bullets |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop's design; 15 lines use BeepBoop's fitted numbers, the rest our own | named (about 270 robots) |
+| Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
+| Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
+| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | named (25 robots) |
+
+| Movement | What it does | Whose | Used against |
+|---|---|---|---|
+| Wave surf | dodges incoming bullet waves, three options per wave | ours, with some Diamond statements (credited) | all that are not on the path mover |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop's design; 47 lines use BeepBoop's fitted table | named (about 275 robots) |
+| Near drive | handles a charger inside 120 px | ours | named (13 robots) |
+| Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
+| Contact break and slide | leaves contact when touching | ours | all, only in contact |
+| Mirror drive | breaks a robot that copies our moves | ours | all but 3 robots |
+| Stop and go | stops against guns that learn our position | ours | named (33 robots) |
+| Shot dodge planner | steps out of a simple aimed shot | ours | named (20 robots) |
+| Ghost drive | wall-bump drive | ours | named (1 robot) |
+| Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
+| Crossing shield | second aim and shot planner for the shield | ours, adapted from another robot's zlib-licensed shield module, notice kept | named (56 robots) |
+
+That is 8 guns and 11 movements, 19 in all. 11 are ours alone, 4 are ours with Diamond code in the classes they
+use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop's design (span gun, path mover),
+and 2 are not ours as written: TripHammer is a port and the crossing shield an adaptation, both credited with their
+notices kept. A learned recall gun and a path-tree mover that were off and unused have been removed.
+
 Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
 compared, because their own jars publish it. Compiled code (instruction runs of 60, against our core) was compared for
 822, 391 of them also by source. Together that is 1,030 robots; 181 are too small to hold such a run or were not
