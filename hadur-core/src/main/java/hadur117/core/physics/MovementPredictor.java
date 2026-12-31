@@ -116,42 +116,46 @@ public class MovementPredictor {
      * TIME-14: one tick of {@link #predict} on {@code {x, y, heading, velocity, distance, turn}}, in place.
      */
     private void tick(double[] s, double maxVelocity, boolean ignoreWalls) {
-        double velocity = s[3];
-        double distance = s[4];
-        double turn = s[5];
-        double nextHeading = s[2];
-        // Turn first, limited by the rate at this tick's starting speed: 10 deg/tick
-        // standing, 4 at full speed.
-        double maxTurnRate = Math.abs(Rules.getTurnRateRadians(velocity));
-        if (Math.abs(turn) < maxTurnRate) {
-            nextHeading += turn;
-            turn = 0;
-        } else {
-            double turnAmount = maxTurnRate * Math.signum(turn);
-            nextHeading += turnAmount;
-            turn -= turnAmount;
-        }
-
-        // Then accelerate or brake, and move along the new heading.
-        double nextVelocity = getNewVelocity(velocity, distance, maxVelocity);
-        distance -= nextVelocity;
-        double nx = s[0] + Math.sin(nextHeading) * nextVelocity;
-        double ny = s[1] + Math.cos(nextHeading) * nextVelocity;
-
-        if (!ignoreWalls && !rect.contains(nx, ny)) {
-            Point2D.Double nextLocation = new Point2D.Double(nx, ny);
-            adjustForWalls(nextLocation, nextHeading);
-            nx = nextLocation.x;
-            ny = nextLocation.y;
+        double headingNow = swingHeading(s);
+        double speed = getNewVelocity(s[3], s[4], maxVelocity);
+        s[4] -= speed;
+        double x = s[0] + Math.sin(headingNow) * speed;
+        double y = s[1] + Math.cos(headingNow) * speed;
+        if (!ignoreWalls && !rect.contains(x, y)) {
+            Point2D.Double clamped = pushedBack(x, y, headingNow);
+            x = clamped.x;
+            y = clamped.y;
             // PHYS-1: the engine stops a robot that meets a wall dead.
-            nextVelocity = 0;
+            speed = 0;
         }
-        s[0] = nx;
-        s[1] = ny;
-        s[2] = nextHeading;
-        s[3] = nextVelocity;
-        s[4] = distance;
-        s[5] = turn;
+        s[0] = x;
+        s[1] = y;
+        s[2] = headingNow;
+        s[3] = speed;
+    }
+
+    /**
+     * The turn phase of a tick: the heading after turning toward the target by no more than the rate this
+     * tick's starting speed allows (10 deg/tick standing, 4 at full speed). The turn still owed goes back
+     * into slot 5 of {@code s}.
+     */
+    private static double swingHeading(double[] s) {
+        double rate = Math.abs(Rules.getTurnRateRadians(s[3]));
+        double owed = s[5];
+        double swing = Math.abs(owed) < rate ? owed : rate * Math.signum(owed);
+        s[5] = Math.abs(owed) < rate ? 0 : owed - swing;
+        return s[2] + swing;
+    }
+
+    /**
+     * Back-as-front steering for one tick: slots 4 and 5 of {@code s} get the turn and the nominal 1000 px
+     * (negative when reversing) that drive the robot toward {@code goAngle} the short way round.
+     */
+    private static void steerToward(double[] s, double goAngle) {
+        double bearing = Angles.normalRelativeAngle(goAngle - s[2]);
+        boolean reverse = Math.abs(bearing) > HALF_PI;
+        s[4] = reverse ? -1000 : 1000;
+        s[5] = reverse ? bearing - Math.signum(bearing) * Math.PI : bearing;
     }
 
     /**
@@ -165,16 +169,7 @@ public class MovementPredictor {
      * @param ignoreWallHits true to let the robot drive through walls
      */
     public void nextLocation(double[] s, double maxVelocity, double goAngle, boolean ignoreWallHits) {
-        double futureTurn = Angles.normalRelativeAngle(goAngle - s[2]);
-        double futureDistance;
-        if (Math.abs(futureTurn) > HALF_PI) {
-            futureTurn -= Math.signum(futureTurn) * Math.PI;
-            futureDistance = -1000;
-        } else {
-            futureDistance = 1000;
-        }
-        s[4] = futureDistance;
-        s[5] = futureTurn;
+        steerToward(s, goAngle);
         tick(s, maxVelocity, ignoreWallHits);
     }
 
@@ -195,27 +190,33 @@ public class MovementPredictor {
      * @param location the predicted location, modified in place
      * @param heading the heading the robot moved along, in radians
      */
-    private void adjustForWalls(Point2D.Double location, double heading) {
-        double xOut = Math.min(0, rect.getMaxX() - location.x);
-        double yOut = Math.min(0, rect.getMaxY() - location.y);
-        if (xOut == 0) xOut = Math.max(0, rect.getMinX() - location.x);
-        if (yOut == 0) yOut = Math.max(0, rect.getMinY() - location.y);
-
-        double xOffset = xOut;
-        double yOffset = yOut;
-
+    private Point2D.Double pushedBack(double x, double y, double heading) {
+        double overX = overshoot(x, rect.getMinX(), rect.getMaxX());
+        double overY = overshoot(y, rect.getMinY(), rect.getMaxY());
+        double moveX = overX;
+        double moveY = overY;
         double h = heading;
-        while (h < 0) h += Math.PI * 2;
-
-        if (h % QUARTER_PI != 0) {
-            double tanH = Math.tan(h);
-            if (Math.abs(xOut) > 0) yOffset = xOut / tanH;
-            if (Math.abs(yOut) > 0) xOffset = yOut * tanH;
-            if (Math.abs(yOut) > Math.abs(yOffset)) yOffset = yOut;
-            if (Math.abs(xOut) > Math.abs(xOffset)) xOffset = xOut;
+        while (h < 0) {
+            h += Math.PI * 2;
         }
-        location.x += xOffset;
-        location.y += yOffset;
+        if (h % QUARTER_PI != 0) {
+            double slope = Math.tan(h);
+            if (Math.abs(overX) > 0) {
+                moveY = overX / slope;
+            }
+            if (Math.abs(overY) > 0) {
+                moveX = overY * slope;
+            }
+            moveY = Math.abs(overY) > Math.abs(moveY) ? overY : moveY;
+            moveX = Math.abs(overX) > Math.abs(moveX) ? overX : moveX;
+        }
+        return new Point2D.Double(x + moveX, y + moveY);
+    }
+
+    /** How far {@code pos} is outside [{@code lo}, {@code hi}], signed toward the way back in; 0 inside. */
+    private static double overshoot(double pos, double lo, double hi) {
+        double past = Math.min(0, hi - pos);
+        return past == 0 ? Math.max(0, lo - pos) : past;
     }
 
     /**
@@ -314,15 +315,14 @@ public class MovementPredictor {
      */
     public RobotState nextLocation(RobotState robotState, double maxVelocity,
                                     double goAngle, boolean ignoreWallHits) {
-        double futureTurn = Angles.normalRelativeAngle(goAngle - robotState.heading);
-        double futureDistance;
-        if (Math.abs(futureTurn) > HALF_PI) {
-            futureTurn -= Math.signum(futureTurn) * Math.PI;
-            futureDistance = -1000;
-        } else {
-            futureDistance = 1000;
-        }
-        return predict(robotState, futureDistance, futureTurn, maxVelocity, 1, ignoreWallHits);
+        double[] s = {robotState.location.x, robotState.location.y, robotState.heading, robotState.velocity, 0, 0};
+        nextLocation(s, maxVelocity, goAngle, ignoreWallHits);
+        return RobotState.newBuilder()
+            .setLocation(new Point2D.Double(s[0], s[1]))
+            .setHeading(s[2])
+            .setVelocity(s[3])
+            .setTime(robotState.time + 1)
+            .build();
     }
 
     /**
@@ -409,29 +409,13 @@ public class MovementPredictor {
     MaxEscapeTarget straightPreciseEscapeAngle(int predictDirection, double absBearing,
             Point2D.Double sourceLocation, long fireTime, double bulletSpeed,
             RobotState startState, double attackAngle) {
-        // TIME-14: stepped in place (no wall stick: the heading is
-        // the same every tick).
         double[] st = {startState.location.x, startState.location.y, startState.heading, startState.velocity, 0, 0};
-        long time = startState.time;
         double goAngle = Angles.normalRelativeAngle(absBearing + predictDirection * (HALF_PI + attackAngle));
-        boolean hitWall = false;
-        boolean wavePassed = false;
-        do {
-            nextLocation(st, 8.0, goAngle, true);
-            time++;
-            if (!rect.contains(st[0], st[1])) {
-                hitWall = true;
-            } else if (wavePassed(sourceLocation, fireTime, bulletSpeed, st[0], st[1], time)) {
-                wavePassed = true;
-            }
-        } while (!hitWall && !wavePassed);
-
-        Point2D.Double meaLocation = battleField.translateToField(new Point2D.Double(st[0], st[1]));
-        // The escape angle is the bearing's change seen from the source, signed so that
-        // moving in predictDirection is positive.
-        double escapeAngle = predictDirection * Angles.normalRelativeAngle(
-            DiaUtils.absoluteBearing(sourceLocation, meaLocation) - absBearing);
-        return new MaxEscapeTarget(escapeAngle, meaLocation, time, hitWall);
+        Drive drive = driveUntilWavePasses(st, startState.time, goAngle, true, 0,
+            predictDirection, sourceLocation, fireTime, bulletSpeed);
+        Point2D.Double end = battleField.translateToField(new Point2D.Double(st[0], st[1]));
+        double swing = Angles.normalRelativeAngle(DiaUtils.absoluteBearing(sourceLocation, end) - absBearing);
+        return new MaxEscapeTarget(predictDirection * swing, end, drive.time, drive.hitWall);
     }
 
     /**
@@ -465,41 +449,64 @@ public class MovementPredictor {
         double goAngle = absBearing + predictDirection * (HALF_PI + attackAngle);
         goAngle = battleField.wallSmoothing(startState.location, goAngle, predictDirection, wallStick);
 
-        // TIME-14: each pass is stepped in place, the point the wall smoothing reads reused.
         double[] st = new double[6];
-        Point2D.Double at = new Point2D.Double();
-        for (int x = 0; x < iterations; x++) {
+        for (int pass = 0; pass < iterations; pass++) {
             st[0] = startState.location.x;
             st[1] = startState.location.y;
             st[2] = startState.heading;
             st[3] = startState.velocity;
-            long time = startState.time;
-            boolean wavePassed = false;
-            do {
-                nextLocation(st, 8.0, goAngle, true);
-                time++;
-                if (wavePassed(sourceLocation, fireTime, bulletSpeed, st[0], st[1], time)) {
-                    wavePassed = true;
-                } else {
-                    // Keep sliding along the wall: smooth the current heading from the new spot.
-                    at.x = st[0];
-                    at.y = st[1];
-                    goAngle = battleField.wallSmoothing(at, goAngle, predictDirection, wallStick);
-                }
-            } while (!wavePassed);
-
-            Point2D.Double loc = battleField.translateToField(new Point2D.Double(st[0], st[1]));
-            double thisAngle = predictDirection * Angles.normalRelativeAngle(
-                DiaUtils.absoluteBearing(sourceLocation, loc) - absBearing);
-            if (thisAngle > best.angle) {
-                best = new MaxEscapeTarget(thisAngle, loc, time, false);
+            Drive drive = driveUntilWavePasses(st, startState.time, goAngle, false, wallStick,
+                predictDirection, sourceLocation, fireTime, bulletSpeed);
+            goAngle = drive.goAngle;
+            Point2D.Double end = battleField.translateToField(new Point2D.Double(st[0], st[1]));
+            double swing = predictDirection * Angles.normalRelativeAngle(
+                DiaUtils.absoluteBearing(sourceLocation, end) - absBearing);
+            if (swing > best.angle) {
+                best = new MaxEscapeTarget(swing, end, drive.time, false);
             }
-            if (x + 1 < iterations) {
-                // Next pass: set off straight for where this one ended.
-                goAngle = DiaUtils.absoluteBearing(startState.location, loc);
+            if (pass + 1 < iterations) {
+                goAngle = DiaUtils.absoluteBearing(startState.location, end);
             }
         }
         return best;
+    }
+
+    /** Where a run of {@link #driveUntilWavePasses} ended: the tick, whether it left the field, the last course. */
+    private static final class Drive {
+        long time;
+        boolean hitWall;
+        double goAngle;
+    }
+
+    /**
+     * Drives {@code st} flat out along {@code goAngle} (8 px/tick cap, walls ignored by the engine step) until
+     * the wave has passed it. With {@code stopAtWall} the run also ends the tick the robot leaves the
+     * field, and the course never changes; otherwise {@code wallStick} above zero re-bends the course round
+     * the walls after every tick. Both escape searches are this routine with a different course rule.
+     * {@code st} is stepped in place (TIME-14).
+     */
+    private Drive driveUntilWavePasses(double[] st, long startTime, double goAngle, boolean stopAtWall,
+            double wallStick, int side, Point2D.Double origin, long launchTick, double shotSpeed) {
+        Drive drive = new Drive();
+        drive.time = startTime;
+        drive.goAngle = goAngle;
+        Point2D.Double probe = new Point2D.Double();
+        while (true) {
+            nextLocation(st, 8.0, drive.goAngle, true);
+            drive.time++;
+            if (stopAtWall && !rect.contains(st[0], st[1])) {
+                drive.hitWall = true;
+                return drive;
+            }
+            if (wavePassed(origin, launchTick, shotSpeed, st[0], st[1], drive.time)) {
+                return drive;
+            }
+            if (!stopAtWall) {
+                probe.x = st[0];
+                probe.y = st[1];
+                drive.goAngle = battleField.wallSmoothing(probe, drive.goAngle, side, wallStick);
+            }
+        }
     }
 
     /**
