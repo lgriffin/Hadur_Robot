@@ -14,6 +14,7 @@ public final class StoreConfig {
     Norm norm = Norm.SQUARED;
     int payload;
     FaultMode faultMode = FaultMode.COUNT;
+    MissingPolicy missing = MissingPolicy.REJECT;
 
     /**
      * @param dims     number of axes, at least 1
@@ -46,6 +47,11 @@ public final class StoreConfig {
         return this;
     }
 
+    public StoreConfig missing(MissingPolicy m) {
+        this.missing = m;
+        return this;
+    }
+
     public StoreConfig faultMode(FaultMode m) {
         this.faultMode = m;
         return this;
@@ -63,7 +69,7 @@ public final class StoreConfig {
     public long bytes() {
         long unit = precision == Precision.FLOAT ? 4 : 8;
         long perSlot = unit * dims + unit /* accumulator */ + 8 /* sequence */ + 8 /* stamp */ + 8 /* penalty */
-                + 8L * payload;
+                + 8L * payload + (missing == MissingPolicy.SKIP_AXIS ? 1 : 0);
         return perSlot * capacity;
     }
 }
