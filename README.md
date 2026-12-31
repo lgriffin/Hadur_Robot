@@ -180,6 +180,60 @@ The span gun (GUN-63, on for the robots listed with `gun.span=1` or `gun.span=3`
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
 and aims at their deepest overlap. With `gun.span=1` its settings are his fitted numbers, used with credit; with `gun.span=3` they are fitted on our own battles. No BeepBoop code is copied.
 
+### How much is borrowed, measured
+
+We compared our source with the published source of BeepBoop 2.0 by token fingerprinting, run on our own machines
+(nothing uploaded). Comments, imports and whitespace are ignored; identifiers, numbers and strings are kept, so a
+match is the same statements written the same way. A match counts only inside a run of 30 or more identical tokens,
+about four to six statements. The Robocode API and the shared public KdTree are left out, and so are data tables,
+which are counted on their own. Two versions of ours were compared:
+
+| Ours | Our code inside a matching run | BeepBoop's code inside a matching run |
+|---|---|---|
+| 3.27.3 as released (before the removal of BeepBoop's code, 2026-12-30) | 12.0% | 88.4% |
+| Current master | 0.00% (no run of 30 tokens) | 0.00% |
+
+The released build scoring 88% of BeepBoop is the check that the measure finds copying. For scale, two versions of
+one robot score 84% and 55% on it, and a robot against its author's earlier robot scores 4% to 5%. Of the 598 other
+rumble robots whose own jars publish their source, 551 share no run of 30 tokens with current master. The 563 robots
+whose jars carry no source are covered only by the compiled-code read under Limits. Against runs of 15 tokens, 0.16% of master matches BeepBoop, in
+two-line geometry expressions and field lists; the two matches found when identifiers are blanked (a clamp and the
+line-and-circle formula) are common idiom.
+
+What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1` (23 lines) and the fitted aim
+numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
+
+The closest other robot is Diamond 1.8.22 by Voidious, under the zlib licence. About 0.8% of our code matches it in
+runs of 30 tokens or more, and 1.7% in runs of 15; both are a floor, since design carried over in our own words is not
+measured. It is one whole class (`MaxEscapeTarget`, a value holder), five short whole methods and parts of
+about 22 more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel core on Diamond's
+architecture. Each of those files now names Diamond and Voidious, keeps the zlib notice and says it is altered. What they do, as
+they stand: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`); predicting a robot's
+movement and its maximum escape angle (`MovementPredictor`, `MaxEscapeTarget`); robot state, field walls and
+geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `TimestampedFiringAngle`); the nearest-neighbour
+views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the `*Formula`
+classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`). `SurfMover` and
+`MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves out, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The danger crowd, the path mover, the span gun
+and the per-opponent lines are not in this list.
+
+Every other robot whose source we compared shares at most 0.06% with current master, and all but one share 0.014% or less.
+The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
+for this game end up with; it is common practice, not intent.
+
+Counted in tokens over all of the 1v1 core and the robot (308,279), what traces to others is Diamond's matching code at
+1.7%, the whole of the adapted `KdTree` at 1.2% and BeepBoop's two fitted tables at 0.1% (0.3% counted in lines), about
+3% together. The other 97% is our own work. Ideas we took from other robots and wrote ourselves count as ours, and each is credited
+where it is described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1:
+credit the author and publish your source under the same licence); the parts that came from others stay under their own licences.
+
+Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
+compared, because their own jars publish it. Compiled code (instruction runs of 60, against our core) was compared for
+822, 391 of them also by source. Together that is 1,030 robots; 181 are too small to hold such a run or were not
+available, and are not covered, and 2 are no longer on the archive. Of the 822 compiled, 789 share nothing and the highest, Diamond, is 0.9%; the next
+matches are enum boilerplate that every Java compiler writes and a public KdTree. A rewrite that restates another
+robot's logic in new statements would not show up in either read. A token-run measure finds copied and renamed
+code; it does not find code written afresh from a reading of another robot's.
+
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
 and the fitted aim joins that team's shot profiles.
@@ -507,4 +561,5 @@ package for the MeleeRumble. The 1.x feature files are kept in
 Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE). You are welcome
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
-original credit and its original licence terms; see [LICENSE](LICENSE).
+original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
+Diamond 1.8.22 (Voidious) or its `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.
