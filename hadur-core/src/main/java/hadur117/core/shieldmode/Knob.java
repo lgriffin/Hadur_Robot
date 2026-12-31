@@ -238,6 +238,8 @@ public enum Knob {
     MOV_RAM_RULE("mov.ram-rule", 0, 5, true),
     /** RAM-40: 1 never uses the rammer escape against this robot, so the surf fights on in contact (off when not set). */
     MOV_RAM_FIGHT("mov.ram-fight", 0, 1, true),
+    /** Bench read: 1 plays the rammer escape (and the near drive) in every round of a confirmed rammer, not only in the rounds the ram trial picks it for (off when unset). */
+    MOV_RAM_PIN("mov.ram-pin", 0, 1, true),
     /** RAM-41: inside this many px of a charger the rammer escape hands over to the near drive, which needs the danger crowd ({@code mov.engine}); off when not set. */
     MOV_RAM_NEAR("mov.ram-near", 60, 400, false),
     /** RAM-35: the rammer escape prices a path by the learned density where each shot in flight crosses it: px of closest approach lost per unit of density over flat (0 when not set: off). */

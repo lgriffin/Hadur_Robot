@@ -242,6 +242,8 @@ public final class DuelController {
     private final EscapeTrial escapeTrial = new EscapeTrial();
     /** RAM-3: whether the rammer was confirmed when this round started, so it plays an arm. */
     private boolean trialRound;
+    /** Bench read: {@code mov.ram-pin=1} plays the rammer escape in every round of a confirmed rammer, the ram trial left out. */
+    private boolean ramPin;
     /** RAM-3: the arm this round plays, chosen at its start. */
     private EscapeTrial.Arm trialArm = EscapeTrial.Arm.FIGHT;
     /** RAM-40: never use the rammer escape (a per-robot line). */
@@ -595,7 +597,7 @@ public final class DuelController {
         if (enemyGunHeat != null) enemyGunHeat.newRound();
         // RAM-3: a confirmed rammer's round plays one arm from its start.
         trialRound = rammer.confirmed();
-        trialArm = trialRound ? escapeTrial.choose() : EscapeTrial.Arm.FIGHT;
+        trialArm = trialRound ? (ramPin ? EscapeTrial.Arm.ESCAPE : escapeTrial.choose()) : EscapeTrial.Arm.FIGHT;
         lastOurEnergy = Double.NaN;
         if (trialRound) {
             emitPolicy(round, 0, "ram-trial", escapeTrial.mean(EscapeTrial.Arm.FIGHT),
@@ -2291,7 +2293,7 @@ public final class DuelController {
         if (ramKnown && !rammer.confirmed()) {
             rammer.known();
             trialRound = true;
-            trialArm = escapeTrial.choose();
+            trialArm = ramPin ? EscapeTrial.Arm.ESCAPE : escapeTrial.choose();
             emitPolicy(round, time, "ram-trial", escapeTrial.mean(EscapeTrial.Arm.FIGHT),
                 escapeTrial.mean(EscapeTrial.Arm.ESCAPE), trialArm.name().toLowerCase(Locale.ROOT));
         }
@@ -2730,6 +2732,7 @@ public final class DuelController {
         if (c.has(Knob.MOV_RAM_NOREV)) ramEscape.setNoReverse(c.get(Knob.MOV_RAM_NOREV, 0.0));
         // RAM-40: the rammer escape is never used where a line sets mov.ram-fight=1.
         ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
+        ramPin = c.on(Knob.MOV_RAM_PIN, false);
         // RAM-41: the near drive, off unless a line sets its range.
         ramNear = c.get(Knob.MOV_RAM_NEAR, 0);
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
