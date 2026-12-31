@@ -91,4 +91,28 @@ class NeighbourMemoryTest {
         assertTrue(NeighbourMemories.create(Engine.HADAK, 9, 50_000) instanceof HadakMemory);
         assertTrue(NeighbourMemories.create(Engine.TREE, 9, 10) instanceof TreeMemory);
     }
+
+    @Test
+    @Tag("KNN-1")
+    void aNegativeWeightGivesTheTreesDistances() {
+        NeighbourMemory<Integer> tree = NeighbourMemories.create(Engine.TREE, 2, 50);
+        NeighbourMemory<Integer> hadak = NeighbourMemories.create(Engine.HADAK, 2, 50);
+        double[] w = {-2.0, 0.5};
+        tree.setWeights(w);
+        hadak.setWeights(w);
+        Random rnd = new Random(7);
+        for (int i = 0; i < 40; i++) {
+            double[] p = {rnd.nextDouble(), rnd.nextDouble()};
+            tree.add(p.clone(), i);
+            hadak.add(p.clone(), i);
+        }
+        double[] q = {0.3, 0.6};
+        List<KdTree.Entry<Integer>> a = new java.util.ArrayList<>(tree.nearest(q, 5));
+        a.sort((x, y) -> Double.compare(x.distance, y.distance));
+        List<KdTree.Entry<Integer>> b = hadak.nearest(q, 5);
+        assertEquals(a.size(), b.size());
+        for (int j = 0; j < a.size(); j++) {
+            assertEquals(a.get(j).distance, b.get(j).distance, 1e-12);
+        }
+    }
 }

@@ -108,8 +108,10 @@ public class GunController {
     /** One opponent at the battle's start. Fixed for the battle. */
     private final boolean is1v1;
 
-    /** Per opponent name: the main view, then the four anti-surfer views, by view name. */
+    /** Which neighbour engine new views are made with (the knn.engine setting). */
     private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
+
+    /** Per opponent name: the main view, then the four anti-surfer views, by view name. */
     private final Map<String, Map<String, KnnView<TimestampedFiringAngle>>> enemyViews =
         new HashMap<>();
     /**
