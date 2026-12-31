@@ -1,0 +1,46 @@
+# pc-older-surf (BENCH-670): robots that master still plays on the older surf (no path mover), whose line with the path mover and the wall rule (mov.search=1) led master and its A/A copy on fresh cloud seeds, read on the PC at the live turn time before any is switched. One stage, 24 seeds; rows are added until the card runs (one line in plans/older-surf-lines.txt and one in panel-older-surf.txt a robot). DRAFT: the robot list is not final.
+# Arms (plans/pc-older-surf.arms): c master 3.27.3, aa its A/A copy, os = master with the lines of plans/older-surf-lines.txt, each merged key by key over the robot's master line (build-ablation.sh cfglist), so a robot keeps its own gun and any other setting it holds. The line is mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 on every robot; no gun.span. The path mover without mov.search=1 was level on the cloud, so it has no arm here. tools/older_surf.py check stops prep unless each panel robot is, on master, without mov.engine=2 and without mov.search, and resolves to its master settings plus the line.
+# Robots (first 11 of the cloud tests, 4 seeds 6200002-5, each ahead of master and its copy; more join as they lead both): AdvancedEFD 0.4.5a, Garm 0.9u, ScruchiPu 1.0, Seraphim 2.4.0, Pris 0.92, CHCl3 1.4.2, Wavelet 1.5, Foilist 1.3.1, WaveSurferPG 1.06, Dookious 1.573c, Mirage 0.9.5. Nene 1.1.0 lost on all four seeds and is left out. A robot pc-wall-rule plays is left out too: none of these is on that panel.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): the line led master and its copy on 4 cloud seeds on each of these robots, the path mover with the wall rule being the one that held on strong robots on the cloud (JKHydra, Shadow). The doubt is four seeds, a lead picked as the best of a larger set (winner's curse), and the PC's turn time.
+# Hold rule: a robot holds when the 95% low end of its share lead is above zero against master AND against the A/A copy on the 24 seeds, with skips under 60 a battle and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py). Damage taken is printed beside it (per_robot.py) and does not decide. tools/older_surf.py pooled prints the share lead pooled over the robots; it is for information and banks nothing.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the os arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5430000, outside the cloud tests' 6200002-5 and the other PC cards. A rerun needs a new work directory and new seeds.
+# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms, about 15 minutes) and 72 battles a robot on the panel (792 with these eleven, about an hour at 980 an hour).
+#
+# Order: run after pc-holders and pc-wall-rule, and only when Leigh starts it; prep builds every arm from master as it stands then.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-older-surf --fresh
+#
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-older-surf
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_SHAPE_FAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && python3 tools/older_surf.py check panel-older-surf.txt plans/older-surf-lines.txt && CONFIG=plans/older-surf-lines.txt CONFIG_SUFFIX=os bash ./build-ablation.sh cfglist > ${W}/build-os.log 2>&1 && ! grep -q "would be dropped" ${W}/build-os.log && test -f bisect/hadur117.Hadur_${V}os.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-older-surf.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24490 --arms plans/livematch.arms --out ${W}-livematch --label pc-older-surf-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-older-surf-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-older-surf.txt --seeds 24 --seed-base 5430000 --arms plans/pc-older-surf.arms --out ${W}-scan --label pc-older-surf --shuffle-jobs
+  after: livematch
+  watch: field=11
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms os
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-older-surf.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-older-surf-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-older-surf-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm os --control c --copy aa --max-skips 60 --out ${OUT}/pc-older-surf-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-older-surf-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-older-surf-hold.md ${OUT}/pc-older-surf-host.md && python3 tools/older_surf.py pooled ${W}-scan/arms.tsv --out ${OUT}/pc-older-surf-pooled.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms os --out ${OUT}/pc-older-surf-per-robot.md --out-tsv ${OUT}/pc-older-surf-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-older-surf-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-older-surf-results "Per-robot lines that held on the cloud, read on the PC v master and its A/A copy" ${OUT}/pc-older-surf-livematch.md ${OUT}/pc-older-surf-hold.md ${OUT}/pc-older-surf-per-robot.md ${OUT}/pc-older-surf-per-robot.tsv ${OUT}/pc-older-surf-skips.txt ${OUT}/pc-older-surf-host.md ${OUT}/pc-older-surf-pooled.md ${OUT}/pc-older-surf-arms.tsv.gz
+  after: read
