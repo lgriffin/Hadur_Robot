@@ -9,7 +9,8 @@ nothing of `pc-dodge-wide` had been. The script is `hadur-bench/tools/dodge_read
 
 - Stage 1 picks the robot and the better of the two guns. Because it does the picking, it counts for nothing here.
 - Stage 2 plays the picked gun on 24 fresh seeds. The line is banked when the 95% low end is above zero against
-  master and against its copy, with at most 60 skipped turns a battle and no faults.
+  master and against its copy, with at most 60 skipped turns a battle and no faults. (Each card's queue stops before its results are written if a battle logged a fault, so the script does
+  not look again.) The queue also asks for 22 of the 24 battles of each arm.
 - The best-of-two pick needs no other correction, since the second gun is never tested on the fresh seeds. By luck
   alone at most 2.5% of the replayed robots would hold.
 
@@ -17,22 +18,22 @@ nothing of `pc-dodge-wide` had been. The script is `hadur-bench/tools/dodge_read
 
 - A robot's own line always wins over a group's line.
 - The robots on the `pc-pair` line keep it, unless the new line's stage-2 gain beats the pair's stage-2 gain with
-  the 95% low end of the difference above zero. The two gains come from separate runs, so both errors count.
+  the 95% low end of the difference above zero (Welch, since the two gains come from separate runs).
   This works because the card's master was built (before 08:26 UTC) ahead of the pair lines' merge (08:30 UTC), so
   its control plays those robots without the pair.
-- Any other robot with a line was played with the new settings laid over its own. If it holds, those settings are
-  added to its line.
+- Any other robot with a line was played with the new settings laid over its own, and its control plays its own
+  line. If it holds, those settings are added to its line.
 
 ## 3. A whole group
 
 The groups are `clear-losers` and `dodge-wide`. `clear-losers` is read from stage 1 of `pc-dodge`, arm `pg`, where
 every robot plays and nobody is picked. `dodge-wide` is read from its card's one stage.
 
-Only members that would really get the group's line are averaged, so robots with a line of their own are left out. A
-group goes on by default when all of these are true:
+Only members that would really get the group's line are averaged, so robots with a line of their own are left out,
+including those that earn one under part 1. A group goes on by default when all of these are true:
 
 1. the mean gain has its 95% low end, over robots, above zero against master and, separately, against the copy;
-2. the copy is level with master, inside its 1% band;
+2. the copy is level with master over the card's whole panel, inside the 1% band the card itself uses;
 3. no battle logged a fault.
 
 A member is kept out of a group that goes on when it clearly loses (95% high end below zero against both), when its

@@ -25,6 +25,8 @@ PAIRINGS = 1217
 MAX_SKIPS = 60.0
 KEEP_OUT = {"stelo.FretNano", "tornyil.bottomup.BottomUp", "dam.MogBot", "cb.mega.RandomBot"}
 PRIOR_DF = 4
+BASE_APS = 94.75
+BATTLE_SD = 4.0  # the --battle-sd both cards give multiarm.py for the copy check
 
 
 def bare(name):
@@ -102,10 +104,14 @@ def shrink(pri, *reads):
     return num / den, 1 / den, p / den
 
 
-def total(cells, pri):
-    """Sum of shrunk gains and its standard error; cells are shrink() results that share one panel mean."""
-    s = sum(c[0] for c in cells)
-    return s, math.sqrt(sum(c[1] for c in cells) + sum(c[2] for c in cells) ** 2 * pri[2])
+def total(parts):
+    """Sum of gains and its standard error. A part is (gain, variance, {panel prior: weight}); parts that lean on the
+    same panel mean move together, so their weights are added before that mean's own error counts."""
+    lean = defaultdict(float)
+    for _, _, w in parts:
+        for pri, k in w.items():
+            lean[pri] += k
+    return sum(p[0] for p in parts), math.sqrt(sum(p[1] for p in parts) + sum(k * k * pri[2] for pri, k in lean.items()))
 
 
 def own_lines(path):
@@ -146,10 +152,29 @@ def loses(arms, arm):
     return len(c) > 1 and len(x) > 1 and interval(c)[2] < 0 and interval(x)[2] < 0
 
 
-def beats_pair(dodge, pair):
-    """The new line's stage-2 gain less the pair's, two separate runs: mean and 95% low end."""
-    m = dodge[0] - pair[0]
-    return m, m - 2.01 * math.sqrt(dodge[1] + pair[1])
+def beats_pair(new, pair):
+    """The new line's stage-2 leads less the pair's, two separate runs: mean and Welch's 95% low end."""
+    a, b = st.variance(new) / len(new), st.variance(pair) / len(pair)
+    m = sum(new) / len(new) - sum(pair) / len(pair)
+    if a + b <= 0:
+        return m, m
+    df = (a + b) ** 2 / (a * a / (len(new) - 1) + b * b / (len(pair) - 1))
+    return m, m - tcrit(max(1, int(df)), "0.95") * math.sqrt(a + b)
+
+
+def copy_level(table):
+    """The card's own copy check over its whole panel: (copy less master, 1% band), as multiarm.py --require-aa."""
+    d = [leads(a, "aa", "c") for a in table.values()]
+    d = [v for v in d if v]
+    seeds = sum(len(v) for v in d) / len(d)
+    return sum(sum(v) / len(v) for v in d) / len(d), 2.58 * BATTLE_SD * math.sqrt(2 / seeds) / math.sqrt(len(d))
+
+
+def check(table, arm, least, what):
+    """Stops unless every robot has at least `least` seeds with master, copy and the arm all finished."""
+    short = ["%s %d" % (r, len(leads(a, arm, None))) for r, a in sorted(table.items()) if len(leads(a, arm, None)) < least]
+    if short or not table:
+        sys.exit("dodge_read: %s, arm %s: under %d full seeds on %s" % (what, arm, least, "; ".join(short) or "every robot"))
 
 
 def read_group(table, arm, members, own, est2=None):
@@ -162,8 +187,8 @@ def read_group(table, arm, members, own, est2=None):
         return None
     mean = lambda base: interval([sum(v) / len(v) for v in (leads(table[r], arm, base) for r in line) if v])
     vc, vx, vb = mean("c"), mean("aa"), mean(None)
-    aa = interval([sum(v) / len(v) for v in (leads(table[r], "aa", "c") for r in line) if v])
-    level = abs(aa[0]) <= 2.58 * aa[3]
+    aa = copy_level(table)
+    level = abs(aa[0]) <= aa[1]
     out, stay = [], {}
     for r in line:
         cell = shrink(pri, est[r], (est2 or {}).get(r))
@@ -192,7 +217,8 @@ def fmt(i):
 
 
 def aps(s, se):
-    return "%+.3f (%+.3f to %+.3f)" % (s / PAIRINGS, (s - 1.96 * se) / PAIRINGS, (s + 1.96 * se) / PAIRINGS)
+    d, e = s / PAIRINGS, 1.96 * se / PAIRINGS
+    return "%+.3f (%+.3f to %+.3f) | %.2f" % (d, d - e, d + e, BASE_APS + d)
 
 
 def main(argv=None):
@@ -209,6 +235,9 @@ def main(argv=None):
     p.add_argument("--pair-arm", default="pr")
     p.add_argument("--configs", default="../hadur-robot/src/main/java/hadur117/ShieldTableData.java")
     p.add_argument("--groups", default="../hadur-robot/src/main/java/hadur117/ShieldGroupData.java")
+    p.add_argument("--least1", type=int, default=2, help="fewest full seeds a robot needs in stage 1 (of 4)")
+    p.add_argument("--least2", type=int, default=18, help="the same for stage 2; the queue asks 22 of 24 of each arm")
+    p.add_argument("--least-wide", type=int, default=5, help="the same for the wide card; the queue asks 7 of 8 of each arm")
     p.add_argument("--out")
     a = p.parse_args(argv)
     own = own_lines(a.configs)
@@ -216,7 +245,9 @@ def main(argv=None):
     o = ["# Reading of the new mover's PC cards", "", "Rule: docs/bench/reading-pc-dodge.md. Shares in points; APS = points / %d." % PAIRINGS, ""]
     pair = {}
     if a.pair_stage1 and a.pair_stage2:
-        got, _ = two_stage(load(a.pair_stage1), load(a.pair_stage2), a.pair_arm)
+        p2 = load(a.pair_stage2)
+        check(p2, a.pair_arm, a.least2, "pair stage 2")
+        got, ppri = two_stage(load(a.pair_stage1), p2, a.pair_arm)
         pair = {r: v for r, v in got.items() if v[0][3]}
         s = sum(v[1][0] for v in pair.values())
         low = sum(min(v[0][0][0], v[0][1][0]) for v in pair.values())
@@ -229,58 +260,60 @@ def main(argv=None):
         tested = 0
         o += ["## Per-robot lines", "", "| robot | arm | v master | v copy | skips | shrunk gain | verdict |", "|---|---|---:|---:|---:|---:|---|"]
         for arm, path in sorted(arms.items()):
-            res, pri = two_stage(s1, load(path), arm)
+            check(s1, arm, a.least1, "stage 1")
+            s2 = load(path)
+            check(s2, arm, a.least2, "stage 2")
+            res, pri = two_stage(s1, s2, arm)
             second[arm] = {r: v[2] for r, v in res.items()}
             tested += len(res)
             for r, ((vc, vx, sk, ok), cell, e2) in sorted(res.items(), key=lambda t: -t[1][1][0]):
                 gain, word = cell[0], "HOLD" if ok else "no"
+                part = (cell[0], cell[1], {pri: cell[2]})
                 if ok and is_pair(own.get(bare(r))):
                     if r not in pair:
                         ok, word = False, "keeps the pair (its card not given)"
                     else:
-                        d, low = beats_pair(e2, pair[r][2])
+                        d, low = beats_pair(leads(s2[r], arm, None), leads(p2[r], a.pair_arm, None))
                         ok = low > 0
-                        gain -= pair[r][1][0]
+                        pc = pair[r][1]
+                        gain -= pc[0]
+                        part = (gain, cell[1] + pc[1], {pri: cell[2], ppri: -pc[2]})
                         word = "%s the pair, by %+.2f (low %+.2f)" % ("HOLD, beats" if ok else "keeps", d, low)
                 if ok:
-                    held[r] = (arm, gain, cell[1] + (pair[r][1][1] if is_pair(own.get(bare(r))) else 0.0))
+                    held[r] = part
                 o.append("| %s | %s | %+.2f (low %+.2f) | %+.2f (low %+.2f) | %.0f | %+.2f | %s |"
                          % (r, arm, vc[0], vc[1], vx[0], vx[1], sk, gain, word))
-        s, se = sum(h[1] for h in held.values()), math.sqrt(sum(h[2] for h in held.values()))
         o += ["", "%d of %d robots get a line (at most %.1f expected by luck)." % (len(held), tested, 0.025 * tested), ""]
-        options.append(("per-robot lines only", len(held), s, se))
+        options.append(("per-robot lines only", list(held.values())))
     fates = []
     for path, arm, name in ((a.stage1, a.group_arm, a.group), (a.wide, a.wide_arm, a.wide_group)):
         if not path:
             continue
         if name not in groups:
             sys.exit("dodge_read: no group %s in %s" % (name, a.groups))
-        g = read_group(load(path), arm, groups[name], own, second.get(arm))
+        table = load(path)
+        check(table, arm, a.least1 if path == a.stage1 else a.least_wide, name)
+        g = read_group(table, arm, groups[name], set(own) | {bare(r) for r in held}, second.get(arm))
         o += ["## Group %s" % name, ""]
         if g is None:
             o += ["No read: under two members with battles.", ""]
             continue
         o += ["**%s.** %d members with no line of their own were played." % ("GOES ON" if g["on"] else "STAYS OFF", g["n"]), "",
               "- v master %s; v copy %s; v their mean %s" % (fmt(g["vc"]), fmt(g["vx"]), fmt(g["vb"])),
-              "- copy v master %s: %s" % (fmt(g["aa"]), "level" if g["level"] else "OUT OF BAND, no read"),
+              "- copy v master over the whole panel %+.2f, band %.2f: %s" % (*g["aa"], "level" if g["level"] else "OUT OF BAND, no read"),
               "- true gains across the panel: mean %+.2f, spread %.2f" % (g["prior"][0], math.sqrt(g["prior"][1])),
               "- left out: %s" % ("; ".join("%s (%s)" % x for x in g["out"]) or "none"),
               "- members never played on the card, counted at the panel mean: %d" % len(g["unseen"]), ""]
-        cells = [c for r, c in g["stay"].items() if r not in held]
-        n = len(cells) + len(g["unseen"])
-        cells += [(g["prior"][0], g["prior"][1], 1.0)] * len(g["unseen"])
-        s, se = total(cells, g["prior"])
-        options.append(("group %s, beside those lines%s" % (name, "" if g["on"] else " (rule says off)"), n, s, se))
+        parts = [(c[0], c[1], {g["prior"]: c[2]}) for c in g["stay"].values()]
+        parts += [(g["prior"][0], g["prior"][1], {g["prior"]: 1.0})] * len(g["unseen"])
+        options.append(("the lines and group %s%s" % (name, "" if g["on"] else " (rule says off)"), list(held.values()) + parts))
         if g["on"]:
-            fates.append((n, s, se))
-    o += ["## APS of each option", "", "| option | robots | points | APS (95%) |", "|---|---:|---:|---:|"]
-    for name, n, s, se in options:
-        o.append("| %s | %d | %+.1f | %s |" % (name, n, s, aps(s, se)))
-    if a.stage1 or fates:
-        base = [(x[1], x[2], x[3]) for x in options if x[0] == "per-robot lines only"]
-        rows = base + fates
-        s, se, n = sum(r[1] for r in rows), math.sqrt(sum(r[2] ** 2 for r in rows)), sum(r[0] for r in rows)
-        o.append("| **everything the rule switches on** | %d | %+.1f | %s |" % (n, s, aps(s, se)))
+            fates += parts
+    options.append(("**everything the rule switches on**", list(held.values()) + fates))
+    o += ["## APS of each option", "", "| option | robots | points | APS gained (95%) | on 94.75 |", "|---|---:|---:|---:|---:|"]
+    for name, parts in options:
+        s, se = total(parts)
+        o.append("| %s | %d | %+.1f | %s |" % (name, len(parts), s, aps(s, se)))
     text = "\n".join(o) + "\n"
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:

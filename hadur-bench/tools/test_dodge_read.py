@@ -50,7 +50,7 @@ class DodgeReadTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
         self.gains = {"a.R%02d 1.0" % i: 1.0 + (i % 5) for i in range(12)}
-        self.gains.update({"b.Loser 1.0": -8.0, "b.Slow 1.0": 3.0, "b.Pair 1.0": 5.0, "b.Own 1.0": 5.0, "stelo.FretNano 1.0": 5.0})
+        self.gains.update({"b.Loser 1.0": -4.0, "b.Slow 1.0": 3.0, "b.Pair 1.0": 5.0, "b.Own 1.0": 5.0, "stelo.FretNano 1.0": 5.0})
         self.p = lambda n: os.path.join(self.dir, n)
         self.s1 = write(self.p("s1"), {r: {"c": 0, "aa": 0, "pd": g, "pg": g} for r, g in self.gains.items()}, 4)
         self.groups = java(self.p("G.java"), sorted(self.gains) + ["z.Unseen 1.0"])
@@ -93,7 +93,9 @@ class DodgeReadTest(unittest.TestCase):
     def test_a_robot_with_its_own_line_is_counted_once(self):
         got = run("--stage1", self.s1, "--stage2", "pd=" + self.stage2({"a.R04 1.0": 5.0, "a.R05 1.0": 0.0}), *self.base)
         self.assertIn("1 of 2 robots get a line", got)
-        self.assertIn("| group clear-losers, beside those lines | 12 |", got)
+        self.assertIn("| per-robot lines only | 1 |", got)
+        self.assertIn("| the lines and group clear-losers | 13 |", got)
+        self.assertIn("13 members with no line of their own were played", got)
         self.assertIn("| **everything the rule switches on** | 13 |", got)
 
     def test_shrinking_pulls_a_noisy_reading_to_the_panel(self):
@@ -101,8 +103,24 @@ class DodgeReadTest(unittest.TestCase):
         self.assertEqual(1.0, d.shrink((1.0, 0.0, 0.0), (9.0, 1.0))[0])
 
     def test_two_runs_need_a_clear_difference(self):
-        self.assertLess(d.beats_pair((4.0, 0.5), (3.0, 0.5))[1], 0)
-        self.assertGreater(d.beats_pair((7.0, 0.5), (3.0, 0.5))[1], 0)
+        a, b = [3.0, 5.0, 4.0, 6.0], [2.0, 4.0, 3.0, 5.0]
+        self.assertLess(d.beats_pair(a, b)[1], 0)
+        self.assertGreater(d.beats_pair([x + 6 for x in a], b)[1], 0)
+        wide = [-12.0, 20.0, 1.0, 7.0]  # one noisy run of four seeds: about 3 degrees of freedom, not 46
+        self.assertLess(d.beats_pair([x + 9 for x in wide], [0.0, 0.1] * 12)[1], -7)
+
+    def test_a_screen_file_cannot_pass_as_the_replay(self):
+        with self.assertRaises(SystemExit) as e:
+            run("--stage1", self.s1, "--stage2", "pd=" + self.s1, *self.base)
+        self.assertIn("stage 2, arm pd: under 18 full seeds", str(e.exception))
+
+    def test_lines_that_share_a_panel_mean_move_together(self):
+        pri = (1.0, 1.0, 0.25)
+        self.assertAlmostEqual(3.0, d.total([(1.0, 0.0, {pri: 1.0})] * 6)[1])
+        self.assertAlmostEqual(0.0, d.total([(1.0, 0.0, {pri: 1.0}), (1.0, 0.0, {pri: -1.0})])[1])
+
+    def test_no_gain_is_the_base(self):
+        self.assertTrue(d.aps(0.0, 0.0).endswith("| 94.75"))
 
 
 if __name__ == "__main__":
