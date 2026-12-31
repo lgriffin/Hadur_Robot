@@ -12,3 +12,4 @@ paulk.PaulV3 1.7 | strong-unresolved | paulk.PaulV3_1.7.jar
 damij.mega.Boque aaah | strong-unresolved | damij.mega.Boque_aaah.jar
 non.mega.NoName 0.0 | strong-unresolved | non.mega.NoName_0.0.jar
 bvh.fry.Freya 0.82 | strong-unresolved | bvh.fry.Freya_0.82.jar
+rsalesc.mega.Knight 0.6.28 | strong | rsalesc.mega.Knight_0.6.28.jar

@@ -7,9 +7,9 @@ mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 EFD.Advanc
 mov.engine=1,mov.bank=1 frst.Incognito 1.1
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 abc.Shadow 3.83c
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 hope.mad.HadMatter .varBullSF
-mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1 fnh.mega.DumDum 1.9
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,mov.crowd-copy=4 darkcanuck.Gaff 1.50
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 paulk.PaulV3 1.7
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 damij.mega.Boque aaah
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 non.mega.NoName 0.0
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 bvh.fry.Freya 0.82
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 rsalesc.mega.Knight 0.6.28
