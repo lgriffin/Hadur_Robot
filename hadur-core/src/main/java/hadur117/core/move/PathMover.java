@@ -106,6 +106,9 @@ public final class PathMover {
      */
     public static final int PRESENT_SLICE = 16;
 
+    /** {@link #setSearch}: how a leg is steered: the orbit shape's wall rule looks a step on (ORBIT-4). */
+    public static final int SEARCH_STEER = 1;
+
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
     private static final double LONG_LOOK_RATE = 0.03;
@@ -157,6 +160,8 @@ public final class PathMover {
     private final Wave[] keptWaves = new Wave[2];
     /** The later parts that are on, as a sum: see {@link #setParts}. */
     private int parts;
+    /** The search parts that are on, as a sum: see {@link #setSearch}. */
+    private int search;
     /** The enemy's heading on the tick before, for its turn rate, and that tick. */
     private double enemyHeadingBefore;
     private long enemySeen = -2;
@@ -253,6 +258,22 @@ public final class PathMover {
      */
     public void setParts(int bits) {
         this.parts = bits;
+    }
+
+    /**
+     * CROWD-32: switches the search parts on, as a sum of the {@code SEARCH_} numbers; 0, the
+     * default, is the mover as shipped.
+     *
+     * @param bits the parts that are on
+     */
+    public void setSearch(int bits) {
+        this.search = bits;
+        if (shape != null) shape.setEarly(searches(SEARCH_STEER));
+    }
+
+    /** Whether the search part {@code part} is on. */
+    boolean searches(int part) {
+        return (search & part) != 0;
     }
 
     /** Sets where the draws start, so that a run can be repeated. */
@@ -806,7 +827,10 @@ public final class PathMover {
      */
     public void setShape(boolean on, double far) {
         shape = on ? new OrbitShape(field) : null;
-        if (shape != null) shape.setFar(far);
+        if (shape != null) {
+            shape.setFar(far);
+            shape.setEarly(searches(SEARCH_STEER));
+        }
     }
 
     /**
