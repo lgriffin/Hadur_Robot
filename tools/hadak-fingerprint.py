@@ -17,6 +17,7 @@ rule is for.
 """
 import argparse
 import bisect
+import html
 import os
 import re
 import sys
@@ -73,15 +74,24 @@ def java_files(roots):
             continue
         for d, _, names in os.walk(root):
             for n in sorted(names):
-                if n.endswith('.java'):
+                if n.endswith('.java') or n.endswith('.html'):
                     yield os.path.join(d, n)
+
+
+def code_of_page(page):
+    """The text of the <pre> blocks of a fetched wiki page: where its source code sits."""
+    blocks = re.findall(r'<pre[^>]*>(.*?)</pre>', page, re.S | re.I)
+    return '\n'.join(html.unescape(re.sub(r'<[^>]+>', '', b)) for b in blocks)
 
 
 def load(roots, blanked):
     files = []
     for path in java_files(roots):
         with open(path, encoding='utf-8', errors='replace') as f:
-            toks = tokens_of(f.read())
+            text = f.read()
+        if path.endswith('.html'):
+            text = code_of_page(text)
+        toks = tokens_of(text)
         seq = [blank(t, k) if blanked else t for t, _, k in toks]
         files.append((path, seq, [line for _, line, _ in toks]))
     return files

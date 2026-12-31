@@ -58,6 +58,32 @@ class StoreTest {
     }
 
     @Test
+    @Tag("STORE-2")
+    void aRemovedSamplesSlotIsFilledBeforeAnyLiveSampleIsEvicted() {
+        Store s = store(1, 3);
+        s.add(new double[] {0});
+        s.add(new double[] {1});
+        s.add(new double[] {2});
+        assertTrue(s.remove(1));
+        assertEquals(1, s.add(new double[] {10}), "the free slot is taken");
+        assertEquals(3, s.size());
+        assertEquals(0.0, s.coordinate(0, 0), "the oldest sample is still there");
+        assertEquals(0, s.add(new double[] {11}), "now full, the oldest goes");
+    }
+
+    @Test
+    @Tag("NORM-1")
+    void aZeroScaleOnHugeCoordinatesNeverMakesNotANumber() {
+        Store s = store(2, 4);
+        s.add(new double[] {Double.MAX_VALUE / 4, -Double.MAX_VALUE / 4});
+        Result r = new Result(1);
+        s.search(query(new double[] {-Double.MAX_VALUE / 4, Double.MAX_VALUE / 4}, new double[] {0, 0}, 1), r);
+        assertEquals(0.0, r.distance(0));
+        Store c = new Store(new StoreConfig(1, 2));
+        assertEquals(-1, c.add(new double[] {Double.MAX_VALUE}), "beyond a quarter of the largest number is refused");
+    }
+
+    @Test
     @Tag("STORE-3")
     void aSlotAndSequencePairNeverNamesTwoSamples() {
         Store s = store(1, 2);

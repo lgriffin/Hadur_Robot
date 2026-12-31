@@ -33,6 +33,9 @@ public final class Store {
     private final float[] fq;
     private final float[] fs;
 
+    private int holes;
+    private final double limit;
+
     private long nextSeq = 1;
     private int cursor;
     private int highWater;
@@ -45,6 +48,7 @@ public final class Store {
         this.capacity = config.capacity;
         this.isFloat = config.precision == Precision.FLOAT;
         this.squared = config.norm == Norm.SQUARED;
+        this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
         this.seq = new long[capacity];
         this.stamp = new long[capacity];
         this.penalty = new double[capacity];
@@ -143,17 +147,30 @@ public final class Store {
         }
         for (int a = 0; a < dims; a++) {
             double v = isFloat ? (double) (float) x[a] : x[a];
-            if (Double.isNaN(v) || Double.isInfinite(v)) {
+            if (Double.isNaN(v) || Math.abs(v) > limit) {
                 return fault("non-finite coordinate on axis " + a);
             }
         }
         if (Double.isNaN(penaltyValue) || penaltyValue < 0.0) {
             return fault("penalty must be zero or more");
         }
-        int slot = cursor;
-        cursor = cursor + 1 == capacity ? 0 : cursor + 1;
-        if (seq[slot] != 0) {
-            live--;
+        int slot;
+        if (holes > 0) {
+            // A removed sample left a free slot: fill it, so only a full store evicts (STORE-2).
+            slot = cursor;
+            while (seq[slot] != 0) {
+                slot = slot + 1 == capacity ? 0 : slot + 1;
+            }
+            holes--;
+            if (slot == cursor) {
+                cursor = cursor + 1 == capacity ? 0 : cursor + 1;
+            }
+        } else {
+            slot = cursor;
+            cursor = cursor + 1 == capacity ? 0 : cursor + 1;
+            if (seq[slot] != 0) {
+                live--;
+            }
         }
         if (slot >= highWater) {
             highWater = slot + 1;
@@ -182,6 +199,7 @@ public final class Store {
         }
         seq[slot] = 0;
         live--;
+        holes++;
         return true;
     }
 
@@ -191,6 +209,7 @@ public final class Store {
         live = 0;
         cursor = 0;
         highWater = 0;
+        holes = 0;
     }
 
     private int fault(String why) {
@@ -245,7 +264,7 @@ public final class Store {
         for (int a = 0; a < dims; a++) {
             double p = q.point[a];
             double s = q.scales[a];
-            if (Double.isNaN(p) || Double.isInfinite(p) || Double.isNaN(s) || Double.isInfinite(s) || s < 0.0) {
+            if (Double.isNaN(p) || Math.abs(p) > limit || Double.isNaN(s) || Double.isInfinite(s) || s < 0.0) {
                 return false;
             }
             if (isFloat && (Float.isInfinite((float) p) || Float.isInfinite((float) s))) {

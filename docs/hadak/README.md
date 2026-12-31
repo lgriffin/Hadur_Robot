@@ -11,7 +11,7 @@ Hadúr is short for *Hadak Ura*, "lord of the armies"; Hadak is the host Hadur c
 |---|---|---|
 | `hadak-core/` | package `hadak`: store, kernel, scan, query and result | yes, inside the robot jar |
 | `hadak-bench/` | package `hadak.bench`: oracle, self-check, benchmarks, baselines | never |
-| `docs/hadak/requirements.md` | the EARS rows every test names | |
+| `docs/requirements/hadak.md` | the EARS rows every test names | |
 | `docs/hadak/PROVENANCE.md` | who wrote each file, when, and from what | |
 | `scripts/hadak-check.sh` | the whole check on a plain JDK | |
 | `tools/hadak-fingerprint.py` | the token-run measure against the sealed corpus | |
@@ -25,7 +25,7 @@ mvn -B verify               # the same, with the JUnit, jqwik and ArchUnit tests
 ## Rules of the house
 
 1. No file, and no part of one, comes from another robot or library (OWN-1).
-2. The sealed corpus is never opened by whoever writes the engine; only the fingerprint tool reads it.
+2. The code being replaced is never opened by whoever writes the engine; only the fingerprint tool reads it.
 3. Baselines are black boxes in `hadak-bench` and never enter a release (OWN-4).
 4. What ships imports nothing but `java.util.Arrays`, and has no clock, randomness, threads, reflection or I/O.
 5. Every file carries the notice and has a row in `docs/hadak/PROVENANCE.md`.

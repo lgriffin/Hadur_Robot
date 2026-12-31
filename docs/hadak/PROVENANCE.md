@@ -15,15 +15,14 @@ it never names another implementation. A row is added in the pull request that a
 | `hadak-bench/src/test/java/hadak/bench/StoreTest.java`, `ScanOracleTest.java` | Claude, for Leigh Griffin | 2026-12-31 | Requirements STORE-1 to STORE-5, NORM-1 to NORM-4, SCAN-1, SCAN-2, LOAD-1 to LOAD-3, API-1 to API-3, PURE-3, PROOF-3 | |
 | `hadak-core/src/main/java/hadak/package-info.java` | Claude, for Leigh Griffin | 2026-12-31 | Specification, Architecture | |
 | `hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java`, `TraceabilityTest.java`, `SelfCheckTest.java` | Claude, for Leigh Griffin | 2026-12-31 | Requirements OWN-1 to OWN-4, PURE-1, PURE-2, PROOF-1, PROOF-2 | |
-| `docs/hadak/requirements.md`, `docs/hadak/REFERENCES.md`, `docs/hadak/README.md` | Claude, for Leigh Griffin | 2026-12-31 | Specification | |
+| `docs/requirements/hadak.md`, `docs/hadak/REFERENCES.md`, `docs/hadak/README.md` | Claude, for Leigh Griffin | 2026-12-31 | Specification | |
 
 ## The sealed corpus
 
-Gathered into `target/hadak-sealed/` by `scripts/hadak-sealed.sh` for the fingerprint gate only. Nobody opens it while
-engine code is being written, and no file from it is ever copied into the tree.
+What the fingerprint gate compares against, gathered by `scripts/hadak-sealed.sh` into `target/hadak-sealed/`.
+Nobody opens these files while engine code is being written, and no file from them is ever copied into the tree.
 
-- Rednaxela's kD-Tree, second and third generation.
-- The other trees published on RoboWiki.
-- The source of every robot in the bench's reference folders.
-- Open-source kd-tree and nearest-neighbour libraries.
-- Hadur's `KdTree.java`, which is an altered copy of the first item.
+- Hadur's `KdTree.java`, an altered copy of Rednaxela's tree. `mvn verify` compares against it on every build (test `OWN-3`).
+- The source blocks of Rednaxela's kD-Tree page on the RoboWiki, fetched when the network allows.
+
+Not yet gathered, so not yet compared: the other trees published on RoboWiki and open-source kd-tree libraries.

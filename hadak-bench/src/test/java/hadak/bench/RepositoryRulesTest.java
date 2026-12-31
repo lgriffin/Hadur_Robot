@@ -84,8 +84,29 @@ class RepositoryRulesTest {
     }
 
     @Test
-    @Tag("OWN-1")
     @Tag("OWN-3")
+    void nothingThatShipsRepeatsTheTreeItReplaces() throws Exception {
+        Path tree = ROOT.resolve("hadur-core/src/main/java/hadur117/core/knn/KdTree.java");
+        Assumptions.assumeTrue(Files.isRegularFile(tree), "the tree it replaces is gone");
+        Path corpus = Files.createTempDirectory("hadak-sealed");
+        // Copied as bytes for the fingerprint tool; nobody reads it.
+        Files.copy(tree, corpus.resolve("KdTree.java"));
+        Process p;
+        try {
+            p = new ProcessBuilder("python3", "-I", ROOT.resolve("tools/hadak-fingerprint.py").toString(),
+                    "--ours", CORE_SRC.toString(), "--corpus", corpus.toString(),
+                    "--allow", ROOT.resolve("tools/hadak-fingerprint-allow.txt").toString())
+                    .redirectErrorStream(true).start();
+        } catch (IOException e) {
+            Assumptions.assumeTrue(false, "python3 not available");
+            return;
+        }
+        String out = new String(p.getInputStream().readAllBytes());
+        assertEquals(0, p.waitFor(), out);
+    }
+
+    @Test
+    @Tag("OWN-1")
     void fingerprintToolCatchesAPlantedCopy() throws Exception {
         Path tool = ROOT.resolve("tools/hadak-fingerprint.py");
         Process p;

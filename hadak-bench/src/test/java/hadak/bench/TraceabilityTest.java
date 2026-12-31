@@ -20,8 +20,6 @@ import org.junit.jupiter.api.Test;
 /** PROOF-1: every active requirement is named by a test. */
 class TraceabilityTest {
     private static final Path ROOT = Path.of("..").toAbsolutePath().normalize();
-    /** Stages built so far. Rows of later stages are not yet active. */
-    private static final Set<String> ACTIVE_STAGES = Set.of("K0", "K1");
 
     private static boolean isTestFile(Path p) {
         String name = p.toString();
@@ -33,9 +31,9 @@ class TraceabilityTest {
     void everyActiveRequirementIsNamedByATest() throws IOException {
         Set<String> active = new TreeSet<>();
         Pattern row = Pattern.compile("^\\| ([A-Z]+-\\d+) \\|.*\\| (K\\d) \\|\\s*$");
-        for (String line : Files.readAllLines(ROOT.resolve("docs/hadak/requirements.md"))) {
+        for (String line : Files.readAllLines(ROOT.resolve("docs/requirements/hadak.md"))) {
             Matcher m = row.matcher(line);
-            if (m.matches() && ACTIVE_STAGES.contains(m.group(2))) {
+            if (m.matches()) {
                 active.add(m.group(1));
             }
         }
