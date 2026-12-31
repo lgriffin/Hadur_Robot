@@ -605,7 +605,7 @@ public class GunController {
         return enemyViews.computeIfAbsent(botName, k -> {
             Map<String, KnnView<TimestampedFiringAngle>> views = new LinkedHashMap<>();
             KnnView<TimestampedFiringAngle> mainView = mainGun.createView(enemiesTotal, is1v1 ? mainWall : 0, battleField);
-            if (mainCap > 0 && is1v1) mainView.setMaxDataPoints(mainCap);
+            if (mainCap > 0 && is1v1) mainView.remember(mainCap);
             views.put(MainGun.viewName(), mainView.setKShare(kShare));
             for (KnnView<TimestampedFiringAngle> asView : antiSurferGun.createViews()) {
                 views.put(asView.name, asView.setKShare(kShare));
@@ -1286,11 +1286,7 @@ public class GunController {
      * when the view is built for them.
      */
     private boolean shouldLog(KnnView<?> view, Wave w) {
-        if (w.altWave) return false;
-        if (!view.logVisits) return false;
-        if (!w.firingWave && !view.logVirtual) return false;
-        if (enemiesTotal > 1 && !view.logMelee) return false;
-        return true;
+        return !w.altWave && view.learnsFrom(w.firingWave, enemiesTotal > 1);
     }
 
     /**
@@ -1383,7 +1379,7 @@ public class GunController {
         this.dataThreshold = dataMin;
         for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
             KnnView<TimestampedFiringAngle> main = views.get(MainGun.viewName());
-            if (main != null) main.setK(k).setKDivisor(kDivisor);
+            if (main != null) main.closest(k, kDivisor);
         }
     }
 
@@ -1408,27 +1404,16 @@ public class GunController {
      */
     private double calculate1v1BulletPower(double distance, double myEnergy,
                                             double enemyEnergy, Stakes stakes) {
-        double bulletPower = 1.95;
-        if (distance < closeRange) {
-            bulletPower = closePower;
-        }
+        double wanted = distance < closeRange ? closePower : 1.95;
         if (stakes == Stakes.CHAFF) {
-            bulletPower = Rules.MIN_BULLET_POWER;
+            wanted = Rules.MIN_BULLET_POWER;
         } else if (stakes == Stakes.NORMAL && distance > 325.0) { // DEFAULT skips it
             // 63 at an even or worse energy balance, 4 lower per point we lead, never below 35.
-            double powerDownPoint = DiaUtils.limit(35.0,
-                63.0 + (enemyEnergy - myEnergy) * 4.0, 63.0);
-            if (myEnergy < powerDownPoint) {
-                bulletPower = Math.min(bulletPower,
-                    Math.pow(myEnergy / powerDownPoint, 3) * 1.95);
-            }
+            double enough = DiaUtils.limit(35.0, 63.0 + (enemyEnergy - myEnergy) * 4.0, 63.0);
+            if (myEnergy < enough) wanted = Math.min(wanted, Math.pow(myEnergy / enough, 3) * 1.95);
         }
         // A bullet does at least 4 x power damage, so a quarter of their energy kills.
-        bulletPower = Math.min(bulletPower, enemyEnergy / 4.0);
-        // Robocode's minimum bullet power.
-        bulletPower = Math.max(bulletPower, 0.1);
-        bulletPower = Math.min(bulletPower, myEnergy);
-        return bulletPower;
+        return affordable(Math.min(wanted, enemyEnergy / 4.0), myEnergy);
     }
 
     /**
@@ -1440,19 +1425,23 @@ public class GunController {
      */
     private double calculateMeleeBulletPower(double distance, double myEnergy,
                                               double enemyEnergy, int enemiesAlive) {
-        double bulletPower = 2.999;
-        if (enemiesAlive <= 3) bulletPower = 1.999;
-        if (enemiesAlive <= 5 && distance > 500.0) bulletPower = 1.499;
-        if ((myEnergy < enemyEnergy && enemiesAlive <= 5 && distance > 300.0)
-                || distance > 700.0) {
-            bulletPower = 0.999;
+        boolean few = enemiesAlive <= 5;
+        boolean behind = myEnergy < enemyEnergy;
+        double wanted;
+        if (distance > 700.0 || (few && behind && distance > 300.0)) {
+            wanted = 0.999;
+        } else if (few && distance > 500.0) {
+            wanted = 1.499;
+        } else {
+            wanted = enemiesAlive <= 3 ? 1.999 : 2.999;
         }
-        if (myEnergy < 20.0 && myEnergy < enemyEnergy) {
-            bulletPower = Math.min(bulletPower, 2.0 - (20.0 - myEnergy) / 11.0);
-        }
-        bulletPower = Math.max(bulletPower, 0.1);
-        bulletPower = Math.min(bulletPower, myEnergy);
-        return bulletPower;
+        if (behind && myEnergy < 20.0) wanted = Math.min(wanted, 2.0 - (20.0 - myEnergy) / 11.0);
+        return affordable(wanted, myEnergy);
+    }
+
+    /** {@code power} brought to at least Robocode's minimum, then to no more than the energy we have. */
+    private static double affordable(double power, double myEnergy) {
+        return Math.min(Math.max(power, 0.1), myEnergy);
     }
 
     /**
