@@ -220,9 +220,26 @@ public class MoveController {
      * @param on whether the crowd prices the surf
      */
     public void setCrowd(boolean on) {
-        if (!on) crowd = null;
-        else if (crowd == null) crowd = CrowdBank.ours();
+        setCrowd(on, 0);
     }
+
+    /**
+     * CROWD-1, CROWD-12: as {@link #setCrowd(boolean)}, with every member's store held to at most
+     * {@code limit} outcomes. A crowd already on is kept, with what it learned, unless the limit changes;
+     * then it is made again with the new one.
+     *
+     * @param on whether the crowd prices the surf
+     * @param limit the most outcomes a member keeps; 0 for the bank's own caps
+     */
+    public void setCrowd(boolean on, int limit) {
+        int effective = Math.max(0, limit);
+        if (!on) crowd = null;
+        else if (crowd == null || effective != crowdLimit) crowd = effective > 0 ? CrowdBank.ours(effective) : CrowdBank.ours();
+        crowdLimit = effective;
+    }
+
+    /** CROWD-12: the store limit the crowd was made with; 0 for the bank's own caps. */
+    private int crowdLimit;
 
     /** CROWD-6: our last ticks, which the crowd's inputs are read from. */
     private final CrowdInputs crowdInputs = new CrowdInputs();
