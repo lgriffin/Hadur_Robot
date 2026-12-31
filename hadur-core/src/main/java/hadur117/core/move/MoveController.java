@@ -360,7 +360,8 @@ public class MoveController {
     }
 
     private Wave supposed(RobotState us, Point2D.Double source, double power) {
-        Wave w = new Wave("", source, us.location, 0, us.time, power, us.heading, us.velocity,
+        // The round is the real one: the caches drop what belongs to another.
+        Wave w = new Wave("", source, us.location, crowdState == null ? 0 : crowdState.fireRound, us.time, power, us.heading, us.velocity,
             us.velocity < 0 ? -1 : 1, battleField, predictor);
         w.setDistance(source.distance(us.location));
         w.setWallDistances();

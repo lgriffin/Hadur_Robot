@@ -131,6 +131,18 @@ class NearDriveTest {
         assertEquals(r.last().location, shot.targetLocation);
         assertEquals(5.0 / 8, moves.crowd().inputs(shot)[CrowdInputs.SPEED], 1e-9, "the gun sees us a tick before");
         assertTrue(moves.crowd().raw(shot) != null);
+        // What the members say of a real wave is still held after a tick's worth of supposed shots.
+        for (int i = 0; i < 40; i++) {
+            Wave taught = PlanPublishTest.firingWave(new Point2D.Double(400, 550 - i), new Point2D.Double(400, 300));
+            moves.crowd().onBullet(taught, taught.absBearing + 0.01 * i);
+        }
+        double[] real = moves.crowd().distribution(air.get(0));
+        for (int i = 0; i < 100; i++) {
+            Wave s = moves.shotAhead(r.ours, from, 2, air);
+            moves.crowd().distribution(s);
+            moves.crowd().forget(s);
+        }
+        assertTrue(real == moves.crowd().distribution(air.get(0)));
         moves.crowd().forget(shot);
         assertNull(moves.crowd().raw(shot));
     }
