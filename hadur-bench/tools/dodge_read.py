@@ -137,7 +137,7 @@ def group_members(path):
 
 
 def is_pair(line):
-    return bool(line) and "mov.engine=1" in line and "mov.bank=1" in line and "gun.span=1" in line
+    return bool(line) and "mov.engine=1" in line and "mov.bank=1" in line and ("gun.span=1" in line or "gun.span=3" in line)
 
 
 def hold(arms, arm):
