@@ -1,0 +1,2 @@
+# pc-strong (BENCH-664): strong robots on which a per-robot line held on the cloud against master and its A/A copy on fresh seeds. Rows may be added until the card runs; each needs its line in plans/strong-lines.txt.
+legrande.Grande 1.8 | strong | legrande.Grande_1.8.jar
