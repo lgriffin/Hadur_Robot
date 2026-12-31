@@ -9,10 +9,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.GZIPOutputStream;
 import robocode.control.events.BattleAdaptor;
 import robocode.control.events.RoundStartedEvent;
@@ -62,6 +64,9 @@ public class LogHarvester extends BattleAdaptor {
     private int jitteredShots;
     private int shotsFired;
     private final Set<Integer> enemyBulletIds = new HashSet<>();
+    /** BENCH-662: where and when each enemy bullet was first seen, {turn, x, y}, for the hit line. */
+    private final Map<Integer, double[]> enemyBulletOrigins = new HashMap<>();
+    private final Set<Integer> hitBulletIds = new HashSet<>();
     private double ourHitRateSum, theirHitRateSum;
     /** Opponent memory (S3): whether the B record said a profile was found, failures, evictions. */
     private int profileFound, memoryFailures, seedsEvicted;
@@ -136,6 +141,8 @@ public class LogHarvester extends BattleAdaptor {
     public void onRoundStarted(RoundStartedEvent e) {
         round = e.getRound();
         enemyBulletIds.clear();
+        enemyBulletOrigins.clear();
+        hitBulletIds.clear();
         lastTurnNanos = System.nanoTime();
     }
 
@@ -352,10 +359,23 @@ public class LogHarvester extends BattleAdaptor {
         }
         boolean first = true;
         for (IBulletSnapshot bullet : snap.getBullets()) {
+            if (bullet.getState() == BulletState.HIT_VICTIM && log && bullet.getOwnerIndex() != me.getRobotIndex()
+                    && hitBulletIds.add(bullet.getBulletId())) {
+                // BENCH-662: one line a hit we took: the turn, the bullet's power, the turn it was first seen
+                // and the place it was first seen at.
+                double[] origin = enemyBulletOrigins.computeIfAbsent(bullet.getBulletId(),
+                    id -> new double[] {turn, bullet.getX(), bullet.getY()});
+                spawns.append("B,").append(round).append(',').append(turn).append(',')
+                    .append(f(bullet.getPower())).append(',').append((int) origin[0]).append(',')
+                    .append(f(origin[1])).append(',').append(f(origin[2])).append('\n');
+            }
             if (bullet.getState() != BulletState.FIRED && bullet.getState() != BulletState.MOVING) {
                 continue;
             }
             String owner = bullet.getOwnerIndex() == me.getRobotIndex() ? "H" : "E";
+            if (owner.equals("E") && log && !enemyBulletOrigins.containsKey(bullet.getBulletId())) {
+                enemyBulletOrigins.put(bullet.getBulletId(), new double[] {turn, bullet.getX(), bullet.getY()});
+            }
             if (owner.equals("E") && enemyBulletIds.add(bullet.getBulletId())) {
                 // {round, turn, power, disabled}: disabled marks a shot fired while either
                 // robot was disabled, which a scan may never reveal.
