@@ -35,7 +35,7 @@ many robots at once, by machine, and to be judged robot by robot.
 A config line gives one opponent a value for any number of knobs:
 
 ```
-config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
+config: pow.cap=1.1,mov.dist=450,gun.free=1 abc.Shadow 3.84
 ```
 
 - Requirements: CONF-1 (the line), CONF-2 (what each knob does), MOVE-92 (drive-through), in
@@ -47,7 +47,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 - A config value stands over the robot's older lines. A knob that is not set changes nothing.
 - A floor is held at or under the cap, and stands over an older power band.
 - To read one part of a bundled older line alone, set the other parts off in the same line
-  (`gun.trip=1,gun.free=0,gun.undecayed=0`): a knob only changes what it names.
+  (`gun.free=1,gun.undecayed=0`): a knob only changes what it names.
 - Duel only. No config line ever acts in melee or team, and a robot no line names plays tick for tick as before
   (13 replay fixtures, 26,144 ticks, no difference with this PR).
 - Bench arm: `CONFIG=<file> CONFIG_SUFFIX=<suffix> bash ./build-ablation.sh cfglist`, where the file holds
@@ -168,8 +168,8 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | retired with the TripHammer gun; read, sets nothing | none |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |
-| Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (all three) |
-| Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside; with `gun.trip` the main gun is TripHammer; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |
+| Gun | `gun.undecayed` | 0 or 1 | ratings do not decay (GUN-10) alone | `gun-stack:` (both) |
+| Gun | `gun.force` | 0 to 3 (whole) | every duel shot aims with one gun: 1 main, 2 anti-surfer, 3 hybrid; the ratings, the static aim (`gun.static`) and the pass gun (`gun.pass`) stand aside;; the idle line (`gun.idle-line`) still fires head-on before the enemy's first shot (GUN-59, 0 = off) | none |
 | Gun | `gun.cap` | 0 to 50000 (whole) | in a duel the main gun's view keeps at most this many points, the oldest dropped first (GUN-61); 0 or unset keeps the default 50,000; the log prints `CAP,<cap>,<points kept>` every 2,000th broken wave | none |
 | Gun | `gun.wall` | 0 to 20 (whole) | in a duel the main gun's key gets an eleventh feature, the enemy's distance to its nearest wall (over 300 px, capped at 1), at this weight (GUN-62); 0 or unset keeps the ten features | none |
 | Gun | `gun.span` | 0, 1, 2 or 3 | in a duel every shot is aimed by the span gun, our own gun over the spans of guess factors that hit (GUN-63); 1 uses the shipped bank of settings, 2 a plain bank with every reading at the same weight, 3 a bank fitted on our own recorded battles (GUN-64); it learns from every gun wave from the first; the log prints `SPAN,<space>,<aims>,<points>,<hits>,<shots resolved>` every hundredth aim | none |
