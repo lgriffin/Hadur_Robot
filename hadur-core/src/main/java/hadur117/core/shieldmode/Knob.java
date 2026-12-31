@@ -210,6 +210,18 @@ public enum Knob {
     MOV_PATH("mov.path", 0, 15, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
+    /** CROWD-19, path mover: the second wave's weight, x (1 when not set). */
+    MOV_W2("mov.w2", 0.0, 4.0, false),
+    /** CROWD-19: the discount on a third wave's rough price (0.75 when not set). */
+    MOV_W3("mov.w3", 0.0, 2.0, false),
+    /** CROWD-19: the power of the time to arrival in a wave's weight (0.5 when not set). */
+    MOV_FADE("mov.fade", 0.0, 1.5, false),
+    /** CROWD-19: the longest leg simulated, in ticks (110 when not set, which is also the most). */
+    MOV_LEG_LEN("mov.leg-len", 1, 110, true),
+    /** CROWD-19: the power the plan factor of the place a leg ends in is raised to (1 when not set). */
+    MOV_PLACE_POW("mov.place-pow", 0.0, 3.0, false),
+    /** CROWD-19: the extra share of price for a first leg that brakes or reverses with a wave in the air (0 when not set). */
+    MOV_FLIP_COST("mov.flip-cost", 0.0, 2.0, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */

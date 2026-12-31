@@ -111,6 +111,14 @@ public final class PathMover {
     private static final int THIRD_PLACES = 9;
     /** How much harder the lean is with no wave in the air. */
     private static final double IDLE_LEAN = 1.5;
+    /** CROWD-19 tunables: each is today's number until set (see {@link #tune}). */
+    private double secondWeight = 1.0;
+    private double thirdWeight = 0.75;
+    private double fadePower = 0.5;
+    private int legLen = 110;
+    private double placePower = 1.0;
+    private double flipCost = 0.0;
+    private Wave second;
     /** How many ticks a leg with no wave to run to lasts. */
     private static final int IDLE_TICKS = 5;
     /** How much dearer a stop is with no wave in the air. */
@@ -233,6 +241,30 @@ public final class PathMover {
         this.parts = bits;
     }
 
+    /**
+     * CROWD-19: the mover's own numbers. Each argument at its default leaves every move as it was.
+     *
+     * @param secondWeight the second wave's weight, x (1)
+     * @param thirdWeight the discount on a third wave's rough price (0.75)
+     * @param fadePower the power of the time to arrival in a wave's weight (0.5)
+     * @param legLen the longest leg simulated, in ticks, at most 110 (110)
+     * @param placePower the power the plan factor of the place a first leg ends in is raised to (1)
+     * @param flipCost the extra price, as a share, of a first leg that brakes or reverses with a wave in the air (0)
+     */
+    public void tune(double secondWeight, double thirdWeight, double fadePower, int legLen, double placePower, double flipCost) {
+        this.secondWeight = secondWeight;
+        this.thirdWeight = thirdWeight;
+        this.fadePower = fadePower;
+        this.legLen = Math.max(1, Math.min(LEG_CAP, legLen));
+        this.placePower = placePower;
+        this.flipCost = flipCost;
+    }
+
+    private double placeFactor(Point2D.Double start, Point2D.Double end) {
+        double f = PlanFactor.factor(start, end, enemyPath.get(0), factorSpeed, field);
+        return placePower == 1.0 ? f : Math.pow(f, placePower);
+    }
+
     /** Sets where the draws start, so that a run can be repeated. */
     public void setSeed(long seed) {
         this.seed = seed == 0 ? 1 : seed;
@@ -333,6 +365,7 @@ public final class PathMover {
         factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
         List<Wave> waves = moveCtrl.wavesInAir(me);
         waves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
+        second = waves.size() > 1 ? waves.get(1) : null;
         lean = waves.isEmpty() ? IDLE_LEAN : 1.0;
         Drive best = waves.isEmpty() ? idle() : search(waves);
         // No path with a price that can be compared: keep orbiting the way we are going.
@@ -384,7 +417,7 @@ public final class PathMover {
         for (Drive d : options) {
             RobotState at = now;
             for (int t = 0; t < IDLE_TICKS; t++) at = step(at, d);
-            double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field);
+            double price = FLOOR * placeFactor(now.location, at.location);
             // A stop ends where we stand, so it wins by a hair wherever the place is fair, and would then be kept.
             if ((parts & DEAR_IDLE_STOP) != 0 && d.limitAt(now.time) == 0) price *= IDLE_STOP;
             priced++;
@@ -513,7 +546,8 @@ public final class PathMover {
             path.addAll(leg.states);
             RobotState end = path.get(path.size() - 1);
             paths.add(path);
-            factor[i] = PlanFactor.factor(now.location, end.location, enemyPath.get(0), factorSpeed, field);
+            factor[i] = placeFactor(now.location, end.location);
+            if (flipCost != 0.0 && (leg.drive.limitAt(now.time) == 0 || leg.drive.sideAt(now.time) != heldSide)) factor[i] *= 1.0 + flipCost;
             side[i] = leg.drive.sideAt(Math.max(now.time, end.time - 1));
             next[i] = nextWave(waves, end);
             // With no second leg this is the path's price; with one, what the first leg costs whatever follows.
@@ -571,7 +605,7 @@ public final class PathMover {
                 Leg s = seconds.get(j);
                 if (pruning && (FLOOR + sums[j]) * factor[i] > least * (1 + 1e-9)) continue;
                 if (ahead != null && owed[j] != null
-                    && (FLOOR + sums[j] + THIRD * ahead[waves.indexOf(owed[j])]) * factor[i] > least) continue;
+                    && (FLOOR + sums[j] + thirdWeight * ahead[waves.indexOf(owed[j])]) * factor[i] > least) continue;
                 double sum = sums[j];
                 if (owed[j] != null) {
                     RobotState last = s.states.isEmpty() ? end : s.states.get(s.states.size() - 1);
@@ -625,10 +659,10 @@ public final class PathMover {
     }
 
     /** The bound for a first leg: the second wave's and the third's (at its discount), where the leg has not met them. */
-    private static double aheadOf(List<List<RobotState>> head, List<Wave> waves, double[] ahead) {
+    private double aheadOf(List<List<RobotState>> head, List<Wave> waves, double[] ahead) {
         double sum = 0;
         if (waves.size() > 1 && head.get(1).isEmpty()) sum += ahead[1];
-        if (waves.size() > 2 && head.get(2).isEmpty() && waves.get(2).firingWave) sum += THIRD * ahead[2];
+        if (waves.size() > 2 && head.get(2).isEmpty() && waves.get(2).firingWave) sum += thirdWeight * ahead[2];
         return sum;
     }
 
@@ -714,7 +748,7 @@ public final class PathMover {
     private List<RobotState> drive(RobotState from, Drive drive, Wave wave, double[] headings) {
         List<RobotState> out = new ArrayList<>(48);
         RobotState at = from;
-        for (int t = 0; t < LEG_CAP; t++) {
+        for (int t = 0; t < legLen; t++) {
             if (wave.checkWavePosition(at) == Wave.WavePosition.GONE) break;
             double heading = heading(at, drive.sideAt(at.time));
             if (headings != null) headings[t] = heading;
@@ -893,7 +927,7 @@ public final class PathMover {
 
     /** A third wave's part of a price: its weight on the cheapest place the path could still reach, at a discount. */
     private double third(Wave w, RobotState end, int side) {
-        return THIRD * weight(w) * roughly(w, end, side);
+        return thirdWeight * weight(w) * roughly(w, end, side);
     }
 
     /** The cheapest body-wide place on {@code w} between where the two orbits from {@code end} would meet it. */
@@ -914,13 +948,15 @@ public final class PathMover {
     /** The bearing from the wave's source of where {@code drive} from {@code from} stands when the wave reaches it. */
     private double reach(Wave w, RobotState from, Drive drive) {
         RobotState at = from;
-        for (int t = 0; t < LEG_CAP && w.checkWavePosition(at) == Wave.WavePosition.MIDAIR; t++) at = step(at, drive);
+        for (int t = 0; t < legLen && w.checkWavePosition(at) == Wave.WavePosition.MIDAIR; t++) at = step(at, drive);
         return DiaUtils.absoluteBearing(w.sourceLocation, at.location);
     }
 
     /** A wave's weight: heavier for a stronger bullet and for one that arrives sooner. */
     private double weight(Wave w) {
-        return weight(w.bulletPower(), ticksAway(w));
+        double base = fadePower == 0.5 ? weight(w.bulletPower(), ticksAway(w))
+            : (0.2 + w.bulletPower()) / Math.pow(4.0 + Math.max(1.0, ticksAway(w)), fadePower);
+        return secondWeight != 1.0 && w == second ? base * secondWeight : base;
     }
 
     /**
