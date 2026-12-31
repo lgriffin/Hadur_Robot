@@ -15,9 +15,8 @@ package hadur117;
  * the read of its own jar. Keep the shape: a final class with package-private static methods
  * {@code groups()} and {@code configLines()}.</p>
  *
- * <p>A group's settings run on the reference danger bank when they switch on {@code mov.engine=2}: the jar must
- * carry the bank ({@code CROWD_BANK} in {@code build-ablation.sh}); without one the path mover prices danger
- * from the shipped one alone.</p>
+ * <p>A group's settings carry {@code mov.bank=1}, which has the path mover price danger from the bank the jar
+ * carries (PR #3297).</p>
  */
 final class ShieldGroupData {
 
@@ -47,8 +46,8 @@ final class ShieldGroupData {
      */
     static Group[] groups() {
         return new Group[] {
-            new Group("dodge-wide", "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, dodgeWide()),
-            new Group("clear-losers", "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, clearLosers()),
+            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, dodgeWide()),
+            new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, clearLosers()),
         };
     }
 
