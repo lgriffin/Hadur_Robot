@@ -21,7 +21,12 @@ import org.junit.jupiter.api.Test;
 class TraceabilityTest {
     private static final Path ROOT = Path.of("..").toAbsolutePath().normalize();
     /** Stages built so far. Rows of later stages are not yet active. */
-    private static final Set<String> ACTIVE_STAGES = Set.of("K0");
+    private static final Set<String> ACTIVE_STAGES = Set.of("K0", "K1");
+
+    private static boolean isTestFile(Path p) {
+        String name = p.toString();
+        return name.contains("hadak-") && (name.endsWith("Test.java") || name.endsWith("Properties.java"));
+    }
 
     @Test
     @Tag("PROOF-1")
@@ -38,8 +43,7 @@ class TraceabilityTest {
         Set<String> named = new TreeSet<>();
         Pattern tag = Pattern.compile("@Tag\\(\"([A-Z]+-\\d+)\"\\)");
         try (Stream<Path> s = Files.walk(ROOT)) {
-            for (Path f : (Iterable<Path>) s.filter(p -> p.toString().endsWith("Test.java")
-                    && p.toString().contains("hadak-"))::iterator) {
+            for (Path f : (Iterable<Path>) s.filter(TraceabilityTest::isTestFile)::iterator) {
                 Matcher m = tag.matcher(Files.readString(f));
                 while (m.find()) {
                     named.add(m.group(1));
