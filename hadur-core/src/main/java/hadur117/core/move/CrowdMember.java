@@ -155,6 +155,8 @@ abstract class CrowdMember {
         double[] say(Wave w, double[] in, DangerCrowd crowd) {
             if (store.size() == 0) return null;
             double[] query = point(in);
+            // RAM-41: a supposed shot is gone when the tick is, so what is said of it is not kept.
+            if (w.supposed) return sayAfresh(query, crowd);
             Said said = saids.get(w);
             if (said != null && said.good && Arrays.equals(said.query, query)) return said.out.clone();
             double[] out = sayAfresh(query, crowd);
