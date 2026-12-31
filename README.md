@@ -204,14 +204,16 @@ What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1`
 numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
 
 The closest other robot is Diamond 1.8.22 by Voidious, under the zlib licence. About 0.8% of our code matches it in
-runs of 30 tokens or more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel core on Diamond's
+runs of 30 tokens or more, and 1.6% in runs of 15; both are a floor, since design carried over in our own words is not
+measured. It is one whole class (`MaxEscapeTarget`, a value holder), five short whole methods and parts of
+about 22 more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel core on Diamond's
 architecture. Each of those files now names Diamond and Voidious, keeps the zlib notice and says it is altered. What they do, as
 they stand: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`); predicting a robot's
 movement and its maximum escape angle (`MovementPredictor`, `MaxEscapeTarget`); robot state, field walls and
 geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `TimestampedFiringAngle`); the nearest-neighbour
 views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the `*Formula`
 classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`). `SurfMover` and
-`MoveController` carry a few of its statements (under 2% of either). The danger crowd, the path mover, the span gun
+`MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves out, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The danger crowd, the path mover, the span gun
 and the per-opponent lines are not in this list.
 
 Every other robot whose source we compared shares at most 0.06% with current master, and all but one share 0.014% or less.
