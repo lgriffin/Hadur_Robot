@@ -160,6 +160,19 @@ public final class PathMover {
     private final IdentityHashMap<Wave, Wave.Intersection> crossed = new IdentityHashMap<>();
     /** The draws of the run being made. */
     private long stream = 1;
+    /** LAST-TICK BOUND: whether paths are left out on what the waves ahead cost at the least last tick. */
+    private boolean bound;
+    private static final double BOUND_TRUST = 0.9;
+    private static final double BOUND_APART = 3.0;
+    /** The angles of each wave that the paths priced this tick, and last tick, swept: low and high, near the wave's bearing. */
+    private final IdentityHashMap<Wave, double[]> rangeNow = new IdentityHashMap<>();
+    private final IdentityHashMap<Wave, double[]> rangeLast = new IdentityHashMap<>();
+    private long rangeTick = Long.MIN_VALUE;
+    /** Measuring only: every search is run again whole, and the ticks counted where the first leg differs. */
+    private boolean audit;
+    private long auditTicks;
+    private long auditChanged;
+    private double auditDearer;
     /** The third wave the path last summed still owes a rough price on, or null. */
     private Wave roughWave;
 
@@ -217,6 +230,25 @@ public final class PathMover {
      */
     public void setPruning(boolean on) {
         this.pruning = on;
+    }
+
+    /**
+     * LAST-TICK BOUND: also leaves a path out when its price so far, plus the least the waves it has
+     * not met cost last tick (on the cheapest place last tick's paths reached, a tenth off), is over
+     * the best. Much less is searched; the bound is last tick's, so the path chosen can differ.
+     */
+    public void setBound(boolean on) {
+        this.bound = on;
+    }
+
+    /** Measuring only: runs every search a second time whole and counts the ticks where the first leg differs. */
+    public void setAudit(boolean on) {
+        this.audit = on;
+    }
+
+    /** The searches audited, those whose first leg differed, and the summed share by which the chosen path was dearer. */
+    public double[] audited() {
+        return new double[] {auditTicks, auditChanged, auditDearer};
     }
 
     /** The firing angles of {@code w} that have really crossed our body, or null if none have. */
@@ -361,10 +393,66 @@ public final class PathMover {
     /** With waves in the air: the cheapest path's first leg. */
     private Drive search(List<Wave> waves) {
         noteCrossed(waves);
+        if (rangeTick != now.time - 1) rangeNow.clear();
+        rangeTick = now.time;
+        rangeLast.clear();
+        rangeLast.putAll(rangeNow);
+        rangeNow.clear();
+        Pick pick = pick(waves, bound, true);
+        if (audit) {
+            Pick whole = pick(waves, false, false);
+            auditTicks++;
+            boolean same = pick.first < 0 ? whole.first < 0 : whole.first >= 0
+                && pick.firsts.get(pick.first).drive.sameFrom(whole.firsts.get(whole.first).drive, now.time);
+            if (!same) {
+                auditChanged++;
+                if (whole.least > 0 && pick.first >= 0) auditDearer += pick.least / whole.least - 1;
+            }
+        }
+        List<Leg> firsts = pick.firsts;
+        List<List<RobotState>> paths = pick.paths;
+        int bestFirst = pick.first;
+        Leg bestSecond = pick.second;
+        double least = pick.least;
+        if (bestFirst < 0) {
+            // No path had a price that could be compared (none was finite): nothing is chosen or kept.
+            ctrl.publishPlan(List.of());
+            return null;
+        }
+        List<RobotState> won = paths.get(bestFirst);
+        int firstLegSize = won.size();
+        if (bestSecond != null) won.addAll(bestSecond.states);
+        Drive best = firsts.get(bestFirst).drive;
+        kept[0] = best;
+        keptEnd[0] = won.get(firstLegSize - 1).time;
+        kept[1] = bestSecond == null ? null : bestSecond.drive;
+        keptEnd[1] = won.get(won.size() - 1).time;
+        lastPrice = least;
+        ctrl.publishPlan(plan(won, waves));
+        return best;
+    }
+
+    /** What a search chose: the first legs offered with their paths, the first leg and second leg of the cheapest path, and its price. */
+    private static final class Pick {
+        List<Leg> firsts;
+        List<List<RobotState>> paths;
+        int first = -1;
+        Leg second;
+        double least;
+    }
+
+    /**
+     * Prices the two-leg paths from where we stand and picks the cheapest.
+     *
+     * @param useBound whether paths are also left out on the last tick's least prices of the waves ahead
+     * @param record whether the angles the priced paths sweep are kept for the next tick's bound
+     */
+    private Pick pick(List<Wave> waves, boolean useBound, boolean record) {
         Wave first = waves.get(0);
         // The kept plan is its orders, whatever waves they were made for: it outlives a wave that is hit,
         // a predicted shot turning real, and a tick with no wave.
         Drive keptFirst = kept[0];
+        double[] ahead = useBound ? leastAhead(waves) : null;
         List<Leg> firsts = legs(now, heldSide, first, keptFirst, 0);
         int n = firsts.size();
         List<List<RobotState>> paths = new ArrayList<>(n);
@@ -387,11 +475,11 @@ public final class PathMover {
             // With no second leg this is the path's price; with one, what the first leg costs whatever follows.
             under.add(underEach(path, waves));
             if (next[i] == null) {
-                double sum = waveSum(under.get(i), null, waves, Double.POSITIVE_INFINITY);
+                double sum = waveSum(under.get(i), null, waves, Double.POSITIVE_INFINITY, record);
                 if (roughWave != null) sum += third(roughWave, end, side[i]);
                 own[i] = (FLOOR + sum) * factor[i];
             } else {
-                own[i] = (FLOOR + firstSum(under.get(i), waves)) * factor[i];
+                own[i] = (FLOOR + firstSum(under.get(i), waves, record)) * factor[i];
             }
             order[i] = i;
         }
@@ -404,6 +492,8 @@ public final class PathMover {
         for (int i : order) {
             // A second leg only adds to what the first costs, so a first leg dearer than the best path cannot win.
             if (pruning && own[i] > least * (1 + 1e-9)) continue;
+            // LAST-TICK BOUND: what the waves this leg has not met cost at the least last tick, added on trust.
+            if (ahead != null && own[i] + aheadOf(under.get(i), waves, ahead) * factor[i] > least) continue;
             if (next[i] == null) {
                 if (own[i] < least || (own[i] == least && i * 8 < bestKey)) {
                     least = own[i];
@@ -425,7 +515,7 @@ public final class PathMover {
             for (int j = 0; j < m; j++) {
                 // What the waves may still cost before this path has lost to the best so far.
                 double room = pruning ? least * (1 + 1e-9) / factor[i] - FLOOR : Double.POSITIVE_INFINITY;
-                sums[j] = waveSum(under.get(i), seconds.get(j).states, waves, room);
+                sums[j] = waveSum(under.get(i), seconds.get(j).states, waves, room, record);
                 owed[j] = roughWave;
                 turn[j] = j;
             }
@@ -435,6 +525,8 @@ public final class PathMover {
             for (int j : turn) {
                 Leg s = seconds.get(j);
                 if (pruning && (FLOOR + sums[j]) * factor[i] > least * (1 + 1e-9)) continue;
+                if (ahead != null && owed[j] != null
+                    && (FLOOR + sums[j] + THIRD * ahead[waves.indexOf(owed[j])]) * factor[i] > least) continue;
                 double sum = sums[j];
                 if (owed[j] != null) {
                     RobotState last = s.states.isEmpty() ? end : s.states.get(s.states.size() - 1);
@@ -450,23 +542,63 @@ public final class PathMover {
                 }
             }
         }
-        if (bestFirst < 0) {
-            // No path had a price that could be compared (none was finite): nothing is chosen or kept.
-            ctrl.publishPlan(List.of());
-            return null;
-        }
-        List<RobotState> won = paths.get(bestFirst);
-        int firstLegSize = won.size();
-        if (bestSecond != null) won.addAll(bestSecond.states);
-        Drive best = firsts.get(bestFirst).drive;
-        kept[0] = best;
-        keptEnd[0] = won.get(firstLegSize - 1).time;
-        kept[1] = bestSecond == null ? null : bestSecond.drive;
-        keptEnd[1] = won.get(won.size() - 1).time;
-        lastPrice = least;
-        ctrl.publishPlan(plan(won, waves));
-        return best;
+        Pick out = new Pick();
+        out.firsts = firsts;
+        out.paths = paths;
+        out.first = bestFirst;
+        out.second = bestSecond;
+        out.least = least;
+        return out;
     }
+
+    /**
+     * LAST-TICK BOUND: for each wave, the least it can be expected to cost: its weight on the cheapest
+     * body-wide place within the angles that any path priced last tick swept on it, a tenth off. All 0
+     * when no path met it last tick, and when two waves arrive within three ticks of each other.
+     */
+    private double[] leastAhead(List<Wave> waves) {
+        double[] out = new double[waves.size()];
+        DangerCrowd crowd = ctrl.crowd();
+        if (crowd == null) return out;
+        for (int i = 0; i + 1 < waves.size(); i++) {
+            if (Math.abs(ticksAway(waves.get(i + 1)) - ticksAway(waves.get(i))) < BOUND_APART) return out;
+        }
+        for (int i = 0; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            double[] range = rangeLast.get(w);
+            if (range == null) continue;
+            double half = Math.atan(HALF_BODY / Math.max(HALF_BODY, now.location.distance(w.sourceLocation)));
+            double least = Double.POSITIVE_INFINITY;
+            for (double centre = range[0] + half; ; centre += half / 2) {
+                double at = Math.min(centre, range[1] - half);
+                least = Math.min(least, crowd.window(w, at - half, at + half));
+                if (centre >= range[1] - half) break;
+            }
+            out[i] = BOUND_TRUST * weight(w) * least;
+        }
+        return out;
+    }
+
+    /** The bound for a first leg: the second wave's and the third's (at its discount), where the leg has not met them. */
+    private static double aheadOf(List<List<RobotState>> head, List<Wave> waves, double[] ahead) {
+        double sum = 0;
+        if (waves.size() > 1 && head.get(1).isEmpty()) sum += ahead[1];
+        if (waves.size() > 2 && head.get(2).isEmpty() && waves.get(2).firingWave) sum += THIRD * ahead[2];
+        return sum;
+    }
+
+    /** Widens the angles of {@code w} that this tick's priced paths have swept. */
+    private void noteSwept(Wave w, Wave.Intersection swept) {
+        double centre = DiaUtils.normalizeAngle(swept.angle, w.absBearing);
+        double[] range = rangeNow.get(w);
+        if (range == null) {
+            rangeNow.put(w, new double[] {centre - swept.bandwidth, centre + swept.bandwidth});
+        } else {
+            range[0] = Math.min(range[0], centre - swept.bandwidth);
+            range[1] = Math.max(range[1], centre + swept.bandwidth);
+        }
+    }
+
 
     /**
      * Notes which firing angles of each wave in the air have really crossed our body, from our real
@@ -616,7 +748,8 @@ public final class PathMover {
      *
      * @param room once the sum is over this the path has lost, and what is returned is only known to be over it
      */
-    private double waveSum(List<List<RobotState>> head, List<RobotState> tail, List<Wave> waves, double room) {
+    private double waveSum(List<List<RobotState>> head, List<RobotState> tail, List<Wave> waves, double room,
+                           boolean record) {
         priced++;
         roughWave = null;
         double sum = 0;
@@ -635,6 +768,7 @@ public final class PathMover {
                 Wave.Intersection swept = w.preciseIntersection(under);
                 if (swept != null) {
                     met++;
+                    if (record) noteSwept(w, swept);
                     sum += weight(w) * mass(w, swept, Math.min(i, MoveController.PASSING_SLOT));
                     if (sum > room) return sum;
                     continue;
@@ -653,12 +787,13 @@ public final class PathMover {
      * up to the first wave it does not meet. A longer path sweeps no less of each, and every other part
      * of a price is at least 0, so no path that starts with this leg is cheaper.
      */
-    private double firstSum(List<List<RobotState>> head, List<Wave> waves) {
+    private double firstSum(List<List<RobotState>> head, List<Wave> waves, boolean record) {
         double sum = 0;
         for (int i = 0; i < waves.size(); i++) {
             Wave w = waves.get(i);
             Wave.Intersection swept = head.get(i).isEmpty() ? null : w.preciseIntersection(head.get(i));
             if (swept == null) break;
+            if (record) noteSwept(w, swept);
             sum += weight(w) * mass(w, swept, Math.min(i, MoveController.PASSING_SLOT));
         }
         return sum;

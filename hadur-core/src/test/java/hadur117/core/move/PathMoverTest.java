@@ -299,4 +299,31 @@ class PathMoverTest {
             }
         }
     }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("the last-tick bound is off unless set; the audit finds no changed choice without it and counts them with it")
+    void boundAndAudit() {
+        for (int pass = 0; pass < 2; pass++) {
+            MoveController moves = PlanPublishTest.moveController();
+            moves.setCrowd(true);
+            PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            mover.setSeed(5);
+            mover.setAudit(true);
+            mover.setBound(pass == 1);
+            RobotState at = PlanPublishTest.at(new Point2D.Double(240, 120), 31);
+            for (int t = 0; t < 160; t++) {
+                if (t % 14 == 0) {
+                    moves.addWave(wave(new Point2D.Double(250 + (t * 37) % 300, 380 + (t * 13) % 150), at.location, at.time,
+                        0.6 + t % 5 * 0.6));
+                }
+                mover.move(BotOrders.builder(), at, moves, ENEMY);
+                at = PlanPublishTest.PREDICTOR.nextLocation(at, 8.0, mover.heading(at, (t / 23) % 2 == 0 ? 1 : -1), false);
+            }
+            double[] audited = mover.audited();
+            assertTrue(audited[0] > 100, "searches were audited");
+            if (pass == 0) assertEquals(0.0, audited[1], 0.0, "without the bound the search is the whole search");
+            else assertTrue(audited[1] <= audited[0] / 5, "with it few choices differ: " + audited[1] + " of " + audited[0]);
+        }
+    }
 }
