@@ -78,100 +78,14 @@ public class GunController {
      */
     public static final boolean SHADOW_AIM = true;
 
-    /**
-     * NG-2 test switch, off by default: in a duel, the learned recall density (RecallNet) is blended into the
-     * main and anti-surfer guns' candidate densities, for real and virtual aims alike.
-     */
-    public static final boolean RECALL_AIM = false;
-    static final double RECALL_WT = 1.0;
-    private RecallNet recall;
-    /** NG-2: our real shots' fire ticks (round x 100000 + tick), and our real waves' breaks with whether they hit. */
-    private final List<Long> recallShots = new ArrayList<>();
-    private final List<Long> recallHitBreaks = new ArrayList<>();
-    private Wave recallWaveCached;
-    private long recallTimeCached = -1;
-    private double recallPowerCached = Double.NaN;
-    private double[] recallCached;
-    private int recallQueries;
-
-    private boolean recallOn(Wave w) {
-        return RECALL_AIM && is1v1 && w != null;
+    /** GUN-63: a real shot left on this wave's fire tick. */
+    public void shotFired(Wave w) {
+        shotFired(w, w.bulletPower());
     }
 
-    private static int countBefore(List<Long> sorted, long t) {
-        int lo = 0, hi = sorted.size();
-        while (lo < hi) {
-            int mid = (lo + hi) >>> 1;
-            if (sorted.get(mid) < t) lo = mid + 1; else hi = mid;
-        }
-        return lo;
-    }
-
-    private static double[] recallFeatures(Wave w, boolean real) {
-        double v = w.targetVelocity * w.targetVelocitySign;
-        return RecallNet.features(Math.abs(v * Math.sin(w.targetRelativeHeading)), -v * Math.cos(w.targetRelativeHeading),
-            w.targetDistance / w.bulletSpeed(), w.targetAccel, Math.min(w.targetTicksSinceReversal, 60),
-            Math.min(w.fireTime - w.targetVchangeTime, 60), w.targetDl8t, Math.min(w.targetWallDistance, 1.5),
-            Math.min(w.targetRevWallDistance, 1.5), w.bulletPower(), real);
-    }
-
-    /** NG-2: a real shot left on this wave's fire tick. */
-    public void recallShot(Wave w) {
-        recallShot(w, w.bulletPower());
-    }
-
-    /** NG-2, GUN-63: a real shot left on this wave's fire tick at {@code power}, which the wave may not carry yet. */
-    public void recallShot(Wave w, double power) {
+    /** GUN-63: a real shot left on this wave's fire tick at {@code power}, which the wave may not carry yet. */
+    public void shotFired(Wave w, double power) {
         if (spanOn) spanFor(w.botName).shot(w, power);
-        if (!recallOn(w)) return;
-        recallShots.add(w.fireRound * 100000L + w.fireTime);
-    }
-
-    /** NG-2: the learned density for a shot on {@code w} now, cached for the tick; null while off or warming up. */
-    private double[] recallFor(Wave w, long currentTime) {
-        if (!recallOn(w)) return null;
-        if (w == recallWaveCached && currentTime == recallTimeCached && w.bulletPower() == recallPowerCached) return recallCached;
-        if (recall == null) recall = new RecallNet();
-        long g = w.fireRound * 100000L + w.fireTime;
-        recallCached = recall.density(recallFeatures(w, true), g, countBefore(recallShots, g),
-            countBefore(recallHitBreaks, g), w.fireRound);
-        recallWaveCached = w;
-        recallTimeCached = currentTime;
-        recallPowerCached = w.bulletPower();
-        if (recallCached != null && ++recallQueries % 500 == 1) {
-            gateLog.accept("NG2," + w.fireRound + "," + currentTime + ",memory," + recall.size() + ",queries," + recallQueries);
-        }
-        return recallCached;
-    }
-
-    private void prepRecall(Wave w, long currentTime) {
-        double[] d = recallFor(w, currentTime);
-        mainGun.recall = d;
-        mainGun.recallWave = d == null ? null : w;
-        antiSurferGun.recall = d;
-        antiSurferGun.recallWave = d == null ? null : w;
-    }
-
-    /** NG-2: a broken wave joins the recall's memory. */
-    private void recallBroke(Wave w, List<RobotState> waveBreakStates) {
-        if (!recallOn(w)) return;
-        Wave.Intersection in = w.preciseIntersection(waveBreakStates);
-        double mea = w.maxEscapeAngle();
-        if (in == null || in.bandwidth <= 0 || !(mea > 0)) return;
-        if (recall == null) recall = new RecallNet();
-        double c = w.orbitDirection * Angles.normalRelativeAngle(in.angle - w.absBearing) / mea;
-        double h = in.bandwidth / mea;
-        long g = w.fireRound * 100000L + w.fireTime;
-        recall.add(recallFeatures(w, w.firingWave), c - h, c + h, g, countBefore(recallShots, g),
-            countBefore(recallHitBreaks, g), w.fireRound);
-        if (w.firingWave && !Double.isNaN(w.firedHeading)) {
-            double f = w.orbitDirection * Angles.normalRelativeAngle(w.firedHeading - w.absBearing) / mea;
-            if (f >= c - h && f <= c + h) {
-                RobotState s = waveBreakStates.get(waveBreakStates.size() - 1);
-                recallHitBreaks.add(w.fireRound * 100000L + s.time);
-                java.util.Collections.sort(recallHitBreaks);
-            }
-        }
     }
 
     /** A gun seed sample: the main view's 10 data-point values, the guess factor, the displacement. */
@@ -892,7 +806,6 @@ public class GunController {
                             KnnView<TimestampedFiringAngle> mainView, Point2D.Double myNextLocation,
                             long currentTime) {
         aimedGun = use;
-        prepRecall(w, currentTime);
         if (use == Opening.SAMPLED) {
             return sampledGun.aim(w, views.get(HybridGun.viewName()), myNextLocation);
         }
@@ -1148,7 +1061,6 @@ public class GunController {
      */
     public void fireVirtualBullets(Wave w, Point2D.Double myNextLocation,
                                     long currentTime, double firedPower) {
-        prepRecall(w, currentTime);
         if (!is1v1) return;
         boolean light = isLight(firedPower);
 
@@ -1354,7 +1266,6 @@ public class GunController {
                 view.logWave(w, tfa);
             }
         }
-        if (RECALL_AIM && !w.altWave) recallBroke(w, waveBreakStates);
         if (sampleSink != null && is1v1 && w.firingWave && !w.altWave) {
             // The layout seed() reads back: ten features, gf, dv.x, dv.y.
             double[] sample = Arrays.copyOf(sampleFormula.dataPointFromWave(w), SAMPLE_WIDTH);

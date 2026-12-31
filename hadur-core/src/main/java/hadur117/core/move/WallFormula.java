@@ -1,5 +1,5 @@
 /*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.move.formulas.SimpleFormula). It is not the
+ * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (no single source class; closest matches voidious.move.formulas.SimpleFormula and voidious.gun.PerceptualGun). It is not the
  * original software, and it has been changed from it. The notice of the original follows.
  *
  * Copyright (c) 2009-2012 - Voidious
