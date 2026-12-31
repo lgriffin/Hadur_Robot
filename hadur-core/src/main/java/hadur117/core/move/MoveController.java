@@ -1699,6 +1699,29 @@ public class MoveController {
      * @param myState our state, real or predicted
      * @return the wave, or null when there are not that many
      */
+    /**
+     * CROWD-17: every wave whose bullet can still touch us: the firing waves that have not passed all of
+     * our box, and the predicted shot's wave when one is ready, nearest first.
+     *
+     * @param myState our state now
+     * @return the waves; empty when there is none
+     */
+    public List<Wave> wavesInAir(RobotState myState) {
+        List<Wave> air = new ArrayList<>(4);
+        for (int i = 0;; i++) {
+            Wave w = waveManager.findSurfableWave(i, myState, Wave.WavePosition.GONE);
+            if (w == null) break;
+            air.add(w);
+        }
+        if (provisionalTime >= 0) {
+            Wave shot = provisionalWave(myState);
+            if (shot != null) air.add(shot);
+        }
+        air.sort(java.util.Comparator.comparingDouble(w ->
+            (myState.location.distance(w.sourceLocation) - w.distanceTraveled(myState.time)) / w.bulletSpeed()));
+        return air;
+    }
+
     /** CROWD-15: the cache slot the danger of a passing wave is read through. */
     static final int PASSING_SLOT = 3;
 

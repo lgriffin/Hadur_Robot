@@ -183,8 +183,8 @@ public enum Knob {
     MOV_GEAR("mov.gear", 1.0, 7.5, false),
     /** COUNTER-5 (Flutter): the width, in px a tick, of the band under the cruise speed our speed cap is drawn in each tick, known to the surf's predictions (0 when not set: off). */
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
-    /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score (off when not set). */
-    MOV_ENGINE("mov.engine", 0, 1, true),
+    /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score; CROWD-17: 2 also drives by the path mover in place of the three-option surf (off when not set). */
+    MOV_ENGINE("mov.engine", 0, 2, true),
     /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
     MOV_WHOLE("mov.whole", 0, 1, true),
     /** CROWD-12: with the danger crowd on, 1 adds spot legs with a drawn arrival to the three-option surf, 2 with the arrival always a stop, 3 with arrival and place drawn afresh every tick and the leg driven kept (off when not set). */

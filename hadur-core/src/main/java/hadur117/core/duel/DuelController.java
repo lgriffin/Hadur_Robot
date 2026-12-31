@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.PathMover;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
@@ -97,6 +98,9 @@ public final class DuelController {
     private final MoveController moveController;
     /** Turns the enemy waves' danger into movement orders, or rams (END-2). */
     private final SurfMover surfMover;
+    /** CROWD-17: the path mover, driving in place of the surf when {@code mov.engine=2}. */
+    private final PathMover pathMover;
+    private boolean pathMoverOn;
     /** GUN-7: the gun's view of the plan movement publishes (MOVE-8); the duel is the only seam. */
     private final ShadowAvoidance shadowAvoidance;
     /** Our gun waves, one per duel scan, broken as the enemy crosses them to teach the gun. */
@@ -368,6 +372,7 @@ public final class DuelController {
         this.moveController.setKeepShadows(MoveDesign.KEEP_SHADOWS);
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
+        this.pathMover = new PathMover(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
         this.surfMover.setSurfKeyRecord(MoveDesign.SURF_KEY_RECORD);
@@ -608,6 +613,7 @@ public final class DuelController {
             gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         }
         ledger.newRound();
+        pathMover.reset();
         rammer.newRound();
         ramActive = false;
         ramEscaping = false;
@@ -1279,8 +1285,15 @@ public final class DuelController {
             }
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
-            surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            Point2D.Double centre = orbitCentre();
+            if (pathMoverOn && lastEnemyState != null && moveController.crowdBullets() >= 0) {
+                // CROWD-17: the path mover takes the tick.
+                pathMover.setWantedDistance(surfMover.desiredDistance());
+                pathMover.move(orders, currentState(in), moveController, lastEnemyState);
+            } else {
+                surfMover.move(orders, currentState(in), moveController, centre,
+                    wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            }
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -2637,6 +2650,7 @@ public final class DuelController {
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
