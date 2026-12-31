@@ -219,6 +219,8 @@ public final class PathMover {
         waves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
         lean = waves.isEmpty() ? IDLE_LEAN : 1.0;
         Drive best = waves.isEmpty() ? idle() : search(waves);
+        // No path with a price that can be compared: keep orbiting the way we are going.
+        if (best == null) best = new Drive(Kind.ON, heldSide, FULL);
         int side = best.sideAt(me.time);
         double limit = best.limitAt(me.time);
         heldSide = side;
