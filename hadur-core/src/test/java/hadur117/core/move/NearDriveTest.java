@@ -30,7 +30,7 @@ class NearDriveTest {
 
     private static NearDrive.Run run(RobotState us, RobotState charger) {
         NearDrive.Run r = new NearDrive.Run();
-        r.ours.add(us);
+        r.start(us);
         r.ex = charger.location.x;
         r.ey = charger.location.y;
         r.eh = charger.heading;
@@ -126,7 +126,7 @@ class NearDriveTest {
         Point2D.Double from = new Point2D.Double(r.ex, r.ey);
         List<Wave> air = List.of(PlanPublishTest.firingWave(new Point2D.Double(400, 550), new Point2D.Double(400, 300)));
         Wave shot = moves.shotAhead(r.last(), from, 2);
-        moves.readAhead(shot, r.ours, air);
+        moves.readAhead(shot, r.states(), air);
         assertEquals(16, shot.fireTime);
         assertEquals(from, shot.sourceLocation);
         assertEquals(r.last().location, shot.targetLocation);
@@ -140,7 +140,7 @@ class NearDriveTest {
         double[] real = moves.crowd().distribution(air.get(0));
         for (int i = 0; i < 100; i++) {
             Wave s = moves.shotAhead(r.last(), from, 2);
-            moves.readAhead(s, r.ours, air);
+            moves.readAhead(s, r.states(), air);
             moves.crowd().distribution(s);
             moves.crowd().forget(s);
         }
@@ -158,12 +158,12 @@ class NearDriveTest {
         NearDrive near = drive();
         NearDrive.Run r = run(robot(400, 320, 0, 8, 10), robot(400, 200, 0, 0, 10));
         Wave shot = moves.shotAhead(r.last(), new Point2D.Double(400, 200), 3);
-        moves.readAhead(shot, r.ours, List.of());
+        moves.readAhead(shot, r.states(), List.of());
         for (int t = 0; t < NearDrive.SECOND_CAP; t++) near.step(r, new NearDrive.Order(0, 1, false));
         assertEquals(Wave.WavePosition.MIDAIR, shot.checkWavePosition(r.last()));
-        assertTrue(NearDrive.mass(moves.crowd(), shot, r.ours, null) > 0);
-        List<RobotState> late = List.of(robot(400, 320, 0, 0, 200));
-        assertEquals(0, NearDrive.mass(moves.crowd(), shot, late, null), 0);
+        assertTrue(NearDrive.mass(moves.crowd(), shot, r.ours) > 0);
+        NearDrive.Run late = run(robot(400, 320, 0, 0, 200), robot(400, 200, 0, 0, 200));
+        assertEquals(0, NearDrive.mass(moves.crowd(), shot, late.ours), 0);
     }
 
     @Test
