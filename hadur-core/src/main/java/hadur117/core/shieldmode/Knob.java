@@ -286,6 +286,16 @@ public enum Knob {
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 3, true),
+    /** GUN-63: the most points each of the span gun's memories keeps (unset: the bank's own, 50,000). */
+    GUN_SPAN_CAP("gun.span-cap", 500, 50000, true),
+    /** GUN-65: with the span gun on, a shot also weighs the cover its bullet gives our plan; the value is the covering angles each published interval offers (0 unless set: off). */
+    GUN_SPAN_COVER("gun.span-cover", 0, 5, true),
+    /** GUN-65: 0 sums a span shot's hit and its saving; above 0 the hit chance is divided by the danger left on the plan to this power (0 unless set). */
+    GUN_SPAN_TRADE("gun.span-trade", 0, 4, false),
+    /** GUN-65: the least share of the span gun's own hit chance a shot fired for its cover must keep (0 unless set: any). */
+    GUN_SPAN_KEEP("gun.span-keep", 0, 1, false),
+    /** GUN-65: what the damage a span shot's cover saves counts for at an even battle, before the lean (1 unless set). */
+    GUN_SPAN_SAVE("gun.span-save", 0.05, 2, false),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),
