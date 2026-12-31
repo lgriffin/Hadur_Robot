@@ -368,7 +368,8 @@ final class DangerCrowd {
         double gf = guessFactor(w, angle);
         double half = halfBody(w, gf);
         for (CrowdMember m : members) {
-            double[] own = m.say(w, e.in, this);
+            double[] say = m.say(w, e.in, this);
+            double[] own = say == null ? null : say.clone();
             double estimate = settings.floor;
             if (own != null && CrowdBins.normalise(own) > 0) {
                 estimate += bins.mass(own, gf - half, gf + half);
@@ -516,18 +517,19 @@ final class DangerCrowd {
     private void cut(Entry e, Wave w, double[] dist) {
         List<double[]> certain = spans(w, w.shadows());
         List<double[]> possible = spans(w, w.possibleShadows());
-        java.util.TreeSet<Double> at = new java.util.TreeSet<>();
-        for (int i = 0; i <= bins.n; i++) at.add(Math.min(1.0, -1.0 + i * bins.width));
-        at.add(1.0);
-        for (List<double[]> list : List.of(certain, possible)) {
-            for (double[] span : list) {
-                if (span[0] > -1.0 && span[0] < 1.0) at.add(span[0]);
-                if (span[1] > -1.0 && span[1] < 1.0) at.add(span[1]);
-            }
+        double[] at = new double[bins.n + 2 + 2 * (certain.size() + possible.size())];
+        int n = 0;
+        for (int i = 0; i <= bins.n; i++) at[n++] = Math.min(1.0, -1.0 + i * bins.width);
+        at[n++] = 1.0;
+        n = ends(certain, at, n);
+        n = ends(possible, at, n);
+        // In order, each place once.
+        Arrays.sort(at, 0, n);
+        int k = 1;
+        for (int i = 1; i < n; i++) {
+            if (Double.compare(at[i], at[k - 1]) != 0) at[k++] = at[i];
         }
-        double[] cuts = new double[at.size()];
-        int k = 0;
-        for (double c : at) cuts[k++] = c;
+        double[] cuts = Arrays.copyOf(at, k);
         double[] below = new double[cuts.length];
         for (k = 0; k + 1 < cuts.length; k++) {
             double mid = (cuts[k] + cuts[k + 1]) / 2;
@@ -540,6 +542,15 @@ final class DangerCrowd {
         e.cutsDist = dist;
         e.cutsShadows = w.shadows();
         e.cutsPossible = w.possibleShadows();
+    }
+
+    /** Adds the ends of the stretches that lie inside the guess factors to {@code at} from {@code n}; returns where it stops. */
+    private static int ends(List<double[]> spans, double[] at, int n) {
+        for (double[] span : spans) {
+            if (span[0] > -1.0 && span[0] < 1.0) at[n++] = span[0];
+            if (span[1] > -1.0 && span[1] < 1.0) at[n++] = span[1];
+        }
+        return n;
     }
 
     /** Shadows as stretches of guess factor, low end first. */

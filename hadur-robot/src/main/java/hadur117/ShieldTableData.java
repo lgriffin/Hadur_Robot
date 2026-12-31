@@ -2175,7 +2175,6 @@ final class ShieldTableData {
             "gun.cover=3,gun.cover-keep=0.5 aaa.r.ScalarR 0.005h.053-noshield", // +4.8
             "gun.cover=3,gun.cover-keep=0.5 jk.mega.DrussGT 3.1.20", // +5.1
             "gun.cover=3,gun.cover-keep=0.5 jkong.JKHydra 1.4", // +2.4
-            "gun.cover=3,gun.cover-keep=0.5 voidious.Diamond 1.8.22", // +4.9
             // pc-locks round 76 (BENCH-414, PR #1583): 48 fresh PC seeds; +0.63 v c, +0.66 v its A/A copy (pick interval above 0)
             "mov.head-on=1 ms.Ares 0.19", // +0.6
             // pc-ram-rule (BENCH-418, PR #1601): the timed charger escape inside 150 px at 126 degrees (RAM-29); 24 fresh PC seeds, A/A copy inside its band; banked where the charger's own low end is above 0 against master and its A/A copy; Sanguijuela and MaxRisk were later widened to 250 px (pc-locks87, BENCH-452, 48 PC seeds), PureAggression stays at 150 px
@@ -2326,14 +2325,12 @@ final class ShieldTableData {
             "mov.gear=4,mov.visit=0.5 ags.Midboss 1q.fast", // +4.54
             "mov.gear=4,mov.visit=0.5 kc.serpent.WaveSerpent 2.11", // +3.59
             // pc-span-aim (BENCH-657, results PR #3298): three robots that held v master and v its A/A copy, 24 PC seeds at the live turn time, 95% low end above zero on both
-            "gun.span=1 sheldor.mini.FoilistMC 1.0", // +3.26
             "gun.span=1 rsalesc.mega.Knight 0.6.28", // +3.36
             "gun.span=1 ags.rougedc.RougeDC willow", // +3.51
             // pc-pair (BENCH-660, results PR #3318): fourteen robots that held v master and v its A/A copy, 24 PC seeds; needs the reference danger table of PR #3297 (mov.bank=1)
             "mov.engine=1,mov.bank=1,gun.span=1 rsalesc.mega.Knight 0.6.28", // +7.05
             "mov.engine=1,mov.bank=1,gun.span=1 zen.Mirage 0.9.5", // +6.99
             "mov.engine=1,mov.bank=1,gun.span=1 davidalves.PhoenixOS 1.1", // +5.47
-            "mov.engine=1,mov.bank=1,gun.span=1 rh.Intra 2.1DomoKN", // +4.89
             "mov.engine=1,mov.bank=1,gun.span=1 ara.Shera 0.88", // +4.43
             "mov.engine=1,mov.bank=1,gun.span=1 dft.Cardigan 1.09", // +4.05
             "mov.engine=1,mov.bank=1,gun.span=1 hope.mad.HadMatter .varBullSF", // +3.71
@@ -2342,8 +2339,32 @@ final class ShieldTableData {
             "mov.engine=1,mov.bank=1,gun.span=1 apv.ScruchiPu 1.0", // +2.93
             "mov.engine=1,mov.bank=1,gun.span=1 kc.micro.Needle 0.101", // +2.71
             "mov.engine=1,mov.bank=1,gun.span=1 cs.PumpkinPie 1.0", // +2.93
-            "mov.engine=1,mov.bank=1,gun.span=1 fromHell.C4H10O 1.5.1", // +2.51
             "mov.engine=1,mov.bank=1,gun.span=1 gf.Centaur.Centaur 0.6.7", // +1.50
+            // pc-dodge (BENCH-661, results PR #3363): twenty-two robots that held v master and v its A/A copy, 24 fresh PC seeds, 95%
+            // low end above zero on both; the path mover on the reference danger table (mov.bank=1), with gun.span=3 where the span gun was the better arm.
+            // FoilistMC and Diamond keep the settings of their earlier line; Intra and C4H10O also beat the pc-pair line they had. Share points, the lower of the two:
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560 mue.Ascendant 1.2.27", // +3.97
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.cover=3,gun.cover-keep=0.5 voidious.Diamond 1.8.22", // +3.85
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560 lazarecki.mega.PinkerStinker 0.7", // +2.44
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=1 sheldor.mini.FoilistMC 1.0", // +1.48
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560 qohnil.blot.BlotBot 3.61", // +1.56
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 rh.Intra 2.1DomoKN", // +6.68
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ebo.Tahoe 1.1.79", // +6.53
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 wcsv.Stampede2.Stampede2 1.1.0", // +4.83
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 cb.fire.Firestarter 2.0f", // +5.45
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 cb.Domogled 1.2", // +4.95
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 eem.EvBotNG v12.8", // +5.37
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 wiki.WaveRammer 1.0", // +4.82
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 fromHell.C4H10O 1.5.1", // +5.06
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 abc.tron3.Tron 3.11", // +4.43
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 zen.Ronin 1.0.0", // +3.86
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 pe.SandboxDT 3.02", // +3.29
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 whind.StrengthBee 0.6.4", // +3.86
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ds.Versatile RB1.0.1", // +3.59
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 staticline.whiskey.Whiskey 0.6", // +3.22
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 pedersen.Ugluk 1.0", // +3.58
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 emp.Yngwie 1.11", // +3.43
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 oog.PricklyPear 1.0.6", // +3.28
         };
     }
 }

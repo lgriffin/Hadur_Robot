@@ -43,7 +43,7 @@ abstract class CrowdMember {
 
     /**
      * Where this member puts the wave's bullet: one value a bin, of any scale, or null when it has nothing
-     * to say (no data yet, or no angle for the wave).
+     * to say (no data yet, or no angle for the wave). Not to be changed: a member may give it again.
      *
      * @param w the wave
      * @param in the wave's eighteen inputs ({@link DangerCrowd#inputs})
@@ -158,7 +158,7 @@ abstract class CrowdMember {
             // RAM-41: a supposed shot is gone when the tick is, so what is said of it is not kept.
             if (w.supposed) return sayAfresh(query, crowd);
             Said said = saids.get(w);
-            if (said != null && said.good && Arrays.equals(said.query, query)) return said.out.clone();
+            if (said != null && said.good && Arrays.equals(said.query, query)) return said.out;
             double[] out = sayAfresh(query, crowd);
             if (said == null) {
                 if (saids.size() > SAID_MOST) {
@@ -169,7 +169,7 @@ abstract class CrowdMember {
                 saids.put(w, said);
             }
             said.query = query;
-            said.out = out.clone();
+            said.out = out;
             said.asked = wanted();
             said.full = lastFound == said.asked;
             said.farthest = lastFound == 0 ? Double.NaN : distances[lastFound - 1];
