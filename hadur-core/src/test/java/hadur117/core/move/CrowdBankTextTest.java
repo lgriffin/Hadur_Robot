@@ -9,20 +9,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** CROWD-18: the second bank is well formed and builds a crowd. */
+/** CROWD-26: the second bank is well formed and builds a crowd. */
 class CrowdBankTextTest {
 
     @Test
-    @Tag("CROWD-18")
-    @DisplayName("CROWD-18: the second bank builds a crowd")
+    @Tag("CROWD-26")
+    @DisplayName("CROWD-26: the second bank builds a crowd")
     void theSecondBankBuildsACrowd() {
         assertNotNull(CrowdBank.second(0));
         assertNotNull(CrowdBank.second(500));
     }
 
     @Test
-    @Tag("CROWD-18")
-    @DisplayName("CROWD-18: the second bank holds one settings line and no comment")
+    @Tag("CROWD-26")
+    @DisplayName("CROWD-26: the second bank holds one settings line and no comment")
     void theBankHoldsOneSettingsLineAndMembers() {
         int settings = 0;
         for (String line : CrowdBankText.REFERENCE) {
@@ -34,8 +34,8 @@ class CrowdBankTextTest {
     }
 
     @Test
-    @Tag("CROWD-18")
-    @DisplayName("CROWD-18: the second bank is not our own bank")
+    @Tag("CROWD-26")
+    @DisplayName("CROWD-26: the second bank is not our own bank")
     void ourOwnBankIsAnotherBank() {
         assertFalse(java.util.Arrays.equals(CrowdBank.OURS, CrowdBankText.REFERENCE));
     }

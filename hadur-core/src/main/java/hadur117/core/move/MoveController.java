@@ -236,7 +236,7 @@ public class MoveController {
     }
 
     /**
-     * CROWD-18: as {@link #setCrowd(boolean, int)}, with the bank chosen: our own, or the second bank of fitted
+     * CROWD-26: as {@link #setCrowd(boolean, int)}, with the bank chosen: our own, or the second bank of fitted
      * numbers ({@code mov.bank=1}). A crowd already on is kept unless the limit or the bank changes.
      *
      * @param on whether the crowd prices the surf
@@ -253,7 +253,7 @@ public class MoveController {
         crowdSecond = second;
     }
 
-    /** CROWD-18: whether the crowd was made from the second bank. */
+    /** CROWD-26: whether the crowd was made from the second bank. */
     private boolean crowdSecond;
 
     /** CROWD-12: the store limit the crowd was made with; 0 for the bank's own caps. */
