@@ -233,6 +233,24 @@ class SummaryTest(unittest.TestCase):
         with self.assertRaises(benchwatch.WatchError):
             benchwatch.Rule("skips 40 over 20 arms")
 
+    def test_skips_rise_trips_on_a_build_up_not_on_a_steady_level(self):
+        # BENCH-667: check 8 skipped about 50 turns a battle from first battle to last and a level rule stopped it.
+        r = benchwatch.Rule("skips 40 over 20 rise 2 arms c aa")
+        self.assertEqual((r.limit, r.window, r.rise, r.arms), (40.0, 20, 2.0, ("c", "aa")))
+        steady = self.field(10, 0.0, skips=50)
+        s = self.summary(steady, ["skips 40 over 20", "skips 40 over 20 rise 2 arms c aa"])
+        self.assertEqual([x["state"] for x in s["rules"]], ["TRIPPED", "ok"])
+        for f in (self.home / "w").rglob("arm-row.tsv"):
+            f.unlink()
+        growing = self.field(10, 0.0, skips=20)
+        for r_ in growing[len(growing) // 2:]:
+            r_["skippedTurns"] = "120"
+        s = self.summary(growing, ["skips 40 over 20 rise 2 arms c aa"])
+        self.assertEqual(s["rules"][0]["state"], "TRIPPED")
+        for text in ("skips 40 rise", "skips 40 rise 1", "skips 40 rise x", "skips 40 rise nan", "skips 40 rise inf"):
+            with self.assertRaises(benchwatch.WatchError):
+                benchwatch.Rule(text)
+
     def test_rows_from_before_the_step_are_not_new_failures_or_dead_arms(self):
         rows = self.field(10, 0.0) + [row("s4", "b99 1", 1, 0.5, ok="false") for _ in range(3)]
         for r in rows:
