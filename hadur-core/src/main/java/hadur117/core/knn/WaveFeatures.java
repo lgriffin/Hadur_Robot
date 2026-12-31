@@ -11,8 +11,8 @@ import hadur117.core.model.Wave;
  * <p>The wave's target is whoever the bullet is meant for: the enemy for a gun formula, us for a
  * surf formula.</p>
  *
- * <p>Credit: most of these features, and how they are scaled, follow Diamond 1.8.22 by Voidious. The
- * code is our own.</p>
+ * <p>Credit: the features, their scales and most of the formulas' weights follow Diamond 1.8.22 by
+ * Voidious. The code is our own.</p>
  */
 public final class WaveFeatures {
 
