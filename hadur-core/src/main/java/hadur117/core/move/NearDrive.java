@@ -33,13 +33,15 @@ import java.util.List;
 public final class NearDrive {
 
     /** First-leg headings, evenly spaced from straight away from the charger. */
-    static final int FIRST = 12;
+    static final int FIRST = 8;
     /** Second-leg headings, spaced the same way. */
     static final int SECOND = 8;
     /** No first leg is longer than this many ticks. */
     static final int FIRST_CAP = 16;
     /** Nor a second. */
     static final int SECOND_CAP = 18;
+    /** The coming shot is pictured for this many first legs a tick, the likeliest to win: a picture is the dear part. */
+    static final int PICTURES = 4;
     /** The wall stick, px: short, since near a charger the way out is often along a wall. */
     private static final double STICK = 120.0;
     /** How many shots like the next one the place a plan ends in stands for. */
@@ -179,12 +181,11 @@ public final class NearDrive {
         // Every plan is driven first and priced on what costs nothing to ask: contact and the place it ends in. The
         // crowd is then asked plan by plan, cheapest first, and never once what is left cannot win.
         List<Plan> plans = new ArrayList<>(firsts.size() * (SECOND + 2));
-        List<Wave> shots = new ArrayList<>(firsts.size());
+        List<Wave> shots = new ArrayList<>(PICTURES);
         for (Order first : firsts) {
             Run one = new Run(start);
             for (int t = 0; t < lead; t++) step(one, first);
-            Wave shot = ctrl.shotAhead(one.ours, new Point2D.Double(one.ex, one.ey), power, air);
-            shots.add(shot);
+            Wave shot = ctrl.shotAhead(one.last(), new Point2D.Double(one.ex, one.ey), power);
             RobotState turn = one.last();
             for (Order second : orders(turn.location, one.ex, one.ey, SECOND, lead == 0 ? heldFirst : heldSecond)) {
                 Run two = new Run(one);
@@ -209,7 +210,13 @@ public final class NearDrive {
                 if (price >= least) break;
                 price += Rules.getBulletDamage(w.bulletPower()) * mass(ctrl.crowd(), w, plan.one.ours, plan.two.ours);
             }
-            if (price < least) price += damage * mass(ctrl.crowd(), plan.shot, plan.two.ours, null);
+            if (price >= least) continue;
+            if (!shots.contains(plan.shot)) {
+                if (shots.size() >= PICTURES) continue;
+                shots.add(plan.shot);
+                ctrl.readAhead(plan.shot, plan.one.ours, air);
+            }
+            price += damage * mass(ctrl.crowd(), plan.shot, plan.two.ours, null);
             if (price < least) {
                 least = price;
                 bestFirst = plan.first;
@@ -254,6 +261,21 @@ public final class NearDrive {
         return o.stop ? o.heading : field.wallSmoothing(at.location, o.heading, o.side, STICK);
     }
 
+    /** The arctangent of a number from 0 to 1, within 0.0003 rad: a plan asks for thousands a tick. */
+    static double arc(double x) {
+        return x * (Math.PI / 4 + (1 - x) * (0.2447 + 0.0663 * x));
+    }
+
+    /** The bearing of (dx, dy), 0 north and clockwise, by {@link #arc}. */
+    static double bearing(double dx, double dy) {
+        double ax = Math.abs(dx);
+        double ay = Math.abs(dy);
+        if (ax + ay == 0) return 0;
+        double a = ax <= ay ? arc(ax / ay) : Math.PI / 2 - arc(ay / ax);
+        if (dy < 0) a = Math.PI - a;
+        return dx < 0 ? -a : a;
+    }
+
     /** One tick of both robots. */
     void step(Run run, Order order) {
         RobotState from = run.last();
@@ -263,7 +285,7 @@ public final class NearDrive {
         double reach = gap / FULL;
         double aimX = to.location.x + Math.sin(to.heading) * to.velocity * reach;
         double aimY = to.location.y + Math.cos(to.heading) * to.velocity * reach;
-        double want = Angles.normalRelativeAngle(Math.atan2(aimX - run.ex, aimY - run.ey) - run.eh);
+        double want = Angles.normalRelativeAngle(bearing(aimX - run.ex, aimY - run.ey) - run.eh);
         double most = Rules.getTurnRateRadians(Math.abs(run.ev));
         int way = 1;
         if (Math.abs(want) > Math.PI / 2) {
@@ -304,7 +326,7 @@ public final class NearDrive {
     /** The same with no wall near: never more than {@link #chance}. */
     private static double openChance(Run end, double power) {
         double gap = end.last().location.distance(end.ex, end.ey);
-        return Math.min(1.0, Math.atan(18.0 / Math.max(18.0, gap)) / Math.asin(8.0 / Rules.getBulletSpeed(power)));
+        return Math.min(1.0, arc(18.0 / Math.max(18.0, gap)) / Math.asin(8.0 / Rules.getBulletSpeed(power)));
     }
 
     /** The crowd's mass on the angles the body sweeps while the wave's front is on it, over one leg or two. */

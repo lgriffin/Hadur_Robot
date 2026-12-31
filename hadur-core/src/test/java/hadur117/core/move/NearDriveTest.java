@@ -125,7 +125,8 @@ class NearDriveTest {
         for (int t = 0; t < 6; t++) near.step(r, new NearDrive.Order(Math.PI / 2, 1, false));
         Point2D.Double from = new Point2D.Double(r.ex, r.ey);
         List<Wave> air = List.of(PlanPublishTest.firingWave(new Point2D.Double(400, 550), new Point2D.Double(400, 300)));
-        Wave shot = moves.shotAhead(r.ours, from, 2, air);
+        Wave shot = moves.shotAhead(r.last(), from, 2);
+        moves.readAhead(shot, r.ours, air);
         assertEquals(16, shot.fireTime);
         assertEquals(from, shot.sourceLocation);
         assertEquals(r.last().location, shot.targetLocation);
@@ -138,13 +139,24 @@ class NearDriveTest {
         }
         double[] real = moves.crowd().distribution(air.get(0));
         for (int i = 0; i < 100; i++) {
-            Wave s = moves.shotAhead(r.ours, from, 2, air);
+            Wave s = moves.shotAhead(r.last(), from, 2);
+            moves.readAhead(s, r.ours, air);
             moves.crowd().distribution(s);
             moves.crowd().forget(s);
         }
         assertTrue(real == moves.crowd().distribution(air.get(0)));
         moves.crowd().forget(shot);
         assertNull(moves.crowd().raw(shot));
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("the quick bearing agrees with the exact one all the way round")
+    void quickBearing() {
+        for (double a = -3.1; a < 3.14; a += 0.05) {
+            assertEquals(a, NearDrive.bearing(70 * Math.sin(a), 70 * Math.cos(a)), 0.002);
+        }
+        assertEquals(0, NearDrive.bearing(0, 0), 0);
     }
 
     @Test

@@ -312,16 +312,31 @@ public class MoveController {
     }
 
     /**
-     * RAM-41: the wave of a shot the enemy has not fired yet, as the crowd would read it were it fired at the
-     * end of a path we have not driven yet. Only for pricing: the caller has the crowd forget it afterwards.
+     * RAM-41: the wave of a shot the enemy has not fired yet, without what the crowd reads: enough to time a dodge by.
      *
-     * @param path our states from now on, tick by tick; the shot leaves on the last one's tick
+     * @param fired our state on the tick it leaves
      * @param source where the enemy will be then
      * @param power the shot's power
-     * @param air the waves in the air now
      * @return the wave
      */
-    Wave shotAhead(List<RobotState> path, Point2D.Double source, double power, List<Wave> air) {
+    Wave shotAhead(RobotState fired, Point2D.Double source, double power) {
+        // The round is the real one: the caches drop what belongs to another.
+        Wave w = new Wave("", source, fired.location, crowdState == null ? 0 : crowdState.fireRound, fired.time, power,
+            fired.heading, fired.velocity, fired.velocity < 0 ? -1 : 1, battleField, predictor);
+        w.setDistance(source.distance(fired.location));
+        return w;
+    }
+
+    /**
+     * RAM-41: tells the crowd what it reads of a shot not fired yet, at the end of a path we have not driven yet.
+     * Only for pricing: the caller has the crowd forget it afterwards.
+     *
+     * @param shot the wave, from {@link #shotAhead}
+     * @param path our states from now on, tick by tick; the shot leaves on the last one's tick
+     * @param air the waves in the air now
+     */
+    void readAhead(Wave shot, List<RobotState> path, List<Wave> air) {
+        Point2D.Double source = shot.sourceLocation;
         RobotState fired = path.get(path.size() - 1);
         // The gun aims on what it sees a tick before the bullet leaves.
         RobotState seen = path.size() > 1 ? path.get(path.size() - 2) : fired;
@@ -342,8 +357,9 @@ public class MoveController {
         double[] raw = ahead.raw(crowd.shots(), 0, here);
         // No tick of our recorded movement ends where this path does, so the pattern members keep silent.
         raw[CrowdInputs.RAW_TICK] = 0;
-        Wave state = supposed(seen, source, power);
-        Wave shot = supposed(fired, source, power);
+        Wave state = shotAhead(seen, source, shot.bulletPower());
+        state.setWallDistances();
+        shot.setWallDistances();
         shot.firingWave = true;
         shot.supposed = true;
         double[][] aims = new double[hadur117.core.physics.SimpleAims.LAGS][];
@@ -356,16 +372,6 @@ public class MoveController {
         }
         shot.aimStates = aims;
         crowd.tag(shot, raw, state);
-        return shot;
-    }
-
-    private Wave supposed(RobotState us, Point2D.Double source, double power) {
-        // The round is the real one: the caches drop what belongs to another.
-        Wave w = new Wave("", source, us.location, crowdState == null ? 0 : crowdState.fireRound, us.time, power, us.heading, us.velocity,
-            us.velocity < 0 ? -1 : 1, battleField, predictor);
-        w.setDistance(source.distance(us.location));
-        w.setWallDistances();
-        return w;
     }
 
     /** CROWD-1: the crowd, or null while it is off; for tests and records. */
