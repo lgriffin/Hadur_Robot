@@ -18,7 +18,7 @@ own = Table.parse(bank_text(), 'own')
 centers = torch.linspace(-1, 1, a.bins)
 
 def span_hits(d, table, chunk=256):
-    P = table.place(d["R"]); q = d["q"]; held = d["held"]; Q = table.place(d["R"][q], query=True)
+    P = table.place(d["R"]); q = d["q"]; held = d["held"]; Q = table.place(asked(d), query=True)
     low, high = d["low"], d["high"]; out = []
     for s in range(0, len(q), chunk):
         qq = Q[s:s + chunk]; hh = held[s:s + chunk]; qi = q[s:s + chunk]; nmax = int(hh.max()); gf = torch.zeros(len(qi))
@@ -31,7 +31,7 @@ def span_hits(d, table, chunk=256):
             frm = torch.where(live, low[ik], torch.full_like(dk, 2.0)); to = torch.where(live, high[ik], torch.full_like(dk, 2.0))
             ok = hh > 0
             if ok.any(): gf[ok] = best_gf(frm[ok], to[ok], w[ok])
-        out.append((gf >= low[qi]) & (gf <= high[qi]))
+        out.append((gf >= d["ql"][s:s + chunk]) & (gf <= d["qh"][s:s + chunk]))
     return torch.cat(out)
 
 def net_hits(d, seed):
@@ -50,7 +50,7 @@ def net_hits(d, seed):
     wt = 1.0 + (a.fw - 1.0) * firing.float()
     hits = torch.zeros(len(q), dtype=torch.bool); prev = 0; tt = 0.0
     # in the order the shots were fired, so the waves known only grow; a shot's own outcome readings are not known as it aims
-    XQ = X[q].clone(); XQ[:, [NAMES.index('hit'), NAMES.index('met')]] = 0
+    XQ = asked(d).clone(); XQ[:, [NAMES.index('hit'), NAMES.index('met')]] = 0
     for j in torch.argsort(d["gf"][q], stable=True).tolist():
         h = int(held[j])
         if h > prev:
@@ -67,7 +67,7 @@ def net_hits(d, seed):
         with torch.no_grad():
             out = fwd(XQ[j][None, :])[0]
             gf = centers[int(out.argmax())]
-        hits[j] = (gf >= low[q[j]]) & (gf <= high[q[j]])
+        hits[j] = (gf >= d["ql"][j]) & (gf <= d["qh"][j])
     return hits, tt / max(1, len(q))
 
 def choose(d, A, B, win):

@@ -19,17 +19,69 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.zip.GZIPInputStream;
 
 /**
  * Rebuilds the span gun's waves from a bench truth log: for every tick a gun wave from our robot at the
  * enemy, with the readings of {@link SpanInputs} and, when it has passed, the span of guess factors that hit.
  * Rows are written as big-endian floats: round, fire tick, break tick, real shot (0/1), power, the readings,
- * low, high.
+ * low, high. A second file, {@code OUT.q}, holds for every row what the aim of that shot read: the readings of the
+ * wave a tick before, on which the gun aims while it turns, the shot's span in that wave's guess factors, and 1
+ * where there is one.
  */
 public final class SpanDump {
 
     static final int COLS = 5 + SpanInputs.NAMES.length + 2;
+
+    /** Per row, what the aim itself read: the wave a tick before the shot's, and the shot's span in that wave's own guess factors. */
+    static final int AIM_COLS = SpanInputs.NAMES.length + 3;
+
+    /** The power of every real shot in a truth log, by round and by the tick it was ordered on. */
+    static TreeMap<Long, Double> shotPowers(String in) throws Exception {
+        TreeMap<Long, Double> shots = new TreeMap<>();
+        Map<String, Integer> before = new HashMap<>();
+        long round = -1, lastTick = -1;
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new GZIPInputStream(new FileInputStream(in))))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (!line.startsWith("T,")) continue;
+                String[] t = line.split(",", -1);
+                if (Long.parseLong(t[1]) != round) {
+                    round = Long.parseLong(t[1]);
+                    lastTick = -1;
+                    before.clear();
+                }
+                Map<String, Integer> now = new HashMap<>();
+                if (t.length > 13 && !t[13].isEmpty()) {
+                    for (String b : t[13].trim().split(" ")) {
+                        String[] f = b.split(":");
+                        if (f[0].equals("H")) now.merge(f[3] + ":" + f[4], 1, Integer::sum);
+                    }
+                }
+                for (Map.Entry<String, Integer> b : now.entrySet()) {
+                    if (b.getValue() > before.getOrDefault(b.getKey(), 0) && lastTick >= 0) {
+                        shots.put(round * 100000 + lastTick, Double.parseDouble(b.getKey().split(":")[1]));
+                    }
+                }
+                before = now;
+                lastTick = Long.parseLong(t[2]);
+            }
+        }
+        return shots;
+    }
+
+    /** The power the gun plans on a tick: that of the round's next real shot, or of the last one when none follows. */
+    static double planned(TreeMap<Long, Double> shots, long round, long tick, double last) {
+        Map.Entry<Long, Double> next = shots.ceilingEntry(round * 100000 + tick);
+        return next != null && next.getKey() / 100000 == round ? next.getValue() : last;
+    }
+
+    /** A bearing as a guess factor of the wave the aim read, seen from where the bullet left. */
+    private static double aimFactor(Wave read, Point2D.Double from, double bearing) {
+        double angle = Math.IEEEremainder(bearing - DiaUtils.absoluteBearing(from, read.targetLocation), 2 * Math.PI) * read.orbitDirection;
+        return angle / read.preciseEscapeAngle(angle >= 0);
+    }
 
     public static void main(String[] args) throws Exception {
         String in = args[0];
@@ -39,6 +91,9 @@ public final class SpanDump {
         WaveManager manager = new WaveManager();
         RobotStateLog enemyLog = new RobotStateLog();
         List<float[]> rows = new ArrayList<>();
+        TreeMap<Long, Double> shots = shotPowers(in);
+        Map<Wave, Wave> readBefore = new HashMap<>();
+        List<float[]> aimRows = new ArrayList<>();
         Map<Wave, boolean[]> outcome = new HashMap<>();
         Map<Wave, Double> aimOf = new HashMap<>();
         List<Float> aims = new ArrayList<>();
@@ -103,11 +158,11 @@ public final class SpanDump {
                     if (b.getValue() > had && lastWave != null) {
                         double p = Double.parseDouble(b.getKey().split(":")[1]);
                         lastWave.firingWave = true;
-                        if (p >= 0.5) {
+                        if (p != lastWave.bulletPower()) {
                             lastWave.setBulletPower(p);
                             lastWave.setWallDistances();
-                            plan = p;
                         }
+                        plan = p;
                         lastShot = lastWave.fireTime;
                         heat = 1.0 + p / 5.0 - 0.1;
                         flying.computeIfAbsent(b.getKey(), k -> new ArrayList<>()).add(lastWave);
@@ -154,7 +209,7 @@ public final class SpanDump {
                 double speedChange = Math.abs(eVel - prevVel);
                 if (Math.abs(eVel) < Math.abs(prevVel)) speedChange = -speedChange;
 
-                Wave w = new Wave("e", me, en, round, time, plan, eHead, eVel, sign, field, predictor);
+                Wave w = new Wave("e", me, en, round, time, planned(shots, round, time, plan), eHead, eVel, sign, field, predictor);
                 w.setAccel(DiaUtils.accel(eVel, prevVel))
                     .setDistance(me.distance(en))
                     .setDistanceLast20Ticks(enemyLog.getDisplacementDistance(en, time, 20))
@@ -167,6 +222,7 @@ public final class SpanDump {
                     .setLastBulletFiredTime(lastShot);
                 w.setWallDistances();
                 manager.addWave(w);
+                if (lastWave != null && lastWave.fireTime == time - 1) readBefore.put(w, lastWave);
                 lastWave = w;
                 heat -= 0.1;
                 prevVel = eVel;
@@ -174,6 +230,7 @@ public final class SpanDump {
                 now[0] = time;
                 rnd[0] = round;
                 manager.checkActiveWaves(time, enemyState, (bw, states) -> {
+                    Wave read = readBefore.remove(bw);
                     Wave.Intersection x = bw.preciseIntersection(states);
                     if (x == null || x.bandwidth <= 0) return;
                     double a = factor(bw, x.angle - x.bandwidth);
@@ -194,6 +251,17 @@ public final class SpanDump {
                     row[COLS - 2] = (float) low;
                     row[COLS - 1] = (float) high;
                     rows.add(row);
+                    float[] aim = new float[AIM_COLS];
+                    if (bw.firingWave && read != null) {
+                        double[] seen = SpanInputs.read(read, true, 0, false, false);
+                        for (int i = 0; i < seen.length; i++) aim[i] = (float) seen[i];
+                        double c = aimFactor(read, bw.sourceLocation, x.angle - x.bandwidth);
+                        double e = aimFactor(read, bw.sourceLocation, x.angle + x.bandwidth);
+                        aim[seen.length] = (float) Math.min(c, e);
+                        aim[seen.length + 1] = (float) Math.max(c, e);
+                        aim[seen.length + 2] = 1;
+                    }
+                    aimRows.add(aim);
                     Double aimed = aimOf.remove(bw);
                     aims.add(aimed == null ? Float.NaN : (float) factor(bw, aimed));
                 });
@@ -201,6 +269,9 @@ public final class SpanDump {
         }
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out)))) {
             for (float[] row : rows) for (float v : row) o.writeFloat(v);
+        }
+        try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out + ".q")))) {
+            for (float[] row : aimRows) for (float v : row) o.writeFloat(v);
         }
         // Optional third argument: for every row, the guess factor our real bullet on that wave was aimed at (NaN on a wave with none).
         if (args.length > 2) {

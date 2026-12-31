@@ -7,14 +7,17 @@ from the enemy movement recorded in our own bench truth logs.
    the span of guess factors that hit) with the robot's own `Wave` and `WaveManager` classes. Compile it against
    `hadur-core/target/classes` (it sits in package `hadur117.core.gun`) and run it once a battle:
    `java -cp hadur-core/target/classes:OUT hadur117.core.gun.SpanDump truth.log.gz DUMP/<robot>.<n>.bin`.
-   A wave's power is the power of our last real shot of 0.5 or more (1.9 before the first).
+   A wave's power is the power of our next real shot of the round (of the last one when none follows). It also writes
+   `<robot>.<n>.bin.q`: what each shot's aim read, a tick before the bullet left. Before 31 Dec shots under 0.5 took the
+   power of an earlier shot and aims were read on the shot's own tick; replay scores from then are not comparable.
 2. `spanfit.py` is the replay scorer: for every real shot of a battle it recalls from the waves that had passed by
    then, exactly as `SpanSpace.recall` and `SpanShape` do, and counts the shot a hit when the aim falls in the
    shot's own span. The enemy does not react to the new aim in a replay, so replay hit rates run well above
    battle hit rates and only rank tables.
 3. `train.py --dump DUMP --tag NAME` fits one space by gradient on a soft form of the same aim (the depth of the
    recalled spans on a grid of guess factors, a soft pick of the deepest), 26 robots to fit on and 12 whole robots
-   held out (`--split` seeds the split), and keeps the table with the best held-out replay score.
+   held out (`--split` seeds the split), and keeps the table with the best held-out replay score. `--init own` goes on from a
+   table of the shipped bank.
 4. `read_battles.py WORK_DIR` reads a bench run of arms `own`, `plain`, `copy` and `bb`: our hit rate and score
    share by robot and the paired differences, with a 95% interval over robots.
 

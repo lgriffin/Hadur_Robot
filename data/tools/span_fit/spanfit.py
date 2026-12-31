@@ -11,7 +11,8 @@ COLS = 5 + NR + 2
 MAXROWS = 60000
 
 
-def load(path):
+def load(path, aimed=True):
+    """A battle's waves; with `aimed`, each shot is asked for as the gun asks: a tick before it leaves, from `path`.q."""
     a = np.fromfile(path, dtype=">f4").reshape(-1, COLS).astype(np.float32)
     a = a[:MAXROWS]
     g_fire = a[:, 0].astype(np.int64) * 100000 + a[:, 1].astype(np.int64)
@@ -28,7 +29,21 @@ def load(path):
     d["q"] = torch.from_numpy(q)
     # points held when query j aims: those with break <= fire of j (sorted by break)
     d["held"] = torch.from_numpy(np.searchsorted(g_break[order], g_fire[order][q], side="right"))
+    d["QR"], d["ql"], d["qh"] = None, d["low"][d["q"]], d["high"][d["q"]]
+    if aimed and os.path.exists(path + ".q"):
+        z = np.fromfile(path + ".q", dtype=">f4").reshape(-1, NR + 3).astype(np.float32)[:MAXROWS][order]
+        q = np.nonzero(firing[order] & (z[:, -1] > 0.5))[0]
+        d["q"] = torch.from_numpy(q)
+        qr = z[q, :NR].copy()
+        qr[:, 20] = R[order][q, 20]
+        d["QR"], d["ql"], d["qh"] = torch.from_numpy(qr), torch.from_numpy(z[q, NR].copy()), torch.from_numpy(z[q, NR + 1].copy())
+        d["held"] = torch.from_numpy(np.searchsorted(g_break[order], g_fire[order][q] - 1, side="right"))
     return d
+
+
+def asked(d):
+    """The readings each shot's aim asked with."""
+    return d["R"][d["q"]] if d["QR"] is None else d["QR"]
 
 
 def robots(dump_dir):
@@ -101,8 +116,9 @@ def score_battle(d, table, chunk=256, qstep=1):
     """Hits and shots of the table's aim on a battle's real-shot waves."""
     P = table.place(d["R"])
     q = d["q"][::qstep]; held = d["held"][::qstep]
-    Q = table.place(d["R"][q], query=True)
+    Q = table.place(asked(d)[::qstep], query=True)
     low, high = d["low"], d["high"]
+    ql, qh = d["ql"][::qstep], d["qh"][::qstep]
     hits = 0
     N = P.shape[0]
     for s in range(0, len(q), chunk):
@@ -125,7 +141,7 @@ def score_battle(d, table, chunk=256, qstep=1):
             ok = hh > 0
             if ok.any():
                 gf[ok] = best_gf(frm[ok], to[ok], w[ok])
-        hits += int(((gf >= low[qi]) & (gf <= high[qi])).sum())
+        hits += int(((gf >= ql[s:s + chunk]) & (gf <= qh[s:s + chunk])).sum())
     return hits, len(q)
 
 
