@@ -13,3 +13,4 @@ stelo.NeuroVortex_1.9.jar https://robocode-archive.strangeautomata.com/robots/st
 stelo.NeuroVortex_2.1.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.1.jar
 stelo.NeuroVortex_2.3.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.3.jar
 fnh.mega.DumDum_1.9.jar https://rumble.planethofstede.be/jars/94ec1024839f449d4974464f02b56783ac5b919fb0e76947729ac8fb04c50b86.jar
+fnh.mega.DumDum_2.0.jar https://rumble.planethofstede.be/jars/8b5f84111431084e5e72f8b95ccf6240db379c17c530b87b8d13f3638cf29cff.jar

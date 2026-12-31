@@ -1,0 +1,2 @@
+# pc-strong (BENCH-664), third step: DumDum 2.0 alone, after the rest, so its battles cannot touch the first two steps.
+fnh.mega.DumDum 2.0 | strong-solo | fnh.mega.DumDum_2.0.jar
