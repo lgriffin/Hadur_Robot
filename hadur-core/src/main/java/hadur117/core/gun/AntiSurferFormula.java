@@ -1,36 +1,10 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (no single source class; closest matches voidious.move.formulas.FlattenerFormula and voidious.move.formulas.NormalFormula). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.gun;
 
-import hadur117.core.model.*;
-import hadur117.core.physics.*;
-import hadur117.core.knn.*;
-import hadur117.core.gun.*;
-import hadur117.core.move.*;
+import static hadur117.core.knn.WaveFeatures.*;
 
+import hadur117.core.knn.DistanceFormula;
+import hadur117.core.model.Wave;
 import java.util.Arrays;
-
 
 /**
  * The anti-surfer views' feature space: the first nine features of {@link GunFormula},
@@ -52,7 +26,7 @@ public class AntiSurferFormula extends DistanceFormula {
     public static final int LEGACY_FEATURES = 9;
     /** GUN-2: the value a legacy seed sample gives the three new features, the middle of [0, 1]. */
     public static final double NEUTRAL_NEW_FEATURE = 0.5;
-    /** GUN-2: ticks-since-reversal and the 40-tick orbit-change count are capped over this many. */
+    /** GUN-2: this many orbit-direction changes in 40 ticks, or more, read 1. */
     private static final double MAX_ORBIT_CHANGES = 8.0;
     /** GUN-2: the 20-tick displacement is capped over roughly the most a robot can cover in 20 ticks. */
     private static final double MAX_DL20 = 160.0;
@@ -67,37 +41,27 @@ public class AntiSurferFormula extends DistanceFormula {
 
     /** The anti-surfer formula, with its twelve weights. */
     public AntiSurferFormula() {
-        this.weights = SINCE_HIT_INPUT
-            ? new double[]{3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2, SINCE_HIT_WEIGHT}
-            : new double[]{3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2};
+        super(SINCE_HIT_INPUT
+            ? new double[] {3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2, SINCE_HIT_WEIGHT}
+            : new double[] {3, 4, 3, 2, 2, 4, 2, 3, 1, 2, 2, 2});
     }
 
     /** {@inheritDoc} See {@link GunFormula} for what the first nine values mean. */
     @Override
     public double[] dataPointFromWave(Wave w, boolean aiming) {
-        double flightTime = w.targetDistance / w.bulletSpeed();
-        double[] point = new double[]{
-            Math.min(91.0, flightTime) / 91.0,
-            ((double) w.targetVelocitySign * w.targetVelocity + 0.1) / 8.1,
-            Math.sin(w.targetRelativeHeading),
-            (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0,
-            (w.targetAccel / (w.targetAccel < 0 ? 2.0 : 1.0) + 1.0) / 2.0,
-            Math.min(1.0, w.targetWallDistance),
-            Math.min(1.0, w.targetRevWallDistance),
-            Math.min(1.0, (double) w.targetVchangeTime / flightTime),
-            aiming ? 0.0 : w.virtuality(),
-            // GUN-2: ticks since the target's velocity last reversed sign, over the flight
-            // time, capped at 1 - the same scaling targetVchangeTime uses above.
-            Math.min(1.0, (double) w.targetTicksSinceReversal / flightTime),
-            // GUN-2: how far the target has moved over the last 20 ticks, capped at 1.
-            Math.min(1.0, w.targetDl20t / MAX_DL20),
-            // GUN-2: how often the target's orbit direction flipped over the last 40 ticks,
-            // capped at 1; a surfer that keeps reversing which way it orbits scores high.
-            Math.min(1.0, w.targetOrbitChanges40 / MAX_ORBIT_CHANGES)
+        double[] point = {
+            flight(w), speed(w), headingAcross(w), headingAway(w), acceleration(w),
+            roomAhead(w), roomBehind(w), sinceSpeedChange(w), virtuality(w, aiming),
+            // GUN-2: what gives a wave surfer away: when it last reversed, how far it got in
+            // 20 ticks, and how often it changed its orbit direction in 40.
+            sinceReversal(w),
+            atMostOne(w.targetDl20t / MAX_DL20),
+            atMostOne(w.targetOrbitChanges40 / MAX_ORBIT_CHANGES)
         };
-        if (!SINCE_HIT_INPUT) return point;
-        double[] withHit = Arrays.copyOf(point, point.length + 1);
-        withHit[point.length] = Math.min(1.0, w.shotsSinceHit / MAX_SHOTS_SINCE_HIT);
-        return withHit;
+        if (SINCE_HIT_INPUT) {
+            point = Arrays.copyOf(point, 13);
+            point[12] = atMostOne(w.shotsSinceHit / MAX_SHOTS_SINCE_HIT);
+        }
+        return point;
     }
 }

@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test;
 class MainGunSampleTest {
 
     private static final double[] ANGLES = {1.00, 1.02, 1.30, 1.50};
-    private static final boolean[] VALID = {true, true, true, false};
-    private static final double[] DENSITY = {4.0, 3.0, 1.0, 9.0};
+    private static final double[] DENSITY = {4.0, 3.0, 1.0, 0.0};
 
     private static MainGun gun(double t) {
         MainGun g = new MainGun(new BattleField(800, 600));
@@ -23,15 +22,15 @@ class MainGunSampleTest {
 
     @Test
     @Tag("GUN-35")
-    @DisplayName("the draw is keyed by the fire time, never picks an invalid candidate, and favours dense ones")
-    void keyedValidAndWeighted() {
+    @DisplayName("the draw is keyed by the fire time, never picks a candidate no other backs, and favours dense ones")
+    void keyedAndWeighted() {
         MainGun g = gun(0.5);
         int best = 0;
         int weak = 0;
         for (long t = 0; t < 4000; t++) {
-            double a = g.sampleAngle(ANGLES, VALID, DENSITY, 4.0, t, 1.00);
-            assertEquals(a, g.sampleAngle(ANGLES, VALID, DENSITY, 4.0, t, 1.00), 0.0, "same wave, same draw");
-            assertTrue(a != 1.50, "invalid candidate drawn");
+            double a = g.sampleAngle(ANGLES, DENSITY, 4.0, t, 1.00);
+            assertEquals(a, g.sampleAngle(ANGLES, DENSITY, 4.0, t, 1.00), 0.0, "same wave, same draw");
+            assertTrue(a != 1.50, "unbacked candidate drawn");
             if (a == 1.00) best++;
             if (a == 1.30) weak++;
         }
@@ -47,7 +46,7 @@ class MainGunSampleTest {
         MainGun g = gun(0.05);
         int best = 0;
         for (long t = 0; t < 1000; t++) {
-            if (g.sampleAngle(ANGLES, VALID, DENSITY, 4.0, t, 1.00) == 1.00) best++;
+            if (g.sampleAngle(ANGLES, DENSITY, 4.0, t, 1.00) == 1.00) best++;
         }
         assertTrue(best > 990, "best drawn " + best);
     }

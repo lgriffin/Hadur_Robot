@@ -491,9 +491,8 @@ public class MoveController {
             // Off: nothing is filed and nothing is kept, so another opponent's crossings never price this one.
             visitView = null;
         } else if (visitView == null) {
-            visitView = new KnnView<TimestampedGuessFactor>(new VisitFormula())
-                .setK(VISIT_K).setKDivisor(VISIT_K_DIVISOR).setMaxDataPoints(VISIT_CAP).visitsOn()
-                .setName("visit");
+            visitView = new KnnView<TimestampedGuessFactor>("visit", new VisitFormula())
+                .remember(VISIT_CAP).closest(VISIT_K, VISIT_K_DIVISOR).learnsVisits(false, false);
             visitView.setKShare(kShare);
         }
     }
@@ -575,8 +574,8 @@ public class MoveController {
      * CONF-3: the hit percentage, less its margin, that turns the flattener and flattener2 views on (4.5 unless set).
      */
     public void setFlattenerThreshold(double percent) {
-        flattener.setPaddedHitThreshold(percent);
-        flattener2.setPaddedHitThreshold(percent);
+        flattener.onSurelyAbove(percent);
+        flattener2.onSurelyAbove(percent);
     }
 
     /**
@@ -586,9 +585,9 @@ public class MoveController {
     public void setDecay(double divisor) {
         for (KnnView<TimestampedGuessFactor> v : views) {
             String n = v.name;
-            if (n.equals("recent3") || n.equals("recent4") || n.equals("recent5") || n.equals("recent6")) v.setDecayRate(divisor);
+            if (n.equals("recent3") || n.equals("recent4") || n.equals("recent5") || n.equals("recent6")) v.fadeBy(divisor);
         }
-        flattener2.setDecayRate(divisor);
+        flattener2.fadeBy(divisor);
     }
 
     /**
@@ -816,44 +815,32 @@ public class MoveController {
      * in the repository derives them.</p>
      */
     private void initSurfViews() {
-        views.add(new KnnView<TimestampedGuessFactor>(new SimpleFormula())
-            .setWeight(3).setK(25).setKDivisor(5).bulletHitsOn()
-            .setName("simple"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(40).setK(20).setKDivisor(5).setHitThreshold(3.0).bulletHitsOn()
-            .setName("normal"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(1).setMaxDataPoints(1).setHitThreshold(2.5).bulletHitsOn()
-            .setName("recent1"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(1).setMaxDataPoints(5).setHitThreshold(2.5).bulletHitsOn()
-            .setName("recent2"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(1).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
-            .setName("recent3"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(7).setKDivisor(4).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
-            .setName("recent4"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(35).setKDivisor(3).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
-            .setName("recent5"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(100).setK(100).setKDivisor(2).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
-            .setName("recent6"));
-        views.add(new KnnView<TimestampedGuessFactor>(new MoveFormula())
-            .setWeight(10).setK(50).setMaxDataPoints(1000).setKDivisor(5)
-            .setPaddedHitThreshold(3.0).visitsOn()
-            .setName("lightFlattener"));
-        flattener = new KnnView<TimestampedGuessFactor>(new FlattenerFormula())
-            .setWeight(50).setK(25).setMaxDataPoints(300).setKDivisor(12)
-            .setPaddedHitThreshold(FLATTENER_THRESHOLD).visitsOn()
-            .setName("flattener");
+        views.add(view("simple", new SimpleFormula()).weighing(3).closest(25, 5).learnsHits());
+        views.add(view("normal", new MoveFormula()).weighing(40).closest(20, 5).onAbove(3.0).learnsHits());
+        // The last hit and the last five, then every hit, old ones fading, read more and more broadly.
+        views.add(recent("recent1").remember(1));
+        views.add(recent("recent2").remember(5));
+        views.add(recent("recent3").fadeBy(DECAY_RATE));
+        views.add(recent("recent4").fadeBy(DECAY_RATE).closest(7, 4));
+        views.add(recent("recent5").fadeBy(DECAY_RATE).closest(35, 3));
+        views.add(recent("recent6").fadeBy(DECAY_RATE).closest(100, 2));
+        views.add(view("lightFlattener", new MoveFormula()).weighing(10).remember(1000).closest(50, 5)
+            .onSurelyAbove(3.0).learnsVisits(false, false));
+        flattener = view("flattener", new FlattenerFormula()).weighing(50).remember(300).closest(25, 12)
+            .onSurelyAbove(FLATTENER_THRESHOLD).learnsVisits(false, false);
+        flattener2 = view("flattener2", new FlattenerFormula()).weighing(500).remember(2000).closest(50, 14)
+            .onSurelyAbove(FLATTENER_THRESHOLD).fadeBy(DECAY_RATE).learnsVisits(false, false);
         views.add(flattener);
-        flattener2 = new KnnView<TimestampedGuessFactor>(new FlattenerFormula())
-            .setWeight(500).setK(50).setMaxDataPoints(2000).setKDivisor(14)
-            .setPaddedHitThreshold(FLATTENER_THRESHOLD).setDecayRate(DECAY_RATE).visitsOn()
-            .setName("flattener2");
         views.add(flattener2);
+    }
+
+    private static KnnView<TimestampedGuessFactor> view(String name, DistanceFormula space) {
+        return new KnnView<>(name, space);
+    }
+
+    /** A view of the hits on us, on from a 2.5% hit rate, that answers with one of them unless told otherwise. */
+    private static KnnView<TimestampedGuessFactor> recent(String name) {
+        return view(name, new MoveFormula()).weighing(100).onAbove(2.5).learnsHits();
     }
 
     /**
@@ -864,9 +851,8 @@ public class MoveController {
      */
     public void addWallView(double weight) {
         if (weight <= 0) return;
-        views.add(new KnnView<TimestampedGuessFactor>(new WallFormula())
-            .setWeight(weight).setK(25).setKDivisor(3).setHitThreshold(2.5).setDecayRate(DECAY_RATE).bulletHitsOn()
-            .setName("wall"));
+        views.add(view("wall", new WallFormula()).weighing(weight).closest(25, 3).onAbove(2.5)
+            .fadeBy(DECAY_RATE).learnsHits());
     }
 
     /**

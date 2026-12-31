@@ -1,6 +1,7 @@
 /*
- * This file is an altered version of ags.utils.KdTree (WeightedSqrEuclid variant) by Rednaxela, as shipped in
- * Voidious's Diamond 1.8.22. It is not the original software. The notice of the original follows.
+ * This file is an altered version of ags.utils.KdTree (WeightedSqrEuclid variant) by Rednaxela, the public
+ * kD-tree library published at https://robowiki.net/wiki/User:Rednaxela/kD-Tree. It is changed from the
+ * published file and is not the original software. The notice of the original follows.
  *
  * Copyright 2009 Rednaxela
  *
@@ -33,7 +34,7 @@ import java.util.List;
 
 /**
  * Weighted squared-Euclidean KD-tree with optional FIFO size limit.
- * Ported from Diamond's ags.utils.KdTree (WeightedSqrEuclid variant).
+ * Altered from Rednaxela's ags.utils.KdTree (WeightedSqrEuclid variant), the public library named above.
  *
  * <p>The distance between two points is {@code sum(((a[i] - b[i]) * w[i])^2)}: each axis is
  * scaled by its weight, then squared, and no square root is taken. {@link Entry#distance}

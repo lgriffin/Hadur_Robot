@@ -50,6 +50,20 @@ public final class OrbitShape {
         far = px > 0 ? px : FAR;
     }
 
+    /** ORBIT-4: whether the wall rule also looks from where the body will be a step on. */
+    private boolean early;
+
+    /**
+     * ORBIT-4: has the wall rule asked a second time from where the body will be on the next tick. The body
+     * follows a bend a tick late, so a rule asked only from where it stands lets it drift outside the circle
+     * it can hold, and the check on its real heading then brakes it in mid-run.
+     *
+     * @param on whether the rule looks a step on; off is the shape as shipped
+     */
+    public void setEarly(boolean on) {
+        early = on;
+    }
+
     public OrbitShape(BattleField field) {
         this.width = field.width;
         this.height = field.height;
@@ -82,6 +96,11 @@ public final class OrbitShape {
         if (stick) go = swing(x, y, go, direction);
         // The heading asked for is cleared on the full-speed circle, so it does not move with our speed.
         go = clear(x, y, go, FULL_RADIUS, direction);
+        if (early) {
+            double next = facing + turn(facing, velocity, go);
+            double step = Math.copySign(Math.min(8.0, Math.abs(velocity) + 1.0), velocity);
+            go = clear(x + Math.sin(next) * step, y + Math.cos(next) * step, go, FULL_RADIUS, direction);
+        }
         if (velocity == 0.0) return go;
         // The body does not travel on the heading asked for but on the one it can turn to this tick. Where
         // that one runs at a wall it could not turn out of at its speed, it brakes while there is room to

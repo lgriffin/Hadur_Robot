@@ -1,0 +1,4 @@
+# pc-holders (BENCH-668) arms: c master 3.27.3, aa its A/A copy, hl = master with the lines of plans/holders-lines.txt.
+c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+hl | hadur117.Hadur 3.27.3hl | bisect/hadur117.Hadur_3.27.3hl.jar
