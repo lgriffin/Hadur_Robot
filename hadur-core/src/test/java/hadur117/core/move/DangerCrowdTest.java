@@ -776,6 +776,26 @@ class DangerCrowdTest {
         assertEquals(40, plain.held(1));
     }
 
+    @Test
+    @DisplayName("CROWD-12: an enabled crowd keeps what it learned under the same limit and is made again when the limit changes")
+    void limitChangeRemakes() {
+        MoveController moves = new MoveController(FIELD, new MovementPredictor(FIELD));
+        moves.setCrowd(true, 500);
+        DangerCrowd first = moves.crowd();
+        moves.setCrowd(true, 500);
+        assertSame(first, moves.crowd());
+        moves.setCrowd(true, 200);
+        DangerCrowd second = moves.crowd();
+        assertNotSame(first, second);
+        moves.setCrowd(true, 0);
+        assertNotSame(second, moves.crowd());
+        DangerCrowd third = moves.crowd();
+        moves.setCrowd(true);
+        assertSame(third, moves.crowd());
+        moves.setCrowd(false, 200);
+        assertNull(moves.crowd());
+    }
+
     private static void memberTeach(DangerCrowd c, int m, double[] in, double gf) {
         c.teachMember(m, in, gf);
     }
