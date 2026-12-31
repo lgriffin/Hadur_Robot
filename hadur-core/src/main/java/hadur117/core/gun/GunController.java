@@ -117,7 +117,12 @@ public class GunController {
 
     /** NG-2: a real shot left on this wave's fire tick. */
     public void recallShot(Wave w) {
-        if (spanOn) spanFor(w.botName).shot(w);
+        recallShot(w, w.bulletPower());
+    }
+
+    /** NG-2, GUN-63: a real shot left on this wave's fire tick at {@code power}, which the wave may not carry yet. */
+    public void recallShot(Wave w, double power) {
+        if (spanOn) spanFor(w.botName).shot(w, power);
         if (!recallOn(w)) return;
         recallShots.add(w.fireRound * 100000L + w.fireTime);
     }
@@ -293,6 +298,18 @@ public class GunController {
     /** GUN-63: the bank the span guns are made from, read once. */
     private SpanBank spanBank;
     private int spanLevel;
+    /** GUN-63: the most points each of the span gun's memories keeps, 0 for the bank's own. */
+    private int spanCap;
+
+    /**
+     * GUN-63: holds each of the span gun's memories to at most {@code most} points, for long battles where a
+     * full memory costs turns. Read when the gun is made.
+     *
+     * @param most the most points, 0 to leave the bank's own cap
+     */
+    public void setSpanCap(int most) {
+        this.spanCap = Math.max(0, most);
+    }
     private int spanAims;
 
     /**
@@ -307,6 +324,131 @@ public class GunController {
         this.spanLevel = level;
     }
 
+    /** GUN-65: whether a span shot also weighs the cover its bullet gives the mover's published plan. */
+    private boolean spanCover;
+    private double spanLean = 1.0;
+    /** GUN-65: 0 for the sum of hit and saving; above 0 the hit chance is divided by the danger left to this power. */
+    private double spanTrade;
+    /** GUN-65: what the saving counts for at an even battle; the lean scales it as its square. */
+    private double spanSaving = 1.0;
+
+    /**
+     * GUN-65: sets what the damage a shot's cover saves counts for against the damage its hit would do, at
+     * an even battle. In the sum the saving is multiplied by this and by the square of the lean, so cover
+     * is bought at a real loss of hit chance when their gun out-threatens ours and hardly at all when ours
+     * does.
+     *
+     * @param weight the weight, 1 for damage against damage
+     */
+    public void setSpanSaving(double weight) {
+        this.spanSaving = weight > 0 ? weight : 1.0;
+    }
+
+    /** GUN-65: the least share of the gun's own chance a candidate must keep to be fired for its cover (0: any). */
+    private double spanKeep;
+
+    /**
+     * GUN-65: sets the least share of the chance at the gun's own angle that another candidate must keep.
+     *
+     * @param share 0 for any (the default), up to 1 for angles as likely to hit as the gun's own
+     */
+    public void setSpanKeep(double share) {
+        this.spanKeep = Math.max(0, Math.min(1, share));
+    }
+
+    /** GUN-65: the share of the plan's danger counted as always left, so a full cover cannot be worth any hit. */
+    static final double SPAN_LEFT_FLOOR = 0.25;
+    private int spanCoverAims;
+    private int spanCoverOther;
+    private int spanCoverMeet;
+
+    /**
+     * GUN-65: with the span gun on, a shot is chosen among the gun's deepest stretches and the angles that
+     * meet an enemy bullet bound for our plan, by the damage a hit would do plus the damage the bullet's
+     * shadows save us. Off as shipped.
+     *
+     * @param on whether to weigh cover
+     */
+    public void setSpanCover(boolean on) {
+        this.spanCover = on;
+    }
+
+    /**
+     * GUN-65: how a span shot's hit is traded against its cover. At 0 the two are summed in damage. Above 0
+     * the value is the hit chance divided by the share of the plan's danger the bullet leaves standing (on
+     * a floor of {@value #SPAN_LEFT_FLOOR}), raised to this power times the lean: a shot that takes much of
+     * the danger off the plan then wins at a real loss of hit chance.
+     *
+     * @param power the power at an even lean, 0 for the sum
+     */
+    public void setSpanTrade(double power) {
+        this.spanTrade = Math.max(0, power);
+    }
+
+    /** GUN-65: a candidate's value: {@code hit} is its chance times the damage, {@code saved} what its shadows save of {@code all}. */
+    private double spanValue(double hit, double saved, double all) {
+        if (!(spanTrade > 0)) return hit + spanSaving * spanLean * spanLean * saved;
+        double left = all > 0 ? Math.max(0, 1 - saved / all) : 1;
+        return hit / Math.pow(SPAN_LEFT_FLOOR + left, spanTrade * spanLean);
+    }
+
+    /**
+     * GUN-65: how much cover counts against a hit for the next aims ({@link SpanGun#coverLean}).
+     *
+     * @param lean the factor, 1 for an even trade
+     */
+    public void setSpanLean(double lean) {
+        this.spanLean = lean > 0 ? lean : 1.0;
+    }
+
+    /** GUN-65: our span gun's real hit rate against an opponent, for the lean; the starting rate before its first wave. */
+    public double spanHitRate(String botName) {
+        SpanGun span = spanGuns.get(botName);
+        return span == null ? SpanGun.PRIOR_RATE : span.hitRate();
+    }
+
+    /**
+     * GUN-65: the span shot that is worth most. The candidates are the gun's own angle, the other deep
+     * stretches of its recall, and the covering angles the shadow term offers; a candidate's value is the
+     * gun's chance at it times the bullet's damage, plus the damage its shadows save us times the lean.
+     * The gun's own angle is first and keeps every tie.
+     */
+    private double spanCovered(Wave w, Point2D.Double myNextLocation, double base, ShadowValue shadow) {
+        SpanGun span = spanFor(w.botName);
+        double[] tops = span.lastTops(w, myNextLocation);
+        if (tops.length == 0) return base;
+        double power = w.bulletPower();
+        double[] meet = shadow.coverAngles(power);
+        double damage = Rules.getBulletDamage(power);
+        double all = shadow.ceiling(power);
+        double best = base;
+        double baseChance = span.chanceAt(w, myNextLocation, base);
+        double bestValue = spanValue(baseChance * damage, shadow.avoided(base, power), all);
+        int kind = 0;
+        for (int i = 1; i < tops.length + meet.length; i++) {
+            double a = i < tops.length ? tops[i] : meet[i - tops.length];
+            if (!(a == a) || Double.isInfinite(a)) continue;
+            double chance = span.chanceAt(w, myNextLocation, a);
+            if (spanKeep > 0 && chance < spanKeep * baseChance - 1e-12) continue;
+            double hitValue = chance * damage;
+            // Even stopping everything cannot beat the best so far: skip the shadow geometry.
+            if (spanValue(hitValue, all, all) <= bestValue) continue;
+            double value = spanValue(hitValue, shadow.avoided(a, power), all);
+            if (value > bestValue) {
+                bestValue = value;
+                best = a;
+                kind = i < tops.length ? 1 : 2;
+            }
+        }
+        spanCoverAims++;
+        if (kind == 1) spanCoverOther++;
+        if (kind == 2) spanCoverMeet++;
+        if (spanCoverAims % 100 == 0) {
+            gateLog.accept("SPANC," + spanCoverAims + "," + spanCoverOther + "," + spanCoverMeet);
+        }
+        return Angles.normalAbsoluteAngle(best);
+    }
+
     /** GUN-63: whether the span gun aims every duel shot. */
     public boolean spanOn() {
         return spanOn;
@@ -315,8 +457,9 @@ public class GunController {
     private SpanGun spanFor(String botName) {
         return spanGuns.computeIfAbsent(botName, k -> {
             if (spanBank == null) {
-                spanBank = SpanBank.parse(spanLevel == 2 ? SpanBankText.EVEN_LINES
-                    : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES);
+                String text = spanLevel == 2 ? SpanBankText.EVEN_LINES
+                    : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES;
+                spanBank = SpanBank.parse(spanCap > 0 ? SpanBank.capped(text, spanCap) : text);
             }
             return new SpanGun(spanBank);
         });
@@ -607,6 +750,7 @@ public class GunController {
         wantMass = shadowed || CHANCE_LOG;
         double base = plainAim(w, myNextLocation, currentTime);
         lastAimAngle = base;
+        if (spanOn && spanCover && shadowed) return spanCovered(w, myNextLocation, base, shadow);
         if (!shadowed || aimedGun == null) return base;
         double halfWidth = DiaUtils.botWidthAimAngle(myNextLocation.distance(w.targetLocation));
         ShadowAim.Mass mass = aimMass != null ? aimMass : ShadowAim.Mass.around(base, 2.0 * halfWidth);
