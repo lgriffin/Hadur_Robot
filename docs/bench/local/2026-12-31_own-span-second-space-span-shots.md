@@ -35,3 +35,29 @@ The 60-nearest form scored below these on the held-out robots at every checkpoin
 Result: no fit beats the first space; the best is +0.08 with a standard error of 0.17. Not played, closed. On shots the
 span gun fired, every table lands within half a point of the others, where on the older gun's shots the same tables stood
 1.3 apart: these robots have already moved off what the span aim reads, whatever the numbers.
+
+## A small net that learns during the battle (bar missed, not built)
+
+Same 100 battles, same 17 robots to tune on and 8 held out. `data/tools/span_fit/net_replay.py`: the span gun's 23 readings
+in, one layer of 32, out the chance that each of 61 guess factors lies in the wave's hit span. It starts empty each battle
+and takes one learning step a real shot, on the waves broken since the last shot and 64 drawn from the battle's earlier
+ones, real shots at four times the weight. As a second aim it fires when it out-hit the first space over the last 60
+resolved shots. Bar, named before: +0.5 over the first space on the held-out robots, interval clear of zero.
+
+| robot | first space | net alone | chosen by hits so far |
+|---|---|---|---|
+| Tron 3.11 | 17.50 | 15.52 | 17.01 |
+| Domogled 1.2 | 15.86 | 15.87 | 15.93 |
+| PhoenixOS 1.1 | 16.60 | 16.93 | 17.06 |
+| Raven 3.56j8 | 15.77 | 16.30 | 15.99 |
+| Neuromancer 7.12 | 15.17 | 14.55 | 15.12 |
+| Wavelet 1.5 | 17.31 | 16.89 | 17.22 |
+| PulsarMax 0.8.9 | 15.83 | 17.31 | 17.19 |
+| Roborio 1.2.4 | 17.65 | 17.40 | 17.68 |
+| mean | 16.46 | 16.35 | 16.65 |
+| v first space (standard error) | | -0.12 (0.35) | +0.19 (0.19) |
+
+A second seed gives -0.24 (0.38) alone and +0.15 (0.12) chosen. On 8 of the fit robots the forms tried, v the first space:
+as above +0.20 (0.37); real shots at even weight +0.11; three steps a shot -0.90; two layers of 64 -0.37; a layer of 16
++0.03; the later half of the battle only +0.08; real shots at twenty times -0.00; a faster rate -0.31. The learning step
+costs 0.7 ms a shot in the replay's own form.
