@@ -66,8 +66,15 @@ public final class OrbitShape {
      * @return the travel heading after the walls, rad, 0 north and clockwise
      */
     public double heading(RobotState me, int direction, Point2D.Double enemy, double lean, boolean stick) {
-        double x = me.location.x;
-        double y = me.location.y;
+        return heading(me.location.x, me.location.y, me.heading, me.velocity, direction, enemy, lean, stick);
+    }
+
+    /**
+     * TIME-23: {@link #heading(RobotState, int, Point2D.Double, double, boolean)} for a robot at ({@code x},
+     * {@code y}) facing {@code facing} at {@code velocity}, for a caller that steps without building states.
+     */
+    double heading(double x, double y, double facing, double velocity, int direction, Point2D.Double enemy,
+                   double lean, boolean stick) {
         double away = Math.atan2(x - enemy.x, y - enemy.y);
         double range = Math.hypot(x - enemy.x, y - enemy.y);
         double retreat = Math.min(Math.PI / 2, lean * Math.max(0.0, (far - range) / far));
@@ -75,18 +82,18 @@ public final class OrbitShape {
         if (stick) go = swing(x, y, go, direction);
         // The heading asked for is cleared on the full-speed circle, so it does not move with our speed.
         go = clear(x, y, go, FULL_RADIUS, direction);
-        if (me.velocity == 0.0) return go;
+        if (velocity == 0.0) return go;
         // The body does not travel on the heading asked for but on the one it can turn to this tick. Where
         // that one runs at a wall it could not turn out of at its speed, it brakes while there is room to
         // stop, and otherwise turns off the wall the short way.
-        double body = me.heading + turn(me, go);
-        double travel = me.velocity < 0 ? body + Math.PI : body;
-        int wall = blocked(x, y, travel, turnRadius(me.velocity));
+        double body = facing + turn(facing, velocity, go);
+        double travel = velocity < 0 ? body + Math.PI : body;
+        int wall = blocked(x, y, travel, turnRadius(velocity));
         if (wall >= 0) {
-            double now = me.velocity < 0 ? me.heading + Math.PI : me.heading;
+            double now = velocity < 0 ? facing + Math.PI : facing;
             double off = Angles.normalRelativeAngle(now - wall * Math.PI / 2);
             double stop = 0;
-            for (double v = Math.abs(me.velocity) - 2.0; v > 0; v -= 2.0) stop += v;
+            for (double v = Math.abs(velocity) - 2.0; v > 0; v -= 2.0) stop += v;
             if (stop * Math.cos(off) <= room(wall, x, y) + ROOM - 18.0) {
                 go = Angles.normalAbsoluteAngle(now + Math.PI);
             } else {
@@ -105,9 +112,13 @@ public final class OrbitShape {
      * @return the turn, rad, within the turn limit at our speed
      */
     public double turn(RobotState me, double heading) {
-        double turn = Angles.normalRelativeAngle(heading - me.heading);
+        return turn(me.heading, me.velocity, heading);
+    }
+
+    private static double turn(double facing, double velocity, double heading) {
+        double turn = Angles.normalRelativeAngle(heading - facing);
         if (Math.abs(turn) > Math.PI / 2) turn = Angles.normalRelativeAngle(turn + Math.PI);
-        double limit = turnLimit(me.velocity);
+        double limit = turnLimit(velocity);
         return Math.max(-limit, Math.min(limit, turn));
     }
 

@@ -18,7 +18,7 @@ own = Table.parse(bank_text(), 'own')
 centers = torch.linspace(-1, 1, a.bins)
 
 def span_hits(d, table, chunk=256):
-    P = table.place(d["R"]); q = d["q"]; held = d["held"]; Q = table.place(d["R"][q], query=True)
+    P = table.place(d["R"]); q = d["q"]; held = d["held"]; Q = table.place(asked(d), query=True)
     low, high = d["low"], d["high"]; out = []
     for s in range(0, len(q), chunk):
         qq = Q[s:s + chunk]; hh = held[s:s + chunk]; qi = q[s:s + chunk]; nmax = int(hh.max()); gf = torch.zeros(len(qi))
@@ -31,7 +31,7 @@ def span_hits(d, table, chunk=256):
             frm = torch.where(live, low[ik], torch.full_like(dk, 2.0)); to = torch.where(live, high[ik], torch.full_like(dk, 2.0))
             ok = hh > 0
             if ok.any(): gf[ok] = best_gf(frm[ok], to[ok], w[ok])
-        out.append((gf >= low[qi]) & (gf <= high[qi]))
+        out.append((gf >= d["ql"][s:s + chunk]) & (gf <= d["qh"][s:s + chunk]))
     return torch.cat(out)
 
 def net_hits(d, seed):
@@ -50,7 +50,7 @@ def net_hits(d, seed):
     wt = 1.0 + (a.fw - 1.0) * firing.float()
     hits = torch.zeros(len(q), dtype=torch.bool); prev = 0; tt = 0.0
     # in the order the shots were fired, so the waves known only grow; a shot's own outcome readings are not known as it aims
-    XQ = X[q].clone(); XQ[:, [NAMES.index('hit'), NAMES.index('met')]] = 0
+    XQ = asked(d).clone(); XQ[:, [NAMES.index('hit'), NAMES.index('met')]] = 0
     for j in torch.argsort(d["gf"][q], stable=True).tolist():
         h = int(held[j])
         if h > prev:
@@ -67,15 +67,15 @@ def net_hits(d, seed):
         with torch.no_grad():
             out = fwd(XQ[j][None, :])[0]
             gf = centers[int(out.argmax())]
-        hits[j] = (gf >= low[q[j]]) & (gf <= high[q[j]])
+        hits[j] = (gf >= d["ql"][j]) & (gf <= d["qh"][j])
     return hits, tt / max(1, len(q))
 
 def choose(d, A, B, win):
     """Fire A (span) unless B's hits over the last `win` resolved shots beat A's."""
     q = d["q"]; gb = d["gb"][q]; gf = d["gf"][q]; out = torch.zeros(len(q), dtype=torch.bool); order = torch.argsort(gb)
-    res = [];  k = 0
+    res = [];  k = 0; early = 1 if d["aimed"] else 0  # the aim is taken a tick before the shot leaves
     for j in torch.argsort(gf, stable=True).tolist():
-        while k < len(order) and gb[order[k]] <= gf[j]: res.append(int(order[k])); k += 1
+        while k < len(order) and gb[order[k]] <= gf[j] - early: res.append(int(order[k])); k += 1
         r = res[-win:] if win else res
         sa = sum(int(A[i]) for i in r); sb = sum(int(B[i]) for i in r)
         out[j] = B[j] if sb > sa else A[j]
@@ -85,8 +85,11 @@ rows = []
 for n in use:
     hs = hn = hc = sh_ = 0; ms = 0
     for bi, p in enumerate(rb[n]):
-        d = load(p); A = span_hits(d, own); B, ms1 = net_hits(d, a.seed + bi); C = choose(d, A, B, a.win)
+        d = load(p)
+        if not len(d["q"]): continue
+        A = span_hits(d, own); B, ms1 = net_hits(d, a.seed + bi); C = choose(d, A, B, a.win)
         hs += int(A.sum()); hn += int(B.sum()); hc += int(C.sum()); sh_ += len(A); ms = max(ms, ms1 * 1000)
+    if not sh_: continue
     rows.append((n, 100 * hs / sh_, 100 * hn / sh_, 100 * hc / sh_, ms)); print(a.tag, '%-34s span %.2f net %.2f chosen %.2f  ms/shot %.3f' % rows[-1], flush=True)
 def stat(i):
     dd = [r[i] - r[1] for r in rows]; m = sum(dd) / len(dd); se = math.sqrt(sum((x - m) ** 2 for x in dd) / max(1, len(dd) - 1) / len(dd)); return m, se

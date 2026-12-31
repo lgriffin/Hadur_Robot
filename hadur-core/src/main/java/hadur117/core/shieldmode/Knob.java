@@ -189,6 +189,8 @@ public enum Knob {
     MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
     /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 used with credit, in place of our own hand-set one (our own when not set). */
     MOV_BANK("mov.bank", 0, 1, true),
+    /** CROWD-28: against an opponent with a learned copy of its gun (COPY-2), the factor on the weight of the danger crowd's member that says where the copy aims (no such member when not set). */
+    MOV_CROWD_COPY("mov.crowd-copy", 0, 20, false),
     /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
     MOV_TREE("mov.tree", 0, 2, true),
     /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
@@ -244,6 +246,8 @@ public enum Knob {
     MOV_RAM_RULE("mov.ram-rule", 0, 5, true),
     /** RAM-40: 1 never uses the rammer escape against this robot, so the surf fights on in contact (off when not set). */
     MOV_RAM_FIGHT("mov.ram-fight", 0, 1, true),
+    /** RAM-41: inside this many px of a charger the rammer escape hands over to the near drive, which needs the danger crowd ({@code mov.engine}); off when not set. */
+    MOV_RAM_NEAR("mov.ram-near", 60, 400, false),
     /** RAM-35: the rammer escape prices a path by the learned density where each shot in flight crosses it: px of closest approach lost per unit of density over flat (0 when not set: off). */
     MOV_RAM_GF("mov.ram-gf", 10, 300, false),
     /** RAM-35: with {@code mov.ram-gf}, the density is split by our lateral speed at fire (fast or slow). */
