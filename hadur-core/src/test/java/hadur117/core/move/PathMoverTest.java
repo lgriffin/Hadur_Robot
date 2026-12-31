@@ -75,6 +75,7 @@ class PathMoverTest {
         mover.setSeed(seed);
         mover.setSpots(spots);
         mover.setShape(!spots);
+        mover.setParts(spots ? 0 : 15);
         List<String> out = new ArrayList<>();
         RobotState at = PlanPublishTest.at(ME, 31);
         for (int t = 0; t < n; t++) {
@@ -250,6 +251,7 @@ class PathMoverTest {
         Wave w = PlanPublishTest.firingWave(SOURCE, ME);
         moves.addWave(w);
         PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        mover.setParts(PathMover.LEAVE_CROSSED);
         Wave.Intersection gone = null;
         long tick = 31;
         // We stand still while the front comes over us.

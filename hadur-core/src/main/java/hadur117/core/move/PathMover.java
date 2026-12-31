@@ -91,6 +91,15 @@ public final class PathMover {
         }
     }
 
+    /** {@link #setParts}: the kept plan is carried as its orders, whatever waves they were made for. */
+    public static final int PLAN_AS_ORDERS = 1;
+    /** {@link #setParts}: the foreseen enemy keeps the turn it made last tick while it brakes. */
+    public static final int ENEMY_TURNS = 2;
+    /** {@link #setParts}: with no wave in the air a stop is priced dearer. */
+    public static final int DEAR_IDLE_STOP = 4;
+    /** {@link #setParts}: the firing angles of a wave that have really crossed us are left out of its price. */
+    public static final int LEAVE_CROSSED = 8;
+
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
     private static final double LONG_LOOK_RATE = 0.03;
@@ -138,6 +147,10 @@ public final class PathMover {
     private final Drive[] kept = new Drive[2];
     /** The tick each kept leg was planned to end on; a leg whose tick has come is dropped and the next moves up. */
     private final long[] keptEnd = new long[2];
+    /** The wave each kept leg was made for, read only while the plan is tied to its waves. */
+    private final Wave[] keptWaves = new Wave[2];
+    /** The later parts that are on, as a sum: see {@link #setParts}. */
+    private int parts;
     /** The enemy's heading on the tick before, for its turn rate, and that tick. */
     private double enemyHeadingBefore;
     private long enemySeen = -2;
@@ -200,8 +213,20 @@ public final class PathMover {
     public void reset() {
         kept[0] = null;
         kept[1] = null;
+        keptWaves[0] = null;
+        keptWaves[1] = null;
         enemySeen = -2;
         heldSide = 1;
+    }
+
+    /**
+     * Switches the later parts on, as a sum of {@link #PLAN_AS_ORDERS}, {@link #ENEMY_TURNS},
+     * {@link #DEAR_IDLE_STOP} and {@link #LEAVE_CROSSED}; 0, the default, is the mover as first battled.
+     *
+     * @param bits the parts that are on
+     */
+    public void setParts(int bits) {
+        this.parts = bits;
     }
 
     /** Sets where the draws start, so that a run can be repeated. */
@@ -295,7 +320,7 @@ public final class PathMover {
         priced = 0;
         foresee(enemy);
         // A kept leg whose planned end has come is done: the leg after it moves up.
-        while (kept[0] != null && me.time >= keptEnd[0]) {
+        while ((parts & PLAN_AS_ORDERS) != 0 && kept[0] != null && me.time >= keptEnd[0]) {
             kept[0] = kept[1];
             keptEnd[0] = keptEnd[1];
             kept[1] = null;
@@ -326,7 +351,7 @@ public final class PathMover {
         Point2D.Double at = enemy.location;
         double speed = enemy.velocity;
         // It keeps the turn it made on the last tick, when we saw that tick too.
-        double turn = enemy.time == enemySeen + 1 ? Angles.normalRelativeAngle(enemy.heading - enemyHeadingBefore) : 0;
+        double turn = (parts & ENEMY_TURNS) != 0 && enemy.time == enemySeen + 1 ? Angles.normalRelativeAngle(enemy.heading - enemyHeadingBefore) : 0;
         if (enemy.time != enemySeen) {
             enemyHeadingBefore = enemy.heading;
             enemySeen = enemy.time;
@@ -348,7 +373,7 @@ public final class PathMover {
 
     /** With no wave in the air: short legs priced on the place they end in alone. */
     private Drive idle() {
-        Drive keptHere = kept[0];
+        Drive keptHere = (parts & PLAN_AS_ORDERS) != 0 || keptWaves[0] == null ? kept[0] : null;
         List<Drive> options = offers(now, heldSide, null, keptHere, null);
         Drive best = options.get(0);
         double least = Double.POSITIVE_INFINITY;
@@ -357,7 +382,7 @@ public final class PathMover {
             for (int t = 0; t < IDLE_TICKS; t++) at = step(at, d);
             double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field);
             // A stop ends where we stand, so it wins by a hair wherever the place is fair, and would then be kept.
-            if (d.limitAt(now.time) == 0) price *= IDLE_STOP;
+            if ((parts & DEAR_IDLE_STOP) != 0 && d.limitAt(now.time) == 0) price *= IDLE_STOP;
             priced++;
             if (price < least) {
                 least = price;
@@ -367,6 +392,8 @@ public final class PathMover {
         kept[0] = best;
         keptEnd[0] = now.time + IDLE_TICKS;
         kept[1] = null;
+        keptWaves[0] = null;
+        keptWaves[1] = null;
         lastPrice = least;
         ctrl.publishPlan(List.of());
         return best;
@@ -393,6 +420,15 @@ public final class PathMover {
     /** With waves in the air: the cheapest path's first leg. */
     private Drive search(List<Wave> waves) {
         noteCrossed(waves);
+        Wave first = waves.get(0);
+        if ((parts & PLAN_AS_ORDERS) == 0 && keptWaves[0] != first) {
+            // Tied to its waves, the kept plan moves up when the wave its first leg ran to has gone, and is
+            // dropped when the first wave is any other.
+            kept[0] = keptWaves[1] == first ? kept[1] : null;
+            keptWaves[0] = kept[0] == null ? null : first;
+            kept[1] = null;
+            keptWaves[1] = null;
+        }
         if (rangeTick != now.time - 1) rangeNow.clear();
         rangeTick = now.time;
         rangeLast.clear();
@@ -427,6 +463,8 @@ public final class PathMover {
         keptEnd[0] = won.get(firstLegSize - 1).time;
         kept[1] = bestSecond == null ? null : bestSecond.drive;
         keptEnd[1] = won.get(won.size() - 1).time;
+        keptWaves[0] = first;
+        keptWaves[1] = bestSecond == null ? null : nextWave(waves, won.get(firstLegSize - 1));
         lastPrice = least;
         ctrl.publishPlan(plan(won, waves));
         return best;
@@ -506,7 +544,8 @@ public final class PathMover {
             Drive d = firsts.get(i).drive;
             List<RobotState> path = paths.get(i);
             RobotState end = path.get(path.size() - 1);
-            Drive keptSecond = d.kind == Kind.KEPT ? kept[1] : null;
+            Drive keptSecond = d.kind == Kind.KEPT && kept[1] != null
+                && ((parts & PLAN_AS_ORDERS) != 0 || keptWaves[1] == next[i]) ? kept[1] : null;
             List<Leg> seconds = legs(end, side[i], next[i], keptSecond, 1 + i);
             int m = seconds.size();
             double[] sums = new double[m];
@@ -815,7 +854,7 @@ public final class PathMover {
      * a bullet in those angles would have hit us by now.
      */
     double mass(Wave w, Wave.Intersection swept, int slot) {
-        Wave.Intersection gone = crossed.get(w);
+        Wave.Intersection gone = (parts & LEAVE_CROSSED) != 0 ? crossed.get(w) : null;
         if (gone == null) return ctrl.getDangerScore(w, swept, slot);
         double centre = DiaUtils.normalizeAngle(gone.angle, swept.angle);
         double low = swept.angle - swept.bandwidth;
