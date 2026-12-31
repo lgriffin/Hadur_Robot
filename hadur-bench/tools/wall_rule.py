@@ -22,10 +22,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aps_split  # noqa: E402
 import own_tables_cfg  # noqa: E402
-from dodge_read import BATTLE_SD, PAIRINGS, estimates, interval, leads, load, skips  # noqa: E402
+from dodge_read import BATTLE_SD, estimates, interval, leads, load, skips  # noqa: E402
 from verdict import norm, rejected  # noqa: E402
 
 ARM = "wr"
+PAIRINGS = 1219       # census-live-31dec.txt, as pc-aps-check9 counts it
 KEY = "mov.search"
 NEED = {"mov.engine": "2", "mov.shape": "1"}
 MAX_SKIPS = 60.0       # a battle, any robot
