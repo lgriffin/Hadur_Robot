@@ -241,7 +241,7 @@ class DriveThroughTest {
         moves.setProvisionalReady(true, 30);
         assertEquals(made, moves.findSurfableWave(0, now), "the plain form surfs this tick's own wave");
         java.awt.geom.Point2D.Double from = new java.awt.geom.Point2D.Double(SOURCE.x + 8, SOURCE.y);
-        moves.setProvisionalShot(from, 31, 1.2);
+        moves.setProvisionalShot(from, 31, 1.2, false);
         hadur117.core.model.Wave shot = moves.findSurfableWave(0, now);
         assertTrue(shot != made && shot != null, "a wave of its own");
         assertEquals(from, shot.sourceLocation);

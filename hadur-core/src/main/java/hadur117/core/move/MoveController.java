@@ -1588,6 +1588,7 @@ public class MoveController {
     private long shotTime;
     private double shotPower;
     /** MOVE-11: the predicted shot's wave and the tick it was made on. */
+    private boolean shotStrict;
     private Wave shotWave;
     private long shotMade = -1;
 
@@ -1599,8 +1600,11 @@ public class MoveController {
      * @param source where the enemy is predicted to be on the tick its gun is cool, in px
      * @param fireTime that tick
      * @param power the power assumed
+     * @param strict whether the wave is priced by the bullet-taught members alone and never offered as a
+     *     third wave
      */
-    public void setProvisionalShot(Point2D.Double source, long fireTime, double power) {
+    public void setProvisionalShot(Point2D.Double source, long fireTime, double power, boolean strict) {
+        shotStrict = strict;
         shotSource = source;
         shotTime = fireTime;
         shotPower = power;
@@ -1622,7 +1626,7 @@ public class MoveController {
                 if (w != null && w.fireTime == provisionalTime && !w.firingWave && !w.altWave) {
                     shotWave = w.predicted(shotSource, shotTime, shotPower);
                     shotWave.setWallDistances();
-                    if (crowd != null) crowd.alias(shotWave, w, shotTime > w.fireTime);
+                    if (crowd != null) crowd.alias(shotWave, w, shotTime > w.fireTime, shotStrict);
                 }
             }
             if (shotWave == null) return null;
@@ -1729,7 +1733,7 @@ public class MoveController {
         // MOVE-11: with fewer than two real waves in the air, the next shot's wave follows
         // them. It is a movement wave still, so no statistic ever counts it.
         // A predicted shot of its own queues wherever it falls; the plain form only among the first two.
-        if (surfIndex >= 2 && shotSource == null) return null;
+        if (surfIndex >= 2 && (shotSource == null || shotStrict)) return null;
         if (surfIndex > 0 && waveManager.findSurfableWave(surfIndex - 1, myState,
             Wave.WavePosition.BREAKING_CENTER) == null) {
             return null;

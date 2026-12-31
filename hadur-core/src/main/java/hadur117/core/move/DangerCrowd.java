@@ -243,8 +243,12 @@ final class DangerCrowd {
         cache.remove(w);
     }
 
-    /** MOVE-11: gives {@code copy}, a shot predicted from {@code made}, what was kept for {@code made}; {@code next} when it leaves a tick later, so it reads {@code made} as the state seen. */
-    void alias(Wave copy, Wave made, boolean next) {
+    /** MOVE-11: the predicted shot's wave that only the bullet-taught members speak on, or null. */
+    private Wave hitOnly;
+
+    /** MOVE-11: gives {@code copy}, a shot predicted from {@code made}, what was kept for {@code made}; {@code next} when it leaves a tick later, so it reads {@code made} as the state seen; {@code hitTaughtOnly} leaves the members taught by our crossings out of its picture. */
+    void alias(Wave copy, Wave made, boolean next, boolean hitTaughtOnly) {
+        hitOnly = hitTaughtOnly ? copy : null;
         double[] raw = raws.get(made);
         if (raw == null) return;
         tag(copy, raw, next ? made : states.get(made));
@@ -397,7 +401,7 @@ final class DangerCrowd {
         for (int i = 0; i < members.size(); i++) {
             if (!on[i]) continue;
             CrowdMember m = members.get(i);
-            if (!m.taughtByBullets && !w.firingWave && !settings.flattenIdle) continue;
+            if (!m.taughtByBullets && (w == hitOnly || (!w.firingWave && !settings.flattenIdle))) continue;
             double[] own = m.say(w, e.in, this);
             if (own == null) continue;
             double total = 0;
