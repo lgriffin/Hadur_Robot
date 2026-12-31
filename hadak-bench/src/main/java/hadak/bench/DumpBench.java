@@ -126,6 +126,11 @@ public final class DumpBench {
             System.out.printf("%-14s %9d %8.1f |", s, first[1], first[1] == 0 ? 0.0 : (double) first[2] / first[1]);
             for (int i = 0; i < names.size(); i++) {
                 long[] a = results.get(i).get(s);
+                if (a[2] != first[2]) {
+                    // Neighbour counts must agree before any time is read; the full answer check is Bench.agree.
+                    throw new IllegalStateException(names.get(i) + " returned " + a[2] + " neighbours for " + s
+                            + " where " + names.get(0) + " returned " + first[2]);
+                }
                 total[i] += a[0];
                 System.out.printf(" %12.1f", a[1] == 0 ? 0.0 : a[0] / 1000.0 / a[1]);
             }

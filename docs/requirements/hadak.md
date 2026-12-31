@@ -34,4 +34,4 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | PROOF-1 | Ubiquitous | Every active requirement shall be named by at least one test. | K0 |
 | PROOF-2 | Ubiquitous | The self-check shall run on a plain JDK, without Maven or any library. | K0 |
 | PROOF-3 | Ubiquitous | A benchmark shall compare implementations on the same samples, queries, scales and neighbour counts, and shall check that their answers agree before it times them. | K1 |
-| KNN-1 | Optional | Where `knn.engine` is 1, every view of the guns and the surf shall answer with Hadak, and for the same points and query an answer shall list the same neighbours in the same order as the tree it replaces, up to ties at the k-th place. | K2 |
+| KNN-1 | Optional | Where `knn.engine` is 1, every view of the guns and the surf that holds 4,000 points or fewer shall answer with Hadak, and where it is 2 every view shall, and for the same points and query an answer shall list the same neighbours in the same order as the tree it replaces, up to ties at the k-th place. | K2 |
