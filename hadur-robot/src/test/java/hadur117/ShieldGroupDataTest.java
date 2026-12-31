@@ -79,7 +79,7 @@ class ShieldGroupDataTest {
         ShieldGroupData.Group g = ShieldGroupData.groups()[0];
         assertEquals("dodge-wide", g.name);
         assertEquals(192, g.members.length, "the 199 of the pool less FretNano and the six pc-dodge-wide left out");
-        for (String out : new String[] {"maribo.FollowFire", "am.Miedzix", "doka.Shinigami", "ender.EnderRobot", "pez.mini.ChironexFleckeri", "sul.Bicephal"}) assertFalse(g.members.toString().contains(out) && java.util.Arrays.stream(g.members).anyMatch(m -> m.startsWith(out + " ")), out + " is left out");
+        for (String out : new String[] {"maribo.FollowFire", "am.Miedzix", "doka.Shinigami", "ender.EnderRobot", "pez.mini.ChironexFleckeri", "sul.Bicephal"}) assertTrue(java.util.Arrays.stream(g.members).noneMatch(m -> m.startsWith(out + " ")), out + " is left out");
         Set<String> bare = new HashSet<>();
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
         assertFalse(bare.contains("stelo.FretNano"), "FretNano is left out");
