@@ -97,14 +97,12 @@
 #         linear aims). Suffix rk.
 #   heatjit  MOVE-13: the gun-heat wave taken afresh each tick (the first MOVE-11 build): the surf
 #         re-ranks every tick while the enemy's gun is ready and stops and starts. Suffix hj.
-#   thgun    GUN-8: in a duel the main gun aims from a TripHammer view, Diamond 1.8.22's duel gun (its formula, weight
-#         schedule, k = size/9 up to 225, 59 candidate angles, cube kernel); the displacement view keeps logging and the
-#         main candidate's virtual bullet and rating are the TripHammer's. Sets only TRIPHAMMER. Suffix th.
+#   (thgun, GUN-8's TripHammer view, was removed with the gun.)
 #   freegun  GUN-9: the live gun verdict is the highest-rated candidate with no margin test (Diamond's bestGun), in both
 #         power classes; GUN-4's hybrid gate is unchanged. Sets only FREE_GUN. Suffix fg.
 #   nodecay  GUN-10: gun ratings are lifetime hits over shots, without GUN-1's 100-shot half-life (Diamond's form). Sets
-#         only UNDECAYED. Suffix nk (not nd: nodur has it). Suffixes follow the order given, so stack as thgun,freegun,
-#         nodecay for th, fg, nk (heatjit,swall,thgun,freegun,nodecay -> hjswthfgnk).
+#         only UNDECAYED. Suffix nk (not nd: nodur has it). Suffixes follow the order given, so stack as freegun,
+#         nodecay for fg, nk.
 #   aesrec  AES-1 (measurement, docs/plan-aes.md): each wave's first three-option rating is printed as an AES
 #         record with every term of each option's danger, for data/tools/aes_rank.py. Sets only AES_RECORD;
 #         behaviour unchanged (the rating is made without the cutoff, which picks the same option). Suffix ar.
@@ -604,9 +602,6 @@ for a in "${list[@]}"; do
             edit "$movedesign" "static final boolean HEAT_WAVE = false;" "static final boolean HEAT_WAVE = true;"
             edit "$movedesign" "static final boolean HEAT_HOLD = true;" "static final boolean HEAT_HOLD = false;"
             version="${version}hj" ;;
-        thgun)
-            edit "$gundesign" "static final boolean TRIPHAMMER = false;" "static final boolean TRIPHAMMER = true;"
-            version="${version}th" ;;
         freegun)
             edit "$gundesign" "static final boolean FREE_GUN = false;" "static final boolean FREE_GUN = true;"
             version="${version}fg" ;;

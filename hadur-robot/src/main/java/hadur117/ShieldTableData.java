@@ -2399,6 +2399,18 @@ final class ShieldTableData {
             "mov.engine=1,mov.bank=1 cx.micro.Blur 0.2", // +1.33
             "mov.engine=1,mov.bank=1 ratosh.nano.Debo 1.36", // +1.18
             "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 rsalesc.mega.Knight 0.6.28", // +0.64
+            // TripHammer removed: the robots that fired it keep the span gun (gun.span=3) where it played at least level with the old gun on fresh seeds (share points v master and its copy).
+            "gun.span=3 arthord.NanoSatanMelee Beta", // +2.5
+            "gun.span=3 jam.RaikoMX 0.32", // +2.2
+            "gun.span=3 kc.mega.BeepBoop 2.0", // -0.1
+            "gun.span=3 xander.cat.Mikey 1.2", // +2.0
+            "gun.span=3 kc.serpent.WaveSerpent 2.11", // +2.6
+            "gun.span=3 jk.precise.Wintermute 0.8", // +0.4
+            "gun.span=3 ap.Frederick 1.1", // 0.0
+            "gun.span=3 el33t.EL33tGangstarr2 2.0", // +1.1
+            "gun.span=3 sheldor.mini.Foilist 1.3.1", // +3.8
+            "gun.span=3 cb.mega.RandomBot 1.0", // +1.1
+            "gun.span=3 pc.Wavelet 1.5", // +0.5
         };
     }
 }
