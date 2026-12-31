@@ -311,6 +311,62 @@ public class MoveController {
         crowdStateTime = time;
     }
 
+    /**
+     * RAM-41: the wave of a shot the enemy has not fired yet, as the crowd would read it were it fired at the
+     * end of a path we have not driven yet. Only for pricing: the caller has the crowd forget it afterwards.
+     *
+     * @param path our states from now on, tick by tick; the shot leaves on the last one's tick
+     * @param source where the enemy will be then
+     * @param power the shot's power
+     * @param air the waves in the air now
+     * @return the wave
+     */
+    Wave shotAhead(List<RobotState> path, Point2D.Double source, double power, List<Wave> air) {
+        RobotState fired = path.get(path.size() - 1);
+        // The gun aims on what it sees a tick before the bullet leaves.
+        RobotState seen = path.size() > 1 ? path.get(path.size() - 2) : fired;
+        CrowdInputs ahead = crowdInputs.copy();
+        for (int i = 0; i + 1 < path.size(); i++) {
+            RobotState s = path.get(i);
+            ahead.record(s.time, s.location.x, s.location.y, s.velocity);
+        }
+        double here = 0;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (Wave w : air) {
+            double toGo = w.sourceLocation.distance(seen.location) - w.distanceTraveled(seen.time);
+            if (toGo > 0 && toGo < nearest) {
+                nearest = toGo;
+                here = crowd.guessFactor(w, DiaUtils.absoluteBearing(w.sourceLocation, seen.location));
+            }
+        }
+        double[] raw = ahead.raw(crowd.shots(), 0, here);
+        // No tick of our recorded movement ends where this path does, so the pattern members keep silent.
+        raw[CrowdInputs.RAW_TICK] = 0;
+        Wave state = supposed(seen, source, power);
+        Wave shot = supposed(fired, source, power);
+        shot.firingWave = true;
+        shot.supposed = true;
+        double[][] aims = new double[hadur117.core.physics.SimpleAims.LAGS][];
+        for (int lag = 0; lag < aims.length && lag < path.size(); lag++) {
+            RobotState s = path.get(path.size() - 1 - lag);
+            double turn = lag + 1 < path.size()
+                ? Angles.normalRelativeAngle(s.heading - path.get(path.size() - 2 - lag).heading) : 0;
+            aims[lag] = new double[] {s.location.x, s.location.y, s.heading, s.velocity, turn,
+                raw[CrowdInputs.RAW_MEAN_SPEED], source.x, source.y, 0};
+        }
+        shot.aimStates = aims;
+        crowd.tag(shot, raw, state);
+        return shot;
+    }
+
+    private Wave supposed(RobotState us, Point2D.Double source, double power) {
+        Wave w = new Wave("", source, us.location, 0, us.time, power, us.heading, us.velocity,
+            us.velocity < 0 ? -1 : 1, battleField, predictor);
+        w.setDistance(source.distance(us.location));
+        w.setWallDistances();
+        return w;
+    }
+
     /** CROWD-1: the crowd, or null while it is off; for tests and records. */
     DangerCrowd crowd() {
         return crowd;

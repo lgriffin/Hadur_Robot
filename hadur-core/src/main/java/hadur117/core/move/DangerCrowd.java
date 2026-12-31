@@ -272,6 +272,18 @@ final class DangerCrowd {
         tag(copy, raw, next ? made : states.get(made));
     }
 
+    /** RAM-41: how many waves something is kept for; for tests. */
+    int keptWaves() {
+        return raws.size();
+    }
+
+    /** RAM-41: drops all that is kept for a wave that was only supposed. */
+    void forget(Wave w) {
+        raws.remove(w);
+        states.remove(w);
+        cache.remove(w);
+    }
+
     /** CROWD-6: what was kept for the wave, or null. */
     double[] raw(Wave w) {
         return raws.get(w);
@@ -423,7 +435,7 @@ final class DangerCrowd {
         for (int i = 0; i < members.size(); i++) {
             if (!on[i]) continue;
             CrowdMember m = members.get(i);
-            if (!m.taughtByBullets && (w == hitOnly || (!w.firingWave && !settings.flattenIdle))) continue;
+            if (!m.taughtByBullets && (w == hitOnly || w.supposed || (!w.firingWave && !settings.flattenIdle))) continue;
             double[] own = m.say(w, e.in, this);
             if (own == null) continue;
             double total = 0;
