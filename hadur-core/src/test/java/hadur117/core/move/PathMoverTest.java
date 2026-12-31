@@ -313,6 +313,57 @@ class PathMoverTest {
 
     @Test
     @Tag("CROWD-17")
+    @DisplayName("a shadow lying across the direction straight behind the wave covers nothing in front of it")
+    void shadowAcrossTheBack() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        Wave w = PlanPublishTest.firingWave(SOURCE, ME);
+        moves.addWave(w);
+        double bearing = hadur117.core.physics.DiaUtils.absoluteBearing(SOURCE, ME);
+        double open = moves.crowd().window(w, bearing - 0.05, bearing + 0.05);
+        assertTrue(open > 0, "there is mass in front");
+        List<double[]> behind = new ArrayList<>();
+        behind.add(new double[] {bearing + Math.PI - 0.01, bearing + Math.PI + 0.01});
+        w.setShadows(behind, behind);
+        assertEquals(moves.getDangerScore(w, new Wave.Intersection(bearing, 0.05), 0),
+            moves.crowd().window(w, bearing - 0.05, bearing + 0.05), 1e-12, "as the full read has it");
+        assertEquals(open, moves.crowd().window(w, bearing - 0.05, bearing + 0.05), 1e-9, "nothing in front is covered");
+    }
+
+    @Test
+    @Tag("CROWD-17")
+    @DisplayName("the running sum is the full read under shadows thrown anywhere round the wave, certain and possible")
+    void windowIsTheMassUnderAnyShadows() {
+        java.util.Random random = new java.util.Random(23);
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        double bearing = hadur117.core.physics.DiaUtils.absoluteBearing(SOURCE, ME);
+        for (int form = 0; form < 60; form++) {
+            Wave w = PlanPublishTest.firingWave(SOURCE, ME);
+            moves.addWave(w);
+            List<double[]> certain = new ArrayList<>();
+            List<double[]> possible = new ArrayList<>();
+            int n = 1 + random.nextInt(5);
+            for (int i = 0; i < n; i++) {
+                // Mostly in front, where they matter; some far round, some across the back.
+                double off = i % 3 == 0 ? (random.nextDouble() - 0.5) * 6.6 : i % 3 == 1 ? Math.PI + (random.nextDouble() - 0.5) * 0.08
+                    : (random.nextDouble() - 0.5) * 0.5;
+                double[] shadow = {bearing + off, bearing + off + 0.002 + random.nextDouble() * 0.06};
+                possible.add(shadow);
+                if (random.nextBoolean()) certain.add(shadow);
+            }
+            w.setShadows(certain, possible);
+            for (int k = -12; k <= 12; k++) {
+                double centre = bearing + k * 0.03 + random.nextDouble() * 0.01;
+                double half = 0.003 + random.nextDouble() * 0.08;
+                assertEquals(moves.getDangerScore(w, new Wave.Intersection(centre, half), 0),
+                    moves.crowd().window(w, centre - half, centre + half), 1e-12, "form " + form + " stretch " + k);
+            }
+        }
+    }
+
+    @Test
+    @Tag("CROWD-17")
     @DisplayName("the last-tick bound is off unless set; the audit finds no changed choice without it and counts them with it")
     void boundAndAudit() {
         for (int pass = 0; pass < 2; pass++) {
