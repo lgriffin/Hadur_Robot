@@ -128,7 +128,7 @@ public final class WallGlide {
         if (away > 0 && s > length() - HALF - 90) away = -1;
         else if (away < 0 && s < HALF + 90) away = 1;
         double full = away * facing(me) * FULL;
-        if (mover.glideWaves(me, ctrl) == 0) return speed(me.velocity, full);
+        if (mover.glideWaves(me, ctrl) == 0) return safe(me, speed(me.velocity, full));
         mover.glideStart(me, ctrl, enemy);
         double[] paces = {full, -full, full / 2, -full / 2, 0};
         double least = Double.POSITIVE_INFINITY;
@@ -148,13 +148,24 @@ public final class WallGlide {
                 best = pace;
             }
         }
-        return speed(me.velocity, best);
+        return safe(me, speed(me.velocity, best));
+    }
+
+    /** The speed, or the brake where at that speed the body could not turn along the wall before it meets it. */
+    private double safe(RobotState me, double next) {
+        double v = Math.abs(next);
+        if (v < 1e-9) return next;
+        double gap = gap(me.location);
+        double lean = Math.signum(next) * tilt(gap, next, me);
+        if (lean <= 0) return next;
+        double back = turnRate(next);
+        return v * lean * (lean / (2 * back) + 0.5) > gap - 0.05 ? speed(me.velocity, 0) : next;
     }
 
     /** One tick of the way to the wall at a pace. */
     private RobotState step(RobotState me, double pace) {
         double gap = gap(me.location);
-        double next = speed(me.velocity, pace);
+        double next = safe(me, speed(me.velocity, pace));
         double turn = turnOrder(me, tilt(gap, next, me));
         double most = turnRate(me.velocity);
         double heading = me.heading + clamp(turn, -most, most);
