@@ -285,7 +285,7 @@ C4Component
   Component(seam, "DuelSeam", "conductor", "Focus, own-outcome and hand-off answers")
   Container_Boundary(duel, "Duel strand") {
     Component(dc, "DuelController", "duel", "The duel's brain: owns every subsystem below, picks the driver each tick")
-    Component(gun, "GunController", "gun", "Main kNN gun, anti-surfer, hybrid, TripHammer, virtual-gun ratings, ShadowAim")
+    Component(gun, "GunController", "gun", "Main kNN gun, anti-surfer, hybrid, virtual-gun ratings, ShadowAim")
     Component(mc, "MoveController", "move", "Enemy waves, danger views, AimMembers (MOVE-29..31) with per-opponent mimics and weights, BulletShadows")
     Component(surf, "SurfMover", "move", "Wave surfing, go-to, ram")
     Component(alt, "Alternative drivers", "move", "StopAndGo, RamEscape (RAM-5), MirrorDrive, ShotDodgePlanner")
@@ -316,7 +316,7 @@ C4Component
 | Component | Role |
 |---|---|
 | `DuelController` | Holds the duel: the guns, the surf, waves and state logs, the ledger, the shield, the opening and seeds, the policies, the rammer and mirror responses. Knows nothing of melee; what a melee hands over arrives as a `Baton`. |
-| `GunController` | Picks between the main kNN gun and the anti-surfer gun on their virtual ratings; the opening book can pick first (ADAPT-1). The per-opponent gun stack (TripHammer, free gun, undecayed) is a table slot. |
+| `GunController` | Picks between the main kNN gun and the anti-surfer gun on their virtual ratings; the opening book can pick first (ADAPT-1). The per-opponent gun stack (free gun, undecayed) is a table slot. |
 | `MoveController` | Keeps the enemy's waves and the danger views, learns from bullets that hit us, and (MOVE-29) mixes the views with simple-aim "members" whose weights follow how well each predicted real bullets. MOVE-30 also scores them on bullets our bullets intercepted, and MOVE-52 teaches the views from those intercepts as from hits. Per opponent, the table adds learning-gun mimics (MOVE-34), a pattern-matcher mimic in AutoBot's or cw.megas's form (MOVE-56, MOVE-58) or a stronger standing weight for the simple aims (MOVE-67). `BulletShadows` removes angles our own bullets protect (MOVE-1), and keeps a dead bullet's shadows (MOVE-43). |
 | `SurfMover` | Turns danger into orders: three-option surf, go-to surfing, the orbit, the ram on a disabled enemy. |
 | `StopAndGo`, `RamEscape`, `MirrorDrive`, `ShotDodgePlanner` | Drivers that replace the surf against specific kinds of opponent: stop-and-go picks from the table (POISON-2), the escape from a confirmed rammer (RAM-2, with RAM-5 scoring paths against its shots, and per opponent RAM-20's `ShotModel` learning which simple aims its gun really fires), the planned path against a mirror bot (MIR-1). |
@@ -675,7 +675,7 @@ endgame MEND-1, 2).
 | `ShieldDesign.SHIPPED` | SHIELD-8..16 | `prior,wall,hold,learn,mode,stay,ratio` | Which shield-mode parts run; `ratio` (SHIELD-23) on from 3.21 (pc-shield-power +0.15 APS); `still` (SHIELD-20) and `cheap` (SHIELD-22) off, `still` per opponent through `shield-still:` |
 | `MoveDesign.STOP_AND_GO` | POISON-2 | off | Forces stop-and-go on everyone; per-opponent picks come from the table instead |
 | `MoveDesign.SHOT_DODGE`, `SHOT_DODGE_PLAN` | DODGE-3..6 | off | Force the simple-aim dodge or planner on everyone; per-opponent `shot-dodge:`, `shot-dodge2:` |
-| `GunDesign.TRIPHAMMER`, `FREE_GUN`, `UNDECAYED` | GUN-8..11 | off | The gun stack; per-opponent `gun-stack:` |
+| `GunDesign.FREE_GUN`, `UNDECAYED` | GUN-9..11 | off | The gun stack; per-opponent `gun-stack:` |
 | `MoveDesign.HEAT_WAVE` | MOVE-11 | off | Forces heat-jit on everyone; per-opponent `heat-jit:` (MOVE-28) |
 | `MoveDesign.MIMIC_MEMBERS` | MOVE-33 | off | Forces the learning-gun mimics among the aim members; per-opponent `mimic-on:` (MOVE-34) |
 | `MoveDesign.AES_RECORD`, `ORACLE_RECORD`, `SURF_KEY_RECORD` | AES-1, ORACLE-1, SKEY-1 | off | Telemetry recorders for the bench's studies |
@@ -781,7 +781,7 @@ flowchart LR
 | `powerCaps()`, `powerCapHalves()` | `power-cap:`, `power-cap5:` | POW-18 | 7, 3 | Cap fire power |
 | `hardFires()`, `powerBands()` | `hard-fire:`, `power-band:` | POW-19, POW-20 | 1, 5 | At least 0.6 power while we have 60+ energy; a power multiplier per energy band |
 | `fullOffs()`, `x5Powers()`, `racePowers()` | `full-off:`, `x5-power:`, `race-power:` | POW-15, POW-16, POW-17 | 16, 17, 30 | Power policy variants (race power vs strong bots) |
-| `gunStacks()` | `gun-stack:` | GUN-11 | 25 | TripHammer gun stack (never for a shield opponent) |
+| `gunStacks()` | `gun-stack:` | GUN-11 | 25 | Free-gun and undecayed gun stack (never for a shield opponent) |
 | `freeGuns()` | `free-gun:` | GUN-12 | 1 | The duel gun fires with free gun on against this opponent |
 | `copies()` | `copy:` | COPY-2 | 11 | A bred copy of the opponent's learning gun (genome from truth logs) steers the surf's danger |
 
