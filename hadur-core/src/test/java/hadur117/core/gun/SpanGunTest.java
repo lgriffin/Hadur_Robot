@@ -30,7 +30,7 @@ class SpanGunTest {
 
     @Test
     @Tag("GUN-63")
-    @DisplayName("the memory's search, helped by its last answer, finds the plain search's points, nearest first, as the ring fills and turns over")
+    @DisplayName("the memory's search finds what looking at every point finds, nearest first, as the ring fills and turns over")
     void memorySearchIsThePlainSearch() {
         Random r = new Random(19);
         for (int form = 0; form < 4; form++) {
@@ -39,34 +39,33 @@ class SpanGunTest {
             int most = 40;
             int[] slots = new int[most];
             double[] gaps = new double[most];
-            int[] plainSlots = new int[most];
-            double[] plainGaps = new double[most];
+            java.util.List<double[]> all = new java.util.ArrayList<>();
             double[] q = new double[width];
             for (int step = 0; step < 1000; step++) {
                 double[] p = new double[width];
                 // Whole numbers that repeat on the odd forms: equal distances must settle the same way.
                 for (int d = 0; d < width; d++) p[d] = form % 2 == 1 ? r.nextInt(3) : r.nextGaussian();
                 m.keep(p, step, step + 1);
+                if (step < 300) all.add(p);
+                else all.set(step % 300, p);
                 // Questions that drift like the gun's from tick to tick, with a jump now and then.
                 for (int d = 0; d < width; d++) q[d] = step % 37 == 0 ? r.nextGaussian() * 2 : q[d] + r.nextGaussian() * 0.05;
                 if (form % 2 == 1) for (int d = 0; d < width; d++) q[d] = Math.rint(q[d]);
                 int want = Math.min(most, Math.max(1, m.size() / 5));
                 int n = m.nearest(q, want, slots, gaps);
-                assertEquals(m.nearestByScan(q, want, plainSlots, plainGaps), n);
-                long[] a = new long[n];
-                long[] b = new long[n];
-                for (int i = 0; i < n; i++) {
-                    a[i] = slots[i];
-                    b[i] = plainSlots[i];
-                    if (i > 0) assertTrue(gaps[i - 1] < gaps[i] || (gaps[i - 1] == gaps[i] && slots[i - 1] < slots[i]), "nearest first at step " + step);
+                // Every point, by its distance in floats' precision, the lower slot first of two as near.
+                Integer[] order = new Integer[all.size()];
+                double[] far = new double[all.size()];
+                for (int i = 0; i < order.length; i++) {
+                    order[i] = i;
+                    for (int d = 0; d < width; d++) far[i] += Math.abs((float) all.get(i)[d] - q[d]);
                 }
-                java.util.Arrays.sort(a);
-                java.util.Arrays.sort(b);
-                // Of points exactly as far as the farthest kept, which ones stay is the search's own business.
-                if (form % 2 == 0) assertArrayEquals(a, b, "the same points at step " + step);
-                double[] plainSorted = java.util.Arrays.copyOf(plainGaps, n);
-                java.util.Arrays.sort(plainSorted);
-                assertArrayEquals(plainSorted, java.util.Arrays.copyOf(gaps, n), 0.0, "as near at step " + step);
+                java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(i -> far[i]));
+                assertEquals(want, n);
+                for (int i = 0; i < n; i++) {
+                    assertEquals(order[i].intValue(), slots[i], "point " + i + " at step " + step);
+                    assertEquals(far[order[i]], gaps[i], 0.0, "as near at step " + step);
+                }
             }
         }
     }
