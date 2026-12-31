@@ -1,6 +1,6 @@
 # Queue pc-pair: progress
 
-Updated 2026-12-31 03:33:05 PC time (03:33 UTC), runner pid 16092.
+Updated 2026-12-31 03:48:13 PC time (03:48 UTC), runner pid 16092.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 14 min
@@ -59,26 +59,26 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-pr
 
-**16 of 2160 battles** (1%), 0 failed. Running 1 min, 1589 battles/h, about 1.3 h left (ends ~04:54 PC time). Last battle 0 min ago.
-Skipped turns a battle: 28.2 overall, first 16 28.2, last 16 28.2; engine disables 2.
+**397 of 2160 battles** (18%), 0 failed. Running 16 min, 1514 battles/h, about 1.2 h left (ends ~04:58 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.5 overall, first 100 21.3, last 100 12.7; engine disables 10.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 4 | 0 | 79.67 | - | - | - | 40.2 |
-| aa | 6 | 0 | 78.89 | +1.19 (1 robots) | - | - | 18.7 |
-| pr | 6 | 0 | 80.11 | - | - | - | 29.8 |
+| c | 133 | 0 | 75.31 | - | - | - | 15.8 |
+| aa | 133 | 0 | 76.23 | +0.69 (30 robots) | ±0.58 | -0.20 .. +1.59 | 15.7 |
+| pr | 131 | 0 | 78.08 | +1.72 (30 robots) | ±0.85 | +0.42 .. +3.03 | 14.9 |
 
 APS = mean difference over the robots read x 30 panel robots / 40 pairings.
-A/A: aa - c +1.59 pts over 1 robots; 1% band ±11.68 (inside).
+A/A: aa - c +0.92 pts over 30 robots; 1% band ±1.01 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 16 |
+| `fails 30` | halt | ok | 0 failed of 397 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms pr` | halt | waiting | 6 of 24 battles to read |
+| `skips 60 over 24 arms pr` | halt | ok | 14.2 a battle over the last 24 (first 24: 20.3) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 2144 battles unrun (about 1.3 h); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 1763 battles unrun (about 1.2 h); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
