@@ -21,6 +21,8 @@ import java.util.Map;
  *
  * <p>{@link GunController} fires it in duels only: when the virtual guns rate it above the main gun,
  * or from the first wave when the opening book picks it (ADAPT-1).</p>
+ *
+ * <p>Credit: a gun of four short memories follows Diamond 1.8.22's by Voidious. The code is our own.</p>
  */
 public class AntiSurferGun {
     /** The memories by name, and how many waves each keeps (RES-2). */

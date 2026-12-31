@@ -24,6 +24,9 @@ import java.util.Map;
  * opponent's profile share a {@link SeedWeight} (ADAPT-3), and stop counting towards
  * {@link #effectiveSize()} when it reaches 0 (RES-4).</p>
  *
+ * <p>Credit: reading an opponent through several such views, with these settings, follows Diamond 1.8.22
+ * by Voidious. The code is our own.</p>
+ *
  * @param <T> what is filed with each wave
  */
 public class KnnView<T> {
