@@ -53,7 +53,6 @@ public final class WallGlide {
     /** 0 north, 1 east, 2 south, 3 west; -1 none. */
     private int wall = -1;
     private boolean on;
-    private boolean touched;
     /** The slide being driven, the tick its first speed was for, and when it was priced against which waves. */
     private double[] held;
     private long heldFrom;
@@ -69,7 +68,6 @@ public final class WallGlide {
     public void reset() {
         wall = -1;
         on = false;
-        touched = false;
         held = null;
     }
 
@@ -96,7 +94,6 @@ public final class WallGlide {
         orders.maxVelocity(TOUCH_SPEED);
         orders.ahead(way * 1000);
         orders.turnRight(turnOrder(me, way * Math.min(Math.PI / 4, way * tiltNow(me) + turnRate(me.velocity))));
-        touched = true;
         held = null;
     }
 
@@ -115,13 +112,17 @@ public final class WallGlide {
         } else {
             next = plan(me, Math.max(1, ticks), mover, ctrl, enemy);
         }
+        // A body that cannot turn off the wall this tick waits for its turn.
+        if (Math.abs(next) * Math.sin(Math.signum(next) * tilt(gap, next, me)) > gap) {
+            next = speed(me.velocity, 0);
+            held = null;
+        }
         orders.maxVelocity(Math.abs(next));
         orders.ahead(next < 0 ? -1000 : 1000);
         orders.turnRight(turnOrder(me, tilt(gap, next, me)));
-        touched = false;
     }
 
-    /** The speed to take towards the wall: the cheapest of four paces along it, and with no bullet in the air the full one that leads from the enemy. */
+    /** The speed to take towards the wall: the cheapest of five paces along it, and with no bullet in the air the full one that leads from the enemy. */
     private double approach(RobotState me, PathMover mover, MoveController ctrl, RobotState enemy) {
         double s = along(me.location);
         double away = s >= (wall % 2 == 0 ? enemy.location.x : enemy.location.y) ? 1 : -1;
@@ -243,7 +244,7 @@ public final class WallGlide {
 
     /**
      * The speeds of the slides of {@code ticks} ticks that end at the end speed, with the touch as one tick more:
-     * one way or the other, at four paces, straight or changed for another once.
+     * one way or the other, at up to three paces or at rest, straight or changed for another once.
      */
     static List<double[]> slides(double from, int ticks, double facing, double s, double length, int[] changes) {
         double[] paces = {FULL, -FULL, 4, -4, END_SPEED, -END_SPEED, 0};
@@ -319,12 +320,14 @@ public final class WallGlide {
         double way = next < 0 ? -1 : 1;
         if (v < 1e-9) return clamp(0, now - turn, now + turn);
         double over = gap - GAP;
-        double step = gap > LANE ? over / 3 : over;
-        double want = Math.asin(clamp(step / v, -1, 1));
+        // On the way the lean is the one for full speed, so that a slow body turns along the wall and does not face it.
+        double pace = gap > LANE ? FULL : v;
+        double want = Math.asin(clamp((gap > LANE ? over / 3 : over) / pace, -1, 1));
         if (over > 0) {
             // What the body still drifts while it turns back to the wall's line, this tick's move with it, has to fit in the gap.
             double back = turnRate(next);
-            want = Math.min(want, Math.min(Math.PI / 2, back * (Math.sqrt(0.25 + 2 * over / (v * back)) - 0.5)));
+            if (gap > LANE) back = turnRate(FULL);
+            want = Math.min(want, Math.min(Math.PI / 2, back * (Math.sqrt(0.25 + 2 * over / (pace * back)) - 0.5)));
         }
         want = clamp(want, way * now - turn, way * now + turn);
         // Never into the wall on a tick with no shot.
@@ -404,10 +407,5 @@ public final class WallGlide {
 
     private static double clamp(double v, double low, double high) {
         return Math.max(low, Math.min(high, v));
-    }
-
-    /** Whether the last tick's order was a touch. */
-    public boolean touched() {
-        return touched;
     }
 }
