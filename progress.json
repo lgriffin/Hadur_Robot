@@ -1,0 +1,28 @@
+{
+ "plan": "pc-strong",
+ "updated": 1798729199.651615,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "scan": {
+   "status": "pending"
+  },
+  "gaff": {
+   "status": "pending"
+  },
+  "solo": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
