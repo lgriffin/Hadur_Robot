@@ -235,7 +235,8 @@ how such a shield behaves: it shares the idea and some numbers, but no run of 15
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
-and used by many robots. Our copy came by way of Diamond 1.8.22, slightly changed, with the author's notice kept.
+and used by many robots. Our copy came by way of Diamond 1.8.22 and is changed from the published file (about 40% of its tokens sit in runs of 15
+or more identical to it), with the author's notice kept.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
