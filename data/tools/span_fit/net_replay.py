@@ -73,9 +73,9 @@ def net_hits(d, seed):
 def choose(d, A, B, win):
     """Fire A (span) unless B's hits over the last `win` resolved shots beat A's."""
     q = d["q"]; gb = d["gb"][q]; gf = d["gf"][q]; out = torch.zeros(len(q), dtype=torch.bool); order = torch.argsort(gb)
-    res = [];  k = 0
+    res = [];  k = 0; early = 1 if d["aimed"] else 0  # the aim is taken a tick before the shot leaves
     for j in torch.argsort(gf, stable=True).tolist():
-        while k < len(order) and gb[order[k]] <= gf[j]: res.append(int(order[k])); k += 1
+        while k < len(order) and gb[order[k]] <= gf[j] - early: res.append(int(order[k])); k += 1
         r = res[-win:] if win else res
         sa = sum(int(A[i]) for i in r); sb = sum(int(B[i]) for i in r)
         out[j] = B[j] if sb > sa else A[j]
@@ -85,8 +85,11 @@ rows = []
 for n in use:
     hs = hn = hc = sh_ = 0; ms = 0
     for bi, p in enumerate(rb[n]):
-        d = load(p); A = span_hits(d, own); B, ms1 = net_hits(d, a.seed + bi); C = choose(d, A, B, a.win)
+        d = load(p)
+        if not len(d["q"]): continue
+        A = span_hits(d, own); B, ms1 = net_hits(d, a.seed + bi); C = choose(d, A, B, a.win)
         hs += int(A.sum()); hn += int(B.sum()); hc += int(C.sum()); sh_ += len(A); ms = max(ms, ms1 * 1000)
+    if not sh_: continue
     rows.append((n, 100 * hs / sh_, 100 * hn / sh_, 100 * hc / sh_, ms)); print(a.tag, '%-34s span %.2f net %.2f chosen %.2f  ms/shot %.3f' % rows[-1], flush=True)
 def stat(i):
     dd = [r[i] - r[1] for r in rows]; m = sum(dd) / len(dd); se = math.sqrt(sum((x - m) ** 2 for x in dd) / max(1, len(dd) - 1) / len(dd)); return m, se

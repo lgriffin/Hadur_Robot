@@ -71,13 +71,21 @@ public final class SpanDump {
         return shots;
     }
 
-    /** The power the gun plans on a tick: that of the round's next real shot, or of the last one when none follows. */
+    /**
+     * The power the gun plans on a tick, as near as a truth log tells: that of the round's next real shot, or of
+     * the last one when none follows. The live gun's plan can change before that shot leaves; against its own log
+     * over four battles the flight reading was the same on 90% of the waves, with a correlation of 0.98.
+     */
     static double planned(TreeMap<Long, Double> shots, long round, long tick, double last) {
         Map.Entry<Long, Double> next = shots.ceilingEntry(round * 100000 + tick);
         return next != null && next.getKey() / 100000 == round ? next.getValue() : last;
     }
 
-    /** A bearing as a guess factor of the wave the aim read, seen from where the bullet left. */
+    /**
+     * A bearing as a guess factor of the wave the aim read, seen from where the bullet left. The live gun takes its
+     * next place from a forecast a tick ahead; here it is the place it came to, and the two are the same but for a
+     * tick's change of mind.
+     */
     private static double aimFactor(Wave read, Point2D.Double from, double bearing) {
         double angle = Math.IEEEremainder(bearing - DiaUtils.absoluteBearing(from, read.targetLocation), 2 * Math.PI) * read.orbitDirection;
         return angle / read.preciseEscapeAngle(angle >= 0);
@@ -124,6 +132,7 @@ public final class SpanDump {
                 if (rd != round) {
                     round = rd;
                     manager.initRound();
+                    readBefore.clear();
                     enemyLog.clear();
                     sign = 1; prevVel = 0; scans = 0; lastFwd = 0; lastBack = 0; sinceRose = 0; sinceFell = 0;
                     lastShot = 0; heat = 3.0; lastWave = null;

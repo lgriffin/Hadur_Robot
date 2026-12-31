@@ -19,18 +19,20 @@ def load(path, aimed=True):
     g_break = a[:, 0].astype(np.int64) * 100000 + a[:, 2].astype(np.int64)
     firing = a[:, 3] > 0.5
     R = a[:, 5:5 + NR].copy()
-    # shots so far in the battle, as the gun counts them
-    R[:, 20] = (np.cumsum(firing) - firing) / 1000.0
+    # shots so far in the battle when the wave left, as the gun counts them: by fire tick, not in the rows' order of passing
+    R[:, 20] = np.searchsorted(np.sort(g_fire[firing]), g_fire, side="left") / 1000.0
     low, high = a[:, -2], a[:, -1]
     order = np.argsort(g_break, kind="stable")  # memory order = break order
-    d = dict(R=torch.from_numpy(R[order]), low=torch.from_numpy(low[order].copy()), high=torch.from_numpy(high[order].copy()),
+    d = dict(R=torch.from_numpy(R[order]), aimed=aimed, low=torch.from_numpy(low[order].copy()), high=torch.from_numpy(high[order].copy()),
              gb=torch.from_numpy(g_break[order]), gf=torch.from_numpy(g_fire[order]), firing=torch.from_numpy(firing[order]))
     q = np.nonzero(firing[order])[0]
     d["q"] = torch.from_numpy(q)
     # points held when query j aims: those with break <= fire of j (sorted by break)
     d["held"] = torch.from_numpy(np.searchsorted(g_break[order], g_fire[order][q], side="right"))
     d["QR"], d["ql"], d["qh"] = None, d["low"][d["q"]], d["high"][d["q"]]
-    if aimed and os.path.exists(path + ".q"):
+    if aimed:
+        if not os.path.exists(path + ".q"):
+            raise FileNotFoundError(path + ".q: made by SpanDump since 31 Dec; dump the battle again, or load with aimed=False")
         z = np.fromfile(path + ".q", dtype=">f4").reshape(-1, NR + 3).astype(np.float32)[:MAXROWS][order]
         q = np.nonzero(firing[order] & (z[:, -1] > 0.5))[0]
         d["q"] = torch.from_numpy(q)
