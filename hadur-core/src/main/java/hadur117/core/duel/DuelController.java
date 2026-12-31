@@ -2621,6 +2621,8 @@ public final class DuelController {
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
+        surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
+        surfMover.setTouch((int) c.get(Knob.MOV_TOUCH, 0));
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));

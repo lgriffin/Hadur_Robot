@@ -147,4 +147,60 @@ class DriveThroughTest {
         PlanInterval p = surf.lastPlan().get(0);
         return (p.low + p.high) / 2;
     }
+
+    @Test
+    @Tag("CROWD-14")
+    @DisplayName("the plain mover's orbit goes round the enemy: inside the wanted distance it leans away, beyond it it does not close in")
+    void plainOrbit() {
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.wholeEnemy(SOURCE);
+        surf.roundEnemy(true);
+        for (SurfMover.SurfOption side : new SurfMover.SurfOption[] {
+                SurfMover.SurfOption.CLOCKWISE, SurfMover.SurfOption.COUNTER_CLOCKWISE}) {
+            double[] ends = new double[2];
+            double[] wants = {650, 200};
+            for (int k = 0; k < 2; k++) {
+                surf.setDesiredDistance(wants[k]);
+                java.awt.geom.Point2D.Double start = new java.awt.geom.Point2D.Double(SOURCE.x, SOURCE.y - 250);
+                RobotState at = PlanPublishTest.at(start, 40);
+                for (int t = 0; t < 12; t++) at = surf.predictSurfLocation(at, null, 8.0, side);
+                ends[k] = at.location.distance(SOURCE);
+                assertTrue(at.location.distance(start) > 40, side + " drives");
+                if (k == 1) {
+                    // Past the turn onto the orbit, a robot already beyond the wanted distance is not brought closer.
+                    double turned = ends[k];
+                    for (int t = 0; t < 12; t++) at = surf.predictSurfLocation(at, null, 8.0, side);
+                    assertTrue(at.location.distance(SOURCE) > turned - 1, side + ": from " + turned + " to " + at.location.distance(SOURCE));
+                }
+            }
+            assertTrue(ends[0] > ends[1] + 10, side + ": inside the wanted distance it leans away, " + ends[0] + " against " + ends[1]);
+        }
+    }
+
+    @Test
+    @Tag("CROWD-15")
+    @DisplayName("a wave past our centre but not yet past all of us is still priced on each option's own drive")
+    void passingWavePriced() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        hadur117.core.model.Wave near = PlanPublishTest.firingWave(SOURCE, ME);
+        hadur117.core.model.Wave far = PlanPublishTest.firingWave(new java.awt.geom.Point2D.Double(700, 450), ME);
+        moves.addWave(near);
+        moves.addWave(far);
+        long t = 30;
+        while (near.checkWavePosition(PlanPublishTest.at(ME, t)) != hadur117.core.model.Wave.WavePosition.BREAKING_CENTER) t++;
+        RobotState now = PlanPublishTest.at(ME, t);
+        assertEquals(List.of(near), moves.passingWaves(now), "the near wave is passing; the far one is still to come");
+        assertEquals(far, moves.findSurfableWave(0, now), "the surf has already turned to the far wave");
+        assertTrue(moves.passingWaves(PlanPublishTest.at(ME, t - 3)).isEmpty(), "a wave short of our centre is not passing");
+        assertTrue(moves.passingWaves(PlanPublishTest.at(ME, t + 4)).isEmpty(), "a wave past all of us is not passing");
+        for (SurfMover.SurfOption option : SurfMover.SurfOption.values()) {
+            SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+            double without = surf.checkDanger(now, moves, now, option, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+            surf.setTouch(1);
+            double with = surf.checkDanger(now, moves, now, option, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+            assertTrue(with > without + 1e-6, option + ": " + with + " against " + without);
+            assertEquals(far, surf.lastPlan().get(0).wave, "the plan the gun reads is still the surfed wave's");
+        }
+    }
 }

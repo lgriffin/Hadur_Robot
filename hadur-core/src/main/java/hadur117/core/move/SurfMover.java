@@ -175,6 +175,133 @@ public class SurfMover {
         this.whole = on;
     }
 
+    /** CROWD-15: 1 prices the waves still passing over us on each option's own drive; 0 off. */
+    private int touch;
+    /** CROWD-15: how many ticks of an option's drive a passing wave is priced on; a wave is past the whole box within three. */
+    private static final int TOUCH_TICKS = 4;
+
+    /**
+     * CROWD-15: a wave leaves the surf when its front passes our centre, a tick or more before it has passed
+     * all of us. With 1, each option of the three-option surf also pays for every such wave, on the ticks
+     * the option really drives until the wave has gone; with no surfable wave, the same price picks the side
+     * or the stop.
+     *
+     * @param bits 1 on, 0 off
+     */
+    public void setTouch(int bits) {
+        this.touch = bits;
+    }
+
+    /**
+     * CROWD-15: what the waves still passing over us cost on {@code driven}, the states of a drive from now.
+     * Each wave is priced on the stretch its bullet can still touch, with the weights of a wave one tick off.
+     */
+    private double passingPrice(MoveController moveCtrl, List<Wave> passing, List<RobotState> driven) {
+        double price = 0;
+        List<RobotState> under = new ArrayList<>(TOUCH_TICKS);
+        for (Wave w : passing) {
+            under.clear();
+            for (RobotState st : driven) {
+                if (w.checkWavePosition(st).isBreaking()) under.add(st);
+            }
+            if (under.isEmpty()) continue;
+            Wave.Intersection stretch = w.preciseIntersection(under);
+            if (stretch == null) continue;
+            double viewScore = moveCtrl.getDangerScore(w, stretch, MoveController.PASSING_SLOT);
+            if (wholeOn(moveCtrl)) {
+                price += viewScore * (0.2 + w.bulletPower()) / Math.sqrt(4.0 + 1.0);
+            } else {
+                double part = moveCtrl.normalizedEnemyHitRate() * (1 - w.shadowedFraction(stretch)) + viewScore;
+                part *= Rules.getBulletDamage(w.bulletPower());
+                price += w.uncertain ? part * 0.5 : part;
+            }
+        }
+        return price;
+    }
+
+    /** CROWD-14: bit 1 the round-the-enemy orbit, bit 2 the place search with no wave in the air, bit 4 the whole-plan price (as CROWD-11); 0 off. */
+    private int plain;
+    /** CROWD-14: whether this tick's predictions and drive go round the enemy; set by the three-option surf and the no-wave search, cleared each tick. */
+    private boolean roundEnemy;
+    /** CROWD-14: how much harder the lean is with no wave in the air. */
+    private static final double PLAIN_IDLE_LEAN = 1.5;
+    /** CROWD-14: how many ticks ahead the no-wave search looks. */
+    private static final int PLAIN_IDLE_TICKS = 5;
+    /** CROWD-14: the lean this tick's predictions use: 1, or {@link #PLAIN_IDLE_LEAN} in the no-wave search. */
+    private double roundLean = 1.0;
+
+    /**
+     * CROWD-14: the plain mover's parts, with the danger crowd on: bit 1 drives and predicts every leg as an
+     * orbit round where the enemy is now, leaning away only inside the wanted distance; bit 2 picks, with no
+     * wave in the air, the side or the stop whose place a few ticks on is best; bit 4 prices plans whole.
+     *
+     * @param bits the parts that are on; 0 is off
+     */
+    public void setPlain(int bits) {
+        this.plain = bits;
+    }
+
+    /** CROWD-14, a seam for tests: whether the next predictions go round the enemy. */
+    void roundEnemy(boolean on) {
+        this.roundEnemy = on;
+    }
+
+    /** CROWD-14: the heading of an orbit round the enemy on side {@code direction} from {@code location}, wall-smoothed. */
+    private double roundHeading(Point2D.Double location, int direction) {
+        double away = DiaUtils.absoluteBearing(wholeEnemy, location);
+        double distance = wholeEnemy.distance(location);
+        // Inside the wanted distance the orbit leans away in proportion; beyond it, it does not close in.
+        double lean = Math.min(MAX_ATTACK_ANGLE,
+            roundLean * Math.max(0.0, (desiredDistance - distance) / desiredDistance));
+        return battleField.wallSmoothing(location, away + direction * (Math.PI / 2 - lean), direction, wallStick);
+    }
+
+    /**
+     * CROWD-14: with no wave in the air, drives the side, or stays, whose place {@link #PLAIN_IDLE_TICKS}
+     * ticks on scores best by the plan factor; a tie keeps the side driven last.
+     */
+    private void idleSearch(BotOrders.Builder orders, RobotState myState, long time,
+                            MoveController moveCtrl, List<Wave> passing) {
+        boolean placed = (plain & 2) != 0;
+        roundEnemy = true;
+        roundLean = placed ? PLAIN_IDLE_LEAN : 1.0;
+        List<RobotState> driven = new ArrayList<>(PLAIN_IDLE_TICKS);
+        SurfOption held = lastSurfOption == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        SurfOption best = held;
+        boolean bestStop = false;
+        double least = Double.POSITIVE_INFINITY;
+        for (int k = 0; k < 3; k++) {
+            // The side held first, so that it wins a tie; then the other side; then the stop on the held side.
+            SurfOption side = k == 1 ? (held == SurfOption.CLOCKWISE ? SurfOption.COUNTER_CLOCKWISE : SurfOption.CLOCKWISE) : held;
+            double speed = k == 2 ? 0.0 : Rules.MAX_VELOCITY;
+            RobotState at = myState;
+            driven.clear();
+            for (int t = 0; t < PLAIN_IDLE_TICKS; t++) {
+                driven.add(at);
+                at = predictSurfLocation(at, null, speed, side);
+            }
+            // CROWD-15: the waves still passing; CROWD-14: the place the drive ends at.
+            double price = passing.isEmpty() ? 0.0 : passingPrice(moveCtrl, passing, driven);
+            if (placed) {
+                price = (PlanFactor.FLOOR + price)
+                    * PlanFactor.factor(myState.location, at.location, wholeEnemy, PLAIN_IDLE_BULLET, battleField);
+            }
+            if (price < least) {
+                least = price;
+                best = side;
+                bestStop = k == 2;
+            }
+        }
+        sideKnown = true;
+        lastSurfOption = best;
+        orders.maxVelocity(bestStop ? 0.0 : flutterCap(time, Rules.MAX_VELOCITY));
+        DiaUtils.setBackAsFront(orders, myState.heading, roundHeading(myState.location, best.direction));
+        roundLean = 1.0;
+    }
+
+    /** CROWD-14: the bullet speed the no-wave search measures rooms for (a power 2 bullet). */
+    private static final double PLAIN_IDLE_BULLET = 14.0;
+
     /** CROWD-12: 0 off; 1 adds spot legs with an arrival drawn once a wave; 2 with the arrival always a stop; 3 with arrival and place drawn afresh every tick. */
     private int spot;
     /** CROWD-12: the draw of a spot leg's arrival. */
@@ -710,6 +837,8 @@ public class SurfMover {
                      MoveController moveCtrl, Point2D.Double enemyLocation,
                      int wavesToSurf, boolean goToAllowed) {
         wholeEnemy = enemyLocation;
+        roundEnemy = false;
+        roundLean = 1.0;
         // COUNTER-4: the gear is chosen afresh by the three-option surf; every other surf runs at full speed.
         cruiseSpeed = Rules.MAX_VELOCITY;
         // COUNTER-5: only the three-option surf predicts with the band.
@@ -724,6 +853,13 @@ public class SurfMover {
                 return;
             }
             if (dodgePlanner != null) dodgePlanner.reset();
+            if (enemyLocation != null && !rammerActive) {
+                List<Wave> passing = (touch & 1) != 0 ? moveCtrl.passingWaves(myState) : List.of();
+                if (!passing.isEmpty() || ((plain & 2) != 0 && moveCtrl.crowdBullets() >= 0)) {
+                    idleSearch(orders, myState, myState.time, moveCtrl, passing);
+                    return;
+                }
+            }
             orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
@@ -842,6 +978,8 @@ public class SurfMover {
             }
         }
 
+        // CROWD-14: the plain mover's orbit, for this tick's ratings and drive.
+        roundEnemy = (plain & 1) != 0 && wholeEnemy != null && moveCtrl.crowdBullets() >= 0;
         boolean goingClockwise = lastSurfOption == SurfOption.CLOCKWISE;
         // AES-1: the wave's first rating is recorded, with every option's terms.
         double[][] captures = null;
@@ -967,9 +1105,14 @@ public class SurfMover {
 
         // Drive the same way the prediction did: toward the destination, wall-smoothed on
         // the orbit's side, reversing rather than turning more than 90 degrees.
-        double goAngle = DiaUtils.absoluteBearing(myState.location, surfDest);
-        goAngle = battleField.wallSmoothing(myState.location, goAngle,
-            lastSurfOption.direction, wallStick);
+        double goAngle;
+        if (roundEnemy) {
+            goAngle = roundHeading(myState.location, lastSurfOption.direction);
+        } else {
+            goAngle = DiaUtils.absoluteBearing(myState.location, surfDest);
+            goAngle = battleField.wallSmoothing(myState.location, goAngle,
+                lastSurfOption.direction, wallStick);
+        }
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
@@ -1281,6 +1424,20 @@ public class SurfMover {
             startState.location, passedState.location);
         if (option == SurfOption.STOP) danger *= cruise;
         PlanInterval own = lastLeg;
+        // CROWD-15: the option also pays for the waves still passing over us, on its own first ticks.
+        if (surfWaveIndex == 0 && (touch & 1) != 0) {
+            List<Wave> passing = moveCtrl.passingWaves(myState);
+            if (!passing.isEmpty()) {
+                List<RobotState> driven = new ArrayList<>(TOUCH_TICKS);
+                RobotState at = startState;
+                for (int t = 0; t < TOUCH_TICKS; t++) {
+                    driven.add(at);
+                    double limit = leg == null ? maxVelocity : leg.limit(at.time);
+                    at = predictSurfLocation(at, surfDest, capAt(at.time, limit), smoothOption);
+                }
+                danger += passingPrice(moveCtrl, passing, driven);
+            }
+        }
 
         // Look one wave further, from where this leg ends. Each branch gets its own copy of
         // the log, so the options do not see each other's states.
@@ -1863,7 +2020,7 @@ public class SurfMover {
     /** CROWD-11: whether plans are priced whole this tick. */
     private boolean wholeOn(MoveController moveCtrl) {
         // The three-option surf only: the committed-plan and go-to surfs keep their own prices.
-        return whole && wholeEnemy != null && moveCtrl.crowdBullets() >= 0 && (planMode & PLAN_ON) == 0
+        return (whole || (plain & 4) != 0) && wholeEnemy != null && moveCtrl.crowdBullets() >= 0 && (planMode & PLAN_ON) == 0
             && mode != Mode.GO_TO;
     }
 
@@ -2210,9 +2367,11 @@ public class SurfMover {
      */
     RobotState predictSurfLocation(RobotState state, Point2D.Double surfDest,
                                     double maxVelocity, SurfOption smoothOption) {
-        double goAngle = battleField.wallSmoothing(state.location,
-            DiaUtils.absoluteBearing(state.location, surfDest),
-            smoothOption.direction, wallStick);
+        // CROWD-14: the plain mover's legs go round the enemy; the destination is not used.
+        double goAngle = roundEnemy ? roundHeading(state.location, smoothOption.direction)
+            : battleField.wallSmoothing(state.location,
+                DiaUtils.absoluteBearing(state.location, surfDest),
+                smoothOption.direction, wallStick);
         return predictor.nextLocation(state, maxVelocity, goAngle, false);
     }
 

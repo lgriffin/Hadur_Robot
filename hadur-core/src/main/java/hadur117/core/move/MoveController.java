@@ -1656,6 +1656,31 @@ public class MoveController {
      * @param myState our state, real or predicted
      * @return the wave, or null when there are not that many
      */
+    /** CROWD-15: the cache slot the danger of a passing wave is read through. */
+    static final int PASSING_SLOT = 3;
+
+    /**
+     * CROWD-15: the firing waves whose front is past our centre but which have not yet passed all of us:
+     * no longer surfable, yet their bullet can still touch the box.
+     *
+     * @param myState our state now
+     * @return the waves, oldest first; empty when there is none
+     */
+    public List<Wave> passingWaves(RobotState myState) {
+        List<Wave> passing = null;
+        for (int i = 0;; i++) {
+            Wave w = waveManager.findSurfableWave(i, myState, Wave.WavePosition.GONE);
+            if (w == null) break;
+            if (w.checkWavePosition(myState, Wave.WavePosition.BREAKING_CENTER) != Wave.WavePosition.BREAKING_CENTER) {
+                // Waves are held oldest first, so the first one still short of our centre ends the search.
+                break;
+            }
+            if (passing == null) passing = new ArrayList<>(2);
+            passing.add(w);
+        }
+        return passing == null ? List.of() : passing;
+    }
+
     public Wave findSurfableWave(int surfIndex, RobotState myState) {
         // BREAKING_CENTER is the first unsurfable position: once the wave's front will pass
         // our centre next tick it is too late to dodge it.
