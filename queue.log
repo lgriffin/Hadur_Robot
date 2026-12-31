@@ -9,3 +9,10 @@
 12:03:25 start panel
 12:03:25 watching panel: 4 stop rule(s)
 12:20:16 progress panel: 1297/3624 (36%) battles, 4619/h, ETA 30 min, 0 failed, skips 16.7/battle (last 100), aa +0.25, pw +1.15
+12:50:37 progress panel: 3623/3624 (100%) battles, 4592/h, ETA 0 min, 0 failed, skips 15.8/battle (last 100), aa +0.12, pw +1.10
+12:51:49 panel exit=0 in 2904 s
+12:51:49 start read
+12:52:13 read exit=0 in 23 s
+12:52:13 start results
+12:52:20 results exit=0 in 7 s
+12:52:20 ALLDONE
