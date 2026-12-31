@@ -15,3 +15,4 @@
 03:32:28 select exit=0 in 5 s
 03:32:28 start scan-pr
 03:32:28 watching scan-pr: 4 stop rule(s)
+03:51:14 progress scan-pr: 449/2160 (21%) battles, 1436/h, ETA 1.2 h, 0 failed, skips 13.5/battle (last 100), aa +0.67, pr +1.75
