@@ -1,2 +1,15 @@
-# pc-strong (BENCH-664): strong robots on which a per-robot line held on the cloud against master and its A/A copy on fresh seeds. Rows may be added until the card runs; each needs its line in plans/strong-lines.txt.
+# pc-strong (BENCH-664): strong robots for a per-robot line, each read against master and its A/A copy. Rows marked strong held on the cloud on fresh seeds; rows marked strong-unresolved met pc-dodge's stage-1 bar but were cut by its limit or missed a cloud lock, so the card decides them. Each needs its line in plans/strong-lines.txt.
 legrande.Grande 1.8 | strong | legrande.Grande_1.8.jar
+slugzilla.Parallax 0.1 | strong | slugzilla.Parallax_0.1.jar
+unarmedlad.nano.VirginSteele 2.2 | strong | unarmedlad.nano.VirginSteele_2.2.jar
+cx.micro.Blur 0.2 | strong | cx.micro.Blur_0.2.jar
+ratosh.nano.Debo 1.36 | strong | ratosh.nano.Debo_1.36.jar
+EFD.AdvancedEFD 0.4.5a | strong | EFD.AdvancedEFD_0.4.5a.jar
+frst.Incognito 1.1 | strong-unresolved | frst.Incognito_1.1.jar
+abc.Shadow 3.83c | strong | abc.Shadow_3.83c.jar
+hope.mad.HadMatter .varBullSF | strong | hope.mad.HadMatter_.varBullSF.jar
+paulk.PaulV3 1.7 | strong-unresolved | paulk.PaulV3_1.7.jar
+damij.mega.Boque aaah | strong-unresolved | damij.mega.Boque_aaah.jar
+non.mega.NoName 0.0 | strong-unresolved | non.mega.NoName_0.0.jar
+bvh.fry.Freya 0.82 | strong-unresolved | bvh.fry.Freya_0.82.jar
+rsalesc.mega.Knight 0.6.28 | strong | rsalesc.mega.Knight_0.6.28.jar
