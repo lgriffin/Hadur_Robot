@@ -1258,9 +1258,20 @@ public final class DuelController {
         } else {
             // MOVE-11: the enemy's gun is cool by now or next tick, and the wave it will leave is surfed too.
             // MOVE-28: an opponent the table names gets heatjit (the gun-heat wave, no hold).
-            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn && heatKnob != 1);
-            moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn || heatKnob > 0)
-                && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
+            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn && heatKnob != 1 && heatKnob != 3);
+            double enemyHeat = enemyGunHeat(in).at(in.time());
+            boolean shotComing = (MoveDesign.HEAT_WAVE || heatJitOn || heatKnob > 0) && enemyHeat <= in.gunCoolingRate();
+            moveController.setProvisionalReady(shotComing, in.time());
+            if (shotComing && heatKnob == 3 && lastEnemyState != null && lastEnemyEnergy > 0) {
+                // The shot leaves on the tick the gun is cool: now, or a tick on from where the enemy will be then.
+                boolean next = enemyHeat > 1e-4;
+                Point2D.Double from = lastEnemyState.location;
+                if (next) {
+                    from = battleField.translateToField(DiaUtils.project(from, lastEnemyState.heading, lastEnemyState.velocity));
+                }
+                moveController.setProvisionalShot(from, in.time() + (next ? 1 : 0),
+                    Math.max(0.1, Math.min(moveController.guessBulletPower(), lastEnemyEnergy)));
+            }
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
             surfMover.move(orders, currentState(in), moveController, orbitCentre(),
@@ -1330,7 +1341,7 @@ public final class DuelController {
     private boolean dodgePlanOn;
     /** MOVE-28: the table names this opponent for stop-and-start. */
     private boolean heatJitOn;
-    /** MOVE-11: the gun-heat wave by setting: 0 off, 1 afresh each tick, 2 held. */
+    /** MOVE-11: the gun-heat wave by setting: 0 off, 1 afresh each tick, 2 held, 3 a wave of its own for the predicted shot. */
     private int heatKnob;
     /** MOVE-44: the table names this opponent for velocity jitter. */
     private boolean velJitterOn;

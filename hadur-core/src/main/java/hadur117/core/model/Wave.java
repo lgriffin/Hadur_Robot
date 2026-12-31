@@ -1205,6 +1205,49 @@ public class Wave implements Cloneable {
         return w;
     }
 
+    /**
+     * MOVE-11: this wave as a shot not yet fired: the same target state, leaving {@code source} at
+     * {@code fireTime} with {@code power}. Never a firing wave.
+     *
+     * @param source where the bullet would leave from, in px
+     * @param fireTime the tick it would leave
+     * @param power its power
+     * @return the new wave
+     */
+    public Wave predicted(Point2D.Double source, long fireTime, double power) {
+        Wave from = (Wave) clone();
+        Wave w = new Wave(botName, source, targetLocation, fireRound, fireTime, power,
+            targetHeading, targetVelocity, targetVelocitySign, battleField, predictor);
+        w.targetAccel = from.targetAccel;
+        w.targetDistance = source.distance(targetLocation);
+        w.targetDchangeTime = from.targetDchangeTime;
+        w.targetVchangeTime = from.targetVchangeTime;
+        w.targetDl8t = from.targetDl8t;
+        w.targetDl20t = from.targetDl20t;
+        w.targetDl40t = from.targetDl40t;
+        w.targetTicksSinceReversal = from.targetTicksSinceReversal;
+        w.targetTicksSinceBrake = from.targetTicksSinceBrake;
+        w.targetSpeedChange = from.targetSpeedChange;
+        w.targetDl12t = from.targetDl12t;
+        w.targetTicksThisWay = from.targetTicksThisWay;
+        w.targetOrbitChanges40 = from.targetOrbitChanges40;
+        w.targetEnergy = from.targetEnergy;
+        w.sourceEnergy = from.sourceEnergy;
+        w.enemiesAlive = from.enemiesAlive;
+        w.lastBulletFiredTime = from.lastBulletFiredTime;
+        w.gunHeat = from.gunHeat;
+        w.targetWallDistance = from.targetWallDistance;
+        w.targetRevWallDistance = from.targetRevWallDistance;
+        w.aimStates = from.aimStates;
+        w.patternMimic = from.patternMimic;
+        w.patternHistory = from.patternHistory;
+        w.patternBearing = from.patternBearing;
+        w.patternDistance = from.patternDistance;
+        w.gunCopy = from.gunCopy;
+        w.copyIndex = from.copyIndex;
+        return w;
+    }
+
     /** A range of absolute firing angles from a wave's source: a centre and a half-width. */
     public static class Intersection {
         /** The centre of the range, absolute radians from the source. */

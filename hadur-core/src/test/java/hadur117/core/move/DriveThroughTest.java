@@ -228,4 +228,30 @@ class DriveThroughTest {
         }
         assertTrue(ratio[0] != ratio[1], "the options differ in price");
     }
+
+    @Test
+    @Tag("MOVE-11")
+    @DisplayName("a predicted shot gets a wave of its own: the given place, tick and power, made once a tick, never filed, and gone when not ready")
+    void predictedShotWave() {
+        MoveController moves = PlanPublishTest.moveController();
+        hadur117.core.model.Wave made = PlanPublishTest.firingWave(SOURCE, ME);
+        made.firingWave = false;
+        moves.addWave(made);
+        RobotState now = PlanPublishTest.at(ME, 30);
+        moves.setProvisionalReady(true, 30);
+        assertEquals(made, moves.findSurfableWave(0, now), "the plain form surfs this tick's own wave");
+        java.awt.geom.Point2D.Double from = new java.awt.geom.Point2D.Double(SOURCE.x + 8, SOURCE.y);
+        moves.setProvisionalShot(from, 31, 1.2);
+        hadur117.core.model.Wave shot = moves.findSurfableWave(0, now);
+        assertTrue(shot != made && shot != null, "a wave of its own");
+        assertEquals(from, shot.sourceLocation);
+        assertEquals(31, shot.fireTime);
+        assertEquals(1.2, shot.bulletPower(), 0.0);
+        assertEquals(from.distance(ME), shot.targetDistance, 1e-9);
+        assertTrue(!shot.firingWave, "never a firing wave");
+        assertEquals(shot, moves.findSurfableWave(0, now), "made once a tick");
+        assertEquals(null, moves.findSurfableWave(1, now), "one predicted shot only");
+        moves.setProvisionalReady(false, 31);
+        assertEquals(null, moves.findSurfableWave(0, PlanPublishTest.at(ME, 31)), "gone when the gun is not about to be cool");
+    }
 }

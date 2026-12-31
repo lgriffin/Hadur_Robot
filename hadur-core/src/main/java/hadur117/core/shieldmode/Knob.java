@@ -193,8 +193,8 @@ public enum Knob {
     MOV_PLAIN("mov.plain", 0, 31, true),
     /** CROWD-15: 1 prices, on every option, each wave that has passed our centre but not yet all of us, on the ticks the option really drives (off when not set). */
     MOV_TOUCH("mov.touch", 0, 1, true),
-    /** MOVE-11, MOVE-13: 1 surfs the wave of the enemy's next shot from the tick its gun is about to be cool, taken afresh each tick; 2 the same held while the gun stays ready (off when not set). */
-    MOV_HEAT_WAVE("mov.heat-wave", 0, 2, true),
+    /** MOVE-11, MOVE-13: 1 surfs the wave of the enemy's next shot from the tick its gun is about to be cool, taken afresh each tick; 2 the same held while the gun stays ready; 3 a wave of its own for the shot, from where the enemy will be on the tick its gun is cool, at its last power capped by its energy, queued wherever it falls (off when not set). */
+    MOV_HEAT_WAVE("mov.heat-wave", 0, 3, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

@@ -243,6 +243,13 @@ final class DangerCrowd {
         cache.remove(w);
     }
 
+    /** MOVE-11: gives {@code copy}, a shot predicted from {@code made}, what was kept for {@code made}; {@code next} when it leaves a tick later, so it reads {@code made} as the state seen. */
+    void alias(Wave copy, Wave made, boolean next) {
+        double[] raw = raws.get(made);
+        if (raw == null) return;
+        tag(copy, raw, next ? made : states.get(made));
+    }
+
     /** CROWD-6: what was kept for the wave, or null. */
     double[] raw(Wave w) {
         return raws.get(w);

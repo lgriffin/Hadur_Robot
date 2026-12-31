@@ -1580,6 +1580,30 @@ public class MoveController {
     public void setProvisionalReady(boolean ready, long time) {
         provisionalTime = ready ? time : -1;
         if (!ready) provisionalAnchor = -1;
+        if (!ready) shotSource = null;
+    }
+
+    /** MOVE-11: where, when and how hard the coming shot is predicted to leave, or null source for the plain form. */
+    private Point2D.Double shotSource;
+    private long shotTime;
+    private double shotPower;
+    /** MOVE-11: the predicted shot's wave and the tick it was made on. */
+    private Wave shotWave;
+    private long shotMade = -1;
+
+    /**
+     * MOVE-11: describes the coming shot for this tick: the surf is then given a wave of its own for it,
+     * made afresh each tick and never filed, in place of this tick's movement wave. Call after
+     * {@link #setProvisionalReady} with ready true.
+     *
+     * @param source where the enemy is predicted to be on the tick its gun is cool, in px
+     * @param fireTime that tick
+     * @param power the power assumed
+     */
+    public void setProvisionalShot(Point2D.Double source, long fireTime, double power) {
+        shotSource = source;
+        shotTime = fireTime;
+        shotPower = power;
     }
 
     /**
@@ -1590,6 +1614,21 @@ public class MoveController {
      * never moves the hold.
      */
     private Wave provisionalWave(RobotState myState) {
+        if (shotSource != null) {
+            if (shotMade != provisionalTime) {
+                Wave w = newestWave;
+                shotWave = null;
+                shotMade = provisionalTime;
+                if (w != null && w.fireTime == provisionalTime && !w.firingWave && !w.altWave) {
+                    shotWave = w.predicted(shotSource, shotTime, shotPower);
+                    shotWave.setWallDistances();
+                    if (crowd != null) crowd.alias(shotWave, w, shotTime > w.fireTime);
+                }
+            }
+            if (shotWave == null) return null;
+            return shotWave.checkWavePosition(myState, Wave.WavePosition.BREAKING_CENTER).getIndex()
+                >= Wave.WavePosition.BREAKING_CENTER.getIndex() ? null : shotWave;
+        }
         if (!provisionalHold) provisionalAnchor = -1;
         Wave held = provisionalAnchor < 0 ? null : waveManager.getWaveByFireTime(provisionalAnchor);
         if (held == null || held.firingWave || held.altWave) {
@@ -1689,7 +1728,8 @@ public class MoveController {
         if (real != null || provisionalTime < 0) return real;
         // MOVE-11: with fewer than two real waves in the air, the next shot's wave follows
         // them. It is a movement wave still, so no statistic ever counts it.
-        if (surfIndex >= 2) return null;
+        // A predicted shot of its own queues wherever it falls; the plain form only among the first two.
+        if (surfIndex >= 2 && shotSource == null) return null;
         if (surfIndex > 0 && waveManager.findSurfableWave(surfIndex - 1, myState,
             Wave.WavePosition.BREAKING_CENTER) == null) {
             return null;
