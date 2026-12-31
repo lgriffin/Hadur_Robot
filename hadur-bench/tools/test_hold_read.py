@@ -34,6 +34,22 @@ class HoldReadTest(unittest.TestCase):
         self.assertRegex(text, r"\| a\.A 1 \|.*\| HOLD \|")
         self.assertRegex(text, r"\| b\.B 1 \|.*\| no \|")
 
+    def test_losers_are_listed_only_with_both_high_ends_below_zero(self):
+        rows = (self.battles("a.A 1", [0.93, 0.94, 0.93, 0.94], [0.93, 0.94, 0.94, 0.93], [0.90, 0.91, 0.90, 0.91])
+                + self.battles("b.B 1", [0.93, 0.94, 0.93, 0.94], [0.90, 0.91, 0.90, 0.91], [0.90, 0.91, 0.90, 0.91]))
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "arms.tsv")
+        with open(p, "w") as f:
+            f.write(HEADER + "\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
+        out = os.path.join(d, "hold.md")
+        self.assertEqual(0, hold_read.main([p, "--out", out, "--losers"]))
+        with open(out) as f:
+            text = f.read()
+        self.assertRegex(text, r"\| a\.A 1 \|.*\| LOSE \|")
+        self.assertRegex(text, r"\| b\.B 1 \|.*\| no \|")
+        self.assertIn("1 of 2 robots lose clearly: a.A 1.", text)
+        self.assertNotIn("LOSE", self.table(rows))
+
     def test_low_end_uses_student_t_on_paired_differences(self):
         n, mean, low = hold_read.versus({("ln", "1"): 92.0, ("ln", "2"): 94.0, ("ln", "3"): 93.0,
                                          ("c", "1"): 90.0, ("c", "2"): 90.0, ("c", "3"): 90.0}, "ln", "c")
