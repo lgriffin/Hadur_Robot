@@ -104,6 +104,8 @@ public final class PathMover {
     private static final double IDLE_LEAN = 1.5;
     /** How many ticks a leg with no wave to run to lasts. */
     private static final int IDLE_TICKS = 5;
+    /** How much dearer a stop is with no wave in the air. */
+    private static final double IDLE_STOP = 1.2;
     /** The longest leg simulated, in ticks. */
     private static final int LEG_CAP = 110;
     /** Half a body, in px. */
@@ -305,6 +307,8 @@ public final class PathMover {
             RobotState at = now;
             for (int t = 0; t < IDLE_TICKS; t++) at = step(at, d);
             double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field);
+            // A stop ends where we stand, so it wins by a hair wherever the place is fair, and would then be kept.
+            if (d.limitAt(now.time) == 0) price *= IDLE_STOP;
             priced++;
             if (price < least) {
                 least = price;
