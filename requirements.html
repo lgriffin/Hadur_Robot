@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 989 of 989 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1016 of 1016 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -1310,6 +1310,22 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">AES-1</span><span class="badge">State</span><span class="badge stage">R9</span></div>
 <p>While the AES-record switch is on, in a duel, at the first tick the three-option surf publishes its options on a wave (<a class="req" href="requirements.html#MOVE-10">MOVE-10</a>), the duel shall emit one <code>AES</code> telemetry record holding the wave&#x27;s fire time, power, whether a real bullet rides it, its source, the option taken, the number of danger views, and for each option with a plan on the wave its total danger, its plan interval, its first wave&#x27;s danger, and every term <code>SurfMover</code> blends into it (hit-rate term, shadowed share, views&#x27; score, damage, uncertain flag, time to impact, distancing quotient, escape multiplier, and each view&#x27;s weighted density and weighted scan weight, or the fallback&#x27;s danger); that tick&#x27;s rating shall be made without the cutoff, and the option taken shall be the one the surf takes with the switch off. With the switch off no record is made.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/duel/MoveDesign.html" title="hadur117.core.duel.MoveDesign">MoveDesign</a>, <a href="api/hadur117/core/move/AesRecord.html" title="hadur117.core.move.AesRecord">AesRecord</a>, <a href="api/hadur117/core/move/MoveController.html" title="hadur117.core.move.MoveController">MoveController</a>, <a href="api/hadur117/core/move/SurfMover.html" title="hadur117.core.move.SurfMover">SurfMover</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/move/AesRecordTest.java">AesRecordTest.java</a></dd></dl>
+</article>
+<h2 id="group-API">API</h2>
+<article class="req-card" id="API-1">
+<div class="req-head"><span class="rid">API-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>The engine shall keep no reference to any array passed to it.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="API-2">
+<div class="req-head"><span class="rid">API-2</span><span class="badge">Unwanted</span><span class="badge stage">K1</span></div>
+<p>If a fault occurs while the fault mode is count, then the engine shall return a neutral result, count the fault and not throw.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="API-3">
+<div class="req-head"><span class="rid">API-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>Slots in a result shall stay valid until the next add, remove, clear or maintain.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
 <h2 id="group-BENCH">BENCH</h2>
 <article class="req-card" id="BENCH-1">
@@ -4115,6 +4131,22 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <p>While it has a living teammate, the core shall broadcast its own state, its fresh sightings, the deaths it knows of this round and its bullet events with the orders of every tick it completes.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/core/HadurCore.html" title="hadur117.core.HadurCore">HadurCore</a>, <a href="api/hadur117/core/TeamLink.html" title="hadur117.core.TeamLink">TeamLink</a>, <a href="api/hadur117/core/link/Report.html" title="hadur117.core.link.Report">Report</a>, <a href="api/hadur117/core/model/BotOrders.html" title="hadur117.core.model.BotOrders">BotOrders</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/TeamLinkTest.java">TeamLinkTest.java</a></dd></dl>
 </article>
+<h2 id="group-LOAD">LOAD</h2>
+<article class="req-card" id="LOAD-1">
+<div class="req-head"><span class="rid">LOAD-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>A search shall allocate no memory once its result has been sized.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadak/bench/SelfCheck.html" title="hadak.bench.SelfCheck">SelfCheck</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanOracleTest.java">ScanOracleTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="LOAD-2">
+<div class="req-head"><span class="rid">LOAD-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>On each reference JVM the accumulate kernel shall run at least 1.6 times as fast as its scalar reference.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadak/bench/KernelCanary.html" title="hadak.bench.KernelCanary">KernelCanary</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanOracleTest.java">ScanOracleTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="LOAD-3">
+<div class="req-head"><span class="rid">LOAD-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>Every search shall report the points it evaluated and the blocks it visited.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
 <h2 id="group-MATCH">MATCH</h2>
 <article class="req-card" id="MATCH-1">
 <div class="req-head"><span class="rid">MATCH-1</span><span class="badge">State</span><span class="badge stage">D7</span></div>
@@ -4169,6 +4201,27 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <p>The solo robot, the team, the recorder and the core shall be in package <code>hadur117</code> (<code>hadur117.Hadur</code>, <code>hadur117.HadurTeam</code> of <code>hadur117.Hadur</code> and its four members of <a class="req" href="requirements.html#TMODE-65">TMODE-65</a>, <code>hadur117.core</code>), with jars named <code>hadur117.Hadur_&lt;release&gt;.jar</code> and <code>hadur117.HadurTeam_&lt;release&gt;.jar</code>, and the rename shall change no decision: every duel, melee and team fixture replays bit for bit.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-robot/src/test/java/hadur117/PackageNameTest.java">PackageNameTest.java</a></dd></dl>
 </article>
+<h2 id="group-NORM">NORM</h2>
+<article class="req-card" id="NORM-1">
+<div class="req-head"><span class="rid">NORM-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>The distance shall be the sum over axes, in axis order, of (scale × difference)² or of scale × the absolute difference, computed in the store&#x27;s precision.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanOracleTest.java">ScanOracleTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="NORM-2">
+<div class="req-head"><span class="rid">NORM-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>The engine shall accept a different set of scales on every query.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="NORM-3">
+<div class="req-head"><span class="rid">NORM-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>Results shall be ordered by distance, then by slot, ascending.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="NORM-4">
+<div class="req-head"><span class="rid">NORM-4</span><span class="badge">Unwanted</span><span class="badge stage">K1</span></div>
+<p>If a query supplies a negative, NaN or infinite scale, then the engine shall return no neighbours and count a fault.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
 <h2 id="group-ORACLE">ORACLE</h2>
 <article class="req-card" id="ORACLE-1">
 <div class="req-head"><span class="rid">ORACLE-1</span><span class="badge">State</span><span class="badge stage">R9</span></div>
@@ -4189,6 +4242,27 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">ORACLE-4</span><span class="badge">Ubiquitous</span><span class="badge stage">R9</span></div>
 <p><code>gun_oracle.py join</code> shall keep every enemy bullet of the truth log as a wave: its fire tick, power, absolute bearing from the shooter to Hadur, Hadur&#x27;s orbit direction and maximum escape angle, Hadur&#x27;s state when the enemy aimed (lateral and advancing velocity, acceleration, ticks since reversing and since slowing, distance, wall room ahead and behind, flight time) and the tick the wave passed Hadur with Hadur&#x27;s guess factor then; and <code>score</code> shall rate the visit member (each rated wave&#x27;s nearest already-passed waves of the battle by those features, a kernel where Hadur was when each passed), the shipped blend with a quarter of it, the rolling blend over the views and the head-on, linear and circular aims (each aim a member whose likelihood is learnt as a view&#x27;s, its weight scaled by a standing 0.3 against a view&#x27;s), each model&#x27;s bits after its best further uniform mix, and each model&#x27;s mean danger percentile of the bullet.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/tools/test_gun_oracle.py">test_gun_oracle.py</a></dd></dl>
+</article>
+<h2 id="group-OWN">OWN</h2>
+<article class="req-card" id="OWN-1">
+<div class="req-head"><span class="rid">OWN-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>The repository shall contain no file, and no part of a file, copied or ported from another robot or library.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="OWN-2">
+<div class="req-head"><span class="rid">OWN-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>Every source file shall carry the project notice and have a row in <code>docs/hadak/PROVENANCE.md</code> naming its author, its date and the published sources it was written from.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="OWN-3">
+<div class="req-head"><span class="rid">OWN-3</span><span class="badge">Unwanted</span><span class="badge stage">K0</span></div>
+<p>If a shipped source file shares a run of 30 or more tokens as written, or 60 or more with identifiers blanked, with a file of the sealed corpus, then the build shall fail.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="OWN-4">
+<div class="req-head"><span class="rid">OWN-4</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>Baseline implementations shall be reachable only from <code>hadak-bench</code>, and no release artifact shall contain them.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
 </article>
 <h2 id="group-PHYS">PHYS</h2>
 <article class="req-card" id="PHYS-1">
@@ -4222,6 +4296,38 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">POISON-5</span><span class="badge">Optional</span><span class="badge stage">R9</span></div>
 <p>Where an opponent&#x27;s config line sets <code>mov.stop-go-len=1</code> with stop-and-go on (<a class="req" href="requirements.html#CONF-1">CONF-1</a>), in a duel against it, stop-and-go shall draw afresh at each detected enemy shot how many ticks the go that follows may run: none, 3, 5 or the full go of <a class="req" href="requirements.html#POISON-1">POISON-1</a> (until the brake point), each equally likely; once the drawn ticks are used it shall crawl as in the stop phase. The crawl, the reverse crawl and their timing shall stay as <a class="req" href="requirements.html#POISON-1">POISON-1</a> (and <a class="req" href="requirements.html#POISON-3">POISON-3</a> where on) set them. With the knob unset every go shall run in full.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a>, <a href="api/hadur117/core/duel/DuelController.html" title="hadur117.core.duel.DuelController">DuelController</a>, <a href="api/hadur117/core/move/StopAndGo.html" title="hadur117.core.move.StopAndGo">StopAndGo</a>, <a href="api/hadur117/core/shieldmode/Knob.html" title="hadur117.core.shieldmode.Knob">Knob</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-core/src/test/java/hadur117/core/move/StopAndGoTest.java">StopAndGoTest.java</a></dd></dl>
+</article>
+<h2 id="group-PROOF">PROOF</h2>
+<article class="req-card" id="PROOF-1">
+<div class="req-head"><span class="rid">PROOF-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>Every active requirement shall be named by at least one test.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/TraceabilityTest.java">TraceabilityTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="PROOF-2">
+<div class="req-head"><span class="rid">PROOF-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>The self-check shall run on a plain JDK, without Maven or any library.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/SelfCheckTest.java">SelfCheckTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="PROOF-3">
+<div class="req-head"><span class="rid">PROOF-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>A benchmark shall compare implementations on the same samples, queries, scales and neighbour counts, and shall check that their answers agree before it times them.</p>
+<dl><dt>Implemented in</dt><dd><a href="api/hadak/bench/Bench.html" title="hadak.bench.Bench">Bench</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanOracleTest.java">ScanOracleTest.java</a></dd></dl>
+</article>
+<h2 id="group-PURE">PURE</h2>
+<article class="req-card" id="PURE-1">
+<div class="req-head"><span class="rid">PURE-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p><code>hadak-core</code> shall import nothing outside <code>hadak</code> and <code>java.util.Arrays</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="PURE-2">
+<div class="req-head"><span class="rid">PURE-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K0</span></div>
+<p>The shipped modules shall use no clock, no randomness, no threads, no reflection and no I/O.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/RepositoryRulesTest.java">RepositoryRulesTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="PURE-3">
+<div class="req-head"><span class="rid">PURE-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>For the same sequence of calls, the engine shall return the same results bit for bit.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
 <h2 id="group-RAM">RAM</h2>
 <article class="req-card" id="RAM-1">
@@ -4518,6 +4624,17 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <p>Bullet power shall be log10(energy) times 325 over the target&#x27;s distance, with no cap but the engine&#x27;s.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/micro/Saor.html" title="hadur117.micro.Saor">Saor</a>, <a href="api/hadur117/micro/core/Energy.html" title="hadur117.micro.core.Energy">Energy</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/saor/src/test/java/hadur117/micro/core/EnergyTest.java">EnergyTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/saor/src/test/resources/features/saor.feature">saor.feature</a></dd></dl>
 </article>
+<h2 id="group-SCAN">SCAN</h2>
+<article class="req-card" id="SCAN-1">
+<div class="req-head"><span class="rid">SCAN-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>The scan shall return exactly the neighbours the oracle returns, in the same order, with bit-identical distances.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanOracleTest.java">ScanOracleTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/ScanProperties.java">ScanProperties.java</a></dd></dl>
+</article>
+<article class="req-card" id="SCAN-2">
+<div class="req-head"><span class="rid">SCAN-2</span><span class="badge">Event</span><span class="badge stage">K1</span></div>
+<p>When fewer than k samples are live, the search shall return them all and flag the result as short.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
 <h2 id="group-SEPIA">SEPIA</h2>
 <article class="req-card" id="SEPIA-1">
 <div class="req-head"><span class="rid">SEPIA-1</span><span class="badge">Ubiquitous</span><span class="badge stage">Q0</span></div>
@@ -4575,6 +4692,32 @@ traceability check reads. 989 of 989 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">SKEY-3</span><span class="badge">Ubiquitous</span><span class="badge stage">R9</span></div>
 <p><code>data/tools/surf_key_fit.py</code> shall join each <code>SKN</code> record to the <code>ORC</code> join&#x27;s bullet (true guess factor, hit or not), model each opponent&#x27;s bullets with the normal hit view searching only the hits known before each bullet with a candidate key, rate a key by log2 density at the true guess factor over the uniform&#x27;s, fit the key by coordinate descent from the default on one battle and score it on another both ways, and write a <code>surf-key:</code> line only for an opponent whose two held-out folds both gain the minimum and that has the minimum hits.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/tools/test_surf_key_fit.py">test_surf_key_fit.py</a></dd></dl>
+</article>
+<h2 id="group-STORE">STORE</h2>
+<article class="req-card" id="STORE-1">
+<div class="req-head"><span class="rid">STORE-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>A store shall hold at most its configured capacity and shall allocate all of its storage when it is constructed.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="STORE-2">
+<div class="req-head"><span class="rid">STORE-2</span><span class="badge">Event</span><span class="badge stage">K1</span></div>
+<p>When a sample is added where the ring holds a live sample, the store shall evict that sample, which is the oldest, and reuse its slot; a removed sample&#x27;s slot stays empty until the ring comes round to it.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="STORE-3">
+<div class="req-head"><span class="rid">STORE-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>Every sample shall have a slot and a sequence number, and a (slot, sequence) pair shall never name two samples.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="STORE-4">
+<div class="req-head"><span class="rid">STORE-4</span><span class="badge">Unwanted</span><span class="badge stage">K1</span></div>
+<p>If an added sample has a NaN or infinite coordinate and the missing policy is reject, then the store shall refuse it and count a fault.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="STORE-5">
+<div class="req-head"><span class="rid">STORE-5</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
+<p>The store shall round each coordinate once, on entry, to its configured precision.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
 <h2 id="group-STRAND">STRAND</h2>
 <article class="req-card" id="STRAND-1">
