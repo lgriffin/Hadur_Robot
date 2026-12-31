@@ -114,7 +114,7 @@ def report(d, stage1):
     t = ["# pc-wall-rule: the wall rule (mov.search=1) on the path mover", "", "**%s.**" % d["verdict"]]
     if d["verdict"] != "OFF":
         t[-1] += " Left out: %s." % (", ".join(d["out"]) or "none")
-    t += ["", "Share points, mean over robots, 95% interval over robots, 8 seeds.", "",
+    t += ["", "Share points, mean over robots, 95% interval over robots, 16 seeds under 90 and 8 at 90 or more.", "",
           "| robots | n | v master | v copy | v both | copy v master (band) | extra skips a battle | |",
           "|---|---:|---:|---:|---:|---:|---:|---|"]
     for k, p in (("strong (under 90)", s), ("ordinary (90 or more)", o)):

@@ -29,12 +29,12 @@ class PcWallRulePlanTest {
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3wr.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("grep -q \"MOV_SEARCH\" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java"), "prep needs the switch on master");
         assertTrue(queue.contains("python3 tools/wall_rule.py cfg panel-wall-rule.txt ${W}/wr.cfg && ") && queue.contains("CONFIG=$(pwd)/${W}/wr.cfg CONFIG_SUFFIX=wr") && queue.contains("! grep -q \"would be dropped\" ${W}/build-wr.log"), "the arm is made from master's own settings");
-        assertTrue(queue.contains("--set panel-wall-rule.txt --seeds 8 --seed-base 5420000") && queue.contains("--set ${W}/doubt.txt --seeds 24 --seed-base 5421000"), "two stages on separate seeds");
-        assertTrue(queue.contains("fault_check.py ${W}-scan") && queue.contains("fault_check.py ${W}-doubt"), "a fault stops the read");
-        assertTrue(queue.contains("if (n[a] < 7) exit 1") && queue.contains("if (n[a] < 22) exit 1"), "both count rules");
-        assertTrue(queue.contains("wall_rule.py read ${W}-scan/arms.tsv panel-wall-rule.txt --stage2 ${W}-doubt/arms.tsv --host"), "the written rule is applied");
+        assertTrue(queue.contains("--set ${W}/scan.txt --seeds 16 --seed-base 5420000") && queue.contains("--set ${W}/ordinary.txt --seeds 8 --seed-base 5420000") && queue.contains("--set ${W}/doubt.txt --seeds 24 --seed-base 5421000"), "two stages on separate seeds");
+        assertTrue(queue.contains("fault_check.py ${W}-scan") && queue.contains("fault_check.py ${W}-ordinary") && queue.contains("fault_check.py ${W}-doubt"), "a fault stops the read");
+        assertTrue(queue.contains("if (n[a] < 14) exit 1") && queue.contains("if (n[a] < 7) exit 1") && queue.contains("if (n[a] < 22) exit 1"), "the count rules");
+        assertTrue(queue.contains("wall_rule.py read ${W}/stage1.tsv panel-wall-rule.txt --stage2 ${W}-doubt/arms.tsv --host"), "the written rule is applied");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-wall-rule.queue", queue), "BENCH-245 timing rule");
-        for (String after : List.of("prep", "livematch", "scan", "pick", "doubt", "read")) assertTrue(queue.contains("  after: " + after + "\n"), "chain after " + after);
+        for (String after : List.of("prep", "livematch", "scan", "ordinary", "pick", "doubt", "read")) assertTrue(queue.contains("  after: " + after + "\n"), "chain after " + after);
         assertTrue(queue.contains("open_results_pr.sh claude/pc-wall-rule-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
         List<String> panel = Files.readAllLines(Path.of("panel-wall-rule.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).collect(Collectors.toList());
@@ -42,6 +42,6 @@ class PcWallRulePlanTest {
         assertEquals(5, role(panel, "picked"));
         assertEquals(30, role(panel, "ordinary"));
         assertEquals(panel.size(), panel.stream().distinct().count(), "a robot once");
-        assertTrue(queue.contains("watch: field=" + panel.size() + "\n"), "the scan step watches the panel's size");
+        assertTrue(queue.contains("watch: field=" + (role(panel, "strong") + role(panel, "picked")) + "\n") && queue.contains("watch: field=" + role(panel, "ordinary") + "\n"), "each step watches its own part of the panel");
     }
 }
