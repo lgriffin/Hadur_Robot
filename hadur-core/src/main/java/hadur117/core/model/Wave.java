@@ -630,15 +630,13 @@ public class Wave implements Cloneable {
      * shot sit near the real ones.
      */
     public double virtuality() {
-        long timeSinceLastBullet = fireTime - lastBulletFiredTime;
-        // Ticks until the gun can fire, taking it to cool by 0.1 a tick (Robocode's default
-        // cooling rate), rounded up to whole ticks.
-        long timeToNextBullet = Math.round(Math.ceil(gunHeat * 10.0));
         if (firingWave) return 0.0;
-        if (lastBulletFiredTime > 0) {
-            return Math.min(timeSinceLastBullet, timeToNextBullet) / 8.0;
-        }
-        return Math.min(1.0, timeToNextBullet / 8.0);
+        // Whole ticks until the gun is cool again, cooling at Robocode's default 0.1 a tick.
+        long untilCool = (long) Math.ceil(gunHeat * 10.0);
+        // Before the round's first bullet there is no "since": only the cooling counts, capped at one unit.
+        if (lastBulletFiredTime <= 0) return Math.min(1.0, untilCool / 8.0);
+        long sinceShot = fireTime - lastBulletFiredTime;
+        return Math.min(sinceShot, untilCool) / 8.0;
     }
 
     /**
@@ -786,15 +784,15 @@ public class Wave implements Cloneable {
      * @return the vector, x to the side and y along the direction of travel, px per tick
      */
     public Point2D.Double displacementVector(Point2D.Double botLocation, long time) {
-        // Where it went, as an angle off its own direction of travel.
-        double vectorBearing = Angles.normalRelativeAngle(
-            DiaUtils.absoluteBearing(targetLocation, botLocation) - effectiveHeading());
-        // How far, as an average per tick, so waves of different flight times compare.
-        double vectorDistance = targetLocation.distance(botLocation) / (time - fireTime);
-        // Mirroring by the orbit direction makes a clockwise and a counter-clockwise
-        // mirror-image path the same vector. project() uses the Robocode convention, so the
-        // vector's y is along the travel direction and x to its clockwise side.
-        return DiaUtils.project(ORIGIN, vectorBearing * orbitDirection, vectorDistance);
+        double dx = botLocation.x - targetLocation.x;
+        double dy = botLocation.y - targetLocation.y;
+        // The turn from the direction of travel to the move, flipped for a counter-clockwise orbit so
+        // mirror-image paths give one vector.
+        double turn = Angles.normalRelativeAngle(Math.atan2(dx, dy) - effectiveHeading()) * orbitDirection;
+        // Average pixels per tick, so waves with different flight times compare.
+        double perTick = Math.sqrt(dx * dx + dy * dy) / (time - fireTime);
+        // Robocode's convention: x to the clockwise side of the travel direction, y along it.
+        return new Point2D.Double(0.0 + Math.sin(turn) * perTick, 0.0 + Math.cos(turn) * perTick);
     }
 
     // Project a displacement vector to a firing location
@@ -1032,12 +1030,14 @@ public class Wave implements Cloneable {
         // predicted surf tick. Same corners, same order and same arithmetic as botCorners and
         // Point2D.distanceSq, so the answer is bit for bit the same.
         double startBulletDistance = distanceTraveled(time);
+        double reach = DiaUtils.square(startBulletDistance);
         double h = RobotState.BOT_HALF_WIDTH;
-        if (cornerDistanceSq(x - h, y - h) > DiaUtils.square(startBulletDistance)
-                || cornerDistanceSq(x - h, y + h) > DiaUtils.square(startBulletDistance)
-                || cornerDistanceSq(x + h, y - h) > DiaUtils.square(startBulletDistance)
-                || cornerDistanceSq(x + h, y + h) > DiaUtils.square(startBulletDistance)) {
-            return WavePosition.BREAKING_CENTER;
+        // Corners in the order (-,-), (-,+), (+,-), (+,+); any one still outside the wave means the
+        // wave has not passed the whole box.
+        for (int corner = 0; corner < 4; corner++) {
+            double cx = (corner < 2) ? x - h : x + h;
+            double cy = (corner % 2 == 0) ? y - h : y + h;
+            if (cornerDistanceSq(cx, cy) > reach) return WavePosition.BREAKING_CENTER;
         }
         return WavePosition.GONE;
     }
