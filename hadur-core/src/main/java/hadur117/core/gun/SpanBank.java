@@ -198,4 +198,31 @@ public final class SpanBank {
         double error = Math.sqrt(rate * (1.0 - rate) / Math.max(1, shots));
         return rate - (shots < pickEarly ? pickWide : pickNarrow) * error <= pickBelow;
     }
+
+    /**
+     * GUN-63: a bank's text with every space's memory held to at most {@code most} points. A space
+     * that already keeps fewer is left as it is.
+     *
+     * @param text the bank's lines
+     * @param most the most points a space may keep, 1 or more
+     * @return the text with each {@code cap} lowered to {@code most} where it was higher
+     */
+    static String capped(String text, int most) {
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n")) {
+            String[] t = line.trim().split("\\s+");
+            if (t.length > 0 && t[0].equals("space")) {
+                boolean seen = false;
+                for (int k = 1; k + 1 < t.length; k++) {
+                    if (t[k].equals("cap")) {
+                        t[k + 1] = Integer.toString(Math.min(most, Integer.parseInt(t[k + 1])));
+                        seen = true;
+                    }
+                }
+                line = String.join(" ", t) + (seen ? "" : " cap " + Math.min(most, 50000));
+            }
+            out.append(line).append('\n');
+        }
+        return out.toString();
+    }
 }

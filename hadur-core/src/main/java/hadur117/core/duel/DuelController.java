@@ -209,6 +209,8 @@ public final class DuelController {
     private final BattleHitRates theirRates = new BattleHitRates();
     /** MATCH-1: whether this battle's duel reads as won on the guns, as of the last tick driven. */
     private boolean matchWon;
+    /** GUN-65: whether the span gun weighs cover against this opponent, which keeps the shadow term after the match reads as won. */
+    private boolean spanCoverOn;
     /** ADAPT-5: whether the profile records POW-7's hit-rate condition as standing; false for a stranger. */
     private boolean leadVerdict;
     /** POW-7: whether the lead-aware regime was in force at the last scan, so a P record marks each change. */
@@ -1208,7 +1210,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire);
+            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire);
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -2487,6 +2489,11 @@ public final class DuelController {
         return surfMover.goToAlways();
     }
 
+    /** TREE-1: the path tree's mode against this opponent; 0 when no line sets it. */
+    int pathTreeMode() {
+        return surfMover.treeMode();
+    }
+
     /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
     double nearCost() {
         return surfMover.nearCost();
@@ -2649,7 +2656,11 @@ public final class DuelController {
         surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
-        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0));
+        // TREE-1: the path tree, off unless this robot's line sets it.
+        surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
+            c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
+            false);
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
@@ -2683,7 +2694,18 @@ public final class DuelController {
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
+        gunController.setSpanCap((int) c.get(Knob.GUN_SPAN_CAP, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
+        // GUN-65: off (0) unless the line sets it; the covering angles come from the same seam as GUN-37's.
+        int spanCover = (int) c.get(Knob.GUN_SPAN_COVER, 0.0);
+        gunController.setSpanCover(spanCover > 0);
+        // MATCH-2 drops the shadow aim once the guns favour us; the span gun's cover leans on the hit instead.
+        spanCoverOn = spanCover > 0 && gunController.spanOn();
+        shadowAvoidance.setLaterWeight(spanCoverOn ? 0.5 : 1.0);
+        gunController.setSpanSaving(c.get(Knob.GUN_SPAN_SAVE, 1.0));
+        gunController.setSpanTrade(c.get(Knob.GUN_SPAN_TRADE, 0.0));
+        gunController.setSpanKeep(c.get(Knob.GUN_SPAN_KEEP, 0.0));
+        if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);
@@ -3124,6 +3146,7 @@ public final class DuelController {
                 moveController.updateShadows(in.time());
                 shadow = shadowAvoidance.prepare(moveController.planIntervals(), myNext, in.time());
                 stats.shadowAims++;
+                if (gunController.spanOn()) gunController.setSpanLean(spanLean(wavePower));
             }
             if (swapPower > 0 && shadow != null) {
                 aimAngle = gunController.aimSwap(lastGunWave, myNext, in.time(), shadow, swapPower, swapMin, swapMargin);
@@ -3403,7 +3426,7 @@ public final class DuelController {
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
             lastGunWave.firedHeading = in.gunHeading();
-            gunController.recallShot(lastGunWave);
+            gunController.recallShot(lastGunWave, firePower);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {
@@ -3584,6 +3607,20 @@ public final class DuelController {
      */
     public Endgame.State endgame() {
         return endgame;
+    }
+
+    /** GUN-65: how much cover counts against a hit now: their gun's expected damage a shot on the plan against ours. */
+    private double spanLean(double ourPower) {
+        double theirDamage = 0;
+        int n = 0;
+        for (PlanInterval p : moveController.planIntervals()) {
+            theirDamage += Rules.getBulletDamage(p.wave.bulletPower());
+            n++;
+        }
+        Estimate theirs = theirWindow.estimate();
+        if (n == 0 || theirs == null || !(theirs.value() == theirs.value())) return 1.0;
+        return hadur117.core.gun.SpanGun.coverLean(theirs.value(), theirDamage / n,
+            gunController.spanHitRate(lastGunWave.botName), Rules.getBulletDamage(ourPower));
     }
 
     /**

@@ -117,7 +117,7 @@ class DriveThroughTest {
     }
 
     @Test
-    @Tag("CROWD-12")
+    @Tag("CROWD-19")
     @DisplayName("a spot leg is its side's orbit with one change of speed limit: stopping on the way it ends between the stop and the orbit")
     void spotLeg() {
         MoveController moves = PlanPublishTest.moveController();
@@ -256,7 +256,7 @@ class DriveThroughTest {
     }
 
     @Test
-    @Tag("CROWD-12")
+    @Tag("CROWD-19")
     @Tag("CROWD-14")
     @Tag("CROWD-15")
     @DisplayName("with every part on the surf still gives an order each tick: waves in the air, one passing, and none")

@@ -1,0 +1,6 @@
+aa v ara.Shera 0.88 skips 14.9 a battle (limit 80: PASS)
+aa v fromHell.C4H10O 1.5.1 skips 17.0 a battle (limit 80: PASS)
+c v ara.Shera 0.88 skips 14.3 a battle (limit 80: PASS)
+c v fromHell.C4H10O 1.5.1 skips 13.9 a battle (limit 80: PASS)
+kg v ara.Shera 0.88 skips 15.6 a battle (limit 80: PASS)
+kg v fromHell.C4H10O 1.5.1 skips 16.8 a battle (limit 80: PASS)

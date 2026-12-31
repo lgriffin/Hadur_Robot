@@ -145,6 +145,16 @@ final class DangerCrowd {
     }
 
     /** CROWD-3: member {@code i}'s share of the weight among the members that are on; 0 when it is off. */
+    /** CROWD-12: files one outcome straight into member {@code i}; for tests. */
+    void teachMember(int i, double[] in, double guessFactor) {
+        members.get(i).teach(in, guessFactor);
+    }
+
+    /** CROWD-12: how many outcomes member {@code i} holds. */
+    int held(int i) {
+        return members.get(i).size();
+    }
+
     double weight(int i) {
         return on[i] ? weight[i] : 0;
     }

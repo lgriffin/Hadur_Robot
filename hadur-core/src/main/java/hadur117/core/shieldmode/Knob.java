@@ -185,9 +185,19 @@ public enum Knob {
     MOV_FLUTTER("mov.flutter", 0.0, 2.0, false),
     /** CROWD-1: 1 prices the surf on the danger crowd's distribution for each wave in place of the views' score; CROWD-17: 2 also drives by the path mover in place of the three-option surf (off when not set). */
     MOV_ENGINE("mov.engine", 0, 2, true),
+    /** CROWD-12: the most outcomes each member of the danger crowd keeps, a pattern member eight times that many ticks, never under what it looks back (the bank's own caps when not set). */
+    MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
+    /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
+    MOV_TREE("mov.tree", 0, 2, true),
+    /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
+    MOV_TREE_WAVES("mov.tree-waves", 1, 3, true),
+    /** TREE-5: the share of the last plan's price another path must undercut to replace it (0 when not set). */
+    MOV_TREE_MARGIN("mov.tree-margin", 0.0, 0.5, false),
+    /** TREE-2: 1 leaves the timed legs out of the path tree, so each level holds the plan's leg, both orbits and the brake (off when not set). */
+    MOV_TREE_PLAIN("mov.tree-plain", 0, 1, true),
     /** CROWD-11: 1 prices each plan of the three-option surf whole, with the danger crowd on (off when not set). */
     MOV_WHOLE("mov.whole", 0, 1, true),
-    /** CROWD-12: with the danger crowd on, 1 adds spot legs with a drawn arrival to the three-option surf, 2 with the arrival always a stop, 3 with arrival and place drawn afresh every tick and the leg driven kept (off when not set). */
+    /** CROWD-19: with the danger crowd on, 1 adds spot legs with a drawn arrival to the three-option surf, 2 with the arrival always a stop, 3 with arrival and place drawn afresh every tick and the leg driven kept (off when not set). */
     MOV_SPOT("mov.spot", 0, 3, true),
     /** CROWD-14: with the danger crowd on, the plain mover's parts as a sum: 1 the orbit round the enemy, 2 the place search with no wave in the air, 4 the whole-plan price, 8 the end-place price on the ordinary legs, 16 the no-wave search between the two sides only (off when not set). */
     MOV_PLAIN("mov.plain", 0, 31, true),
@@ -288,6 +298,16 @@ public enum Knob {
 
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
     GUN_SPAN("gun.span", 0, 3, true),
+    /** GUN-63: the most points each of the span gun's memories keeps (unset: the bank's own, 50,000). */
+    GUN_SPAN_CAP("gun.span-cap", 500, 50000, true),
+    /** GUN-65: with the span gun on, a shot also weighs the cover its bullet gives our plan; the value is the covering angles each published interval offers (0 unless set: off). */
+    GUN_SPAN_COVER("gun.span-cover", 0, 5, true),
+    /** GUN-65: 0 sums a span shot's hit and its saving; above 0 the hit chance is divided by the danger left on the plan to this power (0 unless set). */
+    GUN_SPAN_TRADE("gun.span-trade", 0, 4, false),
+    /** GUN-65: the least share of the span gun's own hit chance a shot fired for its cover must keep (0 unless set: any). */
+    GUN_SPAN_KEEP("gun.span-keep", 0, 1, false),
+    /** GUN-65: what the damage a span shot's cover saves counts for at an even battle, before the lean (1 unless set). */
+    GUN_SPAN_SAVE("gun.span-save", 0.05, 2, false),
 
     /** SHIELD-19 at any value: the enemy bullet damage shield mode stays through before it leaves the battle. */
     SHD_STAY("shd.stay", 50, 2000, false),

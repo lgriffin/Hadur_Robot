@@ -307,29 +307,29 @@ public class SurfMover {
     /** CROWD-14: the bullet speed the no-wave search measures rooms for (a power 2 bullet). */
     private static final double PLAIN_IDLE_BULLET = 14.0;
 
-    /** CROWD-12: 0 off; 1 adds spot legs with an arrival drawn once a wave; 2 with the arrival always a stop; 3 with arrival and place drawn afresh every tick. */
+    /** CROWD-19: 0 off; 1 adds spot legs with an arrival drawn once a wave; 2 with the arrival always a stop; 3 with arrival and place drawn afresh every tick. */
     private int spot;
-    /** CROWD-12: the draw of a spot leg's arrival. */
+    /** CROWD-19: the draw of a spot leg's arrival. */
     private long spotSeed = 0x5107L;
 
-    /** CROWD-12: the next draw of a fixed sequence (the core holds no random source), at least 0 and below {@code bound}. */
+    /** CROWD-19: the next draw of a fixed sequence (the core holds no random source), at least 0 and below {@code bound}. */
     private int spotDraw(int bound) {
         spotSeed ^= spotSeed << 13;
         spotSeed ^= spotSeed >>> 7;
         spotSeed ^= spotSeed << 17;
         return (int) ((spotSeed >>> 11) % bound);
     }
-    /** CROWD-12: the spot leg being rated by {@link #checkDanger} on the first wave, or null. */
+    /** CROWD-19: the spot leg being rated by {@link #checkDanger} on the first wave, or null. */
     private SpotLeg spotRating;
-    /** CROWD-12: the spot leg driven last tick, re-offered while its wave is surfed; null when an option was driven. */
+    /** CROWD-19: the spot leg driven last tick, re-offered while its wave is surfed; null when an option was driven. */
     private SpotLeg spotKept;
-    /** CROWD-12: how many ticks the surf has driven a spot leg, for the bench. */
+    /** CROWD-19: how many ticks the surf has driven a spot leg, for the bench. */
     private int spotTicks;
-    /** CROWD-12: the arrival drawn for the wave being surfed, one a side (by ordinal): true is a stop. Drawn once a wave, so the cheapest-wins choice cannot pick among draws. */
+    /** CROWD-19: the arrival drawn for the wave being surfed, one a side (by ordinal): true is a stop. Drawn once a wave, so the cheapest-wins choice cannot pick among draws. */
     private final boolean[] spotStops = new boolean[SurfOption.values().length];
 
     /**
-     * CROWD-12: turns the spot legs on or off. A spot is found on the danger crowd's picture, so they need the crowd on.
+     * CROWD-19: turns the spot legs on or off. A spot is found on the danger crowd's picture, so they need the crowd on.
      *
      * @param mode 0 off, 1 with an arrival drawn once a wave, 2 with the arrival always a stop, 3 with arrival and place drawn every tick
      */
@@ -337,18 +337,18 @@ public class SurfMover {
         this.spot = mode;
     }
 
-    /** CROWD-12, a seam for tests: the spot leg the next {@link #checkDanger} call rates on the first wave. */
+    /** CROWD-19, a seam for tests: the spot leg the next {@link #checkDanger} call rates on the first wave. */
     void rateSpotLeg(SpotLeg leg) {
         this.spotRating = leg;
     }
 
-    /** CROWD-12: how many ticks the surf has driven a spot leg. */
+    /** CROWD-19: how many ticks the surf has driven a spot leg. */
     public int spotTicks() {
         return spotTicks;
     }
 
     /**
-     * CROWD-12: an orbit of one side whose speed limit changes once: {@code before} until tick {@code change},
+     * CROWD-19: an orbit of one side whose speed limit changes once: {@code before} until tick {@code change},
      * {@code after} from it on. Full then nothing stops at a place on the way; nothing then full, or one
      * lower limit throughout, is at that place when the wave arrives and still moving.
      */
@@ -810,6 +810,123 @@ public class SurfMover {
         sideKnown = false;
         if (dodgePlanner != null) dodgePlanner.reset();
         dodgePlanTicks = 0;
+        if (tree != null) tree.reset();
+    }
+
+    /** TREE-1: 0 off, 1 the path tree drives the surf, 2 with its position factor (TREE-4). */
+    private int treeMode;
+    private int treeWaves = 3;
+    private double treeMargin;
+    private boolean treePlain;
+    private boolean treeWide;
+    private PathTree tree;
+    /** TREE-4: true while the tree prices with its own position factor. */
+    private boolean treeBare;
+
+    /**
+     * TREE-1: switches the path tree on or off with its shape.
+     *
+     * @param mode 0 off, 1 on, 2 on with the position factor in place of the surf's distance, rail and escape terms
+     * @param waves how many waves it looks at, 1 to 3
+     * @param margin the share of the last plan's price another path must undercut
+     * @param plain true leaves the timed legs out (TREE-2)
+     * @param wide true gives every orbit a timed leg for each way of arriving (TREE-2)
+     */
+    public void setPathTree(int mode, int waves, double margin, boolean plain, boolean wide) {
+        treeWide = wide;
+        treePlain = plain;
+        treeMode = mode;
+        treeWaves = waves;
+        treeMargin = margin;
+        tree = null;
+    }
+
+    /** TREE-1: 0 off, 1 the path tree drives, 2 with its position factor. */
+    public int treeMode() {
+        return treeMode;
+    }
+
+    /** TREE-5: the tick the tree last drove on. */
+    private long treeTick = Long.MIN_VALUE;
+
+    /**
+     * TREE-5: the path the tree chose on a tick, for the gun's cover.
+     *
+     * @param time the tick asked about
+     * @return our predicted states from the next tick on; empty unless the tree drove on that tick
+     */
+    public List<RobotState> treePath(long time) {
+        return tree == null || time != treeTick ? java.util.Collections.emptyList() : tree.path();
+    }
+
+    /** TREE-1: legs the last search ran (0 when off). */
+    public int treeEvaluated() {
+        return tree == null ? 0 : tree.evaluated();
+    }
+
+    private boolean treeMove(BotOrders.Builder orders, RobotState myState, MoveController moveCtrl,
+                             Point2D.Double enemyLocation) {
+        List<Wave> ws = new ArrayList<>();
+        for (int i = 0; i < treeWaves; i++) {
+            Wave w = moveCtrl.findSurfableWave(i, myState);
+            if (w == null) break;
+            ws.add(w);
+        }
+        if (ws.isEmpty()) {
+            if (tree != null) tree.reset();
+            return false;
+        }
+        if (tree == null) {
+            tree = new PathTree(battleField, predictor, this::surfAttackAngle, wallStick, treeWaves, treeMargin,
+                treeMode == 2, 117L);
+            tree.setTimedLegs(!treePlain);
+            tree.setWide(treeWide);
+        }
+        if (ws.get(0) != lastWaveSurfed) {
+            moveCtrl.clearNeighborCache();
+            lastWaveSurfed = ws.get(0);
+            lastSurfDestination = null;
+            stopDestination = null;
+        }
+        sideKnown = true;
+        treeBare = treeMode == 2;
+        PathTree.Step step;
+        try {
+            step = tree.search(myState, ws, enemyLocation, new PathTree.Pricer() {
+                @Override
+                public double crossing(int i, List<RobotState> crossing, Point2D.Double start, Point2D.Double passed) {
+                    return waveDanger(myState, moveCtrl, ws.get(i), i, crossing, start, passed);
+                }
+
+                @Override
+                public double spot(int i, Point2D.Double at) {
+                    Wave w = ws.get(i);
+                    double reach = Math.max(18.0, w.sourceLocation.distance(at));
+                    return moveCtrl.getDangerScore(w, new Wave.Intersection(
+                        DiaUtils.absoluteBearing(w.sourceLocation, at), Math.atan(18.0 / reach)), i);
+                }
+            });
+        } finally {
+            treeBare = false;
+        }
+        treeTick = myState.time;
+        // MOVE-8: the tree's plan, published as the surf's is: where its path crosses each wave it searched.
+        List<PlanInterval> crossings = new ArrayList<>(ws.size());
+        for (Wave w : ws) {
+            List<RobotState> in = new ArrayList<>();
+            for (RobotState q : tree.path()) {
+                Wave.WavePosition at = w.checkWavePosition(q);
+                if (at != Wave.WavePosition.MIDAIR && at != Wave.WavePosition.GONE) in.add(q);
+            }
+            Wave.Intersection x = w.preciseIntersection(in);
+            if (x != null) crossings.add(PlanInterval.of(w, x, moveCtrl.normalizedEnemyHitRate()));
+        }
+        moveCtrl.publishPlan(crossings);
+        orders.maxVelocity(step.speed);
+        DiaUtils.setBackAsFront(orders, myState.heading, tree.firstHeading());
+        // The side held, also through a brake, so the surf picks up on it when the tree stands down.
+        lastSurfOption = step.side > 0 ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        return true;
     }
 
     /**
@@ -872,6 +989,8 @@ public class SurfMover {
             orbit(orders, myState.heading, myState.location, enemyLocation, myState.time);
             return;
         }
+        // TREE-1: the path tree, when on, drives in place of the surf while the tick budget allows.
+        if (treeMode > 0 && goToAllowed && treeMove(orders, myState, moveCtrl, enemyLocation)) return;
         // DODGE-6: the planner, when on, takes the tick while the dodger has an expert for the wave.
         if (dodgePlanner != null) {
             if (goToAllowed && dodgePlanner.surf(orders, myState, moveCtrl, moveCtrl.shotDodger(),
@@ -1039,7 +1158,7 @@ public class SurfMover {
         boolean takeStop = pick == SurfOption.STOP;
         boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
-        // CROWD-12: the spot legs, rated beside the three options; one is driven only when it is the cheapest of all.
+        // CROWD-19: the spot legs, rated beside the three options; one is driven only when it is the cheapest of all.
         SpotLeg spotLeg = spot > 0 && moveCtrl.crowdBullets() >= 0
             ? bestSpotLeg(myState, moveCtrl, surfWave, wavesToSurf, goingClockwise,
                 surfOptionRaw.getOrDefault(pick, 0.0))
@@ -1125,14 +1244,14 @@ public class SurfMover {
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
-    /** CROWD-12: how many ticks short of the place a leg that is to stop there starts to brake. */
+    /** CROWD-19: how many ticks short of the place a leg that is to stop there starts to brake. */
     private static final int SPOT_BRAKE_LEAD = 2;
-    /** CROWD-12: the ticks lost getting from a standstill to full speed, and those lost braking to one from full speed. */
+    /** CROWD-19: the ticks lost getting from a standstill to full speed, and those lost braking to one from full speed. */
     private static final double SPOT_START_LOSS = 3.5;
     private static final double SPOT_BRAKE_LOSS = 2.5;
 
     /**
-     * CROWD-12: rates the spot legs on the first wave and returns the cheapest when it is cheaper than
+     * CROWD-19: rates the spot legs on the first wave and returns the cheapest when it is cheaper than
      * {@code toBeat}, the price of the option the surf would otherwise drive; null when none is.
      *
      * <p>A spot is, on one orbit, the place before the wave reaches us where a body would hold least of the
@@ -1168,7 +1287,7 @@ public class SurfMover {
     }
 
     /**
-     * CROWD-12: the spot leg of one side, or null when the cheapest place on that orbit is where we stand
+     * CROWD-19: the spot leg of one side, or null when the cheapest place on that orbit is where we stand
      * (the stop) or where the orbit ends anyway (the orbit itself).
      */
     private SpotLeg makeSpotLeg(RobotState myState, MoveController moveCtrl, Wave surfWave, SurfOption side) {
@@ -1386,7 +1505,7 @@ public class SurfMover {
         boolean waveHit = false;
         // CROWD-11: a leg of a whole plan ends when its wave has passed all of us, not at our centre.
         boolean legFull = wholeOn(moveCtrl);
-        // CROWD-12: the spot leg being rated, on the first wave only; the legs after it are the three options.
+        // CROWD-19: the spot leg being rated, on the first wave only; the legs after it are the three options.
         SpotLeg leg = surfWaveIndex == 0 ? spotRating : null;
         spotRating = null;
 
@@ -1408,7 +1527,7 @@ public class SurfMover {
                 RobotState ds = predicted;
                 do {
                     dangerStates.add(ds);
-                    // CROWD-12: a spot leg's drive-through keeps the leg's own limit for the tick.
+                    // CROWD-19: a spot leg's drive-through keeps the leg's own limit for the tick.
                     double crossVelocity = !driveThrough ? 0 : leg == null ? maxVelocity : leg.limit(ds.time);
                     ds = predictSurfLocation(ds, surfDest, capAt(ds.time, crossVelocity), smoothOption);
                 } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
@@ -1424,7 +1543,7 @@ public class SurfMover {
                 continue;
             }
             predictedLog.addState(predicted);
-            // CROWD-12: a spot leg on the first wave drives at its own limit for the tick.
+            // CROWD-19: a spot leg on the first wave drives at its own limit for the tick.
             double limit = leg == null ? maxVelocity : leg.limit(predicted.time);
             predicted = predictSurfLocation(predicted, surfDest, capAt(predicted.time, limit), smoothOption);
         } while (!wavePassed);
@@ -1534,8 +1653,8 @@ public class SurfMover {
         double danger = hitRate * (1 - shadowed) + viewScore;
         // MOVE-8: what the gun is told about this wave, before the damage and timing scale it.
         lastLeg = footprint == null ? null : PlanInterval.of(surfWave, footprint, danger);
-        if (wholeOn(moveCtrl)) {
-            // CROWD-11: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
+        if (treeBare || wholeOn(moveCtrl)) {
+            // CROWD-11, TREE-4: the wave's share of the picture alone, heavier for a stronger and a nearer bullet.
             double ticks = Math.max(1.0, (myState.location.distance(surfWave.sourceLocation)
                 - surfWave.distanceTraveled(myState.time)) / surfWave.bulletSpeed());
             return viewScore * (0.2 + surfWave.bulletPower()) / Math.sqrt(4.0 + ticks);
@@ -1576,13 +1695,14 @@ public class SurfMover {
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
         // CROWD-14: with the end-place price on, the plan pays once for where its first leg ends instead.
+        // TREE-4: the tree's position factor, when on, stands in for the distance, rail and escape terms.
         boolean placed = (plain & 8) != 0 && wholeEnemy != null;
-        if (!placed) {
+        if (!placed && !treeBare) {
             danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
                 : distancingDanger(start, passed, distancingFrom);
         }
-        danger *= railFactor(dangerStates, surfWave.sourceLocation);
-        double escape = placed ? 1.0 : escapeFactor(passed, surfWave);
+        if (!treeBare) danger *= railFactor(dangerStates, surfWave.sourceLocation);
+        double escape = placed || treeBare ? 1.0 : escapeFactor(passed, surfWave);
         danger *= escape;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;

@@ -65,6 +65,16 @@ final class CrowdBank {
     }
 
     /**
+     * CROWD-12: our own bank with every member's store held to at most {@code limit} outcomes (a pattern
+     * member to eight times that many ticks), so that a long battle cannot make each look-up cost the turn.
+     *
+     * @param limit the most outcomes a member keeps; 0 or less leaves the bank's own caps
+     */
+    static DangerCrowd ours(int limit) {
+        return build(OURS, limit);
+    }
+
+    /**
      * A crowd built from a bank's lines.
      *
      * @param lines the bank; blank lines and lines starting with {@code #} are skipped
@@ -72,6 +82,18 @@ final class CrowdBank {
      * @throws IllegalArgumentException if a line cannot be read, naming the line
      */
     static DangerCrowd build(String[] lines) {
+        return build(lines, 0);
+    }
+
+    /**
+     * CROWD-12: a crowd built from a bank's lines, every member's store held to at most {@code limit}
+     * outcomes (a pattern member to eight times that many ticks, and never under what it needs to look back).
+     *
+     * @param lines the bank
+     * @param limit the most outcomes a member keeps; 0 or less leaves the bank's own caps
+     * @return the crowd, with nothing learned
+     */
+    static DangerCrowd build(String[] lines, int limit) {
         DangerCrowd.Settings settings = new DangerCrowd.Settings();
         boolean cityBlock = false;
         List<String[]> memberLines = new ArrayList<>();
@@ -114,12 +136,12 @@ final class CrowdBank {
             }
         }
         List<CrowdMember> members = new ArrayList<>();
-        for (String[] parts : memberLines) members.add(member(parts, cityBlock));
+        for (String[] parts : memberLines) members.add(member(parts, cityBlock, limit));
         if (members.isEmpty()) throw new IllegalArgumentException("a bank needs a member");
         return new DangerCrowd(settings, members);
     }
 
-    private static CrowdMember member(String[] parts, boolean cityBlock) {
+    private static CrowdMember member(String[] parts, boolean cityBlock, int limit) {
         String text = String.join(" ", parts);
         String name = parts[1];
         Map<String, String> kv = pairs(parts, text);
@@ -164,6 +186,7 @@ final class CrowdBank {
                 int least = (int) number(kv, "least", 1, text);
                 double over = number(kv, "over", 3, text);
                 int cap = (int) number(kv, "cap", 20_000, text);
+                if (limit > 0) cap = Math.min(cap, limit);
                 double fall = number(kv, "fall", 6.0, text);
                 if (!kv.containsKey("in")) throw new IllegalArgumentException("a knn member needs in=: " + text);
                 String[] ins = kv.remove("in").split(",");
@@ -179,11 +202,15 @@ final class CrowdBank {
                     cap, cityBlock);
                 break;
             }
-            case "pattern":
-                made = new CrowdMember.Pattern(name, min, max, factor, (int) number(kv, "ahead", 64, text),
-                    (int) number(kv, "longest", 40, text), (int) number(kv, "places", 10, text),
-                    (int) number(kv, "cap", 30_000, text));
+            case "pattern": {
+                int ahead = (int) number(kv, "ahead", 64, text);
+                int longest = (int) number(kv, "longest", 40, text);
+                int cap = (int) number(kv, "cap", 30_000, text);
+                if (limit > 0) cap = Math.min(cap, Math.max(ahead + longest + 1, 8 * limit));
+                made = new CrowdMember.Pattern(name, min, max, factor, ahead, longest,
+                    (int) number(kv, "places", 10, text), cap);
                 break;
+            }
             default:
                 throw new IllegalArgumentException("unknown kind " + parts[0] + ": " + text);
         }
