@@ -224,6 +224,18 @@ public class GunController {
     public void setSpanCap(int most) {
         this.spanCap = Math.max(0, most);
     }
+    /** GUN-67: which starting memory the span gun aims from ({@link SpanStarts}), 0 for none. */
+    private int spanStart;
+
+    /**
+     * GUN-67: the span gun aims from a starting memory fitted on our own recorded battles against one opponent.
+     * Off as shipped. Read when the gun is made.
+     *
+     * @param table the table's number in {@link SpanStarts}, 0 for none
+     */
+    public void setSpanStart(int table) {
+        this.spanStart = Math.max(0, table);
+    }
     private int spanAims;
 
     /**
@@ -375,7 +387,7 @@ public class GunController {
                     : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES;
                 spanBank = SpanBank.parse(spanCap > 0 ? SpanBank.capped(text, spanCap) : text);
             }
-            return new SpanGun(spanBank);
+            return new SpanGun(spanBank, SpanStarts.open(spanStart));
         });
     }
 

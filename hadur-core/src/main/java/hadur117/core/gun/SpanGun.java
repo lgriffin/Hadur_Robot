@@ -35,6 +35,9 @@ public final class SpanGun {
     private final Map<String, SpanSpace> spaces = new LinkedHashMap<>();
     private final SpanSpace first;
     private final SpanSpace picked;
+    /** GUN-67: the opponent's starting memory, which aims in place of the spaces; null for none. */
+    private final SpanStart start;
+    private double startDepth = Double.NaN;
 
     /** A real bullet in the air or lately resolved: {round, fire time, power bits, hit, met, resolved}. */
     private final ArrayDeque<long[]> bullets = new ArrayDeque<>();
@@ -50,7 +53,18 @@ public final class SpanGun {
      * @param bank the settings
      */
     public SpanGun(SpanBank bank) {
+        this(bank, null);
+    }
+
+    /**
+     * GUN-67: a span gun that aims from a starting memory. Its own memories still fill.
+     *
+     * @param bank the settings
+     * @param start the starting memory, or null for a gun that aims from its own
+     */
+    SpanGun(SpanBank bank, SpanStart start) {
         this.bank = bank;
+        this.start = start;
         for (String name : bank.names()) spaces.put(name, bank.open(name));
         this.first = spaces.values().iterator().next();
         this.picked = bank.pickName() == null ? null : spaces.get(bank.pickName());
@@ -173,6 +187,14 @@ public final class SpanGun {
      */
     public double aim(Wave w, Point2D.Double myNextLocation) {
         double line = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
+        if (start != null) {
+            double[] scores = start.scores(SpanInputs.read(w, true, shots, false, false));
+            double gf = SpanStart.best(scores);
+            double top = Double.NEGATIVE_INFINITY;
+            for (double s : scores) top = Math.max(top, s);
+            startDepth = 1.0 / (1.0 + Math.exp(-top));
+            return Angles.normalAbsoluteAngle(line + bearingOffset(w, gf));
+        }
         SpanSpace space = picked != null && bank.picks(hits, resolved) ? picked : first;
         SpanShape shape = space.recall(SpanInputs.read(w, true, shots, false, false));
         lastAimed = space;
@@ -273,11 +295,13 @@ public final class SpanGun {
 
     /** The space that aimed last, for the logs; null before the first aim. */
     public String lastSpace() {
+        if (start != null) return Double.isNaN(startDepth) ? null : "start";
         return lastAimed == null ? null : lastAimed.name;
     }
 
     /** The gun's own chance that its last aim hits: the depth of the stretch it fired at; NaN before a recall. */
     public double lastDepth() {
+        if (start != null) return startDepth;
         return lastShape == null ? Double.NaN : lastShape.bestDepth();
     }
 

@@ -23,6 +23,9 @@ from the enemy movement recorded in our own bench truth logs.
 4. `read_battles.py WORK_DIR` reads a bench run of arms `own`, `plain`, `copy` and `bb`: our hit rate and score
    share by robot and the paired differences, with a 95% interval over robots.
 
+5. `start_fit.py` fits a starting memory (GUN-67) from the dumps of one opponent and writes `SpanStarts.java`; `--hold`
+   scores it on battles kept out of the fit.
+
 Needs Python 3 with numpy and torch (CPU).
 
 `net_replay.py` and `train_ctx.py` are two closed tries on the same dumps (a net that learns during the battle; readings of

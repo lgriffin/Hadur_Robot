@@ -13,7 +13,8 @@
  *     one guess-factor density, for opponents that surf the main gun.</li>
  * <li>{@link hadur117.core.gun.SpanGun}: GUN-63, off as shipped: a gun over the spans of guess factors
  *     that hit, with its memory ({@code SpanMemory}), its spaces and its bank of settings
- *     ({@link hadur117.core.gun.SpanBank}).</li>
+ *     ({@link hadur117.core.gun.SpanBank}); {@code SpanStart} (GUN-67) can aim it from a table fitted on our
+ *     own earlier battles.</li>
  * <li>{@link hadur117.core.gun.GunFormula} and {@link hadur117.core.gun.AntiSurferFormula}: their
  *     feature spaces, which also fix the layout of a gun seed sample.</li>
  * </ul>
