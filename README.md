@@ -187,8 +187,9 @@ tokens in the core (1v1, melee and team) and the robot, 318,835 in all.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
-| Diamond 1.8.22 (Voidious, zlib) | 1.9% | the `TripHammer` port in full, plus matching code in 22 other files |
-| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib; ours came by way of Diamond) | 1.2% | the whole adapted file |
+| Diamond 1.8.22 (Voidious, zlib): the `TripHammer` gun port | 0.35% | two small files (about 120 lines), counted in full |
+| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 other files |
+| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.2% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
 | **Our own work** | **about 97%** | what is left |
@@ -221,13 +222,12 @@ walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `T
 nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the
 `*Formula` classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`).
 `SurfMover` and `MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves
-out of the matching count, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The
+out of the matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
-and used by many robots. Our copy came by way of Diamond 1.8.22 and is changed from the published file (about 40% of its tokens sit in runs of 15
-or more identical to it), with the author's notice kept.
+and used by many robots. Ours is an altered version of Rednaxela's published library, with the author's notice kept.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
@@ -245,7 +245,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 14 robots, our own on the rest | named (268 robots; BeepBoop's numbers on 14, ours on 254) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
-| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | named (25 robots) |
+| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | listed for 25 robots; not fired where the span gun is on, which is most of the rest |
 
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
