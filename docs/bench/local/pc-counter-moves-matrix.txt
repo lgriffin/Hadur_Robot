@@ -1,0 +1,25 @@
+cell	factors	pairs	v_control	low90	v_copy	low90
+ks	S	387	-0.85	-1.30	-0.72	-1.18
+kx	X	387	-2.03	-2.51	-1.90	-2.39
+kg	G	387	+0.21	-0.20	+0.34	-0.10
+kf	F	387	-1.00	-1.44	-0.87	-1.31
+kv	V	387	+0.55	+0.11	+0.68	+0.23
+kz	G+V	387	+0.28	-0.18	+0.41	-0.03
+copy v control		387	-0.13
+
+effect	aliased contrast, points of share (not an interaction test)
+S	-0.52
+X	-1.89
+G	+0.91
+F	-0.69
+V	+1.15
+SxX	+nan
+SxG	+nan
+SxF	+nan
+SxV	+nan
+XxG	+nan
+XxF	+nan
+XxV	+nan
+GxF	+nan
+GxV	+1.25
+FxV	+nan
