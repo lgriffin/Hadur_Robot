@@ -705,7 +705,18 @@ public final class PathMover {
      * @param on whether the shape is used
      */
     public void setShape(boolean on) {
+        setShape(on, 0);
+    }
+
+    /**
+     * ORBIT-1: as {@link #setShape(boolean)}, with the range the shape's retreat starts inside.
+     *
+     * @param on whether the shape is used
+     * @param far the range, in px; 0 for the shape's own
+     */
+    public void setShape(boolean on, double far) {
         shape = on ? new OrbitShape(field) : null;
+        if (shape != null) shape.setFar(far);
     }
 
     /**

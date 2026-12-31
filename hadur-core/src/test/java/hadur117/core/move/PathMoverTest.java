@@ -49,6 +49,15 @@ class PathMoverTest {
         double open = PathMover.orbitHeading(PlanPublishTest.FIELD, at, new Point2D.Double(400, 1000), 1, 1, 650, 160);
         double close = PathMover.orbitHeading(PlanPublishTest.FIELD, at, new Point2D.Double(400, 500), 1, 1, 650, 160);
         assertTrue(Math.abs(hadur117.core.physics.Angles.normalRelativeAngle(open - close)) > 0.3, "inside the wanted distance the orbit leans away");
+        OrbitShape shape = new OrbitShape(PlanPublishTest.FIELD);
+        RobotState mid = PlanPublishTest.at(at, 10);
+        Point2D.Double foe = new Point2D.Double(400, 300 + 600);
+        double own = shape.heading(mid, 1, foe, 1, false);
+        shape.setFar(560);
+        double nearer = shape.heading(mid, 1, foe, 1, false);
+        shape.setFar(0);
+        assertEquals(own, shape.heading(mid, 1, foe, 1, false), 0.0);
+        assertTrue(Math.abs(hadur117.core.physics.Angles.normalRelativeAngle(own - nearer)) > 0.05, "at 600 px the shape leans away from 650 but not from 560");
     }
 
     private static MoveController world() {
