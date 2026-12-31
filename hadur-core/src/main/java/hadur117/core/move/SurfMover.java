@@ -220,7 +220,7 @@ public class SurfMover {
         return price;
     }
 
-    /** CROWD-14: bit 1 the round-the-enemy orbit, bit 2 the place search with no wave in the air, bit 4 the whole-plan price (as CROWD-11), bit 8 the end-place price alone; 0 off. */
+    /** CROWD-14: bit 1 the round-the-enemy orbit, bit 2 the place search with no wave in the air, bit 4 the whole-plan price (as CROWD-11), bit 8 the end-place price alone, bit 16 the no-wave orbit without the stop; 0 off. */
     private int plain;
     /** CROWD-14: whether this tick's predictions and drive go round the enemy; set by the three-option surf and the no-wave search, cleared each tick. */
     private boolean roundEnemy;
@@ -273,7 +273,9 @@ public class SurfMover {
         SurfOption best = held;
         boolean bestStop = false;
         double least = Double.POSITIVE_INFINITY;
-        for (int k = 0; k < 3; k++) {
+        // Bit 16 is the wider orbit alone: the two sides, never the stop.
+        int choices = (plain & 2) != 0 ? 3 : 2;
+        for (int k = 0; k < choices; k++) {
             // The side held first, so that it wins a tie; then the other side; then the stop on the held side.
             SurfOption side = k == 1 ? (held == SurfOption.CLOCKWISE ? SurfOption.COUNTER_CLOCKWISE : SurfOption.CLOCKWISE) : held;
             double speed = k == 2 ? 0.0 : Rules.MAX_VELOCITY;
@@ -862,7 +864,7 @@ public class SurfMover {
             if (enemyLocation != null && !rammerActive) {
                 List<Wave> passing = (touch & 1) != 0 ? moveCtrl.passingWaves(myState) : List.of();
                 // The place search is the plain mover's; without it the shipped orbit drives, passing wave or not.
-                if ((plain & 2) != 0 && moveCtrl.crowdBullets() >= 0) {
+                if ((plain & 18) != 0 && moveCtrl.crowdBullets() >= 0) {
                     idleSearch(orders, myState, myState.time, moveCtrl, passing);
                     return;
                 }
