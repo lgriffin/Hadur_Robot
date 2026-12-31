@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 987 of 987 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 988 of 988 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3521,6 +3521,11 @@ traceability check reads. 987 of 987 live requirements have a tagged test. The r
 <div class="req-head"><span class="rid">BENCH-668</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcHoldersPlanTest`</span></div>
 <p>The bench shall carry the <code>pc-holders</code> card ([<code>hadur-bench/plans/pc-holders.queue</code>](../../hadur-bench/plans/pc-holders.queue)): per-robot lines that held on fresh cloud seeds against master and its A/A copy and are on no other card (ara.Shera 0.88, jk.melee.Neuromancer 7.12, jk.mega.DrussGT 4.0.2, nn.PokerFace 1.9.1), each read on the PC on 24 seeds against master and the copy, one line a robot in <code>plans/holders-lines.txt</code> merged over the shipped line, with the live-match check first, a skip stop on the line arm, and both 95% low ends read before any line is banked.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcHoldersPlanTest.java">PcHoldersPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-672">
+<div class="req-head"><span class="rid">BENCH-672</span><span class="badge">State</span><span class="badge stage">T7</span></div>
+<p>While the PC card runner ([<code>hadur-bench/pcrun.py</code>](../../hadur-bench/pcrun.py)) runs, it shall work through the cards of [<code>hadur-bench/plans/pc-run-list.txt</code>](../../hadur-bench/plans/pc-run-list.txt) one at a time, fast-forwarding master and reading the list again before each new card; change nothing in the checkout while another queue runner is alive or an <code>--after</code> plan has a step not done; never run a finished card again, and resume a cut-off card without pulling; pass over a failed or halted card and stop after three in a row; stop on Ctrl+C or <code>pcrun.py stop</code> leaving the card resumable; wait while the list has nothing left; and push its state to <code>claude/pc-run-status</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcRunListTest.java">PcRunListTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
