@@ -1,6 +1,6 @@
 # Queue pc-dodge: progress
 
-Updated 2026-12-31 10:55:03 PC time (10:55 UTC), runner pid 24396.
+Updated 2026-12-31 11:10:11 PC time (11:10 UTC), runner pid 24396.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
@@ -87,26 +87,26 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-pg
 
-**487 of 1584 battles** (31%), 0 failed. Running 19 min, 1545 battles/h, about 43 min left (ends ~11:37 PC time). Last battle 0 min ago.
-Skipped turns a battle: 14.0 overall, first 100 15.4, last 100 12.6; engine disables 0.
+**873 of 1584 battles** (55%), 0 failed. Running 34 min, 1458 battles/h, about 29 min left (ends ~11:39 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.8 overall, first 100 15.4, last 100 13.4; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 164 | 0 | 76.63 | - | - | - | 13.6 |
-| aa | 164 | 0 | 76.74 | +0.06 (22 robots) | ±0.49 | -0.69 .. +0.81 | 13.5 |
-| pg | 159 | 0 | 81.94 | +2.90 (22 robots) | ±0.61 | +1.97 .. +3.83 | 14.9 |
+| c | 288 | 0 | 76.74 | - | - | - | 13.3 |
+| aa | 292 | 0 | 76.98 | +0.13 (22 robots) | ±0.35 | -0.40 .. +0.67 | 13.3 |
+| pg | 293 | 0 | 82.02 | +2.84 (22 robots) | ±0.44 | +2.16 .. +3.51 | 14.6 |
 
 APS = mean difference over the robots read x 22 panel robots / 40 pairings.
-A/A: aa - c +0.11 pts over 22 robots; 1% band ±0.91 (inside).
+A/A: aa - c +0.24 pts over 22 robots; 1% band ±0.69 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 487 |
+| `fails 30` | halt | ok | 0 failed of 873 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms pg` | halt | ok | 14.0 a battle over the last 24 (first 24: 16.8) |
+| `skips 60 over 24 arms pg` | halt | ok | 14.4 a battle over the last 24 (first 24: 16.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1097 battles unrun (about 43 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 711 battles unrun (about 29 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
