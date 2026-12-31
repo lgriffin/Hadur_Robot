@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 985 of 985 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 983 of 983 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3247,11 +3247,6 @@ traceability check reads. 985 of 985 live requirements have a tagged test. The r
 <p>If a battle JVM has not finished within its timeout, then the bench shall write its thread dump and a copy of its log into the battle&#x27;s directory, under names a retry does not write over, before killing it.</p>
 <dl><dt>Implemented in</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/main/java/hadur/bench/Recovery.java" title="hadur.bench.Recovery">Recovery</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/RecoveryTest.java">RecoveryTest.java</a></dd></dl>
 </article>
-<article class="req-card" id="BENCH-597">
-<div class="req-head"><span class="rid">BENCH-597</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
-<p>The bench shall carry the <code>pc-matrix</code> card ([<code>hadur-bench/plans/pc-matrix.queue</code>](../../hadur-bench/plans/pc-matrix.queue)): master, its A/A copy and seven cells that cross five switches (<code>plans/matrix/pool-r5.json</code>) on the whole 52-robot surfed pool (6 seeds from 4500000) and the live-leader panel (8 seeds from 4510000), 35 rounds, 12 battles at a time, with the live-match check, a read of every cell against master and its A/A copy, and a results PR on <code>claude/pc-matrix-results</code>. Every battle step shall stop on 30 failed battles, 8 dead arms, 60 or more skipped turns a battle over the last 24, or no battle in 45 minutes.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
-</article>
 <article class="req-card" id="BENCH-598">
 <div class="req-head"><span class="rid">BENCH-598</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry <code>tools/matrix.py</code>: <code>gen</code> shall write, from a factor file and a panel, the arms file (master, its A/A copy, one arm a cell), one config file a cell that carries line factors and a build script; <code>read</code> shall print each cell&#x27;s paired score share against master and its A/A copy with a 90% low end, and each factor&#x27;s and pair&#x27;s aliased contrast, never presenting a contrast as an interaction test; given <code>--lines</code>, <code>read</code> shall refuse to print when a robot of the run has no line in the config file of a line cell.</p>
@@ -3270,11 +3265,6 @@ traceability check reads. 985 of 985 live requirements have a tagged test. The r
 <article class="req-card" id="BENCH-601">
 <div class="req-head"><span class="rid">BENCH-601</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
 <p>The bench shall carry the <code>pc-matrix-shield</code> card ([<code>hadur-bench/plans/pc-matrix-shield.queue</code>](../../hadur-bench/plans/pc-matrix-shield.queue)): master, its A/A copy and the seven cells of the full 2^3 over the shield-power cap, the late-shot exit and the missed-shot exit (<code>plans/matrix/shield-r3.json</code>) on <code>panel-matrix-shield.txt</code> (24 shield-listed robots), 8 seeds from 4520000, 35 rounds, with the live-match check, a read of every cell and a results PR on <code>claude/pc-matrix-shield-results</code>.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
-</article>
-<article class="req-card" id="BENCH-603">
-<div class="req-head"><span class="rid">BENCH-603</span><span class="badge">Ubiquitous</span><span class="badge stage">T7</span></div>
-<p>The bench shall carry the <code>pc-matrix-low</code> card ([<code>hadur-bench/plans/pc-matrix-low.queue</code>](../../hadur-bench/plans/pc-matrix-low.queue)): master, its A/A copy and seven cells of the five-switch fraction (<code>plans/matrix/low-r5.json</code>) on <code>panel-matrix-low.txt</code> (21 no-line robots of the 70 to 85 live band), 8 seeds from 4530000, 35 rounds, with the live-match check, a read of every cell and a results PR on <code>claude/pc-matrix-low-results</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcMatrixPlanTest.java">PcMatrixPlanTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="BENCH-604">
