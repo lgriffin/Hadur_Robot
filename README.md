@@ -245,7 +245,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 14 robots, our own on the rest | named (268 robots; BeepBoop's numbers on 14, ours on 254) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
-| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | listed for 25 robots; not fired on those with the span gun on or a shield list |
+| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | listed for 25, fired against 13 (the rest have the span gun on or are shield-listed) |
 
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
