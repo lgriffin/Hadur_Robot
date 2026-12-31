@@ -43,7 +43,8 @@ class PcDodgePlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-dodge-results"));
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms pd\n", -1).length - 1, "a skip stop on the first arm in stage 2");
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms pg\n", -1).length - 1, "a skip stop on the span arm in stage 2");
-        assertEquals(1, queue.split("  stop: skips 60 over 100 arms pd pg", -1).length - 1, "a skip stop on both new-mover arms in stage 1");
+        assertEquals(1, queue.split("  stop: skips 60 over 100 arms pd\n", -1).length - 1, "a skip stop on the first arm in stage 1");
+        assertEquals(1, queue.split("  stop: skips 60 over 100 arms pg\n", -1).length - 1, "a skip stop on the span arm in stage 1, apart from the first");
         assertTrue(queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin") && queue.contains("Fault rule:"));
         assertTrue(queue.contains("What the bar does:") && queue.contains("17 to 25 of the 121"), "the chance count is stated");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");

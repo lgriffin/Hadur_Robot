@@ -49,7 +49,8 @@ screen | ./bench-top20.sh ${C} ${P} --set panel-dodge.txt --seeds 4 --seed-base 
   watch: field=121
   stop: fails 30
   stop: dead 8
-  stop: skips 60 over 100 arms pd pg
+  stop: skips 60 over 100 arms pd
+  stop: skips 60 over 100 arms pg
   stop: stall 30m
 
 select | python3 tools/fault_check.py ${W}-screen && python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-dodge.txt --arms pd,pg --control c --copy aa --seeds 4 --min-bar 1.5 --sd-mult 0.75 --min-wins 3 --max 32 --rank-spread --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-dodge-stage1.tsv
