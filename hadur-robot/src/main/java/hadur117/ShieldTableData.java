@@ -1796,6 +1796,8 @@ final class ShieldTableData {
             // pc-copy-scalarr (BENCH-457, PR #2052): 24 fresh PC seeds at the live turn time; cloud locks held first.
             // COPY-3 pass family with two runner-up aims (COPY-4).
             "pass;k=100;near=11;lag=1;alt=2 aaa.r.ScalarR 0.005h.053-noshield", // +23.9
+            // pc-strong (BENCH-664, PR #3422): 24 fresh PC seeds, read by the danger crowd (mov.crowd-copy=4 in its config line)
+            "hist;bins=31;d_max=900;lag=1;roll=0.1;s_accel=3;s_dist=1;s_lat=2;s_since=1;s_wall=1;smooth=3;ticks=1 darkcanuck.Gaff 1.50", // +3.6
         };
     }
 
@@ -2380,6 +2382,22 @@ final class ShieldTableData {
             "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 demetrix.nano.SledgeHammer 0.22", // +1.34
             "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 sheldor.nano.SabreuseNano 1.1", // +1.16
             "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 mz.NanoDeath 2.56", // +1.12
+            // pc-strong (BENCH-664, results PR #3422): fourteen strong robots, each line as the card played it over the robot's earlier lines, 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy.
+            // HadMatter plays its ordinary gun (gun.span=0 over its pair's span gun); Gaff's learned gun copy is in copies(). Share points, the lower of the two:
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1 fnh.mega.DumDum 2.0", // +8.80
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1 legrande.Grande 1.8", // +7.30
+            "mov.engine=1,mov.bank=1 frst.Incognito 1.1", // +6.92
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 damij.mega.Boque aaah", // +5.39
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 abc.Shadow 3.83c", // +5.24
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.cap=1.4 cz.libors.Ogi v1", // +4.44
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,mov.crowd-copy=4 darkcanuck.Gaff 1.50", // +3.61
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 paulk.PaulV3 1.7", // +3.40
+            "mov.engine=1,mov.bank=1 slugzilla.Parallax 0.1", // +3.19
+            "mov.engine=1,mov.bank=1 unarmedlad.nano.VirginSteele 2.2", // +3.03
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=0 hope.mad.HadMatter .varBullSF", // +2.54
+            "mov.engine=1,mov.bank=1 cx.micro.Blur 0.2", // +1.33
+            "mov.engine=1,mov.bank=1 ratosh.nano.Debo 1.36", // +1.18
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 rsalesc.mega.Knight 0.6.28", // +0.64
         };
     }
 }
