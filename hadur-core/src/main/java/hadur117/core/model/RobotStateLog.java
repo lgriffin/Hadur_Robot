@@ -159,9 +159,9 @@ public class RobotStateLog implements Cloneable {
      * @return the straight-line distance, pixels
      */
     public double getDisplacementDistance(Point2D.Double location, long currentTime, long ticksAgo) {
-        RobotState pastState = getState(currentTime - ticksAgo);
-        if (pastState == null) pastState = getOldestState();
-        return location.distance(pastState.location);
+        RobotState then = getState(currentTime - ticksAgo);
+        RobotState reference = then != null ? then : getOldestState();
+        return reference.location.distance(location);
     }
 
     /** The state with the smallest tick; the log must not be empty. */

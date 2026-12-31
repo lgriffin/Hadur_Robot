@@ -55,9 +55,9 @@ public final class DiaUtils {
      * @return a new point
      */
     public static Point2D.Double project(Point2D.Double src, double angle, double length) {
-        return new Point2D.Double(
-            src.x + Math.sin(angle) * length,
-            src.y + Math.cos(angle) * length);
+        double dx = length * Math.sin(angle);
+        double dy = length * Math.cos(angle);
+        return new Point2D.Double(dx + src.x, dy + src.y);
     }
 
     /**
@@ -72,9 +72,9 @@ public final class DiaUtils {
      */
     public static Point2D.Double project(Point2D.Double src,
             double sinAngle, double cosAngle, double length) {
-        return new Point2D.Double(
-            src.x + sinAngle * length,
-            src.y + cosAngle * length);
+        double dx = length * sinAngle;
+        double dy = length * cosAngle;
+        return new Point2D.Double(dx + src.x, dy + src.y);
     }
 
     /**
@@ -87,7 +87,9 @@ public final class DiaUtils {
      * @return the bearing, in radians, in (-π, π]
      */
     public static double absoluteBearing(Point2D.Double src, Point2D.Double target) {
-        return Math.atan2(target.x - src.x, target.y - src.y);
+        double east = target.x - src.x;
+        double north = target.y - src.y;
+        return Math.atan2(east, north);
     }
 
     /**
@@ -109,7 +111,8 @@ public final class DiaUtils {
      * @return the clamped value
      */
     public static double limit(double min, double value, double max) {
-        return Math.max(min, Math.min(value, max));
+        double capped = Math.min(max, value);
+        return Math.max(capped, min);
     }
 
     /**
@@ -121,7 +124,8 @@ public final class DiaUtils {
      * @return the clamped value
      */
     public static int limit(int min, int value, int max) {
-        return Math.max(min, Math.min(value, max));
+        int capped = Math.min(max, value);
+        return Math.max(capped, min);
     }
 
     /**
@@ -180,12 +184,14 @@ public final class DiaUtils {
      * @return {@code angle} plus a whole number of turns, within π of {@code reference}
      */
     public static double normalizeAngle(double angle, double reference) {
-        double normDiff = reference - angle;
-        while (Math.abs(normDiff) > Math.PI) {
-            angle += Math.signum(normDiff) * (Math.PI * 2);
-            normDiff = reference - angle;
+        double result = angle;
+        while (true) {
+            double gap = reference - result;
+            if (!(Math.abs(gap) > Math.PI)) {
+                return result;
+            }
+            result += Math.signum(gap) * (2 * Math.PI);
         }
-        return angle;
     }
 
     /**
@@ -247,7 +253,8 @@ public final class DiaUtils {
      * @return the margin, as a rate
      */
     public static double marginOfError(double probability, int numDataPoints) {
-        return 1.96 * Math.sqrt(probability * (1.0 - probability) / numDataPoints);
+        double variance = probability * (1.0 - probability) / numDataPoints;
+        return 1.96 * Math.sqrt(variance);
     }
 
     /**
@@ -259,11 +266,11 @@ public final class DiaUtils {
      * @return the rounded value
      */
     public static double round(double d, int decimalPlaces) {
-        long powerTen = 1;
-        for (int x = 0; x < decimalPlaces; x++) {
-            powerTen *= 10;
+        long scale = 1;
+        for (int i = decimalPlaces; i > 0; i--) {
+            scale *= 10;
         }
-        return (double) Math.round(d * powerTen) / powerTen;
+        return (double) Math.round(d * scale) / scale;
     }
 
     /**

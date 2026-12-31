@@ -204,49 +204,55 @@ public class BattleField {
      */
     public double wallSmoothing(Point2D.Double startLocation, double startAngle,
             int orientation, double wallStick) {
-        // Distance from the centre to the nearer legal-centre edge on each axis.
-        double wallDistanceX = Math.min(startLocation.x - 18.0, width - startLocation.x - 18.0);
-        double wallDistanceY = Math.min(startLocation.y - 18.0, height - startLocation.y - 18.0);
-        // Fast path: no stick of this length can reach a wall, whatever the heading.
-        if (wallDistanceX > wallStick && wallDistanceY > wallStick) {
+        // Room left on each axis between the start point and the nearer legal-centre edge.
+        double roomX = edgeRoom(startLocation.x, width);
+        double roomY = edgeRoom(startLocation.y, height);
+        // No stick of this length can reach a wall, whatever the heading.
+        if (roomX > wallStick && roomY > wallStick) {
             return startAngle;
         }
 
         double angle = startAngle;
-        double testX = startLocation.x + Math.sin(angle) * wallStick;
-        double testY = startLocation.y + Math.cos(angle) * wallStick;
-        double testDistanceX = Math.min(testX - 18.0, width - testX - 18.0);
-        double testDistanceY = Math.min(testY - 18.0, height - testY - 18.0);
-        double adjacent = 0;
-        int g = 0;
-        // g bounds the loop: a corner may take a couple of passes, a pathological input
-        // must not hang the tick.
-        while ((testDistanceX < 0 || testDistanceY < 0) && g++ < 25) {
-            // Fix the wall the tip is furthest through. Point straight at it (south at the
-            // bottom wall, north at the top, west at the left, east at the right) and note
-            // how far the robot is from it.
-            if (testDistanceY < 0 && testDistanceY < testDistanceX) {
-                angle = testY < 18.0 ? Math.PI : 0.0;
-                adjacent = wallDistanceY;
-            } else if (testDistanceX < 0 && testDistanceX <= testDistanceY) {
-                angle = testX < 18.0 ? 3.0 * Math.PI / 2.0 : Math.PI / 2.0;
-                adjacent = wallDistanceX;
+        double tipX = startLocation.x + Math.sin(angle) * wallStick;
+        double tipY = startLocation.y + Math.cos(angle) * wallStick;
+        double tipRoomX = edgeRoom(tipX, width);
+        double tipRoomY = edgeRoom(tipY, height);
+        double leg = 0;
+        // A corner may take a couple of passes; the cap keeps a pathological input from
+        // hanging the tick.
+        for (int pass = 0; pass < 25 && (tipRoomX < 0 || tipRoomY < 0); pass++) {
+            // Work on the wall the tip is furthest through: aim straight at it and remember
+            // how far the start point is from it.
+            boolean horizontalWall = tipRoomY < 0 && tipRoomY < tipRoomX;
+            if (horizontalWall) {
+                angle = tipY < 18.0 ? Math.PI : 0.0;
+                leg = roomY;
+            } else if (tipRoomX < 0 && tipRoomX <= tipRoomY) {
+                angle = tipX < 18.0 ? 3.0 * Math.PI / 2.0 : Math.PI / 2.0;
+                leg = roomX;
             }
-            if (adjacent < 0) {
-                // The robot itself is past the wall: turn back in, away from it.
-                if (-adjacent > wallStick) {
-                    wallStick += -adjacent;
+            if (leg < 0) {
+                // The start point is itself past the wall: turn back in.
+                if (-leg > wallStick) {
+                    wallStick += -leg;
                 }
-                angle += Math.PI - orientation * (Math.abs(Math.acos(-adjacent / wallStick)) - 5e-4);
+                double turn = Math.abs(Math.acos(-leg / wallStick)) - 5e-4;
+                angle += Math.PI - orientation * turn;
             } else {
                 // Rotate off the wall's normal until the tip just touches the wall line.
-                angle += orientation * (Math.abs(Math.acos(adjacent / wallStick)) + 5e-4);
+                double turn = Math.abs(Math.acos(leg / wallStick)) + 5e-4;
+                angle += orientation * turn;
             }
-            testX = startLocation.x + Math.sin(angle) * wallStick;
-            testY = startLocation.y + Math.cos(angle) * wallStick;
-            testDistanceX = Math.min(testX - 18.0, width - testX - 18.0);
-            testDistanceY = Math.min(testY - 18.0, height - testY - 18.0);
+            tipX = startLocation.x + Math.sin(angle) * wallStick;
+            tipY = startLocation.y + Math.cos(angle) * wallStick;
+            tipRoomX = edgeRoom(tipX, width);
+            tipRoomY = edgeRoom(tipY, height);
         }
         return angle;
+    }
+
+    /** Distance from {@code pos} to the nearer legal-centre edge of an axis {@code extent} long. */
+    private static double edgeRoom(double pos, double extent) {
+        return Math.min(pos - 18.0, extent - pos - 18.0);
     }
 }

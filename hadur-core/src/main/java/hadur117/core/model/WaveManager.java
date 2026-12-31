@@ -219,10 +219,14 @@ public class WaveManager {
      * the wave of the tick the ledger says the enemy fired on into a firing wave.
      */
     public Wave getWaveByFireTime(long fireTime) {
-        for (Wave w : waves) {
-            if (w.fireTime == fireTime) return w;
+        Wave found = null;
+        for (Wave candidate : waves) {
+            if (candidate.fireTime == fireTime) {
+                found = candidate;
+                break;
+            }
         }
-        return null;
+        return found;
     }
 
     /** Calls {@code listener} with every wave in flight, oldest first. */

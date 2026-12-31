@@ -92,11 +92,14 @@ public class RobotState {
      */
     public List<Point2D.Double> botCorners() {
         if (_botCorners == null) {
-            _botCorners = new ArrayList<>();
-            _botCorners.add(new Point2D.Double(location.x - BOT_HALF_WIDTH, location.y - BOT_HALF_WIDTH));
-            _botCorners.add(new Point2D.Double(location.x - BOT_HALF_WIDTH, location.y + BOT_HALF_WIDTH));
-            _botCorners.add(new Point2D.Double(location.x + BOT_HALF_WIDTH, location.y - BOT_HALF_WIDTH));
-            _botCorners.add(new Point2D.Double(location.x + BOT_HALF_WIDTH, location.y + BOT_HALF_WIDTH));
+            List<Point2D.Double> corners = new ArrayList<>(4);
+            for (int dx = -1; dx <= 1; dx += 2) {
+                for (int dy = -1; dy <= 1; dy += 2) {
+                    corners.add(new Point2D.Double(
+                        location.x + dx * BOT_HALF_WIDTH, location.y + dy * BOT_HALF_WIDTH));
+                }
+            }
+            _botCorners = corners;
         }
         return _botCorners;
     }
@@ -104,8 +107,9 @@ public class RobotState {
     /** The robot's 36 by 36 pixel hit box. Cached and shared; do not modify. */
     public Rectangle2D.Double botRectangle() {
         if (_botRectangle == null) {
+            double side = 2 * BOT_HALF_WIDTH;
             _botRectangle = new Rectangle2D.Double(
-                location.x - BOT_HALF_WIDTH, location.y - BOT_HALF_WIDTH, 36.0, 36.0);
+                location.x - BOT_HALF_WIDTH, location.y - BOT_HALF_WIDTH, side, side);
         }
         return _botRectangle;
     }
@@ -116,12 +120,14 @@ public class RobotState {
      */
     public List<Line2D.Double> botSides() {
         if (_botSides == null) {
-            double x = location.x, y = location.y;
-            _botSides = new ArrayList<>();
-            _botSides.add(new Line2D.Double(x - 18, y - 18, x + 18, y - 18));
-            _botSides.add(new Line2D.Double(x + 18, y - 18, x + 18, y + 18));
-            _botSides.add(new Line2D.Double(x + 18, y + 18, x - 18, y + 18));
-            _botSides.add(new Line2D.Double(x - 18, y + 18, x - 18, y - 18));
+            double left = location.x - BOT_HALF_WIDTH, right = location.x + BOT_HALF_WIDTH;
+            double bottom = location.y - BOT_HALF_WIDTH, top = location.y + BOT_HALF_WIDTH;
+            List<Line2D.Double> sides = new ArrayList<>(4);
+            sides.add(new Line2D.Double(left, bottom, right, bottom));
+            sides.add(new Line2D.Double(right, bottom, right, top));
+            sides.add(new Line2D.Double(right, top, left, top));
+            sides.add(new Line2D.Double(left, top, left, bottom));
+            _botSides = sides;
         }
         return _botSides;
     }
