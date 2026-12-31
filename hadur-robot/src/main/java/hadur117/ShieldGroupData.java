@@ -39,15 +39,15 @@ final class ShieldGroupData {
     }
 
     /**
-     * GROUP-1: the shipped groups. Every switch is false until the card that tests the group has its results
+     * GROUP-1: the shipped groups. dodge-wide stays false until its card has its results; clear-losers is on since pc-dodge
      * (pc-dodge-wide, BENCH-663, for the first).
      *
      * @return a fresh array of groups
      */
     static Group[] groups() {
         return new Group[] {
-            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, dodgeWide()),
-            new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, clearLosers()),
+            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", false, dodgeWide()),
+            new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, clearLosers()),
         };
     }
 
@@ -299,7 +299,8 @@ final class ShieldGroupData {
     /**
      * GROUP-1: the clear-losers group: the 129 robots that clearly lose to the removal of the ported code (the
      * panel of pc-removal-sweep, BENCH-650), less three that the 48-robot reads kept out: BottomUp (behind on
-     * every seed), MogBot (collapses without a store cap) and RandomBot (behind on every pair).
+     * every seed), MogBot (collapses without a store cap) and RandomBot (behind on every pair), then Saguaro (it has its own line) and the five that pc-dodge read below zero (Union, RipCurl,
+     * Samekh, NoName, Pugilist).
      *
      * @return a fresh array of names
      */
@@ -322,13 +323,11 @@ final class ShieldGroupData {
             "apv.ScruchiPu 1.0",
             "apv.TheBrainPi 0.5fix",
             "ara.Shera 0.88",
-            "areb.Union 1.06",
             "arthord.MannyPacquiao Delta2",
             "ary.micro.Weak 1.2",
             "axeBots.Okami 1.04",
             "axeBots.SilverSurfer 2.53.33fix",
             "bts.mega.Gnarly 1.4",
-            "bts.wiki.RipCurl 0.9b",
             "bvh.mini.Mjolnir 0.3",
             "bvh.mini.Wodan 0.50",
             "bwbaugh.nano.Tirunculus 0.0.0a",
@@ -393,17 +392,13 @@ final class ShieldGroupData {
             "mn.Combat 3.25.0",
             "mue.Ascendant 1.2.27",
             "myl.nano.Kakuru 1.20",
-            "nat.Samekh 0.4",
-            "non.mega.NoName 0.0",
             "oog.PricklyPear 1.0.6",
-            "oog.mega.saguaro.Saguaro 1.1.4",
             "oog.micro.Claudius 1.11",
             "paulk.PaulV3 1.7",
             "pc.Wavelet 1.5",
             "pe.SandboxDT 3.02",
             "pedersen.Ugluk 1.0",
             "penguin.MrFreeze 1.0a",
-            "pez.mini2.Pugilist 2.5.15",
             "positive.Portia 1.26e",
             "qohnil.blot.BlotBot 3.61",
             "radnor.RamRod 1.0",

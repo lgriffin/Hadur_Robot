@@ -48,19 +48,31 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: every shipped group is off, so the shipped table plays as it did")
-    void shippedGroupsAreOff() {
-        assertEquals(0, ShieldGroupData.configLines().length, "no group line while every group is off");
-        for (ShieldGroupData.Group g : ShieldGroupData.groups()) assertFalse(g.on, g.name + " is off");
-        // The robot's lines carry no group knob for a member that has no line of its own.
-        List<String> lines = Hadur.shieldListLines();
+    @DisplayName("GROUP-1: clear-losers ships on and dodge-wide off; a clear-losers member with no line plays the group's settings, everyone else resolves to its own line")
+    void shippedSwitches() {
+        ShieldGroupData.Group[] groups = ShieldGroupData.groups();
+        assertEquals("dodge-wide", groups[0].name);
+        assertFalse(groups[0].on, "dodge-wide waits for its card");
+        assertEquals("clear-losers", groups[1].name);
+        assertTrue(groups[1].on, "clear-losers is on");
         String[] own = ShieldTableData.configs();
-        ShieldList withGroups = ShieldList.parse(lines);
+        ShieldList withGroups = ShieldList.parse(Hadur.shieldListLines());
         ShieldList ownOnly = list(new String[0], own);
-        for (ShieldGroupData.Group g : ShieldGroupData.groups()) {
-            for (String m : g.members) {
-                assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " resolves to its own settings only");
+        OpponentConfig groupSettings = OpponentConfig.parse(groups[1].settings);
+        assertTrue(groupSettings.has(Knob.MOV_CROWD_COPY), "the group line carries the learned-copy switch");
+        int reached = 0;
+        for (String m : groups[1].members) {
+            if (ownOnly.configFor(m).isEmpty()) {
+                reached++;
+                assertTrue(same(groupSettings, withGroups.configFor(m)), m + " plays the group's settings");
+            } else {
+                assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " keeps exactly its own line");
             }
+        }
+        assertEquals(reached, ShieldGroupData.configLines().length, "one line a member with no line of its own");
+        for (String m : groups[0].members) {
+            if (java.util.Arrays.asList(groups[1].members).contains(m)) continue;
+            assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " is in the off group only and resolves to its own settings");
         }
     }
 
@@ -113,15 +125,15 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: the clear-losers group names 126 distinct robots, off, with the three the reads kept out left out")
+    @DisplayName("GROUP-1: the clear-losers group names 120 distinct robots, on, with the three the sweep and the six the card kept out left out")
     void clearLosersMembers() {
         ShieldGroupData.Group g = ShieldGroupData.groups()[1];
         assertEquals("clear-losers", g.name);
-        assertFalse(g.on);
-        assertEquals(126, g.members.length, "the 129 of pc-removal-sweep less BottomUp, MogBot and RandomBot");
+        assertTrue(g.on);
+        assertEquals(120, g.members.length, "the 129 of pc-removal-sweep less BottomUp, MogBot, RandomBot, Saguaro (own line) and the five pc-dodge left out");
         Set<String> bare = new HashSet<>();
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
-        for (String out : new String[] {"tornyil.bottomup.BottomUp", "dam.MogBot", "cb.mega.RandomBot"}) assertFalse(bare.contains(out), out + " is left out");
+        for (String out : new String[] {"tornyil.bottomup.BottomUp", "dam.MogBot", "cb.mega.RandomBot", "areb.Union", "bts.wiki.RipCurl", "nat.Samekh", "non.mega.NoName", "pez.mini2.Pugilist", "oog.mega.saguaro.Saguaro"}) assertFalse(bare.contains(out), out + " is left out");
         for (String m : ShieldGroupData.groups()[0].members) assertFalse(bare.contains(m.substring(0, m.indexOf(' '))), m + " is in one group only");
     }
 
