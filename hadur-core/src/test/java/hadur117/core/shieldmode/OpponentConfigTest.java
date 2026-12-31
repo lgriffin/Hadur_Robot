@@ -30,7 +30,7 @@ class OpponentConfigTest {
         assertEquals(40, c.get(Knob.POW_GAP, 0));
         assertFalse(c.has(Knob.RAD_LOCK));
         assertEquals(2.0, c.get(Knob.RAD_LOCK, 2.0), "an unset knob answers what the caller plays without it");
-        assertTrue(c.on(Knob.GUN_UNDECAYED, true) && !c.on(Knob.GUN_MIX, false), "an unset switch likewise");
+        assertTrue(c.on(Knob.GUN_TRIP, true) && !c.on(Knob.GUN_MIX, false), "an unset switch likewise");
         assertTrue(OpponentConfig.NONE.isEmpty());
     }
 

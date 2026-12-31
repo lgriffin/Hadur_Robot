@@ -253,6 +253,8 @@ public enum Knob {
     /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
     MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
 
+    /** Retired with the TripHammer gun: still read so older plan files load, and it sets nothing. */
+    GUN_TRIP("gun.trip", 0, 1, true),
     /** GUN-9 alone: the highest-rated gun fires with no margin test. */
     GUN_FREE("gun.free", 0, 1, true),
     /** GUN-10 alone: the gun ratings do not decay. */
