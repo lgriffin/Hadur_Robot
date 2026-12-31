@@ -203,10 +203,26 @@ line-and-circle formula) are common idiom.
 What is BeepBoop's in master is data: the fitted danger settings of `mov.bank=1` (23 lines) and the fitted aim
 numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch that turns it off.
 
-The closest other robot is Diamond 1.8.22 by Voidious (zlib licence): about 0.8% of our code matches it, in the
-geometry, robot-state and nearest-neighbour helper classes (`RobotState`, `Wave`, `DiaUtils`, `KnnView`,
-`MovementPredictor`, `BattleField`). The percentages are shares of tokens, not lines or files. A token-run measure
-finds copied and renamed code; it does not find code written afresh from a reading of another robot's.
+The closest other robot is Diamond 1.8.22 by Voidious, under the zlib licence. About 0.8% of our code matches it in
+runs of 30 tokens or more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel core on Diamond's
+architecture. Each of those files now names Diamond and Voidious, keeps the zlib notice and says it is altered. What they do, as
+they stand: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`); predicting a robot's
+movement and its maximum escape angle (`MovementPredictor`, `MaxEscapeTarget`); robot state, field walls and
+geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `TimestampedFiringAngle`); the nearest-neighbour
+views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the `*Formula`
+classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`). `SurfMover` and
+`MoveController` carry a few of its statements (under 2% of either). The danger crowd, the path mover, the span gun
+and the per-opponent lines are not in this list.
+
+Every other robot whose source we compared shares at most 0.06% with current master, and all but one share 0.014% or less.
+The largest of those runs are loops over a list of waves, clamps and projections, the same few lines any two robots
+for this game end up with; it is common practice, not intent.
+
+Limits. The percentages are shares of tokens, not lines or files. Source was compared for the 598 of 1,213 rumble robots
+whose own jars publish it. For most of the rest we compared compiled code (instruction runs of 60, against our core):
+of 822 robots, 789 share none and the highest, Diamond, is 0.9%. A robot whose jar is too small to hold such a
+run, and any rewrite that restates another robot's logic in new statements, would not show up in either. A token-run
+measure finds copied and renamed code; it does not find code written afresh from a reading of another robot's.
 
 On a team the dodge also knows eight readable enemy guns (TMODE-50, on since PR #865): each
 team's aim was read from its own jar and fitted on bench bullet logs (`hadur-bench/tools/team_aimfit.py`),
@@ -535,4 +551,5 @@ package for the MeleeRumble. The 1.x feature files are kept in
 Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE). You are welcome
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
-original credit and its original licence terms; see [LICENSE](LICENSE).
+original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
+Diamond 1.8.22 (Voidious) or its `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.
