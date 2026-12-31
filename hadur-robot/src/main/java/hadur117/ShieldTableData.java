@@ -2317,6 +2317,14 @@ final class ShieldTableData {
             // pc-removal-lines (BENCH-649, PR #3175; results PR #3205): 24 PC seeds at the live turn time, v master / v its A/A copy: FlowerBot with our own shield and the crossing shield +11.13 / +9.40 (the shield list entry is in ShieldListData), md.Pasta with the reverse prior at 8 +2.39 / +3.00.
             "shd.cross=1 deo.FlowerBot 1.0", // +11.13
             "mov.rev-prior=8 md.Pasta 1.1", // +2.39
+            // pc-counter-moves (BENCH-653, results PR #3284): seven robots that held v master and v its A/A copy, 24 PC seeds at the live turn time, share points v master / v copy (95% low end): PinkPanther 1.1 go-to surfing +4.31 (+0.12) / +4.49 (+1.61); Wavelet 1.5 the visit view +3.18 (+0.15) / +4.05 (+0.80); Seraphim 2.4.0 the visit view +4.34 (+1.46) / +3.59 (+0.11); Nene +6.47 (+4.13) / +7.86 (+5.27), Wintermute +5.39 (+3.18) / +5.09 (+1.57), Midboss +5.72 (+3.23) / +4.54 (+1.52) and WaveSerpent +4.47 (+1.34) / +3.59 (+0.87) the second cruise speed with the visit view. The lines merge key by key over each robot's shipped line.
+            "mov.goto=1 dmh.robocode.robot.PinkPanther 1.1", // +4.31
+            "mov.visit=0.5 pc.Wavelet 1.5", // +3.18
+            "mov.visit=0.5 cs.s2.Seraphim 2.4.0", // +3.59
+            "mov.gear=4,mov.visit=0.5 cs.Nene 1.1.0", // +6.47
+            "mov.gear=4,mov.visit=0.5 jk.precise.Wintermute 0.8", // +5.09
+            "mov.gear=4,mov.visit=0.5 ags.Midboss 1q.fast", // +4.54
+            "mov.gear=4,mov.visit=0.5 kc.serpent.WaveSerpent 2.11", // +3.59
         };
     }
 }
