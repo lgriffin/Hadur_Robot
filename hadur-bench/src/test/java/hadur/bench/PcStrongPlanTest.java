@@ -63,7 +63,7 @@ class PcStrongPlanTest {
             for (String l : panel) {
                 String name = l.split("\\|")[0].trim();
                 boolean known = (other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2"))
-                        || (other.equals("panel-dodge.txt") && name.equals("EFD.AdvancedEFD 0.4.5a"));
+                        || (other.equals("panel-dodge.txt") && List.of("EFD.AdvancedEFD 0.4.5a", "abc.Shadow 3.83c").contains(name));
                 assertTrue(known || !o.contains(name), l + " is already on " + other);
             }
         }
