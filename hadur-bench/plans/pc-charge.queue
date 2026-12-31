@@ -36,7 +36,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-charge.txt --seeds 24 --seed-base 5360000 --arms plans/pc-charge.arms --out ${W}-scan --label pc-charge --shuffle-jobs
+scan | ./bench-top20.sh ${C} ${P} --set panel-charge.txt --seeds 24 --seed-base 5370000 --arms plans/pc-charge.arms --out ${W}-scan --label pc-charge --shuffle-jobs
   after: livematch
   watch: field=21
   stop: fails 30

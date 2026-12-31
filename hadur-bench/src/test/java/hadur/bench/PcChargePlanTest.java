@@ -31,7 +31,7 @@ class PcChargePlanTest {
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3nd.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("CONFIG=plans/charge-lines.txt CONFIG_SUFFIX=nd bash ./build-ablation.sh cfglist > ${W}/build-nd.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-nd.log && test -f bisect/hadur117.Hadur_${V}nd.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("grep -q \"MOV_BANK\"") && queue.contains("grep -q \"MOV_RAM_NEAR\"") && queue.contains("test -f ../hadur-core/src/main/java/hadur117/core/move/NearDrive.java"), "prep stops if the drive or the table is not in the committed code");
-        assertTrue(queue.contains("--set panel-charge.txt --seeds 24 --seed-base 5360000 --arms plans/pc-charge.arms --out ${W}-scan"), "24 fresh seeds");
+        assertTrue(queue.contains("--set panel-charge.txt --seeds 24 --seed-base 5370000 --arms plans/pc-charge.arms --out ${W}-scan"), "24 fresh seeds");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm nd --control c --copy aa --max-skips 60 --out ${OUT}/pc-charge-hold.md") && queue.contains("host_level.py ${W}-scan --control c"), "both low ends are read");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
