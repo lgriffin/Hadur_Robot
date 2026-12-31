@@ -187,8 +187,7 @@ tokens in the core (1v1, melee and team) and the robot, 318,835 in all.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
-| Diamond 1.8.22 (Voidious, zlib): the `TripHammer` gun port | 0.35% | two small files (about 120 lines), counted in full |
-| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 other files |
+| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 files |
 | [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.2% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
@@ -220,7 +219,7 @@ altered. What they do, as they stand: tracking enemy waves and which firing angl
 predicting a robot's movement and its maximum escape angle (`MovementPredictor`, `MaxEscapeTarget`); robot state, field
 walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `TimestampedFiringAngle`); the
 nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the
-`*Formula` classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`).
+`*Formula` classes); and parts of two guns (`AntiSurferGun`, `HybridGun`).
 `SurfMover` and `MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves
 out of the matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
@@ -245,7 +244,6 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (270 robots; BeepBoop's numbers on 1, ours on 269) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
-| TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | listed for 25, fired against 13 (the rest have the span gun on or are shield-listed) |
 
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
@@ -261,9 +259,9 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours | named (56 robots) |
 
-That is 8 guns and 11 movements, 19 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
+That is 7 guns and 11 movements, 18 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
-and 1 is not ours as written: TripHammer is a port, credited with its notice kept. A learned recall gun and a path-tree mover that were off and unused have been removed.
+and none is a port any more: the TripHammer gun has been removed. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
 Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
 compared, because their own jars publish it; the 563 whose jars carry no source are covered only by the compiled-code
