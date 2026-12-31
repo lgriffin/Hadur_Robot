@@ -2,3 +2,4 @@ mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 legrande.G
 mov.engine=1,mov.bank=1 slugzilla.Parallax 0.1
 mov.engine=1,mov.bank=1 unarmedlad.nano.VirginSteele 2.2
 mov.engine=1,mov.bank=1 cx.micro.Blur 0.2
+mov.engine=1,mov.bank=1 ratosh.nano.Debo 1.36
