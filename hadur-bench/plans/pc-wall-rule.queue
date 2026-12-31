@@ -1,0 +1,66 @@
+# pc-wall-rule (BENCH-669): the wall rule of the path mover's orbit shape (mov.search=1, ORBIT-4: the turn at a wall is asked for one tick on, so the body bends in time instead of braking) on every robot under 90 share that plays the path mover on master, with 30 ordinary path-mover robots as a check that nothing gets worse. It decides one switch for a group of robots, not a line for each.
+# DRAFT until three things hold: the live test on 24 robots passes, the switch is on master (PR 3428), and the APS check (BENCH-667) has started, since that check builds master when it starts.
+# Arms (plans/pc-wall-rule.arms): c master 3.27.3, aa its A/A copy, wr = master with mov.search=1 added to the settings each robot already plays, its own lines or its group's. tools/wall_rule.py cfg writes those lines from master's source when the card starts, whole, since a robot with a line of its own leaves its group, and stops the card unless every robot resolves to its master settings plus the rule.
+# Panel (panel-wall-rule.txt, 131 robots): all 101 path-mover robots whose last PC read is under 90 share, none left out: 96 strong, and 5 picked (Ogi, Neuromancer, Shadow, Glacier, YersiniaPestis), which the rule was chosen on in replay and which are read apart. The other five it was chosen on (Saguaro, JKHydra, Dookious, Raven, Tomcat) do not play the path mover on master, so the switch does nothing there. ordinary: 30 drawn from the 149 path-mover robots at 90 or more that no test of the rule has used.
+# Stage 1 (scan): c, aa and wr on the 131 robots, 8 seeds from 5420000 (3,144 battles). Stage 2 (doubt): the 16 robots that look worst for the rule in stage 1 (mean lead over its standard error), 24 fresh seeds from 5421000 (1,152 battles).
+# The rule, fixed before the run (tools/wall_rule.py read applies it):
+#   1. STRONG, stage 1 alone, the 96: the mean lead over robots has its 95% low end above zero against master AND against the copy, the copy sits inside its band against master, and the arm skips at most 10 turns a battle more than master. Fail = the rule stays OFF everywhere and is closed.
+#   2. ORDINARY, stage 1 alone, the 30: the mean lead is -0.3 or higher and its 95% interval does not lie wholly below zero. Pass = the rule goes ON FOR EVERY path-mover robot, the 135 unplayed ordinary ones included. Fail = ON for the robots under 90 ONLY.
+#   3. LEFT OUT, stage 2's fresh seeds alone: a robot behind master, behind the copy, and 0.5 or more behind their mean. A robot whose arm skips over 60 turns a battle in stage 1 is left out too. This is a mean, not an interval: leaving a robot out only gives it back what it plays today, so it needs less proof than switching something on. Nothing is left out on stage 1's share.
+#   4. A robot whose opponent skipped more turns with the arm (tools/host_level.py) is not pooled in 1 and 2; it follows the group.
+#   The five picked robots follow the group; their own read is shown and moves nothing but 3.
+# Size: battle spread from the last PC cards is 4.0 share points at 60 to 80 share, 2.6 at 80 to 90 and 1.4 above; with robots differing by 1.5 in what the rule is worth, the strong mean is known to about +-0.45 against either control. Played out 60 times a case on those numbers, the rule switched on 0 times at a true gain of 0, 83% at +0.75 and all but always at +1.5. A cut of 0.3 enemy hits per 100, the live test's bar, is worth about +0.75. Stage 2 caught about 6 in 10 of the robots that truly lose 1.5 or more.
+# Credit: under 90, the pooled gain x 101 / 1,217 APS, printed with its interval; the switch is a separate PR.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): in replay the rule took 1.09 enemy hits per 100 off on the mover's own battles and 0.54 on the release's, on 10 of 10 strong robots, and was level on 12 ordinary ones; in random drives braking at walls fell from 8.6 to 2.9% of ticks. The doubt is replay to battle: an enemy gun learns the new drive. Odds: good if the live test passes, since that test is on other robots than the replay's; none otherwise, and then the card is not run. 18 of the 96 and 0 of the 30 are in the live test: nothing was tuned on it.
+# Fault rule: the read stops if any battle logged a fault (tools/fault_check.py).
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 7 of 8 battles in stage 1 and 22 of 24 in stage 2.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the wr arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 248 battles, stage 1 3,144, stage 2 1,152: 4,544 battles; at the 980 an hour pc-strong ran on strong robots that is 4.6 hours, plus about 15 minutes of build and fetch: just under 5.
+#
+# Steps for the PC session (needs this card and the switch on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-wall-rule --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-wall-rule
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_SEARCH" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f tools/fault_check.py && mkdir -p bisect work ${W} && python3 tools/wall_rule.py cfg panel-wall-rule.txt ${W}/wr.cfg && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && CONFIG=$(pwd)/${W}/wr.cfg CONFIG_SUFFIX=wr bash ./build-ablation.sh cfglist > ${W}/build-wr.log 2>&1 && ! grep -q "would be dropped" ${W}/build-wr.log && test -f bisect/hadur117.Hadur_${V}wr.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-wall-rule.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24470 --arms plans/livematch.arms --out ${W}-livematch --label pc-wall-rule-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-wall-rule-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-wall-rule.txt --seeds 8 --seed-base 5420000 --arms plans/pc-wall-rule.arms --out ${W}-scan --label pc-wall-rule-scan --shuffle-jobs
+  after: livematch
+  watch: field=131
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms wr
+  stop: stall 30m
+
+pick | python3 tools/fault_check.py ${W}-scan && awk -F"\t" -v want=$((3 * $(grep -c -v -e '^#' -e '^$' panel-wall-rule.txt))) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 7) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && python3 tools/wall_rule.py pick ${W}-scan/arms.tsv panel-wall-rule.txt ${W}/doubt.txt --n 16
+  after: scan
+
+doubt | ./bench-top20.sh ${C} ${P} --set ${W}/doubt.txt --seeds 24 --seed-base 5421000 --arms plans/pc-wall-rule.arms --out ${W}-doubt --label pc-wall-rule-doubt --shuffle-jobs
+  after: pick
+  watch: field=16
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms wr
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-doubt && awk -F"\t" -v want=$((3 * $(grep -c -v -e '^#' -e '^$' ${W}/doubt.txt))) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-doubt/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-wall-rule-scan-arms.tsv.gz && gzip -c ${W}-doubt/arms.tsv > ${OUT}/pc-wall-rule-doubt-arms.tsv.gz && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-wall-rule-host-scan.md || test $? -eq 2) && (python3 tools/host_level.py ${W}-doubt --control c --out ${OUT}/pc-wall-rule-host-doubt.md || test $? -eq 2) && python3 tools/wall_rule.py read ${W}-scan/arms.tsv panel-wall-rule.txt --stage2 ${W}-doubt/arms.tsv --host ${OUT}/pc-wall-rule-host-scan.md --out ${OUT}/pc-wall-rule.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms wr --out ${OUT}/pc-wall-rule-per-robot.md --out-tsv ${OUT}/pc-wall-rule-per-robot.tsv
+  after: doubt
+
+pr | bash tools/open_results_pr.sh claude/pc-wall-rule-results "The path mover's wall rule on 101 robots under 90 share and 30 ordinary ones, v master and its A/A copy" ${OUT}/pc-wall-rule-livematch.md ${OUT}/pc-wall-rule.md ${OUT}/pc-wall-rule-per-robot.md ${OUT}/pc-wall-rule-per-robot.tsv ${OUT}/pc-wall-rule-host-scan.md ${OUT}/pc-wall-rule-host-doubt.md ${OUT}/pc-wall-rule-scan-arms.tsv.gz ${OUT}/pc-wall-rule-doubt-arms.tsv.gz
+  after: read
