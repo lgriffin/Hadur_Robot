@@ -1,0 +1,127 @@
+package hadur117;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import hadur117.core.shieldmode.Knob;
+import hadur117.core.shieldmode.OpponentConfig;
+import hadur117.core.shieldmode.ShieldList;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/**
+ * GROUP-1: a group gives one settings line to a list of robots; a robot with a line of its own, and a robot in no
+ * group, resolve to exactly the settings they have without groups.
+ */
+@Tag("GROUP-1")
+class ShieldGroupDataTest {
+
+    private static ShieldList list(String[] groupLines, String[] own) {
+        List<String> lines = new ArrayList<>();
+        for (String c : own) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
+        for (String c : groupLines) lines.add(ShieldList.CONFIG_PREFIX + " " + c);
+        return ShieldList.parse(lines);
+    }
+
+    private static boolean same(OpponentConfig a, OpponentConfig b) {
+        for (Knob k : Knob.values()) {
+            if (a.has(k) != b.has(k)) return false;
+            if (a.has(k) && a.get(k, 0.0) != b.get(k, 0.0)) return false;
+        }
+        return true;
+    }
+
+    private static ShieldGroupData.Group[] switchedOn() {
+        ShieldGroupData.Group[] shipped = ShieldGroupData.groups();
+        ShieldGroupData.Group[] on = new ShieldGroupData.Group[shipped.length];
+        for (int i = 0; i < shipped.length; i++) {
+            on[i] = new ShieldGroupData.Group(shipped[i].name, shipped[i].settings, true, shipped[i].members);
+        }
+        return on;
+    }
+
+    @Test
+    @DisplayName("GROUP-1: every shipped group is off, so the shipped table plays as it did")
+    void shippedGroupsAreOff() {
+        assertEquals(0, ShieldGroupData.configLines().length, "no group line while every group is off");
+        for (ShieldGroupData.Group g : ShieldGroupData.groups()) assertFalse(g.on, g.name + " is off");
+        // The robot's lines carry no group knob for a member that has no line of its own.
+        List<String> lines = Hadur.shieldListLines();
+        String[] own = ShieldTableData.configs();
+        ShieldList withGroups = ShieldList.parse(lines);
+        ShieldList ownOnly = list(new String[0], own);
+        for (ShieldGroupData.Group g : ShieldGroupData.groups()) {
+            for (String m : g.members) {
+                assertTrue(same(ownOnly.configFor(m), withGroups.configFor(m)), m + " resolves to its own settings only");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("GROUP-1: the dodge-wide group names 198 distinct robots, FretNano and every robot with a line of its own aside")
+    void dodgeWideMembers() {
+        ShieldGroupData.Group g = ShieldGroupData.groups()[0];
+        assertEquals("dodge-wide", g.name);
+        assertEquals(198, g.members.length, "the 199 of the pool less FretNano");
+        Set<String> bare = new HashSet<>();
+        for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
+        assertFalse(bare.contains("stelo.FretNano"), "FretNano is left out");
+        OpponentConfig c = OpponentConfig.parse(g.settings);
+        assertTrue(c != null, "the settings line parses whole");
+        assertTrue(c.has(Knob.MOV_ENGINE) && c.has(Knob.GUN_SPAN) && c.has(Knob.MOV_SHAPE_FAR), "mover, span gun and shape reach");
+    }
+
+    @Test
+    @DisplayName("GROUP-1: switched on, a member with no line gets the group's settings; a member with a line, and a robot outside the group, resolve to what they have today")
+    void switchedOnLeavesOthersAlone() {
+        String[] own = ShieldTableData.configs();
+        ShieldGroupData.Group[] on = switchedOn();
+        String[] groupLines = ShieldGroupData.configLines(on, own);
+        ShieldList ownOnly = list(new String[0], own);
+        ShieldList both = list(groupLines, own);
+        OpponentConfig groupSettings = OpponentConfig.parse(on[0].settings);
+        int given = 0;
+        int withOwn = 0;
+        for (String m : on[0].members) {
+            if (ownOnly.configFor(m).isEmpty()) {
+                given++;
+                assertTrue(same(groupSettings, both.configFor(m)), m + " plays the group's settings");
+            } else {
+                withOwn++;
+                assertTrue(same(ownOnly.configFor(m), both.configFor(m)), m + " keeps exactly its own line");
+            }
+        }
+        assertEquals(given, groupLines.length, "one line a member with no line of its own");
+        assertEquals(on[0].members.length, given + withOwn);
+        Set<String> members = new HashSet<>();
+        for (String m : on[0].members) members.add(m.substring(0, m.indexOf(' ')));
+        // Every robot of the shipped table, member or not, and strangers: nothing outside the group moves.
+        List<String> others = new ArrayList<>(Arrays.asList("stelo.FretNano 1.1", "nobody.AtAll 1.0", "kc.mega.BeepBoop 2.0", "frst.Incognito 1.1"));
+        for (String c : own) others.add(c.substring(c.indexOf(' ') + 1));
+        for (String name : others) {
+            if (members.contains(name.substring(0, name.indexOf(' ')))) continue;
+            assertTrue(same(ownOnly.configFor(name), both.configFor(name)), name + " is outside the group and unchanged");
+        }
+        assertFalse(members.contains("stelo.FretNano"));
+    }
+
+    @Test
+    @DisplayName("GROUP-1: a robot named in two groups takes the first, and a group that is off adds nothing")
+    void firstGroupWinsAndOffAddsNothing() {
+        String[] members = {"zz.One 1.0", "zz.Two 1.0"};
+        ShieldGroupData.Group a = new ShieldGroupData.Group("a", "mov.dist=300", true, members);
+        ShieldGroupData.Group b = new ShieldGroupData.Group("b", "mov.dist=400", true, new String[] {"zz.Two 1.0"});
+        ShieldGroupData.Group off = new ShieldGroupData.Group("c", "mov.dist=500", false, new String[] {"zz.Three 1.0"});
+        String[] lines = ShieldGroupData.configLines(new ShieldGroupData.Group[] {a, b, off}, new String[0]);
+        assertEquals(Arrays.asList("mov.dist=300 zz.One 1.0", "mov.dist=300 zz.Two 1.0"), Arrays.asList(lines));
+        String[] own = {"mov.dist=250 zz.One 1.0"};
+        assertEquals(Arrays.asList("mov.dist=300 zz.Two 1.0"), Arrays.asList(ShieldGroupData.configLines(new ShieldGroupData.Group[] {a}, own)));
+    }
+}

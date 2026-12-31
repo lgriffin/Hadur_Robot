@@ -1,0 +1,298 @@
+package hadur117;
+
+/**
+ * GROUP-1: one setting line for a whole list of robots, in place of one line a robot. A group is a name, one
+ * settings line in the form of a {@link ShieldTableData#configs()} line (without the robot), a switch, and the
+ * robots it covers by the rule of {@link ShieldListData} (name, with or without its version). A group that is
+ * off adds nothing, so a robot plays as it does without this class.
+ *
+ * <p>A robot's own banked line always wins: a robot that has any line in {@link ShieldTableData#configs()} is
+ * left out of every group whole, so it resolves to exactly the settings it has today, never to a mix of its
+ * own line and the group's keys. A robot named in two groups takes the first. A robot outside every group is
+ * not touched.</p>
+ *
+ * <p>A class, not a resource, for the reason {@link ShieldListData} gives: Robocode's sandbox refuses a robot
+ * the read of its own jar. Keep the shape: a final class with package-private static methods
+ * {@code groups()} and {@code configLines()}.</p>
+ *
+ * <p>A group's settings run on the reference danger bank when they switch on {@code mov.engine=2}: the jar must
+ * carry the bank ({@code CROWD_BANK} in {@code build-ablation.sh}); without one the path mover prices danger
+ * from the shipped one alone.</p>
+ */
+final class ShieldGroupData {
+
+    private ShieldGroupData() {
+    }
+
+    /** One group: a name, the settings line, the switch and the robots. */
+    static final class Group {
+        final String name;
+        final String settings;
+        final boolean on;
+        final String[] members;
+
+        Group(String name, String settings, boolean on, String[] members) {
+            this.name = name;
+            this.settings = settings;
+            this.on = on;
+            this.members = members;
+        }
+    }
+
+    /**
+     * GROUP-1: the shipped groups. Every switch is false until the card that tests the group has its results
+     * (pc-dodge-wide, BENCH-663, for the first).
+     *
+     * @return a fresh array of groups
+     */
+    static Group[] groups() {
+        return new Group[] {
+            new Group("dodge-wide", "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3", false, dodgeWide()),
+        };
+    }
+
+    /**
+     * GROUP-1: the lines the groups add to the config table, one {@code "settings name"} line a covered robot
+     * that has no line of its own.
+     *
+     * @return a fresh array of lines, empty while every group is off
+     */
+    static String[] configLines() {
+        return configLines(groups(), ShieldTableData.configs());
+    }
+
+    /**
+     * GROUP-1: {@link #configLines()} over any groups and any own lines (the tests lay switched-on groups over
+     * the shipped table).
+     *
+     * @param groups the groups, in order
+     * @param own the robots' own {@code "settings name"} lines
+     * @return a fresh array of lines
+     */
+    static String[] configLines(Group[] groups, String[] own) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (String c : own) lines.add(hadur117.core.shieldmode.ShieldList.CONFIG_PREFIX + " " + c);
+        hadur117.core.shieldmode.ShieldList ownList = hadur117.core.shieldmode.ShieldList.parse(lines);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Group g : groups) {
+            if (!g.on) continue;
+            for (String m : g.members) {
+                String bare = m.indexOf(' ') < 0 ? m : m.substring(0, m.indexOf(' '));
+                if (!ownList.configFor(m).isEmpty() || !seen.add(bare)) continue;
+                out.add(g.settings + " " + m);
+            }
+        }
+        return out.toArray(new String[0]);
+    }
+
+    /**
+     * GROUP-1: the dodge-wide group: the robots that lost their lines with the removed code and sit outside the
+     * 129 of pc-removal-sweep and outside every mover, aim and bank test so far, less one the early read named
+     * (BENCH-663; the pool held 199).
+     *
+     * @return a fresh array of names
+     */
+    private static String[] dodgeWide() {
+        return new String[] {
+            "EBBU.Sim2 1.02",
+            "EH.Fusion 0.32",
+            "EH.nano.NightBird M",
+            "Fenix.FenixTrack 1.0",
+            "GarmBox.Oranges 1.0.1",
+            "Legend.BoulderZY 1.4.9",
+            "PSW.Relentless 0.1",
+            "Polkwane.Piyane 0.7b",
+            "TCMI.Enyo 0.4",
+            "TCMI.nano.Copper 0.2",
+            "acid.Bl4ck 1.0",
+            "acid.Syzygy 1.0.4",
+            "agrach.RobotSlayer 1.0",
+            "alpha.BlackIce 1.0",
+            "am.Miedzix 3.0",
+            "amc.ROBv203 1.0",
+            "amc.ROBv300 1.1",
+            "amc.ROBv301 1.1",
+            "amc.ROBv400 1.0",
+            "amk.ShizzleStiX.ShizzleStiX 0.6",
+            "amk.jointstrike.JointStrike 0.2",
+            "amk.superstrike.SuperStrike 0.3",
+            "ao.T100 0.9",
+            "ar.QuantumChromodynamics 1.2.1",
+            "ar.TheoryOfEverything 1.2.1",
+            "as.xbots 1.0",
+            "asd.Cthulhu 1.2",
+            "awesomeness.Elite 1.0",
+            "bayen.UbaRamLT 1.0",
+            "benhorner.PureAggression 0.2.6",
+            "bjl.LoneDragon 0.5",
+            "blir.micro.blixi.Blixi 1.2",
+            "blir.mini.oops.Splooshlu 2.0",
+            "blir.nano.Bruce R1.0.0",
+            "boe.Minerva 0.80",
+            "braaropolis.Abot 1.0",
+            "bvh.loki.Loki 0.5",
+            "bvh.tyr.Tyr 1.74",
+            "bzdp.BoxCar 2.0",
+            "catcat20.atom.Atom 0.51",
+            "com.arsenic.NewTest 1.0",
+            "cre.Karolos 0.32",
+            "csm.NthGeneration 0.04",
+            "cx.mini.BlackSwans 0.60",
+            "dcs.Eater_of_Worlds 1.1.3-A",
+            "dcs.Eater_of_Worlds_Mini 1.0",
+            "demetrix.nano.SledgeHammer 0.22",
+            "deo.virtual.RainbowBot 1.0",
+            "dev.kurtw.KurtBot 0.2",
+            "dft.Calliope 5.6",
+            "dft.Krazy 1.5",
+            "dittman.BlindSquirl Retired",
+            "dk.stable.Gorgatron 1.1",
+            "dks.MicroDanMK2 1.0",
+            "dmh.robocode.robot.BlueBerry 0.5",
+            "dmh.robocode.robot.GreenDragon 1.0",
+            "doka.KillerRabbit 1.0",
+            "doka.Shinigami 2.2",
+            "dsx724.VSAB_EP3_ATR 1.1",
+            "dsx724.VSAB_EP3a 1.0",
+            "dy.LevelOne 2.0",
+            "e32.Omni 0.06",
+            "ebo.Sparse 0.02",
+            "eem.zapper v6.03",
+            "eld.Hmm 1.0",
+            "ender.EnderRobot 1.1",
+            "ers.nano.sunderer.Sunderer 1.23a",
+            "ethdsy.Malacka 2.4",
+            "fire219.cymba.Cymba 1.8",
+            "florent.XSeries.X2 0.17",
+            "froh.micro.Aversari 0.31",
+            "fullsail.LaxativeTeaTwo 1.0",
+            "geep.mini.GPBotA 1.0",
+            "gg.Wolverine 2.0",
+            "gh.micro.GrubbmThree 1.01",
+            "gh.nano.Grofvuil 0.2",
+            "ghent.ArthurPanzergon 1.0.0",
+            "gjr.Cephalosporin 0.2",
+            "gtf.robocode.Strafer 2.1.1",
+            "ha2.T2b 0.2b",
+            "hamilton.Hamilton 1.0",
+            "hapiel.Spiral 0.1",
+            "hp.Athena 0.1",
+            "hvilela.HVilela 0.9",
+            "is.fon.rs.Kamikaza 1.0",
+            "jcs.Seth 1.8",
+            "jcz.linio.Linio 2.0.H",
+            "jdw.Hornet 1.0",
+            "jeremyreeder.Vincent 2011.12.09",
+            "jje.BagPuss 1.2",
+            "jk.nano.Machete 2.0",
+            "jmcd.BeoWulf 2.8",
+            "joe.ADinosaur 1.0",
+            "josago.Jorgito 0.16",
+            "js.PinBall 1.6",
+            "jw.Booring 1.11",
+            "kano.gamma.KanoGamma 1.8",
+            "kawam.kmBot9 1.0",
+            "kawigi.micro.Shiz 1.1",
+            "kb.PingPong 1.0",
+            "kc.nano.Splinter 1.2",
+            "kinsen.melee.Angsaichmophobia 1.8c",
+            "kjc.etc.Dharok 1.0",
+            "kms.Royal 0.15M",
+            "kneels.ToNoone 0.2",
+            "krillr.mega.Psyche 0.0.3",
+            "krzysiek.robbo2.Robbo 1.0.0",
+            "lrem.micro.MoggFanatic 0.2",
+            "lunchie.Lunchbox 0.93",
+            "lundal.Mark8 2012.09.15",
+            "maribo.FollowFire 1.11",
+            "maribo.IotaCT 1.0",
+            "maribo.melee.BMV 0.1",
+            "matt.BlueMind 0.8.00",
+            "matt.UnderDark4 0.4.00",
+            "maye.SlashBot 1.0",
+            "mb.Monte 0.1.0",
+            "mc2.enemy.Original 0.9",
+            "md.Pasta 1.1",
+            "mme.NikeEnhanced 2.0",
+            "mn.nano.perceptual.Impact 1.3.0",
+            "ms.Ares 0.19",
+            "muf.CrazyKitten 0.9",
+            "myl.micro.Troodon 1.10",
+            "mz.NanoDeath 2.56",
+            "mz.NanoGod 2.02",
+            "nan.Ihivatar_Mk_1 1.0",
+            "ndn.DyslexicMonkey 1.1",
+            "nic.Nicator 2.4",
+            "nosteel.Welby 0.0.3",
+            "ntc.Evader 1.2",
+            "nz.jdc.nano.AralT 1.1",
+            "nz.jdc.nano.NeophytePRAL 1.4",
+            "oa.weak.FlyMk1 0.1",
+            "oog.nano.Caligula 1.15",
+            "oog.nano.SavantWS 0.1",
+            "pa.Improved 1.1",
+            "pa3k.Viper 5.03",
+            "pak.JakeTheTestingRobot .1b",
+            "panzer.Panzer 0.2",
+            "pb.Oscillator 1.0",
+            "pez.mini.ChironexFleckeri 0.5",
+            "ph.Thinker 0.2.5",
+            "pl.Drum 0.1",
+            "pl.Patton.GeneralPatton 1.54",
+            "pmc.SniperBot 1.0",
+            "projectx.ProjectNano 2.0",
+            "rapture.Rapture 2.13",
+            "ratosh.Wesco 1.4",
+            "rcp.Kuramatron 1.0",
+            "rdt.AgentSmith.AgentSmithRedux 0.02",
+            "rdt.Wraith.Wraith 0.3",
+            "robar.nano.Assertive 0.3",
+            "robar.nano.Mosquito 1.1",
+            "robar.nano.Scytodes 0.3",
+            "robots.Lucky 1.2",
+            "romz.robot.Test 0.1.0",
+            "romz.robot.guessfactor.TeasingFox 0.2",
+            "rus.vv.Snezhok 1.1",
+            "sam.ChipmunkDuelist 1.0",
+            "sample.Crazy 1.0",
+            "sample.RamFire 1.0",
+            "scheronimus.AntiRebel 1.1",
+            "scheronimus.ScheroBot 2.3",
+            "seed.Weed 3.0.2",
+            "serenity.serenityFire 1.29",
+            "sheldor.nano.Sabreur 1.1.2",
+            "slugzilla.SquirmyToad 3.9",
+            "sos.SOS 1.0",
+            "sp.AstherNano 1.0",
+            "stelo.MirrorMicro 1.1",
+            "step.NanoBidu 1.0",
+            "strider.Mer 1.1.0",
+            "suh.mega.WaveSurferPG 1.06",
+            "suh.nano.AngularMirrorC 1.00",
+            "suh.nano.CornerRL 1.00",
+            "suh.nano.RammingC 1.00",
+            "sul.Bicephal 1.2",
+            "supersample.SuperRamFire 1.0",
+            "supersample.SuperSpinBot 1.0",
+            "suzushin7.nano.Galaxy03 1.01",
+            "tad.Dalek98 0.98",
+            "tango.Recrimpo 2.51",
+            "test.Fuzzer 1.0.1",
+            "test.Podgy 4.0",
+            "testantiswapgun.AntiSwap 1.0",
+            "tlp.ThreeLeggedPig 1",
+            "tobe.mini.Charon 0.9",
+            "tornyil.Lajcsi2.Lajcsi2sm 1.0",
+            "traker.Eraser 1",
+            "uccc.Dorito 1.12",
+            "ultra.Defender 1.2",
+            "unarmedlad.nano.VirginSteele 2.2",
+            "velas.Beta_2_0 2.0",
+            "whitesquare.robots.SkynetAdvanced 1.1",
+            "winamp32.micro.MicroMacro 1.0",
+            "xander.cat.Fiona 1.4",
+            "xiongan.Xiongan 1.1",
+        };
+    }
+}
