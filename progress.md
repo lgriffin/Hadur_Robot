@@ -1,15 +1,15 @@
 # Queue pc-dodge: progress
 
-Updated 2026-12-31 11:40:28 PC time (11:40 UTC), runner pid 24396.
+Updated 2026-12-31 11:46:44 PC time (11:46 UTC), runner pid 24396.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
 - `screen` done, exit 0 in 1.3 h
 - `select` done, exit 0 in 0 min
 - `scan-pd` done, exit 0 in 54 min
-- `scan-pg` running
-- `read` pending
-- `results` pending
+- `scan-pg` done, exit 0 in 1.2 h
+- `read` done, exit 0 in 0 min
+- `results` done, exit 0 in 0 min
 
 ### livematch
 
@@ -87,39 +87,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-pg
 
-**1571 of 1584 battles** (99%), 0 failed. Running 1.1 h, 1388 battles/h, about 1 min left (ends ~11:41 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.7 overall, first 100 15.4, last 100 14.3; engine disables 0.
+**1584 of 1584 battles** (100%), 0 failed. Running 1.2 h, 1186 battles/h, about 0 min left (ends ~11:46 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.7 overall, first 100 15.4, last 100 13.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 524 | 0 | 76.81 | - | - | - | 13.3 |
-| aa | 523 | 0 | 76.96 | +0.08 (22 robots) | ±0.29 | -0.36 .. +0.53 | 13.3 |
-| pg | 524 | 0 | 82.02 | +2.83 (22 robots) | ±0.38 | +2.25 .. +3.40 | 14.5 |
+| c | 528 | 0 | 76.80 | - | - | - | 13.3 |
+| aa | 528 | 0 | 76.99 | +0.11 (22 robots) | ±0.28 | -0.32 .. +0.54 | 13.2 |
+| pg | 528 | 0 | 82.03 | +2.82 (22 robots) | ±0.38 | +2.25 .. +3.40 | 14.5 |
 
 APS = mean difference over the robots read x 22 panel robots / 40 pairings.
-A/A: aa - c +0.15 pts over 22 robots; 1% band ±0.51 (inside).
+A/A: aa - c +0.20 pts over 22 robots; 1% band ±0.51 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1571 |
+| `fails 30` | halt | ok | 0 failed of 1584 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms pg` | halt | ok | 15.1 a battle over the last 24 (first 24: 16.8) |
+| `skips 60 over 24 arms pg` | halt | ok | 14.9 a battle over the last 24 (first 24: 16.8) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 13 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-08:26:00 watching screen: 5 stop rule(s)
-08:41:52 progress screen: 468/1936 (24%) battles, 1770/h, ETA 50 min, 0 failed, skips 17.2/battle (last 100), aa -0.11, pd +2.01, pg +1.40
-09:12:10 progress screen: 1350/1936 (70%) battles, 1744/h, ETA 20 min, 0 failed, skips 20.6/battle (last 100), aa -0.28, pd +2.15, pg +2.29
-09:42:18 screen exit=0 in 4577 s
-09:42:18 start select
-09:42:25 select exit=0 in 7 s
-09:42:25 start scan-pd
 09:42:25 watching scan-pd: 4 stop rule(s)
 09:42:28 progress scan-pd: 0/720 (0%) battles, 0 failed
 10:12:42 progress scan-pd: 474/720 (66%) battles, 944/h, ETA 16 min, 0 failed, skips 12.6/battle (last 100), aa -0.00, pd +0.65
@@ -128,4 +121,11 @@ Stopping now would leave 13 battles unrun (about 1 min); every battle already fo
 10:36:08 watching scan-pg: 4 stop rule(s)
 10:42:57 progress scan-pg: 217/1584 (14%) battles, 1911/h, ETA 43 min, 0 failed, skips 14.3/battle (last 100), aa -0.02, pg +2.90
 11:13:13 progress scan-pg: 939/1584 (59%) battles, 1428/h, ETA 27 min, 0 failed, skips 13.2/battle (last 100), aa +0.07, pg +2.92
+11:43:29 progress scan-pg: 1580/1584 (100%) battles, 1270/h, ETA 0 min, 0 failed, skips 13.9/battle (last 100), aa +0.10, pg +2.83
+11:46:18 scan-pg exit=0 in 4210 s
+11:46:18 start read
+11:46:36 read exit=0 in 17 s
+11:46:36 start results
+11:46:44 results exit=0 in 8 s
+11:46:44 ALLDONE
 ```
