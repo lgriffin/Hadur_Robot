@@ -264,6 +264,29 @@ public final class PathMover {
         this.wantedDistance = px;
     }
 
+    /** Bench read: where the chosen first leg meets the first wave's front, sent as a PTR record each tick the wave is within {@link #TRACE_TICKS} (null stops it). */
+    private java.util.function.Consumer<String> trace;
+    /** How near the first wave must be, in ticks, for the trace to write. */
+    static final int TRACE_TICKS = 14;
+
+    /** Bench read: sets where the PTR records go. */
+    public void setTrace(java.util.function.Consumer<String> sink) {
+        trace = sink;
+    }
+
+    /** Sends the places the chosen first leg is on while the wave's front is on the body: first, middle and last state, and the ticks. */
+    private void traceChoice(Wave w, Drive best) {
+        Track here = track();
+        here.add(now.location.x, now.location.y, now.heading, now.velocity, now.time);
+        Track path = drive(here, 0, best, w, null);
+        Track under = track();
+        addUnder(w, path, under);
+        if (under.n == 0 || under.time[0] - now.time > TRACE_TICKS) return;
+        int m = under.n / 2;
+        trace.accept(String.format(java.util.Locale.ROOT, "PTR,%d,%.2f,%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f", w.fireTime, w.bulletPower(),
+            under.time[0], under.time[under.n - 1], under.x[0], under.y[0], under.x[m], under.y[m], under.x[under.n - 1], under.y[under.n - 1]));
+    }
+
     /** The room a body keeps from a wall that counts as near it, px. */
     static final double WALL_NEAR = 60.0;
     /** The share taken off the place factor of a first leg that ends within {@link #WALL_NEAR} of a wall; 0 is off. */
@@ -379,6 +402,7 @@ public final class PathMover {
         Drive best = waves.isEmpty() ? idle() : search(waves);
         // No path with a price that can be compared: keep orbiting the way we are going.
         if (best == null) best = new Drive(Kind.ON, heldSide, FULL);
+        if (trace != null && !waves.isEmpty()) traceChoice(waves.get(0), best);
         int side = best.sideAt(me.time);
         double limit = best.limitAt(me.time);
         heldSide = side;

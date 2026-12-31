@@ -217,6 +217,8 @@ public enum Knob {
     /** ORBIT-2: with {@code mov.shape=1}, the reach in px of the orbit's long look ahead for walls; a short reach lets paths run nearer a wall (the shape's own 150 when not set). */
     MOV_PATH_STICK("mov.path-stick", 1, 400, false),
     /** WALL-1: with {@code mov.engine=2}, the share taken off the place factor of a first leg that ends within 60 px of a wall, so that paths may end at walls (0, off, when not set). */
+    /** Bench read: with {@code mov.engine=2}, 1 writes a PTR record each tick the first wave is within 14 ticks: where the chosen first leg meets its front (off when not set). */
+    MOV_PATH_TRACE("mov.path-trace", 0, 1, true),
     MOV_PATH_WALL("mov.path-wall", 0.05, 0.9, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
