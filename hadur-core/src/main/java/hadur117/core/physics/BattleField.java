@@ -204,49 +204,59 @@ public class BattleField {
      */
     public double wallSmoothing(Point2D.Double startLocation, double startAngle,
             int orientation, double wallStick) {
-        // Distance from the centre to the nearer legal-centre edge on each axis.
-        double wallDistanceX = Math.min(startLocation.x - 18.0, width - startLocation.x - 18.0);
-        double wallDistanceY = Math.min(startLocation.y - 18.0, height - startLocation.y - 18.0);
-        // Fast path: no stick of this length can reach a wall, whatever the heading.
-        if (wallDistanceX > wallStick && wallDistanceY > wallStick) {
-            return startAngle;
+        // Ask, for each axis, how much room the start point has before the nearer edge of the
+        // area a robot's centre can occupy.
+        double roomX = roomToEdge(startLocation.x, width);
+        double roomY = roomToEdge(startLocation.y, height);
+        if (roomX > wallStick && roomY > wallStick) {
+            return startAngle; // the stick cannot reach a wall whichever way it points
         }
 
-        double angle = startAngle;
-        double testX = startLocation.x + Math.sin(angle) * wallStick;
-        double testY = startLocation.y + Math.cos(angle) * wallStick;
-        double testDistanceX = Math.min(testX - 18.0, width - testX - 18.0);
-        double testDistanceY = Math.min(testY - 18.0, height - testY - 18.0);
-        double adjacent = 0;
-        int g = 0;
-        // g bounds the loop: a corner may take a couple of passes, a pathological input
-        // must not hang the tick.
-        while ((testDistanceX < 0 || testDistanceY < 0) && g++ < 25) {
-            // Fix the wall the tip is furthest through. Point straight at it (south at the
-            // bottom wall, north at the top, west at the left, east at the right) and note
-            // how far the robot is from it.
-            if (testDistanceY < 0 && testDistanceY < testDistanceX) {
-                angle = testY < 18.0 ? Math.PI : 0.0;
-                adjacent = wallDistanceY;
-            } else if (testDistanceX < 0 && testDistanceX <= testDistanceY) {
-                angle = testX < 18.0 ? 3.0 * Math.PI / 2.0 : Math.PI / 2.0;
-                adjacent = wallDistanceX;
+        double heading = startAngle;
+        double reach = wallStick;
+        // Turn away from the worst wall until the tip is inside. A corner can need a second
+        // wall, and the cap stops a pathological input from hanging the tick.
+        for (int pass = 0; pass < 25; pass++) {
+            double tipX = startLocation.x + Math.sin(heading) * reach;
+            double tipY = startLocation.y + Math.cos(heading) * reach;
+            double tipRoomX = roomToEdge(tipX, width);
+            double tipRoomY = roomToEdge(tipY, height);
+            if (tipRoomX >= 0 && tipRoomY >= 0) {
+                break;
             }
-            if (adjacent < 0) {
-                // The robot itself is past the wall: turn back in, away from it.
-                if (-adjacent > wallStick) {
-                    wallStick += -adjacent;
-                }
-                angle += Math.PI - orientation * (Math.abs(Math.acos(-adjacent / wallStick)) - 5e-4);
+            double normal; // compass heading that points straight at the wall
+            double gap;    // how far the start point is from that wall
+            if (tipRoomY < 0 && tipRoomY < tipRoomX) {
+                normal = tipY < 18.0 ? Math.PI : 0.0;
+                gap = roomY;
+            } else if (tipRoomX < 0 && tipRoomX <= tipRoomY) {
+                normal = tipX < 18.0 ? 3.0 * Math.PI / 2.0 : Math.PI / 2.0;
+                gap = roomX;
             } else {
-                // Rotate off the wall's normal until the tip just touches the wall line.
-                angle += orientation * (Math.abs(Math.acos(adjacent / wallStick)) + 5e-4);
+                break;
             }
-            testX = startLocation.x + Math.sin(angle) * wallStick;
-            testY = startLocation.y + Math.cos(angle) * wallStick;
-            testDistanceX = Math.min(testX - 18.0, width - testX - 18.0);
-            testDistanceY = Math.min(testY - 18.0, height - testY - 18.0);
+            if (gap < 0 && -gap > reach) {
+                reach += -gap; // already past the wall: lengthen the stick so it can turn back in
+            }
+            heading = normal + turnOffWall(gap, reach, orientation);
         }
-        return angle;
+        return heading;
+    }
+
+    /** Room between {@code pos} and the nearer legal-centre edge of an axis {@code extent} long. */
+    private static double roomToEdge(double pos, double extent) {
+        return Math.min(pos - 18.0, extent - pos - 18.0);
+    }
+
+    /**
+     * The turn, from a wall's normal, that leaves a stick of length {@code reach} just touching the wall
+     * line when the start point is {@code gap} from it (a negative gap means the start point is past
+     * the wall, so the stick turns back inward the other way round).
+     */
+    private static double turnOffWall(double gap, double reach, int orientation) {
+        double spread = Math.abs(Math.acos(Math.abs(gap) / reach));
+        return gap < 0
+            ? Math.PI - orientation * (spread - 5e-4)
+            : orientation * (spread + 5e-4);
     }
 }
