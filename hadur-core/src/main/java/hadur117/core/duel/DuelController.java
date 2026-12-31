@@ -2651,6 +2651,7 @@ public final class DuelController {
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
+        pathMover.setShape(c.on(Knob.MOV_SHAPE, false));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));

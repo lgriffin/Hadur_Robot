@@ -63,6 +63,7 @@ class PathMoverTest {
         PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
         mover.setSeed(seed);
         mover.setSpots(spots);
+        mover.setShape(!spots);
         List<String> out = new ArrayList<>();
         RobotState at = PlanPublishTest.at(ME, 31);
         for (int t = 0; t < n; t++) {

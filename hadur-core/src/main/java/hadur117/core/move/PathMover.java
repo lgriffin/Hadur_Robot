@@ -86,6 +86,8 @@ public final class PathMover {
     }
 
     private static final double FULL = 8.0;
+    /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
+    private static final double LONG_LOOK_RATE = 0.03;
     /** The price every path stands on, so that the place factor ranks paths the waves do not tell apart. */
     private static final double FLOOR = PlanFactor.FLOOR;
     /** The discount on the third wave's rough price. */
@@ -112,6 +114,10 @@ public final class PathMover {
     private double wantedDistance = 650.0;
     private double wallStick = 160.0;
     private boolean spots = true;
+    /** ORBIT-1: the orbit shape the headings come from, or null for the plain stick. */
+    private OrbitShape shape;
+    /** ORBIT-2: whether the shape looks far ahead for walls this tick: only while the enemy rarely hits us. */
+    private boolean longLook;
     private long seed = 0x9E3779B97F4A7C15L;
 
     private MoveController ctrl;
@@ -207,6 +213,7 @@ public final class PathMover {
         now = me;
         priced = 0;
         foresee(enemy);
+        longLook = moveCtrl.normalizedEnemyHitRate() < LONG_LOOK_RATE;
         factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
         List<Wave> waves = moveCtrl.wavesInAir(me);
         waves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
@@ -380,7 +387,18 @@ public final class PathMover {
 
     /** The heading of an orbit on {@code side} round where the enemy will be: square to it, leaning away inside the wanted distance, off the walls. */
     double heading(RobotState at, int side) {
+        if (shape != null) return shape.heading(at, side, enemyAt(at.time), lean, longLook);
         return orbitHeading(field, at.location, enemyAt(at.time), side, lean, wantedDistance, wallStick);
+    }
+
+    /**
+     * ORBIT-1: takes the legs' headings from the orbit shape, with its own wall rules, in place of the
+     * plain stick.
+     *
+     * @param on whether the shape is used
+     */
+    public void setShape(boolean on) {
+        shape = on ? new OrbitShape(field) : null;
     }
 
     /**
