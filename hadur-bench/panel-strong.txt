@@ -9,7 +9,6 @@ frst.Incognito 1.1 | strong | frst.Incognito_1.1.jar
 abc.Shadow 3.83c | strong | abc.Shadow_3.83c.jar
 hope.mad.HadMatter .varBullSF | strong | hope.mad.HadMatter_.varBullSF.jar
 paulk.PaulV3 1.7 | strong-unresolved | paulk.PaulV3_1.7.jar
-bvh.mini.Mjolnir 0.3 | strong-unresolved | bvh.mini.Mjolnir_0.3.jar
 damij.mega.Boque aaah | strong-unresolved | damij.mega.Boque_aaah.jar
 non.mega.NoName 0.0 | strong-unresolved | non.mega.NoName_0.0.jar
 bvh.fry.Freya 0.82 | strong-unresolved | bvh.fry.Freya_0.82.jar
