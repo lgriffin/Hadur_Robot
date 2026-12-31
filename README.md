@@ -189,7 +189,7 @@ tokens in the core (1v1, melee and team) and the robot, 308,279 in all.
 |---|---|---|
 | Diamond 1.8.22 (Voidious, zlib) | 2.0% | the `TripHammer` port in full, plus matching code in 22 other files |
 | `KdTree` (Rednaxela, zlib, as shipped in Diamond) | 1.2% | the whole adapted file |
-| Umbra 0.5 (Claude, Anthropic; zlib), its shield module | 0.6% | the whole adapted crossing shield file |
+| Umbra 0.5 (by Claude, Anthropic; zlib), shield module | 0.6% | the whole adapted `CrossShield` file, used on one robot |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
 | **Our own work** | **about 96%** | what is left |
@@ -225,9 +225,14 @@ nearest-neighbour views and feature spaces that the guns and the surf read throu
 out of the matching count, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
-**Umbra 0.5.** The aim picker and shot planner of our crossing shield (`CrossShield`) are adapted, with changes, from the
-shield module of Umbra 0.5 (`claude.Umbra`, by Claude (Anthropic)), released under the zlib licence; its notice is kept in
-the file and the file says it is altered.
+**Umbra 0.5.** One file is adapted from it: `CrossShield`, a second way to aim and plan a shield shot, switched on for a
+single robot (`shd.crossv`, MagicD3 0.41). Its aim picker (learning the enemy's recent bullet errors, predicting, and
+picking the tightest cluster) and its shot planner (the plan, which side to step, and the gun-cool count) follow the
+shield of Umbra 0.5 (`claude.Umbra`, by Claude (Anthropic), zlib licence): about a quarter of the file's tokens sit in
+runs of 15 or more identical tokens, and more than half match once names are blanked. Its notice is kept in the file
+and the file says it is altered. Our own crossing shield (`CrossAim` and `CrossShot`, `shd.cross`, 56 robots) was
+written from a description of how such a shield behaves and is inspired by it: it shares the idea and some numbers,
+but no run of 15 identical tokens.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
@@ -259,11 +264,12 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Shot dodge planner | steps out of a simple aimed shot | ours | named (20 robots) |
 | Ghost drive | wall-bump drive | ours | named (1 robot) |
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
-| Crossing shield | second aim and shot planner for the shield | ours, adapted from Umbra 0.5's zlib-licensed shield module, notice kept | named (56 robots) |
+| Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours, inspired by Umbra 0.5's shield; no run of 15 identical tokens | named (56 robots) |
+| Second crossing shield | a second aim picker and shot planner for that shield | adapted from Umbra 0.5's zlib-licensed shield module (about six methods), notice kept | named (1 robot) |
 
-That is 8 guns and 11 movements, 19 in all. 11 are ours alone, 4 are ours with Diamond code in the classes they
+That is 8 guns and 12 movements, 20 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
-and 2 are not ours as written: TripHammer is a port and the crossing shield an adaptation, both credited with their
+and 2 are not ours as written: TripHammer is a port and the second crossing shield an adaptation, both credited with their
 notices kept. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
 Limits. The percentages are shares of tokens, not lines or files. Of the 1,213 robots in the 1v1 rumble, the source of 599 was
