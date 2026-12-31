@@ -33,7 +33,7 @@ class PcDodgePlanTest {
         assertTrue(queue.indexOf("test -f opponents/kc.mega.BeepBoop_2.0.jar") < queue.indexOf("python3 tools/crowd_bank.py reference") && Files.exists(Path.of("tools/bank_in_jar.py")), "the source jar is checked before the bank is made");
         assertTrue(queue.contains("echo \"${BBSHA}  opponents/kc.mega.BeepBoop_2.0.jar\" | sha256sum -c -") && queue.indexOf("sha256sum -c -") < queue.indexOf("python3 tools/crowd_bank.py reference"), "BeepBoop's jar is pinned by checksum before the bank is made");
         assertTrue(queue.contains("--set panel-dodge.txt --seeds 4 --seed-base 5230000 --arms plans/pc-dodge-s1.arms --out ${W}-screen"), "stage 1 on 4 seeds");
-        assertTrue(queue.contains("select | python3 tools/fault_check.py ${W}-screen && python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-dodge.txt --arms pd,pg --control c --copy aa --seeds 4 --min-bar 1.5 --sd-mult 1.0 --min-wins 3 --max 16"), "a fault stops the pick; pc-span-aim's pick rule");
+        assertTrue(queue.contains("select | python3 tools/fault_check.py ${W}-screen && python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-dodge.txt --arms pd,pg --control c --copy aa --seeds 4 --min-bar 1.5 --sd-mult 0.75 --min-wins 3 --max 24 --rank-spread"), "a fault stops the pick; pc-span-aim's pick rule");
         assertTrue(queue.contains("--set ${W}/stage2-pd.txt --seeds 24 --seed-base 5231000 --arms plans/pc-dodge-pd.arms --out ${W}-scan-pd") && queue.contains("--set ${W}/stage2-pg.txt --seeds 24 --seed-base 5231000 --arms plans/pc-dodge-pg.arms --out ${W}-scan-pg"), "stage 2 on 24 fresh seeds for each arm");
         assertTrue(queue.contains("read | for t in pd pg; do (test ! -d ${W}-scan-$t/battles || python3 tools/fault_check.py ${W}-scan-$t) || exit 1; done && "), "a fault stops the read");
         assertTrue(queue.contains("multiarm.py ${W}-screen/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-dodge-field.md"), "the pooled field read");
@@ -45,7 +45,7 @@ class PcDodgePlanTest {
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms pg\n", -1).length - 1, "a skip stop on the span arm in stage 2");
         assertEquals(1, queue.split("  stop: skips 60 over 100 arms pd pg", -1).length - 1, "a skip stop on both new-mover arms in stage 1");
         assertTrue(queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin") && queue.contains("Fault rule:"));
-        assertTrue(queue.contains("What the bar does:") && queue.contains("about 13 of the 122"), "the chance count is stated");
+        assertTrue(queue.contains("What the bar does:") && queue.contains("17 to 25 of the 122"), "the chance count is stated");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         List<String> panel = Files.readAllLines(Path.of("panel-dodge.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(122, panel.size(), "129 of pc-removal-sweep less the seven banked by PR 3286");
