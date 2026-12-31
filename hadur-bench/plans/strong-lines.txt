@@ -10,3 +10,11 @@ mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 abc.Shadow
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 hope.mad.HadMatter .varBullSF
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1 fnh.mega.DumDum 1.9
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,mov.crowd-copy=4 darkcanuck.Gaff 1.50
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 jk.mega.DrussGT 3.1.20
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 dsekercioglu.mega.Raven 3.56j8
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 paulk.PaulV3 1.7
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 bvh.mini.Mjolnir 0.3
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1,gun.span=3 damij.mega.Boque aaah
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 ags.rougedc.RougeDC willow
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 non.mega.NoName 0.0
+mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 bvh.fry.Freya 0.82

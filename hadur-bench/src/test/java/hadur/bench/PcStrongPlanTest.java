@@ -28,7 +28,7 @@ class PcStrongPlanTest {
         String arms = "\n" + Files.readString(Path.of("plans/pc-strong.arms"));
         for (String a : List.of("c", "aa", "sl")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3st.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
-        assertTrue(queue.contains("CONFIG=plans/strong-lines.txt CONFIG_SUFFIX=st bash ./build-ablation.sh cfglist > ${W}/build-sl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-sl.log && test -f bisect/hadur117.Hadur_${V}st.jar"), "prep builds the line jar and stops on a key the code does not know");
+        assertTrue(queue.contains("CONFIG=plans/strong-lines.txt CONFIG_SUFFIX=s COPY_LIST=plans/strong-copies.txt COPY_SUFFIX=t bash ./build-ablation.sh cfglist,copylist > ${W}/build-sl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-sl.log && test -f bisect/hadur117.Hadur_${V}st.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("grep -q \"MOV_BANK\"") && queue.contains("test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java"), "prep stops if the mover or the table is not in the committed code");
         assertTrue(queue.contains("--set panel-strong.txt --seeds 24 --seed-base 5300000 --arms plans/pc-strong.arms --out ${W}-scan"), "24 fresh seeds");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");
@@ -37,7 +37,7 @@ class PcStrongPlanTest {
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-strong.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "scan", "gaff", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
-        assertEquals(1, queue.split("  stop: skips 60 over 24 arms sl\n", -1).length - 1, "a skip stop on the line arm alone");
+        assertEquals(2, queue.split("  stop: skips 60 over 24 arms sl\n", -1).length - 1, "a skip stop on the line arm alone, in each step");
         assertTrue(!queue.contains("mov.crowd-cap="), "no crowd cap");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-strong-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
@@ -77,8 +77,8 @@ class PcStrongPlanTest {
             List<String> o = rows(other).stream().map(r -> r.split("\\|")[0].trim()).toList();
             for (String l : panel) {
                 String name = l.split("\\|")[0].trim();
-                boolean known = (other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2"))
-                        || (other.equals("panel-dodge.txt") && List.of("EFD.AdvancedEFD 0.4.5a", "abc.Shadow 3.83c", "hope.mad.HadMatter .varBullSF", "darkcanuck.Gaff 1.50").contains(name));
+                // pc-dodge (BENCH-661) has read; its robots may come here with another line. pc-dodge-wide is still to read.
+                boolean known = other.equals("panel-dodge.txt") || (other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2"));
                 assertTrue(known || !o.contains(name), l + " is already on " + other);
             }
         }
