@@ -2090,7 +2090,6 @@ final class ShieldTableData {
             "mov.stop-go=2,mov.stop-go-adapt=1 barontrozo.BaronTrozo 1.7.6", // +25.1
             "mov.stop-go=1,mov.stop-go-adapt=1 ary.Crisis 1.0", // +6.2
             "mov.dist=560 gf.Centaur.Centaur 0.6.7", // +2.0
-            "shd.crossv=1 oog.micro.MagicD3 0.41", // +7.2
             // pc-locks round 61 (BENCH-351, PR #1310): 48 fresh PC seeds at the live turn time; cloud lock held first
             "shd.stay=2000 spinnercat.CopyKat 1.2.3", // +2.7
             "shd.stay=2000 ers.micro.speusippus.Speusippus 0.3", // +1.8
@@ -2326,6 +2325,7 @@ final class ShieldTableData {
             "mov.gear=4,mov.visit=0.5 jk.precise.Wintermute 0.8", // +5.09
             "mov.gear=4,mov.visit=0.5 ags.Midboss 1q.fast", // +4.54
             "mov.gear=4,mov.visit=0.5 kc.serpent.WaveSerpent 2.11", // +3.59
+            // Credit: `gun.span=1` and `mov.bank=1` on the lines below switch on the settings Kevin Clark fitted for BeepBoop 2.0, used with credit.
             // the lines below and pc-pair's and FoilistMC's were won with gun.span=1; all but Knight's now set gun.span=3, our own bank, level with it on 20 cloud seeds (ledger C6). Knight lost 5.7 points on it
             // pc-span-aim (BENCH-657, results PR #3298): three robots that held v master and v its A/A copy, 24 PC seeds at the live turn time, 95% low end above zero on both
             "gun.span=1 rsalesc.mega.Knight 0.6.28", // +3.36

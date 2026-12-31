@@ -103,7 +103,6 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Shield mode | `shd.step` | 0.02 to 0.5 | step aside before a shield shot, px (0.1) | `shield-step:` |
 | Shield mode | `shd.bail-hits` | 1 to 5, whole | unpredicted hits that end the round (2) | `shield-bail:` |
 | Shield mode | `shd.cross` | 0 or 1 | SHIELD-42's crossing shield for a shield-listed opponent: the tightest head-on guess, the cheapest truly crossing shot, round exits (off) | none |
-| Shield mode | `shd.crossv` | 0 or 1 | SHIELD-43's second build of the crossing shield for a shield-listed opponent, where `shd.cross` is not set (off) | none |
 | Shield mode | `shd.aim-bail` | 1 to 5, whole | SHIELD-45: off-aim hits among a round's first 8 enemy bullets that hand the round to the duel, whose later hits then skip the battle exit (off) | none |
 | Shield mode | `shd.skip-fire` | 0 or 1 | SHIELD-48: across skipped turns, date a shot by the enemy's gun heat, draw its base spots between the scans either side, and plan a shield shot again when its fire tick was skipped (off) | none |
 | Shield mode | `shd.late-dodge` | 1 to 120, whole | SHIELD-49: after an enemy shot fired two or more ticks after its gun was cool, step this many px sideways, stopped again before its next shot (off) | none |
