@@ -14,7 +14,8 @@
 # Pair caveat: Knight's and HadMatter's cloud locks ran on master 43edcc4c6, before their pair lines were banked (d2da5486737), so those controls had no pair. The card's master carries the pair, and its sl arm merges the mover over it (HadMatter's card line carries gun.span=0 so it plays the ordinary gun it was locked with, over the pair's gun.span=1), so the card is the first read of these lines against the pair. Expect less than the cloud reads; pc-dodge and pc-pair compared across cards put the mover about 2.7 behind the pair on Knight.
 # Third step (solo): fnh.mega.DumDum 2.0 (panel-strong-solo.txt, the live version since 31 Dec) plays c, aa and sl alone, after the rest, so it cannot touch the first two steps; the line is keyed to the robot's name and was read on 1.9. DumDum 1.9: fnh.mega.DumDum 1.9 played the path mover with gun.span=3 over its shipped pow.cap=0.5 (the line is laid over that entry, which reaches 1.9 by name). Cloud, current master, 12 fresh seeds, one battle at a time, pinned: +12.06 share (low +7.95) and +6.9 rounds of 35, skipped turns 4.9 a battle v 3.6 (master) and 2.9 (copy), so the line adds a few; the skip read and the host check (opponent skips per 1,000) judge it on the PC as for every robot.
 # Ogi: cz.libors.Ogi v1 plays the robot groups' line (the path mover, mov.bank=1, gun.span=3, mov.crowd-copy=4) with pow.cap=1.4. Cloud, 12 fresh seeds from 5872011, pinned, 512 MB: 58.4 v master 52.2, +6.11 (+2.36..+9.87); v the copy +6.05 (+1.48..+10.62); v the groups' line +5.85 (+1.73..+9.97); rounds won 21.8 of 35 v 16.2 to 16.9; skips 16 a battle v 15 for the groups' line (ledger row in PR 3382). On master Ogi has no line of its own and sits in an on group, so c and aa play the groups' line; sl takes it out of the group with its own line.
-# Not on this card: DrussGT 3.1.20 and DumDum 1.7 (not on LiteRumble; lines match every version by name, so a line may not be banked on an older version's result: it would play on DrussGT 4.0.2 and DumDum 1.9). 
+# DrussGT 4.0.2 is on this card, in the third step with DumDum 2.0: the path mover with the orbit shape out to 560 px, the predicted next-shot wave and the fitted table (mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1), the robot's own shipped line (gun.peak-k=5, gun.cover=3 with gun.cover-keep=0.5, pow.cap=0.1) and its ordinary gun: no gun.span, which no master line or group brings to DrussGT (it costs about 11 share on 3.1.20). Cloud, 12 fresh seeds 5820001-12, 36 battles, one at a time, pinned, 0 faults, reference table: share 33.4 v 23.9 (shipped line) and 25.6 (copy), +9.5 (+7.4..+11.5) and +7.8 (+5.2..+10.1), rounds won of 35 11.2 v 6.4 and 8.0, enemy hits per 100 9.45 v 10.81 and 10.72, skipped turns 40 a battle v 14 and 13 (one battle at 102): the skip stop of 60 over the last 24 line battles is close, and the host check reads the opponent's skips. Not on this card: DrussGT 3.1.20 and DumDum 1.7 (not on LiteRumble; lines match every version by name, so a line may not be banked on an older version's result).
+# PokerFace 1.9.1 is on this card in the first step: the path mover with the fitted table, the orbit shape out to 560 px and the predicted next-shot wave, with pow.value=1 over its shipped line, and no span gun (mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,pow.value=1). Cloud, 12 fresh seeds, held: +13.4 v master and +9.5 v the copy (ledger PR 3398).
 # Mjolnir, a pc-dodge stage-1 lead, is on pc-charge (BENCH-666) with its own line and is left off here.
 # Only robots on the LiteRumble participants list are on the card: a line is keyed to the robot's name and reaches whatever version is live, so a line read on an old version would really bank the live one.
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot, and tools/verdict.py turns a HOLD the host check rejected into NOT COUNTED before the results PR.
@@ -24,7 +25,7 @@
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
 # turns a battle over the last 24 on the line arm (the skip stop counts the line arm alone) or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
-# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms) and the panel 72 a robot (1,080 with these fifteen), 96 in the second step and 72 in the third; 1,496 battles at 1,000 to 1,500 an hour is about 1.0 to 1.4 hours, plus prep; Incognito's 0.1-cap battles run about 2.5 minutes each, so allow about 1 to 1.3 hours in all; about 5 minutes a robot added.
+# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms) and the panel 72 a robot (1,152 with these sixteen), 96 in the second step and 144 in the third (DumDum 2.0 and DrussGT 4.0.2); 1,640 battles at 1,000 to 1,500 an hour is about 1.0 to 1.4 hours, plus prep; Incognito's 0.1-cap battles run about 2.5 minutes each, so allow about 1 to 1.3 hours in all, plus about 12 to 18 hours for the DrussGT 4.0.2 battles at 10 to 15 minutes each one at a time (the third step runs after the rest); about 5 minutes a robot added.
 #
 # Steps for the PC session (needs this card on master):
 #   git checkout master; git pull
@@ -50,7 +51,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-strong.txt --seeds 24 --seed-base 5300000 --arms plans/pc-strong.arms --out ${W}-scan --label pc-strong --shuffle-jobs
   after: livematch
-  watch: field=15
+  watch: field=16
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 24 arms sl
@@ -66,7 +67,7 @@ gaff | ./bench-top20.sh ${C} ${P} --set panel-strong-gaff.txt --seeds 24 --seed-
 
 solo | ./bench-top20.sh ${C} ${P} --set panel-strong-solo.txt --seeds 24 --seed-base 5302000 --arms plans/pc-strong.arms --out ${W}-solo --label pc-strong-solo --shuffle-jobs
   after: gaff
-  watch: field=1
+  watch: field=2
   stop: fails 30
   stop: dead 8
   stop: stall 30m
