@@ -176,6 +176,8 @@ public class Wave implements Cloneable {
      * virtual.
      */
     public boolean firingWave;
+    /** RAM-41: a shot supposed at the end of a path not yet driven; only the bullet-taught members speak on it. */
+    public boolean supposed;
     /** NG-2: the gun heading a real shot left at, radians; NaN on a virtual wave. */
     public double firedHeading = Double.NaN;
     /**
