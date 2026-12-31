@@ -308,7 +308,15 @@ public class SurfMover {
     /** CROWD-12: 0 off; 1 adds spot legs with an arrival drawn once a wave; 2 with the arrival always a stop; 3 with arrival and place drawn afresh every tick. */
     private int spot;
     /** CROWD-12: the draw of a spot leg's arrival. */
-    private java.util.Random spotRandom = new java.util.Random(0x5107L);
+    private long spotSeed = 0x5107L;
+
+    /** CROWD-12: the next draw of a fixed sequence (the core holds no random source), at least 0 and below {@code bound}. */
+    private int spotDraw(int bound) {
+        spotSeed ^= spotSeed << 13;
+        spotSeed ^= spotSeed >>> 7;
+        spotSeed ^= spotSeed << 17;
+        return (int) ((spotSeed >>> 11) % bound);
+    }
     /** CROWD-12: the spot leg being rated by {@link #checkDanger} on the first wave, or null. */
     private SpotLeg spotRating;
     /** CROWD-12: the spot leg driven last tick, re-offered while its wave is surfed; null when an option was driven. */
@@ -325,11 +333,6 @@ public class SurfMover {
      */
     public void setSpot(int mode) {
         this.spot = mode;
-    }
-
-    /** CROWD-12, a seam for tests: the source of the arrival draw. */
-    void spotRandom(java.util.Random random) {
-        this.spotRandom = random;
     }
 
     /** CROWD-12, a seam for tests: the spot leg the next {@link #checkDanger} call rates on the first wave. */
@@ -978,7 +981,7 @@ public class SurfMover {
             stopDestination = null;
             spotKept = null;
             if (spot > 0) {
-                for (int i = 0; i < spotStops.length; i++) spotStops[i] = spot == 2 || spotRandom.nextBoolean();
+                for (int i = 0; i < spotStops.length; i++) spotStops[i] = spot == 2 || spotDraw(2) == 0;
             }
         }
 
@@ -1192,9 +1195,9 @@ public class SurfMover {
         if (spot == 3) {
             // A fresh draw every tick, of the arrival and, half the time, of the place: over a wave's flight
             // many legs are tried, and the one driven is kept and rated again, so the best so far stays.
-            stop = spotRandom.nextBoolean();
-            if (count > 2 && spotRandom.nextBoolean()) {
-                best = 1 + spotRandom.nextInt(count - 2);
+            stop = spotDraw(2) == 0;
+            if (count > 2 && spotDraw(2) == 0) {
+                best = 1 + spotDraw(count - 2);
                 bestTime = myState.time + best;
             }
         }
