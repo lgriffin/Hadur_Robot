@@ -1,0 +1,59 @@
+# pc-dodge-wide (BENCH-663): our own whole mover (the path mover, mov.engine=2, with the orbit shape, mov.shape=1, held out to FAR px, mov.shape-far, and the predicted next-shot wave, mov.heat-wave=4) with our span gun (gun.span=3) on the reference bank, as one arm on 151 ordinary robots that lost their lines with the removed code and that the new mover has not played. pc-dodge (BENCH-661) asks which of the 121 clear losers hold a line; this card asks whether the same line pays across the rest, where no single robot is expected to show.
+# Arms: c master 3.27.3, aa its A/A copy, pw = master with the line LINE (set below, one place) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over a robot's shipped line) and the reference bank built in. No crowd cap.
+# The reference bank is not in the repository. prep makes it on the PC from the source BeepBoop 2.0 publishes inside its own jar, opponents/kc.mega.BeepBoop_2.0.jar (tools/crowd_bank.py reference), into ${W}/bank.txt, and build-ablation.sh bank swaps it into the build's temporary worktree. Commit nothing from ${W}/. The arm holds numbers that are not ours: a gain is the bar for our own fitted bank, and a line is banked only with the bank's source credited.
+# Panel: panel-dodge-wide.txt, 151 robots. Of the robots that lost their lines, those outside the 129 of pc-removal-sweep (BENCH-650) and outside every mover, aim and bank test so far made a pool of 199; two random sets of 24 were drawn from it on 31 Dec for an early read, and this panel is the 151 left. The list was fixed before any of them met the arm.
+# One stage: c, aa and pw on the 151 robots, 8 seeds from 5240000 (3,624 battles). No pick step and no second stage.
+# The reading, fixed before the run:
+#   1. The finding is one number: the mean, over the 151 robots, of pw's share less the average of c and aa on that robot (data/tools/multiarm.py, "vs ref"), with its 95% interval over robots. The line pays across the panel when the low end is above zero and the copy sits inside its band (--require-aa). With no pooled read (copy outside its band) there is no finding.
+#   2. The list of robots that clearly lose: tools/hold_read.py --losers marks LOSE where pw's 95% high end on the 8 paired seeds is below zero against c and against aa. About 2 of 151 robots land there by chance with no true loss, so a robot on the list is kept off any wide line or replayed, and a short list is no finding against the arm.
+#   3. HOLD rows of the same table (both low ends above zero, skips under 60) are leads for a later card; at 8 seeds this card banks no robot's line by itself.
+#   Size: the early read on the two random sets gave share +1.06 and +0.71 on 2 seeds each. At 8 seeds on 151 robots the interval is about +-0.35 points (robot-to-robot spread of the gain taken as 2.2 points, above the 1.4 the random sets showed), so a true +0.7 clears zero about 97 times in 100.
+# Credit: a wide line is banked only by a later decision on this read; the card itself changes no line.
+# Bank rule of prep: prep stops, and no battle is played, if BeepBoop's jar is not fetched or its sha256 is not BBSHA (the jar the bank is made from), if tools/crowd_bank.py cannot make the bank from it, if a key of LINE is not in the committed code (build-ablation.sh cfglist drops the line), or if the built jar does not carry every line of the bank (tools/bank_in_jar.py).
+# Fault rule: the read stops if any battle logged a fault (tools/fault_check.py): a bank that does not load leaves the robot on its ordinary surf, and that battle is no test of the arm.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7 and C13): on 14 unseen learners the mover took 0.28 hits a hundred off and gave +1.45 share against the average of control and copy, 12 of 14 better, and on two random sets of ordinary robots the arm led by 0.7 to 1.1 share on 2 seeds. Odds are fair for a pooled gain of half a point to a point, low for more.
+# Skip read: the bench step halts at 60 skipped turns a battle on the pw arm; the read prints each arm's skipped turns a battle on each robot beside the limit (PASS or OVER). The mover prices every path on the crowd each tick (5 to 8 skipped turns a battle v 2 to 4), so this read matters.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 7 of its 8 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped
+# turns a battle on the pw arm or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
+# Time: live-match check 1,217 battles, the panel 3,624; 4,841 battles; at 1,000 to 1,500 an hour that is 3.2 to 4.8 hours, plus about 4% for the slower new-mover arm, so about 3.4 to 5.0, under 6.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-dodge-wide --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-dodge-wide
+set FAR = 560
+set LINE = mov.engine=2,gun.span=3,mov.heat-wave=4,mov.shape=1,mov.shape-far=${FAR}
+set BBSHA = 1d70c6aca1bc8021f1878c99d3d75537347dd2e35b120ae7effa9f5dba84e21b
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "GUN_SPAN" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_SHAPE_FAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java && test -f tools/fault_check.py && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && echo "${BBSHA}  opponents/kc.mega.BeepBoop_2.0.jar" | sha256sum -c - && ./fetch-opponents.sh --set panel-dodge-wide.txt && python3 tools/crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out ${W}/bank.txt && python3 tools/sweep_cfg.py panel-dodge-wide.txt "${LINE}" ${W}/cfg-pw.txt && CONFIG=${W}/cfg-pw.txt CONFIG_SUFFIX=p CROWD_BANK=${W}/bank.txt BANK_SUFFIX=w bash ./build-ablation.sh cfglist,bank > ${W}/build-pw.log 2>&1 && ! grep -q "would be dropped" ${W}/build-pw.log && test -f bisect/hadur117.Hadur_${V}pw.jar && python3 tools/bank_in_jar.py bisect/hadur117.Hadur_${V}pw.jar ${W}/bank.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24440 --arms plans/livematch.arms --out ${W}-livematch --label pc-dodge-wide-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-dodge-wide-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+panel | ./bench-top20.sh ${C} ${P} --set panel-dodge-wide.txt --seeds 8 --seed-base 5240000 --arms plans/pc-dodge-wide.arms --out ${W}-panel --label pc-dodge-wide-panel --shuffle-jobs
+  after: livematch
+  watch: field=151
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms pw
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-panel && N=$(grep -c -v -e '^#' -e '^$' panel-dodge-wide.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 7) exit 1}; exit !(o && p && c == want)}' ${W}-panel/arms.tsv && gzip -c ${W}-panel/arms.tsv > ${OUT}/pc-dodge-wide-arms.tsv.gz && gzip -c ${W}-panel/rounds.tsv > ${OUT}/pc-dodge-wide-rounds.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-panel/arms.tsv | sort > ${OUT}/pc-dodge-wide-skips.txt && python3 tools/hold_read.py ${W}-panel/arms.tsv --arm pw --control c --copy aa --max-skips 60 --losers --out ${OUT}/pc-dodge-wide-hold.md && (python3 tools/host_level.py ${W}-panel --control c --out ${OUT}/pc-dodge-wide-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-dodge-wide-hold.md ${OUT}/pc-dodge-wide-host.md && python3 tools/per_robot.py ${W}-panel/arms.tsv --arms pw --out ${OUT}/pc-dodge-wide-per-robot.md --out-tsv ${OUT}/pc-dodge-wide-per-robot.tsv && (python3 ../data/tools/multiarm.py ${W}-panel/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-dodge-wide-field.md || echo "field read: the copy is outside its band, no pooled read")
+  after: panel
+
+results | bash tools/open_results_pr.sh claude/pc-dodge-wide-results "Our own mover with the span gun and the reference bank on 151 ordinary robots that lost their lines: the pooled share gain v the average of master and its A/A copy, and the robots that clearly lose" ${OUT}/pc-dodge-wide-livematch.md ${OUT}/pc-dodge-wide-hold.md ${OUT}/pc-dodge-wide-per-robot.md ${OUT}/pc-dodge-wide-per-robot.tsv ${OUT}/pc-dodge-wide-skips.txt ${OUT}/pc-dodge-wide-host.md ${OUT}/pc-dodge-wide-arms.tsv.gz ${OUT}/pc-dodge-wide-rounds.tsv.gz $(ls ${OUT}/pc-dodge-wide-field.md 2>/dev/null)
+  after: read
