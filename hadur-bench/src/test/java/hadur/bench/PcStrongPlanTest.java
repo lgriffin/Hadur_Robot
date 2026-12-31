@@ -50,7 +50,13 @@ class PcStrongPlanTest {
             String name = l.substring(0, l.indexOf(" | "));
             assertTrue(lines.stream().anyMatch(x -> x.endsWith(" " + name)), "line for " + name);
         }
-        for (String x : lines) assertTrue(x.startsWith("mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 ") || x.startsWith("mov.engine=1,mov.bank=1 "), "every line carries the crowd and the fitted table: " + x);
+        for (String x : lines) {
+            List<String> keys = List.of(x.substring(0, x.indexOf(' ')).split(","));
+            boolean mover = keys.containsAll(List.of("mov.engine=2", "mov.heat-wave=4", "mov.shape=1", "mov.shape-far=560"));
+            boolean crowd = keys.contains("mov.engine=1");
+            assertTrue(keys.contains("mov.bank=1") && (mover || crowd), "every line carries the fitted table and the path mover or the crowd: " + x);
+            assertTrue(keys.stream().noneMatch(k -> k.startsWith("mov.crowd-cap=")), "no crowd cap: " + x);
+        }
         for (String other : List.of("panel-dodge.txt", "panel-dodge-wide.txt")) {
             if (!Files.exists(Path.of(other))) continue;
             List<String> o = rows(other).stream().map(r -> r.split("\\|")[0].trim()).toList();
