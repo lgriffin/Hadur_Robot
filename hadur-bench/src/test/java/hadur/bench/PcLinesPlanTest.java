@@ -97,6 +97,9 @@ class PcLinesPlanTest {
         later.addAll(names("plans/move58-shipped.txt")); // MOVE-58 pm-megas lines likewise
         later.add("demetrix.ForceMajeure 0.75"); // pc-new-form-screen (PR #3026) shipped shd.cross=1
         later.add("ags.Midboss 1q.fast"); // pc-counter-moves (PR #3284) shipped mov.gear=4,mov.visit=0.5
+        later.add("davidalves.PhoenixOS 1.1"); // pc-pair (PR #3318) shipped mov.engine=1,mov.bank=1,gun.span=1
+        later.add("dft.Cardigan 1.09"); // likewise
+        later.add("kc.micro.Needle 0.101"); // likewise
         later.addAll(names("plans/gunpass-shipped.txt")); // GUN-43 gun.pass lines (pc-gun-pass, PR 2090) likewise
         for (String n : panel) {
             assertTrue(!broken.contains(n), n + " loads on 1.11.2");

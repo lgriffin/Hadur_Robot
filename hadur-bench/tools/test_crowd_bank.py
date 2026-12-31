@@ -147,7 +147,7 @@ class CrowdBankTest(unittest.TestCase):
         out = os.path.join(d, "bank-kr.txt")
         self.assertEqual(0, crowd_bank.main(["reference", "--jar", jar, "--out", out]))
         text = crowd_bank.read_text(out).split("\n")
-        self.assertTrue(text[0].startswith("# bench only"), "the file says it is not ours to ship")
+        self.assertTrue(text[0].startswith("# the numbers are Kevin Clark"), "the file carries the credit")
         self.assertTrue(text[1].startswith("crowd settings bins=99 "))
         ours = os.path.join(d, "CrowdBank.java")
         with open(ours, "w", encoding="utf-8") as f:
