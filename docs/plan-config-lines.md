@@ -164,6 +164,7 @@ config: pow.cap=1.1,mov.dist=450,gun.trip=1 abc.Shadow 3.84
 | Movement | `mov.engine` | 0 or 1 | 1 prices the surf on the danger crowd: one distribution a wave from simple aims, nearest-neighbour members taught by the enemy's bullets and flatteners taught by our crossings, weighed by how much of each lay on the bullets seen (CROWD-1 to CROWD-7; 0, off) | none |
 | Movement | `mov.crowd-cap` | 100 to 20000 | the most outcomes each nearest-neighbour member of the danger crowd keeps, and a pattern member eight times that many ticks (never under what it looks back); holds look-up cost down in long battles (CROWD-12; not set, the bank's own caps) | none |
 | Movement | `mov.bank` | 0 or 1 | 1 runs the danger crowd on its second bank, fitted numbers from BeepBoop 2.0 by Kevin Clark used with credit, in place of our own hand-set bank; applies wherever the danger crowd is on, mov.engine=1 or 2 (CROWD-26; 0, off) | none |
+| Movement | `mov.search` | 0 or 1 | the path mover's search parts as a sum (CROWD-32): 1 the orbit shape's wall rule looks a step on (ORBIT-4); 0 or unset, the mover as shipped | none |
 | Movement | `mov.plan-trace` | 0 or 1 | the plan surf prints a PLN record each tick it drives and an STP record (time, wave fire time, stop and best-plan raw prices) each tick the stop wins (bench read of the execution gap) | none |
 | Gun | `gun.trip` | 0 or 1 | TripHammer view aims (GUN-8) alone | `gun-stack:` (all three) |
 | Gun | `gun.free` | 0 or 1 | free gun (GUN-9) alone | `free-gun:` |

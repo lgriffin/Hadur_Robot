@@ -111,6 +111,101 @@ class OrbitShapeTest {
         assertTrue(slow * 50 <= counted, "stretches of 40 ticks at under half speed: " + slow + " of " + counted);
     }
 
+    @Test
+    @Tag("ORBIT-4")
+    @DisplayName("looking a step on, long runs along the walls brake at most half as often, and the body still meets no wall")
+    void earlyTurnKeepsSpeed() {
+        OrbitShape early = new OrbitShape(FIELD);
+        early.setEarly(true);
+        int[] now = brakes(SHAPE);
+        int[] soon = brakes(early);
+        assertEquals(0, soon[1], "ticks with our centre nearer a wall than the body allows");
+        assertTrue(soon[0] * 2 <= now[0], "ticks braking " + soon[0] + " v " + now[0]);
+    }
+
+    @Test
+    @Tag("ORBIT-4")
+    @DisplayName("from a corner, standing or at full speed, the look a step on brakes less and comes no nearer the walls")
+    void earlyTurnFromCorners() {
+        OrbitShape early = new OrbitShape(FIELD);
+        early.setEarly(true);
+        int[] now = corners(SHAPE);
+        int[] soon = corners(early);
+        assertTrue(soon[0] < now[0], "ticks braking " + soon[0] + " v " + now[0]);
+        assertTrue(soon[1] <= now[1], "ticks too near a wall " + soon[1] + " v " + now[1]);
+    }
+
+    @Test
+    @Tag("ORBIT-4")
+    @DisplayName("switched off again, every heading is the shape's own")
+    void earlyOffIsAsShipped() {
+        OrbitShape off = new OrbitShape(FIELD);
+        off.setEarly(true);
+        off.setEarly(false);
+        Random r = new Random(7);
+        for (int n = 0; n < 5000; n++) {
+            RobotState s = at(18 + r.nextDouble() * 764, 18 + r.nextDouble() * 564, r.nextDouble() * 2 * Math.PI,
+                r.nextDouble() * 16 - 8);
+            Point2D.Double enemy = place(r, s.location);
+            int direction = r.nextBoolean() ? 1 : -1;
+            boolean stick = r.nextBoolean();
+            assertEquals(SHAPE.heading(s, direction, enemy, 1.0, stick), off.heading(s, direction, enemy, 1.0, stick), 0.0);
+        }
+    }
+
+    /** Runs of 60 ticks from within 100 px of a corner: ticks braking, and ticks too near a wall. */
+    private static int[] corners(OrbitShape shape) {
+        Random r = new Random(9);
+        int braking = 0;
+        int late = 0;
+        for (int n = 0; n < 600; n++) {
+            double x0 = 20 + r.nextDouble() * 80;
+            double y0 = 20 + r.nextDouble() * 80;
+            RobotState s = at(r.nextBoolean() ? x0 : 800 - x0, r.nextBoolean() ? y0 : 600 - y0,
+                r.nextDouble() * 2 * Math.PI, (r.nextInt(3) - 1) * 8);
+            Point2D.Double enemy = place(r, s.location);
+            int direction = r.nextBoolean() ? 1 : -1;
+            for (int t = 0; t < 60; t++) {
+                RobotState q = PREDICTOR.nextLocation(s, 8, shape.heading(s, direction, enemy, 1.0, false), true);
+                double x = q.location.x;
+                double y = q.location.y;
+                if (Math.min(Math.min(x, y), Math.min(800 - x, 600 - y)) < 18.0) late++;
+                if (Math.abs(q.velocity) < Math.abs(s.velocity) - 1e-9) braking++;
+                s = q;
+            }
+        }
+        return new int[] {braking, late};
+    }
+
+    /** Runs at full speed round enemies 300 px off or more: ticks braking once under way, and ticks too near a wall. */
+    private static int[] brakes(OrbitShape shape) {
+        Random r = new Random(5);
+        int braking = 0;
+        int late = 0;
+        for (int n = 0; n < 500; n++) {
+            RobotState s = at(140 + r.nextDouble() * 520, 140 + r.nextDouble() * 320, r.nextDouble() * 2 * Math.PI, 0);
+            Point2D.Double enemy;
+            do {
+                enemy = place(r, s.location);
+            } while (enemy.distance(s.location) < 300);
+            int direction = r.nextBoolean() ? 1 : -1;
+            int since = 0;
+            for (int t = 0; t < 200; t++, since++) {
+                if (r.nextInt(30) == 0) {
+                    direction = -direction;
+                    since = 0;
+                }
+                RobotState q = PREDICTOR.nextLocation(s, 8, shape.heading(s, direction, enemy, 1.0, false), true);
+                double x = q.location.x;
+                double y = q.location.y;
+                if (Math.min(Math.min(x, y), Math.min(800 - x, 600 - y)) < 18.0) late++;
+                if (since > 8 && Math.abs(q.velocity) < Math.abs(s.velocity) - 1e-9) braking++;
+                s = q;
+            }
+        }
+        return new int[] {braking, late};
+    }
+
     private static Point2D.Double place(Random r, Point2D.Double from) {
         Point2D.Double p;
         do {
