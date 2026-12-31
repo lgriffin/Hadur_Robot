@@ -81,6 +81,12 @@ final class DangerCrowd {
         double[] wholeDist;
         List<double[]> wholeShadows;
         List<double[]> wholePossible;
+        /** The running sum behind {@link #window}: the guess factors it is cut at, the mass below each, and what it was made from. */
+        double[] cuts;
+        double[] below;
+        double[] cutsDist;
+        List<double[]> cutsShadows;
+        List<double[]> cutsPossible;
     }
 
     private final Settings settings;
@@ -89,6 +95,8 @@ final class DangerCrowd {
     private final double[] weight;
     private final boolean[] on;
     private final Map<Wave, Entry> cache = new IdentityHashMap<>();
+    /** A wave fired this many ticks before the one being asked for has passed any robot on the field. */
+    private static final long STALE_TICKS = 150;
     /** CROWD-6: what each of this round's waves was given when it was made. */
     private final Map<Wave, double[]> raws = new IdentityHashMap<>();
     /** CROWD-6: for a tagged wave, the wave made the tick before it. */
@@ -119,6 +127,13 @@ final class DangerCrowd {
     /** A crowd with the default settings. */
     DangerCrowd(List<CrowdMember> members) {
         this(new Settings(), members);
+    }
+
+    /** CROWD-28: a crowd with this one's settings and members and one member more; for a crowd that has seen nothing yet. */
+    DangerCrowd with(CrowdMember extra) {
+        List<CrowdMember> all = new ArrayList<>(members);
+        all.add(extra);
+        return new DangerCrowd(settings, all);
     }
 
     /** The crowd's bins. */
@@ -253,6 +268,17 @@ final class DangerCrowd {
         cache.remove(w);
     }
 
+    /** MOVE-11: the predicted shot's wave that only the bullet-taught members speak on, or null. */
+    private Wave hitOnly;
+
+    /** MOVE-11: gives {@code copy}, a shot predicted from {@code made}, what was kept for {@code made}; {@code next} when it leaves a tick later, so it reads {@code made} as the state seen; {@code hitTaughtOnly} leaves the members taught by our crossings out of its picture. */
+    void alias(Wave copy, Wave made, boolean next, boolean hitTaughtOnly) {
+        hitOnly = hitTaughtOnly ? copy : null;
+        double[] raw = raws.get(made);
+        if (raw == null) return;
+        tag(copy, raw, next ? made : states.get(made));
+    }
+
     /** CROWD-6: what was kept for the wave, or null. */
     double[] raw(Wave w) {
         return raws.get(w);
@@ -271,7 +297,11 @@ final class DangerCrowd {
     private Entry entry(Wave w) {
         Entry e = cache.get(w);
         if (e == null) {
-            if (cache.size() > 64) cache.clear();
+            if (cache.size() > 64) {
+                // Only waves long gone are dropped, so a wave being priced keeps its distribution within a tick.
+                cache.keySet().removeIf(k -> k.fireRound != w.fireRound || k.fireTime < w.fireTime - STALE_TICKS);
+                if (cache.size() > 512) cache.clear();
+            }
             e = new Entry();
             cache.put(w, e);
         }
@@ -400,7 +430,7 @@ final class DangerCrowd {
         for (int i = 0; i < members.size(); i++) {
             if (!on[i]) continue;
             CrowdMember m = members.get(i);
-            if (!m.taughtByBullets && !w.firingWave && !settings.flattenIdle) continue;
+            if (!m.taughtByBullets && (w == hitOnly || (!w.firingWave && !settings.flattenIdle))) continue;
             double[] own = m.say(w, e.in, this);
             if (own == null) continue;
             double total = 0;
@@ -442,6 +472,96 @@ final class DangerCrowd {
         }
         double left = e.whole;
         return left > 0 ? Math.min(1.0, mass / left) : mass;
+    }
+
+    /**
+     * CROWD-17: {@link #mass} for one stretch of firing angles, read off a running sum that is made once
+     * for a wave's distribution and shadows. The same number to rounding, for a caller that asks for
+     * many stretches of one wave in a tick.
+     *
+     * @param w the wave
+     * @param low the stretch's lower firing angle, absolute radians
+     * @param high its upper firing angle
+     * @return the mass, in [0, 1]
+     */
+    double window(Wave w, double low, double high) {
+        double[] dist = distribution(w);
+        Entry e = entry(w);
+        if (e.cutsDist != dist || e.cutsShadows != w.shadows() || e.cutsPossible != w.possibleShadows()) cut(e, w, dist);
+        double mass = Math.abs(below(e, guessFactor(w, high)) - below(e, guessFactor(w, low)));
+        if (!settings.renorm || !(mass > 0)) return mass;
+        if (e.wholeDist != dist || e.wholeShadows != w.shadows() || e.wholePossible != w.possibleShadows()) {
+            double span = settings.reach ? Math.max(e.ahead, e.behind) : w.maxEscapeAngle();
+            e.whole = through(w, dist, w.transmission(new Wave.Intersection(w.absBearing, span)));
+            e.wholeDist = dist;
+            e.wholeShadows = w.shadows();
+            e.wholePossible = w.possibleShadows();
+        }
+        return e.whole > 0 ? Math.min(1.0, mass / e.whole) : mass;
+    }
+
+    /** Makes the running sum: cut at every bin's edge and every shadow's edge, each piece counted by what gets through. */
+    private void cut(Entry e, Wave w, double[] dist) {
+        List<double[]> certain = spans(w, w.shadows());
+        List<double[]> possible = spans(w, w.possibleShadows());
+        java.util.TreeSet<Double> at = new java.util.TreeSet<>();
+        for (int i = 0; i <= bins.n; i++) at.add(Math.min(1.0, -1.0 + i * bins.width));
+        at.add(1.0);
+        for (List<double[]> list : List.of(certain, possible)) {
+            for (double[] span : list) {
+                if (span[0] > -1.0 && span[0] < 1.0) at.add(span[0]);
+                if (span[1] > -1.0 && span[1] < 1.0) at.add(span[1]);
+            }
+        }
+        double[] cuts = new double[at.size()];
+        int k = 0;
+        for (double c : at) cuts[k++] = c;
+        double[] below = new double[cuts.length];
+        for (k = 0; k + 1 < cuts.length; k++) {
+            double mid = (cuts[k] + cuts[k + 1]) / 2;
+            double stopped = possible.isEmpty() ? 0 : ((in(certain, mid) ? 1 : 0) + (in(possible, mid) ? 1 : 0)) / 2.0;
+            double let = Math.max(0.0, 1.0 - stopped * settings.trust);
+            below[k + 1] = below[k] + let * dist[bins.bin(mid)] * (cuts[k + 1] - cuts[k]) / bins.width;
+        }
+        e.cuts = cuts;
+        e.below = below;
+        e.cutsDist = dist;
+        e.cutsShadows = w.shadows();
+        e.cutsPossible = w.possibleShadows();
+    }
+
+    /** Shadows as stretches of guess factor, low end first. */
+    private List<double[]> spans(Wave w, List<double[]> shadows) {
+        List<double[]> out = new ArrayList<>(shadows.size());
+        for (double[] shadow : shadows) {
+            double from = guessFactor(w, shadow[0]);
+            double to = guessFactor(w, shadow[1]);
+            if (Math.abs(w.guessAngle(shadow[0]) - w.guessAngle(shadow[1])) > Math.PI) {
+                // A shadow across the direction straight behind the wave's bearing: its two ends lie at the far
+                // ends of either side, and what it covers is beyond each of them, not what lies between.
+                out.add(new double[] {Math.max(from, to), Double.POSITIVE_INFINITY});
+                out.add(new double[] {Double.NEGATIVE_INFINITY, Math.min(from, to)});
+                continue;
+            }
+            out.add(new double[] {Math.min(from, to), Math.max(from, to)});
+        }
+        return out;
+    }
+
+    private static boolean in(List<double[]> spans, double gf) {
+        for (double[] span : spans) {
+            if (gf >= span[0] && gf <= span[1]) return true;
+        }
+        return false;
+    }
+
+    /** The running sum at a guess factor. */
+    private static double below(Entry e, double gf) {
+        double g = Math.max(-1.0, Math.min(1.0, gf));
+        int k = java.util.Arrays.binarySearch(e.cuts, g);
+        if (k >= 0) return e.below[k];
+        k = -k - 2;
+        return e.below[k] + (e.below[k + 1] - e.below[k]) * (g - e.cuts[k]) / (e.cuts[k + 1] - e.cuts[k]);
     }
 
     private double through(Wave w, double[] dist, List<double[]> segments) {

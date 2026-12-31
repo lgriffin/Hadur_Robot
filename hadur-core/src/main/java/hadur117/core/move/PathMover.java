@@ -1,0 +1,1123 @@
+package hadur117.core.move;
+
+import hadur117.core.model.BotOrders;
+import hadur117.core.model.RobotState;
+import hadur117.core.model.Wave;
+import hadur117.core.physics.Angles;
+import hadur117.core.physics.BattleField;
+import hadur117.core.physics.DiaUtils;
+import hadur117.core.physics.MovementPredictor;
+
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+
+/**
+ * CROWD-17: the path mover, a whole movement of its own beside the three-option surf ({@code mov.engine=2}).
+ *
+ * <p>Each tick it lists the enemy's waves that can still touch us, soonest first, and searches two-leg
+ * paths from where we stand. A leg is a drive: an orbit one way round the enemy, the other way, or a
+ * brake, changed at most once for another of the three. The first leg runs until the first wave has
+ * passed all of our body, the second from the state the first really ends in until the next wave has.
+ * At each level the drives offered are the one kept from last tick's plan, the orbit on, the orbit back,
+ * the brake, and for each orbit a run to the place on it where a body is cheapest under the leg's wave,
+ * timed to arrive there stopped, at speed, or coming back, by a draw. Every leg is run tick by tick with
+ * the engine's own movement rules, orbiting where the enemy will be as it brakes, leaning away only
+ * inside the wanted distance, and smoothed off the walls.</p>
+ *
+ * <p>A path has one price: the danger crowd's mass on everything the body sweeps while each wave's front
+ * is on it, along the whole path, each wave weighed by its power and how soon it arrives; a third wave
+ * roughly, on the cheapest body-wide place the path could still reach, at a discount; all on a small
+ * floor, times the plan factor ({@link PlanFactor}) for where the first leg ends. The kept plan is priced
+ * first and wins a tie. With no wave in the air the orbits and the brake are compared on the factor
+ * alone, a few ticks on, with a harder lean.</p>
+ *
+ * <p>A wave's firing angles that have really crossed our body hold no bullet any more and are left out
+ * of every price. The search tries the first legs cheapest first and leaves one unsearched when what it
+ * costs alone is already over the best path; the third wave's rough price is worked out only for a path
+ * that could still win. None of that changes the path chosen ({@link #setPruning}).</p>
+ *
+ * <p>The draws hang on a seed, the round, the tick and the run they are for, so a choice can be
+ * repeated. Credit for ideas: BeepBoop by Kevin Clark (https://robowiki.net/wiki/BeepBoop), as the
+ * README credits; the code is ours.</p>
+ */
+public final class PathMover {
+
+    /** Where a leg's drive came from. */
+    public enum Kind { KEPT, ON, BACK, BRAKE, SPOT }
+
+    /** A leg's drive: an orbit side (+1 clockwise, -1 counter-clockwise) and a speed limit, changed once at a tick. */
+    static final class Drive {
+        final Kind kind;
+        final int side;
+        final double limit;
+        final long change;
+        final int side2;
+        final double limit2;
+
+        Drive(Kind kind, int side, double limit) {
+            this(kind, side, limit, Long.MAX_VALUE, side, limit);
+        }
+
+        Drive(Kind kind, int side, double limit, long change, int side2, double limit2) {
+            this.kind = kind;
+            this.side = side;
+            this.limit = limit;
+            this.change = change;
+            this.side2 = side2;
+            this.limit2 = limit2;
+        }
+
+        int sideAt(long time) {
+            return time < change ? side : side2;
+        }
+
+        double limitAt(long time) {
+            return time < change ? limit : limit2;
+        }
+
+        Drive as(Kind other) {
+            return kind == other ? this : new Drive(other, side, limit, change, side2, limit2);
+        }
+
+        /** Whether the two give the same orders from {@code time} on. */
+        boolean sameFrom(Drive o, long time) {
+            if (sideAt(time) != o.sideAt(time) || limitAt(time) != o.limitAt(time)) return false;
+            boolean flat = time >= change || (side == side2 && limit == limit2);
+            boolean otherFlat = time >= o.change || (o.side == o.side2 && o.limit == o.limit2);
+            if (flat || otherFlat) return flat && otherFlat;
+            return change == o.change && side2 == o.side2 && limit2 == o.limit2;
+        }
+    }
+
+    /** {@link #setParts}: the kept plan is carried as its orders, whatever waves they were made for. */
+    public static final int PLAN_AS_ORDERS = 1;
+    /** {@link #setParts}: the foreseen enemy keeps the turn it made last tick while it brakes. */
+    public static final int ENEMY_TURNS = 2;
+    /** {@link #setParts}: with no wave in the air a stop is priced dearer. */
+    public static final int DEAR_IDLE_STOP = 4;
+    /** {@link #setParts}: the firing angles of a wave that have really crossed us are left out of its price. */
+    public static final int LEAVE_CROSSED = 8;
+    /**
+     * {@link #setParts}, with {@link #LEAVE_CROSSED}: the slice of a passing wave's front that meets our body
+     * on the present tick counts as crossed. It meets the body where it stands now, before this tick's order
+     * moves it, so no path can change it and it is the same for every path.
+     */
+    public static final int PRESENT_SLICE = 16;
+
+    private static final double FULL = 8.0;
+    /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
+    private static final double LONG_LOOK_RATE = 0.03;
+    /** The price every path stands on, so that the place factor ranks paths the waves do not tell apart. */
+    private static final double FLOOR = PlanFactor.FLOOR;
+    /** The discount on the third wave's rough price. */
+    private static final double THIRD = 0.75;
+    /** How many places the third wave's rough price tries across what the path can still reach. */
+    private static final int THIRD_PLACES = 9;
+    /** How much harder the lean is with no wave in the air. */
+    private static final double IDLE_LEAN = 1.5;
+    /** How many ticks a leg with no wave to run to lasts. */
+    private static final int IDLE_TICKS = 5;
+    /** How much dearer a stop is with no wave in the air. */
+    private static final double IDLE_STOP = 1.2;
+    /** The longest leg simulated, in ticks. */
+    private static final int LEG_CAP = 110;
+    /** Half a body, in px. */
+    private static final double HALF_BODY = 18.0;
+    /** The longest timed run a spot drive is made for, in ticks. */
+    private static final int RUN_CAP = 50;
+    /** How much a missed arrival speed counts against a missed distance, px for each px a tick. */
+    private static final double SPEED_WORTH = 3.0;
+    /** A heavier bullet is surfed ahead of a lighter one this many ticks earlier for each point of power. */
+    private static final double POWER_LEAD = 1.0 / 3.0;
+
+    private final BattleField field;
+    private final MovementPredictor predictor;
+    private double wantedDistance = 650.0;
+    private double wallStick = 160.0;
+    private boolean spots = true;
+    /** ORBIT-1: the orbit shape the headings come from, or null for the plain stick. */
+    private OrbitShape shape;
+    /** ORBIT-2: whether the shape looks far ahead for walls this tick: only while the enemy rarely hits us. */
+    private boolean longLook;
+    private long seed = 0x9E3779B97F4A7C15L;
+
+    private MoveController ctrl;
+    private RobotState now;
+    /** Where the enemy will be each tick from now as it brakes; the last entry holds from then on. */
+    private final List<Point2D.Double> enemyPath = new ArrayList<>(6);
+    private double lean = 1.0;
+    private double factorSpeed = 14.0;
+
+    private final Drive[] kept = new Drive[2];
+    /** The tick each kept leg was planned to end on; a leg whose tick has come is dropped and the next moves up. */
+    private final long[] keptEnd = new long[2];
+    /** The wave each kept leg was made for, read only while the plan is tied to its waves. */
+    private final Wave[] keptWaves = new Wave[2];
+    /** The later parts that are on, as a sum: see {@link #setParts}. */
+    private int parts;
+    /** The enemy's heading on the tick before, for its turn rate, and that tick. */
+    private double enemyHeadingBefore;
+    private long enemySeen = -2;
+    private int heldSide = 1;
+    private Kind lastKind = Kind.ON;
+    private double lastPrice;
+    private int priced;
+    private long stillTicks;
+    private long ticks;
+    private final long[] kindTicks = new long[Kind.values().length];
+
+    /** Whether first legs that cannot win are left unsearched; the choice is the same either way. */
+    private boolean pruning = true;
+    /** Rounds seen, so that a round's draws differ from the last one's. */
+    private int round;
+    private long lastTick = Long.MIN_VALUE;
+    /** Our real states on the past ticks each wave in the air was on our body. */
+    private final IdentityHashMap<Wave, List<RobotState>> underReal = new IdentityHashMap<>();
+    /** The firing angles of each wave that have really crossed our body: no bullet is left in them. */
+    private final IdentityHashMap<Wave, Wave.Intersection> crossed = new IdentityHashMap<>();
+    /** The draws of the run being made. */
+    private long stream = 1;
+    /** Whether prices are read off the crowd's running sum; off only while the audit re-runs a search on the full read. */
+    private boolean quick = true;
+    private final double[] headingsOn = new double[LEG_CAP];
+    private final double[] headingsBack = new double[LEG_CAP];
+    /** LAST-TICK BOUND: whether paths are left out on what the waves ahead cost at the least last tick. */
+    private boolean bound;
+    private static final double BOUND_TRUST = 0.9;
+    private static final double BOUND_APART = 3.0;
+    /** The angles of each wave that the paths priced this tick, and last tick, swept: low and high, near the wave's bearing. */
+    private final IdentityHashMap<Wave, double[]> rangeNow = new IdentityHashMap<>();
+    private final IdentityHashMap<Wave, double[]> rangeLast = new IdentityHashMap<>();
+    private long rangeTick = Long.MIN_VALUE;
+    /** Measuring only: every search is run again whole, and the ticks counted where the first leg differs. */
+    private boolean audit;
+    private long auditTicks;
+    private long auditChanged;
+    private double auditDearer;
+    /** The third wave the path last summed still owes a rough price on, or null. */
+    private Wave roughWave;
+
+    /** A drive run from a node, with the states it drives through (the node's own state left out). */
+    private static final class Leg {
+        final Drive drive;
+        final List<RobotState> states;
+
+        Leg(Drive drive, List<RobotState> states) {
+            this.drive = drive;
+            this.states = states;
+        }
+    }
+
+    /**
+     * @param field the field
+     * @param predictor the engine's movement rules
+     */
+    public PathMover(BattleField field, MovementPredictor predictor) {
+        this.field = field;
+        this.predictor = predictor;
+    }
+
+    /** Forgets the plan; call at the start of a round. */
+    public void reset() {
+        kept[0] = null;
+        kept[1] = null;
+        keptWaves[0] = null;
+        keptWaves[1] = null;
+        enemySeen = -2;
+        heldSide = 1;
+    }
+
+    /**
+     * Switches the later parts on, as a sum of {@link #PLAN_AS_ORDERS}, {@link #ENEMY_TURNS},
+     * {@link #DEAR_IDLE_STOP}, {@link #LEAVE_CROSSED} and {@link #PRESENT_SLICE}; 0, the default, is the mover as
+     * first battled.
+     *
+     * @param bits the parts that are on
+     */
+    public void setParts(int bits) {
+        this.parts = bits;
+    }
+
+    /** Sets where the draws start, so that a run can be repeated. */
+    public void setSeed(long seed) {
+        this.seed = seed == 0 ? 1 : seed;
+    }
+
+    /** The distance from the enemy inside which a leg leans away, in px. */
+    public void setWantedDistance(double px) {
+        this.wantedDistance = px;
+    }
+
+    /** The wall stick the legs are smoothed with, in px. */
+    public void setWallStick(double px) {
+        this.wallStick = px;
+    }
+
+    /** Whether the runs to a chosen place are made. */
+    public void setSpots(boolean on) {
+        this.spots = on;
+    }
+
+    /**
+     * Whether first legs whose own price already loses are left unsearched. Off, every path is priced;
+     * the path chosen is the same, which is what the switch is for checking.
+     */
+    public void setPruning(boolean on) {
+        this.pruning = on;
+    }
+
+    /**
+     * LAST-TICK BOUND: also leaves a path out when its price so far, plus the least the waves it has
+     * not met cost last tick (on the cheapest place last tick's paths reached, a tenth off), is over
+     * the best. Much less is searched; the bound is last tick's, so the path chosen can differ.
+     */
+    public void setBound(boolean on) {
+        this.bound = on;
+    }
+
+    /** Measuring only: runs every search a second time whole and counts the ticks where the first leg differs. */
+    public void setAudit(boolean on) {
+        this.audit = on;
+    }
+
+    /** The searches audited, those whose first leg differed, and the summed share by which the chosen path was dearer. */
+    public double[] audited() {
+        return new double[] {auditTicks, auditChanged, auditDearer};
+    }
+
+    /** The firing angles of {@code w} that have really crossed our body, or null if none have. */
+    Wave.Intersection crossed(Wave w) {
+        return crossed.get(w);
+    }
+
+    /** Where the first leg driven last tick came from. */
+    public Kind lastKind() {
+        return lastKind;
+    }
+
+    /** The price of the path driven last tick. */
+    public double lastPrice() {
+        return lastPrice;
+    }
+
+    /** How many paths the last tick priced. */
+    public int priced() {
+        return priced;
+    }
+
+    /** The share of ticks the mover ordered a speed of 0. */
+    public double stillShare() {
+        return ticks == 0 ? 0 : (double) stillTicks / ticks;
+    }
+
+    /** How many ticks each kind of first leg has driven, in {@link Kind}'s order. */
+    public long[] kindTicks() {
+        return kindTicks.clone();
+    }
+
+    /**
+     * Chooses this tick's drive and writes it into {@code orders}.
+     *
+     * @param orders the orders to write
+     * @param me our state now
+     * @param moveCtrl the waves and the danger crowd
+     * @param enemy the enemy's state as last seen (place, heading, speed)
+     */
+    public void move(BotOrders.Builder orders, RobotState me, MoveController moveCtrl, RobotState enemy) {
+        ctrl = moveCtrl;
+        now = me;
+        priced = 0;
+        foresee(enemy);
+        // A kept leg whose planned end has come is done: the leg after it moves up.
+        while ((parts & PLAN_AS_ORDERS) != 0 && kept[0] != null && me.time >= keptEnd[0]) {
+            kept[0] = kept[1];
+            keptEnd[0] = keptEnd[1];
+            kept[1] = null;
+        }
+        longLook = moveCtrl.normalizedEnemyHitRate() < LONG_LOOK_RATE;
+        factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
+        List<Wave> waves = moveCtrl.wavesInAir(me);
+        waves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
+        lean = waves.isEmpty() ? IDLE_LEAN : 1.0;
+        Drive best = waves.isEmpty() ? idle() : search(waves);
+        // No path with a price that can be compared: keep orbiting the way we are going.
+        if (best == null) best = new Drive(Kind.ON, heldSide, FULL);
+        int side = best.sideAt(me.time);
+        double limit = best.limitAt(me.time);
+        heldSide = side;
+        lastKind = best.kind;
+        kindTicks[best.kind.ordinal()]++;
+        ticks++;
+        if (limit == 0) stillTicks++;
+        orders.maxVelocity(limit);
+        DiaUtils.setBackAsFront(orders, me.heading, heading(me, side));
+        lean = 1.0;
+    }
+
+    /** Where the enemy will be on the coming ticks if it brakes on its heading. */
+    private void foresee(RobotState enemy) {
+        enemyPath.clear();
+        Point2D.Double at = enemy.location;
+        double speed = enemy.velocity;
+        // It keeps the turn it made on the last tick, when we saw that tick too.
+        double turn = (parts & ENEMY_TURNS) != 0 && enemy.time == enemySeen + 1 ? Angles.normalRelativeAngle(enemy.heading - enemyHeadingBefore) : 0;
+        if (enemy.time != enemySeen) {
+            enemyHeadingBefore = enemy.heading;
+            enemySeen = enemy.time;
+        }
+        double heading = enemy.heading;
+        enemyPath.add(at);
+        while (Math.abs(speed) > 0 && enemyPath.size() < 6) {
+            speed = speed > 0 ? Math.max(0, speed - 2) : Math.min(0, speed + 2);
+            heading += turn;
+            at = field.translateToField(DiaUtils.project(at, heading, speed));
+            enemyPath.add(at);
+        }
+    }
+
+    private Point2D.Double enemyAt(long time) {
+        int i = (int) Math.max(0, Math.min(enemyPath.size() - 1, time - now.time));
+        return enemyPath.get(i);
+    }
+
+    /** With no wave in the air: short legs priced on the place they end in alone. */
+    private Drive idle() {
+        Drive keptHere = (parts & PLAN_AS_ORDERS) != 0 || keptWaves[0] == null ? kept[0] : null;
+        List<Drive> options = offers(now, heldSide, null, keptHere, null);
+        Drive best = options.get(0);
+        double least = Double.POSITIVE_INFINITY;
+        for (Drive d : options) {
+            RobotState at = now;
+            for (int t = 0; t < IDLE_TICKS; t++) at = step(at, d);
+            double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field);
+            // A stop ends where we stand, so it wins by a hair wherever the place is fair, and would then be kept.
+            if ((parts & DEAR_IDLE_STOP) != 0 && d.limitAt(now.time) == 0) price *= IDLE_STOP;
+            priced++;
+            if (price < least) {
+                least = price;
+                best = d;
+            }
+        }
+        kept[0] = best;
+        keptEnd[0] = now.time + IDLE_TICKS;
+        kept[1] = null;
+        keptWaves[0] = null;
+        keptWaves[1] = null;
+        lastPrice = least;
+        ctrl.publishPlan(List.of());
+        return best;
+    }
+
+    /** The drives offered from {@code from}: kept first, then on, back, brake, and the two runs to a place; none twice. */
+    private List<Drive> offers(RobotState from, int side, Wave wave, Drive keptHere, List<RobotState> scratch) {
+        List<Drive> out = new ArrayList<>(6);
+        if (keptHere != null) out.add(keptHere.as(Kind.KEPT));
+        add(out, new Drive(Kind.ON, side, FULL), from.time);
+        add(out, new Drive(Kind.BACK, -side, FULL), from.time);
+        add(out, new Drive(Kind.BRAKE, side, 0), from.time);
+        return out;
+    }
+
+    private static void add(List<Drive> out, Drive d, long time) {
+        if (d == null) return;
+        for (Drive o : out) {
+            if (o.sameFrom(d, time)) return;
+        }
+        out.add(d);
+    }
+
+    /** With waves in the air: the cheapest path's first leg. */
+    private Drive search(List<Wave> waves) {
+        noteCrossed(waves);
+        Wave first = waves.get(0);
+        if ((parts & PLAN_AS_ORDERS) == 0 && keptWaves[0] != first) {
+            // Tied to its waves, the kept plan moves up when the wave its first leg ran to has gone, and is
+            // dropped when the first wave is any other.
+            kept[0] = keptWaves[1] == first ? kept[1] : null;
+            keptWaves[0] = kept[0] == null ? null : first;
+            kept[1] = null;
+            keptWaves[1] = null;
+        }
+        if (rangeTick != now.time - 1) rangeNow.clear();
+        rangeTick = now.time;
+        rangeLast.clear();
+        rangeLast.putAll(rangeNow);
+        rangeNow.clear();
+        Pick pick = pick(waves, bound, true);
+        if (audit) {
+            quick = false;
+            Pick whole = pick(waves, false, false);
+            quick = true;
+            auditTicks++;
+            boolean same = pick.first < 0 ? whole.first < 0 : whole.first >= 0
+                && pick.firsts.get(pick.first).drive.sameFrom(whole.firsts.get(whole.first).drive, now.time);
+            if (!same) {
+                auditChanged++;
+                if (whole.least > 0 && pick.first >= 0) auditDearer += Math.abs(pick.least / whole.least - 1);
+            }
+        }
+        List<Leg> firsts = pick.firsts;
+        List<List<RobotState>> paths = pick.paths;
+        int bestFirst = pick.first;
+        Leg bestSecond = pick.second;
+        double least = pick.least;
+        if (bestFirst < 0) {
+            // No path had a price that could be compared (none was finite): nothing is chosen or kept.
+            ctrl.publishPlan(List.of());
+            return null;
+        }
+        List<RobotState> won = paths.get(bestFirst);
+        int firstLegSize = won.size();
+        if (bestSecond != null) won.addAll(bestSecond.states);
+        Drive best = firsts.get(bestFirst).drive;
+        kept[0] = best;
+        keptEnd[0] = won.get(firstLegSize - 1).time;
+        kept[1] = bestSecond == null ? null : bestSecond.drive;
+        keptEnd[1] = won.get(won.size() - 1).time;
+        keptWaves[0] = first;
+        keptWaves[1] = bestSecond == null ? null : nextWave(waves, won.get(firstLegSize - 1));
+        lastPrice = least;
+        ctrl.publishPlan(plan(won, waves));
+        return best;
+    }
+
+    /** What a search chose: the first legs offered with their paths, the first leg and second leg of the cheapest path, and its price. */
+    private static final class Pick {
+        List<Leg> firsts;
+        List<List<RobotState>> paths;
+        int first = -1;
+        Leg second;
+        double least;
+    }
+
+    /**
+     * Prices the two-leg paths from where we stand and picks the cheapest.
+     *
+     * @param useBound whether paths are also left out on the last tick's least prices of the waves ahead
+     * @param record whether the angles the priced paths sweep are kept for the next tick's bound
+     */
+    private Pick pick(List<Wave> waves, boolean useBound, boolean record) {
+        Wave first = waves.get(0);
+        // The kept plan is its orders, whatever waves they were made for: it outlives a wave that is hit,
+        // a predicted shot turning real, and a tick with no wave.
+        Drive keptFirst = kept[0];
+        double[] ahead = useBound ? leastAhead(waves) : null;
+        List<Leg> firsts = legs(now, heldSide, first, keptFirst, 0);
+        int n = firsts.size();
+        List<List<RobotState>> paths = new ArrayList<>(n);
+        List<List<List<RobotState>>> under = new ArrayList<>(n);
+        double[] factor = new double[n];
+        double[] own = new double[n];
+        int[] side = new int[n];
+        Wave[] next = new Wave[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            Leg leg = firsts.get(i);
+            List<RobotState> path = new ArrayList<>(leg.states.size() + 1);
+            path.add(now);
+            path.addAll(leg.states);
+            RobotState end = path.get(path.size() - 1);
+            paths.add(path);
+            factor[i] = PlanFactor.factor(now.location, end.location, enemyPath.get(0), factorSpeed, field);
+            side[i] = leg.drive.sideAt(Math.max(now.time, end.time - 1));
+            next[i] = nextWave(waves, end);
+            // With no second leg this is the path's price; with one, what the first leg costs whatever follows.
+            under.add(underEach(path, waves));
+            if (next[i] == null) {
+                double sum = waveSum(under.get(i), null, waves, Double.POSITIVE_INFINITY, record);
+                if (roughWave != null) sum += third(roughWave, end, side[i]);
+                own[i] = (FLOOR + sum) * factor[i];
+            } else {
+                own[i] = (FLOOR + firstSum(under.get(i), waves, record)) * factor[i];
+            }
+            order[i] = i;
+        }
+        // Cheapest first leg first, so that the best price falls early; the tie rule below keeps the choice the same.
+        java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(i -> own[i]));
+        double least = Double.POSITIVE_INFINITY;
+        int bestKey = Integer.MAX_VALUE;
+        int bestFirst = -1;
+        Leg bestSecond = null;
+        for (int i : order) {
+            // A second leg only adds to what the first costs, so a first leg dearer than the best path cannot win.
+            if (pruning && own[i] > least * (1 + 1e-9)) continue;
+            // LAST-TICK BOUND: what the waves this leg has not met cost at the least last tick, added on trust.
+            if (ahead != null && own[i] + aheadOf(under.get(i), waves, ahead) * factor[i] > least) continue;
+            if (next[i] == null) {
+                if (own[i] < least || (own[i] == least && i * 8 < bestKey)) {
+                    least = own[i];
+                    bestKey = i * 8;
+                    bestFirst = i;
+                    bestSecond = null;
+                }
+                continue;
+            }
+            Drive d = firsts.get(i).drive;
+            List<RobotState> path = paths.get(i);
+            RobotState end = path.get(path.size() - 1);
+            Drive keptSecond = d.kind == Kind.KEPT && kept[1] != null
+                && ((parts & PLAN_AS_ORDERS) != 0 || keptWaves[1] == next[i]) ? kept[1] : null;
+            List<Leg> seconds = legs(end, side[i], next[i], keptSecond, 1 + i);
+            int m = seconds.size();
+            double[] sums = new double[m];
+            Wave[] owed = new Wave[m];
+            Integer[] turn = new Integer[m];
+            for (int j = 0; j < m; j++) {
+                // What the waves may still cost before this path has lost to the best so far.
+                double room = pruning ? least * (1 + 1e-9) / factor[i] - FLOOR : Double.POSITIVE_INFINITY;
+                sums[j] = waveSum(under.get(i), seconds.get(j).states, waves, room, record);
+                owed[j] = roughWave;
+                turn[j] = j;
+            }
+            // The third wave's rough price only adds, so it is worked out cheapest path first, and not for
+            // a path that has lost without it.
+            if (pruning) java.util.Arrays.sort(turn, java.util.Comparator.comparingDouble(j -> sums[j]));
+            for (int j : turn) {
+                Leg s = seconds.get(j);
+                if (pruning && (FLOOR + sums[j]) * factor[i] > least * (1 + 1e-9)) continue;
+                if (ahead != null && owed[j] != null
+                    && (FLOOR + sums[j] + THIRD * ahead[waves.indexOf(owed[j])]) * factor[i] > least) continue;
+                double sum = sums[j];
+                if (owed[j] != null) {
+                    RobotState last = s.states.isEmpty() ? end : s.states.get(s.states.size() - 1);
+                    sum += third(owed[j], last, s.drive.sideAt(Math.max(end.time, last.time - 1)));
+                }
+                double price = (FLOOR + sum) * factor[i];
+                int key = i * 8 + 1 + j;
+                if (price < least || (price == least && key < bestKey)) {
+                    least = price;
+                    bestKey = key;
+                    bestFirst = i;
+                    bestSecond = s;
+                }
+            }
+        }
+        Pick out = new Pick();
+        out.firsts = firsts;
+        out.paths = paths;
+        out.first = bestFirst;
+        out.second = bestSecond;
+        out.least = least;
+        return out;
+    }
+
+    /**
+     * LAST-TICK BOUND: for each wave, the least it can be expected to cost: its weight on the cheapest
+     * body-wide place within the angles that any path priced last tick swept on it, a tenth off. All 0
+     * when no path met it last tick, and when two waves arrive within three ticks of each other.
+     */
+    private double[] leastAhead(List<Wave> waves) {
+        double[] out = new double[waves.size()];
+        DangerCrowd crowd = ctrl.crowd();
+        if (crowd == null) return out;
+        for (int i = 0; i + 1 < waves.size(); i++) {
+            if (Math.abs(ticksAway(waves.get(i + 1)) - ticksAway(waves.get(i))) < BOUND_APART) return out;
+        }
+        for (int i = 0; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            double[] range = rangeLast.get(w);
+            if (range == null) continue;
+            double half = Math.atan(HALF_BODY / Math.max(HALF_BODY, now.location.distance(w.sourceLocation)));
+            double least = Double.POSITIVE_INFINITY;
+            for (double centre = range[0] + half; ; centre += half / 2) {
+                double at = Math.min(centre, range[1] - half);
+                least = Math.min(least, crowd.window(w, at - half, at + half));
+                if (centre >= range[1] - half) break;
+            }
+            out[i] = BOUND_TRUST * weight(w) * least;
+        }
+        return out;
+    }
+
+    /** The bound for a first leg: the second wave's and the third's (at its discount), where the leg has not met them. */
+    private static double aheadOf(List<List<RobotState>> head, List<Wave> waves, double[] ahead) {
+        double sum = 0;
+        if (waves.size() > 1 && head.get(1).isEmpty()) sum += ahead[1];
+        if (waves.size() > 2 && head.get(2).isEmpty() && waves.get(2).firingWave) sum += THIRD * ahead[2];
+        return sum;
+    }
+
+    /** Widens the angles of {@code w} that this tick's priced paths have swept. */
+    private void noteSwept(Wave w, Wave.Intersection swept) {
+        double centre = DiaUtils.normalizeAngle(swept.angle, w.absBearing);
+        double[] range = rangeNow.get(w);
+        if (range == null) {
+            rangeNow.put(w, new double[] {centre - swept.bandwidth, centre + swept.bandwidth});
+        } else {
+            range[0] = Math.min(range[0], centre - swept.bandwidth);
+            range[1] = Math.max(range[1], centre + swept.bandwidth);
+        }
+    }
+
+
+    /**
+     * Notes which firing angles of each wave in the air have really crossed our body, from our real
+     * states on the ticks before this one, and with {@link #PRESENT_SLICE} on this one too, and forgets the
+     * waves that have gone.
+     */
+    private void noteCrossed(List<Wave> waves) {
+        if (now.time <= lastTick) {
+            round++;
+            underReal.clear();
+        }
+        lastTick = now.time;
+        underReal.keySet().removeIf(w -> !waves.contains(w));
+        crossed.clear();
+        for (int i = 0; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            // The crowd makes a wave's distribution when it is first asked, and may then drop the others'
+            // to make room. Asking for every wave here keeps each one the same through the whole search.
+            ctrl.getDangerScore(w, new Wave.Intersection(w.absBearing, 1e-6), Math.min(i, MoveController.PASSING_SLOT));
+            boolean onUs = w.checkWavePosition(now).isBreaking();
+            boolean presentToo = (parts & PRESENT_SLICE) != 0;
+            // CROWD-17: with the present slice counted, where we stand now joins the real states first.
+            if (onUs && presentToo) underReal.computeIfAbsent(w, k -> new ArrayList<>(8)).add(now);
+            List<RobotState> real = underReal.get(w);
+            if (real != null) {
+                Wave.Intersection gone = w.preciseIntersection(real);
+                if (gone != null) crossed.put(w, gone);
+            }
+            // Otherwise this tick's slice of the front is still to come; it counts as crossed from the next tick on.
+            if (onUs && !presentToo) underReal.computeIfAbsent(w, k -> new ArrayList<>(8)).add(now);
+        }
+    }
+
+    /**
+     * The drives offered from {@code from} with the states each drives through until {@code wave} has
+     * passed: kept first, then on, back, brake, and the two runs to a place; none twice. The two orbits
+     * are run once and serve both as legs and as the lines the runs to a place are measured along.
+     *
+     * @param key the node's number this tick, which the runs' draws hang on
+     */
+    private List<Leg> legs(RobotState from, int side, Wave wave, Drive keptHere, int key) {
+        Drive onDrive = new Drive(Kind.ON, side, FULL);
+        Drive backDrive = new Drive(Kind.BACK, -side, FULL);
+        // A node's two orbits are finished with before the next node's are run, so the two arrays serve every node.
+        double[] onHeadings = headingsOn;
+        double[] backHeadings = headingsBack;
+        List<RobotState> on = drive(from, onDrive, wave, onHeadings);
+        List<RobotState> back = drive(from, backDrive, wave, backHeadings);
+        List<Drive> drives = new ArrayList<>(6);
+        if (keptHere != null) drives.add(keptHere.as(Kind.KEPT));
+        add(drives, onDrive, from.time);
+        add(drives, backDrive, from.time);
+        add(drives, new Drive(Kind.BRAKE, side, 0), from.time);
+        if (spots) {
+            add(drives, spot(from, side, wave, on, onHeadings, 2 * key), from.time);
+            add(drives, spot(from, -side, wave, back, backHeadings, 2 * key + 1), from.time);
+        }
+        List<Leg> out = new ArrayList<>(drives.size());
+        for (Drive d : drives) {
+            List<RobotState> states = d.sameFrom(onDrive, from.time) ? on
+                : d.sameFrom(backDrive, from.time) ? back : drive(from, d, wave, null);
+            out.add(new Leg(d, states));
+        }
+        return out;
+    }
+
+    /**
+     * The states {@code drive} goes through from {@code from} until {@code wave} has passed all of the body.
+     *
+     * @param headings null, or where to keep the heading each step was driven on, the step from
+     *     {@code from} first
+     */
+    private List<RobotState> drive(RobotState from, Drive drive, Wave wave, double[] headings) {
+        List<RobotState> out = new ArrayList<>(48);
+        RobotState at = from;
+        for (int t = 0; t < LEG_CAP; t++) {
+            if (wave.checkWavePosition(at) == Wave.WavePosition.GONE) break;
+            double heading = heading(at, drive.sideAt(at.time));
+            if (headings != null) headings[t] = heading;
+            at = predictor.nextLocation(at, drive.limitAt(at.time), heading, false);
+            out.add(at);
+        }
+        return out;
+    }
+
+    /** The wave a leg starting at {@code from} runs to: the soonest after the first that has not yet passed all of the body there. */
+    private static Wave nextWave(List<Wave> waves, RobotState from) {
+        for (int i = 1; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            if (w.checkWavePosition(from) != Wave.WavePosition.GONE) return w;
+        }
+        return null;
+    }
+
+    /** One tick of a drive, by the engine's rules. */
+    private RobotState step(RobotState at, Drive drive) {
+        return predictor.nextLocation(at, drive.limitAt(at.time), heading(at, drive.sideAt(at.time)), false);
+    }
+
+    /** The heading of an orbit on {@code side} round where the enemy will be: square to it, leaning away inside the wanted distance, off the walls. */
+    double heading(RobotState at, int side) {
+        if (shape != null) return shape.heading(at, side, enemyAt(at.time), lean, longLook);
+        return orbitHeading(field, at.location, enemyAt(at.time), side, lean, wantedDistance, wallStick);
+    }
+
+    /**
+     * ORBIT-1: takes the legs' headings from the orbit shape, with its own wall rules, in place of the
+     * plain stick.
+     *
+     * @param on whether the shape is used
+     */
+    public void setShape(boolean on) {
+        setShape(on, 0);
+    }
+
+    /**
+     * ORBIT-1: as {@link #setShape(boolean)}, with the range the shape's retreat starts inside.
+     *
+     * @param on whether the shape is used
+     * @param far the range, in px; 0 for the shape's own
+     */
+    public void setShape(boolean on, double far) {
+        shape = on ? new OrbitShape(field) : null;
+        if (shape != null) shape.setFar(far);
+    }
+
+    /**
+     * The orbit's heading on its own, for use outside the mover.
+     *
+     * @param field the field
+     * @param at our place
+     * @param centre the place orbited, where the enemy is that tick
+     * @param side +1 clockwise, -1 counter-clockwise
+     * @param lean 1 with a wave in the air, more with none
+     * @param wantedDistance the distance inside which the orbit leans away, in px
+     * @param wallStick the wall stick, in px
+     * @return the heading to travel on, absolute radians
+     */
+    public static double orbitHeading(BattleField field, Point2D.Double at, Point2D.Double centre, int side,
+                                      double lean, double wantedDistance, double wallStick) {
+        double away = DiaUtils.absoluteBearing(centre, at);
+        double tilt = lean * Math.max(0.0, (wantedDistance - centre.distance(at)) / wantedDistance);
+        return field.wallSmoothing(at, away + side * (Math.PI / 2 - Math.min(Math.PI / 2, tilt)), side, wallStick);
+    }
+
+    /** Our states of {@code path} each wave's front is on the body at, wave by wave in {@code waves}' order. */
+    private static List<List<RobotState>> underEach(List<RobotState> path, List<Wave> waves) {
+        List<List<RobotState>> out = new ArrayList<>(waves.size());
+        for (Wave w : waves) {
+            List<RobotState> under = new ArrayList<>(4);
+            for (RobotState st : path) {
+                if (w.checkWavePosition(st).isBreaking()) under.add(st);
+            }
+            out.add(under);
+        }
+        return out;
+    }
+
+    /**
+     * Every wave's weighed mass on what a path's body sweeps under it. The path is a first leg, given by
+     * its states under each wave, and the states of a second leg, or null for none. A third wave the path
+     * does not meet is left in {@link #roughWave}: its rough price ({@link #third}) is the dear part, and
+     * is owed only by a path that could still win without it.
+     *
+     * @param room once the sum is over this the path has lost, and what is returned is only known to be over it
+     */
+    private double waveSum(List<List<RobotState>> head, List<RobotState> tail, List<Wave> waves, double room,
+                           boolean record) {
+        priced++;
+        roughWave = null;
+        double sum = 0;
+        int met = 0;
+        List<RobotState> under = new ArrayList<>(8);
+        for (int i = 0; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            under.clear();
+            under.addAll(head.get(i));
+            if (tail != null) {
+                for (RobotState st : tail) {
+                    if (w.checkWavePosition(st).isBreaking()) under.add(st);
+                }
+            }
+            if (!under.isEmpty()) {
+                Wave.Intersection swept = w.preciseIntersection(under);
+                if (swept != null) {
+                    met++;
+                    if (record) noteSwept(w, swept);
+                    sum += weight(w) * mass(w, swept, Math.min(i, MoveController.PASSING_SLOT));
+                    if (sum > room) return sum;
+                    continue;
+                }
+            }
+            if (met >= 2 && w.firingWave) {
+                roughWave = w;
+                break;
+            }
+        }
+        return sum;
+    }
+
+    /**
+     * What a first leg costs whatever follows it: the weighed mass of the waves its own states sweep,
+     * up to the first wave it does not meet. A longer path sweeps no less of each, and every other part
+     * of a price is at least 0, so no path that starts with this leg is cheaper.
+     */
+    private double firstSum(List<List<RobotState>> head, List<Wave> waves, boolean record) {
+        double sum = 0;
+        for (int i = 0; i < waves.size(); i++) {
+            Wave w = waves.get(i);
+            Wave.Intersection swept = head.get(i).isEmpty() ? null : w.preciseIntersection(head.get(i));
+            if (swept == null) break;
+            if (record) noteSwept(w, swept);
+            sum += weight(w) * mass(w, swept, Math.min(i, MoveController.PASSING_SLOT));
+        }
+        return sum;
+    }
+
+    /**
+     * The crowd's mass on {@code swept}, less the part of it that has really crossed our body already:
+     * a bullet in those angles would have hit us by now.
+     */
+    double mass(Wave w, Wave.Intersection swept, int slot) {
+        double low = swept.angle - swept.bandwidth;
+        double high = swept.angle + swept.bandwidth;
+        Wave.Intersection gone = (parts & LEAVE_CROSSED) != 0 ? crossed.get(w) : null;
+        if (gone == null) return stretch(w, low, high, slot);
+        double centre = DiaUtils.normalizeAngle(gone.angle, swept.angle);
+        double goneLow = centre - gone.bandwidth;
+        double goneHigh = centre + gone.bandwidth;
+        if (goneHigh <= low || goneLow >= high) return stretch(w, low, high, slot);
+        double sum = 0;
+        if (goneLow > low) sum += stretch(w, low, goneLow, slot);
+        if (goneHigh < high) sum += stretch(w, goneHigh, high, slot);
+        return sum;
+    }
+
+    /** The crowd's mass between two firing angles: off its running sum, which makes nothing new, where there is a crowd. */
+    private double stretch(Wave w, double low, double high, int slot) {
+        DangerCrowd crowd = quick ? ctrl.crowd() : null;
+        if (crowd != null) return crowd.window(w, low, high);
+        return ctrl.getDangerScore(w, new Wave.Intersection((low + high) / 2, (high - low) / 2), slot);
+    }
+
+    /** The firing angles of {@code w} the path's body is in while its front is on the body, or null if they never meet. */
+    private static Wave.Intersection swept(Wave w, List<RobotState> path, List<RobotState> under) {
+        under.clear();
+        for (RobotState st : path) {
+            if (w.checkWavePosition(st).isBreaking()) under.add(st);
+        }
+        return under.isEmpty() ? null : w.preciseIntersection(under);
+    }
+
+    /** A third wave's part of a price: its weight on the cheapest place the path could still reach, at a discount. */
+    private double third(Wave w, RobotState end, int side) {
+        return THIRD * weight(w) * roughly(w, end, side);
+    }
+
+    /** The cheapest body-wide place on {@code w} between where the two orbits from {@code end} would meet it. */
+    private double roughly(Wave w, RobotState end, int side) {
+        double a = reach(w, end, new Drive(Kind.ON, side, FULL));
+        double b = a + Angles.normalRelativeAngle(reach(w, end, new Drive(Kind.BACK, -side, FULL)) - a);
+        DangerCrowd crowd = quick ? ctrl.crowd() : null;
+        double least = Double.POSITIVE_INFINITY;
+        double half = Math.atan(HALF_BODY / Math.max(HALF_BODY, end.location.distance(w.sourceLocation)));
+        for (int k = 0; k < THIRD_PLACES; k++) {
+            double angle = a + (b - a) * k / (THIRD_PLACES - 1);
+            least = Math.min(least, crowd != null ? crowd.window(w, angle - half, angle + half)
+                : ctrl.getDangerScore(w, new Wave.Intersection(angle, half), MoveController.PASSING_SLOT));
+        }
+        return least;
+    }
+
+    /** The bearing from the wave's source of where {@code drive} from {@code from} stands when the wave reaches it. */
+    private double reach(Wave w, RobotState from, Drive drive) {
+        RobotState at = from;
+        for (int t = 0; t < LEG_CAP && w.checkWavePosition(at) == Wave.WavePosition.MIDAIR; t++) at = step(at, drive);
+        return DiaUtils.absoluteBearing(w.sourceLocation, at.location);
+    }
+
+    /** A wave's weight: heavier for a stronger bullet and for one that arrives sooner. */
+    private double weight(Wave w) {
+        return weight(w.bulletPower(), ticksAway(w));
+    }
+
+    /**
+     * A wave's weight on its own, for use outside the mover.
+     *
+     * @param power the bullet's power
+     * @param ticksAway the ticks until the wave reaches us now, at least 1
+     * @return the weight
+     */
+    public static double weight(double power, double ticksAway) {
+        return (0.2 + power) / Math.sqrt(4.0 + Math.max(1.0, ticksAway));
+    }
+
+    /**
+     * A path's price from its parts, for use outside the mover.
+     *
+     * @param weighedMass the sum over the path's waves of weight times the mass swept
+     * @param factor the plan factor for where the first leg ends ({@link PlanFactor#factor})
+     * @return the price
+     */
+    public static double price(double weighedMass, double factor) {
+        return (FLOOR + weighedMass) * factor;
+    }
+
+    /** The whole ticks until the wave's front reaches the nearest point of our body as it stands now, at least 1. */
+    private double ticksAway(Wave w) {
+        double dx = Math.max(0.0, Math.abs(w.sourceLocation.x - now.location.x) - HALF_BODY);
+        double dy = Math.max(0.0, Math.abs(w.sourceLocation.y - now.location.y) - HALF_BODY);
+        return Math.max(1.0, Math.floor(Math.hypot(dx, dy) / w.bulletSpeed()) - (now.time - w.fireTime));
+    }
+
+    /** What the gun is told: the first two waves' swept stretches on the path, with the hit-rate floor and the crowd's mass. */
+    private List<PlanInterval> plan(List<RobotState> path, List<Wave> waves) {
+        List<PlanInterval> out = new ArrayList<>(2);
+        List<RobotState> under = new ArrayList<>(8);
+        for (int i = 0; i < waves.size() && out.size() < 2; i++) {
+            Wave w = waves.get(i);
+            Wave.Intersection stretch = swept(w, path, under);
+            if (stretch == null) continue;
+            double mass = ctrl.getDangerScore(w, stretch, Math.min(i, MoveController.PASSING_SLOT));
+            out.add(PlanInterval.of(w, stretch, ctrl.normalizedEnemyHitRate() + mass));
+        }
+        return out;
+    }
+
+    /**
+     * A run along {@code side}'s orbit from {@code from} to the place on it where a body is cheapest under
+     * {@code wave}, timed to be there as the wave passes: stopped (half the draws), at full speed, or
+     * coming back at full speed (a quarter each). The run is one drive, or one changed for another once.
+     *
+     * @param orbit the states the plain orbit on {@code side} drives through from {@code from}
+     * @param headings the heading each of the orbit's steps was driven on
+     * @param key the run's number this tick, which its draws hang on
+     */
+    private Drive spot(RobotState from, int side, Wave wave, List<RobotState> orbit, double[] headings, int key) {
+        DangerCrowd crowd = ctrl.crowd();
+        double gone = 0;
+        double bestGone = 0;
+        RobotState bestAt = null;
+        double least = Double.POSITIVE_INFINITY;
+        // The places looked at: where we stand and every state of the orbit but its last, where the wave has passed.
+        for (int t = 0; t < orbit.size(); t++) {
+            RobotState at = t == 0 ? from : orbit.get(t - 1);
+            double distance = Math.max(HALF_BODY, at.location.distance(wave.sourceLocation));
+            double bearing = DiaUtils.absoluteBearing(wave.sourceLocation, at.location);
+            double half = Math.atan(HALF_BODY / distance);
+            // Many body-wide windows on one wave: read off the crowd's running sum, the same mass to rounding.
+            double mass = crowd != null ? crowd.window(wave, bearing - half, bearing + half)
+                : ctrl.getDangerScore(wave, new Wave.Intersection(bearing, half), 0);
+            if (mass < least) {
+                least = mass;
+                bestAt = at;
+                bestGone = gone;
+            }
+            // Signed along the orbit: the ticks spent slowing from the other way take us back, not on.
+            RobotState next = orbit.get(t);
+            gone += along(next, t + 1 < orbit.size() ? headings[t + 1] : heading(next, side));
+        }
+        if (bestAt == null) return null;
+        // The ticks from the leg's start until the wave has passed a body at that place, less one.
+        int run = (int) Math.ceil((bestAt.location.distance(wave.sourceLocation) + HALF_BODY * Math.sqrt(2)
+            - wave.distanceTraveled(from.time)) / wave.bulletSpeed()) - 1;
+        if (run < 1 || run > RUN_CAP) return null;
+        startDraws(now.time, key);
+        return timed(from.time, side, along(from, headings[0]), run, bestGone, arrival(draw(4)));
+    }
+
+    /** Our speed along an orbit whose heading at {@code at} is {@code orbitHeading}: forward if we are going its way. */
+    private static double along(RobotState at, double orbitHeading) {
+        return Math.cos(Angles.normalRelativeAngle(at.heading - orbitHeading)) * at.velocity;
+    }
+
+    /** The speed a run arrives at for a draw of 0 to 3: stopped for two of the four, on and coming back for one each. */
+    static double arrival(int draw) {
+        return draw < 2 ? 0 : draw == 2 ? FULL : -FULL;
+    }
+
+    /**
+     * Starts the draws of one run. They hang on the seed, the round, the tick and the run's number and
+     * on nothing else, so that leaving a path unsearched does not change another path's draws.
+     */
+    void startDraws(long time, int key) {
+        long z = seed + 0x9E3779B97F4A7C15L * (time * 64 + key) + 0xD1B54A32D192ED03L * round;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        stream = z == 0 ? 1 : z;
+    }
+
+    /**
+     * The drive of at most one change that, from a speed of {@code along} on the orbit, in {@code run}
+     * ticks comes nearest to covering {@code distance} and ending at speed {@code arrive}; ties fall to
+     * the draw.
+     */
+    private Drive timed(long start, int side, double along, int run, double distance, double arrive) {
+        double least = Double.POSITIVE_INFINITY;
+        int bestFirst = 1;
+        int bestSecond = 1;
+        int bestChange = run;
+        for (int first = -1; first <= 1; first++) {
+            double v = along;
+            double x = 0;
+            for (int change = 0; change <= run; change++) {
+                // The first order held for `change` ticks (v and x say where that leaves us), then each second order.
+                for (int second = -1; second <= 1; second++) {
+                    if (second == first && change < run) continue;
+                    double v2 = v;
+                    double x2 = x;
+                    for (int t = change; t < run; t++) {
+                        double was = v2;
+                        v2 = speedAfter(v2, second);
+                        x2 += v2;
+                        if (v2 == was) {
+                            // The speed has settled: the rest of the run is the same step again.
+                            x2 += v2 * (run - 1 - t);
+                            break;
+                        }
+                    }
+                    double miss = SPEED_WORTH * Math.abs(v2 - arrive) + Math.abs(x2 - distance) + 1e-3 * draw(1000);
+                    if (miss < least) {
+                        least = miss;
+                        bestFirst = first;
+                        bestSecond = second;
+                        bestChange = change;
+                    }
+                }
+                v = speedAfter(v, first);
+                x += v;
+            }
+        }
+        return new Drive(Kind.SPOT, bestFirst == 0 ? side : side * bestFirst, bestFirst == 0 ? 0 : FULL,
+            start + bestChange, bestSecond == 0 ? side : side * bestSecond, bestSecond == 0 ? 0 : FULL);
+    }
+
+    /**
+     * The timed run on its own, for use outside the mover: the orders, one a tick (+1 on along the orbit,
+     * -1 back, 0 brake), of the run {@link #timed} chooses.
+     *
+     * @param along our speed along the orbit now, signed
+     * @param run the ticks the run has
+     * @param distance the distance along the orbit to cover, in px
+     * @param arrive the speed to end at, signed
+     * @return the orders, {@code run} of them
+     */
+    public int[] timedOrders(double along, int run, double distance, double arrive) {
+        Drive d = timed(0, 1, along, run, distance, arrive);
+        int[] orders = new int[run];
+        for (int t = 0; t < run; t++) orders[t] = d.limitAt(t) == 0 ? 0 : d.sideAt(t);
+        return orders;
+    }
+
+    /** The engine's speed rule along a line: an order of +1, -1 or 0 (brake) from speed {@code v}. */
+    static double speedAfter(double v, int order) {
+        if (order == 0) return v > 0 ? Math.max(0, v - 2) : Math.min(0, v + 2);
+        double mine = v * order;
+        if (mine >= 0) return order * Math.min(FULL, mine + 1);
+        // Braking first; what is left of the tick after reaching 0 speeds up the other way.
+        return order * (mine <= -2 ? mine + 2 : 1 + mine / 2);
+    }
+
+    /** The next draw of the run being made, at least 0 and below {@code bound}. */
+    int draw(int bound) {
+        stream ^= stream << 13;
+        stream ^= stream >>> 7;
+        stream ^= stream << 17;
+        return (int) ((stream >>> 11) % bound);
+    }
+}

@@ -52,9 +52,13 @@ class TruthLogTest {
     }
 
     private static IBulletSnapshot bullet(int id, int owner) {
+        return bullet(id, owner, BulletState.MOVING);
+    }
+
+    private static IBulletSnapshot bullet(int id, int owner, BulletState state) {
         return (IBulletSnapshot) Proxy.newProxyInstance(IBulletSnapshot.class.getClassLoader(),
             new Class<?>[] {IBulletSnapshot.class}, (p, m, a) -> switch (m.getName()) {
-                case "getState" -> BulletState.MOVING;
+                case "getState" -> state;
                 case "getBulletId" -> id;
                 case "getOwnerIndex" -> owner;
                 case "getPower" -> 2.0;
@@ -127,5 +131,44 @@ class TruthLogTest {
             if (was == null) System.clearProperty("hadur.bench.truth");
             else System.setProperty("hadur.bench.truth", was);
         }
+    }
+
+    @Test
+    @Tag("BENCH-662")
+    @DisplayName("a hit we take is one B line: round, turn, power, the turn the bullet was first seen and where; ours and repeats are not")
+    void hitLine() throws IOException {
+        Path dir = tmp.resolve("hits");
+        Files.createDirectories(dir);
+        LogHarvester h = new LogHarvester(dir, US, true);
+        h.onRoundStarted(new RoundStartedEvent(null, 0, null));
+        h.onTurnEnded(turn(1, List.of(bullet(7, 1), bullet(8, 0))));
+        h.onTurnEnded(turn(2, List.of(bullet(7, 1))));
+        h.onTurnEnded(turn(3, List.of(bullet(7, 1, BulletState.HIT_VICTIM), bullet(8, 0, BulletState.HIT_VICTIM))));
+        h.onTurnEnded(turn(4, List.of(bullet(7, 1, BulletState.HIT_VICTIM))));
+        h.close();
+        List<String> lines;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.util.zip.GZIPInputStream(Files.newInputStream(dir.resolve("truth.log.gz")))))) {
+            lines = r.lines().filter(l -> l.startsWith("B,")).toList();
+        }
+        assertEquals(List.of("B,0,3,2.00,1,1.00,1.00"), lines);
+    }
+
+    @Test
+    @Tag("BENCH-662")
+    @DisplayName("a bullet first seen already hitting gets a B line with that turn and place as its first sighting")
+    void hitLineFirstSeenAtTheHit() throws IOException {
+        Path dir = tmp.resolve("firsthit");
+        Files.createDirectories(dir);
+        LogHarvester h = new LogHarvester(dir, US, true);
+        h.onRoundStarted(new RoundStartedEvent(null, 0, null));
+        h.onTurnEnded(turn(5, List.of(bullet(7, 1, BulletState.HIT_VICTIM))));
+        h.close();
+        List<String> lines;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.util.zip.GZIPInputStream(Files.newInputStream(dir.resolve("truth.log.gz")))))) {
+            lines = r.lines().filter(l -> l.startsWith("B,")).toList();
+        }
+        assertEquals(List.of("B,0,5,2.00,5,1.00,1.00"), lines);
     }
 }

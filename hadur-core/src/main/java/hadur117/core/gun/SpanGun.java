@@ -67,8 +67,18 @@ public final class SpanGun {
      * @param w its wave, its power set to the power fired
      */
     public void shot(Wave w) {
+        shot(w, w.bulletPower());
+    }
+
+    /**
+     * A real bullet left on this wave at a power the wave may not carry yet.
+     *
+     * @param w its wave
+     * @param power the power the bullet really left at, which its outcome will name
+     */
+    public void shot(Wave w, double power) {
         shots++;
-        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(w.bulletPower()), 0, 0, 0});
+        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(power), 0, 0, 0});
         while (bullets.size() > OUTCOMES_KEPT) bullets.removeFirst();
     }
 
@@ -181,6 +191,84 @@ public final class SpanGun {
      */
     static double bearingOffset(Wave w, double gf) {
         return w.orbitDirection * gf * w.preciseEscapeAngle(gf >= 0);
+    }
+
+    /** GUN-65: how many of the deepest stretches the last recall offers a shot that may also cover us. */
+    static final int TOPS = 5;
+    /** GUN-65: the least distance between two offered stretches, in guess factors. */
+    static final double TOP_GAP = 0.08;
+    /** GUN-65: a stretch at least this wide, in guess factors, also offers a point towards each end. */
+    static final double SIDE_WIDTH = 0.04;
+    /** GUN-65: where those points sit, as a share of the stretch's width in from each end. */
+    static final double SIDE_AT = 0.15;
+    /** GUN-65: the hit rate the gun's own rate starts from, and the shots it counts for. */
+    static final double PRIOR_RATE = 0.12;
+    static final double PRIOR_SHOTS = 25;
+
+    /**
+     * GUN-65: the bearings of the deepest stretches of the last recall, the fired one first.
+     *
+     * @param w the wave of the last {@link #aim}
+     * @param myNextLocation where the bullet leaves from
+     * @return absolute bearings, radians; empty when the last aim recalled nothing
+     */
+    public double[] lastTops(Wave w, Point2D.Double myNextLocation) {
+        if (lastShape == null) return new double[0];
+        double line = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
+        double[] gfs = lastShape.tops(TOPS, TOP_GAP);
+        // Each stretch's middle, then two points towards its ends: the chance is the same along a stretch,
+        // the shadows are not. The middles come first, the fired one first of all.
+        double[] out = new double[3 * gfs.length];
+        int n = 0;
+        for (double gf : gfs) out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, gf));
+        for (double gf : gfs) {
+            double[] ends = lastShape.stretch(gf);
+            double width = ends[1] - ends[0];
+            if (!(width >= SIDE_WIDTH)) continue;
+            out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, ends[0] + SIDE_AT * width));
+            out[n++] = Angles.normalAbsoluteAngle(line + bearingOffset(w, ends[1] - SIDE_AT * width));
+        }
+        return n == out.length ? out : java.util.Arrays.copyOf(out, n);
+    }
+
+    /**
+     * GUN-65: the gun's chance that a bullet along a bearing hits: its real hit rate so far at the deepest
+     * stretch of the last recall, and less in the share the recall is shallower at the bearing's guess factor.
+     *
+     * @param w the wave of the last {@link #aim}
+     * @param myNextLocation where the bullet leaves from
+     * @param bearing an absolute bearing, radians
+     * @return a chance in [0, 1]; 0 when the last aim recalled nothing
+     */
+    public double chanceAt(Wave w, Point2D.Double myNextLocation, double bearing) {
+        if (lastShape == null || !(lastShape.bestDepth() > 0)) return 0;
+        double line = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);
+        double turn = Angles.normalRelativeAngle(bearing - line) * w.orbitDirection;
+        double gf = turn / w.preciseEscapeAngle(turn >= 0);
+        return hitRate() * lastShape.depthAt(gf) / lastShape.bestDepth();
+    }
+
+    /** GUN-65: our real hit rate with this gun, started from {@link #PRIOR_RATE}. */
+    double hitRate() {
+        return Math.min(1.0, (hits + PRIOR_RATE * PRIOR_SHOTS) / (Math.max(resolved, hits) + PRIOR_SHOTS));
+    }
+
+    /**
+     * GUN-65: how much a shot's cover counts against its hit: 1 when the two guns threaten alike, more when
+     * theirs hits more often or harder than ours, less when ours does, as the square root of the ratio of
+     * expected damage a shot, kept within {@code [0.7, 1.6]}.
+     *
+     * @param theirRate their hit rate on us, 0 to 1
+     * @param theirDamage the damage of one of their bullets
+     * @param ourRate our hit rate on them, 0 to 1
+     * @param ourDamage the damage of the bullet being aimed
+     * @return the factor; 1 when either side has nothing to compare
+     */
+    public static double coverLean(double theirRate, double theirDamage, double ourRate, double ourDamage) {
+        double theirs = theirRate * theirDamage;
+        double ours = ourRate * ourDamage;
+        if (!(theirs > 0) || !(ours > 0)) return 1.0;
+        return Math.max(0.7, Math.min(1.6, Math.sqrt(theirs / ours)));
     }
 
     /** The space that aimed last, for the logs; null before the first aim. */

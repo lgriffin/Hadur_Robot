@@ -2325,6 +2325,25 @@ final class ShieldTableData {
             "mov.gear=4,mov.visit=0.5 jk.precise.Wintermute 0.8", // +5.09
             "mov.gear=4,mov.visit=0.5 ags.Midboss 1q.fast", // +4.54
             "mov.gear=4,mov.visit=0.5 kc.serpent.WaveSerpent 2.11", // +3.59
+            // pc-span-aim (BENCH-657, results PR #3298): three robots that held v master and v its A/A copy, 24 PC seeds at the live turn time, 95% low end above zero on both
+            "gun.span=1 sheldor.mini.FoilistMC 1.0", // +3.26
+            "gun.span=1 rsalesc.mega.Knight 0.6.28", // +3.36
+            "gun.span=1 ags.rougedc.RougeDC willow", // +3.51
+            // pc-pair (BENCH-660, results PR #3318): fourteen robots that held v master and v its A/A copy, 24 PC seeds; needs the reference danger table of PR #3297 (mov.bank=1)
+            "mov.engine=1,mov.bank=1,gun.span=1 rsalesc.mega.Knight 0.6.28", // +7.05
+            "mov.engine=1,mov.bank=1,gun.span=1 zen.Mirage 0.9.5", // +6.99
+            "mov.engine=1,mov.bank=1,gun.span=1 davidalves.PhoenixOS 1.1", // +5.47
+            "mov.engine=1,mov.bank=1,gun.span=1 rh.Intra 2.1DomoKN", // +4.89
+            "mov.engine=1,mov.bank=1,gun.span=1 ara.Shera 0.88", // +4.43
+            "mov.engine=1,mov.bank=1,gun.span=1 dft.Cardigan 1.09", // +4.05
+            "mov.engine=1,mov.bank=1,gun.span=1 hope.mad.HadMatter .varBullSF", // +3.71
+            "mov.engine=1,mov.bank=1,gun.span=1 Krabb.sliNk.Garm 0.9u", // +3.21
+            "mov.engine=1,mov.bank=1,gun.span=1 fushi.PvP1.PvP1 2004-02-16", // +2.34
+            "mov.engine=1,mov.bank=1,gun.span=1 apv.ScruchiPu 1.0", // +2.93
+            "mov.engine=1,mov.bank=1,gun.span=1 kc.micro.Needle 0.101", // +2.71
+            "mov.engine=1,mov.bank=1,gun.span=1 cs.PumpkinPie 1.0", // +2.93
+            "mov.engine=1,mov.bank=1,gun.span=1 fromHell.C4H10O 1.5.1", // +2.51
+            "mov.engine=1,mov.bank=1,gun.span=1 gf.Centaur.Centaur 0.6.7", // +1.50
         };
     }
 }

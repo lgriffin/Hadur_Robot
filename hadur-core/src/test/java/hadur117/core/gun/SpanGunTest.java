@@ -1,5 +1,6 @@
 package hadur117.core.gun;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,6 +27,49 @@ class SpanGunTest {
         "space plain falloff -1.0 near 2 8 per 2 cap 50",
         "use plain speed 1 0 1",
         "use plain flight 1 0 1");
+
+    @Test
+    @Tag("GUN-63")
+    @DisplayName("the memory's search, helped by its last answer, finds the plain search's points, nearest first, as the ring fills and turns over")
+    void memorySearchIsThePlainSearch() {
+        Random r = new Random(19);
+        for (int form = 0; form < 4; form++) {
+            int width = form < 2 ? 2 : 9;
+            SpanMemory m = new SpanMemory(width, 300);
+            int most = 40;
+            int[] slots = new int[most];
+            double[] gaps = new double[most];
+            int[] plainSlots = new int[most];
+            double[] plainGaps = new double[most];
+            double[] q = new double[width];
+            for (int step = 0; step < 1000; step++) {
+                double[] p = new double[width];
+                // Whole numbers that repeat on the odd forms: equal distances must settle the same way.
+                for (int d = 0; d < width; d++) p[d] = form % 2 == 1 ? r.nextInt(3) : r.nextGaussian();
+                m.keep(p, step, step + 1);
+                // Questions that drift like the gun's from tick to tick, with a jump now and then.
+                for (int d = 0; d < width; d++) q[d] = step % 37 == 0 ? r.nextGaussian() * 2 : q[d] + r.nextGaussian() * 0.05;
+                if (form % 2 == 1) for (int d = 0; d < width; d++) q[d] = Math.rint(q[d]);
+                int want = Math.min(most, Math.max(1, m.size() / 5));
+                int n = m.nearest(q, want, slots, gaps);
+                assertEquals(m.nearestByScan(q, want, plainSlots, plainGaps), n);
+                long[] a = new long[n];
+                long[] b = new long[n];
+                for (int i = 0; i < n; i++) {
+                    a[i] = slots[i];
+                    b[i] = plainSlots[i];
+                    if (i > 0) assertTrue(gaps[i - 1] < gaps[i] || (gaps[i - 1] == gaps[i] && slots[i - 1] < slots[i]), "nearest first at step " + step);
+                }
+                java.util.Arrays.sort(a);
+                java.util.Arrays.sort(b);
+                // Of points exactly as far as the farthest kept, which ones stay is the search's own business.
+                if (form % 2 == 0) assertArrayEquals(a, b, "the same points at step " + step);
+                double[] plainSorted = java.util.Arrays.copyOf(plainGaps, n);
+                java.util.Arrays.sort(plainSorted);
+                assertArrayEquals(plainSorted, java.util.Arrays.copyOf(gaps, n), 0.0, "as near at step " + step);
+            }
+        }
+    }
 
     @Test
     @Tag("GUN-63")
@@ -224,6 +268,118 @@ class SpanGunTest {
                 "the target stood still, so the spans sit on the line");
         }
         assertTrue(log.stream().anyMatch(l -> l.startsWith("SPAN,")), "the SPAN line is written every hundredth aim");
+    }
+
+    @Test
+    @Tag("GUN-65")
+    @DisplayName("the shape offers its deepest stretches deepest first and apart, and the lean follows the two guns' expected damage within its bounds")
+    void shapeOffersItsDeepStretches() {
+        double[] from = {-0.5, -0.45, 0.30, 0.70};
+        double[] to = {-0.3, -0.25, 0.40, 0.80};
+        double[] weight = {2, 2, 3, 1};
+        SpanShape s = SpanShape.of(from, to, weight, 4);
+        double[] tops = s.tops(3, 0.08);
+        assertEquals(3, tops.length);
+        assertEquals(s.best(), tops[0], 1e-12, "the fired stretch is first");
+        assertEquals(-0.375, tops[0], 1e-9);
+        assertEquals(0.35, tops[1], 1e-9, "the next deepest");
+        assertEquals(-0.475, tops[2], 1e-9, "then a shoulder of the first, far enough from its middle to count");
+        assertEquals(1, s.tops(1, 0.08).length);
+        assertEquals(0.30, s.stretch(0.35)[0], 1e-12);
+        assertEquals(0.40, s.stretch(0.35)[1], 1e-12);
+        assertEquals(-0.45, s.stretch(-0.375)[0], 1e-12, "the deepest stretch is where the two spans overlap");
+        assertEquals(2.0, s.stretch(2.0)[0], 1e-12);
+
+        assertEquals(1.0, SpanGun.coverLean(0.1, 4, 0.1, 4), 1e-12);
+        assertEquals(1.0, SpanGun.coverLean(0, 4, 0.1, 4), 1e-12, "nothing to compare");
+        assertEquals(Math.sqrt(2), SpanGun.coverLean(0.2, 4, 0.1, 4), 1e-12);
+        assertEquals(1.6, SpanGun.coverLean(0.9, 16, 0.05, 1), 1e-12);
+        assertEquals(0.7, SpanGun.coverLean(0.02, 1, 0.3, 16), 1e-12);
+    }
+
+    /** A shadow term whose one covering angle saves {@code saved} and nothing else saves anything. */
+    private static ShadowValue cover(double angle, double saved) {
+        return new ShadowValue() {
+            @Override public boolean active() {
+                return true;
+            }
+
+            @Override public double ceiling(double power) {
+                return saved;
+            }
+
+            @Override public double avoided(double a, double power) {
+                return Math.abs(Angles.normalRelativeAngle(a - angle)) < 1e-6 ? saved : 0;
+            }
+
+            @Override public double[] coverAngles(double power) {
+                return new double[] {angle};
+            }
+        };
+    }
+
+    @Test
+    @Tag("GUN-65")
+    @DisplayName("with gun.span-cover a span shot goes to a covering angle only when what it saves is worth more than the hit given up, and without the switch never")
+    void coverIsWeighedAgainstTheHit() {
+        GunController gun = new GunController(GunOpeningTest.FIELD, 1);
+        gun.setSpan(1);
+        List<String> log = new ArrayList<>();
+        gun.setGateLog(log::add);
+        for (int i = 0; i < 40; i++) {
+            Wave w = wave(10 + i, 0.3, false);
+            List<RobotState> states = new ArrayList<>();
+            long arrival = w.fireTime + (long) Math.floor(w.targetDistance / w.bulletSpeed());
+            for (long t = arrival - 2; t <= arrival + 2; t++) {
+                states.add(RobotState.newBuilder().setLocation(GunOpeningTest.ENEMY).setTime(t).build());
+            }
+            gun.onWaveBreak(w, states);
+        }
+        Wave query = wave(500, 0.3, false);
+        double base = gun.aim(query, GunOpeningTest.ME, 500);
+        double aside = Angles.normalAbsoluteAngle(base + 0.4);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12, "the switch is off");
+        gun.setSpanCover(true);
+        assertEquals(aside, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-9,
+            "the cover is worth more than any hit");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
+            "the cover is worth less than the hit given up");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, null), 1e-12, "no plan, no change");
+        gun.setSpanKeep(0.5);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
+            "an angle that keeps no hit chance is not fired for its cover once a share must be kept");
+        gun.setSpanKeep(0);
+        gun.setSpanLean(0.001);
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50)), 1e-12,
+            "a lean towards the hit keeps the gun's own angle");
+        gun.setSpanLean(1.0);
+        // With the trade on, the hit chance is divided by the danger left on the plan.
+        double far = Angles.normalAbsoluteAngle(base + 0.004);
+        gun.setSpanTrade(1.0);
+        double traded = gun.aim(query, GunOpeningTest.ME, 500, cover(far, 0.01));
+        assertEquals(far, traded, 1e-9, "all the plan's danger gone at the same hit chance");
+        assertEquals(base, gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 0.01)), 1e-12,
+            "no hit chance at all is never worth firing");
+        gun.setSpanTrade(0);
+        for (int i = 0; i < 100; i++) gun.aim(query, GunOpeningTest.ME, 500, cover(aside, 50));
+        assertTrue(log.stream().anyMatch(l -> l.startsWith("SPANC,")), "the SPANC line counts the covered aims");
+        assertEquals(SpanGun.PRIOR_RATE, gun.spanHitRate("nobody 1.0"), 1e-12);
+    }
+
+    @Test
+    @Tag("GUN-63")
+    @DisplayName("gun.span-cap lowers each space's memory cap and never raises one")
+    void capLowersTheMemory() {
+        String capped = SpanBank.capped(SMALL_BANK, 20);
+        assertTrue(capped.contains("cap 20"), capped);
+        assertTrue(SpanBank.capped(SMALL_BANK, 9000).contains("cap 50"), "a cap under the limit is kept");
+        SpanGun gun = new SpanGun(SpanBank.parse(capped));
+        for (int i = 0; i < 30; i++) {
+            Wave w = wave(10 + i, 0.3, false);
+            gun.learn(w, hitAt(w, 0.6));
+        }
+        assertEquals(20, gun.size());
+        assertTrue(SpanBank.capped(SpanBankText.LINES, 12000).contains("cap 12000"));
     }
 
     @Test

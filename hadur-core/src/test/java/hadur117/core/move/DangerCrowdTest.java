@@ -193,6 +193,66 @@ class DangerCrowdTest {
 
     @Test
     @Tag("CROWD-2")
+    @DisplayName("a neighbour member's remembered say of a wave is the say worked out afresh, whatever it learns between")
+    void rememberedSayIsTheFreshSay() {
+        java.util.Random random = new java.util.Random(11);
+        for (int form = 0; form < 24; form++) {
+            boolean cityBlock = form % 2 == 0;
+            int cap = form % 3 == 0 ? 30 : 400;
+            CrowdMember.Knn m = new CrowdMember.Knn("m", true, 0, 1.0, 1.0,
+                new int[] {CrowdInputs.FLIGHT, CrowdInputs.LATERAL, CrowdInputs.ACCEL}, new double[] {1, 4, 2},
+                12, 2, form % 4 == 0 ? 1 : 3, 6.0, cap, cityBlock);
+            DangerCrowd crowd = new DangerCrowd(List.of(m));
+            Wave[] waves = new Wave[6];
+            double[][] ins = new double[waves.length][];
+            for (int i = 0; i < waves.length; i++) {
+                waves[i] = wave(10 + i, 0);
+                ins[i] = point(random, form % 5 == 0);
+            }
+            for (int step = 0; step < 900; step++) {
+                if (random.nextInt(3) == 0) {
+                    m.teach(point(random, form % 5 == 0), random.nextDouble() * 2 - 1);
+                } else {
+                    int i = random.nextInt(waves.length);
+                    if (random.nextInt(40) == 0) ins[i] = point(random, form % 5 == 0);
+                    double[] said = m.say(waves[i], ins[i], crowd);
+                    double[] fresh = m.sayPlain(ins[i], crowd);
+                    assertArrayEquals(fresh, said, 0.0, "form " + form + " step " + step);
+                    if (said != null) said[0] = -1;
+                }
+            }
+        }
+    }
+
+    /** A random set of inputs; {@code coarse} for a few values only, so points tie. */
+    private static double[] point(java.util.Random random, boolean coarse) {
+        double[] in = new double[CrowdInputs.COUNT];
+        for (int i = 0; i < in.length; i++) in[i] = coarse ? random.nextInt(3) : random.nextDouble();
+        return in;
+    }
+
+    @Test
+    @Tag("CROWD-9")
+    @DisplayName("the pattern member's shared runs are what comparing every place tick by tick gives")
+    void sharedRunsAreTheSlowCount() {
+        java.util.Random random = new java.util.Random(5);
+        for (int form = 0; form < 40; form++) {
+            int n = 1 + random.nextInt(300);
+            int values = 1 + form % 4;   // one value over and over, up to a few
+            int[] line = new int[n + 3];
+            for (int j = 0; j < line.length; j++) line[j] = random.nextInt(values);
+            int[] out = new int[line.length];
+            CrowdMember.Pattern.sharedRuns(line, n, out);
+            for (int j = 0; j < n; j++) {
+                int same = 0;
+                while (j + same < n && line[same] == line[j + same]) same++;
+                assertEquals(same, out[j], "place " + j + " of " + n);
+            }
+        }
+    }
+
+    @Test
+    @Tag("CROWD-2")
     @DisplayName("bullets teach the bullet-taught members and crossings the flatteners, never the other way")
     void bulletsAndVisitsTeachTheirOwn() {
         CrowdMember.Knn shots = member("shots", true, 0);

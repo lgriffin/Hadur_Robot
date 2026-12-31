@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BENCH-655: banks for the danger crowd (CROWD-7), for the bench only.
+"""BENCH-655: banks for the danger crowd (CROWD-7).
 
   crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out WORK/bank-kr.txt
       Reads the danger models of BeepBoop 2.0 by Kev (licence RWPCL) from the source published inside its own
@@ -7,8 +7,9 @@
       line a member, on our own inputs and simple aims. The models' weights, bands and factors and the estimator's constants are read from the jar when
       this runs; the few constants of its mechanics that live elsewhere in its source (the hit-rate margin, the
       least neighbours, the rule members' spread and shares) are written below, where the mapping needs them.
-      The output holds numbers that are not ours: it belongs in the card's work folder and is never
-      committed. A card builds a robot with it through build-ablation.sh bank.
+      The numbers are Kevin Clark's, used with credit (CROWD-26): the shipped copy is CrowdBankText.REFERENCE in
+      hadur-core, the lines of this output without the # line, and a test holds that they build a crowd. A card can still
+      build a robot with another bank through build-ablation.sh bank.
 
   crowd_bank.py cross --ours ../hadur-core/src/main/java/hadur117/core/move/CrowdBank.java --reference FILE
       --settings ours|reference --members ours|reference --out FILE
@@ -210,7 +211,7 @@ def main(argv=None):
         lines = cross(our_lines(read_text(a.ours)), read_lines(a.reference), a.settings, a.members)
         note = "%s settings, %d %s members" % (a.settings, len(lines) - 1, a.members)
     with open(a.out, "w", encoding="utf-8") as f:
-        f.write("# bench only: not ours to ship, never commit\n" + "\n".join(lines) + "\n")
+        f.write("# the numbers are Kevin Clark's (BeepBoop 2.0, RWPCL), used with credit; shipped as CrowdBankText.REFERENCE\n" + "\n".join(lines) + "\n")
     print("crowd_bank: wrote %s (%s)" % (a.out, note))
     return 0
 
