@@ -966,10 +966,19 @@ public class Wave implements Cloneable {
      */
     public WavePosition checkWavePosition(RobotState currentState,
             boolean skipMidair, WavePosition maxPosition) {
-        Point2D.Double location = currentState.location;
-        double enemyDistSq = sourceLocation.distanceSq(location);
+        return checkWavePosition(currentState.location.x, currentState.location.y, currentState.time,
+            skipMidair, maxPosition);
+    }
+
+    /**
+     * TIME-23: {@link #checkWavePosition(RobotState, boolean, WavePosition)} for a robot at ({@code x}, {@code y})
+     * at {@code time}, for a caller that steps through places without building states.
+     */
+    public WavePosition checkWavePosition(double x, double y, long time,
+            boolean skipMidair, WavePosition maxPosition) {
+        double enemyDistSq = sourceLocation.distanceSq(x, y);
         // The radius after the bullet's next move.
-        double endBulletDistance = distanceTraveled(currentState.time + 1);
+        double endBulletDistance = distanceTraveled(time + 1);
 
         // Mid-air unless the next move reaches the box. The centre test against
         // MAX_BOT_RADIUS is a cheap early out; the exact test is the nearest point of the
@@ -977,7 +986,7 @@ public class Wave implements Cloneable {
         // MAX_BOT_RADIUS (corner on).
         if (!skipMidair && (maxPosition == WavePosition.MIDAIR
                 || enemyDistSq > DiaUtils.square(endBulletDistance + MAX_BOT_RADIUS)
-                || distancePointToBot(sourceLocation, currentState) > endBulletDistance)) {
+                || distancePointToBot(sourceLocation, x, y) > endBulletDistance)) {
             return WavePosition.MIDAIR;
         }
         // Reached the box but not the centre.
@@ -996,8 +1005,7 @@ public class Wave implements Cloneable {
         // The corners are worked out here rather than built as points: this test runs for every
         // predicted surf tick. Same corners, same order and same arithmetic as botCorners and
         // Point2D.distanceSq, so the answer is bit for bit the same.
-        double startBulletDistance = distanceTraveled(currentState.time);
-        double x = currentState.location.x, y = currentState.location.y;
+        double startBulletDistance = distanceTraveled(time);
         double h = RobotState.BOT_HALF_WIDTH;
         if (cornerDistanceSq(x - h, y - h) > DiaUtils.square(startBulletDistance)
                 || cornerDistanceSq(x - h, y + h) > DiaUtils.square(startBulletDistance)
@@ -1016,11 +1024,10 @@ public class Wave implements Cloneable {
     }
 
     /**
-     * The distance, pixels, from {@code point} to the nearest point of the robot's box in
-     * {@code state}: 0 inside the box, otherwise the shortest distance to one of its sides.
+     * The distance, pixels, from {@code point} to the nearest point of the box of a robot at
+     * ({@code x}, {@code y}): 0 inside the box, otherwise the shortest distance to one of its sides.
      */
-    private static double distancePointToBot(Point2D.Double point, RobotState state) {
-        double x = state.location.x, y = state.location.y;
+    private static double distancePointToBot(Point2D.Double point, double x, double y) {
         if (point.x > x - 18 && point.x < x + 18 && point.y > y - 18 && point.y < y + 18) {
             return 0;
         }
@@ -1057,55 +1064,114 @@ public class Wave implements Cloneable {
     public Intersection preciseIntersection(List<RobotState> waveBreakStates) {
         if (waveBreakStates == null || waveBreakStates.isEmpty()) return null;
 
-        // TIME-12: the angles in a plain array, not a list of boxed doubles; same values, same order.
-        HitAngles aimAngles = new HitAngles(20 * waveBreakStates.size());
-        for (RobotState state : waveBreakStates) {
-            // The ring the bullet sweeps during the next tick, as in checkWavePosition.
-            double waveStartR = bulletSpeed * (state.time - fireTime);
-            double waveEndR = bulletSpeed * (state.time - fireTime + 1);
-            // botCorners' and botSides' points in their order, worked out here so no point or
-            // segment is built unless its angle is kept; the arithmetic is theirs, bit for bit.
-            double x = state.location.x, y = state.location.y;
-            double h = RobotState.BOT_HALF_WIDTH;
-            addCorner(aimAngles, x - h, y - h, waveStartR, waveEndR);
-            addCorner(aimAngles, x - h, y + h, waveStartR, waveEndR);
-            addCorner(aimAngles, x + h, y - h, waveStartR, waveEndR);
-            addCorner(aimAngles, x + h, y + h, waveStartR, waveEndR);
-            addSide(aimAngles, x - 18, y - 18, x + 18, y - 18, waveStartR, waveEndR);
-            addSide(aimAngles, x + 18, y - 18, x + 18, y + 18, waveStartR, waveEndR);
-            addSide(aimAngles, x + 18, y + 18, x - 18, y + 18, waveStartR, waveEndR);
-            addSide(aimAngles, x - 18, y + 18, x - 18, y - 18, waveStartR, waveEndR);
-        }
-        if (aimAngles.n == 0) return null;
-
-        // Angles come from atan2 in (-pi, pi]; a robot straddling south of the source would
-        // give angles near both pi and -pi. Normalising each within pi of the first keeps the
-        // span contiguous, since a robot covers far less than half a turn.
-        double ref = aimAngles.a[0];
-        double minAngle = ref, maxAngle = ref;
-        for (int i = 0; i < aimAngles.n; i++) {
-            double angle = aimAngles.a[i];
-            double norm = DiaUtils.normalizeAngle(angle, ref);
-            minAngle = Math.min(minAngle, norm);
-            maxAngle = Math.max(maxAngle, norm);
-        }
-        // Stored as centre and half-width, the form the danger and scoring kernels use.
-        double center = (minAngle + maxAngle) / 2;
-        double bandwidth = maxAngle - center;
-        return new Intersection(center, bandwidth);
+        HitAngles aimAngles = new HitAngles();
+        for (RobotState state : waveBreakStates) cross(aimAngles, state.location.x, state.location.y, state.time);
+        return aimAngles.span();
     }
 
-    /** The angles {@link #preciseIntersection} collects, in the order they are found. */
-    private static final class HitAngles {
-        final double[] a;
-        int n;
+    /**
+     * TIME-23: {@link #preciseIntersection(List)} for states on plain numbers.
+     *
+     * @param x the robot's place on each tick
+     * @param y its other coordinate
+     * @param time the ticks
+     * @param n how many states there are
+     */
+    public Intersection preciseIntersection(double[] x, double[] y, long[] time, int n) {
+        if (n == 0) return null;
+        HitAngles aimAngles = new HitAngles();
+        for (int i = 0; i < n; i++) cross(aimAngles, x[i], y[i], time[i]);
+        return aimAngles.span();
+    }
 
-        HitAngles(int capacity) {
-            a = new double[capacity];
+    /** Adds the angles that hit a robot at ({@code x}, {@code y}) on the tick after {@code time}. */
+    public void cross(HitAngles aimAngles, double x, double y, long time) {
+        // The ring the bullet sweeps during the next tick, as in checkWavePosition.
+        double waveStartR = bulletSpeed * (time - fireTime);
+        double waveEndR = bulletSpeed * (time - fireTime + 1);
+        // botCorners' and botSides' points in their order, worked out here so no point or
+        // segment is built unless its angle is kept; the arithmetic is theirs, bit for bit.
+        double h = RobotState.BOT_HALF_WIDTH;
+        addCorner(aimAngles, x - h, y - h, waveStartR, waveEndR);
+        addCorner(aimAngles, x - h, y + h, waveStartR, waveEndR);
+        addCorner(aimAngles, x + h, y - h, waveStartR, waveEndR);
+        addCorner(aimAngles, x + h, y + h, waveStartR, waveEndR);
+        addSide(aimAngles, x - 18, y - 18, x + 18, y - 18, waveStartR, waveEndR);
+        addSide(aimAngles, x + 18, y - 18, x + 18, y + 18, waveStartR, waveEndR);
+        addSide(aimAngles, x + 18, y + 18, x - 18, y + 18, waveStartR, waveEndR);
+        addSide(aimAngles, x - 18, y + 18, x - 18, y - 18, waveStartR, waveEndR);
+    }
+
+    /**
+     * The least and the greatest of the angles {@link #preciseIntersection} finds (TIME-23: kept as they are
+     * found, so the angles themselves are not stored).
+     *
+     * <p>Angles come from atan2 in (-pi, pi]; a robot straddling south of the source would give angles near
+     * both pi and -pi. Normalising each within pi of the first keeps the span contiguous, since a robot
+     * covers far less than half a turn.</p>
+     */
+    public static final class HitAngles {
+        /** How far inside the span, as a share of the arms' squared lengths, a point is taken to be inside it. */
+        private static final double CLEAR = 1e-9;
+
+        private boolean any;
+        private double first;
+        private double min;
+        private double max;
+        /** The points, seen from the source, that gave the least and the greatest angle. */
+        private double minX;
+        private double minY;
+        private double maxX;
+        private double maxY;
+
+        /** Takes over what another has gathered, to go on from there. */
+        public void from(HitAngles o) {
+            any = o.any;
+            first = o.first;
+            min = o.min;
+            max = o.max;
+            minX = o.minX;
+            minY = o.minY;
+            maxX = o.maxX;
+            maxY = o.maxY;
         }
 
-        void add(double angle) {
-            a[n++] = angle;
+        /** Adds the bearing of the point ({@code x}, {@code y}), measured from the source. */
+        void add(double x, double y) {
+            // TIME-24: a point that plainly lies between the two ends changes neither, and most do: no arctangent.
+            if (any && x * minY - y * minX > CLEAR * (x * x + y * y + minX * minX + minY * minY)
+                && y * maxX - x * maxY > CLEAR * (x * x + y * y + maxX * maxX + maxY * maxY)
+                && x * minX + y * minY > 0 && x * maxX + y * maxY > 0) return;
+            double angle = Math.atan2(x, y);
+            if (!any) {
+                any = true;
+                first = angle;
+                min = angle;
+                max = angle;
+                minX = x;
+                minY = y;
+                maxX = x;
+                maxY = y;
+                return;
+            }
+            double norm = DiaUtils.normalizeAngle(angle, first);
+            if (norm < min) {
+                minX = x;
+                minY = y;
+            }
+            if (norm > max) {
+                maxX = x;
+                maxY = y;
+            }
+            min = Math.min(min, norm);
+            max = Math.max(max, norm);
+        }
+
+        /** Stored as centre and half-width, the form the danger and scoring kernels use; null for no angle. */
+        public Intersection span() {
+            if (!any) return null;
+            double center = (min + max) / 2;
+            return new Intersection(center, max - center);
         }
     }
 
@@ -1118,7 +1184,7 @@ public class Wave implements Cloneable {
         double py = sourceLocation.y - cy;
         double cornerDist = Math.sqrt(px * px + py * py);
         if (cornerDist <= outer && cornerDist >= inner) {
-            angles.add(Math.atan2(cx - sourceLocation.x, cy - sourceLocation.y)); // absoluteBearing, no point
+            angles.add(cx - sourceLocation.x, cy - sourceLocation.y);
         }
     }
 
@@ -1153,11 +1219,11 @@ public class Wave implements Cloneable {
         double t2 = (-b + disc) / (2 * a);
         // Only roots within [0, 1] lie on the segment itself.
         if (t1 >= 0 && t1 <= 1) {
-            angles.add(Math.atan2((x1 + t1 * dx) - center.x, (y1 + t1 * dy) - center.y));
+            angles.add((x1 + t1 * dx) - center.x, (y1 + t1 * dy) - center.y);
         }
         // A tangent gives a double root; add its point only once.
         if (t2 >= 0 && t2 <= 1 && Math.abs(t2 - t1) > 1e-10) {
-            angles.add(Math.atan2((x1 + t2 * dx) - center.x, (y1 + t2 * dy) - center.y));
+            angles.add((x1 + t2 * dx) - center.x, (y1 + t2 * dy) - center.y);
         }
     }
 

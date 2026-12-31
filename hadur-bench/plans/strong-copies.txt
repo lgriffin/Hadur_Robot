@@ -1,0 +1,1 @@
+hist;bins=31;d_max=900;lag=1;roll=0.1;s_accel=3;s_dist=1;s_lat=2;s_since=1;s_wall=1;smooth=3;ticks=1 darkcanuck.Gaff 1.50

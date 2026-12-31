@@ -36,4 +36,24 @@ class PrimitiveStepTest {
             }
         }
     }
+
+    @Test
+    @Tag("TIME-24")
+    @DisplayName("TIME-24: far from the end of its drive a robot's next speed is the braking rule's, bit for bit")
+    void farOffTheCapIsTheGoal() {
+        MovementPredictor p = new MovementPredictor(new BattleField(800, 600));
+        Random r = new Random(24);
+        for (int i = 0; i < 20_000; i++) {
+            double v = i % 5 == 0 ? 0 : r.nextDouble() * 16 - 8;
+            double max = i % 7 == 0 ? 0 : r.nextDouble() * 8;
+            double distance = 900 + r.nextDouble() * 1000;
+            double stop = Math.max(1, Math.ceil((Math.sqrt(4.0 * distance + 1.0) - 1.0) / 2.0));
+            double goal = Math.min((stop - 1.0) * 2.0 + (distance - stop / 2.0 * (stop - 1.0) * 2.0) / stop, max);
+            double slowest = v >= 0 ? v - 2 : v - 1;
+            double fastest = v >= 0 ? v + 1 : v + (-v > 2 ? 2 : -v / 2 * 2 + (1 - -v / 2));
+            double want = Math.max(slowest, Math.min(goal, fastest));
+            assertEquals(want, p.getNewVelocity(v, distance, max), 0.0);
+            assertEquals(-want, p.getNewVelocity(-v, -distance, max), 0.0);
+        }
+    }
 }

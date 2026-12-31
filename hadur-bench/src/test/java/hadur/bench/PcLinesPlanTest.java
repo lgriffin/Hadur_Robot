@@ -100,6 +100,9 @@ class PcLinesPlanTest {
         later.add("davidalves.PhoenixOS 1.1"); // pc-pair (PR #3318) shipped mov.engine=1,mov.bank=1,gun.span=1
         later.add("dft.Cardigan 1.09"); // likewise
         later.add("kc.micro.Needle 0.101"); // likewise
+        later.add("mue.Ascendant 1.2.27"); // pc-dodge (PR #3363) shipped the path mover
+        later.add("eem.EvBotNG v12.8"); // likewise
+        later.add("abc.tron3.Tron 3.11"); // likewise
         later.addAll(names("plans/gunpass-shipped.txt")); // GUN-43 gun.pass lines (pc-gun-pass, PR 2090) likewise
         for (String n : panel) {
             assertTrue(!broken.contains(n), n + " loads on 1.11.2");

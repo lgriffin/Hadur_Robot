@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-666: the near drive as per-robot lines on 21 chargers, one stage on 24 seeds (plans/pc-charge.queue). */
+/** BENCH-666: the near drive as per-robot lines on 20 chargers, one stage on 24 seeds (plans/pc-charge.queue). */
 class PcChargePlanTest {
 
     private static List<String> rows(String file) throws IOException {
@@ -50,10 +50,10 @@ class PcChargePlanTest {
             String name = l.substring(0, l.indexOf(" | "));
             assertTrue(lines.stream().anyMatch(x -> x.endsWith(" " + name)), "line for " + name);
         }
-        assertEquals(21, panel.size());
+        assertEquals(20, panel.size());
         assertTrue(queue.contains("tools/verdict.py ${OUT}/pc-charge-hold.md ${OUT}/pc-charge-host.md"), "a hold the host check rejects is not left as a hold");
         for (String x : lines) assertTrue(x.startsWith("mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 "), "every line is the one tested: " + x);
-        for (String out : List.of("wompi.Kowari", "kc.micro.rammer.MaxRisk")) assertTrue(panel.stream().noneMatch(l -> l.startsWith(out)), out + " lost in both cloud runs");
+        for (String out : List.of("wompi.Kowari", "kc.micro.rammer.MaxRisk", "mn.nano.perceptual.Impact", "maribo.FollowFire", "step.nanoPri")) assertTrue(panel.stream().noneMatch(l -> l.startsWith(out)), out + " read below master in every cloud run");
         Set<String> strong = rows("panel-strong.txt").stream().map(r -> r.split("\\|")[0].trim()).collect(Collectors.toSet());
         for (String l : panel) assertTrue(!strong.contains(l.split("\\|")[0].trim()), l + " is on pc-strong");
         // The robots shared with the two dodge cards are named in this card's header, with what happens to them.

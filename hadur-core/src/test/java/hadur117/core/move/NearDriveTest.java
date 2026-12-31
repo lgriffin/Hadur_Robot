@@ -30,7 +30,7 @@ class NearDriveTest {
 
     private static NearDrive.Run run(RobotState us, RobotState charger) {
         NearDrive.Run r = new NearDrive.Run();
-        r.ours.add(us);
+        r.start(us);
         r.ex = charger.location.x;
         r.ey = charger.location.y;
         r.eh = charger.heading;
@@ -126,7 +126,7 @@ class NearDriveTest {
         Point2D.Double from = new Point2D.Double(r.ex, r.ey);
         List<Wave> air = List.of(PlanPublishTest.firingWave(new Point2D.Double(400, 550), new Point2D.Double(400, 300)));
         Wave shot = moves.shotAhead(r.last(), from, 2);
-        moves.readAhead(shot, r.ours, air);
+        moves.readAhead(shot, r.states(), air);
         assertEquals(16, shot.fireTime);
         assertEquals(from, shot.sourceLocation);
         assertEquals(r.last().location, shot.targetLocation);
@@ -140,13 +140,104 @@ class NearDriveTest {
         double[] real = moves.crowd().distribution(air.get(0));
         for (int i = 0; i < 100; i++) {
             Wave s = moves.shotAhead(r.last(), from, 2);
-            moves.readAhead(s, r.ours, air);
+            moves.readAhead(s, r.states(), air);
             moves.crowd().distribution(s);
             moves.crowd().forget(s);
         }
         assertTrue(real == moves.crowd().distribution(air.get(0)));
         moves.crowd().forget(shot);
         assertNull(moves.crowd().raw(shot));
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("a bullet that has not caught us by the plan's end is still priced, one that has gone by is not")
+    void runningIsNotFree() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        NearDrive near = drive();
+        NearDrive.Run r = run(robot(400, 320, 0, 8, 10), robot(400, 200, 0, 0, 10));
+        Wave shot = moves.shotAhead(r.last(), new Point2D.Double(400, 200), 3);
+        moves.readAhead(shot, r.states(), List.of());
+        for (int t = 0; t < NearDrive.SECOND_CAP; t++) near.step(r, new NearDrive.Order(0, 1, false));
+        assertEquals(Wave.WavePosition.MIDAIR, shot.checkWavePosition(r.last()));
+        assertTrue(NearDrive.mass(moves.crowd(), shot, r.ours) > 0);
+        NearDrive.Run late = run(robot(400, 320, 0, 0, 200), robot(400, 200, 0, 0, 200));
+        assertEquals(0, NearDrive.mass(moves.crowd(), shot, late.ours), 0);
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("a shot leaving now is read from this tick's wave, one leaving soon from what was seen before the path")
+    void shotNow() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        Point2D.Double source = new Point2D.Double(400, 200);
+        RobotState was = robot(392, 300, Math.PI / 2, 8, 9);
+        RobotState now = robot(400, 300, Math.PI / 2, 8, 10);
+        double[][] seen = {{400, 300, Math.PI / 2, 8, 0, 8, 400, 200, 0}, {392, 300, Math.PI / 2, 8, 0, 8, 400, 200, 0}, null};
+        Wave first = moves.shotAhead(was, source, 2);
+        first.setWallDistances();
+        moves.tagCrowd(first, 9, was.location, 8, 1);
+        Wave made = moves.shotAhead(now, source, 2);
+        made.setWallDistances();
+        moves.tagCrowd(made, 10, now.location, 8, 0);
+        made.aimStates = seen;
+        Wave shot = moves.shotAhead(now, source, 2);
+        moves.readAhead(shot, List.of(now), List.of());
+        assertTrue(shot.aimStates == seen && shot.supposed);
+        assertTrue(moves.crowd().state(shot) == first, "the gun saw us a tick ago");
+        Wave next = moves.shotAhead(robot(408, 300, Math.PI / 2, 8, 11), source, 2);
+        moves.readAhead(next, List.of(now, robot(408, 300, Math.PI / 2, 8, 11)), List.of());
+        assertEquals(408, next.aimStates[0][0], 0);
+        assertTrue(next.aimStates[1] == seen[0] && next.aimStates[2] == seen[1]);
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("a charger that meets a wall is stopped there, as the engine stops it")
+    void chargerAtWall() {
+        NearDrive near = drive();
+        NearDrive.Run r = run(robot(300, 19, Math.PI / 2, 8, 10), robot(200, 21, 2.2, 8, 10));
+        double[] s = {200, 21, 2.2, 8, 0, 0};
+        near.step(r, STOP);
+        PlanPublishTest.PREDICTOR.nextLocation(s, 8, r.eh, false);
+        assertEquals(0, r.ev, 0);
+        assertEquals(18, r.ey, 1e-9);
+        assertEquals(s[0], r.ex, 1e-9);
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("a gun hot past the longest first leg has no shot pictured")
+    void gunHotForLong() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        NearDrive near = drive();
+        RobotState us = robot(400, 300, Math.PI / 2, 0, 31);
+        RobotState foe = robot(400, 200, 0, 8, 31);
+        assertTrue(near.move(BotOrders.builder(), us, moves, foe, 30, 3));
+        double hot = near.lastPrice();
+        near.reset();
+        assertTrue(near.move(BotOrders.builder(), us, moves, foe, NearDrive.FIRST_CAP, 3));
+        assertTrue(hot < near.lastPrice(), hot + " v " + near.lastPrice());
+    }
+
+    @Test
+    @Tag("RAM-41")
+    @DisplayName("a charger not scanned this tick is put where it has driven on to, backwards too")
+    void missedScan() {
+        NearDrive near = drive();
+        NearDrive.Run r = new NearDrive.Run();
+        near.place(r, robot(400, 200, 0, 8, 10), 2);
+        assertEquals(216, r.ey, 1e-9);
+        assertEquals(8, r.ev, 0);
+        near.place(r, robot(400, 200, 0, -6, 10), 1);
+        assertEquals(194, r.ey, 1e-9);
+        near.place(r, robot(400, 200, 0, 8, 10), 0);
+        assertEquals(200, r.ey, 0);
+        near.place(r, robot(400, 200, 0, 8, 10), 60);
+        assertEquals(240, r.ey, 1e-9);
     }
 
     @Test
