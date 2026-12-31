@@ -1,6 +1,6 @@
 {
  "plan": "pc-strong",
- "updated": 1798735549.6697943,
+ "updated": 1798735590.5251641,
  "steps": {
   "prep": {
    "status": "done",
@@ -27,14 +27,22 @@
    "end": "2026-12-31T16:22:36"
   },
   "solo": {
-   "status": "running",
-   "start": "2026-12-31T16:22:36"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1415,
+   "end": "2026-12-31T16:46:11"
   },
   "read": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 11,
+   "end": "2026-12-31T16:46:23"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 7,
+   "end": "2026-12-31T16:46:30"
   }
  },
  "watched": [
@@ -317,8 +325,8 @@
   {
    "step": "solo",
    "started": 1798734156.1525,
-   "updated": 1798735549.6455712,
-   "elapsed": 1393.4930713176727,
+   "updated": 1798735571.9567885,
+   "elapsed": 1415.8042886257172,
    "expected": 72,
    "panel": 1,
    "field": 1,
@@ -350,13 +358,13 @@
     },
     {
      "arm": "sl",
-     "battles": 22,
+     "battles": 24,
      "failed": 0,
-     "level": 45.035000000000004,
-     "skips": 10.318181818181818,
-     "fresh": 22,
-     "scored": 22,
-     "diff": 9.274375000000006,
+     "level": 44.86833333333333,
+     "skips": 10,
+     "fresh": 24,
+     "scored": 24,
+     "diff": 9.107708333333335,
      "n": 1,
      "ci95": null,
      "half_stop": null,
@@ -372,20 +380,20 @@
     "band_stop": 2.7712812921102037
    },
    "warnings": [],
-   "battles": 70,
+   "battles": 72,
    "resumed": 0,
    "failed": 0,
    "disables": 0,
-   "rate": 180.84051165156592,
-   "eta": 39.814087751933506,
-   "fraction": 0.9722222222222222,
-   "last_battle_age": 1.4488463401794434,
+   "rate": 183.07615119007613,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 3.585761070251465,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 70"
+     "detail": "0 failed of 72"
     },
     {
      "rule": "dead 8",
@@ -400,8 +408,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 8.742857142857142,
-   "skips_last100": 8.742857142857142
+   "skips_mean": 8.680555555555555,
+   "skips_last100": 8.680555555555555
   }
  ]
 }

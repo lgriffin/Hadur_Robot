@@ -17,3 +17,9 @@
 16:22:36 start solo
 16:22:36 watching solo: 3 stop rule(s)
 16:33:44 progress solo: 32/72 (44%) battles, 172/h, ETA 14 min, 0 failed, skips 9.6/battle (last 100), aa +0.62, sl +11.89
+16:46:11 solo exit=0 in 1415 s
+16:46:11 start read
+16:46:23 read exit=0 in 11 s
+16:46:23 start pr
+16:46:30 pr exit=0 in 7 s
+16:46:30 ALLDONE
