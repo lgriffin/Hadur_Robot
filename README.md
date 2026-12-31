@@ -170,8 +170,9 @@ and momentum (TMODE-49, on since PR #826), which drives each escape spot from th
 member's real heading and speed as OgiTeam's wave check does. No OgiTeam code is copied.
 The 1v1 danger crowd (CROWD-1 to CROWD-7, off by default) is our own code on the design of
 the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the design, the choice
-of its situation inputs and their scales follow that robot. The code is written by us and none of
-its fitted models is in the robot. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
+of its situation inputs and their scales follow that robot. The code is written by us. Its fitted
+models are not in the robot unless `mov.bank=1` (CROWD-18, off as shipped), which runs the crowd on the
+settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
 code on ideas from the same robot's movement, credited the same way.
 
 The span gun (GUN-63, off as shipped) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
