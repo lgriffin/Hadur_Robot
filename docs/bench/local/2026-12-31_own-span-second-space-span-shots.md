@@ -61,3 +61,37 @@ A second seed gives -0.24 (0.38) alone and +0.15 (0.12) chosen. On 8 of the fit 
 as above +0.20 (0.37); real shots at even weight +0.11; three steps a shot -0.90; two layers of 64 -0.37; a layer of 16
 +0.03; the later half of the battle only +0.08; real shots at twenty times -0.00; a faster rate -0.31. The learning step
 costs 0.7 ms a shot in the replay's own form.
+
+## Readings of what the enemy has seen of our own firing (bar missed, not built)
+
+Same 100 battles. `SpanDump` with a third argument also writes, for every wave with a real bullet, the guess factor the
+bullet was aimed at (its heading in the truth log). `data/tools/span_fit/train_ctx.py` adds seven readings to the first
+space's recall, each known when the wave fires: the guess factor of our last bullet and the mean of the last four; how far
+the last resolved bullet passed from the middle of the enemy's span and whether it hit; ticks since a hit in the round;
+hits in the last ten resolved bullets; the middle of the enemy's span as the last four arrived. The first space's numbers
+are kept; the new readings' gain, shift and bend are fitted on 12 of the 17 fit robots, 5 kept aside to stop on.
+
+| form | robots fitted on | 5 kept aside (best step) |
+|---|---|---|
+| all seven, first space fixed | +0.18 to +0.42 | +0.11 |
+| all seven, first space free | +0.16 to +0.63 | +0.16 |
+| last aim, last miss, ticks since a hit | +0.16 to +0.50 | +0.05 |
+| all seven, starting gain 1.0 | +0.18 to +0.23 | +0.07 |
+
+On the robots kept aside every form falls behind the first space with more steps. The form named before the held-out
+robots were read is the first (step 250), scored on them once:
+
+| robot | first space | with the seven readings |
+|---|---|---|
+| Tron 3.11 | 17.50 | 17.18 |
+| Domogled 1.2 | 15.86 | 16.02 |
+| PhoenixOS 1.1 | 16.60 | 16.84 |
+| Raven 3.56j8 | 15.77 | 16.03 |
+| Neuromancer 7.12 | 15.17 | 15.25 |
+| Wavelet 1.5 | 17.31 | 17.21 |
+| PulsarMax 0.8.9 | 15.83 | 16.05 |
+| Roborio 1.2.4 | 17.65 | 17.67 |
+| mean | 16.46 | 16.53 |
+
++0.07, 95% interval -0.10 to +0.23, against a bar of +0.5. Closed, and with it readings and recall for the span gun as a
+line of work on these robots.
