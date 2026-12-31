@@ -22,6 +22,18 @@ class PathMoverTest {
     private static final RobotState ENEMY = RobotState.newBuilder().setLocation(SOURCE).setTime(31).build();
 
     @Test
+    @Tag("CROWD-32")
+    @DisplayName("the steering part is off until it is asked for, and off again at 0")
+    void searchParts() {
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        assertTrue(!mover.searches(PathMover.SEARCH_STEER));
+        mover.setSearch(PathMover.SEARCH_STEER);
+        assertTrue(mover.searches(PathMover.SEARCH_STEER));
+        mover.setSearch(0);
+        assertTrue(!mover.searches(PathMover.SEARCH_STEER));
+    }
+
+    @Test
     @Tag("CROWD-17")
     @DisplayName("the speed rule along a line is the engine's: up by 1, down by 2, and through 0 in one tick")
     void speedRule() {
