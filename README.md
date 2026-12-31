@@ -188,7 +188,7 @@ tokens in the core (1v1, melee and team) and the robot, 308,279 in all.
 | Source | Share of our code | How it is counted |
 |---|---|---|
 | Diamond 1.8.22 (Voidious, zlib) | 2.0% | the `TripHammer` port in full, plus matching code in 22 other files |
-| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib; ours came by way of Diamond) | 1.2% | the whole adapted file |
+| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.2% | the whole altered file |
 | Another robot's shield module (zlib), adapted | 0.6% | the whole adapted `CrossShield` file, used on one robot |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
@@ -222,7 +222,7 @@ walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `T
 nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the
 `*Formula` classes); and parts of two guns (`AntiSurferGun`, `HybridGun`, beside the ported `TripHammerGun`).
 `SurfMover` and `MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves
-out of the matching count, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The
+out of the matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
 **Another robot's shield module.** One file is adapted from it: `CrossShield`, a second way to aim and plan a shield shot,
@@ -235,8 +235,7 @@ how such a shield behaves: it shares the idea and some numbers, but no run of 15
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
-and used by many robots. Our copy came by way of Diamond 1.8.22 and is changed from the published file (about 40% of its tokens sit in runs of 15
-or more identical to it), with the author's notice kept.
+and used by many robots. Ours is an altered version of Rednaxela's published library, with the author's notice kept.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
