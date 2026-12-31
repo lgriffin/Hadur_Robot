@@ -40,8 +40,8 @@ class DiaUtilsTest {
             BotOrders.Builder builder = BotOrders.builder();
             DiaUtils.setBackAsFront(builder, heading, go);
             BotOrders orders = builder.build();
-            assertTrue(Math.abs(orders.bodyTurn) <= Math.PI / 2 + 1e-9);
-            double facing = heading + orders.bodyTurn + (orders.ahead < 0 ? Math.PI : 0);
+            assertTrue(Math.abs(orders.bodyTurn()) <= Math.PI / 2 + 1e-9);
+            double facing = heading + orders.bodyTurn() + (orders.ahead() < 0 ? Math.PI : 0);
             assertEquals(0, Angles.normalRelativeAngle(facing - go), 1e-9);
         }
     }
