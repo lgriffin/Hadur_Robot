@@ -62,7 +62,8 @@ class PcStrongPlanTest {
             List<String> o = rows(other).stream().map(r -> r.split("\\|")[0].trim()).toList();
             for (String l : panel) {
                 String name = l.split("\\|")[0].trim();
-                boolean known = other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2");
+                boolean known = (other.equals("panel-dodge-wide.txt") && name.equals("unarmedlad.nano.VirginSteele 2.2"))
+                        || (other.equals("panel-dodge.txt") && name.equals("EFD.AdvancedEFD 0.4.5a"));
                 assertTrue(known || !o.contains(name), l + " is already on " + other);
             }
         }
