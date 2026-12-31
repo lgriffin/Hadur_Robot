@@ -112,6 +112,11 @@ abstract class CrowdMember {
         private double[] asking;
         private final double[] filing;
         private double[] passing;
+        private double[] passingQuery;
+        private int passingVersion = -1;
+        private int passingWanted;
+        /** TIME-26: counts the points taught, so a say kept for a supposed shot knows when the store changed. */
+        private int version;
 
         private static final int SAID_MOST = 64;
         private static final int SAID_TICKS = 150;
@@ -163,7 +168,19 @@ abstract class CrowdMember {
             if (store.size() == 0) return null;
             double[] query = point(in, asking);
             // RAM-41: a supposed shot is gone when the tick is, so what is said of it is not kept.
-            if (w.supposed) return sayAfresh(query, crowd, passing = room(passing, crowd));
+            if (w.supposed) {
+                // TIME-26: a supposed shot is made afresh each tick with the same inputs while nothing was learned; its say is the same.
+                int wantedNow = wanted();
+                if (passing != null && passing.length == crowd.bins().n && passingVersion == version
+                    && passingWanted == wantedNow && Arrays.equals(passingQuery, query)) {
+                    return passing;
+                }
+                double[] out = sayAfresh(query, crowd, passing = room(passing, crowd));
+                passingQuery = query.clone();
+                passingVersion = version;
+                passingWanted = wantedNow;
+                return out;
+            }
             Said said = saids.get(w);
             if (said != null && said.good && Arrays.equals(said.query, query)) return said.out;
             if (said == null) {
@@ -232,6 +249,7 @@ abstract class CrowdMember {
                 }
             }
             store.add(point, guessFactor);
+            version++;
         }
 
         @Override
