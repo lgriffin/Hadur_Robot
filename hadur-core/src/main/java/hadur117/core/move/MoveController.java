@@ -1597,6 +1597,34 @@ public class MoveController {
     public void setProvisionalReady(boolean ready, long time) {
         provisionalTime = ready ? time : -1;
         if (!ready) provisionalAnchor = -1;
+        if (!ready) shotSource = null;
+    }
+
+    /** MOVE-11: where, when and how hard the coming shot is predicted to leave, or null source for the plain form. */
+    private Point2D.Double shotSource;
+    private long shotTime;
+    private double shotPower;
+    /** MOVE-11: the predicted shot's wave and the tick it was made on. */
+    private boolean shotStrict;
+    private Wave shotWave;
+    private long shotMade = -1;
+
+    /**
+     * MOVE-11: describes the coming shot for this tick: the surf is then given a wave of its own for it,
+     * made afresh each tick and never filed, in place of this tick's movement wave. Call after
+     * {@link #setProvisionalReady} with ready true.
+     *
+     * @param source where the enemy is predicted to be on the tick its gun is cool, in px
+     * @param fireTime that tick
+     * @param power the power assumed
+     * @param strict whether the wave is priced by the bullet-taught members alone and never offered as a
+     *     third wave
+     */
+    public void setProvisionalShot(Point2D.Double source, long fireTime, double power, boolean strict) {
+        shotStrict = strict;
+        shotSource = source;
+        shotTime = fireTime;
+        shotPower = power;
     }
 
     /**
@@ -1607,6 +1635,21 @@ public class MoveController {
      * never moves the hold.
      */
     private Wave provisionalWave(RobotState myState) {
+        if (shotSource != null) {
+            if (shotMade != provisionalTime) {
+                Wave w = newestWave;
+                shotWave = null;
+                shotMade = provisionalTime;
+                if (w != null && w.fireTime == provisionalTime && !w.firingWave && !w.altWave) {
+                    shotWave = w.predicted(shotSource, shotTime, shotPower);
+                    shotWave.setWallDistances();
+                    if (crowd != null) crowd.alias(shotWave, w, shotTime > w.fireTime, shotStrict);
+                }
+            }
+            if (shotWave == null) return null;
+            return shotWave.checkWavePosition(myState, Wave.WavePosition.BREAKING_CENTER).getIndex()
+                >= Wave.WavePosition.BREAKING_CENTER.getIndex() ? null : shotWave;
+        }
         if (!provisionalHold) provisionalAnchor = -1;
         Wave held = provisionalAnchor < 0 ? null : waveManager.getWaveByFireTime(provisionalAnchor);
         if (held == null || held.firingWave || held.altWave) {
@@ -1673,6 +1716,54 @@ public class MoveController {
      * @param myState our state, real or predicted
      * @return the wave, or null when there are not that many
      */
+    /**
+     * CROWD-17: every wave whose bullet can still touch us: the firing waves that have not passed all of
+     * our box, and the predicted shot's wave when one is ready, nearest first.
+     *
+     * @param myState our state now
+     * @return the waves; empty when there is none
+     */
+    public List<Wave> wavesInAir(RobotState myState) {
+        List<Wave> air = new ArrayList<>(4);
+        for (int i = 0;; i++) {
+            Wave w = waveManager.findSurfableWave(i, myState, Wave.WavePosition.GONE);
+            if (w == null) break;
+            air.add(w);
+        }
+        if (provisionalTime >= 0) {
+            Wave shot = provisionalWave(myState);
+            if (shot != null) air.add(shot);
+        }
+        air.sort(java.util.Comparator.comparingDouble(w ->
+            (myState.location.distance(w.sourceLocation) - w.distanceTraveled(myState.time)) / w.bulletSpeed()));
+        return air;
+    }
+
+    /** CROWD-15: the cache slot the danger of a passing wave is read through. */
+    static final int PASSING_SLOT = 3;
+
+    /**
+     * CROWD-15: the firing waves whose front is past our centre but which have not yet passed all of us:
+     * no longer surfable, yet their bullet can still touch the box.
+     *
+     * @param myState our state now
+     * @return the waves, in the order they were fired; empty when there is none
+     */
+    public List<Wave> passingWaves(RobotState myState) {
+        List<Wave> passing = null;
+        for (int i = 0;; i++) {
+            Wave w = waveManager.findSurfableWave(i, myState, Wave.WavePosition.GONE);
+            if (w == null) break;
+            // A faster bullet fired later can be passing while an older, slower one is still short of us.
+            if (w.checkWavePosition(myState, Wave.WavePosition.BREAKING_CENTER) != Wave.WavePosition.BREAKING_CENTER) {
+                continue;
+            }
+            if (passing == null) passing = new ArrayList<>(2);
+            passing.add(w);
+        }
+        return passing == null ? List.of() : passing;
+    }
+
     public Wave findSurfableWave(int surfIndex, RobotState myState) {
         // BREAKING_CENTER is the first unsurfable position: once the wave's front will pass
         // our centre next tick it is too late to dodge it.
@@ -1681,7 +1772,8 @@ public class MoveController {
         if (real != null || provisionalTime < 0) return real;
         // MOVE-11: with fewer than two real waves in the air, the next shot's wave follows
         // them. It is a movement wave still, so no statistic ever counts it.
-        if (surfIndex >= 2) return null;
+        // A predicted shot of its own queues wherever it falls; the plain form only among the first two.
+        if (surfIndex >= 2 && (shotSource == null || shotStrict)) return null;
         if (surfIndex > 0 && waveManager.findSurfableWave(surfIndex - 1, myState,
             Wave.WavePosition.BREAKING_CENTER) == null) {
             return null;
