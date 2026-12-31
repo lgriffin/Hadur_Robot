@@ -1,34 +1,11 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (no single source class; closest matches voidious.gun.PerceptualGun and voidious.move.formulas.NormalFormula). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.gun;
 
-import hadur117.core.model.*;
-import hadur117.core.physics.*;
-import hadur117.core.knn.*;
-import hadur117.core.gun.*;
-import hadur117.core.move.*;
+import static hadur117.core.knn.WaveFeatures.*;
 
+import hadur117.core.knn.DistanceFormula;
+import hadur117.core.model.Wave;
+import hadur117.core.physics.BattleField;
+import java.util.Arrays;
 
 /**
  * The main gun's feature space: ten features of the target's situation when a gun wave
@@ -65,8 +42,15 @@ import hadur117.core.move.*;
  */
 public class GunFormula extends DistanceFormula {
 
-    /** The opponents at the start of the battle, for the crowd feature. */
-    private final int enemiesTotal;
+    /** What the ten features count for, in the order above. */
+    private static final double[] TEN = {3, 4, 3, 2, 2, 4, 2, 3, 2, 2};
+    /** GUN-62: a target this far from every wall, px, or farther reads 1. */
+    private static final double FAR_FROM_WALLS = 300.0;
+
+    /** How many opponents could have left since the battle started, at least 1. */
+    private final int couldLeave;
+    /** GUN-62: the field whose walls the eleventh feature measures to; null without that feature. */
+    private final BattleField walls;
 
     /**
      * The main gun's formula.
@@ -74,8 +58,7 @@ public class GunFormula extends DistanceFormula {
      * @param enemiesTotal the opponents at the start of the battle
      */
     public GunFormula(int enemiesTotal) {
-        this.enemiesTotal = enemiesTotal;
-        this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2};
+        this(enemiesTotal, 0, null);
     }
 
     /**
@@ -87,46 +70,34 @@ public class GunFormula extends DistanceFormula {
      * @param field the battlefield, for the wall distance
      */
     public GunFormula(int enemiesTotal, double wallWeight, BattleField field) {
-        this(enemiesTotal);
-        if (wallWeight > 0) {
-            this.wallWeight = wallWeight;
-            this.field = field;
-            this.weights = new double[]{3, 4, 3, 2, 2, 4, 2, 3, 2, 2, wallWeight};
-        }
+        super(wallWeight > 0 ? with(TEN, wallWeight) : TEN.clone());
+        couldLeave = Math.max(enemiesTotal - 1, 1);
+        walls = wallWeight > 0 ? field : null;
     }
-
-    /** GUN-62: the weight of the wall-distance feature; 0 when the formula has ten features. */
-    private double wallWeight;
-    /** GUN-62: the field the wall distance is read from. */
-    private BattleField field;
 
     @Override
     public double[] dataPointFromWave(Wave w, boolean aiming) {
-        double[] p = tenFeatures(w, aiming);
-        if (wallWeight <= 0) return p;
-        double[] q = java.util.Arrays.copyOf(p, 11);
-        double x = w.targetLocation.x, y = w.targetLocation.y;
-        double d = Math.min(Math.min(x, field.width - x), Math.min(y, field.height - y));
-        q[10] = Math.min(1.0, Math.max(0.0, d) / 300.0);
-        return q;
+        double[] ten = {
+            flight(w), speed(w), headingAcross(w), headingAway(w), acceleration(w),
+            roomAhead(w), roomBehind(w), sinceSpeedChange(w), virtuality(w, aiming), crowd(w)
+        };
+        return walls == null ? ten : with(ten, fromWalls(w));
     }
 
-    private double[] tenFeatures(Wave w, boolean aiming) {
-        return new double[]{
-            Math.min(91.0, w.targetDistance / w.bulletSpeed()) / 91.0,
-            // The sign is the target's last non-zero direction, so this is its speed.
-            ((double) w.targetVelocitySign * w.targetVelocity + 0.1) / 8.1,
-            // targetRelativeHeading is in [0, pi], so the sine is in [0, 1].
-            Math.sin(w.targetRelativeHeading),
-            (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0,
-            (w.targetAccel / (w.targetAccel < 0 ? 2.0 : 1.0) + 1.0) / 2.0,
-            Math.min(1.0, w.targetWallDistance),
-            Math.min(1.0, w.targetRevWallDistance),
-            Math.min(1.0, (double) w.targetVchangeTime / (w.targetDistance / w.bulletSpeed())),
-            // A query is always for a real shot, so it sits among the real bullets.
-            aiming ? 0.0 : w.virtuality(),
-            // (alive - 1) / (total - 1); the max keeps a duel's denominator at 1.
-            Math.sqrt((double) (w.enemiesAlive - 1) / Math.max(enemiesTotal - 1, 1))
-        };
+    private double crowd(Wave w) {
+        return Math.sqrt((double) (w.enemiesAlive - 1) / couldLeave);
+    }
+
+    private double fromWalls(Wave w) {
+        double acrossRoom = Math.min(w.targetLocation.x, walls.width - w.targetLocation.x);
+        double upRoom = Math.min(w.targetLocation.y, walls.height - w.targetLocation.y);
+        return atMostOne(Math.max(0.0, Math.min(acrossRoom, upRoom)) / FAR_FROM_WALLS);
+    }
+
+    /** A copy of {@code values} with {@code last} after them. */
+    private static double[] with(double[] values, double last) {
+        double[] longer = Arrays.copyOf(values, values.length + 1);
+        longer[values.length] = last;
+        return longer;
     }
 }

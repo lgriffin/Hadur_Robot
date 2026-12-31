@@ -187,10 +187,8 @@ public class TripHammerGun {
      * @return the view, named {@link #viewName()}
      */
     public KnnView<TimestampedFiringAngle> createView() {
-        return new KnnView<TimestampedFiringAngle>(new TripHammerFormula())
-            .setK(MAX_K_SIZE).setKDivisor(K_DIVISOR)
-            .visitsOn().virtualWavesOn()
-            .setName(VIEW_NAME);
+        return new KnnView<TimestampedFiringAngle>(VIEW_NAME, new TripHammerFormula())
+            .closest(MAX_K_SIZE, K_DIVISOR).learnsVisits(true, false);
     }
 
     /** The view's key in a {@link GunController} view map. */

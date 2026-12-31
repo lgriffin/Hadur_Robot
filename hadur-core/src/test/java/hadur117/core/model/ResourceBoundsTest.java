@@ -61,7 +61,7 @@ class ResourceBoundsTest {
                 return new double[] {next[0]++};
             }
         };
-        KnnView<Integer> view = new KnnView<>(formula);
+        KnnView<Integer> view = new KnnView<>("view", formula);
         for (int i = 0; i < KnnView.DEFAULT_MAX_DATA_POINTS + 10; i++) view.logWave(null, i);
         assertEquals(KnnView.DEFAULT_MAX_DATA_POINTS, view.size());
     }

@@ -36,7 +36,7 @@ public class DecayWeightsTest {
                 return new double[] {0};
             }
         };
-        return new KnnView<Stamp>(formula).setDecayRate(decayRate);
+        return new KnnView<Stamp>("view", formula).fadeBy(decayRate);
     }
 
     /** The map the robot used before TIME-9, written out as it was. */
@@ -92,7 +92,7 @@ public class DecayWeightsTest {
         double[] wb = view.getDecayWeights(b);
         assertSame(wa, view.getDecayWeights(a));
         assertSame(wb, view.getDecayWeights(b));
-        view.setDecayRate(2.0);
+        view.fadeBy(2.0);
         assertArrayEquals(new double[] {0.5, 1.0}, view.getDecayWeights(a), 0.0);
     }
 }
