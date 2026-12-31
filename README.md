@@ -210,7 +210,7 @@ geometry expressions and field lists.
 **BeepBoop 2.0 (Kevin Clark).** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
 and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
-`mov.bank=1` runs against 271 robots and `gun.span=1` against 14, 272 robots in all.
+`mov.bank=1` runs against 281 robots and `gun.span=1` against 1 of them, 281 robots in all.
 
 **Diamond.** About 0.8% of our code matches it in runs of 30 tokens or more, and 1.7% in runs of 15; both are a floor,
 since design carried over in our own words is not measured. It is one whole class (`MaxEscapeTarget`, a value holder),
@@ -251,7 +251,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, with Diamond code | all, fires when it rates best |
 | Hybrid gun | long-memory aim in the anti-surfer space | ours, with Diamond code | all, fires when its gate opens |
 | Sampled gun | aim for light bullets | ours | all, for light bullets |
-| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 14 robots, our own on the rest | named (268 robots; BeepBoop's numbers on 14, ours on 254) |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (270 robots; BeepBoop's numbers on 1, ours on 269) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
 | TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | named (25 robots) |
