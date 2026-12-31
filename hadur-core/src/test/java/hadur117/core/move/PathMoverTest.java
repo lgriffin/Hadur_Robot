@@ -416,4 +416,15 @@ class PathMoverTest {
             else assertTrue(audited[1] <= audited[0] / 5, "with it few choices differ: " + audited[1] + " of " + audited[0]);
         }
     }
+
+    @Test
+    @Tag("WALL-1")
+    @DisplayName("the wall discount takes its share off a first leg that ends within 60 px of a wall and nothing off any other, and is off at 0")
+    void wallDiscount() {
+        Point2D.Double near = new Point2D.Double(40, 300);
+        Point2D.Double open = new Point2D.Double(400, 300);
+        assertEquals(1.0, PathMover.wallMul(near, PlanPublishTest.FIELD, 0.0), 0.0);
+        assertEquals(0.8, PathMover.wallMul(near, PlanPublishTest.FIELD, 0.2), 1e-12);
+        assertEquals(1.0, PathMover.wallMul(open, PlanPublishTest.FIELD, 0.2), 0.0);
+    }
 }

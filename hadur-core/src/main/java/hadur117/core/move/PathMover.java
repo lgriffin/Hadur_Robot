@@ -264,6 +264,27 @@ public final class PathMover {
         this.wantedDistance = px;
     }
 
+    /** The room a body keeps from a wall that counts as near it, px. */
+    static final double WALL_NEAR = 60.0;
+    /** The share taken off the place factor of a first leg that ends within {@link #WALL_NEAR} of a wall; 0 is off. */
+    private double wallDiscount;
+
+    /**
+     * Takes a share off the price of a first leg that ends near a wall, so that paths may end at walls.
+     *
+     * @param share the share taken off, 0 (off) to under 1
+     */
+    public void setWallDiscount(double share) {
+        this.wallDiscount = share;
+    }
+
+    /** The multiplier on a first leg's place factor for where it ends: below 1 within {@link #WALL_NEAR} of a wall when the discount is on. */
+    static double wallMul(Point2D.Double end, BattleField field, double discount) {
+        if (discount <= 0) return 1.0;
+        double room = Math.min(Math.min(end.x, field.width - end.x), Math.min(end.y, field.height - end.y));
+        return room < WALL_NEAR ? 1.0 - discount : 1.0;
+    }
+
     /** The wall stick the legs are smoothed with, in px. */
     public void setWallStick(double px) {
         this.wallStick = px;
@@ -405,7 +426,8 @@ public final class PathMover {
         for (Drive d : options) {
             RobotState at = now;
             for (int t = 0; t < IDLE_TICKS; t++) at = step(at, d);
-            double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field);
+            double price = FLOOR * PlanFactor.factor(now.location, at.location, enemyPath.get(0), factorSpeed, field)
+                * wallMul(at.location, field, wallDiscount);
             // A stop ends where we stand, so it wins by a hair wherever the place is fair, and would then be kept.
             if ((parts & DEAR_IDLE_STOP) != 0 && d.limitAt(now.time) == 0) price *= IDLE_STOP;
             priced++;
@@ -538,7 +560,7 @@ public final class PathMover {
             int end = path.n - 1;
             paths.add(path);
             endAt.setLocation(path.x[end], path.y[end]);
-            factor[i] = PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field);
+            factor[i] = PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field) * wallMul(endAt, field, wallDiscount);
             side[i] = leg.drive.sideAt(Math.max(now.time, path.time[end] - 1));
             next[i] = nextWave(waves, path, end);
             // With no second leg this is the path's price; with one, what the first leg costs whatever follows.

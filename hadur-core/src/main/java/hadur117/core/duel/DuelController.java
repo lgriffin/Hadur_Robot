@@ -2681,6 +2681,7 @@ public final class DuelController {
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0), c.get(Knob.MOV_PATH_STICK, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
+        pathMover.setWallDiscount(c.get(Knob.MOV_PATH_WALL, 0.0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));

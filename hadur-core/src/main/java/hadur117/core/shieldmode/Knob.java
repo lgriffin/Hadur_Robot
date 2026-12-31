@@ -216,6 +216,8 @@ public enum Knob {
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     /** ORBIT-2: with {@code mov.shape=1}, the reach in px of the orbit's long look ahead for walls; a short reach lets paths run nearer a wall (the shape's own 150 when not set). */
     MOV_PATH_STICK("mov.path-stick", 1, 400, false),
+    /** WALL-1: with {@code mov.engine=2}, the share taken off the place factor of a first leg that ends within 60 px of a wall, so that paths may end at walls (0, off, when not set). */
+    MOV_PATH_WALL("mov.path-wall", 0.05, 0.9, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
