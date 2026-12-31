@@ -32,14 +32,31 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
 
     @Override
     public void setWeights(double[] each) {
-        System.arraycopy(each, 0, weights, 0, weights.length);
+        // The tree squares the weighted difference, so the sign of a weight never mattered there.
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = Math.abs(each[i]);
+        }
     }
 
     @Override
     public void add(double[] at, T value) {
-        int slot = store.add(at);
+        System.arraycopy(at, 0, point, 0, point.length);
+        clamp(point);
+        int slot = store.add(point);
         if (slot >= 0) {
             values[slot] = value;
+        }
+    }
+
+    /** The tree accepts an infinite coordinate; the store refuses it. A huge finite one stands in, NaN stays missing. */
+    private static void clamp(double[] v) {
+        final double big = Double.MAX_VALUE / 4.0;
+        for (int i = 0; i < v.length; i++) {
+            if (v[i] > big) {
+                v[i] = big;
+            } else if (v[i] < -big) {
+                v[i] = -big;
+            }
         }
     }
 
@@ -59,6 +76,7 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
             result = new Result(Math.min(store.capacity(), Math.max(want, 2 * result.maxK())));
         }
         System.arraycopy(at, 0, point, 0, point.length);
+        clamp(point);
         query.set(point, weights, want);
         store.search(query, result);
         int n = result.count();
