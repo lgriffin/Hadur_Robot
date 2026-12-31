@@ -1,5 +1,8 @@
 package hadur117.core.move;
 
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import hadur117.core.model.Wave;
 
 /**
@@ -100,6 +103,21 @@ abstract class CrowdMember {
         private final CrowdStore store;
         private final double[] distances;
         private final double[] found;
+        /** CROWD-2: what it last said of each wave still about, kept while what it has learned since cannot change it. */
+        private final Map<Wave, Said> saids = new IdentityHashMap<>();
+        private int lastFound;
+
+        private static final int SAID_MOST = 64;
+        private static final int SAID_TICKS = 150;
+
+        private static final class Said {
+            double[] query;
+            double[] out;
+            double farthest;
+            int asked;
+            boolean full;
+            boolean good;
+        }
 
         /**
          * @param inputs which inputs it reads, by {@link CrowdInputs}' constants
@@ -136,8 +154,31 @@ abstract class CrowdMember {
         @Override
         double[] say(Wave w, double[] in, DangerCrowd crowd) {
             if (store.size() == 0) return null;
-            int k = Math.min(most, Math.max(least, (int) (store.size() / divisor)));
-            int n = store.nearest(point(in), k, distances, found);
+            double[] query = point(in);
+            Said said = saids.get(w);
+            if (said != null && said.good && Arrays.equals(said.query, query)) return said.out.clone();
+            double[] out = sayAfresh(query, crowd);
+            if (said == null) {
+                if (saids.size() > SAID_MOST) {
+                    saids.keySet().removeIf(k -> k.fireRound != w.fireRound || k.fireTime < w.fireTime - SAID_TICKS);
+                    if (saids.size() > 8 * SAID_MOST) saids.clear();
+                }
+                said = new Said();
+                saids.put(w, said);
+            }
+            said.query = query;
+            said.out = out.clone();
+            said.asked = wanted();
+            said.full = lastFound == said.asked;
+            said.farthest = lastFound == 0 ? Double.NaN : distances[lastFound - 1];
+            said.good = true;
+            return out;
+        }
+
+        /** The say worked out from the store: every point is looked at. */
+        double[] sayAfresh(double[] query, DangerCrowd crowd) {
+            int n = store.nearest(query, wanted(), distances, found);
+            lastFound = n;
             CrowdBins bins = crowd.bins();
             double[] out = new double[bins.n];
             // A neighbour's say falls off with how much farther it is than the nearest one.
@@ -145,9 +186,31 @@ abstract class CrowdMember {
             return out;
         }
 
+        /** {@link #say} with nothing remembered, for tests. */
+        double[] sayPlain(double[] in, DangerCrowd crowd) {
+            return store.size() == 0 ? null : sayAfresh(point(in), crowd);
+        }
+
+        private int wanted() {
+            return Math.min(most, Math.max(least, (int) (store.size() / divisor)));
+        }
+
         @Override
         void teach(double[] in, double guessFactor) {
-            store.add(point(in), guessFactor);
+            double[] point = point(in);
+            // A say given earlier still stands when the new point lies beyond its farthest neighbour, the point
+            // that makes room for it did too, and it would ask for as many neighbours as before. A tie is
+            // looked up again.
+            boolean full = store.full();
+            int after = Math.min(most, Math.max(least, (int) ((store.size() + (full ? 0 : 1)) / divisor)));
+            for (Said said : saids.values()) {
+                if (!said.good) continue;
+                if (!said.full || said.asked != after || !(store.distance(said.query, point) > said.farthest)
+                    || (full && !(store.distanceToOldest(said.query) > said.farthest))) {
+                    said.good = false;
+                }
+            }
+            store.add(point, guessFactor);
         }
 
         @Override
