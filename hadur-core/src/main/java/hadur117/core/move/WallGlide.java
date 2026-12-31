@@ -160,7 +160,7 @@ public final class WallGlide {
         double heading = me.heading + clamp(turn, -most, most);
         double x = clamp(me.location.x + next * Math.sin(heading), HALF, width - HALF);
         double y = clamp(me.location.y + next * Math.cos(heading), HALF, height - HALF);
-        return new RobotState(new Point2D.Double(x, y), heading, next, me.time + 1);
+        return RobotState.newBuilder().setLocation(new Point2D.Double(x, y)).setHeading(heading).setVelocity(next).setTime(me.time + 1).build();
     }
 
     /** The speed of the coming tick on the cheapest slide. */
