@@ -478,9 +478,11 @@ public final class PathMover {
         return (FLOOR + weighedMass) * factor;
     }
 
+    /** The whole ticks until the wave's front reaches the nearest point of our body as it stands now, at least 1. */
     private double ticksAway(Wave w) {
-        return Math.max(1.0, (now.location.distance(w.sourceLocation) - HALF_BODY - w.distanceTraveled(now.time))
-            / w.bulletSpeed());
+        double dx = Math.max(0.0, Math.abs(w.sourceLocation.x - now.location.x) - HALF_BODY);
+        double dy = Math.max(0.0, Math.abs(w.sourceLocation.y - now.location.y) - HALF_BODY);
+        return Math.max(1.0, Math.floor(Math.hypot(dx, dy) / w.bulletSpeed()) - (now.time - w.fireTime));
     }
 
     /** What the gun is told: the first two waves' swept stretches on the path, with the hit-rate floor and the crowd's mass. */
