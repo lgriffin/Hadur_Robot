@@ -1,3 +1,26 @@
+/*
+ * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.gun.AntiSurferGun). It is not the
+ * original software, and it has been changed from it. The notice of the original follows.
+ *
+ * Copyright (c) 2009-2012 - Voidious
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ *    1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software.
+ *
+ *    2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ *    3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
 package hadur117.core.gun;
 
 import hadur117.core.model.*;
@@ -66,10 +89,6 @@ public class AntiSurferGun {
      *     wave's source) while no view holds at least its {@code kDivisor} (10) points that
      *     still count
      */
-    /** NG-2: the learned recall density for {@link #recallWave}; null: off. */
-    double[] recall;
-    Wave recallWave;
-
     public double aim(Wave w, Map<String, KnnView<TimestampedFiringAngle>> views,
                       Point2D.Double myNextLocation, long currentTime) {
         List<KdTree.Entry<TimestampedFiringAngle>> allNeighbors = null;
@@ -146,10 +165,6 @@ public class AntiSurferGun {
         double[] testAngles = DiaUtils.generateFiringAngles(FIRING_ANGLES,
             w.preciseEscapeAngle(false), w.preciseEscapeAngle(true));
 
-        double[] learned = recall != null && recallWave == w ? recall : null;
-        double totalWeight = 0;
-        if (learned != null) for (int i = 0; i < numScans; i++) if (valid[i]) totalWeight += neighborWeights[i];
-        double mea = w.maxEscapeAngle();
         // Kernel density at each grid offset: a Gaussian of the gap to every pooled
         // neighbour, times that neighbour's weight. The first offset on a tie wins.
         for (int x = 0; x < FIRING_ANGLES; x++) {
@@ -159,10 +174,6 @@ public class AntiSurferGun {
                 if (!valid[y]) continue;
                 double ux = (xAngle - firingAngles[y]) / bandwidth;
                 density += Math.exp(-0.5 * ux * ux) * neighborWeights[y];
-            }
-            if (learned != null && mea > 0) {
-                density = MainGun.recallBlend(density, totalWeight, w.orbitDirection * xAngle / mea, bandwidth, mea,
-                    learned, GunController.RECALL_WT);
             }
             if (density > bestDensity) {
                 bestAngle = xAngle;

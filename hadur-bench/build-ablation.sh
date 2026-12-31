@@ -706,12 +706,6 @@ for a in "${list[@]}"; do
             edit "$fgun" "if (power <= 0) continue;" \
                 "if (power <= 0) continue; if (teamPower && energy >= 30) power = Math.min(Math.min(3.0, $raise), MeleeEnergyPolicy.killPower(e.energy));"
             ;;
-        grecallaim)
-            # NG-2: the learned recall density blended into the main and anti-surfer aim in a duel.
-            version="${version}ra"
-            edit "$src/hadur-core/src/main/java/$pkg/core/gun/GunController.java" \
-                "public static final boolean RECALL_AIM = false;" "public static final boolean RECALL_AIM = true;"
-            ;;
         gsincein)
             # GUN-50: our real shots since our last hit as a thirteenth anti-surfer attribute.
             version="${version}hx"

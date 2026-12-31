@@ -2504,11 +2504,6 @@ public final class DuelController {
         return surfMover.goToAlways();
     }
 
-    /** TREE-1: the path tree's mode against this opponent; 0 when no line sets it. */
-    int pathTreeMode() {
-        return surfMover.treeMode();
-    }
-
     /** COUNTER-2: the go-to surf's price on travel against this opponent; 0 when no line sets it. */
     double nearCost() {
         return surfMover.nearCost();
@@ -2674,10 +2669,6 @@ public final class DuelController {
         // gun as a member, where the table has one and the line asks.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0), c.on(Knob.MOV_BANK, false),
             gunCopy == null ? 0 : c.get(Knob.MOV_CROWD_COPY, 0.0));
-        // TREE-1: the path tree, off unless this robot's line sets it.
-        surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
-            c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
-            false);
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
@@ -3289,7 +3280,7 @@ public final class DuelController {
             if (c.attack) {
                 lastGunWave.firingWave = true;
                 lastGunWave.firedHeading = in.gunHeading();
-                gunController.recallShot(lastGunWave);
+                gunController.shotFired(lastGunWave);
                 // GUN-5: rated in the class of the power the shield fired at, which it may
                 // have cut from the wave's; the sampled gun's phase moves on as for any shot.
                 double firedPower = Math.min(in.energy(), shot);
@@ -3445,7 +3436,7 @@ public final class DuelController {
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
             lastGunWave.firedHeading = in.gunHeading();
-            gunController.recallShot(lastGunWave, firePower);
+            gunController.shotFired(lastGunWave, firePower);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {
