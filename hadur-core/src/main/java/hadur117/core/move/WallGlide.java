@@ -41,6 +41,8 @@ public final class WallGlide {
     private static final int NEXT = 16;
     /** The dearest slides are dropped before the second slide is tried on each. */
     private static final int CARRY = 6;
+    /** The ticks the way to the wall is played for. */
+    private static final int APPROACH = 40;
     /** A slide is driven on for this many ticks before it is priced against the others again, unless a wave comes or goes. */
     private static final int KEEP = 4;
     private static final int[] FIRST_CHANGES = {0, 3, 6, 9, 12};
@@ -108,7 +110,7 @@ public final class WallGlide {
         double gap = gap(me.location);
         double next;
         if (gap > LANE) {
-            next = approach(me, enemy.location);
+            next = approach(me, mover, ctrl, enemy);
             held = null;
         } else {
             next = plan(me, Math.max(1, ticks), mover, ctrl, enemy);
@@ -119,15 +121,46 @@ public final class WallGlide {
         touched = false;
     }
 
-    /** The speed to take towards the wall: full, along it the way that leads from the enemy. */
-    private double approach(RobotState me, Point2D.Double enemy) {
+    /** The speed to take towards the wall: the cheapest of four paces along it, and with no bullet in the air the full one that leads from the enemy. */
+    private double approach(RobotState me, PathMover mover, MoveController ctrl, RobotState enemy) {
         double s = along(me.location);
-        double room = length() - 2 * HALF;
-        double away = s >= (wall % 2 == 0 ? enemy.x : enemy.y) ? 1 : -1;
-        if (away > 0 && s > HALF + room - 90) away = -1;
+        double away = s >= (wall % 2 == 0 ? enemy.location.x : enemy.location.y) ? 1 : -1;
+        if (away > 0 && s > length() - HALF - 90) away = -1;
         else if (away < 0 && s < HALF + 90) away = 1;
-        double want = away * facing(me) * FULL;
-        return speed(me.velocity, want);
+        double full = away * facing(me) * FULL;
+        if (mover.glideWaves(me, ctrl) == 0) return speed(me.velocity, full);
+        mover.glideStart(me, ctrl, enemy);
+        double[] paces = {full, -full, full / 2, -full / 2, 0};
+        double least = Double.POSITIVE_INFINITY;
+        double best = full;
+        for (double pace : paces) {
+            Track t = mover.track();
+            RobotState at = me;
+            t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
+            for (int k = 0; k < APPROACH; k++) {
+                at = step(at, pace);
+                t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
+            }
+            double price = mover.glidePrice(mover.glideUnder(t), null, Double.POSITIVE_INFINITY)
+                * (1 + gap(at.location) / 400);
+            if (price < least) {
+                least = price;
+                best = pace;
+            }
+        }
+        return speed(me.velocity, best);
+    }
+
+    /** One tick of the way to the wall at a pace. */
+    private RobotState step(RobotState me, double pace) {
+        double gap = gap(me.location);
+        double next = speed(me.velocity, pace);
+        double turn = turnOrder(me, tilt(gap, next, me));
+        double most = turnRate(me.velocity);
+        double heading = me.heading + clamp(turn, -most, most);
+        double x = clamp(me.location.x + next * Math.sin(heading), HALF, width - HALF);
+        double y = clamp(me.location.y + next * Math.cos(heading), HALF, height - HALF);
+        return new RobotState(new Point2D.Double(x, y), heading, next, me.time + 1);
     }
 
     /** The speed of the coming tick on the cheapest slide. */
