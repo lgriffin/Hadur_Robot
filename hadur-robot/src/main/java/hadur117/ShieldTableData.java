@@ -2331,7 +2331,7 @@ final class ShieldTableData {
             "mov.engine=1,mov.bank=1,gun.span=1 rsalesc.mega.Knight 0.6.28", // +7.05
             "mov.engine=1,mov.bank=1,gun.span=1 zen.Mirage 0.9.5", // +6.99
             "mov.engine=1,mov.bank=1,gun.span=1 davidalves.PhoenixOS 1.1", // +5.47
-            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ara.Shera 0.88", // the path mover in place of its pair (+4.43): +4.08 (low end +2.66) v the pair and +3.05 (+1.20) v its A/A copy, 24 fresh cloud seeds
+            "mov.engine=1,mov.bank=1,gun.span=1 ara.Shera 0.88", // +4.43
             "mov.engine=1,mov.bank=1,gun.span=1 dft.Cardigan 1.09", // +4.05
             "mov.engine=1,mov.bank=1,gun.span=1 hope.mad.HadMatter .varBullSF", // +3.71
             "mov.engine=1,mov.bank=1,gun.span=1 Krabb.sliNk.Garm 0.9u", // +3.21
