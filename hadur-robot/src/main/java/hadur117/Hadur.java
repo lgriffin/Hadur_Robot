@@ -348,6 +348,8 @@ public class Hadur extends TeamRobot {
         for (String key : ShieldTableData.surfKeys()) lines.add(ShieldList.SURF_KEY_PREFIX + " " + key);
         // COPY-2: per-opponent bred gun copies.
         for (String copy : ShieldTableData.copies()) lines.add(ShieldList.COPY_PREFIX + " " + copy);
+        // GROUP-1: group settings for robots with no config line of their own (clear-losers is on; dodge-wide stays off until its card holds).
+        for (String config : ShieldGroupData.configLines()) lines.add(ShieldList.CONFIG_PREFIX + " " + config);
         // CONF-1: per-opponent config lines, last so their values stand over the lists above.
         for (String config : ShieldTableData.configs()) lines.add(ShieldList.CONFIG_PREFIX + " " + config);
         return lines;
