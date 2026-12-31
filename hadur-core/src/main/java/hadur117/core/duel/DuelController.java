@@ -2694,8 +2694,9 @@ public final class DuelController {
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
         // POISON-5: each go runs a length drawn afresh for every enemy shot.
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
-        NeighbourMemories.Engine knnEngine = c.on(Knob.KNN_ENGINE, false)
-            ? NeighbourMemories.Engine.HADAK : NeighbourMemories.Engine.TREE;
+        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
+        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
+            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
         gunController.setKnnEngine(knnEngine);
         moveController.setKnnEngine(knnEngine);
         applyOpeningGun();

@@ -82,4 +82,13 @@ class NeighbourMemoryTest {
             assertTrue(ties >= 0);
         }
     }
+
+    @Test
+    @Tag("KNN-1")
+    void smallEngineAnswersSmallMemoriesWithHadakAndKeepsTheTreeForBigOnes() {
+        assertTrue(NeighbourMemories.create(Engine.HADAK_SMALL, 9, NeighbourMemories.SMALL) instanceof HadakMemory);
+        assertTrue(NeighbourMemories.create(Engine.HADAK_SMALL, 9, NeighbourMemories.SMALL + 1) instanceof TreeMemory);
+        assertTrue(NeighbourMemories.create(Engine.HADAK, 9, 50_000) instanceof HadakMemory);
+        assertTrue(NeighbourMemories.create(Engine.TREE, 9, 10) instanceof TreeMemory);
+    }
 }

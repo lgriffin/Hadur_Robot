@@ -7,11 +7,16 @@ package hadur117.core.knn;
 public final class NeighbourMemories {
     /** The engines a memory can be made with. */
     public enum Engine {
-        /** The tree the robot has always used, answers put in the port's order. */
+        /** The tree the robot has always used. */
         TREE,
-        /** Hadak, our own engine. */
+        /** Hadak, our own engine, for the small memories; the big ones keep the tree until Hadak's block directory is built. */
+        HADAK_SMALL,
+        /** Hadak for every memory. */
         HADAK
     }
+
+    /** The most points a memory may hold to be answered by Hadak under {@link Engine#HADAK_SMALL}. */
+    public static final int SMALL = 4000;
 
     private NeighbourMemories() { }
 
@@ -23,6 +28,7 @@ public final class NeighbourMemories {
      * @param limit the most points kept; the oldest goes first
      */
     public static <T> NeighbourMemory<T> create(Engine engine, int axes, int limit) {
-        return engine == Engine.HADAK ? new HadakMemory<T>(axes, limit) : new TreeMemory<T>(axes, limit);
+        boolean hadak = engine == Engine.HADAK || (engine == Engine.HADAK_SMALL && limit <= SMALL);
+        return hadak ? new HadakMemory<T>(axes, limit) : new TreeMemory<T>(axes, limit);
     }
 }
