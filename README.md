@@ -173,8 +173,8 @@ the danger estimation in BeepBoop 2.0 by Kev (kc.mega, RWPCL), with credit: the 
 of its situation inputs and their scales follow that robot. The code is written by us. On the same
 robots `mov.bank=1` (CROWD-26) runs the crowd on the
 settings and member weights Kevin Clark fitted for BeepBoop 2.0, used with credit; no BeepBoop code is copied. The path mover
-(CROWD-17, on for the robots listed with `mov.engine=2`) is our own code and prices its paths on the same crowd. The 1v1 path tree (TREE-1 to TREE-5, off by default) is our own
-code on ideas from the same robot's movement, credited the same way.
+(CROWD-17, on for the robots listed with `mov.engine=2`) is our own code and prices its paths on the same crowd. The 1v1 path tree (TREE-1 to TREE-5), our own code on ideas from the same robot's movement, was
+off and unused and has been removed.
 
 The span gun (GUN-63, on for the robots listed with `gun.span=1` or `gun.span=3`) is our own code on a design read in BeepBoop 2.0 by Kevin Clark
 (kc.mega), which publishes its source: a gun that remembers the whole span of angles that would have hit
@@ -183,15 +183,21 @@ and aims at their deepest overlap. With `gun.span=1` its settings are his fitted
 ### How much is borrowed, measured
 
 Share of our code that traces to others, and of each other robot compared with it, on current master. Shares are of
-tokens in the core (1v1, melee and team) and the robot, 318,835 in all.
+tokens in the core (1v1, melee and team) and the robot, 302,646 in all.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
-| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 1.55% | matching code in 22 files |
-| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.2% | the whole altered file |
+| Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 0.20% | matching logic in 20 files; the raw match is 0.88% (0.23% of the code without plumbing) |
+| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.26% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
-| Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
-| **Our own work** | **about 97%** | what is left |
+| Every other robot compared (highest figure) | at most 0.06% | runs of 30 or more identical tokens, raw |
+| **Our own work** | **about 98%** | what is left |
+
+**The rule for what counts.** Plumbing is not specific to any robot, so the Diamond figure leaves it out: field
+declarations, method and constructor headers, constructor bodies, and method bodies in which every statement only stores
+or forwards names and literals (setters, getters, field copies, a call that passes its arguments on). Anything with
+arithmetic, a comparison, a branch or a loop counts. The rule only removes tokens, so it can only lower a figure; the
+"every other robot" figure is the raw one, an upper bound. The raw figure, 0.88% in 33 files, is what a plain token-run tool reports.
 
 Of the 599 robots whose own jars publish their source, 551 share no run of 30 tokens with us; the highest after
 Diamond is 0.06%, and all but one share 0.014% or less. The largest of those runs are loops over a list of waves, clamps
@@ -211,18 +217,25 @@ and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, u
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
 `mov.bank=1` runs against 281 robots and `gun.span=1` against 1 of them, 281 robots in all.
 
-**Diamond.** About 0.8% of our code matches it in runs of 30 tokens or more, and 1.7% in runs of 15; both are a floor,
-since design carried over in our own words is not measured. It is one whole class (`MaxEscapeTarget`, a value holder),
-five short whole methods and parts of about 22 more, in 22 classes, all added on 2026-05-15 in the rebuild of the duel
-core on Diamond's architecture. Each of those files now names Diamond and Voidious, keeps the zlib notice and says it is
-altered. What they do, as they stand: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`);
-predicting a robot's movement and its maximum escape angle (`MovementPredictor`, `MaxEscapeTarget`); robot state, field
-walls and geometry (`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`, `TimestampedFiringAngle`); the
-nearest-neighbour views and feature spaces that the guns and the surf read through (`KnnView`, `DistanceFormula` and the
-`*Formula` classes); and parts of two guns (`AntiSurferGun`, `HybridGun`).
-`SurfMover` and `MoveController` carry a few of its statements (under 2% of either). `KdTree`, which the measure leaves
-out of the matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The
-danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
+**Diamond.** 0.20% of our code is matching logic in runs of 15 identical tokens or more, 0.23% counted out of our code
+without its plumbing (0.88% raw, before the plumbing is left out; at runs of 30, 0.09% and 0.39%). All are a floor, since
+design carried over in our own words is not measured, and the design here is Diamond's: the wave, state and escape-angle
+classes were rebuilt on its architecture on 2026-05-15, and most of them have since been rewritten in our own statements
+with play unchanged, checked by replaying recorded battles. `Wave.projectLocation` (an iterative search for where a
+target will be) and `effectiveHeading` are still Diamond's, under its notice. What else still matches is mostly code
+with one natural form: Robocode's own physics and geometry (bullet flight, wall distances, how far a robot can turn or
+accelerate), the arithmetic that places a wave against a robot's box, and bookkeeping for robot state. It is not a
+decision rule or a gun or movement strategy. It sits in 20 classes, the largest share in `Wave`, `DiaUtils`,
+`GunController` (three loops over the list of aim views), `MovementPredictor`, `RobotState` and `BattleField`; the
+other fourteen hold a few matching tokens each. `Wave`, `RobotState`, `BattleField` and `MovementPredictor` keep
+Diamond's zlib notice and say they are altered; the other classes that follow it carry a one-line credit naming Diamond
+and Voidious. What they do: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`);
+predicting a robot's movement and its escape angle (`MovementPredictor`); robot state, field walls and geometry
+(`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`); and the nearest-neighbour views and feature spaces that the
+guns and the surf read through (`KnnView` and the `*Formula` classes). Their names and signatures, and the choice of
+features, scales and settings in the formulas and guns, follow Diamond's. `KdTree`, which the measure leaves out of the
+matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The danger
+crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
@@ -237,9 +250,9 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 
 | Gun | What it does | Whose | Used against |
 |---|---|---|---|
-| Main gun | aims from the nearest recorded situations (nearest-neighbour vote) | ours, with Diamond code in the shared classes | all |
-| Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, with Diamond code | all, fires when it rates best |
-| Hybrid gun | long-memory aim in the anti-surfer space | ours, with Diamond code | all, fires when its gate opens |
+| Main gun | aims from the nearest recorded situations (nearest-neighbour vote) | ours, on Diamond's wave and state classes (credited) | all |
+| Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, on Diamond's wave and state classes (credited) | all, fires when it rates best |
+| Hybrid gun | long-memory aim in the anti-surfer space | ours, on Diamond's wave and state classes (credited) | all, fires when its gate opens |
 | Sampled gun | aim for light bullets | ours | all, for light bullets |
 | Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (270 robots; BeepBoop's numbers on 1, ours on 269) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
@@ -247,7 +260,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
-| Wave surf | dodges incoming bullet waves, three options per wave | ours, with some Diamond statements (credited) | all that are not on the path mover |
+| Wave surf | dodges incoming bullet waves, three options per wave | ours, on Diamond's wave and state classes (credited) | all that are not on the path mover |
 | Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 271 | named (271 robots: 259 on the path mover, 12 on the crowd with the surf) |
 | Near drive | handles a charger inside 120 px | ours | named (13 robots) |
 | Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
@@ -259,7 +272,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours | named (56 robots) |
 
-That is 7 guns and 11 movements, 18 in all. 12 are ours alone, 4 are ours with Diamond code in the classes they
+That is 7 guns and 11 movements, 18 in all. 12 are ours alone, 4 are ours on Diamond's wave and state classes, which they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
 and none is a port any more: the TripHammer gun has been removed. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
@@ -599,5 +612,5 @@ package for the MeleeRumble. The 1.x feature files are kept in
 Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE). You are welcome
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
-original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
-Diamond 1.8.22 (Voidious) or its `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.
+original credit and its original licence terms; see [LICENSE](LICENSE). The files that still carry parts of
+Diamond 1.8.22 (Voidious) and the `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.

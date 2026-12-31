@@ -23,6 +23,9 @@ import hadur117.core.model.Wave;
  * our heading relative to the shooter, acceleration, room to the wall ahead and behind on
  * the orbit, time since our velocity last changed (relative to the flight time), and how
  * far we moved in the last 8 ticks.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class MoveFormula extends DistanceFormula {
 

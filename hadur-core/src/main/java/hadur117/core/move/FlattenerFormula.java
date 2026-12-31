@@ -22,6 +22,9 @@ import hadur117.core.model.Wave;
  * {@link MoveController#SAMPLE_WIDTH}-value sample, so a seeded sample can be cut to the
  * first nine for {@link MoveFormula} views (ADAPT-3). The {@link #weights} are tuning
  * values, not derived.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class FlattenerFormula extends DistanceFormula {
 

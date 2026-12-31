@@ -30,6 +30,9 @@ import java.util.List;
  * <p>Angles are absolute Robocode bearings in radians: 0 is north (+y), increasing
  * clockwise. {@link GunController} calls {@link #aim} on the aiming tick and for the
  * main gun's virtual bullet.</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class MainGun {
 
