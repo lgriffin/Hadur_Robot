@@ -16,7 +16,7 @@ class PcDodgePlanTest {
 
     @Test
     @Tag("BENCH-661")
-    @DisplayName("pc-dodge: one swappable line (mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1) with the bank built on the PC, screened on 4 seeds and decided on 24 v c and v A/A, fault checks before the pick and the read")
+    @DisplayName("pc-dodge: one swappable line (mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560) with the bank built on the PC, screened on 4 seeds and decided on 24 v c and v A/A, fault checks before the pick and the read")
     void pairCard() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dodge.queue"));
         for (String file : List.of("plans/pc-dodge-s1.arms", "plans/pc-dodge-pd.arms")) {
@@ -24,8 +24,8 @@ class PcDodgePlanTest {
             for (String a : List.of("c", "aa", "pd")) assertTrue(arms.contains("\n" + a + " | "), file + " arm " + a);
             assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3pd.jar"), "arms file names the jar prep builds");
         }
-        assertEquals(1, queue.split("mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1", -1).length - 1, "the arm's line is set in one place");
-        assertTrue(queue.contains("set LINE = mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1\nset BBSHA = 1d70c6aca1bc8021f1878c99d3d75537347dd2e35b120ae7effa9f5dba84e21b\n") && queue.contains("sweep_cfg.py panel-dodge.txt \"${LINE}\" ${W}/cfg-pd.txt"), "prep lays LINE on every panel robot");
+        assertEquals(1, queue.split("mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560", -1).length - 1, "the arm's line is set in one place");
+        assertTrue(queue.contains("set LINE = mov.engine=2,gun.span=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560\nset BBSHA = 1d70c6aca1bc8021f1878c99d3d75537347dd2e35b120ae7effa9f5dba84e21b\n") && queue.contains("sweep_cfg.py panel-dodge.txt \"${LINE}\" ${W}/cfg-pd.txt"), "prep lays LINE on every panel robot");
         assertTrue(queue.contains("tools/crowd_bank.py reference --jar opponents/kc.mega.BeepBoop_2.0.jar --out ${W}/bank.txt")
                 && queue.contains("CONFIG=${W}/cfg-pd.txt CONFIG_SUFFIX=p CROWD_BANK=${W}/bank.txt BANK_SUFFIX=d bash ./build-ablation.sh cfglist,bank")
                 && queue.contains("test -f bisect/hadur117.Hadur_${V}pd.jar && python3 tools/bank_in_jar.py bisect/hadur117.Hadur_${V}pd.jar ${W}/bank.txt\n"), "the bank is made on the PC, built into the arm, and prep stops if the jar lacks it");
