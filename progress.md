@@ -1,12 +1,12 @@
 # Queue pc-strong: progress
 
-Updated 2026-12-31 16:15:37 PC time (16:15 UTC), runner pid 39540.
+Updated 2026-12-31 16:30:43 PC time (16:30 UTC), runner pid 39540.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
-- `scan` running
-- `gaff` pending
-- `solo` pending
+- `scan` done, exit 0 in 1.0 h
+- `gaff` done, exit 0 in 4 min
+- `solo` running
 - `read` pending
 - `pr` pending
 
@@ -36,33 +36,76 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**1075 of 1080 battles** (100%), 0 failed. Running 58 min, 1070 battles/h, about 0 min left (ends ~16:15 PC time). Last battle 0 min ago.
-Skipped turns a battle: 13.3 overall, first 100 14.3, last 100 13.4; engine disables 0.
+**1080 of 1080 battles** (100%), 0 failed. Running 1.0 h, 982 battles/h, about 0 min left (ends ~16:18 PC time). Last battle 0 min ago.
+Skipped turns a battle: 13.2 overall, first 100 14.3, last 100 13.2; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 359 | 0 | 77.71 | - | - | - | 12.9 |
-| aa | 358 | 0 | 77.56 | -0.15 (15 robots) | ±0.48 | -0.87 .. +0.58 | 13.0 |
-| sl | 358 | 0 | 81.15 | +3.52 (15 robots) | ±1.21 | +1.67 .. +5.37 | 13.8 |
+| c | 360 | 0 | 77.71 | - | - | - | 12.9 |
+| aa | 360 | 0 | 77.56 | -0.15 (15 robots) | ±0.48 | -0.88 .. +0.58 | 13.0 |
+| sl | 360 | 0 | 81.15 | +3.52 (15 robots) | ±1.21 | +1.67 .. +5.37 | 13.8 |
 
 APS = mean difference over the robots read x 15 panel robots / 15 pairings.
 A/A: aa - c -0.15 pts over 15 robots; 1% band ±0.62 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1075 |
+| `fails 30` | halt | ok | 0 failed of 1080 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 24 arms sl` | halt | ok | 14.0 a battle over the last 24 (first 24: 15.2) |
+| `skips 60 over 24 arms sl` | halt | ok | 13.7 a battle over the last 24 (first 24: 15.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 5 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### gaff
+
+**96 of 96 battles** (100%), 0 failed. Running 4 min, 1502 battles/h, about 0 min left (ends ~16:22 PC time). Last battle 0 min ago.
+Skipped turns a battle: 15.2 overall, first 96 15.2, last 96 15.2; engine disables 2.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 24 | 0 | 78.78 | - | - | - | 14.2 |
+| aa | 24 | 0 | 78.86 | +0.08 (1 robots) | - | - | 14.5 |
+| sl | 24 | 0 | 82.47 | +3.64 (1 robots) | - | - | 15.2 |
+| sg | 24 | 0 | 79.04 | +0.22 (1 robots) | - | - | 16.7 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.08 pts over 1 robots; 1% band ±2.38 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 96 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms sl` | halt | ok | 15.2 a battle over the last 24 (first 24: 15.2) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+
+### solo
+
+**20 of 72 battles** (28%), 0 failed. Running 8 min, 148 battles/h, about 21 min left (ends ~16:51 PC time). Last battle 0 min ago.
+Skipped turns a battle: 10.2 overall, first 20 10.2, last 20 10.2; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 9 | 0 | 33.77 | - | - | - | 8.6 |
+| aa | 7 | 0 | 34.73 | +0.96 (1 robots) | - | - | 10.7 |
+| sl | 4 | 0 | 46.26 | +12.07 (1 robots) | - | - | 13.2 |
+
+APS = mean difference over the robots read x 1 panel robots / 1 pairings.
+A/A: aa - c +0.96 pts over 1 robots; 1% band ±4.16 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 20 |
+| `dead 8` | halt | ok | every arm scoring |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 52 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-14:59:59 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-14:59:59 start prep
-15:00:02 progress pushed to origin claude/pc-strong-progress (every 15 min)
 15:02:44 prep exit=0 in 165 s
 15:02:44 start livematch
 15:02:44 watching livematch: 3 stop rule(s)
@@ -72,4 +115,10 @@ Stopping now would leave 5 battles unrun (about 0 min); every battle already fou
 15:17:20 watching scan: 4 stop rule(s)
 15:33:15 progress scan: 340/1080 (31%) battles, 1282/h, ETA 35 min, 0 failed, skips 12.9/battle (last 100), aa -0.06, sl +2.81
 16:03:31 progress scan: 923/1080 (85%) battles, 1158/h, ETA 8 min, 0 failed, skips 14.1/battle (last 100), aa -0.26, sl +3.53
+16:18:46 scan exit=0 in 3685 s
+16:18:46 start gaff
+16:18:46 watching gaff: 4 stop rule(s)
+16:22:36 gaff exit=0 in 230 s
+16:22:36 start solo
+16:22:36 watching solo: 3 stop rule(s)
 ```

@@ -10,3 +10,9 @@
 15:17:20 watching scan: 4 stop rule(s)
 15:33:15 progress scan: 340/1080 (31%) battles, 1282/h, ETA 35 min, 0 failed, skips 12.9/battle (last 100), aa -0.06, sl +2.81
 16:03:31 progress scan: 923/1080 (85%) battles, 1158/h, ETA 8 min, 0 failed, skips 14.1/battle (last 100), aa -0.26, sl +3.53
+16:18:46 scan exit=0 in 3685 s
+16:18:46 start gaff
+16:18:46 watching gaff: 4 stop rule(s)
+16:22:36 gaff exit=0 in 230 s
+16:22:36 start solo
+16:22:36 watching solo: 3 stop rule(s)
