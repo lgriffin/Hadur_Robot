@@ -106,6 +106,7 @@ class PcLinesPlanTest {
         later.add("suzushin7.nano.Galaxy03 1.01"); // pc-charge (PR #3399) shipped the near drive
         later.add("mz.NanoDeath 2.56"); // likewise
         later.add("jab.micro.Sanguijuela 0.8"); // likewise
+        later.add("damij.mega.Boque aaah"); // pc-strong (PR #3422) shipped the path mover
         later.addAll(names("plans/gunpass-shipped.txt")); // GUN-43 gun.pass lines (pc-gun-pass, PR 2090) likewise
         for (String n : panel) {
             assertTrue(!broken.contains(n), n + " loads on 1.11.2");
