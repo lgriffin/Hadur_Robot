@@ -196,7 +196,7 @@ which are counted on their own. Two versions of ours were compared:
 The released build scoring 88% of BeepBoop is the check that the measure finds copying. For scale, two versions of
 one robot score 84% and 55% on it, and a robot against its author's earlier robot scores 4% to 5%. Of the 598 other
 rumble robots whose own jars publish their source, 551 share no run of 30 tokens with current master. The 563 robots
-whose jars carry no source are not covered. Against runs of 15 tokens, 0.16% of master matches BeepBoop, in
+whose jars carry no source are covered only by the compiled-code read under Limits. Against runs of 15 tokens, 0.16% of master matches BeepBoop, in
 two-line geometry expressions and field lists; the two matches found when identifiers are blanked (a clamp and the
 line-and-circle formula) are common idiom.
 
