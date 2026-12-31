@@ -49,6 +49,19 @@ class SweepTest(unittest.TestCase):
         self.assertEqual({"x": ["a.A 1"], "y": ["b.B 1"]}, sets)
         self.assertIn("\tyes\t", table.split("a.A 1")[1].splitlines()[0])
 
+    def test_cut_by_lead_over_spread_keeps_the_steady_robot(self):
+        # both lead by about 5 on 3 seeds; the noisy robot's copy scatters by 4 a seed, the steady one's by 0.2
+        per = {
+            "n.Noisy 1": {"c": [50, 50, 50], "aa": [54, 46, 50], "x": [57, 53, 55], "y": [50, 50, 50]},
+            "s.Steady 1": {"c": [50, 50, 50], "aa": [50.2, 49.9, 50.1], "x": [55, 54.8, 55.2], "y": [50, 50, 50]},
+            "z.Flat 1": {"c": [50, 50, 50], "aa": [50.1, 50, 49.9], "x": [50, 50, 50], "y": [50, 50, 50]},
+        }
+        code, sets, table = self.run_select(per, ["--max", "1", "--min-bar", "1.0", "--sd-mult", "0", "--rank-spread"])
+        self.assertEqual(0, code)
+        self.assertEqual({"x": ["s.Steady 1"], "y": []}, sets)
+        code, sets, table = self.run_select(per, ["--max", "1", "--min-bar", "1.0", "--sd-mult", "0"])
+        self.assertEqual({"x": ["n.Noisy 1"], "y": []}, sets, "by raw lead the noisy robot is first")
+
     def test_bar_follows_the_noise_of_the_copy(self):
         # copy leads over the control scatter widely (sd about 3), so a +2.5 lead is under the bar
         per = {"r%d.R 1" % i: {"c": [50, 50, 50], "aa": [50 + v] * 3, "x": [52.5] * 3, "y": [50] * 3} for i, v in enumerate([-4, -2, 0, 2, 4, 3, -3])}
