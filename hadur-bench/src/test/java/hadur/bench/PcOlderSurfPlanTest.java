@@ -33,6 +33,7 @@ class PcOlderSurfPlanTest {
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm os --control c --copy aa --max-skips 60 --out ${OUT}/pc-older-surf-hold.md") && queue.contains("host_level.py ${W}-scan --control c"), "both low ends are read");
         assertTrue(queue.contains("python3 tools/verdict.py ${OUT}/pc-older-surf-hold.md ${OUT}/pc-older-surf-host.md && "), "a HOLD the host check rejected is published as NOT COUNTED");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))") && queue.contains("c == want)}' ${W}-scan/arms.tsv && "), "22 of 24 battles in each cell");
+        assertTrue(queue.contains("python3 tools/older_surf.py read ${W}-scan/arms.tsv --host ${OUT}/pc-older-surf-host.md --out ${OUT}/pc-older-surf-group.md") && queue.contains("GROUP READ") && queue.contains("never banked") && queue.contains("PICKED on 4 cloud seeds"), "the group read, the skip limit and the winner's curse are written in the card");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-older-surf.queue", queue), "BENCH-245 timing rule");
         for (String after : List.of("prep", "livematch", "scan", "read")) assertTrue(queue.contains("  after: " + after), "chain after " + after);
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms os\n", -1).length - 1, "a skip stop on the line arm");

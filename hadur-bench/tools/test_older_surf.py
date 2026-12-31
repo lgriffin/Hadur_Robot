@@ -31,6 +31,32 @@ class OlderSurfTest(unittest.TestCase):
         self.assertAlmostEqual(3.5, out["master"][0], places=3)
         self.assertAlmostEqual(3.5, out["mean of both"][0], places=3)
 
+    def table(self, robots):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "arms.tsv")
+        rows = []
+        for robot, c, aa, os_, skip in robots:
+            for arm, v in (("c", c), ("aa", aa), ("os", os_)):
+                for s in range(1, 9):
+                    rows.append((arm, robot, s, "true", v + (0.004 if s % 2 else -0.004) * (1 if arm == "os" else 0.1), skip if arm == "os" else 5))
+        with open(p, "w") as f:
+            f.write(HEADER + "\tskippedTurns\n" + "\n".join("\t".join(map(str, r)) for r in rows) + "\n")
+        return older_surf.load(p)
+
+    def test_group_passes_then_banks_every_robot_ahead_of_both_under_the_skip_limit(self):
+        t = self.table([("a.A 1", 0.50, 0.50, 0.56, 4), ("b.B 1", 0.50, 0.50, 0.55, 4), ("c.C 1", 0.50, 0.50, 0.49, 4),
+                        ("d.D 1", 0.50, 0.50, 0.56, 70), ("e.E 1", 0.50, 0.50, 0.57, 4), ("f.F 1", 0.50, 0.50, 0.56, 4)])
+        passed, use, rows, per, bad = older_surf.decide(t)
+        self.assertTrue(passed)
+        banked = {n for n, _, _, _, b, _, _ in per if b}
+        self.assertEqual({"a.A 1", "b.B 1", "e.E 1", "f.F 1"}, banked)
+
+    def test_group_misses_then_only_robots_that_hold_alone(self):
+        t = self.table([("a.A 1", 0.50, 0.50, 0.60, 4), ("b.B 1", 0.50, 0.50, 0.49, 4), ("c.C 1", 0.50, 0.50, 0.495, 4)])
+        passed, use, rows, per, bad = older_surf.decide(t)
+        self.assertFalse(passed)
+        self.assertEqual({"a.A 1"}, {n for n, _, _, _, b, _, _ in per if b})
+
     def test_pooled_needs_two_robots(self):
         with self.assertRaises(ValueError):
             older_surf.pooled({}, "os")
