@@ -834,33 +834,28 @@ public class Wave implements Cloneable {
             Point2D.Double dispVector, long extraTicks) {
         // Undo the frame of displacementVector: un-mirror by the orbit direction and add
         // this wave's direction of travel back.
-        double dispAngle = effectiveHeading()
-            + DiaUtils.absoluteBearing(ORIGIN, dispVector) * orbitDirection;
-        double dispDistance = ORIGIN.distance(dispVector);
-        // TIME-14: iterated on plain coordinates; one point is built for the answer.
-        double px = targetLocation.x;
-        double py = targetLocation.y;
-        long bulletTicks = -1;
-        long prevBulletTicks = -1;
-        long prevPrevBulletTicks;
-        double daSin = Math.sin(dispAngle);
-        double daCos = Math.cos(dispAngle);
-        // Start from the target where it stood, compute the flight time to it, move the
-        // target that many ticks along the vector, and repeat. The flight time is a whole
-        // number of ticks, so it settles quickly; it can also flip between two values, so
-        // the loop stops as soon as it repeats either of the last two.
+        double heading = effectiveHeading() + DiaUtils.absoluteBearing(ORIGIN, dispVector) * orbitDirection;
+        double perTick = ORIGIN.distance(dispVector);
+        double stepX = Math.sin(heading);
+        double stepY = Math.cos(heading);
+        // The target moves along the vector while the bullet flies, and where it ends up decides how long
+        // the bullet flies. Settle that by trying the flight time for the spot reached so far until
+        // it repeats one of the last two answers (it can flip between two whole numbers).
+        double x = targetLocation.x;
+        double y = targetLocation.y;
+        long flight = -1;
+        long earlier = -1;
+        long earliest;
         do {
-            prevPrevBulletTicks = prevBulletTicks;
-            prevBulletTicks = bulletTicks;
-            // The bullet needs ceil(distance / speed) ticks to cover the distance; the count
-            // of target movement used is one less.
-            bulletTicks = DiaUtils.bulletTicksFromSpeed(
-                firingLocation.distance(px, py), bulletSpeed) - 1;
-            double length = (bulletTicks + extraTicks) * dispDistance;
-            px = targetLocation.x + daSin * length;
-            py = targetLocation.y + daCos * length;
-        } while (bulletTicks != prevBulletTicks && bulletTicks != prevPrevBulletTicks);
-        return new Point2D.Double(px, py);
+            earliest = earlier;
+            earlier = flight;
+            // ceil(distance / speed) ticks of flight; the target has moved one tick fewer.
+            flight = DiaUtils.bulletTicksFromSpeed(firingLocation.distance(x, y), bulletSpeed) - 1;
+            double travelled = (flight + extraTicks) * perTick;
+            x = targetLocation.x + stepX * travelled;
+            y = targetLocation.y + stepY * travelled;
+        } while (flight != earlier && flight != earliest);
+        return new Point2D.Double(x, y);
     }
 
     // Guess factor from a target location
