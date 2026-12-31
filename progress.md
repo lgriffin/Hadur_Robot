@@ -1,6 +1,6 @@
 # Queue pc-strong: progress
 
-Updated 2026-12-31 16:30:43 PC time (16:30 UTC), runner pid 39540.
+Updated 2026-12-31 16:45:49 PC time (16:45 UTC), runner pid 39540.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
@@ -83,30 +83,29 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### solo
 
-**20 of 72 battles** (28%), 0 failed. Running 8 min, 148 battles/h, about 21 min left (ends ~16:51 PC time). Last battle 0 min ago.
-Skipped turns a battle: 10.2 overall, first 20 10.2, last 20 10.2; engine disables 0.
+**70 of 72 battles** (97%), 0 failed. Running 23 min, 181 battles/h, about 1 min left (ends ~16:46 PC time). Last battle 0 min ago.
+Skipped turns a battle: 8.7 overall, first 70 8.7, last 70 8.7; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 9 | 0 | 33.77 | - | - | - | 8.6 |
-| aa | 7 | 0 | 34.73 | +0.96 (1 robots) | - | - | 10.7 |
-| sl | 4 | 0 | 46.26 | +12.07 (1 robots) | - | - | 13.2 |
+| c | 24 | 0 | 35.45 | - | - | - | 7.8 |
+| aa | 24 | 0 | 36.07 | +0.62 (1 robots) | - | - | 8.2 |
+| sl | 22 | 0 | 45.04 | +9.27 (1 robots) | - | - | 10.3 |
 
 APS = mean difference over the robots read x 1 panel robots / 1 pairings.
-A/A: aa - c +0.96 pts over 1 robots; 1% band ±4.16 (inside).
+A/A: aa - c +0.62 pts over 1 robots; 1% band ±2.38 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 20 |
+| `fails 30` | halt | ok | 0 failed of 70 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 52 battles unrun (about 21 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 2 battles unrun (about 1 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-15:02:44 prep exit=0 in 165 s
 15:02:44 start livematch
 15:02:44 watching livematch: 3 stop rule(s)
 15:03:00 progress livematch: 0/248 (0%) battles, 0 failed
@@ -121,4 +120,5 @@ Stopping now would leave 52 battles unrun (about 21 min); every battle already f
 16:22:36 gaff exit=0 in 230 s
 16:22:36 start solo
 16:22:36 watching solo: 3 stop rule(s)
+16:33:44 progress solo: 32/72 (44%) battles, 172/h, ETA 14 min, 0 failed, skips 9.6/battle (last 100), aa +0.62, sl +11.89
 ```
