@@ -16,7 +16,7 @@ spanfit.NAMES = BASE + NEW; NAMES = spanfit.NAMES
 
 
 def load_ctx(path):
-    d = load(path)
+    d = load(path, aimed=False)
     a = np.fromfile(path, dtype=">f4").reshape(-1, spanfit.COLS).astype(np.float64)[:spanfit.MAXROWS]
     aim = np.fromfile(path[:-4] + ".aim", dtype=">f4").astype(np.float64)[:spanfit.MAXROWS]
     gf = a[:, 0].astype(np.int64) * 100000 + a[:, 1].astype(np.int64)

@@ -43,7 +43,7 @@ abstract class CrowdMember {
 
     /**
      * Where this member puts the wave's bullet: one value a bin, of any scale, or null when it has nothing
-     * to say (no data yet, or no angle for the wave).
+     * to say (no data yet, or no angle for the wave). Not to be changed: a member may give it again.
      *
      * @param w the wave
      * @param in the wave's eighteen inputs ({@link DangerCrowd#inputs})
@@ -155,8 +155,10 @@ abstract class CrowdMember {
         double[] say(Wave w, double[] in, DangerCrowd crowd) {
             if (store.size() == 0) return null;
             double[] query = point(in);
+            // RAM-41: a supposed shot is gone when the tick is, so what is said of it is not kept.
+            if (w.supposed) return sayAfresh(query, crowd);
             Said said = saids.get(w);
-            if (said != null && said.good && Arrays.equals(said.query, query)) return said.out.clone();
+            if (said != null && said.good && Arrays.equals(said.query, query)) return said.out;
             double[] out = sayAfresh(query, crowd);
             if (said == null) {
                 if (saids.size() > SAID_MOST) {
@@ -167,7 +169,7 @@ abstract class CrowdMember {
                 saids.put(w, said);
             }
             said.query = query;
-            said.out = out.clone();
+            said.out = out;
             said.asked = wanted();
             said.full = lastFound == said.asked;
             said.farthest = lastFound == 0 ? Double.NaN : distances[lastFound - 1];
@@ -278,6 +280,47 @@ abstract class CrowdMember {
         @Override
         void teach(double[] in, double guessFactor) {
             // Nothing to learn: the aim is a rule.
+        }
+
+        @Override
+        int size() {
+            return 0;
+        }
+    }
+
+    /**
+     * CROWD-28: a member that speaks for the learned copy of this enemy's gun (COPY-2), where the opponent has
+     * one: its say sits at the copy's aim for the wave, with the copy's runner-up aims (COPY-4) at their shares.
+     * The copy learns outside the crowd; the crowd only weighs what it says, as it weighs every member.
+     */
+    static final class Copy extends CrowdMember {
+
+        /** @param multiplier the fixed factor on the member's weight */
+        Copy(double multiplier) {
+            super("copy", true, 0, 1, multiplier);
+        }
+
+        @Override
+        double[] say(Wave w, double[] in, DangerCrowd crowd) {
+            double angle = w.patternAngle();
+            if (Double.isNaN(angle)) return null;
+            CrowdBins bins = crowd.bins();
+            double[] out = new double[bins.n];
+            double[] alts = w.patternAlts();
+            double[] shares = w.patternAltShares();
+            double rest = 1.0;
+            for (int a = 0; a < alts.length; a++) {
+                if (Double.isNaN(alts[a])) continue;
+                rest -= shares[a];
+                out[bins.bin(crowd.guessFactor(w, alts[a]))] += shares[a];
+            }
+            out[bins.bin(crowd.guessFactor(w, angle))] += Math.max(0.0, rest);
+            return out;
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor) {
+            // Nothing to learn here: the copy is taught by the duel, from its own history of us.
         }
 
         @Override

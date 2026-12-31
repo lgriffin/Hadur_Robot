@@ -129,6 +129,13 @@ final class DangerCrowd {
         this(new Settings(), members);
     }
 
+    /** CROWD-28: a crowd with this one's settings and members and one member more; for a crowd that has seen nothing yet. */
+    DangerCrowd with(CrowdMember extra) {
+        List<CrowdMember> all = new ArrayList<>(members);
+        all.add(extra);
+        return new DangerCrowd(settings, all);
+    }
+
     /** The crowd's bins. */
     CrowdBins bins() {
         return bins;
@@ -272,6 +279,18 @@ final class DangerCrowd {
         tag(copy, raw, next ? made : states.get(made));
     }
 
+    /** RAM-41: how many waves something is kept for; for tests. */
+    int keptWaves() {
+        return raws.size();
+    }
+
+    /** RAM-41: drops all that is kept for a wave that was only supposed. */
+    void forget(Wave w) {
+        raws.remove(w);
+        states.remove(w);
+        cache.remove(w);
+    }
+
     /** CROWD-6: what was kept for the wave, or null. */
     double[] raw(Wave w) {
         return raws.get(w);
@@ -349,7 +368,8 @@ final class DangerCrowd {
         double gf = guessFactor(w, angle);
         double half = halfBody(w, gf);
         for (CrowdMember m : members) {
-            double[] own = m.say(w, e.in, this);
+            double[] say = m.say(w, e.in, this);
+            double[] own = say == null ? null : say.clone();
             double estimate = settings.floor;
             if (own != null && CrowdBins.normalise(own) > 0) {
                 estimate += bins.mass(own, gf - half, gf + half);
@@ -423,7 +443,7 @@ final class DangerCrowd {
         for (int i = 0; i < members.size(); i++) {
             if (!on[i]) continue;
             CrowdMember m = members.get(i);
-            if (!m.taughtByBullets && (w == hitOnly || (!w.firingWave && !settings.flattenIdle))) continue;
+            if (!m.taughtByBullets && (w == hitOnly || w.supposed || (!w.firingWave && !settings.flattenIdle))) continue;
             double[] own = m.say(w, e.in, this);
             if (own == null) continue;
             double total = 0;
@@ -497,18 +517,19 @@ final class DangerCrowd {
     private void cut(Entry e, Wave w, double[] dist) {
         List<double[]> certain = spans(w, w.shadows());
         List<double[]> possible = spans(w, w.possibleShadows());
-        java.util.TreeSet<Double> at = new java.util.TreeSet<>();
-        for (int i = 0; i <= bins.n; i++) at.add(Math.min(1.0, -1.0 + i * bins.width));
-        at.add(1.0);
-        for (List<double[]> list : List.of(certain, possible)) {
-            for (double[] span : list) {
-                if (span[0] > -1.0 && span[0] < 1.0) at.add(span[0]);
-                if (span[1] > -1.0 && span[1] < 1.0) at.add(span[1]);
-            }
+        double[] at = new double[bins.n + 2 + 2 * (certain.size() + possible.size())];
+        int n = 0;
+        for (int i = 0; i <= bins.n; i++) at[n++] = Math.min(1.0, -1.0 + i * bins.width);
+        at[n++] = 1.0;
+        n = ends(certain, at, n);
+        n = ends(possible, at, n);
+        // In order, each place once.
+        Arrays.sort(at, 0, n);
+        int k = 1;
+        for (int i = 1; i < n; i++) {
+            if (Double.compare(at[i], at[k - 1]) != 0) at[k++] = at[i];
         }
-        double[] cuts = new double[at.size()];
-        int k = 0;
-        for (double c : at) cuts[k++] = c;
+        double[] cuts = Arrays.copyOf(at, k);
         double[] below = new double[cuts.length];
         for (k = 0; k + 1 < cuts.length; k++) {
             double mid = (cuts[k] + cuts[k + 1]) / 2;
@@ -521,6 +542,15 @@ final class DangerCrowd {
         e.cutsDist = dist;
         e.cutsShadows = w.shadows();
         e.cutsPossible = w.possibleShadows();
+    }
+
+    /** Adds the ends of the stretches that lie inside the guess factors to {@code at} from {@code n}; returns where it stops. */
+    private static int ends(List<double[]> spans, double[] at, int n) {
+        for (double[] span : spans) {
+            if (span[0] > -1.0 && span[0] < 1.0) at[n++] = span[0];
+            if (span[1] > -1.0 && span[1] < 1.0) at[n++] = span[1];
+        }
+        return n;
     }
 
     /** Shadows as stretches of guess factor, low end first. */
