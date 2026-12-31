@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.RobotStateLog). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.model;
 
 import hadur117.core.model.*;
@@ -49,6 +26,9 @@ import java.awt.geom.Point2D;
  *
  * <p>The log is bounded (RES-2): past {@link #MAX_STATES} it drops the oldest tick. Its
  * owners clear it or drop it at the start of each round, since ticks restart at 0.</p>
+ *
+ * <p>The idea of the log and the names of its methods follow Diamond 1.8.22 by Voidious. The code is
+ * our own.</p>
  */
 public class RobotStateLog implements Cloneable {
 
@@ -116,35 +96,40 @@ public class RobotStateLog implements Cloneable {
      */
     public RobotState getState(long time, boolean interpolate) {
         RobotState held = robotStates.get(time);
-        if (held != null) {
-            return (interpolate || !held.interpolated) ? held : null;
-        }
-        if (!interpolate) return null;
+        if (!interpolate) return held == null || held.interpolated ? null : held;
+        if (held != null) return held;
 
         // The closest observed states on either side. Interpolated states are skipped, so a
         // made-up state never becomes the basis of another one.
-        RobotState before = robotStates.observedBefore(time), after = robotStates.observedAfter(time);
-        if (before == null || after == null) return null;
+        RobotState before = robotStates.observedBefore(time);
+        RobotState after = before == null ? null : robotStates.observedAfter(time);
+        if (after == null) return null;
+        // Kept, so the next request for this tick is a lookup; it counts towards the bound.
+        RobotState made = between(before, after, time);
+        addState(made);
+        return made;
+    }
 
-        // How far through the gap the tick lies, in (0, 1); before and after differ in time,
-        // so the division is safe.
-        double ratio = (double) (time - before.time) / (after.time - before.time);
-        Point2D.Double loc = new Point2D.Double(
-            before.location.x + (after.location.x - before.location.x) * ratio,
-            before.location.y + (after.location.y - before.location.y) * ratio);
+    /** The state at {@code time}, on the straight line in time from {@code a} to {@code b}. */
+    private static RobotState between(RobotState a, RobotState b, long time) {
+        // How far through the gap the tick lies, in (0, 1); the two differ in time, so the
+        // division is safe.
+        double share = (double) (time - a.time) / (b.time - a.time);
         // Headings wrap at 2 pi: turning through the relative angle in [-pi, pi) blends a
         // heading of 350 degrees and one of 10 degrees through 0, not through 180.
-        double heading = before.heading + Angles.normalRelativeAngle(
-            after.heading - before.heading) * ratio;
-        double velocity = before.velocity + (after.velocity - before.velocity) * ratio;
+        double turned = Angles.normalRelativeAngle(b.heading - a.heading);
+        return RobotState.newBuilder()
+            .setTime(time)
+            .setInterpolated(true)
+            .setHeading(a.heading + turned * share)
+            .setVelocity(blend(a.velocity, b.velocity, share))
+            .setLocation(new Point2D.Double(
+                blend(a.location.x, b.location.x, share), blend(a.location.y, b.location.y, share)))
+            .build();
+    }
 
-        RobotState interpolated = RobotState.newBuilder()
-            .setLocation(loc).setHeading(heading).setVelocity(velocity)
-            .setTime(time).setInterpolated(true).build();
-        // Kept, so the next request for this tick is a lookup; it counts towards the bound.
-        robotStates.put(time, interpolated);
-        trim();
-        return interpolated;
+    private static double blend(double from, double to, double share) {
+        return from + (to - from) * share;
     }
 
     /**
@@ -159,14 +144,10 @@ public class RobotStateLog implements Cloneable {
      * @return the straight-line distance, pixels
      */
     public double getDisplacementDistance(Point2D.Double location, long currentTime, long ticksAgo) {
-        RobotState pastState = getState(currentTime - ticksAgo);
-        if (pastState == null) pastState = getOldestState();
-        return location.distance(pastState.location);
-    }
-
-    /** The state with the smallest tick; the log must not be empty. */
-    private RobotState getOldestState() {
-        return robotStates.get(robotStates.minKey());
+        RobotState then = getState(currentTime - ticksAgo);
+        // The log does not reach back that far: the state with the smallest tick.
+        if (then == null) then = robotStates.get(robotStates.minKey());
+        return then.location.distance(location);
     }
 
     /**

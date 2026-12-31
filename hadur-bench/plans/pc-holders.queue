@@ -1,0 +1,51 @@
+# pc-holders (BENCH-668): per-robot lines that held on fresh cloud seeds against master and its A/A copy and are on no other PC card, read on the PC at the live turn time before any is banked. One stage, 24 seeds; rows are added until the card runs (one line in plans/holders-lines.txt and one row in panel-holders.txt a robot, then bump the scan step's field=).
+# Arms (plans/pc-holders.arms): c master 3.27.3, aa its A/A copy, hl = master with the lines of plans/holders-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Shera 0.88: the path mover (mov.engine=2) with the orbit shape out to 560 px (mov.shape=1,mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4), the fitted danger table (mov.bank=1) and the span gun at our own numbers (gun.span=3), laid over its shipped line mov.engine=1,mov.bank=1,gun.span=3 (the pair, on our own aim numbers since PR 3439), so the card reads the new mover alone against the pair. The cloud lock was played against the pair on the borrowed numbers (gun.span=1); the swap read on Shera was level (-0.61 +-1.74 on 20 cloud seeds), so the span gun does not carry its lead.
+#   Cloud, 24 fresh seeds 5870001-24, one battle at a time, 0 faults, about 5 skips a battle in each arm: +4.08 (+2.66..+5.50) v master, +3.05 (+1.20..+4.90) v the copy (ledger row in PR 3410).
+# Neuromancer 7.12: the path mover with the orbit shape out to 560 px, the predicted next-shot wave, the fitted table, the span gun, the crowd-copy weight 4 and the value power pick (mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1), laid over its shipped entries.
+#   Cloud, 12 fresh seeds 6011001-12, pinned, built from master f23a4872a7a: +11.04 (+7.99..+14.08) v master, +9.81 (+5.77..+13.85) v the copy, up on 12 of 12 against both, skips 7.8 a battle. On master Neuromancer has no bred gun copy, so mov.crowd-copy=4 is inert here as it was in the lock.
+# DrussGT 4.0.2 and PokerFace 1.9.1: the lines pc-strong (BENCH-664) carries on master, word for word (DrussGT: mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 over its shipped line; PokerFace: the same mover with pow.value=1). Both held 12 cloud seeds; pc-strong's PC run (results PR 3422) started before they reached its panel, so neither was played there.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7): the line held on the cloud with the low end above zero against both controls on 24 fresh seeds. The doubt is the PC: in pc-dodge's first stage the same settings led a master without Shera's present line by only 0.8 on 4 seeds, while that present line led by 4.4 on 24 seeds in pc-pair. Odds: fair for Shera, +2 to +4 if it holds; good for Neuromancer, whose lead is large on 12 of 12 seeds; fair for DrussGT 4.0.2 and PokerFace, whose battles skip the most turns.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5400000, outside the cloud locks' 5870001-24. A rerun needs a new work directory and new seeds.
+# Time: live-match check 248 battles (31 robots x 4 seeds x 2 arms, about 15 minutes) and 72 battles a robot on the panel (288 with these four). DrussGT 4.0.2's rounds run about 6,600 to 7,000 ticks and its battles 10 to 15 minutes each, so its 72 alone take about an hour at 16 at a time; Neuromancer's and PokerFace's lines also play long rounds. About 1.5 to 2 hours in all, plus about 10 minutes of build and fetch.
+#
+# Order: run after the APS check and once PR 3415 (fewer skipped turns with the path mover and the span gun) is on master; prep builds every arm from master as it stands then.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-holders --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-holders
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_SHAPE_FAR" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=plans/holders-lines.txt CONFIG_SUFFIX=hl bash ./build-ablation.sh cfglist > ${W}/build-hl.log 2>&1 && ! grep -q "would be dropped" ${W}/build-hl.log && test -f bisect/hadur117.Hadur_${V}hl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-holders.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24450 --arms plans/livematch.arms --out ${W}-livematch --label pc-holders-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-holders-livematch.md
+  after: prep
+  watch: field=1217
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-holders.txt --seeds 24 --seed-base 5400000 --arms plans/pc-holders.arms --out ${W}-scan --label pc-holders --shuffle-jobs
+  after: livematch
+  watch: field=4
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms hl
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-holders.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-holders-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-holders-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm hl --control c --copy aa --max-skips 60 --out ${OUT}/pc-holders-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-holders-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-holders-hold.md ${OUT}/pc-holders-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms hl --out ${OUT}/pc-holders-per-robot.md --out-tsv ${OUT}/pc-holders-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-holders-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-holders-results "Per-robot lines that held on the cloud, read on the PC v master and its A/A copy" ${OUT}/pc-holders-livematch.md ${OUT}/pc-holders-hold.md ${OUT}/pc-holders-per-robot.md ${OUT}/pc-holders-per-robot.tsv ${OUT}/pc-holders-skips.txt ${OUT}/pc-holders-host.md ${OUT}/pc-holders-arms.tsv.gz
+  after: read

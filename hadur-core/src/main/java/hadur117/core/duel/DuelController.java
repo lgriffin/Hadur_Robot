@@ -364,7 +364,6 @@ public final class DuelController {
         this.battleField = new BattleField(fieldWidth, fieldHeight);
         this.predictor = new MovementPredictor(battleField);
         this.gunController = new GunController(battleField, enemiesTotal);
-        this.gunController.setTripHammer(GunDesign.TRIPHAMMER);
         this.gunController.setFreeGun(GunDesign.FREE_GUN);
         this.gunController.setUndecayed(GunDesign.UNDECAYED);
         this.moveController = new MoveController(battleField, predictor);
@@ -2243,7 +2242,6 @@ public final class DuelController {
         contactSlideOn = false;
         surfMover.setSteadyOrbit(false);
         stopAndGo = null;
-        gunController.setTripHammer(GunDesign.TRIPHAMMER);
         gunController.setFreeGun(GunDesign.FREE_GUN);
         gunController.setUndecayed(GunDesign.UNDECAYED);
         gunController.setGunMix(false);
@@ -2441,10 +2439,9 @@ public final class DuelController {
         ghostOn = false;
         // GUN-28: the static guess-factor gun for the opponents the table names (the gun keeps it 1v1-only).
         if (enemiesTotal <= 1) gunController.setStaticGf(stackList.staticGfFor(name));
-        // GUN-11: the gun stack (GUN-8 to GUN-10) for the opponents the table names, never a shield-mode one
-        // (its TripHammer aims break the shield's bullet hits); the gun keeps them 1v1-only.
+        // GUN-11: the gun stack (GUN-9 and GUN-10) for the opponents the table names, never a shield-mode one;
+        // the gun keeps them 1v1-only.
         if (duelOnly(stackList.gunStack(name) && !stackList.matches(name), enemiesTotal)) {
-            gunController.setTripHammer(true);
             gunController.setFreeGun(true);
             gunController.setUndecayed(true);
         }
@@ -2672,6 +2669,7 @@ public final class DuelController {
         pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
         pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
+        pathMover.setSearch((int) c.get(Knob.MOV_SEARCH, 0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
@@ -2696,8 +2694,6 @@ public final class DuelController {
         // POISON-5: each go runs a length drawn afresh for every enemy shot.
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
         applyOpeningGun();
-        // GUN-11's rule holds for the config too: no TripHammer aim against a shield-mode opponent.
-        if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));

@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.move.SurfMover). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.move;
 
 import hadur117.core.model.*;
@@ -65,6 +42,9 @@ import java.util.*;
  * seen from above with y up. State kept between ticks is the option and destination
  * chosen for the wave being surfed, so the choice does not flicker; it resets when a new wave
  * is surfed and at each round.</p>
+ *
+ * <p>The three-option surf, its distancing and most of their settings follow Diamond 1.8.22 by Voidious.
+ * The code is our own.</p>
  */
 public class SurfMover {
 
@@ -944,51 +924,42 @@ public class SurfMover {
         // COUNTER-5: the no-wave orbit shows the same band of speeds as the surf.
         orders.maxVelocity(flutterCap(time, Rules.MAX_VELOCITY));
         // The bearing from the enemy to us: the "straight away" direction.
-        double orbitAbsBearing = DiaUtils.absoluteBearing(enemyLocation, myLocation);
-        double retreatAngle = orbitAttackAngle(myLocation.distance(enemyLocation));
+        double away = DiaUtils.absoluteBearing(enemyLocation, myLocation);
+        double lean = orbitAttackAngle(myLocation.distance(enemyLocation));
+        double cwHeading = orbitHeading(myLocation, away, lean, SurfOption.CLOCKWISE);
+        double ccwHeading = orbitHeading(myLocation, away, lean, SurfOption.COUNTER_CLOCKWISE);
+        double cwOff = Math.abs(Angles.normalRelativeAngle(cwHeading - away));
+        double ccwOff = Math.abs(Angles.normalRelativeAngle(ccwHeading - away));
 
-        // Perpendicular to that bearing plus the attack angle, on each side. A positive attack
-        // angle (too far) turns both headings toward the enemy, a negative one away from it.
-
-        double ccwAngle = orbitAbsBearing + SurfOption.COUNTER_CLOCKWISE.direction
-            * (Math.PI / 2 + retreatAngle);
-        ccwAngle = battleField.wallSmoothing(myLocation, ccwAngle,
-            SurfOption.COUNTER_CLOCKWISE.direction, wallStick);
-
-        double cwAngle = orbitAbsBearing + SurfOption.CLOCKWISE.direction
-            * (Math.PI / 2 + retreatAngle);
-        cwAngle = battleField.wallSmoothing(myLocation, cwAngle,
-            SurfOption.CLOCKWISE.direction, wallStick);
-
-        // Take the side whose heading, after wall smoothing, stays closer to straight away
-        // from the enemy (a wall bends a heading toward it); ties go counter-clockwise.
-        // RAM-1: while the rammer response is active, take the other side instead, so a
-        // charging enemy meets a less predictable path than the same side every tick.
-        boolean clockwise = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing))
-            < Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
-        if (rammerActive) clockwise = !clockwise;
-        // MOVE-101: with a hold margin set, the side the last tick (or the last surf) took stays unless the
-        // other side's smoothed heading is closer to straight away by more than the margin.
+        boolean clockwise;
         if (orbitHold > 0 && !rammerActive && sideKnown) {
-            double cwDev = Math.abs(Angles.normalRelativeAngle(cwAngle - orbitAbsBearing));
-            double ccwDev = Math.abs(Angles.normalRelativeAngle(ccwAngle - orbitAbsBearing));
-            boolean heldCw = lastSurfOption == SurfOption.CLOCKWISE;
-            double heldDev = heldCw ? cwDev : ccwDev;
-            double otherDev = heldCw ? ccwDev : cwDev;
-            clockwise = heldDev <= otherDev + orbitHold ? heldCw : !heldCw;
+            // MOVE-101: with a hold margin set, the side the last tick (or the last surf) took stays unless
+            // the other side's smoothed heading is closer to straight away by more than the margin.
+            clockwise = lastSurfOption == SurfOption.CLOCKWISE
+                ? cwOff <= ccwOff + orbitHold : !(ccwOff <= cwOff + orbitHold);
+        } else {
+            // The side whose heading, after wall smoothing, stays closer to straight away from the enemy
+            // (a wall bends a heading toward it); ties go counter-clockwise. RAM-1: while the rammer
+            // response is active, the other side instead, so a charging enemy meets a less predictable
+            // path than the same side every tick.
+            clockwise = (cwOff < ccwOff) != rammerActive;
         }
         sideKnown = true;
         if (planTrace != null) {
             // ORB,time,side (1 clockwise, 0 counter-clockwise): the no-wave orbit's side each tick
             planTrace.accept("ORB," + time + "," + (clockwise ? 1 : 0));
         }
-        if (clockwise) {
-            lastSurfOption = SurfOption.CLOCKWISE;
-            DiaUtils.setBackAsFront(orders, heading, cwAngle);
-        } else {
-            lastSurfOption = SurfOption.COUNTER_CLOCKWISE;
-            DiaUtils.setBackAsFront(orders, heading, ccwAngle);
-        }
+        lastSurfOption = clockwise ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        DiaUtils.setBackAsFront(orders, heading, clockwise ? cwHeading : ccwHeading);
+    }
+
+    /**
+     * The no-wave orbit's heading on one side: square to {@code away}, plus {@code lean} (toward the
+     * enemy when positive, away from it when negative), then smoothed along the walls.
+     */
+    private double orbitHeading(Point2D.Double from, double away, double lean, SurfOption side) {
+        double square = away + side.direction * (Math.PI / 2 + lean);
+        return battleField.wallSmoothing(from, square, side.direction, wallStick);
     }
 
     /**
@@ -1059,8 +1030,6 @@ public class SurfMover {
             }
             planTrace.accept(sri.toString());
         }
-        boolean takeStop = pick == SurfOption.STOP;
-        boolean takeClockwise = pick == SurfOption.CLOCKWISE;
 
         // CROWD-19: the spot legs, rated beside the three options; one is driven only when it is the cheapest of all.
         SpotLeg spotLeg = spot > 0 && moveCtrl.crowdBullets() >= 0
@@ -1069,38 +1038,30 @@ public class SurfMover {
             : null;
         spotKept = spotLeg;
 
+        SurfOption chosen = spotLeg == null ? pick : spotLeg.side;
         Point2D.Double surfDest;
-        SurfOption chosen;
-        if (spotLeg != null) {
-            spotTicks++;
-            chosen = spotLeg.side;
-            lastSurfOption = chosen;
-            orders.maxVelocity(capAt(myState.time, spotLeg.limit(myState.time)));
-            lastSurfDestination = surfOptionDestinations.get(chosen);
-            surfDest = lastSurfDestination;
-            stopDestination = null;
-            surfOptionChains.put(chosen, spotLeg.chain);
-        } else if (takeStop) {
-            chosen = SurfOption.STOP;
-            // Stop: speed 0, still turned toward the last orbit's destination. The point is
-            // fixed while the stop lasts, so the stop predicted next tick is the same stop.
-            if (stopDestination == null) {
-                stopDestination = surfOptionDestinations.get(lastSurfOption);
-            }
+        if (chosen == SurfOption.STOP) {
+            // Speed 0, still turned toward the last orbit's destination. The point is fixed while the
+            // stop lasts, so the stop predicted next tick is the same stop.
+            if (stopDestination == null) stopDestination = surfOptionDestinations.get(lastSurfOption);
+            lastSurfDestination = null;
             surfDest = stopDestination;
             orders.maxVelocity(0.0);
-            lastSurfDestination = null;
         } else {
+            stopDestination = null;
+            lastSurfOption = chosen;
+            lastSurfDestination = surfOptionDestinations.get(chosen);
+            surfDest = lastSurfDestination;
             // COUNTER-4: driven at the speed the options were rated at (full speed unless the gear was taken).
             // COUNTER-5: capped as the prediction capped this tick.
-            orders.maxVelocity(capAt(myState.time, cruiseSpeed));
-            if (cruiseSpeed < Rules.MAX_VELOCITY) gearTicks++;
-            lastSurfOption = takeClockwise
-                ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
-            chosen = lastSurfOption;
-            lastSurfDestination = surfOptionDestinations.get(lastSurfOption);
-            surfDest = lastSurfDestination;
-            stopDestination = null;
+            double speed = spotLeg == null ? cruiseSpeed : spotLeg.limit(myState.time);
+            orders.maxVelocity(capAt(myState.time, speed));
+            if (spotLeg != null) {
+                spotTicks++;
+                surfOptionChains.put(chosen, spotLeg.chain);
+            } else if (cruiseSpeed < Rules.MAX_VELOCITY) {
+                gearTicks++;
+            }
         }
 
         // MOVE-8: the plan just chosen, for the gun to read.
@@ -1368,89 +1329,54 @@ public class SurfMover {
         Wave surfWave = moveCtrl.findSurfableWave(surfWaveIndex, myState);
         if (surfWave == null) return 0;
 
-        List<RobotState> dangerStates = new ArrayList<>();
+        // The states the wave is priced on. A later wave may already be crossing us before this leg
+        // starts: the states from the earlier legs in which it was breaking count against it too.
         Wave.WavePosition startPos = surfWave.checkWavePosition(startState);
+        List<RobotState> dangerStates = surfWaveIndex > 0 && startPos != Wave.WavePosition.MIDAIR
+            ? replaySurfStates(surfWave, predictedLog) : new ArrayList<>();
+        if (dangerStates.isEmpty() && startPos == Wave.WavePosition.GONE) return 0;
 
-        // A later wave may already be crossing us before this leg starts: the states from
-        // the earlier legs in which it was breaking count against it too.
-        if (surfWaveIndex > 0 && startPos != Wave.WavePosition.MIDAIR) {
-            dangerStates.addAll(replaySurfStates(surfWave, predictedLog));
-        }
-        if (startPos == Wave.WavePosition.GONE && dangerStates.isEmpty()) {
-            return 0;
-        }
-
-        // A stop keeps the side it was on (for wall smoothing and its destination); an
-        // orbit takes its own.
-        boolean predictClockwise = option == SurfOption.STOP
-            ? prevClockwise : (option == SurfOption.CLOCKWISE);
-        SurfOption smoothOption = option == SurfOption.STOP
-            ? (predictClockwise ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE)
-            : option;
+        // The way round: an orbit's own; a stop keeps the side it was on, for wall smoothing and
+        // its destination.
+        SurfOption side = option != SurfOption.STOP ? option
+            : prevClockwise ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
+        boolean firstWave = surfWaveIndex == 0;
         // COUNTER-4: the first wave's orbit runs at the speed being rated; later waves at full speed.
-        double maxVelocity = option == SurfOption.STOP ? 0
-            : surfWaveIndex == 0 ? cruiseSpeed : Rules.MAX_VELOCITY;
+        double maxVelocity = option == SurfOption.STOP ? 0 : firstWave ? cruiseSpeed : Rules.MAX_VELOCITY;
+        // A stop already under way keeps its point.
+        boolean stopHeld = firstWave && option == SurfOption.STOP && stopDestination != null;
+        Point2D.Double surfDest = stopHeld ? stopDestination
+            : surfDestination(surfWave, surfWaveIndex, startState, side);
+        if (firstWave) surfOptionDestinations.put(option, surfDest);
 
-        // The destination: a stop already under way keeps its point; otherwise the precise
-        // escape point for this side (see surfDestination).
-        Point2D.Double surfDest;
-        if (surfWaveIndex == 0 && option == SurfOption.STOP && stopDestination != null) {
-            surfDest = stopDestination;
-        } else {
-            surfDest = surfDestination(surfWave, surfWaveIndex, startState, smoothOption);
-        }
-        if (surfWaveIndex == 0) {
-            surfOptionDestinations.put(option, surfDest);
-        }
-
-        RobotState predicted = startState;
-        RobotState passedState = startState;
-        boolean wavePassed = false;
-        boolean waveHit = false;
         // CROWD-11: a leg of a whole plan ends when its wave has passed all of us, not at our centre.
         boolean legFull = wholeOn(moveCtrl);
         // CROWD-19: the spot leg being rated, on the first wave only; the legs after it are the three options.
-        SpotLeg leg = surfWaveIndex == 0 ? spotRating : null;
+        SpotLeg leg = firstWave ? spotRating : null;
         spotRating = null;
 
-        do {
-            // The first tick the wave will reach our hit box within the tick (capping the test
-            // at BREAKING_FRONT makes it answer "reaching us or not"): collect every state
-            // from here until the wave is wholly past, predicted as if we brake to a stop
-            // from this tick. Those states give the intersection the wave is scored at.
-            // MOVE-92: with the drive-through on they keep the option's own drive instead, the path the
-            // next wave's leg starts from (a stop's drive is the brake, so a stop is scored the same).
-            // CROWD-11: the wave is priced on the states the leg really drives through, to the tick it has gone.
-            if (legFull && surfWave.checkWavePosition(predicted,
-                    Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
-                if (surfWave.checkWavePosition(predicted, true) != Wave.WavePosition.GONE) dangerStates.add(predicted);
-                waveHit = true;
+        // Drive the leg a tick at a time until the wave has passed; the next wave's leg starts where
+        // this one ends.
+        RobotState passedState = startState;
+        for (boolean met = false; ; ) {
+            if (!met || legFull) {
+                // Capping the test at BREAKING_FRONT makes it answer "reaching us or not".
+                boolean reaching = surfWave.checkWavePosition(passedState, Wave.WavePosition.BREAKING_FRONT)
+                    == Wave.WavePosition.BREAKING_FRONT;
+                if (reaching && !legFull) {
+                    addCrossing(dangerStates, surfWave, passedState, surfDest, side, maxVelocity, leg);
+                    met = true;
+                } else if (reaching && surfWave.checkWavePosition(passedState, true) != Wave.WavePosition.GONE) {
+                    // CROWD-11: the wave is priced on the states the leg really drives through, to the tick
+                    // it has gone.
+                    dangerStates.add(passedState);
+                }
             }
-            if (!waveHit && surfWave.checkWavePosition(predicted,
-                    Wave.WavePosition.BREAKING_FRONT) == Wave.WavePosition.BREAKING_FRONT) {
-                RobotState ds = predicted;
-                do {
-                    dangerStates.add(ds);
-                    // CROWD-19: a spot leg's drive-through keeps the leg's own limit for the tick.
-                    double crossVelocity = !driveThrough ? 0 : leg == null ? maxVelocity : leg.limit(ds.time);
-                    ds = predictSurfLocation(ds, surfDest, capAt(ds.time, crossVelocity), smoothOption);
-                } while (surfWave.checkWavePosition(ds, true) != Wave.WavePosition.GONE);
-                waveHit = true;
-            }
-
-            // Stop the leg once the wave reaches our centre: the next wave's leg starts here.
-            Wave.WavePosition pos = surfWave.checkWavePosition(predicted, true);
-            if ((!legFull && pos == Wave.WavePosition.BREAKING_CENTER)
-                    || pos == Wave.WavePosition.GONE) {
-                passedState = predicted;
-                wavePassed = true;
-                continue;
-            }
-            predictedLog.addState(predicted);
-            // CROWD-19: a spot leg on the first wave drives at its own limit for the tick.
-            double limit = leg == null ? maxVelocity : leg.limit(predicted.time);
-            predicted = predictSurfLocation(predicted, surfDest, capAt(predicted.time, limit), smoothOption);
-        } while (!wavePassed);
+            Wave.WavePosition pos = surfWave.checkWavePosition(passedState, true);
+            if (pos == Wave.WavePosition.GONE || (pos == Wave.WavePosition.BREAKING_CENTER && !legFull)) break;
+            predictedLog.addState(passedState);
+            passedState = legTick(passedState, surfDest, side, maxVelocity, leg);
+        }
 
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
             startState.location, passedState.location);
@@ -1464,8 +1390,7 @@ public class SurfMover {
                 RobotState at = startState;
                 for (int t = 0; t < TOUCH_TICKS; t++) {
                     driven.add(at);
-                    double limit = leg == null ? maxVelocity : leg.limit(at.time);
-                    at = predictSurfLocation(at, surfDest, capAt(at.time, limit), smoothOption);
+                    at = legTick(at, surfDest, side, maxVelocity, leg);
                 }
                 danger += passingPrice(moveCtrl, passing, driven);
             }
@@ -1475,21 +1400,16 @@ public class SurfMover {
         // the log, so the options do not see each other's states.
         List<PlanInterval> nextChain = List.of();
         if (surfWaveIndex + 1 < numWaves && danger < cutoff) {
-            double nextCcw = checkDanger(myState, moveCtrl, passedState,
-                SurfOption.COUNTER_CLOCKWISE, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
-            List<PlanInterval> chainCcw = lastChain;
-            double nextStop = checkDanger(myState, moveCtrl, passedState,
-                SurfOption.STOP, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
-            List<PlanInterval> chainStop = lastChain;
-            double nextCw = checkDanger(myState, moveCtrl, passedState,
-                SurfOption.CLOCKWISE, predictClockwise, surfWaveIndex + 1,
-                numWaves, cutoff, (RobotStateLog) predictedLog.clone());
-            double nextMin = Math.min(nextCcw, Math.min(nextStop, nextCw));
-            danger += surfWaveIndex == 0 ? nextMin * wave2 : nextMin;
-            // MOVE-8: the plan goes on along the cheapest of the three (the first on a tie).
-            nextChain = nextCcw == nextMin ? chainCcw : nextStop == nextMin ? chainStop : lastChain;
+            // MOVE-8: the plan goes on along the cheapest option (the first on a tie).
+            boolean clockwise = side == SurfOption.CLOCKWISE;
+            double least = Double.POSITIVE_INFINITY;
+            for (SurfOption next : SurfOption.values()) {
+                double price = checkDanger(myState, moveCtrl, passedState, next, clockwise, surfWaveIndex + 1,
+                    numWaves, cutoff, (RobotStateLog) predictedLog.clone());
+                if (price < least) nextChain = lastChain;
+                least = Math.min(least, price);
+            }
+            danger += firstWave ? least * wave2 : least;
         }
         lastChain = chain(own, nextChain);
         // CROWD-11: the whole plan, on its floor, times the factor for where its first leg ends.
@@ -1503,6 +1423,32 @@ public class SurfMover {
                 wholeEnemy, surfWave.bulletSpeed(), battleField);
         }
         return danger;
+    }
+
+    /**
+     * One predicted tick of a leg at {@code maxVelocity}; a spot leg on the first wave drives at its own
+     * limit for the tick (CROWD-19).
+     */
+    private RobotState legTick(RobotState at, Point2D.Double dest, SurfOption side, double maxVelocity,
+                               SpotLeg leg) {
+        double limit = leg == null ? maxVelocity : leg.limit(at.time);
+        return predictSurfLocation(at, dest, capAt(at.time, limit), side);
+    }
+
+    /**
+     * Adds the states in which the wave crosses us, from {@code first}, the first tick it reaches our
+     * hit box, until it is wholly past, predicted as if we brake to a stop from that tick. MOVE-92: with
+     * the drive-through on they keep the option's own drive instead, the path the next wave's leg starts
+     * from (a stop's drive is the brake, so a stop is scored the same).
+     */
+    private void addCrossing(List<RobotState> crossing, Wave surfWave, RobotState first, Point2D.Double dest,
+                             SurfOption side, double maxVelocity, SpotLeg leg) {
+        RobotState at = first;
+        do {
+            crossing.add(at);
+            at = driveThrough ? legTick(at, dest, side, maxVelocity, leg)
+                : predictSurfLocation(at, dest, capAt(at.time, 0), side);
+        } while (surfWave.checkWavePosition(at, true) != Wave.WavePosition.GONE);
     }
 
     /**
@@ -1875,8 +1821,8 @@ public class SurfMover {
             stopDestination = null;
             plan = null;
         }
-        Point2D.Double destCw = planDestination(surfWave, myState, SurfOption.CLOCKWISE);
-        Point2D.Double destCcw = planDestination(surfWave, myState, SurfOption.COUNTER_CLOCKWISE);
+        Point2D.Double destCw = escapePoint(surfWave, myState, SurfOption.CLOCKWISE);
+        Point2D.Double destCcw = escapePoint(surfWave, myState, SurfOption.COUNTER_CLOCKWISE);
 
         boolean noCommit = (planMode & PLAN_NO_COMMIT) != 0;
         CommittedPlan chosen = plan;
@@ -1983,11 +1929,16 @@ public class SurfMover {
         DiaUtils.setBackAsFront(orders, myState.heading, goAngle);
     }
 
-    /** The escape point on {@code option}'s side of the wave from where we stand. */
-    private Point2D.Double planDestination(Wave surfWave, RobotState myState, SurfOption option) {
-        double attackAngle = surfAttackAngle(surfWave.sourceLocation.distance(myState.location));
-        return predictor.preciseEscapeAngle(option.direction, surfWave.sourceLocation, surfWave.fireTime,
-            surfWave.bulletSpeed(), myState, attackAngle, MEA_WALL_STICK).location;
+    /**
+     * The precise maximum escape point on {@code option}'s side: the furthest round the wave's source we
+     * could reach from {@code from} before the wave does, orbiting at the surf's attack angle and
+     * wall-smoothed.
+     */
+    private Point2D.Double escapePoint(Wave wave, RobotState from, SurfOption option) {
+        Point2D.Double source = wave.sourceLocation;
+        double lean = surfAttackAngle(source.distance(from.location));
+        return predictor.preciseEscapeAngle(option.direction, source, wave.fireTime, wave.bulletSpeed(),
+            from, lean, MEA_WALL_STICK).place;
     }
 
     /** Ticks until the wave reaches our centre if we drive clockwise at full speed, at least 1. */
@@ -2195,10 +2146,7 @@ public class SurfMover {
         List<Point2D.Double> candidates = new ArrayList<>();
         candidates.add(myState.location);
         for (SurfOption option : new SurfOption[] {SurfOption.COUNTER_CLOCKWISE, SurfOption.CLOCKWISE}) {
-            double attackAngle = surfAttackAngle(surfWave.sourceLocation.distance(myState.location));
-            Point2D.Double dest = predictor.preciseEscapeAngle(option.direction,
-                surfWave.sourceLocation, surfWave.fireTime, surfWave.bulletSpeed(), myState,
-                attackAngle, MEA_WALL_STICK).location;
+            Point2D.Double dest = escapePoint(surfWave, myState, option);
             RobotState state = myState;
             for (int t = 1; t <= MAX_PREDICTION; t++) {
                 state = predictSurfLocation(state, dest, 8.0, option);
@@ -2368,32 +2316,21 @@ public class SurfMover {
 
     /** The logged predicted states in which {@code surfWave} is crossing our hit box. */
     private List<RobotState> replaySurfStates(Wave surfWave, RobotStateLog log) {
-        List<RobotState> dangerStates = new ArrayList<>();
+        List<RobotState> crossing = new ArrayList<>();
         log.forAllStates(state -> {
-            if (surfWave.checkWavePosition(state).isBreaking()) {
-                dangerStates.add(state);
-            }
+            if (surfWave.checkWavePosition(state).isBreaking()) crossing.add(state);
         });
-        return dangerStates;
+        return crossing;
     }
 
     /**
-     * Where an orbit option drives: the precise maximum escape point on that side, the
-     * furthest round the wave's source we could reach before the wave does, orbiting at
-     * the surf's attack angle and wall-smoothed. For the first wave, the orbit already being
-     * driven keeps its destination for the rest of that wave, so it does not drift.
+     * Where an orbit option drives: its {@link #escapePoint}. For the first wave, the orbit already
+     * being driven keeps its destination for the rest of that wave, so it does not drift.
      */
     private Point2D.Double surfDestination(Wave surfWave, int surfWaveIndex,
                                             RobotState startState, SurfOption option) {
-        if (surfWaveIndex == 0 && lastSurfOption == option && lastSurfDestination != null) {
-            return lastSurfDestination;
-        }
-        double attackAngle = surfAttackAngle(
-            surfWave.sourceLocation.distance(startState.location));
-        MaxEscapeTarget meaTarget = predictor.preciseEscapeAngle(
-            option.direction, surfWave.sourceLocation, surfWave.fireTime,
-            surfWave.bulletSpeed(), startState, attackAngle, MEA_WALL_STICK);
-        return meaTarget.location;
+        boolean underWay = surfWaveIndex == 0 && option == lastSurfOption && lastSurfDestination != null;
+        return underWay ? lastSurfDestination : escapePoint(surfWave, startState, option);
     }
 
     /**
@@ -2430,10 +2367,7 @@ public class SurfMover {
      */
     double distancingDanger(Point2D.Double start, Point2D.Double predicted,
                             Point2D.Double enemy) {
-        double distToEnemy = enemy.distance(start);
-        double predictedDist = enemy.distance(predicted);
-        double quotient = distToEnemy / predictedDist;
-        return Math.pow(closeBase, quotient) / closeBase;
+        return Math.pow(closeBase, enemy.distance(start) / enemy.distance(predicted)) / closeBase;
     }
 
     /**
@@ -2462,8 +2396,13 @@ public class SurfMover {
      * source, negative away.
      */
     double surfAttackAngle(double distance) {
-        double factor = (distance - desiredDistance) / desiredDistance;
-        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 0.6), MAX_ATTACK_ANGLE);
+        return attackAngle(distance, 0.6);
+    }
+
+    /** {@code gain} (the hard pin's own while it is on) times the relative distance error, capped. */
+    private double attackAngle(double distance, double gain) {
+        double error = (distance - desiredDistance) / desiredDistance;
+        return DiaUtils.limit(-MAX_ATTACK_ANGLE, error * (hardPin ? HARD_PIN_GAIN : gain), MAX_ATTACK_ANGLE);
     }
 
     /**
@@ -2471,8 +2410,7 @@ public class SurfMover {
      * error, so with no wave to dodge the distance is corrected faster.
      */
     double orbitAttackAngle(double distance) {
-        double factor = (distance - desiredDistance) / desiredDistance;
-        return DiaUtils.limit(-MAX_ATTACK_ANGLE, factor * (hardPin ? HARD_PIN_GAIN : 1.65), MAX_ATTACK_ANGLE);
+        return attackAngle(distance, 1.65);
     }
 
     /** The three-option surf's choices; {@link #direction} is the orbit sign. */

@@ -16,7 +16,7 @@ package hadur117;
  * {@code groups()} and {@code configLines()}.</p>
  *
  * <p>A group's settings carry {@code mov.bank=1}, which has the path mover price danger from the bank the jar
- * carries (PR #3297).</p>
+ * carries (PR #3297): the settings Kevin Clark fitted for BeepBoop 2.0, used with credit.</p>
  */
 final class ShieldGroupData {
 

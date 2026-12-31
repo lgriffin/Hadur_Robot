@@ -187,7 +187,7 @@ public enum Knob {
     MOV_ENGINE("mov.engine", 0, 2, true),
     /** CROWD-12: the most outcomes each member of the danger crowd keeps, a pattern member eight times that many ticks, never under what it looks back (the bank's own caps when not set). */
     MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
-    /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 used with credit, in place of our own hand-set one (our own when not set). */
+    /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 by Kevin Clark used with credit, in place of our own hand-set one (our own when not set). */
     MOV_BANK("mov.bank", 0, 1, true),
     /** CROWD-28: against an opponent with a learned copy of its gun (COPY-2), the factor on the weight of the danger crowd's member that says where the copy aims (no such member when not set). */
     MOV_CROWD_COPY("mov.crowd-copy", 0, 20, false),
@@ -204,6 +204,8 @@ public enum Knob {
     MOV_SHAPE("mov.shape", 0, 1, true),
     /** CROWD-17: the path mover's later parts as a sum: 1 the kept plan carried as its orders across a change of waves, 2 the foreseen enemy keeps its turn, 4 a stop is dearer with no wave in the air, 8 the angles of a wave that have crossed us are left out of its price, 16 with 8 the slice of a passing wave that meets our body on the present tick counts as crossed too (off when not set). */
     MOV_PATH("mov.path", 0, 31, true),
+    /** CROWD-32: the path mover's search parts as a sum of {@code PathMover.SEARCH_*}: 1 the orbit shape's wall rule looks a step on, ORBIT-4 (off when not set). */
+    MOV_SEARCH("mov.search", 0, 1, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
@@ -251,7 +253,7 @@ public enum Knob {
     /** RAM-25: the rammer escape never turns us round while the charger is within this many px. */
     MOV_RAM_NOREV("mov.ram-norev", 50, 400, false),
 
-    /** GUN-8 alone: the TripHammer view aims the main gun. Never on a shield-listed opponent. */
+    /** Retired with the TripHammer gun: still read so older plan files load, and it sets nothing. */
     GUN_TRIP("gun.trip", 0, 1, true),
     /** GUN-9 alone: the highest-rated gun fires with no margin test. */
     GUN_FREE("gun.free", 0, 1, true),
@@ -294,7 +296,7 @@ public enum Knob {
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
 
-    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off). */
+    /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off); 1 uses the settings Kevin Clark fitted for BeepBoop 2.0, used with credit, 3 our own. */
     GUN_SPAN("gun.span", 0, 3, true),
     /** GUN-63: the most points each of the span gun's memories keeps (unset: the bank's own, 50,000). */
     GUN_SPAN_CAP("gun.span-cap", 500, 50000, true),
@@ -319,8 +321,6 @@ public enum Knob {
     SHD_OPEN("shd.open", 0, 1, true),
     /** SHIELD-42: the crossing shield (the tightest head-on guess, the cheapest truly crossing shot, round exits) for a shield-listed opponent. */
     SHD_CROSS("shd.cross", 0, 1, true),
-    /** SHIELD-43 at 1: the second aim picker and shot planner, with its own exits, against a shield-listed opponent. */
-    SHD_CROSSV("shd.crossv", 0, 1, true),
     /** SHIELD-45: the hits off the planned heading, among a round's first enemy bullets, that hand the round to the duel. */
     SHD_AIM_BAIL("shd.aim-bail", 1, 5, true),
     /** SHIELD-48: 1 keeps the shield through skipped turns: a shot seen across missed scans is dated by the enemy's gun heat and based on spots drawn between the scans either side, and a shield shot whose fire tick was skipped is planned again (off when not set). */
