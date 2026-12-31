@@ -193,6 +193,8 @@ public enum Knob {
     MOV_PLAIN("mov.plain", 0, 7, true),
     /** CROWD-15: 1 prices, on every option, each wave that has passed our centre but not yet all of us, on the ticks the option really drives (off when not set). */
     MOV_TOUCH("mov.touch", 0, 1, true),
+    /** CROWD-16: with the whole-plan price on, the first wave's stop is priced this many times dearer; 0 or 1 is off (off when not set). */
+    MOV_STOP_MUL("mov.stop-mul", 0.0, 4.0, false),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),
     /** MOVE-100: multiplies the stop option's danger, so standing still costs more (1 when not set: off). */
     MOV_CRUISE("mov.cruise", 0.5, 3.0, false),

@@ -177,6 +177,7 @@ public class SurfMover {
 
     /** CROWD-15: 1 prices the waves still passing over us on each option's own drive; 0 off. */
     private int touch;
+    private double stopMul;
     /** CROWD-15: how many ticks of an option's drive a passing wave is priced on; a wave is past the whole box within three. */
     private static final int TOUCH_TICKS = 4;
 
@@ -190,6 +191,19 @@ public class SurfMover {
      */
     public void setTouch(int bits) {
         this.touch = bits;
+    }
+
+    /**
+     * CROWD-16: how many times dearer the stop is priced than the whole-plan price makes it. Where the whole plan is
+     * on, a moving option's leg runs until the wave has passed all of us and sums the picture over every state it
+     * drives, while a stop is one body in one place, so the stop is cheap by its footprint alone and is picked
+     * about twice as often in the last five ticks before a wave. A factor above 1 on the first wave's stop
+     * brings that back; 0 or 1 is off.
+     *
+     * @param factor the multiplier, 0 for off
+     */
+    public void setStopMul(double factor) {
+        this.stopMul = factor;
     }
 
     /**
@@ -1423,6 +1437,7 @@ public class SurfMover {
         double danger = waveDanger(myState, moveCtrl, surfWave, surfWaveIndex, dangerStates,
             startState.location, passedState.location);
         if (option == SurfOption.STOP) danger *= cruise;
+        if (option == SurfOption.STOP && surfWaveIndex == 0 && stopMul > 1.0 && wholeOn(moveCtrl)) danger *= stopMul;
         PlanInterval own = lastLeg;
         // CROWD-15: the option also pays for the waves still passing over us, on its own first ticks.
         if (surfWaveIndex == 0 && (touch & 1) != 0) {

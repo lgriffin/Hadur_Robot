@@ -203,4 +203,30 @@ class DriveThroughTest {
             assertEquals(far, surf.lastPlan().get(0).wave, "the plan the gun reads is still the surfed wave's");
         }
     }
+
+    @Test
+    @Tag("CROWD-16")
+    @DisplayName("a stop's whole-plan price is the factor times as dear on the first wave, a move's is not, and off or without the whole plan nothing changes")
+    void stopFactor() {
+        double plain = (double) stopPrice(SurfMover.SurfOption.STOP, true, 0.0);
+        double two = (double) stopPrice(SurfMover.SurfOption.STOP, true, 2.0), three = (double) stopPrice(SurfMover.SurfOption.STOP, true, 3.0);
+        assertTrue(two > plain, "two " + two + " plain " + plain);
+        // The factor scales the plan's waves, not its floor, so the price is linear in it.
+        assertEquals(two - plain, three - two, plain * 1e-9);
+        assertEquals((double) stopPrice(SurfMover.SurfOption.CLOCKWISE, true, 0.0), (double) stopPrice(SurfMover.SurfOption.CLOCKWISE, true, 2.5), 0.0);
+        assertEquals((double) stopPrice(SurfMover.SurfOption.STOP, false, 0.0), (double) stopPrice(SurfMover.SurfOption.STOP, false, 2.5), 0.0);
+        assertEquals(plain, (double) stopPrice(SurfMover.SurfOption.STOP, true, 1.0), 0.0);
+    }
+
+    private static Object stopPrice(SurfMover.SurfOption option, boolean whole, double factor) {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        SurfMover surf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        surf.setWhole(whole);
+        surf.setStopMul(factor);
+        surf.wholeEnemy(SOURCE);
+        moves.addWave(PlanPublishTest.firingWave(SOURCE, ME));
+        RobotState now = PlanPublishTest.at(ME, 40);
+        return surf.checkDanger(now, moves, now, option, true, 0, 1, 0.0, new RobotStateLog());
+    }
 }
