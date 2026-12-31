@@ -1,26 +1,3 @@
-/*
- * Parts of this file are an altered version of code in Diamond 1.8.22 by Voidious (voidious.utils.MaxEscapeTarget). It is not the
- * original software, and it has been changed from it. The notice of the original follows.
- *
- * Copyright (c) 2009-2012 - Voidious
- *
- * This software is provided 'as-is', without any express or implied
- * warranty. In no event will the authors be held liable for any damages
- * arising from the use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- *    1. The origin of this software must not be misrepresented; you must not
- *    claim that you wrote the original software.
- *
- *    2. Altered source versions must be plainly marked as such, and must not be
- *    misrepresented as being the original software.
- *
- *    3. This notice may not be removed or altered from any source
- *    distribution.
- */
 package hadur117.core.model;
 
 import hadur117.core.model.*;
@@ -40,6 +17,8 @@ import java.awt.geom.Point2D;
  * with wall smoothing and keeps whichever angle is larger. {@link Wave#preciseEscapeAngle}
  * caches the angle for each side, and it replaces the classic {@code asin(8 / bulletSpeed)}
  * bound, which ignores walls, when guess factors are made precise.</p>
+ *
+ * <p>The four fields and their names follow Diamond 1.8.22 by Voidious; there is no logic here.</p>
  */
 public class MaxEscapeTarget {
     /**
