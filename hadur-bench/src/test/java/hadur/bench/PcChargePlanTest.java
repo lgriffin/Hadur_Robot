@@ -51,6 +51,7 @@ class PcChargePlanTest {
             assertTrue(lines.stream().anyMatch(x -> x.endsWith(" " + name)), "line for " + name);
         }
         assertEquals(21, panel.size());
+        assertTrue(queue.contains("tools/verdict.py ${OUT}/pc-charge-hold.md ${OUT}/pc-charge-host.md"), "a hold the host check rejects is not left as a hold");
         for (String x : lines) assertTrue(x.startsWith("mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.bank=1,mov.ram-near=120 "), "every line is the one tested: " + x);
         for (String out : List.of("wompi.Kowari", "kc.micro.rammer.MaxRisk")) assertTrue(panel.stream().noneMatch(l -> l.startsWith(out)), out + " lost in both cloud runs");
         Set<String> strong = rows("panel-strong.txt").stream().map(r -> r.split("\\|")[0].trim()).collect(Collectors.toSet());
