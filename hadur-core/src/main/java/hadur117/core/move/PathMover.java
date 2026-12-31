@@ -380,10 +380,26 @@ public final class PathMover {
 
     /** The heading of an orbit on {@code side} round where the enemy will be: square to it, leaning away inside the wanted distance, off the walls. */
     double heading(RobotState at, int side) {
-        Point2D.Double centre = enemyAt(at.time);
-        double away = DiaUtils.absoluteBearing(centre, at.location);
-        double tilt = lean * Math.max(0.0, (wantedDistance - centre.distance(at.location)) / wantedDistance);
-        return field.wallSmoothing(at.location, away + side * (Math.PI / 2 - Math.min(Math.PI / 2, tilt)), side, wallStick);
+        return orbitHeading(field, at.location, enemyAt(at.time), side, lean, wantedDistance, wallStick);
+    }
+
+    /**
+     * The orbit's heading on its own, for use outside the mover.
+     *
+     * @param field the field
+     * @param at our place
+     * @param centre the place orbited, where the enemy is that tick
+     * @param side +1 clockwise, -1 counter-clockwise
+     * @param lean 1 with a wave in the air, more with none
+     * @param wantedDistance the distance inside which the orbit leans away, in px
+     * @param wallStick the wall stick, in px
+     * @return the heading to travel on, absolute radians
+     */
+    public static double orbitHeading(BattleField field, Point2D.Double at, Point2D.Double centre, int side,
+                                      double lean, double wantedDistance, double wallStick) {
+        double away = DiaUtils.absoluteBearing(centre, at);
+        double tilt = lean * Math.max(0.0, (wantedDistance - centre.distance(at)) / wantedDistance);
+        return field.wallSmoothing(at, away + side * (Math.PI / 2 - Math.min(Math.PI / 2, tilt)), side, wallStick);
     }
 
     /** Every wave's weighed mass on what the path's body sweeps under it; a third wave the path does not meet, roughly. */
@@ -437,7 +453,29 @@ public final class PathMover {
 
     /** A wave's weight: heavier for a stronger bullet and for one that arrives sooner. */
     private double weight(Wave w) {
-        return (0.2 + w.bulletPower()) / Math.sqrt(4.0 + ticksAway(w));
+        return weight(w.bulletPower(), ticksAway(w));
+    }
+
+    /**
+     * A wave's weight on its own, for use outside the mover.
+     *
+     * @param power the bullet's power
+     * @param ticksAway the ticks until the wave reaches us now, at least 1
+     * @return the weight
+     */
+    public static double weight(double power, double ticksAway) {
+        return (0.2 + power) / Math.sqrt(4.0 + Math.max(1.0, ticksAway));
+    }
+
+    /**
+     * A path's price from its parts, for use outside the mover.
+     *
+     * @param weighedMass the sum over the path's waves of weight times the mass swept
+     * @param factor the plan factor for where the first leg ends ({@link PlanFactor#factor})
+     * @return the price
+     */
+    public static double price(double weighedMass, double factor) {
+        return (FLOOR + weighedMass) * factor;
     }
 
     private double ticksAway(Wave w) {
@@ -532,6 +570,23 @@ public final class PathMover {
         }
         return new Drive(Kind.SPOT, bestFirst == 0 ? side : side * bestFirst, bestFirst == 0 ? 0 : FULL,
             start + bestChange, bestSecond == 0 ? side : side * bestSecond, bestSecond == 0 ? 0 : FULL);
+    }
+
+    /**
+     * The timed run on its own, for use outside the mover: the orders, one a tick (+1 on along the orbit,
+     * -1 back, 0 brake), of the run {@link #timed} chooses.
+     *
+     * @param along our speed along the orbit now, signed
+     * @param run the ticks the run has
+     * @param distance the distance along the orbit to cover, in px
+     * @param arrive the speed to end at, signed
+     * @return the orders, {@code run} of them
+     */
+    public int[] timedOrders(double along, int run, double distance, double arrive) {
+        Drive d = timed(0, 1, along, run, distance, arrive);
+        int[] orders = new int[run];
+        for (int t = 0; t < run; t++) orders[t] = d.limitAt(t) == 0 ? 0 : d.sideAt(t);
+        return orders;
     }
 
     /** The engine's speed rule along a line: an order of +1, -1 or 0 (brake) from speed {@code v}. */
