@@ -22,13 +22,15 @@ import own_tables_cfg  # noqa: E402
 from dodge_read import interval, leads, load, skips  # noqa: E402
 from verdict import norm, rejected  # noqa: E402
 
+PAIRINGS = 1219  # census-live-31dec.txt, as pc-wall-rule counts it
 MAX_SKIPS = 60.0  # a battle: a robot at or over it is never banked
 ARM = "os"
 GROUP_RULE = (
     "GROUP READ: the mean share lead over all the robots (those the host check did not reject) has its 95% low end above zero "
     "against master AND against the A/A copy. PASSED: every robot whose own mean lead is above zero against both and whose arm "
     "skips under 60 turns a battle is banked. MISSED: only a robot whose own 95% low end is above zero against both, and skips under 60, is banked. "
-    "A robot over the skip limit, or one the host check rejected, is never banked.")
+    "A robot over the skip limit, or one the host check rejected, is never banked. "
+    "CREDIT: the group mean over all pooled robots x the banked count / 1,219 APS.")
 
 
 def panel(path):
@@ -97,7 +99,12 @@ def report(passed, use, rows, per, bad):
     for n, c, x, sk, banked, alone, rej in per:
         t += "| %s | %+.2f (%+.2f..%+.2f) | %+.2f (%+.2f..%+.2f) | %.1f | %s | %s |\n" % (
             n, c[0], c[1], c[2], x[0], x[1], x[2], sk, "yes" if alone else "no", "NOT COUNTED (host)" if rej else "BANK" if banked else "no")
-    return t + "\n%d of %d robots banked.\n" % (sum(1 for p in per if p[4]), len(per))
+    n = sum(1 for p in per if p[4])
+    m = rows["mean of both"]
+    t += "\n%d of %d robots banked.\n" % (n, len(per))
+    t += ("\nCREDIT: the group mean over all %d pooled robots (dropped ones stay in as a cost) x the banked count / %d = %+.3f APS (%+.3f to %+.3f). "
+          "Not the banked robots' own mean, which the pick biases upward.\n" % (len(use), PAIRINGS, m[0] * n / PAIRINGS, m[1] * n / PAIRINGS, m[2] * n / PAIRINGS))
+    return t
 
 
 def main(argv=None):

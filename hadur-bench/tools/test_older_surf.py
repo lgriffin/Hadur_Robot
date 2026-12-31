@@ -49,6 +49,7 @@ class OlderSurfTest(unittest.TestCase):
         passed, use, rows, per, bad = older_surf.decide(t)
         self.assertTrue(passed)
         banked = {n for n, _, _, _, b, _, _ in per if b}
+        self.assertIn("CREDIT: the group mean over all 6 pooled robots", older_surf.report(passed, use, rows, per, bad))
         self.assertEqual({"a.A 1", "b.B 1", "e.E 1", "f.F 1"}, banked)
 
     def test_group_misses_then_only_robots_that_hold_alone(self):
