@@ -24,6 +24,8 @@ Reports: $*
 
 Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01JpQgqFeDDTSpd7Lx5gyHNo"
+# A results branch left on GitHub by an earlier run is unknown to this clone, and a lease on an unknown ref is refused; learn it first.
+git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" 2>/dev/null || true
 git push -q --force-with-lease -u origin "$branch"
 
 if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
