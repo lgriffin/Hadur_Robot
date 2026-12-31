@@ -1,0 +1,28 @@
+{
+ "plan": "pc-span-aim",
+ "updated": 1798675463.6762319,
+ "steps": {
+  "prep": {
+   "status": "pending"
+  },
+  "livematch": {
+   "status": "pending"
+  },
+  "screen": {
+   "status": "pending"
+  },
+  "select": {
+   "status": "pending"
+  },
+  "scan-sp": {
+   "status": "pending"
+  },
+  "read": {
+   "status": "pending"
+  },
+  "pr": {
+   "status": "pending"
+  }
+ },
+ "watched": []
+}
