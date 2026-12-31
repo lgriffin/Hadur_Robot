@@ -30,6 +30,8 @@ import java.awt.geom.Rectangle2D;
 public class MovementPredictor {
     private static final double HALF_PI = Math.PI / 2;
     private static final double QUARTER_PI = Math.PI / 4;
+    /** Far enough to stop from full speed many times over, px. */
+    private static final double FAR = 900.0;
     /** Passes of the wall-smoothed escape search; each aims at where the last one ended. */
     private static final int PRECISE_MEA_ITERATIONS = 3;
 
@@ -213,7 +215,8 @@ public class MovementPredictor {
         if (distance < 0) {
             return -getNewVelocity(-velocity, -distance, maxVelocity);
         }
-        double goalVel = (distance == Double.POSITIVE_INFINITY)
+        // From FAR px off any legal speed can still be stopped, so the cap is the goal (TIME-24).
+        double goalVel = (distance == Double.POSITIVE_INFINITY || (distance >= FAR && maxVelocity <= 8.0))
             ? maxVelocity
             : Math.min(getMaxVelocity(distance), maxVelocity);
         if (velocity >= 0) {

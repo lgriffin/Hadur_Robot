@@ -40,9 +40,14 @@ public final class PlanFactor {
 
     /** The share of the open field's escape range that {@code target} keeps from a gun at {@code source}. */
     static double room(Point2D.Double source, Point2D.Double target, double bulletSpeed, BattleField field) {
-        if (source.distance(target) < 1.0) return 1.0;
+        return room(source.x, source.y, target.x, target.y, bulletSpeed, field);
+    }
+
+    /** {@link #room(Point2D.Double, Point2D.Double, double, BattleField)} on plain numbers. */
+    static double room(double sx, double sy, double tx, double ty, double bulletSpeed, BattleField field) {
+        if (Point2D.distance(sx, sy, tx, ty) < 1.0) return 1.0;
         double speed = Math.max(8.5, bulletSpeed);
-        double[] reach = EscapeRange.reaches(field.width, field.height, source, target, speed);
+        double[] reach = EscapeRange.reaches(field.width, field.height, sx, sy, tx, ty, speed);
         return Math.max(LEAST_ROOM, Math.min(1.0, (reach[0] + reach[1]) / (2.0 * Math.asin(8.0 / speed))));
     }
 }
