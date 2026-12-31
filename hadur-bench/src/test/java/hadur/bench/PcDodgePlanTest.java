@@ -45,10 +45,11 @@ class PcDodgePlanTest {
         assertEquals(1, queue.split("  stop: skips 60 over 24 arms pg\n", -1).length - 1, "a skip stop on the span arm in stage 2");
         assertEquals(1, queue.split("  stop: skips 60 over 100 arms pd pg", -1).length - 1, "a skip stop on both new-mover arms in stage 1");
         assertTrue(queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin") && queue.contains("Fault rule:"));
-        assertTrue(queue.contains("What the bar does:") && queue.contains("17 to 25 of the 122"), "the chance count is stated");
+        assertTrue(queue.contains("What the bar does:") && queue.contains("17 to 25 of the 121"), "the chance count is stated");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         List<String> panel = Files.readAllLines(Path.of("panel-dodge.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
-        assertEquals(122, panel.size(), "129 of pc-removal-sweep less the seven banked by PR 3286");
+        assertEquals(121, panel.size(), "129 of pc-removal-sweep less the seven banked by PR 3286 and Roborio");
+        assertTrue(panel.stream().noneMatch(l -> l.startsWith("rsalesc.roborio.Roborio 1.2.4 |")), "Roborio skips 152 to 206 turns a battle on the new mover");
         for (String banked : List.of("cs.Nene 1.1.0", "jk.precise.Wintermute 0.8", "ags.Midboss 1q.fast", "kc.serpent.WaveSerpent 2.11", "dmh.robocode.robot.PinkPanther 1.1", "pc.Wavelet 1.5", "cs.s2.Seraphim 2.4.0"))
             assertTrue(panel.stream().noneMatch(l -> l.startsWith(banked + " |")), banked + " keeps its own line");
     }

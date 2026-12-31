@@ -1,4 +1,4 @@
-# pc-dodge (BENCH-661): the 129 robots of pc-removal-sweep (BENCH-650) less the seven that hold their own lines since PR 3286 (pc-counter-moves, BENCH-653): Nene, Wintermute, Midboss, WaveSerpent, PinkPanther, Wavelet, Seraphim. 122 robots.
+# pc-dodge (BENCH-661): the 129 robots of pc-removal-sweep (BENCH-650) less the seven that hold their own lines since PR 3286 (pc-counter-moves, BENCH-653): Nene, Wintermute, Midboss, WaveSerpent, PinkPanther, Wavelet, Seraphim, and Roborio (too many skipped turns on the new mover). 121 robots.
 DM.mega.Regicide 2.0rrr | removal-sweep | DM.mega.Regicide_2.0rrr.jar
 DTF.Kludgy 1.2b | removal-sweep | DTF.Kludgy_1.2b.jar
 EFD.AdvancedEFD 0.4.5a | removal-sweep | EFD.AdvancedEFD_0.4.5a.jar
@@ -100,7 +100,6 @@ rampancy.Durandal 2.2d | removal-sweep | rampancy.Durandal_2.2d.jar
 rh.Intra 2.1DomoKN | removal-sweep | rh.Intra_2.1DomoKN.jar
 robar.micro.Topaz 0.25 | removal-sweep | robar.micro.Topaz_0.25.jar
 rsalesc.mega.Knight 0.6.28 | removal-sweep | rsalesc.mega.Knight_0.6.28.jar
-rsalesc.roborio.Roborio 1.2.4 | removal-sweep | rsalesc.roborio.Roborio_1.2.4.jar
 sgp.JollyNinja 3.53 | removal-sweep | sgp.JollyNinja_3.53.jar
 sheldor.micro.Continuation 1.1 | removal-sweep | sheldor.micro.Continuation_1.1.jar
 sheldor.mini.Foilist 1.3.1 | removal-sweep | sheldor.mini.Foilist_1.3.1.jar
