@@ -232,11 +232,29 @@ public class MoveController {
      * @param limit the most outcomes a member keeps; 0 for the bank's own caps
      */
     public void setCrowd(boolean on, int limit) {
+        setCrowd(on, limit, false);
+    }
+
+    /**
+     * CROWD-18: as {@link #setCrowd(boolean, int)}, with the bank chosen: our own, or the second bank of fitted
+     * numbers ({@code mov.bank=1}). A crowd already on is kept unless the limit or the bank changes.
+     *
+     * @param on whether the crowd prices the surf
+     * @param limit the most outcomes a member keeps; 0 for the bank's own caps
+     * @param second true for the second bank
+     */
+    public void setCrowd(boolean on, int limit, boolean second) {
         int effective = Math.max(0, limit);
         if (!on) crowd = null;
-        else if (crowd == null || effective != crowdLimit) crowd = effective > 0 ? CrowdBank.ours(effective) : CrowdBank.ours();
+        else if (crowd == null || effective != crowdLimit || second != crowdSecond) {
+            crowd = second ? CrowdBank.second(effective) : effective > 0 ? CrowdBank.ours(effective) : CrowdBank.ours();
+        }
         crowdLimit = effective;
+        crowdSecond = second;
     }
+
+    /** CROWD-18: whether the crowd was made from the second bank. */
+    private boolean crowdSecond;
 
     /** CROWD-12: the store limit the crowd was made with; 0 for the bank's own caps. */
     private int crowdLimit;
