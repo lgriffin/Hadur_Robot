@@ -189,8 +189,8 @@ public enum Knob {
     MOV_WHOLE("mov.whole", 0, 1, true),
     /** CROWD-12: with the danger crowd on, 1 adds spot legs with a drawn arrival to the three-option surf, 2 with the arrival always a stop, 3 with arrival and place drawn afresh every tick and the leg driven kept (off when not set). */
     MOV_SPOT("mov.spot", 0, 3, true),
-    /** CROWD-14: with the danger crowd on, the plain mover's parts as a sum: 1 the orbit round the enemy, 2 the place search with no wave in the air, 4 the whole-plan price; 7 is all (off when not set). */
-    MOV_PLAIN("mov.plain", 0, 7, true),
+    /** CROWD-14: with the danger crowd on, the plain mover's parts as a sum: 1 the orbit round the enemy, 2 the place search with no wave in the air, 4 the whole-plan price, 8 the end-place price on the ordinary legs (off when not set). */
+    MOV_PLAIN("mov.plain", 0, 15, true),
     /** CROWD-15: 1 prices, on every option, each wave that has passed our centre but not yet all of us, on the ticks the option really drives (off when not set). */
     MOV_TOUCH("mov.touch", 0, 1, true),
     MOV_ESCAPE_MUL("mov.escape-mul", 0.0, 4.0, false),

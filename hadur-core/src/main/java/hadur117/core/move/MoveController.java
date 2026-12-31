@@ -1664,16 +1664,16 @@ public class MoveController {
      * no longer surfable, yet their bullet can still touch the box.
      *
      * @param myState our state now
-     * @return the waves, oldest first; empty when there is none
+     * @return the waves, in the order they were fired; empty when there is none
      */
     public List<Wave> passingWaves(RobotState myState) {
         List<Wave> passing = null;
         for (int i = 0;; i++) {
             Wave w = waveManager.findSurfableWave(i, myState, Wave.WavePosition.GONE);
             if (w == null) break;
+            // A faster bullet fired later can be passing while an older, slower one is still short of us.
             if (w.checkWavePosition(myState, Wave.WavePosition.BREAKING_CENTER) != Wave.WavePosition.BREAKING_CENTER) {
-                // Waves are held oldest first, so the first one still short of our centre ends the search.
-                break;
+                continue;
             }
             if (passing == null) passing = new ArrayList<>(2);
             passing.add(w);

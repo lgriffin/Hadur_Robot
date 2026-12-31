@@ -203,4 +203,29 @@ class DriveThroughTest {
             assertEquals(far, surf.lastPlan().get(0).wave, "the plan the gun reads is still the surfed wave's");
         }
     }
+
+    @Test
+    @Tag("CROWD-14")
+    @DisplayName("the end-place price alone keeps the leg and multiplies the option's price by the plan factor for where the leg ends")
+    void endPlacePrice() {
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        moves.addWave(PlanPublishTest.firingWave(SOURCE, ME));
+        RobotState now = PlanPublishTest.at(ME, 40);
+        SurfMover plainSurf = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        SurfMover placed = new SurfMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        placed.wholeEnemy(SOURCE);
+        placed.setPlain(8);
+        double[] ratio = new double[2];
+        int k = 0;
+        for (SurfMover.SurfOption option : new SurfMover.SurfOption[] {
+                SurfMover.SurfOption.CLOCKWISE, SurfMover.SurfOption.STOP}) {
+            plainSurf.checkDanger(now, moves, now, option, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+            double price = placed.checkDanger(now, moves, now, option, true, 0, 1, Double.POSITIVE_INFINITY, new RobotStateLog());
+            assertEquals(plainSurf.lastPlan().get(0).low, placed.lastPlan().get(0).low, 1e-12, "the leg is the same");
+            assertTrue(price > 0, option + " is priced");
+            ratio[k++] = price;
+        }
+        assertTrue(ratio[0] != ratio[1], "the options differ in price");
+    }
 }

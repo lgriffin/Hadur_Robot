@@ -177,14 +177,13 @@ public class SurfMover {
 
     /** CROWD-15: 1 prices the waves still passing over us on each option's own drive; 0 off. */
     private int touch;
-    /** CROWD-15: how many ticks of an option's drive a passing wave is priced on; a wave is past the whole box within three. */
-    private static final int TOUCH_TICKS = 4;
+    /** CROWD-15: how many states of an option's drive are predicted for a passing wave, the present one first; a wave is past the whole box within three ticks. */
+    private static final int TOUCH_TICKS = 5;
 
     /**
      * CROWD-15: a wave leaves the surf when its front passes our centre, a tick or more before it has passed
      * all of us. With 1, each option of the three-option surf also pays for every such wave, on the ticks
-     * the option really drives until the wave has gone; with no surfable wave, the same price picks the side
-     * or the stop.
+     * the option really drives from the next one until the wave has gone.
      *
      * @param bits 1 on, 0 off
      */
@@ -201,7 +200,9 @@ public class SurfMover {
         List<RobotState> under = new ArrayList<>(TOUCH_TICKS);
         for (Wave w : passing) {
             under.clear();
-            for (RobotState st : driven) {
+            // The present state is left out: this tick's bullet move meets the box as it stands, whatever is chosen.
+            for (int i = 1; i < driven.size(); i++) {
+                RobotState st = driven.get(i);
                 if (w.checkWavePosition(st).isBreaking()) under.add(st);
             }
             if (under.isEmpty()) continue;
@@ -219,7 +220,7 @@ public class SurfMover {
         return price;
     }
 
-    /** CROWD-14: bit 1 the round-the-enemy orbit, bit 2 the place search with no wave in the air, bit 4 the whole-plan price (as CROWD-11); 0 off. */
+    /** CROWD-14: bit 1 the round-the-enemy orbit, bit 2 the place search with no wave in the air, bit 4 the whole-plan price (as CROWD-11), bit 8 the end-place price alone; 0 off. */
     private int plain;
     /** CROWD-14: whether this tick's predictions and drive go round the enemy; set by the three-option surf and the no-wave search, cleared each tick. */
     private boolean roundEnemy;
@@ -233,7 +234,9 @@ public class SurfMover {
     /**
      * CROWD-14: the plain mover's parts, with the danger crowd on: bit 1 drives and predicts every leg as an
      * orbit round where the enemy is now, leaning away only inside the wanted distance; bit 2 picks, with no
-     * wave in the air, the side or the stop whose place a few ticks on is best; bit 4 prices plans whole.
+     * wave in the air, the side or the stop whose place a few ticks on is best; bit 4 prices plans whole; bit 8
+     * keeps the ordinary legs and wave prices but replaces the distancing and escape-room terms on each wave with
+     * the plan factor for where the first leg ends.
      *
      * @param bits the parts that are on; 0 is off
      */
@@ -262,9 +265,9 @@ public class SurfMover {
      */
     private void idleSearch(BotOrders.Builder orders, RobotState myState, long time,
                             MoveController moveCtrl, List<Wave> passing) {
-        boolean placed = (plain & 2) != 0;
+        boolean placed = true;
         roundEnemy = true;
-        roundLean = placed ? PLAIN_IDLE_LEAN : 1.0;
+        roundLean = PLAIN_IDLE_LEAN;
         List<RobotState> driven = new ArrayList<>(PLAIN_IDLE_TICKS);
         SurfOption held = lastSurfOption == SurfOption.CLOCKWISE ? SurfOption.CLOCKWISE : SurfOption.COUNTER_CLOCKWISE;
         SurfOption best = held;
@@ -855,7 +858,8 @@ public class SurfMover {
             if (dodgePlanner != null) dodgePlanner.reset();
             if (enemyLocation != null && !rammerActive) {
                 List<Wave> passing = (touch & 1) != 0 ? moveCtrl.passingWaves(myState) : List.of();
-                if (!passing.isEmpty() || ((plain & 2) != 0 && moveCtrl.crowdBullets() >= 0)) {
+                // The place search is the plain mover's; without it the shipped orbit drives, passing wave or not.
+                if ((plain & 2) != 0 && moveCtrl.crowdBullets() >= 0) {
                     idleSearch(orders, myState, myState.time, moveCtrl, passing);
                     return;
                 }
@@ -1461,6 +1465,11 @@ public class SurfMover {
         }
         lastChain = chain(own, nextChain);
         // CROWD-11: the whole plan, on its floor, times the factor for where its first leg ends.
+        if (surfWaveIndex == 0 && (plain & 8) != 0 && wholeEnemy != null && !wholeOn(moveCtrl)) {
+            // CROWD-14: the same factor on the ordinary price, with the legs as they are.
+            danger = (PlanFactor.FLOOR + danger) * PlanFactor.factor(myState.location, passedState.location,
+                wholeEnemy, surfWave.bulletSpeed(), battleField);
+        }
         if (surfWaveIndex == 0 && wholeOn(moveCtrl)) {
             danger = (PlanFactor.FLOOR + danger) * PlanFactor.factor(myState.location, passedState.location,
                 wholeEnemy, surfWave.bulletSpeed(), battleField);
@@ -1561,10 +1570,14 @@ public class SurfMover {
         if ((planMode & (PLAN_ON | PLAN_NO_TIME_WEIGHT)) != (PLAN_ON | PLAN_NO_TIME_WEIGHT)) danger /= timeToImpact;
 
         Point2D.Double distancingFrom = surfWave.sourceLocation;
-        danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
-            : distancingDanger(start, passed, distancingFrom);
+        // CROWD-14: with the end-place price on, the plan pays once for where its first leg ends instead.
+        boolean placed = (plain & 8) != 0 && wholeEnemy != null;
+        if (!placed) {
+            danger *= hardPin ? hardPinFactor(start, passed, distancingFrom, desiredDistance)
+                : distancingDanger(start, passed, distancingFrom);
+        }
         danger *= railFactor(dangerStates, surfWave.sourceLocation);
-        double escape = escapeFactor(passed, surfWave);
+        double escape = placed ? 1.0 : escapeFactor(passed, surfWave);
         danger *= escape;
         if (cap != null) {
             cap[AesRecord.LOW] = intersection == null ? Double.NaN : intersection.angle - intersection.bandwidth;
