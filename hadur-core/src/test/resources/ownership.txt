@@ -18,7 +18,6 @@ hadur117.core.world     | kernel
 hadur117.core.link      | kernel
 hadur117.core.gun       | duel
 hadur117.core.move      | duel
-hadur117.core.colony    | duel
 hadur117.core.adapt     | duel
 hadur117.core.policy    | duel
 hadur117.core.shield    | duel

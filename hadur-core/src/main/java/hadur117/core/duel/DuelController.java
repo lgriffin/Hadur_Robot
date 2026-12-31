@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.PathMover;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
@@ -97,6 +98,9 @@ public final class DuelController {
     private final MoveController moveController;
     /** Turns the enemy waves' danger into movement orders, or rams (END-2). */
     private final SurfMover surfMover;
+    /** CROWD-17: the path mover, driving in place of the surf when {@code mov.engine=2}. */
+    private final PathMover pathMover;
+    private boolean pathMoverOn;
     /** GUN-7: the gun's view of the plan movement publishes (MOVE-8); the duel is the only seam. */
     private final ShadowAvoidance shadowAvoidance;
     /** Our gun waves, one per duel scan, broken as the enemy crosses them to teach the gun. */
@@ -205,6 +209,8 @@ public final class DuelController {
     private final BattleHitRates theirRates = new BattleHitRates();
     /** MATCH-1: whether this battle's duel reads as won on the guns, as of the last tick driven. */
     private boolean matchWon;
+    /** GUN-65: whether the span gun weighs cover against this opponent, which keeps the shadow term after the match reads as won. */
+    private boolean spanCoverOn;
     /** ADAPT-5: whether the profile records POW-7's hit-rate condition as standing; false for a stranger. */
     private boolean leadVerdict;
     /** POW-7: whether the lead-aware regime was in force at the last scan, so a P record marks each change. */
@@ -368,6 +374,7 @@ public final class DuelController {
         this.moveController.setKeepShadows(MoveDesign.KEEP_SHADOWS);
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
+        this.pathMover = new PathMover(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
         this.surfMover.setSurfKeyRecord(MoveDesign.SURF_KEY_RECORD);
@@ -608,6 +615,7 @@ public final class DuelController {
             gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         }
         ledger.newRound();
+        pathMover.reset();
         rammer.newRound();
         ramActive = false;
         ramEscaping = false;
@@ -1027,8 +1035,6 @@ public final class DuelController {
             .setShotsSinceHit(shotsSinceOurHit);
         lastGunWave.setWallDistances();
         gunWaveManager.addWave(lastGunWave);
-        // COLONY-6: the pack's colony opens the wave's situation as it is made (nothing while the pack is off).
-        gunController.waveAdded(lastGunWave);
 
         gunWaveManager.checkActiveWaves(time, enemyState,
             (w, bs) -> gunController.onWaveBreak(w, bs));
@@ -1204,7 +1210,7 @@ public final class DuelController {
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && !matchWon, mayFire);
+            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire);
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1260,13 +1266,36 @@ public final class DuelController {
         } else {
             // MOVE-11: the enemy's gun is cool by now or next tick, and the wave it will leave is surfed too.
             // MOVE-28: an opponent the table names gets heatjit (the gun-heat wave, no hold).
-            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn);
-            moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn)
-                && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
+            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn && heatKnob != 1 && heatKnob < 3);
+            double enemyHeat = enemyGunHeat(in).at(in.time());
+            boolean shotComing = (MoveDesign.HEAT_WAVE || heatJitOn || heatKnob > 0) && enemyHeat <= in.gunCoolingRate();
+            moveController.setProvisionalReady(shotComing, in.time());
+            // Form 4 waits for the enemy's first shot of the round, as a shot not yet seen has no power to go by.
+            if (heatKnob == 4 && roundEnemyShot == Long.MIN_VALUE) {
+                shotComing = false;
+                moveController.setProvisionalReady(false, in.time());
+            }
+            if (shotComing && heatKnob >= 3 && lastEnemyState != null && lastEnemyEnergy > 0) {
+                // The shot leaves on the tick the gun is cool: now, or a tick on from where the enemy will be then.
+                boolean next = enemyHeat > 1e-4;
+                Point2D.Double from = lastEnemyState.location;
+                if (next) {
+                    from = battleField.translateToField(DiaUtils.project(from, lastEnemyState.heading, lastEnemyState.velocity));
+                }
+                moveController.setProvisionalShot(from, in.time() + (next ? 1 : 0),
+                    Math.max(0.1, Math.min(moveController.guessBulletPower(), lastEnemyEnergy)), heatKnob == 4);
+            }
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
-            surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            Point2D.Double centre = orbitCentre();
+            if (pathMoverOn && lastEnemyState != null && moveController.crowdBullets() >= 0) {
+                // CROWD-17: the path mover takes the tick.
+                pathMover.setWantedDistance(surfMover.desiredDistance());
+                pathMover.move(orders, currentState(in), moveController, lastEnemyState);
+            } else {
+                surfMover.move(orders, currentState(in), moveController, centre,
+                    wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            }
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -1332,6 +1361,8 @@ public final class DuelController {
     private boolean dodgePlanOn;
     /** MOVE-28: the table names this opponent for stop-and-start. */
     private boolean heatJitOn;
+    /** MOVE-11: the gun-heat wave by setting: 0 off, 1 afresh each tick, 2 held, 3 a wave of its own for the predicted shot, 4 that wave priced by the bullet-taught members alone. */
+    private int heatKnob;
     /** MOVE-44: the table names this opponent for velocity jitter. */
     private boolean velJitterOn;
     /** MOVE-47: the surf's steady orbit is on against this opponent. */
@@ -2448,31 +2479,6 @@ public final class DuelController {
         return moveController.visitShare();
     }
 
-    /** COLONY-7: the pack's mode against this opponent: 0 off (no line), 1 earned, 2 forced. */
-    int gunColony() {
-        return gunController.colonyMode();
-    }
-
-    /** COLONY-9: the most of the surf's price the watch may carry against this opponent; 0 when no line sets it. */
-    double movColony() {
-        return moveController.colonyCeiling();
-    }
-
-    /** COLONY-11: whether the herd of driving habits runs against this opponent. */
-    boolean movHerd() {
-        return moveController.habit() != null;
-    }
-
-    /** COLONY-9: the share of the surf's price the watch carries now; 0 while off. */
-    double movColonyShare() {
-        return moveController.colonyShare();
-    }
-
-    /** COLONY-8: the enemy waves the watch has seen pass us against this opponent; 0 while off. */
-    int movColonyVisits() {
-        return moveController.colonyVisits();
-    }
-
     /** VISIT-2: the crossings the visit view holds; 0 while it is off. */
     int visitCount() {
         return moveController.visitCount();
@@ -2650,15 +2656,19 @@ public final class DuelController {
         surfMover.setGear(c.get(Knob.MOV_GEAR, 0.0));
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
-        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false));
+        moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0));
         // TREE-1: the path tree, off unless this robot's line sets it.
         surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
-            c.on(Knob.MOV_TREE_WIDE, false));
-        surfMover.setPathTreeSearch(c.on(Knob.MOV_TREE_DRAW, false), (int) c.get(Knob.MOV_TREE_BUDGET, 0.0),
-            (int) c.get(Knob.MOV_TREE_ORBIT, 0.0), c.on(Knob.MOV_TREE_FAR, false), c.on(Knob.MOV_TREE_HERE, false));
-        surfMover.setPathTreeLate(c.on(Knob.MOV_TREE_LATE, false));
+            false);
+        pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
+        pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
+        pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
+        surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
+        surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
+        surfMover.setTouch((int) c.get(Knob.MOV_TOUCH, 0));
+        heatKnob = (int) c.get(Knob.MOV_HEAT_WAVE, 0);
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
@@ -2682,14 +2692,20 @@ public final class DuelController {
         if (c.has(Knob.GUN_TRIP)) gunController.setTripHammer(c.on(Knob.GUN_TRIP, false) && !stackList.matches(name));
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
-        // COLONY-6 to COLONY-9: the pack and the watch, set from every config so an opponent with no line plays without them.
-        gunController.setColony(enemiesTotal <= 1 ? (int) c.get(Knob.GUN_COLONY, 0.0) : 0, telemetry::emit);
-        moveController.setColony(enemiesTotal <= 1 ? c.get(Knob.MOV_COLONY, 0.0) : 0.0, c.on(Knob.MOV_COLONY_FIXED, false), telemetry::emit);
-        moveController.setHerd(enemiesTotal <= 1 && c.on(Knob.MOV_HERD, false), telemetry::emit);
-        moveController.setHerdEven(c.get(Knob.MOV_HERD, 0.0) >= 2.0);
         gunController.setMainCap((int) c.get(Knob.GUN_CAP, 0.0));
         gunController.setMainWall(c.get(Knob.GUN_WALL, 0.0));
+        gunController.setSpanCap((int) c.get(Knob.GUN_SPAN_CAP, 0.0));
         gunController.setSpan((int) c.get(Knob.GUN_SPAN, 0.0));
+        // GUN-65: off (0) unless the line sets it; the covering angles come from the same seam as GUN-37's.
+        int spanCover = (int) c.get(Knob.GUN_SPAN_COVER, 0.0);
+        gunController.setSpanCover(spanCover > 0);
+        // MATCH-2 drops the shadow aim once the guns favour us; the span gun's cover leans on the hit instead.
+        spanCoverOn = spanCover > 0 && gunController.spanOn();
+        shadowAvoidance.setLaterWeight(spanCoverOn ? 0.5 : 1.0);
+        gunController.setSpanSaving(c.get(Knob.GUN_SPAN_SAVE, 1.0));
+        gunController.setSpanTrade(c.get(Knob.GUN_SPAN_TRADE, 0.0));
+        gunController.setSpanKeep(c.get(Knob.GUN_SPAN_KEEP, 0.0));
+        if (spanCover > 0) shadowAvoidance.setCover(Math.max(spanCover, (int) c.get(Knob.GUN_COVER, 0)));
         if (c.has(Knob.GUN_UNDECAYED)) gunController.setUndecayed(c.on(Knob.GUN_UNDECAYED, false));
         if (c.has(Knob.GUN_MIX)) {
             gunMixOn = c.on(Knob.GUN_MIX, false);
@@ -3130,6 +3146,7 @@ public final class DuelController {
                 moveController.updateShadows(in.time());
                 shadow = shadowAvoidance.prepare(moveController.planIntervals(), myNext, in.time());
                 stats.shadowAims++;
+                if (gunController.spanOn()) gunController.setSpanLean(spanLean(wavePower));
             }
             if (swapPower > 0 && shadow != null) {
                 aimAngle = gunController.aimSwap(lastGunWave, myNext, in.time(), shadow, swapPower, swapMin, swapMargin);
@@ -3409,7 +3426,7 @@ public final class DuelController {
             lastNormalHeavyFireTime = firePower >= 1.5 ? in.time() : 0;
             lastGunWave.firingWave = true;
             lastGunWave.firedHeading = in.gunHeading();
-            gunController.recallShot(lastGunWave);
+            gunController.recallShot(lastGunWave, firePower);
             // POW-10: the wave carries the power really fired, so the virtual guns' bullets
             // and the learning use its speed and arrival, not the aimed power's.
             if (firePower != lastGunWave.bulletPower()) {
@@ -3590,6 +3607,20 @@ public final class DuelController {
      */
     public Endgame.State endgame() {
         return endgame;
+    }
+
+    /** GUN-65: how much cover counts against a hit now: their gun's expected damage a shot on the plan against ours. */
+    private double spanLean(double ourPower) {
+        double theirDamage = 0;
+        int n = 0;
+        for (PlanInterval p : moveController.planIntervals()) {
+            theirDamage += Rules.getBulletDamage(p.wave.bulletPower());
+            n++;
+        }
+        Estimate theirs = theirWindow.estimate();
+        if (n == 0 || theirs == null || !(theirs.value() == theirs.value())) return 1.0;
+        return hadur117.core.gun.SpanGun.coverLean(theirs.value(), theirDamage / n,
+            gunController.spanHitRate(lastGunWave.botName), Rules.getBulletDamage(ourPower));
     }
 
     /**

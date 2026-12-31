@@ -5,10 +5,10 @@ Hadur's requirements, written in EARS and traced to the tests that prove them. O
 | Area | Requirements | Families |
 |---|---|---|
 | [Core, architecture and resilience](core.md) | 92 | ADAPT CORE DIAL GATE LINK MEM NAME PHYS RADAR REL RES ROLE SHELF STRAND TIME WAVE WEAVE WORLD |
-| [1v1](duel.md) | 137 | AES COLONY COPY COUNTER CROWD DIST DODGE END GUN MATCH MIR MOVE ORACLE POISON POW RAM SHIELD SKEY VISIT |
+| [1v1](duel.md) | 124 | AES COPY COUNTER CROWD DIST DODGE END GUN MATCH MIR MOVE ORACLE POISON POW RAM SHIELD SKEY VISIT |
 | [Melee](melee.md) | 38 | MELEE MEND MGUN MMEM MMOVE MRADAR MSENSE |
 | [Team](team.md) | 30 | TMODE |
-| [Bench](bench.md) | 194 | BENCH |
+| [Bench](bench.md) | 193 | BENCH |
 | [Saor (MicroMelee)](saor.md) | 15 | SAOR |
 | [TwinSaor (Twin Duel)](twinsaor.md) | 14 | TWIN |
 | [Deise (MiniMelee)](deise.md) | 17 | DEISE |
@@ -19,7 +19,7 @@ Hadur's requirements, written in EARS and traced to the tests that prove them. O
 | [Sepia (1v1)](sepia.md) | 20 | INK JET SEPIA STRIKE SURF |
 | [Retired](retired.md) | 185 | |
 
-607 active requirements, 185 retired.
+593 active requirements, 185 retired.
 
 ## Writing a requirement
 

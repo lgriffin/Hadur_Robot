@@ -3,8 +3,8 @@ package hadur117.core.move;
 /**
  * CROWD-2: what one nearest-neighbour member of the danger crowd remembers: points in its own view of our
  * situation, each with the guess factor that followed. It keeps the newest {@code cap} of them and finds
- * the nearest by looking at every one, which at a few thousand points of a dozen inputs costs well under a
- * millisecond and needs no tree to keep in step. The distance is the sum of the inputs' differences
+ * the nearest by looking at every one, leaving a point as soon as it is plainly too far, which needs no tree
+ * to keep in step. The distance is the sum of the inputs' differences
  * (city-block) or the straight-line one, as the bank asks; the member's weights are already in the points.
  */
 final class CrowdStore {
@@ -36,6 +36,34 @@ final class CrowdStore {
         return size;
     }
 
+    /** Whether the next point filed goes over the oldest. */
+    boolean full() {
+        return size == cap;
+    }
+
+    /** The distance between two points, as {@link #nearest} measures it. */
+    double distance(double[] query, double[] point) {
+        return measure(query, point, 0);
+    }
+
+    /** The distance from {@code query} to the point the next one filed will go over; only when {@link #full}. */
+    double distanceToOldest(double[] query) {
+        return measure(query, points, next * dims);
+    }
+
+    private double measure(double[] query, double[] from, int at) {
+        double d = 0;
+        if (cityBlock) {
+            for (int i = 0; i < dims; i++) d += Math.abs(from[at + i] - query[i]);
+            return d;
+        }
+        for (int i = 0; i < dims; i++) {
+            double diff = from[at + i] - query[i];
+            d += diff * diff;
+        }
+        return Math.sqrt(d);
+    }
+
     /** Files a point with its guess factor, over the oldest once full. */
     void add(double[] point, double value) {
         System.arraycopy(point, 0, points, next * dims, dims);
@@ -58,10 +86,13 @@ final class CrowdStore {
         for (int p = 0; p < size; p++) {
             int at = p * dims;
             double d = 0;
+            // Once k are held, a point is done with as soon as its running distance passes the k-th: the sum
+            // only grows, so the answer is the same and most points cost a few inputs.
+            double limit = kept == k ? distances[kept - 1] : Double.POSITIVE_INFINITY;
             if (cityBlock) {
-                for (int i = 0; i < dims; i++) d += Math.abs(points[at + i] - query[i]);
+                for (int i = 0; i < dims && d < limit; i++) d += Math.abs(points[at + i] - query[i]);
             } else {
-                for (int i = 0; i < dims; i++) {
+                for (int i = 0; i < dims && d < limit; i++) {
                     double diff = points[at + i] - query[i];
                     d += diff * diff;
                 }

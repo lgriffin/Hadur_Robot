@@ -1,4 +1,0 @@
-# pc-colony (BENCH-658) stage-2 arms, arm op = `gun.colony=1` (the pack with its earned licence) laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, op.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-op | hadur117.Hadur 3.27.3op | bisect/hadur117.Hadur_3.27.3op.jar

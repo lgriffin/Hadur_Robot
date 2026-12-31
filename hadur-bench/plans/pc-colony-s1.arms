@@ -1,7 +1,0 @@
-# pc-colony (BENCH-658) stage-1 arms: c master 3.27.3, aa its A/A copy, and one arm a use of the colony (one config line each laid on every robot of panel-removal-sweep.txt; tools/sweep_cfg.py writes the lines).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-op | hadur117.Hadur 3.27.3op | bisect/hadur117.Hadur_3.27.3op.jar
-of | hadur117.Hadur 3.27.3of | bisect/hadur117.Hadur_3.27.3of.jar
-ow | hadur117.Hadur 3.27.3ow | bisect/hadur117.Hadur_3.27.3ow.jar
-ob | hadur117.Hadur 3.27.3ob | bisect/hadur117.Hadur_3.27.3ob.jar

@@ -55,16 +55,6 @@ public final class PathTree {
          * @return a cheap price of the wave there, 0 or more; only compared with other spots of the same wave
          */
         double spot(int waveIndex, Point2D.Double at);
-
-        /**
-         * TREE-8: what a spot price of a wave is multiplied by to stand beside the crossing prices of the others.
-         *
-         * @param waveIndex the wave's index among those searched, nearest first
-         * @return the weight, above 0; 1 where the two prices are already on one scale
-         */
-        default double weight(int waveIndex) {
-            return 1.0;
-        }
     }
 
     /** One tick's order: the orbit side to steer by and the speed cap. */
@@ -159,28 +149,6 @@ public final class PathTree {
     /** TREE-2: false leaves the timed legs out, so a level holds only the plan's leg, the orbits and the brake. */
     private boolean timedLegs = true;
     private boolean wide;
-    /** TREE-6: true draws how each timed leg arrives afresh at every node of every search. */
-    private boolean fresh;
-    /** TREE-6: the state of the fresh draw's own sequence. */
-    private long drawn;
-    /** TREE-6: the most legs one search runs once it holds a path; 0 for no limit. */
-    private int budget;
-    /** TREE-7: true drives every leg on the orbit round the enemy in place of the run at the far reach point. */
-    private boolean orbit;
-    /** TREE-10: the level whose leg's end the position factor is taken at. */
-    private int placed;
-    /** TREE-10: whether that leg's wave is already at our centre, so the leg runs on past it. */
-    private boolean runOn;
-    /** TREE-10: how many ticks such a leg runs at least, so the place it ends at differs between paths. */
-    private static final int RUN_ON_TICKS = 5;
-    /** TREE-7: true leans the orbit away from the enemy by range alone, never toward it. */
-    private boolean awayOnly;
-    /** TREE-7: the range at which the lean away reaches nothing, px. */
-    private static final double LEAN_RANGE = 650.0;
-    /** TREE-8: true multiplies the coarse wave's price by the pricer's weight for it. */
-    private boolean weighted;
-    /** TREE-9: true offers a leg that leaves and comes back where the cheapest spot of a side is where we stand. */
-    private boolean here;
 
     /** The legs the last search chose, already moved one tick on, and the waves they were for. */
     private Leg[] planLegs = new Leg[0];
@@ -226,7 +194,6 @@ public final class PathTree {
         this.margin = Math.max(0, margin);
         this.position = position;
         this.seed = seed;
-        this.drawn = seed;
     }
 
     /**
@@ -245,48 +212,6 @@ public final class PathTree {
      */
     public void setWide(boolean on) {
         wide = on;
-    }
-
-    /**
-     * TREE-6: whether the way a timed leg arrives is drawn afresh at every node of every search, so that over a
-     * wave's flight many legs are tried and the kept plan holds the cheapest of them.
-     *
-     * @param on true draws afresh; false holds one draw for a wave and side
-     * @param legs the most legs a search runs once it holds a path, 0 for no limit; the plan's path is run first
-     */
-    public void setFresh(boolean on, int legs) {
-        fresh = on;
-        budget = Math.max(0, legs);
-    }
-
-    /**
-     * TREE-7: whether legs are driven on the orbit round the enemy.
-     *
-     * @param mode 0 runs at the side's far reach point; 1 orbits with the surf's lean, which closes to its
-     *     wanted range from beyond it; 2 orbits with a lean that only ever opens the range, by how far inside
-     *     {@value #LEAN_RANGE} px we are, and leaves the range beyond that to the position factor
-     */
-    public void setOrbit(int mode) {
-        orbit = mode > 0;
-        awayOnly = mode > 1;
-    }
-
-    /**
-     * TREE-8: whether the coarse wave's price carries its wave's weight.
-     *
-     * @param on true weighs it
-     */
-    public void setWeighted(boolean on) {
-        weighted = on;
-    }
-
-    /**
-     * TREE-9: whether a side whose cheapest spot is where we stand gets a leg that leaves and comes back.
-     *
-     * @param on true offers it
-     */
-    public void setHere(boolean on) {
-        here = on;
     }
 
     /** Forgets the last plan: a new round, or a tick the tree did not drive. */
@@ -342,13 +267,6 @@ public final class PathTree {
         pruned = 0;
         coarseLast = waves.size() >= 3;
         levels = coarseLast ? waves.size() - 1 : waves.size();
-        // TREE-10: the position factor is taken where the leg of the first wave not yet at our centre ends;
-        // when every wave is at our centre, where the last one's leg ends, run on for a few ticks.
-        int atCentre = 0;
-        while (atCentre < levels && waves.get(atCentre).checkWavePosition(me, Wave.WavePosition.BREAKING_CENTER)
-                == Wave.WavePosition.BREAKING_CENTER) atCentre++;
-        runOn = levels > 0 && atCentre >= levels;
-        placed = Math.max(0, Math.min(atCentre, levels - 1));
         bound = bounds(me);
         cheapestNow = new IdentityHashMap<>();
         current = new Leg[levels];
@@ -380,8 +298,7 @@ public final class PathTree {
      */
     public double heading(RobotState s, int side) {
         double bearing = Math.atan2(s.location.x - enemy.x, s.location.y - enemy.y);
-        double range = s.location.distance(enemy);
-        double lean = awayOnly ? -Math.max(0.0, (LEAN_RANGE - range) / LEAN_RANGE) : attackAngle.applyAsDouble(range);
+        double lean = attackAngle.applyAsDouble(s.location.distance(enemy));
         return field.wallSmoothing(s.location, bearing + side * (Math.PI / 2 + lean), side, wallStick);
     }
 
@@ -440,7 +357,7 @@ public final class PathTree {
         if (level == levels) {
             double total = cost;
             if (coarseLast) {
-                double far = COARSE_WEIGHT * coarse(level, s, held) * (weighted ? pricer.weight(level) : 1.0);
+                double far = COARSE_WEIGHT * coarse(level, s, held);
                 note(waves.get(level), far);
                 total += far;
             }
@@ -453,10 +370,6 @@ public final class PathTree {
                 bestIsPlan = onPlan;
                 bestPath = Collections.unmodifiableList(new ArrayList<>(trail.subList(1, trail.size())));
             }
-            return;
-        }
-        if (budget > 0 && bestLegs != null && evaluated >= budget) {
-            pruned++;
             return;
         }
         Wave wave = waves.get(level);
@@ -480,8 +393,8 @@ public final class PathTree {
         int mark = trail.size();
         for (Child kid : kids) {
             note(wave, kid.price);
-            double f = level == placed ? kid.factor : factor;
-            if (bestLegs != null && level >= placed && (floor() + cost + kid.price + bound[level]) * f >= best) {
+            double f = level == 0 ? kid.factor : factor;
+            if (bestLegs != null && (floor() + cost + kid.price + bound[level]) * f >= best) {
                 pruned++;
                 continue;
             }
@@ -570,21 +483,15 @@ public final class PathTree {
             int order = leg.sideAt(k);
             if (order != 0) side = order;
             int di = side > 0 ? 1 : 0;
-            double go;
-            if (orbit) {
-                go = heading(t, side);
-            } else {
-                if (dests[di] == null) dests[di] = destination(wave, level, from, side);
-                go = field.wallSmoothing(t.location, DiaUtils.absoluteBearing(t.location, dests[di]), side, wallStick);
-            }
+            if (dests[di] == null) dests[di] = destination(wave, level, from, side);
+            double go = field.wallSmoothing(t.location, DiaUtils.absoluteBearing(t.location, dests[di]), side, wallStick);
             if (k == 0) c.go0 = go;
             RobotState n = predictor.nextLocation(t, order == 0 ? 0.0 : FULL, go, false);
             gone += (n.location.x - t.location.x) * Math.sin(go) + (n.location.y - t.location.y) * Math.cos(go);
             c.progress[k + 1] = gone;
             c.states.add(n);
             t = n;
-            if (wave.checkWavePosition(t, true) == Wave.WavePosition.GONE
-                    && !(runOn && level == placed && k + 1 < RUN_ON_TICKS)) break;
+            if (wave.checkWavePosition(t, true) == Wave.WavePosition.GONE) break;
         }
         c.heldAfter = side;
         evaluated++;
@@ -599,7 +506,7 @@ public final class PathTree {
             c.passed = passed != null ? passed : crossing.get(crossing.size() - 1).location;
             c.price = pricer.crossing(level, crossing, start, c.passed);
         }
-        c.factor = level == placed && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
+        c.factor = level == 0 && position ? positionFactor(origin.location, t.location, wave.bulletSpeed()) : 1.0;
         return c;
     }
 
@@ -644,7 +551,6 @@ public final class PathTree {
             }
         }
         if (at > 0) at = (at + runEnd) / 2;
-        if (at < 0 && here && how != Arrival.STOPPED) return awayAndBack(alongSpeed(from, side), side, ticks - 2);
         if (at < 0 || at >= ticks - 2) return null;
         double target = sweep.progress[at + 1];
         int first = how == Arrival.RISING ? 0 : side;
@@ -672,40 +578,9 @@ public final class PathTree {
         return null;
     }
 
-    /**
-     * TREE-9: the leg that drives away on a side and turns back so as to be where it started when the wave comes:
-     * the longest way out that still gets back.
-     *
-     * @param speed our speed along the side now, px a tick
-     * @param side the side driven first
-     * @param ticks the ticks until the wave arrives
-     * @return the leg, or null when there is no time to leave at all
-     */
-    static Leg awayAndBack(double speed, int side, int ticks) {
-        Leg found = null;
-        for (int out = 1; out < ticks; out++) {
-            double v = speed;
-            double at = 0;
-            for (int i = 0; i < ticks; i++) {
-                if (i < out) v = v < 0 ? Math.min(v + 2.0, 1.0) : Math.min(v + 1.0, FULL);
-                else v = v > 0 ? Math.max(v - 2.0, -1.0) : Math.max(v - 1.0, -FULL);
-                at += v;
-            }
-            if (at > 0) break;
-            found = new Leg(side, out, -side);
-        }
-        return found;
-    }
-
     /** TREE-2: how the timed legs of a level and side arrive: every way when wide, else one drawn for the wave. */
     private Arrival[] arrivals(int level, int side) {
         if (wide) return Arrival.values();
-        if (fresh) {
-            // TREE-6: the tree's own sequence, a step a draw, so no two nodes or ticks share one.
-            drawn += 0x9E3779B97F4A7C15L;
-            double d = draw(drawn);
-            return new Arrival[] {d < 0.5 ? Arrival.STOPPED : d < 0.75 ? Arrival.RISING : Arrival.RETURNING};
-        }
         // One draw a wave and side, so the arrival holds from tick to tick while the wave is in the air.
         double draw = draw(seed + 31L * waves.get(level).fireTime + side);
         return new Arrival[] {draw < 0.5 ? Arrival.STOPPED : draw < 0.75 ? Arrival.RISING : Arrival.RETURNING};

@@ -39,9 +39,6 @@ class OrbitShapeTest {
         OrbitShape wide = new OrbitShape(new BattleField(5000, 5000));
         Point2D.Double far = new Point2D.Double(2500, 3300);
         assertEquals(3 * Math.PI / 2, wide.heading(at(2500, 2500, 0, 0), 1, far, 1.0, false), 1e-9);
-        // A shape built with a nearer range retreats less at the same place: 130 px inside 560 is 430 / 560.
-        OrbitShape nearer = new OrbitShape(FIELD, 560.0);
-        assertEquals(Math.PI + (Math.PI / 2 - 430.0 / 560.0), nearer.heading(near, 1, enemy, 1.0, false), 1e-9);
     }
 
     @Test

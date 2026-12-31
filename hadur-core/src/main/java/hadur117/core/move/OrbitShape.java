@@ -34,23 +34,25 @@ public final class OrbitShape {
 
     private final double width;
     private final double height;
-    private final double far;
 
     /**
      * @param field the field
      */
-    public OrbitShape(BattleField field) {
-        this(field, FAR);
+    /** ORBIT-1: the range the retreat starts inside, in px; {@link #FAR} unless set. */
+    private double far = FAR;
+
+    /**
+     * ORBIT-1: sets the range inside which the orbit leans away.
+     *
+     * @param px the range, in px; 0 or less restores {@link #FAR}
+     */
+    public void setFar(double px) {
+        far = px > 0 ? px : FAR;
     }
 
-    /**
-     * @param field the field
-     * @param far the range from which the orbit no longer retreats, px
-     */
-    public OrbitShape(BattleField field, double far) {
+    public OrbitShape(BattleField field) {
         this.width = field.width;
         this.height = field.height;
-        this.far = far;
     }
 
     /**
