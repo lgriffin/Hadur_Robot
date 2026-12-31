@@ -1,2 +1,3 @@
 # pc-holders (BENCH-668): robots whose per-robot line held on fresh cloud seeds and is on no other card; each needs its line in plans/holders-lines.txt.
 ara.Shera 0.88 | holder | ara.Shera_0.88.jar
+jk.melee.Neuromancer 7.12 | holder | jk.melee.Neuromancer_7.12.jar
