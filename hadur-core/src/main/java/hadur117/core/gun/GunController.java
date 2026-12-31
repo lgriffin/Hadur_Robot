@@ -50,6 +50,9 @@ import java.util.function.Consumer;
  * <p>Growth is bounded (RES-2): views are per opponent name and each is capped by its tree;
  * the virtual bullets are keyed by wave and cleared at each round's start. Angles are
  * Robocode bearings in radians (0 north, clockwise); guess factors are in [-1, 1].</p>
+ *
+ * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,
+ * zlib licence. The rest is our own code.</p>
  */
 public class GunController {
     /**
@@ -104,6 +107,9 @@ public class GunController {
     private final int enemiesTotal;
     /** One opponent at the battle's start. Fixed for the battle. */
     private final boolean is1v1;
+
+    /** Which neighbour engine new views are made with (the knn.engine setting). */
+    private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
 
     /** Per opponent name: the main view, then the four anti-surfer views, by view name. */
     private final Map<String, Map<String, KnnView<TimestampedFiringAngle>>> enemyViews =
@@ -588,8 +594,20 @@ public class GunController {
                 views.put(asView.name, asView.setKShare(kShare));
             }
             views.put(HybridGun.viewName(), hybridGun.createView().setKShare(kShare));
+            for (KnnView<TimestampedFiringAngle> view : views.values()) view.engine(knnEngine);
             return views;
         });
+    }
+
+    /**
+     * The engine every gun view answers with, from now on and for the views already made while they hold
+     * no points. Set before the first wave.
+     */
+    public void setKnnEngine(NeighbourMemories.Engine engine) {
+        knnEngine = engine;
+        for (Map<String, KnnView<TimestampedFiringAngle>> views : enemyViews.values()) {
+            for (KnnView<TimestampedFiringAngle> view : views.values()) view.engine(engine);
+        }
     }
 
     /**

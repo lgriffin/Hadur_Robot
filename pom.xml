@@ -14,9 +14,11 @@
     <url>https://github.com/lgriffin/Hadur_Robot</url>
 
     <modules>
+        <module>hadak-core</module>
         <module>hadur-core</module>
         <module>hadur-robot</module>
         <module>hadur-bench</module>
+        <module>hadak-bench</module>
         <module>saor</module>
         <module>twinsaor</module>
         <module>deise</module>

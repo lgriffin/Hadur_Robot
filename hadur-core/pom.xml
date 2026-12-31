@@ -15,6 +15,12 @@
     <description>Hadur's domain: physics, waves, KNN, guns, movement. No Robocode dependency.</description>
 
     <dependencies>
+        <!-- Our own nearest-neighbour engine; its classes are packed into the robot jar. -->
+        <dependency>
+            <groupId>com.lgriffin</groupId>
+            <artifactId>hadak-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- Test only: checks the core's physics against the engine's own helpers. -->
         <dependency>
             <groupId>net.sf.robocode</groupId>
