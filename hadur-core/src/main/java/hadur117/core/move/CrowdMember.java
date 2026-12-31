@@ -54,6 +54,11 @@ abstract class CrowdMember {
     /** Files one outcome: a bullet's guess factor for a bullet-taught member, our crossing's for a flattener. */
     abstract void teach(double[] in, double guessFactor);
 
+    /** CROWD-25: a lesson that counts {@code count} times a plain one, for a member that can weigh its lessons; a plain lesson by default. */
+    void teach(double[] in, double guessFactor, double count) {
+        teach(in, guessFactor);
+    }
+
     /** How many outcomes it holds. */
     abstract int size();
 
@@ -103,6 +108,7 @@ abstract class CrowdMember {
         private final CrowdStore store;
         private final double[] distances;
         private final double[] found;
+        private final double[] heavy;
         /** CROWD-2: what it last said of each wave still about, kept while what it has learned since cannot change it. */
         private final Map<Wave, Said> saids = new IdentityHashMap<>();
         private int lastFound;
@@ -143,6 +149,7 @@ abstract class CrowdMember {
             this.store = new CrowdStore(inputs.length, cap, cityBlock);
             this.distances = new double[most];
             this.found = new double[most];
+            this.heavy = new double[most];
         }
 
         private double[] point(double[] in) {
@@ -177,12 +184,16 @@ abstract class CrowdMember {
 
         /** The say worked out from the store: every point is looked at. */
         double[] sayAfresh(double[] query, DangerCrowd crowd) {
-            int n = store.nearest(query, wanted(), distances, found);
+            boolean counted = store.counted();
+            int n = counted ? store.nearest(query, wanted(), distances, found, heavy) : store.nearest(query, wanted(), distances, found);
             lastFound = n;
             CrowdBins bins = crowd.bins();
             double[] out = new double[bins.n];
             // A neighbour's say falls off with how much farther it is than the nearest one.
-            for (int i = 0; i < n; i++) out[bins.bin(found[i])] += Math.exp(-fall * (distances[i] - distances[0]));
+            for (int i = 0; i < n; i++) {
+                double say = Math.exp(-fall * (distances[i] - distances[0]));
+                out[bins.bin(found[i])] += counted ? heavy[i] * say : say;
+            }
             return out;
         }
 
@@ -197,6 +208,11 @@ abstract class CrowdMember {
 
         @Override
         void teach(double[] in, double guessFactor) {
+            teach(in, guessFactor, 1.0);
+        }
+
+        @Override
+        void teach(double[] in, double guessFactor, double count) {
             double[] point = point(in);
             // A say given earlier still stands when the new point lies beyond its farthest neighbour, the point
             // that makes room for it did too, and it would ask for as many neighbours as before. A tie is
@@ -210,7 +226,7 @@ abstract class CrowdMember {
                     said.good = false;
                 }
             }
-            store.add(point, guessFactor);
+            store.add(point, guessFactor, count);
         }
 
         @Override

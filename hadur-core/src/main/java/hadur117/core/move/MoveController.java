@@ -238,6 +238,17 @@ public class MoveController {
         crowdLimit = effective;
     }
 
+    /**
+     * CROWD-25: how the crowd counts a lesson from an enemy bullet that met one of ours.
+     *
+     * @param count what such a lesson counts beside one from a bullet that hit us; 1 for the same
+     * @param cap above 0, such a lesson is also weighed by how rarely our shadows cover its place, within
+     *     {@code 1 / cap} and {@code cap}
+     */
+    public void setCrowdMet(double count, double cap) {
+        if (crowd != null) crowd.setMet(count, cap);
+    }
+
     /** CROWD-12: the store limit the crowd was made with; 0 for the bank's own caps. */
     private int crowdLimit;
 
@@ -2084,7 +2095,7 @@ public class MoveController {
             if (!view.logBulletHits) continue;
             view.logWave(w, new TimestampedGuessFactor(currentRound, currentTime, gf));
         }
-        if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
+        if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation), true);
     }
 
     /** Floor for a neighbour's squared distance, so an exact match weighs a lot but not infinitely. */

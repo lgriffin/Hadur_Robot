@@ -856,6 +856,70 @@ class DangerCrowdTest {
         assertNull(moves.crowd());
     }
 
+    @Test
+    @Tag("CROWD-25")
+    @DisplayName("a lesson from a bullet that met ours can count less than one that hit us, and a store nobody weighed says what it always did")
+    void metLessonCounts() {
+        CrowdStore store = new CrowdStore(1, 4, true);
+        store.add(new double[] {0}, 0.1);
+        assertFalse(store.counted());
+        store.add(new double[] {1}, 0.2, 0.25);
+        assertTrue(store.counted());
+        double[] distances = new double[2];
+        double[] found = new double[2];
+        double[] heavy = new double[2];
+        assertEquals(2, store.nearest(new double[] {0.9}, 2, distances, found, heavy));
+        assertEquals(0.2, found[0], 0.0);
+        assertEquals(0.25, heavy[0], 0.0, "the weighed point carries its count");
+        assertEquals(1.0, heavy[1], 0.0, "a point filed before any was weighed counts 1");
+
+        // Two crowds see the same two bullets in the same situation, one that hit us at 0.5 and one that met ours at -0.5.
+        DangerCrowd plain = new DangerCrowd(List.of(twoNear()));
+        DangerCrowd weighed = new DangerCrowd(List.of(twoNear()));
+        weighed.setMet(0.25, 0);
+        for (DangerCrowd c : List.of(plain, weighed)) {
+            Wave hit = wave(1, 8);
+            c.onBullet(hit, hit.firingAngle(0.5));
+            Wave met = wave(1, 8);
+            c.onBullet(met, met.firingAngle(-0.5), true);
+        }
+        Wave ask = wave(1, 8);
+        CrowdBins bins = plain.bins();
+        double[] even = plain.members().get(0).say(ask, plain.inputs(ask), plain);
+        double[] less = weighed.members().get(0).say(ask, weighed.inputs(ask), weighed);
+        assertEquals(even[bins.bin(0.5)], even[bins.bin(-0.5)], 1e-12, "unset, both lessons count the same");
+        assertEquals(0.25 * less[bins.bin(0.5)], less[bins.bin(-0.5)], 1e-12, "set, the met bullet counts a quarter");
+    }
+
+    @Test
+    @Tag("CROWD-25")
+    @DisplayName("weighed by cover, a met bullet counts less where our shadows usually lie and more where they seldom do, within the cap")
+    void metLessonByCover() {
+        DangerCrowd crowd = new DangerCrowd(List.of(member("m", true, 0.0)));
+        crowd.setMet(1.0, 3.0);
+        assertEquals(1.0, crowd.metCount(0.6), 0.0, "nothing read yet: a plain lesson");
+        // Every real wave we cross carries a shadow over guess factors 0.55 to 0.65.
+        for (int i = 0; i < DangerCrowd.COVER_WAVES; i++) {
+            Wave w = wave(i, 8);
+            w.firingWave = true;
+            double a = w.firingAngle(0.55);
+            double b = w.firingAngle(0.65);
+            w.setShadows(List.of(new double[] {Math.min(a, b), Math.max(a, b)}));
+            crowd.onVisit(w, w.firingAngle(0.0));
+        }
+        double[] cover = crowd.cover();
+        assertTrue(cover[6] > 0.3, "the shadow lies in the quarter from 0.5: " + cover[6]);
+        assertEquals(0.0, cover[2], 0.0);
+        assertEquals(1.0 / 3.0, crowd.metCount(0.6), 1e-12, "where the shadows lie the lesson is held to the least");
+        assertEquals(3.0, crowd.metCount(-0.4), 1e-12, "where none lies it is held to the cap");
+    }
+
+    /** A member that always reads its two nearest lessons. */
+    private static CrowdMember.Knn twoNear() {
+        return new CrowdMember.Knn("m", true, 0.0, 1.0, 1.0, new int[] {CrowdInputs.FLIGHT, CrowdInputs.LATERAL},
+            new double[] {1, 4}, 40, 2, 3, 6.0, 1000, false);
+    }
+
     private static void memberTeach(DangerCrowd c, int m, double[] in, double gf) {
         c.teachMember(m, in, gf);
     }

@@ -76,6 +76,8 @@ final class DangerCrowd {
         double ahead;
         double behind;
         double[] dist;
+        /** CROWD-25: whether the wave's shadows were read into the cover. */
+        boolean coverRead;
         /** The whole wave's mass through its shadows, and what it was worked out from. */
         double whole;
         double[] wholeDist;
@@ -345,8 +347,79 @@ final class DangerCrowd {
      * @param angle the bullet's absolute firing angle from the wave's source
      */
     void onBullet(Wave w, double angle) {
+        onBullet(w, angle, false);
+    }
+
+    /** CROWD-25: how much a lesson from a bullet that met one of ours counts beside one that hit us; 1 for the same. */
+    private double metCount = 1.0;
+    /** CROWD-25: the most, and one over the least, a met bullet's lesson counts when weighed by how often its place is covered; 0 for off. */
+    private double metCap;
+    /** CROWD-25: per quarter of guess factor from -1, the share of it our bullets' shadows covered, summed over the real waves read. */
+    private final double[] covered = new double[8];
+    private int coveredWaves;
+    /** CROWD-25: the waves read before the cover is believed. */
+    static final int COVER_WAVES = 30;
+
+    /** CROWD-25: sets how lessons from bullets that met ours count: a plain factor, and a cap for the weighing by cover (0 for none). */
+    void setMet(double count, double cap) {
+        metCount = count;
+        metCap = cap;
+    }
+
+    /** CROWD-25: the mean share of each quarter of guess factor our shadows covered so far; for tests and records. */
+    double[] cover() {
+        double[] out = new double[8];
+        for (int b = 0; b < 8; b++) out[b] = coveredWaves == 0 ? 0 : covered[b] / coveredWaves;
+        return out;
+    }
+
+    private static int quarter(double gf) {
+        return (int) Math.max(0, Math.min(7, Math.floor((gf + 1) * 4)));
+    }
+
+    /** CROWD-25: reads how much of each quarter of the wave's guess factors our bullets' shadows cover, once a wave. */
+    private void readCover(Wave w, Entry e) {
+        if (e.coverRead || !w.firingWave) return;
+        e.coverRead = true;
+        double span = Math.max(e.ahead, e.behind);
+        for (double[] s : w.transmission(new Wave.Intersection(w.absBearing, span))) {
+            double stopped = 1.0 - s[2];
+            if (!(stopped > 0)) continue;
+            double a = guessFactor(w, s[0]);
+            double b = guessFactor(w, s[1]);
+            double low = Math.max(-1.0, Math.min(a, b));
+            double high = Math.min(1.0, Math.max(a, b));
+            for (int q = quarter(low); q <= quarter(high) && high > low; q++) {
+                double from = Math.max(low, -1.0 + q * 0.25);
+                double to = Math.min(high, -0.75 + q * 0.25);
+                if (to > from) covered[q] += stopped * (to - from) / 0.25;
+            }
+        }
+        coveredWaves++;
+    }
+
+    /** CROWD-25: what a lesson from a bullet that met ours at {@code gf} counts. */
+    double metCount(double gf) {
+        double count = metCount;
+        if (metCap > 0 && coveredWaves >= COVER_WAVES) {
+            double all = 0;
+            for (double c : covered) all += c;
+            double here = covered[quarter(gf)];
+            double mean = all / 8;
+            if (mean > 0) count *= Math.max(1.0 / metCap, Math.min(metCap, here > 0 ? mean / here : metCap));
+        }
+        return count;
+    }
+
+    /**
+     * CROWD-3, CROWD-25: as {@link #onBullet(Wave, double)}; {@code met} when the bullet met one of ours, so
+     * its lesson may count other than 1.
+     */
+    void onBullet(Wave w, double angle, boolean met) {
         Entry e = entry(w);
         double gf = guessFactor(w, angle);
+        if (metCap > 0) readCover(w, e);
+        double count = met ? metCount(gf) : 1.0;
         double half = halfBody(w, gf);
         for (CrowdMember m : members) {
             double[] own = m.say(w, e.in, this);
@@ -358,7 +431,9 @@ final class DangerCrowd {
             m.score(estimate, settings.keep);
         }
         for (CrowdMember m : members) {
-            if (m.taughtByBullets) m.teach(e.in, gf);
+            if (!m.taughtByBullets) continue;
+            if (count == 1.0) m.teach(e.in, gf);
+            else m.teach(e.in, gf, count);
         }
         // CROWD-8: the first bullet off the middle ends the opening (the second from the bank's round on).
         if (Math.abs(gf) > settings.middle && ++offMiddle > (Math.max(0, rounds - 1) < settings.middleRounds ? 0 : 1)) {
@@ -379,6 +454,10 @@ final class DangerCrowd {
      */
     void onVisit(Wave w, double angle) {
         Entry e = null;
+        if (metCap > 0 && w.firingWave) {
+            e = entry(w);
+            readCover(w, e);
+        }
         for (CrowdMember m : members) {
             if (m.taughtByBullets) continue;
             if (e == null) e = entry(w);

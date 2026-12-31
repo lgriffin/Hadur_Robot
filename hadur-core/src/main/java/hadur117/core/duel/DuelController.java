@@ -2657,6 +2657,7 @@ public final class DuelController {
         surfMover.setFlutter(c.get(Knob.MOV_FLUTTER, 0.0));
         // CROWD-1: the danger crowd, off unless this robot's line sets it.
         moveController.setCrowd(c.on(Knob.MOV_ENGINE, false), (int) c.get(Knob.MOV_CROWD_CAP, 0.0));
+        moveController.setCrowdMet(c.get(Knob.MOV_MET_COUNT, 1.0), c.get(Knob.MOV_MET_COVER, 0.0));
         // TREE-1: the path tree, off unless this robot's line sets it.
         surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),

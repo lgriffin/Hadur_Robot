@@ -14,6 +14,8 @@ final class CrowdStore {
     private final boolean cityBlock;
     private final double[] points;
     private final double[] values;
+    /** CROWD-25: how much each point counts; made only once a point is filed at other than 1. */
+    private double[] counts;
     private int size;
     private int next;
 
@@ -66,6 +68,16 @@ final class CrowdStore {
 
     /** Files a point with its guess factor, over the oldest once full. */
     void add(double[] point, double value) {
+        add(point, value, 1.0);
+    }
+
+    /** CROWD-25: files a point that counts {@code count} times a plain one in a say. */
+    void add(double[] point, double value, double count) {
+        if (counts == null && count != 1.0) {
+            counts = new double[cap];
+            java.util.Arrays.fill(counts, 1.0);
+        }
+        if (counts != null) counts[next] = count;
         System.arraycopy(point, 0, points, next * dims, dims);
         values[next] = value;
         next = (next + 1) % cap;
@@ -82,6 +94,16 @@ final class CrowdStore {
      * @return how many were found: {@code k}, or every point when there are fewer
      */
     int nearest(double[] query, int k, double[] distances, double[] found) {
+        return nearest(query, k, distances, found, null);
+    }
+
+    /** CROWD-25: whether any point was filed at other than 1. */
+    boolean counted() {
+        return counts != null;
+    }
+
+    /** CROWD-25: {@link #nearest(double[], int, double[], double[])}, with each neighbour's count in {@code heavy} when given. */
+    int nearest(double[] query, int k, double[] distances, double[] found, double[] heavy) {
         int kept = 0;
         for (int p = 0; p < size; p++) {
             int at = p * dims;
@@ -103,10 +125,12 @@ final class CrowdStore {
             while (slot > 0 && distances[slot - 1] > d) {
                 distances[slot] = distances[slot - 1];
                 found[slot] = found[slot - 1];
+                if (heavy != null) heavy[slot] = heavy[slot - 1];
                 slot--;
             }
             distances[slot] = d;
             found[slot] = values[p];
+            if (heavy != null) heavy[slot] = counts == null ? 1.0 : counts[p];
         }
         if (!cityBlock) {
             for (int i = 0; i < kept; i++) distances[i] = Math.sqrt(distances[i]);
