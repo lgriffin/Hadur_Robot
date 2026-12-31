@@ -187,6 +187,8 @@ public enum Knob {
     MOV_ENGINE("mov.engine", 0, 2, true),
     /** CROWD-12: the most outcomes each member of the danger crowd keeps, a pattern member eight times that many ticks, never under what it looks back (the bank's own caps when not set). */
     MOV_CROWD_CAP("mov.crowd-cap", 100, 20000, true),
+    /** CROWD-26: 1 runs the danger crowd on the second bank, fitted numbers from BeepBoop 2.0 used with credit, in place of our own hand-set one (our own when not set). */
+    MOV_BANK("mov.bank", 0, 1, true),
     /** TREE-1: 1 has the path tree drive the duel's surf, 2 with its position factor in place of the surf's distance, rail and escape terms (off when not set). */
     MOV_TREE("mov.tree", 0, 2, true),
     /** TREE-1: how many waves the path tree looks at, the third priced coarsely (3 when not set). */
@@ -206,8 +208,8 @@ public enum Knob {
     /** MOVE-11, MOVE-13: 1 surfs the wave of the enemy's next shot from the tick its gun is about to be cool, taken afresh each tick; 2 the same held while the gun stays ready; 3 a wave of its own for the shot, from where the enemy will be on the tick its gun is cool, at its last power capped by its energy, queued wherever it falls; 4 as 3 but priced by the bullet-taught members alone, never a third wave, and not before the enemy's first shot of a round (off when not set). */
     /** CROWD-17, ORBIT-1: with the path mover, 1 takes its legs' headings from the orbit shape and its wall rules in place of the plain wall stick (off when not set). */
     MOV_SHAPE("mov.shape", 0, 1, true),
-    /** CROWD-17: the path mover's later parts as a sum: 1 the kept plan carried as its orders across a change of waves, 2 the foreseen enemy keeps its turn, 4 a stop is dearer with no wave in the air, 8 the angles of a wave that have crossed us are left out of its price (off when not set). */
-    MOV_PATH("mov.path", 0, 15, true),
+    /** CROWD-17: the path mover's later parts as a sum: 1 the kept plan carried as its orders across a change of waves, 2 the foreseen enemy keeps its turn, 4 a stop is dearer with no wave in the air, 8 the angles of a wave that have crossed us are left out of its price, 16 with 8 the slice of a passing wave that meets our body on the present tick counts as crossed too (off when not set). */
+    MOV_PATH("mov.path", 0, 31, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
