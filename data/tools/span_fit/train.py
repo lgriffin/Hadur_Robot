@@ -8,13 +8,17 @@ ap.add_argument("--falloff", type=float, default=-4.0); ap.add_argument("--lr", 
 ap.add_argument("--tau", type=float, default=0.03); ap.add_argument("--l1", type=float, default=0.002)
 ap.add_argument("--drop", default="power,hit,met"); ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--split", type=int, default=7); ap.add_argument("--threads", type=int, default=1)
-ap.add_argument("--dump", required=True); ap.add_argument("--out", default="."); ap.add_argument("--init", default="even"); ap.add_argument("--batch", type=int, default=96)
+ap.add_argument("--dump", required=True); ap.add_argument("--robots", default=""); ap.add_argument("--hold", type=int, default=12); ap.add_argument("--base", default=""); ap.add_argument("--out", default="."); ap.add_argument("--init", default="even"); ap.add_argument("--batch", type=int, default=96)
 a = ap.parse_args()
 torch.set_num_threads(a.threads); torch.manual_seed(a.seed); random.seed(a.seed)
 rb = robots(a.dump)
 names = sorted(rb)
+if a.robots:
+    keep = set(l.strip() for l in open(a.robots) if l.strip())
+    names = [n for n in names if n in keep]
+    rb = {n: rb[n] for n in names}
 rs = random.Random(a.split); sh = names[:]; rs.shuffle(sh)
-val = sorted(sh[:12]); train = sorted(sh[12:])
+val = sorted(sh[:a.hold]); train = sorted(sh[a.hold:])
 data = {n: [load(p) for p in ps] for n, ps in rb.items()}
 G = 101
 grid = torch.linspace(-1, 1, G)
@@ -47,7 +51,7 @@ def place(X, query=False):
         X = X.clone(); X[:, zero_q] = 0
     return lg.exp() * torch.pow(1e-4 + torch.nn.functional.softplus(shr) + X, lb.exp())
 
-for k in ('even', 'plain'):
+for k in ('even', 'plain', 'own'):
     bt = Table.parse(txt, k)
     print(a.tag, 'baseline', k, 'train %.2f val %.2f' % (score(data, bt, train, qstep=6)[0], score(data, bt, val, qstep=2)[0]), flush=True)
 # each robot one vote: sample robot then battle
