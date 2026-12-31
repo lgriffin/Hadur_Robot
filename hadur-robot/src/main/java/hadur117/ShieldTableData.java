@@ -2357,7 +2357,7 @@ final class ShieldTableData {
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 wiki.WaveRammer 1.0", // +4.82
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 fromHell.C4H10O 1.5.1", // +5.06
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 abc.tron3.Tron 3.11", // +4.43
-            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 zen.Ronin 1.0.0", // +3.86
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4 zen.Ronin 1.0.0", // +3.86 without mov.crowd-copy; the whole line with it, 12 fresh cloud seeds: +4.95 v master, +6.54 v its A/A copy; the gun copy's own part on Ronin alone +1.28 (-1.78 to +4.34), over the four robots that hold one +1.98 (+0.27 to +3.69)
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 pe.SandboxDT 3.02", // +3.29
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 whind.StrengthBee 0.6.4", // +3.86
             "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ds.Versatile RB1.0.1", // +3.59
