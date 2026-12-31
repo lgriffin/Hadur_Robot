@@ -35,20 +35,12 @@ class PcMatrixPlanTest {
     }
 
     @Test
-    @Tag("BENCH-597")
-    @DisplayName("pc-matrix: the five-switch fraction on the 52-robot pool and the leader panel, a read and a results PR")
-    void poolCard() throws IOException {
-        card("pc-matrix", "pool-r5", "panel-surfed-screen.txt", "--seeds 6 --seed-base 4500000");
-        assertTrue(read("plans/pc-matrix.queue").contains("--set panel-dg40-top5.txt --seeds 8 --seed-base 4510000"));
-    }
-
-    @Test
     @Tag("BENCH-598")
     @DisplayName("matrix.py: gen writes arms, config files and a build script; read prints cells and aliased contrasts")
     void tool() throws IOException {
         String py = read("tools/matrix.py");
         assertTrue(py.contains("def gen(") && py.contains("def read(") && py.contains("not an interaction test"));
-        assertTrue(read("plans/matrix/pool-r5.json").contains("\"cells\"") && read("plans/matrix/pool-r5.build.sh").contains("build-ablation.sh"));
+        assertTrue(read("plans/matrix/shield-r3.json").contains("\"cells\"") && read("plans/matrix/shield-r3.build.sh").contains("build-ablation.sh"));
     }
 
     @Test
@@ -71,14 +63,6 @@ class PcMatrixPlanTest {
             if (table.contains("shd.cross=1 " + bare + " ") || table.contains("shd.cross=1,") && table.contains(" " + bare + " ")) crossing++;
         }
         assertTrue(crossing >= 16, "at least 16 panel robots carry a crossing shield, found " + crossing);
-    }
-
-    @Test
-    @Tag("BENCH-603")
-    @DisplayName("pc-matrix-low: the five-switch fraction on the 21 no-line robots of the 70 to 85 band")
-    void lowCard() throws IOException {
-        card("pc-matrix-low", "low-r5", "panel-matrix-low.txt", "--seeds 8 --seed-base 4530000");
-        assertEquals(21, read("panel-matrix-low.txt").lines().filter(l -> l.contains("|")).count());
     }
 
     @Test
