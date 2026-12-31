@@ -98,8 +98,7 @@ class RepositoryRulesTest {
                     "--allow", ROOT.resolve("tools/hadak-fingerprint-allow.txt").toString())
                     .redirectErrorStream(true).start();
         } catch (IOException e) {
-            Assumptions.assumeTrue(false, "python3 not available");
-            return;
+            throw new AssertionError("python3 is required for the ownership check and could not be started", e);
         }
         String out = new String(p.getInputStream().readAllBytes());
         assertEquals(0, p.waitFor(), out);
@@ -113,8 +112,7 @@ class RepositoryRulesTest {
         try {
             p = new ProcessBuilder("python3", "-I", tool.toString(), "--self-test").redirectErrorStream(true).start();
         } catch (IOException e) {
-            Assumptions.assumeTrue(false, "python3 not available");
-            return;
+            throw new AssertionError("python3 is required for the ownership check and could not be started", e);
         }
         String out = new String(p.getInputStream().readAllBytes());
         assertEquals(0, p.waitFor(), out);

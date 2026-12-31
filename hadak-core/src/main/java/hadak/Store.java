@@ -17,7 +17,10 @@ public final class Store {
     /** Slots a block of the scan covers. */
     static final int BLOCK = 256;
 
-    private final StoreConfig cfg;
+    private final Precision precision;
+    private final Norm norm;
+    private final int payloadWidth;
+    private final FaultMode faultMode;
     private final int dims;
     private final int capacity;
     private final boolean isFloat;
@@ -42,7 +45,10 @@ public final class Store {
     private long faults;
 
     public Store(StoreConfig config) {
-        this.cfg = config;
+        this.precision = config.precision;
+        this.norm = config.norm;
+        this.payloadWidth = config.payload;
+        this.faultMode = config.faultMode;
         this.dims = config.dims;
         this.capacity = config.capacity;
         this.isFloat = config.precision == Precision.FLOAT;
@@ -78,15 +84,15 @@ public final class Store {
     }
 
     public Precision precision() {
-        return cfg.precision;
+        return precision;
     }
 
     public Norm norm() {
-        return cfg.norm;
+        return norm;
     }
 
     public int payloadWidth() {
-        return cfg.payload;
+        return payloadWidth;
     }
 
     /** Live samples. */
@@ -141,7 +147,7 @@ public final class Store {
      * @return its slot, or -1 when it was refused (and a fault counted)
      */
     public int add(double[] x, double[] payloadValues, long stampValue, double penaltyValue) {
-        if (x.length != dims || (payloadValues == null ? cfg.payload != 0 : payloadValues.length != cfg.payload)) {
+        if (x.length != dims || (payloadValues == null ? payloadWidth != 0 : payloadValues.length != payloadWidth)) {
             return fault("sample has the wrong number of values");
         }
         for (int a = 0; a < dims; a++) {
@@ -168,7 +174,7 @@ public final class Store {
                 cols[a][slot] = x[a];
             }
         }
-        for (int j = 0; j < cfg.payload; j++) {
+        for (int j = 0; j < payloadWidth; j++) {
             payload[j][slot] = payloadValues[j];
         }
         stamp[slot] = stampValue;
@@ -198,7 +204,7 @@ public final class Store {
 
     private int fault(String why) {
         faults++;
-        if (cfg.faultMode == FaultMode.THROW) {
+        if (faultMode == FaultMode.THROW) {
             throw new IllegalArgumentException(why);
         }
         return -1;
@@ -214,7 +220,7 @@ public final class Store {
         if (q.dims != dims || k < 1 || k > r.maxK() || !validQuery(q)) {
             faults++;
             r.fault();
-            if (cfg.faultMode == FaultMode.THROW) {
+            if (faultMode == FaultMode.THROW) {
                 throw new IllegalArgumentException("query refused");
             }
             return;

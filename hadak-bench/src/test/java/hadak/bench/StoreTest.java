@@ -331,4 +331,16 @@ class StoreTest {
         }
         assertEquals(Double.doubleToLongBits(sums[0]), Double.doubleToLongBits(sums[1]));
     }
+
+    @Test
+    void aConfigChangedAfterConstructionDoesNotChangeTheStore() {
+        StoreConfig c = new StoreConfig(2, 4).payload(1).faultMode(FaultMode.COUNT);
+        Store st = new Store(c);
+        c.payload(5).faultMode(FaultMode.THROW).precision(Precision.FLOAT).norm(Norm.CITY_BLOCK);
+        assertEquals(1, st.payloadWidth());
+        assertEquals(Precision.DOUBLE, st.precision());
+        assertEquals(Norm.SQUARED, st.norm());
+        assertTrue(st.add(new double[] {1, 2}, new double[] {7}, 1L, 0.0) >= 0);
+        assertEquals(-1, st.add(new double[] {1}, new double[] {7}, 1L, 0.0));
+    }
 }

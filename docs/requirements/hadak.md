@@ -7,7 +7,7 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | ID | Pattern | Requirement | Stage |
 |---|---|---|---|
 | OWN-1 | Ubiquitous | The repository shall contain no file, and no part of a file, copied or ported from another robot or library. | K0 |
-| OWN-2 | Ubiquitous | Every source file shall carry the project notice and have a row in `docs/PROVENANCE.md` naming its author, its date and the published sources it was written from. | K0 |
+| OWN-2 | Ubiquitous | Every source file shall carry the project notice and have a row in `docs/hadak/PROVENANCE.md` naming its author, its date and the published sources it was written from. | K0 |
 | OWN-3 | Unwanted | If a shipped source file shares a run of 30 or more tokens as written, or 60 or more with identifiers blanked, with a file of the sealed corpus, then the build shall fail. | K0 |
 | OWN-4 | Ubiquitous | Baseline implementations shall be reachable only from `hadak-bench`, and no release artifact shall contain them. | K0 |
 | PURE-1 | Ubiquitous | `hadak-core` shall import nothing outside `hadak` and `java.util.Arrays`. | K0 |
