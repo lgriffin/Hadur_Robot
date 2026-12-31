@@ -1,6 +1,7 @@
 package hadur117.core.move;
 
 import hadur117.core.model.Wave;
+import hadur117.core.physics.DiaUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -527,11 +528,28 @@ final class DangerCrowd {
     private List<double[]> spans(Wave w, List<double[]> shadows) {
         List<double[]> out = new ArrayList<>(shadows.size());
         for (double[] shadow : shadows) {
-            double from = guessFactor(w, shadow[0]);
-            double to = guessFactor(w, shadow[1]);
-            out.add(new double[] {Math.min(from, to), Math.max(from, to)});
+            double width = shadow[1] - shadow[0];
+            if (!(width > 0)) continue;
+            // The shadow as the wave's own read of it (see Wave#transmission): from its start taken nearest the
+            // wave's direction, width on. One that runs past straight behind the wave is two stretches, never the
+            // whole span between the two ends.
+            double start = DiaUtils.normalizeAngle(shadow[0], w.absBearing);
+            double end = start + width;
+            double behind = w.absBearing + Math.PI;
+            if (end > behind) {
+                span(out, w, start, behind - 1e-9);
+                span(out, w, w.absBearing - Math.PI + 1e-9, end - 2 * Math.PI);
+            } else {
+                span(out, w, start, end);
+            }
         }
         return out;
+    }
+
+    private void span(List<double[]> out, Wave w, double low, double high) {
+        double from = guessFactor(w, low);
+        double to = guessFactor(w, high);
+        out.add(new double[] {Math.min(from, to), Math.max(from, to)});
     }
 
     private static boolean in(List<double[]> spans, double gf) {
