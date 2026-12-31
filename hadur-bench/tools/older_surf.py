@@ -23,6 +23,7 @@ from dodge_read import interval, leads, load, skips  # noqa: E402
 from verdict import norm, rejected  # noqa: E402
 
 PAIRINGS = 1219  # census-live-31dec.txt, as pc-wall-rule counts it
+NEED = 22  # finished battles in each arm of each robot, as the queue's count rule
 MAX_SKIPS = 60.0  # a battle: a robot at or over it is never banked
 ARM = "os"
 GROUP_RULE = (
@@ -73,7 +74,10 @@ def pooled(table, arm):
     return use, rows
 
 
-def decide(table, hosts=(), arm=ARM):
+def decide(table, hosts=(), arm=ARM, need=NEED):
+    short = ["%s (%s %d)" % (n, a, len(table[n].get(a, {}))) for n in sorted(table) for a in ("c", "aa", arm) if len(table[n].get(a, {})) < need]
+    if short:
+        raise ValueError("under %d finished battles in an arm: %s" % (need, ", ".join(short)))
     bad = set()
     for h in hosts:
         bad |= {r for r, a in rejected(h) if a == arm}
@@ -128,7 +132,10 @@ def main(argv=None):
         print("%d robots, each on master's settings plus its line" % len(lines))
         return 0
     if a.cmd == "read":
-        text = report(*decide(load(a.arms), [Path(h).read_text() for h in a.host], a.arm))
+        try:
+            text = report(*decide(load(a.arms), [Path(h).read_text() for h in a.host], a.arm))
+        except ValueError as e:
+            sys.exit(str(e))
         Path(a.out).write_text(text, encoding="utf-8")
         print(text)
         return 0
