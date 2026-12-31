@@ -270,6 +270,34 @@ class SpanGunTest {
     }
 
     @Test
+    @Tag("TIME-25")
+    @DisplayName("with the span gun on the other guns are neither fired nor taught, and its aim is the same whatever they hold")
+    void otherGunsRest() {
+        GunController on = new GunController(GunOpeningTest.FIELD, 1);
+        GunController late = new GunController(GunOpeningTest.FIELD, 1);
+        SpanGun alone = new SpanGun(SpanBank.parse(SpanBankText.LINES));
+        on.setSpan(1);
+        for (int i = 0; i < 40; i++) {
+            Wave w = wave(10 + i, 0.3, true);
+            List<RobotState> states = new ArrayList<>();
+            long arrival = w.fireTime + (long) Math.floor(w.targetDistance / w.bulletSpeed());
+            for (long t = arrival - 2; t <= arrival + 2; t++) {
+                states.add(RobotState.newBuilder().setLocation(GunOpeningTest.ENEMY).setTime(t).build());
+            }
+            on.fireVirtualBullets(w, GunOpeningTest.ME, w.fireTime);
+            on.onWaveBreak(w, states);
+            late.fireVirtualBullets(w, GunOpeningTest.ME, w.fireTime);
+            late.onWaveBreak(w, states);
+            alone.learn(w, w.preciseIntersection(states));
+        }
+        assertEquals(0.0, on.virtualGunScores(wave(1, 0.3, true).botName)[0], 0.0, "no main gun wave scored");
+        assertEquals(40.0, late.virtualGunScores(wave(1, 0.3, true).botName)[0], 0.0, "each scored without the span gun");
+        on.getOrCreateViews(wave(1, 0.3, true).botName).values().forEach(v -> assertEquals(0, v.size(), v.name));
+        Wave query = wave(500, 0.3, false);
+        assertEquals(alone.aim(query, GunOpeningTest.ME), on.aim(query, GunOpeningTest.ME, 500), 0.0);
+    }
+
+    @Test
     @Tag("GUN-65")
     @DisplayName("the shape offers its deepest stretches deepest first and apart, and the lean follows the two guns' expected damage within its bounds")
     void shapeOffersItsDeepStretches() {

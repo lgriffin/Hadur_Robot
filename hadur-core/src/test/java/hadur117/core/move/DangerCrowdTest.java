@@ -665,6 +665,43 @@ class DangerCrowdTest {
     }
 
     @Test
+    @Tag("TIME-25")
+    @DisplayName("what the pattern member says of a wave again, as ticks are filed and the oldest go, is what one never asked before says")
+    void patternSaidAgain() {
+        java.util.Random random = new java.util.Random(9);
+        CrowdMember.Pattern asked = new CrowdMember.Pattern("asked", 0, 1, 1.0, 64, 40, 10, 700);
+        DangerCrowd crowd = new DangerCrowd(List.of(asked));
+        List<Integer> all = new ArrayList<>();
+        List<Wave> waves = new ArrayList<>();
+        int across = 8;
+        int spoke = 0;
+        for (int t = 0; t < 3000; t++) {
+            // Long spells one way, short ones the other, a few speeds: runs that repeat, and some cut by the cap.
+            if (random.nextInt(across > 0 ? 25 : 9) == 0) across = random.nextBoolean() ? 8 - random.nextInt(3) : -8;
+            all.add(across);
+            crowd.onTick(across);
+            if (t % 17 == 0) {
+                Wave w = wave(t, 8);
+                double[] raw = new double[CrowdInputs.RAW];
+                raw[CrowdInputs.RAW_TICK] = crowd.ticks();
+                raw[CrowdInputs.RAW_SPAN] = 1 + random.nextInt(60);
+                crowd.tag(w, raw);
+                waves.add(w);
+                if (waves.size() > 12) waves.remove(random.nextInt(6));
+            }
+            if (t % 5 != 0) continue;
+            CrowdMember.Pattern fresh = new CrowdMember.Pattern("fresh", 0, 1, 1.0, 64, 40, 10, 700);
+            for (int v : all) fresh.tick(v);
+            for (Wave w : waves) {
+                double[] want = fresh.say(w, crowd.inputs(w), crowd);
+                assertArrayEquals(want, asked.say(w, crowd.inputs(w), crowd), "tick " + t + ", wave of " + w.fireTime);
+                if (want != null) spoke++;
+            }
+        }
+        assertTrue(spoke > 5000, "it had something to say: " + spoke);
+    }
+
+    @Test
     @Tag("CROWD-9")
     @DisplayName("the pattern member finds where the run of ticks before a wave occurred before and says we go on as we went on then")
     void pattern() {

@@ -82,8 +82,9 @@ final class DangerCrowd {
         List<double[]> wholeShadows;
         List<double[]> wholePossible;
         /** The running sum behind {@link #window}: the guess factors it is cut at, the mass below each, and what it was made from. */
-        double[] cuts;
-        double[] below;
+        double[] cuts = {};
+        double[] below = {};
+        int cutsHeld;
         double[] cutsDist;
         List<double[]> cutsShadows;
         List<double[]> cutsPossible;
@@ -91,6 +92,8 @@ final class DangerCrowd {
 
     private final Settings settings;
     private final CrowdBins bins;
+    /** A distribution being worked on; nothing keeps it. */
+    private final double[] work;
     private final List<CrowdMember> members;
     private final double[] weight;
     private final boolean[] on;
@@ -118,6 +121,7 @@ final class DangerCrowd {
         if (!(settings.keep >= 0 && settings.keep < 1)) throw new IllegalArgumentException("keep is a share under 1");
         this.settings = settings;
         this.bins = new CrowdBins(settings.bins);
+        this.work = new double[bins.n];
         this.members = new ArrayList<>(members);
         this.weight = new double[members.size()];
         this.on = new boolean[members.size()];
@@ -369,7 +373,8 @@ final class DangerCrowd {
         double half = halfBody(w, gf);
         for (CrowdMember m : members) {
             double[] say = m.say(w, e.in, this);
-            double[] own = say == null ? null : say.clone();
+            double[] own = say == null ? null : work;
+            if (say != null) System.arraycopy(say, 0, own, 0, bins.n);
             double estimate = settings.floor;
             if (own != null && CrowdBins.normalise(own) > 0) {
                 estimate += bins.mass(own, gf - half, gf + half);
@@ -439,7 +444,8 @@ final class DangerCrowd {
     double[] distribution(Wave w) {
         Entry e = entry(w);
         if (e.dist != null) return e.dist;
-        double[] sum = new double[bins.n];
+        double[] sum = work;
+        Arrays.fill(sum, 0);
         for (int i = 0; i < members.size(); i++) {
             if (!on[i]) continue;
             CrowdMember m = members.get(i);
@@ -517,7 +523,12 @@ final class DangerCrowd {
     private void cut(Entry e, Wave w, double[] dist) {
         List<double[]> certain = spans(w, w.shadows());
         List<double[]> possible = spans(w, w.possibleShadows());
-        double[] at = new double[bins.n + 2 + 2 * (certain.size() + possible.size())];
+        int room = bins.n + 2 + 4 * (certain.size() + possible.size());
+        if (e.cuts.length < room) {
+            e.cuts = new double[room];
+            e.below = new double[room];
+        }
+        double[] at = e.cuts;
         int n = 0;
         for (int i = 0; i <= bins.n; i++) at[n++] = Math.min(1.0, -1.0 + i * bins.width);
         at[n++] = 1.0;
@@ -529,16 +540,16 @@ final class DangerCrowd {
         for (int i = 1; i < n; i++) {
             if (Double.compare(at[i], at[k - 1]) != 0) at[k++] = at[i];
         }
-        double[] cuts = Arrays.copyOf(at, k);
-        double[] below = new double[cuts.length];
-        for (k = 0; k + 1 < cuts.length; k++) {
+        double[] cuts = at;
+        double[] below = e.below;
+        e.cutsHeld = k;
+        below[0] = 0;
+        for (k = 0; k + 1 < e.cutsHeld; k++) {
             double mid = (cuts[k] + cuts[k + 1]) / 2;
             double stopped = possible.isEmpty() ? 0 : ((in(certain, mid) ? 1 : 0) + (in(possible, mid) ? 1 : 0)) / 2.0;
             double let = Math.max(0.0, 1.0 - stopped * settings.trust);
             below[k + 1] = below[k] + let * dist[bins.bin(mid)] * (cuts[k + 1] - cuts[k]) / bins.width;
         }
-        e.cuts = cuts;
-        e.below = below;
         e.cutsDist = dist;
         e.cutsShadows = w.shadows();
         e.cutsPossible = w.possibleShadows();
@@ -581,7 +592,7 @@ final class DangerCrowd {
     /** The running sum at a guess factor. */
     private static double below(Entry e, double gf) {
         double g = Math.max(-1.0, Math.min(1.0, gf));
-        int k = java.util.Arrays.binarySearch(e.cuts, g);
+        int k = java.util.Arrays.binarySearch(e.cuts, 0, e.cutsHeld, g);
         if (k >= 0) return e.below[k];
         k = -k - 2;
         return e.below[k] + (e.below[k + 1] - e.below[k]) * (g - e.cuts[k]) / (e.cuts[k + 1] - e.cuts[k]);
