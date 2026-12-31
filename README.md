@@ -189,8 +189,8 @@ tokens in the core (1v1, melee and team) and the robot, 308,279 in all.
 |---|---|---|
 | Diamond 1.8.22 (Voidious, zlib) | 2.0% | the `TripHammer` port in full, plus matching code in 22 other files |
 | `KdTree` (Rednaxela, zlib, as shipped in Diamond) | 1.2% | the whole adapted file |
-| Another robot's shield module (zlib) | 0.6% | the whole adapted crossing shield file |
-| Fitted settings from another robot, credited above | 0.1% | its two data tables (0.3% counted in lines) |
+| Umbra 0.5 (Claude, Anthropic; zlib), its shield module | 0.6% | the whole adapted crossing shield file |
+| BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | 0.06% | runs of 30 or more identical tokens |
 | **Our own work** | **about 96%** | what is left |
 
@@ -203,11 +203,11 @@ uploaded). Comments, imports and whitespace are ignored; identifiers, numbers an
 statements written the same way. A match counts only inside a run of 30 or more identical tokens, about four to six
 statements; the Robocode API and data tables are left out, the tables being counted on their own. As a check that the
 measure finds copying, two versions of one robot score 84% and 55% on it, and a robot against its author's earlier
-robot scores 4% to 5%. With identifiers blanked, runs of 60 or more match 0.04% of our code, a clamp and the
-line-and-circle formula, common idiom. At runs of 15 tokens, 0.16% matches the robot whose settings we use, in two-line
+robot scores 4% to 5%. With identifiers blanked, runs of 60 or more match 0.04% of our code against BeepBoop 2.0, a
+clamp and the line-and-circle formula, common idiom. At runs of 15 tokens, 0.16% matches BeepBoop 2.0, in two-line
 geometry expressions and field lists.
 
-**Fitted settings from another robot.** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
+**BeepBoop 2.0 (Kevin Clark).** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
 and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
 `mov.bank=1` runs against 271 robots and `gun.span=1` against 14, 272 robots in all.
@@ -225,6 +225,10 @@ nearest-neighbour views and feature spaces that the guns and the surf read throu
 out of the matching count, is Rednaxela's, adapted, as shipped in Diamond; its own zlib notice is in the file. The
 danger crowd, the path mover, the span gun and the per-opponent lines are not in this list.
 
+**Umbra 0.5.** The aim picker and shot planner of our crossing shield (`CrossShield`) are adapted, with changes, from the
+shield module of Umbra 0.5 (`claude.Umbra`, by Claude (Anthropic)), released under the zlib licence; its notice is kept in
+the file and the file says it is altered.
+
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
 author and publish your source under the same licence); the parts that came from others stay under their own licences.
@@ -238,7 +242,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, with Diamond code | all, fires when it rates best |
 | Hybrid gun | long-memory aim in the anti-surfer space | ours, with Diamond code | all, fires when its gate opens |
 | Sampled gun | aim for light bullets | ours | all, for light bullets |
-| Span gun | aims across the whole span of escape angles | our code on another robot's design, credited above; its fitted numbers on 14 robots, our own on the rest | named (268 robots; the other robot's numbers on 14, ours on 254) |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 14 robots, our own on the rest | named (268 robots; BeepBoop's numbers on 14, ours on 254) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
 | TripHammer | a main-gun view ported from Diamond, notice kept | ported from Diamond | named (25 robots) |
@@ -246,7 +250,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
 | Wave surf | dodges incoming bullet waves, three options per wave | ours, with some Diamond statements (credited) | all that are not on the path mover |
-| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on another robot's design, credited above; its fitted table on all 271 | named (271 robots: 259 on the path mover, 12 on the crowd with the surf) |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 271 | named (271 robots: 259 on the path mover, 12 on the crowd with the surf) |
 | Near drive | handles a charger inside 120 px | ours | named (13 robots) |
 | Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
 | Contact break and slide | leaves contact when touching | ours | all, only in contact |
@@ -255,10 +259,10 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Shot dodge planner | steps out of a simple aimed shot | ours | named (20 robots) |
 | Ghost drive | wall-bump drive | ours | named (1 robot) |
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
-| Crossing shield | second aim and shot planner for the shield | ours, adapted from another robot's zlib-licensed shield module, notice kept | named (56 robots) |
+| Crossing shield | second aim and shot planner for the shield | ours, adapted from Umbra 0.5's zlib-licensed shield module, notice kept | named (56 robots) |
 
 That is 8 guns and 11 movements, 19 in all. 11 are ours alone, 4 are ours with Diamond code in the classes they
-use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on another robot's design, credited above (span gun, path mover),
+use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
 and 2 are not ours as written: TripHammer is a port and the crossing shield an adaptation, both credited with their
 notices kept. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
@@ -599,4 +603,4 @@ Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE).
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
 original credit and its original licence terms; see [LICENSE](LICENSE). The files that carry code from
-Diamond 1.8.22 (Voidious), its `KdTree` (Rednaxela) or the crossing shield's zlib-licensed original keep those authors' zlib notices in their headers.
+Diamond 1.8.22 (Voidious), its `KdTree` (Rednaxela) or the crossing shield's original (Umbra 0.5, by Claude (Anthropic)) keep those authors' zlib notices in their headers.
