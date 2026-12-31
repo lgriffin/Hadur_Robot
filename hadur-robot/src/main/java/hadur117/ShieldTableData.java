@@ -2325,6 +2325,10 @@ final class ShieldTableData {
             "mov.gear=4,mov.visit=0.5 jk.precise.Wintermute 0.8", // +5.09
             "mov.gear=4,mov.visit=0.5 ags.Midboss 1q.fast", // +4.54
             "mov.gear=4,mov.visit=0.5 kc.serpent.WaveSerpent 2.11", // +3.59
+            // pc-span-aim (BENCH-657, results PR #3298): three robots that held v master and v its A/A copy, 24 PC seeds at the live turn time, 95% low end above zero on both
+            "gun.span=1 sheldor.mini.FoilistMC 1.0", // +3.26
+            "gun.span=1 rsalesc.mega.Knight 0.6.28", // +3.36
+            "gun.span=1 ags.rougedc.RougeDC willow", // +3.51
         };
     }
 }

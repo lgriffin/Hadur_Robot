@@ -16,6 +16,7 @@ import hadur117.core.memory.ProfileLibrary;
 import hadur117.core.memory.Tiers;
 import hadur117.core.model.*;
 import hadur117.core.move.AimMembers;
+import hadur117.core.move.PathMover;
 import hadur117.core.move.ContactDensity;
 import hadur117.core.move.ReversalTiming;
 import hadur117.core.move.SimpleAimLock;
@@ -97,6 +98,9 @@ public final class DuelController {
     private final MoveController moveController;
     /** Turns the enemy waves' danger into movement orders, or rams (END-2). */
     private final SurfMover surfMover;
+    /** CROWD-17: the path mover, driving in place of the surf when {@code mov.engine=2}. */
+    private final PathMover pathMover;
+    private boolean pathMoverOn;
     /** GUN-7: the gun's view of the plan movement publishes (MOVE-8); the duel is the only seam. */
     private final ShadowAvoidance shadowAvoidance;
     /** Our gun waves, one per duel scan, broken as the enemy crosses them to teach the gun. */
@@ -370,6 +374,7 @@ public final class DuelController {
         this.moveController.setKeepShadows(MoveDesign.KEEP_SHADOWS);
         this.moveController.setMemberMimics(memberMimics);
         this.surfMover = new SurfMover(battleField, predictor);
+        this.pathMover = new PathMover(battleField, predictor);
         this.surfMover.setAesRecord(MoveDesign.AES_RECORD);
         this.surfMover.setOracleRecord(MoveDesign.ORACLE_RECORD);
         this.surfMover.setSurfKeyRecord(MoveDesign.SURF_KEY_RECORD);
@@ -610,6 +615,7 @@ public final class DuelController {
             gunController.setMainGun(gunK, gunKDiv, gunDataMin);
         }
         ledger.newRound();
+        pathMover.reset();
         rammer.newRound();
         ramActive = false;
         ramEscaping = false;
@@ -1260,13 +1266,36 @@ public final class DuelController {
         } else {
             // MOVE-11: the enemy's gun is cool by now or next tick, and the wave it will leave is surfed too.
             // MOVE-28: an opponent the table names gets heatjit (the gun-heat wave, no hold).
-            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn);
-            moveController.setProvisionalReady((MoveDesign.HEAT_WAVE || heatJitOn)
-                && enemyGunHeat(in).at(in.time()) <= in.gunCoolingRate(), in.time());
+            moveController.setProvisionalHold(MoveDesign.HEAT_HOLD && !heatJitOn && heatKnob != 1 && heatKnob < 3);
+            double enemyHeat = enemyGunHeat(in).at(in.time());
+            boolean shotComing = (MoveDesign.HEAT_WAVE || heatJitOn || heatKnob > 0) && enemyHeat <= in.gunCoolingRate();
+            moveController.setProvisionalReady(shotComing, in.time());
+            // Form 4 waits for the enemy's first shot of the round, as a shot not yet seen has no power to go by.
+            if (heatKnob == 4 && roundEnemyShot == Long.MIN_VALUE) {
+                shotComing = false;
+                moveController.setProvisionalReady(false, in.time());
+            }
+            if (shotComing && heatKnob >= 3 && lastEnemyState != null && lastEnemyEnergy > 0) {
+                // The shot leaves on the tick the gun is cool: now, or a tick on from where the enemy will be then.
+                boolean next = enemyHeat > 1e-4;
+                Point2D.Double from = lastEnemyState.location;
+                if (next) {
+                    from = battleField.translateToField(DiaUtils.project(from, lastEnemyState.heading, lastEnemyState.velocity));
+                }
+                moveController.setProvisionalShot(from, in.time() + (next ? 1 : 0),
+                    Math.max(0.1, Math.min(moveController.guessBulletPower(), lastEnemyEnergy)), heatKnob == 4);
+            }
             if (dodgePlanOn) surfMover.setDodgeEnemy(lastEnemyState);
             moveController.lockTick(in.time(), false);
-            surfMover.move(orders, currentState(in), moveController, orbitCentre(),
-                wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            Point2D.Double centre = orbitCentre();
+            if (pathMoverOn && lastEnemyState != null && moveController.crowdBullets() >= 0) {
+                // CROWD-17: the path mover takes the tick.
+                pathMover.setWantedDistance(surfMover.desiredDistance());
+                pathMover.move(orders, currentState(in), moveController, lastEnemyState);
+            } else {
+                surfMover.move(orders, currentState(in), moveController, centre,
+                    wavesAhead > 0 && level < 1 ? wavesAhead : TickBudget.wavesToSurf(level), TickBudget.goToAllowed(level));
+            }
             // AES-1: the decision records the surf made this tick (none unless the switch is on).
             for (String r : surfMover.drainAesRecords()) {
                 telemetry.emit("AES," + round + "," + in.time() + "," + r);
@@ -1332,6 +1361,8 @@ public final class DuelController {
     private boolean dodgePlanOn;
     /** MOVE-28: the table names this opponent for stop-and-start. */
     private boolean heatJitOn;
+    /** MOVE-11: the gun-heat wave by setting: 0 off, 1 afresh each tick, 2 held, 3 a wave of its own for the predicted shot, 4 that wave priced by the bullet-taught members alone. */
+    private int heatKnob;
     /** MOVE-44: the table names this opponent for velocity jitter. */
     private boolean velJitterOn;
     /** MOVE-47: the surf's steady orbit is on against this opponent. */
@@ -2630,7 +2661,14 @@ public final class DuelController {
         surfMover.setPathTree((int) c.get(Knob.MOV_TREE, 0.0), (int) c.get(Knob.MOV_TREE_WAVES, 3.0),
             c.get(Knob.MOV_TREE_MARGIN, 0.0), c.on(Knob.MOV_TREE_PLAIN, false),
             false);
+        pathMoverOn = (int) c.get(Knob.MOV_ENGINE, 0) == 2;
+        pathMover.setShape(c.on(Knob.MOV_SHAPE, false), c.get(Knob.MOV_SHAPE_FAR, 0));
+        pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
+        surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
+        surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
+        surfMover.setTouch((int) c.get(Knob.MOV_TOUCH, 0));
+        heatKnob = (int) c.get(Knob.MOV_HEAT_WAVE, 0);
         if (c.has(Knob.MOV_ESCAPE_MUL)) surfMover.setEscapeMul(c.get(Knob.MOV_ESCAPE_MUL, 0.0));
         if (c.has(Knob.MOV_CRUISE)) surfMover.setCruise(c.get(Knob.MOV_CRUISE, 1.0));
         if (c.has(Knob.MOV_WAVE2)) surfMover.setWave2(c.get(Knob.MOV_WAVE2, 1.0));
