@@ -11,6 +11,7 @@ REL_V=3.27.3
 REL_SHA=1a36c08e53d2943345821534d620dfd3c8823e255b0f1f7ad7a921bb5da15219
 REL_URL="https://github.com/lgriffin/Hadur_Robot/releases/download/v${REL_V}/hadur117.Hadur_${REL_V}.jar"
 D=bisect/aps10
+[ $# -eq 0 ] || D=$1   # pc-losses-jan2 (BENCH-679) builds the same three arms in its own folder
 V=$(sed -n 's:.*<robot.release>\(.*\)</robot.release>.*:\1:p' ../hadur-robot/pom.xml)
 M_JAR=../hadur-robot/target/hadur117.Hadur_${V}.jar
 mkdir -p "$D"
