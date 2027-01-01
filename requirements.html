@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1023 of 1023 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1030 of 1030 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3563,6 +3563,37 @@ traceability check reads. 1023 of 1023 live requirements have a tagged test. The
 <p>The bench shall carry the <code>pc-aps-check10</code> card ([<code>hadur-bench/plans/pc-aps-check10.queue</code>](../../hadur-bench/plans/pc-aps-check10.queue)): a tenth APS check in check 9&#x27;s shape without its own-tables step, master as built when the card starts (renamed 3.27.3m, its commit printed and kept) against the v3.27.3 release asset checked by its sha256 and its renamed A/A copy, over the LiteRumble field of 1 Jan 2027 (<code>census-live-1jan.txt</code>, 1,219 robots), 2 fresh seeds from 3940000 after the live-match check, check 9&#x27;s stop rules, a read with no bar against check 9&#x27;s -0.335, and a results PR; listed on the PC run list between <code>pc-wall-group</code> and <code>pc-wall-rule</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcApsCheck10PlanTest.java">PcApsCheck10PlanTest.java</a></dd></dl>
 </article>
+<h2 id="group-BLOCK">BLOCK</h2>
+<article class="req-card" id="BLOCK-1">
+<div class="req-head"><span class="rid">BLOCK-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>The block directory shall return exactly what the scan returns for the same store and query.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BLOCK-2">
+<div class="req-head"><span class="rid">BLOCK-2</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>The search shall skip a block only when its bound is strictly greater than the current k-th distance.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BLOCK-3">
+<div class="req-head"><span class="rid">BLOCK-3</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>A block&#x27;s bound shall never exceed the distance of any sample in the block.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BLOCK-4">
+<div class="req-head"><span class="rid">BLOCK-4</span><span class="badge">Event</span><span class="badge stage">K4</span></div>
+<p>When an indexed sample has been evicted, the search shall not return it.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BLOCK-5">
+<div class="req-head"><span class="rid">BLOCK-5</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>The partition shall choose pivots by position, so that the same sequence of calls always gives the same blocks.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BLOCK-6">
+<div class="req-head"><span class="rid">BLOCK-6</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>The block directory shall take in and let go of samples one at a time, and shall be rebuilt whole only when it has run out of blocks.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
 <div class="req-head"><span class="rid">CONF-1</span><span class="badge">Optional</span><span class="badge stage">R9</span></div>
@@ -4361,6 +4392,11 @@ traceability check reads. 1023 of 1023 live requirements have a tagged test. The
 <p>For the same sequence of calls, the engine shall return the same results bit for bit.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
+<article class="req-card" id="PURE-4">
+<div class="req-head"><span class="rid">PURE-4</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
+<p>In exact mode, a result shall depend only on the live samples and the query, never on the index or on how it came about.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a></dd></dl>
+</article>
 <h2 id="group-RAM">RAM</h2>
 <article class="req-card" id="RAM-1">
 <div class="req-head"><span class="rid">RAM-1</span><span class="badge">State</span><span class="badge stage">R2</span></div>
@@ -4728,7 +4764,7 @@ traceability check reads. 1023 of 1023 live requirements have a tagged test. The
 <h2 id="group-STORE">STORE</h2>
 <article class="req-card" id="STORE-1">
 <div class="req-head"><span class="rid">STORE-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
-<p>A store shall hold at most its configured capacity and shall allocate all of its storage when it is constructed.</p>
+<p>A store shall hold at most its configured capacity and shall take storage only as it fills, never for more than that capacity.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="STORE-2">
