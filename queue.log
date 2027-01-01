@@ -23,3 +23,11 @@
 00:10:20 progress census: 6129/7314 (84%) battles, 850/h, ETA 1.4 h, 0 failed, skips 46.9/battle (last 100), aa +0.04, m -0.33
 00:40:39 progress census: 6547/7314 (90%) battles, 818/h, ETA 56 min, 0 failed, skips 34.6/battle (last 100), aa +0.04, m -0.33
 01:10:58 progress census: 6937/7314 (95%) battles, 754/h, ETA 30 min, 0 failed, skips 38.0/battle (last 100), aa +0.04, m -0.31
+01:40:16 census exit=0 in 28592 s
+01:40:16 start read
+01:40:17 read exit=0 in 0 s
+01:40:17 start pr
+01:40:24 pr exit=0 in 6 s
+01:40:24 start own
+01:40:24 watching own: 5 stop rule(s)
+01:41:17 progress own: 27/1128 (2%) battles, 1823/h, ETA 36 min, 0 failed, skips 19.9/battle (last 100)
