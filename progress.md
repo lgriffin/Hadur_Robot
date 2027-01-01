@@ -1,10 +1,10 @@
 # Queue pc-older-surf: progress
 
-Updated 2027-01-01 06:43:30 PC time (06:43 UTC), runner pid 38768.
+Updated 2027-01-01 06:58:37 PC time (06:58 UTC), runner pid 38768.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 13 min
-- `scan` pending
+- `scan` running
 - `read` pending
 - `pr` pending
 
@@ -32,6 +32,29 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 1104 h before this step started: check it is not stale
 
+### scan
+
+**373 of 864 battles** (43%), 0 failed. Running 15 min, 1479 battles/h, about 20 min left (ends ~07:18 PC time). Last battle 0 min ago.
+Skipped turns a battle: 16.0 overall, first 100 18.5, last 100 14.8; engine disables 10.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 121 | 0 | 78.01 | - | - | - | 15.3 |
+| aa | 126 | 0 | 78.14 | +0.12 (12 robots) | ±0.49 | -0.63 .. +0.87 | 15.3 |
+| os | 126 | 0 | 81.20 | +3.13 (12 robots) | ±1.48 | +0.87 .. +5.40 | 17.4 |
+
+APS = mean difference over the robots read x 12 panel robots / 12 pairings.
+A/A: aa - c +0.12 pts over 12 robots; 1% band ±1.05 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 373 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 24 arms os` | halt | ok | 17.5 a battle over the last 24 (first 24: 21.5) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 491 battles unrun (about 20 min); every battle already fought is kept and a rerun resumes from it.
+
 ### Queue log (last lines)
 
 ```
@@ -43,4 +66,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 06:30:26 watching livematch: 3 stop rule(s)
 06:31:24 progress livematch: 25/248 (10%) battles, 1541/h, ETA 9 min, 0 failed, skips 7.3/battle (last 100), bb +0.40
 06:43:30 livematch exit=0 in 783 s
+06:43:30 start scan
+06:43:30 watching scan: 4 stop rule(s)
 ```
