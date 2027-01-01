@@ -1,4 +1,4 @@
-# pc-glide (BENCH-673) arms: c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt.
+# pc-glide (BENCH-673) arms: c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt and the robots of plans/glide-shield-drop.txt off the shield list.
 c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
 aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-gl | hadur117.Hadur 3.27.3gl | bisect/hadur117.Hadur_3.27.3gl.jar
+gl | hadur117.Hadur 3.27.3mdgl | bisect/hadur117.Hadur_3.27.3mdgl.jar
