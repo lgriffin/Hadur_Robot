@@ -3,4 +3,3 @@ ara.Shera 0.88 | holder | ara.Shera_0.88.jar
 jk.melee.Neuromancer 7.12 | holder | jk.melee.Neuromancer_7.12.jar
 jk.mega.DrussGT 4.0.2 | holder | jk.mega.DrussGT_4.0.2.jar
 nn.PokerFace 1.9.1 | holder | nn.PokerFace_1.9.1.jar
-ender.EnderRobot 1.1 | holder | ender.EnderRobot_1.1.jar
