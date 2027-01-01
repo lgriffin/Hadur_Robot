@@ -242,7 +242,7 @@ the credit shown).
 | Movement | What it does | Whose |
 |---|---|---|
 | Wave surf | dodges incoming bullet waves, three options per wave | ours, on Diamond's wave and state classes (credited) |
-| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 314 |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 375 |
 | Wall glide | slides along a wall between shots and fires on a wall touch, each slide priced by the path mover | ours |
 | Near drive | handles a charger inside 120 px | ours |
 | Ram escape | keeps a rammer at arm's length | ours |
