@@ -34,7 +34,7 @@ class PcLateExitBhPlanTest {
         for (String g : List.of("half", "quarter", "live")) assertTrue(pr.contains("pc-late-exit-bh-" + g + "-per-robot-le-vc.tsv") && pr.contains("pc-late-exit-bh-" + g + "-per-robot-le-vaa.tsv") && pr.contains("pc-late-exit-bh-" + g + "-multiarm.md"), "results PR lists leg " + g);
         assertTrue(queue.contains("pc-late-exit-bh-levels.txt") && pr.contains("pc-late-exit-bh-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qle.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4qle.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-late-exit-bh.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(2, robots, "two robots");

@@ -1,5 +1,5 @@
 # pc-dd19c (BENCH-631) arms. c and aa: two A/A copies of master (plans/nv20-pre.cfg changes nothing).
 # lc: master with pow.lo-cap=0.3,pow.lo-lead=10 (POW-33) laid over the shipped line (plans/dd19c-cap.cfg).
-c | hadur117.Hadur 3.27.3mc | bisect/hadur117.Hadur_3.27.3mc.jar
-aa | hadur117.Hadur 3.27.3ma | bisect/hadur117.Hadur_3.27.3ma.jar
-lc | hadur117.Hadur 3.27.3lc | bisect/hadur117.Hadur_3.27.3lc.jar
+c | hadur117.Hadur 3.27.4mc | bisect/hadur117.Hadur_3.27.4mc.jar
+aa | hadur117.Hadur 3.27.4ma | bisect/hadur117.Hadur_3.27.4ma.jar
+lc | hadur117.Hadur 3.27.4lc | bisect/hadur117.Hadur_3.27.4lc.jar

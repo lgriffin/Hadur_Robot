@@ -1,4 +1,4 @@
 # pc-hadak (BENCH-676) arms, every one with the turn log: c master, aa its A/A copy, hk master with Hadak in place of the tree.
-c | hadur117.Hadur 3.27.3tl | bisect/hadur117.Hadur_3.27.3tl.jar
-aa | hadur117.Hadur 3.27.3aatl | bisect/hadur117.Hadur_3.27.3aatl.jar
-hk | hadur117.Hadur 3.27.3hktl | bisect/hadur117.Hadur_3.27.3hktl.jar
+c | hadur117.Hadur 3.27.4tl | bisect/hadur117.Hadur_3.27.4tl.jar
+aa | hadur117.Hadur 3.27.4aatl | bisect/hadur117.Hadur_3.27.4aatl.jar
+hk | hadur117.Hadur 3.27.4hktl | bisect/hadur117.Hadur_3.27.4hktl.jar

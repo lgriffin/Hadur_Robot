@@ -26,7 +26,7 @@ class PcWallRulePlanTest {
         String queue = Files.readString(Path.of("plans/pc-wall-rule.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-wall-rule.arms"));
         for (String a : List.of("c", "aa", "wr")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3wr.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4wr.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("grep -q \"MOV_SEARCH\" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java"), "prep needs the switch on master");
         assertTrue(queue.contains("python3 tools/wall_rule.py cfg panel-wall-rule.txt ${W}/wr.cfg && ") && queue.contains("CONFIG=$(pwd)/${W}/wr.cfg CONFIG_SUFFIX=wr") && queue.contains("! grep -q \"would be dropped\" ${W}/build-wr.log"), "the arm is made from master's own settings");
         assertTrue(queue.contains("--set ${W}/scan.txt --seeds 16 --seed-base 5420000") && queue.contains("--set ${W}/ordinary.txt --seeds 8 --seed-base 5420000") && queue.contains("--set ${W}/doubt.txt --seeds 24 --seed-base 5421000"), "two stages on separate seeds");

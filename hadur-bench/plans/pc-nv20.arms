@@ -1,4 +1,4 @@
 # pc-nv20 (BENCH-596) arms: c and aa are two A/A copies of master as it was before REF-30 (built from d8c7851e236 with plans/nv20-pre.cfg, which changes nothing); nt is master (with REF-30).
-c | hadur117.Hadur 3.27.3pc | bisect/hadur117.Hadur_3.27.3pc.jar
-aa | hadur117.Hadur 3.27.3pa | bisect/hadur117.Hadur_3.27.3pa.jar
-nt | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
+c | hadur117.Hadur 3.27.4pc | bisect/hadur117.Hadur_3.27.4pc.jar
+aa | hadur117.Hadur 3.27.4pa | bisect/hadur117.Hadur_3.27.4pa.jar
+nt | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar

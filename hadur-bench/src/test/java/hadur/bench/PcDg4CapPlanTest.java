@@ -31,7 +31,7 @@ class PcDg4CapPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String a : lineArms) assertTrue(pr.contains("pc-dg4-cap-per-robot-" + a + "-vc.tsv") && pr.contains("pc-dg4-cap-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3td.jar"), "arms file names the jar prep builds for nc");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4td.jar"), "arms file names the jar prep builds for nc");
         assertTrue(queue.contains("  stop: skips 60 over 16 arms nc") && queue.contains("  stop: skips 250 over 16 arms c aa"), "skip limits by arm");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-dg4.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

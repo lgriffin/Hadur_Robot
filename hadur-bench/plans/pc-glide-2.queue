@@ -1,6 +1,6 @@
 # pc-glide-2 (BENCH-674): the wall glide (mov.glide=1, GLIDE-1: between shots the body slides along a wall and every shot leaves on a wall touch) on the nine robots where it held on fresh cloud seeds against master and its A/A copy. It decides one line a robot, read on the PC at the live turn time before any is banked.
 # Needs the switch (GLIDE-1) on master. One stage, 24 seeds.
-# Arms (plans/pc-glide-2.arms): c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-2-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out); the robots picked by the second screen also have mov.ghost=0, as they were tested. Toad 0.14t and FlowerBot 1.0 are on master's shield list; the glide arm takes them off it (plans/glide-2-shield-drop.txt, build arm slistdrop), as their cloud test did, and a bank must do the same. Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Arms (plans/pc-glide-2.arms): c master 3.27.4, aa its A/A copy, gl = master with the lines of plans/glide-2-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out); the robots picked by the second screen also have mov.ghost=0, as they were tested. Toad 0.14t and FlowerBot 1.0 are on master's shield list; the glide arm takes them off it (plans/glide-2-shield-drop.txt, build arm slistdrop), as their cloud test did, and a bank must do the same. Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
 # Panel (panel-glide-2.txt) and the cloud lock behind each row, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 faults; share v master / v the copy with the 95% low ends:
 #   alpha.RainingFire 1.0: +6.39 (low +4.41) / +6.39 (low +4.23), skips 2, 12 seeds
 #   cx.Lacrimas 1.36: +13.01 (low +10.23) / +12.43 (low +8.80), skips 2, 12 seeds
@@ -27,7 +27,7 @@
 #   .\queue.ps1 run pc-glide-2 --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-glide-2

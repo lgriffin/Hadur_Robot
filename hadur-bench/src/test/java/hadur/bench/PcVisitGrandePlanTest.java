@@ -26,7 +26,7 @@ class PcVisitGrandePlanTest {
         String queue = Files.readString(Path.of("plans/pc-visit-grande.queue"));
         String arms = Files.readString(Path.of("plans/pc-visit-grande.arms"));
         for (String a : List.of("c", "aa", "vg")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3vg.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4vg.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("--set panel-visit-grande.txt --seeds 24 --seed-base 4990000 --arms plans/pc-visit-grande.arms --out ${W}-scan"), "24 fresh seeds");
         assertTrue(queue.contains("CONFIG=plans/visit-grande-lines.txt CONFIG_SUFFIX=vg bash ./build-ablation.sh cfglist") && queue.contains("test -f bisect/hadur117.Hadur_${V}vg.jar"),
             "prep builds the line arm from the lines file");

@@ -1,5 +1,5 @@
 {
-  "version": "3.27.3",
+  "version": "3.27.4",
   "comment": "Three shield switches crossed in full (2^3, seven cells and the control): C cap on shield shot power, L late-shot exit, M missed-shot exit.",
   "factors": {
     "C": {"line": "shd.cap=0.1", "note": "no shield shot above 0.1 power"},

@@ -1,5 +1,5 @@
 # pc-bail-tight (BENCH-546): SHIELD-45 shd.aim-bail=2 on two robots of the shield list (GlowBlow and Princess) at two tight turn times and at the live one, three arms, 24 seeds a leg.
-# Arms (plans/pc-bail-tight.arms): c master 3.27.3, aa its A/A copy, ab = the lines of plans/bailtight-ab-lines.txt (`shd.aim-bail=2`, laid over master's own lines).
+# Arms (plans/pc-bail-tight.arms): c master 3.27.4, aa its A/A copy, ab = the lines of plans/bailtight-ab-lines.txt (`shd.aim-bail=2`, laid over master's own lines).
 # Panel: panel-bail-tight.txt (2 robots), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4190000), a quarter (818,103 ns, from 4191000) and the live constant (from 4192000): 3 x 2 x 3 x 24 = 432 battles, plus 248 live-match battles; allow about 1 hour 15 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C9 and C4): live 3.27 scores under the bench on shield-listed robots (317 of them: -0.43 on average, the rest of the field level), and a cloud read of the 14 largest such shortfalls found the bench level at the live and at double the live turn time but falling at half of it: GlowBlow 99.2 to 79.8, Princess 86.6 to 69.6. Truth logs on GlowBlow at half the constant show the opponent itself firing late and off-centre from round 6, so the shield's intercept aim arrives late and misses a third of the bullets. `shd.aim-bail=2` drops an intercept whose aim would land late and dodges instead. It is not one of the levers already tried at a tight clock (replan, lean, buffer reuse, aim cache, skip-fire, the exit lists), and its earlier rows were read at the live turn time only (GlowBlow -1 to -3 on 12 seeds; Princess `=1` -5.1 on the reference machine). Cloud, one battle at a time, v master / v its A/A copy with the 90% low end: GlowBlow at half the constant +2.61 (+1.50) / +4.05 (+2.29) on 12 seeds and +3.11 (+0.97) / +1.69 (+0.01) on 12 fresh ones, at the live constant -0.27 (-1.20) / -0.35 (-1.41); Princess, the one holder of a 13-robot screen, at half +13.13 (+6.14) / +10.58 (+1.78) on 12 fresh seeds, at the live constant +1.67 (-1.77) / +0.84 (-3.26). The reference machine is faster than the cloud box, so the turn time at which the collapse starts there is not known: the card runs half and a quarter of the live constant and prints master's level on each leg.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-bail-tight --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-bail-tight

@@ -1,5 +1,5 @@
-# pc-strong (BENCH-664) second step: c master 3.27.3, aa its A/A copy, sl the line arm of the first step, sg = master with the group lines of plans/strong-group-lines.txt.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-sl | hadur117.Hadur 3.27.3st | bisect/hadur117.Hadur_3.27.3st.jar
-sg | hadur117.Hadur 3.27.3sg | bisect/hadur117.Hadur_3.27.3sg.jar
+# pc-strong (BENCH-664) second step: c master 3.27.4, aa its A/A copy, sl the line arm of the first step, sg = master with the group lines of plans/strong-group-lines.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+sl | hadur117.Hadur 3.27.4st | bisect/hadur117.Hadur_3.27.4st.jar
+sg | hadur117.Hadur 3.27.4sg | bisect/hadur117.Hadur_3.27.4sg.jar

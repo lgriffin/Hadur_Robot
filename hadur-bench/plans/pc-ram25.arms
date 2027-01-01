@@ -1,6 +1,6 @@
 # pc-ram25 (BENCH-407) arms: c master 3.27, aa its A/A copy, n1 = mov.ram-norev=200, n2 = n1 + mov.ram-wall=100, n3 = n2 + arc-only 0.075 (mov.ram-arc=0.075, mov.ram-arc-only=1). Each a config line on the 14 chargers.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-n1 | hadur117.Hadur 3.27.3n1 | bisect/hadur117.Hadur_3.27.3n1.jar
-n2 | hadur117.Hadur 3.27.3n2 | bisect/hadur117.Hadur_3.27.3n2.jar
-n3 | hadur117.Hadur 3.27.3n3 | bisect/hadur117.Hadur_3.27.3n3.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+n1 | hadur117.Hadur 3.27.4n1 | bisect/hadur117.Hadur_3.27.4n1.jar
+n2 | hadur117.Hadur 3.27.4n2 | bisect/hadur117.Hadur_3.27.4n2.jar
+n3 | hadur117.Hadur 3.27.4n3 | bisect/hadur117.Hadur_3.27.4n3.jar

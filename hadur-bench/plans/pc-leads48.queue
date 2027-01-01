@@ -1,5 +1,5 @@
 # pc-leads48 (BENCH-634): nine robot and switch pairs that led master and its A/A copy by 1.0 or more on a cloud screen since 26 Dec but fell short of the seed rule or the low end, three arms, 48 seeds.
-# Arms (plans/pc-leads48.arms): c master 3.27.3, aa its A/A copy, ln = master with the lists and lines of plans/leads48-*.txt in one jar:
+# Arms (plans/pc-leads48.arms): c master 3.27.4, aa its A/A copy, ln = master with the lists and lines of plans/leads48-*.txt in one jar:
 #   Saturn lambda and Archer 0.6.6 with `shd.close-fire=80,shd.stay=2000`;
 #   WeekendObsession_S 1.7 and MakoHT 1.2.2.1 on the shield-fire list (SHIELD-40) with `shd.cross=1`;
 #   Vespa 0.95 on the shield-fire list; MatchupMini 1.1 on the shield-fire list with the aim pair that yields to the shield (`mov.ref=1,mov.ref-aim=1,mov.ref-yield=1,mov.ref-lean=1`, its `shd.cross=1` kept);
@@ -30,7 +30,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-leads48 --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-leads48

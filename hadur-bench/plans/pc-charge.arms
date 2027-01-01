@@ -1,4 +1,4 @@
-# pc-charge (BENCH-666) arms: c master 3.27.3, aa its A/A copy, nd = master with the lines of plans/charge-lines.txt.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-nd | hadur117.Hadur 3.27.3nd | bisect/hadur117.Hadur_3.27.3nd.jar
+# pc-charge (BENCH-666) arms: c master 3.27.4, aa its A/A copy, nd = master with the lines of plans/charge-lines.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+nd | hadur117.Hadur 3.27.4nd | bisect/hadur117.Hadur_3.27.4nd.jar

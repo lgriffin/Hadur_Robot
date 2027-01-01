@@ -1,5 +1,5 @@
 # pc-lines-zu (BENCH-628): the flattened aim key (`mov.faim=8,mov.faim-key=2`) across the robots under 98 with no config line, in two stages on one card.
-# Arms (plans/pc-lines-zu.arms): c master 3.27.3, aa its A/A copy, ln = master with `mov.faim=8,mov.faim-key=2` on every robot of the card (plans/lineszu-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zu-s1.arms).
+# Arms (plans/pc-lines-zu.arms): c master 3.27.4, aa its A/A copy, ln = master with `mov.faim=8,mov.faim-key=2` on every robot of the card (plans/lineszu-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zu-s1.arms).
 # Stage 1 (filter, credits nothing): panel-lines-zu.txt, 196 robots with no config line, not shield-listed, under 98 on the live board and never read with this line, 4 seeds from 4550000: 196 x 2 x 4 = 1,568 battles.
 # Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 0.7 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 40 leads are kept. The cut is loose on purpose: gains here are about 1.5 points and a higher bar on 4 seeds misses about half of the true ones. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds.
 # Stage 2 (the only stage that counts): the picks plus the three robots of panel-lines-zu-direct.txt (Kabuto 0.2r, Knowledge 1.1 and FloodNano 1.2, each of which held the line on 24 fresh cloud seeds against master and its A/A copy at +1.2 to +1.7), 24 fresh seeds from 4551000, three arms: at most 43 x 3 x 24 = 3,096 battles.
@@ -22,7 +22,7 @@
 #   .\queue.ps1 run pc-lines-zu --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zu

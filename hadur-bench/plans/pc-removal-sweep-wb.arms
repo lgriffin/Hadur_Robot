@@ -1,4 +1,4 @@
-# pc-removal-sweep (BENCH-650) stage-2 arms, arm wb = `mov.wall-stick=210` laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, wb.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-wb | hadur117.Hadur 3.27.3wb | bisect/hadur117.Hadur_3.27.3wb.jar
+# pc-removal-sweep (BENCH-650) stage-2 arms, arm wb = `mov.wall-stick=210` laid on the robots it won in stage 1: c master 3.27.4, aa its A/A copy, wb.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+wb | hadur117.Hadur 3.27.4wb | bisect/hadur117.Hadur_3.27.4wb.jar

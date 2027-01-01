@@ -1,4 +1,4 @@
 # BENCH-391 pc-ghost: master 3.27 (c), its A/A copy (aa) and the wall-bump drive on BeepBoop 2.0 only (g1: plans/ghost-g1.txt).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-g1 | hadur117.Hadur 3.27.3g1 | bisect/hadur117.Hadur_3.27.3g1.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+g1 | hadur117.Hadur 3.27.4g1 | bisect/hadur117.Hadur_3.27.4g1.jar

@@ -22,7 +22,7 @@ class PcPairPlanTest {
         for (String file : List.of("plans/pc-pair-s1.arms", "plans/pc-pair-pr.arms")) {
             String arms = "\n" + Files.readString(Path.of(file));
             for (String a : List.of("c", "aa", "pr")) assertTrue(arms.contains("\n" + a + " | "), file + " arm " + a);
-            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3pr.jar"), "arms file names the jar prep builds");
+            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4pr.jar"), "arms file names the jar prep builds");
         }
         assertEquals(1, queue.split("mov.engine=1,gun.span=1", -1).length - 1, "the arm's line is set in one place");
         assertTrue(queue.contains("set LINE = mov.engine=1,gun.span=1\n") && queue.contains("sweep_cfg.py panel-removal-sweep.txt \"${LINE}\" ${W}/cfg-pr.txt"), "prep lays LINE on every panel robot");

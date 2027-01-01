@@ -1,5 +1,5 @@
-# pc-dodge (BENCH-661) stage-1 arms: c master 3.27.3, aa its A/A copy, sp = master with gun.span=1 on every robot of panel-removal-sweep.txt.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-pd | hadur117.Hadur 3.27.3pd | bisect/hadur117.Hadur_3.27.3pd.jar
-pg | hadur117.Hadur 3.27.3pg | bisect/hadur117.Hadur_3.27.3pg.jar
+# pc-dodge (BENCH-661) stage-1 arms: c master 3.27.4, aa its A/A copy, sp = master with gun.span=1 on every robot of panel-removal-sweep.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+pd | hadur117.Hadur 3.27.4pd | bisect/hadur117.Hadur_3.27.4pd.jar
+pg | hadur117.Hadur 3.27.4pg | bisect/hadur117.Hadur_3.27.4pg.jar

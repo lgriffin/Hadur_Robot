@@ -1,5 +1,5 @@
 # pc-removal-sweep (BENCH-650): eight settings of our own surf, one per arm, laid on the 129 robots that clearly lose to the removal of the ported code, in two stages on one card. Which arm wins is picked per robot; only stage 2 counts.
-# Arms (plans/pc-removal-sweep-s1.arms): c master 3.27.3 (the build without the removed code), aa its A/A copy, and one arm per knob line, each laid on every robot of the card: vl `mov.view-learn=1.5`, wv `mov.wall-view=150`, wa `mov.wall-stick=110`, wb `mov.wall-stick=210`, sh `mov.shadow-disc=4`, cc `mov.close-cost=3.8`, em `mov.escape-mul=3`, ra `mov.rev-auto=8` (the reversal prior, switched on by its own detector only where the enemy's gun keys on our reversals). Lines are written by tools/sweep_cfg.py and merge key by key over each robot's shipped line.
+# Arms (plans/pc-removal-sweep-s1.arms): c master 3.27.4 (the build without the removed code), aa its A/A copy, and one arm per knob line, each laid on every robot of the card: vl `mov.view-learn=1.5`, wv `mov.wall-view=150`, wa `mov.wall-stick=110`, wb `mov.wall-stick=210`, sh `mov.shadow-disc=4`, cc `mov.close-cost=3.8`, em `mov.escape-mul=3`, ra `mov.rev-auto=8` (the reversal prior, switched on by its own detector only where the enemy's gun keys on our reversals). Lines are written by tools/sweep_cfg.py and merge key by key over each robot's shipped line.
 # Robots (panel-removal-sweep.txt): the 129 robots PC check 8 read as clearly losing (lower 90% end of the shrunk loss above zero and above 1.64 noise floors, power-rebuild loss read); none was banked on 30 Dec; robots with no live score are not in that read.
 # Not run, with the reason: the plan-based path search (level on 18 robots on this build, ledger C8); mov.dist-max (tested on the removal build, ledger C8); mov.flat-at (screened on the removal build); mov.flip-bias 1.4 (collapses, 15.4 against 7.9 enemy hit rate) and 0.7 (+0.9); mov.cruise 0.6 (collapses).
 # Stage 1 (filter, credits nothing): all 129 robots, 10 arms (c, aa and the eight), 3 seeds from 4980000: 129 x 10 x 3 = 3,870 battles. Selection rule, fixed here (tools/sweep_select.py): per robot the best arm (largest mean lead over c on the 3 paired seeds) goes to stage 2 when that mean reaches the bar and the arm leads on at least 2 of the 3 seeds, and all 3 pairs of the arm, c and aa finished. The bar is set by the controls: the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 60 leads are kept. By simulation, a robot with no real effect passes with the best of eight arms 27% of the time at 1.5 standard deviations (49% at 1.0, 12% at 2.0): about 35 of the 129 pick themselves by chance, so most of stage 2 is chance picks, which is what its 24 fresh seeds against two controls sort out. The bar and the ranking of every robot and arm go into the results PR.
@@ -17,7 +17,7 @@
 #   .\queue.ps1 run pc-removal-sweep --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-removal-sweep

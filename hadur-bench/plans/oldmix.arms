@@ -1,5 +1,5 @@
 # Three old robots (NewBGank, GPBotB, MirrorNano), four arms: c master, aa its A/A copy, sp = the shot-dodge planner on for every opponent, sm = the planner weighing several simple aims (local screen build, not committed: the result is not reproducible from the repository).
-c | hadur117.Hadur 3.27.3oc | bisect/hadur117.Hadur_3.27.3oc.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-sp | hadur117.Hadur 3.27.3sp | bisect/hadur117.Hadur_3.27.3sp.jar
-sm | hadur117.Hadur 3.27.3sm | bisect/hadur117.Hadur_3.27.3sm.jar
+c | hadur117.Hadur 3.27.4oc | bisect/hadur117.Hadur_3.27.4oc.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+sp | hadur117.Hadur 3.27.4sp | bisect/hadur117.Hadur_3.27.4sp.jar
+sm | hadur117.Hadur 3.27.4sm | bisect/hadur117.Hadur_3.27.4sm.jar

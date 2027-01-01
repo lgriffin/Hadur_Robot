@@ -33,11 +33,11 @@ class PcCrowdBankPlanTest {
         String queue = Files.readString(Path.of("plans/pc-crowd-bank.queue"));
         String arms = Files.readString(Path.of("plans/pc-crowd-bank.arms"));
         assertEquals(6, rows("plans/pc-crowd-bank.arms").size(), "c, aa and the four banks");
-        assertTrue(arms.contains("\nc | hadur117.Hadur 3.27.3 | ") && arms.contains("\naa | hadur117.Hadur 3.27.3aa | "), "the control and its copy");
+        assertTrue(arms.contains("\nc | hadur117.Hadur 3.27.4 | ") && arms.contains("\naa | hadur117.Hadur 3.27.4aa | "), "the control and its copy");
         for (String a : BANK_ARMS) {
-            assertTrue(arms.contains("\n" + a + " | hadur117.Hadur 3.27.3" + a + " | bisect/hadur117.Hadur_3.27.3" + a + ".jar"), "arm " + a);
+            assertTrue(arms.contains("\n" + a + " | hadur117.Hadur 3.27.4" + a + " | bisect/hadur117.Hadur_3.27.4" + a + ".jar"), "arm " + a);
         }
-        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar", "aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master and its copy: a multi-arm run needs two arms");
+        assertEquals(List.of("c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar", "aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar"), rows("plans/pc-crowd-bank-logs.arms"), "the logs step runs master and its copy: a multi-arm run needs two arms");
 
         // prep: the switch and the bank's marks are on master, our bank is built by its line, the others by a swapped bank.
         assertTrue(queue.contains("grep -q \"MOV_ENGINE\" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java"), "prep needs the switch on master");

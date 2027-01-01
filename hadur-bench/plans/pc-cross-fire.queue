@@ -1,5 +1,5 @@
 # pc-cross-fire (BENCH-621): the crossing shield with shield fire across the shield-listed robots under about 98.5 at PC load, in two stages on one card. The idle-aim arm was dropped after pc-idle-aim failed on the PC (pooled -0.03 over 316 robots, Holden -15.7).
-# Arms (plans/pc-cross-fire.arms): c master 3.27.3, aa its A/A copy, cf = master with `shd.cross=1` and the shield fire (SHIELD-40: attack shots while shielding when no threat is in flight) on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
+# Arms (plans/pc-cross-fire.arms): c master 3.27.4, aa its A/A copy, cf = master with `shd.cross=1` and the shield fire (SHIELD-40: attack shots while shielding when no threat is in flight) on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
 # Robots, stage 1 (panel-cross-fire.txt, 112): the 90 lowest scoring shield-listed robots of the live field (panel-idle-aim.txt, scored by the live board plus what master has banked, 27 Dec table; the 90 run from 70.1 to 97.9, so 23 more under 98.5 are left out to hold the hours), six robots of the 28 Dec cloud screen (Constitution, Pugio, Tardis, C22H30N2O2S, NanoLauLectrikTheCannibal and TimXJ, which the crossing shield alone hurt by 14 on cloud and which stays in so a default is judged where it can lose), and 16 robots at 98.7 to 100 as controls (panel-cross-fire-controls.txt, Archer among them), since a default would touch them. Left out: robots that already carry the crossing shield or a pair line.
 # Robots, straight to stage 2 (panel-cross-fire-direct.txt, 3): Holden, RaikoNano and MirrorPM, the three leads of the cloud screen (cross + shield fire +12.4, +5.3, +4.3 over master on 6 seeds), whatever stage 1 shows.
 # Stage 1 (filter, credits nothing; 6 seeds from 4650000): 112 robots x 3 arms x 6 seeds = 2,016 battles. Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the arm leads master by 2.0 share points or more on the mean of its 6 paired seeds with at least 5 seeds ahead, or leads on all 6 seeds with a mean of 1.0 or more; all 6 pairs must have finished; the 12 largest leads are kept.
@@ -24,7 +24,7 @@
 #   .\queue.ps1 run pc-cross-fire --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-cross-fire

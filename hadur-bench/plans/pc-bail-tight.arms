@@ -1,4 +1,4 @@
-# pc-bail-tight (BENCH-546) arms: c master 3.27.3, aa its A/A copy, ab = shd.aim-bail=2 on two robots (plans/bailtight-ab-lines.txt).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-ab | hadur117.Hadur 3.27.3qab | bisect/hadur117.Hadur_3.27.3qab.jar
+# pc-bail-tight (BENCH-546) arms: c master 3.27.4, aa its A/A copy, ab = shd.aim-bail=2 on two robots (plans/bailtight-ab-lines.txt).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ab | hadur117.Hadur 3.27.4qab | bisect/hadur117.Hadur_3.27.4qab.jar

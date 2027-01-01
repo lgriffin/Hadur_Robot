@@ -1,4 +1,4 @@
 # pc-locks84 (BENCH-444) round 84: c is master, aa its A/A copy; md drops cx.CigaretBH 1.03 from the shield list.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-md | hadur117.Hadur 3.27.3md | bisect/hadur117.Hadur_3.27.3md.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+md | hadur117.Hadur 3.27.4md | bisect/hadur117.Hadur_3.27.4md.jar

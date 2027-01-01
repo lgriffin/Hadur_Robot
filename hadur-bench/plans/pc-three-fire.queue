@@ -1,5 +1,5 @@
 # pc-three-fire (BENCH-624): the crossing shield with shield fire on the three shield robots that score at half turn time what the PC does at the live turn time, read at both speeds.
-# Arms (plans/pc-three-fire.arms): c master 3.27.3, aa its A/A copy, cr = master with shield fire (SHIELD-40, plans/threefire-fire.txt) on CigaretBH and Princess and `shd.cross=1` on Princess (plans/threefire-lines.txt; CigaretBH carries the crossing shield on master already). All three are built from master at run time.
+# Arms (plans/pc-three-fire.arms): c master 3.27.4, aa its A/A copy, cr = master with shield fire (SHIELD-40, plans/threefire-fire.txt) on CigaretBH and Princess and `shd.cross=1` on Princess (plans/threefire-lines.txt; CigaretBH carries the crossing shield on master already). All three are built from master at run time.
 # Legs: live turn time (--cpu-constant live) and half turn time (--cpu-constant 1636206), both on CigaretBH and Princess (pc-cross-fire's Princess read is a 6-seed screen, so this card reads both speeds itself). 24 seeds a robot and speed: 2 x 24 x 3 = 144 battles a leg, 288 in all, about 30 minutes at the PC's rate.
 # Bank rule, fixed here (tools/two_speed_read.py): a robot is banked when cr leads both c and aa at one speed with the 95% low end of each above zero and is not behind either by 1.0 share point or more at the other speed, and has at least 22 finished pairs against both controls at each speed (--min-pairs 22; a robot short of that, or missing a speed, is printed no).
 # Why it should win (ledger C4, C9): on the cloud at the half turn time Princess read +7.7 (low +0.8) v master and +9.4 (low +4.8) v its copy over 12 seeds, CigaretBH and Cigaret level; at the normal turn time pooled +3.7 (low +1.4) over 24 pairs. The cloud reads CigaretBH below the PC, so this card reads it at the PC's own speeds.
@@ -13,7 +13,7 @@
 #   .\queue.ps1 run pc-three-fire --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-three-fire

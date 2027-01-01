@@ -26,7 +26,7 @@ class PcWallGroupPlanTest {
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-wall-group.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-wall-group.arms"));
-        for (String a : List.of("c", "aa", "wg")) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.3" + (a.equals("c") ? "" : a) + ".jar"), "arm " + a);
+        for (String a : List.of("c", "aa", "wg")) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.4" + (a.equals("c") ? "" : a) + ".jar"), "arm " + a);
         assertTrue(queue.contains("set LINE = mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1\n"), "the line is set in one place");
         assertTrue(queue.contains("grep -q \"MOV_SEARCH\"") && queue.contains("sweep_cfg.py panel-wall-group.txt \"${LINE}\" ${W}/cfg-wg.txt && python3 tools/wall_group.py check panel-wall-group.txt ${W}/cfg-wg.txt && CONFIG=${W}/cfg-wg.txt CONFIG_SUFFIX=wg bash ./build-ablation.sh cfglist > ${W}/build-wg.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-wg.log && test -f bisect/hadur117.Hadur_${V}wg.jar"), "prep checks, builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("--set panel-wall-group.txt --seeds 16 --seed-base 5440000 --arms plans/pc-wall-group.arms --out ${W}-scan"), "16 seeds outside the cloud tests");

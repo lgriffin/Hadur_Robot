@@ -1,4 +1,4 @@
-# pc-yield-open (BENCH-645) arms: c master 3.27.3, aa its A/A copy, ln = master with the close-yield list of plans/yopen-yield.txt and the lines of plans/yopen-ln-lines.txt (`shd.yield-near=90,shd.yield-back=160` on every robot of the card).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-ln | hadur117.Hadur 3.27.3kyyo | bisect/hadur117.Hadur_3.27.3kyyo.jar
+# pc-yield-open (BENCH-645) arms: c master 3.27.4, aa its A/A copy, ln = master with the close-yield list of plans/yopen-yield.txt and the lines of plans/yopen-ln-lines.txt (`shd.yield-near=90,shd.yield-back=160` on every robot of the card).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ln | hadur117.Hadur 3.27.4kyyo | bisect/hadur117.Hadur_3.27.4kyyo.jar

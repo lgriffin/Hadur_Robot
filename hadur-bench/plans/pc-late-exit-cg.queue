@@ -1,5 +1,5 @@
 # pc-late-exit-cg (BENCH-630): SHIELD-55 late exit (shd.late-exit=5,shd.late-by=14) laid over Cigaret 1.31's banked lines, three arms, 24 seeds a leg.
-# Arms (plans/pc-late-exit-cg.arms): c master 3.27.3, aa its A/A copy, le = the line of plans/lateexitcg-le-lines.txt (`shd.late-exit=5,shd.late-by=14`, laid over master's own lines on Cigaret 1.31).
+# Arms (plans/pc-late-exit-cg.arms): c master 3.27.4, aa its A/A copy, le = the line of plans/lateexitcg-le-lines.txt (`shd.late-exit=5,shd.late-by=14`, laid over master's own lines on Cigaret 1.31).
 # Panel: panel-late-exit-cg.txt (1 robot), 35 rounds, no truth logs, two legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4552000) and the live constant (from 4553000): 2 x 1 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 45 minutes.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C9 and C4): at half the live turn time Cigaret 1.31 skips 630 to 840 of its own turns a battle, its shots come late and the shield misses them: this machine read master at 73.2 there against 95.9 at the live turn time (pc-shield-live), and the live board has it at 78.3. The late exit counts the late shots and leaves the shield for the battle; it is banked on CigaretBH (pc-late-exit-bh) and was read on Cigaret 1.31 only at the normal constant, where it seldom fires. Cloud, one battle at a time, 28 Dec: half turn time, 6 seeds from 4535601, 77.4 v master 58.7, +18.7 (low end +15.9); then 12 fresh seeds from 4536201: 78.3 v master 59.2 and its A/A copy 57.7, +19.2 (low +16.3) / +20.7 (low +18.3), with the opponent skipping 30 of its turns per 1,000 against 23 under master, which is why the gain counts only once this machine reads it; normal constant, 6 seeds from 4535901, 96.8 v master 95.7 and its A/A copy 95.0, +1.1 (low -0.2) / +1.9 (low +0.5).
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-late-exit-cg --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-late-exit-cg
