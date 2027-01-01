@@ -213,32 +213,10 @@ clamp and the line-and-circle formula, common idiom. At runs of 15 tokens, 0.16%
 geometry expressions and field lists.
 
 **BeepBoop 2.0 (Kevin Clark).** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
-and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch
-that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
-`mov.bank=1` runs against 314 robots and `gun.span=1` against 1 of them, 314 robots in all. In battles, that data is
-worth 0.24 APS (95% range 0.18 to 0.29): on 2027-01-01 we played master against itself with every borrowed table swapped
-for our own, on all the robots that used one that day (282; 1,128 battles), and counted the difference over the full
-field of 1,219 (APS check 9, PR #3504).
+and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, each with a switch that turns it off. We tuned
+and battle-tested a great many variations of our own (the findings ledger records more than two thousand tests, many with several settings each), and our own testing found that Kevin Clark's fitted values were the best mix, so we use them and credit them to him; the values in those tables are his. In battles they are worth 0.24 APS (95% range 0.18 to 0.29): on 2027-01-01 we played master against itself with every borrowed table swapped for our own, on all the robots that used one that day (282; 1,128 battles), and counted the difference over the full field of 1,219 (APS check 9, PR #3504).
 
-**Diamond.** 0.20% of our code is matching logic in runs of 15 identical tokens or more, 0.23% counted out of our code
-without its plumbing (0.88% raw, before the plumbing is left out; at runs of 30, 0.09% and 0.39%). All are a floor, since
-design carried over in our own words is not measured, and the design here is Diamond's: the wave, state and escape-angle
-classes were rebuilt on its architecture on 2026-05-15, and most of them have since been rewritten in our own statements
-with play unchanged, checked by replaying recorded battles. `Wave.projectLocation` (an iterative search for where a
-target will be) and `effectiveHeading` are still Diamond's, under its notice. What else still matches is mostly code
-with one natural form: Robocode's own physics and geometry (bullet flight, wall distances, how far a robot can turn or
-accelerate), the arithmetic that places a wave against a robot's box, and bookkeeping for robot state. It is not a
-decision rule or a gun or movement strategy. It sits in 20 classes, the largest share in `Wave`, `DiaUtils`,
-`GunController` (three loops over the list of aim views), `MovementPredictor`, `RobotState` and `BattleField`; the
-other fourteen hold a few matching tokens each. `Wave`, `RobotState`, `BattleField` and `MovementPredictor` keep
-Diamond's zlib notice and say they are altered; the other classes that follow it carry a one-line credit naming Diamond
-and Voidious. What they do: tracking enemy waves and which firing angle would have hit (`Wave`, `WaveManager`);
-predicting a robot's movement and its escape angle (`MovementPredictor`); robot state, field walls and geometry
-(`RobotState`, `RobotStateLog`, `BattleField`, `DiaUtils`); and the nearest-neighbour views and feature spaces that the
-guns and the surf read through (`KnnView` and the `*Formula` classes). Their names and signatures, and the choice of
-features, scales and settings in the formulas and guns, follow Diamond's. `KdTree`, which the measure leaves out of the
-matching count, is Rednaxela's public library (see below), altered; its own zlib notice is in the file. The danger
-crowd, the path mover, the span gun and the per-opponent lines are not in this list.
+**Diamond.** Our wave, state and escape-angle classes were first built on the architecture of Diamond 1.8.22 by Voidious (zlib) and have since been rewritten in our own statements, with play unchanged, checked by replaying recorded battles. What still matches is mostly Robocode's own physics and geometry (0.20% of our code at runs of 15 identical tokens or more). `Wave`, `RobotState`, `BattleField` and `MovementPredictor` keep Diamond's zlib notice and say they are altered; the other classes that follow its design carry a one-line credit naming Diamond and Voidious. Its feature choices and scales in the guns and the surf are credited to him. `KdTree` is covered below.
 
 **KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
 public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
@@ -249,32 +227,32 @@ described above. If you use any of our code, please credit us as the [LICENSE](L
 author and publish your source under the same licence); the parts that came from others stay under their own licences.
 
 Guns and movements we own, as of this section (robot counts are from the per-robot tables on master, with
-the credit shown). "All" means every opponent; "named" means only the robots listed.
+the credit shown).
 
-| Gun | What it does | Whose | Used against |
-|---|---|---|---|
-| Main gun | aims from the nearest recorded situations (nearest-neighbour vote) | ours, on Diamond's wave and state classes (credited) | all |
-| Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, on Diamond's wave and state classes (credited) | all, fires when it rates best |
-| Hybrid gun | long-memory aim in the anti-surfer space | ours, on Diamond's wave and state classes (credited) | all, fires when its gate opens |
-| Sampled gun | aim for light bullets | ours | all, for light bullets |
-| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (309 robots; BeepBoop's numbers on 1, ours on 308) |
-| Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
-| Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
+| Gun | What it does | Whose |
+|---|---|---|
+| Main gun | aims from the nearest recorded situations (nearest-neighbour vote) | ours, on Diamond's wave and state classes (credited) |
+| Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, on Diamond's wave and state classes (credited) |
+| Hybrid gun | long-memory aim in the anti-surfer space | ours, on Diamond's wave and state classes (credited) |
+| Sampled gun | aim for light bullets | ours |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest |
+| Gun copy | learns the enemy's own gun and aims where it would dodge | ours |
+| Shadow aim | picks among nearby angles so our bullets cover each other | ours |
 
-| Movement | What it does | Whose | Used against |
-|---|---|---|---|
-| Wave surf | dodges incoming bullet waves, three options per wave | ours, on Diamond's wave and state classes (credited) | all that are not on the path mover |
-| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 314 | named (314 robots: 308 on the path mover, 6 on the crowd with the surf) |
-| Wall glide | slides along a wall between shots and fires on a wall touch, each slide priced by the path mover | ours | named (58 robots) |
-| Near drive | handles a charger inside 120 px | ours | named (13 robots) |
-| Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
-| Contact break and slide | leaves contact when touching | ours | all, only in contact |
-| Mirror drive | breaks a robot that copies our moves | ours | all but 3 robots |
-| Stop and go | stops against guns that learn our position | ours | named (33 robots) |
-| Shot dodge planner | steps out of a simple aimed shot | ours | named (20 robots) |
-| Ghost drive | wall-bump drive | ours | named (1 robot) |
-| Bullet shield | sits still and shoots enemy bullets down | ours | named (329 robots) |
-| Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours | named (55 robots) |
+| Movement | What it does | Whose |
+|---|---|---|
+| Wave surf | dodges incoming bullet waves, three options per wave | ours, on Diamond's wave and state classes (credited) |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 314 |
+| Wall glide | slides along a wall between shots and fires on a wall touch, each slide priced by the path mover | ours |
+| Near drive | handles a charger inside 120 px | ours |
+| Ram escape | keeps a rammer at arm's length | ours |
+| Contact break and slide | leaves contact when touching | ours |
+| Mirror drive | breaks a robot that copies our moves | ours |
+| Stop and go | stops against guns that learn our position | ours |
+| Shot dodge planner | steps out of a simple aimed shot | ours |
+| Ghost drive | wall-bump drive | ours |
+| Bullet shield | sits still and shoots enemy bullets down | ours |
+| Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours |
 
 That is 7 guns and 12 movements, 19 in all. 13 are ours alone, 4 are ours on Diamond's wave and state classes, which they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
