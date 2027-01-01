@@ -206,6 +206,8 @@ public enum Knob {
     MOV_PATH("mov.path", 0, 31, true),
     /** CROWD-32: the path mover's search parts as a sum of {@code PathMover.SEARCH_*}: 1 the orbit shape's wall rule looks a step on, ORBIT-4 (off when not set). */
     MOV_SEARCH("mov.search", 0, 1, true),
+    /** GLIDE-1 at 1, with {@code mov.engine=2}: between shots the body slides along a wall and every slide ends on the wall as the gun cools (off when 0 or not set). */
+    MOV_GLIDE("mov.glide", 0, 1, true),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),

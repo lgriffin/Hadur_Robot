@@ -218,7 +218,7 @@ public final class PathMover {
     private int headWaves;
     private final Point2D.Double endAt = new Point2D.Double();
 
-    private Track track() {
+    Track track() {
         if (taken == tracks.size()) tracks.add(new Track());
         return tracks.get(taken++).clear();
     }
@@ -396,6 +396,57 @@ public final class PathMover {
         lean = 1.0;
     }
 
+    private List<Wave> glideWaves = List.of();
+
+    /**
+     * GLIDE-1: takes the waves in the air, and what of each has crossed us, once a tick.
+     *
+     * @return a number that stays the same while the same waves are in the air, 0 with none
+     */
+    int glideWaves(RobotState me, MoveController moveCtrl) {
+        ctrl = moveCtrl;
+        now = me;
+        glideWaves = moveCtrl.wavesInAir(me);
+        glideWaves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
+        noteCrossed(glideWaves);
+        int sum = 0;
+        for (Wave w : glideWaves) sum += System.identityHashCode(w);
+        return sum;
+    }
+
+    /** GLIDE-1: readies the coming calls of {@link #glidePrice} for {@code n} first slides, after this tick's {@link #glideWaves}. */
+    void glideStart(RobotState enemy, int n) {
+        readyHeads(n, glideWaves.size());
+        foresee(enemy);
+        factorSpeed = 20.0 - 3.0 * ctrl.guessBulletPower();
+        taken = 0;
+    }
+
+    /** GLIDE-1: the states of a path that each wave's front is on the body at. */
+    Track[] glideUnder(Track path) {
+        return underEach(path, glideWaves);
+    }
+
+    /**
+     * GLIDE-1: the danger of a slide and the one after it, times the factor for where the second ends.
+     *
+     * @param node the first slide's number, from 0
+     * @param head its states under each wave
+     * @param tail the second slide's states, or null for the first slide alone, with no factor
+     * @param best the least price so far: a dearer pair may come back at any price over it
+     */
+    double glidePrice(int node, Track[] head, Track tail, double best) {
+        if (tail == null) return FLOOR + waveSum(node, head, null, glideWaves, Double.POSITIVE_INFINITY, false);
+        endAt.setLocation(tail.x[tail.n - 1], tail.y[tail.n - 1]);
+        double factor = PlanFactor.factor(now.location, endAt, enemyPath.get(0), factorSpeed, field);
+        return (FLOOR + waveSum(node, head, tail, glideWaves, best / factor - FLOOR, false)) * factor;
+    }
+
+    /** GLIDE-1: the path the glide drives, for the gun. */
+    void glideDone(Track path) {
+        ctrl.publishPlan(plan(path, glideWaves));
+    }
+
     /** Where the enemy will be on the coming ticks if it brakes on its heading. */
     private void foresee(RobotState enemy) {
         enemyPath.clear();
@@ -556,12 +607,7 @@ public final class PathMover {
         int[] side = new int[n];
         Wave[] next = new Wave[n];
         Integer[] order = new Integer[n];
-        headWaves = waves.size();
-        if (headBank.length < n * headWaves) {
-            headBank = java.util.Arrays.copyOf(headBank, n * headWaves);
-            headDone = new boolean[headBank.length];
-        }
-        java.util.Arrays.fill(headDone, 0, n * headWaves, false);
+        readyHeads(n, waves.size());
         for (int i = 0; i < n; i++) {
             Leg leg = firsts.get(i);
             Track path = track();
@@ -877,6 +923,16 @@ public final class PathMover {
         for (int i = 0; i < path.n; i++) {
             if (w.checkWavePosition(path.x[i], path.y[i], path.time[i], false, null).isBreaking()) under.add(path, i);
         }
+    }
+
+    /** TIME-26: room for what {@code n} first legs sweep under each of the waves, none worked out yet. */
+    private void readyHeads(int n, int waves) {
+        headWaves = waves;
+        if (headBank.length < n * headWaves) {
+            headBank = java.util.Arrays.copyOf(headBank, n * headWaves);
+            headDone = new boolean[headBank.length];
+        }
+        java.util.Arrays.fill(headDone, 0, n * headWaves, false);
     }
 
     /** The angles the states of a first leg's {@code head} sweep under {@code w}, worked out the first time they are asked for. */
