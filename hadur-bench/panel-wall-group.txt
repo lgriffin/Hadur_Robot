@@ -13,7 +13,6 @@ blir.nano.Bruce R1.0.0 | wall-group | blir.nano.Bruce_R1.0.0.jar
 bts.wiki.RipCurl 0.9b | wall-group | bts.wiki.RipCurl_0.9b.jar
 bumblebee.Bumblebee 1.0 | wall-group | bumblebee.Bumblebee_1.0.jar
 bvh.fry.Freya 0.82 | wall-group | bvh.fry.Freya_0.82.jar
-catcat20.Rabbit 0.001 | wall-group | catcat20.Rabbit_0.001.jar
 cb.mega.RandomBot 1.0 | wall-group | cb.mega.RandomBot_1.0.jar
 cf.OldMan.OldManXP 0.1 | wall-group | cf.OldMan.OldManXP_0.1.jar
 davidalves.net.Duelist 0.1.6src | wall-group | davidalves.net.Duelist_0.1.6src.jar
@@ -39,7 +38,6 @@ kvk.HebusLeTroll 0.41 | wall-group | kvk.HebusLeTroll_0.41.jar
 labg.Cataclysm 2.05 | wall-group | labg.Cataclysm_2.05.jar
 leb.ShootAnArrow 0.1 | wall-group | leb.ShootAnArrow_0.1.jar
 lrem.Spectre 0.4.4 | wall-group | lrem.Spectre_0.4.4.jar
-nat.Samekh 0.4 | wall-group | nat.Samekh_0.4.jar
 ne.Chimera 1.2 | wall-group | ne.Chimera_1.2.jar
 non.mega.NaN 0.1 | wall-group | non.mega.NaN_0.1.jar
 non.mega.NoName 0.0 | wall-group | non.mega.NoName_0.0.jar
@@ -53,18 +51,15 @@ rfj.Sunburn 1.1 | wall-group | rfj.Sunburn_1.1.jar
 robar.nano.Breeze 0.3 | wall-group | robar.nano.Breeze_0.3.jar
 sadoner.killer 0.2 | wall-group | sadoner.killer_0.2.jar
 satan.R0 0.2 | wall-group | satan.R0_0.2.jar
-seed.Anastasia 1.0 | wall-group | seed.Anastasia_1.0.jar
 sheldor.micro.PointInLineRRAL 1.0 | wall-group | sheldor.micro.PointInLineRRAL_1.0.jar
 stelo.Lifestealer 1.0 | wall-group | stelo.Lifestealer_1.0.jar
 stelo.Mirror 1.1 | wall-group | stelo.Mirror_1.1.jar
 stelo.MirrorNano 1.4 | wall-group | stelo.MirrorNano_1.4.jar
 stf.PanzerGeneral 0.1 | wall-group | stf.PanzerGeneral_0.1.jar
-synnalagma.NeuralPremier 0.51 | wall-group | synnalagma.NeuralPremier_0.51.jar
 taqho.taqbot 1.0 | wall-group | taqho.taqbot_1.0.jar
 tjk.AFlatNatural 1.0 | wall-group | tjk.AFlatNatural_1.0.jar
 tobe.Fusion 1.0 | wall-group | tobe.Fusion_1.0.jar
 tornyil.bottomup.BottomUp 1.05 | wall-group | tornyil.bottomup.BottomUp_1.05.jar
 vft.Hrist 1.0 | wall-group | vft.Hrist_1.0.jar
 vft.Valkyrie 1.0 | wall-group | vft.Valkyrie_1.0.jar
-xander.cat.Mikey 1.2 | wall-group | xander.cat.Mikey_1.2.jar
 yk.JahRoslav 1.1 | wall-group | yk.JahRoslav_1.1.jar

@@ -165,9 +165,10 @@ public final class EnergyRace {
         if (sweepsDone < WARMUP_SWEEPS) return Double.NaN;
         double best = Double.NEGATIVE_INFINITY;
         double pick = Double.NaN;
-        for (double p : POWERS) {
+        for (int k = 0; k < POWERS.length; k++) {
+            double p = POWERS[k];
             if (!(ourEnergy > p)) break;
-            double q = qValue(m, ourEnergy, theirEnergy, p, shotChance, shotPower);
+            double q = qValue(m, ourEnergy, theirEnergy, k, shotChance, shotPower);
             if (q > best + 1e-9) {
                 best = q;
                 pick = p;
@@ -225,17 +226,39 @@ public final class EnergyRace {
     /** What the race is built from: both hit rates at the powers fired, and their power. */
     private static final class Model {
         final double ourRate, ourMeanPower, theirRate, theirPower;
+        /** TIME-26: our hit chance at each of {@link #POWERS}, worked out once for the model. */
+        final double[] hit = new double[POWERS.length];
+        /** TIME-26: for each grid energy of theirs, the power they fire at it, the rate it gives and the damage it does (the same as asking each time). */
+        final double[] theirQ = new double[N];
+        final double[] theirRt = new double[N];
+        final double[] theirDamage = new double[N];
 
         Model(double ourRate, double ourMeanPower, double theirRate, double theirPower) {
             this.ourRate = ourRate;
             this.ourMeanPower = ourMeanPower;
             this.theirRate = theirRate;
             this.theirPower = theirPower;
+            double mean = escape(ourMeanPower);
+            for (int k = 0; k < POWERS.length; k++) hit[k] = clampRate(ourRate * mean / ESCAPE[k]);
+            for (int j = 0; j < N; j++) {
+                double q = theirPowerAt(this, GRID[j]);
+                theirQ[j] = q;
+                theirRt[j] = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
+                theirDamage[j] = Double.isNaN(q) ? Double.NaN : Rules.getBulletDamage(q);
+            }
         }
+    }
 
-        /** Our hit chance at a power. */
-        double ourHit(double p) {
-            return clampRate(ourRate * escape(ourMeanPower) / escape(p));
+    /** TIME-26: {@link #escape} at each of {@link #POWERS}; the damage and the shots' rate at each too. */
+    private static final double[] ESCAPE = new double[POWERS.length];
+    private static final double[] DAMAGE = new double[POWERS.length];
+    private static final double[] RATE = new double[POWERS.length];
+
+    static {
+        for (int k = 0; k < POWERS.length; k++) {
+            ESCAPE[k] = escape(POWERS[k]);
+            DAMAGE[k] = Rules.getBulletDamage(POWERS[k]);
+            RATE[k] = 1.0 / coolTicks(POWERS[k]);
         }
     }
 
@@ -280,16 +303,16 @@ public final class EnergyRace {
         double et = GRID[j];
         if (et <= 0) return eu > 0 ? swing : 0.0;
         if (eu <= 0) return -swing;
-        double q = theirPowerAt(m, et);
+        double q = m.theirQ[j];
         boolean ourFire = eu > POWERS[0];
         if (!ourFire && Double.isNaN(q)) return 0.0;
         double best = Double.NEGATIVE_INFINITY;
         if (!ourFire) {
-            return actionValue(m, i, j, Double.NaN, q);
+            return actionValue(m, i, j, -1, q);
         }
-        for (double p : POWERS) {
-            if (!(eu > p)) break;
-            best = Math.max(best, actionValue(m, i, j, p, q));
+        for (int k = 0; k < POWERS.length; k++) {
+            if (!(eu > POWERS[k])) break;
+            best = Math.max(best, actionValue(m, i, j, k, q));
         }
         return best;
     }
@@ -298,21 +321,22 @@ public final class EnergyRace {
      * The value at grid state (i, j) when we keep firing p (NaN: we cannot fire) and they fire q
      * (NaN: they cannot), with the share of successors that lands back on (i, j) solved exactly.
      */
-    private double actionValue(Model m, int i, int j, double p, double q) {
+    private double actionValue(Model m, int i, int j, int k, double q) {
         double eu = GRID[i];
         double et = GRID[j];
-        double ru = Double.isNaN(p) ? 0 : 1.0 / coolTicks(p);
-        double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
+        double ru = k < 0 ? 0 : RATE[k];
+        double rt = m.theirRt[j];
         double total = ru + rt;
         if (total <= 0) return 0.0;
         double self = 0;
         double rest = 0;
         if (ru > 0) {
             double w = ru / total;
-            double h = m.ourHit(p);
-            double dmg = Math.min(Rules.getBulletDamage(p), et);
+            double p = POWERS[k];
+            double h = m.hit[k];
+            double dmg = Math.min(DAMAGE[k], et);
             // A hit: damage dealt, power back three times over.
-            part(eu + 2 * p, et - Rules.getBulletDamage(p), i, j);
+            part(eu + 2 * p, et - DAMAGE[k], i, j);
             rest += w * h * (dmg + partRest);
             self += w * h * partSelf;
             part(eu - p, et, i, j);
@@ -322,8 +346,9 @@ public final class EnergyRace {
         if (rt > 0) {
             double w = rt / total;
             double g = m.theirRate;
-            double dmg = Math.min(Rules.getBulletDamage(q), eu);
-            part(eu - Rules.getBulletDamage(q), et + 2 * q, i, j);
+            double damage = m.theirDamage[j];
+            double dmg = Math.min(damage, eu);
+            part(eu - damage, et + 2 * q, i, j);
             rest += w * g * (-dmg + partRest);
             self += w * g * partSelf;
             part(eu, et - q, i, j);
@@ -370,13 +395,14 @@ public final class EnergyRace {
     }
 
     /** The one-step value of firing p from exact energies, for the pick. */
-    private double qValue(Model m, double eu, double et, double p, double shotChance, double shotPower) {
+    private double qValue(Model m, double eu, double et, int k, double shotChance, double shotPower) {
+        double p = POWERS[k];
         double q = theirPowerAt(m, et);
         double ru = 1.0 / coolTicks(p);
         double rt = Double.isNaN(q) ? 0 : 1.0 / coolTicks(q);
         double total = ru + rt;
         double h = Double.isNaN(shotChance) || !(shotPower > 0) || p < CHANCE_MIN_POWER
-            ? m.ourHit(p) : clampRate(shotChance * escape(shotPower) / escape(p));
+            ? m.hit[k] : clampRate(shotChance * escape(shotPower) / ESCAPE[k]);
         double v = ru / total * (h * (Math.min(Rules.getBulletDamage(p), et)
                 + interp(eu + 2 * p, et - Rules.getBulletDamage(p)))
             + (1 - h) * interp(eu - p, et));

@@ -2,7 +2,6 @@ shd.fire-late=2 davidalves.Phoenix 1.02
 shd.fire-late=2 kc.serpent.Hydra 0.21
 shd.fire-late=2 davidalves.Firebird 0.25
 shd.fire-late=2 jk.mini.CunobelinDC 1.2
-shd.fire-late=2 florent.test.Toad 0.14t
 shd.fire-late=2 cjm.chalk.Chalk 2.6.Be
 shd.fire-late=2 wcsv.PowerHouse.PowerHouse 1.7e3
 shd.fire-late=2 pez.rumble.Ali 0.4.9

@@ -1,0 +1,54 @@
+# 1v1, APS check 10 (BENCH-675): master with everything on now, against the robot live on LiteRumble (the v3.27.3 release asset), over today's live field. Check 9's shape
+# (BENCH-667) without its own-tables step, which check 9 answered. Started by the PC card runner from plans/pc-run-list.txt (plain "queue.ps1 run"); by hand:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-aps-check10 --fresh
+# One bench queue, RoboRumble workers at 0, unpinned, 16 workers, truth log off. Every step resumes; no step needs a decision. 1,219 robots x 3 arms x 2 fresh seeds from 3940000 =
+# 7,314 battles plus 124 live-match battles. Check 9 played the same 7,314 plus its live-match step from 17:33 to about 01:50 UTC (about 880 an hour), so this takes about 8.5 to 9
+# hours with the master build and the jar fetch.
+#
+# Why it should win (the PC card rule): it measures, it ships nothing. c is the release asset downloaded from GitHub and checked by its sha256 (1a36c08e53d29433...): the 3.27.3 jars in the
+# bench and removal folders are the removal build, not the release. aa is that jar renamed 3.27.3aa (the A/A pair), and m is master as the next release would ship it, renamed 3.27.3m.
+# m is built from master when the card starts; tools/aps10_jars.sh prints the commit and keeps it in bisect/aps10/m-commit.txt, and the read prints it again. Master must carry the
+# wall-glide banks (PRs 3515, 3518) and the older-surf bank before the card starts: this card goes on master only after those.
+# The field is census-live-1jan.txt: every robot on the LiteRumble rankings at 07:55 UTC on 1 Jan, the same names as check 9's 31 Dec field except e32.Omni 0.08 for 0.07,
+# every jar fetched in the prep before any battle.
+# This card is a measurement and carries no bar. The read prints m - c and aa - c over the robots with 95% intervals and the A/A band (multiarm.py), per-robot differences, and
+# tools/aps_split.py: expected APS and PWIN for each arm, the robots under 50, m - c against check 9's -0.335, and the split between robots whose settings changed since v3.27.3
+# (own or group line now / lost their line) and everyone else.
+# Stop rules (docs/bench/watch.md), as check 9: the census step halts on 30 failed battles, an arm scoring nothing in 8, no battle in 30 minutes, an A/A outside its z 3 band after 20%,
+# and on skipped turns only when the machine is sick: 200+ a battle over the last 400 of c, aa and m, or 80+ that is also twice the first 400's (a build-up).
+# Every battle fought is kept and a rerun resumes. ALERT opens an issue for the owner on any stop.
+
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-check10
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && bash tools/aps10_jars.sh && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set census-live-1jan.txt && test -f opponents/fnh.mega.DumDum_2.0.jar && test -f opponents/e32.Omni_0.08.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 23970 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-check10-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-check10-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+census | ./bench-top20.sh ${C} ${P} --set census-live-1jan.txt --seeds 2 --seed-base 3940000 --arms plans/pc-aps-check10.arms --out ${W} --label pc-aps-check10 --shuffle-jobs
+  after: livematch
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: skips 200 over 400 arms c aa m
+  stop: skips 80 over 400 rise 2 arms c aa m
+  stop: stall 30m
+  stop: aa after 20%
+
+read | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check10.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check10-per-robot.md --out-tsv ${OUT}/pc-aps-check10-per-robot.tsv && python3 tools/aps_split.py ${W}/arms.tsv --ref v3.27.3 --prior -0.335 --prior-label "check 9 (31 Dec, master 92fe230bfaa)" --field 1219 --commit bisect/aps10/m-commit.txt --title "pc-aps-check10: expected APS, PWIN and the changed-robot split" --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check10-split.md --out-changed ${OUT}/pc-aps-check10-changed.tsv
+  after: census
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-check10-results "1v1 APS check 10: master against the live v3.27.3 release over today's live field" ${OUT}/*_pc-aps-check10*.md ${OUT}/pc-aps-check10-livematch.md ${OUT}/pc-aps-check10-per-robot.tsv ${OUT}/pc-aps-check10-changed.tsv
+  after: read

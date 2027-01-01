@@ -134,7 +134,7 @@ def fmt(m, h):
     return f"{m:+.3f} ± {h:.3f}" if not math.isnan(h) else f"{m:+.3f}"
 
 
-def report(shares, arms, changed, prior, field):
+def report(shares, arms, changed, prior, field, prior_label=None):
     opponents = sorted({o for o, _ in shares})
     level = common_levels(shares, arms)
     both = [o for o in opponents if all(o in level[a] for a in arms)]
@@ -169,8 +169,11 @@ def report(shares, arms, changed, prior, field):
                   "that mean times its robots over all robots."]
     if prior is not None and "m" in arms:
         m, h = mean_ci([level["m"][o] - level["c"][o] for o in both])
-        lines += ["", f"Against check 8: m - c now {fmt(m, h)}; check 8 read {prior:+.2f} (master with the reference "
-                      f"package removed, against v3.27.3 built twice from its tag and pooled). Change: {m - prior:+.3f}."]
+        if prior_label:
+            lines += ["", f"Against {prior_label}: m - c now {fmt(m, h)}; {prior_label} read {prior:+.2f}. Change: {m - prior:+.3f}."]
+        else:
+            lines += ["", f"Against check 8: m - c now {fmt(m, h)}; check 8 read {prior:+.2f} (master with the reference "
+                          f"package removed, against v3.27.3 built twice from its tag and pooled). Change: {m - prior:+.3f}."]
     lines += ["", "## Robots under 50 in any arm (mean share)", "",
               "| Robot | " + " | ".join(arms) + " | Changed |", "|---|" + "---:|" * len(arms) + "---|"]
     low = [o for o in both if any(level[a][o] < 50 for a in arms)]
@@ -250,6 +253,7 @@ def main():
     ap.add_argument("--ref", default="v3.27.3")
     ap.add_argument("--root", default="..")
     ap.add_argument("--prior", type=float)
+    ap.add_argument("--prior-label", help="what --prior was read on (default: check 8's wording)")
     ap.add_argument("--field", type=int)
     ap.add_argument("--commit", help="a file holding the commit m was built from")
     ap.add_argument("--title", default="APS check: expected APS, PWIN and the changed-robot split")
@@ -266,7 +270,7 @@ def main():
     lines += [f"Changed set: robots whose resolved settings differ between {a.ref} and {head[:12]} ({len(changed)} robot names "
               f"in the source).", ""]
     main_shares = read_shares(a.arms_tsv)
-    lines += report(main_shares, a.arms, changed, a.prior, a.field)
+    lines += report(main_shares, a.arms, changed, a.prior, a.field, a.prior_label)
     if a.own:
         field = a.field or len({o for o, _ in main_shares})
         panel = None

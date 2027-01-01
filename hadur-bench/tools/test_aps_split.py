@@ -85,6 +85,15 @@ class ApsSplitTest(unittest.TestCase):
         level = aps_split.common_levels(shares, ["c", "m"])
         self.assertEqual((level["c"]["r"], level["m"]["r"]), (50.0, 52.0))
 
+    def test_prior_label_names_the_check_it_was_read_on(self):
+        shares = {(r, a): {"1": v, "2": v} for r in ("r1", "r2") for a, v in (("c", 80.0), ("aa", 80.0), ("m", 79.0))}
+        text = "\n".join(aps_split.report(shares, ["c", "aa", "m"], {}, -0.335, 2, "check 9"))
+        self.assertIn("Against check 9: m - c now", text)
+        self.assertIn("check 9 read -0.34", text)
+        self.assertNotIn("check 8", text)
+        old = "\n".join(aps_split.report(shares, ["c", "aa", "m"], {}, -0.86, 2))
+        self.assertIn("Against check 8:", old)
+
 
 if __name__ == "__main__":
     unittest.main()

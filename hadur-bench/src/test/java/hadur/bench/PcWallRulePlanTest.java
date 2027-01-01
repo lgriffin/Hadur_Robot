@@ -21,7 +21,7 @@ class PcWallRulePlanTest {
 
     @Test
     @Tag("BENCH-669")
-    @DisplayName("pc-wall-rule: 101 robots under 90 and 30 ordinary ones, lines made from master, a pooled first stage and a fresh second stage")
+    @DisplayName("pc-wall-rule: 73 robots under 90 and 30 ordinary ones, lines made from master, a pooled first stage and a fresh second stage")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-wall-rule.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-wall-rule.arms"));
@@ -38,8 +38,8 @@ class PcWallRulePlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-wall-rule-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
         List<String> panel = Files.readAllLines(Path.of("panel-wall-rule.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).collect(Collectors.toList());
-        assertEquals(96, role(panel, "strong"));
-        assertEquals(5, role(panel, "picked"));
+        assertEquals(72, role(panel, "strong"));
+        assertEquals(1, role(panel, "picked"));
         assertEquals(30, role(panel, "ordinary"));
         assertEquals(panel.size(), panel.stream().distinct().count(), "a robot once");
         assertTrue(queue.contains("watch: field=" + (role(panel, "strong") + role(panel, "picked")) + "\n") && queue.contains("watch: field=" + role(panel, "ordinary") + "\n"), "each step watches its own part of the panel");
