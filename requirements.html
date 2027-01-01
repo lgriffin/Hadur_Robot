@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1034 of 1034 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1035 of 1035 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3577,6 +3577,11 @@ traceability check reads. 1034 of 1034 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-678</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcGlideWallPlanTest`</span></div>
 <p>The bench shall carry the <code>pc-glide-wall</code> card ([<code>hadur-bench/plans/pc-glide-wall.queue</code>](../../hadur-bench/plans/pc-glide-wall.queue)): the wall glide with a choice of wall (<code>mov.glide-wall=80</code>, <a class="req" href="requirements.html#GLIDE-3">GLIDE-3</a>) on the 37 glide robots of <code>panel-glide-wall.txt</code> that gained on the cloud, one line a robot in <code>plans/glide-wall-lines.txt</code>, read on the PC on 24 seeds against master and its A/A copy, with the live-match check first and a skip stop on the line arm. A line is banked when both 95% low ends are above zero, its skips are under 60 a battle and the host check does not reject it. It is listed on the PC run list before <code>pc-wall-rule</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGlideWallPlanTest.java">PcGlideWallPlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-679">
+<div class="req-head"><span class="rid">BENCH-679</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcLossesJan2PlanTest`</span></div>
+<p>The bench shall carry the <code>pc-losses-jan2</code> card ([<code>hadur-bench/plans/pc-losses-jan2.queue</code>](../../hadur-bench/plans/pc-losses-jan2.queue)): master against the live 3.27.3 release and its A/A copy on 24 seeds of the robots that fell since that release, reporting as a loss a robot whose 95% high end is below zero against both, and banking nothing.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLossesJan2PlanTest.java">PcLossesJan2PlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-BLOCK">BLOCK</h2>
 <article class="req-card" id="BLOCK-1">
