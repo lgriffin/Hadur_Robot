@@ -84,7 +84,7 @@ def phase(lines):
 
 
 def by_phase(f, phases):
-    f.write("\n## Skips a battle by when they fell\n\n| arm | %s | median battle |\n|---|%s---:|\n" % (" | ".join(PHASES), "---:|" * len(PHASES)))
+    f.write("\n## Skips a battle by when they fell\n\nA run of skips counts whole where it starts.\n\n| arm | %s | median battle |\n|---|%s---:|\n" % (" | ".join(PHASES), "---:|" * len(PHASES)))
     for arm in sorted(phases):
         rows = phases[arm]
         total = sorted(map(sum, rows))
