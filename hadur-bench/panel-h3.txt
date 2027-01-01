@@ -1,0 +1,3 @@
+ary.nano.ColorNanoP 1.1 | wall-group | ary.nano.ColorNanoP_1.1.jar
+bts.wiki.RipCurl 0.9b | wall-group | bts.wiki.RipCurl_0.9b.jar
+doka.Shinigami 2.2 | wall-group | doka.Shinigami_2.2.jar
