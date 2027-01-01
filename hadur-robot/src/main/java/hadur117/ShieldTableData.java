@@ -2475,6 +2475,19 @@ final class ShieldTableData {
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 florent.test.Toad 0.14t", // +5.38
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 catcat20.Rabbit 0.001", // +4.09
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 deo.FlowerBot 1.0", // +2.03
+            // pc-older-surf (BENCH-670, results PR #3517): the path mover with the wall rule (mov.search=1) on twelve robots that still played the older surf, banked as a group: the mean lead over all twelve has its 95% low end above zero v master (+3.45, +2.30) and v its A/A copy (+3.06, +1.62), and every robot leads both. 24 fresh PC seeds; each line as the card played it over the robot's earlier lines.
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 ags.rougedc.RougeDC willow", // +7.48
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 oog.mega.saguaro.Saguaro 1.1.4", // +4.73
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 zen.Mirage 0.9.5", // +4.26
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 jkong.JKHydra 1.4", // +3.92
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 cs.PumpkinPie 1.0", // +3.13
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 apv.ScruchiPu 1.0", // +2.95
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,gun.span=3 sheldor.mini.Foilist 1.3.1", // +2.42
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0 ender.EnderRobot 1.1", // +2.35
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,gun.span=3 jk.precise.Wintermute 0.8", // +1.23
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 lxx.Tomcat 3.68", // +1.14
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 voidious.Dookious 1.573c", // +0.61
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 gf.Centaur.Centaur 0.6.7", // +0.33
         };
     }
 }
