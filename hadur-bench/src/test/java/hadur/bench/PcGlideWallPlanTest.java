@@ -26,7 +26,7 @@ class PcGlideWallPlanTest {
         String queue = Files.readString(Path.of("plans/pc-glide-wall.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-glide-wall.arms"));
         for (String a : List.of("c", "aa", "gw")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3gw.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4gw.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("CONFIG=plans/glide-wall-lines.txt CONFIG_SUFFIX=gw bash ./build-ablation.sh cfglist > ${W}/build-gw.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-gw.log && test -f bisect/hadur117.Hadur_${V}gw.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("--set panel-glide-wall.txt --seeds 24 --seed-base 5500000 --arms plans/pc-glide-wall.arms --out ${W}-scan"), "24 seeds outside the cloud locks");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");

@@ -1,5 +1,5 @@
 # pc-holders (BENCH-668): per-robot lines that held on fresh cloud seeds against master and its A/A copy and are on no other PC card, read on the PC at the live turn time before any is banked. One stage, 24 seeds; rows are added until the card runs (one line in plans/holders-lines.txt and one row in panel-holders.txt a robot, then bump the scan step's field=).
-# Arms (plans/pc-holders.arms): c master 3.27.3, aa its A/A copy, hl = master with the lines of plans/holders-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Arms (plans/pc-holders.arms): c master 3.27.4, aa its A/A copy, hl = master with the lines of plans/holders-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
 # Shera 0.88: the path mover (mov.engine=2) with the orbit shape out to 560 px (mov.shape=1,mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4), the fitted danger table (mov.bank=1) and the span gun at our own numbers (gun.span=3), laid over its shipped line mov.engine=1,mov.bank=1,gun.span=3 (the pair, on our own aim numbers since PR 3439), so the card reads the new mover alone against the pair. The cloud lock was played against the pair on the borrowed numbers (gun.span=1); the swap read on Shera was level (-0.61 +-1.74 on 20 cloud seeds), so the span gun does not carry its lead.
 #   Cloud, 24 fresh seeds 5870001-24, one battle at a time, 0 faults, about 5 skips a battle in each arm: +4.08 (+2.66..+5.50) v master, +3.05 (+1.20..+4.90) v the copy (ledger row in PR 3410).
 # Neuromancer 7.12: the path mover with the orbit shape out to 560 px, the predicted next-shot wave, the fitted table, the span gun, the crowd-copy weight 4 and the value power pick (mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1), laid over its shipped entries.
@@ -20,7 +20,7 @@
 #   .\queue.ps1 run pc-holders --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-holders

@@ -22,7 +22,7 @@ class PcGunForceShortPlanTest {
         String queue = Files.readString(Path.of("plans/pc-gun-force-short.queue"));
         String arms = Files.readString(Path.of("plans/pc-gun-force-short.arms"));
         for (String a : List.of("c", "aa", "g")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("\ng | hadur117.Hadur 3.27.3g | bisect/hadur117.Hadur_3.27.3g.jar"));
+        assertTrue(arms.contains("\ng | hadur117.Hadur 3.27.4g | bisect/hadur117.Hadur_3.27.4g.jar"));
         assertTrue(queue.contains("--set panel-gun-force-short.txt --seeds 24 --seed-base 4995000 --arms plans/pc-gun-force-short.arms"), "one stage of 24 fresh seeds");
         assertTrue(queue.contains("gun_cfg.py panel-gun-force-short.txt") && queue.contains("would be dropped"), "prep builds the forced arm and fails on a dropped line");
         assertTrue(queue.contains("stop: skips 80 over 24 arms c aa g"), "skip stop");

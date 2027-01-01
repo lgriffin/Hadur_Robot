@@ -26,7 +26,7 @@ class PcThreeFirePlanTest {
         String queue = Files.readString(Path.of("plans/pc-three-fire.queue"));
         String arms = Files.readString(Path.of("plans/pc-three-fire.arms"));
         for (String a : List.of("c", "aa", "cr")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3tcf3.jar"), "arms name the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4tcf3.jar"), "arms name the jar prep builds");
         assertTrue(queue.contains("CONFIG=plans/threefire-lines.txt CONFIG_SUFFIX=tc SHIELD_FIRE=plans/threefire-fire.txt SHIELD_FIRE_SUFFIX=f3 bash ./build-ablation.sh cfglist,sfirelist")
             && queue.contains("test -f bisect/hadur117.Hadur_${V}tcf3.jar") && queue.contains("build-ablation.sh aa"), "prep builds the arms from master");
         assertTrue(queue.contains("--cpu-constant live ${P} --set panel-three-fire.txt --seeds 24 --seed-base 4680000"), "live leg");

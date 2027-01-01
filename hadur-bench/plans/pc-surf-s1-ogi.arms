@@ -1,7 +1,7 @@
 # pc-surf (BENCH-620) stage-1 arms for cz.libors.Ogi v1: master and every switch not yet read on it that can act on it.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-asf1 | hadur117.Hadur 3.27.3sf1 | bisect/hadur117.Hadur_3.27.3sf1.jar
-asf2 | hadur117.Hadur 3.27.3sf2 | bisect/hadur117.Hadur_3.27.3sf2.jar
-asf5 | hadur117.Hadur 3.27.3sf5 | bisect/hadur117.Hadur_3.27.3sf5.jar
-asf6 | hadur117.Hadur 3.27.3sf6 | bisect/hadur117.Hadur_3.27.3sf6.jar
-asf7 | hadur117.Hadur 3.27.3sf7 | bisect/hadur117.Hadur_3.27.3sf7.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+asf1 | hadur117.Hadur 3.27.4sf1 | bisect/hadur117.Hadur_3.27.4sf1.jar
+asf2 | hadur117.Hadur 3.27.4sf2 | bisect/hadur117.Hadur_3.27.4sf2.jar
+asf5 | hadur117.Hadur 3.27.4sf5 | bisect/hadur117.Hadur_3.27.4sf5.jar
+asf6 | hadur117.Hadur 3.27.4sf6 | bisect/hadur117.Hadur_3.27.4sf6.jar
+asf7 | hadur117.Hadur 3.27.4sf7 | bisect/hadur117.Hadur_3.27.4sf7.jar

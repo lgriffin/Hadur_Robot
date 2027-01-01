@@ -1,5 +1,5 @@
 # pc-new-form-screen (BENCH-626): the new shield form (shield list, shield fire SHIELD-40, `shd.cross=1`, the reference pair off) on the shield-unlisted live robots we score under 97 on, in two stages on one card. Live turn time.
-# Arms: stage 1 (plans/pc-new-form-screen1.arms) c master 3.27.3 and nf; stage 2 (plans/pc-new-form-screen.arms) c, aa its A/A copy and nf. nf = master with the lists and lines of plans/newform2-*.txt in one jar: every robot of the card joins the shield list and the shield-fire list and gets `shd.cross=1,mov.ref=0,mov.ref-aim=0`. All arms are built from master at run time.
+# Arms: stage 1 (plans/pc-new-form-screen1.arms) c master 3.27.4 and nf; stage 2 (plans/pc-new-form-screen.arms) c, aa its A/A copy and nf. nf = master with the lists and lines of plans/newform2-*.txt in one jar: every robot of the card joins the shield list and the shield-fire list and gets `shd.cross=1,mov.ref=0,mov.ref-aim=0`. All arms are built from master at run time.
 # Robots, stage 1 (panel-new-form-screen.txt): every shield-unlisted robot of the live field whose master score (live board plus what master has banked, 27 Dec table) is under 97, less the robots the new form has already been read on (Dark, MogBot, Magazine, WaveSurferPG, Topaz, Centaur, silverbird, AFlatNatural, SpaceKees, PatrollerBot, PineappleBot, LeeroyJenkins2, ScruchiPu, Holden, RaikoNano, MirrorPM), the top-ten robots, NeuroVortex, DumDum and ten robots the form already lost on by 9 to 26 (MirrorNano, Parallax, GPBotB, Monte, BaronTrozo, SleepingGoat, Blur, NaN, Electron, NewTest). Robots that sit on the pc-lines-zs card stay in: that card's line is a reverse prior on the duel, and this form is built into its own jar from the lists above, so the two reads do not share an arm.
 # Stage 1 (filter, credits nothing; 1 seed from 4710000): robots x 2 arms battles. Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when nf leads c on that seed by 3.0 share points or more; the 30 largest leads are kept. One seed has a standard error of about 3 points, so most picks will be luck: stage 1 only decides where the hours go.
 # Stage 2 (the only stage that counts for a per-robot bank): the picks, 24 fresh seeds from 4711000, three arms: at most 30 x 3 x 24 = 2,160 battles.
@@ -19,7 +19,7 @@
 #   .\queue.ps1 run pc-new-form-screen --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-new-form-screen

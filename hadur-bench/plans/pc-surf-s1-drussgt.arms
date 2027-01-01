@@ -1,7 +1,7 @@
 # pc-surf (BENCH-620) stage-1 arms for jk.mega.DrussGT 4.0.0: master and every switch not yet read on it that can act on it.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-asf6 | hadur117.Hadur 3.27.3sf6 | bisect/hadur117.Hadur_3.27.3sf6.jar
-asf7 | hadur117.Hadur 3.27.3sf7 | bisect/hadur117.Hadur_3.27.3sf7.jar
-asf8 | hadur117.Hadur 3.27.3sf8 | bisect/hadur117.Hadur_3.27.3sf8.jar
-asf9 | hadur117.Hadur 3.27.3sf9 | bisect/hadur117.Hadur_3.27.3sf9.jar
-asp2 | hadur117.Hadur 3.27.3sp2 | bisect/hadur117.Hadur_3.27.3sp2.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+asf6 | hadur117.Hadur 3.27.4sf6 | bisect/hadur117.Hadur_3.27.4sf6.jar
+asf7 | hadur117.Hadur 3.27.4sf7 | bisect/hadur117.Hadur_3.27.4sf7.jar
+asf8 | hadur117.Hadur 3.27.4sf8 | bisect/hadur117.Hadur_3.27.4sf8.jar
+asf9 | hadur117.Hadur 3.27.4sf9 | bisect/hadur117.Hadur_3.27.4sf9.jar
+asp2 | hadur117.Hadur 3.27.4sp2 | bisect/hadur117.Hadur_3.27.4sp2.jar

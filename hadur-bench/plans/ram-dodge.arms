@@ -1,4 +1,4 @@
 # pc-1v1-ram (BENCH-132): rk = 3.19 with RAM-5 on (the rammer escape steers off the rammer's shots in flight).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-rk | hadur117.Hadur 3.27.3rk | bisect/hadur117.Hadur_3.27.3rk.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+rk | hadur117.Hadur 3.27.4rk | bisect/hadur117.Hadur_3.27.4rk.jar

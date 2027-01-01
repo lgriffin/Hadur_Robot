@@ -1,12 +1,12 @@
 # pc-shards (BENCH-252): c is master, aa its A/A copy; each other arm is master with one lever's line on every robot of
 # plans/shards-add.txt (fq flatteners on, x5 x.x5 power, hl heat jitter, dg simple-aim dodge, gl gun stack, mq mimic
 # members, mtzl shield list + still shot plans).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-fq | hadur117.Hadur 3.27.3fq | bisect/hadur117.Hadur_3.27.3fq.jar
-x5 | hadur117.Hadur 3.27.3x5 | bisect/hadur117.Hadur_3.27.3x5.jar
-hl | hadur117.Hadur 3.27.3hl | bisect/hadur117.Hadur_3.27.3hl.jar
-dg | hadur117.Hadur 3.27.3dg | bisect/hadur117.Hadur_3.27.3dg.jar
-gl | hadur117.Hadur 3.27.3gl | bisect/hadur117.Hadur_3.27.3gl.jar
-mq | hadur117.Hadur 3.27.3mq | bisect/hadur117.Hadur_3.27.3mq.jar
-mtzl | hadur117.Hadur 3.27.3mtzl | bisect/hadur117.Hadur_3.27.3mtzl.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+fq | hadur117.Hadur 3.27.4fq | bisect/hadur117.Hadur_3.27.4fq.jar
+x5 | hadur117.Hadur 3.27.4x5 | bisect/hadur117.Hadur_3.27.4x5.jar
+hl | hadur117.Hadur 3.27.4hl | bisect/hadur117.Hadur_3.27.4hl.jar
+dg | hadur117.Hadur 3.27.4dg | bisect/hadur117.Hadur_3.27.4dg.jar
+gl | hadur117.Hadur 3.27.4gl | bisect/hadur117.Hadur_3.27.4gl.jar
+mq | hadur117.Hadur 3.27.4mq | bisect/hadur117.Hadur_3.27.4mq.jar
+mtzl | hadur117.Hadur 3.27.4mtzl | bisect/hadur117.Hadur_3.27.4mtzl.jar

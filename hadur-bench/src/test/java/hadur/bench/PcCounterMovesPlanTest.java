@@ -48,7 +48,7 @@ class PcCounterMovesPlanTest {
         for (Map.Entry<String, String> e : ARMS.entrySet()) {
             String a = e.getKey();
             String arms = Files.readString(Path.of("plans/pc-counter-moves-" + a + ".arms"));
-            assertTrue(s1.contains("\n" + a + " | hadur117.Hadur 3.27.3" + a + " | bisect/hadur117.Hadur_3.27.3" + a + ".jar"), "stage 1 arm " + a);
+            assertTrue(s1.contains("\n" + a + " | hadur117.Hadur 3.27.4" + a + " | bisect/hadur117.Hadur_3.27.4" + a + ".jar"), "stage 1 arm " + a);
             for (String x : List.of("c", "aa", a)) assertTrue(arms.contains("\n" + x + " | "), "stage-2 arms file " + a + " has " + x);
             assertTrue(queue.contains(a + ":" + e.getValue() + " ") || queue.contains(a + ":" + e.getValue() + ";"), "prep builds " + a + " from " + e.getValue());
             assertTrue(queue.contains("scan-" + a + " |") && queue.contains("--set ${W}/stage2-" + a + ".txt --seeds 24 --seed-base 4993000 --arms plans/pc-counter-moves-" + a + ".arms"), "stage 2 for " + a);

@@ -1,7 +1,7 @@
 # pc-rival-picks, lists B and C (BENCH-159): c is master, aa its A/A copy; for the 36 robots of plans/rival-stopgo.txt
 # mdwl plays stop-and-go (POISON-1, reverse 1 tick before the enemy's gun is ready), mdwm the shift variant (2 ticks);
 # both take the 16 of plans/rival-stopgo-drop.txt off the shield list so stop-and-go drives against them.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-mdwl | hadur117.Hadur 3.27.3mdwl | bisect/hadur117.Hadur_3.27.3mdwl.jar
-mdwm | hadur117.Hadur 3.27.3mdwm | bisect/hadur117.Hadur_3.27.3mdwm.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+mdwl | hadur117.Hadur 3.27.4mdwl | bisect/hadur117.Hadur_3.27.4mdwl.jar
+mdwm | hadur117.Hadur 3.27.4mdwm | bisect/hadur117.Hadur_3.27.4mdwm.jar

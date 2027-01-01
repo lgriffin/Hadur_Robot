@@ -1,3 +1,3 @@
-# BENCH-626 pc-new-form-screen arms, stage 1: c master 3.27.3 and nf (the new form), one seed.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-nf | hadur117.Hadur 3.27.3mtsfn2 | bisect/hadur117.Hadur_3.27.3mtsfn2.jar
+# BENCH-626 pc-new-form-screen arms, stage 1: c master 3.27.4 and nf (the new form), one seed.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+nf | hadur117.Hadur 3.27.4mtsfn2 | bisect/hadur117.Hadur_3.27.4mtsfn2.jar

@@ -22,7 +22,7 @@ class PcDodgePlanTest {
         for (String file : List.of("plans/pc-dodge-s1.arms", "plans/pc-dodge-pd.arms", "plans/pc-dodge-pg.arms")) {
             String arms = "\n" + Files.readString(Path.of(file));
             List<String> want = file.endsWith("s1.arms") ? List.of("c", "aa", "pd", "pg") : List.of("c", "aa", file.endsWith("pd.arms") ? "pd" : "pg");
-            for (String a : want) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.3" + (a.equals("c") ? "" : a) + ".jar"), file + " arm " + a + " names the jar prep builds");
+            for (String a : want) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.4" + (a.equals("c") ? "" : a) + ".jar"), file + " arm " + a + " names the jar prep builds");
         }
         assertTrue(queue.contains("mov.shape-far=${FAR}"), "each arm's line takes the retreat range from FAR");
         assertEquals(1, queue.split("set FAR = 560\n", -1).length - 1, "the retreat range is set in one place");

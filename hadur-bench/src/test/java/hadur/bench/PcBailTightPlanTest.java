@@ -34,7 +34,7 @@ class PcBailTightPlanTest {
         for (String g : List.of("half", "quarter", "live")) assertTrue(pr.contains("pc-bail-tight-" + g + "-per-robot-ab-vc.tsv") && pr.contains("pc-bail-tight-" + g + "-per-robot-ab-vaa.tsv") && pr.contains("pc-bail-tight-" + g + "-multiarm.md"), "results PR lists leg " + g);
         assertTrue(queue.contains("pc-bail-tight-levels.txt") && pr.contains("pc-bail-tight-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qab.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4qab.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-bail-tight.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(2, robots, "two robots");

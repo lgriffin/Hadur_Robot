@@ -1,5 +1,5 @@
 # pc-new-form (BENCH-625): the new shield form (shield list, shield fire SHIELD-40, `shd.cross=1`, the reference pair off) on robots whose cloud locks held, three arms, 48 seeds, live turn time.
-# Arms (plans/pc-new-form.arms): c master 3.27.3, aa its A/A copy, nf = master with the lists and lines of plans/newform-*.txt in one jar: each robot joins the shield list (plans/newform-add.txt) and the shield-fire list (plans/newform-sf.txt) and gets `shd.cross=1,mov.ref=0,mov.ref-aim=0` (plans/newform-nf-lines.txt; configs merge key by key, so a robot with a shipped pair line needs the pair set to 0 for the shield to stand).
+# Arms (plans/pc-new-form.arms): c master 3.27.4, aa its A/A copy, nf = master with the lists and lines of plans/newform-*.txt in one jar: each robot joins the shield list (plans/newform-add.txt) and the shield-fire list (plans/newform-sf.txt) and gets `shd.cross=1,mov.ref=0,mov.ref-aim=0` (plans/newform-nf-lines.txt; configs merge key by key, so a robot with a shipped pair line needs the pair set to 0 for the shield to stand).
 # Panel: panel-new-form.txt, 48 seeds from 4700000, 35 rounds, no truth logs: robots x 3 x 48 battles plus 248 live-match battles. Late entries only change the three newform lists, the panel and the cell count in the read step.
 # Bank rule (tools/per_robot.py, ledger credit rule): a robot is banked when nf leads master AND the A/A copy with the 95% low end above zero; skips are read beside it.
 #
@@ -19,7 +19,7 @@
 #   .\queue.ps1 run pc-new-form --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-new-form

@@ -1,5 +1,5 @@
 # 1v1 plan to 3rd, factorial picks verify (pc-1v1-factor): c is master (3.19), aa its A/A copy,
 # t5 the candidate: master + plans/factor-heatjit.txt (MOVE-28) + plans/factor-gunstack.txt (GUN-11).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-t5 | hadur117.Hadur 3.27.3hlgl | bisect/hadur117.Hadur_3.27.3hlgl.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+t5 | hadur117.Hadur 3.27.4hlgl | bisect/hadur117.Hadur_3.27.4hlgl.jar

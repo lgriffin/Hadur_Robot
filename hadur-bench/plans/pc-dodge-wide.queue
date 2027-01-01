@@ -1,5 +1,5 @@
 # pc-dodge-wide (BENCH-663): our own whole mover (the path mover, mov.engine=2, with the orbit shape, mov.shape=1, held out to FAR px, mov.shape-far, and the predicted next-shot wave, mov.heat-wave=4) with our span gun (gun.span=3) on the reference bank, as one arm on 151 ordinary robots that lost their lines with the removed code and that the new mover has not played. pc-dodge (BENCH-661) asks which of the 121 clear losers hold a line; this card asks whether the same line pays across the rest, where no single robot is expected to show.
-# Arms: c master 3.27.3, aa its A/A copy, pw = master with the line LINE (set below, one place) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over a robot's shipped line) and the reference bank built in. No crowd cap.
+# Arms: c master 3.27.4, aa its A/A copy, pw = master with the line LINE (set below, one place) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over a robot's shipped line) and the reference bank built in. No crowd cap.
 # The reference bank is not in the repository. prep makes it on the PC from the source BeepBoop 2.0 publishes inside its own jar, opponents/kc.mega.BeepBoop_2.0.jar (tools/crowd_bank.py reference), into ${W}/bank.txt, and build-ablation.sh bank swaps it into the build's temporary worktree. Commit nothing from ${W}/. The arm holds numbers that are not ours: a gain is the bar for our own fitted bank, and a line is banked only with the bank's source credited.
 # Panel: panel-dodge-wide.txt, 151 robots. Of the robots that lost their lines, those outside the 129 of pc-removal-sweep (BENCH-650) and outside every mover, aim and bank test so far made a pool of 199; two random sets of 24 were drawn from it on 31 Dec for an early read, and this panel is the 151 left. The list was fixed before any of them met the arm.
 # One stage: c, aa and pw on the 151 robots, 8 seeds from 5240000 (3,624 battles). No pick step and no second stage.
@@ -25,7 +25,7 @@
 #   .\queue.ps1 run pc-dodge-wide --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dodge-wide

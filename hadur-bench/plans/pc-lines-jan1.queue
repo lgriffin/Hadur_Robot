@@ -1,5 +1,5 @@
 # pc-lines-jan1 (BENCH-677): one line each for two robots where it held on 12 fresh cloud seeds against master and its A/A copy, read on the PC at the live turn time before either is banked. One stage, 24 seeds.
-# Arms (plans/pc-lines-jan1.arms): c master 3.27.3, aa its A/A copy, ln = master with the lines of plans/lines-jan1-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Arms (plans/pc-lines-jan1.arms): c master 3.27.4, aa its A/A copy, ln = master with the lines of plans/lines-jan1-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
 # Panel (panel-lines-jan1.txt) and the cloud lock behind each row, 12 fresh seeds, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 failed battles; share v master / v the copy with the 95% low ends:
 #   hope.mad.HadMatter .varBullSF: mov.stop-go=1, stop-and-go in place of the path mover its master line plays; the pass gun and the rest of that line stay. 94.0 v 78.3 and 80.1: +15.7 (low +12.8) / +13.9 (low +11.4), 12 of 12 seeds each, skips 1.
 #   nz.jdc.micro.HedgehogP 1.2: the path mover with the wall rule and the span gun for the rounds after its shield leaves; it stays on the shield list, as it was tested. 94.0 v 92.6 and 90.9: +1.44 (low +0.06) / +3.16 (low +1.26), 10 and 11 of 12 seeds.
@@ -18,7 +18,7 @@
 #   .\queue.ps1 run pc-lines-jan1 --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-jan1

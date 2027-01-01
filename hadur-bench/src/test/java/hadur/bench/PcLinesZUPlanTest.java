@@ -34,7 +34,7 @@ class PcLinesZUPlanTest {
         assertTrue(queue.contains("stage_select.py ${W}-screen/arms.tsv --panel panel-lines-zu.txt --direct panel-lines-zu-direct.txt --control c --arm ln --seeds 4 --min-lead 0.7 --min-wins 3 --all-lead 0.5 --max 40 --out-set ${W}/stage2.txt"), "the selection rule is fixed in the card");
         assertTrue(queue.contains("# Selection rule, fixed here") && queue.contains("False holders to expect"), "the header states the rule and the false holders to expect");
         assertTrue(queue.contains("CONFIG=plans/lineszu-ln-lines.txt CONFIG_SUFFIX=zu bash ./build-ablation.sh cfglist") && queue.contains("test -f bisect/hadur117.Hadur_${V}zu.jar"), "prep builds and checks the line jar");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3zu.jar") && s1.contains("bisect/hadur117.Hadur_3.27.3zu.jar"), "arms files name the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4zu.jar") && s1.contains("bisect/hadur117.Hadur_3.27.4zu.jar"), "arms files name the jar prep builds");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertTrue(queue.contains("host_level.py ${W}-scan --control c"), "the opponent's skipped turns are read by arm");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-zu-hold.md"), "the read prints the 95% low ends against both controls for every stage-2 robot");

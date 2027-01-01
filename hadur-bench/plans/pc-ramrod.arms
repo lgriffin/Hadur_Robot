@@ -1,4 +1,4 @@
 # pc-ramrod (BENCH-422) arms: c master 3.27, aa its A/A copy, rb = mov.ram-rule=4 (RAM-29) inside 150 px, 126 degrees off the bearing, on RamRod only.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-rb | hadur117.Hadur 3.27.3qrb | bisect/hadur117.Hadur_3.27.3qrb.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+rb | hadur117.Hadur 3.27.4qrb | bisect/hadur117.Hadur_3.27.4qrb.jar

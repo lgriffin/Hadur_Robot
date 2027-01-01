@@ -4,7 +4,7 @@
 #   of its heavy shots (33% of the head-on ones). Dropping that one line cuts the heavy-shot hit rate to 6% and the low-lateral share to 23%.
 #   It also drops the reference aim, so we deal 986 bullet damage a battle instead of 1,383; the gun-stack and race-power lines stay.
 # Cloud lead (below the lock bar, so this card exists to settle it): arm dp v master c / its A/A copy aa, share points, 95% low end:
-#   12 seeds from 2920000 +2.5 (-5.7) / +5.3 (-5.5); 12 seeds from 2940000 +4.1 (-2.5) / +6.8 (-4.2); pooled 23: +3.27.3 (-1.93) / +4.31 (-3.56).
+#   12 seeds from 2920000 +2.5 (-5.7) / +5.3 (-5.5); 12 seeds from 2940000 +4.1 (-2.5) / +6.8 (-4.2); pooled 23: +3.27.4 (-1.93) / +4.31 (-3.56).
 #   Round wins rise from 17 to 21 of 35. Own-gun levers on top of dp (peak-k 5, 7, cover; cloud, 12 seeds) added nothing clear.
 # Arms: c master, aa its A/A copy, dp (the pair line dropped), dc (dp plus gun.cover=3 on DumDum 1.6).
 # Why it should win (the PC card rule of 2026-11-03):
@@ -16,7 +16,7 @@
 #   git checkout master && git pull
 #   .\queue.ps1 run pc-dd16 --fresh
 # 124 live-match battles and 4 arms x 96 seeds = 384 lock battles. Allow 1.5 hours.
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dd16

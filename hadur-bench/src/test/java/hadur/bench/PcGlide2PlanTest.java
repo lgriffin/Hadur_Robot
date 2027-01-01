@@ -26,7 +26,7 @@ class PcGlide2PlanTest {
         String queue = Files.readString(Path.of("plans/pc-glide-2.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-glide-2.arms"));
         for (String a : List.of("c", "aa", "gl")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3mdgl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4mdgl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("SHIELD_DROP=plans/glide-2-shield-drop.txt CONFIG=plans/glide-2-lines.txt CONFIG_SUFFIX=gl bash ./build-ablation.sh slistdrop,cfglist > ${W}/build-gl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-gl.log && test -f bisect/hadur117.Hadur_${V}mdgl.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("--set panel-glide-2.txt --seeds 24 --seed-base 5460000 --arms plans/pc-glide-2.arms --out ${W}-scan"), "24 seeds outside the cloud locks");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");

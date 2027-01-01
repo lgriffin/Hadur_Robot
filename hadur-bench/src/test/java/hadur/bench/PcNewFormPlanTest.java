@@ -34,12 +34,12 @@ class PcNewFormPlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-new-form-per-robot-" + a + "-vc.tsv") && pr.contains("pc-new-form-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}mtsfnf.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3mtsfnf.jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4mtsfnf.jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("--set panel-new-form-cs.txt --seeds 48 --seed-base 4701000 --arms plans/pc-new-form-cs.arms") && queue.contains("CONFIG=plans/newform-cs-lines.txt CONFIG_SUFFIX=cs") && queue.contains("  stop: skips 60 over 24 arms cs") && queue.contains("  after: readcs"), "the close-fire read");
         assertEquals(2, Files.readAllLines(Path.of("plans/newform-cs-lines.txt")).stream().filter(l -> l.startsWith("shd.close-fire=80,shd.stay=2000 ")).count());
-        assertTrue(Files.readString(Path.of("plans/pc-new-form-cs.arms")).contains("bisect/hadur117.Hadur_3.27.3cs.jar"));
+        assertTrue(Files.readString(Path.of("plans/pc-new-form-cs.arms")).contains("bisect/hadur117.Hadur_3.27.4cs.jar"));
         assertTrue(queue.contains("--set panel-new-form-x.txt --seeds 48 --seed-base 4702000 --arms plans/pc-new-form-x.arms") && queue.contains("SHIELD_FIRE=plans/newform-x-sf.txt SHIELD_FIRE_SUFFIX=xs CONFIG=plans/newform-x-lines.txt CONFIG_SUFFIX=xl bash ./build-ablation.sh sfirelist,cfglist") && queue.contains("  stop: skips 60 over 24 arms xf") && queue.contains("hold_read.py ${W}-x/arms.tsv --arm xf") && queue.contains("  after: scanx") && queue.contains("  after: readx") && pr.contains("pc-new-form-x-hold.md"), "own-form arm xf");
-        assertTrue(Files.readString(Path.of("plans/pc-new-form-x.arms")).contains("bisect/hadur117.Hadur_3.27.3xsxl.jar"), "arms file names the jar prep builds for xf");
+        assertTrue(Files.readString(Path.of("plans/pc-new-form-x.arms")).contains("bisect/hadur117.Hadur_3.27.4xsxl.jar"), "arms file names the jar prep builds for xf");
         List<String> xl = Files.readAllLines(Path.of("plans/newform-x-lines.txt"));
         List<String> xs = Files.readAllLines(Path.of("plans/newform-x-sf.txt"));
         String xpanel = Files.readString(Path.of("panel-new-form-x.txt"));

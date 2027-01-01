@@ -1,4 +1,4 @@
 # pc-nanodeath (BENCH-423) arms: c master 3.27, aa its A/A copy, rn = mov.ram-rule=4 (RAM-29) out to 250 px, 126 degrees off the bearing, on NanoDeath only.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-rn | hadur117.Hadur 3.27.3qrn | bisect/hadur117.Hadur_3.27.3qrn.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+rn | hadur117.Hadur 3.27.4qrn | bisect/hadur117.Hadur_3.27.4qrn.jar

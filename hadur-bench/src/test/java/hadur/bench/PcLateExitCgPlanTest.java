@@ -34,7 +34,7 @@ class PcLateExitCgPlanTest {
         assertTrue(queue.contains("python3 tools/hold_read.py ${W}-$g/arms.tsv --arm le --control c --copy aa --out ${OUT}/pc-late-exit-cg-$g-hold.md") && pr.contains("pc-late-exit-cg-half-hold.md") && pr.contains("pc-late-exit-cg-live-hold.md"), "the 95% low end against each control, per leg, goes into the results PR");
         assertTrue(queue.contains("pc-late-exit-cg-levels.txt") && pr.contains("pc-late-exit-cg-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qle.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4qle.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-late-exit-cg.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "one robot");

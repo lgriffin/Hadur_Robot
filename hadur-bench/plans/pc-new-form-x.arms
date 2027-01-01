@@ -1,4 +1,4 @@
-# BENCH-625 pc-new-form own-form arms: c master 3.27.3, aa its A/A copy, xf = master with the lines of plans/newform-x-lines.txt and the shield fire of plans/newform-x-sf.txt on the robots of panel-new-form-x.txt.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-xf | hadur117.Hadur 3.27.3xsxl | bisect/hadur117.Hadur_3.27.3xsxl.jar
+# BENCH-625 pc-new-form own-form arms: c master 3.27.4, aa its A/A copy, xf = master with the lines of plans/newform-x-lines.txt and the shield fire of plans/newform-x-sf.txt on the robots of panel-new-form-x.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+xf | hadur117.Hadur 3.27.4xsxl | bisect/hadur117.Hadur_3.27.4xsxl.jar

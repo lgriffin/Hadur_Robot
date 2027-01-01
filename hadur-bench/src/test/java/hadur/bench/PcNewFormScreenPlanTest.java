@@ -31,7 +31,7 @@ class PcNewFormScreenPlanTest {
         for (String a : List.of("c", "aa", "nf")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         for (String a : List.of("c", "nf")) assertTrue(arms1.contains("\n" + a + " | "), "stage 1 arm " + a);
         assertTrue(!arms1.contains("\naa | "), "no copy in stage 1");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3mtsfn2.jar") && arms1.contains("bisect/hadur117.Hadur_3.27.3mtsfn2.jar"), "arms name the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4mtsfn2.jar") && arms1.contains("bisect/hadur117.Hadur_3.27.4mtsfn2.jar"), "arms name the jar prep builds");
         assertTrue(queue.contains("SHIELD_ADD=plans/newform2-add.txt SHIELD_FIRE=plans/newform2-sf.txt SHIELD_FIRE_SUFFIX=sf CONFIG=plans/newform2-nf-lines.txt CONFIG_SUFFIX=n2 bash ./build-ablation.sh slistadd,sfirelist,cfglist")
             && queue.contains("build-ablation.sh aa") && queue.contains("test -f bisect/hadur117.Hadur_${V}mtsfn2.jar"), "prep builds the arms from master");
         assertTrue(queue.contains("--set panel-new-form-screen.txt --seeds 1 --seed-base 4710000 --arms plans/pc-new-form-screen1.arms --out ${W}-screen"), "stage 1");

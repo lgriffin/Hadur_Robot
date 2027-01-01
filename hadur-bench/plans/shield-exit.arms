@@ -1,6 +1,6 @@
 # pc-shield-exit (BENCH-126): c is 3.19, aa its A/A copy, s4 SHIELD-11's battle exit at 400 damage
 # (sdmg400), s0 no damage exit, the SHIELD-6 budget alone (sdmgoff).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-s4 | hadur117.Hadur 3.27.3s4 | bisect/hadur117.Hadur_3.27.3s4.jar
-s0 | hadur117.Hadur 3.27.3s0 | bisect/hadur117.Hadur_3.27.3s0.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+s4 | hadur117.Hadur 3.27.4s4 | bisect/hadur117.Hadur_3.27.4s4.jar
+s0 | hadur117.Hadur 3.27.4s0 | bisect/hadur117.Hadur_3.27.4s0.jar

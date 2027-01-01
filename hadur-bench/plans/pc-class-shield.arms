@@ -1,5 +1,5 @@
 # pc-class-1 (BENCH-241), shield class: c is master, aa its A/A copy; each other arm is master with one candidate line per
 # robot of plans/class-shield-add.txt. Each line acts on its own robot only.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-mtzl | hadur117.Hadur 3.27.3mtzl | bisect/hadur117.Hadur_3.27.3mtzl.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+mtzl | hadur117.Hadur 3.27.4mtzl | bisect/hadur117.Hadur_3.27.4mtzl.jar

@@ -1,11 +1,11 @@
-# pc-removal-sweep (BENCH-650) stage-1 arms: c master 3.27.3, aa its A/A copy, and the eight setting arms (one knob line each laid on every robot of panel-removal-sweep.txt; tools/sweep_cfg.py writes the lines).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-vl | hadur117.Hadur 3.27.3vl | bisect/hadur117.Hadur_3.27.3vl.jar
-wv | hadur117.Hadur 3.27.3wv | bisect/hadur117.Hadur_3.27.3wv.jar
-wa | hadur117.Hadur 3.27.3wa | bisect/hadur117.Hadur_3.27.3wa.jar
-wb | hadur117.Hadur 3.27.3wb | bisect/hadur117.Hadur_3.27.3wb.jar
-sh | hadur117.Hadur 3.27.3sh | bisect/hadur117.Hadur_3.27.3sh.jar
-cc | hadur117.Hadur 3.27.3cc | bisect/hadur117.Hadur_3.27.3cc.jar
-em | hadur117.Hadur 3.27.3em | bisect/hadur117.Hadur_3.27.3em.jar
-ra | hadur117.Hadur 3.27.3ra | bisect/hadur117.Hadur_3.27.3ra.jar
+# pc-removal-sweep (BENCH-650) stage-1 arms: c master 3.27.4, aa its A/A copy, and the eight setting arms (one knob line each laid on every robot of panel-removal-sweep.txt; tools/sweep_cfg.py writes the lines).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+vl | hadur117.Hadur 3.27.4vl | bisect/hadur117.Hadur_3.27.4vl.jar
+wv | hadur117.Hadur 3.27.4wv | bisect/hadur117.Hadur_3.27.4wv.jar
+wa | hadur117.Hadur 3.27.4wa | bisect/hadur117.Hadur_3.27.4wa.jar
+wb | hadur117.Hadur 3.27.4wb | bisect/hadur117.Hadur_3.27.4wb.jar
+sh | hadur117.Hadur 3.27.4sh | bisect/hadur117.Hadur_3.27.4sh.jar
+cc | hadur117.Hadur 3.27.4cc | bisect/hadur117.Hadur_3.27.4cc.jar
+em | hadur117.Hadur 3.27.4em | bisect/hadur117.Hadur_3.27.4em.jar
+ra | hadur117.Hadur 3.27.4ra | bisect/hadur117.Hadur_3.27.4ra.jar

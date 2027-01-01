@@ -1,4 +1,4 @@
 # Pair lock: c master, aa A/A copy, bq BeepBoop mover+aim under our power. Bench only.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
 bq | hybrid.BeepMoveAimHadurPower 1.0 | bisect/hybrid.BeepMoveAimHadurPower_1.0.jar

@@ -1,5 +1,5 @@
 # pc-lines-zt (BENCH-623): four per-robot shield lines that held on fresh cloud seeds or on a 4-seed PC read, three arms, 48 seeds.
-# Arms (plans/pc-lines-zt.arms): c master 3.27.3, aa its A/A copy, ln = master with the lists and lines of plans/lineszt-*.txt in one jar:
+# Arms (plans/pc-lines-zt.arms): c master 3.27.4, aa its A/A copy, ln = master with the lists and lines of plans/lineszt-*.txt in one jar:
 #   Pugio 1.49 on the exit-off list (SHIELD-19: no battle exit on damage); Spark 0.6 on the shield-fire list (SHIELD-40);
 #   Claudius 1.11 with `shd.idle-aim=1`; Dark 10 on the shield list and the shield-fire list with `shd.cross=1`.
 # Panel: panel-lines-zt.txt (4 robots), 48 seeds from 4534000, 35 rounds, no truth logs: 4 x 3 x 48 = 576 battles, plus 248 live-match battles; allow about 2 hours.
@@ -18,7 +18,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zt --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zt
