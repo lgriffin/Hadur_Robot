@@ -1232,6 +1232,7 @@ public final class DuelController {
         updateMatchup(in.time());
         // GLIDE-1: while the glide drives, a shot leaves only on a touch. An aim queued for the other kind of shot
         // (the glide has just taken hold, or let go) is not fired.
+        wallGlide.setLeft(lastEnemyEnergy);
         gliding = glideOn && pathMoverOn && enemiesTotal <= 1 && lastEnemyState != null && lastEnemyEnergy > 0
             && moveController.crowdBullets() >= 0 && endgame != Endgame.State.RAM && !mirrorActive && !ramEscaping && stopAndGo == null && !baitOn
             && wallGlide.engage(currentState(in), in.energy(), lastEnemyState.location);
@@ -2698,6 +2699,7 @@ public final class DuelController {
         pathMover.setParts((int) c.get(Knob.MOV_PATH, 0));
         pathMover.setSearch((int) c.get(Knob.MOV_SEARCH, 0));
         glideOn = c.on(Knob.MOV_GLIDE, false);
+        wallGlide.setWalls(c.get(Knob.MOV_GLIDE_WALL, 0));
         surfMover.setWhole(c.on(Knob.MOV_WHOLE, false));
         surfMover.setSpot((int) c.get(Knob.MOV_SPOT, 0));
         surfMover.setPlain((int) c.get(Knob.MOV_PLAIN, 0));
