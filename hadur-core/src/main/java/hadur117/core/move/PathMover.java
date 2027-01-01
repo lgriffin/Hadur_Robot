@@ -212,6 +212,10 @@ public final class PathMover {
     private int taken;
     private final Track under = new Track();
     private final Wave.HitAngles sweptAngles = new Wave.HitAngles();
+    /** TIME-26: what a first leg's own states sweep under each wave, kept once for all of its second legs; a node's row is {@code node * waves + wave}. */
+    private Wave.HitAngles[] headBank = new Wave.HitAngles[0];
+    private boolean[] headDone = new boolean[0];
+    private int headWaves;
     private final Point2D.Double endAt = new Point2D.Double();
 
     private Track track() {
@@ -552,6 +556,12 @@ public final class PathMover {
         int[] side = new int[n];
         Wave[] next = new Wave[n];
         Integer[] order = new Integer[n];
+        headWaves = waves.size();
+        if (headBank.length < n * headWaves) {
+            headBank = java.util.Arrays.copyOf(headBank, n * headWaves);
+            headDone = new boolean[headBank.length];
+        }
+        java.util.Arrays.fill(headDone, 0, n * headWaves, false);
         for (int i = 0; i < n; i++) {
             Leg leg = firsts.get(i);
             Track path = track();
@@ -566,11 +576,11 @@ public final class PathMover {
             // With no second leg this is the path's price; with one, what the first leg costs whatever follows.
             under[i] = underEach(path, waves);
             if (next[i] == null) {
-                double sum = waveSum(under[i], null, waves, Double.POSITIVE_INFINITY, record);
+                double sum = waveSum(i, under[i], null, waves, Double.POSITIVE_INFINITY, record);
                 if (roughWave != null) sum += third(roughWave, path, end, side[i]);
                 own[i] = (FLOOR + sum) * factor[i];
             } else {
-                own[i] = (FLOOR + firstSum(under[i], waves, record)) * factor[i];
+                own[i] = (FLOOR + firstSum(i, under[i], waves, record)) * factor[i];
             }
             order[i] = i;
         }
@@ -607,7 +617,7 @@ public final class PathMover {
             for (int j = 0; j < m; j++) {
                 // What the waves may still cost before this path has lost to the best so far.
                 double room = pruning ? least * (1 + 1e-9) / factor[i] - FLOOR : Double.POSITIVE_INFINITY;
-                sums[j] = waveSum(under[i], seconds.get(j).states, waves, room, record);
+                sums[j] = waveSum(i, under[i], seconds.get(j).states, waves, room, record);
                 owed[j] = roughWave;
                 turn[j] = j;
             }
@@ -869,6 +879,19 @@ public final class PathMover {
         }
     }
 
+    /** The angles the states of a first leg's {@code head} sweep under {@code w}, worked out the first time they are asked for. */
+    private Wave.HitAngles headAngles(int node, int wave, Wave w, Track head) {
+        int at = node * headWaves + wave;
+        Wave.HitAngles angles = headBank[at];
+        if (angles == null) headBank[at] = angles = new Wave.HitAngles();
+        if (!headDone[at]) {
+            angles.clear();
+            for (int s = 0; s < head.n; s++) w.cross(angles, head.x[s], head.y[s], head.time[s]);
+            headDone[at] = true;
+        }
+        return angles;
+    }
+
     private Wave.Intersection swept(Wave w, Track under) {
         return w.preciseIntersection(under.x, under.y, under.time, under.n, sweptAngles);
     }
@@ -881,7 +904,7 @@ public final class PathMover {
      *
      * @param room once the sum is over this the path has lost, and what is returned is only known to be over it
      */
-    private double waveSum(Track[] head, Track tail, List<Wave> waves, double room,
+    private double waveSum(int node, Track[] head, Track tail, List<Wave> waves, double room,
                            boolean record) {
         priced++;
         roughWave = null;
@@ -889,11 +912,19 @@ public final class PathMover {
         int met = 0;
         for (int i = 0; i < waves.size(); i++) {
             Wave w = waves.get(i);
-            under.clear();
-            under.addAll(head[i]);
-            if (tail != null) addUnder(w, tail, under);
-            if (under.n > 0) {
-                Wave.Intersection swept = swept(w, under);
+            // TIME-26: the first leg's states are crossed once; each second leg goes on from there, in the same order.
+            Wave.HitAngles gathered = headAngles(node, i, w, head[i]);
+            if (tail != null) {
+                sweptAngles.from(gathered);
+                for (int s = 0; s < tail.n; s++) {
+                    if (w.checkWavePosition(tail.x[s], tail.y[s], tail.time[s], false, null).isBreaking()) {
+                        w.cross(sweptAngles, tail.x[s], tail.y[s], tail.time[s]);
+                    }
+                }
+                gathered = sweptAngles;
+            }
+            {
+                Wave.Intersection swept = gathered.span();
                 if (swept != null) {
                     met++;
                     if (record) noteSwept(w, swept);
@@ -915,11 +946,11 @@ public final class PathMover {
      * up to the first wave it does not meet. A longer path sweeps no less of each, and every other part
      * of a price is at least 0, so no path that starts with this leg is cheaper.
      */
-    private double firstSum(Track[] head, List<Wave> waves, boolean record) {
+    private double firstSum(int node, Track[] head, List<Wave> waves, boolean record) {
         double sum = 0;
         for (int i = 0; i < waves.size(); i++) {
             Wave w = waves.get(i);
-            Wave.Intersection swept = swept(w, head[i]);
+            Wave.Intersection swept = headAngles(node, i, w, head[i]).span();
             if (swept == null) break;
             if (record) noteSwept(w, swept);
             sum += weight(w) * mass(w, swept, Math.min(i, MoveController.PASSING_SLOT));
