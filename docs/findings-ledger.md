@@ -1538,6 +1538,14 @@ no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane i
   the release: master is still behind it.
   Own-tables step: master with every borrowed table swapped for ours (`mov.bank=0`, `gun.span=3`) on the 282 robots that use one, 2 seeds
   from 3932000 (1,128 battles): the borrowed data is worth **+0.236 +- 0.054 APS**, +1.02 points a robot on those 282.
+- APS check 10 (pc-aps-check10, BENCH-675, PR #3533, 1 Jan, PC; C7, C8): master e546f0d9b3e (with the wall-glide and older-surf banks)
+  v the live 3.27.3 release asset and its A/A copy, 1,219 robots x 2 seeds from 3940000 (7,314 battles, 0 failed). Master v release
+  **+0.135 +- 0.167 APS** (-0.03..+0.30), v the copy +0.130 +- 0.172; A/A +0.005 +- 0.106, inside its +-0.24 band. Check 9 read -0.335,
+  so +0.47 came back since. By group, v release in points a robot: on a line now +0.67 +- 0.46 (358), line lost and none since
+  -2.62 +- 0.97 (34; -0.073 APS, worst MagicD3 -10.3, ColorNanoP -7.2, Parakeet -6.6, HebusLeTroll -6.5, Freya -6.2), all others
+  +0.02 +- 0.13 (827). Robots under 50: master 3 (NeuroVortex 2.5 39.6, DrussGT 4.0.2 41.7, DumDum 2.0 46.8), release 2; PWIN 99.75
+  v 99.84. Skipped turns 42 to 43 a battle, level across the arms. Master is level with the release or ahead, but the low end is below
+  zero, so no APS is credited over the release.
 - APS recheck (pc-aps-recheck, BENCH-436, PR 1726, 15 Dec, PC): master v live 3.26 and its A/A copy on BeepBoop 2.0, DrussGT 3.1.20 and ScalarR (24 seeds each, 216 battles). Wins are battles with our score above theirs, master arm: 24/24 v BeepBoop (share 72.1 v 40.9 for 3.26), 20/24 v DrussGT (54.4 v 42.6) and 16/24 v ScalarR (52.6 v 43.4); the 3.26 arm won 3, 3 and 2 of its 24 battles against the same three. Gain v 3.26 (low end): BeepBoop +31.1 (+29.0), DrussGT +11.8 (+8.5), ScalarR +9.2 (+6.5), and v its A/A copy +29.1 / +9.1 / +13.5, all lows above 0. The check4 2-seed reads of these three were low-noise: master is now ahead of all three head to head.
 - Stop-go table (POISON-2) class, 12 Dec: PR 1441's dodge ratio showed BB -0.257 v master on the 6 stop-go
   robots with reads, but that is an artefact of the ratio (stop-go makes our spot carry no information,
