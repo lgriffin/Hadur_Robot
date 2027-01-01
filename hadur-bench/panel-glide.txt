@@ -1,0 +1,12 @@
+# pc-glide (BENCH-673): robots whose wall-glide line held on 12 fresh cloud seeds; each needs its line in plans/glide-lines.txt.
+cz.libors.Ogi v1 | glide | cz.libors.Ogi_v1.jar
+kc.serpent.WaveSerpent 2.11 | glide | kc.serpent.WaveSerpent_2.11.jar
+ebo.Tahoe 1.1.79 | glide | ebo.Tahoe_1.1.79.jar
+zyx.mega.YersiniaPestis 3.0 | glide | zyx.mega.YersiniaPestis_3.0.jar
+fromHell.BlackBox 0.0.2 | glide | fromHell.BlackBox_0.0.2.jar
+ags.Midboss 1q.fast | glide | ags.Midboss_1q.fast.jar
+darkcanuck.Gaff 1.50 | glide | darkcanuck.Gaff_1.50.jar
+pc.Wavelet 1.5 | glide | pc.Wavelet_1.5.jar
+lancel.Lynx 1.09 | glide | lancel.Lynx_1.09.jar
+fromHell.CHCl3 1.4.2 | glide | fromHell.CHCl3_1.4.2.jar
+ds.Versatile RB1.0.1 | glide | ds.Versatile_RB1.0.1.jar
