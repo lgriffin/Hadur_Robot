@@ -181,15 +181,51 @@ abstract class CrowdMember {
             }
             said.good = false;
             // TIME-25: what a wave was told before goes, so its arrays serve again.
-            said.out = sayAfresh(query, crowd, room(said.out, crowd));
+            said.out = sayMemo(query, crowd, room(said.out, crowd));
             asking = said.query == null ? new double[inputs.length] : said.query;
             said.query = query;
             said.asked = wanted();
             said.full = lastFound == said.asked;
-            said.farthest = lastFound == 0 ? Double.NaN : distances[lastFound - 1];
+            said.farthest = lastFarthest;
             said.good = true;
             return said.out;
         }
+
+        /**
+         * TIME-26: {@link #sayAfresh} for a wave's say, except that a search the member has just made with the same query,
+         * the same number asked for and nothing taught since is not made again: waves made afresh on successive ticks
+         * (the predicted shot's) ask the same thing. The result is copied, so no two waves share an array.
+         */
+        private double[] sayMemo(double[] query, DangerCrowd crowd, double[] out) {
+            int asked = wanted();
+            if (memoOut != null && memoVersion == version && memoAsked == asked && memoOut.length == out.length
+                && Arrays.equals(memoQuery, query)) {
+                System.arraycopy(memoOut, 0, out, 0, out.length);
+                lastFound = memoFound;
+                lastFarthest = memoFarthest;
+                return out;
+            }
+            out = sayAfresh(query, crowd, out);
+            memoQuery = memoQuery == null ? query.clone() : memoQuery;
+            System.arraycopy(query, 0, memoQuery, 0, query.length);
+            memoOut = memoOut == null || memoOut.length != out.length ? out.clone() : memoOut;
+            System.arraycopy(out, 0, memoOut, 0, out.length);
+            memoVersion = version;
+            memoAsked = asked;
+            memoFound = lastFound;
+            memoFarthest = lastFarthest;
+            return out;
+        }
+
+        private double[] memoQuery;
+        private double[] memoOut;
+        private int memoVersion = -1;
+        private int memoAsked;
+        private int memoFound;
+        private double memoFarthest;
+        private double lastFarthest;
+        /** TIME-26: counts the points taught, so a kept search knows when the store changed. */
+        private int version;
 
         private static double[] room(double[] kept, DangerCrowd crowd) {
             return kept == null || kept.length != crowd.bins().n ? new double[crowd.bins().n] : kept;
@@ -199,6 +235,7 @@ abstract class CrowdMember {
         private double[] sayAfresh(double[] query, DangerCrowd crowd, double[] out) {
             int n = store.nearest(query, wanted(), distances, found);
             lastFound = n;
+            lastFarthest = n == 0 ? Double.NaN : distances[n - 1];
             CrowdBins bins = crowd.bins();
             Arrays.fill(out, 0);
             // A neighbour's say falls off with how much farther it is than the nearest one.
@@ -232,6 +269,7 @@ abstract class CrowdMember {
                 }
             }
             store.add(point, guessFactor);
+            version++;
         }
 
         @Override

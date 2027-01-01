@@ -139,11 +139,12 @@ public final class WallGlide {
         else if (away < 0 && s < HALF + 90) away = 1;
         double full = away * facing(me) * FULL;
         if (mover.glideWaves(me, ctrl) == 0) return safe(me, speed(me.velocity, full));
-        mover.glideStart(enemy);
         double[] paces = {full, -full, full / 2, -full / 2, 0};
+        mover.glideStart(enemy, paces.length);
         double least = Double.POSITIVE_INFINITY;
         double best = full;
-        for (double pace : paces) {
+        for (int i = 0; i < paces.length; i++) {
+            double pace = paces[i];
             Track t = mover.track();
             RobotState at = me;
             t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
@@ -151,7 +152,7 @@ public final class WallGlide {
                 at = step(at, pace);
                 t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
             }
-            double price = mover.glidePrice(mover.glideUnder(t), null, Double.POSITIVE_INFINITY)
+            double price = mover.glidePrice(i, mover.glideUnder(t), null, Double.POSITIVE_INFINITY)
                 * (1 + gap(at.location) / 150 + (gap(at.location) > LANE ? 0.3 : 0));
             if (price < least) {
                 least = price;
@@ -207,7 +208,7 @@ public final class WallGlide {
         }
         held = null;
         if (firsts.isEmpty()) return speed(me.velocity, 0);
-        mover.glideStart(enemy);
+        mover.glideStart(enemy, firsts.size());
         double s0 = along(me.location);
         List<Track> paths = new ArrayList<>(firsts.size());
         Track[][] under = new Track[firsts.size()][];
@@ -219,7 +220,7 @@ public final class WallGlide {
             lay(t, me, s0, firsts.get(i), me.time);
             paths.add(t);
             under[i] = mover.glideUnder(t);
-            cost[i] = mover.glidePrice(under[i], null, Double.POSITIVE_INFINITY);
+            cost[i] = mover.glidePrice(i, under[i], null, Double.POSITIVE_INFINITY);
             order[i] = i;
         }
         java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(i -> cost[i]));
@@ -235,7 +236,7 @@ public final class WallGlide {
             double s = along(new Point2D.Double(head.x[end], head.y[end]));
             for (double[] second : slides(0, NEXT, facing(me), s, length(), SECOND_PACES, SECOND_CHANGES)) {
                 lay(tail.clear(), me, s, second, head.time[end]);
-                double price = mover.glidePrice(under[i], tail, least);
+                double price = mover.glidePrice(i, under[i], tail, least);
                 if (price < least) {
                     least = price;
                     best = i;
