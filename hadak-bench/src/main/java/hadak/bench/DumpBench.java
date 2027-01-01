@@ -97,10 +97,6 @@ public final class DumpBench {
             a[2] += m.neighbours;
             a[3] += m.addNanos;
             a[4] += m.adds;
-            if (m.backend instanceof HadakBackend) {
-                HadakBackend hb = (HadakBackend) m.backend;
-                System.err.printf("%s %s points %d blocks %d searches %d%n", hb.name(), m.axes + "x" + m.limit, hb.points, hb.blocksRead, m.searches);
-            }
         }
         return byShape;
     }
@@ -119,7 +115,7 @@ public final class DumpBench {
                 } else if (which.startsWith("index-")) {
                     int leaf = Integer.parseInt(which.substring(6));
                     maker = (axes, limit) -> new HadakBackend(axes, limit, Math.min(limit, 512), Precision.DOUBLE,
-                            leaf, Math.max(leaf, limit / 20));
+                            leaf);
                 } else {
                     Precision p = which.endsWith("float") ? Precision.FLOAT : Precision.DOUBLE;
                     maker = (axes, limit) -> new HadakBackend(axes, limit, Math.min(limit, 512), p);

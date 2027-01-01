@@ -16,7 +16,6 @@ public final class StoreConfig {
     FaultMode faultMode = FaultMode.COUNT;
     MissingPolicy missing = MissingPolicy.REJECT;
     int directoryLeaf;
-    int directoryEvery;
 
     /**
      * @param dims     number of axes, at least 1
@@ -55,15 +54,14 @@ public final class StoreConfig {
     }
 
     /**
-     * Asks for a block directory over the live samples: blocks of at most {@code leaf} samples, rebuilt by
-     * maintain once {@code every} samples have been added since the last build. Double precision only.
+     * Asks for a block directory over the live samples, in blocks of fewer than {@code leaf} samples. Answers are
+     * the same with or without one. Double precision only.
      */
-    public StoreConfig directory(int leaf, int every) {
-        if (leaf < 8 || every < 1) {
+    public StoreConfig directory(int leaf) {
+        if (leaf < 8) {
             throw new IllegalArgumentException("directory shape");
         }
         this.directoryLeaf = leaf;
-        this.directoryEvery = every;
         return this;
     }
 

@@ -5,7 +5,6 @@
 package hadak.bench;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadak.FaultMode;
@@ -19,7 +18,7 @@ import java.util.Random;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The block directory answers exactly as the scan does, whenever maintenance ran. */
+/** The block directory answers exactly as the scan does, through every add, eviction and removal. */
 class DirectoryTest {
     private static StoreConfig cfg(int dims, int cap, boolean dir, boolean cityBlock, boolean skip) {
         StoreConfig c = new StoreConfig(dims, cap).faultMode(FaultMode.THROW)
@@ -27,7 +26,7 @@ class DirectoryTest {
         if (skip) {
             c.missing(MissingPolicy.SKIP_AXIS);
         }
-        return dir ? c.directory(32, 150) : c;
+        return dir ? c.directory(32) : c;
     }
 
     private static double coord(Random rnd, boolean grid, boolean nan) {
@@ -57,10 +56,6 @@ class DirectoryTest {
                 int slot = rnd.nextInt(ix.highWater());
                 assertEquals(plain.remove(slot), ix.remove(slot));
             }
-            // Maintenance runs on some turns only: searches in between stay exact (LOAD-5, PURE-4).
-            if (rnd.nextInt(4) == 0) {
-                ix.maintain();
-            }
             if (rnd.nextInt(5) == 0) {
                 double[] p = new double[dims];
                 double[] sc = new double[dims];
@@ -89,7 +84,6 @@ class DirectoryTest {
     @Tag("BLOCK-1")
     @Tag("PURE-4")
     @Tag("BLOCK-4")
-    @Tag("LOAD-5")
     void indexedAnswersEqualThePlainScanThroughEvictionsRemovalsAndMissingAxes() {
         int indexed = 0;
         for (long seed = 1; seed <= 60; seed++) {
@@ -121,8 +115,6 @@ class DirectoryTest {
             s1.add(x);
             s2.add(x);
         }
-        s1.maintain();
-        s2.maintain();
         Query q = new Query(4).set(new double[] {1, 1, 1, 1}, new double[] {1, 1, 1, 1}, 30);
         Result a = new Result(30);
         Result b = new Result(30);
@@ -141,7 +133,6 @@ class DirectoryTest {
     void aBlockIsSkippedOnlyWhenItsBoundIsStrictlyFartherSoTiesAreNeverLost() {
         // Every sample sits on a 3-point grid, so many are exactly as far as the k-th: a wrong skip drops one.
         for (long seed = 1; seed <= 20; seed++) {
-            assertNull(null);
             run(seed, 3, 700, 2500, true, false, false);
         }
     }
@@ -161,7 +152,6 @@ class DirectoryTest {
             ix.add(x);
             plain.add(x);
         }
-        ix.maintain();
         Query q = new Query(6).set(new double[] {5.2, 5.2, 5.2, 5.2, 5.2, 5.2}, new double[] {1, 1, 1, 1, 1, 1}, 20);
         Result a = new Result(20);
         Result b = new Result(20);

@@ -17,11 +17,18 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
     private Result result;
     private final double[] weights;
     private final double[] point;
+    /** Samples in a block of a big memory's directory. */
+    private static final int BLOCK = 128;
+
     private int[] slotBuf = new int[0];
     private double[] distBuf = new double[0];
 
     HadakMemory(int axes, int limit) {
-        store = new Store(new StoreConfig(axes, limit).missing(MissingPolicy.SKIP_AXIS));
+        StoreConfig shape = new StoreConfig(axes, limit).missing(MissingPolicy.SKIP_AXIS);
+        if (limit > NeighbourMemories.SMALL) {
+            shape.directory(BLOCK);
+        }
+        store = new Store(shape);
         values = new Object[limit];
         query = new Query(axes);
         result = new Result(Math.min(limit, 32));

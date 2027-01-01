@@ -20,14 +20,14 @@ public final class HadakBackend implements Backend {
     public long blocksRead;
 
     public HadakBackend(int dims, int capacity, int maxK, Precision precision) {
-        this(dims, capacity, maxK, precision, 0, 0);
+        this(dims, capacity, maxK, precision, 0);
     }
 
-    /** With a block directory when {@code leaf} is above zero; the directory is rebuilt every {@code every} adds. */
-    public HadakBackend(int dims, int capacity, int maxK, Precision precision, int leaf, int every) {
+    /** With a block directory when {@code leaf} is above zero. */
+    public HadakBackend(int dims, int capacity, int maxK, Precision precision, int leaf) {
         StoreConfig c = new StoreConfig(dims, capacity).precision(precision).missing(hadak.MissingPolicy.SKIP_AXIS);
         if (leaf > 0) {
-            c.directory(leaf, every);
+            c.directory(leaf);
         }
         this.store = new Store(c);
         this.query = new Query(dims);
@@ -43,7 +43,6 @@ public final class HadakBackend implements Backend {
     @Override
     public void add(double[] x) {
         store.add(x);
-        store.maintain();
     }
 
     @Override

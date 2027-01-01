@@ -55,8 +55,6 @@ public final class Store {
         this.faultMode = config.faultMode;
         this.dims = config.dims;
         this.capacity = config.capacity;
-        this.directory = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE
-                ? new Directory(this, config.directoryLeaf, config.directoryEvery) : null;
         this.isFloat = config.precision == Precision.FLOAT;
         this.squared = config.norm == Norm.SQUARED;
         this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
@@ -81,6 +79,8 @@ public final class Store {
             fq = null;
             fs = null;
         }
+        this.directory = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE
+                ? new Directory(this, config.directoryLeaf) : null;
     }
 
     public int dims() {
@@ -174,6 +174,9 @@ public final class Store {
         cursor = cursor + 1 == capacity ? 0 : cursor + 1;
         if (seq[slot] != 0) {
             live--;
+            if (directory != null) {
+                directory.removed(slot);
+            }
         }
         if (slot >= highWater) {
             highWater = slot + 1;
@@ -198,6 +201,9 @@ public final class Store {
         penalty[slot] = penaltyValue;
         seq[slot] = nextSeq++;
         live++;
+        if (directory != null) {
+            directory.added(slot);
+        }
         return slot;
     }
 
@@ -208,22 +214,20 @@ public final class Store {
         }
         seq[slot] = 0;
         live--;
+        if (directory != null) {
+            directory.removed(slot);
+        }
         return true;
     }
 
-    /**
-     * Brings the block directory up to date when it is due. The only place an index is rebuilt. A store built
-     * without a directory does nothing here.
-     */
-    public void maintain() {
-        if (directory != null) {
-            directory.maintain();
-        }
+    /** Whether searches are answered through a block directory. */
+    public boolean indexed() {
+        return directory != null;
     }
 
-    /** Whether searches are answered through the block directory right now. */
-    public boolean indexed() {
-        return directory != null && directory.ready();
+    /** Times the block directory has been rebuilt whole; 0 for a store without one. */
+    public int rebuilds() {
+        return directory == null ? 0 : directory.rebuilds();
     }
 
     /** Removes every sample. Sequence numbers keep rising, so an old reference never names a new sample. */
@@ -237,7 +241,7 @@ public final class Store {
         cursor = 0;
         highWater = 0;
         if (directory != null) {
-            directory.invalidate();
+            directory.clear();
         }
     }
 
@@ -275,9 +279,8 @@ public final class Store {
                 fs[a] = (float) q.scales[a];
             }
         }
-        if (directory != null && directory.ready()) {
+        if (directory != null) {
             directory.search(q, r);
-            r.finish(k);
             return;
         }
         long blocks = 0;
