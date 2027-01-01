@@ -84,6 +84,24 @@ class WallGlideTest {
 
     @Test
     @Tag("GLIDE-1")
+    @DisplayName("on the way to its wall the body does not run into the wall at the end of that one, whatever bullets are in the air")
+    void clearOfTheSideWalls() {
+        java.util.Random dice = new java.util.Random(5);
+        for (int i = 0; i < 60; i++) {
+            MoveController moves = PlanPublishTest.moveController();
+            moves.setCrowd(true);
+            // Starts within 120 px of a corner, where a full-speed leg meets the side wall soonest.
+            double x = 18 + dice.nextDouble() * 120;
+            double y = 18 + dice.nextDouble() * 120;
+            RobotState me = at(dice.nextBoolean() ? x : W - x, y, dice.nextDouble() * 2 * Math.PI, 0, 31);
+            moves.addWave(PlanPublishTest.firingWave(ENEMY, me.location));
+            moves.addWave(PlanPublishTest.firingWave(new Point2D.Double(W - me.location.x, 400), me.location));
+            play(me, 60, moves);
+        }
+    }
+
+    @Test
+    @Tag("GLIDE-1")
     @DisplayName("with bullets in the air the slides are priced and the touches go on")
     void withWaves() {
         MoveController moves = PlanPublishTest.moveController();
