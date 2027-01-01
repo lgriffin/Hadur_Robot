@@ -1,4 +1,4 @@
-# pc-glide (BENCH-673): the wall glide (mov.glide=1, GLIDE-1: between shots the body slides along a wall and every shot leaves on a wall touch) on the 40 robots where it held on fresh cloud seeds against master and its A/A copy. It decides one line a robot, read on the PC at the live turn time before any is banked.
+# pc-glide (BENCH-673): the wall glide (mov.glide=1, GLIDE-1: between shots the body slides along a wall and every shot leaves on a wall touch) on the 49 robots where it held on fresh cloud seeds against master and its A/A copy. It decides one line a robot, read on the PC at the live turn time before any is banked.
 # Needs the switch (GLIDE-1) on master. One stage, 24 seeds.
 # Arms (plans/pc-glide.arms): c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out); the robots picked by the second screen also have mov.ghost=0, as they were tested. Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
 # Panel (panel-glide.txt) and the cloud lock behind each row, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 faults; share v master / v the copy with the 95% low ends:
@@ -42,15 +42,24 @@
 #   nat.Samekh 0.4: +5.51 (low +2.73) / +8.40 (low +6.18), skips 3, 12 seeds
 #   EFD.AdvancedEFD 0.4.5a: +12.81 (low +10.71) / +13.02 (low +10.38), skips 3, 12 seeds
 #   apv.LauLectrik 1.2: +7.38 (low +2.98) / +5.67 (low +3.14), skips 4, 12 seeds
+#   dcs.PM.Eater_of_Worlds_PM 1.2: +8.56 (low +7.15) / +7.84 (low +5.74), skips 1, 12 seeds
+#   hope.Identity .pope69: +7.62 (low +5.75) / +8.02 (low +5.76), skips 1, 12 seeds
+#   lrem.micro.FalseProphet Alpha: +3.31 (low +2.14) / +2.70 (low +1.48), skips 2, 12 seeds
+#   seed.Anastasia 1.0: +3.78 (low +2.79) / +3.12 (low +1.92), skips 2, 12 seeds
+#   synnalagma.NeuralPremier 0.51: +9.27 (low +7.25) / +7.97 (low +6.28), skips 1, 12 seeds
+#   xander.cat.Mikey 1.2: +3.35 (low +2.13) / +2.95 (low +1.96), skips 3, 12 seeds
+#   legrande.Grande 1.8: +30.08 (low +27.52) / +27.15 (low +24.56), skips 1, 12 seeds
+#   divineomega.DivineBot 1.9.5: +5.14 (low +2.48) / +7.06 (low +1.60), skips 2, 12 seeds
+#   nn.PokerFace 1.9.1: +49.81 (low +45.83) / +49.07 (low +45.76), skips 4, 12 seeds
 # Robots were picked by screens of 1 to 4 other seeds on about 460 robots under 97; most of those lose with the glide, so it is never a group or field line.
-# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C8): most of the leads are 5 to 30 share points (ChironexFleckeri, Test and Stampede 1.3.3 are 2 to 5), far over what the cloud and the PC have differed by on other lines, and our hit rate on these robots is about three times the normal one. The doubt is a robot that keeps what it learns from battle to battle: the cloud battles start it fresh. Odds: good. On the last two cards 13 of 20 (pc-charge) and 14 of 17 (pc-strong) robots held on the PC, and most of these leads are several times larger.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C8): most of the leads are 5 to 30 share points (a few are 2 to 5, PokerFace 1.9.1's is 49), far over what the cloud and the PC have differed by on other lines, and our hit rate on these robots is about three times the normal one. The doubt is a robot that keeps what it learns from battle to battle: the cloud battles start it fresh. Odds: good. On the last two cards 13 of 20 (pc-charge) and 14 of 17 (pc-strong) robots held on the PC, and most of these leads are several times larger.
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line or with the copy (tools/host_level.py; a copy that fails it means the machine was not level for that robot, so its read is not counted and is run again); tools/hold_read.py prints both low ends and HOLD or no for every robot.
-# No robot here is on pc-holders, pc-older-surf or pc-wall-group. Some are on pc-wall-rule, which tests one switch for a group over each robot's master settings; a robot banked here comes off that panel in the PR that banks it, since its line then has the switch already. If pc-wall-rule has run by then, its group verdict stands as read, and its credit leaves those robots out, since this card's credit covers them.
+# No robot here is on pc-older-surf or pc-wall-group. PokerFace 1.9.1 is also on pc-holders with another line (the path mover with pow.value=1), which ran first; that line must not be banked before this card is read, because it would be merged under the line here. Some are on pc-wall-rule, which tests one switch for a group over each robot's master settings; a robot banked here comes off that panel in the PR that banks it, since its line then has the switch already. If pc-wall-rule has run by then, its group verdict stands as read, and its credit leaves those robots out, since this card's credit covers them.
 # Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS. The switch-on is a separate PR.
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
 # Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the glide arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Seeds: PC seeds from 5450000, outside the cloud tests' 6430001-6439102 and the other PC cards. A rerun needs a new work directory and new seeds.
-# Time: live-match check 248 battles and 2,880 on the panel: 3,128 battles; at the 980 an hour pc-strong ran on strong robots that is 192 minutes, plus about 15 minutes of build and fetch.
+# Time: live-match check 248 battles and 3,528 on the panel: 3,776 battles; at the 980 an hour pc-strong ran on strong robots that is 231 minutes, plus about 15 minutes of build and fetch.
 #
 # Steps for the PC session (needs this card on master):
 #   git checkout master; git pull
@@ -76,7 +85,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set panel-glide.txt --seeds 24 --seed-base 5450000 --arms plans/pc-glide.arms --out ${W}-scan --label pc-glide --shuffle-jobs
   after: livematch
-  watch: field=40
+  watch: field=49
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 100 arms gl
