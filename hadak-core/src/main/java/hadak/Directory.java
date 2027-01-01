@@ -15,7 +15,8 @@ import java.util.Arrays;
  * <p>It is kept up to date one sample at a time: a new sample goes into its block at once, a full block is cut
  * in two, and an evicted sample leaves its block. So no search meets samples outside it and no turn pays
  * for a whole rebuild, save when churn has used up every block, at most twice for each full turnover of the
- * ring. Double precision only. One thread uses it.
+ * ring. The blocks hold the only copy of the samples, and every table here starts small and grows, so no one
+ * sample pays for a large copy either. Double precision only. One thread uses it.
  */
 final class Directory {
     private static final int NONE = -1;
@@ -33,6 +34,8 @@ final class Directory {
     private final int[] owner;
     private final int[] freeLeaf;
     private int freeLeaves;
+    /** Blocks from here on have never been used; the same for nodes. They cost nothing until they are. */
+    private int freshLeaf;
 
     /** Groups and blocks as nodes; a node with a block has no halves. Its box is lo then hi, side by side. */
     private final int[] near;
@@ -42,17 +45,23 @@ final class Directory {
     private final int[] axis;
     private final int[] total;
     private final double[] cut;
-    private final double[] box;
+    private double[] box;
     private final int[] freeNode;
     private int freeNodes;
+    private int freshNode;
     private int root = NONE;
 
     private int[] leafOf;
     private int[] placeOf;
 
     private final double[] acc;
+    /** One sample on its way from one block to another. */
+    private final double[] one;
+    /** The samples being cut, axis by axis: a full block's on a split, every live one's on a rebuild. */
+    private final double[][] cutting;
     private double[] key;
     private int[] order;
+    private int[] slots;
     /** What one unit of each axis counted for in the last search: blocks are cut where it matters most. */
     private final double[] reach;
 
@@ -86,13 +95,16 @@ final class Directory {
         axis = new int[nodes];
         total = new int[nodes];
         cut = new double[nodes];
-        box = new double[nodes * 2 * dims];
+        box = new double[Math.min(nodes, 8) * 2 * dims];
         freeNode = new int[nodes];
         leafOf = new int[store.room()];
         placeOf = new int[store.room()];
         acc = new double[leaf];
+        one = new double[dims];
+        cutting = new double[dims][leaf];
         key = new double[leaf];
         order = new int[leaf];
+        slots = new int[leaf];
         reach = new double[dims];
         Arrays.fill(reach, 1.0);
         on = new int[dims];
@@ -104,14 +116,18 @@ final class Directory {
     void clear() {
         root = NONE;
         lastCount = 0;
-        freeLeaves = maxLeaves;
-        for (int i = 0; i < maxLeaves; i++) {
-            freeLeaf[i] = maxLeaves - 1 - i;
-        }
-        freeNodes = near.length;
-        for (int i = 0; i < near.length; i++) {
-            freeNode[i] = near.length - 1 - i;
-        }
+        freeLeaves = 0;
+        freshLeaf = 0;
+        freeNodes = 0;
+        freshNode = 0;
+    }
+
+    private int takeNode() {
+        return freeNodes > 0 ? freeNode[--freeNodes] : freshNode++;
+    }
+
+    private int takeLeaf() {
+        return freeLeaves > 0 ? freeLeaf[--freeLeaves] : freshLeaf++;
     }
 
     /** The store has grown to this many slots. */
@@ -125,25 +141,30 @@ final class Directory {
         return rebuilds;
     }
 
-    /** Files the sample just written to a slot of the store. */
-    void added(int slot) {
+    /** A coordinate of the live sample in a slot. */
+    double coordinate(int slot, int a) {
+        return packed[leafOf[slot]][a * leaf + placeOf[slot]];
+    }
+
+    /** Files the sample that now has this slot of the store. */
+    void added(int slot, double[] x) {
         if (root == NONE) {
             root = newBlockNode(NONE);
         }
         int n = root;
         while (true) {
             total[n]++;
-            widen(n, slot);
+            widen(n, x);
             if (block[n] != NONE) {
                 break;
             }
-            double v = rank(store.cols[axis[n]][slot]);
+            double v = rank(x[axis[n]]);
             boolean left = v < cut[n] || (v == cut[n] && total[near[n]] <= total[far[n]]);
             n = left ? near[n] : far[n];
         }
-        put(block[n], slot);
+        put(block[n], slot, x);
         if (size[block[n]] == leaf) {
-            if (freeLeaves == 0 || freeNodes < 2) {
+            if (freeLeaves + maxLeaves - freshLeaf == 0 || freeNodes + near.length - freshNode < 2) {
                 rebuild();
             } else {
                 split(n);
@@ -201,8 +222,8 @@ final class Directory {
     }
 
     private int newBlockNode(int up) {
-        int n = freeNode[--freeNodes];
-        int b = freeLeaf[--freeLeaves];
+        int n = takeNode();
+        int b = takeLeaf();
         if (packed[b] == null) {
             packed[b] = new double[dims * leaf];
             held[b] = new int[leaf];
@@ -213,6 +234,10 @@ final class Directory {
         block[n] = b;
         parent[n] = up;
         total[n] = 0;
+        int end = (n + 1) * 2 * dims;
+        if (end > box.length) {
+            box = Arrays.copyOf(box, Math.min(near.length * 2 * dims, 2 * box.length));
+        }
         shut(n);
         return n;
     }
@@ -225,10 +250,10 @@ final class Directory {
     }
 
     /** A missing coordinate adds nothing to a distance, so its box reaches everywhere on that axis. */
-    private void widen(int n, int slot) {
+    private void widen(int n, double[] x) {
         int p = n * 2 * dims;
         for (int a = 0; a < dims; a++, p++) {
-            double v = store.cols[a][slot];
+            double v = x[a];
             if (v != v) {
                 box[p] = Double.NEGATIVE_INFINITY;
                 box[p + dims] = Double.POSITIVE_INFINITY;
@@ -243,7 +268,7 @@ final class Directory {
         }
     }
 
-    private void put(int b, int slot) {
+    private void put(int b, int slot, double[] x) {
         int at = size[b]++;
         held[b][at] = slot;
         leafOf[slot] = b;
@@ -251,7 +276,7 @@ final class Directory {
         boolean gap = false;
         double[] own = packed[b];
         for (int a = 0, p = at; a < dims; a++, p += leaf) {
-            double v = store.cols[a][slot];
+            double v = x[a];
             own[p] = v;
             gap |= v != v;
         }
@@ -274,11 +299,17 @@ final class Directory {
         return v == v ? v : Double.NEGATIVE_INFINITY;
     }
 
-    /** Cuts a full block at the middle sample of its widest axis, ties by slot. */
+    /** Cuts a full block at the middle sample of its widest axis, ties by place. */
     private void split(int n) {
         int b = block[n];
         int m = size[b];
-        System.arraycopy(held[b], 0, order, 0, m);
+        for (int a = 0; a < dims; a++) {
+            System.arraycopy(packed[b], a * leaf, cutting[a], 0, m);
+        }
+        System.arraycopy(held[b], 0, slots, 0, m);
+        for (int i = 0; i < m; i++) {
+            order[i] = i;
+        }
         freeLeaf[freeLeaves++] = b;
         halve(n, 0, m);
         fillBlock(near[n], 0, m / 2);
@@ -290,7 +321,7 @@ final class Directory {
         int best = 0;
         double widest = -1.0;
         for (int a = 0; a < dims; a++) {
-            double[] col = store.cols[a];
+            double[] col = cutting[a];
             double lo = Double.POSITIVE_INFINITY;
             double hi = Double.NEGATIVE_INFINITY;
             for (int i = from; i < to; i++) {
@@ -308,7 +339,7 @@ final class Directory {
                 best = a;
             }
         }
-        double[] col = store.cols[best];
+        double[] col = cutting[best];
         for (int i = from; i < to; i++) {
             key[i] = rank(col[order[i]]);
         }
@@ -321,30 +352,47 @@ final class Directory {
         far[n] = newBlockNode(n);
     }
 
+    private void load(int from) {
+        for (int a = 0; a < dims; a++) {
+            one[a] = cutting[a][from];
+        }
+    }
+
     private void fillBlock(int n, int from, int to) {
         for (int i = from; i < to; i++) {
-            widen(n, order[i]);
-            put(block[n], order[i]);
+            load(order[i]);
+            widen(n, one);
+            put(block[n], slots[order[i]], one);
         }
         total[n] = to - from;
     }
 
     /** Starts again from the live samples, in slot order. */
     private void rebuild() {
-        if (order.length < store.size()) {
-            order = new int[store.highWater];
-            key = new double[store.highWater];
+        rebuilds++;
+        int live = store.size();
+        if (order.length < live) {
+            order = new int[live];
+            slots = new int[live];
+            key = new double[live];
+            for (int a = 0; a < dims; a++) {
+                cutting[a] = new double[live];
+            }
         }
         int n = 0;
         for (int p = 0; p < store.highWater; p++) {
             if (store.seq[p] != 0) {
-                order[n++] = p;
+                for (int a = 0; a < dims; a++) {
+                    cutting[a][n] = coordinate(p, a);
+                }
+                slots[n] = p;
+                order[n] = n;
+                n++;
             }
         }
         int keep = lastCount;
         clear();
         lastCount = keep;
-        rebuilds++;
         root = newBlockNode(NONE);
         grow(root, 0, n);
     }
@@ -355,7 +403,8 @@ final class Directory {
             return;
         }
         for (int i = from; i < to; i++) {
-            widen(n, order[i]);
+            load(order[i]);
+            widen(n, one);
         }
         total[n] = to - from;
         freeLeaf[freeLeaves++] = block[n];
@@ -365,7 +414,7 @@ final class Directory {
         grow(far[n], mid, to);
     }
 
-    /** Puts the element of rank {@code nth} (by key, then slot) at nth, lesser ones before it. */
+    /** Puts the element of rank {@code nth} (by key, then place) at nth, lesser ones before it. */
     private void select(int from, int to, int nth) {
         int l = from;
         int r = to - 1;
@@ -448,8 +497,10 @@ final class Directory {
                 return Double.POSITIVE_INFINITY;
             }
             double d = 0.0;
+            double[] own = packed[leafOf[slot]];
+            int at = placeOf[slot];
             for (int j = 0; j < active; j++) {
-                double x = store.cols[on[j]][slot];
+                double x = own[on[j] * leaf + at];
                 if (x == x) {
                     double t = store.squared ? onScale[j] * (onPoint[j] - x) : Math.abs(onPoint[j] - x);
                     d += store.squared ? t * t : onScale[j] * t;

@@ -31,7 +31,7 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
         }
         store = new Store(shape);
         this.limit = limit;
-        values = new Object[Math.min(limit, 1024)];
+        values = new Object[Math.min(limit, 64)];
         query = new Query(axes);
         result = new Result(Math.min(limit, 32));
         weights = new double[axes];
