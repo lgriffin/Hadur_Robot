@@ -2465,6 +2465,16 @@ final class ShieldTableData {
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 axeBots.Okami 1.04", // +2.51
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 apv.LauLectrik 1.2", // +2.33
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 divineomega.DivineBot 1.9.5", // +2.14
+            // pc-glide-2 (BENCH-674, results PR #3516): the wall glide (mov.glide=1, GLIDE-1) on 9 robots, each line as the card played it over the robot's earlier lines, 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy. Share points, the lower of the two:
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 cx.Lacrimas 1.36", // +12.46
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 rsalesc.roborio.Roborio 1.2.4", // +10.69
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 wcsv.Stampede2.Stampede2 1.1.0", // +7.38
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 jk.mega.DrussGT 4.0.2", // +7.26
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 gre.svman4.Morfeas 1.4.3", // +6.79
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 alpha.RainingFire 1.0", // +5.45
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 florent.test.Toad 0.14t", // +5.38
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 catcat20.Rabbit 0.001", // +4.09
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 deo.FlowerBot 1.0", // +2.03
         };
     }
 }
