@@ -163,4 +163,41 @@ class DirectoryTest {
             assertEquals(b.slot(j), a.slot(j));
         }
     }
+
+    @Test
+    @Tag("BLOCK-6")
+    @Tag("BLOCK-1")
+    void samplesComeAndGoOneAtATimeAndAWholeRebuildHappensOnlyWhenTheBlocksRunOut() {
+        // A steady stream of like samples never needs one.
+        Store steady = new Store(cfg(3, 2000, true, false, false));
+        Random rnd = new Random(11);
+        for (int i = 0; i < 10000; i++) {
+            steady.add(new double[] {rnd.nextDouble(), rnd.nextDouble(), rnd.nextDouble()});
+        }
+        assertEquals(0, steady.rebuilds());
+        // A stream that moves on, with one sample now and then to keep each block behind it from emptying,
+        // leaves many blocks nearly empty until none is left. Answers must hold through the rebuild.
+        int cap = 1024;
+        Store ix = new Store(cfg(1, cap, true, false, false));
+        Store plain = new Store(cfg(1, cap, false, false, false));
+        Result a = new Result(20);
+        Result b = new Result(20);
+        int ahead = 0;
+        for (int i = 0; i < 6 * cap; i++) {
+            double[] x = {ahead > 900 && i % 15 == 0 ? (ahead - 850) / 16 * 16 + 8.5 : ahead++};
+            ix.add(x);
+            plain.add(x);
+            if (i % 5 == 0) {
+                Query q = new Query(1).set(x, new double[] {1}, 20);
+                ix.search(q, a);
+                plain.search(q, b);
+                assertEquals(b.count(), a.count());
+                for (int j = 0; j < a.count(); j++) {
+                    assertEquals(b.slot(j), a.slot(j));
+                }
+            }
+        }
+        assertTrue(ix.rebuilds() > 0, "the blocks never ran out");
+        assertTrue(ix.rebuilds() <= 12, "rebuilt " + ix.rebuilds() + " times in six turnovers");
+    }
 }

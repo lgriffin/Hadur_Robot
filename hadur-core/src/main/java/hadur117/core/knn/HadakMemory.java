@@ -12,7 +12,8 @@ import java.util.List;
 /** Hadak behind the port: double precision, squared form, skip-axis, oldest evicted when full. */
 final class HadakMemory<T> implements NeighbourMemory<T> {
     private final Store store;
-    private final Object[] values;
+    private final int limit;
+    private Object[] values;
     private final Query query;
     private Result result;
     private final double[] weights;
@@ -29,7 +30,8 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
             shape.directory(BLOCK);
         }
         store = new Store(shape);
-        values = new Object[limit];
+        this.limit = limit;
+        values = new Object[Math.min(limit, 1024)];
         query = new Query(axes);
         result = new Result(Math.min(limit, 32));
         weights = new double[axes];
@@ -51,6 +53,9 @@ final class HadakMemory<T> implements NeighbourMemory<T> {
         clamp(point);
         int slot = store.add(point);
         if (slot >= 0) {
+            if (slot >= values.length) {
+                values = Arrays.copyOf(values, (int) Math.min(limit, 2L * values.length));
+            }
             values[slot] = value;
         }
     }

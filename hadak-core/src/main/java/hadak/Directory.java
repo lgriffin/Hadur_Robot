@@ -14,7 +14,7 @@ import java.util.Arrays;
  *
  * <p>It is kept up to date one sample at a time: a new sample goes into its block at once, a full block is cut
  * in two, and an evicted sample leaves its block. So no search meets samples outside it and no turn pays
- * for a whole rebuild, save when churn has used up every block, at most once for each full turnover of the
+ * for a whole rebuild, save when churn has used up every block, at most twice for each full turnover of the
  * ring. Double precision only. One thread uses it.
  */
 final class Directory {
@@ -27,7 +27,7 @@ final class Directory {
 
     /** Block b holds axis a of its i-th sample at [b][a * leaf + i]. Its array is made when the block is first used. */
     private final double[][] packed;
-    private final int[] held;
+    private final int[][] held;
     private final int[] size;
     private final int[] gaps;
     private final int[] owner;
@@ -47,12 +47,12 @@ final class Directory {
     private int freeNodes;
     private int root = NONE;
 
-    private final int[] leafOf;
-    private final int[] placeOf;
+    private int[] leafOf;
+    private int[] placeOf;
 
     private final double[] acc;
-    private final double[] key;
-    private final int[] order;
+    private double[] key;
+    private int[] order;
     /** What one unit of each axis counted for in the last search: blocks are cut where it matters most. */
     private final double[] reach;
 
@@ -74,7 +74,7 @@ final class Directory {
         maxLeaves = (int) Math.min(cap + 1L, 3L * cap / leaf + 4);
         int nodes = 2 * maxLeaves;
         packed = new double[maxLeaves][];
-        held = new int[maxLeaves * leaf];
+        held = new int[maxLeaves][];
         size = new int[maxLeaves];
         gaps = new int[maxLeaves];
         owner = new int[maxLeaves];
@@ -88,11 +88,11 @@ final class Directory {
         cut = new double[nodes];
         box = new double[nodes * 2 * dims];
         freeNode = new int[nodes];
-        leafOf = new int[cap];
-        placeOf = new int[cap];
+        leafOf = new int[store.room()];
+        placeOf = new int[store.room()];
         acc = new double[leaf];
-        key = new double[cap];
-        order = new int[cap];
+        key = new double[leaf];
+        order = new int[leaf];
         reach = new double[dims];
         Arrays.fill(reach, 1.0);
         on = new int[dims];
@@ -112,6 +112,12 @@ final class Directory {
         for (int i = 0; i < near.length; i++) {
             freeNode[i] = near.length - 1 - i;
         }
+    }
+
+    /** The store has grown to this many slots. */
+    void makeRoom(int slots) {
+        leafOf = Arrays.copyOf(leafOf, slots);
+        placeOf = Arrays.copyOf(placeOf, slots);
     }
 
     /** Whole rebuilds so far. */
@@ -150,13 +156,13 @@ final class Directory {
         int b = leafOf[slot];
         int end = --size[b];
         int at = placeOf[slot];
-        int base = b * leaf;
+        int[] in = held[b];
         if (gaps[b] > 0 && missing(b, at)) {
             gaps[b]--;
         }
         if (at != end) {
-            int mover = held[base + end];
-            held[base + at] = mover;
+            int mover = in[end];
+            in[at] = mover;
             placeOf[mover] = at;
             double[] own = packed[b];
             for (int a = 0, p = 0; a < dims; a++, p += leaf) {
@@ -199,6 +205,7 @@ final class Directory {
         int b = freeLeaf[--freeLeaves];
         if (packed[b] == null) {
             packed[b] = new double[dims * leaf];
+            held[b] = new int[leaf];
         }
         size[b] = 0;
         gaps[b] = 0;
@@ -238,8 +245,7 @@ final class Directory {
 
     private void put(int b, int slot) {
         int at = size[b]++;
-        int base = b * leaf;
-        held[base + at] = slot;
+        held[b][at] = slot;
         leafOf[slot] = b;
         placeOf[slot] = at;
         boolean gap = false;
@@ -272,7 +278,7 @@ final class Directory {
     private void split(int n) {
         int b = block[n];
         int m = size[b];
-        System.arraycopy(held, b * leaf, order, 0, m);
+        System.arraycopy(held[b], 0, order, 0, m);
         freeLeaf[freeLeaves++] = b;
         halve(n, 0, m);
         fillBlock(near[n], 0, m / 2);
@@ -325,6 +331,10 @@ final class Directory {
 
     /** Starts again from the live samples, in slot order. */
     private void rebuild() {
+        if (order.length < store.size()) {
+            order = new int[store.highWater];
+            key = new double[store.highWater];
+        }
         int n = 0;
         for (int p = 0; p < store.highWater; p++) {
             if (store.seq[p] != 0) {
@@ -499,7 +509,7 @@ final class Directory {
 
     private void read(int b, Result r) {
         int m = size[b];
-        int base = b * leaf;
+        int[] in = held[b];
         double[] own = packed[b];
         double[] d = acc;
         Arrays.fill(d, 0, m, 0.0);
@@ -525,7 +535,7 @@ final class Directory {
         double bound = r.bound();
         for (int i = 0; i < m; i++) {
             if (d[i] <= bound) {
-                r.offer(d[i], held[base + i]);
+                r.offer(d[i], in[i]);
                 bound = r.bound();
             }
         }

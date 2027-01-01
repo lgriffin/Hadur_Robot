@@ -2,6 +2,7 @@
 
 Hadak is written from these published algorithms and from its specification.
 
+- Bentley (1975). Multidimensional binary search trees used for associative searching. Communications of the ACM 18(9). A tree that takes samples one at a time.
 - Friedman, Bentley and Finkel (1977). An algorithm for finding best matches in logarithmic expected time. ACM Transactions on Mathematical Software 3(3). Median splits on the widest axis.
 - Hoare (1961). Algorithm 65: Find. Communications of the ACM 4(7). Selection by partition.
 - Roussopoulos, Kelley and Vincent (1995). Nearest neighbor queries. SIGMOD. The lower bound from a box.

@@ -78,7 +78,7 @@ public final class StoreConfig {
         return capacity;
     }
 
-    /** Bytes the store will allocate for these settings, to the nearest few. */
+    /** Bytes a full store takes with these settings, to the nearest few, not counting a directory. */
     public long bytes() {
         long unit = precision == Precision.FLOAT ? 4 : 8;
         long perSlot = unit * dims + unit /* accumulator */ + 8 /* sequence */ + 8 /* stamp */ + 8 /* penalty */
