@@ -1,0 +1,13 @@
+# The RoboRumble TeamRumble top 20 (2026-10-05), five-member teams, fought one at a time
+# by HadurTeam (five hadur2.Hadur) at TeamRumble settings: 1200x1200, 10 rounds.
+# Source: data/rumble/parsed/2026-10-05T1546Z_teamrumble_rankings.tsv
+# Ranks 1-20 as listed there; hadur2.HadurTeam 3.7 is rank 32 so nothing is skipped, and
+# every team has an archive jar (checked 2026-10-06), so no replacement was taken.
+# Jars from https://robocode-archive.strangeautomata.com/robots/<jar>, into opponents/.
+# Versions are exactly the ranked ones: cb.fire.FirestarterTeam 2.0 is not the older
+mn.CombatTeam 3.25.0 | team-1 | mn.CombatTeam_3.25.0.jar
+cb.fire.FirestarterTeam 2.0 | team-2 | cb.fire.FirestarterTeam_2.0.jar
+abc.ShadowTeam 3.83 | team-3 | abc.ShadowTeam_3.83.jar
+rz.AlephTeam 0.34 | team-4 | rz.AlephTeam_0.34.jar
+ustimaw.NightmareTeam 3.3 | team-5 | ustimaw.NightmareTeam_3.3.jar
+florent.XSeries.Xmen 0.9 | team-6 | florent.XSeries.Xmen_0.9.jar
