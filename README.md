@@ -215,7 +215,7 @@ geometry expressions and field lists.
 **BeepBoop 2.0 (Kevin Clark).** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
 and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
-`mov.bank=1` runs against 282 robots and `gun.span=1` against 1 of them, 282 robots in all. In battles, that data is
+`mov.bank=1` runs against 302 robots and `gun.span=1` against 1 of them, 302 robots in all. In battles, that data is
 worth 0.24 APS (95% range 0.18 to 0.29): on 2027-01-01 we played master against itself with every borrowed table swapped
 for our own, on all the robots that used one that day (282; 1,128 battles), and counted the difference over the full
 field of 1,219 (APS check 9, PR #3504).
@@ -257,14 +257,15 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Anti-surfer gun | same idea, fast-forgetting memory, for robots that dodge by surfing | ours, on Diamond's wave and state classes (credited) | all, fires when it rates best |
 | Hybrid gun | long-memory aim in the anti-surfer space | ours, on Diamond's wave and state classes (credited) | all, fires when its gate opens |
 | Sampled gun | aim for light bullets | ours | all, for light bullets |
-| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (281 robots; BeepBoop's numbers on 1, ours on 280) |
+| Span gun | aims across the whole span of escape angles | our code on BeepBoop 2.0's design, credited above; its fitted numbers on 1 robot, our own on the rest | named (302 robots; BeepBoop's numbers on 1, ours on 301) |
 | Gun copy | learns the enemy's own gun and aims where it would dodge | ours | named (20 robots) |
 | Shadow aim | picks among nearby angles so our bullets cover each other | ours | all |
 
 | Movement | What it does | Whose | Used against |
 |---|---|---|---|
 | Wave surf | dodges incoming bullet waves, three options per wave | ours, on Diamond's wave and state classes (credited) | all that are not on the path mover |
-| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 282 | named (282 robots: 268 on the path mover, 14 on the crowd with the surf) |
+| Path mover and danger crowd | searches paths priced on a crowd of danger estimates | our code on BeepBoop 2.0's design, credited above; its fitted table on all 302 | named (302 robots: 292 on the path mover, 10 on the crowd with the surf) |
+| Wall glide | slides along a wall between shots and fires on a wall touch, each slide priced by the path mover | ours | named (49 robots) |
 | Near drive | handles a charger inside 120 px | ours | named (13 robots) |
 | Ram escape | keeps a rammer at arm's length | ours | named (56 robots) |
 | Contact break and slide | leaves contact when touching | ours | all, only in contact |
@@ -275,7 +276,7 @@ the credit shown). "All" means every opponent; "named" means only the robots lis
 | Bullet shield | sits still and shoots enemy bullets down | ours | named (331 robots) |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours | named (56 robots) |
 
-That is 7 guns and 11 movements, 18 in all. 12 are ours alone, 4 are ours on Diamond's wave and state classes, which they
+That is 7 guns and 12 movements, 19 in all. 13 are ours alone, 4 are ours on Diamond's wave and state classes, which they
 use (the main, anti-surfer and hybrid guns and the wave surf), 2 are our code on BeepBoop 2.0's design, credited above (span gun, path mover),
 and none is a port any more: the TripHammer gun has been removed. A learned recall gun and a path-tree mover that were off and unused have been removed.
 
