@@ -1,12 +1,12 @@
 # Queue pc-glide-wall: progress
 
-Updated 2027-01-01 21:46:15 PC time (21:46 UTC), runner pid 55908.
+Updated 2027-01-01 21:50:18 PC time (21:50 UTC), runner pid 55908.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 15 min
-- `scan` running
-- `read` pending
-- `pr` pending
+- `scan` done, exit 0 in 32 min
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -34,32 +34,30 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**2374 of 2664 battles** (89%), 0 failed. Running 29 min, 4944 battles/h, about 4 min left (ends ~21:49 PC time). Last battle 0 min ago.
-Skipped turns a battle: 17.2 overall, first 100 17.7, last 100 17.0; engine disables 10.
+**2664 of 2664 battles** (100%), 0 failed. Running 32 min, 4972 battles/h, about 0 min left (ends ~21:49 PC time). Last battle 0 min ago.
+Skipped turns a battle: 17.3 overall, first 100 17.7, last 100 16.9; engine disables 11.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 790 | 0 | 86.58 | - | - | - | 17.2 |
-| aa | 794 | 0 | 86.77 | +0.20 (37 robots) | ±0.26 | -0.21 .. +0.60 | 17.2 |
-| gw | 790 | 0 | 90.02 | +3.35 (37 robots) | ±0.98 | +1.85 .. +4.84 | 17.3 |
+| c | 888 | 0 | 86.59 | - | - | - | 17.2 |
+| aa | 888 | 0 | 86.76 | +0.17 (37 robots) | ±0.23 | -0.19 .. +0.53 | 17.2 |
+| gw | 888 | 0 | 90.06 | +3.38 (37 robots) | ±1.00 | +1.85 .. +4.90 | 17.4 |
 
 APS = mean difference over the robots read x 37 panel robots / 37 pairings.
-A/A: aa - c +0.20 pts over 37 robots; 1% band ±0.41 (inside).
+A/A: aa - c +0.17 pts over 37 robots; 1% band ±0.39 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 2374 |
+| `fails 30` | halt | ok | 0 failed of 2664 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 60 over 100 arms gw` | halt | ok | 17.1 a battle over the last 100 (first 100: 17.2) |
+| `skips 60 over 100 arms gw` | halt | ok | 17.7 a battle over the last 100 (first 100: 17.2) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 290 battles unrun (about 4 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-21:00:43 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
-21:00:43 start prep
 21:00:45 progress pushed to origin claude/pc-glide-wall-progress (every 15 min)
 21:02:40 prep exit=0 in 117 s
 21:02:40 start livematch
@@ -69,4 +67,10 @@ Stopping now would leave 290 battles unrun (about 4 min); every battle already f
 21:17:26 start scan
 21:17:26 watching scan: 4 stop rule(s)
 21:33:03 progress scan: 1289/2664 (48%) battles, 4952/h, ETA 17 min, 0 failed, skips 17.9/battle (last 100), aa +0.29, gw +3.29
+21:49:55 scan exit=0 in 1949 s
+21:49:55 start read
+21:50:12 read exit=0 in 16 s
+21:50:12 start pr
+21:50:18 pr exit=0 in 6 s
+21:50:18 ALLDONE
 ```
