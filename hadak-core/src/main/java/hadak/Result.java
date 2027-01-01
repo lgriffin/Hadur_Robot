@@ -9,6 +9,7 @@ package hadak;
  * neighbours and reused, so a search allocates nothing.
  */
 public final class Result {
+    private double most = Double.POSITIVE_INFINITY;
     private final int[] slots;
     private final double[] dists;
     private int count;
@@ -66,6 +67,7 @@ public final class Result {
     }
 
     void begin(int k) {
+        most = Double.POSITIVE_INFINITY;
         count = 0;
         want = k;
         shortResult = false;
@@ -82,9 +84,14 @@ public final class Result {
         blocks = 0;
     }
 
-    /** The k-th distance so far, or infinity while fewer than k are held. */
+    /** Says that the k-th distance is known to be no more than {@code d}. */
+    void within(double d) {
+        most = d;
+    }
+
+    /** The k-th distance so far, or the most it can be while fewer than k are held. */
     double bound() {
-        return count < want ? Double.POSITIVE_INFINITY : dists[0];
+        return count < want ? most : dists[0];
     }
 
     /** Offers a candidate. The heap keeps the k smallest by (distance, slot), the largest at index 0. */

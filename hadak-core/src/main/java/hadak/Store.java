@@ -10,42 +10,48 @@ import java.util.Arrays;
  * A ring of samples with one array for each axis, and an exact search over it.
  *
  * <p>A store holds at most its capacity. A full store overwrites its oldest sample. Every sample has
- * a slot and a sequence number, and a (slot, sequence) pair never names two samples. All storage is
- * allocated here, in the constructor; adding and searching allocate nothing. One thread uses a store.
+ * a slot and a sequence number, and a (slot, sequence) pair never names two samples. Storage starts
+ * small and doubles as the store fills, never past the capacity, so a large store that holds little costs
+ * little to make; searching allocates nothing. One thread uses a store.
  */
 public final class Store {
     /** Slots a block of the scan covers. */
     static final int BLOCK = 256;
+    /** Slots a new store has room for. */
+    private static final int FIRST_ROOM = 1024;
 
     private final Precision precision;
     private final Norm norm;
     private final int payloadWidth;
     private final FaultMode faultMode;
-    private final int dims;
-    private final int capacity;
+    final int dims;
+    final int capacity;
     private final boolean isFloat;
-    private final boolean squared;
-    private final double[][] cols;
+    final boolean squared;
+    final double[][] cols;
     private final float[][] fcols;
-    private final double[] acc;
-    private final float[] facc;
-    private final long[] seq;
-    private final long[] stamp;
-    private final double[] penalty;
+    private double[] acc;
+    private float[] facc;
+    long[] seq;
+    private long[] stamp;
+    private double[] penalty;
     private final double[][] payload;
     private final float[] fq;
     private final float[] fs;
     private final boolean skipAxis;
-    private final boolean[] missing;
-    private int missingCount;
+    boolean[] missing;
+    int missingCount;
+    /** Slots the arrays have room for now. */
+    private int room;
 
     private final double limit;
 
-    private long nextSeq = 1;
-    private int cursor;
-    private int highWater;
+    long nextSeq = 1;
+    int cursor;
+    int highWater;
     private int live;
     private long faults;
+    private final Directory directory;
 
     public Store(StoreConfig config) {
         this.precision = config.precision;
@@ -58,26 +64,29 @@ public final class Store {
         this.squared = config.norm == Norm.SQUARED;
         this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
         this.skipAxis = config.missing == MissingPolicy.SKIP_AXIS;
-        this.missing = skipAxis ? new boolean[capacity] : null;
-        this.seq = new long[capacity];
-        this.stamp = new long[capacity];
-        this.penalty = new double[capacity];
-        this.payload = new double[config.payload][capacity];
+        this.room = Math.min(capacity, FIRST_ROOM);
+        this.missing = skipAxis ? new boolean[room] : null;
+        this.seq = new long[room];
+        this.stamp = new long[room];
+        this.penalty = new double[room];
+        this.payload = new double[config.payload][room];
         if (isFloat) {
-            fcols = new float[dims][capacity];
-            facc = new float[capacity];
+            fcols = new float[dims][room];
+            facc = new float[room];
             fq = new float[dims];
             fs = new float[dims];
             cols = null;
             acc = null;
         } else {
-            cols = new double[dims][capacity];
-            acc = new double[capacity];
+            cols = new double[dims][room];
+            acc = new double[room];
             fcols = null;
             facc = null;
             fq = null;
             fs = null;
         }
+        this.directory = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE
+                ? new Directory(this, config.directoryLeaf) : null;
     }
 
     public int dims() {
@@ -121,7 +130,7 @@ public final class Store {
 
     /** Sequence number of the sample in a slot; 0 when the slot holds none. */
     public long sequence(int slot) {
-        return seq[slot];
+        return slot >= room && slot < capacity ? 0 : seq[slot];
     }
 
     public long stamp(int slot) {
@@ -168,9 +177,15 @@ public final class Store {
             return fault("penalty must be zero or more");
         }
         int slot = cursor;
+        if (slot >= room) {
+            makeRoom();
+        }
         cursor = cursor + 1 == capacity ? 0 : cursor + 1;
         if (seq[slot] != 0) {
             live--;
+            if (directory != null) {
+                directory.removed(slot);
+            }
         }
         if (slot >= highWater) {
             highWater = slot + 1;
@@ -195,7 +210,45 @@ public final class Store {
         penalty[slot] = penaltyValue;
         seq[slot] = nextSeq++;
         live++;
+        if (directory != null) {
+            directory.added(slot);
+        }
         return slot;
+    }
+
+    /** Doubles the arrays, up to the capacity. */
+    private void makeRoom() {
+        room = (int) Math.min(capacity, 2L * room);
+        seq = Arrays.copyOf(seq, room);
+        stamp = Arrays.copyOf(stamp, room);
+        penalty = Arrays.copyOf(penalty, room);
+        if (skipAxis) {
+            missing = Arrays.copyOf(missing, room);
+        }
+        for (int j = 0; j < payloadWidth; j++) {
+            payload[j] = Arrays.copyOf(payload[j], room);
+        }
+        for (int a = 0; a < dims; a++) {
+            if (isFloat) {
+                fcols[a] = Arrays.copyOf(fcols[a], room);
+            } else {
+                cols[a] = Arrays.copyOf(cols[a], room);
+            }
+        }
+        // The running sums hold nothing between searches.
+        if (isFloat) {
+            facc = new float[room];
+        } else {
+            acc = new double[room];
+        }
+        if (directory != null) {
+            directory.makeRoom(room);
+        }
+    }
+
+    /** Slots there is room for before the arrays next grow. */
+    int room() {
+        return room;
     }
 
     /** Removes the sample in a slot. The slot stays empty until the ring comes round to it. */
@@ -205,7 +258,20 @@ public final class Store {
         }
         seq[slot] = 0;
         live--;
+        if (directory != null) {
+            directory.removed(slot);
+        }
         return true;
+    }
+
+    /** Whether searches are answered through a block directory. */
+    public boolean indexed() {
+        return directory != null;
+    }
+
+    /** Times the block directory has been rebuilt whole; 0 for a store without one. */
+    public int rebuilds() {
+        return directory == null ? 0 : directory.rebuilds();
     }
 
     /** Removes every sample. Sequence numbers keep rising, so an old reference never names a new sample. */
@@ -218,6 +284,9 @@ public final class Store {
         live = 0;
         cursor = 0;
         highWater = 0;
+        if (directory != null) {
+            directory.clear();
+        }
     }
 
     private int fault(String why) {
@@ -254,6 +323,10 @@ public final class Store {
                 fs[a] = (float) q.scales[a];
             }
         }
+        if (directory != null) {
+            directory.search(q, r);
+            return;
+        }
         long blocks = 0;
         for (int from = 0; from < highWater; from += BLOCK) {
             int to = Math.min(from + BLOCK, highWater);
@@ -289,7 +362,7 @@ public final class Store {
      * Recomputes, exactly and in axis order, the distance of each live sample in the block that has a
      * missing coordinate: the vector loops add NaN for it, and it must add nothing.
      */
-    private void fixMissing(Query q, int from, int to) {
+    void fixMissing(Query q, int from, int to) {
         for (int p = from; p < to; p++) {
             if (!missing[p] || seq[p] == 0) {
                 continue;
@@ -327,7 +400,7 @@ public final class Store {
         }
     }
 
-    private void scanDouble(Query q, int from, int to, Result r) {
+    void scanDouble(Query q, int from, int to, Result r) {
         double[] a = acc;
         Arrays.fill(a, from, to, 0.0);
         if (squared) {
