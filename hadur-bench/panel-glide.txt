@@ -19,3 +19,4 @@ DM.mega.Regicide 2.0rrr | glide | DM.mega.Regicide_2.0rrr.jar
 bvh.mini.Wodan 0.50 | glide | bvh.mini.Wodan_0.50.jar
 paulk.PaulV3 1.7 | glide | paulk.PaulV3_1.7.jar
 suh.mega.WaveSurferPG 1.06 | glide | suh.mega.WaveSurferPG_1.06.jar
+frst.Incognito 1.1 | glide | frst.Incognito_1.1.jar
