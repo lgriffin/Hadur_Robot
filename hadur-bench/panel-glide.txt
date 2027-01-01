@@ -39,3 +39,12 @@ kawigi.sbf.Teancum 1.3 | glide | kawigi.sbf.Teancum_1.3.jar
 nat.Samekh 0.4 | glide | nat.Samekh_0.4.jar
 EFD.AdvancedEFD 0.4.5a | glide | EFD.AdvancedEFD_0.4.5a.jar
 apv.LauLectrik 1.2 | glide | apv.LauLectrik_1.2.jar
+dcs.PM.Eater_of_Worlds_PM 1.2 | glide | dcs.PM.Eater_of_Worlds_PM_1.2.jar
+hope.Identity .pope69 | glide | hope.Identity_.pope69.jar
+lrem.micro.FalseProphet Alpha | glide | lrem.micro.FalseProphet_Alpha.jar
+seed.Anastasia 1.0 | glide | seed.Anastasia_1.0.jar
+synnalagma.NeuralPremier 0.51 | glide | synnalagma.NeuralPremier_0.51.jar
+xander.cat.Mikey 1.2 | glide | xander.cat.Mikey_1.2.jar
+legrande.Grande 1.8 | glide | legrande.Grande_1.8.jar
+divineomega.DivineBot 1.9.5 | glide | divineomega.DivineBot_1.9.5.jar
+nn.PokerFace 1.9.1 | glide | nn.PokerFace_1.9.1.jar
