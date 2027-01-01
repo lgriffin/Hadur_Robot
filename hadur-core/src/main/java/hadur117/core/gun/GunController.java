@@ -380,27 +380,30 @@ public class GunController {
      * GUN-63: one of our bullets hit the enemy (a duel has one opponent, so no name is needed).
      *
      * @param power the bullet's power
+     * @param heading the bullet's heading, radians, NaN when unknown
      */
-    public void ourBulletHit(double power) {
-        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletHit(power);
+    public void ourBulletHit(double power, double heading) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletHit(power, heading);
     }
 
     /**
      * GUN-63: one of our bullets left the field without hitting.
      *
      * @param power the bullet's power
+     * @param heading the bullet's heading, radians, NaN when unknown
      */
-    public void ourBulletMissed(double power) {
-        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMissed(power);
+    public void ourBulletMissed(double power, double heading) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMissed(power, heading);
     }
 
     /**
      * GUN-63: one of our bullets met one of the enemy's.
      *
      * @param power our bullet's power
+     * @param heading the bullet's heading, radians, NaN when unknown
      */
-    public void ourBulletMet(double power) {
-        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMet(power);
+    public void ourBulletMet(double power, double heading) {
+        if (spanOn) for (SpanGun span : spanGuns.values()) span.bulletMet(power, heading);
     }
 
     /** GUN-59: the gun every duel shot aims with, whatever the ratings say; null (the default) leaves the choice to them. */

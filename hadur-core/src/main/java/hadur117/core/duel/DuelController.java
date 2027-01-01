@@ -1832,7 +1832,7 @@ public final class DuelController {
         passShotGone(e.bulletHeading(), e.power(), true);
         if (ownOutcome && !shieldShot) {
             shotsSinceOurHit = 0;
-            gunController.ourBulletHit(e.power());
+            gunController.ourBulletHit(e.power(), e.bulletHeading());
             shieldDetector.bulletHit();
             baitFate(false);
             ourWindow.record(true);
@@ -1941,7 +1941,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
-            gunController.ourBulletMissed(e.power());
+            gunController.ourBulletMissed(e.power(), e.bulletHeading());
         }
     }
 
@@ -1976,7 +1976,7 @@ public final class DuelController {
             ourWindow.record(false);
             if (CHANCE_LOG) telemetry.emit("SO," + round + "," + e.power() + "," + String.format(java.util.Locale.ROOT, "%.5f", e.bulletHeading()) + ",0");
             countOurs(e.power(), false);
-            gunController.ourBulletMet(e.power());
+            gunController.ourBulletMet(e.power(), e.bulletHeading());
         }
         Point2D.Double hitLoc = new Point2D.Double(e.x(), e.y());
         // No name: the event does not say whose bullet ours met, so the firing wave of that

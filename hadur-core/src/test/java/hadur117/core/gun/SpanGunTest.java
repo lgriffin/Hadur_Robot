@@ -266,6 +266,29 @@ class SpanGunTest {
     }
 
     @Test
+    @Tag("GUN-68")
+    @DisplayName("with the own outcome on a hit goes to the bullet of its heading, not to an earlier one still on its way to the wall")
+    void hitGoesToTheBulletOfItsHeading() {
+        String bank = "space a falloff -50 near 1 20 per 1 cap 100\nuse a hit 1 0 1";
+        for (boolean own : new boolean[] {false, true}) {
+            SpanGun gun = new SpanGun(SpanBank.parse(bank));
+            gun.setOwnOutcome(own);
+            Wave early = wave(100, 0.3, true);
+            early.firedHeading = 1.0;
+            gun.shot(early);
+            gun.learn(early, hitAt(early, -0.4));
+            Wave late = wave(120, 0.3, true);
+            late.firedHeading = 1.2;
+            gun.shot(late);
+            gun.bulletHit(2.0, 1.2);
+            gun.learn(late, hitAt(late, 0.6));
+            gun.bulletMissed(2.0, 1.0);
+            gun.aim(wave(500, 0.3, false), GunOpeningTest.ME);
+            assertEquals(own ? 1.0 : 0.5, gun.lastDepth(), 1e-6);
+        }
+    }
+
+    @Test
     @Tag("GUN-63")
     @DisplayName("with the switch off the controller's aim is unchanged and no span gun is made; on, a duel aims with it and logs SPAN; a melee ignores it")
     void switchGatesTheGun() {

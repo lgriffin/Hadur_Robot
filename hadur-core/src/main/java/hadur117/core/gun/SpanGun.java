@@ -29,6 +29,8 @@ public final class SpanGun {
     /** How near in fire time a virtual wave must be to a real bullet to share its outcome, ticks. */
     private static final int BESIDE = 3;
     private static final int OUTCOMES_KEPT = 48;
+    /** Two headings this near, in radians, are one bullet's. */
+    private static final double SAME_HEADING = 1e-6;
     private static final double EDGE = 0.99999;
 
     private final SpanBank bank;
@@ -36,7 +38,7 @@ public final class SpanGun {
     private final SpanSpace first;
     private final SpanSpace picked;
 
-    /** A real bullet in the air or lately resolved: {round, fire time, power bits, hit, met, resolved}. */
+    /** A real bullet in the air or lately resolved: {round, fire time, power bits, hit, met, resolved, heading bits}. */
     private final ArrayDeque<long[]> bullets = new ArrayDeque<>();
     private int shots;
     private int resolved;
@@ -89,7 +91,8 @@ public final class SpanGun {
      */
     public void shot(Wave w, double power) {
         shots++;
-        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(power), 0, 0, 0});
+        bullets.addLast(new long[] {w.fireRound, w.fireTime, Double.doubleToLongBits(power), 0, 0, 0,
+            Double.doubleToLongBits(w.firedHeading)});
         while (bullets.size() > OUTCOMES_KEPT) bullets.removeFirst();
     }
 
@@ -99,7 +102,12 @@ public final class SpanGun {
      * @param power its power
      */
     public void bulletHit(double power) {
-        long[] b = oldestOpen(power);
+        bulletHit(power, Double.NaN);
+    }
+
+    /** {@link #bulletHit(double)}, with the bullet's heading, radians, by which GUN-68 knows it from others of its power. */
+    public void bulletHit(double power, double heading) {
+        long[] b = openBullet(power, heading);
         if (b != null) {
             b[3] = 1;
             b[5] = 1;
@@ -113,7 +121,12 @@ public final class SpanGun {
      * @param power its power
      */
     public void bulletMet(double power) {
-        long[] b = oldestOpen(power);
+        bulletMet(power, Double.NaN);
+    }
+
+    /** {@link #bulletMet(double)}, with the bullet's heading, radians, by which GUN-68 knows it from others of its power. */
+    public void bulletMet(double power, double heading) {
+        long[] b = openBullet(power, heading);
         if (b != null) {
             b[4] = 1;
             b[5] = 1;
@@ -126,8 +139,28 @@ public final class SpanGun {
      * @param power its power
      */
     public void bulletMissed(double power) {
-        long[] b = oldestOpen(power);
+        bulletMissed(power, Double.NaN);
+    }
+
+    /** {@link #bulletMissed(double)}, with the bullet's heading, radians, by which GUN-68 knows it from others of its power. */
+    public void bulletMissed(double power, double heading) {
+        long[] b = openBullet(power, heading);
         if (b != null) b[5] = 1;
+    }
+
+    /**
+     * The bullet an outcome belongs to. GUN-68: with the own outcome on it is known by its heading too, since a
+     * miss is only heard of at the wall, after later bullets have hit; otherwise it is the earliest of its power.
+     */
+    private long[] openBullet(double power, double heading) {
+        if (ownOutcome && !Double.isNaN(heading)) {
+            long bits = Double.doubleToLongBits(power);
+            for (long[] b : bullets) {
+                if (b[2] == bits && b[5] == 0
+                    && Math.abs(Angles.normalRelativeAngle(Double.longBitsToDouble(b[6]) - heading)) < SAME_HEADING) return b;
+            }
+        }
+        return oldestOpen(power);
     }
 
     /** The earliest bullet of that power with no outcome yet: bullets of one power arrive in the order fired. */
